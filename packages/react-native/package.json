@@ -64,15 +64,17 @@
   },
   "dependencies": {
     "@antfabric/ui-core": "workspace:^",
+    "clsx": "2.1.1",
+    "gifted-charts-core": "0.1.83",
     "react-native-gifted-charts": "1.4.81",
-    "gifted-charts-core": "0.1.83"
+    "tailwind-merge": "3.7.0"
   },
   "peerDependencies": {
+    "expo-glass-effect": ">=0.1.0",
+    "lucide-react-native": ">=1.42.0",
     "react": ">=19.1.0",
     "react-native": ">=0.81.0",
-    "react-native-svg": ">=15.0.0",
-    "lucide-react-native": ">=1.42.0",
-    "expo-glass-effect": ">=0.1.0"
+    "react-native-svg": ">=15.0.0"
   },
   "peerDependenciesMeta": {
     "expo-glass-effect": {
@@ -81,10 +83,10 @@
   },
   "devDependencies": {
     "@types/react": "19.1.17",
+    "lucide-react-native": "1.50.0",
     "react": "19.1.10",
     "react-native": "0.81.6",
     "react-native-svg": "15.12.1",
-    "typescript": "5.9.3",
-    "lucide-react-native": "1.50.0"
+    "typescript": "5.9.3"
   }
 }

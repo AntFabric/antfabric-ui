@@ -98,6 +98,11 @@ export const tokenSource = {
       layout: {
         topBarSearchMax: 560,
         phoneCard: 361,
+        paneList: 400,
+        paneAside: 360,
+        contentReading: 680,
+        prose: 640,
+        dialogAuth: 480,
       },
     },
     sheet: {
@@ -981,7 +986,7 @@ export const tokenSource = {
   },
   profiles: {
     web: {
-      $description: "TanStack Start + Base UI. No AntFabric web app exists to copy from; these are the desktop values with a 24px minimum target (WCAG 2.2 AA 2.5.8) and one step more height on controls, because a browser is also used on touch laptops and at 90% zoom. Confirmed by design on 24 November 2026.",
+      $description: "TanStack Start + Radix. No AntFabric web app exists to copy from; these are the desktop values with a 24px minimum target (WCAG 2.2 AA 2.5.8) and one step more height on controls, because a browser is also used on touch laptops and at 90% zoom. Confirmed by design on 24 November 2026.",
       size: {
         control: {
           xxs: 24,

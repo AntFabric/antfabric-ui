@@ -66,7 +66,71 @@ export const naming = {
   },
   /** A mode is a value, never a word in a name. */
   modes: { scheme: ["light", "dark"], profile: ["web", "desktop", "mobile"], os: ["android"] },
+  /**
+   * The 2.0 vocabulary (`semantic.ts`, `theme.css`): the standard names, unprefixed, in kebab case. A colour is a role, then the words that
+   * narrow it, then what it is of that role, in this order: a form (`-soft`, `-text`, `-tint`, `-border`), a state (`-hover`, `-active`), and
+   * `-foreground` for the text that reads on it. A size, a width and a type role are a role and its step.
+   */
+  vocabulary: {
+    grammar: { color: "role[-qualifier…][-soft|-text|-tint|-border][-hover|-active][-foreground]", size: "role[-step…]", width: "role[-qualifier]", other: "one kebab-case role" },
+    colorRoles: {
+      background: "The page.", foreground: "Body text and icons.", placeholder: "A field's placeholder.", link: "A link.", card: "A card.", popover: "A menu, a popover.", raised: "A surface lifted over the page.",
+      chrome: "The window's own bars.", recessed: "A surface set into the page.", app: "Behind everything in the window.", primary: "The brand.", unread: "An unread row's wash.", secondary: "A secondary control.",
+      muted: "A quiet fill.", accent: "The hover wash (the standard's accent).", highlight: "AntFabric's lavender (1.2's accent).", destructive: "A destructive action.", success: "Success.", warning: "A warning.", info: "Information.",
+      border: "An edge.", input: "A field's edge.", ring: "The focus ring.", overlay: "A translucent bar over content.", scrim: "The dim layer behind a modal.", inverse: "The inverted surface (a dark toast on a light page).",
+      track: "A track under a fill.", skeleton: "A loading placeholder.", glass: "Liquid Glass.", sidebar: "The sidebar set, as the standard names it.", chart: "A chart series.", data: "A data component's palette.",
+      tag: "A tag's tone.", presence: "A presence dot.", identity: "A person's or an agent's colour.",
+    },
+    colorQualifiers: ["strong", "subtle", "faint", "muted", "emphasis", "selected", "primary", "accent", "ring", "clear", "tinted", "solid", "sheen", "neutral", "brand", "success", "warning", "danger", "info", "positive", "negative", "away", "offline", "dnd", "ink", "indigo", "green", "ochre", "red", "agent", "1", "2", "3", "4", "5", "6", "7", "8"],
+    forms: { soft: "A pale wash of the role.", text: "The role as text on the page, where it differs from the fill.", tint: "A tint of the role for a large area.", border: "The role's edge.", strong: "The role at its strongest." },
+    roleStates: { hover: "Under the pointer.", active: "Held down, or the current one." },
+    foreground: "The text and icon colour that reads on the role: `primary-foreground` on `primary`.",
+    sizeRoles: { control: "A control's height.", icon: "An icon's side.", avatar: "An avatar's side.", row: "A list row's height.", target: "The least a target is.", dot: "A status dot.", gutter: "The space between panes and around a page.", "top-bar": "The window's top bar.", breadcrumbs: "The breadcrumb bar.", "tab-bar": "The phone's tab bar.", "status-bar": "The phone's status bar.", "home-indicator": "The phone's home indicator inset." },
+    sizeSteps: ["xxs", "xs", "sm", "md", "lg", "xl", "input", "icon", "default", "min", "pane", "page"],
+    widthRoles: { sidebar: "The navigation column.", rail: "The icon rail.", pane: "A pane beside the content.", content: "A reading column.", dialog: "A dialog.", search: "The search slot in the top bar." },
+    widthQualifiers: ["list", "aside", "reading", "prose", "sm", "md", "auth", "min", "max"],
+  },
 } as const;
+
+const MODE_WORDS = new Set(["light", "dark", "web", "desktop", "mobile", "mac", "windows", "linux", "browser", "ios", "android"]);
+
+/**
+ * What is wrong with a 2.0 name (`semantic.ts`), by `naming.vocabulary`; empty when nothing is. `kind` is the table it is in.
+ */
+export function semanticNameProblems(kind: string, name: string): string[] {
+  const v = naming.vocabulary;
+  const out: string[] = [];
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name)) return [`"${name}" is not kebab case`];
+  const words = name.split("-");
+  if (words.some((w) => MODE_WORDS.has(w))) out.push("names a mode: a scheme, a platform or an OS is a value of one name, not a word in it");
+  const rolesOf = (roles: object) => Object.keys(roles).sort((a, b) => b.length - a.length);
+  const role = (roles: object) => rolesOf(roles).find((r) => name === r || name.startsWith(`${r}-`));
+  if (kind === "color") {
+    const r = role(v.colorRoles);
+    if (!r) return [...out, `"${words[0]}" is not a colour role (${Object.keys(v.colorRoles).join(", ")})`];
+    const rest = name === r ? [] : name.slice(r.length + 1).split("-");
+    if (rest[rest.length - 1] === "foreground") rest.pop();
+    if (rest.length && rest[rest.length - 1]! in v.roleStates) rest.pop();
+    if (rest.length && rest[rest.length - 1]! in v.forms) rest.pop();
+    for (const w of rest) if (!(v.colorQualifiers as readonly string[]).includes(w)) out.push(`"${w}" is not a qualifier, and a form, a state or "foreground" comes after the qualifiers in that order`);
+    return out;
+  }
+  if (kind === "size") {
+    const r = role(v.sizeRoles);
+    if (!r) return [...out, `"${name}" does not start with a size role (${Object.keys(v.sizeRoles).join(", ")})`];
+    for (const w of name === r ? [] : name.slice(r.length + 1).split("-")) if (!(v.sizeSteps as readonly string[]).includes(w)) out.push(`"${w}" is not a size step (${v.sizeSteps.join(", ")})`);
+    return out;
+  }
+  if (kind === "width") {
+    const r = role(v.widthRoles);
+    if (!r) return [...out, `"${name}" does not start with a width role (${Object.keys(v.widthRoles).join(", ")})`];
+    const rest = name === r ? [] : name.slice(r.length + 1).split("-");
+    if (rest.length > 1) out.push("a width is a role and at most one qualifier");
+    for (const w of rest) if (!(v.widthQualifiers as readonly string[]).includes(w)) out.push(`"${w}" is not a width qualifier (${v.widthQualifiers.join(", ")})`);
+    return out;
+  }
+  return out;
+}
 
 const PLATFORM_WORD = /(^|[a-z])(Android|Ios|Mac|Win|Windows|Linux|Browser)([A-Z]|$)|^(android|ios|mac|win|windows|linux|browser)([A-Z]|$)/;
 const ABBREVIATION = /[a-z](H|W)$|[a-z](H|W)[A-Z]|Pad(?!ding)|(Min|Max)(H|W)(?![a-z])/;
@@ -146,6 +210,30 @@ export function glossaryMd(): string {
     "## Other words for the same thing",
     "",
     table(["Here", "Elsewhere"], Object.entries(naming.glossary)),
+    "",
+    "## The 2.0 vocabulary",
+    "",
+    "The standard names, unprefixed, in kebab case (`packages/core/src/semantic.ts`, served as `theme.css` and `semantic.json`); each is an alias of the 1.2 token above it. A colour is `" +
+      naming.vocabulary.grammar.color +
+      "`; a size `" +
+      naming.vocabulary.grammar.size +
+      "`; a width `" +
+      naming.vocabulary.grammar.width +
+      "`.",
+    "",
+    table(["Colour role", "What it paints"], Object.entries(naming.vocabulary.colorRoles)),
+    "",
+    table(["Form or state", "Meaning"], [...Object.entries(naming.vocabulary.forms), ...Object.entries(naming.vocabulary.roleStates), ["foreground", naming.vocabulary.foreground]]),
+    "",
+    `Qualifiers: ${naming.vocabulary.colorQualifiers.map((x) => `\`${x}\``).join(", ")}.`,
+    "",
+    table(["Size role", "What it sizes"], Object.entries(naming.vocabulary.sizeRoles)),
+    "",
+    `Size steps: ${naming.vocabulary.sizeSteps.map((x) => `\`${x}\``).join(", ")}.`,
+    "",
+    table(["Width role", "What it is"], Object.entries(naming.vocabulary.widthRoles)),
+    "",
+    `Width qualifiers: ${naming.vocabulary.widthQualifiers.map((x) => `\`${x}\``).join(", ")}.`,
     "",
     "## Component families",
     "",

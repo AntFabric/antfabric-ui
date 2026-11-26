@@ -17,6 +17,9 @@
  *   tokens.json  packages/core/tokens.json (the W3C Design Tokens file, `pnpm tokens:build`) equals what `tokensJson()` writes now,
  *            every token has a `$type` (its own or its group's), a `$value` of the shape that type needs and a description, no key is
  *            neither a `$` key nor a group, and its tokens are exactly the leaves of tokens.map.json
+ *   semantic  the 2.0 vocabulary (part of `tokens`; `checkSemantic` says what it holds): theme.css, semantic.json and the tailwind-merge
+ *            extension are current, each name is its 1.2 token in every cascade (a nested theme included) and in `semanticVars`, theme.css
+ *            compiles with Tailwind to exactly the vocabulary and its variants, and `cn()` and `defineVariants` behave
  *   palette  the chart palette (part of `tokens`; `pnpm check tokens` runs it): for each theme the eight series against `color.background.card` hold OKLCH
  *            lightness in a band (light 0.43–0.77, dark 0.48–0.67), chroma of at least 0.10, neighbours at least 8 apart under protan and
  *            deutan vision (OKLab ΔE × 100, Machado–Oliveira–Fernandes 2009 at severity 1) and at least 15 apart in normal vision. A series
@@ -526,6 +529,8 @@ function checkNames() {
     }
   };
   visit(JSON.parse(readFileSync(join(repoRoot(), "packages/core/tokens.json"), "utf8")) as Record<string, unknown>, "");
+  // The 2.0 vocabulary (semantic.ts) against its grammar (`naming.vocabulary`): no exceptions.
+  for (const [kind, names] of Object.entries(Core.semantic)) for (const name of Object.keys(names)) for (const p of Core.semanticNameProblems(kind, name)) err("packages/core/src/semantic.ts", `${kind} "${name}": ${p}`);
   const found: Record<string, string[]> = {};
   for (const path of tokenPaths()) {
     const problems = Core.tokenNameProblems(path);
@@ -852,6 +857,24 @@ function checkContrast() {
         else if (listed) rows.push(`${key} ${r.toFixed(2)}:1`);
       }
     }
+  // The 2.0 vocabulary's pairs: every colour `X` that has an `X-foreground`, in both presets and schemes. Measured and reported, not held:
+  // a pair under 4.5:1 is a warning (P1 changes no value; reports/2.0/semantic-tokens.md lists them).
+  const colours = Core.semantic.color as Record<string, string>;
+  const under: string[] = [];
+  for (const [name, theme] of [["antfabric", antfabric], ["neutral", themes.neutral]] as const)
+    for (const scheme of ["light", "dark"] as const) {
+      const values = tokenValues("web", scheme, undefined, theme);
+      const get = (path: string) => parse(values[cssVarName(path)]!);
+      const page = over(get("color.background.page"), scheme === "light" ? [255, 255, 255, 1] : [0, 0, 0, 1]);
+      for (const [role, source] of Object.entries(colours)) {
+        const fg = colours[`${role}-foreground`];
+        if (!fg) continue;
+        const ground = over(get(source), page);
+        const r = ratio(over(get(fg), ground), ground);
+        if (r + 0.005 < 4.5) under.push(`${name}/${scheme}: ${role}-foreground on ${role} ${r.toFixed(2)}:1`);
+      }
+    }
+  if (under.length) warn(at, `(2.0 pairs under 4.5:1, reported only) ${under.join("; ")}`);
   const keys = Object.keys(todo);
   if (keys.some((k, i) => i > 0 && keys[i - 1]! >= k)) err(GENERIC_AT, "contrastTodo is not sorted");
   for (const [k, why] of Object.entries(todo)) {
@@ -3935,8 +3958,263 @@ function checkThemes() {
   });
 }
 
+/* ---------- the 2.0 vocabulary ---------- */
+
+/**
+ * The 2.0 vocabulary (`packages/core/src/semantic.ts`) and what is generated from it (`pnpm check semantic`, and part of `tokens`):
+ *   - theme.css, semantic.json and tw-merge-config.ts equal what `pnpm tokens:build` writes now;
+ *   - every name maps to a current token (not a renamed one), and no two names are one variable;
+ *   - semantic.json's references all name a token in tokens.json;
+ *   - the base sheet, a preset's `themeCss` and the aliases, cascaded for every element the kit draws, give each name its 1.2 token's value
+ *     (`tokenValues`), and a `neutral` root nested in an `antfabric` one gives `--primary` neutral's value (with a control: the same aliases
+ *     declared only on the outer root carry antfabric's coral in, which is the bug this guards against);
+ *   - `semanticVars` equals `resolveTokens` for every name on every profile × scheme × OS × theme (antfabric, neutral, a brand), and the
+ *     web's values agree with the sheet's;
+ *   - theme.css compiles with Tailwind: each name's utility exists and reads its variable, Tailwind's default palette and scales do not,
+ *     and every variant matches its attribute (and the forced states their `data-af-force`);
+ *   - `cn()` in both kits merges the vocabulary's classes, and `defineVariants` draws and refuses as `variants.ts` says.
+ */
+async function checkSemantic() {
+  const at = "semantic";
+  const root = repoRoot();
+  const read = (p: string) => (existsSync(join(root, p)) ? readFileSync(join(root, p), "utf8") : "");
+  const Dtcg = await import("@antfabric/ui-core/dtcg");
+  for (const [path, text] of [
+    ["packages/core/theme.css", Dtcg.themeCssText()],
+    ["packages/core/semantic.json", Dtcg.semanticJsonText()],
+    ["packages/core/src/tw-merge-config.ts", Dtcg.twMergeConfigText()],
+  ] as const)
+    if (read(path) !== text) err(path, `${read(path) ? "is stale" : "is missing"}: run \`pnpm tokens:build\` and commit it`);
+
+  const entries = Core.semanticEntries();
+  const vars = new Set<string>();
+  for (const e of entries) {
+    if (!TOKENS.has(e.source)) err(at, `${e.cssVar} is ${e.source}, which is not a token`);
+    if (Core.isDeprecatedPath(e.source)) err(at, `${e.cssVar} is ${e.source}, a renamed token: name ${Core.canonicalPath(e.source)}`);
+    if (vars.has(e.cssVar)) err(at, `${e.cssVar} is declared twice`);
+    vars.add(e.cssVar);
+  }
+  {
+    const doc = JSON.parse(read("packages/core/tokens.json")) as Record<string, unknown>;
+    const has = (path: string) => path.split(".").reduce<unknown>((n, k) => (n && typeof n === "object" ? (n as Record<string, unknown>)[k] : undefined), doc);
+    const sem = JSON.parse(read("packages/core/semantic.json") || "{}") as Record<string, Record<string, { $value?: string }>>;
+    for (const [group, leaves] of Object.entries(sem)) {
+      if (group.startsWith("$")) continue;
+      for (const [name, leaf] of Object.entries(leaves)) {
+        const ref = typeof leaf.$value === "string" ? /^\{(.+)\}$/.exec(leaf.$value)?.[1] : undefined;
+        const target = ref ? has(ref) : undefined;
+        if (!target || typeof target !== "object" || !("$value" in target)) err("packages/core/semantic.json", `${group}.${name} points at ${leaf.$value}, which tokens.json does not declare`);
+      }
+    }
+  }
+
+  // The browser's answer down a chain of elements, outermost first: each element's own declarations (most specific, then last, wins),
+  // a `var()` in one worked out with that element's values, everything else inherited from its parent.
+  type Rule = { sels: { attrs: [string, string | undefined][]; spec: number }[]; decls: [string, string][] };
+  const parse = (css: string): Rule[] =>
+    [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selectors, body]) => ({
+      sels: selectors!.split(",").map((sel) => {
+        const parts = [...sel.trim().matchAll(/\[([\w-]+)(?:="([^"]*)")?\]/g)];
+        if (parts.map((m) => m[0]).join("") !== sel.trim()) throw new Error(`cascade: cannot read the selector ${sel}`);
+        return { attrs: parts.map(([, k, v]) => [k!, v] as [string, string | undefined]), spec: parts.length };
+      }),
+      decls: body!.split(";").filter((d) => d.includes(":")).map((d) => [d.slice(0, d.indexOf(":")), d.slice(d.indexOf(":") + 1)] as [string, string]),
+    }));
+  const chain = (rules: Rule[], elements: Record<string, string>[]): Map<string, string> => {
+    let parent = new Map<string, string>();
+    for (const attrs of elements) {
+      const won = new Map<string, { spec: number; value: string }>();
+      for (const rule of rules) {
+        const spec = Math.max(-1, ...rule.sels.map((s) => (s.attrs.every(([k, v]) => k in attrs && (v === undefined || attrs[k] === v)) ? s.spec : -1)));
+        if (spec < 0) continue;
+        for (const [name, value] of rule.decls) if (spec >= (won.get(name)?.spec ?? -1)) won.set(name, { spec, value });
+      }
+      const inherited = parent;
+      const done = new Map<string, string>();
+      const value = (name: string, depth: number): string | undefined => {
+        if (done.has(name)) return done.get(name);
+        const own = won.get(name);
+        if (!own) return inherited.get(name);
+        const v = depth > 12 ? own.value : own.value.replace(/var\((--[\w-]+)\)/g, (all, ref: string) => value(ref, depth + 1) ?? all);
+        done.set(name, v);
+        return v;
+      };
+      const out = new Map(inherited);
+      for (const name of won.keys()) out.set(name, value(name, 0)!);
+      parent = out;
+    }
+    return parent;
+  };
+  const schemes: Scheme[] = ["light", "dark"];
+  const contexts = PLATFORMS.flatMap((platform) => schemes.flatMap((scheme) => [undefined, ...PLATFORM_OS[platform]].map((os) => ({ platform, scheme, os }))));
+  const attrsOf = (c: { platform: Platform; scheme: Scheme; os?: OS }, id?: string): Record<string, string> => ({
+    "data-af-platform": c.platform,
+    "data-af-theme": c.scheme,
+    ...(c.os ? { "data-af-os": c.os } : {}),
+    ...(id ? { "data-af-theme-id": id } : {}),
+  });
+  const aliases = Core.semanticCss();
+  const base = tokensCss();
+  const brand = defineTheme({ name: "Semantic check brand", brand: { primary: "#0f766e" } });
+  const probes: [string, Theme][] = [["antfabric", antfabric], ["neutral", themes.neutral], ["brand", brand]];
+  for (const [name, theme] of probes) {
+    const rules = parse(`${base}\n${themeCss(theme)}\n${aliases}`);
+    for (const c of contexts) {
+      const got = chain(rules, [attrsOf(c, theme.id)]);
+      const want = tokenValues(c.platform, c.scheme, c.os, theme);
+      const wrong = entries.filter((e) => got.get(e.cssVar) !== want[cssVarName(e.source)]).map((e) => `${e.cssVar} is ${got.get(e.cssVar)}, ${e.source} is ${want[cssVarName(e.source)]}`);
+      if (wrong.length) err(at, `${name} ${c.platform}/${c.scheme}/${c.os ?? "-"}: the sheet cascades to ${wrong.slice(0, 3).join("; ")}`);
+    }
+  }
+  {
+    // A neutral root inside an antfabric one: the aliases are worked out again on the inner root.
+    const rules = parse(`${base}\n${themeCss(themes.neutral)}\n${aliases}`);
+    const outer = attrsOf({ platform: "web", scheme: "light" });
+    const inner = attrsOf({ platform: "web", scheme: "light" }, themes.neutral.id);
+    const want = tokenValues("web", "light", undefined, themes.neutral)[cssVarName("color.background.brand.default")];
+    const coral = tokenValues("web", "light")[cssVarName("color.background.brand.default")];
+    const got = chain(rules, [outer, inner]).get("--primary");
+    if (want === coral) err(at, "the nested-theme test is void: neutral's primary is antfabric's");
+    if (got !== want) err(at, `a neutral root nested in an antfabric one gives --primary ${got}, not neutral's ${want}`);
+    // The control: the aliases declared on the outer root only (as `:root` would) carry the outer value in, and the test sees it.
+    const rootOnly = parse(`${base}\n${themeCss(themes.neutral)}\n${aliases.replace(Core.SEMANTIC_SCOPE, "[data-af-outer]")}`);
+    const leaked = chain(rootOnly, [{ ...outer, "data-af-outer": "" }, inner]).get("--primary");
+    if (leaked !== coral) err(at, `the control did not leak: aliases on the outer root only give the nested root --primary ${leaked}, expected antfabric's ${coral}`);
+  }
+
+  // The phone's values, and the web's against the sheet.
+  for (const [name, theme] of probes)
+    for (const c of contexts) {
+      const opts = { ...(c.os ? { os: c.os } : {}), theme };
+      const sv = Core.semanticVars(c.platform, c.scheme, opts);
+      const t = resolveTokens(c.platform, c.scheme, opts) as unknown as Record<string, unknown>;
+      const css = tokenValues(c.platform, c.scheme, c.os, theme);
+      const webVars = Core.semanticVars(c.platform, c.scheme, { ...opts, web: true });
+      for (const e of entries) {
+        const want = e.source.split(".").reduce<unknown>((n, k) => (n && typeof n === "object" ? (n as Record<string, unknown>)[k] : undefined), t);
+        if (sv[e.cssVar] !== want) err(at, `${name} ${c.platform}/${c.scheme}/${c.os ?? "-"}: semanticVars gives ${e.cssVar} ${String(sv[e.cssVar])}, resolveTokens ${String(want)}`);
+        const w = webVars[e.cssVar]!;
+        const sheet = css[cssVarName(e.source)]!;
+        if (typeof w === "number" ? w !== (sheet === "50%" ? 9999 : parseFloat(sheet)) : w !== sheet) err(at, `${name} ${c.platform}/${c.scheme}/${c.os ?? "-"}: semanticVars (web) gives ${e.cssVar} ${w}, the sheet ${sheet}`);
+      }
+    }
+
+  // Tailwind: the vocabulary compiles, and nothing else does.
+  const { compile } = await import("@tailwindcss/node");
+  const entry = `@import "tailwindcss/theme.css" layer(theme);\n@import "tailwindcss/utilities.css" layer(utilities);\n${read("packages/core/theme.css")}`;
+  const compiler = await compile(entry, { base: fileURLToPath(new URL("../", import.meta.url)), onDependency: () => {} });
+  const want = new Map<string, string>();
+  for (const e of entries) {
+    const v = e.theme ? e.theme[1] : `var(${e.cssVar})`;
+    want.set(e.utility, `${want.get(e.utility) ?? ""}|${v}`);
+    if (e.kind === "width") want.set(`max-w-${e.name}`, `|var(${e.cssVar})`);
+    if (e.kind === "color") (want.set(`text-${e.name}`, `|var(${e.cssVar})`), want.set(`border-${e.name}`, `|var(${e.cssVar})`));
+    if (e.kind === "size") want.set(`size-${e.name}`, `|var(${e.cssVar})`);
+  }
+  const absent = ["bg-red-500", "text-zinc-900", "text-sm", "font-serif", "shadow-lg", "rounded-lg", "ease-in", "max-w-md", "sm:p-2", "blur-sm", "leading-tight", "animate-spin", "max-w-prose-x"];
+  const variantProbe = Object.keys(Dtcg.VARIANTS).map((v) => `${v}:bg-primary`);
+  const out = compiler.build([...want.keys(), ...absent, ...variantProbe]);
+  const blockOf = (cls: string) => {
+    const sel = `.${cls.replace(/[:]/g, "\\:")} {`;
+    const i = out.indexOf(sel);
+    if (i < 0) return undefined;
+    let depth = 0;
+    for (let j = i + sel.length - 1; j < out.length; j++) {
+      if (out[j] === "{") depth++;
+      else if (out[j] === "}" && --depth === 0) return out.slice(i, j + 1);
+    }
+    return undefined;
+  };
+  for (const [cls, needs] of want) {
+    const block = blockOf(cls);
+    if (!block) err(at, `theme.css does not compile ${cls}`);
+    else for (const v of needs.split("|").filter(Boolean)) if (!block.includes(v)) err(at, `${cls} compiles without ${v}: ${block.replace(/\s+/g, " ").slice(0, 140)}`);
+    if (block && (out.split(`.${cls.replace(/[:]/g, "\\:")} {`).length - 1) > 1) err(at, `${cls} is also a utility Tailwind has of its own, which wins: rename it`);
+  }
+  for (const cls of absent) if (blockOf(cls)) err(at, `${cls} compiles: Tailwind's defaults are not all reset`);
+  const attr: Record<string, string> = { desktop: 'data-af-platform="desktop"', mobile: 'data-af-platform="mobile"', dark: 'data-af-theme="dark"', hover: 'data-af-force~="hover"', active: 'data-af-force~="active"', "focus-visible": 'data-af-force~="focus-visible"' };
+  for (const v of Object.keys(Dtcg.VARIANTS)) {
+    const block = blockOf(`${v}:bg-primary`);
+    const needs = attr[v] ?? `data-af-os="${v}"`;
+    if (!block || !block.includes(needs)) err(at, `the ${v}: variant does not match ${needs}`);
+    if (block && ["hover", "active", "focus-visible"].includes(v) && !block.includes(`:${v}`)) err(at, `the ${v}: variant no longer matches the real :${v}`);
+  }
+
+  // cn() in both kits.
+  const { cn: cnWeb } = await import("../../../packages/react/src/lib/utils");
+  const { cn: cnPhone } = await import("../../../packages/react-native/src/lib/utils");
+  const merges: [string[], string][] = [
+    [["h-control-md", "h-control-lg"], "h-control-lg"],
+    [["bg-primary", "bg-muted"], "bg-muted"],
+    [["text-body", "text-caption"], "text-caption"],
+    [["rounded-card", "rounded-control"], "rounded-control"],
+    [["text-body", "text-primary"], "text-body text-primary"],
+    [["text-primary", "text-muted-foreground"], "text-muted-foreground"],
+    [["shadow-card", "shadow-menu"], "shadow-menu"],
+    [["shadow-menu", "shadow-glass"], "shadow-glass"],
+    [["font-control", "font-sans"], "font-control font-sans"],
+    [["font-medium", "font-control"], "font-control"],
+    [["w-sidebar", "w-pane-list"], "w-pane-list"],
+    [["max-w-content-reading", "max-w-dialog-sm"], "max-w-dialog-sm"],
+    [["tracking-caps", "tracking-tight"], "tracking-tight"],
+    [["ease-standard", "ease-out"], "ease-out"],
+    [["duration-fast", "duration-slow"], "duration-slow"],
+    [["z-modal", "z-toast"], "z-toast"],
+    [["opacity-disabled", "opacity-muted"], "opacity-muted"],
+    [["hover:bg-primary", "hover:bg-primary-hover"], "hover:bg-primary-hover"],
+    [["desktop:h-control-sm", "desktop:h-control-md", "h-control-lg"], "desktop:h-control-md h-control-lg"],
+    [["size-icon-sm", "size-icon-lg"], "size-icon-lg"],
+  ];
+  for (const [kit, cn] of [["react", cnWeb], ["react-native", cnPhone]] as const)
+    for (const [input, expected] of merges) {
+      const got = cn(...input);
+      if (got !== expected) err(`packages/${kit}/src/lib/utils.ts`, `cn(${input.map((x) => JSON.stringify(x)).join(", ")}) is "${got}", expected "${expected}"`);
+    }
+
+  // defineVariants.
+  {
+    const spec = {
+      slots: { root: "inline-flex rounded-control", icon: "size-icon-md" },
+      variants: {
+        variant: { primary: { root: "bg-primary text-primary-foreground" }, ghost: { root: "bg-transparent" } },
+        size: { sm: { root: "h-control-sm", icon: "size-icon-sm" }, md: { root: "h-control-md" } },
+        loading: { true: { root: "pointer-events-none" }, false: {} },
+      },
+      compoundVariants: [{ when: { variant: "ghost", size: ["sm", "md"] }, class: { root: "px-2" } }],
+      defaultVariants: { variant: "primary", size: "md" },
+    } as const satisfies Core.VariantSpec;
+    const button = Core.defineVariants(spec);
+    const cases: [Parameters<typeof button>[0], { root: string; icon: string }][] = [
+      [undefined, { root: "inline-flex rounded-control bg-primary text-primary-foreground h-control-md", icon: "size-icon-md" }],
+      [{ size: "sm" }, { root: "inline-flex rounded-control bg-primary text-primary-foreground h-control-sm", icon: "size-icon-md size-icon-sm" }],
+      [{ variant: "ghost", size: "sm", loading: true }, { root: "inline-flex rounded-control bg-transparent h-control-sm pointer-events-none px-2", icon: "size-icon-md size-icon-sm" }],
+      [{ variant: "ghost", size: undefined }, { root: "inline-flex rounded-control bg-transparent h-control-md px-2", icon: "size-icon-md" }],
+    ];
+    for (const [props, expected] of cases) {
+      const got = button(props);
+      if (JSON.stringify(got) !== JSON.stringify(expected)) err("packages/core/src/variants.ts", `${JSON.stringify(props)} gives ${JSON.stringify(got)}, expected ${JSON.stringify(expected)}`);
+    }
+    const merged = Core.defineVariants(spec, { merge: cnWeb })({ size: "sm" });
+    if (merged.icon !== "size-icon-sm") err("packages/core/src/variants.ts", `with merge, the sm icon is "${merged.icon}", not "size-icon-sm"`);
+    if (button.spec !== spec) err("packages/core/src/variants.ts", "the result does not carry its spec");
+    const refuses = (what: string, s: Core.VariantSpec, mention: string) => {
+      try {
+        Core.defineVariants(s);
+        err("packages/core/src/variants.ts", `${what} was accepted`);
+      } catch (e) {
+        if (!String(e instanceof Error ? e.message : e).includes(mention)) err("packages/core/src/variants.ts", `${what}: the error does not name ${mention}`);
+      }
+    };
+    refuses("a variant styling a slot that does not exist", { slots: { root: "" }, variants: { size: { sm: { label: "x" } } } }, "label");
+    refuses("a default naming a value that does not exist", { slots: { root: "" }, variants: { size: { sm: {} } }, defaultVariants: { size: "lg" } }, "lg");
+    refuses("a compound naming a variant that does not exist", { slots: { root: "" }, variants: { size: { sm: {} } }, compoundVariants: [{ when: { tone: "x" }, class: { root: "y" } }] }, "tone");
+    refuses("a spec with no slot", { slots: {} }, "slot");
+  }
+}
+
 /* ---------- run ---------- */
 
+if (!only.length || only.includes("tokens") || only.includes("semantic")) await checkSemantic();
 if (!only.length || only.includes("tokens")) checkTokenMap();
 if (!only.length || only.includes("tokens")) checkRegistry();
 if (!only.length || only.includes("tokens") || only.includes("primitives")) checkPrimitives();

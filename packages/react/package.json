@@ -64,8 +64,10 @@
   },
   "dependencies": {
     "@antfabric/ui-core": "workspace:^",
+    "clsx": "2.1.1",
     "radix-ui": "1.8.1",
-    "recharts": "3.10.1"
+    "recharts": "3.10.1",
+    "tailwind-merge": "3.7.0"
   },
   "peerDependencies": {
     "lucide-react": ">=1.8.0",

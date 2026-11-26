@@ -439,3 +439,6 @@ export function tokensJson(): string {
       .replace(/\{\s+("value": -?[\d.]+),\s+("unit": "\w+")\s+\}/g, "{ $1, $2 }") + "\n"
   );
 }
+
+// The 2.0 vocabulary's generated files (`pnpm tokens:build`): theme.css, semantic.json and the tailwind-merge extension.
+export { VARIANTS, semanticJsonText, themeCssText, twMergeConfig as twMergeConfigData, twMergeConfigText } from "./semantic-build";
