@@ -1,5 +1,9 @@
 # @antfabric/ui-react-native
 
+## 2.0.0 (unreleased)
+
+In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-primitives (phone), standard component, prop and token names, Tailwind v4 styling. See `MIGRATION-2.0.md` when it lands.
+
 ## 1.2.0
 
 ### Changed
