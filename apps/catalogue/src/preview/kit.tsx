@@ -398,6 +398,11 @@ export function nativeStyle(t: NativeTokens, style: SceneStyle = {}): ViewStyle 
     if (m[2] !== "solid") out.borderStyle = m[2];
   };
   for (const [key, raw] of Object.entries(style)) {
+    // `mobile: { … }` is the phone's own over the rest (a field's 8pt gap where the web's is 6px); the web skips it.
+    if (key === "mobile" && typeof raw === "object") {
+      Object.assign(out, nativeStyle(t, raw));
+      continue;
+    }
     if (typeof raw === "object") continue;
     const v = nativeValue(t, raw);
     switch (key) {

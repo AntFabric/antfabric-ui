@@ -39,7 +39,7 @@ import { Tag } from "../display/tag";
 import { EmptyState } from "../feedback/empty-state";
 import { Skeleton } from "../feedback/skeleton";
 import { Checkbox } from "../inputs/checkbox";
-import { Select } from "../inputs/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../inputs/select";
 import { Delta } from "./delta";
 import { Meter } from "./meter";
 import { Pagination } from "./pagination";
@@ -156,6 +156,8 @@ const useStyles = createStyles(() => ({
 }));
 
 const NONE: string[] = [];
+/** The sort bar's "As listed" row: its value is one no column key can be (a key is an identifier), as on the web. */
+const AS_LISTED = " as listed";
 
 export function Table({ columns, rows, rowKey = "key", sort, onSortChange, selectable = false, selected, onSelectedChange, pageSize = 0, total, currency, renderCell, renderActions, onRowPress, expanded, onExpandedChange, page, onPageChange, loading = false, empty, emptyLine = "", label, styles, strings, style, testID, ...rest }: TableProps) {
   const s = useStyles();
@@ -223,16 +225,24 @@ export function Table({ columns, rows, rowKey = "key", sort, onSortChange, selec
         <>
           <View testID={id("barSort")} style={[s.barSort, r.barSort.view]}>
             <Select
-              label=""
-              title={str("sortBy")}
-              placeholder={str("sortBy")}
-              value={order$?.column ?? ""}
-              items={[{ key: "", label: str("asListed") }, ...sortable.map((c) => ({ key: c.key, label: c.label }))]}
+              value={order$?.column ?? AS_LISTED}
               onValueChange={(key) => {
                 const c = columns.find((x) => x.key === key);
                 change(c ? { column: c.key, direction: firstDirection(c) } : null);
               }}
-            />
+            >
+              <SelectTrigger aria-label={str("sortBy")} title={str("sortBy")}>
+                <SelectValue placeholder={str("sortBy")}>{sortable.find((c) => c.key === order$?.column)?.label ?? str("asListed")}</SelectValue>
+              </SelectTrigger>
+              <SelectContent title={str("sortBy")}>
+                <SelectItem value={AS_LISTED}>{str("asListed")}</SelectItem>
+                {sortable.map((c) => (
+                  <SelectItem key={c.key} value={c.key}>
+                    {c.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </View>
           {order$ ? (
             <IconButton
