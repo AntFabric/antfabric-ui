@@ -8,10 +8,10 @@ import { buttonSpec } from "./actions/button";
 import { separatorSpec } from "./display/separator";
 import { labelSpec } from "./inputs/label";
 import { selectSheet, selectSpec } from "./inputs/select";
-import { alertDialogSpec } from "./overlays/alert-dialog";
-import { dialogSpec } from "./overlays/dialog";
+import { alertDialogSheet, alertDialogSpec } from "./overlays/alert-dialog";
+import { dialogSheet, dialogSpec } from "./overlays/dialog";
 
-export { alertDialogSpec, buttonSpec, dialogSpec, labelSpec, selectSheet, selectSpec, separatorSpec };
+export { alertDialogSheet, alertDialogSpec, buttonSpec, dialogSheet, dialogSpec, labelSpec, selectSheet, selectSpec, separatorSpec };
 
 export const variantSpecs = {
   button: buttonSpec,

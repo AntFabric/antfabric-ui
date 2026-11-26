@@ -1,4 +1,5 @@
 import type { VariantSpec } from "../../variants";
+import { dialogSheet } from "./dialog";
 
 /**
  * AlertDialog: a question about something already chosen (delete, log out, disconnect), which must be answered with one of its buttons. 1.2's
@@ -33,3 +34,6 @@ export const alertDialogSpec = {
     "alert-dialog-error-text": "block box-border m-0 min-w-0 wrap-anywhere flex-1 text-body-sm font-medium",
   },
 } as const satisfies VariantSpec;
+
+/** The phone's sheet for the AlertDialog: the Dialog's, part for part (`dialogSheet` says what each is). */
+export const alertDialogSheet = { ...dialogSheet } as const;

@@ -10,17 +10,21 @@
  *   answered (`dismissible={false}`). The footer draws the action first and Cancel under it, where the thumb rests, each full width.
  */
 import { Children, cloneElement, createContext, isValidElement, useContext, useEffect, useRef, type ReactElement, type ReactNode } from "react";
-import { AccessibilityInfo, KeyboardAvoidingView, Platform, Pressable, Text, View, findNodeHandle, type ViewStyle } from "react-native";
-import { recipes } from "@antfabric/ui-core";
-import { createStyles, PortalHostContext, useTheme } from "../theme";
+import { AccessibilityInfo, KeyboardAvoidingView, Platform, Pressable, Text, View, findNodeHandle, StyleSheet, type ViewStyle } from "react-native";
+import { alertDialogSheet, dialogSheet } from "@antfabric/ui-core";
+import { PortalHostContext, useTheme } from "../theme";
 import { Portal, useRootContext } from "../primitives/dialog";
 import { announce, useBackHandler } from "./a11y";
 import { Icon } from "./icon";
-import { Enter } from "./motion";
-import { slotProps } from "./part-classes";
-import { useRecipe } from "./recipe";
+import { withUniwind } from "uniwind";
+import { Enter as Entering } from "./motion";
+
+/** The entrance, with Uniwind reading its `className` (the scrim and the sheet are Animated views). */
+const Enter = withUniwind(Entering);
+import { PartClasses, slotProps } from "./part-classes";
 import { partId } from "./root-props";
 import { stretch } from "./layout";
+import { cn } from "./utils";
 import { IconButton } from "../components/actions/icon-button";
 
 export interface SheetWords {
@@ -62,27 +66,15 @@ function titleOf(children: ReactNode): string | undefined {
   return undefined;
 }
 
-/** The layout no token decides (1.2's Dialog); what the tokens decide is the recipe's. */
-const useStyles = createStyles((t) => ({
+/** The sheet's classes, by the component the parts belong to. */
+const sheetOf = (id: "dialog" | "alert-dialog") => (id === "dialog" ? dialogSheet : alertDialogSheet);
+
+/** What no class says: the picture's frame, a hosted sheet's screen and the keyboard stand-in's height. */
+const frame = StyleSheet.create({
   scrim: { alignSelf: "flex-start", width: 375, maxWidth: "100%", justifyContent: "flex-end", paddingTop: 160 }, /* structural: stage: a 375pt phone frame and room above the dialog */
   screen: { alignSelf: "stretch", width: "100%", flex: 1, paddingTop: 0 },
-  backdrop: { flex: 1 },
-  sheet: { paddingTop: t.space.md, paddingBottom: t.space.xl },
-  handle: { alignSelf: "center", marginBottom: t.space.lg },
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: t.space.sm, marginBottom: t.space.lg },
-  title: { flexShrink: 1 },
-  content: { gap: t.space.md },
-  error: { flexDirection: "row", alignItems: "flex-start", gap: t.space.xs, marginBottom: t.space.md, padding: t.space.sm },
-  errorText: { flex: 1 },
-  actions: { gap: t.space.sm },
-  keyboard: { height: 291, alignItems: "center", justifyContent: "center" }, /* structural: stage: the height of the iPhone keyboard the demo stands in for */
-}));
-
-/** An icon's size is its width and height; what else a part's style sets goes on the glyph. */
-const glyphBox = (view: ViewStyle) => {
-  const { width, height: _h, ...rest } = view;
-  return { size: width as number, rest: Object.keys(rest).length ? rest : undefined };
-};
+  keyboard: { height: 291 }, /* structural: stage: the height of the iPhone keyboard the demo stands in for */
+});
 
 export interface SheetContentOptions {
   role: "dialog" | "alertdialog";
@@ -104,16 +96,15 @@ export function SheetContent({ role, lift, dismissible, keyboard, accessibilityL
   const naming = useContext(SheetNamingContext);
   const hosted = useContext(PortalHostContext);
   const { open, onOpenChange, nativeID } = useRootContext();
-  const s = useStyles();
-  const r = useRecipe(recipes.dialog, {});
+  const c = sheetOf(id);
   const close = () => onOpenChange(false);
   // Android's back closes it, while it may be dismissed.
   useBackHandler(open && dismissible ? close : undefined);
   if (!open) return null;
   const Lift = lift ? KeyboardAvoidingView : View;
   const drawn = (
-    <Enter testID={partId(testID, id, "root")} {...slotProps(`${id}-overlay`)} motion="fade" style={[s.scrim, hosted && s.screen, r.root.view]}>
-      {hosted ? <Pressable testID={partId(testID, id, "backdrop")} accessible={false} style={s.backdrop} onPress={() => dismissible && close()} /> : null}
+    <Enter testID={partId(testID, id, "root")} {...slotProps(`${id}-overlay`)} motion="fade" className={c.root} style={[frame.scrim, hosted && frame.screen]}>
+      {hosted ? <Pressable testID={partId(testID, id, "backdrop")} accessible={false} className={c.backdrop} onPress={() => dismissible && close()} /> : null}
       <Lift {...(lift ? { behavior: Platform.OS === "ios" ? ("padding" as const) : undefined } : null)}>
         <Enter
           testID={partId(testID, id, "sheet")}
@@ -125,17 +116,17 @@ export function SheetContent({ role, lift, dismissible, keyboard, accessibilityL
           nativeID={naming.nativeID}
           accessibilityLabel={naming.accessibilityLabel ?? accessibilityLabel ?? titleOf(children)}
           onAccessibilityEscape={() => dismissible && close()}
-          {...(className ? { className } : null)}
-          style={[s.sheet, r.sheet.view, style]}
+          className={cn(c.sheet, className)}
+          style={style}
         >
-          <Pressable testID={partId(testID, id, "handle")} accessibilityRole="button" accessibilityLabel={words.dismiss} hitSlop={12} onPress={() => dismissible && close()} style={[s.handle, r.handle.view]} />
+          <Pressable testID={partId(testID, id, "handle")} accessibilityRole="button" accessibilityLabel={words.dismiss} hitSlop={12} onPress={() => dismissible && close()} className={c.handle} />
           <DismissContext.Provider value={dismissible}>{children}</DismissContext.Provider>
-          {keyboard ? null : <View testID={partId(testID, id, "home")} style={r.home.view} />}
+          {keyboard ? null : <View testID={partId(testID, id, "home")} className={c.home} />}
         </Enter>
       </Lift>
       {keyboard ? (
-        <View testID={partId(testID, id, "keyboard")} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[s.keyboard, r.keyboard.view]}>
-          <Text testID={partId(testID, id, "keyboardLabel")} style={[r.keyboardLabel.view, r.keyboardLabel.text]}>{words.keyboard}</Text>
+        <View testID={partId(testID, id, "keyboard")} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" className={c.keyboard} style={frame.keyboard}>
+          <Text testID={partId(testID, id, "keyboardLabel")} className={c.keyboardLabel}>{words.keyboard}</Text>
         </View>
       ) : null}
     </Enter>
@@ -145,11 +136,11 @@ export function SheetContent({ role, lift, dismissible, keyboard, accessibilityL
 
 /** The header: the title, and the close button at its end (the phone's sheet always has one). */
 export function SheetHeader({ children, testID }: { children?: ReactNode; testID?: string }) {
-  const s = useStyles();
+  const id = useContext(SheetIdContext);
   const words = useContext(SheetWordsContext);
   const { onOpenChange } = useRootContext();
   return (
-    <View {...slotProps(`${useContext(SheetIdContext)}-header`)} testID={testID} style={s.header}>
+    <View {...slotProps(`${id}-header`)} testID={testID} className={sheetOf(id).header}>
       <InHeaderContext.Provider value>{children}</InHeaderContext.Provider>
       <IconButton icon="x" label={words.close} onPress={() => onOpenChange(false)} />
     </View>
@@ -159,15 +150,14 @@ export function SheetHeader({ children, testID }: { children?: ReactNode; testID
 /** The title: two lines, then truncated; a screen reader starts here when the sheet opens. */
 export function SheetTitle({ children, testID }: { children?: ReactNode; testID?: string }) {
   const id = useContext(SheetIdContext);
-  const s = useStyles();
-  const r = useRecipe(recipes.dialog, {});
+  const { t } = useTheme();
   const heading = useRef<Text>(null);
   useEffect(() => {
     const node = Platform.OS === "web" || !heading.current ? null : findNodeHandle(heading.current);
     if (node) AccessibilityInfo.setAccessibilityFocus(node);
   }, []);
   return (
-    <Text ref={heading} testID={partId(testID, id, "title")} {...slotProps(`${id}-title`)} accessibilityRole="header" numberOfLines={2} style={[s.title, r.title.view, r.title.text]}>
+    <Text ref={heading} testID={partId(testID, id, "title")} {...slotProps(`${id}-title`)} accessibilityRole="header" numberOfLines={2} className={sheetOf(id).title} style={{ letterSpacing: t.font.size.lead * parseFloat(t.font.letterSpacing.tight) }}>
       {children}
     </Text>
   );
@@ -177,10 +167,9 @@ export function SheetTitle({ children, testID }: { children?: ReactNode; testID?
 export function SheetDescription({ children, testID }: { children?: ReactNode; testID?: string }) {
   const id = useContext(SheetIdContext);
   const inHeader = useContext(InHeaderContext);
-  const r = useRecipe(recipes.dialog, {});
   if (inHeader) return null;
   return (
-    <Text testID={partId(testID, id, "body")} {...slotProps(`${id}-description`)} style={[r.body.view, r.body.text]}>
+    <Text testID={partId(testID, id, "body")} {...slotProps(`${id}-description`)} className={sheetOf(id).body}>
       {children}
     </Text>
   );
@@ -189,7 +178,6 @@ export function SheetDescription({ children, testID }: { children?: ReactNode; t
 /** Between the title and the buttons: the description as it is, then the rest (fields) in one column. */
 export function SheetBody({ children, testID }: { children?: ReactNode; testID?: string }) {
   const id = useContext(SheetIdContext);
-  const s = useStyles();
   const list = Children.toArray(children);
   const said = list.filter((c) => isPart(c, IS_DESCRIPTION));
   const rest = list.filter((c) => !isPart(c, IS_DESCRIPTION));
@@ -197,7 +185,7 @@ export function SheetBody({ children, testID }: { children?: ReactNode; testID?:
     <>
       {said}
       {rest.length ? (
-        <View testID={testID} {...slotProps(`${id}-body`)} style={s.content}>
+        <View testID={testID} {...slotProps(`${id}-body`)} className={sheetOf(id).content}>
           {rest}
         </View>
       ) : null}
@@ -208,18 +196,18 @@ export function SheetBody({ children, testID }: { children?: ReactNode; testID?:
 /** Why the last attempt failed: said when it appears or changes (iOS has no live regions). */
 export function SheetError({ children, testID }: { children?: ReactNode; testID?: string }) {
   const id = useContext(SheetIdContext);
-  const s = useStyles();
-  const r = useRecipe(recipes.dialog, {});
-  const errorIcon = glyphBox(r.errorIcon.view);
+  const c = sheetOf(id);
   const { t } = useTheme();
   const words = typeof children === "string" ? children : "";
   useEffect(() => {
     if (words) announce(words);
   }, [words]);
   return (
-    <View testID={partId(testID, id, "error")} {...slotProps(`${id}-error`)} style={[s.error, r.error.view]}>
-      <Icon testID={partId(testID, id, "errorIcon")} name="circle-alert" size={errorIcon.size} color={r.errorIcon.text.color ?? r.error.text.color} style={{ ...errorIcon.rest, marginTop: t.space["3xs"] }} />
-      <Text testID={partId(testID, id, "errorText")} style={[s.errorText, r.errorText.view, r.errorText.text]}>
+    <View testID={partId(testID, id, "error")} {...slotProps(`${id}-error`)} className={c.error}>
+      <PartClasses.Provider value={{ icon: { slot: `${id}-error-icon`, className: c.errorIcon, colorClassName: c.errorIconInk, testID: partId(testID, id, "errorIcon"), style: { marginTop: t.space["3xs"] } } }}>
+        <Icon name="circle-alert" />
+      </PartClasses.Provider>
+      <Text testID={partId(testID, id, "errorText")} className={c.errorText}>
         {children}
       </Text>
     </View>
@@ -229,10 +217,9 @@ export function SheetError({ children, testID }: { children?: ReactNode; testID?
 /** The buttons: the action first and Cancel under it (the order the app writes them is the web's), each full width. */
 export function SheetFooter({ children, testID }: { children?: ReactNode; testID?: string }) {
   const id = useContext(SheetIdContext);
-  const s = useStyles();
   const list = Children.toArray(children).reverse();
   return (
-    <View testID={testID} {...slotProps(`${id}-footer`)} style={s.actions}>
+    <View testID={testID} {...slotProps(`${id}-footer`)} className={sheetOf(id).actions}>
       {list.map((c) => (isValidElement<{ style?: unknown }>(c) ? cloneElement(c, { style: c.props.style ?? stretch }) : c))}
     </View>
   );
