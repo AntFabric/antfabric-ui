@@ -303,7 +303,7 @@ export function QuestionPanel({
         <Text testID="question-panel.status" style={[s.grow, r.status.view, r.status.text]}>
           {offline ? str("offline") : agentName ? str("pausedNamed", { name: agentName }) : str("paused")}
         </Text>
-        <Button label={busy ? str("sending") : str("submit")} variant="primary" size="md" loading={busy} disabled={!canSubmit && !busy} onPress={submit} />
+        <Button variant="primary" size="md" loading={busy} disabled={!canSubmit && !busy} onPress={submit}>{busy ? str("sending") : str("submit")}</Button>
       </View>
     </View>
   );

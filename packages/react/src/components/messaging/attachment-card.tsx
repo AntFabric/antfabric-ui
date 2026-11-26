@@ -201,7 +201,7 @@ function FileCard(p: Card) {
       </button>
       {p.status === "ready" && <IconButton icon="download" label={s("download", { name: p.name })} size="sm" shape="square" onPress={p.download} style={{ flexShrink: 0 }} />}
       {(p.status === "uploading" || p.status === "paused") && <IconButton icon="x" label={s("cancelUpload", { name: p.name })} size="sm" onPress={p.cancel} style={{ flexShrink: 0 }} />}
-      {p.status === "failed" && <Button label={s("retry")} variant="secondary" size="sm" iconLeading="rotate-ccw" loading={p.retrying} onPress={p.retry} style={{ flexShrink: 0 }} />}
+      {p.status === "failed" && <Button variant="secondary" size="sm" loading={p.retrying} onClick={p.retry} style={{ flexShrink: 0 }}><Icon name="rotate-ccw" />{s("retry")}</Button>}
     </div>
   );
 }
@@ -240,7 +240,7 @@ function ImageCard(p: Card & { onBroken: () => void }) {
           <span data-af-part="failedTitle" style={css(text, truncate(2), r.failedTitle)}>
             {s.parts("failedUpload", { name: p.name })}
           </span>
-          <Button label={s("retry")} variant="secondary" size="sm" iconLeading="rotate-ccw" loading={p.retrying} onPress={p.retry} />
+          <Button variant="secondary" size="sm" loading={p.retrying} onClick={p.retry}><Icon name="rotate-ccw" />{s("retry")}</Button>
         </div>
       )}
     </div>

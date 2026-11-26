@@ -8,3 +8,4 @@ export * from "./text-area";
 export * from "./search-field";
 export * from "./select";
 export * from "./form-field";
+export * from "./label";

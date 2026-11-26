@@ -1,7 +1,7 @@
 /**
  * Proves the three packages work as consumers get them: builds, `pnpm pack`s the tarballs, installs them into
  * a throwaway project outside the repository, then
- *   (a) server-renders `<AntFabricRoot><Button/></AntFabricRoot>` from `@antfabric/ui-react`,
+ *   (a) server-renders `<AntFabricRoot><Button>Send</Button></AntFabricRoot>` from `@antfabric/ui-react`,
  *   (b) loads `@antfabric/ui-core`, `@antfabric/ui-core/dtcg`, `@antfabric/ui-core/chart`, `@antfabric/ui-core/tokens.json` and the fonts `fonts.css` names,
  *   (c) type-checks a small consumer file against each package's published `.d.ts`, under `moduleResolution` bundler and nodenext; checks
  *       that every file of the kits starts with `"use client"` and none of core's does, that every `.js` has its source map, and which of
@@ -120,10 +120,11 @@ import shipped from "@antfabric/ui-core/tokens.json" with { type: "json" };
 import { fmt, niceScale, lttb } from "@antfabric/ui-core/chart";
 import { antfabric, antfabricStrings } from "@antfabric/ui-core/antfabric";
 
-const html = renderToStaticMarkup(createElement(AntFabricRoot, { platform: "web", scheme: "light" }, createElement(Button, { label: "Send" })));
+const html = renderToStaticMarkup(createElement(AntFabricRoot, { platform: "web", scheme: "light" }, createElement(Button, null, "Send")));
 if (!html.includes("<button")) throw new Error("no <button> in: " + html.slice(0, 400));
 if (!html.includes("Send")) throw new Error("no label in: " + html.slice(0, 400));
-if (!html.includes("data-af-part=")) throw new Error("no data-af-part in: " + html.slice(0, 400));
+// A 2.0 part names itself with data-slot (and is drawn with the kit's classes).
+if (!html.includes('data-slot="button"') || !/class="[^"]*bg-primary/.test(html)) throw new Error("no data-slot or class in: " + html.slice(0, 400));
 if (!html.includes('data-af-platform="web"') || !html.includes("--af-")) throw new Error("no root attributes or token variables in: " + html.slice(0, 400));
 // The kit's sheet is named with the published version, so a host and a plugin on two versions do not share the first one's.
 const kitVersion = JSON.parse(readFileSync("node_modules/@antfabric/ui-react/package.json", "utf8")).version;
@@ -188,7 +189,7 @@ if (chat.Message) {
   chatNote = "chat: Message draws an article";
 }
 
-const parts = [...html.matchAll(/data-af-part="([^"]+)"/g)].map((m) => m[1]);
+const parts = [...html.matchAll(/data-slot="([^"]+)"/g)].map((m) => m[1]);
 console.log(JSON.stringify({ htmlBytes: html.length, parts, tokenGroups: Object.keys(doc).length, shippedBytes: JSON.stringify(shipped).length, shell: shellNote, chat: chatNote }));
 `,
 );
@@ -209,9 +210,9 @@ import { tokensDtcg } from "@antfabric/ui-core/dtcg";
 import { fmt, niceScale, type FormatSpec, type Scale } from "@antfabric/ui-core/chart";
 import tokens from "@antfabric/ui-core/tokens.json" with { type: "json" };
 
-const props: ButtonProps = { label: "Send", variant: "primary", onPress: () => {} };
+const props: ButtonProps = { children: "Send", variant: "primary", onClick: () => {} };
 // @ts-expect-error variant is a closed union
-const bad: ButtonProps = { label: "Send", variant: "nope" };
+const bad: ButtonProps = { children: "Send", variant: "nope" };
 const scheme: Scheme = "dark";
 const acme = defineTheme({ name: "Acme", extends: themes.neutral, brand: { primary: "#4f46e5" } });
 export const element = (
@@ -284,9 +285,9 @@ import * as Chat from "@antfabric/ui-react-native/chat";
 import { resolveTokens } from "@antfabric/ui-core";
 import { antfabric, antfabricStrings } from "@antfabric/ui-core/antfabric";
 
-const props: ButtonProps = { label: "Send", variant: "primary", onPress: () => {} };
+const props: ButtonProps = { children: "Send", variant: "primary", onPress: () => {} };
 // @ts-expect-error variant is a closed union
-const bad: ButtonProps = { label: "Send", variant: "nope" };
+const bad: ButtonProps = { children: "Send", variant: "nope" };
 export const screen = (
   <ThemeProvider scheme="dark">
     <View>

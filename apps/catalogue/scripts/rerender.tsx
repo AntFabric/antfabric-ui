@@ -7,6 +7,7 @@
  * and must fold to one markup (the ids they number are renamed by `foldIds`, which the render snapshot uses too).
  */
 
+import { appendFileSync } from "node:fs";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 
 GlobalRegistrator.register({ url: "http://localhost/" });
@@ -37,6 +38,22 @@ const { canonical, normalise, roundCoords } = await import("./snapshot-hash");
 // The cascade engine over the kit's entry, as check.tsx has it: mounted markup with classes the sheet knows is read back as declarations, and
 // the focus check reads a class-styled control's ring from it. Every 1.2 component takes its fast path.
 const { engineFor, kitEntry, fixtureEntry, ALLOWED_CLASS } = await import("./css-cascade");
+/**
+ * Class declarations through happy-dom's style object, as a mounted 1.2 inline style went through it (React sets each property on the element's
+ * `style`): what the DOM does not support is dropped and the rest is written its way, so a mounted class-styled part hashes like the 1.2 one.
+ */
+function throughDomStyle(decls: string[]): string[] {
+  const el = document.createElement("div");
+  for (const d of decls) {
+    const i = d.indexOf(":");
+    const k = d.slice(0, i).trim();
+    const v = d.slice(i + 1).trim();
+    // React's own way: a custom property through setProperty, any other by its camelCase name (which the DOM ignores when it has no such property).
+    if (k.startsWith("--")) el.style.setProperty(k, v);
+    else (el.style as unknown as Record<string, string>)[k.replace(/^-(webkit|moz|ms)-/, (_, p: string) => `${p[0]!.toUpperCase()}${p.slice(1)}-`).replace(/-([a-z])/g, (_, c: string) => c.toUpperCase())] = v;
+  }
+  return el.style.cssText.split(";").map((d) => d.trim()).filter(Boolean);
+}
 const kitEngine = await engineFor(kitEntry());
 // What Tab reaches, as the kit's focus trap reads it: the modal check below holds the trap to its own rule.
 const { focusables } = await import("../../../packages/react/src/lib/focus");
@@ -212,7 +229,9 @@ for (const doc of components) {
         const key = `${doc.id}/${p}@mounted${suffix}`;
         const entry = mountedHashes.get(key) ?? { hash: createHash("sha256"), renders: 0 };
         mountedHashes.set(key, entry);
-        entry.hash.update(`${normalise(roundCoords(foldUseIds(kitEngine.apply(html, { reducedMotion: true, theme }))), p, "light", { os: os.os, theme })}\n\u0000\n`);
+        const hashedNow = normalise(roundCoords(foldUseIds(kitEngine.apply(html, { reducedMotion: true, theme, spell12: true, roundTrip: throughDomStyle }))), p, "light", { os: os.os, theme });
+        if (process.env.AF_DUMP && key === process.env.AF_DUMP) appendFileSync(process.env.AF_DUMP_FILE!, `${hashedNow}\n`);
+        entry.hash.update(`${hashedNow}\n\u0000\n`);
         entry.renders++;
       };
       const thing = (props?: Record<string, unknown>) => createElement(Thing, { id: doc.id, platform, props });
@@ -802,7 +821,7 @@ const HANDOFF_CASES: HandoffCase[] = [
 }
 
 // `styles` on the web: a longhand the recipe also writes as a shorthand (`styles.root.backgroundColor` beside the recipe's `background`) must stay
-// through every state, and updating the recipe's value must not warn of the two fighting. Button is mounted with it and driven like a pointer would.
+// through every state, and updating the recipe's value must not warn of the two fighting. IconButton (a 1.2 pressable: Button is class-styled since 2.0) is mounted with it and driven like a pointer would.
 {
   const ReactKit = await import("@antfabric/ui-react");
   const cases: [string, Record<string, unknown>, (el: HTMLElement) => string | undefined][] = [
@@ -817,8 +836,8 @@ const HANDOFF_CASES: HandoffCase[] = [
       const root = createRoot(host);
       logged.length = 0;
       steps++;
-      const at = `styles.root.${name} on Button (web${theme === antfabric ? "" : `, ${theme.name}`})`;
-      await act(async () => root.render(createElement(Stage, { platform: "web", os: "browser", scheme: "light", theme, children: createElement(ReactKit.Button, { label: "Save", styles }) })));
+      const at = `styles.root.${name} on IconButton (web${theme === antfabric ? "" : `, ${theme.name}`})`;
+      await act(async () => root.render(createElement(Stage, { platform: "web", os: "browser", scheme: "light", theme, children: createElement(ReactKit.IconButton, { icon: "x", label: "Save", styles }) })));
       const el = host.querySelector("button")!;
       const fire = (type: string) => el.dispatchEvent(new PointerEvent(type, { bubbles: true, button: 0, pointerId: 1, pointerType: "mouse" }));
       const problems: string[] = [];

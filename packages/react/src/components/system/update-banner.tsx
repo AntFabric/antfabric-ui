@@ -275,7 +275,7 @@ export function UpdateBanner({
             <span data-af-part="bannerText" style={css(text, { flex: 1 }, r.bannerText)}>
               {current === "failed" ? s("reloadFailed") : s("reloadAvailable")}
             </span>
-            <Button label={s("reload")} size="sm" variant="secondary" iconLeading="rotate-cw" onPress={() => onRestart?.()} />
+            <Button size="sm" variant="secondary" onClick={() => onRestart?.()}><Icon name="rotate-cw" />{s("reload")}</Button>
           </div>
         )}
       </div>

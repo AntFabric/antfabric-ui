@@ -10,6 +10,7 @@ import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
 import { fontScale } from "../../lib/type";
 import { Button } from "../actions/button";
+import { stretch } from "../../lib/layout";
 
 export type PermissionPromptPermission = "default" | "granted" | "denied" | "unsupported";
 export type PermissionPromptPresentation = "card" | "sheet";
@@ -116,17 +117,18 @@ export function PermissionPrompt({ permission = "default", presentation = "card"
         <View style={s.actions}>
           {state === "default" ? (
             <Button
-              label={str("turnOn")}
-              iconLeading="bell"
-              full
               loading={pending}
               onPress={() => run(onAllow)}
-            />
+              style={stretch}
+            >
+              <Icon name="bell" />
+              {str("turnOn")}
+            </Button>
           ) : null}
-          {state === "default" && ios ? <Button label={str("quiet")} variant="ghost" full onPress={() => onQuiet?.()} /> : null}
-          {state === "default" ? <Button label={str("notNow")} variant="ghost" full onPress={() => onLater?.()} /> : null}
-          {state === "granted" ? <Button label={str("test")} variant="secondary" full onPress={() => onTest?.()} /> : null}
-          {state === "denied" ? <Button label={str("openSettings")} iconTrailing="external-link" full onPress={() => onOpenSettings?.()} /> : null}
+          {state === "default" && ios ? <Button variant="ghost" onPress={() => onQuiet?.()} style={stretch}>{str("quiet")}</Button> : null}
+          {state === "default" ? <Button variant="ghost" onPress={() => onLater?.()} style={stretch}>{str("notNow")}</Button> : null}
+          {state === "granted" ? <Button variant="secondary" onPress={() => onTest?.()} style={stretch}>{str("test")}</Button> : null}
+          {state === "denied" ? <Button onPress={() => onOpenSettings?.()} style={stretch}>{str("openSettings")}<Icon name="external-link" /></Button> : null}
         </View>
       ) : null}
       {state === "default" ? (

@@ -61,6 +61,7 @@ export const tokenSource = {
       tray: "{primitives.raw.22}",
       pill: "{primitives.radius.pill}",
       circle: "{primitives.radius.circle}",
+      action: ref.number("radius.pill"),
     },
     border: {
       width: {
@@ -165,11 +166,13 @@ export const tokenSource = {
         semibold: "{primitives.fontWeight.semibold}",
         bold: "{primitives.fontWeight.bold}",
         black: "{primitives.fontWeight.black}",
+        action: ref.number("font.weight.semibold"),
       },
       letterSpacing: {
         tight: "{primitives.letterSpacing.tight}",
         normal: "{primitives.letterSpacing.normal}",
         caps: "{primitives.letterSpacing.caps}",
+        wide: "0.02em",
       },
     },
     motion: {
@@ -198,6 +201,7 @@ export const tokenSource = {
       disabled: 0.45,
       muted: 0.6,
       secondary: 0.7,
+      hint: ref.number("opacity.secondary"),
     },
     effect: {
       glass: {
@@ -583,6 +587,7 @@ export const tokenSource = {
           unread: "{primitives.color.coral-alpha.3}",
           inverse: "{primitives.color.neutral.950}",
           inverseHover: "rgba(255,255,255,.16)",
+          inverseBrandHover: ref.text("color.background.brand.default"),
           inverseWash: "rgba(255,255,255,.12)",
           app: "#ffffff",
           overlay: "rgba(255,255,255,.86)",
@@ -790,6 +795,7 @@ export const tokenSource = {
           unread: "{primitives.color.coral-alpha.5}",
           inverse: "{primitives.color.charcoal.50}",
           inverseHover: "{primitives.color.charcoal-950-alpha.16}",
+          inverseBrandHover: ref.text("color.background.brand.default"),
           inverseWash: "{primitives.color.charcoal-950-alpha.12}",
           app: "#161618",
           overlay: "rgba(34,33,36,.88)",
@@ -998,6 +1004,9 @@ export const tokenSource = {
           lg: "{primitives.raw.36}",
           icon: 32,
           iconSm: 24,
+          actionSm: ref.number("size.control.xs"),
+          actionMd: ref.number("size.control.md"),
+          actionLg: ref.number("size.control.xl"),
         },
         target: {
           min: 24,
@@ -1172,6 +1181,9 @@ export const tokenSource = {
           lg: "{primitives.raw.36}",
           icon: "{primitives.raw.28}",
           iconSm: "{primitives.raw.24}",
+          actionSm: ref.number("size.control.xs"),
+          actionMd: ref.number("size.control.md"),
+          actionLg: ref.number("size.control.xl"),
         },
         target: {
           min: 24,
@@ -1346,6 +1358,9 @@ export const tokenSource = {
           lg: "{primitives.raw.40}",
           icon: "{primitives.raw.40}",
           iconSm: "{primitives.raw.32}",
+          actionSm: ref.number("size.control.xs"),
+          actionMd: ref.number("size.control.md"),
+          actionLg: ref.number("size.control.xl"),
         },
         target: {
           min: "{primitives.raw.44}",

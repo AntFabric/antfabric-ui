@@ -141,7 +141,7 @@
 import { reducedMotion, setReducedMotion } from "./reduced-motion";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { createElement, type ReactNode } from "react";
@@ -160,7 +160,7 @@ import * as ReactShell from "@antfabric/ui-react/shell";
 import * as NativeShell from "@antfabric/ui-react-native/shell";
 import * as ReactChat from "@antfabric/ui-react/chat";
 import * as NativeChat from "@antfabric/ui-react-native/chat";
-import { components, registry, screens, shownValue, type ComponentDocs, type PropDoc, type Scene } from "@antfabric/ui-docs";
+import { components, ownProps, registry, screens, shownValue, type ComponentDocs, type PropDoc, type Scene } from "@antfabric/ui-docs";
 import { DefaultsProvider, SceneNode, Stage, Thing, kitComponent, resolveProps } from "../src/preview/kit";
 import { pressTarget } from "../src/preview/press";
 import { casesFor, defaultsFor, matrixCases, usedIds, withDefaults } from "../src/lib/library";
@@ -1473,10 +1473,10 @@ function checkDocs(doc: ComponentDocs, fail: (at: string, msg: string) => void =
  */
 function checkDocsMechanics() {
   const at = "docs mechanics";
-  const real = registry.button!;
+  const real = registry["icon-button"]!; // a v1 component (Button is docs v2 since 2.0)
   const label = real.props.label!;
   const variant = real.props.variant!;
-  if (variant.type !== "enum" || !variant.options?.length) return err(at, "the fixture expects Button's `variant` to be an enum with options");
+  if (variant.type !== "enum" || !variant.options?.length) return err(at, "the fixture expects IconButton's `variant` to be an enum with options");
   // The real label is a `sample` (a required prop has no `default`); the fixture gives it a generic default beneath it: what a chrome prop's AntFabric value does in W7–W9.
   const sampled: ComponentDocs = {
     ...real,
@@ -1494,7 +1494,7 @@ function checkDocsMechanics() {
   same("withDefaults takes the sample over the default", withDefaults(sampled), withDefaults({ ...real, matrix: [{ prop: "variant" }] }));
   same("withDefaults: a later prop wins over the sample", withDefaults(sampled, { label: "Save" }).label, "Save");
   same("withDefaults leaves events out", Object.keys(withDefaults(sampled)).filter((k) => sampled.props[k]?.type === "event"), []);
-  same("defaultsFor is withDefaults on the platform", defaultsFor(["button"], "web").button, Object.fromEntries(Object.entries(withDefaults(real)).filter(([k]) => !real.props[k]?.platforms || real.props[k]!.platforms!.includes("web"))));
+  same("defaultsFor is withDefaults on the platform", defaultsFor(["icon-button"], "web")["icon-button"], Object.fromEntries(Object.entries(withDefaults(real)).filter(([k]) => !real.props[k]?.platforms || real.props[k]!.platforms!.includes("web"))));
 
   // A plain row is one case per value, captioned with it; a cases row is its cases, as written.
   const plain = casesFor(sampled, "web").matrix[0]!;
@@ -1506,10 +1506,10 @@ function checkDocsMechanics() {
 
   // Drawn as checkRenders draws them (the same Stage, theme and defaults), the three docs give one markup, render for render.
   const drawAll = (doc: ComponentDocs) => {
-    const defaults = { button: withDefaults(doc) };
+    const defaults = { "icon-button": withDefaults(doc) };
     const out: string[] = [];
     const one = (props?: Record<string, unknown>) =>
-      out.push(renderToString(createElement(DefaultsProvider, { value: defaults }, createElement(Stage, { platform: "web", os: "browser", scheme: "light", theme: antfabric, children: createElement(Thing, { id: "button", platform: "web", props }) }))));
+      out.push(renderToString(createElement(DefaultsProvider, { value: defaults }, createElement(Stage, { platform: "web", os: "browser", scheme: "light", theme: antfabric, children: createElement(Thing, { id: "icon-button", platform: "web", props }) }))));
     one();
     for (const m of casesFor(doc, "web").matrix) for (const c of m.cases) one(c.props);
     return out;
@@ -1532,7 +1532,7 @@ function checkDocsMechanics() {
   same("the docs check on the sample fixture", said(sampled), []);
   same("the docs check on the cases fixture", said(bundled), []);
   const wrong = (what: string, doc: ComponentDocs, want: string) => !said(doc).includes(want) && err(at, `the docs check does not say "${want}" for ${what} (it says ${JSON.stringify(said(doc))})`);
-  wrong("an undeclared prop in a case", { ...bundled, matrix: [{ prop: "look", cases: [{ name: "x", props: { tone: "brand" } }] }] }, `matrix "look" case "x" passes undeclared prop "tone"`);
+  wrong("an undeclared prop in a case", { ...bundled, matrix: [{ prop: "look", cases: [{ name: "x", props: { flavour: "brand" } }] }] }, `matrix "look" case "x" passes undeclared prop "flavour"`);
   wrong("values beside cases", { ...bundled, matrix: [{ prop: "look", values: ["a"], cases: [{ name: "x", props: {} }] }] }, `matrix "look": give values or cases, not both`);
   wrong("two cases with one name", { ...bundled, matrix: [{ prop: "look", cases: [{ name: "x", props: {} }, { name: "x", props: {} }] }] }, `matrix "look": two cases are named "x"`);
   wrong("an empty cases row", { ...bundled, matrix: [{ prop: "look", cases: [] }] }, `matrix "look": cases is empty`);
@@ -1618,7 +1618,7 @@ function checkCode(doc: ComponentDocs, platform: Platform) {
         err(at, `no exported ${type}Props interface for part "${name}"`);
         continue;
       }
-      for (const k of Object.keys(part.props)) if (!has.includes(k)) err(at, `documented prop "${k}" of part "${name}" is not in ${type}Props`);
+      for (const [k, d] of Object.entries(part.props)) if ((!d.platforms || d.platforms.some((p) => kitPlatforms.includes(p))) && !has.includes(k)) err(at, `documented prop "${k}" of part "${name}" is not in ${type}Props`);
     }
     return;
   }
@@ -1677,7 +1677,7 @@ function conventionViolations(doc: ComponentDocs): string[] {
   }
   if (declared.has("onChange")) out.add("no-onChange: onChange");
   if (declared.has("collapsed")) out.add("no-collapsed: collapsed");
-  for (const [name, d] of Object.entries(doc.props)) {
+  for (const [name, d] of Object.entries(ownProps(doc))) {
     if (d.required && d.default !== undefined) out.add(`required-no-default: ${name}`);
     if (d.changes !== undefined && name !== `on${upperFirst(d.changes)}Change`) out.add(`change-event-name: ${name} should be on${upperFirst(d.changes)}Change`);
   }
@@ -1725,13 +1725,15 @@ interface Generic {
   liveTodo?: string[];
 }
 const readGeneric = () => JSON.parse(readFileSync(GENERIC_FILE, "utf8")) as Generic;
+/** A 2.0 component (its spec is in core's `variantSpecs`): styled by classes, so `styles` and the recipe's probes are not its contract (`className` is). */
+const isSpecced = (id: string) => id in (((Core as Record<string, unknown>).variantSpecs ?? {}) as Record<string, unknown>);
 function checkStyles() {
   const at = GENERIC_AT;
   const todo = readGeneric().stylesTodo ?? [];
   if (todo.some((id, i) => i > 0 && todo[i - 1]! >= id)) err(at, "stylesTodo is not sorted, one id each");
   const ids = recipes as Record<string, Recipe>;
   for (const id of todo) if (!ids[id]) err(at, `stylesTodo: "${id}" has no recipe`);
-  for (const id of Object.keys(ids).sort()) {
+  for (const id of Object.keys(ids).sort().filter((x) => !isSpecced(x))) {
     const kits = (["react", "react-native"] as const).flatMap((kit) => {
       const file = sourceFile(kit, id);
       return file ? [{ kit, has: propsOf(readFileSync(file, "utf8"), pascal(id))?.includes("styles") ?? false }] : [];
@@ -1743,7 +1745,8 @@ function checkStyles() {
   }
 }
 
-// `styles` over Button's root changes what it names in both kits and nothing else: the root's other declarations and the rest of the markup are the same.
+// `styles` over a 1.2 component's root changes what it names in both kits and nothing else: the root's other declarations and the rest of the markup are the
+// same. Drawn on IconButton (Button, its first subject, is class-styled since 2.0 and takes `className` instead).
 // Three cases: the key the recipe writes (`borderRadius`), a longhand of a shorthand the recipe writes (`borderTopLeftRadius` beside its `borderRadius`, and
 // `backgroundColor` beside its `background`: the other three corners and the rest of the background stay the recipe's), and every other part's whole style
 // (`styles.icon.opacity` reaches the icon, `styles.spinner.opacity` the spinner).
@@ -1759,8 +1762,8 @@ function checkStylesProof() {
     { name: "borderTopLeftRadius", styles: { root: { borderTopLeftRadius: 2 } }, sets: { "border-top-left-radius": "2px" } },
     { name: "backgroundColor", styles: { root: { backgroundColor: "red" } }, sets: { "background-color": ["red", "rgba(255,0,0,1.00)"] }, moves: ["background"] },
   ];
-  for (const [platform, os, mark, Button] of [["web", "browser", 'data-af-part="root"', ReactKit.Button], ["mobile", "ios", 'data-testid="button.root"', NativeKit.Button]] as const) {
-    const of = (styles?: object, props?: object) => draw(`${at} ${platform}`, createElement(Stage, { platform, os, scheme: "light", theme: antfabric, children: createElement(Button as never, { label: "Save", ...props, ...(styles ? { styles } : {}) }) }));
+  for (const [platform, os, mark, Button] of [["web", "browser", 'data-af-part="root"', ReactKit.IconButton], ["mobile", "ios", 'data-testid="icon-button.root"', NativeKit.IconButton]] as const) {
+    const of = (styles?: object, props?: object) => draw(`${at} ${platform}`, createElement(Stage, { platform, os, scheme: "light", theme: antfabric, children: createElement(Button as never, { icon: "x", label: "Save", ...props, ...(styles ? { styles } : {}) }) }));
     const plain = of();
     if (plain === null) continue;
     // `canonical` is what the snapshot hashes: classes and inline declarations as one computed style, shorthands expanded.
@@ -1794,9 +1797,9 @@ function checkStylesProof() {
       if ([...da].map((e) => e.join(":")).join(";") !== [...db].map((e) => e.join(":")).join(";")) err(`${at} ${platform}`, `styles.root.${c.name} moved another declaration of the root`);
       if (a.replace(ra, "") !== b.replace(rb, "")) err(`${at} ${platform}`, `styles on the root (${c.name}) changed something outside the root`);
     }
-    // The other parts: an icon and the spinner take their whole style, so a key nobody reads for the size still reaches them.
-    for (const [part, props] of [["icon", { iconLeading: "plus" }], ["spinner", { loading: true }]] as const) {
-      const mark2 = platform === "web" ? `data-af-part="${part}"` : `data-testid="button.${part}"`;
+    // The other parts: the icon takes its whole style, so a key nobody reads for the size still reaches it.
+    for (const [part, props] of [["icon", {}]] as const) {
+      const mark2 = platform === "web" ? `data-af-part="${part}"` : `data-testid="icon-button.${part}"`;
       const base = of(undefined, props);
       const styled = of({ [part]: { opacity: 0.5 } }, props);
       if (base === null || styled === null) continue;
@@ -2034,7 +2037,7 @@ function checkStylesProbe() {
     const byLabel = failed.get(id) ?? failed.set(id, new Map()).get(id)!;
     (byLabel.get(label) ?? byLabel.set(label, new Set()).get(label)!).add(why);
   };
-  const ids = Object.keys(recipes as Record<string, Recipe>).sort();
+  const ids = Object.keys(recipes as Record<string, Recipe>).sort().filter((x) => !isSpecced(x));
   const targets: { kit: "react" | "react-native"; platform: Platform; os: OS }[] = [
     { kit: "react", platform: "web", os: "browser" },
     { kit: "react", platform: "desktop", os: "mac" },
@@ -2251,7 +2254,7 @@ function checkDefaults() {
     for (const [platform, os] of [["web", "browser"], ["mobile", "ios"]] as const) {
       if (doc.platforms[platform].status === "not-applicable" || !kitComponent(doc.id, platform)) continue;
       const applies = (d: { platforms?: Platform[] }) => !d.platforms || d.platforms.some((p) => (p === "mobile") === (platform === "mobile") && doc.platforms[p].status !== "not-applicable");
-      const all = Object.fromEntries(Object.entries(doc.props).filter(([, d]) => d.type !== "event" && d.default !== undefined && !d.required && applies(d)).map(([k, d]) => [k, d.default]));
+      const all = Object.fromEntries(Object.entries(ownProps(doc)).filter(([, d]) => d.type !== "event" && d.default !== undefined && !d.required && applies(d)).map(([k, d]) => [k, d.default]));
       if (!Object.keys(all).length) continue;
       const drawWith = (given: Record<string, unknown>) => {
         const drawn = drawQuiet(createElement(DefaultsProvider, { value: { [doc.id]: given } }, createElement(Stage, { platform, os, scheme: "light", theme: antfabric, children: createElement(Thing, { id: doc.id, platform }) })));
@@ -2721,7 +2724,7 @@ function checkBare(doc: ComponentDocs, platform: Platform) {
   const C = kitComponent(doc.id, platform);
   if (!C) return;
   const required = Object.fromEntries(
-    Object.entries(doc.props).flatMap(([k, d]) => (d.required && d.type !== "event" && shownValue(d) !== undefined && (!d.platforms || d.platforms.includes(platform)) ? [[k, shownValue(d)] as const] : [])),
+    Object.entries(ownProps(doc)).flatMap(([k, d]) => (d.required && d.type !== "event" && shownValue(d) !== undefined && (!d.platforms || d.platforms.includes(platform)) ? [[k, shownValue(d)] as const] : [])),
   );
   const body = createElement(C, resolveProps(required, platform));
   for (const os of osVariants(platform)) {
@@ -2789,7 +2792,7 @@ function checkRecipes(id: string, recipe: Recipe) {
     for (const l of Object.values(part.platforms ?? {})) seeVariants(l.variants);
   }
   for (const [prop, values] of variantProps) {
-    const d = doc.props[prop];
+    const d = ownProps(doc)[prop];
     if (!d) err(at, `variant prop "${prop}" is not a documented prop`);
     else {
       const options = d.type === "boolean" ? ["true", "false"] : (d.options ?? []).map(String);
@@ -2799,8 +2802,11 @@ function checkRecipes(id: string, recipe: Recipe) {
   }
 
   // Every part is drawn: on the web by a `data-af-part`, on the phone by a `testID`, in at least one render of every platform that draws it.
+  // A 2.0 component (`variantSpecs`) draws web and desktop from its spec, which the variants check holds; its recipe serves the phone alone.
+  const specced = isSpecced(id);
   for (const platform of PLATFORMS) {
     if (doc.platforms[platform].status === "not-applicable" || !kitComponent(id, platform)) continue;
+    if (specced && platform !== "mobile") continue;
     const seen = partsSeen.get(`${id}/${platform}`);
     if (!seen) continue; // the component was not rendered in this run
     for (const part of recipe.parts) {
@@ -2997,12 +3003,16 @@ function record(key: string, html: string | null, platform: Platform, scheme: "l
     partsSeen.set(key, seen);
     for (const m of html.matchAll(PART_MARKS)) seen.add(m[0].slice(1).replace(/^data-af-part="|^data-testid="|"$/g, ""));
     // Classes the kit's sheet knows are read back as declarations (css-cascade.ts); anything else, every 1.2 render, is left as it is.
-    const cascaded = kitEngine.apply(html, { reducedMotion: reducedMotion(), theme: drawnIn?.theme });
-    entry.hash.update(`${normalise(cascaded, platform, scheme, drawnIn)}\n\u0000\n`);
-    // The `~look` key: a component that names its parts with `data-slot` (2.0), in the `antfabric` pass; or a 1.2 one being captured.
+    // `spell12`: a class written the way 1.2 wrote the same declaration inline hashes as 1.2 did, so a 1.2 parent drawing a 2.0 part keeps its hash.
+    const cascaded = kitEngine.apply(html, { reducedMotion: reducedMotion(), theme: drawnIn?.theme, spell12: true });
+    const hashed = normalise(cascaded, platform, scheme, drawnIn);
+    if (process.env.AF_DUMP && key === process.env.AF_DUMP) appendFileSync(process.env.AF_DUMP_FILE!, `${hashed}\n`);
+    entry.hash.update(`${hashed}\n\u0000\n`);
+    // The `~look` key: a 2.0 component (docs v2, `kind`) that names its parts with `data-slot`, in the `antfabric` pass; or a 1.2 one being
+    // captured. A 1.2 component that draws a 2.0 part inside (a Dialog's Button) is not a 2.0 one: its slots are the part's, not its own.
     if (ownLook && !key.includes("#") && !key.startsWith("screen/")) {
       const id = key.slice(0, key.indexOf("/"));
-      const hasSlots = html.includes(' data-slot="');
+      const hasSlots = registry[id]?.kind !== undefined && html.includes(' data-slot="');
       if (hasSlots) {
         const slots = slotsSeen.get(key) ?? new Set<string>();
         slotsSeen.set(key, slots);
@@ -3393,7 +3403,9 @@ function checkBrand() {
     const known = tokenValues("web", scheme);
     const vars = tokenValues("web", scheme, undefined, withBrand(brand));
     const changed = Object.keys(vars).filter((n) => vars[n] !== known[n]).sort();
-    same(changed, Object.keys(values).map(cssVarName).sort(), `the web's variables under a brand theme (${scheme})`);
+    // …and the aliases of what it moves (an ink control's hover follows the brand fill).
+    const follows = values["color.background.brand.default"] !== undefined ? ["color.background.inverseBrandHover"] : [];
+    same(changed, [...Object.keys(values), ...follows].map(cssVarName).sort(), `the web's variables under a brand theme (${scheme})`);
     for (const [path, v] of Object.entries(values)) {
       const name = cssVarName(path);
       if (!(name in known)) err(at, `brandValues sets ${path}, whose variable ${name} is not a token variable`);
@@ -3613,9 +3625,12 @@ function checkThemes() {
     out["font.family.sans"] = stack ? `"Inter", ${tokens.shared.font.family.sans}` : "Inter";
     out["font.family.display"] = stack ? `"Fraunces", ${tokens.shared.font.family.display}` : "Fraunces";
     out["font.family.mono"] = stack ? `"JetBrains Mono", ${tokens.shared.font.family.mono}` : "JetBrains Mono";
+    // Aliases follow their target: an ink control's hover is the brand, a medium action is a medium control.
+    if (out["color.background.brand.default"] !== undefined) out["color.background.inverseBrandHover"] = out["color.background.brand.default"]!;
     if (c.platform === "mobile") {
       Object.assign(out, files);
       out["size.control.md"] = { px: 48 };
+      out["size.control.actionMd"] = { px: 48 };
       if (c.os !== "android") out["switch.trackWidth"] = { px: 40 }; // Android's own switch beats the theme's mobile leaf
       if (c.os === "android") out["switch.thumbSize"] = { px: 22 };
     }
@@ -4168,16 +4183,28 @@ async function checkSemantic() {
   const absent = ["bg-red-500", "text-zinc-900", "text-sm", "font-serif", "shadow-lg", "rounded-lg", "ease-in", "max-w-md", "sm:p-2", "blur-sm", "leading-tight", "animate-spin", "max-w-prose-x"];
   const variantProbe = Object.keys(Dtcg.VARIANTS).map((v) => `${v}:bg-primary`);
   const out = compiler.build([...want.keys(), ...absent, ...variantProbe]);
+  // Every rule whose selector names the class, with its selector, joined: Tailwind 4.1 nested a variant's selectors inside the class's rule,
+  // 4.3 writes them flat (`[data-af-platform="desktop"] .desktop\:bg-primary, .desktop\:bg-primary[…] {`) and splits `hover:` in two rules.
   const blockOf = (cls: string) => {
-    const sel = `.${cls.replace(/[:]/g, "\\:")} {`;
-    const i = out.indexOf(sel);
-    if (i < 0) return undefined;
-    let depth = 0;
-    for (let j = i + sel.length - 1; j < out.length; j++) {
-      if (out[j] === "{") depth++;
-      else if (out[j] === "}" && --depth === 0) return out.slice(i, j + 1);
+    const name = `.${cls.replace(/[:]/g, "\\:")}`;
+    const blocks: string[] = [];
+    for (let i = out.indexOf(name); i >= 0; i = out.indexOf(name, i + name.length)) {
+      const next = out[i + name.length];
+      if (next !== undefined && /[\w-]/.test(next)) continue;
+      const open = out.indexOf("{", i);
+      if (open < 0) break;
+      const start = Math.max(out.lastIndexOf("}", i), out.lastIndexOf("{", i)) + 1;
+      let depth = 0;
+      for (let j = open; j < out.length; j++) {
+        if (out[j] === "{") depth++;
+        else if (out[j] === "}" && --depth === 0) {
+          blocks.push(out.slice(start, j + 1).trim());
+          i = j;
+          break;
+        }
+      }
     }
-    return undefined;
+    return blocks.length ? blocks.join("\n") : undefined;
   };
   for (const [cls, needs] of want) {
     const block = blockOf(cls);
@@ -4186,12 +4213,12 @@ async function checkSemantic() {
     if (block && (out.split(`.${cls.replace(/[:]/g, "\\:")} {`).length - 1) > 1) err(at, `${cls} is also a utility Tailwind has of its own, which wins: rename it`);
   }
   for (const cls of absent) if (blockOf(cls)) err(at, `${cls} compiles: Tailwind's defaults are not all reset`);
-  const attr: Record<string, string> = { desktop: 'data-af-platform="desktop"', mobile: 'data-af-platform="mobile"', dark: 'data-af-theme="dark"', hover: 'data-af-force~="hover"', active: 'data-af-force~="active"', "focus-visible": 'data-af-force~="focus-visible"' };
+  const attr: Record<string, string> = { desktop: 'data-af-platform="desktop"', mobile: 'data-af-platform="mobile"', dark: 'data-af-theme="dark"', hover: 'data-af-force~="hover"', active: 'data-af-force~="active"', "focus-visible": 'data-af-force~="focus-visible"', disabled: 'data-af-force~="disabled"' };
   for (const v of Object.keys(Dtcg.VARIANTS)) {
     const block = blockOf(`${v}:bg-primary`);
     const needs = attr[v] ?? `data-af-os="${v}"`;
     if (!block || !block.includes(needs)) err(at, `the ${v}: variant does not match ${needs}`);
-    if (block && ["hover", "active", "focus-visible"].includes(v) && !block.includes(`:${v}`)) err(at, `the ${v}: variant no longer matches the real :${v}`);
+    if (block && ["hover", "active", "focus-visible", "disabled"].includes(v) && !block.includes(`:${v}`)) err(at, `the ${v}: variant no longer matches the real :${v}`);
   }
 
   // cn() in both kits.
@@ -4361,8 +4388,9 @@ for (const [id, recipe] of Object.entries(recipeById)) if (!only.length || only.
       err(`variants ${id}`, "no component with this id in the docs");
       continue;
     }
-    const drawnSlots = new Set(PLATFORMS.flatMap((p) => [...(slotsSeen.get(`${id}/${p}`) ?? [])]));
-    checkVariantSpec(id, spec, doc, slotsSeen.size ? drawnSlots : undefined, kitEngine, err, { shell: doc.category === "shell" });
+    // Web and desktop draw the spec's classes; the phone kit names the same slots but draws from its recipe until it has Uniwind.
+    const drawnSlots = new Set((["web", "desktop"] as Platform[]).flatMap((p) => [...(slotsSeen.get(`${id}/${p}`) ?? [])]));
+    checkVariantSpec(id, spec, { props: ownProps(doc) }, slotsSeen.size ? drawnSlots : undefined, kitEngine, err, { shell: doc.category === "shell" });
   }
 }
 // The className probe, for every component a web or desktop render drew with `data-slot` (none yet: the fixtures prove it in `pnpm check classes`).
@@ -4373,8 +4401,12 @@ for (const [key, slots] of slotsSeen) {
   const doc = registry[id];
   if (!doc) continue;
   const os = PLATFORM_OS[platform][0]!;
-  classNameProbe(id, [...slots], (classNames) => {
-    const { root, ...rest } = classNames;
+  // The root part's slot takes `className`. A primitive's other slots are its children's (an Icon, a Kbd: each takes its own className) or
+  // drawn inside it from the spec (a separator's rule), so only the root is probed; a pattern's other parts take `classNames`.
+  const rootSlot = doc.parts?.root?.slot ?? "root";
+  const probed = doc.kind === "primitive" ? [...slots].filter((sl) => sl === rootSlot) : [...slots];
+  classNameProbe(id, probed, (classNames) => {
+    const { [rootSlot]: root, ...rest } = classNames;
     const props: Record<string, unknown> = { ...(root ? { className: root } : {}), ...(Object.keys(rest).length ? { classNames: rest } : {}) };
     return renderToString(createElement(DefaultsProvider, { value: defaultsFor(usedIds(doc), platform) }, createElement(Stage, { platform, os, scheme: "light", theme: antfabric, children: createElement(Thing, { id, platform, props }) })));
   }, kitEngine, err);
@@ -4459,7 +4491,10 @@ if (!skipRerender) {
 checkSnapshot();
 if (!only.length || parityRun) checkParity();
 // `~look` (look.ts): each data-slot component against its 1.2 look, unless reports/parity.json accepts it; then `--capture-look` writes the ids asked for.
-compareLooks(looks, readLookFile(), parityAccepted, err, (at, m) => warn(at, m));
+// A look is accepted only by name (`button/web~look`, or `button~look` for every platform): an id accepted for its snapshot keys (a 1.2 fix that
+// moved its hash) says nothing about a conversion, which must still draw what 1.2 drew.
+const lookAccepted = (key: string) => key in PARITY.accepted || `${key.slice(0, key.indexOf("/"))}~look` in PARITY.accepted;
+compareLooks(looks, readLookFile(), lookAccepted, err, (at, m) => warn(at, m));
 if (captureLook) {
   const ids = only.filter((id) => registry[id]);
   for (const id of only) if (!registry[id]) err("--capture-look", `${id} is not a component id`);

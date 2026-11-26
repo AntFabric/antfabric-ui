@@ -4,6 +4,8 @@ import { usePlatform } from "../../platform";
 import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
 import { css, text, visuallyHidden } from "../../lib/style";
 import { rootProps, type RootProps } from "../../lib/root-props";
+import { useChildPart } from "../../lib/part-classes";
+import { cn } from "../../lib/utils";
 
 export type KbdTone = "default" | "inverse" | "bare";
 
@@ -93,6 +95,14 @@ export function Kbd({ keys, tone = "default", part = "root", styles, strings, st
     [s],
   );
   const r = useRecipe(recipes.kbd, { variants: { tone }, styles });
+  // A shortcut inside a 2.0 control (a Button's `<Kbd>` child) is that control's hint: no key cap, the control's own ink and type, its slot.
+  const within = useChildPart("kbd");
+  if (within)
+    return (
+      <span data-slot={within.slot} className={cn(within.className, rest.className)}>
+        {formatShortcut(keys, shortcutOs)}
+      </span>
+    );
   return (
     <kbd data-af-part={part} {...rootProps(rest)} style={css(root, partStyle(r, "root", tone === "bare" && BARE), style)}>
       {/* The glyphs are for eyes; the words are what a screen reader reads (a <kbd> has no role to carry a name). */}

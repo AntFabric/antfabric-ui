@@ -232,6 +232,7 @@ Qualifiers: `strong`, `subtle`, `faint`, `muted`, `emphasis`, `selected`, `prima
 | Size role | What it sizes |
 |---|---|
 | `control` | A control's height. |
+| `action` | An action's height (a button's) at a size name, which a theme may set apart from control's. |
 | `icon` | An icon's side. |
 | `avatar` | An avatar's side. |
 | `row` | A list row's height. |

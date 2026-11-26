@@ -10,8 +10,8 @@ const actions: Scene = {
   el: "view",
   style: { flexDirection: "row", gap: 8 },
   children: [
-    { el: "component", use: "button", props: { label: "Close", variant: "secondary" } },
-    { el: "component", use: "button", props: { label: "Save roles", variant: "primary" } },
+    { el: "component", use: "button", props: { children: "Close", variant: "secondary" } },
+    { el: "component", use: "button", props: { children: "Save roles", variant: "primary" } },
   ],
 };
 

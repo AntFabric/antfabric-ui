@@ -251,8 +251,8 @@ export function HoverCard({
             <span data-af-part="status" style={css(text, truncate(2), { marginTop: t.space.smMd }, r.status)}>{status}</span>
           )}
           <div style={css(row, { gap: t.space.sm, marginTop: t.space.md })}>
-            {!deleted && <Button label={self ? s("messageSelf") : s("message")} variant="secondary" size="sm" onPress={() => onMessage?.()} style={{ flex: 1, minWidth: 0 }} />}
-            {!agent && <Button label={s("viewProfile")} variant="secondary" size="sm" onPress={() => onViewProfile?.()} style={{ flex: 1, minWidth: 0 }} />}
+            {!deleted && <Button variant="secondary" size="sm" onClick={() => onMessage?.()} style={{ flex: 1, minWidth: 0 }}>{self ? s("messageSelf") : s("message")}</Button>}
+            {!agent && <Button variant="secondary" size="sm" onClick={() => onViewProfile?.()} style={{ flex: 1, minWidth: 0 }}>{s("viewProfile")}</Button>}
           </div>
         </div>
       </div>

@@ -142,20 +142,21 @@ export function PermissionPrompt({ permission = "default", origin = "", onAllow,
         <div style={css(row, { flexWrap: "wrap", gap: t.space.xs, marginTop: t.space["2xs"] })}>
           {c.ask && (
             <Button
-              label={s("turnOn")}
-              iconLeading="bell"
               loading={pending}
-              onPress={() => run(onAllow)}
-            />
+              onClick={() => run(onAllow)}
+            >
+              <Icon name="bell" />
+              {s("turnOn")}
+            </Button>
           )}
-          {c.ask && <Button label={s("notNow")} variant="ghost" onPress={() => onLater?.()} />}
+          {c.ask && <Button variant="ghost" onClick={() => onLater?.()}>{s("notNow")}</Button>}
           {/* Linux has no settings page to open when it is off: the test is how a person checks their notification server. */}
-          {(c.on || (state === "denied" && os === "linux")) && <Button label={s("test")} variant="secondary" onPress={() => onTest?.()} />}
-          {silentOn && os === "windows" && <Button label={s("openNotificationSettings")} variant="ghost" iconTrailing="external-link" onPress={() => onOpenSettings?.()} />}
+          {(c.on || (state === "denied" && os === "linux")) && <Button variant="secondary" onClick={() => onTest?.()}>{s("test")}</Button>}
+          {silentOn && os === "windows" && <Button variant="ghost" onClick={() => onOpenSettings?.()}>{s("openNotificationSettings")}<Icon name="external-link" /></Button>}
           {/* Nothing reopens the browser's prompt: the app re-reads Notification.permission when this fires. */}
-          {blockedTab && <Button label={s("checkAgain")} variant="secondary" iconLeading="refresh-cw" onPress={() => onCheckAgain?.()} />}
-          {state === "denied" && os === "mac" && <Button label={s("openSystemSettings")} iconTrailing="external-link" onPress={() => onOpenSettings?.()} />}
-          {state === "denied" && os === "windows" && <Button label={s("openSettings")} iconTrailing="external-link" onPress={() => onOpenSettings?.()} />}
+          {blockedTab && <Button variant="secondary" onClick={() => onCheckAgain?.()}><Icon name="refresh-cw" />{s("checkAgain")}</Button>}
+          {state === "denied" && os === "mac" && <Button onClick={() => onOpenSettings?.()}>{s("openSystemSettings")}<Icon name="external-link" /></Button>}
+          {state === "denied" && os === "windows" && <Button onClick={() => onOpenSettings?.()}>{s("openSettings")}<Icon name="external-link" /></Button>}
         </div>
       )}
       {c.ask && (

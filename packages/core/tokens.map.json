@@ -2653,5 +2653,37 @@
   "color.text.brand": {
     "source": "unmapped",
     "note": "ours (24 November 2026): the brand's colour as text, split from color.background.brand.pressed, which the nav rail and a notification's action read as text; the pressed fill then lightened so the ink on it passes 4.5:1"
+  },
+  "radius.action": {
+    "source": "proposal",
+    "note": "2.0 proposal: a semantic role two themes set differently, replacing a neutral recipe override (reports/2.0/semantic-tokens.md, 'Roles the themes set')"
+  },
+  "font.weight.action": {
+    "source": "proposal",
+    "note": "2.0 proposal: a semantic role two themes set differently, replacing a neutral recipe override (reports/2.0/semantic-tokens.md, 'Roles the themes set')"
+  },
+  "opacity.hint": {
+    "source": "proposal",
+    "note": "2.0 proposal: a semantic role two themes set differently, replacing a neutral recipe override (reports/2.0/semantic-tokens.md, 'Roles the themes set')"
+  },
+  "color.background.inverseBrandHover": {
+    "source": "proposal",
+    "note": "2.0 proposal: a semantic role two themes set differently, replacing a neutral recipe override (reports/2.0/semantic-tokens.md, 'Roles the themes set')"
+  },
+  "size.control.actionSm": {
+    "source": "proposal",
+    "note": "2.0 proposal: a semantic role two themes set differently, replacing a neutral recipe override (reports/2.0/semantic-tokens.md, 'Roles the themes set')"
+  },
+  "size.control.actionMd": {
+    "source": "proposal",
+    "note": "2.0 proposal: a semantic role two themes set differently, replacing a neutral recipe override (reports/2.0/semantic-tokens.md, 'Roles the themes set')"
+  },
+  "size.control.actionLg": {
+    "source": "proposal",
+    "note": "2.0 proposal: a semantic role two themes set differently, replacing a neutral recipe override (reports/2.0/semantic-tokens.md, 'Roles the themes set')"
+  },
+  "font.letterSpacing.wide": {
+    "source": "proposal",
+    "note": "2.0 proposal: the 0.02em three 1.2 components wrote inline (Button's shortcut, AttachmentCard's file type, MessageDivider's New), as a role so a class can read it"
   }
 }

@@ -125,6 +125,8 @@ export const semantic = {
     "inverse-hover": "color.background.inverseHover",
     "inverse-soft": "color.background.inverseWash",
     "inverse-border": "color.border.inverse",
+    // An ink control's fill under the pointer: the brand in AntFabric's look, the brand's hover in neutral (whose brand is the ink)
+    "inverse-primary-hover": "color.background.inverseBrandHover",
     track: "color.background.track",
     skeleton: "color.background.skeleton.fill",
     "skeleton-sheen": "color.background.skeleton.sheen",
@@ -199,6 +201,10 @@ export const semantic = {
     "control-input": "size.control.input",
     "control-icon": "size.control.icon",
     "control-icon-sm": "size.control.iconSm",
+    // An action's height per size name, which the themes set apart (AntFabric's sm is control-xs and lg control-xl; neutral's control-sm and control-input)
+    "action-sm": "size.control.actionSm",
+    "action-md": "size.control.actionMd",
+    "action-lg": "size.control.actionLg",
     "icon-sm": "size.icon.sm",
     "icon-md": "size.icon.md",
     "icon-default": "size.icon.default",
@@ -263,11 +269,15 @@ export const semantic = {
     black: "font.weight.black",
     // A control's label: Button's weight in 1.2
     control: "font.weight.semibold",
+    // An action's label, which the themes set apart (semibold in AntFabric's look, medium in neutral)
+    action: "font.weight.action",
   },
   tracking: {
     tight: "font.letterSpacing.tight",
     normal: "font.letterSpacing.normal",
     caps: "font.letterSpacing.caps",
+    // A short label set small (a button's shortcut, a file type, the New marker): 0.02em, which 1.2 wrote inline
+    wide: "font.letterSpacing.wide",
   },
   radius: {
     tag: "radius.tag",
@@ -281,6 +291,8 @@ export const semantic = {
     tray: "radius.tray",
     pill: "radius.pill",
     circle: "radius.circle",
+    // An action's corners, which the themes set apart (a pill in AntFabric's look, radius-control in neutral)
+    action: "radius.action",
   },
   shadow: {
     hairline: "elevation.shadow.hairline",
@@ -322,6 +334,8 @@ export const semantic = {
     disabled: "opacity.disabled",
     muted: "opacity.muted",
     secondary: "opacity.secondary",
+    // A hint in its control's ink (a button's shortcut): opacity-secondary in AntFabric's look, 1 in neutral (X-06)
+    hint: "opacity.hint",
   },
 } as const satisfies SemanticTable;
 

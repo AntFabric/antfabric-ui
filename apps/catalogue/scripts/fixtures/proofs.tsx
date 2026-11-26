@@ -24,8 +24,6 @@ import { readFileSync } from "node:fs";
 import { createElement, type ReactElement } from "react";
 import { renderToString } from "react-dom/server";
 import { antfabric, resolveTokens, tokenValues, type InteractionState, type OS, type Platform } from "@antfabric/ui-core";
-import { Button } from "@antfabric/ui-react";
-import { registry } from "@antfabric/ui-docs";
 import { FORCED, Stage } from "../../src/preview/kit";
 import { normalise } from "../snapshot-hash";
 import { engineFor, fixtureEntry, kitEntry, type Engine } from "../css-cascade";
@@ -34,6 +32,7 @@ import { classStrings, classLiteral } from "../../src/lib/scan";
 import { checkVariantSpec, classNameProbe, classRuleErrors } from "../class-checks";
 import { phoneEngineEntry, roundFloats, uniwindRuntime } from "../uniwind/runner";
 import { ClassButton, ExactButton, buttonVariants } from "./button";
+import { BUTTON_12_DOCS, Button12 as Button } from "./button-1.2";
 import { PhoneButton } from "./phone/button";
 import { RealButton, realButtonVariants } from "./real-button";
 import type { AnySpec } from "../class-checks";
@@ -59,16 +58,12 @@ export async function runClassProofs({ err, warn }: Report): Promise<string[]> {
   const expectPass = (proof: string, findings: string[]) => findings.length && err(at(proof), `the passing case failed:\n    ${findings.slice(0, 6).join("\n    ")}`);
   const expectFail = (proof: string, findings: string[], why: string) => !findings.length && err(at(proof), `the failing case passed (${why}): the check cannot catch what it is for`);
 
-  // Stage writes the forced state on the root (`force`, `data-af-force`) by the variants' names. Disabled has none in the kit (a control is
-  // disabled by its attribute); the fixture entry's `disabled:` also matches `[data-af-force~=disabled]`, written here, so the fixtures can
-  // be compared with 1.2's forced disabled look.
-  let forceMissing = 0;
+  // A kit control writes the forced state on itself (`useForcedState`); the fixtures do not ask, so the forced state is written on the root, by
+  // the variants' names (`FORCED`), which the variants also match above the control. Disabled included: a control draws 1.2's forced disabled
+  // look without its attribute.
   const draw = (platform: Platform, os: OS, state: State, child: ReactElement, force = true) => {
     const html = renderToString(createElement(Stage, { platform, os, scheme: "light", theme: antfabric, state, children: child }));
-    if (!state || !force) return force ? html : html.replace(/ data-af-force="[^"]*"/, "");
-    if (state === "disabled") return html.replace(/^<div\b/, '<div data-af-force="disabled"');
-    if (!new RegExp(`^<div\\b[^>]*data-af-force="${FORCED[state]}"`).test(html)) forceMissing++;
-    return html;
+    return state && force ? html.replace(/^<div\b/, `<div data-af-force="${FORCED[state]}"`) : html;
   };
   const hash = (platform: Platform, os: OS, html: string) => normalise(engine.apply(html), platform, "light", { os, theme: antfabric });
 
@@ -97,7 +92,6 @@ export async function runClassProofs({ err, warn }: Report): Promise<string[]> {
   // Hovered and pressed, the broken fill is covered by the state's own: only the renders that show the fill can tell, and they must.
   expectFail("cascade", brokenDiffer > 0 ? ["the broken fill hashes differently"] : [], "every broken render hashed as 1.2's");
   expectFail("forced", unforcedSame === 0 ? ["an unforced state hashes differently"] : [], `${unforcedSame} of ${forcedCases} unforced renders passed for the forced state`);
-  if (forceMissing) err(at("forced"), `${forceMissing} forced renders have no data-af-force on the root by the variants' name: Stage does not pass \`force\``);
   lines.push(`cascade: ${cascadeSame}/${cascadeAll} renders hash as the 1.2 Button's; a wrong fill and ${forcedCases} unforced states do not`);
 
   // look
@@ -163,7 +157,7 @@ export async function runClassProofs({ err, warn }: Report): Promise<string[]> {
   lines.push(`scanner: ${webClasses.length + phoneClasses.length} fixture classes clean; ${want.length} rules caught on a source that breaks them`);
 
   // variants
-  const doc = registry.button!;
+  const doc = BUTTON_12_DOCS;
   expectPass("variants", collect((fail) => checkVariantSpec("fixture-button", buttonVariants.spec as AnySpec, doc, drawnSlots, engine, fail)));
   const broken: AnySpec = {
     ...buttonVariants.spec,
@@ -209,7 +203,7 @@ export async function runClassProofs({ err, warn }: Report): Promise<string[]> {
   }
   expectPass("real entry", [...realFindings, ...classRuleErrors(classStrings(readFileSync(new URL("./real-button.tsx", import.meta.url), "utf8")), real, { phone: false })]);
   expectFail("real entry", wrongNameCaught === WHERE.length ? ["the 1.2 state name forces nothing"] : [], "data-af-force=\"pressed\" forced the active variant");
-  const realDocs = registry.button!;
+  const realDocs = BUTTON_12_DOCS;
   const realSlots = new Set<string>();
   for (const m of real.apply(draw("web", "browser", undefined, createElement(RealButton, { label: "Save draft", iconLeading: "plus" }))).matchAll(/ data-slot="([^"]+)"/g)) realSlots.add(m[1]!);
   expectPass("real entry variants", collect((fail) => checkVariantSpec("real-button", realButtonVariants.spec as AnySpec, realDocs, realSlots, real, fail)));

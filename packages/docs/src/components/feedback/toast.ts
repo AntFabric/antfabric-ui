@@ -465,11 +465,7 @@ const docs: ComponentDocs = {
                   {
                     el: "component",
                     use: "button",
-                    props: {
-                      label: "Save",
-                      variant: "ghost",
-                      size: "sm",
-                    },
+                    props: { children: "Save", variant: "ghost", size: "sm" },
                   },
                 ],
               },
@@ -648,11 +644,7 @@ const docs: ComponentDocs = {
                   {
                     el: "component",
                     use: "button",
-                    props: {
-                      label: "Save",
-                      variant: "ghost",
-                      size: "sm",
-                    },
+                    props: { children: "Save", variant: "ghost", size: "sm" },
                   },
                 ],
               },
@@ -789,11 +781,7 @@ const docs: ComponentDocs = {
                   {
                     el: "component",
                     use: "button",
-                    props: {
-                      label: "Save",
-                      variant: "ghost",
-                      size: "sm",
-                    },
+                    props: { children: "Save", variant: "ghost", size: "sm" },
                   },
                 ],
               },
@@ -928,11 +916,7 @@ const docs: ComponentDocs = {
                   {
                     el: "component",
                     use: "button",
-                    props: {
-                      label: "Save",
-                      variant: "ghost",
-                      size: "sm",
-                    },
+                    props: { children: "Save", variant: "ghost", size: "sm" },
                   },
                 ],
               },

@@ -134,7 +134,7 @@ export function Popover({
           {children}
         </Pressable>
       ) : (
-        showTrigger && <Button label={triggerLabel} variant="secondary" size="sm" onPress={() => setShown(!shown)} />
+        showTrigger && <Button variant="secondary" size="sm" onPress={() => setShown(!shown)}>{triggerLabel}</Button>
       )}
       {floating ? (
         <Modal transparent visible={shown} animationType="none" onRequestClose={() => setShown(false)} supportedOrientations={["portrait", "landscape"]}>

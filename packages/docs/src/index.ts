@@ -52,10 +52,18 @@ export const dataGroups: { id: DataGroup; name: string; description: string }[] 
 /** What the catalogue draws a prop with when nothing else sets it: its `sample` (AntFabric's showcase), else its `default`. */
 export const shownValue = (d: PropDoc): unknown => (d.sample !== undefined ? d.sample : d.default);
 
+/**
+ * The props the component itself takes: its `props`, or in docs schema v2 (`parts`) its root part's, which is what an example, a matrix row
+ * and a bare `use: "<id>"` scene pass to it.
+ */
+export function ownProps(doc: ComponentDocs): Record<string, PropDoc> {
+  return doc.parts ? (doc.parts.root?.props ?? {}) : doc.props;
+}
+
 /** A component's props with their documented samples, else defaults, filled in, then `props` over them. Events never are. */
 export function withDefaults(doc: ComponentDocs, props: Record<string, unknown> = {}): Record<string, unknown> {
   const out: Record<string, unknown> = {};
-  for (const [k, d] of Object.entries(doc.props)) {
+  for (const [k, d] of Object.entries(ownProps(doc))) {
     const v = shownValue(d);
     if (v !== undefined && d.type !== "event") out[k] = v;
   }

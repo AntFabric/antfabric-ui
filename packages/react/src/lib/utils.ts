@@ -10,7 +10,8 @@ import { twMergeConfig } from "@antfabric/ui-core";
 import { clsx, type ClassValue } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 
-const twMerge = extendTailwindMerge(twMergeConfig);
+// `text-size` is the one class group the vocabulary adds (a type role's size without its line height).
+const twMerge = extendTailwindMerge<"text-size">(twMergeConfig);
 
 export function cn(...inputs: ClassValue[]): string {
   return twMerge(clsx(inputs));

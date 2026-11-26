@@ -4,6 +4,7 @@ import { chartTable } from "@antfabric/ui-core/chart";
 import { t } from "../tokens";
 import { box, css, row, text } from "../lib/style";
 import { Button } from "../components/actions/button";
+import { Icon } from "../lib/icon";
 import { Card } from "../components/display/card";
 import { Delta } from "../components/data/delta";
 import { MetricValue } from "../components/data/metric-value";
@@ -73,7 +74,7 @@ export function ChartCard({ r, title, subtitle = "", headline, table, legend, ch
             {/* The legend and the button keep to the right; on a card too narrow for them beside the title they drop under it, still to the right. */}
             <div style={css(row, { marginLeft: "auto", gap: t.space.smMd })}>
               {showing ? null : legend}
-              {rows ? <Button label={showing ? viewAsChart : viewAsTable} variant="secondary" size="sm" iconLeading={showing ? "chart-column" : "table-2"} onPress={() => setAsTable((v) => !v)} /> : null}
+              {rows ? <Button variant="secondary" size="sm" onClick={() => setAsTable((v) => !v)}><Icon name={showing ? "chart-column" : "table-2"} />{showing ? viewAsChart : viewAsTable}</Button> : null}
             </div>
           </div>
           {headline ? (

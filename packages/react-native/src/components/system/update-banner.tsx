@@ -9,6 +9,7 @@ import { useRecipe, type PartStyles } from "../../lib/recipe";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
 import { fontScale } from "../../lib/type";
 import { Button } from "../actions/button";
+import { stretch } from "../../lib/layout";
 
 export type UpdateBannerStage = "available" | "downloading" | "installing" | "ready" | "failed" | "checking" | "latest" | "store-required";
 
@@ -139,15 +140,12 @@ export function UpdateBanner({
         ) : null}
         {current === "store-required" ? <Text testID={partId(testID, "update-banner", "note")} maxFontSizeMultiplier={fontScale.content} style={[r.note.view, r.note.text]}>{str("storeRequired", { version, store })}</Text> : null}
         {current === "ready" || current === "installing" ? (
-          <Button label={str("restartToApply")} full size="lg" iconLeading="refresh-cw" loading={current === "installing"} onPress={() => setConfirm(true)} />
+          <Button size="lg" loading={current === "installing"} onPress={() => setConfirm(true)} style={stretch}><Icon name="refresh-cw" />{str("restartToApply")}</Button>
         ) : null}
         {busy || current === "latest" || current === "failed" ? (
           <Button
-            label={str("check")}
-            full
             size="lg"
             variant="secondary"
-            iconLeading="cloud-download"
             loading={busy || pending}
             onPress={() =>
               run(
@@ -159,10 +157,14 @@ export function UpdateBanner({
                   : undefined,
               )
             }
-          />
+            style={stretch}
+          >
+            <Icon name="cloud-download" />
+            {str("check")}
+          </Button>
         ) : null}
         {current === "store-required" ? (
-          <Button label={os === "ios" ? str("openAppStore") : str("openGooglePlay")} full size="lg" iconTrailing="external-link" onPress={() => onApply?.()} />
+          <Button size="lg" onPress={() => onApply?.()} style={stretch}>{os === "ios" ? str("openAppStore") : str("openGooglePlay")}<Icon name="external-link" /></Button>
         ) : null}
       </View>
       {confirm ? (
@@ -175,8 +177,8 @@ export function UpdateBanner({
             <Text testID={partId(testID, "update-banner", "sheetBody")} maxFontSizeMultiplier={fontScale.content} style={[s.sheetBody, r.sheetBody.view, r.sheetBody.text]}>
               {str("confirmBody")}
             </Text>
-            <Button label={str("restartNow")} full size="lg" onPress={() => onRestart?.()} />
-            <Button label={str("later")} full size="lg" variant="ghost" onPress={() => setConfirm(false)} />
+            <Button size="lg" onPress={() => onRestart?.()} style={stretch}>{str("restartNow")}</Button>
+            <Button size="lg" variant="ghost" onPress={() => setConfirm(false)} style={stretch}>{str("later")}</Button>
           </Animated.View>
         </Enter>
       ) : null}

@@ -42,7 +42,7 @@ A colour, a size or a width has a variable of its own, and its `@theme` key poin
 - **The phone:** `semanticVars(profile, scheme, { os, theme, web? })` returns `{ "--primary": "#fe4632", "--control-md": 44, … }` from `resolveTokens`, ready for Uniwind's `ScopedVariables` or `updateCSSVariables`.
   - It is checked equal to `resolveTokens` for every name across the profile × scheme × OS × theme matrix.
   - Its `web: true` values are also checked against the sheet.
-- **Tailwind:** `theme.css` compiles under `tailwindcss@4.1.18`, the version the cascade spike used, pinned as a catalogue devDependency.
+- **Tailwind:** `theme.css` compiles under `tailwindcss@4.3.3` and `@tailwindcss/node@4.3.3`, pinned as catalogue devDependencies: the version Uniwind 1.14 compiles with, so the web engine and the phone's share one Tailwind. Moving from 4.1.18 (the spike's) changed no resolved declaration: 4.3.3 writes the same rules with the nesting flattened and `calc(4px * 0)` folded to `0px`, which `normalise()` evaluated anyway (the full check's snapshot stayed equal).
   - Every name's utility compiles and reads its own variable.
   - The default scales are reset. `bg-red-500`, `text-sm`, `shadow-lg`, `rounded-lg`, `max-w-md`, `sm:`, `font-serif` and `animate-spin` produce nothing.
   - **Variants:** `desktop:` and `mobile:` match `data-af-platform`; `mac:` `windows:` `linux:` `ios:` `android:` match `data-af-os`; `dark:` matches `data-af-theme="dark"`.
@@ -98,6 +98,33 @@ Reused, not added:
 | `search-min`, `search-max` | the top bar's search slot | |
 
 All five proposals are shared, the same on every profile. `questionPanel.maxWidth` could become an alias of `size.layout.contentReading`, a follow-up that would leave its value unchanged.
+
+## Roles the themes set (pilot: Button, Separator, Label)
+
+Where `antfabric` and `neutral` drew one component differently (a `recipes:` override in `themes/neutral.ts`), the difference is now a semantic
+role each theme sets: a 1.2 token that aliases AntFabric's value, neutral's own value in its token sets, and a 2.0 name. Each replaces the
+Button recipe override named beside it, and is `proposal` in `tokens.map.json`.
+
+| 2.0 name | Utility | 1.2 token | antfabric | neutral | Replaces |
+|---|---|---|---|---|---|
+| `--radius-action` | `rounded-action` | `radius.action` | `radius.pill` (999px) | 6 (`radius.control`) | `button.root.base.radius`; also serves segmented, nav-rail pill, retry, resume |
+| `--font-weight-action` | `font-action` | `font.weight.action` | `font.weight.semibold` | 500 | `button.root.base.weight` |
+| `--action-sm` / `-md` / `-lg` | `h-action-sm` … | `size.control.actionSm/Md/Lg` | `size.control.xs` / `md` / `xl` | `size.control.sm` / `md` / `input` (per profile) | `button.root.variants.size` heights ("one height per size name") |
+| `--opacity-hint` | `opacity-hint` | `opacity.hint` | `opacity.secondary` (0.7) | 1 | `button.shortcut.base.opacity: none` (X-06) |
+| `--inverse-primary-hover` | `bg-inverse-primary-hover` | `color.background.inverseBrandHover` | `color.background.brand.default` | its brand hover (#27272a light, #e4e4e7 dark) | `button.root.variants.variant.ink.states.hover.bg` |
+| `--tracking-wide` | `tracking-wide` | `font.letterSpacing.wide` | 0.02em | 0.02em | the 0.02em Button's shortcut, AttachmentCard and MessageDivider wrote inline |
+
+Also added to `theme.css`: `@utility transition-control` (1.2's pressable transition: the fill on the standard curve, ink and scale on the
+default), `@utility text-size-<role>` (a type role's size without its line height, a class group of its own in tailwind-merge), and the
+`disabled:` variant. The state variants match `[data-af-force~=<state>]` on the control itself too: a control writes it when it is the one a
+`ForceState` is for (`useForcedState`), so a forced state lights only the first control, as 1.2's did.
+
+Known limits:
+- `--inverse-primary-hover` is a literal in neutral (a theme cannot alias yet), so a brand laid over `neutral` keeps neutral's ink hover; over
+  `antfabric` it follows the brand (it is in `BRAND_PATHS` as a dependent).
+- `--inverse-primary-hover` has one reader (Button's ink variant) so far; the rule is two. It stays a role because the alternative was a
+  component token.
+- Neutral's `opacity-hint` writes `opacity: 1` where 1.2's override wrote nothing: the same pixels, a different hash, accepted (X-06).
 
 ## Left out (and why)
 

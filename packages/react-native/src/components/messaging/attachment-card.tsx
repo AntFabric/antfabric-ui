@@ -243,7 +243,7 @@ function FileCard(p: Card) {
         <Meta p={p} compact={false} />
       </Pressable>
       {p.status === "uploading" || p.status === "paused" ? <IconButton icon="x" label={str("cancelUpload", { name: p.name })} size="sm" onPress={p.cancel} /> : null}
-      {p.status === "failed" ? <Button label={str("retry")} variant="secondary" size="sm" iconLeading="rotate-ccw" loading={p.retrying} onPress={p.retry} /> : null}
+      {p.status === "failed" ? <Button variant="secondary" size="sm" loading={p.retrying} onPress={p.retry}><Icon name="rotate-ccw" />{str("retry")}</Button> : null}
     </View>
   );
 }
@@ -284,7 +284,7 @@ function ImageCard(p: Card & { onBroken: () => void }) {
           <Text testID="attachment-card.failedTitle" numberOfLines={2} style={[failedTitle.view, failedTitle.text]}>
             {str.parts("failedUpload", { name: p.name })}
           </Text>
-          <Button label={str("retry")} variant="secondary" size="sm" iconLeading="rotate-ccw" loading={p.retrying} onPress={p.retry} />
+          <Button variant="secondary" size="sm" loading={p.retrying} onPress={p.retry}><Icon name="rotate-ccw" />{str("retry")}</Button>
         </View>
       ) : null}
     </View>

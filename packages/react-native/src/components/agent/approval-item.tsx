@@ -7,6 +7,8 @@ import { useRecipe, type PartStyles } from "../../lib/recipe";
 import { rootProps, partId, type RootProps } from "../../lib/root-props";
 import { fontScale } from "../../lib/type";
 import { Button } from "../actions/button";
+import { Icon } from "../../lib/icon";
+import { stretch } from "../../lib/layout";
 import { Tag } from "../display/tag";
 
 /** `expired` is a request nobody decided in time; `failed` is a decision that could not be committed (a retry is offered). */
@@ -194,16 +196,16 @@ export function ApprovalItem({
         <View testID="approval-item.actions" style={[s.actions, r.actions.view]}>
           {status === "question" ? (
             <Named name={str("answerSubject", { subject })} onPress={() => onAnswer?.()} style={s.action}>
-              <Button label={str("answer")} variant="primary" size="md" full onPress={() => onAnswer?.()} />
+              <Button variant="primary" size="md" onPress={() => onAnswer?.()} style={stretch}>{str("answer")}</Button>
             </Named>
           ) : (
             <>
               {/* Rejecting is a peer of approving, not a quiet link. */}
               <Named name={str("rejectSubject", { subject })} disabled={deciding} onPress={() => onReject?.()} style={s.action}>
-                <Button label={str("reject")} variant="secondary" size="md" disabled={deciding} onPress={() => onReject?.()} />
+                <Button variant="secondary" size="md" disabled={deciding} onPress={() => onReject?.()}>{str("reject")}</Button>
               </Named>
               <Named name={str("approveSubject", { subject })} busy={deciding} disabled={deciding} onPress={() => onApprove?.()} style={s.action}>
-                <Button label={str("approve")} variant="primary" size="md" iconLeading={verify ? "fingerprint" : undefined} loading={deciding} onPress={() => onApprove?.()} />
+                <Button variant="primary" size="md" loading={deciding} onPress={() => onApprove?.()}>{verify ? <Icon name="fingerprint" /> : null}{str("approve")}</Button>
               </Named>
             </>
           )}
@@ -212,7 +214,7 @@ export function ApprovalItem({
       {status === "failed" ? (
         <View testID="approval-item.actions" style={[s.actions, r.actions.view]}>
           <Named name={str("retrySubject", { subject })} onPress={() => onRetry?.()} style={s.action}>
-            <Button label={str("retry")} variant="secondary" size="md" iconLeading="rotate-ccw" onPress={() => onRetry?.()} />
+            <Button variant="secondary" size="md" onPress={() => onRetry?.()}><Icon name="rotate-ccw" />{str("retry")}</Button>
           </Named>
         </View>
       ) : null}

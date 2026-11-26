@@ -170,10 +170,10 @@ export interface AntFabricRootProps extends AntFabricProviderProps {
   /** The Content Security Policy nonce, for the parts that inject a style or script (default: the parent root's). */
   nonce?: string;
   /**
-   * Draws the forced-state variants (`hover:`, `active:`, `focus-visible:`) as if the state were on, written as `data-af-force` on the root:
+   * Draws the forced-state variants (`hover:`, `active:`, `focus-visible:`, `disabled:`) as if the state were on, written as `data-af-force` on the root:
    * a catalogue shows a control pressed or focused without a pointer. Left out, nothing is forced.
    */
-  force?: "hover" | "active" | "focus-visible" | (string)[];
+  force?: "hover" | "active" | "focus-visible" | "disabled" | (string)[];
 }
 
 /**

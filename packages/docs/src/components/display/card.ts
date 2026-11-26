@@ -436,11 +436,7 @@ const docs: ComponentDocs = {
             {
               el: "component",
               use: "button",
-              props: {
-                label: "Join",
-                size: "sm",
-                variant: "soft",
-              },
+              props: { children: "Join", size: "sm", variant: "soft" },
             },
           ],
         },

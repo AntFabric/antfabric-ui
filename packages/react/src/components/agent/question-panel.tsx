@@ -392,7 +392,7 @@ export function QuestionPanel({
           {offline ? s("offline") : agentName ? s("pausedNamed", { name: agentName }) : s("paused")}
         </span>
         {/* Sending is Button's `loading`: blocked but still focusable, so a keyboard press on Submit keeps its place. */}
-        <Button label={busy ? s("sending") : s("submit")} variant="primary" size="md" loading={busy} disabled={!canSubmit && !busy} onPress={submit} />
+        <Button variant="primary" size="md" loading={busy} disabled={!canSubmit && !busy} onClick={submit}>{busy ? s("sending") : s("submit")}</Button>
       </div>
     </div>
   );

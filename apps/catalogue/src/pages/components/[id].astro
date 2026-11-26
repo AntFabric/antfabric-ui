@@ -6,6 +6,7 @@ import Playground from "../../islands/Playground";
 import Flows from "../../islands/Flows";
 import Gallery from "../../islands/Gallery";
 import { usage } from "../../lib/usage";
+import { ownProps } from "@antfabric/ui-docs";
 import {
   casesFor,
   categories,
@@ -52,7 +53,7 @@ const pascalName = pascal(doc.id);
 const panels = PLATFORMS.map((p) => {
   const ps = doc.platforms[p];
   if (ps.status === "not-applicable") return { p, ps, na: true as const };
-  const initial = Object.fromEntries(Object.entries(withDefaults(doc)).filter(([k]) => !doc.props[k]?.platforms || doc.props[k]!.platforms!.includes(p)));
+  const initial = Object.fromEntries(Object.entries(withDefaults(doc)).filter(([k]) => !ownProps(doc)[k]?.platforms || ownProps(doc)[k]!.platforms!.includes(p)));
   const cases = casesFor(doc, p);
   const flows = (doc.flows ?? []).filter((f) => f.platforms.includes(p));
   return {
@@ -84,7 +85,7 @@ const installCmd = (p: Platform) =>
     ? `pnpm add @antfabric/ui-react-native @antfabric/ui-core lucide-react-native${doc.category === "data" ? " react-native-svg expo-linear-gradient" : ""}`
     : "pnpm add @antfabric/ui-react @antfabric/ui-core lucide-react";
 const keys = (k: string) => (k.includes("Mod") ? `${formatShortcut(k, "mac")}  ·  ${formatShortcut(k, "windows")}` : k);
-const playgroundDoc = { id: doc.id, name: doc.name, props: doc.props, platforms: doc.platforms };
+const playgroundDoc = { id: doc.id, name: doc.name, props: ownProps(doc), platforms: doc.platforms };
 
 /**
  * The height each client-only island takes once drawn, near enough, so its placeholder holds the
@@ -93,7 +94,7 @@ const playgroundDoc = { id: doc.id, name: doc.name, props: doc.props, platforms:
  */
 const EDITABLE = ["string", "number", "boolean", "enum", "icon"];
 const holdPlayground = (p: Platform) => {
-  const n = Object.values(doc.props).filter((d) => EDITABLE.includes(d.type) && (!d.platforms || d.platforms.includes(p))).length;
+  const n = Object.values(ownProps(doc)).filter((d) => EDITABLE.includes(d.type) && (!d.platforms || d.platforms.includes(p))).length;
   return 44 + 382 + (n ? 16 + 50 + 24 + Math.ceil(n / 3) * 50 - 8 : 0);
 };
 const holdGallery = (c: ReturnType<typeof casesFor>) =>
@@ -351,7 +352,7 @@ const holdFlows = (flows: { steps: unknown[] }[]) => (flows.length > 1 ? 50 : 0)
         </thead>
         <tbody>
           {
-            Object.entries(doc.props).map(([name, d]) => (
+            Object.entries(ownProps(doc)).map(([name, d]) => (
               <tr>
                 <td>
                   <code class="prop">{name}</code>

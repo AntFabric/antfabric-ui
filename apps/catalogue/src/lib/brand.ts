@@ -12,7 +12,7 @@ export const SAMPLE_TENANT: { name: string; brand: Partial<BrandTokens> } = {
 
 /** What the preview draws, in order: the components that read the brand family. Their docs' defaults draw the rest. */
 export const BRAND_SAMPLE: { id: string; props?: Record<string, unknown> }[] = [
-  { id: "button", props: { label: "Book a pickup", iconLeading: "truck" } },
+  { id: "button", props: { children: [{ el: "icon", icon: "truck" }, "Book a pickup"] } },
   { id: "switch" },
   { id: "tabs" },
   { id: "chip" },

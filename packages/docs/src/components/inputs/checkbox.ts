@@ -409,12 +409,7 @@ const docs: ComponentDocs = {
                 style: {
                   marginTop: "$space.md",
                 },
-                props: {
-                  label: "Forward",
-                  size: "lg",
-                  full: true,
-                  disabled: true,
-                },
+                props: { children: "Forward", size: "lg", disabled: true, className: "self-stretch w-full", style: { alignSelf: "stretch", width: "100%" } },
               },
             ],
           },
@@ -464,12 +459,7 @@ const docs: ComponentDocs = {
                 style: {
                   marginTop: "$space.md",
                 },
-                props: {
-                  label: "Forward",
-                  size: "lg",
-                  full: true,
-                  disabled: true,
-                },
+                props: { children: "Forward", size: "lg", disabled: true, className: "self-stretch w-full", style: { alignSelf: "stretch", width: "100%" } },
               },
             ],
           },
@@ -518,11 +508,7 @@ const docs: ComponentDocs = {
                 style: {
                   marginTop: "$space.md",
                 },
-                props: {
-                  label: "Forward to 1",
-                  size: "lg",
-                  full: true,
-                },
+                props: { children: "Forward to 1", size: "lg", className: "self-stretch w-full", style: { alignSelf: "stretch", width: "100%" } },
               },
             ],
           },

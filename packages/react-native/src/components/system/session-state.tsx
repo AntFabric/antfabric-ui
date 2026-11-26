@@ -9,6 +9,7 @@ import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
 import { fontScale } from "../../lib/type";
 import { Button } from "../actions/button";
+import { stretch } from "../../lib/layout";
 
 export type SessionStateState = "expired" | "waiting" | "locked" | "suspended" | "signed-out";
 
@@ -141,20 +142,21 @@ export function SessionState({
         </Text>
       ) : null}
       <View testID={partId(testID, "session-state", "actions")} style={[s.actions, r.actions.view]}>
-        {state === "expired" || state === "signed-out" ? <Button label={str("signIn")} size="lg" full disabled={offline} loading={pending} onPress={signIn} /> : null}
-        {state === "waiting" ? <Button label={str("cancel")} variant="ghost" size="lg" full onPress={() => onCancel?.()} /> : null}
+        {state === "expired" || state === "signed-out" ? <Button size="lg" disabled={offline} loading={pending} onPress={signIn} style={stretch}>{str("signIn")}</Button> : null}
+        {state === "waiting" ? <Button variant="ghost" size="lg" onPress={() => onCancel?.()} style={stretch}>{str("cancel")}</Button> : null}
         {state === "locked" && !unlocked ? (
           <Button
-            label={biometricAvailable ? str("unlockWith", { biometric }) : str("usePasscode")}
             size="lg"
-            full
-            iconLeading={biometricAvailable ? "scan-face" : "keyboard"}
             loading={pending}
             onPress={() => run(onUnlock)}
-          />
+            style={stretch}
+          >
+            <Icon name={biometricAvailable ? "scan-face" : "keyboard"} />
+            {biometricAvailable ? str("unlockWith", { biometric }) : str("usePasscode")}
+          </Button>
         ) : null}
-        {state === "locked" && !unlocked ? <Button label={str("signOut")} variant="ghost" size="lg" full onPress={() => onSignOut?.()} /> : null}
-        {state === "suspended" ? <Button label={str("useDifferentAccount")} variant="secondary" size="lg" full onPress={() => onSignOut?.()} /> : null}
+        {state === "locked" && !unlocked ? <Button variant="ghost" size="lg" onPress={() => onSignOut?.()} style={stretch}>{str("signOut")}</Button> : null}
+        {state === "suspended" ? <Button variant="secondary" size="lg" onPress={() => onSignOut?.()} style={stretch}>{str("useDifferentAccount")}</Button> : null}
       </View>
     </Enter>
   );

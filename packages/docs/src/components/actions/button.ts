@@ -1,4 +1,9 @@
-import type { ComponentDocs } from "../../types";
+import type { ComponentDocs, Scene } from "../../types";
+
+/** An icon child, as a scene: `<Icon name="send" />` inside the Button. */
+const icon = (name: string): Scene => ({ el: "icon", icon: name });
+/** Stretches the button to its container, as 1.2's `full` did: classes on the web, a style on the phone (the phone kit has no Uniwind yet). */
+const FULL = { className: "self-stretch w-full", style: { alignSelf: "stretch", width: "100%" } };
 
 const docs: ComponentDocs = {
   id: "button",
@@ -6,70 +11,84 @@ const docs: ComponentDocs = {
   category: "actions",
   level: "atom",
   status: "stable",
-  description: "The one way to start an action. Flat in every tier, with an optional icon either side and a loading state that keeps its width so the layout never jumps.",
-  props: {
-    label: {
-      type: "string",
-      sample: "Send invite",
+  kind: "primitive",
+  description: "The one way to start an action. Flat in every tier; its children are its content (an Icon either side of the words, a Kbd for the shortcut), and a loading state keeps its width so the layout never jumps.",
+  props: {},
+  parts: {
+    root: {
+      slot: "button",
+      element: "button",
+      primitive: "radix-ui#Slot.Root",
+      description: "The button. On the web every prop of a <button> passes through; with asChild the look is drawn on its one child instead. The phone's is a Pressable (rn-primitives#slot.Slot with asChild).",
       required: true,
-    },
-    variant: {
-      type: "enum",
-      options: ["primary", "secondary", "ghost", "soft", "ink", "danger"],
-      default: "primary",
-      description: "primary is the brand fill — one per view. danger is for an action that cannot be undone.",
-    },
-    size: {
-      type: "enum",
-      options: ["sm", "md", "lg"],
-      default: "md",
-    },
-    iconLeading: {
-      type: "icon",
-      default: "",
-    },
-    iconTrailing: {
-      type: "icon",
-      default: "",
-    },
-    loading: {
-      type: "boolean",
-      default: false,
-      description: "Shows a spinner in place of the leading icon and blocks presses. The label stays, so the width does not change.",
-    },
-    disabled: {
-      type: "boolean",
-      default: false,
-    },
-    full: {
-      type: "boolean",
-      default: false,
-      description: "Stretches to its container. The default on mobile sheets and forms.",
-    },
-    shortcut: {
-      type: "string",
-      default: "",
-      platforms: ["web", "desktop"],
-      description: "A keyboard hint drawn after the label, written once as Mod+Enter; each OS gets its own glyphs.",
-    },
-    type: {
-      type: "enum",
-      options: ["button", "submit", "reset"],
-      default: "button",
-      platforms: ["web", "desktop"],
-      description: "What the button does inside a form: submit sends it, reset clears it, button (the default) does neither. A loading submit button does not submit.",
-    },
-    onPress: {
-      type: "event",
+      props: {
+        children: {
+          type: "node",
+          sample: "Send invite",
+          required: true,
+          description: "The content, in order: an <Icon> before the words (the spinner stands in for it while loading), the words, an <Icon> after them, a <Kbd> for the shortcut. Text is drawn on one line, truncated.",
+        },
+        variant: {
+          type: "enum",
+          options: ["primary", "secondary", "ghost", "soft", "ink", "danger"],
+          default: "primary",
+          description: "primary is the brand fill — one per view. danger is for an action that cannot be undone.",
+        },
+        size: {
+          type: "enum",
+          options: ["sm", "md", "lg"],
+          default: "md",
+        },
+        asChild: {
+          type: "boolean",
+          default: false,
+          description: "Draws the button's look on its one child instead of a button of its own: a link (<a href>, a router Link) that looks like a button.",
+        },
+        loading: {
+          type: "boolean",
+          default: false,
+          description: "Shows a spinner in place of the leading icon and blocks presses. The label stays, so the width does not change.",
+        },
+        disabled: {
+          type: "boolean",
+          default: false,
+        },
+        type: {
+          type: "enum",
+          options: ["button", "submit", "reset"],
+          default: "button",
+          platforms: ["web", "desktop"],
+          description: "What the button does inside a form: submit sends it, reset clears it, button (the default) does neither. A loading submit button does not submit.",
+        },
+        className: {
+          type: "string",
+          description: "Classes over the root, merged over the button's own (self-stretch w-full stretches it to its container). On the phone, through Uniwind in an app that has it.",
+        },
+        style: {
+          type: "object",
+          description: "Inline style over the root, last. On the phone, the way to stretch it while the phone kit has no Uniwind.",
+        },
+        onClick: {
+          type: "event",
+          args: "event: MouseEvent<HTMLButtonElement>",
+          platforms: ["web", "desktop"],
+          description: "The press: a click, Enter or Space. Not called while loading.",
+        },
+        onPress: {
+          type: "event",
+          platforms: ["mobile"],
+          description: "The tap. Not called while loading or disabled.",
+        },
+      },
     },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "A <button>, inline styles over `t`; hover, press and keyboard focus from useInteraction",
-      import: "import { Button } from \"@antfabric/ui-react\"",
+      base: "A <button> (or its one child, with asChild) drawn with Tailwind classes from the shared spec (packages/core/src/variants/actions/button.ts); hover, press and keyboard focus are CSS states",
+      import: "import { Button, Icon, Kbd } from \"@antfabric/ui-react\"",
       notes: [
-        "A link styled as a button is <a href>, not a button with onClick — middle-click and ⌘-click must open a tab.",
+        "A link styled as a button is <Button asChild><a href>…</a></Button>, not a button with onClick — middle-click and ⌘-click must open a tab.",
         "Shortcut hints are shown only when the shortcut is NOT one the browser owns (⌘W, ⌘T, ⌘N, ⌘L are the browser's).",
       ],
       keyboard: [
@@ -85,8 +104,8 @@ const docs: ComponentDocs = {
     },
     desktop: {
       status: "ready",
-      base: "The same <button> as the web, at desktop density; shortcut glyphs per OS from usePlatform()",
-      import: "import { Button } from \"@antfabric/ui-react\"",
+      base: "The same <button> as the web, at desktop density; a <Kbd> child draws the shortcut with the OS's glyphs",
+      import: "import { Button, Icon, Kbd } from \"@antfabric/ui-react\"",
       notes: [
         "Today's desktop Button has no loading state; this spec adds one so a slow save no longer needs a separate spinner.",
         "Shortcut hints render with native glyphs: ⌘↩ on macOS, Ctrl+Enter on Windows and Linux.",
@@ -104,8 +123,8 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "ready",
-      base: "Pressable + Text over createStyles(t), font(\"semibold\"), ActivityIndicator while loading; scales to 0.97 on press-in",
-      import: "import { Button } from \"@antfabric/ui-react-native\"",
+      base: "Pressable + Text over the Button recipe, font(\"semibold\"), ActivityIndicator while loading; scales to 0.97 on press-in",
+      import: "import { Button, Icon } from \"@antfabric/ui-react-native\"",
       notes: [
         "md and lg are the 56pt call-to-action used on V2; sm (34pt) is for inline actions only and gets hitSlop to reach 44pt.",
         "Light impact haptic on press-in, never on disabled.",
@@ -125,7 +144,7 @@ const docs: ComponentDocs = {
   },
   a11y: {
     role: "button",
-    label: "{label}",
+    label: "{children}",
     notes: [
       "Loading sets aria-busy and aria-disabled (the phone: accessibilityState.busy) and keeps the button in the tab order, so focus is not lost; only `disabled` removes it. Pressing a loading button does nothing, and the wait is announced once, politely, as \"Loading\". The spinner itself is hidden from assistive technology.",
       "Icon-only buttons are IconButton, which requires a label.",
@@ -137,38 +156,35 @@ const docs: ComponentDocs = {
     {
       name: "Primary",
       props: {
-        label: "Send invite",
-        iconLeading: "send",
+        children: [icon("send"), "Send invite"],
       },
     },
     {
       name: "Secondary",
       props: {
-        label: "Cancel",
+        children: "Cancel",
         variant: "secondary",
       },
     },
     {
       name: "Danger",
       props: {
-        label: "Delete channel",
+        children: [icon("trash-2"), "Delete channel"],
         variant: "danger",
-        iconLeading: "trash-2",
       },
     },
     {
       name: "Loading",
       props: {
-        label: "Saving",
+        children: "Saving",
         loading: true,
       },
     },
     {
       name: "With shortcut",
       props: {
-        label: "Send",
+        children: ["Send", { el: "component", use: "kbd", props: { keys: "Mod+Enter" } }],
         variant: "ink",
-        shortcut: "Mod+Enter",
       },
       platforms: ["web", "desktop"],
     },
@@ -176,7 +192,7 @@ const docs: ComponentDocs = {
       name: "Ink, pressed",
       description: "Ink turns to the brand colour on hover and a step deeper while pressed, like the other variants.",
       props: {
-        label: "Send",
+        children: "Send",
         variant: "ink",
       },
       state: "pressed",
@@ -184,9 +200,9 @@ const docs: ComponentDocs = {
     {
       name: "Full width",
       props: {
-        label: "Continue",
-        full: true,
+        children: "Continue",
         size: "lg",
+        ...FULL,
       },
       width: 320,
     },
@@ -208,7 +224,7 @@ const docs: ComponentDocs = {
       example: {
         name: "Long label",
         props: {
-          label: "Invite everyone in Platform Engineering and Design to this channel",
+          children: "Invite everyone in Platform Engineering and Design to this channel",
         },
         width: 260,
       },
@@ -220,7 +236,7 @@ const docs: ComponentDocs = {
       example: {
         name: "In flight",
         props: {
-          label: "Send invite",
+          children: "Send invite",
           loading: true,
         },
       },
@@ -277,9 +293,9 @@ const docs: ComponentDocs = {
         },
         {
           kind: "event",
-          title: "onPress fires",
+          title: "onClick fires (onPress on the phone)",
           detail: "The button carries no knowledge of what it deletes; the screen's handler decides.",
-          code: "onPress?.()",
+          code: "onClick?.(event)",
         },
         {
           kind: "state",
@@ -365,9 +381,8 @@ const docs: ComponentDocs = {
                   alignSelf: "center",
                 },
                 props: {
-                  label: "Delete task",
+                  children: [icon("trash-2"), "Delete task"],
                   variant: "danger",
-                  iconLeading: "trash-2",
                 },
               },
             ],
@@ -395,9 +410,8 @@ const docs: ComponentDocs = {
                   alignSelf: "center",
                 },
                 props: {
-                  label: "Delete task",
+                  children: [icon("trash-2"), "Delete task"],
                   variant: "danger",
-                  iconLeading: "trash-2",
                 },
               },
             ],
@@ -424,9 +438,8 @@ const docs: ComponentDocs = {
                   alignSelf: "center",
                 },
                 props: {
-                  label: "Delete task",
+                  children: [icon("trash-2"), "Delete task"],
                   variant: "danger",
-                  iconLeading: "trash-2",
                 },
               },
               {
@@ -464,9 +477,8 @@ const docs: ComponentDocs = {
                   alignSelf: "center",
                 },
                 props: {
-                  label: "Delete task",
+                  children: [icon("trash-2"), "Delete task"],
                   variant: "danger",
-                  iconLeading: "trash-2",
                 },
               },
               {
@@ -503,9 +515,8 @@ const docs: ComponentDocs = {
                   alignSelf: "center",
                 },
                 props: {
-                  label: "Delete task",
+                  children: [icon("trash-2"), "Delete task"],
                   variant: "danger",
-                  iconLeading: "trash-2",
                 },
               },
               {
@@ -542,10 +553,9 @@ const docs: ComponentDocs = {
                 el: "component",
                 use: "button",
                 props: {
-                  label: "Leave channel",
+                  children: [icon("log-out"), "Leave channel"],
                   variant: "secondary",
-                  iconLeading: "log-out",
-                  full: true,
+                  ...FULL,
                 },
               },
             ],
@@ -570,10 +580,9 @@ const docs: ComponentDocs = {
                 el: "component",
                 use: "button",
                 props: {
-                  label: "Leave channel",
+                  children: [icon("log-out"), "Leave channel"],
                   variant: "secondary",
-                  iconLeading: "log-out",
-                  full: true,
+                  ...FULL,
                 },
               },
             ],
@@ -597,10 +606,9 @@ const docs: ComponentDocs = {
                 el: "component",
                 use: "button",
                 props: {
-                  label: "Leave channel",
+                  children: [icon("log-out"), "Leave channel"],
                   variant: "secondary",
-                  iconLeading: "log-out",
-                  full: true,
+                  ...FULL,
                 },
               },
               {
@@ -641,10 +649,9 @@ const docs: ComponentDocs = {
                 el: "component",
                 use: "button",
                 props: {
-                  label: "Leave channel",
+                  children: [icon("log-out"), "Leave channel"],
                   variant: "secondary",
-                  iconLeading: "log-out",
-                  full: true,
+                  ...FULL,
                 },
               },
               {
@@ -684,11 +691,10 @@ const docs: ComponentDocs = {
                 el: "component",
                 use: "button",
                 props: {
-                  label: "Leave channel",
+                  children: [icon("log-out"), "Leave channel"],
                   variant: "secondary",
-                  iconLeading: "log-out",
-                  full: true,
                   loading: true,
+                  ...FULL,
                 },
               },
             ],
@@ -712,10 +718,9 @@ const docs: ComponentDocs = {
                 el: "component",
                 use: "button",
                 props: {
-                  label: "Leave channel",
+                  children: [icon("log-out"), "Leave channel"],
                   variant: "secondary",
-                  iconLeading: "log-out",
-                  full: true,
+                  ...FULL,
                 },
               },
               {

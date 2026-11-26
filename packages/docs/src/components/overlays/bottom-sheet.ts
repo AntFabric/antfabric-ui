@@ -509,12 +509,7 @@ const docs: ComponentDocs = {
               {
                 el: "component",
                 use: "button",
-                props: {
-                  label: "Add people",
-                  variant: "secondary",
-                  iconLeading: "user-plus",
-                  full: true,
-                },
+                props: { children: [{ el: "icon", icon: "user-plus" }, "Add people"], variant: "secondary", className: "self-stretch w-full", style: { alignSelf: "stretch", width: "100%" } },
               },
             ],
           },
@@ -535,12 +530,7 @@ const docs: ComponentDocs = {
               {
                 el: "component",
                 use: "button",
-                props: {
-                  label: "Add people",
-                  variant: "secondary",
-                  iconLeading: "user-plus",
-                  full: true,
-                },
+                props: { children: [{ el: "icon", icon: "user-plus" }, "Add people"], variant: "secondary", className: "self-stretch w-full", style: { alignSelf: "stretch", width: "100%" } },
               },
               {
                 el: "component",
@@ -575,12 +565,7 @@ const docs: ComponentDocs = {
               {
                 el: "component",
                 use: "button",
-                props: {
-                  label: "Add people",
-                  variant: "secondary",
-                  iconLeading: "user-plus",
-                  full: true,
-                },
+                props: { children: [{ el: "icon", icon: "user-plus" }, "Add people"], variant: "secondary", className: "self-stretch w-full", style: { alignSelf: "stretch", width: "100%" } },
               },
               {
                 el: "component",
@@ -614,12 +599,7 @@ const docs: ComponentDocs = {
               {
                 el: "component",
                 use: "button",
-                props: {
-                  label: "Add people",
-                  variant: "secondary",
-                  iconLeading: "user-plus",
-                  full: true,
-                },
+                props: { children: [{ el: "icon", icon: "user-plus" }, "Add people"], variant: "secondary", className: "self-stretch w-full", style: { alignSelf: "stretch", width: "100%" } },
               },
               {
                 el: "component",

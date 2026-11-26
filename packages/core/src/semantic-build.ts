@@ -42,9 +42,19 @@ export const VARIANTS = {
   ios: `([data-af-os="ios"] &, &[data-af-os="ios"])`,
   android: `([data-af-os="android"] &, &[data-af-os="android"])`,
   dark: `([data-af-theme="dark"] &, &[data-af-theme="dark"])`,
-  hover: `{\n  @media (hover: hover) {\n    &:hover {\n      @slot;\n    }\n  }\n  [data-af-force~="hover"] & {\n    @slot;\n  }\n}`,
-  active: `(&:active, [data-af-force~="active"] &)`,
-  "focus-visible": `(&:focus-visible, [data-af-force~="focus-visible"] &)`,
+  hover: `{\n  @media (hover: hover) {\n    &:hover {\n      @slot;\n    }\n  }\n  &[data-af-force~="hover"], [data-af-force~="hover"] & {\n    @slot;\n  }\n}`,
+  active: `(&:active, &[data-af-force~="active"], [data-af-force~="active"] &)`,
+  "focus-visible": `(&:focus-visible, &[data-af-force~="focus-visible"], [data-af-force~="focus-visible"] &)`,
+  disabled: `(&:disabled, &[data-af-force~="disabled"], [data-af-force~="disabled"] &)`,
+} as const;
+
+/**
+ * Motion the vocabulary has no single utility for, kept as 1.2 drew it (P0: a converted control moves exactly as it did, not with Tailwind's
+ * transition defaults). `transition-control`: a pressable's fill eased on the standard curve, its ink and its press scale on the browser's
+ * default, all over `duration-fast`: what 1.2's Button, Chip and the other pressables write inline.
+ */
+export const MOTION_UTILITIES = {
+  "transition-control": "transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast), transform var(--duration-fast)",
 } as const;
 
 const HEADER = `/*
@@ -59,9 +69,12 @@ const HEADER = `/*
  *    element that sheet declares on (${SEMANTIC_SCOPE}), so a nested root works them out again from its own values.
  * 2. \`@theme inline\`: Tailwind's default scales emptied, then the vocabulary registered (\`bg-primary\`, \`h-control-md\`, \`w-sidebar\`,
  *    \`text-body\`, \`rounded-card\`, \`shadow-menu\`, \`ease-standard\`). The spacing scale is 4px.
- * 3. \`@utility\` for the roles Tailwind has no theme key for: durations, layers (z-index) and opacities.
+ * 3. \`@utility\` for the roles Tailwind has no theme key for: durations, layers (z-index) and opacities; \`transition-control\`, a
+ *    pressable's motion as 1.2 drew it (the fill on the standard curve, ink and scale on the default); and \`text-size-<role>\`, a type
+ *    role's size without its line height.
  * 4. Variants: \`desktop:\` \`mobile:\` (data-af-platform), \`mac:\` \`windows:\` \`linux:\` \`ios:\` \`android:\` (data-af-os), \`dark:\` (data-af-theme),
- *    and \`hover:\` \`active:\` \`focus-visible:\`, each also matching under \`[data-af-force~="<state>"]\` so a static render can force it.
+ *    and \`hover:\` \`active:\` \`focus-visible:\` \`disabled:\`, each also matching \`[data-af-force~="<state>"]\` on the control or above it, so a static
+ *    render can force it: a control writes the attribute on itself when it is the one a forced state is for (\`useForcedState\`).
  */`;
 
 /** `packages/core/theme.css`. */
@@ -87,10 +100,20 @@ export function themeCssText(): string {
     "}",
     "",
     ...utilities.map((e) => `@utility ${e.utility} {\n  ${UTILITY_PROPERTY[e.kind]}: var(${e.cssVar});\n}`),
+    ...Object.entries(MOTION_UTILITIES).map(([name, body]) => `@utility ${name} {\n  ${body};\n}`),
+    ...textSizeRoles().map((role) => `@utility text-size-${role} {\n  font-size: var(--text-${role});\n}`),
     "",
     ...Object.entries(VARIANTS).map(([name, body]) => (body.startsWith("{") ? `@custom-variant ${name} ${body}` : `@custom-variant ${name} ${body};`)),
     "",
   ].join("\n");
+}
+
+/**
+ * `text-size-<role>`: a type role's size without its line height. `text-caption` sets both (Tailwind's `--text-caption--line-height`); a hint
+ * or a label set inside a line its parent decides (a button's label, its shortcut) takes the size alone, as 1.2's `size` without `line` did.
+ */
+export function textSizeRoles(): string[] {
+  return semanticEntries().filter((e) => e.kind === "text").map((e) => e.name);
 }
 
 /** The tailwind-merge theme key each registered kind is listed under, and the class group each `@utility` kind joins. */
@@ -114,7 +137,7 @@ const MERGE_GROUP: Partial<Record<SemanticEntry["kind"], string>> = { duration: 
  * (`shadow-card` draws `--shadow-card`), so tailwind-merge's shadow-colour group is given the colours without those names, or it would
  * take `shadow-card` for a colour and keep it beside `shadow-menu`.
  */
-export function twMergeConfig(): { extend: { theme: Record<string, string[]>; classGroups: Record<string, [Record<string, string[]>]> }; override: { classGroups: Record<string, [Record<string, string[]>]> } } {
+export function twMergeConfig(): { extend: { theme: Record<string, string[]>; classGroups: Record<string, [Record<string, string[]>]>; conflictingClassGroups: Record<string, string[]> }; override: { classGroups: Record<string, [Record<string, string[]>]> } } {
   const theme: Record<string, string[]> = {};
   const classGroups: Record<string, [Record<string, string[]>]> = {};
   for (const e of semanticEntries()) {
@@ -123,8 +146,15 @@ export function twMergeConfig(): { extend: { theme: Record<string, string[]>; cl
     const group = MERGE_GROUP[e.kind];
     if (group) (classGroups[group] ??= [{ [group]: [] }])[0][group]!.push(e.name);
   }
+  // `text-size-*` is a size alone: `cn("text-size-caption", "text-size-body")` keeps the last.
+  // A group of its own, not `font-size`: tailwind-merge drops a `leading-*` before a font size (`text-sm` sets both), and `text-size-*` does not.
+  classGroups["text-size"] = [{ "text-size": textSizeRoles() }];
+  // The motion utilities join Tailwind's transition group, so a product's `transition-none` replaces `transition-control`.
+  for (const name of Object.keys(MOTION_UTILITIES)) (classGroups.transition ??= [{ transition: [] }])[0].transition!.push(name.slice("transition-".length));
   const shadows = new Set(theme.shadow ?? []);
-  return { extend: { theme, classGroups }, override: { classGroups: { "shadow-color": [{ shadow: (theme.color ?? []).filter((c) => !shadows.has(c)) }] } } };
+  // A product's font size (`text-sm`, `text-[13px]`) replaces a `text-size-*`, and the other way round.
+  const conflictingClassGroups = { "font-size": ["text-size"], "text-size": ["font-size"] };
+  return { extend: { theme, classGroups, conflictingClassGroups }, override: { classGroups: { "shadow-color": [{ shadow: (theme.color ?? []).filter((c) => !shadows.has(c)) }] } } };
 }
 
 /** `packages/core/src/tw-merge-config.ts`. */

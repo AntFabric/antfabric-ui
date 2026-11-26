@@ -805,6 +805,18 @@
         }
       }
     },
+    "inverse-primary-hover": {
+      "$type": "color",
+      "$value": "{color.background.inverseBrandHover}",
+      "$description": "Fill of an ink control (one on color.background.inverse) under the pointer: the brand in AntFabric's look. A theme whose brand is the ink itself steps it to the brand's hover (neutral).",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--inverse-primary-hover",
+          "utility": "bg-inverse-primary-hover",
+          "source": "color.background.inverseBrandHover"
+        }
+      }
+    },
     "track": {
       "$type": "color",
       "$value": "{color.background.track}",
@@ -1611,6 +1623,42 @@
         }
       }
     },
+    "action-sm": {
+      "$type": "dimension",
+      "$value": "{size.control.actionSm}",
+      "$description": "Height of a small action (a button at size sm): size.control.xs in AntFabric's look. A theme with one height per size name across the controls sets size.control.sm (neutral).",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--action-sm",
+          "utility": "h-action-sm",
+          "source": "size.control.actionSm"
+        }
+      }
+    },
+    "action-md": {
+      "$type": "dimension",
+      "$value": "{size.control.actionMd}",
+      "$description": "Height of a medium action (a button at size md): size.control.md.",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--action-md",
+          "utility": "h-action-md",
+          "source": "size.control.actionMd"
+        }
+      }
+    },
+    "action-lg": {
+      "$type": "dimension",
+      "$value": "{size.control.actionLg}",
+      "$description": "Height of a large action (a button at size lg): size.control.xl in AntFabric's look. A theme with one height per size name across the controls sets size.control.input (neutral).",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--action-lg",
+          "utility": "h-action-lg",
+          "source": "size.control.actionLg"
+        }
+      }
+    },
     "icon-sm": {
       "$type": "dimension",
       "$value": "{size.icon.sm}",
@@ -2376,6 +2424,18 @@
           "source": "font.weight.semibold"
         }
       }
+    },
+    "action": {
+      "$type": "fontWeight",
+      "$value": "{font.weight.action}",
+      "$description": "Weight of an action's label: a button's. Semibold in AntFabric's look; a theme sets its own (neutral: medium).",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--font-weight-action",
+          "utility": "font-action",
+          "source": "font.weight.action"
+        }
+      }
     }
   },
   "tracking": {
@@ -2412,6 +2472,18 @@
           "cssVar": "--tracking-caps",
           "utility": "tracking-caps",
           "source": "font.letterSpacing.caps"
+        }
+      }
+    },
+    "wide": {
+      "$type": "number",
+      "$value": "{font.letterSpacing.wide}",
+      "$description": "A little air between the letters of a short label set small: a button's shortcut, an attachment's file type, the New marker on a message divider.",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--tracking-wide",
+          "utility": "tracking-wide",
+          "source": "font.letterSpacing.wide"
         }
       }
     }
@@ -2546,6 +2618,18 @@
           "cssVar": "--radius-circle",
           "utility": "rounded-circle",
           "source": "radius.circle"
+        }
+      }
+    },
+    "action": {
+      "$type": "dimension",
+      "$value": "{radius.action}",
+      "$description": "Corners of an action: a button, and the controls that act like one. A pill in AntFabric's look (radius.pill); a theme sets it to a rounded rectangle (neutral: radius.control).",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--radius-action",
+          "utility": "rounded-action",
+          "source": "radius.action"
         }
       }
     }
@@ -2906,6 +2990,18 @@
           "cssVar": "--opacity-secondary",
           "utility": "opacity-secondary",
           "source": "opacity.secondary"
+        }
+      }
+    },
+    "hint": {
+      "$type": "number",
+      "$value": "{opacity.hint}",
+      "$description": "Fade of a hint drawn in its control's own ink, such as a button's shortcut. opacity.secondary in AntFabric's look; a theme whose ink would fall under 4.5:1 faded sets it to 1 (neutral, X-06).",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--opacity-hint",
+          "utility": "opacity-hint",
+          "source": "opacity.hint"
         }
       }
     }

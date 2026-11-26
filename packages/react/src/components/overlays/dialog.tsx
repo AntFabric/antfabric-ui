@@ -2,6 +2,7 @@ import { useId, useRef, type CSSProperties, type KeyboardEvent, type ReactNode, 
 import { recipes, usePending, useStrings, type KitStrings } from "@antfabric/ui-core";
 import { t } from "../../tokens";
 import { Icon, type IconName } from "../../lib/icon";
+import { Kbd } from "../display/kbd";
 import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
 import { box, css, enter, row, text, truncate } from "../../lib/style";
 import { useAnnounce } from "../../lib/announce";
@@ -269,16 +270,17 @@ function DialogView({
             partStyle(r, "actions", { marginTop: form ? 0 : t.space.xl }, form && { paddingInline: t.space.lg, paddingBlock: t.space.mdLg }),
           )}
         >
-          <Button label={cancelLabel ?? s("cancel")} variant="secondary" size="lg" onPress={() => cancel()} style={{ minWidth: t.dialog.actionMinWidth }} />
+          <Button variant="secondary" size="lg" onClick={() => cancel()} style={{ minWidth: t.dialog.actionMinWidth }}>{cancelLabel ?? s("cancel")}</Button>
           <Button
-            label={confirmLabel ?? s("confirm")}
             variant={tone === "danger" ? "danger" : "primary"}
             size="lg"
             loading={busy}
-            shortcut={form ? "Mod+Enter" : undefined}
-            onPress={() => confirm()}
+            onClick={() => confirm()}
             style={{ minWidth: t.dialog.actionMinWidth }}
-          />
+          >
+            {confirmLabel ?? s("confirm")}
+            {form ? <Kbd keys="Mod+Enter" /> : null}
+          </Button>
         </div>
       </div>
     </div>

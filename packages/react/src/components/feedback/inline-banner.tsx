@@ -91,7 +91,7 @@ export function InlineBanner({
         {title && <span data-af-part="title" style={css(text, r.title)}>{title}</span>}
         <span data-af-part="message" style={css(text, { lineHeight: 1.5 }, r.message)}>{message}</span>
       </div>
-      {actionLabel && <Button label={actionLabel} variant={actionVariant} size="sm" onPress={() => onAction?.()} style={{ flexShrink: 0 }} />}
+      {actionLabel && <Button variant={actionVariant} size="sm" onClick={() => onAction?.()} style={{ flexShrink: 0 }}>{actionLabel}</Button>}
       {dismissible && (
         <IconButton
           icon="x"

@@ -39,6 +39,8 @@ export const neutralInput: ThemeInput = {
           sans: GEIST_STACK,
           display: GEIST_STACK,
         },
+        // An action's label is medium, as shadcn's (it was the Button recipe's weight).
+        weight: { action: 500 },
       },
       radius: {
         // shadcn's scale: 4 / 6 / 6 / 10 / 12 / 16. `pill` and `circle` stay: a tag, an avatar and a switch mean round.
@@ -51,7 +53,11 @@ export const neutralInput: ThemeInput = {
         panel: 12,
         sheet: 16,
         tray: 12,
+        // A button and the other actions are rounded rectangles, not pills (it was the Button recipe's radius).
+        action: 6,
       },
+      // A shortcut hint inside a control is drawn at full ink: at 0.7 it fell under 4.5:1 on the danger fill (X-06; it was the recipe's opacity: none).
+      opacity: { hint: 1 },
       osMenu: {
         // The desktop's macOS menu bar rows and titles were 22px: 24, WCAG 2.2's minimum target (X-05).
         macItemH: 24,
@@ -88,6 +94,8 @@ export const neutralInput: ThemeInput = {
             unread: "rgba(9,9,11,.03)",
             inverse: "#18181b",
             hover: "#f4f4f5",
+            // Ink's hover was the brand (coral); here the brand is the ink itself, so an ink control steps to the brand's hover (it was the Button recipe's).
+            inverseBrandHover: "#27272a",
             brand: {
               default: "#18181b",
               hover: "#27272a",
@@ -210,6 +218,7 @@ export const neutralInput: ThemeInput = {
             app: "#09090b",
             overlay: "rgba(9,9,11,.88)",
             hover: "#27272a",
+            inverseBrandHover: "#e4e4e7",
             brand: {
               default: "#fafafa",
               hover: "#e4e4e7",
@@ -292,6 +301,8 @@ export const neutralInput: ThemeInput = {
         size: {
           control: {
             lg: 48,
+            actionSm: 40,
+            actionLg: 48,
           },
         },
         segmentedControl: {
@@ -302,6 +313,14 @@ export const neutralInput: ThemeInput = {
       web: {
         switch: {
           thumbShadow: "0 1px 2px rgba(0,0,0,.18)",
+        },
+        // One height per size name across the controls: an action's sm is `size.control.sm` and its lg `size.control.input` (they were the
+        // Button recipe's heights; AntFabric's are `xs` and `xl`). The values are those tokens' on each profile.
+        size: {
+          control: {
+            actionSm: 32,
+            actionLg: 44,
+          },
         },
         segmentedControl: {
           height: 26,
@@ -315,6 +334,8 @@ export const neutralInput: ThemeInput = {
         size: {
           control: {
             xxs: 24,
+            actionSm: 32,
+            actionLg: 44,
           },
         },
         segmentedControl: {

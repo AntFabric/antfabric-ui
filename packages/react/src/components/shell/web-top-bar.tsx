@@ -232,7 +232,7 @@ export function WebTopBar({
         {trailing}
         {actions.map((a) =>
           a.showLabel && !small ? (
-            <Button key={a.key} label={a.label} variant="ghost" size="sm" iconLeading={a.icon} disabled={a.disabled} onPress={() => onAction?.(a)} />
+            <Button key={a.key} variant="ghost" size="sm" disabled={a.disabled} onClick={() => onAction?.(a)}>{a.icon ? <Icon name={a.icon} /> : null}{a.label}</Button>
           ) : (
             <IconButton key={a.key} icon={a.icon} label={a.label} size="sm" badge={a.badge} disabled={a.disabled} onPress={() => onAction?.(a)} />
           ),

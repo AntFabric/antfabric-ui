@@ -120,11 +120,11 @@ export function SessionState({ state = "expired", returnTo = "", error = "", off
         </span>
       ) : null}
       <div data-af-part="actions" style={css(box, { alignSelf: "stretch", marginTop: t.space.md }, r.actions)}>
-        {state === "expired" && <Button label={web ? s("signInAgain") : s("signIn")} size="lg" full disabled={offline} loading={pending} onPress={signIn} />}
-        {state === "signed-out" && <Button label={s("signIn")} size="lg" full disabled={offline} loading={pending} onPress={signIn} />}
-        {state === "waiting" && !web && <Button label={s("openBrowserAgain")} variant="secondary" size="lg" full iconTrailing="external-link" onPress={() => onSignIn?.()} />}
-        {state === "waiting" && !web && <Button label={s("cancel")} variant="ghost" size="lg" full onPress={() => onCancel?.()} />}
-        {state === "suspended" && <Button label={s("useDifferentAccount")} variant="secondary" size="lg" full onPress={() => onSignOut?.()} />}
+        {state === "expired" && <Button size="lg" disabled={offline} loading={pending} onClick={signIn} className="self-stretch w-full">{web ? s("signInAgain") : s("signIn")}</Button>}
+        {state === "signed-out" && <Button size="lg" disabled={offline} loading={pending} onClick={signIn} className="self-stretch w-full">{s("signIn")}</Button>}
+        {state === "waiting" && !web && <Button variant="secondary" size="lg" onClick={() => onSignIn?.()} className="self-stretch w-full">{s("openBrowserAgain")}<Icon name="external-link" /></Button>}
+        {state === "waiting" && !web && <Button variant="ghost" size="lg" onClick={() => onCancel?.()} className="self-stretch w-full">{s("cancel")}</Button>}
+        {state === "suspended" && <Button variant="secondary" size="lg" onClick={() => onSignOut?.()} className="self-stretch w-full">{s("useDifferentAccount")}</Button>}
       </div>
     </div>
   );

@@ -109,7 +109,7 @@ export function InlineBanner({
           <Text testID={partId(testID, "inline-banner", "message")} maxFontSizeMultiplier={fontScale.content} style={[r.message.view, r.message.text]}>
             {message}
           </Text>
-          {actionLabel ? <Button label={actionLabel} variant={actionVariant} size="sm" onPress={() => onAction?.()} style={s.action} /> : null}
+          {actionLabel ? <Button variant={actionVariant} size="sm" onPress={() => onAction?.()} style={s.action}>{actionLabel}</Button> : null}
         </View>
         {dismissible ? (
           <IconButton

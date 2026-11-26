@@ -14,7 +14,8 @@ import * as RS from "@antfabric/ui-react/shell";
 import * as NS from "@antfabric/ui-react-native/shell";
 import * as RC from "@antfabric/ui-react/chat";
 import * as NC from "@antfabric/ui-react-native/chat";
-import { cssVarName, pascal, useControllable, type InteractionState, type NativeTokens, type OS, type Platform, type Scheme, type Theme } from "@antfabric/ui-core";
+import { cssVarName, pascal, semanticVars, useControllable, type InteractionState, type NativeTokens, type OS, type Platform, type Scheme, type Theme } from "@antfabric/ui-core";
+import { ScopedVariables } from "uniwind";
 import { registry, type Scene, type SceneStyle } from "@antfabric/ui-docs";
 import { ANTFABRIC_STRINGS, TITLE_BAR_SAMPLE, WEB_TOP_BAR_SAMPLE } from "@antfabric/ui-docs/samples";
 // Every lucide icon, for the samples' names: a kit registers only its own.
@@ -43,8 +44,13 @@ export function kitPart(use: string, platform: Platform): AnyComponent | null {
   return kitComponent(part && part !== "root" ? `${id}-${part}` : id, platform);
 }
 
-/** Whether a scene's `use` names a part (or the root of a component that has parts), to be drawn composed with its children. */
-const isPartUse = (use = ""): boolean => use.includes(".") || !!registry[use]?.parts;
+/**
+ * Whether a scene's `use` names a part (`dialog.content`), to be drawn composed with its children. The bare id of a component that has parts
+ * (`button`) is its root, drawn like any component (in its box, with its documented defaults) with the scene's children as its own.
+ */
+const isPartUse = (use = ""): boolean => use.includes(".");
+/** The scene's children as a component's `children` prop (a v2 root drawn by its bare id), or nothing. */
+const composed = (use: string | undefined, kids: ReactNode[] | undefined): Record<string, unknown> => (kids?.length && registry[use ?? ""]?.parts ? { children: kids } : {});
 
 export interface StageProps {
   platform: Platform;
@@ -70,33 +76,50 @@ export interface StageProps {
  */
 export function Stage({ platform, os, osVersion, scheme, theme, state, autoFocus, children }: StageProps) {
   if (platform === "mobile") {
+    const phoneOs = os === "android" ? "android" : "ios";
+    // The 2.0 names (`--primary`, `--control-md`) as plain values for this scheme, OS and theme, so a phone part styled with Uniwind classes
+    // (`bg-primary`) resolves them the way an app's `Uniwind.updateCSSVariables` makes it. It draws no element: a 1.2 render is unchanged.
     return (
-      <N.ThemeProvider scheme={scheme} os={os === "android" ? "android" : "ios"} osVersion={osVersion} theme={theme} strings={ANTFABRIC_STRINGS}>
-        <N.ForceState state={state}>
-          <View style={{ alignSelf: "stretch" }}>{children}</View>
-        </N.ForceState>
+      <N.ThemeProvider scheme={scheme} os={phoneOs} osVersion={osVersion} theme={theme} strings={ANTFABRIC_STRINGS}>
+        <ScopedVariables variables={semanticVars("mobile", scheme, { os: phoneOs, theme })}>
+          <N.ForceState state={state}>
+            <View style={{ alignSelf: "stretch" }}>{children}</View>
+          </N.ForceState>
+        </ScopedVariables>
       </N.ThemeProvider>
     );
   }
-  // A forced state reaches both kinds of component: 1.2's inline-styled ones read `ForceState`, class-styled ones match the root's
-  // `data-af-force` (the kit's `hover:` / `active:` / `focus-visible:` variants also match `[data-af-force~=…] &`). Overlays are drawn in
-  // place (`portal={false}`, `data-af-portal="inline"`), on the server and in the catalogue. `normalise()` and the cascade leave both
-  // attributes out of the hash, so a 1.2 render hashes as it did.
+  // A forced state reaches the first control below `ForceState`, whichever kind: a 1.2 inline-styled one reads it as state, a class-styled one
+  // writes `data-af-force` on itself (the kit's `hover:` / `active:` / `focus-visible:` / `disabled:` variants match it), so a dialog forced to
+  // hover does not light every button inside it. Overlays are drawn in place (`portal={false}`, `data-af-portal="inline"`), on the server and in
+  // the catalogue. `normalise()` and the cascade leave both attributes out of the hash, so a 1.2 render hashes as it did.
   return (
-    <R.AntFabricRoot platform={platform} os={os} osVersion={osVersion} scheme={scheme} theme={theme} strings={ANTFABRIC_STRINGS} autoFocus={autoFocus} css="theme" portal={false} force={state && FORCED[state]} style={{ display: "flex", flexDirection: "column" }}>
+    <R.AntFabricRoot platform={platform} os={os} osVersion={osVersion} scheme={scheme} theme={theme} strings={ANTFABRIC_STRINGS} autoFocus={autoFocus} css="theme" portal={false} style={{ display: "flex", flexDirection: "column" }}>
       <R.ForceState state={state}>{children}</R.ForceState>
     </R.AntFabricRoot>
   );
 }
 
 /**
- * A forced state by the name the kit's variants match (`packages/core/theme.css`: `[data-af-force~="hover" | "active" | "focus-visible"]`).
- * Disabled has no forced variant: a class-styled control is disabled by its own attribute (`disabled:`).
+ * A forced state by the name the kit's variants match (`packages/core/theme.css`: `[data-af-force~="hover" | "active" | "focus-visible" | "disabled"]`).
+ * A forced disabled draws a class-styled control's `disabled:` look without its `disabled` attribute, as 1.2's `ForceState` drew it.
  */
-export const FORCED: Record<InteractionState, "hover" | "active" | "focus-visible" | undefined> = { hover: "hover", pressed: "active", focus: "focus-visible", disabled: undefined };
+export const FORCED: Record<InteractionState, "hover" | "active" | "focus-visible" | "disabled"> = { hover: "hover", pressed: "active", focus: "focus-visible", disabled: "disabled" };
 
 const isScene = (v: unknown): v is Scene => typeof v === "object" && v !== null && "el" in v && typeof (v as Scene).el === "string";
 const hasSceneField = (v: unknown): boolean => typeof v === "object" && v !== null && !Array.isArray(v) && !isScene(v) && Object.values(v).some(isScene);
+
+/**
+ * One item of a list that mixes text and scenes (a Button's `children: [icon, "Send", kbd]`): text stays text, an icon is the kit's `<Icon>`,
+ * and a component is drawn bare (no box of its own), composed inline as an app writes `<Kbd keys="Mod+Enter" />` among the words.
+ */
+function inlineItem(v: unknown, i: number, platform: Platform): ReactNode {
+  if (!isScene(v)) return v as ReactNode;
+  // The kit's own Icon element (not a scene wrapper), so a component that treats a leading `<Icon>` specially (a loading Button) sees one.
+  if (v.el === "icon") return platform === "mobile" ? <N.Icon key={i} name={v.icon ?? ""} /> : <R.Icon key={i} name={v.icon ?? ""} />;
+  if (v.el === "component" && v.use && !isPartUse(v.use)) return <Thing key={i} id={v.use} platform={platform} props={v.props} />;
+  return <SceneNode key={i} scene={v} platform={platform} />;
+}
 
 /** Props as the docs write them, with any scene (slot content) drawn by the kit. */
 export function resolveProps(props: Record<string, unknown>, platform: Platform): Record<string, unknown> {
@@ -104,6 +127,8 @@ export function resolveProps(props: Record<string, unknown>, platform: Platform)
   for (const [k, v] of Object.entries(props)) {
     if (isScene(v)) out[k] = <SceneNode scene={v} platform={platform} />;
     else if (Array.isArray(v) && v.length && v.every(isScene)) out[k] = v.map((s, i) => <SceneNode key={i} scene={s} platform={platform} />);
+    // Text and scenes together: content composed inline (a Button's children).
+    else if (Array.isArray(v) && v.some(isScene) && v.some((x) => typeof x === "string" || typeof x === "number")) out[k] = v.map((x, i) => inlineItem(x, i, platform));
     // A list of items whose fields hold a scene (a RadioGroup option's `preview`): each such field is drawn, the rest of the item kept as it is.
     else if (Array.isArray(v) && v.some(hasSceneField)) out[k] = v.map((item) => (hasSceneField(item) ? resolveProps(item as Record<string, unknown>, platform) : item));
     else out[k] = v;
@@ -297,7 +322,7 @@ function DomScene({ scene: s, platform }: { scene: Scene; platform: Platform }):
       if (isPartUse(s.use)) return <PartScene scene={s} platform={platform}>{kids}</PartScene>;
       return (
         <div data-af={s.use} style={{ ...box, ...style }}>
-          <Thing id={s.use ?? ""} platform={platform} props={s.props} />
+          <Thing id={s.use ?? ""} platform={platform} props={{ ...s.props, ...composed(s.use, kids) }} />
         </div>
       );
     case "text":
@@ -440,7 +465,7 @@ function NativeScene({ scene: s }: { scene: Scene }): ReactNode {
       return wrap(
         // dataSet is React Native Web's: it lands as data-af on the element, which a flow's press finds.
         <View {...({ dataSet: { af: s.use } } as object)} style={style}>
-          <Thing id={s.use ?? ""} platform="mobile" props={s.props} />
+          <Thing id={s.use ?? ""} platform="mobile" props={{ ...s.props, ...composed(s.use, kids) }} />
         </View>,
       );
     case "text":

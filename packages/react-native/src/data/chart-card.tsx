@@ -5,6 +5,7 @@ import { createStyles } from "../theme";
 import { partId } from "../lib/root-props";
 import type { PartStyle } from "../lib/recipe";
 import { Button } from "../components/actions/button";
+import { Icon } from "../lib/icon";
 import { Card } from "../components/display/card";
 import { Delta } from "../components/data/delta";
 import { MetricValue } from "../components/data/metric-value";
@@ -80,7 +81,7 @@ export function ChartCard({ id, r, title, subtitle = "", headline, table, legend
               <Text testID={partId(testID, id, "title")} accessibilityRole="header" style={[r.title.view, r.title.text]}>{title}</Text>
               {subtitle ? <Text testID={partId(testID, id, "subtitle")} style={[r.subtitle.view, r.subtitle.text]}>{subtitle}</Text> : null}
             </View>
-            {rows ? <Button label={showing ? viewAsChart : viewAsTable} variant="secondary" size="sm" iconLeading={showing ? "chart-column" : "table-2"} onPress={() => setAsTable((v) => !v)} /> : null}
+            {rows ? <Button variant="secondary" size="sm" onPress={() => setAsTable((v) => !v)}><Icon name={showing ? "chart-column" : "table-2"} />{showing ? viewAsChart : viewAsTable}</Button> : null}
           </View>
           {headline ? (
             // The value leads, on a line of its own and the largest text on the card; what it changed by, and against what, sits under it.

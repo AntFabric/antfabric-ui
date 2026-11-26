@@ -266,6 +266,7 @@
     "foreground": "The text and icon colour that reads on the role: `primary-foreground` on `primary`.",
     "sizeRoles": {
       "control": "A control's height.",
+      "action": "An action's height (a button's) at a size name, which a theme may set apart from control's.",
       "icon": "An icon's side.",
       "avatar": "An avatar's side.",
       "row": "A list row's height.",

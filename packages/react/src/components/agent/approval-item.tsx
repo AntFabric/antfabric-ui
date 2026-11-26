@@ -6,6 +6,7 @@ import { announce } from "../../lib/announce";
 import { useFocusHandoff } from "../../lib/focus";
 import { rootProps, type RootProps } from "../../lib/root-props";
 import { Button } from "../actions/button";
+import { Icon } from "../../lib/icon";
 import { Tag } from "../display/tag";
 
 /** `expired` is a request nobody decided in time; `failed` is a decision that could not be committed (a retry is offered). */
@@ -177,15 +178,15 @@ export function ApprovalItem({
         <div data-af-part="actions" style={css(row, { justifyContent: "flex-end" }, r.actions)}>
           {status === "question" ? (
             <Named name={s("answerSubject", { subject })}>
-              <Button label={s("answer")} variant="primary" size="sm" onPress={() => onAnswer?.()} />
+              <Button variant="primary" size="sm" onClick={() => onAnswer?.()}>{s("answer")}</Button>
             </Named>
           ) : (
             <>
               <Named name={s("rejectSubject", { subject })}>
-                <Button label={s("reject")} variant="secondary" size="sm" disabled={deciding} onPress={() => onReject?.()} />
+                <Button variant="secondary" size="sm" disabled={deciding} onClick={() => onReject?.()}>{s("reject")}</Button>
               </Named>
               <Named name={s("approveSubject", { subject })}>
-                <Button label={s("approve")} variant="primary" size="sm" iconLeading={verify ? "fingerprint" : undefined} loading={deciding} onPress={() => onApprove?.()} />
+                <Button variant="primary" size="sm" loading={deciding} onClick={() => onApprove?.()}>{verify ? <Icon name="fingerprint" /> : null}{s("approve")}</Button>
               </Named>
             </>
           )}
@@ -194,7 +195,7 @@ export function ApprovalItem({
       {status === "failed" && (
         <div data-af-part="actions" style={css(row, { justifyContent: "flex-end" }, r.actions)}>
           <Named name={s("retrySubject", { subject })}>
-            <Button label={s("retry")} variant="secondary" size="sm" iconLeading="rotate-ccw" onPress={() => onRetry?.()} />
+            <Button variant="secondary" size="sm" onClick={() => onRetry?.()}><Icon name="rotate-ccw" />{s("retry")}</Button>
           </Named>
         </div>
       )}

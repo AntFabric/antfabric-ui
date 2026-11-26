@@ -10,9 +10,12 @@
  *    element that sheet declares on ([data-af-platform],[data-af-theme],[data-af-os],[data-af-theme-id]), so a nested root works them out again from its own values.
  * 2. `@theme inline`: Tailwind's default scales emptied, then the vocabulary registered (`bg-primary`, `h-control-md`, `w-sidebar`,
  *    `text-body`, `rounded-card`, `shadow-menu`, `ease-standard`). The spacing scale is 4px.
- * 3. `@utility` for the roles Tailwind has no theme key for: durations, layers (z-index) and opacities.
+ * 3. `@utility` for the roles Tailwind has no theme key for: durations, layers (z-index) and opacities; `transition-control`, a
+ *    pressable's motion as 1.2 drew it (the fill on the standard curve, ink and scale on the default); and `text-size-<role>`, a type
+ *    role's size without its line height.
  * 4. Variants: `desktop:` `mobile:` (data-af-platform), `mac:` `windows:` `linux:` `ios:` `android:` (data-af-os), `dark:` (data-af-theme),
- *    and `hover:` `active:` `focus-visible:`, each also matching under `[data-af-force~="<state>"]` so a static render can force it.
+ *    and `hover:` `active:` `focus-visible:` `disabled:`, each also matching `[data-af-force~="<state>"]` on the control or above it, so a static
+ *    render can force it: a control writes the attribute on itself when it is the one a forced state is for (`useForcedState`).
  */
 
 [data-af-platform],[data-af-theme],[data-af-os],[data-af-theme-id] {
@@ -83,6 +86,7 @@
   --inverse-hover:var(--af-color-background-inverse-hover);
   --inverse-soft:var(--af-color-background-inverse-wash);
   --inverse-border:var(--af-color-border-inverse);
+  --inverse-primary-hover:var(--af-color-background-inverse-brand-hover);
   --track:var(--af-color-background-track);
   --skeleton:var(--af-color-background-skeleton-fill);
   --skeleton-sheen:var(--af-color-background-skeleton-sheen);
@@ -150,6 +154,9 @@
   --control-input:var(--af-size-control-input);
   --control-icon:var(--af-size-control-icon);
   --control-icon-sm:var(--af-size-control-icon-sm);
+  --action-sm:var(--af-size-control-action-sm);
+  --action-md:var(--af-size-control-action-md);
+  --action-lg:var(--af-size-control-action-lg);
   --icon-sm:var(--af-size-icon-sm);
   --icon-md:var(--af-size-icon-md);
   --icon-default:var(--af-size-icon-default);
@@ -213,9 +220,11 @@
   --font-weight-bold:var(--af-font-weight-bold);
   --font-weight-black:var(--af-font-weight-black);
   --font-weight-control:var(--af-font-weight-semibold);
+  --font-weight-action:var(--af-font-weight-action);
   --tracking-tight:var(--af-font-letter-spacing-tight);
   --tracking-normal:var(--af-font-letter-spacing-normal);
   --tracking-caps:var(--af-font-letter-spacing-caps);
+  --tracking-wide:var(--af-font-letter-spacing-wide);
   --radius-tag:var(--af-radius-tag);
   --radius-row:var(--af-radius-row);
   --radius-control:var(--af-radius-control);
@@ -227,6 +236,7 @@
   --radius-tray:var(--af-radius-tray);
   --radius-pill:var(--af-radius-pill);
   --radius-circle:var(--af-radius-circle);
+  --radius-action:var(--af-radius-action);
   --shadow-hairline:var(--af-elevation-shadow-hairline);
   --shadow-card:var(--af-elevation-shadow-card);
   --shadow-raise:var(--af-elevation-shadow-raise);
@@ -256,6 +266,7 @@
   --opacity-disabled:var(--af-opacity-disabled);
   --opacity-muted:var(--af-opacity-muted);
   --opacity-secondary:var(--af-opacity-secondary);
+  --opacity-hint:var(--af-opacity-hint);
 }
 
 @theme inline {
@@ -345,6 +356,7 @@
   --color-inverse-hover: var(--inverse-hover);
   --color-inverse-soft: var(--inverse-soft);
   --color-inverse-border: var(--inverse-border);
+  --color-inverse-primary-hover: var(--inverse-primary-hover);
   --color-track: var(--track);
   --color-skeleton: var(--skeleton);
   --color-skeleton-sheen: var(--skeleton-sheen);
@@ -412,6 +424,9 @@
   --spacing-control-input: var(--control-input);
   --spacing-control-icon: var(--control-icon);
   --spacing-control-icon-sm: var(--control-icon-sm);
+  --spacing-action-sm: var(--action-sm);
+  --spacing-action-md: var(--action-md);
+  --spacing-action-lg: var(--action-lg);
   --spacing-icon-sm: var(--icon-sm);
   --spacing-icon-md: var(--icon-md);
   --spacing-icon-default: var(--icon-default);
@@ -475,9 +490,11 @@
   --font-weight-bold: var(--af-font-weight-bold);
   --font-weight-black: var(--af-font-weight-black);
   --font-weight-control: var(--af-font-weight-semibold);
+  --font-weight-action: var(--af-font-weight-action);
   --tracking-tight: var(--af-font-letter-spacing-tight);
   --tracking-normal: var(--af-font-letter-spacing-normal);
   --tracking-caps: var(--af-font-letter-spacing-caps);
+  --tracking-wide: var(--af-font-letter-spacing-wide);
   --radius-tag: var(--af-radius-tag);
   --radius-row: var(--af-radius-row);
   --radius-control: var(--af-radius-control);
@@ -489,6 +506,7 @@
   --radius-tray: var(--af-radius-tray);
   --radius-pill: var(--af-radius-pill);
   --radius-circle: var(--af-radius-circle);
+  --radius-action: var(--af-radius-action);
   --shadow-hairline: var(--af-elevation-shadow-hairline);
   --shadow-card: var(--af-elevation-shadow-card);
   --shadow-raise: var(--af-elevation-shadow-raise);
@@ -548,6 +566,45 @@
 @utility opacity-secondary {
   opacity: var(--opacity-secondary);
 }
+@utility opacity-hint {
+  opacity: var(--opacity-hint);
+}
+@utility transition-control {
+  transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast), transform var(--duration-fast);
+}
+@utility text-size-micro {
+  font-size: var(--text-micro);
+}
+@utility text-size-caption {
+  font-size: var(--text-caption);
+}
+@utility text-size-body-sm {
+  font-size: var(--text-body-sm);
+}
+@utility text-size-body {
+  font-size: var(--text-body);
+}
+@utility text-size-title {
+  font-size: var(--text-title);
+}
+@utility text-size-lead {
+  font-size: var(--text-lead);
+}
+@utility text-size-h3 {
+  font-size: var(--text-h3);
+}
+@utility text-size-h2 {
+  font-size: var(--text-h2);
+}
+@utility text-size-h1 {
+  font-size: var(--text-h1);
+}
+@utility text-size-display {
+  font-size: var(--text-display);
+}
+@utility text-size-large-title {
+  font-size: var(--text-large-title);
+}
 
 @custom-variant desktop ([data-af-platform="desktop"] &, &[data-af-platform="desktop"]);
 @custom-variant mobile ([data-af-platform="mobile"] &, &[data-af-platform="mobile"]);
@@ -563,9 +620,10 @@
       @slot;
     }
   }
-  [data-af-force~="hover"] & {
+  &[data-af-force~="hover"], [data-af-force~="hover"] & {
     @slot;
   }
 }
-@custom-variant active (&:active, [data-af-force~="active"] &);
-@custom-variant focus-visible (&:focus-visible, [data-af-force~="focus-visible"] &);
+@custom-variant active (&:active, &[data-af-force~="active"], [data-af-force~="active"] &);
+@custom-variant focus-visible (&:focus-visible, &[data-af-force~="focus-visible"], [data-af-force~="focus-visible"] &);
+@custom-variant disabled (&:disabled, &[data-af-force~="disabled"], [data-af-force~="disabled"] &);

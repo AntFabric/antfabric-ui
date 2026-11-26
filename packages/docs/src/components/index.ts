@@ -8,7 +8,7 @@ import avatarStackDocs from "./display/avatar-stack";
 import avatarDocs from "./display/avatar";
 import badgeDocs from "./display/badge";
 import cardDocs from "./display/card";
-import dividerDocs from "./display/divider";
+import separatorDocs from "./display/separator";
 import kbdDocs from "./display/kbd";
 import listItemDocs from "./display/list-item";
 import tagDocs from "./display/tag";
@@ -26,6 +26,7 @@ import searchFieldDocs from "./inputs/search-field";
 import selectDocs from "./inputs/select";
 import switchDocs from "./inputs/switch";
 import textAreaDocs from "./inputs/text-area";
+import labelDocs from "./inputs/label";
 import textFieldDocs from "./inputs/text-field";
 import attachmentCardDocs from "./messaging/attachment-card";
 import composerDocs from "./messaging/composer";
@@ -100,7 +101,7 @@ export const docs = [
   avatarDocs,
   badgeDocs,
   cardDocs,
-  dividerDocs,
+  separatorDocs,
   kbdDocs,
   listItemDocs,
   tagDocs,
@@ -118,6 +119,7 @@ export const docs = [
   selectDocs,
   switchDocs,
   textAreaDocs,
+  labelDocs,
   textFieldDocs,
   attachmentCardDocs,
   composerDocs,

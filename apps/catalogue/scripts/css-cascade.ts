@@ -26,7 +26,7 @@
 import { readFileSync } from "node:fs";
 import { compile } from "@tailwindcss/node";
 import { parseHTML } from "linkedom";
-import { themeCss, type Theme } from "@antfabric/ui-core";
+import { kitCss, themeCss, type Theme } from "@antfabric/ui-core";
 
 type Spec = [number, number, number];
 interface Selector { text: string; spec: Spec; pseudo: string | null; simple: string | null; key: string }
@@ -44,6 +44,17 @@ export interface CascadeContext {
   theme?: Theme;
   /** The focus check: an element marked `data-af-focused` matches `:focus`, `:focus-visible` and (with its ancestors) `:focus-within`. */
   focusMark?: boolean;
+  /**
+   * Write each element's class declarations in the spelling 1.2's inline styles use where the two draw the same pixels (`spell12`), so a 1.2
+   * tree redrawn with classes hashes as it did. The frozen snapshot keys ask for it; the `~look` key, the probes and the focus check do not need it.
+   */
+  spell12?: boolean;
+  /**
+   * Markup read back from a mounted DOM (`pnpm rerender`, happy-dom): a 1.2 inline style there went through the DOM's style object, which
+   * keeps only what it supports and writes it its own way; the class declarations go through the same object (`(decls) => decls` read back
+   * from an element's `style`), so the two compare like with like.
+   */
+  roundTrip?: (decls: string[]) => string[];
 }
 
 export interface CascadeStats {
@@ -342,6 +353,49 @@ function resolveCustom(value: string, get: (name: string) => string | undefined,
 }
 
 
+/* ---------- 1.2's spelling ---------- */
+
+const ZERO_LAYER = /^0(?:px)? 0(?:px)?(?: 0(?:px)?)*(?: 0(?:px)?)? (?:#0000|transparent|rgba\(0,\s*0,\s*0,\s*0\))$/;
+const SIDE: Record<"ltr" | "rtl", { start: string; end: string }> = { ltr: { start: "left", end: "right" }, rtl: { start: "right", end: "left" } };
+
+/**
+ * One element's class declarations (`k:v`, cascaded, in order) as 1.2's inline styles spell the same drawing. Each rule draws exactly what it
+ * replaces; only the text changes, so a class-drawn element and the 1.2 inline one it replaces hash alike under `normalise()` (which reads the
+ * shorthands it knows, but not these). They are the `~look` key's lenient rules (`look.ts`) run the other way, on class declarations only, so
+ * no 1.2 render (which has none) moves:
+ *
+ *   - `background-color: <c>` with no other background declaration is `background: <c>` (the shorthand's other longhands at their initial values);
+ *   - `text-decoration-line: none` with no other text-decoration declaration is `text-decoration: none`;
+ *   - a `box-shadow`'s transparent `0 0 #0000` layers (Tailwind's empty ring and shadow slots) draw nothing and are left out, and a shadow of
+ *     only those is no declaration;
+ *   - one logical side is the physical one for the render's `dir` (`margin-inline-start: 2px` is `margin-left` in ltr): 1.2 mirrors a single side
+ *     at render (`rtl()`), so it writes physical ones. The logical pairs stay as they are: 1.2's recipes write `paddingX` as `padding-inline`,
+ *     which is what `px-*` writes too.
+ */
+export function spell12(decls: string[], dir: "ltr" | "rtl" = "ltr"): string[] {
+  const keys = decls.map((d) => d.slice(0, d.indexOf(":")).trim());
+  const out: string[] = [];
+  const side = SIDE[dir];
+  for (const d of decls) {
+    const i = d.indexOf(":");
+    const k = d.slice(0, i).trim();
+    const v = d.slice(i + 1).trim();
+    let m: RegExpExecArray | null;
+    if (k === "background-color" && !keys.some((o) => o !== k && (o === "background" || o.startsWith("background-")))) out.push(`background:${v}`);
+    else if (k === "text-decoration-line" && v === "none" && !keys.some((o) => o !== k && o.startsWith("text-decoration"))) out.push("text-decoration:none");
+    else if (k === "box-shadow") {
+      const layers = splitTop(v, ",").filter((l) => !ZERO_LAYER.test(l.trim()));
+      if (layers.length) out.push(`box-shadow:${layers.join(", ")}`);
+    } else if ((m = /^(padding|margin|scroll-padding|scroll-margin)-inline-(start|end)$/.exec(k))) out.push(`${m[1]}-${side[m[2] as "start" | "end"]}:${v}`);
+    else if ((m = /^(padding|margin|scroll-padding|scroll-margin)-block-(start|end)$/.exec(k))) out.push(`${m[1]}-${m[2] === "start" ? "top" : "bottom"}:${v}`);
+    else if ((m = /^inset-inline-(start|end)$/.exec(k))) out.push(`${side[m[1] as "start" | "end"]}:${v}`);
+    else if ((m = /^border-inline-(start|end)-(width|style|color)$/.exec(k))) out.push(`border-${side[m[1] as "start" | "end"]}-${m[2]}:${v}`);
+    else if ((m = /^border-(start|end)-(start|end)-radius$/.exec(k))) out.push(`border-${m[1] === "start" ? "top" : "bottom"}-${m[2] === "start" ? side.start : side.end}-radius:${v}`);
+    else out.push(d);
+  }
+  return out;
+}
+
 /* ---------- the engine ---------- */
 
 /** `:focus`, `:focus-visible` and `:focus-within` read as the focus check's mark (`focusMark`). */
@@ -401,6 +455,19 @@ export async function createEngine(entryCss: string, base: string, options: Engi
     stats.builds++;
   };
 
+  // The kit sheet's own rules for the inline portal mode (`kitCss`: `[data-af-portal=inline] [data-radix-popper-content-wrapper]` neutralises
+  // Radix's `position: fixed` wrapper with `!important`), so an overlay drawn in place hashes as the browser draws it. Only those rules: the rest
+  // of `kitCss` (`[data-af-press]:focus`, the forced-colours and reduced-motion blocks) was never in a 1.2 hash and stays out.
+  const portal = parseSheet(kitCss.split("\n").filter((l) => l.startsWith("[data-af-portal=inline]")).join("\n"));
+  if (!portal.rules.length) throw new Error("css-cascade: kitCss has no [data-af-portal=inline] rule any more; the engine reads it for the inline overlays");
+  const portalByKey = new Map<string, { rule: Rule; selector: Selector }[]>();
+  for (const rule of portal.rules) {
+    const later = { ...rule, order: rule.order + 2e6 };
+    for (const sel of rule.selectors) { const l = portalByKey.get(sel.key) ?? []; l.push({ rule: later, selector: sel }); portalByKey.set(sel.key, l); }
+  }
+  /** The element the portal rule is about, so a render with Radix popper content (and no class) still goes through the cascade. */
+  const PORTAL_HOOK = "data-radix-popper-content-wrapper";
+
   // A theme's own sheet, once per id: the rules that are not only token declarations (those are normalise()'s, per theme).
   const themeSheets = new Map<string, Sheet | null>();
   const themeSheet = (theme: Theme | undefined): Sheet | null => {
@@ -433,7 +500,8 @@ export async function createEngine(entryCss: string, base: string, options: Engi
     ensure(allClasses);
     const extra = themeSheet(ctx.theme);
     // The fast path: nothing here is the sheet's (every 1.2 render), and no theme rule could match an element without a class.
-    if (![...allClasses].some((c) => sheet.known.has(c)) && !(extra && html.includes("data-slot"))) {
+    const portalled = html.includes(PORTAL_HOOK);
+    if (![...allClasses].some((c) => sheet.known.has(c)) && !(extra && html.includes("data-slot")) && !portalled) {
       stats.fastPath++;
       stats.ms += performance.now() - a0;
       return stripMarks(html);
@@ -441,10 +509,11 @@ export async function createEngine(entryCss: string, base: string, options: Engi
     stats.applied++;
     const condCache = new Map<string, boolean>();
     const live = (r: Rule) => r.conditions.every((c) => { let v = condCache.get(c); if (v === undefined) condCache.set(c, (v = holds(c, ctx))); return v; });
-    const keyed = (k: string) => [...(sheet.byKey.get(k) ?? []), ...(extra?.byKey.get(k) ?? [])];
+    const keyed = (k: string) => [...(sheet.byKey.get(k) ?? []), ...(extra?.byKey.get(k) ?? []), ...(portalled ? (portalByKey.get(k) ?? []) : [])];
 
     // linkedom only when a complex selector could apply: the forced states, `group-*`, `peer-*`, `*:`, a theme's slot rule.
-    const needsDom = [...allClasses].some((c) => sheet.byKey.has(c)) || sheet.byKey.has("*") || !!extra;
+    const needsDom = [...allClasses].some((c) => sheet.byKey.has(c)) || sheet.byKey.has("*") || !!extra || portalled;
+    const dir: "ltr" | "rtl" = / dir="rtl"/.test(html) ? "rtl" : "ltr";
     const d0 = performance.now();
     const elements: Element[] = needsDom ? [...parseHTML(`<!doctype html><html><body>${html}</body></html>`).document.body.querySelectorAll("*")] : [];
     stats.domMs += performance.now() - d0;
@@ -502,10 +571,17 @@ export async function createEngine(entryCss: string, base: string, options: Engi
       }
       matched.sort((x, y) => x.rule.layer - y.rule.layer || cmpSpec(x.spec, y.spec) || x.rule.order - y.rule.order);
 
+      // Normal declarations in cascade order, then the `!important` ones in reverse layer order. The element's own `!important` ones are kept
+      // apart: an inline style beats a class's normal declaration but not its `!important` one (the inline portal's rule over Radix's wrapper).
       const byPseudo = new Map<string | null, [string, string][]>();
+      const importantOwn: [string, string][] = [];
       for (const important of [false, true]) {
         const list = important ? [...matched].sort((x, y) => y.rule.layer - x.rule.layer || cmpSpec(x.spec, y.spec) || x.rule.order - y.rule.order) : matched;
         for (const m of list) for (const [k, v, imp] of m.rule.decls) if (imp === important) {
+          if (important && m.pseudo === null && !k.startsWith("--")) {
+            importantOwn.push([k, v]);
+            continue;
+          }
           const l = byPseudo.get(m.pseudo) ?? [];
           l.push([k, v]);
           byPseudo.set(m.pseudo, l);
@@ -533,8 +609,15 @@ export async function createEngine(entryCss: string, base: string, options: Engi
           const r = resolveCustom(v, get, isToken);
           return `${k}:${r.includes(INVALID) ? "unset" : r}`;
         });
-      const cascaded = render(byPseudo.get(null) ?? []);
-      const inlineDrawn = inlineDecls.filter((d) => !d.trim().startsWith("--")).map((d) => resolveCustom(d, get, isToken));
+      const spelt = (list: string[]) => {
+        const out = ctx.spell12 ? spell12(list, dir) : list;
+        return ctx.roundTrip && out.length ? ctx.roundTrip(out) : out;
+      };
+      const cascaded = spelt(render(byPseudo.get(null) ?? []));
+      // Later wins: the classes' normal declarations, the inline ones, the classes' `!important` ones, then an inline `!important`.
+      const inlineAll = inlineDecls.filter((d) => !d.trim().startsWith("--")).map((d) => resolveCustom(d, get, isToken));
+      const isImportant = (d: string) => /!\s*important\s*$/i.test(d);
+      const inlineDrawn = [...inlineAll.filter((d) => !isImportant(d)), ...spelt(render(importantOwn)), ...inlineAll.filter(isImportant)];
 
       let newAttrs = attrs ?? "";
       const keepClasses = classes.filter((_, i) => !sheet.known.has(decoded[i]!));

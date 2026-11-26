@@ -8,6 +8,7 @@ import { Enter } from "../../lib/motion";
 import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
 import { Button } from "../actions/button";
+import { stretch } from "../../lib/layout";
 import { IconButton } from "../actions/icon-button";
 
 /** `nativeID`, the accessibility label and hint, and `ref` name the dialog; `testID` and `style` stay on the root. */
@@ -203,7 +204,7 @@ export function BottomSheet({
             </ScrollView>
             {primaryLabel ? (
               <View style={s.footer}>
-                <Button label={primaryLabel} size="lg" full onPress={() => onPrimary?.()} />
+                <Button size="lg" onPress={() => onPrimary?.()} style={stretch}>{primaryLabel}</Button>
               </View>
             ) : null}
             {keyboard ? null : <View testID={partId(testID, "bottom-sheet", "home")} style={r.home.view} />}

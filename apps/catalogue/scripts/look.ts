@@ -34,6 +34,8 @@ export interface Look {
 export interface LookFile {
   /** Per component id, a 1.2 part's 2.0 slot name where they differ (`{ "root": "button" }`), applied to the baseline when comparing. */
   slotNames?: Record<string, Record<string, string>>;
+  /** A 2.0 id whose 1.2 component had another id (`{ "separator": "divider" }`): its looks are held to the old id's baselines. */
+  renamedFrom?: Record<string, string>;
   looks: Record<string, Look>;
 }
 
@@ -198,7 +200,7 @@ export function readLookFile(): LookFile {
 export function writeLookFile(file: LookFile) {
   const keys = Object.keys(file.looks).sort();
   const body = keys.map((k) => `    ${JSON.stringify(k)}: ${JSON.stringify(file.looks[k])}`).join(",\n");
-  writeFileSync(LOOK_FILE, `{\n  "slotNames": ${JSON.stringify(file.slotNames ?? {})},\n  "looks": {\n${body}\n  }\n}\n`);
+  writeFileSync(LOOK_FILE, `{\n  "slotNames": ${JSON.stringify(file.slotNames ?? {})},\n  "renamedFrom": ${JSON.stringify(file.renamedFrom ?? {})},\n  "looks": {\n${body}\n  }\n}\n`);
 }
 
 /**
@@ -209,7 +211,8 @@ export function compareLooks(recorder: LookRecorder, file: LookFile, accepted: (
   for (const key of recorder.keys()) {
     const now = recorder.get(key)!;
     const id = key.slice(0, key.indexOf("/"));
-    const base = file.looks[key];
+    const from = file.renamedFrom?.[id];
+    const base = file.looks[key] ?? (from ? file.looks[`${from}${key.slice(id.length)}`] : undefined);
     if (!base) {
       note("look", `${key}: no 1.2 baseline in reports/look-1.2.json (a component 1.2 had is captured before it is converted: pnpm check --capture-look ${id})`);
       continue;

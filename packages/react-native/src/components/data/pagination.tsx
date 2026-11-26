@@ -86,7 +86,7 @@ export function Pagination({ page, total, pageCount, pageSize, pageSizes, jump =
                 </View>
               ) : (
                 // The page's name and whether it is the current one go on the button itself.
-                <Button key={slot} label={String(slot)} size="sm" variant={slot === at ? "soft" : "ghost"} onPress={() => go(slot)} {...({ accessibilityLabel: str("page", { page: slot }), accessibilityState: { selected: slot === at } } as object)} />
+                <Button key={slot} size="sm" variant={slot === at ? "soft" : "ghost"} onPress={() => go(slot)} {...({ accessibilityLabel: str("page", { page: slot }), accessibilityState: { selected: slot === at } } as object)}>{String(slot)}</Button>
               ),
             )}
         <IconButton icon="chevron-right" label={str("next")} variant="outline" shape="square" size="sm" disabled={at >= count} onPress={() => go(at + 1)} />

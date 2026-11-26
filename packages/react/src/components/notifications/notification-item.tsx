@@ -204,28 +204,30 @@ export function NotificationItem({
       {approval !== "" && !outcome && (
         <div style={css(row, rtl(indent, dir), { gap: t.space.xs, marginTop: neg(t.space.xs) })}>
           <Button
-            label={s("approve")}
             variant="ink"
             size="sm"
-            iconLeading="check"
             loading={decision === "approving" || (pending && asked === "approve")}
             disabled={pending && asked === "decline"}
-            onPress={() => {
+            onClick={() => {
               setAsked("approve");
               run(onApprove);
             }}
-          />
+          >
+            <Icon name="check" />
+            {s("approve")}
+          </Button>
           <Button
-            label={s("decline")}
             variant="secondary"
             size="sm"
             loading={pending && asked === "decline"}
             disabled={waiting && !(pending && asked === "decline")}
-            onPress={() => {
+            onClick={() => {
               setAsked("decline");
               run(onDecline);
             }}
-          />
+          >
+            {s("decline")}
+          </Button>
         </div>
       )}
       {approval !== "" && outcome && (

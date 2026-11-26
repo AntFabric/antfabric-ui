@@ -515,40 +515,41 @@ interface DifferenceSpec {
 
 const BUTTON_REACT = "packages/react/src/components/actions/button.tsx";
 const BUTTON_NATIVE = "packages/react-native/src/components/actions/button.tsx";
-/** What the two kits share since the pilot: the Button's styling decisions are one recipe, read by both. */
+/** What the two kits share: the Button's styling decisions. The web reads the 2.0 spec (classes); the phone still reads the recipe, from the same tokens. */
 const BUTTON_RECIPE = "packages/core/src/recipes/actions/button.ts";
+const BUTTON_SPEC = "packages/core/src/variants/actions/button.ts";
 
 /** Written by hand, each end tied to its line; the values in the sentences are read from the tokens. */
 const BUTTON_DIFFERENCES: DifferenceSpec[] = [
   {
     what: "Ink, pressed",
-    react: { at: { file: BUTTON_RECIPE, at: /Ink turns coral on hover and one step deeper/ }, says: () => "Pressed fill is brand.active, one step deeper than the coral it turned on hover." },
+    react: { at: { file: BUTTON_SPEC, at: /Ink turns to the brand on hover and one step deeper/ }, says: () => "Pressed fill is primary-active (brand.active), one step deeper than the coral it turned on hover." },
     native: { at: { file: BUTTON_RECIPE, at: /Ink turns coral on hover and one step deeper/ }, says: () => "The same: brand.active, from the one recipe line (the phone's own entry was removed under item 43)." },
   },
   {
     what: "Label size",
-    react: { at: { file: BUTTON_RECIPE, at: /md: \{ height/ }, says: () => `sm and md read t.button.labelFontSizeSm and labelMd (${acrossProfiles("button.labelFontSizeMd")}); lg reads t.button.labelFontSizeLg (${acrossProfiles("button.labelFontSizeLg")}).` },
+    react: { at: { file: BUTTON_SPEC, at: /md: \{ button: "h-action-md/ }, says: () => `sm and md are text-size-caption, lg text-size-body-sm: the values of t.button.labelFontSizeMd (${acrossProfiles("button.labelFontSizeMd")}) and labelFontSizeLg (${acrossProfiles("button.labelFontSizeLg")}) on the web and the desktop.` },
     native: { at: { file: BUTTON_RECIPE, at: /md: \{ height/ }, says: () => `The same recipe line, read through the phone's profile: three tokens that are all the phone's body size (${acrossProfiles("button.labelFontSizeMd")}).` },
   },
   {
     what: "Icon size",
-    react: { at: { file: BUTTON_RECIPE, at: /variants: \{ size: \{ sm: \{ square: "\$button\.iconSizeSm"/ }, says: () => `sm reads t.button.iconSizeSm (${acrossProfiles("button.iconSizeSm")}); md and lg read iconMd and iconLg (${acrossProfiles("button.iconSizeMd")}).` },
-    native: { at: { file: BUTTON_NATIVE, at: /<Icon testID=\{partId\(testID, "button", "icon"\)\} name=\{iconLeading\}/ }, says: () => `The same three tokens, read from the recipe and passed as the icon's size (${acrossProfiles("button.iconSizeMd")}).` },
+    react: { at: { file: BUTTON_SPEC, at: /sm: \{ button: "h-action-sm/ }, says: () => `sm is size-icon-sm, md and lg size-icon-md: the values of t.button.iconSizeSm (${acrossProfiles("button.iconSizeSm")}) and iconSizeMd (${acrossProfiles("button.iconSizeMd")}) on the web and the desktop.` },
+    native: { at: { file: BUTTON_NATIVE, at: /icon: \{ slot: "button-icon", size: iconSize/ }, says: () => `The recipe's three tokens, handed to each <Icon> child as its size (${acrossProfiles("button.iconSizeMd")}).` },
   },
   {
     what: "Hover",
-    react: { at: { file: BUTTON_RECIPE, at: /primary: \{ bg: "\$color\.background\.brand\.default".*hover: \{ bg: "\$color\.background\.brand\.hover"/ }, says: () => "Every variant has a hover look." },
+    react: { at: { file: BUTTON_SPEC, at: /primary: \{ button: ".*hover:bg-primary-hover/ }, says: () => "Every variant has a hover look." },
     native: { at: { file: BUTTON_NATIVE, at: /A phone has no hover/ }, says: () => "None, by design." },
   },
   {
     what: "Press feedback",
-    react: { at: { file: BUTTON_RECIPE, at: /pressed: \{ bg: "\$color\.background\.brand\.pressed" \}/ }, says: () => "Changes the background only." },
+    react: { at: { file: BUTTON_SPEC, at: /active:bg-primary-active"/ }, says: () => "Changes the background only." },
     native: { at: { file: BUTTON_NATIVE, at: /scale: 0\.97/ }, says: () => "Changes the background and scales the button to the literal 0.97." },
   },
   {
     what: "Shortcut hint",
-    react: { at: { file: BUTTON_REACT, at: /shortcut\?: string/ }, says: () => "A shortcut prop, drawn through formatShortcut()." },
-    native: { at: { file: BUTTON_NATIVE, at: /^export interface ButtonProps/ }, says: () => "No such prop: the docs scope it to web and desktop." },
+    react: { at: { file: BUTTON_REACT, at: /kbd: \{ slot: "button-shortcut"/ }, says: () => "A <Kbd> child, drawn as the button's quiet hint through formatShortcut()." },
+    native: { at: { file: BUTTON_NATIVE, at: /^export interface ButtonProps/ }, says: () => "None: the phone has no keyboard hint." },
   },
 ];
 

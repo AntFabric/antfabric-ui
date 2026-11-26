@@ -227,19 +227,19 @@ export function NotificationItem({
       {approval !== "" && !outcome ? (
         <View style={s.approval}>
           <Button
-            label={str("approve")}
             variant="ink"
             size="sm"
-            iconLeading="check"
             loading={decision === "approving" || (pending && asked === "approve")}
             disabled={pending && asked === "decline"}
             onPress={() => {
               setAsked("approve");
               run(onApprove);
             }}
-          />
+          >
+            <Icon name="check" />
+            {str("approve")}
+          </Button>
           <Button
-            label={str("decline")}
             variant="secondary"
             size="sm"
             loading={pending && asked === "decline"}
@@ -248,7 +248,9 @@ export function NotificationItem({
               setAsked("decline");
               run(onDecline);
             }}
-          />
+          >
+            {str("decline")}
+          </Button>
         </View>
       ) : null}
       {approval !== "" && outcome ? (

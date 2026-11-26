@@ -129,7 +129,7 @@ export function Pagination({ page, total, pageCount, pageSize, pageSizes, jump =
               ) : (
                 // The current page is on the button itself, so a screen reader on it says "Page 3, current page".
                 <li key={slot} data-current={slot === at ? "" : undefined} style={css(row)}>
-                  <Button label={String(slot)} size="sm" variant={slot === at ? "soft" : "ghost"} onPress={() => go(slot)} {...({ "aria-label": s("page", { page: slot }), "aria-current": slot === at ? "page" : undefined } as object)} />
+                  <Button size="sm" variant={slot === at ? "soft" : "ghost"} onClick={() => go(slot)} {...({ "aria-label": s("page", { page: slot }), "aria-current": slot === at ? "page" : undefined } as object)}>{String(slot)}</Button>
                 </li>
               ),
             )}

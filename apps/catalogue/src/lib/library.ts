@@ -5,7 +5,7 @@
 
 import { icons as allIcons } from "lucide";
 import { kitCss, tokensCss, OS_VERSIONS, PLATFORM_OS, PLATFORMS, type InteractionState, type OS, type Platform } from "@antfabric/ui-core";
-import { categories, components, dataGroups, levels, registry, screens, withDefaults, type ComponentDocs, type DataGroup, type Level, type MatrixCase, type MatrixDoc, type ScreenDocs } from "@antfabric/ui-docs";
+import { categories, components, dataGroups, levels, ownProps, registry, screens, withDefaults, type ComponentDocs, type DataGroup, type Level, type MatrixCase, type MatrixDoc, type ScreenDocs } from "@antfabric/ui-docs";
 
 export { categories, components, dataGroups, levels, registry, screens, withDefaults, PLATFORMS, PLATFORM_OS, OS_VERSIONS };
 export type { DataGroup, Level, MatrixCase, MatrixDoc };
@@ -65,7 +65,8 @@ export function defaultsFor(ids: string[], platform: Platform): Record<string, R
   for (const id of ids) {
     const doc = registry[id];
     if (!doc) continue;
-    out[id] = Object.fromEntries(Object.entries(withDefaults(doc)).filter(([k]) => !doc.props[k]?.platforms || doc.props[k]!.platforms!.includes(platform)));
+    const own = ownProps(doc);
+    out[id] = Object.fromEntries(Object.entries(withDefaults(doc)).filter(([k]) => !own[k]?.platforms || own[k]!.platforms!.includes(platform)));
   }
   return out;
 }
@@ -140,7 +141,7 @@ export interface MatrixRow {
  */
 export function matrixCases(doc: ComponentDocs, m: MatrixDoc): MatrixCase[] {
   if (m.cases) return m.cases;
-  const def = doc.props[m.prop];
+  const def = ownProps(doc)[m.prop];
   const values = m.values ?? def?.options ?? (def?.type === "boolean" ? [false, true] : []);
   return values.filter((v) => v !== "").map((v) => ({ name: String(v), props: { [m.prop]: v } }));
 }

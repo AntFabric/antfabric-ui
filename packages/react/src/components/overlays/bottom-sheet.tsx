@@ -154,7 +154,7 @@ export function BottomSheet({
         </div>
         {primaryLabel && (
           <div style={css(box, { paddingTop: t.space.md })}>
-            <Button label={primaryLabel} size="lg" full onPress={() => onPrimary?.()} />
+            <Button size="lg" onClick={() => onPrimary?.()} className="self-stretch w-full">{primaryLabel}</Button>
           </div>
         )}
         {!keyboard && <div data-af-part="home" style={css({ flexShrink: 0 }, r.home)} />}

@@ -223,20 +223,21 @@ export function InAppBanner({
           <IconButton icon="x" label={s("dismiss")} size="sm" onPress={() => dismiss("close")} style={rtl({ position: "absolute", top: t.space.sm, right: t.space.sm }, dir)} />
           {!open && (replyable || actions.length > 0) && (
             <div ref={actionsRef} style={css(row, rtl({ gap: t.space["2xs"], paddingLeft: t.size.avatar.md, marginTop: neg(t.space["3xs"]), flexWrap: "wrap" }, dir), enter("fade"))}>
-              {replyable && <Button label={s("reply")} variant="ghost" size="sm" iconLeading="reply" onPress={() => setOpen(true)} />}
+              {replyable && <Button variant="ghost" size="sm" onClick={() => setOpen(true)}><Icon name="reply" />{s("reply")}</Button>}
               {actions.map((a) => (
                 <Button
                   key={a.key}
-                  label={a.label}
                   variant={a.variant ?? "ghost"}
                   size="sm"
-                  iconLeading={a.icon}
                   disabled={a.disabled}
-                  onPress={() => {
+                  onClick={() => {
                     if (a.dismiss) dismiss("action");
                     onAction?.(a);
                   }}
-                />
+                >
+                  {a.icon ? <Icon name={a.icon} /> : null}
+                  {a.label}
+                </Button>
               ))}
             </div>
           )}
@@ -264,7 +265,7 @@ export function InAppBanner({
                 data-af-part="field"
                 style={css(field, rField.field)}
               />
-              <Button label={s("send")} size="sm" disabled={!draft} onPress={send} />
+              <Button size="sm" disabled={!draft} onClick={send}>{s("send")}</Button>
             </div>
           )}
           {open && error ? (

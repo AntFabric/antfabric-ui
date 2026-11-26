@@ -5078,7 +5078,7 @@
       "level": "atom",
       "status": "stable",
       "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
-      "description": "The one way to start an action. Flat in every tier, with an optional icon either side and a loading state that keeps its width so the layout never jumps.",
+      "description": "The one way to start an action. Flat in every tier; its children are its content (an Icon either side of the words, a Kbd for the shortcut), and a loading state keeps its width so the layout never jumps.",
       "files": {
         "react": "packages/react/src/components/actions/button.tsx",
         "reactNative": "packages/react-native/src/components/actions/button.tsx",
@@ -5086,44 +5086,69 @@
         "recipe": "packages/core/src/recipes/actions/button.ts"
       },
       "exports": { "component": "Button", "props": "ButtonProps" },
-      "props": {
-        "label": { "type": "string", "sample": "Send invite", "required": true },
-        "variant": {
-          "type": "enum",
-          "description": "primary is the brand fill — one per view. danger is for an action that cannot be undone.",
-          "default": "primary",
-          "options": ["primary", "secondary", "ghost", "soft", "ink", "danger"]
-        },
-        "size": { "type": "enum", "default": "md", "options": ["sm", "md", "lg"] },
-        "iconLeading": { "type": "icon", "default": "" },
-        "iconTrailing": { "type": "icon", "default": "" },
-        "loading": {
-          "type": "boolean",
-          "description": "Shows a spinner in place of the leading icon and blocks presses. The label stays, so the width does not change.",
-          "default": false
-        },
-        "disabled": { "type": "boolean", "default": false },
-        "full": {
-          "type": "boolean",
-          "description": "Stretches to its container. The default on mobile sheets and forms.",
-          "default": false
-        },
-        "shortcut": {
-          "type": "string",
-          "description": "A keyboard hint drawn after the label, written once as Mod+Enter; each OS gets its own glyphs.",
-          "default": "",
-          "platforms": ["web", "desktop"]
-        },
-        "type": {
-          "type": "enum",
-          "description": "What the button does inside a form: submit sends it, reset clears it, button (the default) does neither. A loading submit button does not submit.",
-          "default": "button",
-          "options": ["button", "submit", "reset"],
-          "platforms": ["web", "desktop"]
-        },
-        "onPress": { "type": "event" }
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "button",
+          "element": "button",
+          "primitive": "radix-ui#Slot.Root",
+          "description": "The button. On the web every prop of a <button> passes through; with asChild the look is drawn on its one child instead. The phone's is a Pressable (rn-primitives#slot.Slot with asChild).",
+          "required": true,
+          "props": {
+            "children": {
+              "type": "node",
+              "description": "The content, in order: an <Icon> before the words (the spinner stands in for it while loading), the words, an <Icon> after them, a <Kbd> for the shortcut. Text is drawn on one line, truncated.",
+              "sample": "Send invite",
+              "required": true
+            },
+            "variant": {
+              "type": "enum",
+              "description": "primary is the brand fill — one per view. danger is for an action that cannot be undone.",
+              "default": "primary",
+              "options": ["primary", "secondary", "ghost", "soft", "ink", "danger"]
+            },
+            "size": { "type": "enum", "default": "md", "options": ["sm", "md", "lg"] },
+            "asChild": {
+              "type": "boolean",
+              "description": "Draws the button's look on its one child instead of a button of its own: a link (<a href>, a router Link) that looks like a button.",
+              "default": false
+            },
+            "loading": {
+              "type": "boolean",
+              "description": "Shows a spinner in place of the leading icon and blocks presses. The label stays, so the width does not change.",
+              "default": false
+            },
+            "disabled": { "type": "boolean", "default": false },
+            "type": {
+              "type": "enum",
+              "description": "What the button does inside a form: submit sends it, reset clears it, button (the default) does neither. A loading submit button does not submit.",
+              "default": "button",
+              "options": ["button", "submit", "reset"],
+              "platforms": ["web", "desktop"]
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the root, merged over the button's own (self-stretch w-full stretches it to its container). On the phone, through Uniwind in an app that has it."
+            },
+            "style": {
+              "type": "object",
+              "description": "Inline style over the root, last. On the phone, the way to stretch it while the phone kit has no Uniwind."
+            },
+            "onClick": {
+              "type": "event",
+              "description": "The press: a click, Enter or Space. Not called while loading.",
+              "platforms": ["web", "desktop"],
+              "args": "event: MouseEvent<HTMLButtonElement>"
+            },
+            "onPress": {
+              "type": "event",
+              "description": "The tap. Not called while loading or disabled.",
+              "platforms": ["mobile"]
+            }
+          }
+        }
       },
-      "parts": ["root", "icon", "spinner", "shortcut"],
       "recipe": {
         "parts": ["root", "icon", "spinner", "shortcut"],
         "styles": {
@@ -5272,7 +5297,7 @@
       },
       "a11y": {
         "role": "button",
-        "label": "{label}",
+        "label": "{children}",
         "notes": [
           "Loading sets aria-busy and aria-disabled (the phone: accessibilityState.busy) and keeps the button in the tab order, so focus is not lost; only `disabled` removes it. Pressing a loading button does nothing, and the wait is announced once, politely, as \"Loading\". The spinner itself is hidden from assistive technology.",
           "Icon-only buttons are IconButton, which requires a label.",
@@ -5282,25 +5307,31 @@
       },
       "states": ["hover", "pressed", "focus", "disabled"],
       "examples": [
-        { "name": "Primary", "props": { "label": "Send invite", "iconLeading": "send" } },
-        { "name": "Secondary", "props": { "label": "Cancel", "variant": "secondary" } },
-        {
-          "name": "Danger",
-          "props": { "label": "Delete channel", "variant": "danger", "iconLeading": "trash-2" }
-        },
-        { "name": "Loading", "props": { "label": "Saving", "loading": true } },
+        { "name": "Primary", "props": {}, "slots": ["children"] },
+        { "name": "Secondary", "props": { "children": "Cancel", "variant": "secondary" } },
+        { "name": "Danger", "props": { "variant": "danger" }, "slots": ["children"] },
+        { "name": "Loading", "props": { "children": "Saving", "loading": true } },
         {
           "name": "With shortcut",
-          "props": { "label": "Send", "variant": "ink", "shortcut": "Mod+Enter" },
+          "props": { "variant": "ink" },
+          "slots": ["children"],
           "platforms": ["web", "desktop"]
         },
         {
           "name": "Ink, pressed",
           "description": "Ink turns to the brand colour on hover and a step deeper while pressed, like the other variants.",
-          "props": { "label": "Send", "variant": "ink" },
+          "props": { "children": "Send", "variant": "ink" },
           "state": "pressed"
         },
-        { "name": "Full width", "props": { "label": "Continue", "full": true, "size": "lg" } }
+        {
+          "name": "Full width",
+          "props": {
+            "children": "Continue",
+            "size": "lg",
+            "className": "self-stretch w-full",
+            "style": { "alignSelf": "stretch", "width": "100%" }
+          }
+        }
       ],
       "edgeCases": [
         {
@@ -5332,10 +5363,10 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "A <button>, inline styles over `t`; hover, press and keyboard focus from useInteraction",
-          "import": "import { Button } from \"@antfabric/ui-react\"",
+          "base": "A <button> (or its one child, with asChild) drawn with Tailwind classes from the shared spec (packages/core/src/variants/actions/button.ts); hover, press and keyboard focus are CSS states",
+          "import": "import { Button, Icon, Kbd } from \"@antfabric/ui-react\"",
           "notes": [
-            "A link styled as a button is <a href>, not a button with onClick — middle-click and ⌘-click must open a tab.",
+            "A link styled as a button is <Button asChild><a href>…</a></Button>, not a button with onClick — middle-click and ⌘-click must open a tab.",
             "Shortcut hints are shown only when the shortcut is NOT one the browser owns (⌘W, ⌘T, ⌘N, ⌘L are the browser's)."
           ],
           "keyboard": [
@@ -5345,8 +5376,8 @@
         },
         "desktop": {
           "status": "ready",
-          "base": "The same <button> as the web, at desktop density; shortcut glyphs per OS from usePlatform()",
-          "import": "import { Button } from \"@antfabric/ui-react\"",
+          "base": "The same <button> as the web, at desktop density; a <Kbd> child draws the shortcut with the OS's glyphs",
+          "import": "import { Button, Icon, Kbd } from \"@antfabric/ui-react\"",
           "notes": [
             "Today's desktop Button has no loading state; this spec adds one so a slow save no longer needs a separate spinner.",
             "Shortcut hints render with native glyphs: ⌘↩ on macOS, Ctrl+Enter on Windows and Linux."
@@ -5358,8 +5389,8 @@
         },
         "mobile": {
           "status": "ready",
-          "base": "Pressable + Text over createStyles(t), font(\"semibold\"), ActivityIndicator while loading; scales to 0.97 on press-in",
-          "import": "import { Button } from \"@antfabric/ui-react-native\"",
+          "base": "Pressable + Text over the Button recipe, font(\"semibold\"), ActivityIndicator while loading; scales to 0.97 on press-in",
+          "import": "import { Button, Icon } from \"@antfabric/ui-react-native\"",
           "notes": [
             "md and lg are the 56pt call-to-action used on V2; sm (34pt) is for inline actions only and gets hitSlop to reach 44pt.",
             "Light impact haptic on press-in, never on disabled.",
@@ -9959,118 +9990,6 @@
         { "id": "back-out", "title": "Back out without deleting", "platforms": ["web", "desktop", "mobile"] }
       ]
     },
-    "divider": {
-      "id": "divider",
-      "name": "Divider",
-      "category": "display",
-      "level": "atom",
-      "status": "draft",
-      "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
-      "description": "A hairline rule that separates content, horizontal or vertical, with an optional centred label. It is not a section heading, and it is not the day line in a message timeline (that is MessageDivider).",
-      "files": {
-        "react": "packages/react/src/components/display/divider.tsx",
-        "reactNative": "packages/react-native/src/components/display/divider.tsx",
-        "docs": "packages/docs/src/components/display/divider.ts",
-        "recipe": "packages/core/src/recipes/display/divider.ts"
-      },
-      "exports": { "component": "Divider", "props": "DividerProps" },
-      "props": {
-        "orientation": {
-          "type": "enum",
-          "description": "horizontal runs across its container. vertical takes the height of its row, at least an icon tall; it draws no label.",
-          "default": "horizontal",
-          "options": ["horizontal", "vertical"]
-        },
-        "label": {
-          "type": "string",
-          "description": "Words centred on a horizontal rule, such as \"Today\". Empty draws the rule alone.",
-          "default": ""
-        },
-        "inset": {
-          "type": "enum",
-          "description": "Space left around the rule so it stops short of its neighbours. none runs edge to edge.",
-          "default": "none",
-          "options": ["none", "sm", "md"]
-        }
-      },
-      "parts": ["root", "rule", "label"],
-      "recipe": {
-        "parts": ["root", "rule", "label"],
-        "styles": {
-          "root": {
-            "base": { "gap": "$space.md" },
-            "variants": { "inset": { "sm": { "margin": "$space.sm" }, "md": { "margin": "$space.md" } } }
-          },
-          "rule": {
-            "base": { "bg": "$color.border.subtle" },
-            "variants": {
-              "orientation": {
-                "horizontal": { "height": "$border.width.hairline", "minWidth": "$space.xl" },
-                "vertical": { "width": "$border.width.hairline", "minHeight": "$size.icon.default" }
-              }
-            }
-          },
-          "label": {
-            "base": {
-              "fg": "$color.text.muted",
-              "font": "$font.family.sans",
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "weight": "$font.weight.medium"
-            }
-          }
-        },
-        "tokens": [
-          "border.width.hairline",
-          "color.border.subtle",
-          "color.text.muted",
-          "font.family.sans",
-          "font.lineHeight.caption",
-          "font.size.caption",
-          "font.weight.medium",
-          "size.icon.default",
-          "space.md",
-          "space.sm",
-          "space.xl"
-        ]
-      },
-      "a11y": {
-        "role": "separator",
-        "label": "{label}",
-        "notes": ["A vertical divider sets aria-orientation. A labelled one is named by its label."]
-      },
-      "examples": [
-        { "name": "Plain", "props": {} },
-        { "name": "Day label", "props": { "label": "Today" } },
-        { "name": "Inset", "props": { "label": "Earlier in #platform-eng", "inset": "md" } },
-        { "name": "Vertical", "props": { "orientation": "vertical" } }
-      ],
-      "edgeCases": [
-        {
-          "title": "A long label",
-          "platforms": ["web", "desktop", "mobile"],
-          "handling": "The label wraps onto more lines, centred, and each rule keeps at least space.xl, so the break still reads as a rule."
-        }
-      ],
-      "platforms": {
-        "web": {
-          "status": "ready",
-          "base": "A <div role=separator> with its rule and label drawn from the recipe",
-          "import": "import { Divider } from \"@antfabric/ui-react\""
-        },
-        "desktop": {
-          "status": "ready",
-          "base": "The same <div> at desktop density",
-          "import": "import { Divider } from \"@antfabric/ui-react\""
-        },
-        "mobile": {
-          "status": "ready",
-          "base": "A View with a rule View and a Text drawn from the same recipe",
-          "import": "import { Divider } from \"@antfabric/ui-react-native\""
-        }
-      },
-      "related": ["message-divider", "list-item"]
-    },
     "donut-chart": {
       "id": "donut-chart",
       "name": "DonutChart",
@@ -14566,6 +14485,98 @@
         }
       },
       "related": ["stat-tile", "metric-value", "delta", "sparkline", "card"]
+    },
+    "label": {
+      "id": "label",
+      "name": "Label",
+      "category": "inputs",
+      "level": "atom",
+      "status": "draft",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
+      "description": "The name of a field, drawn above or beside it. Pressing it focuses (or toggles) the control it names. The type is a field label's: caption and semibold, one step larger on the phone.",
+      "files": {
+        "react": "packages/react/src/components/inputs/label.tsx",
+        "reactNative": "packages/react-native/src/components/inputs/label.tsx",
+        "docs": "packages/docs/src/components/inputs/label.ts",
+        "recipe": null
+      },
+      "exports": { "component": "Label", "props": "LabelProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "label",
+          "element": "label",
+          "primitive": "radix-ui#Label.Root",
+          "description": "A <label> on the web; the phone's is rn-primitives' label (a Pressable around its Text).",
+          "required": true,
+          "props": {
+            "children": { "type": "node", "description": "The words.", "sample": "Channel name", "required": true },
+            "htmlFor": {
+              "type": "string",
+              "description": "The id of the control it names.",
+              "platforms": ["web", "desktop"]
+            },
+            "nativeID": {
+              "type": "string",
+              "description": "Its id, for the control's accessibilityLabelledBy.",
+              "platforms": ["mobile"]
+            },
+            "disabled": {
+              "type": "boolean",
+              "description": "Faded and not pressable, beside a disabled control. On the web the label follows its control (peer-disabled).",
+              "default": false,
+              "platforms": ["mobile"]
+            },
+            "onPress": {
+              "type": "event",
+              "description": "Pressed: focus or toggle the control it names.",
+              "platforms": ["mobile"]
+            },
+            "className": { "type": "string", "description": "Classes over the label, merged over its own." }
+          }
+        }
+      },
+      "recipe": null,
+      "a11y": {
+        "label": "{children}",
+        "notes": [
+          "On the web htmlFor ties it to the control, so the control is named by it and a press on it reaches the control. On the phone the control points at the label's nativeID with accessibilityLabelledBy."
+        ]
+      },
+      "examples": [
+        { "name": "Field label", "props": { "children": "Channel name" } },
+        {
+          "name": "Disabled",
+          "props": { "children": "Retention", "disabled": true },
+          "platforms": ["mobile"]
+        }
+      ],
+      "edgeCases": [
+        {
+          "title": "A long label",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "It wraps onto more lines; it is never truncated, as the field's name must be read in full."
+        }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "Radix Label.Root (a <label>), drawn from the shared spec's classes",
+          "import": "import { Label } from \"@antfabric/ui-react\""
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same <label> at desktop density",
+          "import": "import { Label } from \"@antfabric/ui-react\""
+        },
+        "mobile": {
+          "status": "ready",
+          "base": "rn-primitives' label: a Pressable around a Text, drawn from the tokens",
+          "import": "import { Label } from \"@antfabric/ui-react-native\""
+        }
+      },
+      "related": ["text-field", "form-field"]
     },
     "line-chart": {
       "id": "line-chart",
@@ -26689,6 +26700,97 @@
         },
         { "id": "pick-from-the-sheet", "title": "Pick a project from the sheet", "platforms": ["mobile"] }
       ]
+    },
+    "separator": {
+      "id": "separator",
+      "name": "Separator",
+      "category": "display",
+      "level": "atom",
+      "status": "draft",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
+      "description": "A hairline rule that separates content, horizontal or vertical, with an optional centred label. It is not a section heading, and it is not the day line in a message timeline (that is MessageDivider). It was Divider in 1.2.",
+      "files": {
+        "react": "packages/react/src/components/display/separator.tsx",
+        "reactNative": "packages/react-native/src/components/display/separator.tsx",
+        "docs": "packages/docs/src/components/display/separator.ts",
+        "recipe": null
+      },
+      "exports": { "component": "Separator", "props": "SeparatorProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "separator",
+          "element": "div",
+          "primitive": "radix-ui#Separator.Root",
+          "description": "The rule, and the row that lays out its label. The phone's is a View (rn-primitives#separator.Root).",
+          "required": true,
+          "props": {
+            "orientation": {
+              "type": "enum",
+              "description": "horizontal runs across its container. vertical takes the height of its row, at least an icon tall; it draws no label.",
+              "default": "horizontal",
+              "options": ["horizontal", "vertical"]
+            },
+            "decorative": {
+              "type": "boolean",
+              "description": "A rule that only decorates is left out of the accessibility tree (role none). Left false, it is a separator.",
+              "default": false
+            },
+            "inset": {
+              "type": "enum",
+              "description": "Space left around the rule so it stops short of its neighbours. none runs edge to edge.",
+              "default": "none",
+              "options": ["none", "sm", "md"]
+            },
+            "children": {
+              "type": "node",
+              "description": "Words centred on a horizontal rule, such as \"Today\"; they also name it. Left out, the rule is drawn alone.",
+              "default": ""
+            },
+            "className": { "type": "string", "description": "Classes over the root, merged over the separator's own." }
+          }
+        }
+      },
+      "recipe": null,
+      "a11y": {
+        "role": "separator",
+        "label": "{children}",
+        "notes": [
+          "A vertical separator sets aria-orientation. A labelled one is named by its label. A decorative one has role none and is skipped."
+        ]
+      },
+      "examples": [
+        { "name": "Plain", "props": {} },
+        { "name": "Day label", "props": { "children": "Today" } },
+        { "name": "Inset", "props": { "children": "Earlier in #platform-eng", "inset": "md" } },
+        { "name": "Vertical", "props": { "orientation": "vertical" } }
+      ],
+      "edgeCases": [
+        {
+          "title": "A long label",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "The label wraps onto more lines, centred, and each rule keeps at least space.xl, so the break still reads as a rule."
+        }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "Radix Separator.Root (a <div role=separator>) with its rule and label drawn from the shared spec's classes",
+          "import": "import { Separator } from \"@antfabric/ui-react\""
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same <div> at desktop density",
+          "import": "import { Separator } from \"@antfabric/ui-react\""
+        },
+        "mobile": {
+          "status": "ready",
+          "base": "rn-primitives' separator (a View) with a rule View and a Text drawn from the tokens",
+          "import": "import { Separator } from \"@antfabric/ui-react-native\""
+        }
+      },
+      "related": ["message-divider", "list-item"]
     },
     "session-state": {
       "id": "session-state",

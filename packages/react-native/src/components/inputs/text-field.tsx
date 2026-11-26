@@ -229,7 +229,7 @@ export function TextField({
           <View testID={partId(testID, "text-field", "trailing")} style={[s.trailing, r.trailing.view]}>
             {trailing || null}
             {revealing ? (
-              <Button label={str(visible ? "hide" : "show")} accessibilityLabel={str(visible ? "hideLabel" : "showLabel")} variant="ghost" size="sm" disabled={disabled} onPress={() => setVisible(!visible)} />
+              <Button accessibilityLabel={str(visible ? "hideLabel" : "showLabel")} variant="ghost" size="sm" disabled={disabled} onPress={() => setVisible(!visible)}>{str(visible ? "hide" : "show")}</Button>
             ) : null}
           </View>
         ) : null}

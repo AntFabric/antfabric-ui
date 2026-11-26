@@ -35,16 +35,18 @@ const strip = showcase.map((s) => {
   };
 });
 
-const reactUse = `import { Button } from "@antfabric/ui-react";
+const reactUse = `import { Button, Icon, Kbd } from "@antfabric/ui-react";
 
 // The web app and the desktop app
-<Button label="Send invite" iconLeading="send"
-        shortcut="Mod+Enter" onPress={send} />`;
-const nativeUse = `import { Button } from "@antfabric/ui-react-native";
+<Button onClick={send}>
+  <Icon name="send" />Send invite<Kbd keys="Mod+Enter" />
+</Button>`;
+const nativeUse = `import { Button, Icon } from "@antfabric/ui-react-native";
 
 // The phone app
-<Button label="Send invite" iconLeading="send"
-        onPress={send} />`;
+<Button onPress={send}>
+  <Icon name="send" />Send invite
+</Button>`;
 ---
 
 <Base title="Overview">

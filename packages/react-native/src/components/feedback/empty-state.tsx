@@ -116,7 +116,7 @@ export function EmptyState({ art = "none", icon = "", title, line = "", actionLa
           {line}
         </Text>
       ) : null}
-      {actionLabel ? <Button label={actionLabel} variant="secondary" size="md" iconLeading={actionIcon} onPress={() => onAction?.()} style={{ marginTop: t.space["2xs"], alignSelf: "center" }} /> : null}
+      {actionLabel ? <Button variant="secondary" size="md" onPress={() => onAction?.()} style={{ marginTop: t.space["2xs"], alignSelf: "center" }}>{actionIcon ? <Icon name={actionIcon} /> : null}{actionLabel}</Button> : null}
     </Enter>
   );
 }

@@ -8,6 +8,7 @@ import { Enter } from "../../lib/motion";
 import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
 import { Button } from "../actions/button";
+import { stretch } from "../../lib/layout";
 import { IconButton } from "../actions/icon-button";
 
 export type DialogKind = "confirm" | "form";
@@ -154,8 +155,8 @@ export function Dialog({
         ) : null}
         {/* The CTA first and Cancel under it, where the thumb rests after reading. */}
         <View style={s.actions}>
-          <Button label={confirmLabel ?? str("confirm")} variant={tone === "danger" ? "danger" : "primary"} size="lg" full loading={busy} onPress={() => confirm()} />
-          <Button label={cancelLabel ?? str("cancel")} variant="secondary" size="lg" full onPress={() => cancel()} />
+          <Button variant={tone === "danger" ? "danger" : "primary"} size="lg" loading={busy} onPress={() => confirm()} style={stretch}>{confirmLabel ?? str("confirm")}</Button>
+          <Button variant="secondary" size="lg" onPress={() => cancel()} style={stretch}>{cancelLabel ?? str("cancel")}</Button>
         </View>
         {keyboard ? null : <View testID={partId(testID, "dialog", "home")} style={r.home.view} />}
       </Enter>
