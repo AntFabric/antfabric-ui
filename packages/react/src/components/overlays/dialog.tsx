@@ -1,289 +1,272 @@
-import { useId, useRef, type CSSProperties, type KeyboardEvent, type ReactNode, type Ref } from "react";
-import { recipes, usePending, useStrings, type KitStrings } from "@antfabric/ui-core";
-import { t } from "../../tokens";
-import { Icon, type IconName } from "../../lib/icon";
-import { Kbd } from "../display/kbd";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
-import { box, css, enter, row, text, truncate } from "../../lib/style";
-import { useAnnounce } from "../../lib/announce";
-import { focusables, useOverlayFocus } from "../../lib/focus";
-import { OverlayLayer, useLayerHost, useLayerStack } from "../../lib/layer";
-import { setRef, splitRootProps, type RootProps } from "../../lib/root-props";
-import { Button } from "../actions/button";
+import { useContext, useRef, type ComponentProps, type CSSProperties, type ReactNode } from "react";
+import { defineVariants, dialogSpec, useStrings, type KitStrings } from "@antfabric/ui-core";
+import { Dialog as DialogPrimitive } from "../../primitives/dialog";
+import { inlinePortal } from "../../primitives/portal-mode";
+import { CloseContext, ErrorLine, ModalContentContext, ModalShellContext, Scrim, useFocusReturn, useModalShell, useModalState, wantsEscape, type DialogNaming } from "../../lib/modal";
+import { setRef } from "../../lib/root-props";
+import { cn } from "../../lib/utils";
 import { IconButton } from "../actions/icon-button";
 
-export type DialogKind = "confirm" | "form";
-export type DialogTone = "danger" | "primary";
+export type DialogSize = "sm" | "md";
 
-/** `id`, `aria-*` and `ref` name the dialog (the panel); `className` and `data-*` go on the root, the backdrop (`splitRootProps`). */
-export interface DialogProps extends RootProps<HTMLDivElement> {
-  /** confirm: a decision about something already chosen, 440 wide with a glyph tile. form: fields to fill, 540 wide with a header strip and a close button. */
-  kind?: DialogKind;
-  title: string;
-  /** A line under a form dialog's title. */
-  subtitle?: string;
-  /** Names what will be lost, in specific words. */
-  body?: string;
-  /** The confirm's glyph tile. Empty hides it; a form dialog never has one. */
-  icon?: IconName;
-  /** danger is the destructive CTA for anything that destroys; primary (the brand fill) for one that ends or disconnects but destroys nothing. */
-  tone?: DialogTone;
-  /** A verb plus the object, never OK or Yes. */
-  confirmLabel?: string;
-  cancelLabel?: string;
-  /** Fields or anything else between the body and the actions. */
-  children?: ReactNode;
-  /** The confirm is in flight: its button spins and cannot be pressed again. Cancel, Close and Esc still cancel. A press shows it until the app answers. */
-  loading?: boolean;
-  /** Why the last attempt failed. The dialog stays open; pressing the CTA again retries. */
-  error?: string;
-  /** Drawn over another open dialog — the one level of stacking allowed. */
-  stacked?: boolean;
-  /** The title of the dialog drawn dimmed behind this one while `stacked`. Empty draws that dialog with no title. */
-  behindTitle?: string;
-  /**
-   * Drawn over the whole window, above the page: the scrim covers it, the page behind does not scroll and is out of reach, and Esc or a
-   * press on the scrim cancels (the top dialog only). Off, the dialog is drawn where it is mounted, and its host does all of that.
-   */
+const dialog = defineVariants(dialogSpec, { merge: cn });
+/** The parts whose classes no variant changes. */
+const {
+  "dialog-overlay": overlayClass,
+  "dialog-header": headerClass,
+  "dialog-title": titleClass,
+  "dialog-description": descriptionClass,
+  "dialog-body": bodyClass,
+  "dialog-footer": footerClass,
+  "dialog-error": errorClass,
+  "dialog-error-icon": errorIconClass,
+  "dialog-error-text": errorTextClass,
+} = dialog();
+
+/** Radix's portal, drawn in place under `AntFabricRoot portal={false}` (a catalogue, a server render). */
+const Portal = inlinePortal(DialogPrimitive.Portal);
+
+export interface DialogProps extends DialogNaming {
+  /** Open, when the app holds it (with `onOpenChange`). Left out, the dialog holds its own, starting from `defaultOpen`. */
+  open?: boolean;
+  /** Where an uncontrolled dialog starts. */
+  defaultOpen?: boolean;
+  /** Reports every open and close: the trigger, the close button, a `DialogClose`, Esc and a press on the scrim. */
+  onOpenChange?: (open: boolean) => void;
+  /** The page behind is inert and does not scroll, and focus stays inside. Off, the page stays usable while the dialog is open. */
   modal?: boolean;
-  /** Esc, a press on the scrim and Android's back cancel it. Off for a step that must be answered with a button. */
-  dismissible?: boolean;
-  /** Reports the request. Return a promise, or answer with `error` or by closing; until then the CTA spins. */
-  onConfirm?: () => void | Promise<unknown>;
-  onCancel?: () => void;
-  /** Per-part styles over the theme: `{ panel: {…}, title: {…}, actions: {…} }`. */
-  styles?: PartStyles<"dialog">;
-  /** This dialog's built-in text (the button words, the close button's name) over the tree's and the English defaults. */
+  /** The trigger and the content. */
+  children?: ReactNode;
+  /** This dialog's built-in text (the close button's name) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["dialog"]>;
+}
+
+/**
+ * A window over the page for a short form or a choice that needs words. Compose it from its parts:
+ *
+ *   <Dialog open={open} onOpenChange={setOpen}>
+ *     <DialogContent>
+ *       <DialogHeader><DialogTitle>Edit channel</DialogTitle><DialogDescription>#release-train</DialogDescription></DialogHeader>
+ *       <DialogBody>…fields…</DialogBody>
+ *       <DialogFooter><DialogClose asChild><Button variant="secondary">Cancel</Button></DialogClose><Button>Save</Button></DialogFooter>
+ *     </DialogContent>
+ *   </Dialog>
+ *
+ * A question about something already chosen (delete, log out) is an AlertDialog. Two dialogs open at once stack: Esc and the scrim close
+ * the top one only.
+ */
+export function Dialog({ open, defaultOpen, onOpenChange, modal = true, children, strings, ...naming }: DialogProps) {
+  const s = useStrings("dialog", strings);
+  const shell = useModalState(open, defaultOpen, onOpenChange, modal, s("close"), naming);
+  return (
+    <DialogPrimitive.Root open={shell.open} onOpenChange={shell.setOpen} modal={shell.modal}>
+      <ModalShellContext.Provider value={shell}>{children}</ModalShellContext.Provider>
+    </DialogPrimitive.Root>
+  );
+}
+
+export interface DialogTriggerProps extends ComponentProps<typeof DialogPrimitive.Trigger> {
+  /** Draws the trigger on its one child (a Button) instead of a button of its own. */
+  asChild?: boolean;
+  children?: ReactNode;
+  className?: string;
+}
+
+/** The control that opens the dialog; focus comes back to it when the dialog closes. */
+export function DialogTrigger(props: DialogTriggerProps) {
+  const shell = useModalShell("DialogTrigger");
+  // A dialog the app named with an `id` is still the one the trigger controls.
+  return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...(shell.naming.id ? { "aria-controls": shell.naming.id } : {})} {...props} />;
+}
+
+export interface DialogPortalProps {
+  children?: ReactNode;
+  /** Where the portal mounts (default: the document's body). Ignored when the root draws overlays in place. */
+  container?: HTMLElement | null;
+}
+
+/** Moves the overlay to the end of the document, out of any overflow; drawn in place under `AntFabricRoot portal={false}`. */
+export function DialogPortal({ children, container }: DialogPortalProps) {
+  return <Portal container={container ?? undefined}>{children}</Portal>;
+}
+
+export interface DialogOverlayProps extends ComponentProps<"div"> {
+  /** The panel, centred on the scrim (and scrolled with it when taller than the window). */
+  children?: ReactNode;
+  className?: string;
   style?: CSSProperties;
 }
 
-/** The layout and the motion no token styles; what the tokens decide is the recipe's. */
-const panelLook: CSSProperties = {
-  ...box,
-  maxWidth: "100%",
-  paddingTop: t.space["2xl"],
-  paddingInline: t.space.xl,
-  paddingBottom: t.space.xl,
-  outline: "none",
-  ...enter("pop"),
-  transformOrigin: "center",
-};
-
-const formLook: CSSProperties = { paddingTop: 0, paddingInline: 0, paddingBottom: 0, overflow: "hidden" };
-
-const titleLook: CSSProperties = { ...text, margin: 0 };
-
-const underlay: CSSProperties = {
-  ...box,
-  position: "absolute",
-  top: t.space["2xl"],
-  left: t.space["2xl"],
-  right: t.space["2xl"],
-  height: 300, /* structural: stage: the dummy dialog drawn under the real one */
-  gap: t.space.md,
-  padding: t.space.lg,
-};
-
-const field: CSSProperties = { flexShrink: 0 };
-
-/**
- * A decision about something already chosen, or a short form. With `modal` it is drawn over the whole window in the overlay layer: on
- * the client it mounts once, in the layer (so focus moves into the panel it ends up in); on the server it is drawn in place.
- */
-export function Dialog(props: DialogProps) {
-  const marker = useRef<HTMLSpanElement | null>(null);
-  const layer = useLayerHost(marker, !!props.modal);
-  if (!props.modal) return <DialogView {...props} floating={false} />;
-  if (!layer.client) return <DialogView {...props} floating={false} />;
+/** The blurred scrim. DialogContent draws its own; this is the part a theme restyles (`[data-slot="dialog-overlay"]`). */
+export function DialogOverlay({ className, style, children, ...props }: DialogOverlayProps) {
   return (
-    <>
-      <span ref={marker} hidden />
-      {layer.host ? (
-        <OverlayLayer host={layer.host} zIndex={t.zIndex.modal} modal near={marker}>
-          <DialogView {...props} floating />
-        </OverlayLayer>
-      ) : null}
-    </>
+    <Scrim slot="dialog-overlay" spec={overlayClass} className={className} style={style} {...props}>
+      {children}
+    </Scrim>
   );
 }
 
-function DialogView({
-  kind = "confirm",
-  title,
-  subtitle = "",
-  body = "",
-  icon = "trash-2",
-  tone = "danger",
-  confirmLabel,
-  cancelLabel,
-  children,
-  loading = false,
-  error = "",
-  stacked = false,
-  behindTitle = "",
-  modal: _modal = false,
-  dismissible = true,
-  onConfirm,
-  onCancel,
-  styles,
-  strings,
-  style,
-  floating,
-  ...rest
-}: DialogProps & { floating: boolean }) {
-  const id = useId();
-  const s = useStrings("dialog", strings);
-  const r = useRecipe(recipes.dialog, { variants: { kind }, styles });
-  const actions = useRef<HTMLDivElement>(null);
-  // A press waits for the app's answer: a new `error` or `loading`, or the promise `onConfirm` returns settling. Then the CTA can retry.
-  const { pending, run } = usePending([error, loading]);
-  const busy = loading || pending;
-  const form = kind === "form";
-  // Cancelling stays live while the request is in flight: the app may abandon it.
-  const cancel = () => onCancel?.();
-  const confirm = () => {
-    if (!loading) run(onConfirm);
-  };
+export interface DialogContentProps extends ComponentProps<typeof DialogPrimitive.Content> {
+  /** The panel's width: sm is 440, md the form width (540). Any other through `className` (`w-dialog-auth`). */
+  size?: DialogSize;
+  /** Draws the close button at the end of the DialogHeader. */
+  showCloseButton?: boolean;
+  /** Esc and a press on the scrim close it. Off for a step that must be answered with one of its buttons. */
+  dismissible?: boolean;
+  /** The header, the body, an error and the footer. */
+  children?: ReactNode;
+  /** Classes over the panel, merged over its own. */
+  className?: string;
+  style?: CSSProperties;
+}
 
-  // The focus contract: focus moves in when the dialog mounts (a form to its first field, a confirm to Cancel, so a reflexive Enter never
-  // deletes), Tab stays inside, Esc cancels, and focus goes back to the opener when it unmounts. In the layer, Esc is the stack's: it comes
-  // after the controls inside (an open Select keeps its own) and reaches the top overlay only.
-  const focus = useOverlayFocus<HTMLDivElement>({
-    trap: true,
-    onEscape: dismissible && !floating ? cancel : undefined,
-    initial: (panel) => (form ? focusables(panel).find((el) => el.matches("input, textarea, select")) : actions.current?.querySelector<HTMLElement>("button")) ?? panel,
-  });
-  const panel = focus.ref;
-  const pass = splitRootProps(rest);
-  const { ref, ...named } = pass.control as { ref?: Ref<HTMLDivElement> } & Record<string, unknown>;
-  // Only the top overlay takes Esc and a press on the scrim; a dialog that must be answered takes them and does nothing.
-  useLayerStack(floating, () => [panel.current], { onEscape: () => dismissible && cancel(), onOutside: () => dismissible && cancel() });
+/**
+ * The panel, drawn on its scrim in the portal. Focus moves in when it opens (to its first field, else its first control), Tab stays inside,
+ * and focus goes back where it was when it closes.
+ */
+export function DialogContent({ size = "md", showCloseButton = true, dismissible = true, className, children, ref, onEscapeKeyDown, onPointerDownOutside, onInteractOutside, onOpenAutoFocus, onCloseAutoFocus, ...props }: DialogContentProps) {
+  const shell = useModalShell("DialogContent");
+  const panel = useRef<HTMLDivElement | null>(null);
+  const restore = useFocusReturn(panel, shell.open, shell.picture);
+  const { "dialog-content": contentClass } = dialog({ size });
+  return (
+    <DialogPortal>
+      <ModalContentContext.Provider value={{ dismissible }}>
+        <CloseContext.Provider value={showCloseButton}>
+          <Scrim slot="dialog-overlay" spec={overlayClass}>
+            <DialogPrimitive.Content
+              data-slot="dialog-content"
+              aria-modal={shell.modal || undefined}
+              {...shell.naming}
+              className={cn(contentClass, className)}
+              ref={(el: HTMLDivElement | null) => {
+                panel.current = el;
+                setRef(ref, el);
+              }}
+              onEscapeKeyDown={(e) => {
+                onEscapeKeyDown?.(e);
+                if (!dismissible || shell.picture || wantsEscape(e)) e.preventDefault();
+              }}
+              // The scrim decides a press outside (down and up on it); a picture is never closed from the page around it.
+              onPointerDownOutside={(e) => {
+                onPointerDownOutside?.(e);
+                e.preventDefault();
+              }}
+              onInteractOutside={(e) => {
+                onInteractOutside?.(e);
+                if (shell.picture || !dismissible) e.preventDefault();
+              }}
+              // A form starts at its first field, as 1.2's did; with none, Radix's first control.
+              onOpenAutoFocus={(e) => {
+                onOpenAutoFocus?.(e);
+                if (e.defaultPrevented) return;
+                if (shell.picture) return e.preventDefault();
+                const field = panel.current?.querySelector<HTMLElement>("input:not([type=hidden]):not(:disabled), textarea:not(:disabled), select:not(:disabled)");
+                if (field) {
+                  e.preventDefault();
+                  field.focus({ preventScroll: true });
+                }
+              }}
+              onCloseAutoFocus={(e) => {
+                onCloseAutoFocus?.(e);
+                if (!e.defaultPrevented) restore(e);
+              }}
+              {...props}
+            >
+              {children}
+            </DialogPrimitive.Content>
+          </Scrim>
+        </CloseContext.Provider>
+      </ModalContentContext.Provider>
+    </DialogPortal>
+  );
+}
 
-  const keyboard = (e: KeyboardEvent) => {
-    focus.onKeyDown(e);
-    if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && form) {
-      e.preventDefault();
-      confirm();
-    }
-  };
+export interface DialogHeaderProps extends ComponentProps<"div"> {
+  /** The DialogTitle and the DialogDescription. */
+  children?: ReactNode;
+  className?: string;
+}
 
-  // An error that arrives is said at once, through the page's announcer (which a modal leaves reachable), not by a region mounted with it.
-  useAnnounce(error, "assertive", { initial: true });
-  const errorBox = error && (
-    <div
-      data-af-part="error"
-      style={css(
-        row,
-        { alignItems: "flex-start", gap: t.space.xs, marginTop: t.space.md, padding: t.space.sm },
-        partStyle(r, "error", form && { marginTop: 0, marginInline: t.space.lg, marginBottom: t.space.sm }),
-      )}
-    >
-      <Icon part="errorIcon" name="circle-alert" style={partStyle(r, "errorIcon", { marginTop: t.space["3xs"] })} />
-      <span data-af-part="errorText" style={css(text, { flex: 1 }, r.errorText)}>{error}</span>
+/** The title strip, parted from the body by a hairline, with the close button at its end (DialogContent's `showCloseButton`). */
+export function DialogHeader({ className, children, ...props }: DialogHeaderProps) {
+  const shell = useModalShell("DialogHeader");
+  const close = useContext(CloseContext);
+  return (
+    <div data-slot="dialog-header" className={cn(headerClass, className)} {...props}>
+      <div className="flex flex-col box-border min-w-0 relative flex-1">{children}</div>
+      {close ? <IconButton data-slot="dialog-close" icon="x" label={shell.closeLabel} onPress={() => shell.setOpen(false)} /> : null}
     </div>
   );
+}
 
-  const drawn = (
-    <div
-      data-af-part="root"
-      {...pass.root}
-      style={css(
-        box,
-        {
-          alignSelf: "flex-start",
-          alignItems: "center",
-          justifyContent: "center",
-          padding: t.space["2xl"],
-          backdropFilter: "blur(3px)",
-          WebkitBackdropFilter: "blur(3px)",
-          ...enter("fade"),
-        },
-        partStyle(r, "root", stacked && { width: 588, minHeight: 400 }), /* structural: stage: the stacked-dialog demo frame */
-        floating && { alignSelf: "stretch", flex: 1, overflowY: "auto", pointerEvents: "auto" },
-        style,
-      )}
-    >
-      {stacked && (
-        <>
-          <div aria-hidden data-af-part="underlay" style={css(underlay, r.underlay)}>
-            {behindTitle ? <span data-af-part="title" style={css(titleLook, partStyle(r, "title", { marginBottom: t.space.xs }))}>{behindTitle}</span> : null}
-            <div data-af-part="field" style={css(field, r.field)} />
-            <div data-af-part="field" style={css(field, r.field)} />
-            <div data-af-part="field" style={css(field, r.field)} />
-          </div>
-          <div data-af-part="dim" style={css({ position: "absolute", inset: 0 }, r.dim)} />
-        </>
-      )}
-      <div
-        ref={(el) => {
-          panel.current = el;
-          setRef(ref, el);
-        }}
-        role={kind === "confirm" ? "alertdialog" : "dialog"}
-        aria-modal
-        aria-labelledby={`${id}-title`}
-        tabIndex={-1}
-        onKeyDown={keyboard}
-        {...named}
-        // A product's description is read after the body.
-        aria-describedby={[body ? `${id}-body` : "", (named["aria-describedby"] as string | undefined) ?? ""].filter(Boolean).join(" ") || undefined}
-        data-af-part="panel"
-        style={css(panelLook, partStyle(r, "panel", form && formLook))}
-      >
-        {!form && icon && (
-          <div aria-hidden data-af-part="icon" style={css(box, { flexShrink: 0, alignItems: "center", justifyContent: "center", marginBottom: t.space.lg }, r.icon)}>
-            <Icon part="glyph" name={icon} style={r.glyph} />
-          </div>
-        )}
-        {!form && (
-          <h2 id={`${id}-title`} data-af-part="title" style={css(titleLook, partStyle(r, "title", truncate(2), { marginBottom: t.space.xs }))}>
-            {title}
-          </h2>
-        )}
-        {form && (
-          <div data-af-part="formHeader" style={css(row, { gap: t.space.md, paddingInline: t.space.lg, paddingBlock: t.space.lgXl }, r.formHeader)}>
-            <div style={css(box, { flex: 1 })}>
-              <h2 id={`${id}-title`} data-af-part="title" style={css(titleLook, partStyle(r, "title", truncate(1)))}>
-                {title}
-              </h2>
-              {subtitle && <span data-af-part="subtitle" style={css(text, truncate(1), r.subtitle)}>{subtitle}</span>}
-            </div>
-            <IconButton part="close" icon="x" label={s("close")} onPress={() => cancel()} style={r.close} />
-          </div>
-        )}
-        <div data-af-scroll data-af-part="scroll" style={css(box, { gap: t.space.md, overflowY: "auto" }, partStyle(r, "scroll", form && { padding: t.space.lg }))}>
-          {body && (
-            <p id={`${id}-body`} data-af-part="body" style={css(text, { lineHeight: 1.55 }, r.body)}>
-              {body}
-            </p>
-          )}
-          {children ? <div style={css(box, { gap: t.space.md })}>{children}</div> : null}
-        </div>
-        {errorBox}
-        <div
-          ref={actions}
-          data-af-part="actions"
-          style={css(
-            row,
-            { justifyContent: "flex-end", gap: t.space.sm },
-            partStyle(r, "actions", { marginTop: form ? 0 : t.space.xl }, form && { paddingInline: t.space.lg, paddingBlock: t.space.mdLg }),
-          )}
-        >
-          <Button variant="secondary" size="lg" onClick={() => cancel()} style={{ minWidth: t.dialog.actionMinWidth }}>{cancelLabel ?? s("cancel")}</Button>
-          <Button
-            variant={tone === "danger" ? "danger" : "primary"}
-            size="lg"
-            loading={busy}
-            onClick={() => confirm()}
-            style={{ minWidth: t.dialog.actionMinWidth }}
-          >
-            {confirmLabel ?? s("confirm")}
-            {form ? <Kbd keys="Mod+Enter" /> : null}
-          </Button>
-        </div>
-      </div>
-    </div>
+export interface DialogTitleProps extends ComponentProps<typeof DialogPrimitive.Title> {
+  /** The dialog's name, on one line. */
+  children?: ReactNode;
+  className?: string;
+}
+
+/** The dialog's name: its accessible name too. */
+export function DialogTitle({ className, ...props }: DialogTitleProps) {
+  return <DialogPrimitive.Title data-slot="dialog-title" className={cn(titleClass, className)} {...props} />;
+}
+
+export interface DialogDescriptionProps extends ComponentProps<typeof DialogPrimitive.Description> {
+  /** A line under the title: what or where it is about. */
+  children?: ReactNode;
+  className?: string;
+}
+
+/** A line under the title; a screen reader reads it after the name. */
+export function DialogDescription({ className, ...props }: DialogDescriptionProps) {
+  return <DialogPrimitive.Description data-slot="dialog-description" className={cn(descriptionClass, className)} {...props} />;
+}
+
+export interface DialogBodyProps extends ComponentProps<"div"> {
+  /** Fields, a paragraph: what sits between the header and the footer. */
+  children?: ReactNode;
+  className?: string;
+}
+
+/** What sits between the header and the footer; it scrolls when it is taller than its cap, so the header and footer stay put. */
+export function DialogBody({ className, ...props }: DialogBodyProps) {
+  return <div data-slot="dialog-body" data-af-scroll className={cn(bodyClass, className)} {...props} />;
+}
+
+export interface DialogFooterProps extends ComponentProps<"div"> {
+  /** The buttons: a DialogClose for Cancel, then the action. */
+  children?: ReactNode;
+  className?: string;
+}
+
+/** The action bar: its buttons at the end, each at least 112 wide. */
+export function DialogFooter({ className, ...props }: DialogFooterProps) {
+  return <div data-slot="dialog-footer" className={cn(footerClass, className)} {...props} />;
+}
+
+export interface DialogCloseProps extends ComponentProps<typeof DialogPrimitive.Close> {
+  /** Draws on its one child (a Button) instead of a button of its own. */
+  asChild?: boolean;
+  children?: ReactNode;
+  className?: string;
+}
+
+/** Closes the dialog when pressed (`onOpenChange(false)`): Cancel, Done. */
+export function DialogClose(props: DialogCloseProps) {
+  return <DialogPrimitive.Close data-slot="dialog-close" {...props} />;
+}
+
+export interface DialogErrorProps extends ComponentProps<"div"> {
+  /** Why the last attempt failed, in words. Said aloud when it appears or changes. */
+  children?: ReactNode;
+  className?: string;
+}
+
+/** Why the last attempt failed, above the footer; the dialog stays open and the action retries. */
+export function DialogError({ className, children, ...props }: DialogErrorProps) {
+  return (
+    <ErrorLine slots={["dialog-error", "dialog-error-icon", "dialog-error-text"]} classes={[errorClass, errorIconClass, errorTextClass]} className={className} {...props}>
+      {children}
+    </ErrorLine>
   );
-  return drawn;
 }

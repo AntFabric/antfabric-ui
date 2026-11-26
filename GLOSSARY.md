@@ -107,6 +107,7 @@ A material's filter values.
 | Property | What it holds |
 |---|---|
 | `effect.glass` | Liquid Glass: blur and saturation. |
+| `effect.scrim` | The dim layer behind a modal: its blur. |
 
 ## What a component token's key ends in
 

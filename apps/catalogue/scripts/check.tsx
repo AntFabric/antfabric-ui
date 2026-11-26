@@ -3012,12 +3012,14 @@ function record(key: string, html: string | null, platform: Platform, scheme: "l
     // captured. A 1.2 component that draws a 2.0 part inside (a Dialog's Button) is not a 2.0 one: its slots are the part's, not its own.
     if (ownLook && !key.includes("#") && !key.startsWith("screen/")) {
       const id = key.slice(0, key.indexOf("/"));
-      const hasSlots = registry[id]?.kind !== undefined && html.includes(' data-slot="');
+      // Its own slots: `<id>` or `<id>-…` (a Button drawn inside is the Button's, as a 1.2 component's own recipe parts are its own).
+      const ownSlot = (slot: string) => slot === id || slot.startsWith(`${id}-`);
+      const hasSlots = registry[id]?.kind !== undefined && [...html.matchAll(/ data-slot="([^"]+)"/g)].some((m) => ownSlot(m[1]!));
       if (hasSlots) {
         const slots = slotsSeen.get(key) ?? new Set<string>();
         slotsSeen.set(key, slots);
-        for (const m of html.matchAll(/ data-slot="([^"]+)"/g)) slots.add(m[1]!);
-        looks.add(`${key}~look`, lookEntries(cascaded, "slot", id, platform, drawnIn));
+        for (const m of html.matchAll(/ data-slot="([^"]+)"/g)) if (ownSlot(m[1]!)) slots.add(m[1]!);
+        looks.add(`${key}~look`, lookEntries(cascaded, "slot", id, platform, drawnIn).filter(([part]) => ownSlot(part)));
       } else if (captureLook && only.includes(id)) {
         // 1.2's marks: only the component's own recipe parts (a part of a component it draws inside, a dialog's `panel`, is that one's).
         const own = new Set((recipes as Record<string, Recipe>)[id]?.parts ?? []);
@@ -4390,7 +4392,9 @@ for (const [id, recipe] of Object.entries(recipeById)) if (!only.length || only.
     }
     // Web and desktop draw the spec's classes; the phone kit names the same slots but draws from its recipe until it has Uniwind.
     const drawnSlots = new Set((["web", "desktop"] as Platform[]).flatMap((p) => [...(slotsSeen.get(`${id}/${p}`) ?? [])]));
-    checkVariantSpec(id, spec, { props: ownProps(doc) }, slotsSeen.size ? drawnSlots : undefined, kitEngine, err, { shell: doc.category === "shell" });
+    // A compound component's variants may sit on any part (DialogContent's `size`): every part's props are read, the root's last.
+    const props = doc.parts ? Object.assign({}, ...Object.entries(doc.parts).sort(([a], [b]) => Number(a === "root") - Number(b === "root")).map(([, p]) => p.props)) : ownProps(doc);
+    checkVariantSpec(id, spec, { props }, slotsSeen.size ? drawnSlots : undefined, kitEngine, err, { shell: doc.category === "shell" });
   }
 }
 // The className probe, for every component a web or desktop render drew with `data-slot` (none yet: the fixtures prove it in `pnpm check classes`).
@@ -4495,6 +4499,8 @@ if (!only.length || parityRun) checkParity();
 // moved its hash) says nothing about a conversion, which must still draw what 1.2 drew.
 const lookAccepted = (key: string) => key in PARITY.accepted || `${key.slice(0, key.indexOf("/"))}~look` in PARITY.accepted;
 compareLooks(looks, readLookFile(), lookAccepted, err, (at, m) => warn(at, m));
+// `AF_LOOK_DUMP=<file>`: this run's looks as JSON, to compare a split or renamed component part by part outside the check.
+if (process.env.AF_LOOK_DUMP) writeFileSync(process.env.AF_LOOK_DUMP, JSON.stringify(Object.fromEntries(looks.keys().map((k) => [k, looks.get(k)])), null, 1));
 if (captureLook) {
   const ids = only.filter((id) => registry[id]);
   for (const id of only) if (!registry[id]) err("--capture-look", `${id} is not a component id`);

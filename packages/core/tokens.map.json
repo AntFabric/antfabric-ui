@@ -2685,5 +2685,13 @@
   "font.letterSpacing.wide": {
     "source": "proposal",
     "note": "2.0 proposal: the 0.02em three 1.2 components wrote inline (Button's shortcut, AttachmentCard's file type, MessageDivider's New), as a role so a class can read it"
+  },
+  "effect.scrim.blur": {
+    "source": "proposal",
+    "note": "2.0 proposal: the 3px blur 1.2's Dialog wrote inline behind its scrim (Dialog and AlertDialog's overlay), as a role so a class can read it"
+  },
+  "font.lineHeight.relaxed": {
+    "source": "proposal",
+    "note": "2.0 proposal: the unitless 1.55 1.2's Dialog wrote inline on its body, as a role (leading-relaxed) so a class can read it"
   }
 }

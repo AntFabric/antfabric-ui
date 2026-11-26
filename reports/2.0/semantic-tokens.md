@@ -126,6 +126,22 @@ Known limits:
   component token.
 - Neutral's `opacity-hint` writes `opacity: 1` where 1.2's override wrote nothing: the same pixels, a different hash, accepted (X-06).
 
+## Roles the pilot's dialogs added (Dialog, AlertDialog)
+
+Values 1.2's Dialog wrote inline, which a class could not say. Both are the same in every theme and profile (shared), `proposal` in `tokens.map.json`.
+
+| 2.0 name | Utility | 1.2 token | Value | Was |
+|---|---|---|---|---|
+| `--blur-scrim` | `backdrop-blur-scrim` | `effect.scrim.blur` | 3px | `backdropFilter: "blur(3px)"` on the scrim (Dialog and AlertDialog's overlay) |
+| `--leading-relaxed` | `leading-relaxed` | `font.lineHeight.relaxed` | 1.55 (unitless; a `number` in `tokens.json`) | `lineHeight: 1.55` on the confirm's body (AlertDialogDescription) |
+
+`leading` is a new kind in `semantic.ts` (Tailwind's `--leading-*` key, tailwind-merge's `leading` group). Also added to `theme.css`: the entrances as
+Tailwind's `animate-*` keys, built from `MOTION` (`animate-af-pop` is `animation: af-in-pop 220ms cubic-bezier(.16,1,.3,1) both`, what 1.2's
+`enter("pop")` wrote; the keyframes and the reduced-motion rule stay the root sheet's), listed in tailwind-merge's `animate` theme key.
+
+Known limit: both are read by the two dialogs only so far (two components, one family). The CommandPalette's scrim blurs 5px and keeps its own
+value until it converts.
+
 ## Left out (and why)
 
 Of the semantic leaves the kits read (through recipes or `t`), these have no 2.0 name:

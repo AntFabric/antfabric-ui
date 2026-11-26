@@ -252,6 +252,277 @@
         }
       ]
     },
+    "alert-dialog": {
+      "id": "alert-dialog",
+      "name": "Alert dialog",
+      "category": "overlays",
+      "level": "organism",
+      "status": "beta",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "planned" },
+      "description": "A question about something already chosen (delete, log out, disconnect), which must be answered with one of its buttons: a 440 card that names what will be lost, a glyph tile, Cancel and the action. 1.2's Dialog kind=\"confirm\". The app confirms first: an action whose onClick returns a promise spins until it settles, and only a done one closes the dialog.",
+      "files": {
+        "react": "packages/react/src/components/overlays/alert-dialog.tsx",
+        "reactNative": null,
+        "docs": "packages/docs/src/components/overlays/alert-dialog.ts",
+        "recipe": null
+      },
+      "exports": { "component": "AlertDialog", "props": "AlertDialogProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "alert-dialog",
+          "element": "Fragment",
+          "primitive": "radix-ui#Dialog.Root",
+          "description": "Holds whether the dialog is open; always modal. Built on Radix's Dialog with Radix AlertDialog's behaviour (role alertdialog, Cancel focused on open, no closing from the page around it), so a picture drawn in place under autoFocus={false} can be drawn non-modal, which Radix's AlertDialog never is.",
+          "required": true,
+          "props": {
+            "open": {
+              "type": "boolean",
+              "description": "Open, when the app holds it (with onOpenChange). Left out, the dialog holds its own, starting from defaultOpen.",
+              "sample": true
+            },
+            "defaultOpen": { "type": "boolean", "description": "Where an uncontrolled dialog starts.", "default": false },
+            "onOpenChange": {
+              "type": "event",
+              "description": "Every open and close: the trigger, Cancel, the action once it is done, Esc and a press on the scrim.",
+              "args": "open: boolean",
+              "changes": "open"
+            },
+            "children": {
+              "type": "node",
+              "description": "The AlertDialogTrigger and the AlertDialogContent.",
+              "required": true
+            }
+          }
+        },
+        "trigger": {
+          "slot": "alert-dialog-trigger",
+          "element": "button",
+          "primitive": "radix-ui#Dialog.Trigger",
+          "description": "The control that opens the dialog; focus comes back to it when the dialog closes. With asChild it is drawn on its one child (a Button).",
+          "props": {
+            "asChild": { "type": "boolean", "default": false },
+            "children": { "type": "node" },
+            "className": { "type": "string" }
+          }
+        },
+        "portal": {
+          "slot": "alert-dialog-portal",
+          "element": "Fragment",
+          "primitive": "radix-ui#Dialog.Portal",
+          "description": "Moves the overlay to the end of the document; drawn in place under AntFabricRoot portal={false}. AlertDialogContent draws its own.",
+          "props": {
+            "children": { "type": "node" },
+            "container": { "type": "object", "description": "Where the portal mounts (default: the document's body)." }
+          }
+        },
+        "overlay": {
+          "slot": "alert-dialog-overlay",
+          "element": "div",
+          "primitive": "radix-ui#Dialog.Overlay",
+          "description": "The 3px-blurred scrim, which centres the card. AlertDialogContent draws its own; a theme restyles it through [data-slot=\"alert-dialog-overlay\"]. A press on it closes the dialog only when the primary button goes down and comes up on it.",
+          "props": { "children": { "type": "node" }, "className": { "type": "string" }, "style": { "type": "object" } }
+        },
+        "content": {
+          "slot": "alert-dialog-content",
+          "element": "div",
+          "primitive": "radix-ui#Dialog.Content",
+          "description": "The card (w-dialog-sm, 440), role alertdialog, on its scrim in the portal. Cancel takes focus when it opens, so a reflexive Enter never confirms; Tab stays inside; focus goes back where it was when it closes.",
+          "required": true,
+          "props": {
+            "dismissible": {
+              "type": "boolean",
+              "description": "Esc and a press on the scrim close it. Off for a step that must be answered with one of its buttons.",
+              "default": true
+            },
+            "children": { "type": "node", "description": "The header, the body, an error and the footer." },
+            "className": { "type": "string", "description": "Classes over the card, merged over its own." },
+            "style": { "type": "object" }
+          }
+        },
+        "header": {
+          "slot": "alert-dialog-header",
+          "element": "div",
+          "description": "The media tile and the title, stacked; it adds no space of its own.",
+          "props": { "children": { "type": "node" }, "className": { "type": "string" } }
+        },
+        "media": {
+          "slot": "alert-dialog-media",
+          "element": "div",
+          "description": "The glyph tile above the title (1.2's icon): 42, the brand's soft wash, the brand's ink, an <Icon> child (trash-2 for a delete, log-out, unlink, list-x). Named as the standard names the picture beside an item's words (EmptyMedia, ItemMedia). Decorative, hidden from assistive tech; leave it out for no tile.",
+          "props": { "children": { "type": "node" }, "className": { "type": "string" } }
+        },
+        "title": {
+          "slot": "alert-dialog-title",
+          "element": "h2",
+          "primitive": "radix-ui#Dialog.Title",
+          "description": "The question, up to two lines: the dialog's accessible name.",
+          "required": true,
+          "props": { "children": { "type": "node" }, "className": { "type": "string" } }
+        },
+        "body": {
+          "slot": "alert-dialog-body",
+          "element": "div",
+          "description": "Between the title and the buttons; it scrolls past 280, so the title and the buttons never leave the window.",
+          "props": { "children": { "type": "node" }, "className": { "type": "string" } }
+        },
+        "description": {
+          "slot": "alert-dialog-description",
+          "element": "p",
+          "primitive": "radix-ui#Dialog.Description",
+          "description": "What will be lost, in specific words. A prominent destructive button with vague copy is how people delete things they meant to keep.",
+          "props": { "children": { "type": "node" }, "className": { "type": "string" } }
+        },
+        "error": {
+          "slot": "alert-dialog-error",
+          "element": "div",
+          "description": "Why the last attempt failed, above the footer (1.2's error): the dialog stays open and the action retries. Said aloud when it appears or changes, through the page's announcer.",
+          "props": { "children": { "type": "node" }, "className": { "type": "string" } }
+        },
+        "footer": {
+          "slot": "alert-dialog-footer",
+          "element": "div",
+          "description": "Cancel and the action, at the end, each at least 112 wide.",
+          "props": { "children": { "type": "node" }, "className": { "type": "string" } }
+        },
+        "cancel": {
+          "slot": "alert-dialog-cancel",
+          "element": "button",
+          "primitive": "radix-ui#Dialog.Close",
+          "description": "The safe answer, a secondary Button: closes the dialog (onOpenChange(false)) and stays live while the action is in flight. Esc and the scrim only close too; Cancel is its own button.",
+          "props": {
+            "children": { "type": "node", "description": "Cancel, Keep editing." },
+            "size": { "type": "enum", "default": "lg", "options": ["sm", "md", "lg"] },
+            "className": { "type": "string" },
+            "onClick": {
+              "type": "event",
+              "description": "Before the dialog closes; preventDefault keeps it open.",
+              "args": "event: MouseEvent<HTMLButtonElement>"
+            }
+          }
+        },
+        "action": {
+          "slot": "alert-dialog-action",
+          "element": "button",
+          "primitive": "radix-ui#Dialog.Close",
+          "description": "The answer the dialog asks for, a Button. The app confirms first: return nothing from onClick and the dialog closes; return false and it stays open; return a promise and the button spins (aria-busy, announced) until it settles, then the dialog closes unless it resolved to false or was refused, when it is ready to retry. Nothing latches (MISSING_COMPONENTS §4 item 1).",
+          "props": {
+            "children": { "type": "node", "description": "A verb plus the object, never OK or Yes." },
+            "variant": {
+              "type": "enum",
+              "description": "danger for anything that destroys; primary (the brand fill) for one that ends or disconnects but destroys nothing: Log out, Disconnect Gmail.",
+              "default": "primary",
+              "options": ["primary", "secondary", "ghost", "soft", "ink", "danger"]
+            },
+            "size": { "type": "enum", "default": "lg", "options": ["sm", "md", "lg"] },
+            "loading": {
+              "type": "boolean",
+              "description": "The request is in flight: the button spins and cannot be pressed again. Cancel, Esc and the scrim still close, so the app can abandon it.",
+              "default": false
+            },
+            "className": { "type": "string" },
+            "onClick": {
+              "type": "event",
+              "description": "The press: nothing closes, false stays, a promise spins until it settles.",
+              "args": "event: MouseEvent<HTMLButtonElement>"
+            }
+          }
+        }
+      },
+      "recipe": null,
+      "a11y": {
+        "role": "alertdialog",
+        "label": "{AlertDialogTitle}",
+        "notes": [
+          "Labelled by its AlertDialogTitle and described by its AlertDialogDescription, so a screen reader reads the question and what will be lost before the buttons.",
+          "Cancel takes focus when it opens, unless the tree is under autoFocus={false}: a reflexive Enter never confirms. Tab and Shift+Tab wrap inside; Esc closes the top dialog only; when it closes, focus goes back to the control that had it, else its trigger, if still on the page.",
+          "Modal: the rest of the page is inert and hidden from assistive tech, and its scroll is locked, while it is open.",
+          "The media tile is decorative and hidden from assistive tech. A busy action sets aria-busy and is announced once; an error is said when it appears."
+        ]
+      },
+      "examples": [
+        { "name": "Destructive confirm", "props": {} },
+        { "name": "Delete a message", "props": {}, "slots": ["children"] },
+        {
+          "name": "Non-destructive confirm",
+          "description": "Ends a session, destroys nothing: the brand fill, not the danger fill.",
+          "props": {},
+          "slots": ["children"]
+        },
+        { "name": "Disconnect", "props": {}, "slots": ["children"] },
+        {
+          "name": "Confirming",
+          "description": "The action's promise has not settled: it spins, Cancel stays live.",
+          "props": {},
+          "slots": ["children"]
+        },
+        { "name": "Failed", "props": {}, "slots": ["children"] }
+      ],
+      "edgeCases": [
+        {
+          "title": "Must be answered (dismissible off)",
+          "platforms": ["web", "desktop"],
+          "handling": "AlertDialogContent dismissible={false}: Esc and a press on the scrim do nothing; only Cancel and the action close it. For a step with no safe way out, such as accepting terms before going on."
+        },
+        {
+          "title": "Unsaved changes",
+          "platforms": ["web", "desktop"],
+          "handling": "Esc, a click on the scrim or the close button on a form with edits asks first instead of discarding silently. The question names what is unsaved, and the safe answer keeps editing."
+        },
+        {
+          "title": "Body longer than the window",
+          "platforms": ["web", "desktop"],
+          "handling": "The title and the buttons stay put and only the AlertDialogBody scrolls (past 280), so the buttons never leave the screen."
+        },
+        {
+          "title": "Pressed twice, slow, or failed",
+          "platforms": ["web", "desktop"],
+          "handling": "An action whose onClick returns a promise spins until it settles and cannot be pressed again meanwhile; Cancel, Esc and the scrim stay live so the app can abandon the request. A refused promise or false leaves the dialog open and the action ready; show why with an AlertDialogError, and the same button retries."
+        },
+        {
+          "title": "A right-click, or a press on the scrim's scrollbar",
+          "platforms": ["web", "desktop"],
+          "handling": "A press on the scrim closes only when the primary button goes down and comes up on it. A right-click, a press on the scrollbar of a scrim that scrolls, and a drag that starts on the scrim and ends in the card leave it open."
+        },
+        {
+          "title": "The thing is deleted on another device",
+          "platforms": ["web", "desktop"],
+          "handling": "If the task, message or channel disappears while its confirm is open, the app closes the confirm (open={false}) and a toast says \"Already deleted on another device.\" The action is never left pointing at nothing."
+        }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "Radix's Dialog (radix-ui#Dialog) with role alertdialog, drawn with Tailwind classes from the shared spec (packages/core/src/variants/overlays/alert-dialog.ts) on a 3px-blurred scrim; it pops in over a fading scrim (animate-af-pop, animate-af-fade). Cancel takes focus on open, Tab wraps inside, Esc and a press on the scrim close it, and focus goes back where it was",
+          "import": "import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogMedia, AlertDialogTitle, AlertDialogBody, AlertDialogDescription, AlertDialogError, AlertDialogFooter, AlertDialogCancel, AlertDialogAction, Icon } from \"@antfabric/ui-react\"",
+          "notes": [
+            "The card is 440 (w-dialog-sm): 24 / 20 / 20 padding, 20px corners, a 42px glyph tile, a display-font title, the body at 13px, and the two buttons right-aligned.",
+            "The action is solid danger-coloured for anything whose glyph is a bin; Log out, Disconnect and Remove from your list stay on the brand fill because they destroy nothing.",
+            "Nothing opens over an alert dialog; it may open over a form Dialog (Discard changes over Edit channel), and the two stack."
+          ],
+          "keyboard": [
+            { "keys": "Tab / Shift+Tab", "action": "Moves inside the dialog only, wrapping at both ends" },
+            { "keys": "Esc", "action": "Closes the topmost dialog (not while it must be answered)" },
+            { "keys": "Enter", "action": "Activates the focused button: Cancel, when the dialog opens" }
+          ]
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same parts as the web at desktop density",
+          "import": "import { AlertDialog, AlertDialogContent, AlertDialogTitle, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from \"@antfabric/ui-react\"",
+          "notes": [
+            "Escape runs through the app's Escape ladder: a popover menu first, then the confirm, then the form under it — one layer per press."
+          ],
+          "keyboard": [{ "keys": "Esc", "action": "Closes the innermost layer only" }]
+        },
+        "mobile": {
+          "status": "planned",
+          "alternative": "Dialog: the phone's confirm is still 1.2's bottom sheet (kind=\"confirm\") until its parts land."
+        }
+      },
+      "related": ["dialog", "button", "toast"]
+    },
     "app-badge": {
       "id": "app-badge",
       "name": "App badge",
@@ -9484,7 +9755,7 @@
       "level": "organism",
       "status": "beta",
       "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
-      "description": "A modal question over a blurred scrim. A confirm is a fixed 440px card that names what will be lost, with Cancel and a solid danger CTA; a form dialog is the app's one modal width. On a phone both become a bottom sheet with the buttons stacked full width.",
+      "description": "A window over a blurred scrim for a short form or a choice that needs words, composed from its parts: DialogContent at a semantic width, DialogHeader with the close button, DialogBody, DialogError and DialogFooter. A question about something already chosen (delete, log out) is an AlertDialog. On a phone (1.2's component until its parts land) it is a bottom sheet with the buttons stacked full width.",
       "files": {
         "react": "packages/react/src/components/overlays/dialog.tsx",
         "reactNative": "packages/react-native/src/components/overlays/dialog.tsx",
@@ -9492,118 +9763,241 @@
         "recipe": "packages/core/src/recipes/overlays/dialog.ts"
       },
       "exports": { "component": "Dialog", "props": "DialogProps" },
-      "props": {
-        "kind": {
-          "type": "enum",
-          "description": "confirm: a decision about something already chosen — fixed 440px, glyph tile, no header strip. form: fields to fill — the one modal width, clamp(540px, 37.5vw, 960px), drawn here at 540, with a header strip and a close button.",
-          "default": "confirm",
-          "options": ["confirm", "form"]
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "dialog",
+          "element": "Fragment",
+          "primitive": "radix-ui#Dialog.Root",
+          "description": "Holds whether the dialog is open and lays it over the page: on the web and the desktop it draws nothing of its own (its parts do). The phone's Dialog is still 1.2's one component, the bottom sheet, until its parts land: its props are the ones marked mobile.",
+          "required": true,
+          "props": {
+            "open": {
+              "type": "boolean",
+              "description": "Open, when the app holds it (with onOpenChange). Left out, the dialog holds its own, starting from defaultOpen.",
+              "sample": true,
+              "platforms": ["web", "desktop"]
+            },
+            "defaultOpen": {
+              "type": "boolean",
+              "description": "Where an uncontrolled dialog starts.",
+              "default": false,
+              "platforms": ["web", "desktop"]
+            },
+            "onOpenChange": {
+              "type": "event",
+              "description": "Every open and close: the trigger, the close button, a DialogClose, Esc and a press on the scrim. Esc and the scrim only close (onOpenChange(false)); Cancel is its own button.",
+              "platforms": ["web", "desktop"],
+              "args": "open: boolean",
+              "changes": "open"
+            },
+            "modal": {
+              "type": "boolean",
+              "description": "The page behind is inert and does not scroll, and focus stays inside. Off, the page stays usable while the dialog is open. Drawn in place under autoFocus={false} (a catalogue's pictures) a dialog is never modal. (The phone's 1.2 modal, off by default, puts the sheet in a full-screen Modal.)",
+              "default": true,
+              "platforms": ["web", "desktop"]
+            },
+            "children": {
+              "type": "node",
+              "description": "The DialogTrigger and the DialogContent.",
+              "required": true,
+              "platforms": ["web", "desktop"]
+            },
+            "kind": {
+              "type": "enum",
+              "description": "confirm: a decision about something already chosen — fixed 440px, glyph tile, no header strip. form: fields to fill — the one modal width, clamp(540px, 37.5vw, 960px), drawn here at 540, with a header strip and a close button.",
+              "default": "confirm",
+              "options": ["confirm", "form"],
+              "platforms": ["mobile"]
+            },
+            "title": { "type": "string", "sample": "Delete this task?", "required": true, "platforms": ["mobile"] },
+            "subtitle": {
+              "type": "string",
+              "description": "A line under a form dialog's title.",
+              "default": "",
+              "platforms": ["mobile"]
+            },
+            "body": {
+              "type": "string",
+              "description": "Names what will be lost, in specific words. A prominent destructive button with vague copy is how people delete things they meant to keep.",
+              "default": "",
+              "sample": "“Ship push opt-in for Android 14” and everything on it (subtasks, comments, attachments) will be removed. This can’t be undone.",
+              "platforms": ["mobile"]
+            },
+            "icon": {
+              "type": "icon",
+              "description": "The confirm's glyph tile: trash-2 for a delete, log-out, unlink, list-x. Empty hides the tile. Form dialogs never have one.",
+              "default": "trash-2",
+              "platforms": ["mobile"]
+            },
+            "tone": {
+              "type": "enum",
+              "description": "danger is the solid danger-coloured CTA for anything that destroys. primary (the brand fill) is for a confirm that ends or disconnects but destroys nothing: Log out, Disconnect Gmail.",
+              "default": "danger",
+              "options": ["danger", "primary"],
+              "platforms": ["mobile"]
+            },
+            "confirmLabel": {
+              "type": "string",
+              "description": "A verb plus the object, never OK or Yes.",
+              "sample": "Delete task",
+              "platforms": ["mobile"]
+            },
+            "cancelLabel": { "type": "string", "default": "Cancel", "platforms": ["mobile"] },
+            "loading": {
+              "type": "boolean",
+              "description": "The confirm is in flight: its button spins and cannot be pressed again. Cancel, Esc and the scrim still cancel, so the app can abandon the request. A press on the CTA shows the same until the app answers, without this prop.",
+              "default": false,
+              "platforms": ["mobile"]
+            },
+            "error": {
+              "type": "string",
+              "description": "Why the last attempt failed. The dialog stays open; pressing the CTA again retries.",
+              "default": "",
+              "platforms": ["mobile"]
+            },
+            "keyboard": {
+              "type": "boolean",
+              "description": "The on-screen keyboard is up; the sheet sits on it.",
+              "default": false,
+              "platforms": ["mobile"]
+            },
+            "dismissible": {
+              "type": "boolean",
+              "description": "Esc, a press on the scrim, the phone's handle, Android's back and the screen reader's escape gesture cancel it. Off for a step that must be answered with one of its buttons.",
+              "default": true,
+              "platforms": ["mobile"]
+            },
+            "onConfirm": {
+              "type": "event",
+              "description": "Reports the request; the CTA spins until the app answers, by closing the dialog, with a new `error` or `loading`, or by settling the promise the handler returns. A failure with the same `error` as before needs the promise.",
+              "platforms": ["mobile"]
+            },
+            "onCancel": { "type": "event", "platforms": ["mobile"] }
+          }
         },
-        "title": { "type": "string", "sample": "Delete this task?", "required": true },
-        "subtitle": { "type": "string", "description": "A line under a form dialog's title.", "default": "" },
+        "trigger": {
+          "slot": "dialog-trigger",
+          "element": "button",
+          "primitive": "radix-ui#Dialog.Trigger",
+          "description": "The control that opens the dialog; focus comes back to it when the dialog closes. With asChild it is drawn on its one child (a Button).",
+          "platforms": ["web", "desktop"],
+          "props": {
+            "asChild": { "type": "boolean", "default": false },
+            "children": { "type": "node" },
+            "className": { "type": "string" }
+          }
+        },
+        "portal": {
+          "slot": "dialog-portal",
+          "element": "Fragment",
+          "primitive": "radix-ui#Dialog.Portal",
+          "description": "Moves the overlay to the end of the document, out of any overflow; drawn in place under AntFabricRoot portal={false} (a catalogue, a server render). DialogContent draws its own.",
+          "platforms": ["web", "desktop"],
+          "props": {
+            "children": { "type": "node" },
+            "container": { "type": "object", "description": "Where the portal mounts (default: the document's body)." }
+          }
+        },
+        "overlay": {
+          "slot": "dialog-overlay",
+          "element": "div",
+          "primitive": "radix-ui#Dialog.Overlay",
+          "description": "The scrim, 3px-blurred, which centres the panel and scrolls it when it is taller than the window. DialogContent draws its own; a theme restyles it through [data-slot=\"dialog-overlay\"]. A press on it closes the dialog only when the primary button goes down and comes up on it.",
+          "platforms": ["web", "desktop"],
+          "props": { "children": { "type": "node" }, "className": { "type": "string" }, "style": { "type": "object" } }
+        },
+        "content": {
+          "slot": "dialog-content",
+          "element": "div",
+          "primitive": "radix-ui#Dialog.Content",
+          "description": "The panel on its scrim, in the portal. Focus moves in when it opens (to the first field, else the first control), Tab stays inside, and focus goes back where it was when it closes.",
+          "required": true,
+          "platforms": ["web", "desktop"],
+          "props": {
+            "size": {
+              "type": "enum",
+              "description": "The panel's width, a semantic dialog width: sm 440 (w-dialog-sm), md the form width, 540 (w-dialog-md). Any other through className (w-dialog-auth).",
+              "default": "md",
+              "options": ["sm", "md"]
+            },
+            "showCloseButton": {
+              "type": "boolean",
+              "description": "Draws the close button at the end of the DialogHeader.",
+              "default": true
+            },
+            "dismissible": {
+              "type": "boolean",
+              "description": "Esc and a press on the scrim close it. Off for a step that must be answered with one of its buttons.",
+              "default": true
+            },
+            "children": { "type": "node", "description": "The header, the body, an error and the footer." },
+            "className": { "type": "string", "description": "Classes over the panel, merged over its own." },
+            "style": { "type": "object" }
+          }
+        },
+        "header": {
+          "slot": "dialog-header",
+          "element": "div",
+          "description": "The title strip, parted from the body by a hairline, with the close button at its end.",
+          "platforms": ["web", "desktop"],
+          "props": { "children": { "type": "node" }, "className": { "type": "string" } }
+        },
+        "title": {
+          "slot": "dialog-title",
+          "element": "h2",
+          "primitive": "radix-ui#Dialog.Title",
+          "description": "The dialog's name, on one line: its accessible name too.",
+          "required": true,
+          "platforms": ["web", "desktop"],
+          "props": { "children": { "type": "node" }, "className": { "type": "string" } }
+        },
+        "description": {
+          "slot": "dialog-description",
+          "element": "p",
+          "primitive": "radix-ui#Dialog.Description",
+          "description": "A line under the title (1.2's subtitle); a screen reader reads it after the name.",
+          "platforms": ["web", "desktop"],
+          "props": { "children": { "type": "node" }, "className": { "type": "string" } }
+        },
         "body": {
-          "type": "string",
-          "description": "Names what will be lost, in specific words. A prominent destructive button with vague copy is how people delete things they meant to keep.",
-          "default": "",
-          "sample": "“Ship push opt-in for Android 14” and everything on it (subtasks, comments, attachments) will be removed. This can’t be undone."
-        },
-        "icon": {
-          "type": "icon",
-          "description": "The confirm's glyph tile: trash-2 for a delete, log-out, unlink, list-x. Empty hides the tile. Form dialogs never have one.",
-          "default": "trash-2"
-        },
-        "tone": {
-          "type": "enum",
-          "description": "danger is the solid danger-coloured CTA for anything that destroys. primary (the brand fill) is for a confirm that ends or disconnects but destroys nothing: Log out, Disconnect Gmail.",
-          "default": "danger",
-          "options": ["danger", "primary"]
-        },
-        "confirmLabel": {
-          "type": "string",
-          "description": "A verb plus the object, never OK or Yes.",
-          "sample": "Delete task"
-        },
-        "cancelLabel": { "type": "string", "default": "Cancel" },
-        "children": {
-          "type": "node",
-          "description": "Fields or anything else between the body and the actions.",
-          "default": ""
-        },
-        "loading": {
-          "type": "boolean",
-          "description": "The confirm is in flight: its button spins and cannot be pressed again. Cancel, Esc and the scrim still cancel, so the app can abandon the request. A press on the CTA shows the same until the app answers, without this prop.",
-          "default": false
+          "slot": "dialog-body",
+          "element": "div",
+          "description": "Fields or a paragraph between the header and the footer; it scrolls past 280, so the header and the footer stay put.",
+          "platforms": ["web", "desktop"],
+          "props": { "children": { "type": "node" }, "className": { "type": "string" } }
         },
         "error": {
-          "type": "string",
-          "description": "Why the last attempt failed. The dialog stays open; pressing the CTA again retries.",
-          "default": ""
+          "slot": "dialog-error",
+          "element": "div",
+          "description": "Why the last attempt failed, above the footer (1.2's error): the dialog stays open and the action retries. Said aloud when it appears or changes, through the page's announcer.",
+          "platforms": ["web", "desktop"],
+          "props": { "children": { "type": "node" }, "className": { "type": "string" } }
         },
-        "stacked": {
-          "type": "boolean",
-          "description": "Drawn over another open dialog — the one level of stacking allowed.",
-          "default": false,
-          "platforms": ["web", "desktop"]
+        "footer": {
+          "slot": "dialog-footer",
+          "element": "div",
+          "description": "The action bar: its buttons at the end, each at least 112 wide. Cancel is a DialogClose; the action is the app's Button (with a Kbd for its shortcut), and a form that refuses keeps the dialog open.",
+          "platforms": ["web", "desktop"],
+          "props": { "children": { "type": "node" }, "className": { "type": "string" } }
         },
-        "behindTitle": {
-          "type": "string",
-          "description": "The title of the dialog drawn dimmed behind this one while stacked. The dialog draws only what its props give it, so the title behind is the caller's. Empty draws that dialog with no title.",
-          "default": "",
-          "sample": "Edit #release-train",
-          "platforms": ["web", "desktop"]
-        },
-        "keyboard": {
-          "type": "boolean",
-          "description": "The on-screen keyboard is up; the sheet sits on it.",
-          "default": false,
-          "platforms": ["mobile"]
-        },
-        "modal": {
-          "type": "boolean",
-          "description": "Drawn over the whole window, above the page: the scrim covers it, the page behind does not scroll and is out of reach, and Esc or a press on the scrim cancels the top dialog. Off, the dialog is drawn where it is mounted and its host does all of that (the catalogue draws it so).",
-          "default": false
-        },
-        "dismissible": {
-          "type": "boolean",
-          "description": "Esc, a press on the scrim, the phone's handle, Android's back and the screen reader's escape gesture cancel it. Off for a step that must be answered with one of its buttons.",
-          "default": true
-        },
-        "onConfirm": {
-          "type": "event",
-          "description": "Reports the request; the CTA spins until the app answers, by closing the dialog, with a new `error` or `loading`, or by settling the promise the handler returns. A failure with the same `error` as before needs the promise."
-        },
-        "onCancel": { "type": "event" }
+        "close": {
+          "slot": "dialog-close",
+          "element": "button",
+          "primitive": "radix-ui#Dialog.Close",
+          "description": "Closes the dialog when pressed (onOpenChange(false)): Cancel, Done. The header's close button carries the same slot.",
+          "platforms": ["web", "desktop"],
+          "props": {
+            "asChild": { "type": "boolean", "default": false },
+            "children": { "type": "node" },
+            "className": { "type": "string" }
+          }
+        }
       },
-      "parts": [
-        "root",
-        "dim",
-        "underlay",
-        "field",
-        "panel",
-        "formHeader",
-        "scroll",
-        "actions",
-        "sheet",
-        "handle",
-        "icon",
-        "glyph",
-        "title",
-        "subtitle",
-        "close",
-        "body",
-        "error",
-        "errorIcon",
-        "errorText",
-        "home",
-        "keyboard",
-        "keyboardLabel"
-      ],
       "recipe": {
         "parts": [
           "root",
-          "dim",
-          "underlay",
-          "field",
           "panel",
           "formHeader",
           "scroll",
@@ -9625,26 +10019,6 @@
         ],
         "styles": {
           "root": { "base": { "bg": "$color.background.scrim.default", "font": "$font.family.sans" } },
-          "dim": { "on": ["web", "desktop"], "base": { "bg": "$color.background.scrim.light" } },
-          "underlay": {
-            "on": ["web", "desktop"],
-            "base": {
-              "bg": "$color.background.card",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "radius": "$radius.card",
-              "shadow": "$elevation.shadow.modal"
-            }
-          },
-          "field": {
-            "on": ["web", "desktop"],
-            "base": {
-              "height": "$size.control.input",
-              "radius": "$radius.input",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.muted"
-            }
-          },
           "panel": {
             "on": ["web", "desktop"],
             "base": {
@@ -9761,7 +10135,6 @@
           "color.background.danger.soft",
           "color.background.muted",
           "color.background.scrim.default",
-          "color.background.scrim.light",
           "color.border.muted",
           "color.border.subtle",
           "color.text.danger",
@@ -9789,13 +10162,11 @@
           "font.weight.normal",
           "radius.card",
           "radius.control",
-          "radius.input",
           "radius.pill",
           "radius.sheet",
           "sheet.grabberHeight",
           "sheet.grabberWidth",
           "sheet.titleLineHeight",
-          "size.control.input",
           "size.icon.lg",
           "size.icon.md",
           "size.layout.homeIndicator",
@@ -9815,14 +10186,29 @@
         ]
       },
       "examples": [
-        { "name": "Destructive confirm", "props": {} },
+        {
+          "name": "Form dialog",
+          "description": "The form width (DialogContent size md, 540): a header with the close button, the fields in the body, Cancel and the action in the footer.",
+          "props": {},
+          "slots": ["children"],
+          "platforms": ["web", "desktop"]
+        },
+        {
+          "name": "Failed",
+          "description": "A save the server refused: a DialogError above the footer, the dialog open, the action ready to retry.",
+          "props": {},
+          "slots": ["children"],
+          "platforms": ["web", "desktop"]
+        },
+        { "name": "Destructive confirm", "props": {}, "platforms": ["mobile"] },
         {
           "name": "Delete a message",
           "props": {
             "title": "Delete this message?",
             "body": "This also deletes its 3 replies, including replies from other people. This cannot be undone.",
             "confirmLabel": "Delete"
-          }
+          },
+          "platforms": ["mobile"]
         },
         {
           "name": "Non-destructive confirm",
@@ -9833,7 +10219,8 @@
             "tone": "primary",
             "body": "You’ll be returned to the sign-in screen. Fabric keeps your ritual and your drafts exactly as they are.",
             "confirmLabel": "Log out"
-          }
+          },
+          "platforms": ["mobile"]
         },
         {
           "name": "Disconnect",
@@ -9843,7 +10230,8 @@
             "tone": "primary",
             "body": "The Inbox stops copying your mail, and the copy AntFabric keeps is deleted later unless you reconnect. Nothing in your Gmail changes, and your Calendar and Meetings keep working.",
             "confirmLabel": "Disconnect"
-          }
+          },
+          "platforms": ["mobile"]
         },
         {
           "name": "Form dialog",
@@ -9856,24 +10244,26 @@
             "tone": "primary",
             "confirmLabel": "Save changes"
           },
-          "slots": ["children"]
+          "slots": ["children"],
+          "platforms": ["mobile"]
         },
-        { "name": "Confirming", "props": { "loading": true } },
+        { "name": "Confirming", "props": { "loading": true }, "platforms": ["mobile"] },
         {
           "name": "Failed",
-          "props": { "error": "Couldn’t delete the task. Check your connection and try again — nothing was removed." }
+          "props": { "error": "Couldn’t delete the task. Check your connection and try again — nothing was removed." },
+          "platforms": ["mobile"]
         }
       ],
       "edgeCases": [
         {
           "title": "A dialog over a dialog (modal)",
           "platforms": ["web", "desktop"],
-          "handling": "Each modal dialog joins the overlay stack: Esc and a press on the scrim cancel only the top one, and the page's scroll comes back when the last one closes."
+          "handling": "Two modal dialogs open at once stack, as Radix's layers do: Esc and a press on the scrim close only the top one, focus stays in it, and the page's scroll comes back when the last one closes. There is no stand-in stack any more (1.2's stacked and behindTitle drew a dummy dialog underneath; MISSING_COMPONENTS §4 item 3)."
         },
         {
           "title": "Must be answered (dismissible off)",
           "platforms": ["web", "desktop", "mobile"],
-          "handling": "Esc, a press on the scrim, the phone's handle and Android's back do nothing; only Cancel and the CTA close it. For a step with no safe way out, such as accepting terms before going on."
+          "handling": "DialogContent dismissible={false}: Esc and a press on the scrim do nothing (the phone: its handle and Android's back too); only its buttons close it. For a step with no safe way out, such as accepting terms before going on."
         },
         {
           "title": "Unsaved changes",
@@ -9883,7 +10273,7 @@
         {
           "title": "A dialog opened while another is open",
           "platforms": ["web", "desktop"],
-          "handling": "One level only: a confirm may open over a form (Discard changes over Edit channel); nothing opens over a confirm. The second scrim is the light one, so the stack never goes black, and only the top dialog is focusable. Esc peels the confirm first. On the phone the form sheet is replaced, not stacked — and iOS silently drops a modal presented while another is still dismissing, so the confirm waits for the first sheet's onDismiss."
+          "handling": "A confirm may open over a form (an AlertDialog, “Discard changes?”, over Edit channel): both are real modals, and only the top one is focusable. Esc peels the confirm first. On the phone the form sheet is replaced, not stacked — and iOS silently drops a modal presented while another is still dismissing, so the confirm waits for the first sheet's onDismiss."
         },
         {
           "title": "Body longer than the window",
@@ -9929,10 +10319,11 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "A <div role=\"alertdialog\"> (confirm) or \"dialog\" (form), aria-modal, labelled by its <h2> and described by the body, on a 3px-blurred scrim; inline styles over `t`; Button and IconButton. Tab wraps inside, Esc cancels, Mod+Enter submits a form, and Cancel (a form: its first field) takes focus on open; pops in with enter(\"pop\") over a fading scrim; a press waits for the app's answer through usePending (`loading` or a new `error` ends it)",
-          "import": "import { Dialog } from \"@antfabric/ui-react\"",
+          "base": "Radix's Dialog (radix-ui#Dialog), drawn with Tailwind classes from the shared spec (packages/core/src/variants/overlays/dialog.ts): a <div role=\"dialog\"> (aria-modal while modal) labelled by its DialogTitle and described by its DialogDescription, on a 3px-blurred scrim (backdrop-blur-scrim) that pops in over a fade (animate-af-pop, animate-af-fade). Tab wraps inside, Esc closes the top dialog, the first field takes focus on open, and focus goes back where it was on close",
+          "import": "import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogBody, DialogError, DialogFooter, DialogClose } from \"@antfabric/ui-react\"",
           "notes": [
-            "The backdrop blurs 3px. With `modal` the dialog is drawn in the overlay layer of its AntFabricRoot (the theme applies, no overflow clips it): the scrim covers the window, the page behind does not scroll (the body and the box the page scrolls in) and the rest of the root is inert; only the top dialog takes Esc and a press on the scrim. Without `modal` it is drawn where it is mounted, and those belong to the host.",
+            "The backdrop blurs 3px. DialogContent is portalled to the document (under AntFabricRoot portal={false} it is drawn in place): the scrim covers the window, and while modal the page behind does not scroll, is inert and hidden from assistive tech, and focus stays in the panel; only the top dialog takes Esc and a press on the scrim.",
+            "A confirm is an AlertDialog. A form's action is the app's own Button (Mod+Enter, the Kbd beside its label, is the app's to bind), so a form that refuses its input keeps the dialog open with a DialogError, and nothing latches (MISSING_COMPONENTS §4 item 1).",
             "Below 640px of viewport (a phone browser) the same component draws as the bottom sheet the phone app uses, buttons stacked full width.",
             "Closing a tab with a dirty form dialog fires beforeunload, so the browser asks with its own words; the app never invents a custom unload message.",
             "⌘W closes the tab, not the dialog — never advertise it as a dialog shortcut."
@@ -9946,8 +10337,8 @@
         },
         "desktop": {
           "status": "ready",
-          "base": "The same <div role=\"alertdialog\"> as web at desktop density",
-          "import": "import { Dialog } from \"@antfabric/ui-react\"",
+          "base": "The same parts as the web at desktop density",
+          "import": "import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogBody, DialogFooter, DialogClose } from \"@antfabric/ui-react\"",
           "notes": [
             "W_MODAL = clamp(540px, 37.5vw, 960px): 540 on a 1440 laptop, growing with the screen, capped at 960. It is the one modal width in the app; a confirm (W_CONFIRM, a fixed 440) and the command palette are the documented exemptions, and a test lists them.",
             "Confirm layout: 24 / 20 / 20 padding, 20px corners, a 42px glyph tile, a display-font title, the body at 13px, and the two buttons right-aligned at equal widths (DialogActions).",

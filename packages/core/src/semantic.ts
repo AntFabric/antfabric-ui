@@ -21,6 +21,7 @@
  *   font        --font-sans                    @theme --font-sans                                    font-sans
  *   fontWeight  --font-weight-control          @theme --font-weight-control                          font-control
  *   tracking    --tracking-caps                @theme --tracking-caps                                tracking-caps
+ *   leading     --leading-relaxed              @theme --leading-relaxed                              leading-relaxed
  *   radius      --radius-card                  @theme --radius-card                                  rounded-card
  *   shadow      --shadow-menu                  @theme --shadow-menu                                  shadow-menu
  *   ease        --ease-standard                @theme --ease-standard                                ease-standard
@@ -41,7 +42,7 @@ import type { Tokens } from "./tokens";
 import type { OS } from "./types";
 import { cssVarName } from "./vars";
 
-export type SemanticKind = "color" | "size" | "width" | "text" | "font" | "fontWeight" | "tracking" | "radius" | "shadow" | "ease" | "blur" | "duration" | "zIndex" | "opacity";
+export type SemanticKind = "color" | "size" | "width" | "text" | "font" | "fontWeight" | "tracking" | "leading" | "radius" | "shadow" | "ease" | "blur" | "duration" | "zIndex" | "opacity";
 
 /** A type role: its size, and the line height that goes with it where 1.2 has one. */
 export type TextRole = { readonly size: TokenPath; readonly lineHeight?: TokenPath };
@@ -279,6 +280,10 @@ export const semantic = {
     // A short label set small (a button's shortcut, a file type, the New marker): 0.02em, which 1.2 wrote inline
     wide: "font.letterSpacing.wide",
   },
+  leading: {
+    // A paragraph that explains (a dialog's description): 1.55 of its size, which 1.2's Dialog wrote inline
+    relaxed: "font.lineHeight.relaxed",
+  },
   radius: {
     tag: "radius.tag",
     row: "radius.row",
@@ -314,6 +319,8 @@ export const semantic = {
   },
   blur: {
     glass: "effect.glass.blur",
+    // Behind a modal's scrim (Dialog, AlertDialog): 3px, which 1.2's Dialog wrote inline
+    scrim: "effect.scrim.blur",
   },
   duration: {
     fast: "motion.duration.fast",
@@ -373,6 +380,7 @@ export function semanticEntries(): readonly SemanticEntry[] {
   for (const [name, source] of Object.entries(semantic.font)) own("font", name, source, `--font-${name}`, `font-${name}`, `--font-${name}`);
   for (const [name, source] of Object.entries(semantic.fontWeight)) own("fontWeight", name, source, `--font-weight-${name}`, `font-${name}`, `--font-weight-${name}`);
   for (const [name, source] of Object.entries(semantic.tracking)) own("tracking", name, source, `--tracking-${name}`, `tracking-${name}`, `--tracking-${name}`);
+  for (const [name, source] of Object.entries(semantic.leading)) own("leading", name, source, `--leading-${name}`, `leading-${name}`, `--leading-${name}`);
   for (const [name, source] of Object.entries(semantic.radius)) own("radius", name, source, `--radius-${name}`, `rounded-${name}`, `--radius-${name}`);
   for (const [name, source] of Object.entries(semantic.shadow)) own("shadow", name, source, `--shadow-${name}`, `shadow-${name}`, `--shadow-${name}`);
   for (const [name, source] of Object.entries(semantic.ease)) own("ease", name, source, `--ease-${name}`, `ease-${name}`, `--ease-${name}`);

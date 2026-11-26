@@ -1,18 +1,16 @@
 import { defineRecipe } from "../../recipe";
 
 /**
- * Dialog. On web and desktop a centred panel over a scrim (`panel`, with a glyph tile `icon` or, for a form, a header strip); on the
- * phone the same words rise as a bottom sheet (`sheet`, `handle`), so the two kits share the title, body and error and nothing else.
+ * Dialog. The phone's 1.2 bottom sheet (`sheet`, `handle`); web and desktop draw Dialog and AlertDialog from their 2.0 specs
+ * (`variants/overlays/dialog.ts`, `alert-dialog.ts`), and the web-only parts here (`panel`, `icon`, …) describe 1.2's web drawing until the phone
+ * moves too. The stacked stand-in (`dim`, `underlay`, `field`) is gone with `stacked` (MISSING_COMPONENTS §4 item 3).
  * The title's face, weight and tracking are the web's on the phone (item 43); only its line height is the sheet's.
  * Read by the kit: the action buttons' minimum width (a `Button`'s own `style`, which carries no part).
  */
 export const dialog = defineRecipe({
-  parts: ["root", "dim", "underlay", "field", "panel", "formHeader", "scroll", "actions", "sheet", "handle", "icon", "glyph", "title", "subtitle", "close", "body", "error", "errorIcon", "errorText", "home", "keyboard", "keyboardLabel"],
+  parts: ["root", "panel", "formHeader", "scroll", "actions", "sheet", "handle", "icon", "glyph", "title", "subtitle", "close", "body", "error", "errorIcon", "errorText", "home", "keyboard", "keyboardLabel"],
   styles: {
     root: { base: { bg: "$color.background.scrim.default", font: "$font.family.sans" } },
-    dim: { on: ["web", "desktop"], base: { bg: "$color.background.scrim.light" } },
-    underlay: { on: ["web", "desktop"], base: { bg: "$color.background.card", borderWidth: "$border.width.hairline", borderColor: "$color.border.subtle", radius: "$radius.card", shadow: "$elevation.shadow.modal" } },
-    field: { on: ["web", "desktop"], base: { height: "$size.control.input", radius: "$radius.input", borderWidth: "$border.width.hairline", borderColor: "$color.border.muted" } },
     panel: {
       on: ["web", "desktop"],
       base: { width: "$dialog.width", zIndex: "$zIndex.modal", bg: "$color.background.card", borderWidth: "$border.width.hairline", borderColor: "$color.border.subtle", radius: "$radius.sheet", shadow: "$elevation.shadow.modal" },

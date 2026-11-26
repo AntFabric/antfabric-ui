@@ -8,6 +8,14 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 
 - `clsx` 2.1.1 and `tailwind-merge` 3.7.0 as dependencies, for `cn()` in `src/lib/utils.ts` (tailwind-merge extended with core's `twMergeConfig`). Internal for now: no component uses it and it is not exported.
 
+### Changed (pilot: Dialog and AlertDialog, web and desktop)
+
+- **Dialog is parts, on Radix Dialog**: `Dialog` (`open` / `defaultOpen` / `onOpenChange`, `modal`), `DialogTrigger`, `DialogPortal`, `DialogOverlay`, `DialogContent` (`size: "sm" | "md"` on the semantic dialog widths, `showCloseButton`, `dismissible`), `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogBody`, `DialogError`, `DialogFooter`, `DialogClose`. Every part draws `data-slot` and takes `className`; the root's `id` and `aria-*` name the panel.
+- **`kind="confirm"` is `AlertDialog`**: `AlertDialog`, `AlertDialogTrigger`, `AlertDialogPortal`, `AlertDialogOverlay`, `AlertDialogContent` (`dismissible`), `AlertDialogHeader`, `AlertDialogMedia` (the glyph tile), `AlertDialogTitle`, `AlertDialogBody`, `AlertDialogDescription`, `AlertDialogError`, `AlertDialogFooter`, `AlertDialogCancel`, `AlertDialogAction`.
+- **The app confirms first, without the latch**: `AlertDialogAction`'s `onClick` may return a promise (it spins, `aria-busy`, announced, until it settles; then the dialog closes unless it resolved to `false`) or `false` (stays open). A refused promise returns it to idle (MISSING_COMPONENTS §4 item 1). Cancel stays live.
+- **Esc and the scrim only close** (`onOpenChange(false)`); Cancel is its own button. `dismissible={false}` on the content turns both off.
+- Removed: `kind`, `title`, `subtitle`, `body`, `icon`, `tone`, `confirmLabel`, `cancelLabel`, `loading`, `error`, `onConfirm`, `onCancel`, `stacked`, `behindTitle` (compose the parts; two modal dialogs stack on their own), and the `DialogKind` / `DialogTone` types. The phone's `Dialog` keeps the 1.2 props until its parts land.
+
 ## 1.2.0
 
 ### Changed

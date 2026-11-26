@@ -228,18 +228,33 @@ function Missing({ id, platform }: { id: string; platform: Platform }) {
 
 /* ---------- scenes ---------- */
 
-/** A part of a compound component, drawn with its props and its children's scenes composed inside, or a note while the kit lacks it. */
+/**
+ * A part of a compound component, drawn with its props and its children's scenes composed inside, or a note while the kit lacks it. With no
+ * child scenes the part keeps a `children` its props give (a title's words); one child scene is passed alone, so a part drawn `asChild`
+ * (a DialogClose on a Button) has the one element Radix's Slot clones.
+ */
 function PartScene({ scene: s, platform, children }: { scene: Scene; platform: Platform; children: ReactNode }) {
   const C = kitPart(s.use ?? "", platform);
   const id = (s.use ?? "").replace(".", "-");
   if (!C) return <Missing id={id} platform={platform} />;
   const P = C as unknown as (props: Record<string, unknown>) => ReactNode;
-  return (
-    <Boundary id={id} platform={platform}>
-      <P {...resolveProps(s.props ?? {}, platform)}>{children}</P>
-    </Boundary>
-  );
+  const props = resolveProps(s.props ?? {}, platform);
+  const kids = Array.isArray(children) && children.length === 1 ? children[0] : children;
+  return <Boundary id={id} platform={platform}>{kids === undefined ? <P {...props} /> : <P {...props}>{kids}</P>}</Boundary>;
 }
+
+/**
+ * A component composed inside a part (a Button in a DialogFooter, a TextField in a DialogBody), drawn as an app writes it: the kit's element
+ * itself with its documented defaults, no box around it, so the part lays it out and a Slot over it (`asChild`) reaches it. A scene with a
+ * style or an entrance keeps its box.
+ */
+function BareThing({ id, platform, props = {} }: { id: string; platform: Platform; props?: Record<string, unknown> }) {
+  const defaults = useContext(Defaults)[id];
+  const C = kitComponent(id, platform);
+  if (!C) return <Missing id={id} platform={platform} />;
+  return <C {...resolveProps({ ...defaults, ...props }, platform)} />;
+}
+const bareInPart = (c: Scene) => c.el === "component" && !!c.use && !isPartUse(c.use) && !c.style && !c.enter;
 
 export function SceneNode({ scene, platform }: { scene: Scene; platform: Platform }) {
   return platform === "mobile" ? <NativeScene scene={scene} /> : <DomScene scene={scene} platform={platform} />;
@@ -316,7 +331,8 @@ const box: CSSProperties = { display: "flex", flexDirection: "column", boxSizing
 
 function DomScene({ scene: s, platform }: { scene: Scene; platform: Platform }): ReactNode {
   const style = { ...domStyle(s.style), ...R.enter(s.enter) };
-  const kids = s.children?.map((c, i) => <DomScene key={i} scene={c} platform={platform} />);
+  const inPart = isPartUse(s.use);
+  const kids = s.children?.map((c, i) => (inPart && bareInPart(c) ? <BareThing key={i} id={c.use!} platform={platform} props={c.props} /> : <DomScene key={i} scene={c} platform={platform} />));
   switch (s.el) {
     case "component":
       if (isPartUse(s.use)) return <PartScene scene={s} platform={platform}>{kids}</PartScene>;

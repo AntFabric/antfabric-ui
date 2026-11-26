@@ -82,7 +82,8 @@
     "effect": {
       "is": "A material's filter values.",
       "properties": {
-        "glass": "Liquid Glass: blur and saturation."
+        "glass": "Liquid Glass: blur and saturation.",
+        "scrim": "The dim layer behind a modal: its blur."
       }
     }
   },

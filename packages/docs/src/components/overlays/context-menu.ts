@@ -1,3 +1,4 @@
+import { alertDialogScene } from "../../samples";
 import type { ComponentDocs } from "../../types";
 
 const docs: ComponentDocs = {
@@ -1147,17 +1148,13 @@ const docs: ComponentDocs = {
               },
               {
                 el: "component",
-                use: "dialog",
+                use: "alert-dialog",
                 style: {
                   position: "absolute",
                   inset: 0,
                   alignSelf: "stretch",
                 },
-                props: {
-                  title: "Delete this message?",
-                  body: "This cannot be undone.",
-                  confirmLabel: "Delete",
-                },
+                props: { children: alertDialogScene({ title: "Delete this message?", body: "This cannot be undone.", confirmLabel: "Delete" }) },
               },
             ],
           },

@@ -48,6 +48,7 @@ import permissionPromptDocs from "./notifications/permission-prompt";
 import trayMenuDocs from "./notifications/tray-menu";
 import bottomSheetDocs from "./overlays/bottom-sheet";
 import commandPaletteDocs from "./overlays/command-palette";
+import alertDialogDocs from "./overlays/alert-dialog";
 import contextMenuDocs from "./overlays/context-menu";
 import dialogDocs from "./overlays/dialog";
 import hoverCardDocs from "./overlays/hover-card";
@@ -143,6 +144,7 @@ export const docs = [
   commandPaletteDocs,
   contextMenuDocs,
   dialogDocs,
+  alertDialogDocs,
   hoverCardDocs,
   menuDocs,
   popoverDocs,

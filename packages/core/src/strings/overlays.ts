@@ -107,6 +107,6 @@ export const overlays = {
  * emoji panel is the phone's (the web's + opens the full set in the browser's own way).
  */
 export const overlaysOnly = {
-  dialog: { keyboard: ["mobile"] },
+  dialog: { keyboard: ["mobile"], confirm: ["mobile"] },
   "context-menu": { searchEmoji: ["mobile"], frequent: ["mobile"], smileys: ["mobile"] },
 } as const satisfies OnlyOn<typeof overlays>;

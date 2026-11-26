@@ -37,7 +37,7 @@ export const naming = {
     elevation: { is: "Lift off the surface.", properties: { shadow: "A shadow." } },
     zIndex: { is: "Stacking order.", properties: null },
     opacity: { is: "A fade applied to a whole element.", properties: null },
-    effect: { is: "A material's filter values.", properties: { glass: "Liquid Glass: blur and saturation." } },
+    effect: { is: "A material's filter values.", properties: { glass: "Liquid Glass: blur and saturation.", scrim: "The dim layer behind a modal: its blur." } },
   },
   /** What a component token's key ends in (before a variant): the property the value is. */
   componentProperties: {

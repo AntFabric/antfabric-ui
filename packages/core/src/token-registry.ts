@@ -54,7 +54,8 @@ export const tokenRegistry: Record<string, TokenGroup> = {
   color: semantic("color", "colour"),
 
   // Type: families, sizes, line heights, weights, letter spacing, and the files the phone loads (a file is a family name)
-  font: semantic((key) => (key === "weight" ? "fontWeight" : key === "letterSpacing" ? "number" : key === "size" || key === "lineHeight" ? "dimension" : "fontFamily"), "type"),
+  // A line height is a length, but `relaxed` is a ratio of its own size (unitless, as CSS takes it).
+  font: semantic((key, path) => (key === "weight" ? "fontWeight" : key === "letterSpacing" || path === "font.lineHeight.relaxed" ? "number" : key === "size" || key === "lineHeight" ? "dimension" : "fontFamily"), "type"),
 
   // Space
   space: semantic("dimension", "space", { structural: true }),

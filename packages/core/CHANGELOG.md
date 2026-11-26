@@ -13,6 +13,13 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 - **Five layout widths** (proposals): `size.layout.paneList` (400), `paneAside` (360), `contentReading` (680), `prose` (640), `dialogAuth` (480).
 - `naming.vocabulary` and `semanticNameProblems` (the 2.0 grammar). From `./dtcg`: `themeCssText`, `semanticJsonText`, `twMergeConfigText`, `twMergeConfigData`, `VARIANTS`.
 
+### Added (pilot: Dialog and AlertDialog)
+
+- `dialogSpec` and `alertDialogSpec` in `variantSpecs`.
+- Two tokens, proposals, and their 2.0 roles: `effect.scrim.blur` (3px, `--blur-scrim`, `backdrop-blur-scrim`) and `font.lineHeight.relaxed` (1.55, unitless, `--leading-relaxed`, `leading-relaxed`; `leading` is a new kind of the vocabulary).
+- `theme.css` registers the entrances as Tailwind's `animate-*` keys from `MOTION` (`animate-af-pop`, `animate-af-fade`, …), listed in tailwind-merge's `animate` key.
+- The dialog recipe loses the stacked stand-in's parts (`dim`, `underlay`, `field`), and neutral its `dialog.field` override.
+
 ## 1.2.0
 
 ### Added

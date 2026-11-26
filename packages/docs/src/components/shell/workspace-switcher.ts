@@ -1,5 +1,5 @@
 import type { ComponentDocs } from "../../types";
-import { WORKSPACES } from "../../samples";
+import { WORKSPACES, alertDialogScene } from "../../samples";
 
 const docs: ComponentDocs = {
   id: "workspace-switcher",
@@ -436,19 +436,13 @@ const docs: ComponentDocs = {
               },
               {
                 el: "component",
-                use: "dialog",
+                use: "alert-dialog",
                 style: {
                   position: "absolute",
                   inset: 0,
                   alignSelf: "stretch",
                 },
-                props: {
-                  title: "Switch to Northwind Health?",
-                  body: "You’ll be signed out of GeekyAnts on this device, then asked to sign in to Northwind Health.",
-                  icon: "arrow-left-right",
-                  tone: "primary",
-                  confirmLabel: "Switch",
-                },
+                props: { children: alertDialogScene({ title: "Switch to Northwind Health?", body: "You’ll be signed out of GeekyAnts on this device, then asked to sign in to Northwind Health.", icon: "arrow-left-right", tone: "primary", confirmLabel: "Switch" }) },
               },
             ],
           },
@@ -474,19 +468,13 @@ const docs: ComponentDocs = {
               },
               {
                 el: "component",
-                use: "dialog",
+                use: "alert-dialog",
                 style: {
                   position: "absolute",
                   inset: 0,
                   alignSelf: "stretch",
                 },
-                props: {
-                  title: "Switch to Northwind Health?",
-                  body: "You’ll be signed out of GeekyAnts on this device, then asked to sign in to Northwind Health.",
-                  icon: "arrow-left-right",
-                  tone: "primary",
-                  confirmLabel: "Switch",
-                },
+                props: { children: alertDialogScene({ title: "Switch to Northwind Health?", body: "You’ll be signed out of GeekyAnts on this device, then asked to sign in to Northwind Health.", icon: "arrow-left-right", tone: "primary", confirmLabel: "Switch" }) },
               },
             ],
           },

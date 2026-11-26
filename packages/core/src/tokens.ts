@@ -174,6 +174,9 @@ export const tokenSource = {
         caps: "{primitives.letterSpacing.caps}",
         wide: "0.02em",
       },
+      lineHeight: {
+        relaxed: "1.55",
+      },
     },
     motion: {
       duration: {
@@ -207,6 +210,9 @@ export const tokenSource = {
       glass: {
         blur: 16,
         saturate: "180%",
+      },
+      scrim: {
+        blur: 3,
       },
     },
     osBadge: {

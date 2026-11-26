@@ -2488,6 +2488,20 @@
       }
     }
   },
+  "leading": {
+    "relaxed": {
+      "$type": "number",
+      "$value": "{font.lineHeight.relaxed}",
+      "$description": "A loose, unitless line height for a paragraph that explains (a dialog's description): 1.55 of its own size, more air than the size's own line height.",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--leading-relaxed",
+          "utility": "leading-relaxed",
+          "source": "font.lineHeight.relaxed"
+        }
+      }
+    }
+  },
   "radius": {
     "tag": {
       "$type": "dimension",
@@ -2816,6 +2830,18 @@
           "cssVar": "--blur-glass",
           "utility": "backdrop-blur-glass",
           "source": "effect.glass.blur"
+        }
+      }
+    },
+    "scrim": {
+      "$type": "dimension",
+      "$value": "{effect.scrim.blur}",
+      "$description": "Blur, in px, behind a modal's scrim: the page under a dialog is softened, not hidden.",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--blur-scrim",
+          "utility": "backdrop-blur-scrim",
+          "source": "effect.scrim.blur"
         }
       }
     }

@@ -201,6 +201,7 @@ export const descriptions: { readonly [P in TokenPath]: string | TokenNote } = {
   "font.family.sans": "Figtree, the body face: everything that is not a headline. The document inherits it; its fallback list is shorter than the product's.",
 
   "effect.glass.blur": "Blur, in px, applied behind Liquid Glass; pair with effect.glass.saturate. Used only where the glass layer applies (iOS 26+, macOS 26+).",
+  "effect.scrim.blur": "Blur, in px, behind a modal's scrim: the page under a dialog is softened, not hidden.",
   "effect.glass.saturate": "Saturation applied to what shows through Liquid Glass, paired with effect.glass.blur.",
 
   "size.stroke.default": {
@@ -834,6 +835,7 @@ export const descriptions: { readonly [P in TokenPath]: string | TokenNote } = {
   "font.letterSpacing.tight": "Slightly tighter letter spacing for titles of 26px and up, and the wordmark.",
 
   "font.weight.black": "Very small labels that carry a whole meaning, such as the file extension on an attachment card. Not a heavier heading weight.",
+  "font.lineHeight.relaxed": "A loose, unitless line height for a paragraph that explains (a dialog's description): 1.55 of its own size, more air than the size's own line height.",
   "font.letterSpacing.wide": "A little air between the letters of a short label set small: a button's shortcut, an attachment's file type, the New marker on a message divider.",
   "radius.action": "Corners of an action: a button, and the controls that act like one. A pill in AntFabric's look (radius.pill); a theme sets it to a rounded rectangle (neutral: radius.control).",
   "font.weight.action": "Weight of an action's label: a button's. Semibold in AntFabric's look; a theme sets its own (neutral: medium).",

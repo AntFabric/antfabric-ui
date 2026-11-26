@@ -14,10 +14,12 @@ export const twMergeConfig = {
       font: ["sans", "heading", "mono", "accent"],
       "font-weight": ["normal", "regular", "medium", "semibold", "bold", "black", "control", "action"],
       tracking: ["tight", "normal", "caps", "wide"],
+      leading: ["relaxed"],
       radius: ["tag", "row", "control", "input", "card", "rail", "panel", "sheet", "tray", "pill", "circle", "action"],
       shadow: ["hairline", "card", "raise", "float", "pill", "menu", "modal", "tooltip", "focus", "glass", "glass-contrast"],
       ease: ["standard", "out", "nudge"],
-      blur: ["glass"]
+      blur: ["glass", "scrim"],
+      animate: ["af-fade", "af-rise", "af-drop", "af-pop", "af-slide-up", "af-slide-down", "af-slide-left", "af-slide-right", "af-grow-x"]
     },
     classGroups: {
       duration: [
