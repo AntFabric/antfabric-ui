@@ -2,7 +2,8 @@ import { Children, createContext, isValidElement, useContext, useEffect, useRef,
 import { Animated, Dimensions, ScrollView, Text, View, type TextInput, type TextStyle, type ViewStyle } from "react-native";
 import { withUniwind } from "uniwind";
 import { defineVariants, selectSheet, selectSpec, useStrings, type KitStrings } from "@antfabric/ui-core";
-import { useTheme } from "../../theme";
+import { PortalHostContext, useTheme } from "../../theme";
+import { HostedScrim } from "../../lib/modal";
 import { announce, useBackHandler } from "../../lib/a11y";
 import { Icon } from "../../lib/icon";
 import { useEnter } from "../../lib/motion";
@@ -267,8 +268,9 @@ export function SelectContent({
   const name = title ?? form?.label ?? "";
   // Android's back button closes the sheet, not the screen.
   useBackHandler(() => onOpenChange(false), open);
+  const hosted = useContext(PortalHostContext);
   if (!open) return null;
-  return (
+  const sheet = (
     <SheetView
       testID={partId(testID, "select", "sheet")}
       {...slotProps("select-content")}
@@ -299,6 +301,18 @@ export function SelectContent({
         {Children.toArray(children).filter((c) => !(isValidElement(c) && (c.type === SelectSearch || c.type === SelectEmpty)))}
       </ScrollView>
     </SheetView>
+  );
+  // With a host (`ThemeProvider portalHost`) the sheet rises over the screen on a scrim whose backdrop closes it; the host renders it away
+  // from the select, so what the rows read from it is provided again. Without one it is drawn in place, as the check and the catalogue draw it.
+  if (!hosted) return sheet;
+  return (
+    <SelectPrimitive.Portal>
+      <SharedContext.Provider value={shared}>
+        <HostedScrim testID={testID} onBackdropPress={() => onOpenChange(false)}>
+          {sheet}
+        </HostedScrim>
+      </SharedContext.Provider>
+    </SelectPrimitive.Portal>
   );
 }
 

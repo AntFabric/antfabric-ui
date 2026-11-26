@@ -60,7 +60,7 @@ export const dialogSheet = {
   header: "flex-row items-center justify-between gap-2 mb-4",
   title: "shrink font-heading text-lead leading-6 font-bold text-foreground-strong",
   body: "font-sans text-body-sm font-normal text-muted-foreground mb-7",
-  content: "gap-3",
+  content: "gap-3 mb-7",
   actions: "gap-2",
   error: "flex-row items-start gap-1.5 mb-3 p-2 rounded-control bg-destructive-soft",
   errorIcon: "size-icon-md",
