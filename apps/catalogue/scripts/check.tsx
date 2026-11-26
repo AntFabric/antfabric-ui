@@ -1593,8 +1593,9 @@ function propsOf(src: string, name: string): string[] | null {
     if (c === "{" || c === "(" || c === "[" || c === "<") depth++;
     else if (c === "}" || c === ")" || c === "]" || (c === ">" && src[i - 1] !== "=")) depth--;
     if (c === "\n") {
-      const m = /^\s*(?:readonly\s+)?([A-Za-z_][A-Za-z0-9_]*)\??\s*:/.exec(line);
-      if (m && line.startsWith(" ".repeat(2)) && !line.startsWith(" ".repeat(3))) out.push(m[1]!);
+      // A quoted member is a prop too (`"aria-label"?: string`, a part that documents the name it takes).
+      const m = /^\s*(?:readonly\s+)?(?:([A-Za-z_][A-Za-z0-9_]*)|"([a-z][a-z0-9-]*)")\??\s*:/.exec(line);
+      if (m && line.startsWith(" ".repeat(2)) && !line.startsWith(" ".repeat(3))) out.push((m[1] ?? m[2])!);
       line = "";
     } else if (depth === 1 || c !== "}") line += c;
   }
@@ -2201,6 +2202,10 @@ function checkPassThrough() {
     const { id } = doc;
     for (const { kit, platform, os } of targets) {
       if (doc.platforms[platform].status === "not-applicable" || !kitComponent(id, platform)) continue;
+      // A 2.0 compound component whose root draws no element (Select: Radix's `Select.Root`) has nothing to name: each part spreads its own
+      // element's props, and the app names the part that is the control (`<SelectTrigger id aria-label>`), as the docs' scenes do.
+      const rootPart = doc.parts?.root;
+      if (kit === "react" && rootPart?.element === "Fragment" && (!rootPart.platforms || rootPart.platforms.includes(platform))) continue;
       const mobile = platform === "mobile";
       const probe = mobile ? { nativeID: ID, accessibilityLabel: NAME } : { id: ID, "aria-label": NAME };
       const defaults = defaultsFor(usedIds(doc), platform);
@@ -2791,8 +2796,10 @@ function checkRecipes(id: string, recipe: Recipe) {
     seeVariants(part.variants);
     for (const l of Object.values(part.platforms ?? {})) seeVariants(l.variants);
   }
+  // A compound component's variant is the documented prop of the part that takes it (SelectTrigger's `size`), as in the variants check.
+  const variantDocs = doc.parts ? Object.assign({}, ...Object.values(doc.parts).map((p) => p.props)) : ownProps(doc);
   for (const [prop, values] of variantProps) {
-    const d = ownProps(doc)[prop];
+    const d = variantDocs[prop];
     if (!d) err(at, `variant prop "${prop}" is not a documented prop`);
     else {
       const options = d.type === "boolean" ? ["true", "false"] : (d.options ?? []).map(String);
@@ -3151,7 +3158,9 @@ function checkParity() {
   // An accepted entry names a render the commit had (an id, or one of its keys), and says why. Prefer the key when only one moved.
   const ids = new Set(Object.keys(base.was).map(parityIdOf));
   for (const [id, why] of Object.entries(PARITY.accepted)) {
-    if (!id.startsWith(TOKEN_ACCEPT) && !ids.has(id) && !(id in base.was)) warn("reports/parity.json", `accepted: ${id} is neither an id nor a snapshot key the commit ${paritySha()} had`);
+    // A look (`select/web~look`, `select~look`) is accepted by the key or id it is the look of.
+    const of = id.endsWith("~look") ? id.slice(0, -"~look".length) : id;
+    if (!id.startsWith(TOKEN_ACCEPT) && !ids.has(of) && !(of in base.was)) warn("reports/parity.json", `accepted: ${id} is neither an id nor a snapshot key the commit ${paritySha()} had`);
     if (!why.trim()) err("reports/parity.json", `accepted: ${id} has no reason`);
   }
 
@@ -4390,7 +4399,9 @@ for (const [id, recipe] of Object.entries(recipeById)) if (!only.length || only.
     }
     // Web and desktop draw the spec's classes; the phone kit names the same slots but draws from its recipe until it has Uniwind.
     const drawnSlots = new Set((["web", "desktop"] as Platform[]).flatMap((p) => [...(slotsSeen.get(`${id}/${p}`) ?? [])]));
-    checkVariantSpec(id, spec, { props: ownProps(doc) }, slotsSeen.size ? drawnSlots : undefined, kitEngine, err, { shell: doc.category === "shell" });
+    // A variant is the documented prop of the part that takes it: the root's, or another part's in a compound component (SelectTrigger's `size`).
+    const partProps = doc.parts ? Object.assign({}, ...Object.values(doc.parts).map((p) => p.props)) : ownProps(doc);
+    checkVariantSpec(id, spec, { props: partProps }, slotsSeen.size ? drawnSlots : undefined, kitEngine, err, { shell: doc.category === "shell" });
   }
 }
 // The className probe, for every component a web or desktop render drew with `data-slot` (none yet: the fixtures prove it in `pnpm check classes`).

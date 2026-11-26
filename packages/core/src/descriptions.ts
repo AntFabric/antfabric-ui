@@ -842,6 +842,8 @@ export const descriptions: { readonly [P in TokenPath]: string | TokenNote } = {
   "size.control.actionSm": "Height of a small action (a button at size sm): size.control.xs in AntFabric's look. A theme with one height per size name across the controls sets size.control.sm (neutral).",
   "size.control.actionMd": "Height of a medium action (a button at size md): size.control.md.",
   "size.control.actionLg": "Height of a large action (a button at size lg): size.control.xl in AntFabric's look. A theme with one height per size name across the controls sets size.control.input (neutral).",
+  "size.control.fieldMd": "Height of a medium field (a select's trigger at size md): size.control.lg in AntFabric's look. A theme with one height per size name across the controls sets size.control.md (neutral).",
+  "color.border.input": "Edge of a field at rest (a select's trigger): color.border.subtle in AntFabric's look. A theme whose fields must hold 3:1 against the page sets color.border.default (neutral).",
   "font.weight.bold": "Titles and strong labels: dialog titles, message senders, badges.",
   "font.weight.regular": "Body copy at 450, the product desktop's Regular: a touch heavier than the plain 400 of weightNormal, lighter than medium. Read by no component yet.",
   "font.weight.medium": "List rows, search and select values, and labels that need a little weight.",

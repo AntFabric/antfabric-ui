@@ -7,11 +7,13 @@ import type { VariantSpec } from "../variants";
 import { buttonSpec } from "./actions/button";
 import { separatorSpec } from "./display/separator";
 import { labelSpec } from "./inputs/label";
+import { selectSpec } from "./inputs/select";
 
-export { buttonSpec, labelSpec, separatorSpec };
+export { buttonSpec, labelSpec, selectSpec, separatorSpec };
 
 export const variantSpecs = {
   button: buttonSpec,
   separator: separatorSpec,
   label: labelSpec,
+  select: selectSpec,
 } as const satisfies Record<string, VariantSpec>;

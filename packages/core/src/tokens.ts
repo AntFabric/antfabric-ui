@@ -678,6 +678,7 @@ export const tokenSource = {
           brand: "{primitives.color.coral.200}",
           inverse: "rgba(255,255,255,.18)",
           focus: "{primitives.other.ash-450}",
+          input: ref.text("color.border.subtle"),
         },
         text: {
           success: "{primitives.color.success.aa}",
@@ -886,6 +887,7 @@ export const tokenSource = {
           brand: "{primitives.color.coral.800}",
           inverse: "{primitives.color.charcoal-950-alpha.16}",
           focus: "{primitives.color.charcoal.400}",
+          input: ref.text("color.border.subtle"),
         },
         text: {
           success: "#85d3af",
@@ -1007,6 +1009,7 @@ export const tokenSource = {
           actionSm: ref.number("size.control.xs"),
           actionMd: ref.number("size.control.md"),
           actionLg: ref.number("size.control.xl"),
+          fieldMd: ref.number("size.control.lg"),
         },
         target: {
           min: 24,
@@ -1184,6 +1187,7 @@ export const tokenSource = {
           actionSm: ref.number("size.control.xs"),
           actionMd: ref.number("size.control.md"),
           actionLg: ref.number("size.control.xl"),
+          fieldMd: ref.number("size.control.lg"),
         },
         target: {
           min: 24,
@@ -1361,6 +1365,7 @@ export const tokenSource = {
           actionSm: ref.number("size.control.xs"),
           actionMd: ref.number("size.control.md"),
           actionLg: ref.number("size.control.xl"),
+          fieldMd: ref.number("size.control.lg"),
         },
         target: {
           min: "{primitives.raw.44}",

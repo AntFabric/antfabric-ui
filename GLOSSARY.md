@@ -233,6 +233,7 @@ Qualifiers: `strong`, `subtle`, `faint`, `muted`, `emphasis`, `selected`, `prima
 |---|---|
 | `control` | A control's height. |
 | `action` | An action's height (a button's) at a size name, which a theme may set apart from control's. |
+| `field` | A field's height (a select's trigger) at a size name, which a theme may set apart from control's. |
 | `icon` | An icon's side. |
 | `avatar` | An avatar's side. |
 | `row` | A list row's height. |

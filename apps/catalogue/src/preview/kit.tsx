@@ -116,7 +116,8 @@ const hasSceneField = (v: unknown): boolean => typeof v === "object" && v !== nu
 function inlineItem(v: unknown, i: number, platform: Platform): ReactNode {
   if (!isScene(v)) return v as ReactNode;
   // The kit's own Icon element (not a scene wrapper), so a component that treats a leading `<Icon>` specially (a loading Button) sees one.
-  if (v.el === "icon") return platform === "mobile" ? <N.Icon key={i} name={v.icon ?? ""} /> : <R.Icon key={i} name={v.icon ?? ""} />;
+  // Its `props.className` too on the web (a Select row's icon in its status colour, `text-info`).
+  if (v.el === "icon") return platform === "mobile" ? <N.Icon key={i} name={v.icon ?? ""} /> : <R.Icon key={i} name={v.icon ?? ""} className={v.props?.className as string | undefined} />;
   if (v.el === "component" && v.use && !isPartUse(v.use)) return <Thing key={i} id={v.use} platform={platform} props={v.props} />;
   return <SceneNode key={i} scene={v} platform={platform} />;
 }
@@ -234,9 +235,11 @@ function PartScene({ scene: s, platform, children }: { scene: Scene; platform: P
   const id = (s.use ?? "").replace(".", "-");
   if (!C) return <Missing id={id} platform={platform} />;
   const P = C as unknown as (props: Record<string, unknown>) => ReactNode;
+  // Scene children are the part's children; with none, its `props.children` stays (text and inline scenes: a Select row's icon and words).
+  const kids = children === undefined || children === null ? {} : { children };
   return (
     <Boundary id={id} platform={platform}>
-      <P {...resolveProps(s.props ?? {}, platform)}>{children}</P>
+      <P {...resolveProps(s.props ?? {}, platform)} {...kids} />
     </Boundary>
   );
 }
@@ -328,7 +331,7 @@ function DomScene({ scene: s, platform }: { scene: Scene; platform: Platform }):
     case "text":
       return <span style={{ display: "block", margin: 0, minWidth: 0, ...style }}>{s.text}</span>;
     case "icon":
-      return <R.Icon name={s.icon ?? ""} style={style} />;
+      return <R.Icon name={s.icon ?? ""} className={s.props?.className as string | undefined} style={style} />;
     case "input":
       return <input data-af-input placeholder={String(s.attrs?.placeholder ?? "")} aria-label={String(s.attrs?.label ?? "")} style={{ border: 0, background: "transparent", font: "inherit", color: "inherit", outline: "none", ...style }} />;
     case "textarea":

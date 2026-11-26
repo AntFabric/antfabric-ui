@@ -9,6 +9,7 @@
 
 import { appendFileSync } from "node:fs";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
+import type { ReactNode } from "react";
 
 GlobalRegistrator.register({ url: "http://localhost/" });
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -182,6 +183,8 @@ async function arrowsIn(host: HTMLElement): Promise<string[]> {
       const [before, beforeDesc] = active();
       await act(async () => {
         (document.activeElement ?? start).dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+        // Radix Select moves focus to the next row in a timeout (so the row does not also take the key): wait one task for it.
+        await new Promise((done) => setTimeout(done, 0));
       });
       const [after, afterDesc] = active();
       const moved = (after !== before && items.some((el) => el === after || el.contains(after as Node))) || beforeDesc !== afterDesc || (!!controller && group.innerHTML !== markup);
@@ -1094,7 +1097,14 @@ if (!only.length || only.includes("toast-region")) {
         { key: "platform", label: "Platform" },
         { key: "mobile", label: "Mobile" },
       ];
-      const m = await mountWeb(createElement(Kit.Dialog, { modal: true, kind: "form", title: "Move AF-1182", onCancel: () => cancels.push(1), children: createElement(Kit.Select, { label: "Project", items, value: "platform" }) }));
+      const select = createElement(Kit.Select, {
+        value: "platform",
+        children: [
+          createElement(Kit.SelectTrigger, { key: "trigger", "aria-label": "Project", children: createElement(Kit.SelectValue, null, "Platform") }),
+          createElement(Kit.SelectContent, { key: "content", children: items.map((i) => createElement(Kit.SelectItem, { key: i.key, value: i.key }, i.label)) }),
+        ],
+      });
+      const m = await mountWeb(createElement(Kit.Dialog, { modal: true, kind: "form", title: "Move AF-1182", onCancel: () => cancels.push(1), children: select }));
       const trigger = m.host.querySelector<HTMLElement>('[role="combobox"]');
       if (!trigger) found.keys.add("select/web: no Select drawn in the modal Dialog probe");
       else {
@@ -1107,6 +1117,32 @@ if (!only.length || only.includes("toast-region")) {
         else if ((await press("Escape"), cancels.length !== 1)) found.keys.add("select/web: Escape on a closed Select in a modal Dialog does not cancel the Dialog");
       }
       await m.done();
+      // On its own: ArrowDown opens the list, a letter moves to the row it starts (type-ahead), Escape closes it with focus back on the trigger.
+      const tick = () => new Promise((done) => setTimeout(done, 0));
+      const alone = await mountWeb(createElement(Kit.Select, { defaultValue: "platform", children: (select.props as { children: ReactNode }).children }));
+      const own = alone.host.querySelector<HTMLElement>('[role="combobox"]');
+      if (own) {
+        await act(async () => own.focus());
+        await act(async () => {
+          own.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }));
+          await tick();
+        });
+        if (own.getAttribute("aria-expanded") !== "true") found.keys.add("select/web: ArrowDown on the trigger does not open the list");
+        await act(async () => {
+          (document.activeElement ?? own).dispatchEvent(new KeyboardEvent("keydown", { key: "m", bubbles: true, cancelable: true }));
+          await tick();
+        });
+        if (document.activeElement?.textContent !== "Mobile") found.keys.add("select/web: typing a letter in the open list does not move to the row it starts");
+        await act(async () => {
+          (document.activeElement ?? own).dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+          await tick();
+        });
+        // The list's focus scope hands focus back to the trigger in a timeout once it has unmounted.
+        await act(async () => tick());
+        if (own.getAttribute("aria-expanded") !== "false") found.keys.add("select/web: Escape does not close the list");
+        else if (document.activeElement !== own) found.keys.add("select/web: Escape leaves focus off the trigger");
+      }
+      await alone.done();
     }
     if (want("sheet")) {
       drawn.add("sheet");

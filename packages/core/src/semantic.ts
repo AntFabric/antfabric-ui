@@ -113,7 +113,8 @@ export const semantic = {
     "border-emphasis": "color.border.default",
     "border-strong": "color.border.strong",
     "border-selected": "color.border.selected",
-    input: "color.border.subtle",
+    // A field's edge at rest, which the themes set apart (color.border.subtle in AntFabric's look, color.border.default in neutral)
+    input: "color.border.input",
     ring: "color.border.focus",
     // Layers
     overlay: "color.background.overlay",
@@ -205,6 +206,8 @@ export const semantic = {
     "action-sm": "size.control.actionSm",
     "action-md": "size.control.actionMd",
     "action-lg": "size.control.actionLg",
+    // A field's medium height, which the themes set apart (AntFabric's is control-lg, neutral's control-md)
+    "field-md": "size.control.fieldMd",
     "icon-sm": "size.icon.sm",
     "icon-md": "size.icon.md",
     "icon-default": "size.icon.default",
