@@ -7,11 +7,11 @@ import type { VariantSpec } from "../variants";
 import { buttonSpec } from "./actions/button";
 import { separatorSpec } from "./display/separator";
 import { labelSpec } from "./inputs/label";
-import { selectSpec } from "./inputs/select";
+import { selectSheet, selectSpec } from "./inputs/select";
 import { alertDialogSpec } from "./overlays/alert-dialog";
 import { dialogSpec } from "./overlays/dialog";
 
-export { alertDialogSpec, buttonSpec, dialogSpec, labelSpec, selectSpec, separatorSpec };
+export { alertDialogSpec, buttonSpec, dialogSpec, labelSpec, selectSheet, selectSpec, separatorSpec };
 
 export const variantSpecs = {
   button: buttonSpec,

@@ -1,4 +1,4 @@
-import { Children, createContext, useContext, useState, type ComponentProps, type ReactNode } from "react";
+import { Children, createContext, isValidElement, useContext, useState, type ComponentProps, type ReactNode } from "react";
 import { defineVariants, selectSpec, useForcedState, type InteractionState } from "@antfabric/ui-core";
 import { Select as SelectPrimitive } from "../../primitives/select";
 import { inlinePortal } from "../../primitives/portal-mode";
@@ -156,10 +156,12 @@ export interface SelectContentProps extends ComponentProps<typeof SelectPrimitiv
   /** The gap between the trigger and the list, in px. */
   sideOffset?: number;
   className?: string;
+  /** The phone's sheet title. The web's list has none: it is left out here, not drawn as a tooltip. */
+  title?: string;
 }
 
 /** The open list, drawn in a portal (in place under `AntFabricRoot portal={false}`): it pops in from its top edge, up to 320px tall, and scrolls. */
-export function SelectContent({ position = "popper", side = "bottom", align = "start", sideOffset = 6, className, children, ...props }: SelectContentProps) {
+export function SelectContent({ position = "popper", side = "bottom", align = "start", sideOffset = 6, className, children, title: _title, ...props }: SelectContentProps) {
   const { variant } = useContext(TriggerVariant);
   const popper = position === "popper";
   const { "select-content": contentClass } = select({ variant });
@@ -239,7 +241,16 @@ export function SelectItem({ className, children, title, ...props }: SelectItemP
   const { leading, text, words } = splitRow(children);
   return (
     <SelectPrimitive.Item data-slot="select-item" data-af-press title={title ?? (words || undefined)} className={cn(itemClass, className)} {...props}>
-      {leading.length > 0 && <PartClasses.Provider value={{ icon: { slot: "select-item-icon", className: iconClass } }}>{leading}</PartClasses.Provider>}
+      {/* Only a leading <Icon> is the row's icon part; an Avatar draws its own (its agent badge's icon stays its own). */}
+      {leading.map((c, i) =>
+        isValidElement(c) && c.type === Icon ? (
+          <PartClasses.Provider key={c.key ?? i} value={{ icon: { slot: "select-item-icon", className: iconClass } }}>
+            {c}
+          </PartClasses.Provider>
+        ) : (
+          c
+        ),
+      )}
       {/* Radix's ItemText drops `className`: the part is the span around it, which truncates the words inside. */}
       <span data-slot="select-item-text" className={textClass}>
         <SelectPrimitive.ItemText>{text}</SelectPrimitive.ItemText>

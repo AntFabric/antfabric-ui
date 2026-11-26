@@ -128,15 +128,7 @@ const docs: ComponentDocs = {
           {
             el: "component",
             use: "select",
-            // The phone's Select takes its rows as `items`; the web composes the parts (`children`): each kit reads its own.
-            props: {
-              placeholder: "Choose an owner",
-              items: [
-                { key: "priya", label: "Priya Raman", supportingText: "@priya" },
-                { key: "tomas", label: "Tomás Herrera", supportingText: "@tomas" },
-              ],
-              value: "priya",
-            },
+            props: { value: "priya" },
             children: [
               {
                 el: "component",
