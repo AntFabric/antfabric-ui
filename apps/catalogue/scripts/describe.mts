@@ -97,7 +97,10 @@ function componentData(doc: ComponentDocs) {
     status: doc.status,
     platforms: Object.fromEntries(Object.entries(doc.platforms).map(([p, d]) => [p, { status: d.status, ...(d.alternative ? { alternative: d.alternative } : {}) }])),
     description: doc.description,
+    // Docs schema v2 (`kind`, `compoundParts`) only when the component has them, so a v1 component prints what it always did.
+    ...(doc.kind ? { kind: doc.kind } : {}),
     props: Object.entries(doc.props).map(([name, p]) => ({ name, ...p })),
+    ...(doc.parts ? { compoundParts: Object.entries(doc.parts).map(([name, p]) => ({ name, ...p, props: Object.entries(p.props).map(([k, d]) => ({ name: k, ...d })) })) } : {}),
     parts,
     recipe: recipe ? { rows: recipeRows(recipe), reads: recipe.reads ?? [] } : null,
     a11y: doc.a11y ?? null,
@@ -138,6 +141,18 @@ function componentText(d: ComponentData): string {
   for (const p of d.props) {
     L.push(`  ${propLine(p)}`);
     if (p.description) L.push(prose(p.description, "      "));
+  }
+
+  if (d.compoundParts) {
+    L.push("", `COMPOUND PARTS${d.kind ? `  (${d.kind})` : ""}  (name · slot · element · primitive; * required)`);
+    for (const p of d.compoundParts) {
+      L.push(`  ${p.name}${p.required ? "*" : ""}  data-slot=${p.slot}  <${p.element}>${p.primitive ? `  ${p.primitive}` : ""}${p.platforms ? `  [${p.platforms.join(", ")} only]` : ""}`);
+      L.push(prose(p.description, "      "));
+      for (const q of p.props) {
+        L.push(`    ${propLine(q)}`);
+        if (q.description) L.push(prose(q.description, "        "));
+      }
+    }
   }
 
   L.push("", "PARTS");

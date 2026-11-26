@@ -43,6 +43,13 @@ function prop(p: PropDoc) {
   return defined({ type: p.type, description: p.description, default: p.default, sample: isScene(p.sample) ? undefined : p.sample, options: p.options, required: p.required || undefined, platforms: p.platforms, args: p.args, changes: p.changes });
 }
 
+/** Docs schema v2: a compound component's parts with their own props. Not in a v1 component's entry at all. */
+function compoundParts(parts: NonNullable<ComponentDocs["parts"]>) {
+  return Object.fromEntries(
+    Object.entries(parts).map(([name, p]) => [name, defined({ slot: p.slot, element: p.element, primitive: p.primitive, description: p.description, required: p.required || undefined, platforms: p.platforms, props: Object.fromEntries(Object.entries(p.props).map(([k, d]) => [k, prop(d)])) })]),
+  );
+}
+
 function example(e: Example) {
   const props: Record<string, unknown> = {};
   const slots: string[] = [];
@@ -82,8 +89,10 @@ function component(c: ComponentDocs) {
     description: c.description,
     files: componentPaths(c),
     exports: { component: pascal(c.id), props: `${pascal(c.id)}Props` },
+    kind: c.kind,
     props: Object.fromEntries(Object.entries(c.props).map(([k, p]) => [k, prop(p)])),
-    parts: recipe ? [...recipe.parts] : [],
+    // v1: the recipe's part names. v2: the compound parts (slot, element, primitive, props); the recipe's own are `recipe.parts`.
+    parts: c.parts ? compoundParts(c.parts) : recipe ? [...recipe.parts] : [],
     recipe: recipe ? { parts: recipe.parts, styles: recipe.styles, reads: recipe.reads, tokens: recipeTokens(recipe) } : null,
     a11y: c.a11y ?? null,
     states: c.states,

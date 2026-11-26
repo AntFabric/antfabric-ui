@@ -68,7 +68,10 @@ export interface SceneStyle {
  */
 export interface Scene {
   el: "component" | "view" | "text" | "icon" | "input" | "textarea";
-  /** For `component`: the component's id. */
+  /**
+   * For `component`: the component's id (`dialog`), or, in a v2 component, one of its parts as `<id>.<part>` (`dialog.content`),
+   * drawn as the kit's exported part (`DialogContent`) with this node's `children` composed inside it.
+   */
   use?: string;
   props?: Record<string, unknown>;
   style?: SceneStyle;
@@ -180,6 +183,25 @@ export interface MatrixDoc {
   width?: number;
 }
 
+/**
+ * Docs schema v2: one part of a compound component (`DialogContent` of `Dialog`). The kits export each part, and a part's props are
+ * listed here, not under the component's own `props`.
+ */
+export interface PartDocs {
+  /** The `data-slot` value the part draws: kebab-case and starting with the component id (`dialog-content`). */
+  slot: string;
+  /** The element the part renders (`div`, `button`), or `Fragment` when it draws none of its own. */
+  element: string;
+  /** What the part is built on, as `package#Name`: `radix-ui#Dialog.Content`, `rn-primitives#dialog.Content`. */
+  primitive?: string;
+  description: string;
+  props: Record<string, PropDoc>;
+  /** Only some platforms draw it. */
+  platforms?: Platform[];
+  /** A composition that leaves it out is wrong (a Dialog with no content). */
+  required?: boolean;
+}
+
 export interface ComponentDocs {
   id: string;
   name: string;
@@ -189,7 +211,12 @@ export interface ComponentDocs {
   group?: DataGroup;
   status: "stable" | "beta" | "draft";
   description: string;
+  /** A v2 component sets `{}` here and lists its props per part, under `parts`. */
   props: Record<string, PropDoc>;
+  /** v2: a `primitive` is one part with behaviour of its own, a `pattern` composes primitives. Absent on a v1 component. */
+  kind?: "primitive" | "pattern";
+  /** v2: the compound parts of the component by name (`root`, `content`), each with its own props. Absent on a v1 component. */
+  parts?: Record<string, PartDocs>;
   platforms: Record<Platform, PlatformDoc>;
   a11y?: { role?: string; label?: string; notes?: string[] };
   examples: Example[];

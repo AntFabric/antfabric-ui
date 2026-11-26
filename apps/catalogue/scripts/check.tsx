@@ -148,7 +148,7 @@ import * as ReactShell from "@antfabric/ui-react/shell";
 import * as NativeShell from "@antfabric/ui-react-native/shell";
 import * as ReactChat from "@antfabric/ui-react/chat";
 import * as NativeChat from "@antfabric/ui-react-native/chat";
-import { components, registry, screens, shownValue, type ComponentDocs, type Scene } from "@antfabric/ui-docs";
+import { components, registry, screens, shownValue, type ComponentDocs, type PropDoc, type Scene } from "@antfabric/ui-docs";
 import { DefaultsProvider, SceneNode, Stage, Thing, kitComponent, resolveProps } from "../src/preview/kit";
 import { pressTarget } from "../src/preview/press";
 import { casesFor, defaultsFor, matrixCases, usedIds, withDefaults } from "../src/lib/library";
@@ -158,6 +158,7 @@ import { FINDINGS } from "../src/lib/findings";
 import { brokenFindingRefs, citedRefs, countOf } from "../src/lib/architecture";
 import { slug } from "../src/lib/search";
 import { sourceFile } from "./sources";
+import { missingPart, undeclaredPartProp, validDocsV2 } from "./fixtures/docs-v2";
 import * as ReactRecipe from "../../../packages/react/src/lib/recipe";
 import * as NativeRecipe from "../../../packages/react-native/src/lib/recipe";
 import { placeholdersOf, readStrings, type FileStrings } from "./strings-ast";
@@ -1305,18 +1306,55 @@ const scenesIn = (v: unknown, out: Scene[] = []): Scene[] => {
 
 /* ---------- docs ---------- */
 
+const SLOT = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
+const PRIMITIVE = /^[A-Za-z@][\w@./-]*#[A-Za-z][\w.]*$/;
+
+/** Docs schema v2, the parts themselves: slots are unique kebab-case and start with the component id, `primitive` reads `pkg#Name`. */
+function checkDocsParts(doc: ComponentDocs, fail: (at: string, msg: string) => void) {
+  const slots = new Map<string, string>();
+  for (const [name, p] of Object.entries(doc.parts ?? {})) {
+    const where = `parts.${name}`;
+    if (!/^[a-z][A-Za-z0-9]*$/.test(name)) fail(doc.id, `${where}: a part's name is camelCase, starting lower-case`);
+    if (!SLOT.test(p.slot)) fail(doc.id, `${where}.slot "${p.slot}" is not kebab-case`);
+    else if (p.slot !== doc.id && !p.slot.startsWith(`${doc.id}-`)) fail(doc.id, `${where}.slot "${p.slot}" does not start with the component id "${doc.id}"`);
+    const other = slots.get(p.slot);
+    if (other) fail(doc.id, `${where}.slot "${p.slot}" is also the slot of parts.${other}`);
+    slots.set(p.slot, name);
+    if (!p.element) fail(doc.id, `${where}.element is empty (name the element, or "Fragment")`);
+    if (p.primitive !== undefined && !PRIMITIVE.test(p.primitive)) fail(doc.id, `${where}.primitive "${p.primitive}" is not of the form pkg#Name`);
+  }
+}
+
+/**
+ * A scene that draws a part (`use: "<id>.<part>"`, or the bare id of a component that has parts, which is its `root`): the part is one
+ * the component declares, and every prop the scene passes is declared on that part. A plain v1 `use` (a component without parts) is not read here.
+ */
+function checkScenePart(doc: ComponentDocs, s: Scene, fail: (at: string, msg: string) => void) {
+  const [id = "", part] = (s.use ?? "").split(".");
+  const target = id === doc.id ? doc : registry[id];
+  if (part === undefined && !target?.parts) return;
+  if (!target) return void fail(doc.id, `a scene uses "${s.use}": no component "${id}"`);
+  const name = part ?? "root";
+  const p = target.parts?.[name];
+  if (!p) return void fail(doc.id, `a scene uses part "${s.use}", which ${id} does not declare (it has ${Object.keys(target.parts ?? {}).join(", ") || "no parts"})`);
+  for (const k of Object.keys(s.props ?? {})) if (!p.props[k]) fail(doc.id, `a scene passes undeclared prop "${k}" to part "${id}.${name}"`);
+}
+
 /** Checks one component's docs. `fail` is where a problem goes: the run's `err`, or a list (the mechanics fixture reads what it says). */
 function checkDocs(doc: ComponentDocs, fail: (at: string, msg: string) => void = err) {
   const at = doc.id;
+  // A v2 component (`parts`) lists its props per part: what an example, edge case or frame passes to the component itself is the root part's.
+  const ownProps = doc.parts ? (doc.parts.root?.props ?? {}) : doc.props;
   const declared = (props: Record<string, unknown> | undefined, where: string) => {
-    for (const k of Object.keys(props ?? {})) if (!doc.props[k]) fail(at, `${where} passes undeclared prop "${k}"`);
+    for (const k of Object.keys(props ?? {})) if (!ownProps[k]) fail(at, `${where} passes undeclared prop "${k}"`);
   };
+  checkDocsParts(doc, fail);
   doc.examples.forEach((e) => declared(e.props, `example "${e.name}"`));
   doc.edgeCases?.forEach((e) => declared(e.example?.props, `edge case "${e.title}"`));
   for (const m of doc.matrix ?? []) {
     // A row of `cases` is headed by `prop` (a removed `kind` still names its row), so only its cases' props must be declared.
     if (!m.cases) {
-      if (!doc.props[m.prop]) fail(at, `matrix prop "${m.prop}" is not declared`);
+      if (!ownProps[m.prop]) fail(at, `matrix prop "${m.prop}" is not declared`);
       continue;
     }
     if (m.values) fail(at, `matrix "${m.prop}": give values or cases, not both`);
@@ -1329,21 +1367,27 @@ function checkDocs(doc: ComponentDocs, fail: (at: string, msg: string) => void =
       declared(c.props, `matrix "${m.prop}" case "${c.name}"`);
     }
   }
-  for (const [k, d] of Object.entries(doc.props)) {
-    if (d.args && d.type !== "event") fail(at, `props.${k}.args: only events take args`);
-    if (d.changes && d.type !== "event") fail(at, `props.${k}.changes: only events report changes`);
-    if (d.changes && !doc.props[d.changes]) fail(at, `props.${k}.changes: no prop "${d.changes}"`);
-    if (d.sample !== undefined && d.type === "event") fail(at, `props.${k}.sample: an event has no sample (the docs pass data, never a handler)`);
-    for (const field of ["default", "sample"] as const) {
-      const v = d[field];
-      if (d.type === "enum" && v !== undefined && v !== "" && !d.options?.includes(v as string)) fail(at, `props.${k}.${field} is not one of its options`);
-      if (d.type === "icon" && typeof v === "string" && v && !hasIcon(v)) fail(at, `props.${k}${field === "sample" ? ".sample" : ""}: lucide has no icon "${v}"`);
+  // The component's own props, then each part's (reported as `parts.<part>.props.<prop>`).
+  const propSets: [string, Record<string, PropDoc>][] = [["props", doc.props], ...Object.entries(doc.parts ?? {}).map(([name, p]): [string, Record<string, PropDoc>] => [`parts.${name}.props`, p.props])];
+  for (const [prefix, set] of propSets) {
+    for (const [k, d] of Object.entries(set)) {
+      const here = `${prefix}.${k}`;
+      if (d.args && d.type !== "event") fail(at, `${here}.args: only events take args`);
+      if (d.changes && d.type !== "event") fail(at, `${here}.changes: only events report changes`);
+      if (d.changes && !set[d.changes]) fail(at, `${here}.changes: no prop "${d.changes}"`);
+      if (d.sample !== undefined && d.type === "event") fail(at, `${here}.sample: an event has no sample (the docs pass data, never a handler)`);
+      for (const field of ["default", "sample"] as const) {
+        const v = d[field];
+        if (d.type === "enum" && v !== undefined && v !== "" && !d.options?.includes(v as string)) fail(at, `${here}.${field} is not one of its options`);
+        if (d.type === "icon" && typeof v === "string" && v && !hasIcon(v)) fail(at, `${here}${field === "sample" ? ".sample" : ""}: lucide has no icon "${v}"`);
+      }
     }
   }
   const text = JSON.stringify(doc);
   for (const m of text.matchAll(/\$([a-z][a-z0-9]*(?:\.[a-z0-9][a-z0-9-]*)+)/gi)) if (!TOKENS.has(m[1]!)) fail(at, `unknown token $${m[1]}`);
   for (const s of scenesIn(doc)) {
-    if (s.el === "component" && !registry[s.use ?? ""]) fail(at, `a scene uses unknown component "${s.use}"`);
+    if (s.el === "component" && !s.use?.includes(".") && !registry[s.use ?? ""] && s.use !== doc.id) fail(at, `a scene uses unknown component "${s.use}"`);
+    if (s.el === "component" && s.use) checkScenePart(doc, s, fail);
     if (s.el === "icon" && s.icon && !hasIcon(s.icon)) fail(at, `lucide has no icon "${s.icon}"`);
   }
   for (const r of doc.related ?? []) if (!registry[r]) warn(at, `related "${r}" is not in the library yet`);
@@ -1445,6 +1489,34 @@ function checkDocsMechanics() {
   if (!quiet) console.log(`  docs mechanics: sample and cases draw ${before.length} renders each, as the plain docs do`);
 }
 
+/**
+ * Docs schema v2 proved on a fixture (`fixtures/docs-v2.ts`, a two-part component no kit ships): the valid docs pass the docs check, and each
+ * mistake is named: a `use:` of a part the component does not declare, a prop a scene passes to a part that does not declare it, a slot that
+ * repeats or does not start with the component id, a `primitive` that is not `pkg#Name`. Docs only, nothing drawn.
+ */
+function checkDocsV2() {
+  const at = "docs v2";
+  const said = (doc: ComponentDocs) => {
+    const out: string[] = [];
+    checkDocs(doc, (_, msg) => out.push(msg));
+    return out;
+  };
+  const clean = said(validDocsV2);
+  if (clean.length) err(at, `the valid v2 fixture is not clean: ${JSON.stringify(clean)}`);
+  const wrong = (what: string, doc: ComponentDocs, want: string) => !said(doc).includes(want) && err(at, `the docs check does not say "${want}" for ${what} (it says ${JSON.stringify(said(doc))})`);
+  wrong("an undeclared part prop", undeclaredPartProp, `a scene passes undeclared prop "padding" to part "panel.body"`);
+  wrong("a use: of a missing part", missingPart, `a scene uses part "panel.footer", which panel does not declare (it has root, body)`);
+  const { body, root } = validDocsV2.parts!;
+  const withParts = (parts: NonNullable<ComponentDocs["parts"]>): ComponentDocs => ({ ...validDocsV2, parts });
+  wrong("a slot that repeats", withParts({ root: root!, body: { ...body!, slot: "panel" } }), `parts.body.slot "panel" is also the slot of parts.root`);
+  wrong("a slot of another component", withParts({ root: root!, body: { ...body!, slot: "dialog-body" } }), `parts.body.slot "dialog-body" does not start with the component id "panel"`);
+  wrong("a slot that is not kebab-case", withParts({ root: root!, body: { ...body!, slot: "panel_body" } }), `parts.body.slot "panel_body" is not kebab-case`);
+  wrong("a primitive without #", withParts({ root: root!, body: { ...body!, primitive: "radix-ui" } }), `parts.body.primitive "radix-ui" is not of the form pkg#Name`);
+  // Every fixture that must fail, does (a clean answer to an invalid doc is as wrong as a crash).
+  for (const [what, doc] of [["undeclaredPartProp", undeclaredPartProp], ["missingPart", missingPart]] as const) if (!said(doc).length) err(at, `${what} passes the docs check`);
+  if (!quiet) console.log("  docs v2: the parts fixture passes, and 6 mistakes are named");
+}
+
 /* ---------- code ---------- */
 
 /**
@@ -1481,9 +1553,23 @@ function checkCode(doc: ComponentDocs, platform: Platform) {
   if (!file) return;
   const at = `${doc.id} (${kit})`;
   const src = readFileSync(file, "utf8");
+  const kitPlatforms: Platform[] = platform === "mobile" ? ["mobile"] : ["web", "desktop"];
+  // Docs schema v2: each part the kit draws exports `<Id><Part>Props` holding the part's documented props (names only).
+  if (doc.parts) {
+    for (const [name, part] of Object.entries(doc.parts)) {
+      if (part.platforms && !part.platforms.some((p) => kitPlatforms.includes(p))) continue;
+      const type = pascal(doc.id) + (name === "root" ? "" : pascal(name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)));
+      const has = propsOf(src, type);
+      if (!has) {
+        err(at, `no exported ${type}Props interface for part "${name}"`);
+        continue;
+      }
+      for (const k of Object.keys(part.props)) if (!has.includes(k)) err(at, `documented prop "${k}" of part "${name}" is not in ${type}Props`);
+    }
+    return;
+  }
   const members = propsOf(src, pascal(doc.id));
   if (!members) return err(at, `no exported ${pascal(doc.id)}Props interface`);
-  const kitPlatforms: Platform[] = platform === "mobile" ? ["mobile"] : ["web", "desktop"];
   const documented = Object.entries(doc.props).filter(([, d]) => !d.platforms || d.platforms.some((p) => kitPlatforms.includes(p) && doc.platforms[p].status !== "not-applicable"));
   for (const [k] of documented) if (!members.includes(k)) err(at, `documented prop "${k}" is not in ${pascal(doc.id)}Props`);
   if (members.includes("styles")) {
@@ -3976,6 +4062,7 @@ if (!only.length || only.includes("recipes") || only.includes("themes") || only.
 }
 // After every render a snapshot key holds, so its own drawings change neither a hash nor the count.
 if (!only.length || only.includes("docs")) checkDocsMechanics();
+if (!only.length || only.includes("docs")) checkDocsV2();
 // The second pass needs a DOM, which would change how React Native Web renders here: its own process. It runs before the snapshot is read
 // because it hashes the mounted markup of the data components (`@mounted` keys) into a file; its own output is shown after the summary.
 const skipRerender = process.argv.includes("--no-rerender");
