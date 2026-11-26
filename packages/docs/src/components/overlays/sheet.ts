@@ -1,8 +1,9 @@
 import type { ComponentDocs, Scene } from "../../types";
+import { textFieldAtRest } from "../../field-scenes";
 
 const details: Scene[] = [
-  { el: "component", use: "text-field", props: { label: "Name", value: "Grace Hopper" } },
-  { el: "component", use: "text-field", props: { label: "Email", value: "grace@demo.test", disabled: true } },
+  textFieldAtRest({ label: "Name", value: "Grace Hopper" }),
+  textFieldAtRest({ label: "Email", value: "grace@demo.test", disabled: true }),
   { el: "text", text: "Roles decide what Grace can open and change. A change takes effect at once on every device.", style: { opacity: 0.7 } },
 ];
 

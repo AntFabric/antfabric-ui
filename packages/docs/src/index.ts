@@ -12,6 +12,8 @@ export * from "./samples";
 // Every component's recipe lives in core (both kits read it); the catalogue reads it from here, with the docs.
 export { recipes, recipeEntries, tokenOf, STYLE_KEYS, type Recipe, type RecipeEntry, type PartRecipe, type StyleKey } from "@antfabric/ui-core";
 export { screens } from "./screens";
+// The Field compositions the docs draw a text field with, for the catalogue's own pages.
+export { formFieldProps, inputGroupScenes, textField, textFieldAtRest, textFieldProps, TEXT_FIELD_REST, type FormFieldScene, type TextFieldScene } from "./field-scenes";
 export { features } from "./platforms/features";
 export { notifications } from "./platforms/notifications";
 

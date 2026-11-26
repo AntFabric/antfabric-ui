@@ -75,7 +75,7 @@
   --border-emphasis:var(--af-color-border-default);
   --border-strong:var(--af-color-border-strong);
   --border-selected:var(--af-color-border-selected);
-  --input:var(--af-color-border-subtle);
+  --input:var(--af-color-border-input);
   --ring:var(--af-color-border-focus);
   --overlay:var(--af-color-background-overlay);
   --scrim:var(--af-color-background-scrim-default);
@@ -157,6 +157,9 @@
   --action-sm:var(--af-size-control-action-sm);
   --action-md:var(--af-size-control-action-md);
   --action-lg:var(--af-size-control-action-lg);
+  --field-tag:var(--af-text-field-tag-padding-x);
+  --field-prefix:var(--af-text-field-prefix-offset-x);
+  --field-trailing:var(--af-text-field-trailing-offset-x);
   --icon-sm:var(--af-size-icon-sm);
   --icon-md:var(--af-size-icon-md);
   --icon-default:var(--af-size-icon-default);
@@ -427,6 +430,9 @@
   --spacing-action-sm: var(--action-sm);
   --spacing-action-md: var(--action-md);
   --spacing-action-lg: var(--action-lg);
+  --spacing-field-tag: var(--field-tag);
+  --spacing-field-prefix: var(--field-prefix);
+  --spacing-field-trailing: var(--field-trailing);
   --spacing-icon-sm: var(--icon-sm);
   --spacing-icon-md: var(--icon-md);
   --spacing-icon-default: var(--icon-default);
@@ -572,6 +578,12 @@
 @utility transition-control {
   transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast), transform var(--duration-fast);
 }
+@utility transition-field {
+  transition: border-color var(--duration-base), background var(--duration-base), box-shadow var(--duration-base);
+}
+@utility enter-fade {
+  animation: af-in-fade 220ms var(--ease-out) both;
+}
 @utility text-size-micro {
   font-size: var(--text-micro);
 }
@@ -627,3 +639,4 @@
 @custom-variant active (&:active, &[data-af-force~="active"], [data-af-force~="active"] &);
 @custom-variant focus-visible (&:focus-visible, &[data-af-force~="focus-visible"], [data-af-force~="focus-visible"] &);
 @custom-variant disabled (&:disabled, &[data-af-force~="disabled"], [data-af-force~="disabled"] &);
+@custom-variant focus-within (&:focus-within, &[data-af-force~="focus-visible"], [data-af-force~="focus-visible"] &);

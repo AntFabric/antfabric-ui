@@ -234,9 +234,11 @@ function PartScene({ scene: s, platform, children }: { scene: Scene; platform: P
   const id = (s.use ?? "").replace(".", "-");
   if (!C) return <Missing id={id} platform={platform} />;
   const P = C as unknown as (props: Record<string, unknown>) => ReactNode;
+  const props = resolveProps(s.props ?? {}, platform);
   return (
     <Boundary id={id} platform={platform}>
-      <P {...resolveProps(s.props ?? {}, platform)}>{children}</P>
+      {/* A part given its words as `props.children` (`{ children: "Channel name" }`) keeps them: only the scene's own children replace them. */}
+      {children === undefined ? <P {...props} /> : <P {...props}>{children}</P>}
     </Boundary>
   );
 }
@@ -454,6 +456,44 @@ export function nativeStyle(t: NativeTokens, style: SceneStyle = {}): ViewStyle 
   return out as ViewStyle & TextStyle;
 }
 
+/**
+ * The phone has no Field parts yet (the phone kit is rebuilt in a later round): a docs scene that composes a text field from them
+ * (`textFieldProps` in the docs) is drawn with the phone's TextField, from the same words. Null for a Field that is not a text field's.
+ */
+function legacyTextField(props: Record<string, unknown> | undefined): Record<string, unknown> | null {
+  const kids = (props?.children ?? []) as Scene[];
+  const child = (list: Scene[] | undefined, use: string) => list?.find((c) => c.use === use);
+  const group = child(kids, "input-group.root");
+  if (!group) return null;
+  const text = (c?: Scene) => (typeof c?.props?.children === "string" ? c.props.children : undefined);
+  const header = child(kids, "field.header");
+  const footer = child(kids, "field.footer");
+  const tag = child(header?.children, "field.tag");
+  const input = (child(group.children, "input-group.input")?.props ?? {}) as Record<string, unknown>;
+  const icon = group.children?.find((c) => c.el === "icon");
+  const error = child(footer?.children, "field.error");
+  const counter = child(footer?.children, "field.counter");
+  const trailing = child(group.children, "input-group.addon")?.children;
+  const { defaultValue, type, ...inputRest } = input;
+  return {
+    label: text(child(header?.children, "field.label")) ?? "",
+    ...(tag && { tag: text(tag) ?? "" }),
+    required: Boolean(props?.required),
+    invalid: Boolean(props?.invalid),
+    value: defaultValue ?? "",
+    type,
+    prefix: text(child(group.children, "input-group.text")) ?? "",
+    leadingIcon: icon?.icon ?? "",
+    ...(trailing && { trailing }),
+    helper: text(child(footer?.children, "field.description")) ?? "",
+    error: text(error) ?? "",
+    maxLength: typeof counter?.props?.max === "number" ? counter.props.max : 0,
+    focused: Boolean(group.props?.focused),
+    ...inputRest,
+    disabled: Boolean(props?.disabled || input.disabled),
+  };
+}
+
 function NativeScene({ scene: s }: { scene: Scene }): ReactNode {
   const { t } = N.useTheme();
   const style = nativeStyle(t, s.style);
@@ -461,6 +501,18 @@ function NativeScene({ scene: s }: { scene: Scene }): ReactNode {
   const wrap = (node: ReactNode) => (s.enter ? <N.Enter motion={s.enter}>{node}</N.Enter> : node);
   switch (s.el) {
     case "component":
+      if (s.use === "field") {
+        const phone = legacyTextField(s.props);
+        if (phone)
+          return wrap(
+            // As a 1.2 `use: "text-field"` scene was drawn: dataSet is React Native Web's, and lands as data-af on the element.
+            <View {...({ dataSet: { af: "text-field" } } as object)} style={style}>
+              <Boundary id="text-field" platform="mobile">
+                <N.TextField {...(resolveProps(phone, "mobile") as object)} />
+              </Boundary>
+            </View>,
+          );
+      }
       if (isPartUse(s.use)) return wrap(<PartScene scene={s} platform="mobile">{kids}</PartScene>);
       return wrap(
         // dataSet is React Native Web's: it lands as data-af on the element, which a flow's press finds.

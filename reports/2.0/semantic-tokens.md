@@ -113,6 +113,14 @@ Button recipe override named beside it, and is `proposal` in `tokens.map.json`.
 | `--opacity-hint` | `opacity-hint` | `opacity.hint` | `opacity.secondary` (0.7) | 1 | `button.shortcut.base.opacity: none` (X-06) |
 | `--inverse-primary-hover` | `bg-inverse-primary-hover` | `color.background.inverseBrandHover` | `color.background.brand.default` | its brand hover (#27272a light, #e4e4e7 dark) | `button.root.variants.variant.ink.states.hover.bg` |
 | `--tracking-wide` | `tracking-wide` | `font.letterSpacing.wide` | 0.02em | 0.02em | the 0.02em Button's shortcut, AttachmentCard and MessageDivider wrote inline |
+| `--input` | `border-input` | `color.border.input` | `color.border.subtle` | `color.border.default` (#8f8f98 light, #71717a dark: 3:1 on the card, WCAG 1.4.11) | `text-field.field.base.borderColor` (Input, InputGroup) |
+
+Also from Input and Field (pilot 2): three sizes that are the 1.2 component tokens of a text field, named in the `field` size role (`naming.ts`:
+steps `tag`, `prefix`, `trailing`), the same in both themes: `--field-tag` (`px-field-tag`, `textField.tagPaddingX`, 7px: the side padding of the
+Required pill), `--field-prefix` (`me-field-prefix`, `textField.prefixOffsetX`, -4px: a prefix pulled onto the input) and `--field-trailing`
+(`me-field-trailing`, `textField.trailingOffsetX`, -6px: a trailing control pulled onto the box's edge). `theme.css` also gains
+`@utility transition-field` (a field's border, fill and ring over `duration-base`, as 1.2 wrote it inline), `@utility enter-fade` (the error's
+arrival, `af-in-fade` over 220ms on `ease-out`) and the `focus-within:` variant (matches a forced focus too, for the group box).
 
 Also added to `theme.css`: `@utility transition-control` (1.2's pressable transition: the fill on the standard curve, ink and scale on the
 default), `@utility text-size-<role>` (a type role's size without its line height, a class group of its own in tailwind-merge), and the

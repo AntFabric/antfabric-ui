@@ -6,7 +6,7 @@ const docs: ComponentDocs = {
   category: "inputs",
   level: "atom",
   status: "stable",
-  description: "The label, the description and the error around one control, and the wiring that makes them true for a screen reader: the label is a real label for the control, the description and the error are what it is described by, and an error marks it invalid and is announced once. A TextField, Select, SearchField, Checkbox, Switch or RadioGroup inside it reads what it needs; a field that is not inside one keeps drawing its own label and helper.",
+  description: "On the phone only: the web and the desktop draw this as Field, and this entry goes when the phone kit is rebuilt on it. The label, the description and the error around one control, and the wiring that makes them true for a screen reader: the label is a real label for the control, the description and the error are what it is described by, and an error marks it invalid and is announced once. A TextField, Select, SearchField, Checkbox, Switch or RadioGroup inside it reads what it needs; a field that is not inside one keeps drawing its own label and helper.",
   props: {
     label: {
       type: "string",
@@ -49,26 +49,12 @@ const docs: ComponentDocs = {
   },
   platforms: {
     web: {
-      status: "ready",
-      base: "A <div> with a <label for> over the control, a description and an error; a context carries the control's id, the ids of the description and the error (for aria-describedby), `invalid` and `required` to whichever control is inside; the error is announced through the page's polite live region",
-      import: "import { FormField } from \"@antfabric/ui-react\"",
-      notes: [
-        "A control inside reads the field with `useFormField()`; a product's own control can too, to take the same wiring.",
-        "A control that is not a native field (a Select's trigger, a RadioGroup) is named with aria-labelledby pointing at the label; a TextField and a SearchField are named by the label's `for`.",
-        "A Checkbox and a Switch keep their own label; the field adds its description and error to what they are described by. aria-invalid is set on every control that supports it, and aria-required on every control that supports it (not a Switch).",
-      ],
-      keyboard: [
-        {
-          keys: "Tab",
-          action: "Moves into the control; the label, the description and the error are not tab stops",
-        },
-      ],
+      status: "not-applicable",
+      alternative: "Field",
     },
     desktop: {
-      status: "ready",
-      base: "The same field as web",
-      import: "import { FormField } from \"@antfabric/ui-react\"",
-      notes: ["The label is a real label, so a click on it focuses a text field and presses a checkbox, as in the browser."],
+      status: "not-applicable",
+      alternative: "Field",
     },
     mobile: {
       status: "ready",
@@ -203,12 +189,12 @@ const docs: ComponentDocs = {
   edgeCases: [
     {
       title: "A control with its own label",
-      platforms: ["web", "desktop", "mobile"],
+      platforms: ["mobile"],
       handling: "A Checkbox or a Switch always has a name of its own, and keeps it: the field's label then names the field around it and the control adds nothing to it. A TextField that draws its own label inside a field gets two names; give it none and let the field name it.",
     },
     {
       title: "A long label or a long error",
-      platforms: ["web", "desktop", "mobile"],
+      platforms: ["mobile"],
       handling: "Both wrap to as many lines as they need. An error is never truncated: the cut-off half is usually the instruction. The Required pill keeps its width and the label gives way.",
       example: {
         name: "Long error",
@@ -222,16 +208,16 @@ const docs: ComponentDocs = {
     },
     {
       title: "An error that arrives while the control has focus",
-      platforms: ["web", "desktop", "mobile"],
+      platforms: ["mobile"],
       handling: "It is announced once through the page's polite region (the phone: announceForAccessibility) and the control is marked invalid. Focus does not move: a validation message must not take the cursor away from the field being fixed. A form that refuses a submit moves focus to the first invalid control itself.",
     },
     {
       title: "Right-to-left",
-      platforms: ["web", "desktop", "mobile"],
+      platforms: ["mobile"],
       handling: "The label sits at the start edge and the Required pill at the end, and the error's icon sits before its text. A text field inside lays an address, a number or a password out left to right.",
     },
   ],
-  related: ["text-field", "select", "search-field", "checkbox", "switch", "radio-group"],
+  related: ["field", "text-field", "select", "search-field", "checkbox", "switch", "radio-group"],
 };
 
 export default docs;

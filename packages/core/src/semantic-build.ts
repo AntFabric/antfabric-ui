@@ -46,6 +46,8 @@ export const VARIANTS = {
   active: `(&:active, &[data-af-force~="active"], [data-af-force~="active"] &)`,
   "focus-visible": `(&:focus-visible, &[data-af-force~="focus-visible"], [data-af-force~="focus-visible"] &)`,
   disabled: `(&:disabled, &[data-af-force~="disabled"], [data-af-force~="disabled"] &)`,
+  // A group of controls (an input group) draws focus when any control inside has it; a forced focus lights it the way it lights a control.
+  "focus-within": `(&:focus-within, &[data-af-force~="focus-visible"], [data-af-force~="focus-visible"] &)`,
 } as const;
 
 /**
@@ -55,6 +57,13 @@ export const VARIANTS = {
  */
 export const MOTION_UTILITIES = {
   "transition-control": "transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast), transform var(--duration-fast)",
+  // A field's edge, fill and ring move together over `duration-base` on the browser's default curve, as 1.2's text field wrote it inline.
+  "transition-field": "transition: border-color var(--duration-base), background var(--duration-base), box-shadow var(--duration-base)",
+} as const;
+
+/** An element's arrival, over the kit's `af-in-*` keyframes (`MOTION` in motion.ts: 220ms on the out curve for a fade). */
+export const ENTER_UTILITIES = {
+  "enter-fade": "animation: af-in-fade 220ms var(--ease-out) both",
 } as const;
 
 const HEADER = `/*
@@ -101,6 +110,7 @@ export function themeCssText(): string {
     "",
     ...utilities.map((e) => `@utility ${e.utility} {\n  ${UTILITY_PROPERTY[e.kind]}: var(${e.cssVar});\n}`),
     ...Object.entries(MOTION_UTILITIES).map(([name, body]) => `@utility ${name} {\n  ${body};\n}`),
+    ...Object.entries(ENTER_UTILITIES).map(([name, body]) => `@utility ${name} {\n  ${body};\n}`),
     ...textSizeRoles().map((role) => `@utility text-size-${role} {\n  font-size: var(--text-${role});\n}`),
     "",
     ...Object.entries(VARIANTS).map(([name, body]) => (body.startsWith("{") ? `@custom-variant ${name} ${body}` : `@custom-variant ${name} ${body};`)),

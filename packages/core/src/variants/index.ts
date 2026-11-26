@@ -6,12 +6,18 @@
 import type { VariantSpec } from "../variants";
 import { buttonSpec } from "./actions/button";
 import { separatorSpec } from "./display/separator";
+import { fieldSpec } from "./inputs/field";
+import { inputSpec } from "./inputs/input";
+import { inputGroupSpec } from "./inputs/input-group";
 import { labelSpec } from "./inputs/label";
 
-export { buttonSpec, labelSpec, separatorSpec };
+export { buttonSpec, fieldSpec, inputGroupSpec, inputSpec, labelSpec, separatorSpec };
 
 export const variantSpecs = {
   button: buttonSpec,
   separator: separatorSpec,
   label: labelSpec,
+  input: inputSpec,
+  "input-group": inputGroupSpec,
+  field: fieldSpec,
 } as const satisfies Record<string, VariantSpec>;

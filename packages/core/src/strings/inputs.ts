@@ -10,6 +10,16 @@ export const inputs = {
     /** The tooltip on a removable chip's ✕ (web and desktop; the phone has no tooltip). */
     removeTitle: "Remove",
   },
+  field: {
+    /** The pill a FieldTag with no words draws, beside the label of a required field. */
+    required: "Required",
+    /** The counter under a field with a limit. */
+    characterCount: "{current}/{max}",
+    /** Said once typing pauses near the limit of a field with a limit. */
+    charactersLeft: { one: "{count} character left", other: "{count} characters left" },
+    /** Said when typing reaches the limit. */
+    limitReached: "Character limit reached",
+  },
   "form-field": {
     /** The pill beside the label of a required field. */
     required: "Required",

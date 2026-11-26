@@ -675,13 +675,13 @@
     },
     "input": {
       "$type": "color",
-      "$value": "{color.border.subtle}",
-      "$description": "Default resting edge: card outlines, dividers and every control at rest. Since the page went near-white, it is what separates cards from the page.",
+      "$value": "{color.border.input}",
+      "$description": "Resting edge of a text field: color.border.subtle in AntFabric's look. A theme whose fields need 3:1 against the card (WCAG 1.4.11) sets color.border.default (neutral).",
       "$extensions": {
         "com.antfabric": {
           "cssVar": "--input",
           "utility": "bg-input",
-          "source": "color.border.subtle"
+          "source": "color.border.input"
         }
       }
     },
@@ -1656,6 +1656,42 @@
           "cssVar": "--action-lg",
           "utility": "h-action-lg",
           "source": "size.control.actionLg"
+        }
+      }
+    },
+    "field-tag": {
+      "$type": "dimension",
+      "$value": "{textField.tagPaddingX}",
+      "$description": "Side padding of the small tag a field can show beside its label.",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--field-tag",
+          "utility": "h-field-tag",
+          "source": "textField.tagPaddingX"
+        }
+      }
+    },
+    "field-prefix": {
+      "$type": "dimension",
+      "$value": "{textField.prefixOffsetX}",
+      "$description": "Pull-in that tightens a field's prefix (a $ or a domain) against the text, leaving about 4 between them: -4 on web and desktop.",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--field-prefix",
+          "utility": "h-field-prefix",
+          "source": "textField.prefixOffsetX"
+        }
+      }
+    },
+    "field-trailing": {
+      "$type": "dimension",
+      "$value": "{textField.trailingOffsetX}",
+      "$description": "Pull-out that lets a trailing control (a clear or reveal button) sit on the field's inner edge rather than behind its padding.",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--field-trailing",
+          "utility": "h-field-trailing",
+          "source": "textField.trailingOffsetX"
         }
       }
     },

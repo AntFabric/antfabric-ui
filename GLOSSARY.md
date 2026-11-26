@@ -238,6 +238,7 @@ Qualifiers: `strong`, `subtle`, `faint`, `muted`, `emphasis`, `selected`, `prima
 | `row` | A list row's height. |
 | `target` | The least a target is. |
 | `dot` | A status dot. |
+| `field` | The furniture inside a field: its tag's side padding, and how far a prefix and a trailing control are pulled onto its inner edge. |
 | `gutter` | The space between panes and around a page. |
 | `top-bar` | The window's top bar. |
 | `breadcrumbs` | The breadcrumb bar. |
@@ -245,7 +246,7 @@ Qualifiers: `strong`, `subtle`, `faint`, `muted`, `emphasis`, `selected`, `prima
 | `status-bar` | The phone's status bar. |
 | `home-indicator` | The phone's home indicator inset. |
 
-Size steps: `xxs`, `xs`, `sm`, `md`, `lg`, `xl`, `input`, `icon`, `default`, `min`, `pane`, `page`.
+Size steps: `xxs`, `xs`, `sm`, `md`, `lg`, `xl`, `input`, `icon`, `default`, `min`, `pane`, `page`, `tag`, `prefix`, `trailing`.
 
 | Width role | What it is |
 |---|---|

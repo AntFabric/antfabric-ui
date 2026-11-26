@@ -6,7 +6,7 @@ import { useInteraction } from "../../lib/interaction";
 import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
 import { rootProps, type RootProps } from "../../lib/root-props";
 import { box, css, enter, pressable, text } from "../../lib/style";
-import { joinIds, useFormField } from "./form-field";
+import { joinIds, useFormField } from "./field";
 
 export interface CheckboxProps extends RootProps<HTMLButtonElement> {
   /** The accessible name, and the visible text unless hideLabel is set. */

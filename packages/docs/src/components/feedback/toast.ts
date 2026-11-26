@@ -1,4 +1,5 @@
 import type { ComponentDocs } from "../../types";
+import { textFieldAtRest } from "../../field-scenes";
 
 const docs: ComponentDocs = {
   id: "toast",
@@ -469,15 +470,11 @@ const docs: ComponentDocs = {
                   },
                 ],
               },
-              {
-                el: "component",
-                use: "text-field",
-                props: {
+              textFieldAtRest({
                   label: "Channel name",
                   value: "release-train",
                   helper: "",
-                },
-              },
+                }),
             ],
           },
         },
@@ -648,15 +645,11 @@ const docs: ComponentDocs = {
                   },
                 ],
               },
-              {
-                el: "component",
-                use: "text-field",
-                props: {
+              textFieldAtRest({
                   label: "Channel name",
                   value: "release-train",
                   helper: "",
-                },
-              },
+                }),
               {
                 el: "component",
                 use: "toast",
@@ -785,15 +778,11 @@ const docs: ComponentDocs = {
                   },
                 ],
               },
-              {
-                el: "component",
-                use: "text-field",
-                props: {
+              textFieldAtRest({
                   label: "Channel name",
                   value: "release-train",
                   helper: "",
-                },
-              },
+                }),
               {
                 el: "component",
                 use: "toast",
@@ -920,15 +909,11 @@ const docs: ComponentDocs = {
                   },
                 ],
               },
-              {
-                el: "component",
-                use: "text-field",
-                props: {
+              textFieldAtRest({
                   label: "Channel name",
                   value: "release-train",
                   helper: "",
-                },
-              },
+                }),
               {
                 el: "component",
                 use: "toast",

@@ -5855,7 +5855,7 @@
         "label": "{label}",
         "notes": [
           "aria-checked is true, false or mixed; the box is aria-hidden so the state is not announced twice.",
-          "The description is the control's aria-describedby (the phone: its accessibilityHint), so \"Private channel, checkbox, checked. Only members can find this channel.\" Inside a FormField the field's description and error are read after it, and the control is marked aria-invalid and aria-required.",
+          "The description is the control's aria-describedby (the phone: its accessibilityHint), so \"Private channel, checkbox, checked. Only members can find this channel.\" Inside a Field the field's description and error are read after it, and the control is marked aria-invalid and aria-required.",
           "A box drawn alone has a target of at least 24px on the web in the neutral theme, and 44pt on the phone (its touch area is grown, not its drawing)."
         ]
       },
@@ -11318,16 +11318,312 @@
         }
       ]
     },
+    "field": {
+      "id": "field",
+      "name": "Field",
+      "category": "inputs",
+      "level": "atom",
+      "status": "draft",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "planned" },
+      "description": "The label, the description and the error around one control, and the wiring that makes them true for a screen reader: the label is a real label for the control, the description, the error and the counter are what it is described by, and an error marks it invalid and is announced once. An InputGroup, a Select, a SearchField, a Checkbox, a Switch or a RadioGroup inside it reads what it needs. It is 1.2's FormField, and the text 1.2's TextField drew around its box, as parts.",
+      "files": {
+        "react": "packages/react/src/components/inputs/field.tsx",
+        "reactNative": null,
+        "docs": "packages/docs/src/components/inputs/field.ts",
+        "recipe": null
+      },
+      "exports": { "component": "Field", "props": "FieldProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "field",
+          "element": "div",
+          "description": "The column that holds the parts and the control, one gap apart. A Field inside a Field is a plain column: what is inside takes the outer field's wiring.",
+          "required": true,
+          "props": {
+            "children": {
+              "type": "node",
+              "description": "The parts and the control, in order: a FieldHeader, the control (an InputGroup, a Select, a Switch), a FieldDescription or a FieldError, a FieldCounter.",
+              "required": true
+            },
+            "invalid": {
+              "type": "boolean",
+              "description": "Marks the control aria-invalid, and an InputGroup paints its edge red. Left out, a field that draws a FieldError is invalid."
+            },
+            "required": {
+              "type": "boolean",
+              "description": "Marks the control aria-required (the pill is a FieldTag, drawn where you put it). A Switch has no required state, so the field does not set one.",
+              "default": false
+            },
+            "disabled": {
+              "type": "boolean",
+              "description": "The label goes faint. Disable the control itself too: the field does not reach into it.",
+              "default": false
+            },
+            "className": { "type": "string", "description": "Classes over the column, merged over its own." }
+          }
+        },
+        "header": {
+          "slot": "field-header",
+          "element": "div",
+          "description": "The row of the label and its tag.",
+          "props": {
+            "children": { "type": "node", "description": "A FieldLabel, and a FieldTag at its end.", "required": true },
+            "hideLabel": {
+              "type": "boolean",
+              "description": "Keep the label for screen readers but do not draw it, when a heading above already asks the question. The tag goes with it.",
+              "default": false
+            },
+            "className": { "type": "string", "description": "Classes over the row, merged over its own." }
+          }
+        },
+        "label": {
+          "slot": "field-label",
+          "element": "label",
+          "primitive": "radix-ui#Label.Root",
+          "description": "The field's name: a real <label for> the control inside, built on Label. A press on it focuses (or toggles) the control.",
+          "required": true,
+          "props": {
+            "children": { "type": "node", "description": "The words.", "sample": "Channel name", "required": true },
+            "htmlFor": {
+              "type": "string",
+              "description": "The id of the control it names. Inside a Field it is the field's."
+            },
+            "className": { "type": "string", "description": "Classes over the label, merged over its own." }
+          }
+        },
+        "tag": {
+          "slot": "field-tag",
+          "element": "span",
+          "description": "The pill beside the label: Required, Optional, Beta.",
+          "props": {
+            "children": {
+              "type": "node",
+              "description": "The word. Left out, it says Required and is hidden from screen readers: aria-required already says it."
+            },
+            "className": { "type": "string", "description": "Classes over the pill, merged over its own." }
+          }
+        },
+        "description": {
+          "slot": "field-description",
+          "element": "p",
+          "description": "The helper line under the control: one clause that says what to enter or why. Read after the control's name.",
+          "props": {
+            "children": {
+              "type": "node",
+              "description": "The words.",
+              "sample": "Lower case, no spaces. We will tidy it for you.",
+              "required": true
+            },
+            "className": { "type": "string", "description": "Classes over the line, merged over its own." }
+          }
+        },
+        "error": {
+          "slot": "field-error",
+          "element": "div",
+          "description": "What is wrong, with its icon. It marks the field invalid and is announced once, politely, when it arrives.",
+          "props": {
+            "children": {
+              "type": "node",
+              "description": "What is wrong and how to fix it, as a sentence.",
+              "sample": "#release-train already exists. Pick another name.",
+              "required": true
+            },
+            "className": { "type": "string", "description": "Classes over the row, merged over its own." }
+          }
+        },
+        "footer": {
+          "slot": "field-footer",
+          "element": "div",
+          "description": "The row under a control: the description or the error takes the width, the counter sits at the end.",
+          "props": {
+            "children": {
+              "type": "node",
+              "description": "The FieldDescription or the FieldError, and the FieldCounter.",
+              "required": true
+            },
+            "className": { "type": "string", "description": "Classes over the row, merged over its own." }
+          }
+        },
+        "counter": {
+          "slot": "field-counter",
+          "element": "span",
+          "description": "The characters typed against the limit, with tabular figures. Part of the control's description, not a live region.",
+          "props": {
+            "current": {
+              "type": "number",
+              "description": "How many characters are typed.",
+              "sample": 42,
+              "required": true
+            },
+            "max": {
+              "type": "number",
+              "description": "The limit. Cap the input with its own maxLength.",
+              "sample": 250,
+              "required": true
+            },
+            "className": { "type": "string", "description": "Classes over the count, merged over its own." }
+          }
+        }
+      },
+      "recipe": null,
+      "a11y": {
+        "role": "group",
+        "label": "{label}",
+        "notes": [
+          "The label is a real <label for> pointing at the control.",
+          "The description, the error and the counter are the control's aria-describedby, so they are read after its name when it takes focus. The field itself is not a landmark or a group: the control inside is the one thing a screen reader moves to.",
+          "An error is announced once, politely, when it arrives, and the control is marked aria-invalid while it shows. Nothing is announced on each keystroke; near a character limit, the characters left are announced once typing pauses.",
+          "Required is aria-required on the control; the visible pill is hidden from screen readers so it is not read twice. A Switch has no required state, so the field does not set one."
+        ]
+      },
+      "states": [],
+      "examples": [
+        {
+          "name": "Password with Show",
+          "description": "type password and a Show button in the addon: the characters stay hidden until Show is pressed.",
+          "props": {},
+          "slots": ["children"]
+        },
+        { "name": "Channel name", "props": {}, "slots": ["children"] },
+        { "name": "Focused", "props": {}, "slots": ["children"] },
+        { "name": "Invalid", "props": { "invalid": true }, "slots": ["children"] },
+        {
+          "name": "Invalid while focused",
+          "description": "Invalid wins over focus: the edge stays red and thickens to 2px.",
+          "props": { "invalid": true },
+          "slots": ["children"]
+        },
+        { "name": "With counter", "props": {}, "slots": ["children"] },
+        { "name": "Required, with icon", "props": { "required": true }, "slots": ["children"] },
+        { "name": "Read-only with Copy", "props": {}, "slots": ["children"] },
+        { "name": "Disabled", "props": { "disabled": true }, "slots": ["children"] },
+        { "name": "Toolbar size", "props": {}, "slots": ["children"], "platforms": ["web", "desktop"] },
+        { "name": "Text field", "props": {}, "slots": ["children"] },
+        {
+          "name": "Billing contact",
+          "description": "The field as it rests: a label, a description and an email field.",
+          "props": {},
+          "slots": ["children"]
+        },
+        { "name": "Required", "props": { "required": true }, "slots": ["children"] },
+        { "name": "With an error", "props": { "required": true }, "slots": ["children"] },
+        { "name": "Select", "props": {}, "slots": ["children"] },
+        { "name": "Radio group", "props": {}, "slots": ["children"] },
+        { "name": "Switch", "props": {}, "slots": ["children"] },
+        {
+          "name": "Switch, required and refused",
+          "description": "The switch takes the field's aria-required and aria-invalid, and the error follows its name.",
+          "props": { "required": true },
+          "slots": ["children"]
+        },
+        {
+          "name": "Label hidden",
+          "description": "The label is still the control's name; a heading above asks the question.",
+          "props": {},
+          "slots": ["children"]
+        }
+      ],
+      "edgeCases": [
+        {
+          "title": "A long value or a long error",
+          "platforms": ["web", "desktop"],
+          "handling": "The value stays on one line and scrolls inside the box; it never wraps or grows the field. The label truncates with an ellipsis. The error wraps to as many lines as it needs: an error is never truncated, because the cut-off half is usually the instruction."
+        },
+        {
+          "title": "At the character limit",
+          "platforms": ["web", "desktop"],
+          "handling": "maxLength on the input stops the keystroke rather than explaining a truncation afterwards. A paste that overruns is cut at the limit and the counter announces \"Character limit reached\" once. The cap on the control matches the server's, so nothing is clamped silently on save."
+        },
+        {
+          "title": "Read-only, not disabled",
+          "platforms": ["web", "desktop"],
+          "handling": "Anything someone may need to read or copy is read-only: it stays in the tab order, is announced \"read only\", and can be selected and copied. Disabled is skipped by Tab and a screen reader may not read it at all. Either way the description says why it cannot be changed: a greyed box that cannot account for itself is a dead end."
+        },
+        {
+          "title": "Validation timing",
+          "platforms": ["web", "desktop"],
+          "handling": "Format errors appear on blur, never on the first keystroke; once shown, the error clears as soon as the value becomes valid. Server answers (a name already taken) come back after a round-trip and never clear what was typed. A save that fails offline keeps the value and says \"You're offline. Your changes are kept here.\""
+        },
+        {
+          "title": "Right-to-left and mixed-direction values",
+          "platforms": ["web", "desktop"],
+          "handling": "The prefix and the leading icon sit at the start edge, the addon and the counter at the end, the Required pill at the end of the header and the error's icon before its text. The input sets dir=\"auto\", so an Arabic or Hebrew value aligns right inside an English interface; an address, a number or a password stays left to right."
+        },
+        {
+          "title": "IME composition",
+          "platforms": ["web", "desktop"],
+          "handling": "While a Japanese, Chinese or Korean IME is composing, Enter confirms the candidate and does not submit, and validation waits for compositionend: otherwise a half-composed word is judged and the form submits mid-word. The kit's isComposing(event) says it."
+        },
+        {
+          "title": "A control with its own label",
+          "platforms": ["web", "desktop"],
+          "handling": "A Checkbox or a Switch always has a name of its own, and keeps it: the field's label then names the field around it and the control adds nothing to it. An input given its own aria-label inside a field gets two names; give it none and let the field name it."
+        },
+        {
+          "title": "A long label or a long error",
+          "platforms": ["web", "desktop"],
+          "handling": "Both wrap to as many lines as they need. An error is never truncated: the cut-off half is usually the instruction. The Required pill keeps its width and the label gives way."
+        },
+        {
+          "title": "An error that arrives while the control has focus",
+          "platforms": ["web", "desktop"],
+          "handling": "It is announced once through the page's polite region and the control is marked invalid. Focus does not move: a validation message must not take the cursor away from the field being fixed. A form that refuses a submit moves focus to the first invalid control itself."
+        }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "A <div> with a <label for> (Radix Label) over the control, a description and an error; a context carries the control's id, the ids of the parts that are drawn (for aria-describedby), invalid and required to whichever control is inside; the error is announced through the page's polite live region",
+          "import": "import { Field, FieldHeader, FieldLabel, FieldTag, FieldDescription, FieldError, FieldFooter, FieldCounter } from \"@antfabric/ui-react\"",
+          "notes": [
+            "A control inside reads the field with useFormField(); a product's own control can too, to take the same wiring.",
+            "A control that is not a native field (a Select's trigger, a RadioGroup) is named with aria-labelledby pointing at the label; an InputGroupInput and a SearchField are named by the label's for.",
+            "A Checkbox and a Switch keep their own label; the field adds its description and error to what they are described by. aria-invalid is set on every control that supports it, and aria-required on every control that supports it (not a Switch).",
+            "The field finds the description, the error and the counter it draws in its children, and in the parts themselves once mounted, so a part inside a wrapper component is still wired."
+          ],
+          "keyboard": [
+            {
+              "keys": "Tab",
+              "action": "Moves into the control; the label, the description and the error are not tab stops"
+            }
+          ]
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same field as web",
+          "import": "import { Field, FieldLabel } from \"@antfabric/ui-react\"",
+          "notes": [
+            "The label is a real label, so a click on it focuses a text field and presses a checkbox, as in the browser."
+          ]
+        },
+        "mobile": {
+          "status": "planned",
+          "base": "The phone's field is 1.2's FormField and TextField until they are rebuilt on rn-primitives",
+          "import": "import { FormField } from \"@antfabric/ui-react-native\"",
+          "alternative": "FormField"
+        }
+      },
+      "related": ["input", "input-group", "label", "select", "search-field", "checkbox", "switch", "radio-group"],
+      "flows": [
+        {
+          "id": "name-a-channel",
+          "title": "Name a channel, and hear what's wrong before you send",
+          "platforms": ["web", "desktop"]
+        }
+      ]
+    },
     "form-field": {
       "id": "form-field",
       "name": "Form field",
       "category": "inputs",
       "level": "atom",
       "status": "stable",
-      "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
-      "description": "The label, the description and the error around one control, and the wiring that makes them true for a screen reader: the label is a real label for the control, the description and the error are what it is described by, and an error marks it invalid and is announced once. A TextField, Select, SearchField, Checkbox, Switch or RadioGroup inside it reads what it needs; a field that is not inside one keeps drawing its own label and helper.",
+      "support": { "web": "not-applicable", "desktop": "not-applicable", "mobile": "ready" },
+      "description": "On the phone only: the web and the desktop draw this as Field, and this entry goes when the phone kit is rebuilt on it. The label, the description and the error around one control, and the wiring that makes them true for a screen reader: the label is a real label for the control, the description and the error are what it is described by, and an error marks it invalid and is announced once. A TextField, Select, SearchField, Checkbox, Switch or RadioGroup inside it reads what it needs; a field that is not inside one keeps drawing its own label and helper.",
       "files": {
-        "react": "packages/react/src/components/inputs/form-field.tsx",
+        "react": null,
         "reactNative": "packages/react-native/src/components/inputs/form-field.tsx",
         "docs": "packages/docs/src/components/inputs/form-field.ts",
         "recipe": "packages/core/src/recipes/inputs/form-field.ts"
@@ -11509,50 +11805,28 @@
       "edgeCases": [
         {
           "title": "A control with its own label",
-          "platforms": ["web", "desktop", "mobile"],
+          "platforms": ["mobile"],
           "handling": "A Checkbox or a Switch always has a name of its own, and keeps it: the field's label then names the field around it and the control adds nothing to it. A TextField that draws its own label inside a field gets two names; give it none and let the field name it."
         },
         {
           "title": "A long label or a long error",
-          "platforms": ["web", "desktop", "mobile"],
+          "platforms": ["mobile"],
           "handling": "Both wrap to as many lines as they need. An error is never truncated: the cut-off half is usually the instruction. The Required pill keeps its width and the label gives way."
         },
         {
           "title": "An error that arrives while the control has focus",
-          "platforms": ["web", "desktop", "mobile"],
+          "platforms": ["mobile"],
           "handling": "It is announced once through the page's polite region (the phone: announceForAccessibility) and the control is marked invalid. Focus does not move: a validation message must not take the cursor away from the field being fixed. A form that refuses a submit moves focus to the first invalid control itself."
         },
         {
           "title": "Right-to-left",
-          "platforms": ["web", "desktop", "mobile"],
+          "platforms": ["mobile"],
           "handling": "The label sits at the start edge and the Required pill at the end, and the error's icon sits before its text. A text field inside lays an address, a number or a password out left to right."
         }
       ],
       "platforms": {
-        "web": {
-          "status": "ready",
-          "base": "A <div> with a <label for> over the control, a description and an error; a context carries the control's id, the ids of the description and the error (for aria-describedby), `invalid` and `required` to whichever control is inside; the error is announced through the page's polite live region",
-          "import": "import { FormField } from \"@antfabric/ui-react\"",
-          "notes": [
-            "A control inside reads the field with `useFormField()`; a product's own control can too, to take the same wiring.",
-            "A control that is not a native field (a Select's trigger, a RadioGroup) is named with aria-labelledby pointing at the label; a TextField and a SearchField are named by the label's `for`.",
-            "A Checkbox and a Switch keep their own label; the field adds its description and error to what they are described by. aria-invalid is set on every control that supports it, and aria-required on every control that supports it (not a Switch)."
-          ],
-          "keyboard": [
-            {
-              "keys": "Tab",
-              "action": "Moves into the control; the label, the description and the error are not tab stops"
-            }
-          ]
-        },
-        "desktop": {
-          "status": "ready",
-          "base": "The same field as web",
-          "import": "import { FormField } from \"@antfabric/ui-react\"",
-          "notes": [
-            "The label is a real label, so a click on it focuses a text field and presses a checkbox, as in the browser."
-          ]
-        },
+        "web": { "status": "not-applicable", "alternative": "Field" },
+        "desktop": { "status": "not-applicable", "alternative": "Field" },
         "mobile": {
           "status": "ready",
           "base": "A View with a Text label, a description and an error; a context carries the field's label and one hint (the description, the error and \"Required\") to the control inside, which reads it as its accessibility label (when it has none) and hint; the error is announced with announceForAccessibility because iOS has no live regions",
@@ -11564,7 +11838,7 @@
           "gestures": [{ "gesture": "Tap", "action": "On the control, as without a field; the label is not a target" }]
         }
       },
-      "related": ["text-field", "select", "search-field", "checkbox", "switch", "radio-group"]
+      "related": ["field", "text-field", "select", "search-field", "checkbox", "switch", "radio-group"]
     },
     "gauge-chart": {
       "id": "gauge-chart",
@@ -14065,6 +14339,299 @@
         }
       ]
     },
+    "input": {
+      "id": "input",
+      "name": "Input",
+      "category": "inputs",
+      "level": "atom",
+      "status": "draft",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "planned" },
+      "description": "The bare text field: one input drawn as a box. Each state owns one dimension: hover moves the fill, focus draws a 2px grey edge, and aria-invalid paints the edge red, which wins over focus because a field you are typing into that is still wrong must keep saying so. Inside a Field it takes the field's id, description, aria-invalid and aria-required. To put an icon, a prefix or a button inside the box, use an InputGroup.",
+      "files": {
+        "react": "packages/react/src/components/inputs/input.tsx",
+        "reactNative": null,
+        "docs": "packages/docs/src/components/inputs/input.ts",
+        "recipe": null
+      },
+      "exports": { "component": "Input", "props": "InputProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "input",
+          "element": "input",
+          "description": "A native <input>: every prop of one passes through. It replaces the box and the input of 1.2's TextField when nothing sits inside the box.",
+          "required": true,
+          "props": {
+            "type": {
+              "type": "enum",
+              "description": "What the field holds: it picks the keyboard on a phone, what a browser autofills and, for password, hides the characters. An address, a number or a password is laid out left to right.",
+              "default": "text",
+              "options": ["text", "email", "password", "search", "tel", "url", "number"]
+            },
+            "placeholder": {
+              "type": "string",
+              "description": "An example of the answer, never the instructions: placeholders vanish the moment someone types.",
+              "sample": "launch-plan"
+            },
+            "defaultValue": {
+              "type": "string",
+              "description": "The starting value of an uncontrolled field. Pass value and onChange (the native ones) to control it."
+            },
+            "size": {
+              "type": "enum",
+              "description": "lg is the 44px dialog and wizard field. sm is the 32px toolbar field.",
+              "default": "lg",
+              "options": ["lg", "sm"]
+            },
+            "disabled": {
+              "type": "boolean",
+              "description": "Skipped by Tab and not announced as editable. Say why next to it.",
+              "default": false
+            },
+            "readOnly": {
+              "type": "boolean",
+              "description": "The value can be read, selected and copied but not changed. Stays in the tab order: use this, not disabled, for anything someone may need to read.",
+              "default": false
+            },
+            "aria-invalid": {
+              "type": "boolean",
+              "description": "Paints the edge red, and keeps it red while focused. Inside a Field with an error it is set for you."
+            },
+            "className": { "type": "string", "description": "Classes over the field, merged over its own." }
+          }
+        }
+      },
+      "recipe": null,
+      "a11y": {
+        "role": "textbox",
+        "label": "{aria-label}",
+        "notes": [
+          "A field needs a name: put it in a Field with a FieldLabel, or pass aria-label. The placeholder is never the name unless there is nothing else.",
+          "aria-invalid is the invalid state: it paints the edge and tells a screen reader. Required is aria-required."
+        ]
+      },
+      "examples": [
+        { "name": "Empty", "props": { "placeholder": "launch-plan" } },
+        { "name": "With a value", "props": { "defaultValue": "release-train" } },
+        { "name": "Invalid", "props": { "defaultValue": "release-train", "aria-invalid": true } },
+        {
+          "name": "Read-only",
+          "props": { "defaultValue": "antfabric.app/join/platform-eng", "readOnly": true }
+        },
+        { "name": "Disabled", "props": { "defaultValue": "design-crit", "disabled": true } },
+        { "name": "Toolbar size", "props": { "placeholder": "Rename section", "size": "sm" } }
+      ],
+      "edgeCases": [
+        {
+          "title": "Read-only, not disabled",
+          "platforms": ["web", "desktop"],
+          "handling": "Anything someone may need to read or copy is read-only: it stays in the tab order, is announced \"read only\", and can be selected and copied. Disabled is skipped by Tab and a screen reader may not read it at all."
+        },
+        {
+          "title": "Right-to-left and mixed-direction values",
+          "platforms": ["web", "desktop"],
+          "handling": "The input sets dir=\"auto\" for a text or search field, so an Arabic or Hebrew value aligns right inside an English interface and a Latin slug aligns left inside an RTL one. An address, a number or a password is always laid out left to right."
+        }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "A native <input> drawn with Tailwind classes from the shared spec (packages/core/src/variants/inputs/input.ts); hover, focus and invalid are CSS states, and the 2px edge is a 1px border plus a 1px inset ring so nothing shifts",
+          "import": "import { Input } from \"@antfabric/ui-react\"",
+          "notes": [
+            "Set type, autoComplete and inputMode for what the field holds (email, url, one-time-code) so browsers autofill it and phones browsing the web app get the right keyboard.",
+            "Spellcheck and autocorrect are off for names and slugs (spellCheck={false}), on for prose fields."
+          ],
+          "keyboard": [
+            {
+              "keys": "Tab",
+              "action": "Moves into the field; disabled fields are skipped, read-only ones are not"
+            },
+            { "keys": "Enter", "action": "Submits the surrounding form" },
+            { "keys": "Escape", "action": "Inside a dialog, closes the dialog: the field never swallows it" }
+          ]
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same <input> as web at desktop density",
+          "import": "import { Input } from \"@antfabric/ui-react\"",
+          "notes": [
+            "The 2px grey edge measures 1.57:1, under WCAG 2.2's 3:1 for a focus indicator. ADR-0421 records that as the cost of the owner's explicit call (width, not a darker grey); it is a known gap, not an oversight."
+          ]
+        },
+        "mobile": {
+          "status": "planned",
+          "base": "The phone's text field is 1.2's TextField until it is rebuilt on rn-primitives",
+          "import": "import { TextField } from \"@antfabric/ui-react-native\"",
+          "alternative": "TextField"
+        }
+      },
+      "related": ["input-group", "field", "label", "text-area", "search-field", "select"]
+    },
+    "input-group": {
+      "id": "input-group",
+      "name": "Input group",
+      "category": "inputs",
+      "level": "molecule",
+      "status": "draft",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "planned" },
+      "description": "A field box that holds an input and the furniture around it: an icon before it, a prefix, a Show or a Copy at its end. The box draws the edge and the ring for what is inside it (focus, an invalid, read-only or disabled input); the input inside is borderless. It is what 1.2's TextField drew around its input, as parts a product writes by hand.",
+      "files": {
+        "react": "packages/react/src/components/inputs/input-group.tsx",
+        "reactNative": null,
+        "docs": "packages/docs/src/components/inputs/input-group.ts",
+        "recipe": null
+      },
+      "exports": { "component": "InputGroup", "props": "InputGroupProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "input-group",
+          "element": "div",
+          "description": "The box. Its children are the furniture in order: an <Icon>, an InputGroupText, an InputGroupInput, an InputGroupAddon.",
+          "required": true,
+          "props": {
+            "children": { "type": "node", "description": "The input and its furniture, in order.", "required": true },
+            "size": {
+              "type": "enum",
+              "description": "lg is the 44px dialog and wizard field. sm is the 32px toolbar field. The phone has one 48pt field.",
+              "default": "lg",
+              "options": ["lg", "sm"]
+            },
+            "focused": {
+              "type": "boolean",
+              "description": "Draws the focus edge without real focus: for the catalogue, screenshots and a form's jump-to-first-error. At runtime the box reads the input's own focus.",
+              "default": false
+            },
+            "className": { "type": "string", "description": "Classes over the box, merged over its own." }
+          }
+        },
+        "input": {
+          "slot": "input-group-input",
+          "element": "input",
+          "description": "The borderless input that fills the box. Every prop of an <input> passes through. Inside a Field it takes the field's id, description, aria-invalid and aria-required.",
+          "required": true,
+          "props": {
+            "type": {
+              "type": "enum",
+              "description": "What the field holds: it picks the keyboard on a phone, what a browser autofills and, for password, hides the characters.",
+              "default": "text",
+              "options": ["text", "email", "password", "search", "tel", "url", "number"]
+            },
+            "placeholder": { "type": "string", "description": "An example of the answer, never the instructions." },
+            "autoComplete": {
+              "type": "string",
+              "description": "What the browser may fill in: email, username, current-password, new-password, one-time-code, tel, off."
+            },
+            "maxLength": {
+              "type": "number",
+              "description": "Caps typing at this many characters. Pair it with a FieldCounter."
+            },
+            "defaultValue": {
+              "type": "string",
+              "description": "The starting value of an uncontrolled field. Pass value and onChange (the native ones) to control it."
+            },
+            "disabled": {
+              "type": "boolean",
+              "description": "Skipped by Tab. The box turns to the muted fill.",
+              "default": false
+            },
+            "readOnly": {
+              "type": "boolean",
+              "description": "The value can be read, selected and copied. The box turns to the recessed fill.",
+              "default": false
+            },
+            "className": { "type": "string", "description": "Classes over the input, merged over its own." }
+          }
+        },
+        "text": {
+          "slot": "input-group-text",
+          "element": "span",
+          "description": "Text before the value that is not part of it, like the # of a channel name. Hidden from screen readers: the label names the field.",
+          "props": {
+            "children": { "type": "node", "description": "The words.", "sample": "#", "required": true },
+            "className": { "type": "string", "description": "Classes over the text, merged over its own." }
+          }
+        },
+        "addon": {
+          "slot": "input-group-addon",
+          "element": "div",
+          "description": "The end of the box: a control that sits on its inner edge, not behind its padding.",
+          "props": {
+            "children": { "type": "node", "description": "An InputGroupButton, an IconButton.", "required": true },
+            "className": { "type": "string", "description": "Classes over the addon, merged over its own." }
+          }
+        },
+        "button": {
+          "slot": "input-group-button",
+          "element": "button",
+          "primitive": "radix-ui#Slot.Root",
+          "description": "A small ghost Button for an addon: Show, Copy, Clear. It takes every prop of a Button.",
+          "props": {
+            "children": { "type": "node", "description": "The words, or an <Icon>.", "sample": "Show", "required": true },
+            "aria-label": {
+              "type": "string",
+              "description": "The button's name when it differs from its words: Show password says what Show shows."
+            },
+            "variant": {
+              "type": "enum",
+              "default": "ghost",
+              "options": ["primary", "secondary", "ghost", "soft", "ink", "danger"]
+            },
+            "size": { "type": "enum", "default": "sm", "options": ["sm", "md", "lg"] },
+            "className": { "type": "string", "description": "Classes over the button, merged over its own." }
+          }
+        }
+      },
+      "recipe": null,
+      "a11y": {
+        "role": "group",
+        "notes": [
+          "The box is not a group or a landmark: the input inside is the one thing a screen reader moves to. Name it with a FieldLabel, or aria-label on the input.",
+          "A prefix and an icon are decorative: the label already says what the field is."
+        ]
+      },
+      "examples": [
+        { "name": "Prefix", "props": {}, "slots": ["children"] },
+        { "name": "Leading icon", "props": {}, "slots": ["children"] },
+        { "name": "Password with Show", "props": {}, "slots": ["children"] },
+        { "name": "Focused", "props": { "focused": true }, "slots": ["children"] },
+        { "name": "Toolbar size", "props": { "size": "sm" }, "slots": ["children"] }
+      ],
+      "edgeCases": [
+        {
+          "title": "Right-to-left",
+          "platforms": ["web", "desktop"],
+          "handling": "The icon and the prefix sit at the start edge and the addon at the end. The input sets dir=\"auto\", so an Arabic or Hebrew value aligns right inside an English interface."
+        }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "A <div> drawn with Tailwind classes from the shared spec (packages/core/src/variants/inputs/input-group.ts); the state of the input inside reaches the box through CSS (focus-within, has())",
+          "import": "import { InputGroup, InputGroupInput, InputGroupText, InputGroupAddon, InputGroupButton } from \"@antfabric/ui-react\"",
+          "notes": [
+            "Hover moves the FILL only. A focused box draws the 2px edge (the 1px border plus a 1px inset ring); an input with aria-invalid=\"true\" paints it red and that wins over focus.",
+            "A password's Show is an InputGroupButton the app wires: it flips the input's type and its own words together. Its name follows the word it shows (Show password, Hide password), with no aria-pressed: the name says the state."
+          ],
+          "keyboard": [{ "keys": "Tab", "action": "Moves into the input, then to a button in the addon" }]
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same box as web at desktop density",
+          "import": "import { InputGroup, InputGroupInput } from \"@antfabric/ui-react\""
+        },
+        "mobile": {
+          "status": "planned",
+          "base": "The phone's text field is 1.2's TextField until it is rebuilt on rn-primitives",
+          "import": "import { TextField } from \"@antfabric/ui-react-native\"",
+          "alternative": "TextField"
+        }
+      },
+      "related": ["input", "field", "button", "icon-button"]
+    },
     "kbd": {
       "id": "kbd",
       "name": "Keyboard shortcut",
@@ -14576,7 +15143,7 @@
           "import": "import { Label } from \"@antfabric/ui-react-native\""
         }
       },
-      "related": ["text-field", "form-field"]
+      "related": ["input", "field"]
     },
     "line-chart": {
       "id": "line-chart",
@@ -24660,9 +25227,9 @@
         "role": "radiogroup",
         "label": "{label}",
         "notes": [
-          "Each option is role=radio with aria-checked; the visible legend is aria-hidden on the web because it is already the group's name. On the phone VoiceOver and TalkBack never read a container's name, so the legend is read there, before the options; with hideLabel the heading above asks the question. Inside a FormField with no label of its own, the field's label names the group.",
+          "Each option is role=radio with aria-checked; the visible legend is aria-hidden on the web because it is already the group's name. On the phone VoiceOver and TalkBack never read a container's name, so the legend is read there, before the options; with hideLabel the heading above asks the question. Inside a Field with no label of its own, the field's label names the group.",
           "The group is one tab stop (the chosen option, or the first when nothing is chosen). The arrow keys move to the next enabled option and choose it, wrapping; with nothing chosen the first arrow press moves too. Left and right follow the direction of the tree.",
-          "An option's description is its aria-describedby (the phone: its accessibilityHint). Inside a FormField the group takes the field's description, error, aria-invalid and aria-required.",
+          "An option's description is its aria-describedby (the phone: its accessibilityHint). Inside a Field the group takes the field's description, error, aria-invalid and aria-required.",
           "As cards, the card itself is the radio (aria-checked), so the choice is announced as it is for the list; the card draws no ring, since its edge shows the choice, and its preview is hidden from screen readers. Its name is its label then its tags (\"Sidebar In use\"; the phone says the tags in its hint, before the description). A card that cannot be chosen is disabled, dimmed and skipped by the arrows."
         ]
       },
@@ -25285,7 +25852,7 @@
         },
         "label": {
           "type": "string",
-          "description": "Accessible name when it should differ from the placeholder. Falls back to a FormField's label, then the placeholder.",
+          "description": "Accessible name when it should differ from the placeholder. Falls back to a Field's label, then the placeholder.",
           "default": ""
         },
         "shortcut": {
@@ -25419,11 +25986,11 @@
       },
       "a11y": {
         "role": "searchbox",
-        "label": "{label || FormField label || placeholder}",
+        "label": "{label || Field label || placeholder}",
         "notes": [
           "The glass is decoration. While busy it becomes a progressbar named by strings.search-field.loading (\"Loading\"; a product that wants \"Searching\" sets it).",
           "Enter submits and Escape clears the text, then blurs on the second press. When the clear button goes away with the text, focus moves to the field.",
-          "Inside a FormField with no label of its own, the field's visible label names it (never the placeholder, WCAG 2.5.3), and it takes the field's description, error, aria-invalid and aria-required. Result counts are the product's to announce."
+          "Inside a Field with no label of its own, the field's visible label names it (never the placeholder, WCAG 2.5.3), and it takes the field's description, error, aria-invalid and aria-required. Result counts are the product's to announce."
         ]
       },
       "states": ["hover", "focus", "disabled"],
@@ -25573,7 +26140,7 @@
           ]
         }
       },
-      "related": ["text-field", "command-palette", "select"],
+      "related": ["input", "command-palette", "select"],
       "flows": [
         {
           "id": "narrow-a-list",
@@ -26691,7 +27258,7 @@
           ]
         }
       },
-      "related": ["radio-group", "menu", "text-field", "combobox"],
+      "related": ["radio-group", "menu", "input", "combobox"],
       "flows": [
         {
           "id": "move-a-ticket",
@@ -29628,7 +30195,7 @@
         "label": "{label}",
         "notes": [
           "role=switch with aria-checked; announced \"Notification sound, switch, on\". The track is hidden: the state is in aria-checked.",
-          "The description is the control's aria-describedby (the phone: its accessibilityHint); inside a FormField the field's description and error follow it, and on the web and desktop the switch takes its aria-invalid and aria-required.",
+          "The description is the control's aria-describedby (the phone: its accessibilityHint); inside a Field the field's description and error follow it, and on the web and desktop the switch takes its aria-invalid and aria-required.",
           "The thumb travels toward the end edge, so it moves the other way in a right-to-left tree. The on state is brand-coloured against a grey off track, and keyboard focus draws a ring on the track."
         ]
       },
@@ -32314,7 +32881,7 @@
       "level": "atom",
       "status": "draft",
       "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
-      "description": "Several lines of text with its label, a help line, an error and an optional character count: TextField's multi-line sibling, with the same anatomy and states. Hover moves the fill, focus draws a 2px grey edge, invalid paints the edge red and wins over focus. `mono` sets the text in the monospace face for code, JSON and templates.",
+      "description": "Several lines of text with its label, a help line, an error and an optional character count: Input's multi-line sibling, with the same anatomy and states. Hover moves the fill, focus draws a 2px grey edge, invalid paints the edge red and wins over focus. `mono` sets the text in the monospace face for code, JSON and templates.",
       "files": {
         "react": "packages/react/src/components/inputs/text-area.tsx",
         "reactNative": "packages/react-native/src/components/inputs/text-area.tsx",
@@ -32380,7 +32947,7 @@
         "invalid": { "type": "boolean", "default": false },
         "required": {
           "type": "boolean",
-          "description": "Sets aria-required and draws a \"Required\" tag beside the label, as TextField does.",
+          "description": "Sets aria-required and draws a \"Required\" tag beside the label, as Input does.",
           "default": false
         },
         "maxLength": {
@@ -32653,7 +33220,7 @@
           "import": "import { TextArea } from \"@antfabric/ui-react\"",
           "notes": [
             "The textarea fills its box and carries the inset, so the resize grip sits in the box's corner. `resize=\"none\"` removes the grip.",
-            "Inside a FormField the field supplies the id, aria-describedby, aria-invalid and aria-required, as it does for TextField.",
+            "Inside a Field the field supplies the id, aria-describedby, aria-invalid and aria-required, as it does for Input.",
             "Enter types a new line: a text area never submits its form on Enter."
           ],
           "keyboard": [
@@ -32690,7 +33257,7 @@
           ]
         }
       },
-      "related": ["text-field", "form-field", "search-field"]
+      "related": ["input", "field", "search-field"]
     },
     "text-field": {
       "id": "text-field",
@@ -32698,10 +33265,10 @@
       "category": "inputs",
       "level": "atom",
       "status": "stable",
-      "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
-      "description": "One line of text with its label, a help line, an error and an optional character count. Each state owns one dimension: hover moves the fill, focus draws a 2px grey edge, and invalid paints the edge red — and invalid wins over focus, because a field you are typing into that is still wrong must keep saying so.",
+      "support": { "web": "not-applicable", "desktop": "not-applicable", "mobile": "ready" },
+      "description": "On the phone only: the web and the desktop draw this as Input, InputGroup and Field, and this entry goes when the phone kit is rebuilt on them. One line of text with its label, a help line, an error and an optional character count. Each state owns one dimension: hover moves the fill, focus draws a 2px grey edge, and invalid paints the edge red — and invalid wins over focus, because a field you are typing into that is still wrong must keep saying so.",
       "files": {
-        "react": "packages/react/src/components/inputs/text-field.tsx",
+        "react": null,
         "reactNative": "packages/react-native/src/components/inputs/text-field.tsx",
         "docs": "packages/docs/src/components/inputs/text-field.ts",
         "recipe": "packages/core/src/recipes/inputs/text-field.ts"
@@ -33113,17 +33680,6 @@
             "disabled": true,
             "helper": "Only a channel owner or admin can change these."
           }
-        },
-        {
-          "name": "Toolbar size",
-          "props": {
-            "label": "Section name",
-            "prefix": "",
-            "placeholder": "Rename section",
-            "helper": "",
-            "size": "sm"
-          },
-          "platforms": ["web", "desktop"]
         }
       ],
       "edgeCases": [
@@ -33134,22 +33690,22 @@
         },
         {
           "title": "A long value or a long error",
-          "platforms": ["web", "desktop", "mobile"],
+          "platforms": ["mobile"],
           "handling": "The value stays on one line and scrolls inside the field; it never wraps or grows the field. The label truncates with an ellipsis. The error wraps to as many lines as it needs — an error is never truncated, because the cut-off half is usually the instruction."
         },
         {
           "title": "At the character limit",
-          "platforms": ["web", "desktop", "mobile"],
+          "platforms": ["mobile"],
           "handling": "maxLength stops the keystroke rather than explaining a truncation afterwards. A paste that overruns is cut at the limit and the field announces \"Character limit reached\" once. The cap on the control matches the server's, so nothing is clamped silently on save."
         },
         {
           "title": "Read-only, not disabled",
-          "platforms": ["web", "desktop", "mobile"],
+          "platforms": ["mobile"],
           "handling": "Anything someone may need to read or copy is read-only: it stays in the tab order, is announced \"read only\", and can be selected and copied. Disabled is skipped by Tab and a screen reader may not read it at all. Either way the helper says why it cannot be changed — a greyed box that cannot account for itself is a dead end."
         },
         {
           "title": "Validation timing",
-          "platforms": ["web", "desktop", "mobile"],
+          "platforms": ["mobile"],
           "handling": "Format errors appear on blur, never on the first keystroke; once shown, the error clears as soon as the value becomes valid. Server answers (a name already taken) come back after a round-trip and never clear what was typed. A save that fails offline keeps the value and says \"You're offline. Your changes are kept here.\""
         },
         {
@@ -33159,54 +33715,23 @@
         },
         {
           "title": "Right-to-left and mixed-direction values",
-          "platforms": ["web", "desktop", "mobile"],
+          "platforms": ["mobile"],
           "handling": "The prefix and leading icon sit at the start edge and the counter at the end. The input sets dir=\"auto\", so an Arabic or Hebrew value aligns right inside an English interface and a Latin slug aligns left inside an RTL one."
         },
         {
           "title": "Keyboard covers the field",
           "platforms": ["mobile"],
           "handling": "The form scrolls the focused field (and its error line) above the keyboard. Return reads Next and moves to the following field; the last field's Return reads Done or Send."
-        },
-        {
-          "title": "IME composition",
-          "platforms": ["web", "desktop"],
-          "handling": "While a Japanese, Chinese or Korean IME is composing, Enter confirms the candidate and does not submit, and validation waits for compositionend — otherwise a half-composed word is judged and the form submits mid-word."
         }
       ],
       "platforms": {
         "web": {
-          "status": "ready",
-          "base": "<label for> + <input type=\"text\" data-af-input> in a drawn box, inline styles over `t`; hover and focus-within from useInteraction on the box (the 2px edge is a 1px border plus a 1px inset ring, so nothing shifts); the error and helper are tied to the input by aria-describedby; `value` through useControllable",
-          "import": "import { TextField } from \"@antfabric/ui-react\"",
-          "notes": [
-            "The error is announced through aria-describedby on the control plus aria-invalid; Field.Error renders only while invalid, so a screen reader is not told about an error that is not there.",
-            "Set type, autoComplete and inputMode for what the field holds (email, url, one-time-code) so browsers autofill it and phones browsing the web app get the right keyboard. Inside a FormField the field supplies the id, aria-describedby, aria-invalid and aria-required.",
-            "Focusing the field draws the edge; `focused` draws it without real focus. A read-only field's Copy is the caller's control: it swaps its own glyph and name while the field's `copied` announces \"Copied\"."
-          ],
-          "keyboard": [
-            {
-              "keys": "Tab",
-              "action": "Moves into the field; disabled fields are skipped, read-only ones are not"
-            },
-            { "keys": "Enter", "action": "Submits the surrounding form" },
-            { "keys": "Escape", "action": "Inside a dialog, closes the dialog — the field never swallows it" }
-          ]
+          "status": "not-applicable",
+          "alternative": "Input, with an InputGroup for its furniture and a Field for its label, helper and error"
         },
         "desktop": {
-          "status": "ready",
-          "base": "The same <label> + <input> as web: lg 44px on --radius-input, sm 32px on --radius-control",
-          "import": "import { TextField } from \"@antfabric/ui-react\"",
-          "notes": [
-            "Hover moves the FILL only (surface.hover) and never on an invalid or focused field; focus is a 2px border.active edge with no halo (ADR-0421). The edge is drawn so it takes no room — the text never shifts 1px when the field takes focus.",
-            "The 2px grey edge measures 1.57:1, under WCAG 2.2's 3:1 for a focus indicator. ADR-0421 records that as the cost of the owner's explicit call (width, not a darker grey); it is a known gap, not an oversight.",
-            "lg 44px uses --radius-input (11); sm 32px uses --radius-control (9). These are the desktop's --control-h-input and --control-h-sm, which the shared token profile does not carry yet, so they are written as numbers here.",
-            "Spellcheck and autocorrect are off for names and slugs (spellcheck=false), on for prose fields.",
-            "Pressing the field sets `focused`: the 2px edge fades in over 150ms. Copy on a read-only field sets `copied` (check glyph, \"Copied\" name) and the kit clears it after 1.5s. An error, when it arrives, fades in under the field."
-          ],
-          "keyboard": [
-            { "keys": "Tab", "action": "Moves into the field" },
-            { "keys": "Mod+Enter", "action": "Submits the dialog the field is in" }
-          ]
+          "status": "not-applicable",
+          "alternative": "Input, with an InputGroup for its furniture and a Field for its label, helper and error"
         },
         "mobile": {
           "status": "ready",
@@ -33231,12 +33756,12 @@
           ]
         }
       },
-      "related": ["search-field", "select", "text-area", "form-field"],
+      "related": ["input", "search-field", "select", "text-area", "form-field"],
       "flows": [
         {
           "id": "name-a-channel",
           "title": "Name a channel, and hear what's wrong before you send",
-          "platforms": ["web", "desktop", "mobile"]
+          "platforms": ["mobile"]
         }
       ]
     },

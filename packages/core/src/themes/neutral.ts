@@ -152,6 +152,8 @@ export const neutralInput: ThemeInput = {
             subtle: "#e4e4e7",
             muted: "#d4d4d8",
             default: "#8f8f98",
+            // A field's edge is `border.default`, 3:1 against the page and the card (WCAG 1.4.11): it was the text-field recipe's override.
+            input: "#8f8f98",
             strong: "#09090b",
             selected: "#71717a",
             brand: "#d4d4d8",
@@ -269,6 +271,7 @@ export const neutralInput: ThemeInput = {
             subtle: "#27272a",
             muted: "#3f3f46",
             default: "#71717a",
+            input: "#71717a",
             strong: "#fafafa",
             selected: "#a1a1aa",
             brand: "#3f3f46",

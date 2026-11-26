@@ -59,6 +59,7 @@ export const descriptions: { readonly [P in TokenPath]: string | TokenNote } = {
   "color.border.muted": "Opaque grey edge for buttons, banners and dialogs on near-white grounds, where a translucent border would pick up the wrong colour and vanish.",
   "color.border.strong": "Ink edge for the one chosen state, a focused reply field, drawn with elevation.shadow.focus. Most focus edges use color.border.selected instead.",
   "color.border.subtle": "Default resting edge: card outlines, dividers and every control at rest. Since the page went near-white, it is what separates cards from the page.",
+  "color.border.input": "Resting edge of a text field: color.border.subtle in AntFabric's look. A theme whose fields need 3:1 against the card (WCAG 1.4.11) sets color.border.default (neutral).",
   "color.background.brand.pressed": "Pressed state of a coral fill, such as the primary button held down: a paler coral than hover in both themes, so the ink on it (color.text.onBrand) keeps 4.5:1. Brand-coloured text is color.text.brand, not this.",
   "color.text.brand": "Text and icons in the brand's colour on a plain surface: the nav rail's current item, a notification's action. A deep coral in light, a pale one in dark. On a brand fill, text is color.text.onBrand.",
   "color.background.brand.default": {

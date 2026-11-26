@@ -113,7 +113,8 @@ export const semantic = {
     "border-emphasis": "color.border.default",
     "border-strong": "color.border.strong",
     "border-selected": "color.border.selected",
-    input: "color.border.subtle",
+    // A field's resting edge, which the themes set apart (subtle in AntFabric's look, default in neutral: 3:1 against the card)
+    input: "color.border.input",
     ring: "color.border.focus",
     // Layers
     overlay: "color.background.overlay",
@@ -205,6 +206,10 @@ export const semantic = {
     "action-sm": "size.control.actionSm",
     "action-md": "size.control.actionMd",
     "action-lg": "size.control.actionLg",
+    // A field's small furniture: the side padding of its tag, and the pull-outs that let a prefix and a trailing control sit on the field's inner edge
+    "field-tag": "textField.tagPaddingX",
+    "field-prefix": "textField.prefixOffsetX",
+    "field-trailing": "textField.trailingOffsetX",
     "icon-sm": "size.icon.sm",
     "icon-md": "size.icon.md",
     "icon-default": "size.icon.default",

@@ -20,7 +20,10 @@ import toastDocs from "./feedback/toast";
 import toastRegionDocs from "./feedback/toast-region";
 import checkboxDocs from "./inputs/checkbox";
 import chipDocs from "./inputs/chip";
+import fieldDocs from "./inputs/field";
 import formFieldDocs from "./inputs/form-field";
+import inputDocs from "./inputs/input";
+import inputGroupDocs from "./inputs/input-group";
 import radioGroupDocs from "./inputs/radio-group";
 import searchFieldDocs from "./inputs/search-field";
 import selectDocs from "./inputs/select";
@@ -113,7 +116,10 @@ export const docs = [
   toastRegionDocs,
   checkboxDocs,
   chipDocs,
+  fieldDocs,
   formFieldDocs,
+  inputDocs,
+  inputGroupDocs,
   radioGroupDocs,
   searchFieldDocs,
   selectDocs,

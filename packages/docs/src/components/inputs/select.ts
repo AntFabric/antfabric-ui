@@ -589,7 +589,7 @@ const docs: ComponentDocs = {
       handling: "The sheet is modal: focus moves to its title, the screen behind is hidden from VoiceOver and TalkBack, and choosing returns focus to the trigger. Rows grow past 52pt with the text and labels wrap to two lines before truncating.",
     },
   ],
-  related: ["radio-group", "menu", "text-field", "combobox"],
+  related: ["radio-group", "menu", "input", "combobox"],
   flows: [
     {
       id: "move-a-ticket",

@@ -107,7 +107,7 @@ const docs: ComponentDocs = {
     label: "{label}",
     notes: [
       "aria-checked is true, false or mixed; the box is aria-hidden so the state is not announced twice.",
-      "The description is the control's aria-describedby (the phone: its accessibilityHint), so \"Private channel, checkbox, checked. Only members can find this channel.\" Inside a FormField the field's description and error are read after it, and the control is marked aria-invalid and aria-required.",
+      "The description is the control's aria-describedby (the phone: its accessibilityHint), so \"Private channel, checkbox, checked. Only members can find this channel.\" Inside a Field the field's description and error are read after it, and the control is marked aria-invalid and aria-required.",
       "A box drawn alone has a target of at least 24px on the web in the neutral theme, and 44pt on the phone (its touch area is grown, not its drawing).",
     ],
   },

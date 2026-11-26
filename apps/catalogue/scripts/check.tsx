@@ -179,7 +179,7 @@ import { readIconNames, readIconRegistry } from "./icons-ast";
 import { platformOnly, type PlatformOnly, type StringTemplate } from "../../../packages/core/src/strings";
 import { PART_MARKS, canonical, normalise, unknownVars, type DrawnIn } from "./snapshot-hash";
 import { engineFor, kitEntry } from "./css-cascade";
-import { LookRecorder, compareLooks, lookEntries, readLookFile, writeLookFile } from "./look";
+import { LookRecorder, compareLooks, lookEntries, lookScope, readLookFile, writeLookFile } from "./look";
 import { checkVariantSpec, classNameProbe, classRuleErrors } from "./class-checks";
 import { phoneEngineEntry } from "./uniwind/runner";
 import { runClassProofs } from "./fixtures/proofs";
@@ -1593,8 +1593,9 @@ function propsOf(src: string, name: string): string[] | null {
     if (c === "{" || c === "(" || c === "[" || c === "<") depth++;
     else if (c === "}" || c === ")" || c === "]" || (c === ">" && src[i - 1] !== "=")) depth--;
     if (c === "\n") {
-      const m = /^\s*(?:readonly\s+)?([A-Za-z_][A-Za-z0-9_]*)\??\s*:/.exec(line);
-      if (m && line.startsWith(" ".repeat(2)) && !line.startsWith(" ".repeat(3))) out.push(m[1]!);
+      // A name that is not an identifier is quoted (`"aria-invalid"?: …`).
+      const m = /^\s*(?:readonly\s+)?(?:"([^"]+)"|([A-Za-z_][A-Za-z0-9_]*))\??\s*:/.exec(line);
+      if (m && line.startsWith(" ".repeat(2)) && !line.startsWith(" ".repeat(3))) out.push((m[1] ?? m[2])!);
       line = "";
     } else if (depth === 1 || c !== "}") line += c;
   }
@@ -2991,6 +2992,8 @@ const slotsSeen = new Map<string, Set<string>>();
 /** `<id>/<platform>~look` (look.ts): what this run's data-slot components look like, and the 1.2 looks `--capture-look` takes. */
 const looks = new LookRecorder();
 const captured = new LookRecorder();
+/** The 1.2 baselines as they stand at the start of the run: which ids' looks count the 1.2 parts still drawn inside them (`withParts`). */
+const lookFile = readLookFile();
 
 
 // A refactor that was meant to change no pixels but changed one is invisible to the render check, which only looks for warnings.
@@ -3017,10 +3020,12 @@ function record(key: string, html: string | null, platform: Platform, scheme: "l
         const slots = slotsSeen.get(key) ?? new Set<string>();
         slotsSeen.set(key, slots);
         for (const m of html.matchAll(/ data-slot="([^"]+)"/g)) slots.add(m[1]!);
-        looks.add(`${key}~look`, lookEntries(cascaded, "slot", id, platform, drawnIn));
+        looks.add(`${key}~look`, lookEntries(cascaded, "slot", id, platform, drawnIn, lookScope(lookFile, id)));
       } else if (captureLook && only.includes(id)) {
         // 1.2's marks: only the component's own recipe parts (a part of a component it draws inside, a dialog's `panel`, is that one's).
-        const own = new Set((recipes as Record<string, Recipe>)[id]?.parts ?? []);
+        // `AF_LOOK_ALSO=<id,…>` adds those components' parts: a 2.0 component that took over a 1.2 one's drawings (a Field draws what a FormField
+        // and a TextField drew, TextField's own parts inside the FormField's examples included) is held to the look of all of them.
+        const own = new Set([id, ...(process.env.AF_LOOK_ALSO?.split(",") ?? [])].flatMap((i) => (recipes as Record<string, Recipe>)[i]?.parts ?? []));
         captured.add(`${key}~look`, lookEntries(cascaded, "part", id, platform, drawnIn).filter(([part]) => !own.size || own.has(part)));
       }
     }
@@ -4213,12 +4218,12 @@ async function checkSemantic() {
     if (block && (out.split(`.${cls.replace(/[:]/g, "\\:")} {`).length - 1) > 1) err(at, `${cls} is also a utility Tailwind has of its own, which wins: rename it`);
   }
   for (const cls of absent) if (blockOf(cls)) err(at, `${cls} compiles: Tailwind's defaults are not all reset`);
-  const attr: Record<string, string> = { desktop: 'data-af-platform="desktop"', mobile: 'data-af-platform="mobile"', dark: 'data-af-theme="dark"', hover: 'data-af-force~="hover"', active: 'data-af-force~="active"', "focus-visible": 'data-af-force~="focus-visible"', disabled: 'data-af-force~="disabled"' };
+  const attr: Record<string, string> = { desktop: 'data-af-platform="desktop"', mobile: 'data-af-platform="mobile"', dark: 'data-af-theme="dark"', hover: 'data-af-force~="hover"', active: 'data-af-force~="active"', "focus-visible": 'data-af-force~="focus-visible"', disabled: 'data-af-force~="disabled"', "focus-within": 'data-af-force~="focus-visible"' };
   for (const v of Object.keys(Dtcg.VARIANTS)) {
     const block = blockOf(`${v}:bg-primary`);
     const needs = attr[v] ?? `data-af-os="${v}"`;
     if (!block || !block.includes(needs)) err(at, `the ${v}: variant does not match ${needs}`);
-    if (block && ["hover", "active", "focus-visible", "disabled"].includes(v) && !block.includes(`:${v}`)) err(at, `the ${v}: variant no longer matches the real :${v}`);
+    if (block && ["hover", "active", "focus-visible", "disabled", "focus-within"].includes(v) && !block.includes(`:${v}`)) err(at, `the ${v}: variant no longer matches the real :${v}`);
   }
 
   // cn() in both kits.
@@ -4495,6 +4500,7 @@ if (!only.length || parityRun) checkParity();
 // moved its hash) says nothing about a conversion, which must still draw what 1.2 drew.
 const lookAccepted = (key: string) => key in PARITY.accepted || `${key.slice(0, key.indexOf("/"))}~look` in PARITY.accepted;
 compareLooks(looks, readLookFile(), lookAccepted, err, (at, m) => warn(at, m));
+if (process.env.AF_LOOK_DUMP) writeFileSync(process.env.AF_LOOK_DUMP, JSON.stringify(Object.fromEntries(looks.keys().map((k) => [k, looks.get(k)])), null, 1));
 if (captureLook) {
   const ids = only.filter((id) => registry[id]);
   for (const id of only) if (!registry[id]) err("--capture-look", `${id} is not a component id`);

@@ -1,4 +1,5 @@
 import type { ComponentDocs } from "../../types";
+import { textFieldAtRest } from "../../field-scenes";
 
 const docs: ComponentDocs = {
   id: "dialog",
@@ -241,24 +242,16 @@ const docs: ComponentDocs = {
         tone: "primary",
         confirmLabel: "Save changes",
         children: [
-          {
-            el: "component",
-            use: "text-field",
-            props: {
+          textFieldAtRest({
               label: "Topic",
               value: "4.12 ships Thursday — blockers in thread",
               helper: "",
-            },
-          },
-          {
-            el: "component",
-            use: "text-field",
-            props: {
+            }),
+          textFieldAtRest({
               label: "Description",
               value: "Where the mobile release is cut, smoke-tested and shipped. Release captain rotates weekly.",
               helper: "",
-            },
-          },
+            }),
         ],
       },
     },

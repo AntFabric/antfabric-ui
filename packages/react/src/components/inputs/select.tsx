@@ -10,7 +10,7 @@ import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
 import { setRef, splitRootProps, type RootProps } from "../../lib/root-props";
 import { box, css, enter, pressable, row, text, truncate } from "../../lib/style";
 import { Avatar, type AvatarIdentity } from "../display/avatar";
-import { joinIds, useFormField } from "./form-field";
+import { joinIds, useFormField } from "./field";
 import { SearchField } from "./search-field";
 
 export type SelectSize = "sm" | "md" | "lg";
@@ -194,7 +194,7 @@ export function Select({
   const form = useFormField();
   const pass = splitRootProps(rest);
   const { ref, ...control } = pass.control as { ref?: Ref<HTMLButtonElement | HTMLSelectElement> } & Record<string, unknown>;
-  // A FormField's label points at its own id; outside one, a passed `id` replaces the kit's, so the label and the list still line up.
+  // A Field's label points at its own id; outside one, a passed `id` replaces the kit's, so the label and the list still line up.
   const id = form?.id ?? (control.id as string | undefined) ?? own;
   const describedBy = joinIds(form?.describedBy, control["aria-describedby"] as string | undefined);
   const { platform } = usePlatform();
@@ -230,7 +230,7 @@ export function Select({
   const reached = active || current;
   const cursor = filter && !enabled.some((i) => i.key === reached) ? (enabled[0]?.key ?? "") : reached;
   const name = label || placeholder;
-  // Inside a FormField, with no label of its own, the field's label names the select.
+  // Inside a Field, with no label of its own, the field's label names the select.
   const labelled = label ? { "aria-label": name } : form ? { "aria-labelledby": form.labelId } : { "aria-label": name };
   const optionId = (i: number) => `${id}-option-${i}`;
 

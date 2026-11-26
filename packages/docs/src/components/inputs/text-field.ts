@@ -6,7 +6,7 @@ const docs: ComponentDocs = {
   category: "inputs",
   level: "atom",
   status: "stable",
-  description: "One line of text with its label, a help line, an error and an optional character count. Each state owns one dimension: hover moves the fill, focus draws a 2px grey edge, and invalid paints the edge red — and invalid wins over focus, because a field you are typing into that is still wrong must keep saying so.",
+  description: "On the phone only: the web and the desktop draw this as Input, InputGroup and Field, and this entry goes when the phone kit is rebuilt on them. One line of text with its label, a help line, an error and an optional character count. Each state owns one dimension: hover moves the fill, focus draws a 2px grey edge, and invalid paints the edge red — and invalid wins over focus, because a field you are typing into that is still wrong must keep saying so.",
   props: {
     label: {
       type: "string",
@@ -139,50 +139,12 @@ const docs: ComponentDocs = {
   },
   platforms: {
     web: {
-      status: "ready",
-      base: "<label for> + <input type=\"text\" data-af-input> in a drawn box, inline styles over `t`; hover and focus-within from useInteraction on the box (the 2px edge is a 1px border plus a 1px inset ring, so nothing shifts); the error and helper are tied to the input by aria-describedby; `value` through useControllable",
-      import: "import { TextField } from \"@antfabric/ui-react\"",
-      notes: [
-        "The error is announced through aria-describedby on the control plus aria-invalid; Field.Error renders only while invalid, so a screen reader is not told about an error that is not there.",
-        "Set type, autoComplete and inputMode for what the field holds (email, url, one-time-code) so browsers autofill it and phones browsing the web app get the right keyboard. Inside a FormField the field supplies the id, aria-describedby, aria-invalid and aria-required.",
-        "Focusing the field draws the edge; `focused` draws it without real focus. A read-only field's Copy is the caller's control: it swaps its own glyph and name while the field's `copied` announces \"Copied\".",
-      ],
-      keyboard: [
-        {
-          keys: "Tab",
-          action: "Moves into the field; disabled fields are skipped, read-only ones are not",
-        },
-        {
-          keys: "Enter",
-          action: "Submits the surrounding form",
-        },
-        {
-          keys: "Escape",
-          action: "Inside a dialog, closes the dialog — the field never swallows it",
-        },
-      ],
+      status: "not-applicable",
+      alternative: "Input, with an InputGroup for its furniture and a Field for its label, helper and error",
     },
     desktop: {
-      status: "ready",
-      base: "The same <label> + <input> as web: lg 44px on --radius-input, sm 32px on --radius-control",
-      import: "import { TextField } from \"@antfabric/ui-react\"",
-      notes: [
-        "Hover moves the FILL only (surface.hover) and never on an invalid or focused field; focus is a 2px border.active edge with no halo (ADR-0421). The edge is drawn so it takes no room — the text never shifts 1px when the field takes focus.",
-        "The 2px grey edge measures 1.57:1, under WCAG 2.2's 3:1 for a focus indicator. ADR-0421 records that as the cost of the owner's explicit call (width, not a darker grey); it is a known gap, not an oversight.",
-        "lg 44px uses --radius-input (11); sm 32px uses --radius-control (9). These are the desktop's --control-h-input and --control-h-sm, which the shared token profile does not carry yet, so they are written as numbers here.",
-        "Spellcheck and autocorrect are off for names and slugs (spellcheck=false), on for prose fields.",
-        "Pressing the field sets `focused`: the 2px edge fades in over 150ms. Copy on a read-only field sets `copied` (check glyph, \"Copied\" name) and the kit clears it after 1.5s. An error, when it arrives, fades in under the field.",
-      ],
-      keyboard: [
-        {
-          keys: "Tab",
-          action: "Moves into the field",
-        },
-        {
-          keys: "Mod+Enter",
-          action: "Submits the dialog the field is in",
-        },
-      ],
+      status: "not-applicable",
+      alternative: "Input, with an InputGroup for its furniture and a Field for its label, helper and error",
     },
     mobile: {
       status: "ready",
@@ -315,18 +277,6 @@ const docs: ComponentDocs = {
       },
       width: 360,
     },
-    {
-      name: "Toolbar size",
-      props: {
-        label: "Section name",
-        prefix: "",
-        placeholder: "Rename section",
-        helper: "",
-        size: "sm",
-      },
-      platforms: ["web", "desktop"],
-      width: 240,
-    },
   ],
   matrix: [
     {
@@ -356,7 +306,7 @@ const docs: ComponentDocs = {
     },
     {
       title: "A long value or a long error",
-      platforms: ["web", "desktop", "mobile"],
+      platforms: ["mobile"],
       handling: "The value stays on one line and scrolls inside the field; it never wraps or grows the field. The label truncates with an ellipsis. The error wraps to as many lines as it needs — an error is never truncated, because the cut-off half is usually the instruction.",
       example: {
         name: "Long error",
@@ -370,7 +320,7 @@ const docs: ComponentDocs = {
     },
     {
       title: "At the character limit",
-      platforms: ["web", "desktop", "mobile"],
+      platforms: ["mobile"],
       handling: "maxLength stops the keystroke rather than explaining a truncation afterwards. A paste that overruns is cut at the limit and the field announces \"Character limit reached\" once. The cap on the control matches the server's, so nothing is clamped silently on save.",
       example: {
         name: "At the limit",
@@ -386,12 +336,12 @@ const docs: ComponentDocs = {
     },
     {
       title: "Read-only, not disabled",
-      platforms: ["web", "desktop", "mobile"],
+      platforms: ["mobile"],
       handling: "Anything someone may need to read or copy is read-only: it stays in the tab order, is announced \"read only\", and can be selected and copied. Disabled is skipped by Tab and a screen reader may not read it at all. Either way the helper says why it cannot be changed — a greyed box that cannot account for itself is a dead end.",
     },
     {
       title: "Validation timing",
-      platforms: ["web", "desktop", "mobile"],
+      platforms: ["mobile"],
       handling: "Format errors appear on blur, never on the first keystroke; once shown, the error clears as soon as the value becomes valid. Server answers (a name already taken) come back after a round-trip and never clear what was typed. A save that fails offline keeps the value and says \"You're offline. Your changes are kept here.\"",
     },
     {
@@ -401,7 +351,7 @@ const docs: ComponentDocs = {
     },
     {
       title: "Right-to-left and mixed-direction values",
-      platforms: ["web", "desktop", "mobile"],
+      platforms: ["mobile"],
       handling: "The prefix and leading icon sit at the start edge and the counter at the end. The input sets dir=\"auto\", so an Arabic or Hebrew value aligns right inside an English interface and a Latin slug aligns left inside an RTL one.",
     },
     {
@@ -409,41 +359,22 @@ const docs: ComponentDocs = {
       platforms: ["mobile"],
       handling: "The form scrolls the focused field (and its error line) above the keyboard. Return reads Next and moves to the following field; the last field's Return reads Done or Send.",
     },
-    {
-      title: "IME composition",
-      platforms: ["web", "desktop"],
-      handling: "While a Japanese, Chinese or Korean IME is composing, Enter confirms the candidate and does not submit, and validation waits for compositionend — otherwise a half-composed word is judged and the form submits mid-word.",
-    },
   ],
-  related: ["search-field", "select", "text-area", "form-field"],
+  related: ["input", "search-field", "select", "text-area", "form-field"],
   flows: [
     {
       id: "name-a-channel",
       title: "Name a channel, and hear what's wrong before you send",
       description: "The field holds no rules of its own. The screen checks the value it is given and passes back invalid and the sentence to show; the field only decides how that looks.",
-      platforms: ["web", "desktop", "mobile"],
+      platforms: ["mobile"],
       width: 360,
       steps: [
-        {
-          kind: "data",
-          title: "The name lives in the dialog's store form",
-          detail: "New channel derives the slug and the clash check from chForm.name and the channels the store already knows, on every render. No request is made to check a name.",
-          code: "const slug = chSlug(f.name)  ·  const taken = !!slug && !!s.channelInfo[slug]",
-          platforms: ["desktop"],
-        },
         {
           kind: "data",
           title: "Channel Settings starts from the server's values",
           detail: "The form is seeded once from the channel query and compared against that baseline, so only a real change can be saved.",
           code: "setBaseline(serverForm); setForm(serverForm)  // <Input label=\"Name\" value={form.name} />",
           platforms: ["mobile"],
-        },
-        {
-          kind: "data",
-          title: "Existing names come from the channels query",
-          detail: "The New channel route checks the slug against the channel list already in cache, as the desktop does with its store.",
-          code: "const { data: channels } = useSuspenseQuery(channelsQuery)  ·  const taken = channels.some((c) => c.name === slug)",
-          platforms: ["web"],
         },
         {
           kind: "trigger",
@@ -459,13 +390,6 @@ const docs: ComponentDocs = {
           kind: "event",
           title: "onValueChange(value) fires on every keystroke",
           code: "onValueChange?.(value)  // 'release train'",
-        },
-        {
-          kind: "state",
-          title: "The slug is checked as you type",
-          detail: "Create channel stays disabled while there is no slug or it is taken, so the clash shows before the click, not as a toast after it.",
-          code: "taken ? `#${slug} already exists. Pick another name.` : slug ? `It will be created as #${slug}.` : 'Lower case, no spaces. We will tidy it for you.'",
-          platforms: ["web", "desktop"],
         },
         {
           kind: "state",
@@ -490,87 +414,17 @@ const docs: ComponentDocs = {
         {
           step: 0,
           hold: 1200,
-          platforms: ["desktop"],
+          platforms: ["mobile"],
           props: {
             label: "Name",
-            required: true,
-            value: "",
-            placeholder: "launch-plan",
-            prefix: "#",
-            helper: "Lower case, no spaces. We will tidy it for you.",
-          },
-        },
-        {
-          step: 2,
-          hold: 1200,
-          platforms: ["web"],
-          props: {
-            label: "Name",
-            required: true,
-            value: "",
-            placeholder: "launch-plan",
-            prefix: "#",
-            helper: "Lower case, no spaces. We will tidy it for you.",
-          },
-        },
-        {
-          step: 3,
-          hold: 1000,
-          platforms: ["web", "desktop"],
-          props: {
-            label: "Name",
-            required: true,
-            value: "",
-            placeholder: "launch-plan",
-            prefix: "#",
-            helper: "Lower case, no spaces. We will tidy it for you.",
-            focused: true,
-          },
-        },
-        {
-          step: 8,
-          hold: 2000,
-          platforms: ["web", "desktop"],
-          props: {
-            label: "Name",
-            required: true,
-            value: "release train",
-            placeholder: "launch-plan",
-            prefix: "#",
+            value: "design-crit",
+            placeholder: "channel-name",
+            prefix: "",
             helper: "",
-            focused: true,
-            invalid: true,
-            error: "#release-train already exists. Pick another name.",
-          },
-        },
-        {
-          step: 9,
-          hold: 1800,
-          platforms: ["web", "desktop"],
-          props: {
-            label: "Name",
-            required: true,
-            value: "launch-plan",
-            placeholder: "launch-plan",
-            prefix: "#",
-            helper: "It will be created as #launch-plan.",
-            focused: true,
           },
         },
         {
           step: 1,
-          hold: 1200,
-          platforms: ["mobile"],
-          props: {
-            label: "Name",
-            value: "design-crit",
-            placeholder: "channel-name",
-            prefix: "",
-            helper: "",
-          },
-        },
-        {
-          step: 3,
           hold: 1000,
           platforms: ["mobile"],
           props: {
@@ -583,7 +437,7 @@ const docs: ComponentDocs = {
           },
         },
         {
-          step: 8,
+          step: 5,
           hold: 2000,
           platforms: ["mobile"],
           props: {
@@ -598,7 +452,7 @@ const docs: ComponentDocs = {
           },
         },
         {
-          step: 9,
+          step: 6,
           hold: 1800,
           platforms: ["mobile"],
           props: {
