@@ -89,6 +89,19 @@ export interface SheetContentOptions {
   children?: ReactNode;
 }
 
+/**
+ * A hosted sheet's screen: the scrim over the whole screen, with a backdrop that runs `onBackdropPress` (the sheet is its child, at the
+ * bottom). The Select's sheet draws into the host with it; the Dialog's `SheetContent` draws the same pieces itself.
+ */
+export function HostedScrim({ testID, onBackdropPress, children }: { testID?: string; onBackdropPress: () => void; children?: ReactNode }) {
+  return (
+    <Enter testID={partId(testID, "dialog", "root")} motion="fade" className={dialogSheet.root} style={[frame.scrim, frame.screen]}>
+      <Pressable testID={partId(testID, "dialog", "backdrop")} accessible={false} className={dialogSheet.backdrop} onPress={onBackdropPress} />
+      {children}
+    </Enter>
+  );
+}
+
 /** The sheet: scrim, lift, sheet, handle, the parts, the home inset; in the host when there is one, else in place. */
 export function SheetContent({ role, lift, dismissible, keyboard, accessibilityLabel, testID, style, className, children }: SheetContentOptions) {
   const id = useContext(SheetIdContext);
