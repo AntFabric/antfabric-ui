@@ -240,7 +240,7 @@ export const FINDINGS: Finding[] = [
     id: "fonts-second-source",
     topic: "tokens",
     tag: "verified",
-    text: "Fonts have a second source of truth in the phone kit. lib/type.ts maps weights to file names such as Figtree-SemiBold, and those names are not in tokens.ts.",
+    text: "Fonts have a second source of truth in the phone kit. lib/type.ts maps weights to file names such as Geist-SemiBold, and those names are not in tokens.ts.",
     refs: ["packages/react-native/src/lib/type.ts:18"],
   },
   {

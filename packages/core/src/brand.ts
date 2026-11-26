@@ -20,7 +20,7 @@ import type { Scheme } from "./types";
 export type FontFileWeight = "regular" | "medium" | "semibold" | "bold" | "extrabold";
 
 /**
- * A family the app loads itself (the kit ships Figtree and Satoshi, nothing else). A string is the family alone.
+ * A family the app loads itself (the kit ships Geist, nothing else). A string is the family alone.
  */
 export interface BrandFont {
   /** The family's name, as the app's `@font-face` declares it. On the web and the desktop it goes in front of the kit's stack, so the stack still stands in while it loads. */
@@ -89,7 +89,7 @@ export const BRAND_FONT_PATHS = [
   "font.file.display.extrabold",
 ] as const;
 
-/** Per weight: the token's suffix (`font.file.sans.semibold`) and the file's default suffix (`Inter-SemiBold`, as Figtree's files are named). */
+/** Per weight: the token's suffix (`font.file.sans.semibold`) and the file's default suffix (`Inter-SemiBold`, as Geist's files are named). */
 const FILE_SUFFIX: Record<FontFileWeight, [token: string, file: string]> = {
   regular: ["Regular", "Regular"],
   medium: ["Medium", "Medium"],

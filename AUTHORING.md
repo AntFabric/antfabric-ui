@@ -368,7 +368,7 @@ The same file serves the browser and the desktop app. What differs comes from `u
   `osVersion` and `glass`.
 - **Fonts by file.** A recipe's `weight` becomes the weight's font file through `font(weight)`, never
   `fontWeight`. The app loads one font file per weight. Code outside a recipe calls `font("semibold")`
-  (Figtree; `font("bold", "display")` for Satoshi headlines).
+  (Geist; `font("bold", "display")` for headlines, the same face).
 - **Text never inherits.** Every `<Text>` takes the type its part's recipe gives it (`r.<part>.text`),
   and every `<Icon>` gets a `color`, the recipe's `text.color` for that part.
 - **Never `{value && <X />}` with a string or number value**: an empty string becomes a text node

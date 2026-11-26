@@ -205,7 +205,7 @@ Why it breaks once: a library that names a thing three ways cannot be made gener
 
 These change what is drawn or announced, not what compiles.
 
-- **The default look is neutral.** Without `theme`, coral becomes ink, Figtree becomes Geist, and radii shrink. Step 4 fixes it.
+- **The default look is neutral.** Without `theme`, coral becomes ink and radii shrink (the font is Geist either way). Step 4 fixes it.
 - **Default text is generic.** The English is the same unless an item below says otherwise; the sample content is gone. `ProgressBar` with no `label` is named "Progress" (it was "Uploading Q4 roadmap.pdf"); `Skeleton` with no `label` is "Loading" (it was "Loading messages"); `Badge` with a count and no `label` reads "3 unread" (it was "3 unread mentions").
 - **`defineTheme`'s `extends` defaults to `themes.neutral`.** A theme built in 0.1-style code with no `extends` used to start from AntFabric's values; it now starts from neutral, and compiles the same. Write `extends: themes.antfabric` to keep AntFabric's look. `extends: null` is the raw schema, and only the presets need it.
 - **AntFabric's wording is opt-in.** Text that was AntFabric's phrasing by default is generic now. An AntFabric app passes `strings={antfabricStrings}` (from `@antfabric/ui-core/antfabric`) beside `theme={themes.antfabric}` to keep 0.1's wording. Nothing fails without it; a test that looks for the old text does.
@@ -436,7 +436,7 @@ One per step. Each says what you should see.
 1. **Install.** `pnpm ls @antfabric/ui-core @antfabric/ui-react @antfabric/ui-react-native` lists `1.0.x` for each and nothing at `0.1.0`. **Check:** `grep -n "antfabric-ui.*0\.1\.0" pnpm-lock.yaml` prints nothing, and `pnpm why @antfabric/ui-core` shows one version.
 2. **Imports.** **Check:** `grep -rn "@antfabric-ui/" src` prints nothing.
 3. **Renames.** **Check:** your typecheck reports no renamed prop or type from the Codemod items, and `git status --short` is clean after the commit.
-4. **Keep the look.** **Check:** the root carries `data-af-platform` and, with `themes.antfabric`, no `data-af-theme-id`; the primary `Button` is coral and `getComputedStyle(root).getPropertyValue("--af-font-sans")` starts with `Figtree`. With a branded theme the root carries `data-af-theme-id` and `--af-brand-default` is your primary.
+4. **Keep the look.** **Check:** the root carries `data-af-platform` and, with `themes.antfabric`, no `data-af-theme-id`; the primary `Button` is coral and `getComputedStyle(root).getPropertyValue("--af-font-sans")` starts with `"Geist"`. With a branded theme the root carries `data-af-theme-id` and `--af-brand-default` is your primary.
 5. **Manual list.** Search your source folders for the names the kit dropped:
 
    ```bash

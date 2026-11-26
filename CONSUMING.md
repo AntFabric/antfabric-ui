@@ -7,7 +7,7 @@ For a team starting a product or a surface on AntFabric UI: the web (any React 1
 | Web, desktop, a React plugin | `@antfabric/ui-react` | `react` and `react-dom` 19.1+, `lucide-react` |
 | The phone | `@antfabric/ui-react-native` | `react` 19.1+, `react-native` 0.81+, `react-native-svg`, `lucide-react-native`, optionally `expo-glass-effect` |
 
-`@antfabric/ui-core` holds the tokens, the themes (`defineTheme`, `themes`), the stylesheet and the Geist and Figtree font files. Both kits depend on it.
+`@antfabric/ui-core` holds the tokens, the themes (`defineTheme`, `themes`), the stylesheet and the Geist font files. Both kits depend on it.
 
 This is 1.0, a generic base: with no theme every component draws `themes.neutral`, and AntFabric's own coral look is `themes.antfabric`. Light or dark is `scheme`; the look is `theme`. **Coming from 0.1?** Follow [`MIGRATION.md`](MIGRATION.md) (the page `/migrate`) instead of this guide: it has every rename.
 
@@ -51,7 +51,7 @@ Copy `release/*.tgz` into the app (say `vendor/`), depend on them as `"@antfabri
 Wrap the app once, and import the fonts once. `AntFabricRoot` sets the attributes the token variables hang from, carries the stylesheet, and tells the components where they are.
 
 ```tsx
-import "@antfabric/ui-core/fonts.css";                      // Geist and Figtree (section 5)
+import "@antfabric/ui-core/fonts.css";                      // Geist (section 5)
 import { AntFabricRoot } from "@antfabric/ui-react";
 
 // web (TanStack Start): in the root route
@@ -103,7 +103,7 @@ import { antfabricStrings } from "@antfabric/ui-core/antfabric";
 
 `themes.antfabric` is the look; `antfabricStrings` is AntFabric's own wording (0.1's built-in text), which ships from the opt-in entry `@antfabric/ui-core/antfabric` (it also re-exports `antfabric`). Without it the kit speaks its generic copy. The phone is the same: `<ThemeProvider scheme={scheme} theme={themes.antfabric} strings={antfabricStrings}>`.
 
-**Check:** render `<Button label="Send invite" variant="primary" onPress={() => {}} />` from `@antfabric/ui-react` inside the root. It draws a button in your theme's primary (ink under `neutral`, coral under `themes.antfabric`), and the root element carries `data-af-platform="web"`. The font is Geist under `neutral` and Figtree under `themes.antfabric`.
+**Check:** render `<Button label="Send invite" variant="primary" onPress={() => {}} />` from `@antfabric/ui-react` inside the root. It draws a button in your theme's primary (ink under `neutral`, coral under `themes.antfabric`), and the root element carries `data-af-platform="web"`. The font is Geist under every theme.
 
 **A plugin** inside a host that already mounts the root only imports components; the host's
 attributes, theme and stylesheet reach it. A plugin that renders into its own tree wraps it in
@@ -154,7 +154,7 @@ export default function App() {
 }
 ```
 
-An app that passes `themes.antfabric` loads Figtree instead (`Figtree-Regular`, `-Medium`, `-SemiBold`, `-Bold`, `-ExtraBold`, from `@antfabric/ui-core/fonts/Figtree-*.ttf`; the headline face is Satoshi, section 5). A theme with its own fonts loads those (section 6). Charts from `./data` are the exception: their text is Geist on every theme, so an app that draws them also loads the four `Geist-*` files above, whatever its theme. Skip this and the phone draws the system font, and Expo logs an error for each family name the theme asks for.
+`themes.antfabric` uses the same four files. A theme with its own fonts loads those (section 6); charts from `./data` always draw their text in Geist, so an app that draws them also loads the four `Geist-*` files above, whatever its theme. Skip this and the phone draws the system font, and Expo logs an error for each family name the theme asks for.
 
 - `scheme`: `"light"` or `"dark"`. Pass the device's `useColorScheme()` or the user's choice.
 - `strings`, `locale`: the kit's built-in text for the whole tree, per component id (`{ "text-field": { required: "Obligatoire" } }`); a component's own `strings` prop overrides it for one instance. Both roots take them.
@@ -163,15 +163,15 @@ An app that passes `themes.antfabric` loads Figtree instead (`Figtree-Regular`, 
 - There is no profile prop: this kit is the mobile profile, in points (a control is 44pt).
 - Glass is on for iOS 26 and later, through `expo-glass-effect` when the app has it.
 
-**Check:** render `<Button label="Send invite" variant="primary" onPress={() => {}} />` from `@antfabric/ui-react-native`. The label is Geist SemiBold on both iOS and Android (Figtree SemiBold under `themes.antfabric`).
+**Check:** render `<Button label="Send invite" variant="primary" onPress={() => {}} />` from `@antfabric/ui-react-native`. The label is Geist SemiBold on both iOS and Android (under `themes.antfabric` too).
 
 ## 5. Fonts
 
-Under `neutral`, the default, body text and headlines are Geist, which ships with `@antfabric/ui-core` (`fonts.css` for the web and the desktop; `Geist-*.ttf` for the phone, section 4). Under `themes.antfabric`, body text is Figtree and headlines are Satoshi. Without the files the web kits fall back to the system font and nothing breaks, but it does not look like AntFabric.
+Body text, headlines and chart text are Geist under every theme, `neutral` and `themes.antfabric` alike. It ships with `@antfabric/ui-core` (`fonts.css` for the web and the desktop; `Geist-*.ttf` for the phone, section 4). Without the files the web kits fall back to the system font and nothing breaks, but it does not look like AntFabric.
 
-- **Geist and Figtree ship with `@antfabric/ui-core`** (OFL): Geist is `neutral`'s face, Figtree `themes.antfabric`'s. For Geist, `@antfabric/ui-core/fonts.css` declares one variable face (`Geist-Variable.woff2`, weights 100 to 900, so a 450 draws as a 450) for the web and the desktop, and the four static TTFs are at `@antfabric/ui-core/fonts/Geist-*.ttf` for the phone (section 4). For Figtree, `@antfabric/ui-core/fonts.css` declares it for the web and the desktop (section 3), and the five TTFs are at `@antfabric/ui-core/fonts/Figtree-*.ttf` for the phone (section 4). In Tauri the bundler copies them like any other asset.
-- **Satoshi does not ship**: its licence forbids passing the files on, so it is not in this repository either. Without it, headlines fall back to Figtree. An app that holds a Satoshi licence loads its own copy: on the web, `@font-face { font-family: "Satoshi"; src: url(Satoshi-Variable.woff2) format("woff2"); font-weight: 300 900; }`; on the phone, `Satoshi-Regular`, `Satoshi-Medium`, `Satoshi-Bold` and `Satoshi-Black` (`.otf`) in the same `useFonts` call. The kit maps semibold to `Satoshi-Medium`, since Satoshi has no SemiBold.
-- **A product with its own type** (not AntFabric) loads its own families and names them in the brand (section 6); it can skip Satoshi, and Figtree too if both faces are replaced (and Geist, if `extends` is not `neutral` or the fonts are replaced, and the phone app draws no charts: their text is Geist on every theme).
+- **Geist ships with `@antfabric/ui-core`** (OFL) and is the kit's only typeface. `@antfabric/ui-core/fonts.css` declares one variable face (`Geist-Variable.woff2`, weights 100 to 900, so a 450 draws as a 450) for the web and the desktop, and the four static TTFs are at `@antfabric/ui-core/fonts/Geist-*.ttf` for the phone (section 4; Geist has no ExtraBold, so the heaviest weight is Bold). In Tauri the bundler copies them like any other asset.
+- **Geist Mono does not ship yet.** `font.family.mono` asks for it and falls back to the system monospace. An app that wants it loads its own copy under the family name `Geist Mono`.
+- **A product with its own type** (not AntFabric) loads its own families and names them in the brand (section 6). Charts from `./data` draw their text in Geist on every theme, so a phone app that draws them keeps the Geist files too.
 
 ## 6. Your product's look: colours and fonts
 

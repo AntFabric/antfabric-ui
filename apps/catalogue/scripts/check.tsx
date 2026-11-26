@@ -4037,7 +4037,7 @@ function checkThemes() {
         if ("fontFamily" in f || f.fontWeight !== n) err(at, `font("${weight}", "${face}") with a system-font theme is ${JSON.stringify(f)}, not no family and fontWeight ${n}`);
       }
     const kit = NativeKit.font("semibold", "sans", antfabricProbe.t);
-    if (kit.fontFamily !== "Figtree-SemiBold" || "fontWeight" in kit) err(at, `font("semibold") with the antfabric theme is ${JSON.stringify(kit)}, not Figtree-SemiBold`);
+    if (kit.fontFamily !== "Geist-SemiBold" || "fontWeight" in kit) err(at, `font("semibold") with the antfabric theme is ${JSON.stringify(kit)}, not Geist-SemiBold`);
     const geist = NativeKit.font("semibold", "sans", plain.t);
     if (geist.fontFamily !== "Geist-SemiBold" || "fontWeight" in geist) err(at, `font("semibold") with no theme is ${JSON.stringify(geist)}, not Geist-SemiBold (neutral's)`);
   });

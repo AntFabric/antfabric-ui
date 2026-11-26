@@ -154,10 +154,10 @@ export const tokenSource = {
     },
     font: {
       family: {
-        sans: "\"Figtree Variable\", Figtree, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
-        display: "Satoshi, \"Figtree Variable\", Figtree, ui-sans-serif, system-ui, sans-serif",
-        accent: "\"Playfair Display\", Georgia, serif",
-        mono: "ui-monospace, \"SF Mono\", Menlo, Consolas, monospace",
+        sans: "\"Geist\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        display: "\"Geist\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        accent: "\"Geist\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        mono: "\"Geist Mono\", ui-monospace, \"SF Mono\", Menlo, Consolas, monospace",
       },
       weight: {
         normal: 400,
@@ -507,7 +507,7 @@ export const tokenSource = {
       iconSize: "{primitives.raw.16}",
     },
     chart: {
-      fontFamily: "\"Geist\", \"Figtree Variable\", Figtree, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      fontFamily: "\"Geist\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
       gridDash: 4,
       gridGap: 4,
       referenceDash: 5,
@@ -1435,18 +1435,18 @@ export const tokenSource = {
         },
         file: {
           sans: {
-            regular: "Figtree-Regular",
-            medium: "Figtree-Medium",
-            semibold: "Figtree-SemiBold",
-            bold: "Figtree-Bold",
-            extrabold: "Figtree-ExtraBold",
+            regular: "Geist-Regular",
+            medium: "Geist-Medium",
+            semibold: "Geist-SemiBold",
+            bold: "Geist-Bold",
+            extrabold: "Geist-Bold",
           },
           display: {
-            regular: "Satoshi-Regular",
-            medium: "Satoshi-Medium",
-            semibold: "Satoshi-Medium",
-            bold: "Satoshi-Bold",
-            extrabold: "Satoshi-Black",
+            regular: "Geist-Regular",
+            medium: "Geist-Medium",
+            semibold: "Geist-Medium",
+            bold: "Geist-Bold",
+            extrabold: "Geist-Bold",
           },
         },
       },

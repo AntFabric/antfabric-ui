@@ -225,7 +225,7 @@ export function Button({ variant = "primary", size = "md", disabled = false, cla
 - **Type goes on the `Text`.** React Native has no inherited type: a web part that sets its words' colour, size and weight on itself (a
   Button's root) is split with `splitType(classes)` into `view` (the Pressable) and `text` (its `Text`). A part that is only text (a
   separator's label) takes its slot's classes as they are. Every `Text` keeps `maxFontSizeMultiplier={fontScale.<kind>}` (Dynamic Type).
-- **Weights are font files.** `font-sans font-semibold` draws `Figtree-SemiBold` on a device, with no `fontWeight` (Android would fake a bold),
+- **Weights are font files.** `font-sans font-semibold` draws `Geist-SemiBold` on a device, with no `fontWeight` (Android would fake a bold),
   and the face's CSS stack with weight 600 on React Native Web: `native.css` maps each weight to `--font-file-<weight>`, and the provider gives
   those variables from `font()`'s table (`fontVars`, `src/lib/type.ts`). Never write a family name in a class.
 - **States.** A Pressable's `active:` / `focus-visible:` / `disabled:` are Uniwind's own. Every other part learns its control's state

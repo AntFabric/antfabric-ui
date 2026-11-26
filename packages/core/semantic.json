@@ -2342,7 +2342,7 @@
     "sans": {
       "$type": "fontFamily",
       "$value": "{font.family.sans}",
-      "$description": "Figtree, the body face: everything that is not a headline. The document inherits it; its fallback list is shorter than the product's.",
+      "$description": "Geist, the body face: everything that is not a headline. The document inherits it; its fallback list is the system's sans.",
       "$extensions": {
         "com.antfabric": {
           "cssVar": "--font-sans",
@@ -2354,7 +2354,7 @@
     "heading": {
       "$type": "fontFamily",
       "$value": "{font.family.display}",
-      "$description": "Satoshi, for headlines and wordmarks: dialog titles, the nav rail's name. Everything else uses sans.",
+      "$description": "Geist, for headlines and wordmarks: dialog titles, the nav rail's name. The same face as sans.",
       "$extensions": {
         "com.antfabric": {
           "cssVar": "--font-heading",
@@ -2366,7 +2366,7 @@
     "mono": {
       "$type": "fontFamily",
       "$value": "{font.family.mono}",
-      "$description": "Monospace for code and shortcut text. The product has no monospace token. Read by no component yet.",
+      "$description": "Geist Mono for code and shortcut text, then the system's monospace. Geist Mono's files are not shipped yet, so it falls back to the system monospace until an app loads them. Read by no component yet.",
       "$extensions": {
         "com.antfabric": {
           "cssVar": "--font-mono",
@@ -2378,7 +2378,7 @@
     "accent": {
       "$type": "fontFamily",
       "$value": "{font.family.accent}",
-      "$description": "Playfair Display italic, for exactly one word: the person's name in the home greeting. A second use is a defect. Read by no component yet.",
+      "$description": "Geist, the accent face. The kit has one typeface, so this is the same as sans. Read by no component yet.",
       "$extensions": {
         "com.antfabric": {
           "cssVar": "--font-accent",

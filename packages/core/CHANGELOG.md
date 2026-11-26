@@ -4,6 +4,8 @@
 
 In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-primitives (phone), standard component, prop and token names, Tailwind v4 styling. See `MIGRATION-2.0.md` when it lands.
 
+- Geist is the only typeface (sans, display, accent; Geist Mono for mono); Figtree's files are no longer shipped.
+
 ### Added (P1, token layer)
 
 - **The 2.0 vocabulary, beside the 1.2 tokens.** `semantic` (from `semantic.ts`) maps 231 standard names (`--primary`, `--muted-foreground`, `--ring`, `--control-md`, `--width-sidebar`, `--text-body`, `--radius-card`, `--shadow-menu`, `--z-modal` and the rest) to the 1.2 token each one is, so their values are the 1.2 values in every theme, scheme, profile and OS. `semanticEntries()`, `semanticCss()`, `SEMANTIC_SCOPE`, and `semanticVars(profile, scheme, { os, theme })` (plain values for the phone's Uniwind). `reports/2.0/semantic-tokens.md` lists them.

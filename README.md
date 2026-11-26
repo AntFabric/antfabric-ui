@@ -93,7 +93,7 @@ at the next version (1.0.0 first, then 1.0.1, …), tagging the commit. See
 
 ## License
 
-[MIT](LICENSE). The Figtree and Geist fonts in `packages/core/fonts` are under the SIL Open Font
+[MIT](LICENSE). The Geist font in `packages/core/fonts` are under the SIL Open Font
 License 1.1 (their `*-OFL.txt` files).
 
 ## Status

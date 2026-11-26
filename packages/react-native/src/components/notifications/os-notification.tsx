@@ -73,7 +73,7 @@ const FACE: Record<Phone, string> = {
 };
 
 /**
- * The OS draws the banner in its own face, not Figtree. On a device that is the system font, which
+ * The OS draws the banner in its own face, not the kit's Geist. On a device that is the system font, which
  * has every weight (unlike the app's one-file-per-weight fonts), so it takes fontWeight.
  */
 const face = (os: Phone, weight: TextStyle["fontWeight"] = "400"): TextStyle => (Platform.OS === "web" ? { fontFamily: FACE[os], fontWeight: weight } : { fontWeight: weight });

@@ -80,8 +80,8 @@ for (const name of NAMES) {
   if (name !== "core" && !String(manifest.exports?.["./chat"]?.types ?? "").startsWith("./dist/chat/")) fail(`${name}: packed exports have no ./chat types in dist/chat`);
   if (JSON.stringify(manifest).includes("workspace:")) fail(`${name}: packed package.json still has a workspace: range`);
   if (list.some((f) => f.includes("/src/") || f.endsWith(".tsx"))) fail(`${name}: source in the tarball`);
-  // Figtree and Geist (OFL) ship with core; Satoshi's licence does not let its files be passed on, so it never may.
-  if (name === "core" && !["fonts/fonts.css", "fonts/Figtree-Regular.ttf", "fonts/Figtree-OFL.txt", "fonts/Geist-Variable.woff2", "fonts/Geist-Regular.woff2", "fonts/Geist-Regular.ttf", "fonts/Geist-OFL.txt"].every((f) => list.includes(`package/${f}`))) fail("core: the Figtree or Geist fonts or fonts.css are missing from the tarball");
+  // Geist (OFL) ships with core; Satoshi's licence does not let its files be passed on, so it never may.
+  if (name === "core" && !["fonts/fonts.css", "fonts/Geist-Variable.woff2", "fonts/Geist-Regular.woff2", "fonts/Geist-Regular.ttf", "fonts/Geist-OFL.txt"].every((f) => list.includes(`package/${f}`))) fail("core: the Geist fonts or fonts.css are missing from the tarball");
   if (list.some((f) => /satoshi/i.test(f))) fail(`${name}: Satoshi's files are in the tarball`);
   if (!list.includes("package/LICENSE")) fail(`${name}: no LICENSE in the tarball`);
   if (manifest.license !== "MIT") fail(`${name}: license is ${manifest.license}, not MIT`);
@@ -149,7 +149,6 @@ if (!readFileSync(new URL(import.meta.resolve("@antfabric/ui-core/tokens.json"))
 // The font export resolves, and each file fonts.css names is beside it.
 const fontsCss = new URL(import.meta.resolve("@antfabric/ui-core/fonts.css"));
 for (const [, file] of readFileSync(fontsCss, "utf8").matchAll(/url\\("\\.\\/([^"]+)"\\)/g)) readFileSync(new URL(file, fontsCss));
-readFileSync(new URL(import.meta.resolve("@antfabric/ui-core/fonts/Figtree-SemiBold.ttf")));
 readFileSync(new URL(import.meta.resolve("@antfabric/ui-core/fonts/Geist-SemiBold.ttf")));
 
 // The antfabric subpath loads: AntFabric's look (the very preset the root exports) and its copy, keyed by component id.

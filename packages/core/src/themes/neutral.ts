@@ -21,7 +21,7 @@
 
 import type { ThemeInput } from "../theme";
 
-/** Geist for the web (the stack ends in the system's, not in Figtree) and for the phone (a file per weight; Geist has no ExtraBold, so it takes Bold). */
+/** Geist for the web (the stack ends in the system's) and for the phone (a file per weight; Geist has no ExtraBold, so it takes Bold). */
 const GEIST_STACK = '"Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif';
 const GEIST = {
   family: "Geist",

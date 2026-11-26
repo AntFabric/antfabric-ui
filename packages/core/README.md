@@ -18,7 +18,7 @@ pnpm add @antfabric/ui-core @antfabric/ui-react-native   # React Native and Expo
 | `@antfabric/ui-core/dtcg` | the tokens as a W3C Design Tokens tree |
 | `@antfabric/ui-core/antfabric` | AntFabric's own wording (`antfabricStrings`), opt-in |
 | `@antfabric/ui-core/tokens.json` | the W3C Design Tokens file |
-| `@antfabric/ui-core/fonts.css` | `@font-face` for Geist and Figtree, with the font files beside it |
+| `@antfabric/ui-core/fonts.css` | `@font-face` for Geist, with the font files beside it |
 
 ## Docs
 
@@ -28,4 +28,4 @@ pnpm add @antfabric/ui-core @antfabric/ui-react-native   # React Native and Expo
 
 ## License
 
-MIT. The Geist and Figtree fonts in `fonts/` are under the SIL Open Font License 1.1 (`Geist-OFL.txt`, `Figtree-OFL.txt`).
+MIT. The Geist fonts in `fonts/` are under the SIL Open Font License 1.1 (`Geist-OFL.txt`).

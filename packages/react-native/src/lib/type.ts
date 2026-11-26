@@ -18,14 +18,14 @@ export type Face = "sans" | "display" | "mono";
 
 /**
  * React Native picks a weight by font FILE, not by `fontWeight`: the app loads one family per weight
- * (`Figtree-SemiBold`) with expo-font, and Android would fake a bold from the regular file. So a
+ * (`Geist-SemiBold`) with expo-font, and Android would fake a bold from the regular file. So a
  * component asks for `font("semibold")` instead of setting `fontWeight`.
  *
- * Body text is Figtree, headlines Satoshi. Satoshi ships no SemiBold, so semibold maps to Medium. The file names are tokens of the
+ * Body text and headlines are Geist. The file names are tokens of the
  * mobile profile (`font.file.sans.semibold`), described and mapped to the phone's own `bodyFamily` / `displayFamily` like any other.
- * `book` (450) and `regular` (400) share the Regular file, and `black` is the heaviest file the app ships (ExtraBold for Figtree).
+ * `book` (450) and `regular` (400) share the Regular file, and `black` is the heaviest file the app ships (Geist has no ExtraBold, so Bold).
  *
- * Pass the theme's `t` and a theme's or brand's `fonts` take over from Figtree and Satoshi; without it the kit's own are used.
+ * Pass the theme's `t` and a theme's or brand's `fonts` take over from Geist; without it the kit's own are used.
  * A file name of `""` is the system font: no `fontFamily`, and `fontWeight` is the number the weight's name stands for.
  */
 // The kit's own fonts for the phone: the shared families and weights with the mobile profile's files. In a browser the families keep their CSS stacks.
@@ -57,7 +57,7 @@ const FACES = { sans: "sans", heading: "display", mono: "mono", accent: "accent"
 
 /**
  * The variables `@antfabric/ui-core/native.css` reads to draw a weight as its font file, for one theme's tokens: `--font-file-<face>-<weight>`
- * for every face and weight role (`--font-file-sans-semibold: "Figtree-SemiBold"`), and `--font-file-<weight>` for a text that names a weight
+ * for every face and weight role (`--font-file-sans-semibold: "Geist-SemiBold"`), and `--font-file-<weight>` for a text that names a weight
  * and no face (the sans files). It is `font()` as a table, so a class-styled `Text` (`font-sans font-semibold`) draws exactly what
  * `font("semibold")` drew: in a browser (React Native Web) every file is the face's CSS stack and the weight stays a number; on a device the
  * file carries the weight, so `--af-font-weight-*` is left out (Android would fake a bold over a file that already is one) unless the theme

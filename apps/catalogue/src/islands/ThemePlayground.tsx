@@ -21,7 +21,7 @@ const PRIMARIES = [
 ];
 
 type Radius = "sharp" | "default" | "round";
-type Font = "geist" | "figtree" | "system";
+type Font = "geist" | "system";
 
 /** Neutral's scale is 4 / 6 / 6 / 10 / 12 / 16 (and the phone's card 12). `default` leaves it alone, so it writes nothing. */
 const RADII: Record<Exclude<Radius, "default">, { scale: Record<string, number>; card: number }> = {
@@ -36,10 +36,7 @@ const NO_FILES = { regular: "", medium: "", semibold: "", bold: "", extrabold: "
 function build(primary: string, radius: Radius, font: Font) {
   const input: ThemeInput = { name: "playground", extends: themes.neutral, brand: { primary } };
   const code = ["export const playground = defineTheme({", '  name: "playground",', "  extends: themes.neutral,", `  brand: { primary: "${primary}" },`];
-  if (font === "figtree") {
-    input.fonts = { sans: "Figtree", display: "Figtree" };
-    code.push('  fonts: { sans: "Figtree", display: "Figtree" },');
-  } else if (font === "system") {
+  if (font === "system") {
     input.fonts = { sans: { family: "system-ui", files: NO_FILES }, display: { family: "system-ui", files: NO_FILES } };
     code.push(
       "  // The system font: no file on the phone, and the platform's own stack on the web.",
@@ -206,7 +203,6 @@ export default function ThemePlayground({ web, mobile }: ThemePlaygroundProps) {
           value={font}
           options={[
             { id: "geist", text: "Geist" },
-            { id: "figtree", text: "Figtree" },
             { id: "system", text: "System" },
           ]}
           onChange={setFont}
