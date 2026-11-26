@@ -1,5 +1,6 @@
 import { dialogScene } from "../../samples";
 import type { ComponentDocs } from "../../types";
+import { textFieldAtRest } from "../../field-scenes";
 
 const docs: ComponentDocs = {
   id: "empty-state",
@@ -583,16 +584,12 @@ const docs: ComponentDocs = {
                     title: "New project",
                     confirmLabel: "Create project",
                     children: [
-                      {
-                        el: "component",
-                        use: "text-field",
-                        props: {
-                          label: "Project name",
-                          placeholder: "Checkout revamp",
-                          prefix: "",
-                          helper: "You can add channels and people next.",
-                        },
-                      },
+                      textFieldAtRest({
+                        label: "Project name",
+                        placeholder: "Checkout revamp",
+                        prefix: "",
+                        helper: "You can add channels and people next.",
+                      }),
                     ],
                   }),
                 },

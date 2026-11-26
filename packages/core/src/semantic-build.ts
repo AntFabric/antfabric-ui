@@ -48,6 +48,8 @@ export const VARIANTS = {
   active: `(&:active, &[data-af-force~="active"], [data-af-force~="active"] &)`,
   "focus-visible": `(&:focus-visible, &[data-af-force~="focus-visible"], [data-af-force~="focus-visible"] &)`,
   disabled: `(&:disabled, &[data-af-force~="disabled"], [data-af-force~="disabled"] &)`,
+  // A group of controls (an input group) draws focus when any control inside has it; a forced focus lights it the way it lights a control.
+  "focus-within": `(&:focus-within, &[data-af-force~="focus-visible"], [data-af-force~="focus-visible"] &)`,
 } as const;
 
 /**
@@ -61,6 +63,13 @@ export const MOTION_UTILITIES = {
   "transition-field": "transition: border-color var(--duration-base), background var(--duration-base), color var(--duration-base)",
   // An overlay that pops in from its top edge (1.2's `enter("pop")`: `MOTION.pop` over the af-in-pop keyframes in kitCss), as a Select's list does.
   "animate-pop": "animation: af-in-pop 220ms cubic-bezier(.16,1,.3,1) both;\n  transform-origin: top center",
+  // A text field's edge, fill and ring over `duration-base`, as 1.2 wrote it inline (a Select's trigger moves no ring: `transition-field`).
+  "transition-frame": "transition: border-color var(--duration-base), background var(--duration-base), box-shadow var(--duration-base)",
+} as const;
+
+/** An element's arrival, over the kit's `af-in-*` keyframes (`MOTION` in motion.ts: 220ms on the out curve for a fade). */
+export const ENTER_UTILITIES = {
+  "enter-fade": "animation: af-in-fade 220ms var(--ease-out) both",
 } as const;
 
 /**
@@ -117,6 +126,7 @@ export function themeCssText(): string {
     "",
     ...utilities.map((e) => `@utility ${e.utility} {\n  ${UTILITY_PROPERTY[e.kind]}: var(${e.cssVar});\n}`),
     ...Object.entries(MOTION_UTILITIES).map(([name, body]) => `@utility ${name} {\n  ${body};\n}`),
+    ...Object.entries(ENTER_UTILITIES).map(([name, body]) => `@utility ${name} {\n  ${body};\n}`),
     ...textSizeRoles().map((role) => `@utility text-size-${role} {\n  font-size: var(--text-${role});\n}`),
     "",
     ...Object.entries(VARIANTS).map(([name, body]) => (body.startsWith("{") ? `@custom-variant ${name} ${body}` : `@custom-variant ${name} ${body};`)),
@@ -144,6 +154,8 @@ export const NATIVE_VARIANTS = {
   active: `(&:active, &[data-af-force="active"])`,
   "focus-visible": `(&:focus, &[data-af-force="focus-visible"])`,
   disabled: `(&:disabled, &[data-af-force="disabled"])`,
+  // A group of controls: the phone has no focus-within, so the group says it is focused (`data-af-force="focus-visible"`, from the input's own focus).
+  "focus-within": `(&[data-af-force="focus-visible"])`,
 } as const;
 
 const NATIVE_HEADER = `/*

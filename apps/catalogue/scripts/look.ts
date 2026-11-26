@@ -34,16 +34,30 @@ export interface Look {
 export interface LookFile {
   /** Per component id, a 1.2 part's 2.0 slot name where they differ (`{ "root": "button" }`), applied to the baseline when comparing. */
   slotNames?: Record<string, Record<string, string>>;
-  /** A 2.0 id whose 1.2 component had another id (`{ "separator": "divider" }`): its looks are held to the old id's baselines. */
-  renamedFrom?: Record<string, string>;
+  /**
+   * A 2.0 id whose 1.2 component had another id (`{ "separator": "divider" }`): its looks are held to the old id's baselines. A list is a 2.0
+   * component that took the drawings of several (`{ "field": ["form-field", "text-field"] }`): their baselines are added together.
+   */
+  renamedFrom?: Record<string, string | string[]>;
+  /**
+   * 2.0 ids whose looks are the whole of what 1.2 drew under the old part names, foreign marks included: a baseline names every part its
+   * renders drew under one of the old recipe's part names (`root`, `label`, `error`), so a 1.2 component still drawn inside (a Checkbox's `root`)
+   * is in it. For these ids a render's look is its own slots (the values of `slotNames`) and, through `slotNames`, the `data-af-part` marks of
+   * the 1.2 components still drawn inside; a 2.0 component drawn inside (a Button) is its own `~look`'s and left out.
+   */
+  withParts?: string[];
   looks: Record<string, Look>;
 }
 
 const SLOT = "data-af-look-part";
+const FOREIGN = "data-af-look-foreign";
 /** The part marks, as one attribute normalise() keeps. `mode` "slot" reads `data-slot`; "part" reads 1.2's marks for component `id`. */
-function markParts(html: string, mode: "slot" | "part", id: string): string {
-  if (mode === "slot") return html.replace(/ data-slot="([^"]*)"/g, ` ${SLOT}="$1"`);
-  const testid = new RegExp(` data-testid="${id.replace(/[-]/g, "\\-")}\\.([A-Za-z0-9]+)"`, "g");
+function markParts(html: string, mode: "slot" | "part", id: string, foreign = false): string {
+  if (mode === "slot") {
+    const marked = html.replace(/ data-slot="([^"]*)"/g, ` ${SLOT}="$1"`);
+    return foreign ? marked.replace(/ data-af-part="([^"]*)"/g, ` ${FOREIGN}="$1"`) : marked;
+  }
+  const testid = new RegExp(` data-testid="(?:${id.split("|").map((i) => i.replace(/[-]/g, "\\-")).join("|")})\\.([A-Za-z0-9]+)"`, "g");
   return html.replace(/ data-af-part="([^"]*)"/g, ` ${SLOT}="$1"`).replace(testid, ` ${SLOT}="$1"`);
 }
 
@@ -98,13 +112,28 @@ export function lenient(style: string, dir: "ltr" | "rtl" = "ltr"): string {
   return [...m].map(([k, v]) => `${k}:${v}`).sort().join(";");
 }
 
-/** One render's (part, declarations) pairs. `html` is the markup as drawn (after the cascade, before `normalise`). */
-export function lookEntries(html: string, mode: "slot" | "part", id: string, platform: Platform, drawnIn?: DrawnIn): [string, string][] {
-  const canon = normalise(markParts(html, mode, id), platform, "light", drawnIn);
+/** The part names a `withParts` id's baseline is renamed by, if the id is one: `slotNames[id]`. */
+export function lookScope(file: LookFile, id: string): Record<string, string> | undefined {
+  return file.withParts?.includes(id) ? (file.slotNames?.[id] ?? {}) : undefined;
+}
+
+/**
+ * One render's (part, declarations) pairs. `html` is the markup as drawn (after the cascade, before `normalise`). With a `scope` (`lookScope`:
+ * the id's `slotNames`), only the id's own slots count, and a 1.2 part mark of the old recipe's names (`data-af-part="root"`) counts as the slot
+ * `slotNames` gives it, as the baseline's renamed one does.
+ */
+export function lookEntries(html: string, mode: "slot" | "part", id: string, platform: Platform, drawnIn?: DrawnIn, scope?: Record<string, string>): [string, string][] {
+  const canon = normalise(markParts(html, mode, id, !!scope), platform, "light", drawnIn);
   const dir: "ltr" | "rtl" = / dir="rtl"/.test(html) ? "rtl" : "ltr";
+  const own = scope ? new Set(Object.values(scope)) : undefined;
   const out: [string, string][] = [];
   for (const m of canon.matchAll(/<[a-zA-Z][\w-]*\s([^<>]*)>/g)) {
-    const part = new RegExp(`(?:^|\\s)${SLOT}="([^"]*)"`).exec(m[1]!)?.[1];
+    let part = new RegExp(`(?:^|\\s)${SLOT}="([^"]*)"`).exec(m[1]!)?.[1];
+    if (part && own && !own.has(part)) continue;
+    if (!part && scope) {
+      const old = new RegExp(`(?:^|\\s)${FOREIGN}="([^"]*)"`).exec(m[1]!)?.[1];
+      if (old && old in scope) part = scope[old];
+    }
     if (!part) continue;
     out.push([part, lenient(/ style="([^"]*)"/.exec(` ${m[1]!}`)?.[1] ?? "", dir)]);
   }
@@ -137,6 +166,14 @@ export class LookRecorder {
 export function finish(renders: number, parts: Record<string, Record<string, number>>): Look {
   const sorted = Object.fromEntries(Object.keys(parts).sort().map((p) => [p, Object.fromEntries(Object.entries(parts[p]!).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))]));
   return { renders, hash: createHash("sha256").update(JSON.stringify(sorted)).digest("hex").slice(0, 16), parts: sorted };
+}
+
+/** Several baselines as one: the parts of each added together (a 2.0 component that took the drawings of more than one 1.2 component). */
+function sum(looks: Look[]): Look | undefined {
+  if (looks.length < 2) return looks[0];
+  const parts: Record<string, Record<string, number>> = {};
+  for (const l of looks) for (const [p, m] of Object.entries(l.parts)) for (const [d, n] of Object.entries(m)) ((parts[p] ??= {})[d] = (parts[p]![d] ?? 0) + n);
+  return finish(looks.reduce((n, l) => n + l.renders, 0), parts);
 }
 
 /** A baseline look with its 1.2 part names renamed to their 2.0 slots (`slotNames`), and renders left out: Radix may draw more or fewer wrappers, never fewer parts. */
@@ -200,7 +237,7 @@ export function readLookFile(): LookFile {
 export function writeLookFile(file: LookFile) {
   const keys = Object.keys(file.looks).sort();
   const body = keys.map((k) => `    ${JSON.stringify(k)}: ${JSON.stringify(file.looks[k])}`).join(",\n");
-  writeFileSync(LOOK_FILE, `{\n  "slotNames": ${JSON.stringify(file.slotNames ?? {})},\n  "renamedFrom": ${JSON.stringify(file.renamedFrom ?? {})},\n  "looks": {\n${body}\n  }\n}\n`);
+  writeFileSync(LOOK_FILE, `{\n  "slotNames": ${JSON.stringify(file.slotNames ?? {})},\n  "renamedFrom": ${JSON.stringify(file.renamedFrom ?? {})},\n  "withParts": ${JSON.stringify(file.withParts ?? [])},\n  "looks": {\n${body}\n  }\n}\n`);
 }
 
 /**
@@ -211,8 +248,8 @@ export function compareLooks(recorder: LookRecorder, file: LookFile, accepted: (
   for (const key of recorder.keys()) {
     const now = recorder.get(key)!;
     const id = key.slice(0, key.indexOf("/"));
-    const from = file.renamedFrom?.[id];
-    const base = file.looks[key] ?? (from ? file.looks[`${from}${key.slice(id.length)}`] : undefined);
+    const froms = [file.renamedFrom?.[id] ?? []].flat();
+    const base = file.looks[key] ?? sum(froms.map((from) => file.looks[`${from}${key.slice(id.length)}`]).filter((l): l is Look => !!l));
     if (!base) {
       note("look", `${key}: no 1.2 baseline in reports/look-1.2.json (a component 1.2 had is captured before it is converted: pnpm check --capture-look ${id})`);
       continue;

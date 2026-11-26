@@ -20,14 +20,15 @@ import toastDocs from "./feedback/toast";
 import toastRegionDocs from "./feedback/toast-region";
 import checkboxDocs from "./inputs/checkbox";
 import chipDocs from "./inputs/chip";
-import formFieldDocs from "./inputs/form-field";
+import fieldDocs from "./inputs/field";
+import inputDocs from "./inputs/input";
+import inputGroupDocs from "./inputs/input-group";
 import radioGroupDocs from "./inputs/radio-group";
 import searchFieldDocs from "./inputs/search-field";
 import selectDocs from "./inputs/select";
 import switchDocs from "./inputs/switch";
 import textAreaDocs from "./inputs/text-area";
 import labelDocs from "./inputs/label";
-import textFieldDocs from "./inputs/text-field";
 import attachmentCardDocs from "./messaging/attachment-card";
 import composerDocs from "./messaging/composer";
 import messageActionsDocs from "./messaging/message-actions";
@@ -114,14 +115,15 @@ export const docs = [
   toastRegionDocs,
   checkboxDocs,
   chipDocs,
-  formFieldDocs,
+  fieldDocs,
+  inputDocs,
+  inputGroupDocs,
   radioGroupDocs,
   searchFieldDocs,
   selectDocs,
   switchDocs,
   textAreaDocs,
   labelDocs,
-  textFieldDocs,
   attachmentCardDocs,
   composerDocs,
   messageActionsDocs,

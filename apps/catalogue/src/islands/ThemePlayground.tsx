@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 import { View } from "react-native";
 import { defineTheme, themes, type Platform, type ThemeInput } from "@antfabric/ui-core";
-import type { Scene } from "@antfabric/ui-docs";
+import { textFieldAtRest, type Scene } from "@antfabric/ui-docs";
 import { osOf, usePrefs } from "../lib/prefs";
-import { DefaultsProvider, Stage, Thing } from "../preview/kit";
+import { DefaultsProvider, SceneNode, Stage, Thing } from "../preview/kit";
 import { Canvas, CodeBlock } from "../preview/ui";
 
 /** What the playground draws, and the documented defaults it needs for each (the page computes them per kit). */
@@ -96,7 +96,7 @@ function Sample({ platform }: { platform: Platform }) {
   ];
   const rest = (
     <>
-      <Thing id="text-field" platform={platform} props={{ label: "Channel name", value: "platform-eng", prefix: "#", helper: "Lowercase, no spaces." }} />
+      <SceneNode scene={textFieldAtRest({ label: "Channel name", value: "platform-eng", prefix: "#", helper: "Lowercase, no spaces." })} platform={platform} />
       <Thing id="switch" platform={platform} props={{ label: "Notify me about mentions", checked: true }} />
       <Thing id="card" platform={platform} props={{ children: CARD }} />
       <Thing id="tag" platform={platform} props={{ label: "Design review", tone: "brand" }} />

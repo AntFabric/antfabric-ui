@@ -44,7 +44,7 @@ const docs: ComponentDocs = {
       example: { name: "Long label", props: { children: "Who can post in #platform-eng when the channel is read-only" }, width: 240 },
     },
   ],
-  related: ["text-field", "form-field"],
+  related: ["input", "field"],
 };
 
 export default docs;

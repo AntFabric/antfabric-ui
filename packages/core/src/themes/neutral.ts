@@ -367,9 +367,6 @@ export const neutralInput: ThemeInput = {
         },
       },
     },
-    // A field's edge is `color.border.default`, 3:1 or more against the page and the card in both schemes (WCAG 1.4.11); it was `color.border.subtle`
-    // or `color.border.muted`, 1.2 to 1.5:1, the look shadcn has and the one the contrast table in NEUTRAL.md flagged.
-    "text-field": { field: { base: { borderColor: "$color.border.default" } } },
     select: { trigger: { base: { height: "$size.control.md", borderColor: "$color.border.default" } } },
     "search-field": { root: { base: { height: "$size.control.md", borderColor: "$color.border.default" } } },
     "question-panel": { field: { base: { borderColor: "$color.border.default" } } },

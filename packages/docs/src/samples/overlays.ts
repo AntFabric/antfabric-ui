@@ -1,3 +1,4 @@
+import { textFieldAtRest } from "../field-scenes";
 import type { Scene } from "../types";
 
 /** The app's quick reactions, in order: ContextMenu's `quickReactions`, which also double as "frequently used" at the top of the phone's emoji panel. None is yours yet (`picked` is empty). */
@@ -84,7 +85,7 @@ export const EDIT_CHANNEL: DialogWords = {
   confirmLabel: "Save changes",
   children: [
     // Each in a scene box of its own (`style`), as 1.2's `children` scenes were drawn.
-    { el: "component", use: "text-field", style: {}, props: { label: "Topic", value: "4.12 ships Thursday — blockers in thread", helper: "" } },
-    { el: "component", use: "text-field", style: {}, props: { label: "Description", value: "Where the mobile release is cut, smoke-tested and shipped. Release captain rotates weekly.", helper: "" } },
+    { ...textFieldAtRest({ label: "Topic", value: "4.12 ships Thursday — blockers in thread", helper: "" }), style: {} },
+    { ...textFieldAtRest({ label: "Description", value: "Where the mobile release is cut, smoke-tested and shipped. Release captain rotates weekly.", helper: "" }), style: {} },
   ],
 };

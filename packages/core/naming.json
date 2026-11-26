@@ -293,7 +293,10 @@
       "default",
       "min",
       "pane",
-      "page"
+      "page",
+      "tag",
+      "prefix",
+      "trailing"
     ],
     "widthRoles": {
       "sidebar": "The navigation column.",
@@ -415,9 +418,9 @@
     "textField": {
       "tier": "component",
       "components": [
-        "form-field",
-        "text-area",
-        "text-field"
+        "field",
+        "input-group",
+        "text-area"
       ]
     },
     "menu": {

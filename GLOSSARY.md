@@ -247,7 +247,7 @@ Qualifiers: `strong`, `subtle`, `faint`, `muted`, `emphasis`, `selected`, `prima
 | `status-bar` | The phone's status bar. |
 | `home-indicator` | The phone's home indicator inset. |
 
-Size steps: `xxs`, `xs`, `sm`, `md`, `lg`, `xl`, `input`, `icon`, `default`, `min`, `pane`, `page`.
+Size steps: `xxs`, `xs`, `sm`, `md`, `lg`, `xl`, `input`, `icon`, `default`, `min`, `pane`, `page`, `tag`, `prefix`, `trailing`.
 
 | Width role | What it is |
 |---|---|
@@ -270,7 +270,7 @@ A component token's group is the camelCase of its component's docs id. These gro
 | `sheet` | bottom-sheet, context-menu, dialog, in-app-banner, notification-schedule, permission-prompt, select, sheet, tab-bar, update-banner, workspace-switcher |
 | `choice` | checkbox, radio-group, select, switch |
 | `checkbox` | checkbox, composer, list-item, menu |
-| `textField` | form-field, text-area, text-field |
+| `textField` | field, input-group, text-area |
 | `menu` | context-menu, menu |
 | `kpi` | kpi-card, meter, metric-tabs, period-compare, progress-ring, spark-bars, stat-tile |
 | `navRail` | nav-rail, workspace-switcher |

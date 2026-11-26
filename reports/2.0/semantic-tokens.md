@@ -116,9 +116,17 @@ Button recipe override named beside it, and is `proposal` in `tokens.map.json`.
 | `--field-md` | `h-field-md` | `size.control.fieldMd` | `size.control.lg` | `size.control.md` (per profile: 36 web, 34 desktop, 44 phone) | `select.trigger.base.height` (Select, pilot) |
 | `--input` | `border-input` | `color.border.input` (new; `--input` was `color.border.subtle`) | `color.border.subtle` | `color.border.default` (#8f8f98 light, #71717a dark) | `select.trigger.base.borderColor` (Select, pilot); the same override TextField, SearchField and Dialog's field carry can move here |
 
-Select (pilot) also added `@utility transition-field` (1.2's field transition: the edge, fill and ink over `duration-base` on the default
+Select (pilot) also added `@utility transition-frame` (1.2's field transition: the edge, fill and ink over `duration-base` on the default
 curve) and `@utility animate-pop` (1.2's `enter("pop")`: the af-in-pop keyframes, 220ms, from the top edge; in tailwind-merge's animate group).
 The neutral recipe override for Select stays while the phone Select still reads its recipe.
+
+
+Also from Input and Field (pilot 2): three sizes that are the 1.2 component tokens of a text field, named in the `field` size role (`naming.ts`:
+steps `tag`, `prefix`, `trailing`), the same in both themes: `--field-tag` (`px-field-tag`, `textField.tagPaddingX`, 7px: the side padding of the
+Required pill), `--field-prefix` (`me-field-prefix`, `textField.prefixOffsetX`, -4px: a prefix pulled onto the input) and `--field-trailing`
+(`me-field-trailing`, `textField.trailingOffsetX`, -6px: a trailing control pulled onto the box's edge). `theme.css` also gains
+`@utility transition-frame` (a field's border, fill and ring over `duration-base`, as 1.2 wrote it inline), `@utility enter-fade` (the error's
+arrival, `af-in-fade` over 220ms on `ease-out`) and the `focus-within:` variant (matches a forced focus too, for the group box).
 
 Also added to `theme.css`: `@utility transition-control` (1.2's pressable transition: the fill on the standard curve, ink and scale on the
 default), `@utility text-size-<role>` (a type role's size without its line height, a class group of its own in tailwind-merge), and the

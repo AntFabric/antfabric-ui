@@ -1,5 +1,6 @@
 import { alertDialogScene, dialogScene, EDIT_CHANNEL } from "../../samples";
 import type { ComponentDocs } from "../../types";
+import { textFieldAtRest } from "../../field-scenes";
 
 const docs: ComponentDocs = {
   id: "dialog",

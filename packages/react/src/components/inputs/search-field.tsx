@@ -9,7 +9,7 @@ import { setRef, splitRootProps, type RootProps } from "../../lib/root-props";
 import { css, input, pressable, row, text, truncate } from "../../lib/style";
 import { IconButton } from "../actions/icon-button";
 import { Kbd } from "../display/kbd";
-import { joinIds, useFormField } from "./form-field";
+import { joinIds, useFormField } from "./field";
 
 /** `id`, `aria-*` and `ref` name the input (the launcher button with `launcher`); `className` and `data-*` go on the root (`splitRootProps`). */
 export interface SearchFieldProps extends RootProps<HTMLInputElement | HTMLButtonElement> {
@@ -17,7 +17,7 @@ export interface SearchFieldProps extends RootProps<HTMLInputElement | HTMLButto
   value?: string;
   /** Say what is searched, not "Search" — the field is the only hint of what a screen holds. */
   placeholder?: string;
-  /** Accessible name when it should differ from the placeholder. Falls back to a FormField's label, then the placeholder. */
+  /** Accessible name when it should differ from the placeholder. Falls back to a Field's label, then the placeholder. */
   label?: string;
   /** A key that focuses or opens this search, written once as Mod+K or /. Shown on hover and focus while the field is empty. */
   shortcut?: string;
@@ -77,7 +77,7 @@ export function SearchField({
   const ui = useInteraction({ disabled });
   const [query = "", setQuery] = useControllable(value, onValueChange);
   const name = label || placeholder;
-  // Its own label first; inside a FormField the field's visible label beats the placeholder (WCAG 2.5.3); else the placeholder.
+  // Its own label first; inside a Field the field's visible label beats the placeholder (WCAG 2.5.3); else the placeholder.
   const named = label ? { "aria-label": label } : form ? { "aria-labelledby": form.labelId } : placeholder ? { "aria-label": placeholder } : {};
   const isFocused = focused || ui.focused;
   const inputRef = useRef<HTMLInputElement>(null);

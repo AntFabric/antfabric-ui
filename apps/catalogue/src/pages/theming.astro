@@ -14,7 +14,7 @@ const TOPICS = ["What a theme is", "Defining one", "Theme playground", "Layers",
 const primitiveRef = '"{primitives.color.neutral.900}"';
 const cssOff = "css={false}";
 
-const PLAYGROUND = ["button", "text-field", "switch", "card", "tag", "inline-banner"];
+const PLAYGROUND = ["button", "field", "switch", "card", "tag", "inline-banner"];
 
 const defining = `import { defineTheme, themes } from "@antfabric/ui-core";
 
@@ -79,14 +79,14 @@ const instance = `<Button className="rounded-tag">Send invite</Button>`;
 
 const strings = `// Web and desktop: the root sets the language and replaces built-in text, by component id and key.
 <AntFabricRoot locale="fr" strings={{
-  "text-field": { required: "Obligatoire", copied: "Copié" },
+  field: { required: "Obligatoire", limitReached: "Limite atteinte" },
 }}>
   {/* One instance: its own strings win over the root's. */}
-  <TextField label="Nom" required strings={{ required: "Requis" }} value={name} onValueChange={setName} />
+  <FieldTag strings={{ required: "Requis" }} />
 </AntFabricRoot>
 
 // Phone: the same two props on ThemeProvider.
-<ThemeProvider locale="fr" strings={{ "text-field": { required: "Obligatoire" } }}>{children}</ThemeProvider>
+<ThemeProvider locale="fr" strings={{ field: { required: "Obligatoire" } }}>{children}</ThemeProvider>
 
 // A string can hold {placeholders}, and can be a plural chosen by \`count\` (Intl.PluralRules for the locale).
 { characterCount: "{current}/{max}" }

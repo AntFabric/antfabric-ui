@@ -5,7 +5,7 @@ import { inlinePortal } from "../../primitives/portal-mode";
 import { Icon } from "../../lib/icon";
 import { PartClasses } from "../../lib/part-classes";
 import { cn } from "../../lib/utils";
-import { joinIds, useFormField } from "./form-field";
+import { joinIds, useFormField } from "./field";
 
 export type SelectSize = "sm" | "md" | "lg";
 export type SelectVariant = "field" | "chip" | "link";

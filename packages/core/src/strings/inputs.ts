@@ -10,9 +10,15 @@ export const inputs = {
     /** The tooltip on a removable chip's ✕ (web and desktop; the phone has no tooltip). */
     removeTitle: "Remove",
   },
-  "form-field": {
-    /** The pill beside the label of a required field. */
+  field: {
+    /** The pill a FieldTag with no words draws, beside the label of a required field. */
     required: "Required",
+    /** The counter under a field with a limit. */
+    characterCount: "{current}/{max}",
+    /** Said once typing pauses near the limit of a field with a limit. */
+    charactersLeft: { one: "{count} character left", other: "{count} characters left" },
+    /** Said when typing reaches the limit. */
+    limitReached: "Character limit reached",
   },
   "search-field": {
     /** The accessible name of the ✕ that appears while the field holds text. */
@@ -39,26 +45,6 @@ export const inputs = {
     charactersLeft: { one: "{count} character left", other: "{count} characters left" },
     /** Said when typing reaches the limit of a field with a `maxLength`. */
     limitReached: "Character limit reached",
-  },
-  "text-field": {
-    /** The tag beside a required field's label, when it has no `tag` of its own. */
-    required: "Required",
-    /** What a screen reader hears after a trailing Copy was pressed. */
-    copied: "Copied",
-    /** The counter under a field with a `maxLength`. */
-    characterCount: "{current}/{max}",
-    /** Said once typing pauses near the limit of a field with a `maxLength`. */
-    charactersLeft: { one: "{count} character left", other: "{count} characters left" },
-    /** Said when typing reaches the limit of a field with a `maxLength`. */
-    limitReached: "Character limit reached",
-    /** The button at the end of a password field with `reveal`, while the characters are hidden. */
-    show: "Show",
-    /** The same button while the characters are shown. */
-    hide: "Hide",
-    /** That button's accessible name while the characters are hidden. */
-    showLabel: "Show password",
-    /** Its accessible name while they are shown. */
-    hideLabel: "Hide password",
   },
 } as const satisfies StringGroups;
 

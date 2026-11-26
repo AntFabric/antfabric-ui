@@ -126,7 +126,9 @@ console.warn = (...a: unknown[]) => logged.push(format(a));
 
 const FOCUSABLE_CONTROLS = 'button:not(:disabled), a[href], input:not(:disabled):not([type="hidden"]), textarea:not(:disabled), select:not(:disabled), [role="button"], [role="tab"], [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], [role="radio"], [role="checkbox"], [role="switch"], [tabindex="0"]';
 /** What a control draws its focus on: itself, or for a native field the field around it (a checkbox's box, a text field's frame). */
-const ringHost = (el: HTMLElement): HTMLElement => (/^(?:INPUT|TEXTAREA|SELECT)$/.test(el.tagName) ? (el.parentElement?.closest<HTMLElement>("[data-af-part]") ?? el.parentElement ?? el) : el);
+const ringHost = (el: HTMLElement): HTMLElement =>
+  // A native field draws on the frame around it, unless it is the frame itself (a bare Input styled with `focus-visible:` classes).
+  /^(?:INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && !/(?:^|\s)focus-visible:/.test(el.className) ? (el.parentElement?.closest<HTMLElement>("[data-af-part]") ?? el.parentElement ?? el) : el;
 /**
  * What the focus check compares before and after `focus()`. A 1.2 control draws its ring through state (`useInteraction`), so its ring host's
  * markup changes. A class-styled one draws it with `focus-visible:` classes, which leave the markup as it was: its ring host's declarations are
@@ -1023,7 +1025,7 @@ if (!only.length || only.includes("toast-region")) {
 
   const sparkline = (scheme: "light" | "dark", nested: boolean) => {
     const chart = createElement(ReactData.Sparkline, { data: [{ v: 1 }, { v: 3 }, { v: 2 }], y: "v", label: "Trend" });
-    return createElement(ReactKit.AntFabricRoot, { scheme, theme: antfabric, children: nested ? createElement(ReactKit.AntFabricProvider, { strings: { "text-field": { required: "Obligatoire" } }, children: chart }) : chart });
+    return createElement(ReactKit.AntFabricRoot, { scheme, theme: antfabric, children: nested ? createElement(ReactKit.AntFabricProvider, { strings: { "field": { required: "Obligatoire" } }, children: chart }) : chart });
   };
   const drawn: string[] = [];
   for (const [scheme, nested] of [["dark", true], ["dark", false], ["light", false]] as const) {

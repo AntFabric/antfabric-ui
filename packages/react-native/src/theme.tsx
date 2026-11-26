@@ -71,7 +71,7 @@ export interface ThemeProviderProps {
   /** The theme to draw with. Without one a nested provider takes its parent's, and the outermost one `neutral`. */
   theme?: Theme;
   /**
-   * Built-in text over the English defaults: per component id, any of its keys, each a template (`{ "text-field": { required: "Obligatoire" } }`).
+   * Built-in text over the English defaults: per component id, any of its keys, each a template (`{ "field": { required: "Obligatoire" } }`).
    * A provider inside another merges its own over its parent's, key by key. One instance overrides its own through the component's `strings` prop.
    */
   strings?: StringsOverrides;

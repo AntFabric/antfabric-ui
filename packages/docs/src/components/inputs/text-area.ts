@@ -14,7 +14,7 @@ const docs: ComponentDocs = {
   level: "atom",
   status: "draft",
   description:
-    "Several lines of text with its label, a help line, an error and an optional character count: TextField's multi-line sibling, with the same anatomy and states. Hover moves the fill, focus draws a 2px grey edge, invalid paints the edge red and wins over focus. `mono` sets the text in the monospace face for code, JSON and templates.",
+    "Several lines of text with its label, a help line, an error and an optional character count: Input's multi-line sibling, with the same anatomy and states. Hover moves the fill, focus draws a 2px grey edge, invalid paints the edge red and wins over focus. `mono` sets the text in the monospace face for code, JSON and templates.",
   props: {
     label: {
       type: "string",
@@ -77,7 +77,7 @@ const docs: ComponentDocs = {
     required: {
       type: "boolean",
       default: false,
-      description: "Sets aria-required and draws a \"Required\" tag beside the label, as TextField does.",
+      description: "Sets aria-required and draws a \"Required\" tag beside the label, as Input does.",
     },
     maxLength: {
       type: "number",
@@ -116,7 +116,7 @@ const docs: ComponentDocs = {
       import: "import { TextArea } from \"@antfabric/ui-react\"",
       notes: [
         "The textarea fills its box and carries the inset, so the resize grip sits in the box's corner. `resize=\"none\"` removes the grip.",
-        "Inside a FormField the field supplies the id, aria-describedby, aria-invalid and aria-required, as it does for TextField.",
+        "Inside a Field the field supplies the id, aria-describedby, aria-invalid and aria-required, as it does for Input.",
         "Enter types a new line: a text area never submits its form on Enter.",
       ],
       keyboard: [
@@ -230,7 +230,7 @@ const docs: ComponentDocs = {
       handling: "The \"Required\" tag sits beside the label; an error replaces the helper and is announced once. Format errors appear on blur, never on the first keystroke.",
     },
   ],
-  related: ["text-field", "form-field", "search-field"],
+  related: ["input", "field", "search-field"],
 };
 
 export default docs;

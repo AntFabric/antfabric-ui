@@ -179,7 +179,7 @@ import { readIconNames, readIconRegistry } from "./icons-ast";
 import { platformOnly, type PlatformOnly, type StringTemplate } from "../../../packages/core/src/strings";
 import { PART_MARKS, canonical, normalise, unknownVars, type DrawnIn } from "./snapshot-hash";
 import { engineFor, kitEntry } from "./css-cascade";
-import { LookRecorder, compareLooks, lookEntries, readLookFile, writeLookFile } from "./look";
+import { LookRecorder, compareLooks, lookEntries, lookScope, readLookFile, writeLookFile } from "./look";
 import { checkVariantSpec, classNameProbe, classRuleErrors } from "./class-checks";
 import { kitPhoneEngineEntry, prepareUniwind } from "./uniwind/runner";
 import { applyUniwindOS } from "../src/preview/uniwind";
@@ -2158,7 +2158,6 @@ const PASS_THROUGH_TARGET: Record<string, { select?: string; kit?: "react" | "re
   // to its first invalid field and an `aria-describedby` must reach (AUTHORING.md "Pass-through").
   ...(
     [
-      ["text-field", "input"],
       ["text-area", "textarea"],
       ["search-field", 'input, [data-af-part="launcher"]'],
       ["chip", 'button, [role="button"], [role="togglebutton"]'],
@@ -2522,9 +2521,9 @@ function checkStrings() {
   said("parts", formatParts("{current}/{max}", { current: 3, max: 80 }), ["3", "/", "80"]);
   said("parts escaped", formatParts("a {{b}} {c} d", { c: "x" }), ["a {b} ", "x", " d"]);
   said("parts join to the string", formatParts("{n} of {m}", { n: 1, m: 2 }).join(""), formatString("{n} of {m}", { n: 1, m: 2 }));
-  const over = mergeStrings({ "text-field": { required: "A", copied: "B" } }, { "text-field": { required: "C" } });
-  said("nested providers merge key by key", over, { "text-field": { required: "C", copied: "B" } });
-  said("instance over tree over default", [stringsFor("text-field", over, { required: "I" })("required"), stringsFor("text-field", over, undefined)("required"), stringsFor("text-field", over, undefined)("copied"), stringsFor("text-field", undefined, undefined)("copied")], ["I", "C", "B", "Copied"]);
+  const over = mergeStrings({ "field": { required: "A", limitReached: "B" } }, { "field": { required: "C" } });
+  said("nested providers merge key by key", over, { "field": { required: "C", limitReached: "B" } });
+  said("instance over tree over default", [stringsFor("field", over, { required: "I" })("required"), stringsFor("field", over, undefined)("required"), stringsFor("field", over, undefined)("limitReached"), stringsFor("field", undefined, undefined)("limitReached")], ["I", "C", "B", "Character limit reached"]);
   said("content key ignores order", stringsKey({ b: 1, a: { d: 1, c: 2 } }), stringsKey({ a: { c: 2, d: 1 }, b: 1 }));
   const dictionary = defaultStrings as unknown as Record<string, Record<string, StringTemplate>>;
   for (const id of Object.keys(dictionary)) if (id !== "common" && !registry[id]) err(`strings ${id}`, "is in defaultStrings but no component has this docs id: strings are keyed by docs id");
@@ -2999,6 +2998,8 @@ const slotsSeen = new Map<string, Set<string>>();
 /** `<id>/<platform>~look` (look.ts): what this run's data-slot components look like, and the 1.2 looks `--capture-look` takes. */
 const looks = new LookRecorder();
 const captured = new LookRecorder();
+/** The 1.2 baselines as they stand at the start of the run: which ids' looks count the 1.2 parts still drawn inside them (`withParts`). */
+const lookFile = readLookFile();
 
 
 // A refactor that was meant to change no pixels but changed one is invisible to the render check, which only looks for warnings.
@@ -3027,11 +3028,14 @@ function record(key: string, html: string | null, platform: Platform, scheme: "l
         const slots = slotsSeen.get(key) ?? new Set<string>();
         slotsSeen.set(key, slots);
         for (const m of html.matchAll(/ data-slot="([^"]+)"/g)) if (ownSlot(m[1]!)) slots.add(m[1]!);
-        looks.add(`${key}~look`, lookEntries(cascaded, "slot", id, platform, drawnIn).filter(([part]) => ownSlot(part)));
+        const scope = lookScope(lookFile, id);
+        looks.add(`${key}~look`, lookEntries(cascaded, "slot", id, platform, drawnIn, scope).filter(([part]) => scope || ownSlot(part)));
       } else if (captureLook && only.includes(id)) {
         // 1.2's marks: only the component's own recipe parts (a part of a component it draws inside, a dialog's `panel`, is that one's).
-        const own = new Set((recipes as Record<string, Recipe>)[id]?.parts ?? []);
-        captured.add(`${key}~look`, lookEntries(cascaded, "part", id, platform, drawnIn).filter(([part]) => !own.size || own.has(part)));
+        // `AF_LOOK_ALSO=<id,…>` adds those components' parts: a 2.0 component that took over a 1.2 one's drawings (a Field draws what a FormField
+        // and a TextField drew, TextField's own parts inside the FormField's examples included) is held to the look of all of them.
+        const own = new Set([id, ...(process.env.AF_LOOK_ALSO?.split(",") ?? [])].flatMap((i) => (recipes as Record<string, Recipe>)[i]?.parts ?? []));
+        captured.add(`${key}~look`, lookEntries(cascaded, "part", [id, ...(process.env.AF_LOOK_ALSO?.split(",") ?? [])].join("|"), platform, drawnIn).filter(([part]) => !own.size || own.has(part)));
       }
     }
   }
@@ -3276,7 +3280,7 @@ function checkNesting() {
   const Probe = () => (seen.push(ReactKit.usePlatform()), null);
   const chart: ReturnType<typeof ReactData.useChartTokens>[] = [];
   const ChartProbe = () => (chart.push(ReactData.useChartTokens()), null);
-  const inner = (children: ReactNode) => createElement(ReactKit.AntFabricProvider, { strings: { "text-field": { required: "Obligatoire" } }, children });
+  const inner = (children: ReactNode) => createElement(ReactKit.AntFabricProvider, { strings: { "field": { required: "Obligatoire" } }, children });
   renderToString(
     createElement(ReactKit.AntFabricRoot, { platform: "desktop", os: "windows", scheme: "dark", theme: antfabric, children: inner([createElement(Probe, { key: "p" }), createElement(ChartProbe, { key: "c" })]) }),
   );
@@ -3313,7 +3317,7 @@ function checkNesting() {
       scheme: "dark",
       os: "android",
       theme: antfabric,
-      children: createElement(NativeKit.ThemeProvider, { strings: { "text-field": { required: "Obligatoire" } }, children: createElement(NativeProbe) }),
+      children: createElement(NativeKit.ThemeProvider, { strings: { "field": { required: "Obligatoire" } }, children: createElement(NativeProbe) }),
     }),
   );
   const phone = native[0];
@@ -4226,12 +4230,12 @@ async function checkSemantic() {
     if (block && (out.split(`.${cls.replace(/[:]/g, "\\:")} {`).length - 1) > 1) err(at, `${cls} is also a utility Tailwind has of its own, which wins: rename it`);
   }
   for (const cls of absent) if (blockOf(cls)) err(at, `${cls} compiles: Tailwind's defaults are not all reset`);
-  const attr: Record<string, string> = { desktop: 'data-af-platform="desktop"', mobile: 'data-af-platform="mobile"', dark: 'data-af-theme="dark"', hover: 'data-af-force~="hover"', active: 'data-af-force~="active"', "focus-visible": 'data-af-force~="focus-visible"', disabled: 'data-af-force~="disabled"' };
+  const attr: Record<string, string> = { desktop: 'data-af-platform="desktop"', mobile: 'data-af-platform="mobile"', dark: 'data-af-theme="dark"', hover: 'data-af-force~="hover"', active: 'data-af-force~="active"', "focus-visible": 'data-af-force~="focus-visible"', disabled: 'data-af-force~="disabled"', "focus-within": 'data-af-force~="focus-visible"' };
   for (const v of Object.keys(Dtcg.VARIANTS)) {
     const block = blockOf(`${v}:bg-primary`);
     const needs = attr[v] ?? `data-af-os="${v}"`;
     if (!block || !block.includes(needs)) err(at, `the ${v}: variant does not match ${needs}`);
-    if (block && ["hover", "active", "focus-visible", "disabled"].includes(v) && !block.includes(`:${v}`)) err(at, `the ${v}: variant no longer matches the real :${v}`);
+    if (block && ["hover", "active", "focus-visible", "disabled", "focus-within"].includes(v) && !block.includes(`:${v}`)) err(at, `the ${v}: variant no longer matches the real :${v}`);
   }
 
   // cn() in both kits.

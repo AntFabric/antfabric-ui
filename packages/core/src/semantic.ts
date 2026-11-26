@@ -207,6 +207,10 @@ export const semantic = {
     "action-sm": "size.control.actionSm",
     "action-md": "size.control.actionMd",
     "action-lg": "size.control.actionLg",
+    // A field's small furniture: the side padding of its tag, and the pull-outs that let a prefix and a trailing control sit on the field's inner edge
+    "field-tag": "textField.tagPaddingX",
+    "field-prefix": "textField.prefixOffsetX",
+    "field-trailing": "textField.trailingOffsetX",
     // A field's medium height, which the themes set apart (AntFabric's is control-lg, neutral's control-md)
     "field-md": "size.control.fieldMd",
     "icon-sm": "size.icon.sm",

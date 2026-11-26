@@ -13,7 +13,7 @@ import { fontScale } from "../../lib/type";
 import { cn, nativeClasses, splitType } from "../../lib/utils";
 import * as SelectPrimitive from "../../primitives/select";
 import { IconButton } from "../actions/icon-button";
-import { useFormField } from "./form-field";
+import { useFormField } from "./field";
 import { SearchField } from "./search-field";
 
 export type SelectSize = "sm" | "md" | "lg";

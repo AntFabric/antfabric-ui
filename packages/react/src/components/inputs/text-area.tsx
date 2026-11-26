@@ -7,7 +7,7 @@ import { useInteraction } from "../../lib/interaction";
 import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
 import { splitRootProps, type RootProps } from "../../lib/root-props";
 import { box, css, enter, input, row, rtl, text, visuallyHidden } from "../../lib/style";
-import { joinIds, useFormField } from "./form-field";
+import { joinIds, useFormField } from "./field";
 
 export type TextAreaResize = "vertical" | "none";
 
@@ -91,7 +91,7 @@ export function TextArea({
   const own = useId();
   const form = useFormField();
   const pass = splitRootProps(rest);
-  // A FormField's label points at its own id; outside one, a passed `id` replaces the kit's, so the label and the helper still line up.
+  // A Field's label points at its own id; outside one, a passed `id` replaces the kit's, so the label and the helper still line up.
   const id = form?.id ?? (pass.control.id as string | undefined) ?? own;
   const dir = useDirection();
   const ui = useInteraction({ disabled });

@@ -86,7 +86,7 @@ export const naming = {
     roleStates: { hover: "Under the pointer.", active: "Held down, or the current one." },
     foreground: "The text and icon colour that reads on the role: `primary-foreground` on `primary`.",
     sizeRoles: { control: "A control's height.", action: "An action's height (a button's) at a size name, which a theme may set apart from control's.", field: "A field's height (a select's trigger) at a size name, which a theme may set apart from control's.", icon: "An icon's side.", avatar: "An avatar's side.", row: "A list row's height.", target: "The least a target is.", dot: "A status dot.", gutter: "The space between panes and around a page.", "top-bar": "The window's top bar.", breadcrumbs: "The breadcrumb bar.", "tab-bar": "The phone's tab bar.", "status-bar": "The phone's status bar.", "home-indicator": "The phone's home indicator inset." },
-    sizeSteps: ["xxs", "xs", "sm", "md", "lg", "xl", "input", "icon", "default", "min", "pane", "page"],
+    sizeSteps: ["xxs", "xs", "sm", "md", "lg", "xl", "input", "icon", "default", "min", "pane", "page", "tag", "prefix", "trailing"],
     widthRoles: { sidebar: "The navigation column.", rail: "The icon rail.", pane: "A pane beside the content.", content: "A reading column.", dialog: "A dialog.", search: "The search slot in the top bar." },
     widthQualifiers: ["list", "aside", "reading", "prose", "sm", "md", "auth", "min", "max"],
   },
