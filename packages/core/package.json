@@ -30,6 +30,8 @@
     "./chart": "./src/chart/index.ts",
     "./antfabric": "./src/antfabric.ts",
     "./tokens.json": "./tokens.json",
+    "./theme.css": "./theme.css",
+    "./semantic.json": "./semantic.json",
     "./fonts.css": "./fonts/fonts.css",
     "./fonts/*": "./fonts/*",
     "./renames.json": "./renames.json",
@@ -42,6 +44,8 @@
   "files": [
     "dist",
     "tokens.json",
+    "theme.css",
+    "semantic.json",
     "fonts/fonts.css",
     "fonts/Figtree-*",
     "fonts/Geist-*",
@@ -79,6 +83,8 @@
         "default": "./dist/antfabric.js"
       },
       "./tokens.json": "./tokens.json",
+      "./theme.css": "./theme.css",
+      "./semantic.json": "./semantic.json",
       "./fonts.css": "./fonts/fonts.css",
       "./fonts/*": "./fonts/*",
       "./renames.json": "./renames.json",

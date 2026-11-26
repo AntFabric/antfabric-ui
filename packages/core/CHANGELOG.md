@@ -4,6 +4,15 @@
 
 In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-primitives (phone), standard component, prop and token names, Tailwind v4 styling. See `MIGRATION-2.0.md` when it lands.
 
+### Added (P1, token layer)
+
+- **The 2.0 vocabulary, beside the 1.2 tokens.** `semantic` (from `semantic.ts`) maps 231 standard names (`--primary`, `--muted-foreground`, `--ring`, `--control-md`, `--width-sidebar`, `--text-body`, `--radius-card`, `--shadow-menu`, `--z-modal` and the rest) to the 1.2 token each one is, so their values are the 1.2 values in every theme, scheme, profile and OS. `semanticEntries()`, `semanticCss()`, `SEMANTIC_SCOPE`, and `semanticVars(profile, scheme, { os, theme })` (plain values for the phone's Uniwind). `reports/2.0/semantic-tokens.md` lists them.
+- **`@antfabric/ui-core/theme.css`**: those variables plus Tailwind v4's `@theme inline` (default scales reset), `@utility` roles, and the variants `desktop:` `mobile:` `mac:` `windows:` `linux:` `ios:` `android:` `dark:`, with `hover:` `active:` `focus-visible:` also matching `[data-af-force~=…]`. Not in the root's injected sheet yet.
+- **`@antfabric/ui-core/semantic.json`**: the vocabulary as W3C Design Tokens, each a reference into `tokens.json`, with `cssVar`, `utility` and `source`.
+- **`twMergeConfig`** (tailwind-merge's extension for the vocabulary) and **`defineVariants`** (slots, variants, compound variants, defaults; no dependency) with the types `VariantSpec`, `Variants`, `VariantProps`, `VariantSelection`, `CompoundVariant`.
+- **Five layout widths** (proposals): `size.layout.paneList` (400), `paneAside` (360), `contentReading` (680), `prose` (640), `dialogAuth` (480).
+- `naming.vocabulary` and `semanticNameProblems` (the 2.0 grammar). From `./dtcg`: `themeCssText`, `semanticJsonText`, `twMergeConfigText`, `twMergeConfigData`, `VARIANTS`.
+
 ## 1.2.0
 
 ### Added

@@ -2,15 +2,18 @@
  * `pnpm tokens:build`: writes the files agents and tools read, from the source of truth:
  *
  *   packages/core/tokens.json        the design tokens in the W3C Design Tokens format (`packages/core/src/dtcg.ts`)
+ *   packages/core/theme.css          the 2.0 vocabulary for Tailwind v4: variables, `@theme inline`, utilities, variants (`semantic-build.ts`)
+ *   packages/core/semantic.json      the 2.0 vocabulary as W3C Design Tokens, each a reference to its 1.2 token
+ *   packages/core/src/tw-merge-config.ts  tailwind-merge's extension for the same names
  *   packages/docs/components.json    every component's props, parts, recipe, a11y and examples (`scripts/agent-surface.ts`)
  *   llms.txt                         the entry point for an agent: what the library is, where the data is, the rules
  *
- * All three are committed; `pnpm check` fails when one differs from what this would write.
+ * All of them are committed; `pnpm check` fails when one differs from what this would write.
  */
 
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { tokensJson } from "@antfabric/ui-core/dtcg";
+import { semanticJsonText, themeCssText, tokensJson, twMergeConfigText } from "@antfabric/ui-core/dtcg";
 import { glossaryMd, namingJson } from "@antfabric/ui-core";
 import { componentsJson, llmsTxt } from "./agent-surface";
 import { DEPRECATED_GEN, deprecatedGen } from "./deprecated-gen";
@@ -21,6 +24,9 @@ const kb = (s: string) => `${(s.length / 1024).toFixed(0)} KB`;
 for (const [path, text] of [
   [DEPRECATED_GEN, deprecatedGen()],
   ["packages/core/tokens.json", tokensJson()],
+  ["packages/core/theme.css", themeCssText()],
+  ["packages/core/semantic.json", semanticJsonText()],
+  ["packages/core/src/tw-merge-config.ts", twMergeConfigText()],
   ["packages/core/naming.json", namingJson()],
   ["GLOSSARY.md", glossaryMd()],
   ["packages/docs/components.json", componentsJson()],

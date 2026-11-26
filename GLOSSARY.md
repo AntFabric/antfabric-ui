@@ -174,6 +174,89 @@ Sizes: `xxs`, `xs`, `sm`, `md`, `lg`, `xl`, `2xs`, `3xs`, `2xl`, `3xl`, `4xl`, `
 | `target` | The area a pointer or a finger can hit, which may be larger than what is drawn. |
 | `gutter` | The space between panes and around a page. |
 
+## The 2.0 vocabulary
+
+The standard names, unprefixed, in kebab case (`packages/core/src/semantic.ts`, served as `theme.css` and `semantic.json`); each is an alias of the 1.2 token above it. A colour is `role[-qualifier…][-soft|-text|-tint|-border][-hover|-active][-foreground]`; a size `role[-step…]`; a width `role[-qualifier]`.
+
+| Colour role | What it paints |
+|---|---|
+| `background` | The page. |
+| `foreground` | Body text and icons. |
+| `placeholder` | A field's placeholder. |
+| `link` | A link. |
+| `card` | A card. |
+| `popover` | A menu, a popover. |
+| `raised` | A surface lifted over the page. |
+| `chrome` | The window's own bars. |
+| `recessed` | A surface set into the page. |
+| `app` | Behind everything in the window. |
+| `primary` | The brand. |
+| `unread` | An unread row's wash. |
+| `secondary` | A secondary control. |
+| `muted` | A quiet fill. |
+| `accent` | The hover wash (the standard's accent). |
+| `highlight` | AntFabric's lavender (1.2's accent). |
+| `destructive` | A destructive action. |
+| `success` | Success. |
+| `warning` | A warning. |
+| `info` | Information. |
+| `border` | An edge. |
+| `input` | A field's edge. |
+| `ring` | The focus ring. |
+| `overlay` | A translucent bar over content. |
+| `scrim` | The dim layer behind a modal. |
+| `inverse` | The inverted surface (a dark toast on a light page). |
+| `track` | A track under a fill. |
+| `skeleton` | A loading placeholder. |
+| `glass` | Liquid Glass. |
+| `sidebar` | The sidebar set, as the standard names it. |
+| `chart` | A chart series. |
+| `data` | A data component's palette. |
+| `tag` | A tag's tone. |
+| `presence` | A presence dot. |
+| `identity` | A person's or an agent's colour. |
+
+| Form or state | Meaning |
+|---|---|
+| `soft` | A pale wash of the role. |
+| `text` | The role as text on the page, where it differs from the fill. |
+| `tint` | A tint of the role for a large area. |
+| `border` | The role's edge. |
+| `strong` | The role at its strongest. |
+| `hover` | Under the pointer. |
+| `active` | Held down, or the current one. |
+| `foreground` | The text and icon colour that reads on the role: `primary-foreground` on `primary`. |
+
+Qualifiers: `strong`, `subtle`, `faint`, `muted`, `emphasis`, `selected`, `primary`, `accent`, `ring`, `clear`, `tinted`, `solid`, `sheen`, `neutral`, `brand`, `success`, `warning`, `danger`, `info`, `positive`, `negative`, `away`, `offline`, `dnd`, `ink`, `indigo`, `green`, `ochre`, `red`, `agent`, `1`, `2`, `3`, `4`, `5`, `6`, `7`, `8`.
+
+| Size role | What it sizes |
+|---|---|
+| `control` | A control's height. |
+| `icon` | An icon's side. |
+| `avatar` | An avatar's side. |
+| `row` | A list row's height. |
+| `target` | The least a target is. |
+| `dot` | A status dot. |
+| `gutter` | The space between panes and around a page. |
+| `top-bar` | The window's top bar. |
+| `breadcrumbs` | The breadcrumb bar. |
+| `tab-bar` | The phone's tab bar. |
+| `status-bar` | The phone's status bar. |
+| `home-indicator` | The phone's home indicator inset. |
+
+Size steps: `xxs`, `xs`, `sm`, `md`, `lg`, `xl`, `input`, `icon`, `default`, `min`, `pane`, `page`.
+
+| Width role | What it is |
+|---|---|
+| `sidebar` | The navigation column. |
+| `rail` | The icon rail. |
+| `pane` | A pane beside the content. |
+| `content` | A reading column. |
+| `dialog` | A dialog. |
+| `search` | The search slot in the top bar. |
+
+Width qualifiers: `list`, `aside`, `reading`, `prose`, `sm`, `md`, `auth`, `min`, `max`.
+
 ## Component families
 
 A component token's group is the camelCase of its component's docs id. These groups are shared by several components:
