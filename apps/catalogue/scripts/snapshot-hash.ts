@@ -222,8 +222,20 @@ function declaration(raw: string): [string, string][] {
   if (i < 0) return [];
   const prop = raw.slice(0, i).trim().toLowerCase();
   const value = raw.slice(i + 1).replace(/\s*!important\s*$/i, "").trim();
-  return expand(prop, value).map(([k, v]) => [k, LENGTH_PROP.test(k) && v === "0" ? "0px" : v]);
+  return expand(prop, value).map(([k, v]) => [k, LENGTH_PROP.test(k) && v === "0" ? "0px" : k === "box-shadow" ? shadowAsWritten(v) : k === "transform" ? transformAsWritten(v) : v]);
 }
+
+/**
+ * The same pixels written two ways by the phone's two styling paths, folded to 1.2's spelling (no frozen render held either form, so no key
+ * moves). Uniwind writes a shadow with a unit on every length (`0px 0px 0px 1px`) and keeps Tailwind's empty layers (`0px 0px #00000000`),
+ * and a scale as its two axes (`scaleX(0.97) scaleY(0.97)`); 1.2's inline styles wrote `0 0 0 1px` and `scale(0.97)`.
+ */
+function shadowAsWritten(v: string): string {
+  const layers = v.split(/,(?![^(]*\))/).map((l) => l.trim());
+  const drawn = layers.filter((l) => !/^0px 0px #00000000$/.test(l));
+  return (drawn.length ? drawn : layers).map((l) => l.replace(/(^|\s)0px(?=\s|$)/g, "$10")).join(", ");
+}
+const transformAsWritten = (v: string) => v.replace(/scaleX\(([^)]+)\) scaleY\(\1\)/g, "scale($1)");
 
 /**
  * The same markup with every element's styling as a browser computes it: its React Native Web classes (in sheet order) then

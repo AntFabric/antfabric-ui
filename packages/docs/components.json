@@ -5248,7 +5248,7 @@
             "base": { "size": "$font.size.caption", "weight": "$font.weight.medium", "opacity": "$opacity.secondary" }
           }
         },
-        "reads": ["$size.target.min"],
+        "reads": ["$size.target.min", "$size.control.actionSm", "$size.control.actionMd", "$size.control.actionLg"],
         "tokens": [
           "border.width.hairline",
           "button.iconSizeLg",
@@ -5283,6 +5283,9 @@
           "opacity.disabled",
           "opacity.secondary",
           "radius.pill",
+          "size.control.actionLg",
+          "size.control.actionMd",
+          "size.control.actionSm",
           "size.control.md",
           "size.control.xl",
           "size.control.xs",

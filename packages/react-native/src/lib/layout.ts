@@ -1,7 +1,7 @@
 import type { ViewStyle } from "react-native";
 
 /**
- * Stretches a control to its container: what 1.2's `full` did, and what `className="self-stretch w-full"` does on the web. The phone kit has no
- * Uniwind yet, so a phone part that must fill its row takes this as its `style`.
+ * Stretches a control to its container: what 1.2's `full` did, and what `className="self-stretch w-full"` does on both kits. The kit's own
+ * phone components that stretch a Button pass it as `style` (their 1.2 look is held by the snapshot); an app writes the classes.
  */
 export const stretch: ViewStyle = { alignSelf: "stretch", width: "100%" };

@@ -1,7 +1,11 @@
+// Uniwind's `className` on React Native's components, for every program that reads the kit (an app with Uniwind has it already).
+/// <reference types="uniwind/types" />
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { Platform, StyleSheet } from "react-native";
+import { ScopedTheme, ScopedVariables } from "uniwind";
 import { PortalHost } from "./primitives/portal";
-import { hasGlass, resolveTokens, StringsProvider, themes, type Direction, type NativeTokens, type Scheme, type StringsOverrides, type Theme } from "@antfabric/ui-core";
+import { fontVars } from "./lib/type";
+import { hasGlass, resolveTokens, semanticEntries, semanticVars, StringsProvider, themes, type Direction, type NativeTokens, type Scheme, type StringsOverrides, type Theme } from "@antfabric/ui-core";
 
 const WEB = Platform.OS === "web";
 
@@ -31,6 +35,25 @@ const ThemeContext = createContext<ThemeInfo>({
   theme: themes.neutral,
   t: tokensFor("light", deviceOS, themes.neutral),
 });
+
+/** The 2.0 weight roles (`font-semibold`, `font-action`), whose files `native.css` draws. */
+const WEIGHT_ROLES = semanticEntries().filter((e) => e.kind === "fontWeight");
+const variablesCache = new WeakMap<NativeTokens, Record<string, string | number>>();
+
+/**
+ * What the kit's class-styled parts read through Uniwind for one theme's tokens: the 2.0 names as plain values (`semanticVars`: `--primary`,
+ * `--control-md`, `--af-radius-action`) and the font files (`fontVars`). Built once per token object, so every provider of one theme shares it.
+ */
+function uniwindVariables(scheme: Scheme, os: "ios" | "android", theme: Theme, t: NativeTokens): Record<string, string | number> {
+  let vars = variablesCache.get(t);
+  if (!vars) {
+    // An entry `fontVars` leaves undefined is one a device must not set (a weight a font file already carries): Uniwind reads it as unset.
+    // Tailwind's `border` restates the style (`--tw-border-style`, solid), which is a view's own: unset here, a class that names one (`border-dashed`) still sets it.
+    vars = { ...semanticVars("mobile", scheme, { os, theme, web: WEB }), ...fontVars(t, WEIGHT_ROLES), "--tw-border-style": undefined } as unknown as Record<string, string | number>;
+    variablesCache.set(t, vars);
+  }
+  return vars;
+}
 
 export function useTheme(): ThemeInfo {
   return useContext(ThemeContext);
@@ -84,18 +107,24 @@ export function ThemeProvider({ scheme: givenScheme, os: givenOs, osVersion, the
   // The theme is keyed by its id: one built inline on every render does not re-theme the tree.
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `theme.id` is `theme`'s content
   const value = useMemo<ThemeInfo>(() => ({ scheme, os, osVersion: version, glass: hasGlass(os, version), theme, t: tokensFor(scheme, os, theme) }), [scheme, os, version, theme.id]);
+  // The 2.0 parts are styled with Uniwind classes over the 2.0 names: this subtree gets them for its scheme, OS and theme (`ScopedVariables`),
+  // and `dark:` follows the scheme (`ScopedTheme`). Neither draws an element on a phone.
   return (
     <ThemeContext.Provider value={value}>
-      <StringsProvider strings={strings} locale={locale} dir={dir}>
-        {portalHost ? (
-          <>
-            {children}
-            <PortalHost />
-          </>
-        ) : (
-          children
-        )}
-      </StringsProvider>
+      <ScopedTheme theme={scheme}>
+        <ScopedVariables variables={uniwindVariables(scheme, os, theme, value.t)}>
+          <StringsProvider strings={strings} locale={locale} dir={dir}>
+            {portalHost ? (
+              <>
+                {children}
+                <PortalHost />
+              </>
+            ) : (
+              children
+            )}
+          </StringsProvider>
+        </ScopedVariables>
+      </ScopedTheme>
     </ThemeContext.Provider>
   );
 }

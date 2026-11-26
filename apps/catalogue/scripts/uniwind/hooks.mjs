@@ -5,13 +5,13 @@
  * - `uniwind`, `uniwind/components`, `uniwind/components/X` → the package's `react-native` condition (its TypeScript source);
  * - inside Uniwind's source, a relative import prefers `X.native.tsx` / `X.native.ts` (Metro's platform extension);
  * - `react-native` imported by Uniwind itself → react-native-web (the catalogue's alias, the next hook);
- * - `react-native` imported by a class-styled phone file (`ROUTED`) → Uniwind's component wrappers (`react-native-uniwind.mjs`), so
- *   `<Pressable className>` works. Today only the phone fixtures; a converted kit file joins the list (on a phone that routing is Uniwind's
- *   Metro resolver, which a consumer adds anyway);
+ * - `react-native` imported by the phone kit or the phone fixture (`ROUTED`) → Uniwind's component wrappers (`react-native-uniwind.mjs`), so
+ *   `<Pressable className>` works. The whole kit, as on a phone, where Uniwind's Metro resolver routes every `react-native` import outside
+ *   react-native itself (a wrapper given no `className` draws what React Native's own does, so a 1.2 component renders as before);
  * - `metro-transform-worker` (needed by Uniwind's Metro transformer, which `runner.ts` calls to compile the CSS) → a stub that hands the
  *   generated module back as it is.
  *
- * Nothing a 1.2 component imports is touched, so no 1.2 render changes.
+ * The catalogue's own files and everything else resolve as before.
  */
 import { existsSync, realpathSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -30,7 +30,7 @@ const SRC = UNIWIND && join(UNIWIND, "src");
 const SHIM = fileURLToPath(new URL("./react-native-uniwind.mjs", import.meta.url));
 const STUB = pathToFileURL(fileURLToPath(new URL("./metro-worker-stub.cjs", import.meta.url))).href;
 /** Folders whose `react-native` is Uniwind's wrappers: the class-styled phone files. */
-export const ROUTED = [realpathSync(fileURLToPath(new URL("../fixtures/phone/", import.meta.url)))];
+export const ROUTED = [realpathSync(fileURLToPath(new URL("../fixtures/phone/", import.meta.url))), realpathSync(fileURLToPath(new URL("../../../../packages/react-native/src/", import.meta.url)))];
 const EXTS = [".native.tsx", ".native.ts", ".tsx", ".ts", ".js"];
 
 const file = (base) => {

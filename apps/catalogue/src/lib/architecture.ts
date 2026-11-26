@@ -515,8 +515,7 @@ interface DifferenceSpec {
 
 const BUTTON_REACT = "packages/react/src/components/actions/button.tsx";
 const BUTTON_NATIVE = "packages/react-native/src/components/actions/button.tsx";
-/** What the two kits share: the Button's styling decisions. The web reads the 2.0 spec (classes); the phone still reads the recipe, from the same tokens. */
-const BUTTON_RECIPE = "packages/core/src/recipes/actions/button.ts";
+/** What the two kits share: the Button's styling decisions, one spec (classes) both read: the web with Tailwind, the phone with Uniwind. */
 const BUTTON_SPEC = "packages/core/src/variants/actions/button.ts";
 
 /** Written by hand, each end tied to its line; the values in the sentences are read from the tokens. */
@@ -524,17 +523,17 @@ const BUTTON_DIFFERENCES: DifferenceSpec[] = [
   {
     what: "Ink, pressed",
     react: { at: { file: BUTTON_SPEC, at: /Ink turns to the brand on hover and one step deeper/ }, says: () => "Pressed fill is primary-active (brand.active), one step deeper than the coral it turned on hover." },
-    native: { at: { file: BUTTON_RECIPE, at: /Ink turns coral on hover and one step deeper/ }, says: () => "The same: brand.active, from the one recipe line (the phone's own entry was removed under item 43)." },
+    native: { at: { file: BUTTON_SPEC, at: /ink: \{ button: / }, says: () => "The same spec line, through Uniwind: active:bg-primary-active, with the label and icon ink following the press (data-af-force)." },
   },
   {
     what: "Label size",
     react: { at: { file: BUTTON_SPEC, at: /md: \{ button: "h-action-md/ }, says: () => `sm and md are text-size-caption, lg text-size-body-sm: the values of t.button.labelFontSizeMd (${acrossProfiles("button.labelFontSizeMd")}) and labelFontSizeLg (${acrossProfiles("button.labelFontSizeLg")}) on the web and the desktop.` },
-    native: { at: { file: BUTTON_RECIPE, at: /md: \{ height/ }, says: () => `The same recipe line, read through the phone's profile: three tokens that are all the phone's body size (${acrossProfiles("button.labelFontSizeMd")}).` },
+    native: { at: { file: BUTTON_SPEC, at: /md: \{ button: "h-action-md/ }, says: () => `The same spec line: mobile:text-size-body at every size, the phone's body size (${acrossProfiles("button.labelFontSizeMd")}).` },
   },
   {
     what: "Icon size",
     react: { at: { file: BUTTON_SPEC, at: /sm: \{ button: "h-action-sm/ }, says: () => `sm is size-icon-sm, md and lg size-icon-md: the values of t.button.iconSizeSm (${acrossProfiles("button.iconSizeSm")}) and iconSizeMd (${acrossProfiles("button.iconSizeMd")}) on the web and the desktop.` },
-    native: { at: { file: BUTTON_NATIVE, at: /icon: \{ slot: "button-icon", size: iconSize/ }, says: () => `The recipe's three tokens, handed to each <Icon> child as its size (${acrossProfiles("button.iconSizeMd")}).` },
+    native: { at: { file: BUTTON_NATIVE, at: /icon: \{ slot: "button-icon", className: iconClass/ }, says: () => `mobile:size-icon-default at every size, read by each <Icon> child from the slot's classes (${acrossProfiles("button.iconSizeMd")}).` },
   },
   {
     what: "Hover",
@@ -544,7 +543,7 @@ const BUTTON_DIFFERENCES: DifferenceSpec[] = [
   {
     what: "Press feedback",
     react: { at: { file: BUTTON_SPEC, at: /active:bg-primary-active"/ }, says: () => "Changes the background only." },
-    native: { at: { file: BUTTON_NATIVE, at: /scale: 0\.97/ }, says: () => "Changes the background and scales the button to the literal 0.97." },
+    native: { at: { file: BUTTON_SPEC, at: /mobile:active:scale-97/ }, says: () => "Changes the background and scales the button to 97% (mobile:active:scale-97)." },
   },
   {
     what: "Shortcut hint",

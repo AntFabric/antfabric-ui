@@ -55,6 +55,26 @@ function throughDomStyle(decls: string[]): string[] {
   return el.style.cssText.split(";").map((d) => d.trim()).filter(Boolean);
 }
 const kitEngine = await engineFor(kitEntry());
+/**
+ * A class-styled phone part (one that draws `data-slot`, and what is inside it) gets every colour from Uniwind as an inline style, which happy-dom
+ * spells `rgba(254, 70, 50, 1.00)`. The 1.2 parts they replaced drew a view's look from StyleSheet classes, which reached the hash from React
+ * Native Web's sheet as `rgba(254,70,50,1.00)`, and a text's type inline (spelt with spaces, as now). So a view's colours are written as 1.2
+ * wrote them; a text's, and every 1.2 element (no `data-slot` on it or above it), are left as they are.
+ */
+function uniwindColours(html: string): string {
+  if (!html.includes("data-slot=")) return html;
+  const box = document.createElement("div");
+  box.innerHTML = html;
+  for (const el of box.querySelectorAll("[data-slot][style], [data-slot] [style]")) {
+    if (/\bcss-text-/.test(el.getAttribute("class") ?? "")) continue;
+    const style = el.getAttribute("style")!;
+    const compact = style.replace(/rgba\((\d+), (\d+), (\d+), ([\d.]+)\)/g, "rgba($1,$2,$3,$4)");
+    if (compact !== style) el.setAttribute("style", compact);
+  }
+  return box.innerHTML;
+}
+// The phone kit's Uniwind stylesheets, handed to `Stage` before anything draws the phone (scripts/uniwind/runner.ts).
+await (await import("./uniwind/runner")).prepareUniwind();
 // What Tab reaches, as the kit's focus trap reads it: the modal check below holds the trap to its own rule.
 const { focusables } = await import("../../../packages/react/src/lib/focus");
 const { createHash } = await import("node:crypto");
@@ -229,6 +249,7 @@ for (const doc of components) {
         const key = `${doc.id}/${p}@mounted${suffix}`;
         const entry = mountedHashes.get(key) ?? { hash: createHash("sha256"), renders: 0 };
         mountedHashes.set(key, entry);
+        if (p === "mobile") html = uniwindColours(html);
         const hashedNow = normalise(roundCoords(foldUseIds(kitEngine.apply(html, { reducedMotion: true, theme, spell12: true, roundTrip: throughDomStyle }))), p, "light", { os: os.os, theme });
         if (process.env.AF_DUMP && key === process.env.AF_DUMP) appendFileSync(process.env.AF_DUMP_FILE!, `${hashedNow}\n`);
         entry.hash.update(`${hashedNow}\n\u0000\n`);

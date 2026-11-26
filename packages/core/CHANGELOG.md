@@ -13,6 +13,12 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 - **Five layout widths** (proposals): `size.layout.paneList` (400), `paneAside` (360), `contentReading` (680), `prose` (640), `dialogAuth` (480).
 - `naming.vocabulary` and `semanticNameProblems` (the 2.0 grammar). From `./dtcg`: `themeCssText`, `semanticJsonText`, `twMergeConfigText`, `twMergeConfigData`, `VARIANTS`.
 
+### Added (pilot: the phone pattern)
+
+- **`@antfabric/ui-core/native.css`** (generated with `theme.css`): the variants again for Uniwind on the phone (`mobile:` always, `desktop:` never, `ios:` / `android:` / `dark:` / `active:` / `focus-visible:` / `disabled:` from Uniwind's runtime or `data-af-force`), weights drawn as font files (`--font-file-<weight>`), and shadows as one declaration. From `./dtcg`: `nativeCssText`, `NATIVE_VARIANTS`.
+- `semanticVars` also gives the 1.2 variables `@theme inline` registers directly (`--af-font-size-body`, `--af-radius-card`, `--af-font-weight-action`), which Uniwind resolves `text-body` and `rounded-card` through.
+- The Button, Separator and Label specs say what the phone must draw under `mobile:` (a press scale and a height floor on the Button, a vertical separator's column, a label's row and disabled ink). Nothing on the web changes.
+
 ## 1.2.0
 
 ### Added

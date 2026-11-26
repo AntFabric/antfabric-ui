@@ -14,8 +14,8 @@ import * as RS from "@antfabric/ui-react/shell";
 import * as NS from "@antfabric/ui-react-native/shell";
 import * as RC from "@antfabric/ui-react/chat";
 import * as NC from "@antfabric/ui-react-native/chat";
-import { cssVarName, pascal, semanticVars, useControllable, type InteractionState, type NativeTokens, type OS, type Platform, type Scheme, type Theme } from "@antfabric/ui-core";
-import { ScopedVariables } from "uniwind";
+import { cssVarName, pascal, useControllable, type InteractionState, type NativeTokens, type OS, type Platform, type Scheme, type Theme } from "@antfabric/ui-core";
+import { applyUniwindOS } from "./uniwind";
 import { registry, type Scene, type SceneStyle } from "@antfabric/ui-docs";
 import { ANTFABRIC_STRINGS, TITLE_BAR_SAMPLE, WEB_TOP_BAR_SAMPLE } from "@antfabric/ui-docs/samples";
 // Every lucide icon, for the samples' names: a kit registers only its own.
@@ -77,15 +77,14 @@ export interface StageProps {
 export function Stage({ platform, os, osVersion, scheme, theme, state, autoFocus, children }: StageProps) {
   if (platform === "mobile") {
     const phoneOs = os === "android" ? "android" : "ios";
-    // The 2.0 names (`--primary`, `--control-md`) as plain values for this scheme, OS and theme, so a phone part styled with Uniwind classes
-    // (`bg-primary`) resolves them the way an app's `Uniwind.updateCSSVariables` makes it. It draws no element: a 1.2 render is unchanged.
+    // Uniwind's stylesheet for this OS (its `ios:` / `android:` are folded per stylesheet, as Metro builds one bundle per platform). The kit's
+    // ThemeProvider gives the class-styled parts their values (`ScopedVariables`) for this scheme, OS and theme.
+    applyUniwindOS(phoneOs);
     return (
       <N.ThemeProvider scheme={scheme} os={phoneOs} osVersion={osVersion} theme={theme} strings={ANTFABRIC_STRINGS}>
-        <ScopedVariables variables={semanticVars("mobile", scheme, { os: phoneOs, theme })}>
-          <N.ForceState state={state}>
-            <View style={{ alignSelf: "stretch" }}>{children}</View>
-          </N.ForceState>
-        </ScopedVariables>
+        <N.ForceState state={state}>
+          <View style={{ alignSelf: "stretch" }}>{children}</View>
+        </N.ForceState>
       </N.ThemeProvider>
     );
   }

@@ -1320,8 +1320,10 @@
     "@antfabric/ui-core/dtcg": [
       "DtcgType",
       "EXTENSION",
+      "NATIVE_VARIANTS",
       "REFERENCE",
       "VARIANTS",
+      "nativeCssText",
       "semanticJsonText",
       "themeCssText",
       "tokensDtcg",
