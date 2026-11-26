@@ -17,25 +17,22 @@ const docs: ComponentDocs = {
       element: "Fragment",
       primitive: "radix-ui#Dialog.Root",
       required: true,
-      description: "Holds whether the dialog is open and lays it over the page: on the web and the desktop it draws nothing of its own (its parts do). The phone's Dialog is still 1.2's one component, the bottom sheet, until its parts land: its props are the ones marked mobile.",
+      description: "Holds whether the dialog is open; it draws nothing of its own (its parts do). On the phone the parts draw a bottom sheet (the vendored rn-primitives Dialog's state, no View).",
       props: {
         open: {
           type: "boolean",
           sample: true,
-          platforms: ["web", "desktop"],
           description: "Open, when the app holds it (with onOpenChange). Left out, the dialog holds its own, starting from defaultOpen.",
         },
         defaultOpen: {
           type: "boolean",
           default: false,
-          platforms: ["web", "desktop"],
           description: "Where an uncontrolled dialog starts.",
         },
         onOpenChange: {
           type: "event",
           args: "open: boolean",
           changes: "open",
-          platforms: ["web", "desktop"],
           description: "Every open and close: the trigger, the close button, a DialogClose, Esc and a press on the scrim. Esc and the scrim only close (onOpenChange(false)); Cancel is its own button.",
         },
         modal: {
@@ -48,91 +45,7 @@ const docs: ComponentDocs = {
           type: "node",
           required: true,
           sample: dialogScene(EDIT_CHANNEL),
-          platforms: ["web", "desktop"],
           description: "The DialogTrigger and the DialogContent.",
-        },
-        kind: {
-          type: "enum",
-          options: ["confirm", "form"],
-          default: "confirm",
-          description: "confirm: a decision about something already chosen — fixed 440px, glyph tile, no header strip. form: fields to fill — the one modal width, clamp(540px, 37.5vw, 960px), drawn here at 540, with a header strip and a close button.",
-          platforms: ["mobile"],
-        },
-        title: {
-          type: "string",
-          sample: "Delete this task?",
-          required: true,
-          platforms: ["mobile"],
-        },
-        subtitle: {
-          type: "string",
-          default: "",
-          description: "A line under a form dialog's title.",
-          platforms: ["mobile"],
-        },
-        body: {
-          type: "string",
-          default: "",
-          sample: "“Ship push opt-in for Android 14” and everything on it (subtasks, comments, attachments) will be removed. This can’t be undone.",
-          description: "Names what will be lost, in specific words. A prominent destructive button with vague copy is how people delete things they meant to keep.",
-          platforms: ["mobile"],
-        },
-        icon: {
-          type: "icon",
-          default: "trash-2",
-          description: "The confirm's glyph tile: trash-2 for a delete, log-out, unlink, list-x. Empty hides the tile. Form dialogs never have one.",
-          platforms: ["mobile"],
-        },
-        tone: {
-          type: "enum",
-          options: ["danger", "primary"],
-          default: "danger",
-          description: "danger is the solid danger-coloured CTA for anything that destroys. primary (the brand fill) is for a confirm that ends or disconnects but destroys nothing: Log out, Disconnect Gmail.",
-          platforms: ["mobile"],
-        },
-        confirmLabel: {
-          type: "string",
-          sample: "Delete task",
-          description: "A verb plus the object, never OK or Yes.",
-          platforms: ["mobile"],
-        },
-        cancelLabel: {
-          type: "string",
-          default: "Cancel",
-          platforms: ["mobile"],
-        },
-        loading: {
-          type: "boolean",
-          default: false,
-          description: "The confirm is in flight: its button spins and cannot be pressed again. Cancel, Esc and the scrim still cancel, so the app can abandon the request. A press on the CTA shows the same until the app answers, without this prop.",
-          platforms: ["mobile"],
-        },
-        error: {
-          type: "string",
-          default: "",
-          description: "Why the last attempt failed. The dialog stays open; pressing the CTA again retries.",
-          platforms: ["mobile"],
-        },
-        keyboard: {
-          type: "boolean",
-          default: false,
-          platforms: ["mobile"],
-          description: "The on-screen keyboard is up; the sheet sits on it.",
-        },
-        dismissible: {
-          type: "boolean",
-          default: true,
-          description: "Esc, a press on the scrim, the phone's handle, Android's back and the screen reader's escape gesture cancel it. Off for a step that must be answered with one of its buttons.",
-          platforms: ["mobile"],
-        },
-        onConfirm: {
-          type: "event",
-          description: "Reports the request; the CTA spins until the app answers, by closing the dialog, with a new `error` or `loading`, or by settling the promise the handler returns. A failure with the same `error` as before needs the promise.",
-          platforms: ["mobile"],
-        },
-        onCancel: {
-          type: "event",
-          platforms: ["mobile"],
         },
       },
     },
@@ -140,19 +53,18 @@ const docs: ComponentDocs = {
       slot: "dialog-trigger",
       element: "button",
       primitive: "radix-ui#Dialog.Trigger",
-      platforms: ["web", "desktop"],
       description: "The control that opens the dialog; focus comes back to it when the dialog closes. With asChild it is drawn on its one child (a Button).",
       props: {
         asChild: { type: "boolean", default: false },
         children: { type: "node" },
         className: { type: "string" },
+        onPress: { type: "event", platforms: ["mobile"] },
       },
     },
     portal: {
       slot: "dialog-portal",
       element: "Fragment",
       primitive: "radix-ui#Dialog.Portal",
-      platforms: ["web", "desktop"],
       description: "Moves the overlay to the end of the document, out of any overflow; drawn in place under AntFabricRoot portal={false} (a catalogue, a server render). DialogContent draws its own.",
       props: {
         children: { type: "node" },
@@ -163,7 +75,6 @@ const docs: ComponentDocs = {
       slot: "dialog-overlay",
       element: "div",
       primitive: "radix-ui#Dialog.Overlay",
-      platforms: ["web", "desktop"],
       description: "The scrim, 3px-blurred, which centres the panel and scrolls it when it is taller than the window. DialogContent draws its own; a theme restyles it through [data-slot=\"dialog-overlay\"]. A press on it closes the dialog only when the primary button goes down and comes up on it.",
       props: {
         children: { type: "node" },
@@ -176,7 +87,6 @@ const docs: ComponentDocs = {
       element: "div",
       primitive: "radix-ui#Dialog.Content",
       required: true,
-      platforms: ["web", "desktop"],
       description: "The panel on its scrim, in the portal. Focus moves in when it opens (to the first field, else the first control), Tab stays inside, and focus goes back where it was when it closes.",
       props: {
         size: {
@@ -185,7 +95,9 @@ const docs: ComponentDocs = {
           default: "md",
           description: "The panel's width, a semantic dialog width: sm 440 (w-dialog-sm), md the form width, 540 (w-dialog-md). Any other through className (w-dialog-auth).",
         },
-        showCloseButton: { type: "boolean", default: true, description: "Draws the close button at the end of the DialogHeader." },
+        showCloseButton: { type: "boolean", default: true, description: "Draws the close button at the end of the DialogHeader (the phone's sheet always has one)." },
+        accessibilityLabel: { type: "string", platforms: ["mobile"], description: "The sheet's accessible name; left out, its title's words." },
+        keyboard: { type: "boolean", default: false, platforms: ["mobile"], description: "The on-screen keyboard is up: the sheet sits on it (the catalogue draws a stand-in)." },
         dismissible: { type: "boolean", default: true, description: "Esc and a press on the scrim close it. Off for a step that must be answered with one of its buttons." },
         children: { type: "node", description: "The header, the body, an error and the footer." },
         className: { type: "string", description: "Classes over the panel, merged over its own." },
@@ -195,7 +107,6 @@ const docs: ComponentDocs = {
     header: {
       slot: "dialog-header",
       element: "div",
-      platforms: ["web", "desktop"],
       description: "The title strip, parted from the body by a hairline, with the close button at its end.",
       props: { children: { type: "node" }, className: { type: "string" } },
     },
@@ -204,7 +115,6 @@ const docs: ComponentDocs = {
       element: "h2",
       primitive: "radix-ui#Dialog.Title",
       required: true,
-      platforms: ["web", "desktop"],
       description: "The dialog's name, on one line: its accessible name too.",
       props: { children: { type: "node" }, className: { type: "string" } },
     },
@@ -212,28 +122,24 @@ const docs: ComponentDocs = {
       slot: "dialog-description",
       element: "p",
       primitive: "radix-ui#Dialog.Description",
-      platforms: ["web", "desktop"],
       description: "A line under the title (1.2's subtitle); a screen reader reads it after the name.",
       props: { children: { type: "node" }, className: { type: "string" } },
     },
     body: {
       slot: "dialog-body",
       element: "div",
-      platforms: ["web", "desktop"],
       description: "Fields or a paragraph between the header and the footer; it scrolls past 280, so the header and the footer stay put.",
       props: { children: { type: "node" }, className: { type: "string" } },
     },
     error: {
       slot: "dialog-error",
       element: "div",
-      platforms: ["web", "desktop"],
       description: "Why the last attempt failed, above the footer (1.2's error): the dialog stays open and the action retries. Said aloud when it appears or changes, through the page's announcer.",
       props: { children: { type: "node" }, className: { type: "string" } },
     },
     footer: {
       slot: "dialog-footer",
       element: "div",
-      platforms: ["web", "desktop"],
       description: "The action bar: its buttons at the end, each at least 112 wide. Cancel is a DialogClose; the action is the app's Button (with a Kbd for its shortcut), and a form that refuses keeps the dialog open.",
       props: { children: { type: "node" }, className: { type: "string" } },
     },
@@ -241,12 +147,12 @@ const docs: ComponentDocs = {
       slot: "dialog-close",
       element: "button",
       primitive: "radix-ui#Dialog.Close",
-      platforms: ["web", "desktop"],
       description: "Closes the dialog when pressed (onOpenChange(false)): Cancel, Done. The header's close button carries the same slot.",
       props: {
         asChild: { type: "boolean", default: false },
         children: { type: "node" },
         className: { type: "string" },
+        onPress: { type: "event", platforms: ["mobile"] },
       },
     },
   },
@@ -349,104 +255,26 @@ const docs: ComponentDocs = {
   examples: [
     {
       name: "Form dialog",
-      description: "The form width (DialogContent size md, 540): a header with the close button, the fields in the body, Cancel and the action in the footer.",
+      description: "The form width (DialogContent size md, 540): a header with the close button, the fields in the body, Cancel and the action in the footer, its Mod+Enter shortcut a Kbd.",
       platforms: ["web", "desktop"],
       props: {
-        children: dialogScene({ ...EDIT_CHANNEL, tone: "primary" }),
+        children: dialogScene({ ...EDIT_CHANNEL, shortcut: true }),
+      },
+    },
+    {
+      name: "Form dialog",
+      description: "A bottom sheet that rises above the keyboard: the action first and Cancel under it, full width.",
+      platforms: ["mobile"],
+      props: {
+        children: dialogScene(EDIT_CHANNEL),
       },
     },
     {
       name: "Failed",
       description: "A save the server refused: a DialogError above the footer, the dialog open, the action ready to retry.",
-      platforms: ["web", "desktop"],
       props: {
         children: dialogScene({ ...EDIT_CHANNEL, error: "Couldn’t save the channel. Check your connection and try again — nothing was changed." }),
       },
-    },
-    {
-      name: "Destructive confirm",
-      platforms: ["mobile"],
-    },
-    {
-      name: "Delete a message",
-      platforms: ["mobile"],
-      props: {
-        title: "Delete this message?",
-        body: "This also deletes its 3 replies, including replies from other people. This cannot be undone.",
-        confirmLabel: "Delete",
-      },
-    },
-    {
-      name: "Non-destructive confirm",
-      platforms: ["mobile"],
-      description: "Ends a session, destroys nothing: the brand fill, not the danger fill.",
-      props: {
-        title: "Log out of AntFabric?",
-        icon: "log-out",
-        tone: "primary",
-        body: "You’ll be returned to the sign-in screen. Fabric keeps your ritual and your drafts exactly as they are.",
-        confirmLabel: "Log out",
-      },
-    },
-    {
-      name: "Disconnect",
-      platforms: ["mobile"],
-      props: {
-        title: "Disconnect Gmail from AntFabric?",
-        icon: "unlink",
-        tone: "primary",
-        body: "The Inbox stops copying your mail, and the copy AntFabric keeps is deleted later unless you reconnect. Nothing in your Gmail changes, and your Calendar and Meetings keep working.",
-        confirmLabel: "Disconnect",
-      },
-    },
-    {
-      name: "Form dialog",
-      platforms: ["mobile"],
-      description: "The one modal width, drawn at 540.",
-      props: {
-        kind: "form",
-        title: "Edit channel",
-        subtitle: "#release-train · Atlas Mobile",
-        body: "",
-        tone: "primary",
-        confirmLabel: "Save changes",
-        children: [
-          textFieldAtRest({
-              label: "Topic",
-              value: "4.12 ships Thursday — blockers in thread",
-              helper: "",
-            }),
-          textFieldAtRest({
-              label: "Description",
-              value: "Where the mobile release is cut, smoke-tested and shipped. Release captain rotates weekly.",
-              helper: "",
-            }),
-        ],
-      },
-    },
-    {
-      name: "Confirming",
-      platforms: ["mobile"],
-      props: {
-        loading: true,
-      },
-    },
-    {
-      name: "Failed",
-      platforms: ["mobile"],
-      props: {
-        error: "Couldn’t delete the task. Check your connection and try again — nothing was removed.",
-      },
-    },
-  ],
-  matrix: [
-    {
-      prop: "kind",
-      platforms: ["mobile"],
-    },
-    {
-      prop: "tone",
-      platforms: ["mobile"],
     },
   ],
   edgeCases: [
@@ -464,16 +292,6 @@ const docs: ComponentDocs = {
       title: "Unsaved changes",
       platforms: ["web", "desktop", "mobile"],
       handling: "Esc, a click on the scrim, the ×, a drag-down on the phone: on a form with edits, each asks first instead of discarding silently. A form with no edits closes at once. The question names what is unsaved, and the safe answer keeps editing.",
-      example: {
-        name: "Discard changes?",
-        platforms: ["mobile"],
-        props: {
-          title: "Discard your changes?",
-          body: "Your edits to #release-train’s topic and description haven’t been saved.",
-          confirmLabel: "Discard",
-          cancelLabel: "Keep editing",
-        },
-      },
     },
     {
       title: "A dialog opened while another is open",
@@ -484,51 +302,6 @@ const docs: ComponentDocs = {
       title: "Body longer than the window",
       platforms: ["web", "desktop", "mobile"],
       handling: "The title and the actions stay put and only the body scrolls, so the buttons never leave the screen. The panel caps at the window height minus 48; drawn here at 280px of body. Below about 590px of viewport the clamp stops deciding and the panel is the window minus its padding.",
-      example: {
-        name: "Long body",
-        platforms: ["mobile"],
-        props: {
-          title: "Remove Fabric from #platform-eng?",
-          icon: "list-x",
-          tone: "primary",
-          confirmLabel: "Remove Fabric",
-          body: "Fabric stops reading new messages in #platform-eng and will no longer answer when someone mentions it here. Summaries it already posted stay in the channel and keep their links. Scheduled digests for this channel — the Monday standup recap and the Thursday release-readiness check — are cancelled; anyone who subscribed to them is told by Fabric in a direct message. Tasks Fabric created from this channel keep their owners and due dates, but Fabric will no longer chase them here. Meeting notes from calls started in this channel stay in Meetings. You can add Fabric back at any time from the channel's details, and it will pick up from new messages only — it does not re-read what was said while it was away. Other channels are not affected.",
-        },
-      },
-    },
-    {
-      title: "Keyboard on the phone",
-      platforms: ["mobile"],
-      handling: "A sheet with a field lifts above the keyboard on both platforms (Android's edge-to-edge Modal does not resize for the IME, so the sheet measures it) and caps its height to what is left above the keys. Closing dismisses the keyboard too.",
-      example: {
-        name: "Type to confirm",
-        platforms: ["mobile"],
-        props: {
-          title: "Delete #release-train?",
-          body: "Every message, file and pin in it goes, for everyone. Type the channel name to confirm.",
-          confirmLabel: "Delete channel",
-          keyboard: true,
-          children: [
-            {
-              el: "input",
-              attrs: {
-                value: "release-tra",
-                label: "Channel name",
-              },
-              style: {
-                height: "$size.control.input",
-                paddingX: "$space.md",
-                radius: "$radius.input",
-                border: "1px solid $color.border.strong",
-                fontSize: "$font.size.body",
-                color: "$color.text.body",
-                marginTop: -12,
-                marginBottom: "$space.lg",
-              },
-            },
-          ],
-        },
-      },
     },
     {
       title: "Pressed twice, slow, or failed",
@@ -898,17 +671,13 @@ const docs: ComponentDocs = {
               },
               {
                 el: "component",
-                use: "dialog",
+                use: "alert-dialog",
                 style: {
                   position: "absolute",
                   inset: 0,
                   alignSelf: "stretch",
                 },
-                props: {
-                  title: "Delete this message?",
-                  body: "It will be removed for everyone in the channel. This cannot be undone.",
-                  confirmLabel: "Delete",
-                },
+                props: { children: alertDialogScene({ title: "Delete this message?", body: "It will be removed for everyone in the channel. This cannot be undone.", confirmLabel: "Delete" }) },
               },
             ],
           },
@@ -953,17 +722,13 @@ const docs: ComponentDocs = {
               },
               {
                 el: "component",
-                use: "dialog",
+                use: "alert-dialog",
                 style: {
                   position: "absolute",
                   inset: 0,
                   alignSelf: "stretch",
                 },
-                props: {
-                  title: "Delete this message?",
-                  body: "It will be removed for everyone in the channel. This cannot be undone.",
-                  confirmLabel: "Delete",
-                },
+                props: { children: alertDialogScene({ title: "Delete this message?", body: "It will be removed for everyone in the channel. This cannot be undone.", confirmLabel: "Delete" }) },
               },
             ],
           },
@@ -1187,17 +952,13 @@ const docs: ComponentDocs = {
               },
               {
                 el: "component",
-                use: "dialog",
+                use: "alert-dialog",
                 style: {
                   position: "absolute",
                   inset: 0,
                   alignSelf: "stretch",
                 },
-                props: {
-                  title: "Delete this message?",
-                  body: "It will be removed for everyone in the channel. This cannot be undone.",
-                  confirmLabel: "Delete",
-                },
+                props: { children: alertDialogScene({ title: "Delete this message?", body: "It will be removed for everyone in the channel. This cannot be undone.", confirmLabel: "Delete" }) },
               },
             ],
           },

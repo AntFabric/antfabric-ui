@@ -614,19 +614,14 @@ const docs: ComponentDocs = {
               },
               {
                 el: "component",
-                use: "dialog",
+                use: "alert-dialog",
                 style: {
                   position: "absolute",
                   inset: 0,
                   alignSelf: "stretch",
                   width: "100%",
                 },
-                props: {
-                  title: "Leave #release-train?",
-                  body: "You can join it again from the channels list.",
-                  icon: "log-out",
-                  confirmLabel: "Leave channel",
-                },
+                props: { children: alertDialogScene({ title: "Leave #release-train?", body: "You can join it again from the channels list.", icon: "log-out", confirmLabel: "Leave channel" }) },
               },
             ],
           },
@@ -657,19 +652,14 @@ const docs: ComponentDocs = {
               },
               {
                 el: "component",
-                use: "dialog",
+                use: "alert-dialog",
                 style: {
                   position: "absolute",
                   inset: 0,
                   alignSelf: "stretch",
                   width: "100%",
                 },
-                props: {
-                  title: "Leave #release-train?",
-                  body: "You can join it again from the channels list.",
-                  icon: "log-out",
-                  confirmLabel: "Leave channel",
-                },
+                props: { children: alertDialogScene({ title: "Leave #release-train?", body: "You can join it again from the channels list.", icon: "log-out", confirmLabel: "Leave channel" }) },
               },
             ],
           },

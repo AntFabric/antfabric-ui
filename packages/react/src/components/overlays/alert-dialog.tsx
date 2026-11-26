@@ -103,6 +103,8 @@ export function AlertDialogOverlay({ className, style, children, ...props }: Ale
 }
 
 export interface AlertDialogContentProps extends ComponentProps<typeof DialogPrimitive.Content> {
+  /** The phone\'s sheet name; on the web the DialogTitle names the panel. */
+  accessibilityLabel?: string;
   /** Esc and a press on the scrim close it. Off for a step that must be answered with one of its buttons. */
   dismissible?: boolean;
   /** The header, the body, an error and the footer. */
@@ -113,7 +115,7 @@ export interface AlertDialogContentProps extends ComponentProps<typeof DialogPri
 }
 
 /** The card, drawn on its scrim in the portal. Cancel takes focus when it opens, Tab stays inside, and focus goes back where it was when it closes. */
-export function AlertDialogContent({ dismissible = true, className, children, ref, onEscapeKeyDown, onPointerDownOutside, onInteractOutside, onOpenAutoFocus, onCloseAutoFocus, ...props }: AlertDialogContentProps) {
+export function AlertDialogContent({ accessibilityLabel: _phoneName, dismissible = true, className, children, ref, onEscapeKeyDown, onPointerDownOutside, onInteractOutside, onOpenAutoFocus, onCloseAutoFocus, ...props }: AlertDialogContentProps) {
   const shell = useModalShell("AlertDialogContent");
   const panel = useRef<HTMLDivElement | null>(null);
   const cancel = useRef<HTMLButtonElement | null>(null);

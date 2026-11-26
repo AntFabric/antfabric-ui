@@ -14,6 +14,13 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 - **`ThemeProvider`** gives its subtree Uniwind's values for its theme, scheme and OS (`ScopedVariables`: the 2.0 names and the font files) and the scheme (`ScopedTheme`). No element is added.
 - **`Icon` and `Spinner` inside a 2.0 part** take their size and ink from the part's classes (its slot's width, its text's colour), with the control's state.
 
+### Changed (pilot: Dialog and AlertDialog on the phone)
+
+- **Dialog and AlertDialog are parts, as on the web**: `Dialog`, `DialogTrigger`, `DialogPortal`, `DialogOverlay`, `DialogContent` (`dismissible`, `keyboard`), `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogBody`, `DialogError`, `DialogFooter`, `DialogClose`; `AlertDialog` with `…Trigger/Portal/Overlay/Content/Header/Media/Title/Body/Description/Error/Footer/Cancel/Action`. Events are `onPress`.
+- 1.2's bottom sheet is what they draw: the handle, the title row with its close button, the buttons stacked full width (the footer draws the action first and Cancel under it), a form's sheet lifted above the keyboard, Android's back closing it while `dismissible`. In the vendored `PortalHost` when `ThemeProvider portalHost` is set (full screen, a backdrop that closes it), in place otherwise.
+- `AlertDialogAction`'s `onPress` may return a promise (it spins until it settles, then closes unless it resolved to `false`) or `false` (stays open); a refused promise returns it to idle.
+- Removed: Dialog's `kind`, `title`, `subtitle`, `body`, `icon`, `tone`, `confirmLabel`, `cancelLabel`, `loading`, `error`, `modal`, `onConfirm`, `onCancel`, `styles`, and `DialogKind` / `DialogTone`. The `dialog.confirm` string is gone; `alert-dialog` has its own `keyboard`.
+
 ## 1.2.0
 
 ### Changed

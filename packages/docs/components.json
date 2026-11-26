@@ -258,11 +258,11 @@
       "category": "overlays",
       "level": "organism",
       "status": "beta",
-      "support": { "web": "ready", "desktop": "ready", "mobile": "planned" },
+      "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
       "description": "A question about something already chosen (delete, log out, disconnect), which must be answered with one of its buttons: a 440 card that names what will be lost, a glyph tile, Cancel and the action. 1.2's Dialog kind=\"confirm\". The app confirms first: an action whose onClick returns a promise spins until it settles, and only a done one closes the dialog.",
       "files": {
         "react": "packages/react/src/components/overlays/alert-dialog.tsx",
-        "reactNative": null,
+        "reactNative": "packages/react-native/src/components/overlays/alert-dialog.tsx",
         "docs": "packages/docs/src/components/overlays/alert-dialog.ts",
         "recipe": null
       },
@@ -304,7 +304,8 @@
           "props": {
             "asChild": { "type": "boolean", "default": false },
             "children": { "type": "node" },
-            "className": { "type": "string" }
+            "className": { "type": "string" },
+            "onPress": { "type": "event", "platforms": ["mobile"] }
           }
         },
         "portal": {
@@ -333,8 +334,19 @@
           "props": {
             "dismissible": {
               "type": "boolean",
-              "description": "Esc and a press on the scrim close it. Off for a step that must be answered with one of its buttons.",
+              "description": "Esc and a press on the scrim close it (the phone: the handle, Android's back, the screen reader's escape). Off for a step that must be answered with one of its buttons.",
               "default": true
+            },
+            "accessibilityLabel": {
+              "type": "string",
+              "description": "The sheet's accessible name; left out, its title's words.",
+              "platforms": ["mobile"]
+            },
+            "keyboard": {
+              "type": "boolean",
+              "description": "The on-screen keyboard is up: the sheet sits on it (the catalogue draws a stand-in).",
+              "default": false,
+              "platforms": ["mobile"]
             },
             "children": { "type": "node", "description": "The header, the body, an error and the footer." },
             "className": { "type": "string", "description": "Classes over the card, merged over its own." },
@@ -398,8 +410,10 @@
             "onClick": {
               "type": "event",
               "description": "Before the dialog closes; preventDefault keeps it open.",
+              "platforms": ["web", "desktop"],
               "args": "event: MouseEvent<HTMLButtonElement>"
-            }
+            },
+            "onPress": { "type": "event", "description": "Then the sheet closes.", "platforms": ["mobile"] }
           }
         },
         "action": {
@@ -425,7 +439,13 @@
             "onClick": {
               "type": "event",
               "description": "The press: nothing closes, false stays, a promise spins until it settles.",
+              "platforms": ["web", "desktop"],
               "args": "event: MouseEvent<HTMLButtonElement>"
+            },
+            "onPress": {
+              "type": "event",
+              "description": "The tap, with the same answers as onClick.",
+              "platforms": ["mobile"]
             }
           }
         }
@@ -462,22 +482,27 @@
       "edgeCases": [
         {
           "title": "Must be answered (dismissible off)",
-          "platforms": ["web", "desktop"],
+          "platforms": ["web", "desktop", "mobile"],
           "handling": "AlertDialogContent dismissible={false}: Esc and a press on the scrim do nothing; only Cancel and the action close it. For a step with no safe way out, such as accepting terms before going on."
         },
         {
           "title": "Unsaved changes",
-          "platforms": ["web", "desktop"],
+          "platforms": ["web", "desktop", "mobile"],
           "handling": "Esc, a click on the scrim or the close button on a form with edits asks first instead of discarding silently. The question names what is unsaved, and the safe answer keeps editing."
         },
         {
           "title": "Body longer than the window",
-          "platforms": ["web", "desktop"],
+          "platforms": ["web", "desktop", "mobile"],
           "handling": "The title and the buttons stay put and only the AlertDialogBody scrolls (past 280), so the buttons never leave the screen."
         },
         {
+          "title": "Keyboard on the phone",
+          "platforms": ["mobile"],
+          "handling": "A sheet with a field lifts above the keyboard on both platforms and caps its height to what is left above the keys. Closing dismisses the keyboard too."
+        },
+        {
           "title": "Pressed twice, slow, or failed",
-          "platforms": ["web", "desktop"],
+          "platforms": ["web", "desktop", "mobile"],
           "handling": "An action whose onClick returns a promise spins until it settles and cannot be pressed again meanwhile; Cancel, Esc and the scrim stay live so the app can abandon the request. A refused promise or false leaves the dialog open and the action ready; show why with an AlertDialogError, and the same button retries."
         },
         {
@@ -487,7 +512,7 @@
         },
         {
           "title": "The thing is deleted on another device",
-          "platforms": ["web", "desktop"],
+          "platforms": ["web", "desktop", "mobile"],
           "handling": "If the task, message or channel disappears while its confirm is open, the app closes the confirm (open={false}) and a toast says \"Already deleted on another device.\" The action is never left pointing at nothing."
         }
       ],
@@ -517,8 +542,19 @@
           "keyboard": [{ "keys": "Esc", "action": "Closes the innermost layer only" }]
         },
         "mobile": {
-          "status": "planned",
-          "alternative": "Dialog: the phone's confirm is still 1.2's bottom sheet (kind=\"confirm\") until its parts land."
+          "status": "ready",
+          "base": "A bottom sheet on the vendored rn-primitives Dialog (its state; no View of its own): <Enter motion=\"slide-up\"> (role alertdialog, accessibilityViewIsModal) over a fading scrim, the handle, the title row with its close button, the buttons stacked full width (the action first, Cancel under it). In the vendored PortalHost under ThemeProvider portalHost, full screen with a backdrop; in place otherwise",
+          "import": "import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogBody, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from \"@antfabric/ui-react-native\"",
+          "notes": [
+            "No glyph tile on the phone (AlertDialogMedia draws nothing): the title carries the question.",
+            "The action first and Cancel under it, both 56pt and full width, where the thumb rests after reading.",
+            "Android's back, the handle, the backdrop and the screen reader's escape gesture close it while it may be dismissed; an error that arrives is announced."
+          ],
+          "gestures": [
+            { "gesture": "Tap the action", "action": "Answers; closes once the app's request is done" },
+            { "gesture": "Tap Cancel, the ×, the backdrop or the handle", "action": "Closes" },
+            { "gesture": "Android back", "action": "Closes (dismisses the keyboard first if it is up)" }
+          ]
         }
       },
       "related": ["dialog", "button", "toast"]
@@ -9773,25 +9809,18 @@
           "slot": "dialog",
           "element": "Fragment",
           "primitive": "radix-ui#Dialog.Root",
-          "description": "Holds whether the dialog is open and lays it over the page: on the web and the desktop it draws nothing of its own (its parts do). The phone's Dialog is still 1.2's one component, the bottom sheet, until its parts land: its props are the ones marked mobile.",
+          "description": "Holds whether the dialog is open; it draws nothing of its own (its parts do). On the phone the parts draw a bottom sheet (the vendored rn-primitives Dialog's state, no View).",
           "required": true,
           "props": {
             "open": {
               "type": "boolean",
               "description": "Open, when the app holds it (with onOpenChange). Left out, the dialog holds its own, starting from defaultOpen.",
-              "sample": true,
-              "platforms": ["web", "desktop"]
+              "sample": true
             },
-            "defaultOpen": {
-              "type": "boolean",
-              "description": "Where an uncontrolled dialog starts.",
-              "default": false,
-              "platforms": ["web", "desktop"]
-            },
+            "defaultOpen": { "type": "boolean", "description": "Where an uncontrolled dialog starts.", "default": false },
             "onOpenChange": {
               "type": "event",
               "description": "Every open and close: the trigger, the close button, a DialogClose, Esc and a press on the scrim. Esc and the scrim only close (onOpenChange(false)); Cancel is its own button.",
-              "platforms": ["web", "desktop"],
               "args": "open: boolean",
               "changes": "open"
             },
@@ -9801,83 +9830,7 @@
               "default": true,
               "platforms": ["web", "desktop"]
             },
-            "children": {
-              "type": "node",
-              "description": "The DialogTrigger and the DialogContent.",
-              "required": true,
-              "platforms": ["web", "desktop"]
-            },
-            "kind": {
-              "type": "enum",
-              "description": "confirm: a decision about something already chosen — fixed 440px, glyph tile, no header strip. form: fields to fill — the one modal width, clamp(540px, 37.5vw, 960px), drawn here at 540, with a header strip and a close button.",
-              "default": "confirm",
-              "options": ["confirm", "form"],
-              "platforms": ["mobile"]
-            },
-            "title": { "type": "string", "sample": "Delete this task?", "required": true, "platforms": ["mobile"] },
-            "subtitle": {
-              "type": "string",
-              "description": "A line under a form dialog's title.",
-              "default": "",
-              "platforms": ["mobile"]
-            },
-            "body": {
-              "type": "string",
-              "description": "Names what will be lost, in specific words. A prominent destructive button with vague copy is how people delete things they meant to keep.",
-              "default": "",
-              "sample": "“Ship push opt-in for Android 14” and everything on it (subtasks, comments, attachments) will be removed. This can’t be undone.",
-              "platforms": ["mobile"]
-            },
-            "icon": {
-              "type": "icon",
-              "description": "The confirm's glyph tile: trash-2 for a delete, log-out, unlink, list-x. Empty hides the tile. Form dialogs never have one.",
-              "default": "trash-2",
-              "platforms": ["mobile"]
-            },
-            "tone": {
-              "type": "enum",
-              "description": "danger is the solid danger-coloured CTA for anything that destroys. primary (the brand fill) is for a confirm that ends or disconnects but destroys nothing: Log out, Disconnect Gmail.",
-              "default": "danger",
-              "options": ["danger", "primary"],
-              "platforms": ["mobile"]
-            },
-            "confirmLabel": {
-              "type": "string",
-              "description": "A verb plus the object, never OK or Yes.",
-              "sample": "Delete task",
-              "platforms": ["mobile"]
-            },
-            "cancelLabel": { "type": "string", "default": "Cancel", "platforms": ["mobile"] },
-            "loading": {
-              "type": "boolean",
-              "description": "The confirm is in flight: its button spins and cannot be pressed again. Cancel, Esc and the scrim still cancel, so the app can abandon the request. A press on the CTA shows the same until the app answers, without this prop.",
-              "default": false,
-              "platforms": ["mobile"]
-            },
-            "error": {
-              "type": "string",
-              "description": "Why the last attempt failed. The dialog stays open; pressing the CTA again retries.",
-              "default": "",
-              "platforms": ["mobile"]
-            },
-            "keyboard": {
-              "type": "boolean",
-              "description": "The on-screen keyboard is up; the sheet sits on it.",
-              "default": false,
-              "platforms": ["mobile"]
-            },
-            "dismissible": {
-              "type": "boolean",
-              "description": "Esc, a press on the scrim, the phone's handle, Android's back and the screen reader's escape gesture cancel it. Off for a step that must be answered with one of its buttons.",
-              "default": true,
-              "platforms": ["mobile"]
-            },
-            "onConfirm": {
-              "type": "event",
-              "description": "Reports the request; the CTA spins until the app answers, by closing the dialog, with a new `error` or `loading`, or by settling the promise the handler returns. A failure with the same `error` as before needs the promise.",
-              "platforms": ["mobile"]
-            },
-            "onCancel": { "type": "event", "platforms": ["mobile"] }
+            "children": { "type": "node", "description": "The DialogTrigger and the DialogContent.", "required": true }
           }
         },
         "trigger": {
@@ -9885,11 +9838,11 @@
           "element": "button",
           "primitive": "radix-ui#Dialog.Trigger",
           "description": "The control that opens the dialog; focus comes back to it when the dialog closes. With asChild it is drawn on its one child (a Button).",
-          "platforms": ["web", "desktop"],
           "props": {
             "asChild": { "type": "boolean", "default": false },
             "children": { "type": "node" },
-            "className": { "type": "string" }
+            "className": { "type": "string" },
+            "onPress": { "type": "event", "platforms": ["mobile"] }
           }
         },
         "portal": {
@@ -9897,7 +9850,6 @@
           "element": "Fragment",
           "primitive": "radix-ui#Dialog.Portal",
           "description": "Moves the overlay to the end of the document, out of any overflow; drawn in place under AntFabricRoot portal={false} (a catalogue, a server render). DialogContent draws its own.",
-          "platforms": ["web", "desktop"],
           "props": {
             "children": { "type": "node" },
             "container": { "type": "object", "description": "Where the portal mounts (default: the document's body)." }
@@ -9908,7 +9860,6 @@
           "element": "div",
           "primitive": "radix-ui#Dialog.Overlay",
           "description": "The scrim, 3px-blurred, which centres the panel and scrolls it when it is taller than the window. DialogContent draws its own; a theme restyles it through [data-slot=\"dialog-overlay\"]. A press on it closes the dialog only when the primary button goes down and comes up on it.",
-          "platforms": ["web", "desktop"],
           "props": { "children": { "type": "node" }, "className": { "type": "string" }, "style": { "type": "object" } }
         },
         "content": {
@@ -9917,7 +9868,6 @@
           "primitive": "radix-ui#Dialog.Content",
           "description": "The panel on its scrim, in the portal. Focus moves in when it opens (to the first field, else the first control), Tab stays inside, and focus goes back where it was when it closes.",
           "required": true,
-          "platforms": ["web", "desktop"],
           "props": {
             "size": {
               "type": "enum",
@@ -9927,8 +9877,19 @@
             },
             "showCloseButton": {
               "type": "boolean",
-              "description": "Draws the close button at the end of the DialogHeader.",
+              "description": "Draws the close button at the end of the DialogHeader (the phone's sheet always has one).",
               "default": true
+            },
+            "accessibilityLabel": {
+              "type": "string",
+              "description": "The sheet's accessible name; left out, its title's words.",
+              "platforms": ["mobile"]
+            },
+            "keyboard": {
+              "type": "boolean",
+              "description": "The on-screen keyboard is up: the sheet sits on it (the catalogue draws a stand-in).",
+              "default": false,
+              "platforms": ["mobile"]
             },
             "dismissible": {
               "type": "boolean",
@@ -9944,7 +9905,6 @@
           "slot": "dialog-header",
           "element": "div",
           "description": "The title strip, parted from the body by a hairline, with the close button at its end.",
-          "platforms": ["web", "desktop"],
           "props": { "children": { "type": "node" }, "className": { "type": "string" } }
         },
         "title": {
@@ -9953,7 +9913,6 @@
           "primitive": "radix-ui#Dialog.Title",
           "description": "The dialog's name, on one line: its accessible name too.",
           "required": true,
-          "platforms": ["web", "desktop"],
           "props": { "children": { "type": "node" }, "className": { "type": "string" } }
         },
         "description": {
@@ -9961,28 +9920,24 @@
           "element": "p",
           "primitive": "radix-ui#Dialog.Description",
           "description": "A line under the title (1.2's subtitle); a screen reader reads it after the name.",
-          "platforms": ["web", "desktop"],
           "props": { "children": { "type": "node" }, "className": { "type": "string" } }
         },
         "body": {
           "slot": "dialog-body",
           "element": "div",
           "description": "Fields or a paragraph between the header and the footer; it scrolls past 280, so the header and the footer stay put.",
-          "platforms": ["web", "desktop"],
           "props": { "children": { "type": "node" }, "className": { "type": "string" } }
         },
         "error": {
           "slot": "dialog-error",
           "element": "div",
           "description": "Why the last attempt failed, above the footer (1.2's error): the dialog stays open and the action retries. Said aloud when it appears or changes, through the page's announcer.",
-          "platforms": ["web", "desktop"],
           "props": { "children": { "type": "node" }, "className": { "type": "string" } }
         },
         "footer": {
           "slot": "dialog-footer",
           "element": "div",
           "description": "The action bar: its buttons at the end, each at least 112 wide. Cancel is a DialogClose; the action is the app's Button (with a Kbd for its shortcut), and a form that refuses keeps the dialog open.",
-          "platforms": ["web", "desktop"],
           "props": { "children": { "type": "node" }, "className": { "type": "string" } }
         },
         "close": {
@@ -9990,28 +9945,20 @@
           "element": "button",
           "primitive": "radix-ui#Dialog.Close",
           "description": "Closes the dialog when pressed (onOpenChange(false)): Cancel, Done. The header's close button carries the same slot.",
-          "platforms": ["web", "desktop"],
           "props": {
             "asChild": { "type": "boolean", "default": false },
             "children": { "type": "node" },
-            "className": { "type": "string" }
+            "className": { "type": "string" },
+            "onPress": { "type": "event", "platforms": ["mobile"] }
           }
         }
       },
       "recipe": {
         "parts": [
           "root",
-          "panel",
-          "formHeader",
-          "scroll",
-          "actions",
           "sheet",
           "handle",
-          "icon",
-          "glyph",
           "title",
-          "subtitle",
-          "close",
           "body",
           "error",
           "errorIcon",
@@ -10022,32 +9969,6 @@
         ],
         "styles": {
           "root": { "base": { "bg": "$color.background.scrim.default", "font": "$font.family.sans" } },
-          "panel": {
-            "on": ["web", "desktop"],
-            "base": {
-              "width": "$dialog.width",
-              "zIndex": "$zIndex.modal",
-              "bg": "$color.background.card",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "radius": "$radius.sheet",
-              "shadow": "$elevation.shadow.modal"
-            },
-            "variants": { "kind": { "form": { "width": "$dialog.widthForm", "radius": "$radius.card" } } }
-          },
-          "formHeader": {
-            "on": ["web", "desktop"],
-            "base": { "borderBottomWidth": "$border.width.hairline", "borderBottomColor": "$color.border.subtle" }
-          },
-          "scroll": { "on": ["web", "desktop"], "base": { "maxHeight": "$dialog.bodyMaxHeight" } },
-          "actions": {
-            "on": ["web", "desktop"],
-            "variants": {
-              "kind": {
-                "form": { "borderTopWidth": "$border.width.hairline", "borderTopColor": "$color.border.subtle" }
-              }
-            }
-          },
           "sheet": {
             "on": ["mobile"],
             "base": { "bg": "$color.background.card", "paddingX": "$space.gutter.pane", "radiusTop": "$radius.sheet" }
@@ -10061,16 +9982,6 @@
               "bg": "$color.border.muted"
             }
           },
-          "icon": {
-            "on": ["web", "desktop"],
-            "base": {
-              "square": "$dialog.iconSize",
-              "radius": "$radius.control",
-              "bg": "$color.background.brand.soft",
-              "fg": "$color.background.brand.default"
-            }
-          },
-          "glyph": { "on": ["web", "desktop"], "base": { "square": "$size.icon.lg" } },
           "title": {
             "base": {
               "font": "$font.family.display",
@@ -10081,15 +9992,6 @@
               "fg": "$color.text.strong"
             },
             "platforms": { "mobile": { "base": { "line": "$sheet.titleLineHeight" } } }
-          },
-          "close": { "on": ["web", "desktop"] },
-          "subtitle": {
-            "on": ["web", "desktop"],
-            "base": {
-              "marginTop": "$border.width.hairline",
-              "size": "$font.size.caption",
-              "fg": "$color.text.subtle"
-            }
           },
           "body": {
             "base": { "size": "$font.size.bodySm", "fg": "$color.text.muted" },
@@ -10129,11 +10031,8 @@
             "base": { "size": "$font.size.caption", "weight": "$font.weight.normal", "fg": "$color.text.faint" }
           }
         },
-        "reads": ["$dialog.actionMinWidth"],
         "tokens": [
           "border.width.hairline",
-          "color.background.brand.default",
-          "color.background.brand.soft",
           "color.background.card",
           "color.background.danger.soft",
           "color.background.muted",
@@ -10144,14 +10043,7 @@
           "color.text.faint",
           "color.text.muted",
           "color.text.strong",
-          "color.text.subtle",
-          "dialog.actionMinWidth",
           "dialog.bodyGap",
-          "dialog.bodyMaxHeight",
-          "dialog.iconSize",
-          "dialog.width",
-          "dialog.widthForm",
-          "elevation.shadow.modal",
           "font.family.display",
           "font.family.sans",
           "font.letterSpacing.tight",
@@ -10163,18 +10055,15 @@
           "font.weight.bold",
           "font.weight.medium",
           "font.weight.normal",
-          "radius.card",
           "radius.control",
           "radius.pill",
           "radius.sheet",
           "sheet.grabberHeight",
           "sheet.grabberWidth",
           "sheet.titleLineHeight",
-          "size.icon.lg",
           "size.icon.md",
           "size.layout.homeIndicator",
-          "space.gutter.pane",
-          "zIndex.modal"
+          "space.gutter.pane"
         ]
       },
       "a11y": {
@@ -10191,70 +10080,23 @@
       "examples": [
         {
           "name": "Form dialog",
-          "description": "The form width (DialogContent size md, 540): a header with the close button, the fields in the body, Cancel and the action in the footer.",
+          "description": "The form width (DialogContent size md, 540): a header with the close button, the fields in the body, Cancel and the action in the footer, its Mod+Enter shortcut a Kbd.",
           "props": {},
           "slots": ["children"],
           "platforms": ["web", "desktop"]
+        },
+        {
+          "name": "Form dialog",
+          "description": "A bottom sheet that rises above the keyboard: the action first and Cancel under it, full width.",
+          "props": {},
+          "slots": ["children"],
+          "platforms": ["mobile"]
         },
         {
           "name": "Failed",
           "description": "A save the server refused: a DialogError above the footer, the dialog open, the action ready to retry.",
           "props": {},
-          "slots": ["children"],
-          "platforms": ["web", "desktop"]
-        },
-        { "name": "Destructive confirm", "props": {}, "platforms": ["mobile"] },
-        {
-          "name": "Delete a message",
-          "props": {
-            "title": "Delete this message?",
-            "body": "This also deletes its 3 replies, including replies from other people. This cannot be undone.",
-            "confirmLabel": "Delete"
-          },
-          "platforms": ["mobile"]
-        },
-        {
-          "name": "Non-destructive confirm",
-          "description": "Ends a session, destroys nothing: the brand fill, not the danger fill.",
-          "props": {
-            "title": "Log out of AntFabric?",
-            "icon": "log-out",
-            "tone": "primary",
-            "body": "You’ll be returned to the sign-in screen. Fabric keeps your ritual and your drafts exactly as they are.",
-            "confirmLabel": "Log out"
-          },
-          "platforms": ["mobile"]
-        },
-        {
-          "name": "Disconnect",
-          "props": {
-            "title": "Disconnect Gmail from AntFabric?",
-            "icon": "unlink",
-            "tone": "primary",
-            "body": "The Inbox stops copying your mail, and the copy AntFabric keeps is deleted later unless you reconnect. Nothing in your Gmail changes, and your Calendar and Meetings keep working.",
-            "confirmLabel": "Disconnect"
-          },
-          "platforms": ["mobile"]
-        },
-        {
-          "name": "Form dialog",
-          "description": "The one modal width, drawn at 540.",
-          "props": {
-            "kind": "form",
-            "title": "Edit channel",
-            "subtitle": "#release-train · Atlas Mobile",
-            "body": "",
-            "tone": "primary",
-            "confirmLabel": "Save changes"
-          },
-          "slots": ["children"],
-          "platforms": ["mobile"]
-        },
-        { "name": "Confirming", "props": { "loading": true }, "platforms": ["mobile"] },
-        {
-          "name": "Failed",
-          "props": { "error": "Couldn’t delete the task. Check your connection and try again — nothing was removed." },
-          "platforms": ["mobile"]
+          "slots": ["children"]
         }
       ],
       "edgeCases": [
@@ -10282,11 +10124,6 @@
           "title": "Body longer than the window",
           "platforms": ["web", "desktop", "mobile"],
           "handling": "The title and the actions stay put and only the body scrolls, so the buttons never leave the screen. The panel caps at the window height minus 48; drawn here at 280px of body. Below about 590px of viewport the clamp stops deciding and the panel is the window minus its padding."
-        },
-        {
-          "title": "Keyboard on the phone",
-          "platforms": ["mobile"],
-          "handling": "A sheet with a field lifts above the keyboard on both platforms (Android's edge-to-edge Modal does not resize for the IME, so the sheet measures it) and caps its height to what is left above the keys. Closing dismisses the keyboard too."
         },
         {
           "title": "Pressed twice, slow, or failed",

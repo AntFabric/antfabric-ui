@@ -31,6 +31,10 @@ export interface DialogWords {
   error?: string;
   /** Fields, between the description and the footer. */
   children?: Scene[];
+  /** The phone's keyboard is up (the content's `keyboard`, a stand-in in the catalogue). */
+  keyboard?: boolean;
+  /** The action's shortcut, a Kbd after its words (the web's `Mod+Enter`; the phone has no Kbd). */
+  shortcut?: boolean;
 }
 
 const part = (use: string, props: Record<string, unknown> = {}, children?: Scene[]): Scene => ({ el: "component", use, props, ...(children ? { children } : {}) });
@@ -39,7 +43,7 @@ const part = (use: string, props: Record<string, unknown> = {}, children?: Scene
 export function alertDialogScene(w: DialogWords): Scene[] {
   const { icon = "trash-2", tone = "danger", cancelLabel = "Cancel" } = w;
   return [
-    part("alert-dialog.content", {}, [
+    part("alert-dialog.content", { accessibilityLabel: w.title, ...(w.keyboard ? { keyboard: true } : {}) }, [
       part("alert-dialog.header", {}, [...(icon ? [part("alert-dialog.media", {}, [{ el: "icon", icon }])] : []), part("alert-dialog.title", { children: w.title })]),
       part("alert-dialog.body", {}, [...(w.body ? [part("alert-dialog.description", { children: w.body })] : []), ...(w.children ?? [])]),
       ...(w.error ? [part("alert-dialog.error", { children: w.error })] : []),
@@ -55,13 +59,13 @@ export function alertDialogScene(w: DialogWords): Scene[] {
 export function dialogScene(w: DialogWords): Scene[] {
   const { tone = "primary", cancelLabel = "Cancel" } = w;
   return [
-    part("dialog.content", {}, [
+    part("dialog.content", { accessibilityLabel: w.title }, [
       part("dialog.header", {}, [part("dialog.title", { children: w.title }), ...(w.subtitle ? [part("dialog.description", { children: w.subtitle })] : [])]),
       part("dialog.body", {}, w.children ?? []),
       ...(w.error ? [part("dialog.error", { children: w.error })] : []),
       part("dialog.footer", {}, [
         part("dialog.close", { asChild: true }, [{ el: "component", use: "button", props: { variant: "secondary", size: "lg", children: cancelLabel } }]),
-        { el: "component", use: "button", props: { variant: tone, size: "lg", ...(w.loading ? { loading: true } : {}), children: [w.confirmLabel, { el: "component", use: "kbd", props: { keys: "Mod+Enter" } }] } },
+        { el: "component", use: "button", props: { variant: tone, size: "lg", ...(w.loading ? { loading: true } : {}), children: w.shortcut ? [w.confirmLabel, { el: "component", use: "kbd", props: { keys: "Mod+Enter" } }] : w.confirmLabel } },
       ]),
     ]),
   ];
@@ -80,7 +84,8 @@ export const EDIT_CHANNEL: DialogWords = {
   subtitle: "#release-train · Atlas Mobile",
   confirmLabel: "Save changes",
   children: [
-    textFieldAtRest({ label: "Topic", value: "4.12 ships Thursday — blockers in thread", helper: "" }),
-    textFieldAtRest({ label: "Description", value: "Where the mobile release is cut, smoke-tested and shipped. Release captain rotates weekly.", helper: "" }),
+    // Each in a scene box of its own (`style`), as 1.2's `children` scenes were drawn.
+    { ...textFieldAtRest({ label: "Topic", value: "4.12 ships Thursday — blockers in thread", helper: "" }), style: {} },
+    { ...textFieldAtRest({ label: "Description", value: "Where the mobile release is cut, smoke-tested and shipped. Release captain rotates weekly.", helper: "" }), style: {} },
   ],
 };

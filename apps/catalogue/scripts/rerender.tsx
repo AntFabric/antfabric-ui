@@ -560,15 +560,25 @@ const confirmDelete = (props: Record<string, unknown>, spies: Record<string, (..
       createElement(AlertKit.AlertDialogFooter, null,
         createElement(AlertKit.AlertDialogCancel, null, "Cancel"),
         createElement(AlertKit.AlertDialogAction, { variant: "danger", onClick: spies.onClick as (() => void | boolean | Promise<unknown>) | undefined }, "Delete task"))));
+const NativeAlertKit = await import("@antfabric/ui-react-native");
+const confirmDeleteNative = (props: Record<string, unknown>, spies: Record<string, (...args: unknown[]) => unknown>) =>
+  createElement(NativeAlertKit.AlertDialog, { ...props, onOpenChange: spies.onOpenChange as ((open: boolean) => void) | undefined },
+    createElement(NativeAlertKit.AlertDialogContent, null,
+      createElement(NativeAlertKit.AlertDialogHeader, null, createElement(NativeAlertKit.AlertDialogTitle, null, "Delete this task?")),
+      createElement(NativeAlertKit.AlertDialogBody, null, createElement(NativeAlertKit.AlertDialogDescription, null, "It goes with its subtasks and comments.")),
+      createElement(NativeAlertKit.AlertDialogFooter, null,
+        createElement(NativeAlertKit.AlertDialogCancel, null, "Cancel"),
+        createElement(NativeAlertKit.AlertDialogAction, { variant: "danger", onPress: spies.onPress as (() => void | boolean | Promise<unknown>) | undefined }, "Delete task"))));
 const PENDING_CASES: PendingCase[] = [
-  // dialog (the phone's 1.2 sheet): the CTA spins until the app answers, Cancel stays live, and a failure with the same words comes back through the promise.
-  { id: "dialog", platforms: ["mobile"], props: {}, events: ["onConfirm", "onCancel"], steps: [{ press: "Delete task", expect: "pending" }, { press: "Cancel", calls: "onCancel" }, { answer: { error: "The server refused: try again." } }] },
-  { id: "dialog", platforms: ["mobile"], props: { error: "The server refused: try again." }, events: ["onConfirm"], promise: true, steps: [{ press: "Delete task", expect: "pending" }, { settle: true }] },
   // alert-dialog: the action spins until its promise settles and Cancel stays live; a done request asks to close (the app's `open` decides), a
   // refused one or `false` leaves it ready to retry, never latched (MISSING_COMPONENTS §4 item 1).
   { id: "alert-dialog", platforms: ["web"], props: { open: true }, events: ["onClick", "onOpenChange"], promise: true, render: confirmDelete, steps: [{ press: "Delete task", expect: "pending", calls: "onClick" }, { press: "Cancel", calls: "onOpenChange" }, { settle: true }] },
   { id: "alert-dialog", platforms: ["web"], props: { open: true }, events: ["onClick", "onOpenChange"], promise: "reject", render: confirmDelete, steps: [{ press: "Delete task", expect: "pending" }, { settle: true }, { press: "Delete task", expect: "pending" }, { settle: true }] },
   { id: "alert-dialog", platforms: ["web"], props: { open: true }, events: ["onClick", "onOpenChange"], returns: false, render: confirmDelete, steps: [{ press: "Delete task", expect: "unchanged", calls: "onClick" }] },
+  // ...and the phone's sheet, whose action reports `onPress`.
+  { id: "alert-dialog", platforms: ["mobile"], props: { open: true }, events: ["onPress", "onOpenChange"], promise: true, render: confirmDeleteNative, steps: [{ press: "Delete task", expect: "pending", calls: "onPress" }, { press: "Cancel", calls: "onOpenChange" }, { settle: true }] },
+  { id: "alert-dialog", platforms: ["mobile"], props: { open: true }, events: ["onPress", "onOpenChange"], promise: "reject", render: confirmDeleteNative, steps: [{ press: "Delete task", expect: "pending" }, { settle: true }] },
+  { id: "alert-dialog", platforms: ["mobile"], props: { open: true }, events: ["onPress", "onOpenChange"], returns: false, render: confirmDeleteNative, steps: [{ press: "Delete task", expect: "unchanged", calls: "onPress" }] },
   // session-state: never waiting, or unlocked, before the app says so.
   { id: "session-state", platforms: ["web", "mobile"], props: { state: "expired" }, events: ["onSignIn"], steps: [{ press: 0, expect: "pending", result: { state: "waiting" } }, { answer: { state: "waiting" } }] },
   { id: "session-state", platforms: ["web", "mobile"], props: { state: "expired" }, events: ["onSignIn"], promise: true, steps: [{ press: 0, expect: "pending", result: { state: "waiting" } }, { settle: true }] },
