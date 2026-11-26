@@ -42,7 +42,7 @@ import { Tag } from "../display/tag";
 import { EmptyState } from "../feedback/empty-state";
 import { Skeleton } from "../feedback/skeleton";
 import { Checkbox } from "../inputs/checkbox";
-import { Select } from "../inputs/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../inputs/select";
 import { Delta } from "./delta";
 import { Meter } from "./meter";
 import { Pagination } from "./pagination";
@@ -348,6 +348,8 @@ function useCards(narrow: TableNarrow, below: number, root: RefObject<HTMLDivEle
 }
 
 const NONE: string[] = [];
+/** The sort bar's "As listed" row: a Select row's value is never empty, so it carries one no column key can be (a key is an identifier). */
+const AS_LISTED = " as listed";
 
 export function Table({ columns, rows, rowKey = "key", sort, onSortChange, selectable = false, selected, onSelectedChange, pageSize = 0, total, currency, maxHeight, renderCell, renderActions, onRowPress, page, onPageChange, loading = false, empty, emptyLine = "", dense = false, narrow = "scroll", label, styles, strings, style, ...rest }: TableProps) {
   const ui = useInteraction();
@@ -431,16 +433,24 @@ export function Table({ columns, rows, rowKey = "key", sort, onSortChange, selec
           {sortable.length > 0 ? (
             <div data-af-part="barSort" style={css(box, { flexGrow: 1, flexShrink: 1 }, r.barSort)}>
               <Select
-                size="sm"
-                label=""
-                placeholder={s("sortBy")}
-                value={order?.column ?? ""}
-                items={[{ key: "", label: s("asListed") }, ...sortable.map((c) => ({ key: c.key, label: c.label }))]}
+                value={order?.column ?? AS_LISTED}
                 onValueChange={(key) => {
                   const c = columns.find((x) => x.key === key);
                   change(c ? { column: c.key, direction: firstDirection(c) } : null);
                 }}
-              />
+              >
+                <SelectTrigger size="sm" aria-label={s("sortBy")}>
+                  <SelectValue placeholder={s("sortBy")}>{sortable.find((c) => c.key === order?.column)?.label ?? s("asListed")}</SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={AS_LISTED}>{s("asListed")}</SelectItem>
+                  {sortable.map((c) => (
+                    <SelectItem key={c.key} value={c.key}>
+                      {c.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           ) : null}
           {sortable.length > 0 && order ? (

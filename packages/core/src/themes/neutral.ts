@@ -157,6 +157,8 @@ export const neutralInput: ThemeInput = {
             brand: "#d4d4d8",
             focus: "#71717a",
             glass: "rgba(9,9,11,.42)",
+            // A field's edge (a Select's trigger) is `color.border.default`, 3:1 against the page: it replaces the select recipe's borderColor override.
+            input: "#8f8f98",
           },
         },
         switch: {
@@ -273,6 +275,7 @@ export const neutralInput: ThemeInput = {
             selected: "#a1a1aa",
             brand: "#3f3f46",
             focus: "#a1a1aa",
+            input: "#71717a",
           },
         },
         switch: {
@@ -303,6 +306,8 @@ export const neutralInput: ThemeInput = {
             lg: 48,
             actionSm: 40,
             actionLg: 48,
+            // A field's medium height is `size.control.md` here (it was the select recipe's height override; AntFabric's is `size.control.lg`).
+            fieldMd: 44,
           },
         },
         segmentedControl: {
@@ -320,6 +325,7 @@ export const neutralInput: ThemeInput = {
           control: {
             actionSm: 32,
             actionLg: 44,
+            fieldMd: 36,
           },
         },
         segmentedControl: {
@@ -336,6 +342,7 @@ export const neutralInput: ThemeInput = {
             xxs: 24,
             actionSm: 32,
             actionLg: 44,
+            fieldMd: 34,
           },
         },
         segmentedControl: {

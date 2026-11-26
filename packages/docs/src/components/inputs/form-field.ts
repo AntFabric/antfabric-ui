@@ -128,6 +128,7 @@ const docs: ComponentDocs = {
           {
             el: "component",
             use: "select",
+            // The phone's Select takes its rows as `items`; the web composes the parts (`children`): each kit reads its own.
             props: {
               placeholder: "Choose an owner",
               items: [
@@ -136,6 +137,31 @@ const docs: ComponentDocs = {
               ],
               value: "priya",
             },
+            children: [
+              {
+                el: "component",
+                use: "select.trigger",
+                props: {
+                  children: [
+                    {
+                      el: "component",
+                      use: "select.value",
+                      props: { placeholder: "Choose an owner", children: ["Priya Raman", { el: "component", use: "select.itemDescription", props: { children: "@priya" } }] },
+                    },
+                  ],
+                },
+              },
+              {
+                el: "component",
+                use: "select.content",
+                props: {
+                  children: [
+                    { el: "component", use: "select.item", props: { value: "priya", children: ["Priya Raman", { el: "component", use: "select.itemDescription", props: { children: "@priya" } }] } },
+                    { el: "component", use: "select.item", props: { value: "tomas", children: ["Tomás Herrera", { el: "component", use: "select.itemDescription", props: { children: "@tomas" } }] } },
+                  ],
+                },
+              },
+            ],
           },
         ],
       },

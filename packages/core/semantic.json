@@ -675,13 +675,13 @@
     },
     "input": {
       "$type": "color",
-      "$value": "{color.border.subtle}",
-      "$description": "Default resting edge: card outlines, dividers and every control at rest. Since the page went near-white, it is what separates cards from the page.",
+      "$value": "{color.border.input}",
+      "$description": "Edge of a field at rest (a select's trigger): color.border.subtle in AntFabric's look. A theme whose fields must hold 3:1 against the page sets color.border.default (neutral).",
       "$extensions": {
         "com.antfabric": {
           "cssVar": "--input",
           "utility": "bg-input",
-          "source": "color.border.subtle"
+          "source": "color.border.input"
         }
       }
     },
@@ -1656,6 +1656,18 @@
           "cssVar": "--action-lg",
           "utility": "h-action-lg",
           "source": "size.control.actionLg"
+        }
+      }
+    },
+    "field-md": {
+      "$type": "dimension",
+      "$value": "{size.control.fieldMd}",
+      "$description": "Height of a medium field (a select's trigger at size md): size.control.lg in AntFabric's look. A theme with one height per size name across the controls sets size.control.md (neutral).",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--field-md",
+          "utility": "h-field-md",
+          "source": "size.control.fieldMd"
         }
       }
     },
