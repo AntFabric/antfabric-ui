@@ -9,6 +9,7 @@
 
 import { appendFileSync } from "node:fs";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
+import type { ReactNode } from "react";
 
 GlobalRegistrator.register({ url: "http://localhost/" });
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -55,6 +56,26 @@ function throughDomStyle(decls: string[]): string[] {
   return el.style.cssText.split(";").map((d) => d.trim()).filter(Boolean);
 }
 const kitEngine = await engineFor(kitEntry());
+/**
+ * A class-styled phone part (one that draws `data-slot`, and what is inside it) gets every colour from Uniwind as an inline style, which happy-dom
+ * spells `rgba(254, 70, 50, 1.00)`. The 1.2 parts they replaced drew a view's look from StyleSheet classes, which reached the hash from React
+ * Native Web's sheet as `rgba(254,70,50,1.00)`, and a text's type inline (spelt with spaces, as now). So a view's colours are written as 1.2
+ * wrote them; a text's, and every 1.2 element (no `data-slot` on it or above it), are left as they are.
+ */
+function uniwindColours(html: string): string {
+  if (!html.includes("data-slot=")) return html;
+  const box = document.createElement("div");
+  box.innerHTML = html;
+  for (const el of box.querySelectorAll("[data-slot][style], [data-slot] [style]")) {
+    if (/\bcss-text-/.test(el.getAttribute("class") ?? "")) continue;
+    const style = el.getAttribute("style")!;
+    const compact = style.replace(/rgba\((\d+), (\d+), (\d+), ([\d.]+)\)/g, "rgba($1,$2,$3,$4)");
+    if (compact !== style) el.setAttribute("style", compact);
+  }
+  return box.innerHTML;
+}
+// The phone kit's Uniwind stylesheets, handed to `Stage` before anything draws the phone (scripts/uniwind/runner.ts).
+await (await import("./uniwind/runner")).prepareUniwind();
 // What Tab reaches, as the kit's focus trap reads it: the modal check below holds the trap to its own rule.
 const { focusables } = await import("../../../packages/react/src/lib/focus");
 const { createHash } = await import("node:crypto");
@@ -182,6 +203,8 @@ async function arrowsIn(host: HTMLElement): Promise<string[]> {
       const [before, beforeDesc] = active();
       await act(async () => {
         (document.activeElement ?? start).dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+        // Radix Select moves focus to the next row in a timeout (so the row does not also take the key): wait one task for it.
+        await new Promise((done) => setTimeout(done, 0));
       });
       const [after, afterDesc] = active();
       const moved = (after !== before && items.some((el) => el === after || el.contains(after as Node))) || beforeDesc !== afterDesc || (!!controller && group.innerHTML !== markup);
@@ -229,6 +252,7 @@ for (const doc of components) {
         const key = `${doc.id}/${p}@mounted${suffix}`;
         const entry = mountedHashes.get(key) ?? { hash: createHash("sha256"), renders: 0 };
         mountedHashes.set(key, entry);
+        if (p === "mobile") html = uniwindColours(html);
         const hashedNow = normalise(roundCoords(foldUseIds(kitEngine.apply(html, { reducedMotion: true, theme, spell12: true, roundTrip: throughDomStyle }))), p, "light", { os: os.os, theme });
         if (process.env.AF_DUMP && key === process.env.AF_DUMP) appendFileSync(process.env.AF_DUMP_FILE!, `${hashedNow}\n`);
         entry.hash.update(`${hashedNow}\n\u0000\n`);
@@ -1121,7 +1145,13 @@ if (!only.length || only.includes("toast-region")) {
         { key: "platform", label: "Platform" },
         { key: "mobile", label: "Mobile" },
       ];
-      const select = createElement(Kit.Select, { label: "Project", items, value: "platform" });
+      const select = createElement(Kit.Select, {
+        value: "platform",
+        children: [
+          createElement(Kit.SelectTrigger, { key: "trigger", "aria-label": "Project", children: createElement(Kit.SelectValue, null, "Platform") }),
+          createElement(Kit.SelectContent, { key: "content", children: items.map((i) => createElement(Kit.SelectItem, { key: i.key, value: i.key }, i.label)) }),
+        ],
+      });
       const m = await mountWeb(
         createElement(Kit.Dialog, { open: true, onOpenChange: (open: boolean) => void (open || cancels.push(1)) },
           createElement(Kit.DialogContent, null, createElement(Kit.DialogHeader, null, createElement(Kit.DialogTitle, null, "Move AF-1182")), createElement(Kit.DialogBody, null, select))),
@@ -1138,6 +1168,32 @@ if (!only.length || only.includes("toast-region")) {
         else if ((await press("Escape"), cancels.length !== 1)) found.keys.add("select/web: Escape on a closed Select in a modal Dialog does not cancel the Dialog");
       }
       await m.done();
+      // On its own: ArrowDown opens the list, a letter moves to the row it starts (type-ahead), Escape closes it with focus back on the trigger.
+      const tick = () => new Promise((done) => setTimeout(done, 0));
+      const alone = await mountWeb(createElement(Kit.Select, { defaultValue: "platform", children: (select.props as { children: ReactNode }).children }));
+      const own = alone.host.querySelector<HTMLElement>('[role="combobox"]');
+      if (own) {
+        await act(async () => own.focus());
+        await act(async () => {
+          own.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }));
+          await tick();
+        });
+        if (own.getAttribute("aria-expanded") !== "true") found.keys.add("select/web: ArrowDown on the trigger does not open the list");
+        await act(async () => {
+          (document.activeElement ?? own).dispatchEvent(new KeyboardEvent("keydown", { key: "m", bubbles: true, cancelable: true }));
+          await tick();
+        });
+        if (document.activeElement?.textContent !== "Mobile") found.keys.add("select/web: typing a letter in the open list does not move to the row it starts");
+        await act(async () => {
+          (document.activeElement ?? own).dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+          await tick();
+        });
+        // The list's focus scope hands focus back to the trigger in a timeout once it has unmounted.
+        await act(async () => tick());
+        if (own.getAttribute("aria-expanded") !== "false") found.keys.add("select/web: Escape does not close the list");
+        else if (document.activeElement !== own) found.keys.add("select/web: Escape leaves focus off the trigger");
+      }
+      await alone.done();
     }
     if (want("sheet")) {
       drawn.add("sheet");

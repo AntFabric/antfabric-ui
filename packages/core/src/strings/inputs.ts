@@ -62,5 +62,5 @@ export const inputs = {
   },
 } as const satisfies StringGroups;
 
-/** Keys one kit alone reads (`pnpm check strings`): the web's tooltip on a chip's ✕ has no phone counterpart (the ✕'s name is its label there), and the phone sheet's close button has no web counterpart (the panel closes on Escape and a press outside). */
-export const inputsOnly = { chip: { removeTitle: ["web"] }, select: { close: ["mobile"] } } as const satisfies OnlyOn<typeof inputs>;
+/** Keys one kit alone reads (`pnpm check strings`): the web's tooltip on a chip's ✕ has no phone counterpart (the ✕'s name is its label there), the phone sheet's close button has no web counterpart (the list closes on Escape and a press outside), and the filter and its empty messages are the phone sheet's (a web list to type into is a Combobox). */
+export const inputsOnly = { chip: { removeTitle: ["web"] }, select: { searchPlaceholder: ["mobile"], emptyFiltered: ["mobile"], empty: ["mobile"], close: ["mobile"] } } as const satisfies OnlyOn<typeof inputs>;

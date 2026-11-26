@@ -1,8 +1,8 @@
 import { Text, View, type ViewStyle } from "react-native";
-import { createStyles, useTheme } from "../../theme";
-import { font } from "../../lib/type";
+import { defineVariants, separatorSpec } from "@antfabric/ui-core";
 import { slotProps } from "../../lib/part-classes";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
+import { nativeClasses } from "../../lib/utils";
 import * as SeparatorPrimitive from "../../primitives/separator";
 
 export type SeparatorOrientation = "horizontal" | "vertical";
@@ -17,32 +17,20 @@ export interface SeparatorProps extends RootProps {
   inset?: SeparatorInset;
   /** Words centred on a horizontal rule, such as "Today"; they also name it. */
   children?: string;
-  /** Classes over the root, for an app styled with Uniwind. */
+  /** Classes over the root, merged over the separator's own. */
   className?: string;
   style?: ViewStyle;
 }
 
-/** The look as the web's spec says it (`packages/core/src/variants/display/separator.ts`), from the tokens, while the phone has no Uniwind. */
-const useStyles = createStyles((t) => ({
-  horizontal: { flexDirection: "row", alignItems: "center", alignSelf: "stretch", gap: t.space.md },
-  vertical: { flexDirection: "column", alignItems: "center", alignSelf: "stretch", gap: t.space.md },
-  sm: { margin: t.space.sm },
-  md: { margin: t.space.md },
-  rule: { flex: 1, backgroundColor: t.color.border.subtle },
-  ruleHorizontal: { height: t.border.width.hairline, minWidth: t.space.xl },
-  ruleVertical: { width: t.border.width.hairline, minHeight: t.size.icon.default },
-  label: { flexShrink: 1, textAlign: "center" },
-}));
+/** The web's spec, as the phone applies it (`nativeClasses`: what a view already is left out). */
+const separator = defineVariants(separatorSpec, { merge: nativeClasses });
 
 /** A hairline rule, horizontal or vertical; a text child is a label centred on a horizontal rule. It was Divider in 1.2. */
 export function Separator({ orientation = "horizontal", decorative = false, inset = "none", children, className, style, testID, ...rest }: SeparatorProps) {
-  const s = useStyles();
-  const { t } = useTheme();
-  // The label's type is written inline, as the 1.2 recipe wrote it: a font stack in a StyleSheet class keeps its quotes unescaped.
-  const type = { color: t.color.text.muted, ...font("medium", "sans", t), fontSize: t.font.size.caption, lineHeight: t.font.lineHeight.caption };
+  const { separator: rootClass, "separator-rule": ruleClass, "separator-label": labelClass } = separator({ orientation, inset });
   const vertical = orientation === "vertical";
   const label = !vertical && children ? children : null;
-  const rule = (key: string) => <View key={key} testID={partId(testID, "separator", "rule")} {...slotProps("separator-rule")} style={[s.rule, vertical ? s.ruleVertical : s.ruleHorizontal]} />;
+  const rule = (key: string) => <View key={key} testID={partId(testID, "separator", "rule")} {...slotProps("separator-rule")} className={ruleClass} />;
   return (
     <SeparatorPrimitive.Root
       testID={partId(testID, "separator", "root")}
@@ -51,15 +39,15 @@ export function Separator({ orientation = "horizontal", decorative = false, inse
       decorative={decorative}
       accessibilityLabel={label ?? undefined}
       {...rootProps(rest)}
-      {...(className ? { className } : {})}
-      style={[vertical ? s.vertical : s.horizontal, inset !== "none" && s[inset], style]}
+      className={nativeClasses(rootClass, className)}
+      style={style}
     >
       {label === null ? (
         rule("rule")
       ) : (
         <>
           {rule("start")}
-          <Text testID={partId(testID, "separator", "label")} {...slotProps("separator-label")} style={[s.label, type]}>
+          <Text testID={partId(testID, "separator", "label")} {...slotProps("separator-label")} className={labelClass}>
             {label}
           </Text>
           {rule("end")}

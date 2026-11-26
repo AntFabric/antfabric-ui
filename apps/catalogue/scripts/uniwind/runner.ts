@@ -1,54 +1,30 @@
 /**
  * Uniwind (Tailwind v4 for React Native) in the check's Node runner, as `reports/spikes/uniwind.md` recommends: tsx stays, `hooks.mjs`
- * resolves Uniwind's native runtime onto React Native Web, the phone entry's CSS is compiled once per platform (ios, android) by Uniwind's own
- * Metro transformer with Metro stubbed out, and Uniwind is re-initialised with an OS's stylesheet before that OS is drawn (it folds `ios:` /
- * `android:` at that moment, as Metro does per platform bundle). The native runtime resolves `className` to plain React Native style objects,
- * React Native Web draws them, and `normalise()` hashes them as it hashes every phone render, after `roundFloats` (Uniwind computes em-based
- * values in float32: `0.4000000059604645px`).
+ * resolves Uniwind's native runtime onto React Native Web and routes the phone kit's `react-native` to Uniwind's className wrappers (as
+ * Uniwind's Metro resolver does in an app), and each stylesheet is compiled once per platform (ios, android) by Uniwind's own Metro
+ * transformer (`compile.mjs`). Uniwind is re-initialised with an OS's stylesheet before that OS is drawn (it folds `ios:` / `android:` at that
+ * moment, as Metro does per platform bundle): `Stage` asks for it (`src/preview/uniwind.ts`) once `prepareUniwind()` has handed it the kit's
+ * two stylesheets. The native runtime resolves `className` to plain React Native style objects, React Native Web draws them, and
+ * `normalise()` hashes them as it hashes every phone render.
  *
- * Uniwind is pinned at `UNIWIND_VERSION` (the catalogue's devDependency, the phone kit's peerDependency), and the internals this uses are not its
- * public API: the transformer's path, the shape of its output, `Uniwind.__reinit`, the `react-native` export condition on React Native Web.
- * `guard()` fails loudly, naming what moved, when any of them changes; re-verify this file before raising the pin.
- *
- * Uniwind writes into its working folder (the entry, `uniwind-types.d.ts`): `apps/catalogue/.uniwind/`, ignored by git.
+ * Two stylesheets: the kit's (`kitEntry()`: what an app's Uniwind entry holds, the values coming from the kit's `ThemeProvider`) and the P0
+ * fixture's (`fixtures/phone/`, its own theme table with the values in the stylesheet), which the proofs draw. `guard()` (compile.mjs) fails
+ * loudly when a Uniwind internal used here moves.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { createRequire } from "node:module";
-import { dirname, join, relative } from "node:path";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createElement, type ReactNode } from "react";
 import { renderToString } from "react-dom/server";
-import { Platform } from "react-native";
 import { resolveTokens } from "@antfabric/ui-core";
+import { applyUniwindSheet, setUniwindSheets, type UniwindSheet } from "../../src/preview/uniwind";
+import { catalogue, compileNative, guard, kitEntry, UNIWIND_VERSION, workDir } from "./compile.mjs";
 
-export const UNIWIND_VERSION = "1.14.0";
+export { UNIWIND_VERSION, guard };
 type OS = "ios" | "android";
 type Scheme = "light" | "dark";
 
-const require = createRequire(new URL("../../package.json", import.meta.url));
-const catalogue = fileURLToPath(new URL("../../", import.meta.url));
-const workDir = join(catalogue, ".uniwind");
-/** The class-styled phone sources, relative to `workDir`: the folders `hooks.mjs` routes to Uniwind's wrappers. */
-const ROUTED_SOURCES = ["../scripts/fixtures/phone"];
-
-/** Every Uniwind internal this runner leans on, checked before it is used. Throws with what changed. */
-export function guard(): { dir: string } {
-  let dir: string;
-  try {
-    dir = dirname(require.resolve("uniwind/package.json"));
-  } catch {
-    throw new Error("uniwind is not installed in apps/catalogue (devDependency uniwind@" + UNIWIND_VERSION + ")");
-  }
-  const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as { version: string; exports?: Record<string, Record<string, string>> };
-  const moved: string[] = [];
-  if (pkg.version !== UNIWIND_VERSION) moved.push(`version is ${pkg.version}, the runner was verified on ${UNIWIND_VERSION}`);
-  if (!existsSync(join(dir, "dist/metro/transformer.cjs"))) moved.push("dist/metro/transformer.cjs is gone (the Metro transformer the CSS is compiled with)");
-  if (pkg.exports?.["."]?.["react-native"] !== "./src/index.ts") moved.push(`the "react-native" export condition is ${pkg.exports?.["."]?.["react-native"]}, not ./src/index.ts`);
-  if (!existsSync(join(dir, "src/core/native/store.ts"))) moved.push("src/core/native/store.ts is gone (UniwindStore)");
-  if (!existsSync(join(dir, "src/components/native/Pressable.tsx"))) moved.push("src/components/native/*.tsx are gone (the className wrappers)");
-  if (moved.length) throw new Error(`Uniwind's internals moved; re-verify apps/catalogue/scripts/uniwind/ before upgrading:\n  ${moved.join("\n  ")}`);
-  return { dir };
-}
+/** The class-styled fixture's folder, relative to `workDir`: Tailwind finds its classes there. */
+const FIXTURE_SOURCES = ["../scripts/fixtures/phone"];
 
 /** The semantic variables the phone fixture's utilities read, from `resolveTokens("mobile", …)`: per scheme, plus sizes and an OS value. */
 const COLOR_ROLES: Record<string, string> = {
@@ -76,10 +52,10 @@ const px = (v: string | number) => (typeof v === "number" ? `${v}px` : v);
 const block = (t: T, roles: Record<string, string>) => Object.entries(roles).map(([name, path]) => `      ${name}: ${px(at(t, path))};`).join("\n");
 
 /**
- * The phone fixtures' entry: Tailwind, Uniwind, `fixtures/phone/entry.css` (the `@theme inline` table) and the variables from the tokens, laid
- * out as Uniwind reads themes and platforms. The plan has `pnpm tokens:build` write the kit's; until then the runner writes this one per run.
+ * The phone fixture's entry: Tailwind, Uniwind, `fixtures/phone/entry.css` (the `@theme inline` table) and the variables from the tokens, laid
+ * out as Uniwind reads themes and platforms.
  */
-function phoneEntry(): string {
+function fixtureEntry(): string {
   const light = resolveTokens("mobile", "light", { os: "ios" });
   const dark = resolveTokens("mobile", "dark", { os: "ios" });
   const theme = `@layer theme {
@@ -101,46 +77,41 @@ ${block(dark, COLOR_ROLES)}
 }`;
   const table = readFileSync(fileURLToPath(new URL("../fixtures/phone/entry.css", import.meta.url)), "utf8");
   // Uniwind compiles the utilities Tailwind finds in the sources (unlike the web engine, which takes its candidates from the markup), so the
-  // class-styled phone files are named (`hooks.mjs` ROUTED). The entry is written in apps/catalogue/.uniwind/, hence the paths.
-  const sources = ROUTED_SOURCES.map((s) => `@source "${s}";`).join("\n");
+  // class-styled fixture is named. The entry is written in apps/catalogue/.uniwind/, hence the paths.
+  const sources = FIXTURE_SOURCES.map((s) => `@source "${s}";`).join("\n");
   return `@import "tailwindcss" source(none);\n@import "uniwind";\n${sources}\n${theme}\n${table}\n`;
 }
 
-/** The same entry for the cascade engine (`css-cascade.ts`), which `pnpm check literals` asks whether a phone file's class compiles. */
+/** The fixture's entry for the cascade engine (`css-cascade.ts`), which the proofs ask whether a fixture class compiles. */
 export function phoneEngineEntry(): { css: string; base: string; source: string } {
-  return { css: phoneEntry(), base: catalogue, source: "apps/catalogue/scripts/fixtures/phone/entry.css (with Tailwind, Uniwind and the tokens)" };
+  return { css: fixtureEntry(), base: catalogue, source: "apps/catalogue/scripts/fixtures/phone/entry.css (with Tailwind, Uniwind and the tokens)" };
 }
 
-type Reinit = (uniwind: unknown) => void;
-const compiled = new Map<OS, Reinit>();
+/** The kit's entry for the cascade engine, which `pnpm check literals` asks whether a phone kit file's class compiles (its paths are `workDir`'s). */
+export function kitPhoneEngineEntry(): { css: string; base: string; source: string } {
+  return { css: kitEntry(), base: workDir, source: "the phone kit's Uniwind entry (core's theme.css and native.css)" };
+}
+
+type Sheet = "kit" | "fixture";
+const compiled = new Map<string, UniwindSheet>();
 let compileMs = 0;
 
-/** Compiles the phone entry for one platform with Uniwind's Metro transformer (once per platform per process). */
-async function compileFor(os: OS): Promise<Reinit> {
-  const done = compiled.get(os);
+/** Compiles one stylesheet for one platform (once per process). */
+async function compileFor(sheet: Sheet, os: OS): Promise<UniwindSheet> {
+  const key = `${sheet}/${os}`;
+  const done = compiled.get(key);
   if (done) return done;
-  const { dir } = guard();
   const t0 = performance.now();
-  mkdirSync(workDir, { recursive: true });
-  const entryFile = join(workDir, "entry.css");
-  writeFileSync(entryFile, phoneEntry());
-  const { transform } = require(join(dir, "dist/metro/transformer.cjs")) as { transform?: (...a: unknown[]) => Promise<{ output: { data: { code: string } }[] }> };
-  if (typeof transform !== "function") throw new Error("Uniwind's Metro transformer no longer exports transform(); re-verify apps/catalogue/scripts/uniwind/runner.ts");
-  // Uniwind joins its paths onto process.cwd() (path.join, not resolve), so they are given relative to it.
-  const config = { uniwind: { cssEntryFile: relative(process.cwd(), entryFile), dtsFile: relative(process.cwd(), join(workDir, "uniwind-types.d.ts")), isExpoProject: false, extraThemes: [] } };
-  const out = await transform(config, process.cwd(), config.uniwind.cssEntryFile, Buffer.from(""), { platform: os, type: "module", dev: false, customTransformOptions: {} });
-  const code = out.output[0]?.data.code ?? "";
-  const head = "const { Uniwind } = require('uniwind');";
-  if (!code.startsWith(head)) throw new Error(`Uniwind's transformer output changed (expected it to start with ${head}); re-verify apps/catalogue/scripts/uniwind/runner.ts. It starts: ${code.slice(0, 120)}`);
-  const reinit = new Function("Uniwind", code.slice(head.length)) as Reinit;
-  compiled.set(os, reinit);
+  const body = await compileNative(sheet, sheet === "kit" ? kitEntry() : fixtureEntry(), os);
+  const reinit = new Function("Uniwind", body) as UniwindSheet;
+  compiled.set(key, reinit);
   compileMs += performance.now() - t0;
   return reinit;
 }
 
 export interface UniwindRuntime {
-  /** Re-initialises Uniwind with an OS's stylesheet (the OS is folded now); renders after it are that OS's. */
-  useOS(os: OS): Promise<void>;
+  /** Re-initialises Uniwind with an OS's stylesheet, the kit's or the fixture's (the OS is folded now); renders after it are that OS's. */
+  useOS(os: OS, sheet?: Sheet): Promise<void>;
   /** Draws a node in a scheme (`ScopedTheme`), optionally with variables over it (`ScopedVariables`: a theme or a tenant's brand). */
   draw(node: ReactNode, scheme: Scheme, vars?: Record<string, string | number>): string;
   /** The store the className wrappers ask; for a state a server render cannot reach (`active:` while pressed). */
@@ -149,7 +120,7 @@ export interface UniwindRuntime {
 }
 
 let runtime: Promise<UniwindRuntime> | null = null;
-/** Uniwind's runtime for the check, loaded once (both platforms' stylesheets compiled the first time each OS is asked for). */
+/** Uniwind's runtime for the check, loaded once: the kit's two stylesheets compiled and handed to `Stage`, the fixture's when first asked for. */
 export function uniwindRuntime(): Promise<UniwindRuntime> {
   runtime ??= (async () => {
     guard();
@@ -161,16 +132,10 @@ export function uniwindRuntime(): Promise<UniwindRuntime> {
     if (typeof (Uniwind as { __reinit?: unknown }).__reinit !== "function") throw new Error("Uniwind.__reinit is gone; re-verify apps/catalogue/scripts/uniwind/runner.ts");
     if (!ScopedTheme || !ScopedVariables) throw new Error("uniwind no longer exports ScopedTheme / ScopedVariables");
     if (typeof storeModule.UniwindStore?.getStyles !== "function") throw new Error("UniwindStore.getStyles is gone; re-verify apps/catalogue/scripts/uniwind/runner.ts");
+    setUniwindSheets(Uniwind, { ios: await compileFor("kit", "ios"), android: await compileFor("kit", "android") });
     return {
-      async useOS(os) {
-        const reinit = await compileFor(os);
-        const was = Platform.OS;
-        (Platform as { OS: string }).OS = os;
-        try {
-          reinit(Uniwind);
-        } finally {
-          (Platform as { OS: string }).OS = was;
-        }
+      async useOS(os, sheet = "kit") {
+        applyUniwindSheet(`${sheet}/${os}`, Uniwind, await compileFor(sheet, os), os);
       },
       draw(node, scheme, vars) {
         const inner = vars ? createElement(ScopedVariables as never, { variables: vars } as never, node) : node;
@@ -181,6 +146,11 @@ export function uniwindRuntime(): Promise<UniwindRuntime> {
     };
   })();
   return runtime;
+}
+
+/** Compiles the kit's stylesheets and hands them to `Stage`: awaited once before the first phone render. Returns the compile time so far. */
+export async function prepareUniwind(): Promise<number> {
+  return (await uniwindRuntime()).compileMs();
 }
 
 /** Uniwind's float32 noise (`0.4000000059604645px`) to three decimals, as `roundCoords` does for the mounted charts. Only Uniwind renders go through it. */

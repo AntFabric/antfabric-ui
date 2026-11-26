@@ -91,7 +91,7 @@ for (const name of NAMES) {
 // The consumer: the versions the kits are developed against, plus the three tarballs (core also stands in for the `^<version>` the kits ask for).
 const dev = { ...read(join(root, "packages/react-native/package.json")).devDependencies, ...read(join(root, "packages/react/package.json")).devDependencies };
 const deps = Object.fromEntries(
-  ["react", "react-dom", "react-native", "react-native-svg", "lucide-react", "lucide-react-native", "@types/react", "@types/react-dom", "typescript"].map((n) => [n, dev[n]]),
+  ["react", "react-dom", "react-native", "react-native-svg", "lucide-react", "lucide-react-native", "uniwind", "@types/react", "@types/react-dom", "typescript"].map((n) => [n, dev[n]]),
 );
 writeFileSync(
   join(app, "package.json"),
@@ -365,7 +365,7 @@ console.log(`  server: every react and react-native dist file starts with "use c
 const allowed = {
   core: ["react"],
   react: ["react", "react-dom", "@antfabric/ui-core", "lucide-react", "recharts", "radix-ui", "clsx", "tailwind-merge"],
-  "react-native": ["react", "react-native", "react-native-svg", "expo-glass-effect", "@antfabric/ui-core", "lucide-react-native", "react-native-gifted-charts", "gifted-charts-core", "clsx", "tailwind-merge"],
+  "react-native": ["react", "react-native", "react-native-svg", "expo-glass-effect", "@antfabric/ui-core", "lucide-react-native", "react-native-gifted-charts", "gifted-charts-core", "clsx", "tailwind-merge", "uniwind"],
 };
 for (const name of NAMES) {
   const dist = join(app, "node_modules/@antfabric", `ui-${name}`, "dist");
@@ -385,7 +385,7 @@ if (!readdirSync(nativeDist, { recursive: true }).some((f) => String(f).endsWith
 // (d) The chart libraries are reachable only through the data subpaths. Bundle what an app that never charts imports (each kit's root
 // entry, plus core) and list every file that went in; then what an app that charts imports, to show the list can hold them.
 const CHART_LIBS = /node_modules\/(?:\.pnpm\/[^/]+\/node_modules\/)?(?:recharts|react-native-gifted-charts|gifted-charts-core|d3-[\w-]+|victory-vendor|@reduxjs\/toolkit|react-redux)\//;
-const THIRD_PARTY_EXTERNAL = ["react", "react-dom", "react/jsx-runtime", "react-native", "react-native-svg", "lucide-react", "lucide-react-native", "expo-glass-effect", "expo-linear-gradient", "react-native-linear-gradient"];
+const THIRD_PARTY_EXTERNAL = ["react", "react-dom", "react/jsx-runtime", "react-native", "react-native-svg", "lucide-react", "lucide-react-native", "expo-glass-effect", "expo-linear-gradient", "react-native-linear-gradient", "uniwind"];
 const bundled = async (name, source) => {
   writeFileSync(join(app, `${name}.mjs`), source);
   const { metafile } = await build({ absWorkingDir: app, entryPoints: [`${name}.mjs`], bundle: true, write: false, metafile: true, format: "esm", platform: "neutral", mainFields: ["module", "main"], conditions: ["import"], external: THIRD_PARTY_EXTERNAL, logLevel: "silent" });

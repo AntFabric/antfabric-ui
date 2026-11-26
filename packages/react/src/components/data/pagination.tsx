@@ -1,14 +1,15 @@
-import { useEffect, useMemo, useRef, type CSSProperties } from "react";
+import { useEffect, useId, useMemo, useRef, type CSSProperties, type ReactNode } from "react";
 import { recipes, useControllable, useStrings, type KitStrings } from "@antfabric/ui-core";
 import { clampPage, pageCountOf, pageRange, pageSlots } from "@antfabric/ui-core/chart";
 import { t } from "../../tokens";
 import { useAnnounce } from "../../lib/announce";
 import { useRecipe, type PartStyles } from "../../lib/recipe";
 import { rootProps, setRef, type RootProps } from "../../lib/root-props";
-import { css, row, text } from "../../lib/style";
+import { box, css, row, text } from "../../lib/style";
 import { Button } from "../actions/button";
 import { IconButton } from "../actions/icon-button";
-import { Select } from "../inputs/select";
+import { Label } from "../inputs/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../inputs/select";
 
 export interface PaginationProps extends RootProps<HTMLElement> {
   /** The page on show, counted from 1. */
@@ -39,8 +40,27 @@ export interface PaginationProps extends RootProps<HTMLElement> {
 /** The layout no token decides; the type and the gaps are the recipe's. */
 const list: CSSProperties = { ...row, listStyle: "none", margin: 0, padding: 0 };
 
-/** More pages than this and the jump Select is searchable. */
-const SEARCHABLE_AFTER = 12;
+/** A labelled small Select of numbers (the page size, the page to go to): the label above, the trigger as wide as its value. */
+function NumberSelect({ label, value, values, onValueChange }: { label: string; value: string; values: string[]; onValueChange: (value: string) => void }): ReactNode {
+  const id = useId();
+  return (
+    <div style={css(box, { gap: t.space.xs })}>
+      <Label htmlFor={id}>{label}</Label>
+      <Select value={value} onValueChange={onValueChange}>
+        <SelectTrigger id={id} size="sm">
+          <SelectValue>{value}</SelectValue>
+        </SelectTrigger>
+        <SelectContent>
+          {values.map((v) => (
+            <SelectItem key={v} value={v}>
+              {v}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}
 
 export function Pagination({ page, total, pageCount, pageSize, pageSizes, jump = false, compact = false, onPageChange, onPageSizeChange, styles, strings, style, ...rest }: PaginationProps) {
   const r = useRecipe(recipes.pagination, { styles });
@@ -78,7 +98,7 @@ export function Pagination({ page, total, pageCount, pageSize, pageSizes, jump =
   useAnnounce(summary);
   const sizes = pageSizes && pageSizes.length > 0 ? (pageSizes.includes(size) ? pageSizes : [size, ...pageSizes].sort((a, b) => a - b)) : null;
   // One item a page, built again only when the count changes.
-  const pages = useMemo(() => (jump ? Array.from({ length: count }, (_, i) => ({ key: String(i + 1), label: String(i + 1) })) : []), [jump, count]);
+  const pages = useMemo(() => (jump ? Array.from({ length: count }, (_, i) => String(i + 1)) : []), [jump, count]);
   return (
     <nav
       data-af-part="root"
@@ -92,28 +112,18 @@ export function Pagination({ page, total, pageCount, pageSize, pageSizes, jump =
     >
       <span data-af-part="summary" style={css(text, { fontVariantNumeric: "tabular-nums" }, r.summary)}>{summary}</span>
       {sizes ? (
-        <Select
+        <NumberSelect
           label={s("rowsPerPage")}
-          size="sm"
           value={String(size)}
-          items={sizes.map((n) => ({ key: String(n), label: String(n) }))}
+          values={sizes.map(String)}
           onValueChange={(key) => {
             setSize(Number(key));
             if (at !== 1) setCurrent(1);
           }}
-          style={{ width: "auto" }}
         />
       ) : null}
       {jump && count > 1 ? (
-        <Select
-          label={s("goToPage")}
-          size="sm"
-          value={String(at)}
-          searchable={count > SEARCHABLE_AFTER}
-          items={pages}
-          onValueChange={(key) => go(Number(key))}
-          style={{ width: "auto" }}
-        />
+        <NumberSelect label={s("goToPage")} value={String(at)} values={pages} onValueChange={(key) => go(Number(key))} />
       ) : null}
       <ul data-af-part="pages" style={css(list, r.pages)}>
         <li style={css(row)}>

@@ -7,15 +7,17 @@ import type { VariantSpec } from "../variants";
 import { buttonSpec } from "./actions/button";
 import { separatorSpec } from "./display/separator";
 import { labelSpec } from "./inputs/label";
+import { selectSpec } from "./inputs/select";
 import { alertDialogSpec } from "./overlays/alert-dialog";
 import { dialogSpec } from "./overlays/dialog";
 
-export { alertDialogSpec, buttonSpec, dialogSpec, labelSpec, separatorSpec };
+export { alertDialogSpec, buttonSpec, dialogSpec, labelSpec, selectSpec, separatorSpec };
 
 export const variantSpecs = {
   button: buttonSpec,
   separator: separatorSpec,
   label: labelSpec,
+  select: selectSpec,
   dialog: dialogSpec,
   "alert-dialog": alertDialogSpec,
 } as const satisfies Record<string, VariantSpec>;

@@ -12,13 +12,14 @@ import type { VariantSpec } from "../../variants";
  * - `button-shortcut`: a `<Kbd>` child, drawn as a quiet hint in the button's own ink (`opacity-hint`).
  *
  * The label is a plain span the kit wraps around text children (one line, truncated): it names no part.
- * `mobile:` sizes are the phone's (its label is its body size, its icons 20pt): the classes say them once for both kits.
+ * `mobile:` sizes are the phone's (its label is its body size, its icons 20pt): the classes say them once for both kits. On the phone the
+ * height is also a floor (`mobile:min-h-action-*`: a label grown by Dynamic Type fits) and a press scales the button to 97%, as 1.2's did.
  */
 export const buttonSpec = {
   slots: {
     button:
       "flex flex-row box-border min-w-0 relative appearance-none border-solid m-0 p-0 [font-style:inherit] leading-[inherit] [text-align:inherit] no-underline cursor-pointer " +
-      "items-center justify-center self-start font-sans font-action rounded-action transition-control focus-visible:shadow-focus disabled:opacity-disabled disabled:cursor-not-allowed aria-busy:cursor-progress",
+      "items-center justify-center self-start font-sans font-action rounded-action transition-control focus-visible:shadow-focus disabled:opacity-disabled disabled:cursor-not-allowed aria-busy:cursor-progress mobile:active:scale-97",
     "button-icon": "block shrink-0",
     "button-spinner": "inline-flex shrink-0 size-icon-md",
     "button-shortcut": "block box-border m-0 min-w-0 wrap-anywhere text-size-caption font-medium opacity-hint ms-0.5 tracking-wide",
@@ -34,9 +35,9 @@ export const buttonSpec = {
       danger: { button: "border-0 border-transparent bg-destructive text-destructive-foreground hover:bg-destructive-hover active:bg-destructive-hover" },
     },
     size: {
-      sm: { button: "h-action-sm px-3 gap-1 text-size-caption mobile:text-size-body", "button-icon": "size-icon-sm mobile:size-icon-default" },
-      md: { button: "h-action-md px-4 gap-1.5 text-size-caption mobile:text-size-body", "button-icon": "size-icon-md mobile:size-icon-default" },
-      lg: { button: "h-action-lg px-5 gap-1.5 text-size-body-sm mobile:text-size-body", "button-icon": "size-icon-md mobile:size-icon-default" },
+      sm: { button: "h-action-sm mobile:min-h-action-sm px-3 gap-1 text-size-caption mobile:text-size-body", "button-icon": "size-icon-sm mobile:size-icon-default" },
+      md: { button: "h-action-md mobile:min-h-action-md px-4 gap-1.5 text-size-caption mobile:text-size-body", "button-icon": "size-icon-md mobile:size-icon-default" },
+      lg: { button: "h-action-lg mobile:min-h-action-lg px-5 gap-1.5 text-size-body-sm mobile:text-size-body", "button-icon": "size-icon-md mobile:size-icon-default" },
     },
   },
   defaultVariants: { variant: "primary", size: "md" },

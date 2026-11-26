@@ -114,7 +114,8 @@ export const semantic = {
     "border-emphasis": "color.border.default",
     "border-strong": "color.border.strong",
     "border-selected": "color.border.selected",
-    input: "color.border.subtle",
+    // A field's edge at rest, which the themes set apart (color.border.subtle in AntFabric's look, color.border.default in neutral)
+    input: "color.border.input",
     ring: "color.border.focus",
     // Layers
     overlay: "color.background.overlay",
@@ -206,6 +207,8 @@ export const semantic = {
     "action-sm": "size.control.actionSm",
     "action-md": "size.control.actionMd",
     "action-lg": "size.control.actionLg",
+    // A field's medium height, which the themes set apart (AntFabric's is control-lg, neutral's control-md)
+    "field-md": "size.control.fieldMd",
     "icon-sm": "size.icon.sm",
     "icon-md": "size.icon.md",
     "icon-default": "size.icon.default",
@@ -417,6 +420,9 @@ const at = (tree: unknown, path: string): unknown => path.split(".").reduce<unkn
  * The vocabulary as plain values for one profile and scheme, by variable: `{ "--primary": "#fe4632", "--control-md": 44, … }`, read from
  * `resolveTokens` (so a theme, a brand and an OS set apply exactly as they do to `t`). For the phone's Uniwind: `ScopedVariables` or
  * `Uniwind.updateCSSVariables`. Sizes are numbers (points), as `resolveTokens` gives them; `web: true` keeps CSS font stacks.
+ *
+ * Also the 1.2 variables `@theme inline` registers directly (`--af-font-size-body`, `--af-radius-card`, `--af-font-weight-action`: the kinds
+ * whose 2.0 name is Tailwind's own theme key, see above), since Uniwind resolves `text-body` and `rounded-card` through them.
  */
 export function semanticVars(profile: keyof Tokens["profiles"], scheme: keyof Tokens["themes"], opts: { os?: OS; theme?: Theme; web?: boolean } = {}): Record<string, string | number> {
   const t = resolveTokens(profile, scheme, opts);
@@ -425,6 +431,7 @@ export function semanticVars(profile: keyof Tokens["profiles"], scheme: keyof To
     const v = at(t, e.source);
     if (typeof v !== "string" && typeof v !== "number") throw new Error(`semanticVars: ${e.cssVar} is ${e.source}, which ${profile}/${scheme} has no value for`);
     out[e.cssVar] = v;
+    if (e.theme?.[1] === `var(${afVar(e.source)})`) out[afVar(e.source)] = v;
   }
   return out;
 }

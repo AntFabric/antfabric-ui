@@ -99,7 +99,7 @@ Reused, not added:
 
 All five proposals are shared, the same on every profile. `questionPanel.maxWidth` could become an alias of `size.layout.contentReading`, a follow-up that would leave its value unchanged.
 
-## Roles the themes set (pilot: Button, Separator, Label)
+## Roles the themes set (pilot: Button, Separator, Label, Select)
 
 Where `antfabric` and `neutral` drew one component differently (a `recipes:` override in `themes/neutral.ts`), the difference is now a semantic
 role each theme sets: a 1.2 token that aliases AntFabric's value, neutral's own value in its token sets, and a 2.0 name. Each replaces the
@@ -113,6 +113,12 @@ Button recipe override named beside it, and is `proposal` in `tokens.map.json`.
 | `--opacity-hint` | `opacity-hint` | `opacity.hint` | `opacity.secondary` (0.7) | 1 | `button.shortcut.base.opacity: none` (X-06) |
 | `--inverse-primary-hover` | `bg-inverse-primary-hover` | `color.background.inverseBrandHover` | `color.background.brand.default` | its brand hover (#27272a light, #e4e4e7 dark) | `button.root.variants.variant.ink.states.hover.bg` |
 | `--tracking-wide` | `tracking-wide` | `font.letterSpacing.wide` | 0.02em | 0.02em | the 0.02em Button's shortcut, AttachmentCard and MessageDivider wrote inline |
+| `--field-md` | `h-field-md` | `size.control.fieldMd` | `size.control.lg` | `size.control.md` (per profile: 36 web, 34 desktop, 44 phone) | `select.trigger.base.height` (Select, pilot) |
+| `--input` | `border-input` | `color.border.input` (new; `--input` was `color.border.subtle`) | `color.border.subtle` | `color.border.default` (#8f8f98 light, #71717a dark) | `select.trigger.base.borderColor` (Select, pilot); the same override TextField, SearchField and Dialog's field carry can move here |
+
+Select (pilot) also added `@utility transition-field` (1.2's field transition: the edge, fill and ink over `duration-base` on the default
+curve) and `@utility animate-pop` (1.2's `enter("pop")`: the af-in-pop keyframes, 220ms, from the top edge; in tailwind-merge's animate group).
+The neutral recipe override for Select stays while the phone Select still reads its recipe.
 
 Also added to `theme.css`: `@utility transition-control` (1.2's pressable transition: the fill on the standard curve, ink and scale on the
 default), `@utility text-size-<role>` (a type role's size without its line height, a class group of its own in tailwind-merge), and the

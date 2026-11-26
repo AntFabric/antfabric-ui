@@ -14,8 +14,8 @@ import * as RS from "@antfabric/ui-react/shell";
 import * as NS from "@antfabric/ui-react-native/shell";
 import * as RC from "@antfabric/ui-react/chat";
 import * as NC from "@antfabric/ui-react-native/chat";
-import { cssVarName, pascal, semanticVars, useControllable, type InteractionState, type NativeTokens, type OS, type Platform, type Scheme, type Theme } from "@antfabric/ui-core";
-import { ScopedVariables } from "uniwind";
+import { cssVarName, pascal, useControllable, type InteractionState, type NativeTokens, type OS, type Platform, type Scheme, type Theme } from "@antfabric/ui-core";
+import { applyUniwindOS } from "./uniwind";
 import { registry, type Scene, type SceneStyle } from "@antfabric/ui-docs";
 import { ANTFABRIC_STRINGS, TITLE_BAR_SAMPLE, WEB_TOP_BAR_SAMPLE } from "@antfabric/ui-docs/samples";
 // Every lucide icon, for the samples' names: a kit registers only its own.
@@ -77,15 +77,14 @@ export interface StageProps {
 export function Stage({ platform, os, osVersion, scheme, theme, state, autoFocus, children }: StageProps) {
   if (platform === "mobile") {
     const phoneOs = os === "android" ? "android" : "ios";
-    // The 2.0 names (`--primary`, `--control-md`) as plain values for this scheme, OS and theme, so a phone part styled with Uniwind classes
-    // (`bg-primary`) resolves them the way an app's `Uniwind.updateCSSVariables` makes it. It draws no element: a 1.2 render is unchanged.
+    // Uniwind's stylesheet for this OS (its `ios:` / `android:` are folded per stylesheet, as Metro builds one bundle per platform). The kit's
+    // ThemeProvider gives the class-styled parts their values (`ScopedVariables`) for this scheme, OS and theme.
+    applyUniwindOS(phoneOs);
     return (
       <N.ThemeProvider scheme={scheme} os={phoneOs} osVersion={osVersion} theme={theme} strings={ANTFABRIC_STRINGS}>
-        <ScopedVariables variables={semanticVars("mobile", scheme, { os: phoneOs, theme })}>
-          <N.ForceState state={state}>
-            <View style={{ alignSelf: "stretch" }}>{children}</View>
-          </N.ForceState>
-        </ScopedVariables>
+        <N.ForceState state={state}>
+          <View style={{ alignSelf: "stretch" }}>{children}</View>
+        </N.ForceState>
       </N.ThemeProvider>
     );
   }
@@ -116,7 +115,8 @@ const hasSceneField = (v: unknown): boolean => typeof v === "object" && v !== nu
 function inlineItem(v: unknown, i: number, platform: Platform): ReactNode {
   if (!isScene(v)) return v as ReactNode;
   // The kit's own Icon element (not a scene wrapper), so a component that treats a leading `<Icon>` specially (a loading Button) sees one.
-  if (v.el === "icon") return platform === "mobile" ? <N.Icon key={i} name={v.icon ?? ""} /> : <R.Icon key={i} name={v.icon ?? ""} />;
+  // Its `props.className` too on the web (a Select row's icon in its status colour, `text-info`).
+  if (v.el === "icon") return platform === "mobile" ? <N.Icon key={i} name={v.icon ?? ""} /> : <R.Icon key={i} name={v.icon ?? ""} className={v.props?.className as string | undefined} />;
   if (v.el === "component" && v.use && !isPartUse(v.use)) return <Thing key={i} id={v.use} platform={platform} props={v.props} />;
   return <SceneNode key={i} scene={v} platform={platform} />;
 }
@@ -238,9 +238,15 @@ function PartScene({ scene: s, platform, children }: { scene: Scene; platform: P
   const id = (s.use ?? "").replace(".", "-");
   if (!C) return <Missing id={id} platform={platform} />;
   const P = C as unknown as (props: Record<string, unknown>) => ReactNode;
-  const props = resolveProps(s.props ?? {}, platform);
-  const kids = Array.isArray(children) && children.length === 1 ? children[0] : children;
-  return <Boundary id={id} platform={platform}>{kids === undefined ? <P {...props} /> : <P {...props}>{kids}</P>}</Boundary>;
+  // Scene children are the part's children (one alone, so a part drawn `asChild` has the one element Radix's Slot clones); with none, its
+  // `props.children` stays (text and inline scenes: a Select row's icon and words, a title's words).
+  const only = Array.isArray(children) && children.length === 1 ? children[0] : children;
+  const kids = only === undefined || only === null ? {} : { children: only };
+  return (
+    <Boundary id={id} platform={platform}>
+      <P {...resolveProps(s.props ?? {}, platform)} {...kids} />
+    </Boundary>
+  );
 }
 
 /**
@@ -344,7 +350,7 @@ function DomScene({ scene: s, platform }: { scene: Scene; platform: Platform }):
     case "text":
       return <span style={{ display: "block", margin: 0, minWidth: 0, ...style }}>{s.text}</span>;
     case "icon":
-      return <R.Icon name={s.icon ?? ""} style={style} />;
+      return <R.Icon name={s.icon ?? ""} className={s.props?.className as string | undefined} style={style} />;
     case "input":
       return <input data-af-input placeholder={String(s.attrs?.placeholder ?? "")} aria-label={String(s.attrs?.label ?? "")} style={{ border: 0, background: "transparent", font: "inherit", color: "inherit", outline: "none", ...style }} />;
     case "textarea":

@@ -2693,5 +2693,13 @@
   "font.lineHeight.relaxed": {
     "source": "proposal",
     "note": "2.0 proposal: the unitless 1.55 1.2's Dialog wrote inline on its body, as a role (leading-relaxed) so a class can read it"
+  },
+  "size.control.fieldMd": {
+    "source": "proposal",
+    "note": "2.0 proposal: a semantic role two themes set differently, replacing a neutral recipe override (reports/2.0/semantic-tokens.md, 'Roles the themes set')"
+  },
+  "color.border.input": {
+    "source": "proposal",
+    "note": "2.0 proposal: a semantic role two themes set differently, replacing a neutral recipe override (reports/2.0/semantic-tokens.md, 'Roles the themes set')"
   }
 }
