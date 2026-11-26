@@ -15,7 +15,7 @@ import * as NS from "@antfabric/ui-react-native/shell";
 import * as RC from "@antfabric/ui-react/chat";
 import * as NC from "@antfabric/ui-react-native/chat";
 import { cssVarName, pascal, useControllable, type InteractionState, type NativeTokens, type OS, type Platform, type Scheme, type Theme } from "@antfabric/ui-core";
-import type { Scene, SceneStyle } from "@antfabric/ui-docs";
+import { registry, type Scene, type SceneStyle } from "@antfabric/ui-docs";
 import { ANTFABRIC_STRINGS, TITLE_BAR_SAMPLE, WEB_TOP_BAR_SAMPLE } from "@antfabric/ui-docs/samples";
 // Every lucide icon, for the samples' names: a kit registers only its own.
 import "./icons";
@@ -31,6 +31,20 @@ export function kitComponent(id: string, platform: Platform): AnyComponent | nul
   const c = kit[pascal(id)] ?? data[pascal(id)] ?? shell[pascal(id)] ?? chat[pascal(id)];
   return typeof c === "function" || (typeof c === "object" && c !== null) ? (c as AnyComponent) : null;
 }
+
+/**
+ * The kit's export for a scene's `use: "<id>.<part>"` (docs schema v2): the PascalCase of the id and the part, `dialog.content` ->
+ * `DialogContent`, and the bare id of a component that has parts is its root part, `dialog` -> `Dialog`. Looked up where `kitComponent`
+ * looks. Null for a plain v1 `use` (a component without parts, no dot), or while the kit does not export it yet.
+ */
+export function kitPart(use: string, platform: Platform): AnyComponent | null {
+  const [id = "", part] = use.split(".");
+  if (part === undefined && !registry[id]?.parts) return null;
+  return kitComponent(part && part !== "root" ? `${id}-${part}` : id, platform);
+}
+
+/** Whether a scene's `use` names a part (or the root of a component that has parts), to be drawn composed with its children. */
+const isPartUse = (use = ""): boolean => use.includes(".") || !!registry[use]?.parts;
 
 export interface StageProps {
   platform: Platform;
@@ -179,6 +193,19 @@ function Missing({ id, platform }: { id: string; platform: Platform }) {
 
 /* ---------- scenes ---------- */
 
+/** A part of a compound component, drawn with its props and its children's scenes composed inside, or a note while the kit lacks it. */
+function PartScene({ scene: s, platform, children }: { scene: Scene; platform: Platform; children: ReactNode }) {
+  const C = kitPart(s.use ?? "", platform);
+  const id = (s.use ?? "").replace(".", "-");
+  if (!C) return <Missing id={id} platform={platform} />;
+  const P = C as unknown as (props: Record<string, unknown>) => ReactNode;
+  return (
+    <Boundary id={id} platform={platform}>
+      <P {...resolveProps(s.props ?? {}, platform)}>{children}</P>
+    </Boundary>
+  );
+}
+
 export function SceneNode({ scene, platform }: { scene: Scene; platform: Platform }) {
   return platform === "mobile" ? <NativeScene scene={scene} /> : <DomScene scene={scene} platform={platform} />;
 }
@@ -257,6 +284,7 @@ function DomScene({ scene: s, platform }: { scene: Scene; platform: Platform }):
   const kids = s.children?.map((c, i) => <DomScene key={i} scene={c} platform={platform} />);
   switch (s.el) {
     case "component":
+      if (isPartUse(s.use)) return <PartScene scene={s} platform={platform}>{kids}</PartScene>;
       return (
         <div data-af={s.use} style={{ ...box, ...style }}>
           <Thing id={s.use ?? ""} platform={platform} props={s.props} />
@@ -398,6 +426,7 @@ function NativeScene({ scene: s }: { scene: Scene }): ReactNode {
   const wrap = (node: ReactNode) => (s.enter ? <N.Enter motion={s.enter}>{node}</N.Enter> : node);
   switch (s.el) {
     case "component":
+      if (isPartUse(s.use)) return wrap(<PartScene scene={s} platform="mobile">{kids}</PartScene>);
       return wrap(
         // dataSet is React Native Web's: it lands as data-af on the element, which a flow's press finds.
         <View {...({ dataSet: { af: s.use } } as object)} style={style}>
