@@ -15,6 +15,11 @@ GlobalRegistrator.register({ url: "http://localhost/" });
 // forever, and this pass is about what an update changes, not how it moves.
 globalThis.requestAnimationFrame = () => 0;
 globalThis.cancelAnimationFrame = () => {};
+// Radix (select, menus) reads pointer capture on pointerdown; happy-dom has none.
+const proto = Element.prototype as unknown as Record<string, unknown>;
+proto.hasPointerCapture ??= () => false;
+proto.setPointerCapture ??= () => {};
+proto.releasePointerCapture ??= () => {};
 // ...and the person asks for less movement. A chart that draws itself in, or a KPI whose digits ease to a new value, would otherwise be caught
 // at its first frame, since none ever comes; with reduced motion on, both are what they are when finished, which is what the `@mounted` hashes
 // below must hold. (The animated paths are not drawn here: nothing in a DOM without frames can say whether they look right.)

@@ -2148,6 +2148,8 @@ const ONLY_UNDER: { pkg: RegExp; under: string | string[]; why: string }[] = [
   // Named imports of the icons the kit draws, in one file, so a bundler keeps those and drops the rest of lucide (`checkIconRegistry`).
   { pkg: /^lucide-react(?:\/|$)/, under: "packages/react/src/lib/icons.ts", why: "the kit's icons are its registry's, imported one by one" },
   { pkg: /^lucide-react-native(?:\/|$)/, under: "packages/react-native/src/lib/icons.ts", why: "the kit's icons are its registry's, imported one by one" },
+  { pkg: /^(?:radix-ui|@radix-ui\/)/, under: "packages/react/src/primitives/", why: "the web kit's primitives are the one seam over Radix" },
+  { pkg: /^@rn-primitives\//, under: "packages/react-native/src/primitives/", why: "the phone's primitives are vendored there, never a dependency" },
 ];
 
 /** Every module a file names: `from "x"`, `import "x"`, `import("x")`, `require("x")`, with comments blanked first. */
@@ -2211,6 +2213,10 @@ function checkImports() {
         for (const rule of ONLY_UNDER) {
           const under = [rule.under].flat();
           if (rule.pkg.test(spec) && !under.some((u) => at.startsWith(u))) err(where, `imports "${spec}", allowed only under ${under.join(" and ")} (${rule.why})`);
+        }
+        if (spec.startsWith(".") && !at.startsWith("packages/react-native/src/")) {
+          const target = resolveSource(file, spec);
+          if (target && relative(target).startsWith("packages/react-native/src/primitives/")) err(where, `imports "${spec}": the vendored phone primitives are imported only by files under packages/react-native/src/`);
         }
         const bare = !spec.startsWith(".") && !spec.startsWith("/");
         if (inChart && bare && !/^(?:react|react-native|@antfabric\/ui-[a-z-]+)(?:\/|$)/.test(spec)) err(where, `imports "${spec}": core's chart/ engine imports nothing third-party`);
