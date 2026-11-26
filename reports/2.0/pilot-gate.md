@@ -13,7 +13,7 @@
 | 3 | Overlay code at least 35% smaller | **Met for each component; not yet overall.** Select: 493 → 313 lines (−37%), plus a 99-line spec. Dialog with the focus and layer code it used: −35%. Dialog and AlertDialog together: +13%, since AlertDialog is new and replaces a `kind` prop. `focus.ts`, `roving.ts` and `layer.tsx` (509 lines) stay until the last 1.2 user is converted in P3. |
 | 4 | Gzip per entry within +15% of 1.2.0 | **Not met yet** (see "Bundle size"). One web component is 47–57% *smaller* than 1.2. A whole entry is 9–32% larger. |
 | 5 | `pnpm check` at most 2× today | **Met.** 127 s, against 143 s at P0. |
-| 6 | Phone kit verified on iOS and Android | **iOS met, Android not run.** Checked on the iOS Simulator (iPhone 18 Pro, iOS 27, Expo Go). Two device bugs were found and fixed. Android needs a device or emulator. |
+| 6 | Phone kit verified on iOS and Android | **iOS met, Android not run.** Checked on the iOS Simulator (iPhone 18 Pro, iOS 27, Expo Go) in light and dark, antfabric and neutral. Three device findings were fixed and re-checked on the simulator. Android needs a device or emulator. |
 | 7 | One MISSING_COMPONENTS dialog and anchored popover rebuilt | **Dialog met; Popover is P3.** The Dialog rows of sections 2, 4, 6 and 7 are closed. Popover's `Anchor` lands with the overlays stream in P3. |
 
 ## What the pilot built
@@ -61,8 +61,8 @@ App bundles built with esbuild (minified, then gzip -9) from packed tarballs of 
 | Finding | Status |
 |---|---|
 | The overlay host was a sibling in the app's layout: a sheet's scrim covered only a strip, and the page lost that height. | Fixed in `packages/react-native/src/theme.tsx` (the host is absolute-fill and lets touches through). |
-| Select's phone sheet drew inline under the trigger instead of over the screen. | Fix in progress (see below). |
-| A form dialog's field sat flush against the first button. | Fix in progress; checking against 1.2's spacing. |
+| Select's phone sheet drew inline under the trigger instead of over the screen. | Fixed: with a host, `SelectContent` renders into it over a full-screen scrim that closes on tap. A hosted Select opens from its trigger, not from `open` alone (the primitive needs the trigger's position). Checked on the simulator. |
+| A form dialog's field sat flush against the first button. | 1.2 drew no gap there either, so this is an old flaw rather than a regression. A 28pt gap (the description's) is added to the phone form dialog only, and accepted in `parity.json` (`dialog/mobile#neutral`). **Owner decision:** keep it, or revert to 1.2's flush layout. Checked on the simulator. |
 | Uniwind 1.14 writes `px` inside `rgba()` shadows, so a device draws none. | Worked around: token shadows are passed as styles. Report it upstream. |
 | antfabric's titles look thin. | Not a kit bug: Satoshi isn't in the repository (licence), so the app has to ship it. Neutral's Geist draws correctly. |
 
