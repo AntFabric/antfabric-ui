@@ -1,7 +1,7 @@
 // Uniwind's `className` on React Native's components, for every program that reads the kit (an app with Uniwind has it already).
 /// <reference types="uniwind/types" />
 import { createContext, useContext, useMemo, type ReactNode } from "react";
-import { Platform, StyleSheet } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 import { ScopedTheme, ScopedVariables } from "uniwind";
 import { PortalHost } from "./primitives/portal";
 import { fontVars } from "./lib/type";
@@ -83,8 +83,8 @@ export interface ThemeProviderProps {
    */
   dir?: Direction;
   /**
-   * Mounts the host the vendored overlay primitives (dialog, popover, menu, select, tooltip) draw into, at the end of this provider's tree
-   * (default `false`: nothing is added). Set it on the app's outermost provider.
+   * Mounts the host the vendored overlay primitives (dialog, popover, menu, select, tooltip) draw into, over this provider's whole area
+   * (default `false`: nothing is added). Set it on the app's outermost provider, inside a parent that fills the screen.
    */
   portalHost?: boolean;
   children: ReactNode;
@@ -122,7 +122,10 @@ export function ThemeProvider({ scheme: givenScheme, os: givenOs, osVersion, the
             {portalHost ? (
               <>
                 {children}
-                <PortalHost />
+                {/* Over the whole provider, not a sibling in its layout: a hosted sheet's scrim covers the screen and the page keeps its height. Empty, it lets every touch through. */}
+                <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
+                  <PortalHost />
+                </View>
               </>
             ) : (
               children
