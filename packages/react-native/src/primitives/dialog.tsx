@@ -62,6 +62,16 @@ const Root = ({
 
 Root.displayName = 'RootNativeDialog';
 
+/**
+ * AntFabric UI: the Root's state and context without its View, so a dialog's parts draw no element of their own around the trigger and
+ * the content (the kit's Dialog and AlertDialog). Not upstream.
+ */
+function RootProvider({ open: openProp, defaultOpen, onOpenChange: onOpenChangeProp, children }: { open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean) => void; children?: React.ReactNode }) {
+  const nativeID = React.useId();
+  const [open = false, onOpenChange] = useControllableState({ prop: openProp, defaultProp: defaultOpen, onChange: onOpenChangeProp });
+  return <DialogContext.Provider value={{ open, onOpenChange, nativeID }}>{children}</DialogContext.Provider>;
+}
+
 function useRootContext() {
   const context = React.useContext(DialogContext);
   if (!context) {
@@ -239,7 +249,7 @@ const Description = ({ ref, ...props }: DescriptionComponentProps) => {
 
 Description.displayName = 'DescriptionNativeDialog';
 
-export { Close, Content, Description, Overlay, Portal, Root, Title, Trigger, useRootContext };
+export { Close, Content, Description, Overlay, Portal, Root, RootProvider, Title, Trigger, useRootContext };
 
 function onStartShouldSetResponder() {
   return true;

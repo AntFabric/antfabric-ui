@@ -47,7 +47,7 @@ const docs: ComponentDocs = {
       element: "button",
       primitive: "radix-ui#Dialog.Trigger",
       description: "The control that opens the dialog; focus comes back to it when the dialog closes. With asChild it is drawn on its one child (a Button).",
-      props: { asChild: { type: "boolean", default: false }, children: { type: "node" }, className: { type: "string" } },
+      props: { asChild: { type: "boolean", default: false }, children: { type: "node" }, className: { type: "string" }, onPress: { type: "event", platforms: ["mobile"] } },
     },
     portal: {
       slot: "alert-dialog-portal",
@@ -70,7 +70,9 @@ const docs: ComponentDocs = {
       required: true,
       description: "The card (w-dialog-sm, 440), role alertdialog, on its scrim in the portal. Cancel takes focus when it opens, so a reflexive Enter never confirms; Tab stays inside; focus goes back where it was when it closes.",
       props: {
-        dismissible: { type: "boolean", default: true, description: "Esc and a press on the scrim close it. Off for a step that must be answered with one of its buttons." },
+        dismissible: { type: "boolean", default: true, description: "Esc and a press on the scrim close it (the phone: the handle, Android's back, the screen reader's escape). Off for a step that must be answered with one of its buttons." },
+        accessibilityLabel: { type: "string", platforms: ["mobile"], description: "The sheet's accessible name; left out, its title's words." },
+        keyboard: { type: "boolean", default: false, platforms: ["mobile"], description: "The on-screen keyboard is up: the sheet sits on it (the catalogue draws a stand-in)." },
         children: { type: "node", description: "The header, the body, an error and the footer." },
         className: { type: "string", description: "Classes over the card, merged over its own." },
         style: { type: "object" },
@@ -131,7 +133,8 @@ const docs: ComponentDocs = {
         children: { type: "node", description: "Cancel, Keep editing." },
         size: { type: "enum", options: ["sm", "md", "lg"], default: "lg" },
         className: { type: "string" },
-        onClick: { type: "event", args: "event: MouseEvent<HTMLButtonElement>", description: "Before the dialog closes; preventDefault keeps it open." },
+        onClick: { type: "event", args: "event: MouseEvent<HTMLButtonElement>", platforms: ["web", "desktop"], description: "Before the dialog closes; preventDefault keeps it open." },
+        onPress: { type: "event", platforms: ["mobile"], description: "Then the sheet closes." },
       },
     },
     action: {
@@ -151,7 +154,8 @@ const docs: ComponentDocs = {
         size: { type: "enum", options: ["sm", "md", "lg"], default: "lg" },
         loading: { type: "boolean", default: false, description: "The request is in flight: the button spins and cannot be pressed again. Cancel, Esc and the scrim still close, so the app can abandon it." },
         className: { type: "string" },
-        onClick: { type: "event", args: "event: MouseEvent<HTMLButtonElement>", description: "The press: nothing closes, false stays, a promise spins until it settles." },
+        onClick: { type: "event", args: "event: MouseEvent<HTMLButtonElement>", platforms: ["web", "desktop"], description: "The press: nothing closes, false stays, a promise spins until it settles." },
+        onPress: { type: "event", platforms: ["mobile"], description: "The tap, with the same answers as onClick." },
       },
     },
   },
@@ -179,8 +183,19 @@ const docs: ComponentDocs = {
       keyboard: [{ keys: "Esc", action: "Closes the innermost layer only" }],
     },
     mobile: {
-      status: "planned",
-      alternative: "Dialog: the phone's confirm is still 1.2's bottom sheet (kind=\"confirm\") until its parts land.",
+      status: "ready",
+      base: "A bottom sheet on the vendored rn-primitives Dialog (its state; no View of its own): <Enter motion=\"slide-up\"> (role alertdialog, accessibilityViewIsModal) over a fading scrim, the handle, the title row with its close button, the buttons stacked full width (the action first, Cancel under it). In the vendored PortalHost under ThemeProvider portalHost, full screen with a backdrop; in place otherwise",
+      import: "import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogBody, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from \"@antfabric/ui-react-native\"",
+      notes: [
+        "No glyph tile on the phone (AlertDialogMedia draws nothing): the title carries the question.",
+        "The action first and Cancel under it, both 56pt and full width, where the thumb rests after reading.",
+        "Android's back, the handle, the backdrop and the screen reader's escape gesture close it while it may be dismissed; an error that arrives is announced.",
+      ],
+      gestures: [
+        { gesture: "Tap the action", action: "Answers; closes once the app's request is done" },
+        { gesture: "Tap Cancel, the ×, the backdrop or the handle", action: "Closes" },
+        { gesture: "Android back", action: "Closes (dismisses the keyboard first if it is up)" },
+      ],
     },
   },
   a11y: {
@@ -233,12 +248,12 @@ const docs: ComponentDocs = {
   edgeCases: [
     {
       title: "Must be answered (dismissible off)",
-      platforms: ["web", "desktop"],
+      platforms: ["web", "desktop", "mobile"],
       handling: "AlertDialogContent dismissible={false}: Esc and a press on the scrim do nothing; only Cancel and the action close it. For a step with no safe way out, such as accepting terms before going on.",
     },
     {
       title: "Unsaved changes",
-      platforms: ["web", "desktop"],
+      platforms: ["web", "desktop", "mobile"],
       handling: "Esc, a click on the scrim or the close button on a form with edits asks first instead of discarding silently. The question names what is unsaved, and the safe answer keeps editing.",
       example: {
         name: "Discard changes?",
@@ -247,7 +262,7 @@ const docs: ComponentDocs = {
     },
     {
       title: "Body longer than the window",
-      platforms: ["web", "desktop"],
+      platforms: ["web", "desktop", "mobile"],
       handling: "The title and the buttons stay put and only the AlertDialogBody scrolls (past 280), so the buttons never leave the screen.",
       example: {
         name: "Long body",
@@ -255,8 +270,32 @@ const docs: ComponentDocs = {
       },
     },
     {
+      title: "Keyboard on the phone",
+      platforms: ["mobile"],
+      handling: "A sheet with a field lifts above the keyboard on both platforms and caps its height to what is left above the keys. Closing dismisses the keyboard too.",
+      example: {
+        name: "Type to confirm",
+        platforms: ["mobile"],
+        props: {
+          children: alertDialogScene({
+            title: "Delete #release-train?",
+            body: "Every message, file and pin in it goes, for everyone. Type the channel name to confirm.",
+            confirmLabel: "Delete channel",
+            keyboard: true,
+            children: [
+              {
+                el: "input",
+                attrs: { value: "release-tra", label: "Channel name" },
+                style: { height: "$size.control.input", paddingX: "$space.md", radius: "$radius.input", border: "1px solid $color.border.strong", fontSize: "$font.size.body", color: "$color.text.body", marginTop: -12, marginBottom: "$space.lg" },
+              },
+            ],
+          }),
+        },
+      },
+    },
+    {
       title: "Pressed twice, slow, or failed",
-      platforms: ["web", "desktop"],
+      platforms: ["web", "desktop", "mobile"],
       handling: "An action whose onClick returns a promise spins until it settles and cannot be pressed again meanwhile; Cancel, Esc and the scrim stay live so the app can abandon the request. A refused promise or false leaves the dialog open and the action ready; show why with an AlertDialogError, and the same button retries.",
     },
     {
@@ -266,7 +305,7 @@ const docs: ComponentDocs = {
     },
     {
       title: "The thing is deleted on another device",
-      platforms: ["web", "desktop"],
+      platforms: ["web", "desktop", "mobile"],
       handling: "If the task, message or channel disappears while its confirm is open, the app closes the confirm (open={false}) and a toast says \"Already deleted on another device.\" The action is never left pointing at nothing.",
     },
   ],

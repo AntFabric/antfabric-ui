@@ -4,7 +4,7 @@
  * an example's slot content, a flow frame's composition — with the same kit.
  */
 
-import { Component, createContext, useContext, type CSSProperties, type ReactNode } from "react";
+import { Component, createContext, createElement, useContext, type CSSProperties, type ReactNode } from "react";
 import { Text, TextInput, View, type TextStyle, type ViewStyle } from "react-native";
 import * as R from "@antfabric/ui-react";
 import * as N from "@antfabric/ui-react-native";
@@ -229,24 +229,31 @@ function Missing({ id, platform }: { id: string; platform: Platform }) {
 /* ---------- scenes ---------- */
 
 /**
- * A part of a compound component, drawn with its props and its children's scenes composed inside, or a note while the kit lacks it. With no
- * child scenes the part keeps a `children` its props give (a title's words); one child scene is passed alone, so a part drawn `asChild`
- * (a DialogClose on a Button) has the one element Radix's Slot clones.
+ * A part of a compound component, drawn as the element tree an app writes: the kit's part with its props, its part children built the same
+ * way (so a part sees its children as the parts they are: a phone sheet reads its title's words, a body tells its description from its
+ * fields), a component inside drawn bare (`BareThing`), anything else as a scene. Built at once, not through a component per scene, and
+ * drawn in one boundary. With no child scenes the part keeps a `children` its props give (a title's words); one child scene is passed alone,
+ * so a part drawn `asChild` (a DialogClose on a Button) has the one element Radix's Slot clones.
  */
-function PartScene({ scene: s, platform, children }: { scene: Scene; platform: Platform; children: ReactNode }) {
-  const C = kitPart(s.use ?? "", platform);
+function PartScene({ scene: s, platform }: { scene: Scene; platform: Platform }) {
   const id = (s.use ?? "").replace(".", "-");
-  if (!C) return <Missing id={id} platform={platform} />;
-  const P = C as unknown as (props: Record<string, unknown>) => ReactNode;
-  // Scene children are the part's children (one alone, so a part drawn `asChild` has the one element Radix's Slot clones); with none, its
-  // `props.children` stays (text and inline scenes: a Select row's icon and words, a title's words).
-  const only = Array.isArray(children) && children.length === 1 ? children[0] : children;
-  const kids = only === undefined || only === null ? {} : { children: only };
-  return (
-    <Boundary id={id} platform={platform}>
-      <P {...resolveProps(s.props ?? {}, platform)} {...kids} />
-    </Boundary>
+  return <Boundary id={id} platform={platform}>{partElement(s, platform)}</Boundary>;
+}
+
+function partElement(s: Scene, platform: Platform, key?: number): ReactNode {
+  const C = kitPart(s.use ?? "", platform);
+  if (!C) return <Missing key={key} id={(s.use ?? "").replace(".", "-")} platform={platform} />;
+  const kids = s.children?.map((c, i) =>
+    c.el === "component" && isPartUse(c.use) && !c.style && !c.enter
+      ? partElement(c, platform, i)
+      : bareInPart(c)
+        ? <BareThing key={i} id={c.use!} platform={platform} props={c.props} />
+        : platform === "mobile"
+          ? <NativeScene key={i} scene={c} />
+          : <DomScene key={i} scene={c} platform={platform} />,
   );
+  const only = kids && kids.length === 1 ? kids[0] : kids;
+  return createElement(C as unknown as (props: Record<string, unknown>) => ReactNode, { key, ...resolveProps(s.props ?? {}, platform), ...(only === undefined ? {} : { children: only }) });
 }
 
 /**
@@ -341,7 +348,7 @@ function DomScene({ scene: s, platform }: { scene: Scene; platform: Platform }):
   const kids = s.children?.map((c, i) => (inPart && bareInPart(c) ? <BareThing key={i} id={c.use!} platform={platform} props={c.props} /> : <DomScene key={i} scene={c} platform={platform} />));
   switch (s.el) {
     case "component":
-      if (isPartUse(s.use)) return <PartScene scene={s} platform={platform}>{kids}</PartScene>;
+      if (isPartUse(s.use)) return <PartScene scene={s} platform={platform} />;
       return (
         <div data-af={s.use} style={{ ...box, ...style }}>
           <Thing id={s.use ?? ""} platform={platform} props={{ ...s.props, ...composed(s.use, kids) }} />
@@ -479,11 +486,12 @@ export function nativeStyle(t: NativeTokens, style: SceneStyle = {}): ViewStyle 
 function NativeScene({ scene: s }: { scene: Scene }): ReactNode {
   const { t } = N.useTheme();
   const style = nativeStyle(t, s.style);
-  const kids = s.children?.map((c, i) => <NativeScene key={i} scene={c} />);
+  // Inside a part, a component is drawn bare (as an app writes it), as on the web (`DomScene`).
+  const kids = s.children?.map((c, i) => (isPartUse(s.use) && bareInPart(c) ? <BareThing key={i} id={c.use!} platform="mobile" props={c.props} /> : <NativeScene key={i} scene={c} />));
   const wrap = (node: ReactNode) => (s.enter ? <N.Enter motion={s.enter}>{node}</N.Enter> : node);
   switch (s.el) {
     case "component":
-      if (isPartUse(s.use)) return wrap(<PartScene scene={s} platform="mobile">{kids}</PartScene>);
+      if (isPartUse(s.use)) return wrap(<PartScene scene={s} platform="mobile" />);
       return wrap(
         // dataSet is React Native Web's: it lands as data-af on the element, which a flow's press finds.
         <View {...({ dataSet: { af: s.use } } as object)} style={style}>

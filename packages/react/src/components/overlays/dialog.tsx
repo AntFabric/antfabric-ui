@@ -107,6 +107,8 @@ export function DialogOverlay({ className, style, children, ...props }: DialogOv
 }
 
 export interface DialogContentProps extends ComponentProps<typeof DialogPrimitive.Content> {
+  /** The phone\'s sheet name; on the web the DialogTitle names the panel. */
+  accessibilityLabel?: string;
   /** The panel's width: sm is 440, md the form width (540). Any other through `className` (`w-dialog-auth`). */
   size?: DialogSize;
   /** Draws the close button at the end of the DialogHeader. */
@@ -124,7 +126,7 @@ export interface DialogContentProps extends ComponentProps<typeof DialogPrimitiv
  * The panel, drawn on its scrim in the portal. Focus moves in when it opens (to its first field, else its first control), Tab stays inside,
  * and focus goes back where it was when it closes.
  */
-export function DialogContent({ size = "md", showCloseButton = true, dismissible = true, className, children, ref, onEscapeKeyDown, onPointerDownOutside, onInteractOutside, onOpenAutoFocus, onCloseAutoFocus, ...props }: DialogContentProps) {
+export function DialogContent({ accessibilityLabel: _phoneName, size = "md", showCloseButton = true, dismissible = true, className, children, ref, onEscapeKeyDown, onPointerDownOutside, onInteractOutside, onOpenAutoFocus, onCloseAutoFocus, ...props }: DialogContentProps) {
   const shell = useModalShell("DialogContent");
   const panel = useRef<HTMLDivElement | null>(null);
   const restore = useFocusReturn(panel, shell.open, shell.picture);

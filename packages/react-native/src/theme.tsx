@@ -59,6 +59,9 @@ export function useTheme(): ThemeInfo {
   return useContext(ThemeContext);
 }
 
+/** Whether a provider above mounted the overlay host (`portalHost`): overlay content goes there, else it is drawn in place (a picture, the check). */
+export const PortalHostContext = createContext(false);
+
 export interface ThemeProviderProps {
   /** Light or dark (default: the parent provider's, else light). */
   scheme?: Scheme;
@@ -100,6 +103,7 @@ export function ThemeProvider({ scheme: givenScheme, os: givenOs, osVersion, the
   // What is not given is the parent's: a provider nested to scope `strings` keeps the scheme, OS and theme. The outermost one's parent is
   // the context default: light, the device's OS and version, `neutral`.
   const parent = useContext(ThemeContext);
+  const hosted = useContext(PortalHostContext) || !!portalHost;
   const theme = given ?? parent.theme;
   const scheme = givenScheme ?? parent.scheme;
   const os = givenOs ?? parent.os;
@@ -114,6 +118,7 @@ export function ThemeProvider({ scheme: givenScheme, os: givenOs, osVersion, the
       <ScopedTheme theme={scheme}>
         <ScopedVariables variables={uniwindVariables(scheme, os, theme, value.t)}>
           <StringsProvider strings={strings} locale={locale} dir={dir}>
+            <PortalHostContext.Provider value={hosted}>
             {portalHost ? (
               <>
                 {children}
@@ -122,6 +127,7 @@ export function ThemeProvider({ scheme: givenScheme, os: givenOs, osVersion, the
             ) : (
               children
             )}
+            </PortalHostContext.Provider>
           </StringsProvider>
         </ScopedVariables>
       </ScopedTheme>

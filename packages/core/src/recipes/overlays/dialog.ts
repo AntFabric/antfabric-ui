@@ -1,36 +1,21 @@
 import { defineRecipe } from "../../recipe";
 
 /**
- * Dialog. The phone's 1.2 bottom sheet (`sheet`, `handle`); web and desktop draw Dialog and AlertDialog from their 2.0 specs
- * (`variants/overlays/dialog.ts`, `alert-dialog.ts`), and the web-only parts here (`panel`, `icon`, …) describe 1.2's web drawing until the phone
- * moves too. The stacked stand-in (`dim`, `underlay`, `field`) is gone with `stacked` (MISSING_COMPONENTS §4 item 3).
- * The title's face, weight and tracking are the web's on the phone (item 43); only its line height is the sheet's.
- * Read by the kit: the action buttons' minimum width (a `Button`'s own `style`, which carries no part).
+ * The phone's bottom sheet, which its Dialog and AlertDialog parts draw (`packages/react-native/src/lib/modal.tsx`): the scrim (`root`), the
+ * sheet and its handle, the title, the description (`body`), the error line, the home inset and the keyboard stand-in. Web and desktop draw
+ * both from their 2.0 specs (`variants/overlays/dialog.ts`, `alert-dialog.ts`); 1.2's web parts and the stacked stand-in are gone
+ * (MISSING_COMPONENTS §4 item 3). The title's face, weight and tracking are the web's on the phone (item 43); only its line height is the sheet's.
  */
 export const dialog = defineRecipe({
-  parts: ["root", "panel", "formHeader", "scroll", "actions", "sheet", "handle", "icon", "glyph", "title", "subtitle", "close", "body", "error", "errorIcon", "errorText", "home", "keyboard", "keyboardLabel"],
+  parts: ["root", "sheet", "handle", "title", "body", "error", "errorIcon", "errorText", "home", "keyboard", "keyboardLabel"],
   styles: {
     root: { base: { bg: "$color.background.scrim.default", font: "$font.family.sans" } },
-    panel: {
-      on: ["web", "desktop"],
-      base: { width: "$dialog.width", zIndex: "$zIndex.modal", bg: "$color.background.card", borderWidth: "$border.width.hairline", borderColor: "$color.border.subtle", radius: "$radius.sheet", shadow: "$elevation.shadow.modal" },
-      variants: { kind: { form: { width: "$dialog.widthForm", radius: "$radius.card" } } },
-    },
-    // A form's title strip and its action bar are parted from the body by a hairline.
-    formHeader: { on: ["web", "desktop"], base: { borderBottomWidth: "$border.width.hairline", borderBottomColor: "$color.border.subtle" } },
-    scroll: { on: ["web", "desktop"], base: { maxHeight: "$dialog.bodyMaxHeight" } },
-    actions: { on: ["web", "desktop"], variants: { kind: { form: { borderTopWidth: "$border.width.hairline", borderTopColor: "$color.border.subtle" } } } },
     sheet: { on: ["mobile"], base: { bg: "$color.background.card", paddingX: "$space.gutter.pane", radiusTop: "$radius.sheet" } },
     handle: { on: ["mobile"], base: { width: "$sheet.grabberWidth", height: "$sheet.grabberHeight", radius: "$radius.pill", bg: "$color.border.muted" } },
-    icon: { on: ["web", "desktop"], base: { square: "$dialog.iconSize", radius: "$radius.control", bg: "$color.background.brand.soft", fg: "$color.background.brand.default" } },
-    glyph: { on: ["web", "desktop"], base: { square: "$size.icon.lg" } },
     title: {
       base: { font: "$font.family.display", size: "$font.size.lead", line: "$font.lineHeight.lead", weight: "$font.weight.bold", tracking: "$font.letterSpacing.tight", fg: "$color.text.strong" },
       platforms: { mobile: { base: { line: "$sheet.titleLineHeight" } } }, // idiom: the sheet's title line
     },
-    // The form's ✕ (an IconButton drawn as this part: its look is the IconButton's; `styles.close` is laid over it).
-    close: { on: ["web", "desktop"] },
-    subtitle: { on: ["web", "desktop"], base: { marginTop: "$border.width.hairline", size: "$font.size.caption", fg: "$color.text.subtle" } },
     body: {
       base: { size: "$font.size.bodySm", fg: "$color.text.muted" },
       platforms: { mobile: { base: { line: "$font.lineHeight.bodySm", weight: "$font.weight.normal", marginBottom: "$dialog.bodyGap" } } },
@@ -46,5 +31,4 @@ export const dialog = defineRecipe({
     keyboard: { on: ["mobile"], base: { bg: "$color.background.muted", borderTopWidth: "$border.width.hairline", borderTopColor: "$color.border.subtle" } },
     keyboardLabel: { on: ["mobile"], base: { size: "$font.size.caption", weight: "$font.weight.normal", fg: "$color.text.faint" } },
   },
-  reads: ["$dialog.actionMinWidth"],
 });

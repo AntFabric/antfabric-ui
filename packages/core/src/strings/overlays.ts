@@ -84,8 +84,11 @@ export const overlays = {
   },
   // The cancel button, the ✕ and the grabber (`cancel`, `close`, `dismiss`) are `common`'s words.
   dialog: {
-    /** The confirm button's label, when the caller gives no `confirmLabel`. */
-    confirm: "Confirm",
+    /** The word drawn on the grey block that stands in for the on-screen keyboard (phone). */
+    keyboard: "Keyboard",
+  },
+  // The handle's (`dismiss`) and the close button's (`close`) names are `common`'s words.
+  "alert-dialog": {
     /** The word drawn on the grey block that stands in for the on-screen keyboard (phone). */
     keyboard: "Keyboard",
   },
@@ -107,6 +110,7 @@ export const overlays = {
  * emoji panel is the phone's (the web's + opens the full set in the browser's own way).
  */
 export const overlaysOnly = {
-  dialog: { keyboard: ["mobile"], confirm: ["mobile"] },
+  dialog: { keyboard: ["mobile"] },
+  "alert-dialog": { keyboard: ["mobile"] },
   "context-menu": { searchEmoji: ["mobile"], frequent: ["mobile"], smileys: ["mobile"] },
 } as const satisfies OnlyOn<typeof overlays>;
