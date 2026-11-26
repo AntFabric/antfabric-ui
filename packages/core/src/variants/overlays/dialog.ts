@@ -39,3 +39,33 @@ export const dialogSpec = {
   },
   defaultVariants: { size: "md" },
 } as const satisfies VariantSpec;
+
+/**
+ * The phone's sheet: a bottom sheet for the Dialog and the AlertDialog (the web's panel is a centred window, so the parts are drawn apart from
+ * `dialogSpec`; the same file, so an app's `@source` on core finds these classes too). Each is 1.2's phone recipe in the 2.0 vocabulary. What
+ * stays a plain style in `lib/modal.tsx`: the picture frame (375 wide, 160 above), the keyboard stand-in's 291pt height (a demo stage) the title's tracking and the
+ * error glyph's 2pt top nudge; the sheet draws no shadow (Uniwind 1.14 cannot parse an rgba() shadow, so devices draw none either way).
+ *
+ * - `root`: the scrim (`dialog-overlay`). `sheet`: the sheet (`dialog-content`) with its top corners; `handle`: the grabber; `home`: the home inset.
+ * - `header`, `title`, `body`: the title row, the title (24pt line) and the description under it; `content`: the fields' column; `actions`: the buttons.
+ * - `error`, `errorIcon`, `errorIconInk`, `errorText`: why the last attempt failed (the glyph's size, and the classes its ink is read from). The title's tracking is a style (`t.font.letterSpacing.tight`: Uniwind writes the token in em, 1.2 drew points).
+ * - `backdrop`: the tap-away area of a hosted sheet. `keyboard`, `keyboardLabel`: the stand-in for the on-screen keyboard.
+ */
+export const dialogSheet = {
+  root: "bg-scrim",
+  backdrop: "flex-1",
+  sheet: "bg-card px-gutter-pane pt-3 pb-5 rounded-t-sheet",
+  handle: "self-center w-9 h-1.25 mb-4 rounded-pill bg-border-muted",
+  home: "h-home-indicator",
+  header: "flex-row items-center justify-between gap-2 mb-4",
+  title: "shrink font-heading text-lead leading-6 font-bold text-foreground-strong",
+  body: "font-sans text-body-sm font-normal text-muted-foreground mb-7",
+  content: "gap-3",
+  actions: "gap-2",
+  error: "flex-row items-start gap-1.5 mb-3 p-2 rounded-control bg-destructive-soft",
+  errorIcon: "size-icon-md",
+  errorIconInk: "text-destructive-text",
+  errorText: "flex-1 text-body-sm font-medium text-destructive-text",
+  keyboard: "items-center justify-center bg-muted border-t border-t-border",
+  keyboardLabel: "text-size-caption font-normal text-foreground-faint",
+} as const;
