@@ -152,13 +152,13 @@ export const neutralInput: ThemeInput = {
             subtle: "#e4e4e7",
             muted: "#d4d4d8",
             default: "#8f8f98",
-            // A field's edge is `border.default`, 3:1 against the page and the card (WCAG 1.4.11): it was the text-field recipe's override.
-            input: "#8f8f98",
             strong: "#09090b",
             selected: "#71717a",
             brand: "#d4d4d8",
             focus: "#71717a",
             glass: "rgba(9,9,11,.42)",
+            // A field's edge (a Select's trigger) is `color.border.default`, 3:1 against the page: it replaces the select recipe's borderColor override.
+            input: "#8f8f98",
           },
         },
         switch: {
@@ -271,11 +271,11 @@ export const neutralInput: ThemeInput = {
             subtle: "#27272a",
             muted: "#3f3f46",
             default: "#71717a",
-            input: "#71717a",
             strong: "#fafafa",
             selected: "#a1a1aa",
             brand: "#3f3f46",
             focus: "#a1a1aa",
+            input: "#71717a",
           },
         },
         switch: {
@@ -306,6 +306,8 @@ export const neutralInput: ThemeInput = {
             lg: 48,
             actionSm: 40,
             actionLg: 48,
+            // A field's medium height is `size.control.md` here (it was the select recipe's height override; AntFabric's is `size.control.lg`).
+            fieldMd: 44,
           },
         },
         segmentedControl: {
@@ -323,6 +325,7 @@ export const neutralInput: ThemeInput = {
           control: {
             actionSm: 32,
             actionLg: 44,
+            fieldMd: 36,
           },
         },
         segmentedControl: {
@@ -339,6 +342,7 @@ export const neutralInput: ThemeInput = {
             xxs: 24,
             actionSm: 32,
             actionLg: 44,
+            fieldMd: 34,
           },
         },
         segmentedControl: {
@@ -363,12 +367,8 @@ export const neutralInput: ThemeInput = {
         },
       },
     },
-    // A field's edge is `color.border.default`, 3:1 or more against the page and the card in both schemes (WCAG 1.4.11); it was `color.border.subtle`
-    // or `color.border.muted`, 1.2 to 1.5:1, the look shadcn has and the one the contrast table in NEUTRAL.md flagged.
-    "text-field": { field: { base: { borderColor: "$color.border.default" } } },
     select: { trigger: { base: { height: "$size.control.md", borderColor: "$color.border.default" } } },
     "search-field": { root: { base: { height: "$size.control.md", borderColor: "$color.border.default" } } },
-    dialog: { field: { base: { borderColor: "$color.border.default" } } },
     "question-panel": { field: { base: { borderColor: "$color.border.default" } } },
     // 24px targets on the web and the desktop (WCAG 2.2 2.5.8, X-05): a radio row and the connection banner's retry were under 24px. The
     // phone reaches 44pt by hitSlop and is left as it is. (A label-less checkbox, a chip's ✕ and a notification row's actions are 24 in the schema since B10.)

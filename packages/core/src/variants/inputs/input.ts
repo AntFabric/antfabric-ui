@@ -12,11 +12,12 @@ import type { VariantSpec } from "../../variants";
 export const inputSpec = {
   slots: {
     input:
-      "block w-full min-w-0 box-border appearance-none m-0 font-sans text-size-body font-medium text-foreground bg-card border border-solid border-input rounded-input h-control-input px-3.5 transition-field " +
+      "block w-full min-w-0 box-border appearance-none m-0 font-sans text-size-body font-medium text-foreground bg-card border border-solid border-input rounded-input h-control-input px-3.5 transition-frame " +
       "hover:bg-accent focus-visible:bg-card focus-visible:border-border-selected focus-visible:inset-ring-1 focus-visible:inset-ring-border-selected " +
       "aria-invalid:border-destructive-text aria-invalid:focus-visible:inset-ring-destructive-text " +
+      "data-[invalid=true]:border-destructive-text data-[invalid=true]:focus-visible:inset-ring-destructive-text data-[readonly=true]:bg-recessed " +
       "read-only:bg-recessed disabled:bg-muted disabled:text-foreground-faint disabled:cursor-not-allowed " +
-      "mobile:h-auto mobile:min-h-control-input",
+      "mobile:min-h-control-input",
   },
   variants: {
     size: {

@@ -20,3 +20,44 @@ export function cn(...inputs: ClassValue[]): string {
 }
 
 export type { ClassValue };
+
+/**
+ * Classes a spec writes for the DOM that a React Native view or text already is, or that only a browser draws. The phone drops them, so a
+ * part draws what it drew in 1.2 and nothing a view would restate: a `<button>`'s reset (`flex box-border min-w-0 relative appearance-none
+ * border-solid m-0 p-0`, the inherited type), a text's (`block wrap-anywhere`), a fill's empty edge (`border-0`, and `border-transparent`
+ * beside it), and the pointer and motion only a browser has (`cursor-*`, `select-*`, `transition-*`, `duration-*`, `ease-*`). A part that must
+ * restate one on the phone says it under `mobile:` (`mobile:flex-col`), which is not dropped.
+ */
+const DOM_ONLY = new Set(["flex", "flex-col", "box-border", "min-w-0", "relative", "appearance-none", "border-solid", "m-0", "p-0", "[font-style:inherit]", "leading-[inherit]", "[text-align:inherit]", "no-underline", "block", "wrap-anywhere", "border-0"]);
+const DOM_ONLY_FAMILY = /^(?:cursor-|select-|transition|duration-|ease-|enter-)/;
+
+/** A class list as the phone applies it: `cn()`, then the classes in `DOM_ONLY` left out. */
+export function nativeClasses(...inputs: ClassValue[]): string {
+  const list = cn(...inputs).split(" ").filter(Boolean);
+  const edgeless = list.includes("border-0");
+  return list.filter((c) => !DOM_ONLY.has(c) && !DOM_ONLY_FAMILY.test(utility(c)) && !(edgeless && c === "border-transparent")).join(" ");
+}
+
+/** A class's utility without its variants (`active:text-primary-foreground` -> `text-primary-foreground`). */
+function utility(c: string): string {
+  let depth = 0;
+  let at = -1;
+  for (let i = 0; i < c.length; i++) {
+    if (c[i] === "[") depth++;
+    else if (c[i] === "]") depth--;
+    else if (c[i] === ":" && depth === 0) at = i;
+  }
+  return c.slice(at + 1);
+}
+const TYPE = /^(?:text-|font-|tracking-|leading-|italic$|not-italic$|underline$|line-through$|uppercase$|lowercase$|capitalize$|normal-case$|truncate$|whitespace-|break-|\[(?:font|text|letter|line)-)/;
+
+/**
+ * A part's classes split between the view and its text. React Native has no inherited type: a web part that sets its label's colour, size
+ * and weight on itself (a Button's root) hands those classes to the `Text` inside it on the phone, and keeps the rest.
+ */
+export function splitType(classes: string): { view: string; text: string } {
+  const view: string[] = [];
+  const text: string[] = [];
+  for (const c of classes.split(" ").filter(Boolean)) (TYPE.test(utility(c)) ? text : view).push(c);
+  return { view: view.join(" "), text: text.join(" ") };
+}

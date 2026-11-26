@@ -21,6 +21,7 @@
  *   font        --font-sans                    @theme --font-sans                                    font-sans
  *   fontWeight  --font-weight-control          @theme --font-weight-control                          font-control
  *   tracking    --tracking-caps                @theme --tracking-caps                                tracking-caps
+ *   leading     --leading-relaxed              @theme --leading-relaxed                              leading-relaxed
  *   radius      --radius-card                  @theme --radius-card                                  rounded-card
  *   shadow      --shadow-menu                  @theme --shadow-menu                                  shadow-menu
  *   ease        --ease-standard                @theme --ease-standard                                ease-standard
@@ -41,7 +42,7 @@ import type { Tokens } from "./tokens";
 import type { OS } from "./types";
 import { cssVarName } from "./vars";
 
-export type SemanticKind = "color" | "size" | "width" | "text" | "font" | "fontWeight" | "tracking" | "radius" | "shadow" | "ease" | "blur" | "duration" | "zIndex" | "opacity";
+export type SemanticKind = "color" | "size" | "width" | "text" | "font" | "fontWeight" | "tracking" | "leading" | "radius" | "shadow" | "ease" | "blur" | "duration" | "zIndex" | "opacity";
 
 /** A type role: its size, and the line height that goes with it where 1.2 has one. */
 export type TextRole = { readonly size: TokenPath; readonly lineHeight?: TokenPath };
@@ -113,7 +114,7 @@ export const semantic = {
     "border-emphasis": "color.border.default",
     "border-strong": "color.border.strong",
     "border-selected": "color.border.selected",
-    // A field's resting edge, which the themes set apart (subtle in AntFabric's look, default in neutral: 3:1 against the card)
+    // A field's edge at rest, which the themes set apart (color.border.subtle in AntFabric's look, color.border.default in neutral)
     input: "color.border.input",
     ring: "color.border.focus",
     // Layers
@@ -210,6 +211,8 @@ export const semantic = {
     "field-tag": "textField.tagPaddingX",
     "field-prefix": "textField.prefixOffsetX",
     "field-trailing": "textField.trailingOffsetX",
+    // A field's medium height, which the themes set apart (AntFabric's is control-lg, neutral's control-md)
+    "field-md": "size.control.fieldMd",
     "icon-sm": "size.icon.sm",
     "icon-md": "size.icon.md",
     "icon-default": "size.icon.default",
@@ -284,6 +287,10 @@ export const semantic = {
     // A short label set small (a button's shortcut, a file type, the New marker): 0.02em, which 1.2 wrote inline
     wide: "font.letterSpacing.wide",
   },
+  leading: {
+    // A paragraph that explains (a dialog's description): 1.55 of its size, which 1.2's Dialog wrote inline
+    relaxed: "font.lineHeight.relaxed",
+  },
   radius: {
     tag: "radius.tag",
     row: "radius.row",
@@ -319,6 +326,8 @@ export const semantic = {
   },
   blur: {
     glass: "effect.glass.blur",
+    // Behind a modal's scrim (Dialog, AlertDialog): 3px, which 1.2's Dialog wrote inline
+    scrim: "effect.scrim.blur",
   },
   duration: {
     fast: "motion.duration.fast",
@@ -378,6 +387,7 @@ export function semanticEntries(): readonly SemanticEntry[] {
   for (const [name, source] of Object.entries(semantic.font)) own("font", name, source, `--font-${name}`, `font-${name}`, `--font-${name}`);
   for (const [name, source] of Object.entries(semantic.fontWeight)) own("fontWeight", name, source, `--font-weight-${name}`, `font-${name}`, `--font-weight-${name}`);
   for (const [name, source] of Object.entries(semantic.tracking)) own("tracking", name, source, `--tracking-${name}`, `tracking-${name}`, `--tracking-${name}`);
+  for (const [name, source] of Object.entries(semantic.leading)) own("leading", name, source, `--leading-${name}`, `leading-${name}`, `--leading-${name}`);
   for (const [name, source] of Object.entries(semantic.radius)) own("radius", name, source, `--radius-${name}`, `rounded-${name}`, `--radius-${name}`);
   for (const [name, source] of Object.entries(semantic.shadow)) own("shadow", name, source, `--shadow-${name}`, `shadow-${name}`, `--shadow-${name}`);
   for (const [name, source] of Object.entries(semantic.ease)) own("ease", name, source, `--ease-${name}`, `ease-${name}`, `--ease-${name}`);
@@ -414,6 +424,9 @@ const at = (tree: unknown, path: string): unknown => path.split(".").reduce<unkn
  * The vocabulary as plain values for one profile and scheme, by variable: `{ "--primary": "#fe4632", "--control-md": 44, … }`, read from
  * `resolveTokens` (so a theme, a brand and an OS set apply exactly as they do to `t`). For the phone's Uniwind: `ScopedVariables` or
  * `Uniwind.updateCSSVariables`. Sizes are numbers (points), as `resolveTokens` gives them; `web: true` keeps CSS font stacks.
+ *
+ * Also the 1.2 variables `@theme inline` registers directly (`--af-font-size-body`, `--af-radius-card`, `--af-font-weight-action`: the kinds
+ * whose 2.0 name is Tailwind's own theme key, see above), since Uniwind resolves `text-body` and `rounded-card` through them.
  */
 export function semanticVars(profile: keyof Tokens["profiles"], scheme: keyof Tokens["themes"], opts: { os?: OS; theme?: Theme; web?: boolean } = {}): Record<string, string | number> {
   const t = resolveTokens(profile, scheme, opts);
@@ -422,6 +435,7 @@ export function semanticVars(profile: keyof Tokens["profiles"], scheme: keyof To
     const v = at(t, e.source);
     if (typeof v !== "string" && typeof v !== "number") throw new Error(`semanticVars: ${e.cssVar} is ${e.source}, which ${profile}/${scheme} has no value for`);
     out[e.cssVar] = v;
+    if (e.theme?.[1] === `var(${afVar(e.source)})`) out[afVar(e.source)] = v;
   }
   return out;
 }

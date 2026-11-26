@@ -1,3 +1,4 @@
+import { alertDialogScene, DELETE_TASK } from "../../samples";
 import type { ComponentDocs, Scene } from "../../types";
 
 /** An icon child, as a scene: `<Icon name="send" />` inside the Button. */
@@ -444,13 +445,13 @@ const docs: ComponentDocs = {
               },
               {
                 el: "component",
-                use: "dialog",
+                use: "alert-dialog",
                 style: {
                   position: "absolute",
                   inset: 0,
                   alignSelf: "stretch",
                 },
-                props: {},
+                props: { children: alertDialogScene(DELETE_TASK) },
               },
             ],
           },
@@ -483,13 +484,13 @@ const docs: ComponentDocs = {
               },
               {
                 el: "component",
-                use: "dialog",
+                use: "alert-dialog",
                 style: {
                   position: "absolute",
                   inset: 0,
                   alignSelf: "stretch",
                 },
-                props: {},
+                props: { children: alertDialogScene(DELETE_TASK) },
               },
             ],
           },

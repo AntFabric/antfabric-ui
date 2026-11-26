@@ -232,7 +232,7 @@ export async function runClassProofs({ err, warn }: Report): Promise<string[]> {
     const findings: string[] = [];
     const hashes: string[] = [];
     for (const os of ["ios", "android"] as const) {
-      await u.useOS(os);
+      await u.useOS(os, "fixture");
       for (const scheme of ["light", "dark"] as const) {
         const t = resolveTokens("mobile", scheme, { os });
         for (const c of cases) {
@@ -263,7 +263,7 @@ export async function runClassProofs({ err, warn }: Report): Promise<string[]> {
   expectPass("uniwind", first.findings);
   if (first.hashes.join() !== again.hashes.join()) err(at("uniwind"), "the same phone renders hashed differently on a second pass (a re-init per OS must give the same stylesheet)");
   // active: the Pressable asks the store with isPressed, which a server render cannot reach.
-  await u.useOS("ios");
+  await u.useOS("ios", "fixture");
   for (const scheme of ["light", "dark"] as const) {
     const pressed = u.store.getStyles("bg-primary active:bg-primary-active", {}, { isPressed: true }, { scopedTheme: scheme, rtl: null, variables: null }).styles;
     const want = resolveTokens("mobile", scheme, { os: "ios" }).color.background.brand.pressed;

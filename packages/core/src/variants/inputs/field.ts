@@ -18,7 +18,7 @@ export const fieldSpec = {
   slots: {
     field: "flex flex-col box-border min-w-0 relative self-stretch w-full gap-1.5 mobile:gap-2 font-sans",
     "field-header": "flex flex-row items-center box-border min-w-0 relative justify-between gap-2",
-    "field-label": "block box-border m-0 min-w-0 wrap-anywhere text-caption mobile:text-body-sm font-semibold text-foreground data-[disabled=true]:text-foreground-faint",
+    "field-label": "block box-border m-0 min-w-0 wrap-anywhere text-caption mobile:text-body-sm font-semibold text-foreground data-[disabled=true]:text-foreground-faint disabled:text-foreground-faint",
     "field-tag":
       "block box-border m-0 min-w-0 wrap-anywhere shrink-0 text-size-caption font-semibold tracking-caps py-0.5 px-field-tag rounded-pill bg-primary-soft border border-solid border-primary-soft-hover text-primary-soft-foreground",
     "field-description": "block box-border m-0 min-w-0 wrap-anywhere text-caption mobile:text-body-sm mobile:font-normal text-foreground-faint",
@@ -26,6 +26,6 @@ export const fieldSpec = {
     "field-error-icon": "block shrink-0 size-icon-sm mobile:size-icon-md mt-0.5",
     "field-error-text": "block box-border m-0 min-w-0 wrap-anywhere text-caption mobile:text-body-sm font-medium mobile:text-destructive-text",
     "field-footer": "flex flex-row items-start box-border min-w-0 relative gap-2",
-    "field-counter": "block box-border m-0 min-w-0 wrap-anywhere shrink-0 text-caption text-foreground-faint tabular-nums ms-auto",
+    "field-counter": "block box-border m-0 min-w-0 wrap-anywhere shrink-0 text-caption mobile:font-normal text-foreground-faint tabular-nums ms-auto",
   },
 } as const satisfies VariantSpec;

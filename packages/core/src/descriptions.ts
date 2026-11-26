@@ -59,7 +59,6 @@ export const descriptions: { readonly [P in TokenPath]: string | TokenNote } = {
   "color.border.muted": "Opaque grey edge for buttons, banners and dialogs on near-white grounds, where a translucent border would pick up the wrong colour and vanish.",
   "color.border.strong": "Ink edge for the one chosen state, a focused reply field, drawn with elevation.shadow.focus. Most focus edges use color.border.selected instead.",
   "color.border.subtle": "Default resting edge: card outlines, dividers and every control at rest. Since the page went near-white, it is what separates cards from the page.",
-  "color.border.input": "Resting edge of a text field: color.border.subtle in AntFabric's look. A theme whose fields need 3:1 against the card (WCAG 1.4.11) sets color.border.default (neutral).",
   "color.background.brand.pressed": "Pressed state of a coral fill, such as the primary button held down: a paler coral than hover in both themes, so the ink on it (color.text.onBrand) keeps 4.5:1. Brand-coloured text is color.text.brand, not this.",
   "color.text.brand": "Text and icons in the brand's colour on a plain surface: the nav rail's current item, a notification's action. A deep coral in light, a pale one in dark. On a brand fill, text is color.text.onBrand.",
   "color.background.brand.default": {
@@ -202,6 +201,7 @@ export const descriptions: { readonly [P in TokenPath]: string | TokenNote } = {
   "font.family.sans": "Figtree, the body face: everything that is not a headline. The document inherits it; its fallback list is shorter than the product's.",
 
   "effect.glass.blur": "Blur, in px, applied behind Liquid Glass; pair with effect.glass.saturate. Used only where the glass layer applies (iOS 26+, macOS 26+).",
+  "effect.scrim.blur": "Blur, in px, behind a modal's scrim: the page under a dialog is softened, not hidden.",
   "effect.glass.saturate": "Saturation applied to what shows through Liquid Glass, paired with effect.glass.blur.",
 
   "size.stroke.default": {
@@ -835,6 +835,7 @@ export const descriptions: { readonly [P in TokenPath]: string | TokenNote } = {
   "font.letterSpacing.tight": "Slightly tighter letter spacing for titles of 26px and up, and the wordmark.",
 
   "font.weight.black": "Very small labels that carry a whole meaning, such as the file extension on an attachment card. Not a heavier heading weight.",
+  "font.lineHeight.relaxed": "A loose, unitless line height for a paragraph that explains (a dialog's description): 1.55 of its own size, more air than the size's own line height.",
   "font.letterSpacing.wide": "A little air between the letters of a short label set small: a button's shortcut, an attachment's file type, the New marker on a message divider.",
   "radius.action": "Corners of an action: a button, and the controls that act like one. A pill in AntFabric's look (radius.pill); a theme sets it to a rounded rectangle (neutral: radius.control).",
   "font.weight.action": "Weight of an action's label: a button's. Semibold in AntFabric's look; a theme sets its own (neutral: medium).",
@@ -843,6 +844,8 @@ export const descriptions: { readonly [P in TokenPath]: string | TokenNote } = {
   "size.control.actionSm": "Height of a small action (a button at size sm): size.control.xs in AntFabric's look. A theme with one height per size name across the controls sets size.control.sm (neutral).",
   "size.control.actionMd": "Height of a medium action (a button at size md): size.control.md.",
   "size.control.actionLg": "Height of a large action (a button at size lg): size.control.xl in AntFabric's look. A theme with one height per size name across the controls sets size.control.input (neutral).",
+  "size.control.fieldMd": "Height of a medium field (a select's trigger at size md): size.control.lg in AntFabric's look. A theme with one height per size name across the controls sets size.control.md (neutral).",
+  "color.border.input": "Edge of a field at rest (a select's trigger): color.border.subtle in AntFabric's look. A theme whose fields must hold 3:1 against the page sets color.border.default (neutral).",
   "font.weight.bold": "Titles and strong labels: dialog titles, message senders, badges.",
   "font.weight.regular": "Body copy at 450, the product desktop's Regular: a touch heavier than the plain 400 of weightNormal, lighter than medium. Read by no component yet.",
   "font.weight.medium": "List rows, search and select values, and labels that need a little weight.",

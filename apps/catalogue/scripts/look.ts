@@ -57,7 +57,7 @@ function markParts(html: string, mode: "slot" | "part", id: string, foreign = fa
     const marked = html.replace(/ data-slot="([^"]*)"/g, ` ${SLOT}="$1"`);
     return foreign ? marked.replace(/ data-af-part="([^"]*)"/g, ` ${FOREIGN}="$1"`) : marked;
   }
-  const testid = new RegExp(` data-testid="${id.replace(/[-]/g, "\\-")}\\.([A-Za-z0-9]+)"`, "g");
+  const testid = new RegExp(` data-testid="(?:${id.split("|").map((i) => i.replace(/[-]/g, "\\-")).join("|")})\\.([A-Za-z0-9]+)"`, "g");
   return html.replace(/ data-af-part="([^"]*)"/g, ` ${SLOT}="$1"`).replace(testid, ` ${SLOT}="$1"`);
 }
 

@@ -88,7 +88,7 @@ export function textFieldProps(p: TextFieldScene = {}): Record<string, unknown> 
     ...(p.disabled && { disabled: true }),
     children: [
       ...(header.length ? [part("field.header", p.hideLabel ? { hideLabel: true } : {}, header)] : []),
-      part("input-group.root", { ...(p.size === "sm" && { size: "sm" }), ...(p.focused && { focused: true }) }, inputGroupScenes(p)),
+      part("input-group.root", { ...(p.size === "sm" && { size: "sm" }), ...(p.focused && { focused: true }), ...(p.invalid && { invalid: true }), ...(p.disabled && { disabled: true }), ...(p.readOnly && { readOnly: true }) }, inputGroupScenes(p)),
       ...(footer.length ? [part("field.footer", {}, footer)] : []),
     ],
   };

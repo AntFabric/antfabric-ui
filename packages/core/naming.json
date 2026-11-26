@@ -82,7 +82,8 @@
     "effect": {
       "is": "A material's filter values.",
       "properties": {
-        "glass": "Liquid Glass: blur and saturation."
+        "glass": "Liquid Glass: blur and saturation.",
+        "scrim": "The dim layer behind a modal: its blur."
       }
     }
   },
@@ -267,12 +268,12 @@
     "sizeRoles": {
       "control": "A control's height.",
       "action": "An action's height (a button's) at a size name, which a theme may set apart from control's.",
+      "field": "A field's height (a select's trigger) at a size name, which a theme may set apart from control's.",
       "icon": "An icon's side.",
       "avatar": "An avatar's side.",
       "row": "A list row's height.",
       "target": "The least a target is.",
       "dot": "A status dot.",
-      "field": "The furniture inside a field: its tag's side padding, and how far a prefix and a trailing control are pulled onto its inner edge.",
       "gutter": "The space between panes and around a page.",
       "top-bar": "The window's top bar.",
       "breadcrumbs": "The breadcrumb bar.",
@@ -417,9 +418,9 @@
     "textField": {
       "tier": "component",
       "components": [
-        "form-field",
-        "text-area",
-        "text-field"
+        "field",
+        "input-group",
+        "text-area"
       ]
     },
     "menu": {

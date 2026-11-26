@@ -181,6 +181,8 @@ export interface MatrixDoc {
   values?: (string | number | boolean)[];
   cases?: MatrixCase[];
   width?: number;
+  /** Only some platforms draw the row (a prop one kit alone takes). */
+  platforms?: Platform[];
 }
 
 /**

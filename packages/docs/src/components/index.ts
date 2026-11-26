@@ -21,7 +21,6 @@ import toastRegionDocs from "./feedback/toast-region";
 import checkboxDocs from "./inputs/checkbox";
 import chipDocs from "./inputs/chip";
 import fieldDocs from "./inputs/field";
-import formFieldDocs from "./inputs/form-field";
 import inputDocs from "./inputs/input";
 import inputGroupDocs from "./inputs/input-group";
 import radioGroupDocs from "./inputs/radio-group";
@@ -30,7 +29,6 @@ import selectDocs from "./inputs/select";
 import switchDocs from "./inputs/switch";
 import textAreaDocs from "./inputs/text-area";
 import labelDocs from "./inputs/label";
-import textFieldDocs from "./inputs/text-field";
 import attachmentCardDocs from "./messaging/attachment-card";
 import composerDocs from "./messaging/composer";
 import messageActionsDocs from "./messaging/message-actions";
@@ -51,6 +49,7 @@ import permissionPromptDocs from "./notifications/permission-prompt";
 import trayMenuDocs from "./notifications/tray-menu";
 import bottomSheetDocs from "./overlays/bottom-sheet";
 import commandPaletteDocs from "./overlays/command-palette";
+import alertDialogDocs from "./overlays/alert-dialog";
 import contextMenuDocs from "./overlays/context-menu";
 import dialogDocs from "./overlays/dialog";
 import hoverCardDocs from "./overlays/hover-card";
@@ -117,7 +116,6 @@ export const docs = [
   checkboxDocs,
   chipDocs,
   fieldDocs,
-  formFieldDocs,
   inputDocs,
   inputGroupDocs,
   radioGroupDocs,
@@ -126,7 +124,6 @@ export const docs = [
   switchDocs,
   textAreaDocs,
   labelDocs,
-  textFieldDocs,
   attachmentCardDocs,
   composerDocs,
   messageActionsDocs,
@@ -149,6 +146,7 @@ export const docs = [
   commandPaletteDocs,
   contextMenuDocs,
   dialogDocs,
+  alertDialogDocs,
   hoverCardDocs,
   menuDocs,
   popoverDocs,

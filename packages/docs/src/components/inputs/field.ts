@@ -159,7 +159,7 @@ const docs: ComponentDocs = {
       required: true,
       props: {
         children: { type: "node", sample: "Channel name", required: true, description: "The words." },
-        htmlFor: { type: "string", description: "The id of the control it names. Inside a Field it is the field's." },
+        htmlFor: { type: "string", platforms: ["web", "desktop"], description: "The id of the control it names. Inside a Field it is the field's." },
         className: { type: "string", description: "Classes over the label, merged over its own." },
       },
     },
@@ -230,10 +230,13 @@ const docs: ComponentDocs = {
       notes: ["The label is a real label, so a click on it focuses a text field and presses a checkbox, as in the browser."],
     },
     mobile: {
-      status: "planned",
-      base: "The phone's field is 1.2's FormField and TextField until they are rebuilt on rn-primitives",
-      import: "import { FormField } from \"@antfabric/ui-react-native\"",
-      alternative: "FormField",
+      status: "ready",
+      base: "Views and Texts drawn with the same spec through Uniwind; a context carries the field's label (the name of a control that has none of its own) and one hint (the description, the error and \"Required\") to the control inside, which reads them as its accessibility label and hint; an error is announced with announceForAccessibility because iOS has no live regions",
+      import: "import { Field, FieldHeader, FieldLabel, FieldTag, FieldDescription, FieldError, FieldFooter, FieldCounter } from \"@antfabric/ui-react-native\"",
+      notes: [
+        "The phone has no `for`, `aria-invalid` or `aria-required`: the hint is how a screen reader hears the description, the error and \"Required\", after the name.",
+        "The label and the messages scale with the person's text size, up to 2x. The error fades in with React Native's Animated, not a class.",
+      ],
     },
   },
   a11y: {
@@ -287,8 +290,18 @@ const docs: ComponentDocs = {
   ],
   edgeCases: [
     {
+      title: "The phone gets an error state",
+      platforms: ["mobile"],
+      handling: "Mobile's Input had no invalid look; forms printed a red line under it. Now the edge turns danger (2pt while focused), the message sits under the field with an icon, replaces the helper, and is announced once. A light warning haptic plays only when a submit is refused, never while typing.",
+      example: {
+        name: "Mobile invalid",
+        props: text({ value: "release-train", invalid: true, error: "#release-train already exists. Pick another name." }),
+        width: 340,
+      },
+    },
+    {
       title: "A long value or a long error",
-      platforms: ["web", "desktop"],
+      platforms: ["web", "desktop", "mobile"],
       handling: "The value stays on one line and scrolls inside the box; it never wraps or grows the field. The label truncates with an ellipsis. The error wraps to as many lines as it needs: an error is never truncated, because the cut-off half is usually the instruction.",
       example: {
         name: "Long error",
@@ -302,7 +315,7 @@ const docs: ComponentDocs = {
     },
     {
       title: "At the character limit",
-      platforms: ["web", "desktop"],
+      platforms: ["web", "desktop", "mobile"],
       handling: "maxLength on the input stops the keystroke rather than explaining a truncation afterwards. A paste that overruns is cut at the limit and the counter announces \"Character limit reached\" once. The cap on the control matches the server's, so nothing is clamped silently on save.",
       example: {
         name: "At the limit",
@@ -312,17 +325,17 @@ const docs: ComponentDocs = {
     },
     {
       title: "Read-only, not disabled",
-      platforms: ["web", "desktop"],
+      platforms: ["web", "desktop", "mobile"],
       handling: "Anything someone may need to read or copy is read-only: it stays in the tab order, is announced \"read only\", and can be selected and copied. Disabled is skipped by Tab and a screen reader may not read it at all. Either way the description says why it cannot be changed: a greyed box that cannot account for itself is a dead end.",
     },
     {
       title: "Validation timing",
-      platforms: ["web", "desktop"],
+      platforms: ["web", "desktop", "mobile"],
       handling: "Format errors appear on blur, never on the first keystroke; once shown, the error clears as soon as the value becomes valid. Server answers (a name already taken) come back after a round-trip and never clear what was typed. A save that fails offline keeps the value and says \"You're offline. Your changes are kept here.\"",
     },
     {
       title: "Right-to-left and mixed-direction values",
-      platforms: ["web", "desktop"],
+      platforms: ["web", "desktop", "mobile"],
       handling: "The prefix and the leading icon sit at the start edge, the addon and the counter at the end, the Required pill at the end of the header and the error's icon before its text. The input sets dir=\"auto\", so an Arabic or Hebrew value aligns right inside an English interface; an address, a number or a password stays left to right.",
     },
     {
@@ -332,12 +345,12 @@ const docs: ComponentDocs = {
     },
     {
       title: "A control with its own label",
-      platforms: ["web", "desktop"],
+      platforms: ["web", "desktop", "mobile"],
       handling: "A Checkbox or a Switch always has a name of its own, and keeps it: the field's label then names the field around it and the control adds nothing to it. An input given its own aria-label inside a field gets two names; give it none and let the field name it.",
     },
     {
       title: "A long label or a long error",
-      platforms: ["web", "desktop"],
+      platforms: ["web", "desktop", "mobile"],
       handling: "Both wrap to as many lines as they need. An error is never truncated: the cut-off half is usually the instruction. The Required pill keeps its width and the label gives way.",
       example: {
         name: "Long form error",
@@ -351,7 +364,7 @@ const docs: ComponentDocs = {
     },
     {
       title: "An error that arrives while the control has focus",
-      platforms: ["web", "desktop"],
+      platforms: ["web", "desktop", "mobile"],
       handling: "It is announced once through the page's polite region and the control is marked invalid. Focus does not move: a validation message must not take the cursor away from the field being fixed. A form that refuses a submit moves focus to the first invalid control itself.",
     },
   ],
@@ -361,7 +374,7 @@ const docs: ComponentDocs = {
       id: "name-a-channel",
       title: "Name a channel, and hear what's wrong before you send",
       description: "The field holds no rules of its own. The screen checks the value it is given and passes back invalid and the sentence to show; the field only decides how that looks.",
-      platforms: ["web", "desktop"],
+      platforms: ["web", "desktop", "mobile"],
       width: 360,
       steps: [
         {
@@ -370,6 +383,13 @@ const docs: ComponentDocs = {
           detail: "New channel derives the slug and the clash check from chForm.name and the channels the store already knows, on every render. No request is made to check a name.",
           code: "const slug = chSlug(f.name)  ·  const taken = !!slug && !!s.channelInfo[slug]",
           platforms: ["desktop"],
+        },
+        {
+          kind: "data",
+          title: "Channel Settings starts from the server's values",
+          detail: "The form is seeded once from the channel query and compared against that baseline, so only a real change can be saved.",
+          code: "setBaseline(serverForm); setForm(serverForm)  // <InputGroupInput defaultValue={form.name} />",
+          platforms: ["mobile"],
         },
         {
           kind: "data",
@@ -398,6 +418,14 @@ const docs: ComponentDocs = {
           title: "The slug is checked as you type",
           detail: "Create channel stays disabled while there is no slug or it is taken, so the clash shows before the click, not as a toast after it.",
           code: "taken ? `#${slug} already exists. Pick another name.` : slug ? `It will be created as #${slug}.` : 'Lower case, no spaces. We will tidy it for you.'",
+          platforms: ["web", "desktop"],
+        },
+        {
+          kind: "state",
+          title: "Save finds the problem",
+          detail: "The phone checks on Save, not per keystroke. Today the sentence appears once, under the Privacy section; this spec moves it under the field it is about.",
+          code: "const problem = settingsFormError(form)  // 'A channel needs a name.'",
+          platforms: ["mobile"],
         },
         {
           kind: "motion",
@@ -413,15 +441,14 @@ const docs: ComponentDocs = {
       ],
       replay: [
         { step: 0, hold: 1200, platforms: ["desktop"], props: text({ ...FLOW_FRAME }) },
-        { step: 1, hold: 1200, platforms: ["web"], props: text({ ...FLOW_FRAME }) },
-        { step: 2, hold: 1000, platforms: ["web", "desktop"], props: text({ ...FLOW_FRAME, focused: true }) },
-        {
-          step: 6,
-          hold: 2000,
-          platforms: ["web", "desktop"],
-          props: text({ ...FLOW_FRAME, value: "release train", helper: "", focused: true, invalid: true, error: "#release-train already exists. Pick another name." }),
-        },
-        { step: 7, hold: 1800, platforms: ["web", "desktop"], props: text({ ...FLOW_FRAME, value: "launch-plan", helper: "It will be created as #launch-plan.", focused: true }) },
+        { step: 2, hold: 1200, platforms: ["web"], props: text({ ...FLOW_FRAME }) },
+        { step: 3, hold: 1000, platforms: ["web", "desktop"], props: text({ ...FLOW_FRAME, focused: true }) },
+        { step: 8, hold: 2000, platforms: ["web", "desktop"], props: text({ ...FLOW_FRAME, value: "release train", helper: "", focused: true, invalid: true, error: "#release-train already exists. Pick another name." }) },
+        { step: 9, hold: 1800, platforms: ["web", "desktop"], props: text({ ...FLOW_FRAME, value: "launch-plan", helper: "It will be created as #launch-plan.", focused: true }) },
+        { step: 1, hold: 1200, platforms: ["mobile"], props: text({ label: "Name", value: "design-crit", placeholder: "channel-name", prefix: "", helper: "" }) },
+        { step: 3, hold: 1000, platforms: ["mobile"], props: text({ label: "Name", value: "design-crit", placeholder: "channel-name", prefix: "", helper: "", focused: true }) },
+        { step: 8, hold: 2000, platforms: ["mobile"], props: text({ label: "Name", value: "", placeholder: "channel-name", prefix: "", helper: "", focused: true, invalid: true, error: "A channel needs a name." }) },
+        { step: 9, hold: 1800, platforms: ["mobile"], props: text({ label: "Name", value: "design-review", placeholder: "channel-name", prefix: "", helper: "", focused: true }) },
       ],
     },
   ],

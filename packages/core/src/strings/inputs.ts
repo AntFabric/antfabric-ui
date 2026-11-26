@@ -20,10 +20,6 @@ export const inputs = {
     /** Said when typing reaches the limit. */
     limitReached: "Character limit reached",
   },
-  "form-field": {
-    /** The pill beside the label of a required field. */
-    required: "Required",
-  },
   "search-field": {
     /** The accessible name of the ✕ that appears while the field holds text. */
     clearSearch: "Clear search",
@@ -50,27 +46,7 @@ export const inputs = {
     /** Said when typing reaches the limit of a field with a `maxLength`. */
     limitReached: "Character limit reached",
   },
-  "text-field": {
-    /** The tag beside a required field's label, when it has no `tag` of its own. */
-    required: "Required",
-    /** What a screen reader hears after a trailing Copy was pressed. */
-    copied: "Copied",
-    /** The counter under a field with a `maxLength`. */
-    characterCount: "{current}/{max}",
-    /** Said once typing pauses near the limit of a field with a `maxLength`. */
-    charactersLeft: { one: "{count} character left", other: "{count} characters left" },
-    /** Said when typing reaches the limit of a field with a `maxLength`. */
-    limitReached: "Character limit reached",
-    /** The button at the end of a password field with `reveal`, while the characters are hidden. */
-    show: "Show",
-    /** The same button while the characters are shown. */
-    hide: "Hide",
-    /** That button's accessible name while the characters are hidden. */
-    showLabel: "Show password",
-    /** Its accessible name while they are shown. */
-    hideLabel: "Hide password",
-  },
 } as const satisfies StringGroups;
 
-/** Keys one kit alone reads (`pnpm check strings`): the web's tooltip on a chip's ✕ has no phone counterpart (the ✕'s name is its label there), and the phone sheet's close button has no web counterpart (the panel closes on Escape and a press outside). */
-export const inputsOnly = { chip: { removeTitle: ["web"] }, select: { close: ["mobile"] } } as const satisfies OnlyOn<typeof inputs>;
+/** Keys one kit alone reads (`pnpm check strings`): the web's tooltip on a chip's ✕ has no phone counterpart (the ✕'s name is its label there), the phone sheet's close button has no web counterpart (the list closes on Escape and a press outside), and the filter and its empty messages are the phone sheet's (a web list to type into is a Combobox). */
+export const inputsOnly = { chip: { removeTitle: ["web"] }, select: { searchPlaceholder: ["mobile"], emptyFiltered: ["mobile"], empty: ["mobile"], close: ["mobile"] } } as const satisfies OnlyOn<typeof inputs>;

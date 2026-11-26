@@ -8,7 +8,7 @@ import { Enter } from "../../lib/motion";
 import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
 import { fontScale } from "../../lib/type";
-import { useFormField } from "./form-field";
+import { useFormField } from "./field";
 
 /** `nativeID`, the accessibility label and hint, and `ref` name the input; `testID` and `style` stay on the root. */
 export interface TextAreaProps extends RootProps<TextInput> {

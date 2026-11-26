@@ -7,7 +7,7 @@ import { usePress } from "../../lib/press";
 import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
 import { fontScale } from "../../lib/type";
-import { useFormField } from "./form-field";
+import { useFormField } from "./field";
 import { bezier } from "../../lib/motion";
 
 export interface SwitchProps extends RootProps {

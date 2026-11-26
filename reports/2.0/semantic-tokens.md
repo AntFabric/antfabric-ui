@@ -99,7 +99,7 @@ Reused, not added:
 
 All five proposals are shared, the same on every profile. `questionPanel.maxWidth` could become an alias of `size.layout.contentReading`, a follow-up that would leave its value unchanged.
 
-## Roles the themes set (pilot: Button, Separator, Label)
+## Roles the themes set (pilot: Button, Separator, Label, Select)
 
 Where `antfabric` and `neutral` drew one component differently (a `recipes:` override in `themes/neutral.ts`), the difference is now a semantic
 role each theme sets: a 1.2 token that aliases AntFabric's value, neutral's own value in its token sets, and a 2.0 name. Each replaces the
@@ -113,13 +113,19 @@ Button recipe override named beside it, and is `proposal` in `tokens.map.json`.
 | `--opacity-hint` | `opacity-hint` | `opacity.hint` | `opacity.secondary` (0.7) | 1 | `button.shortcut.base.opacity: none` (X-06) |
 | `--inverse-primary-hover` | `bg-inverse-primary-hover` | `color.background.inverseBrandHover` | `color.background.brand.default` | its brand hover (#27272a light, #e4e4e7 dark) | `button.root.variants.variant.ink.states.hover.bg` |
 | `--tracking-wide` | `tracking-wide` | `font.letterSpacing.wide` | 0.02em | 0.02em | the 0.02em Button's shortcut, AttachmentCard and MessageDivider wrote inline |
-| `--input` | `border-input` | `color.border.input` | `color.border.subtle` | `color.border.default` (#8f8f98 light, #71717a dark: 3:1 on the card, WCAG 1.4.11) | `text-field.field.base.borderColor` (Input, InputGroup) |
+| `--field-md` | `h-field-md` | `size.control.fieldMd` | `size.control.lg` | `size.control.md` (per profile: 36 web, 34 desktop, 44 phone) | `select.trigger.base.height` (Select, pilot) |
+| `--input` | `border-input` | `color.border.input` (new; `--input` was `color.border.subtle`) | `color.border.subtle` | `color.border.default` (#8f8f98 light, #71717a dark) | `select.trigger.base.borderColor` (Select, pilot); the same override TextField, SearchField and Dialog's field carry can move here |
+
+Select (pilot) also added `@utility transition-frame` (1.2's field transition: the edge, fill and ink over `duration-base` on the default
+curve) and `@utility animate-pop` (1.2's `enter("pop")`: the af-in-pop keyframes, 220ms, from the top edge; in tailwind-merge's animate group).
+The neutral recipe override for Select stays while the phone Select still reads its recipe.
+
 
 Also from Input and Field (pilot 2): three sizes that are the 1.2 component tokens of a text field, named in the `field` size role (`naming.ts`:
 steps `tag`, `prefix`, `trailing`), the same in both themes: `--field-tag` (`px-field-tag`, `textField.tagPaddingX`, 7px: the side padding of the
 Required pill), `--field-prefix` (`me-field-prefix`, `textField.prefixOffsetX`, -4px: a prefix pulled onto the input) and `--field-trailing`
 (`me-field-trailing`, `textField.trailingOffsetX`, -6px: a trailing control pulled onto the box's edge). `theme.css` also gains
-`@utility transition-field` (a field's border, fill and ring over `duration-base`, as 1.2 wrote it inline), `@utility enter-fade` (the error's
+`@utility transition-frame` (a field's border, fill and ring over `duration-base`, as 1.2 wrote it inline), `@utility enter-fade` (the error's
 arrival, `af-in-fade` over 220ms on `ease-out`) and the `focus-within:` variant (matches a forced focus too, for the group box).
 
 Also added to `theme.css`: `@utility transition-control` (1.2's pressable transition: the fill on the standard curve, ink and scale on the
@@ -133,6 +139,22 @@ Known limits:
 - `--inverse-primary-hover` has one reader (Button's ink variant) so far; the rule is two. It stays a role because the alternative was a
   component token.
 - Neutral's `opacity-hint` writes `opacity: 1` where 1.2's override wrote nothing: the same pixels, a different hash, accepted (X-06).
+
+## Roles the pilot's dialogs added (Dialog, AlertDialog)
+
+Values 1.2's Dialog wrote inline, which a class could not say. Both are the same in every theme and profile (shared), `proposal` in `tokens.map.json`.
+
+| 2.0 name | Utility | 1.2 token | Value | Was |
+|---|---|---|---|---|
+| `--blur-scrim` | `backdrop-blur-scrim` | `effect.scrim.blur` | 3px | `backdropFilter: "blur(3px)"` on the scrim (Dialog and AlertDialog's overlay) |
+| `--leading-relaxed` | `leading-relaxed` | `font.lineHeight.relaxed` | 1.55 (unitless; a `number` in `tokens.json`) | `lineHeight: 1.55` on the confirm's body (AlertDialogDescription) |
+
+`leading` is a new kind in `semantic.ts` (Tailwind's `--leading-*` key, tailwind-merge's `leading` group). Also added to `theme.css`: the entrances as
+Tailwind's `animate-*` keys, built from `MOTION` (`animate-af-pop` is `animation: af-in-pop 220ms cubic-bezier(.16,1,.3,1) both`, what 1.2's
+`enter("pop")` wrote; the keyframes and the reduced-motion rule stay the root sheet's), listed in tailwind-merge's `animate` theme key.
+
+Known limit: both are read by the two dialogs only so far (two components, one family). The CommandPalette's scrim blurs 5px and keeps its own
+value until it converts.
 
 ## Left out (and why)
 

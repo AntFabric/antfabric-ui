@@ -150,7 +150,7 @@ export function matrixCases(doc: ComponentDocs, m: MatrixDoc): MatrixCase[] {
 export function casesFor(doc: ComponentDocs, platform: Platform) {
   const applies = (p?: Platform[]) => !p || p.includes(platform);
   const examples = doc.examples.filter((e) => applies(e.platforms));
-  const matrix: MatrixRow[] = (doc.matrix ?? []).map((m) => ({ prop: m.prop, cases: matrixCases(doc, m), width: m.width }));
+  const matrix: MatrixRow[] = (doc.matrix ?? []).filter((m) => applies(m.platforms)).map((m) => ({ prop: m.prop, cases: matrixCases(doc, m), width: m.width }));
   const states = (doc.states ?? []).filter((s) => !(s === "hover" && platform === "mobile"));
   const edge = (doc.edgeCases ?? []).filter((e) => e.platforms.includes(platform));
   return { examples, matrix, states, edge };

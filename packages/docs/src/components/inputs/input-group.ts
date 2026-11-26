@@ -27,12 +27,25 @@ const docs: ComponentDocs = {
           type: "enum",
           options: ["lg", "sm"],
           default: "lg",
+          platforms: ["web", "desktop"],
           description: "lg is the 44px dialog and wizard field. sm is the 32px toolbar field. The phone has one 48pt field.",
         },
         focused: {
           type: "boolean",
           default: false,
           description: "Draws the focus edge without real focus: for the catalogue, screenshots and a form's jump-to-first-error. At runtime the box reads the input's own focus.",
+        },
+        invalid: {
+          type: "boolean",
+          description: "Paints the edge red, and keeps it red while focused. Left out, the box follows its Field. On the web the box also reads aria-invalid on its input; the phone cannot, so say it here.",
+        },
+        disabled: {
+          type: "boolean",
+          description: "The muted fill. Left out, the box follows its Field. On the web the box also reads its input's disabled; the phone cannot.",
+        },
+        readOnly: {
+          type: "boolean",
+          description: "The recessed fill. On the web the box also reads its input's readOnly; the phone cannot.",
         },
         className: {
           type: "string",
@@ -87,8 +100,6 @@ const docs: ComponentDocs = {
       props: {
         children: { type: "node", sample: "Show", required: true, description: "The words, or an <Icon>." },
         "aria-label": { type: "string", description: "The button's name when it differs from its words: Show password says what Show shows." },
-        variant: { type: "enum", options: ["primary", "secondary", "ghost", "soft", "ink", "danger"], default: "ghost" },
-        size: { type: "enum", options: ["sm", "md", "lg"], default: "sm" },
         className: { type: "string", description: "Classes over the button, merged over its own." },
       },
     },
@@ -110,10 +121,13 @@ const docs: ComponentDocs = {
       import: "import { InputGroup, InputGroupInput } from \"@antfabric/ui-react\"",
     },
     mobile: {
-      status: "planned",
-      base: "The phone's text field is 1.2's TextField until it is rebuilt on rn-primitives",
-      import: "import { TextField } from \"@antfabric/ui-react-native\"",
-      alternative: "TextField",
+      status: "ready",
+      base: "A View drawn with the same spec through Uniwind; the box cannot ask its TextInput for its state (no `:has()`), so it takes `invalid`, `disabled` and `readOnly` (from its Field when it has none) and learns the input's focus from InputGroupInput",
+      import: "import { InputGroup, InputGroupInput, InputGroupText, InputGroupAddon, InputGroupButton } from \"@antfabric/ui-react-native\"",
+      notes: [
+        "The phone has one field size: 48pt at least, with the gap and inset the phone's field always had. The input's events are React Native's: `onChangeText`, `onSubmitEditing`, `onFocus`, `onBlur`.",
+        "The addon's button is a Button: its name is `aria-label` or its words.",
+      ],
     },
   },
   a11y: {

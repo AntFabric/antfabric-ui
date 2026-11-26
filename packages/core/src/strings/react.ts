@@ -44,7 +44,7 @@ export function StringsProvider({ strings, locale, dir, children }: StringsProvi
  * text, else the tree's, else the English default, with `{name}` placeholders filled and a `count` choosing the plural form.
  * Stable while the tree's strings, the locale and the instance's content are.
  *
- *   const s = useStrings("text-field", strings);
+ *   const s = useStrings("field", strings);
  *   s("characterCount", { current: 3, max: 80 });
  */
 export function useStrings<Id extends StringsId>(id: Id, instance?: ComponentStrings<Id>): StringsFn<Id> {

@@ -107,6 +107,7 @@ A material's filter values.
 | Property | What it holds |
 |---|---|
 | `effect.glass` | Liquid Glass: blur and saturation. |
+| `effect.scrim` | The dim layer behind a modal: its blur. |
 
 ## What a component token's key ends in
 
@@ -233,12 +234,12 @@ Qualifiers: `strong`, `subtle`, `faint`, `muted`, `emphasis`, `selected`, `prima
 |---|---|
 | `control` | A control's height. |
 | `action` | An action's height (a button's) at a size name, which a theme may set apart from control's. |
+| `field` | A field's height (a select's trigger) at a size name, which a theme may set apart from control's. |
 | `icon` | An icon's side. |
 | `avatar` | An avatar's side. |
 | `row` | A list row's height. |
 | `target` | The least a target is. |
 | `dot` | A status dot. |
-| `field` | The furniture inside a field: its tag's side padding, and how far a prefix and a trailing control are pulled onto its inner edge. |
 | `gutter` | The space between panes and around a page. |
 | `top-bar` | The window's top bar. |
 | `breadcrumbs` | The breadcrumb bar. |
@@ -269,7 +270,7 @@ A component token's group is the camelCase of its component's docs id. These gro
 | `sheet` | bottom-sheet, context-menu, dialog, in-app-banner, notification-schedule, permission-prompt, select, sheet, tab-bar, update-banner, workspace-switcher |
 | `choice` | checkbox, radio-group, select, switch |
 | `checkbox` | checkbox, composer, list-item, menu |
-| `textField` | form-field, text-area, text-field |
+| `textField` | field, input-group, text-area |
 | `menu` | context-menu, menu |
 | `kpi` | kpi-card, meter, metric-tabs, period-compare, progress-ring, spark-bars, stat-tile |
 | `navRail` | nav-rail, workspace-switcher |

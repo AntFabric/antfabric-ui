@@ -17,13 +17,15 @@ import type { VariantSpec } from "../../variants";
 export const inputGroupSpec = {
   slots: {
     "input-group":
-      "flex flex-row items-center box-border min-w-0 relative gap-2 h-control-input px-3.5 rounded-input bg-card border border-solid border-input transition-field " +
+      "flex flex-row items-center box-border min-w-0 relative gap-2 h-control-input px-3.5 rounded-input bg-card border border-solid border-input transition-frame " +
       "hover:bg-accent focus-within:bg-card focus-within:border-border-selected focus-within:inset-ring-1 focus-within:inset-ring-border-selected " +
       "has-[input[aria-invalid=true]]:border-destructive-text has-[input[aria-invalid=true]]:focus-within:inset-ring-destructive-text " +
       "has-[input[data-readonly=true]]:bg-recessed has-[input[disabled]]:bg-muted has-[input[disabled]]:cursor-not-allowed disabled:bg-muted disabled:cursor-not-allowed " +
-      "mobile:gap-3 mobile:px-3 mobile:h-auto mobile:min-h-control-input",
+      "data-[invalid=true]:border-destructive-text data-[invalid=true]:focus-within:inset-ring-destructive-text data-[readonly=true]:bg-recessed data-[readonly=true]:focus-within:bg-recessed " +
+      "data-[disabled=true]:bg-muted data-[disabled=true]:cursor-not-allowed " +
+      "mobile:gap-3 mobile:px-3 mobile:min-h-control-input",
     "input-group-input":
-      "self-stretch grow appearance-none bg-transparent border-0 border-transparent border-solid box-border m-0 p-0 min-w-0 resize-none " +
+      "self-stretch grow mobile:shrink mobile:p-0 appearance-none bg-transparent border-0 border-transparent border-solid box-border m-0 p-0 min-w-0 resize-none " +
       "font-sans text-size-body font-medium text-foreground [font-style:inherit] leading-[inherit] disabled:text-foreground-faint disabled:cursor-not-allowed",
     "input-group-icon": "block shrink-0 size-icon-md mobile:size-icon-default text-foreground-faint",
     "input-group-text": "block box-border m-0 min-w-0 wrap-anywhere shrink-0 text-size-body font-medium text-foreground-faint me-field-prefix",

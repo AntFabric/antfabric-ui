@@ -37,7 +37,7 @@ export const naming = {
     elevation: { is: "Lift off the surface.", properties: { shadow: "A shadow." } },
     zIndex: { is: "Stacking order.", properties: null },
     opacity: { is: "A fade applied to a whole element.", properties: null },
-    effect: { is: "A material's filter values.", properties: { glass: "Liquid Glass: blur and saturation." } },
+    effect: { is: "A material's filter values.", properties: { glass: "Liquid Glass: blur and saturation.", scrim: "The dim layer behind a modal: its blur." } },
   },
   /** What a component token's key ends in (before a variant): the property the value is. */
   componentProperties: {
@@ -85,7 +85,7 @@ export const naming = {
     forms: { soft: "A pale wash of the role.", text: "The role as text on the page, where it differs from the fill.", tint: "A tint of the role for a large area.", border: "The role's edge.", strong: "The role at its strongest." },
     roleStates: { hover: "Under the pointer.", active: "Held down, or the current one." },
     foreground: "The text and icon colour that reads on the role: `primary-foreground` on `primary`.",
-    sizeRoles: { control: "A control's height.", action: "An action's height (a button's) at a size name, which a theme may set apart from control's.", icon: "An icon's side.", avatar: "An avatar's side.", row: "A list row's height.", target: "The least a target is.", dot: "A status dot.", field: "The furniture inside a field: its tag's side padding, and how far a prefix and a trailing control are pulled onto its inner edge.", gutter: "The space between panes and around a page.", "top-bar": "The window's top bar.", breadcrumbs: "The breadcrumb bar.", "tab-bar": "The phone's tab bar.", "status-bar": "The phone's status bar.", "home-indicator": "The phone's home indicator inset." },
+    sizeRoles: { control: "A control's height.", action: "An action's height (a button's) at a size name, which a theme may set apart from control's.", field: "A field's height (a select's trigger) at a size name, which a theme may set apart from control's.", icon: "An icon's side.", avatar: "An avatar's side.", row: "A list row's height.", target: "The least a target is.", dot: "A status dot.", gutter: "The space between panes and around a page.", "top-bar": "The window's top bar.", breadcrumbs: "The breadcrumb bar.", "tab-bar": "The phone's tab bar.", "status-bar": "The phone's status bar.", "home-indicator": "The phone's home indicator inset." },
     sizeSteps: ["xxs", "xs", "sm", "md", "lg", "xl", "input", "icon", "default", "min", "pane", "page", "tag", "prefix", "trailing"],
     widthRoles: { sidebar: "The navigation column.", rail: "The icon rail.", pane: "A pane beside the content.", content: "A reading column.", dialog: "A dialog.", search: "The search slot in the top bar." },
     widthQualifiers: ["list", "aside", "reading", "prose", "sm", "md", "auth", "min", "max"],

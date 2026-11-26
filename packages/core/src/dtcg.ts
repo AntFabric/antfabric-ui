@@ -441,4 +441,4 @@ export function tokensJson(): string {
 }
 
 // The 2.0 vocabulary's generated files (`pnpm tokens:build`): theme.css, semantic.json and the tailwind-merge extension.
-export { VARIANTS, semanticJsonText, themeCssText, twMergeConfig as twMergeConfigData, twMergeConfigText } from "./semantic-build";
+export { NATIVE_VARIANTS, VARIANTS, nativeCssText, semanticJsonText, themeCssText, twMergeConfig as twMergeConfigData, twMergeConfigText } from "./semantic-build";

@@ -1,5 +1,5 @@
 import { Platform, type TextStyle } from "react-native";
-import { resolveTokens, tokens, type NativeTokens } from "@antfabric/ui-core";
+import { cssVarName, resolveTokens, tokens, type NativeTokens } from "@antfabric/ui-core";
 
 /**
  * What a component asks `font()` for. `regular` is 400 and `book` is 450; the token behind `regular` is
@@ -48,6 +48,43 @@ export function font(weight: Weight = "regular", face: Face = "sans", t?: Pick<N
   // A theme that keeps the system font names no file: the platform picks the face, so the weight is asked for by number.
   if (file === "") return { fontWeight: weights(f)[weight] as TextStyle["fontWeight"] };
   return { fontFamily: file };
+}
+
+/** A weight by its number (a role such as `action` is one of the named weights in every theme). */
+const weightNamed = (f: NativeTokens["font"], n: number): Weight => (Object.entries(weights(f)) as [Weight, number][]).find(([, v]) => v === n)?.[0] ?? (n >= 800 ? "black" : n >= 700 ? "bold" : n >= 600 ? "semibold" : n >= 500 ? "medium" : "regular");
+/** The 2.0 weight roles (`font-semibold`, `font-action`) by their name, and the 1.2 face each 2.0 face is. */
+const FACES = { sans: "sans", heading: "display", mono: "mono", accent: "accent" } as const;
+
+/**
+ * The variables `@antfabric/ui-core/native.css` reads to draw a weight as its font file, for one theme's tokens: `--font-file-<face>-<weight>`
+ * for every face and weight role (`--font-file-sans-semibold: "Figtree-SemiBold"`), and `--font-file-<weight>` for a text that names a weight
+ * and no face (the sans files). It is `font()` as a table, so a class-styled `Text` (`font-sans font-semibold`) draws exactly what
+ * `font("semibold")` drew: in a browser (React Native Web) every file is the face's CSS stack and the weight stays a number; on a device the
+ * file carries the weight, so `--af-font-weight-*` is left out (Android would fake a bold over a file that already is one) unless the theme
+ * keeps the system font (a file of `""`), where the weight is asked for by number. `t` must be resolved for this platform (`web` on React
+ * Native Web), as `useTheme().t` is.
+ */
+export function fontVars(t: Pick<NativeTokens, "font">, roles: readonly { name: string; source: string }[]): Record<string, string | number | undefined> {
+  const f = t.font;
+  const web = Platform.OS === "web";
+  const out: Record<string, string | number | undefined> = {};
+  const weightOf = (source: string) => weightNamed(f, (source.split(".").reduce<unknown>((o, k) => (o as Record<string, unknown>)?.[k], { font: f }) as number) ?? f.weight.normal);
+  for (const [face, of] of Object.entries(FACES) as [keyof typeof FACES, (typeof FACES)[keyof typeof FACES]][]) {
+    for (const role of roles) {
+      const w = weightOf(role.source);
+      const file = web ? f.family[of] : of === "sans" || of === "display" ? files(f, of)[w] || undefined : of === "mono" ? MONO : f.family[of];
+      out[`--font-file-${face}-${role.name}`] = file;
+      if (face === "sans") out[`--font-file-${role.name}`] = file;
+    }
+  }
+  if (!web) {
+    // A face without a weight class is its regular file, as `font("regular", face)` was.
+    out["--af-font-family-sans"] = files(f, "sans").regular || f.family.sans;
+    out["--af-font-family-display"] = files(f, "display").regular || f.family.display;
+    out["--af-font-family-mono"] = MONO;
+    for (const role of roles) if (files(f, "sans")[weightOf(role.source)] !== "") out[cssVarName(role.source)] = undefined;
+  }
+  return out;
 }
 
 /**

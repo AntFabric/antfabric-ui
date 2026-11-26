@@ -173,6 +173,10 @@ export function tokenValues(platform: keyof typeof tokens.profiles, scheme: Sche
  * so in forced colours a focused field showed only its caret. The forced-colours rule is the more specific (`[data-af-platform]` in front),
  * so it wins there and the field gets its CanvasText outline; outside forced colours the kit's own ring is the focus. A scroll region a keyboard
  * reaches (Table's) is the same: `[data-af-scroll]:focus`, never inline, so forced colours outline it.
+ *
+ * A Select's list is its trigger's width wherever Radix positions it: its popper wrapper is `min-width: max-content` and fixed, so the list's
+ * own `w-full` would be as wide as its longest row. The width Radix measures (`--radix-select-trigger-width`) is set here, a variable no class
+ * may read; a link trigger's list is as wide as it needs (its `min-w-50` floor stays).
  */
 export const kitCss = `
 @keyframes af-spin{to{transform:rotate(360deg)}}
@@ -200,6 +204,8 @@ export const kitCss = `
 [data-af-scroll]{scrollbar-width:thin}
 [data-af-scroll]:focus{outline:none}
 [data-af-portal=inline] [data-radix-popper-content-wrapper]{position:static!important;transform:none!important}
+[data-radix-popper-content-wrapper]>[data-slot=select-content]{width:var(--radix-select-trigger-width,100%)}
+[data-radix-popper-content-wrapper]>[data-slot=select-content][data-variant=link]{width:auto}
 [data-af-plot] .recharts-wrapper:focus,[data-af-plot] .recharts-surface:focus{outline:none}
 @media (forced-colors:active){[data-af-platform] :focus-visible,[data-af-platform] [data-af-input]:focus{outline:2px solid CanvasText;outline-offset:2px}[data-af-platform] [aria-current]:not([aria-current="false"]),[data-af-platform] [aria-selected="true"],[data-af-platform] [aria-checked="true"],[data-af-platform] [aria-pressed="true"]{outline:1px solid Highlight;outline-offset:-1px}}
 @media (prefers-reduced-motion:reduce){[data-af-platform] *{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}[data-af-platform] [data-af-spinner]{animation-duration:2.4s!important;animation-iteration-count:infinite!important}}

@@ -54,7 +54,8 @@ export const tokenRegistry: Record<string, TokenGroup> = {
   color: semantic("color", "colour"),
 
   // Type: families, sizes, line heights, weights, letter spacing, and the files the phone loads (a file is a family name)
-  font: semantic((key) => (key === "weight" ? "fontWeight" : key === "letterSpacing" ? "number" : key === "size" || key === "lineHeight" ? "dimension" : "fontFamily"), "type"),
+  // A line height is a length, but `relaxed` is a ratio of its own size (unitless, as CSS takes it).
+  font: semantic((key, path) => (key === "weight" ? "fontWeight" : key === "letterSpacing" || path === "font.lineHeight.relaxed" ? "number" : key === "size" || key === "lineHeight" ? "dimension" : "fontFamily"), "type"),
 
   // Space
   space: semantic("dimension", "space", { structural: true }),
@@ -84,7 +85,7 @@ export const tokenRegistry: Record<string, TokenGroup> = {
   sheet: component(byKey, ["bottom-sheet", "context-menu", "dialog", "in-app-banner", "notification-schedule", "permission-prompt", "select", "sheet", "tab-bar", "update-banner", "workspace-switcher"], { internal: ["grabberWidth", "grabberHeight", "contentMinHeight", "titleLineHeight"] }),
   choice: component(byKey, ["checkbox", "radio-group", "select", "switch"], { internal: ["pillGap", "ringOffsetY"] }),
   checkbox: component(byKey, ["checkbox", "composer", "list-item", "menu"], { internal: ["tickSize"] }),
-  textField: component(byKey, ["form-field", "text-area", "text-field"], { internal: ["tagPaddingX", "trailingOffsetX", "prefixOffsetX"] }),
+  textField: component(byKey, ["field", "input-group", "text-area"], { internal: ["tagPaddingX", "trailingOffsetX", "prefixOffsetX"] }),
   menu: component(byKey, ["context-menu", "menu"]),
   kpi: component(byKey, ["kpi-card", "meter", "metric-tabs", "period-compare", "progress-ring", "spark-bars", "stat-tile"], { internal: ["sparkBarRadius", "meterMinWidth", "ringMinWidth", "cardTrendHeight", "tileTrendWidth", "tileBarsWidth", "loadWidthSm", "loadWidthMd", "loadWidthLg", "loadWidthXl", "loadLineHeight", "loadValueHeight", "sparkBarMaxWidth", "tileTrendHeight"] }),
   navRail: component(byKey, ["nav-rail", "workspace-switcher"], { internal: ["badgeOffsetY", "badgeOffsetX", "logoFontSize", "chipHeight"] }),

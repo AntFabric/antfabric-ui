@@ -24,6 +24,12 @@ export interface InputGroupProps extends ComponentProps<"div"> {
   size?: InputGroupSize;
   /** Draws the focus edge without real focus: for screenshots and a form's jump-to-first-error. Real focus is the input's. */
   focused?: boolean;
+  /** Paints the edge red. Left out, the box follows its Field. On the web it also reads `aria-invalid` on the input; the phone cannot, so say it here. */
+  invalid?: boolean;
+  /** The muted fill. Left out, the box follows its Field. On the web it also reads the input's `disabled`; the phone cannot. */
+  disabled?: boolean;
+  /** The recessed fill. On the web the box also reads the input's `readOnly`; the phone cannot. */
+  readOnly?: boolean;
   /** Classes over the box, merged over its own. */
   className?: string;
 }
@@ -37,7 +43,8 @@ export interface InputGroupProps extends ComponentProps<"div"> {
  *     <InputGroupInput type="email" placeholder="name@company.com" />
  *   </InputGroup>
  */
-export function InputGroup({ size = "lg", focused = false, className, children, ...props }: InputGroupProps) {
+export function InputGroup({ size = "lg", focused = false, invalid, disabled, readOnly, className, children, ...props }: InputGroupProps) {
+  const f = useFormField();
   // A catalogue or a check forcing a state (`ForceState`) forces it on the first control below it only: this one writes it on itself when it is that one.
   const forced = useForcedState();
   const classes = group({ size });
@@ -46,7 +53,15 @@ export function InputGroup({ size = "lg", focused = false, className, children, 
   return (
     <GroupContext.Provider value={classes}>
       <PartClasses.Provider value={{ icon: { slot: "input-group-icon", className: iconClass } }}>
-        <div data-slot="input-group" data-af-force={force || undefined} className={cn(root, className)} {...props}>
+        <div
+          data-slot="input-group"
+          data-af-force={force || undefined}
+          data-invalid={invalid ?? f?.invalid ? "true" : undefined}
+          data-disabled={disabled ?? f?.disabled ? "true" : undefined}
+          data-readonly={readOnly ? "true" : undefined}
+          className={cn(root, className)}
+          {...props}
+        >
           {children}
         </div>
       </PartClasses.Provider>
@@ -132,8 +147,6 @@ export interface InputGroupButtonProps extends ButtonProps {
   children?: ReactNode;
   /** The button's name when it differs from its words: `Show password` says what Show shows. */
   "aria-label"?: string;
-  variant?: ButtonProps["variant"];
-  size?: ButtonProps["size"];
   /** Classes over the button, merged over its own. */
   className?: string;
 }

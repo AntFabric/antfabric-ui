@@ -9,7 +9,7 @@
  *    root's sheet (`tokensCss()`, `themeCss(theme)`) declares per platform, scheme, OS and theme. The aliases are declared on every
  *    element that sheet declares on ([data-af-platform],[data-af-theme],[data-af-os],[data-af-theme-id]), so a nested root works them out again from its own values.
  * 2. `@theme inline`: Tailwind's default scales emptied, then the vocabulary registered (`bg-primary`, `h-control-md`, `w-sidebar`,
- *    `text-body`, `rounded-card`, `shadow-menu`, `ease-standard`). The spacing scale is 4px.
+ *    `text-body`, `rounded-card`, `shadow-menu`, `ease-standard`), and the entrances as `animate-af-<motion>`. The spacing scale is 4px.
  * 3. `@utility` for the roles Tailwind has no theme key for: durations, layers (z-index) and opacities; `transition-control`, a
  *    pressable's motion as 1.2 drew it (the fill on the standard curve, ink and scale on the default); and `text-size-<role>`, a type
  *    role's size without its line height.
@@ -160,6 +160,7 @@
   --field-tag:var(--af-text-field-tag-padding-x);
   --field-prefix:var(--af-text-field-prefix-offset-x);
   --field-trailing:var(--af-text-field-trailing-offset-x);
+  --field-md:var(--af-size-control-field-md);
   --icon-sm:var(--af-size-icon-sm);
   --icon-md:var(--af-size-icon-md);
   --icon-default:var(--af-size-icon-default);
@@ -228,6 +229,7 @@
   --tracking-normal:var(--af-font-letter-spacing-normal);
   --tracking-caps:var(--af-font-letter-spacing-caps);
   --tracking-wide:var(--af-font-letter-spacing-wide);
+  --leading-relaxed:var(--af-font-line-height-relaxed);
   --radius-tag:var(--af-radius-tag);
   --radius-row:var(--af-radius-row);
   --radius-control:var(--af-radius-control);
@@ -255,6 +257,7 @@
   --ease-out:var(--af-motion-easing-out);
   --ease-nudge:var(--af-motion-easing-nudge);
   --blur-glass:var(--af-effect-glass-blur);
+  --blur-scrim:var(--af-effect-scrim-blur);
   --duration-fast:var(--af-motion-duration-fast);
   --duration-base:var(--af-motion-duration-base);
   --duration-quick:var(--af-motion-duration-quick);
@@ -433,6 +436,7 @@
   --spacing-field-tag: var(--field-tag);
   --spacing-field-prefix: var(--field-prefix);
   --spacing-field-trailing: var(--field-trailing);
+  --spacing-field-md: var(--field-md);
   --spacing-icon-sm: var(--icon-sm);
   --spacing-icon-md: var(--icon-md);
   --spacing-icon-default: var(--icon-default);
@@ -501,6 +505,7 @@
   --tracking-normal: var(--af-font-letter-spacing-normal);
   --tracking-caps: var(--af-font-letter-spacing-caps);
   --tracking-wide: var(--af-font-letter-spacing-wide);
+  --leading-relaxed: var(--af-font-line-height-relaxed);
   --radius-tag: var(--af-radius-tag);
   --radius-row: var(--af-radius-row);
   --radius-control: var(--af-radius-control);
@@ -528,6 +533,16 @@
   --ease-out: var(--af-motion-easing-out);
   --ease-nudge: var(--af-motion-easing-nudge);
   --blur-glass: var(--af-effect-glass-blur);
+  --blur-scrim: var(--af-effect-scrim-blur);
+  --animate-af-fade: af-in-fade 220ms cubic-bezier(.16,1,.3,1) both;
+  --animate-af-rise: af-in-rise 320ms cubic-bezier(.16,1,.3,1) both;
+  --animate-af-drop: af-in-drop 360ms cubic-bezier(.16,1,.3,1) both;
+  --animate-af-pop: af-in-pop 220ms cubic-bezier(.16,1,.3,1) both;
+  --animate-af-slide-up: af-in-slide-up 420ms cubic-bezier(.32,.72,0,1) both;
+  --animate-af-slide-down: af-in-slide-down 360ms cubic-bezier(.16,1,.3,1) both;
+  --animate-af-slide-left: af-in-slide-left 300ms cubic-bezier(.16,1,.3,1) both;
+  --animate-af-slide-right: af-in-slide-right 300ms cubic-bezier(.16,1,.3,1) both;
+  --animate-af-grow-x: af-in-grow-x 280ms cubic-bezier(.16,1,.3,1) both;
 }
 
 @utility duration-fast {
@@ -579,6 +594,13 @@
   transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast), transform var(--duration-fast);
 }
 @utility transition-field {
+  transition: border-color var(--duration-base), background var(--duration-base), color var(--duration-base);
+}
+@utility animate-pop {
+  animation: af-in-pop 220ms cubic-bezier(.16,1,.3,1) both;
+  transform-origin: top center;
+}
+@utility transition-frame {
   transition: border-color var(--duration-base), background var(--duration-base), box-shadow var(--duration-base);
 }
 @utility enter-fade {

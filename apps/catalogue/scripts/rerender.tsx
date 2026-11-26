@@ -9,6 +9,7 @@
 
 import { appendFileSync } from "node:fs";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
+import type { ReactNode } from "react";
 
 GlobalRegistrator.register({ url: "http://localhost/" });
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -55,6 +56,26 @@ function throughDomStyle(decls: string[]): string[] {
   return el.style.cssText.split(";").map((d) => d.trim()).filter(Boolean);
 }
 const kitEngine = await engineFor(kitEntry());
+/**
+ * A class-styled phone part (one that draws `data-slot`, and what is inside it) gets every colour from Uniwind as an inline style, which happy-dom
+ * spells `rgba(254, 70, 50, 1.00)`. The 1.2 parts they replaced drew a view's look from StyleSheet classes, which reached the hash from React
+ * Native Web's sheet as `rgba(254,70,50,1.00)`, and a text's type inline (spelt with spaces, as now). So a view's colours are written as 1.2
+ * wrote them; a text's, and every 1.2 element (no `data-slot` on it or above it), are left as they are.
+ */
+function uniwindColours(html: string): string {
+  if (!html.includes("data-slot=")) return html;
+  const box = document.createElement("div");
+  box.innerHTML = html;
+  for (const el of box.querySelectorAll("[data-slot][style], [data-slot] [style]")) {
+    if (/\bcss-text-/.test(el.getAttribute("class") ?? "")) continue;
+    const style = el.getAttribute("style")!;
+    const compact = style.replace(/rgba\((\d+), (\d+), (\d+), ([\d.]+)\)/g, "rgba($1,$2,$3,$4)");
+    if (compact !== style) el.setAttribute("style", compact);
+  }
+  return box.innerHTML;
+}
+// The phone kit's Uniwind stylesheets, handed to `Stage` before anything draws the phone (scripts/uniwind/runner.ts).
+await (await import("./uniwind/runner")).prepareUniwind();
 // What Tab reaches, as the kit's focus trap reads it: the modal check below holds the trap to its own rule.
 const { focusables } = await import("../../../packages/react/src/lib/focus");
 const { createHash } = await import("node:crypto");
@@ -184,6 +205,8 @@ async function arrowsIn(host: HTMLElement): Promise<string[]> {
       const [before, beforeDesc] = active();
       await act(async () => {
         (document.activeElement ?? start).dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+        // Radix Select moves focus to the next row in a timeout (so the row does not also take the key): wait one task for it.
+        await new Promise((done) => setTimeout(done, 0));
       });
       const [after, afterDesc] = active();
       const moved = (after !== before && items.some((el) => el === after || el.contains(after as Node))) || beforeDesc !== afterDesc || (!!controller && group.innerHTML !== markup);
@@ -231,6 +254,7 @@ for (const doc of components) {
         const key = `${doc.id}/${p}@mounted${suffix}`;
         const entry = mountedHashes.get(key) ?? { hash: createHash("sha256"), renders: 0 };
         mountedHashes.set(key, entry);
+        if (p === "mobile") html = uniwindColours(html);
         const hashedNow = normalise(roundCoords(foldUseIds(kitEngine.apply(html, { reducedMotion: true, theme, spell12: true, roundTrip: throughDomStyle }))), p, "light", { os: os.os, theme });
         if (process.env.AF_DUMP && key === process.env.AF_DUMP) appendFileSync(process.env.AF_DUMP_FILE!, `${hashedNow}\n`);
         entry.hash.update(`${hashedNow}\n\u0000\n`);
@@ -514,13 +538,37 @@ interface PendingCase {
   platforms: import("@antfabric/ui-core").Platform[];
   props: Record<string, unknown>;
   events: string[];
-  promise?: boolean;
+  /** Every spy returns a promise, settled by a `settle` step: resolved, or refused with `"reject"`. */
+  promise?: boolean | "reject";
+  /** What every spy returns when it returns no promise (`false`: a handler that refuses). */
+  returns?: unknown;
+  /**
+   * A composition of parts to draw in place of the component (`Thing`): a 2.0 component whose press handler sits on a part (AlertDialogAction's
+   * `onClick`), which the docs' scenes cannot hold. Given the props the app passes and the spies (none for the reference mounts).
+   */
+  render?: (props: Record<string, unknown>, spies: Record<string, (...args: unknown[]) => unknown>) => ReturnType<typeof createElement>;
   steps: PendingStep[];
 }
+
+/** The AlertDialog the pending cases press: Delete task as its action (`onClick`), Cancel, and the root's `onOpenChange`. */
+const AlertKit = await import("@antfabric/ui-react");
+const confirmDelete = (props: Record<string, unknown>, spies: Record<string, (...args: unknown[]) => unknown>) =>
+  createElement(AlertKit.AlertDialog, { ...props, onOpenChange: spies.onOpenChange },
+    createElement(AlertKit.AlertDialogContent, null,
+      createElement(AlertKit.AlertDialogHeader, null, createElement(AlertKit.AlertDialogTitle, null, "Delete this task?")),
+      createElement(AlertKit.AlertDialogBody, null, createElement(AlertKit.AlertDialogDescription, null, "It goes with its subtasks and comments.")),
+      createElement(AlertKit.AlertDialogFooter, null,
+        createElement(AlertKit.AlertDialogCancel, null, "Cancel"),
+        createElement(AlertKit.AlertDialogAction, { variant: "danger", onClick: spies.onClick as (() => void | boolean | Promise<unknown>) | undefined }, "Delete task"))));
 const PENDING_CASES: PendingCase[] = [
-  // dialog: the CTA spins until the app answers, Cancel stays live, and a failure with the same words comes back through the promise.
-  { id: "dialog", platforms: ["web", "mobile"], props: {}, events: ["onConfirm", "onCancel"], steps: [{ press: "Delete task", expect: "pending" }, { press: "Cancel", calls: "onCancel" }, { answer: { error: "The server refused: try again." } }] },
-  { id: "dialog", platforms: ["web", "mobile"], props: { error: "The server refused: try again." }, events: ["onConfirm"], promise: true, steps: [{ press: "Delete task", expect: "pending" }, { settle: true }] },
+  // dialog (the phone's 1.2 sheet): the CTA spins until the app answers, Cancel stays live, and a failure with the same words comes back through the promise.
+  { id: "dialog", platforms: ["mobile"], props: {}, events: ["onConfirm", "onCancel"], steps: [{ press: "Delete task", expect: "pending" }, { press: "Cancel", calls: "onCancel" }, { answer: { error: "The server refused: try again." } }] },
+  { id: "dialog", platforms: ["mobile"], props: { error: "The server refused: try again." }, events: ["onConfirm"], promise: true, steps: [{ press: "Delete task", expect: "pending" }, { settle: true }] },
+  // alert-dialog: the action spins until its promise settles and Cancel stays live; a done request asks to close (the app's `open` decides), a
+  // refused one or `false` leaves it ready to retry, never latched (MISSING_COMPONENTS §4 item 1).
+  { id: "alert-dialog", platforms: ["web"], props: { open: true }, events: ["onClick", "onOpenChange"], promise: true, render: confirmDelete, steps: [{ press: "Delete task", expect: "pending", calls: "onClick" }, { press: "Cancel", calls: "onOpenChange" }, { settle: true }] },
+  { id: "alert-dialog", platforms: ["web"], props: { open: true }, events: ["onClick", "onOpenChange"], promise: "reject", render: confirmDelete, steps: [{ press: "Delete task", expect: "pending" }, { settle: true }, { press: "Delete task", expect: "pending" }, { settle: true }] },
+  { id: "alert-dialog", platforms: ["web"], props: { open: true }, events: ["onClick", "onOpenChange"], returns: false, render: confirmDelete, steps: [{ press: "Delete task", expect: "unchanged", calls: "onClick" }] },
   // session-state: never waiting, or unlocked, before the app says so.
   { id: "session-state", platforms: ["web", "mobile"], props: { state: "expired" }, events: ["onSignIn"], steps: [{ press: 0, expect: "pending", result: { state: "waiting" } }, { answer: { state: "waiting" } }] },
   { id: "session-state", platforms: ["web", "mobile"], props: { state: "expired" }, events: ["onSignIn"], promise: true, steps: [{ press: 0, expect: "pending", result: { state: "waiting" } }, { settle: true }] },
@@ -612,8 +660,8 @@ const PENDING_CASES: PendingCase[] = [
       const defaults = defaultsFor(usedIds(doc), platform);
       const at = `${c.id}/${platform}`;
       const quiet = logged.length;
-      const draw = (props: Record<string, unknown>) =>
-        createElement(DefaultsProvider, { value: defaults }, createElement(Stage, { platform, ...PROBE_OS[platform], scheme: "light", theme: antfabric, children: createElement(Thing, { id: c.id, platform, props }) }));
+      const draw = (props: Record<string, unknown>, spied: Record<string, (...args: unknown[]) => unknown> = {}) =>
+        createElement(DefaultsProvider, { value: defaults }, createElement(Stage, { platform, ...PROBE_OS[platform], scheme: "light", theme: antfabric, children: c.render ? c.render(props, spied) : createElement(Thing, { id: c.id, platform, props: { ...props, ...spied } }) }));
       /**
        * The reference a step is held to: a mount given the same props in turn (`history`), with nothing pressed. Updated the same way as
        * the probed mount, so what happy-dom does on an update (it keeps a `background: var(…)` that is set to `none`) is in both.
@@ -640,7 +688,7 @@ const PENDING_CASES: PendingCase[] = [
           e,
           () => {
             calls[e] = (calls[e] ?? 0) + 1;
-            return c.promise ? new Promise<void>((done) => settles.push(done)) : undefined;
+            return c.promise ? new Promise<void>((done, refuse) => settles.push(c.promise === "reject" ? () => refuse(new Error("refused")) : done)) : c.returns;
           },
         ]),
       );
@@ -651,7 +699,7 @@ const PENDING_CASES: PendingCase[] = [
       const root = createRoot(host);
       const fail = (what: string) => pendingFound.add(`${at}: ${what}`);
       try {
-        await act(async () => root.render(draw({ ...props, ...spies })));
+        await act(async () => root.render(draw(props, spies)));
         for (const step of c.steps) {
           pendingSteps++;
           if ("press" in step) {
@@ -672,12 +720,12 @@ const PENDING_CASES: PendingCase[] = [
           } else if ("answer" in step) {
             props = { ...props, ...resolve(step.answer) };
             history.push(props);
-            await act(async () => root.render(draw({ ...props, ...spies })));
+            await act(async () => root.render(draw(props, spies)));
             if (differ(await drawnNow(host), await fresh(...history))) fail(`after the answer ${JSON.stringify(step.answer)} it does not draw what the app passed`);
           } else {
             await act(async () => {
               for (const done of settles.splice(0)) done();
-              await Promise.resolve();
+              for (let i = 0; i < 4; i++) await Promise.resolve();
             });
             if (differ(await drawnNow(host), await fresh(...history))) fail("after its request settled with the props unchanged it does not return to them");
           }
@@ -747,6 +795,9 @@ const HANDOFF_CASES: HandoffCase[] = [
   { id: "hover-card", platform: "web", props: { open: true }, press: "Message", key: "Escape" },
   // The sheet's ✕ slides it away: focus goes back to its opener.
   { id: "bottom-sheet", platform: "web", props: {}, press: "Close" },
+  // A dialog closed from inside (its ✕, an alert dialog's Cancel) gives focus back to the control that had it when it opened.
+  { id: "dialog", platform: "web", props: {}, press: "Close" },
+  { id: "alert-dialog", platform: "web", props: {}, press: "Cancel" },
 ];
 {
   let handoffSteps = 0;
@@ -964,7 +1015,7 @@ if (!only.length || only.includes("toast-region")) {
 
   const sparkline = (scheme: "light" | "dark", nested: boolean) => {
     const chart = createElement(ReactData.Sparkline, { data: [{ v: 1 }, { v: 3 }, { v: 2 }], y: "v", label: "Trend" });
-    return createElement(ReactKit.AntFabricRoot, { scheme, theme: antfabric, children: nested ? createElement(ReactKit.AntFabricProvider, { strings: { "text-field": { required: "Obligatoire" } }, children: chart }) : chart });
+    return createElement(ReactKit.AntFabricRoot, { scheme, theme: antfabric, children: nested ? createElement(ReactKit.AntFabricProvider, { strings: { "field": { required: "Obligatoire" } }, children: chart }) : chart });
   };
   const drawn: string[] = [];
   for (const [scheme, nested] of [["dark", true], ["dark", false], ["light", false]] as const) {
@@ -1096,7 +1147,17 @@ if (!only.length || only.includes("toast-region")) {
         { key: "platform", label: "Platform" },
         { key: "mobile", label: "Mobile" },
       ];
-      const m = await mountWeb(createElement(Kit.Dialog, { modal: true, kind: "form", title: "Move AF-1182", onCancel: () => cancels.push(1), children: createElement(Kit.Select, { label: "Project", items, value: "platform" }) }));
+      const select = createElement(Kit.Select, {
+        value: "platform",
+        children: [
+          createElement(Kit.SelectTrigger, { key: "trigger", "aria-label": "Project", children: createElement(Kit.SelectValue, null, "Platform") }),
+          createElement(Kit.SelectContent, { key: "content", children: items.map((i) => createElement(Kit.SelectItem, { key: i.key, value: i.key }, i.label)) }),
+        ],
+      });
+      const m = await mountWeb(
+        createElement(Kit.Dialog, { open: true, onOpenChange: (open: boolean) => void (open || cancels.push(1)) },
+          createElement(Kit.DialogContent, null, createElement(Kit.DialogHeader, null, createElement(Kit.DialogTitle, null, "Move AF-1182")), createElement(Kit.DialogBody, null, select))),
+      );
       const trigger = m.host.querySelector<HTMLElement>('[role="combobox"]');
       if (!trigger) found.keys.add("select/web: no Select drawn in the modal Dialog probe");
       else {
@@ -1109,6 +1170,32 @@ if (!only.length || only.includes("toast-region")) {
         else if ((await press("Escape"), cancels.length !== 1)) found.keys.add("select/web: Escape on a closed Select in a modal Dialog does not cancel the Dialog");
       }
       await m.done();
+      // On its own: ArrowDown opens the list, a letter moves to the row it starts (type-ahead), Escape closes it with focus back on the trigger.
+      const tick = () => new Promise((done) => setTimeout(done, 0));
+      const alone = await mountWeb(createElement(Kit.Select, { defaultValue: "platform", children: (select.props as { children: ReactNode }).children }));
+      const own = alone.host.querySelector<HTMLElement>('[role="combobox"]');
+      if (own) {
+        await act(async () => own.focus());
+        await act(async () => {
+          own.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }));
+          await tick();
+        });
+        if (own.getAttribute("aria-expanded") !== "true") found.keys.add("select/web: ArrowDown on the trigger does not open the list");
+        await act(async () => {
+          (document.activeElement ?? own).dispatchEvent(new KeyboardEvent("keydown", { key: "m", bubbles: true, cancelable: true }));
+          await tick();
+        });
+        if (document.activeElement?.textContent !== "Mobile") found.keys.add("select/web: typing a letter in the open list does not move to the row it starts");
+        await act(async () => {
+          (document.activeElement ?? own).dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+          await tick();
+        });
+        // The list's focus scope hands focus back to the trigger in a timeout once it has unmounted.
+        await act(async () => tick());
+        if (own.getAttribute("aria-expanded") !== "false") found.keys.add("select/web: Escape does not close the list");
+        else if (document.activeElement !== own) found.keys.add("select/web: Escape leaves focus off the trigger");
+      }
+      await alone.done();
     }
     if (want("sheet")) {
       drawn.add("sheet");
@@ -1208,7 +1295,8 @@ if (!only.length || only.includes("toast-region")) {
     if (want("popover")) {
       drawn.add("popover");
       const changes: unknown[] = [];
-      const inner = createElement(Kit.Dialog, { modal: true, kind: "form", title: "Save this filter", body: "Name it to find it again." });
+      const inner = createElement(Kit.Dialog, { open: true },
+        createElement(Kit.DialogContent, null, createElement(Kit.DialogHeader, null, createElement(Kit.DialogTitle, null, "Save this filter"), createElement(Kit.DialogDescription, null, "Name it to find it again."))));
       const m = await mountWeb(createElement(Kit.Popover, { open: true, label: "Filters", onOpenChange: (open: boolean) => void changes.push(open), content: inner, children: createElement("button", { type: "button" }, "Filters") }));
       const dialog = Array.from(document.querySelectorAll<HTMLElement>('[role="dialog"], [role="alertdialog"]')).find((el) => el.getAttribute("aria-modal") === "true");
       if (!dialog) found.keys.add("popover/web: no inner modal Dialog drawn in the nested-layer probe");
@@ -1218,28 +1306,49 @@ if (!only.length || only.includes("toast-region")) {
       }
       await m.done();
     }
-    // A press on the scrim cancels only with the primary button, down and up on the scrim (L15).
-    if (want("dialog")) {
-      drawn.add("dialog");
-      const cancels: unknown[] = [];
-      const m = await mountWeb(createElement(Kit.Dialog, { modal: true, kind: "form", title: "Move AF-1182", body: "Pick a project.", onCancel: () => cancels.push(1) }));
-      const panel = Array.from(document.querySelectorAll<HTMLElement>('[aria-modal="true"]')).at(-1);
-      const scrim = panel?.closest<HTMLElement>('[data-af-part="root"]');
-      if (!panel || !scrim) found.keys.add("dialog/web: no scrim drawn in the scrim-press probe");
-      else {
-        const fire = async (el: HTMLElement, type: string, button: number) => act(async () => void el.dispatchEvent(new PointerEvent(type, { bubbles: true, button, pointerId: 1, pointerType: "mouse" })));
-        await fire(scrim, "pointerdown", 2);
-        await fire(scrim, "pointerup", 2);
-        if (cancels.length) found.keys.add("dialog/web: a right-click on the scrim cancels");
-        await fire(scrim, "pointerdown", 0);
-        await fire(panel, "pointerup", 0);
-        if (cancels.length) found.keys.add("dialog/web: a press from the scrim that ends in the panel cancels");
-        await fire(scrim, "pointerdown", 0);
-        await fire(scrim, "pointerup", 0);
-        if (cancels.length !== 1) found.keys.add("dialog/web: a primary press on the scrim does not cancel");
+    // A press on the scrim closes only with the primary button, down and up on the scrim (L15); Esc closes; neither while the dialog must be
+    // answered. Both dialogs: each draws its own scrim around its panel.
+    const scrimProbe = async (id: "dialog" | "alert-dialog", draw: (props: { dismissible: boolean; onOpenChange: (open: boolean) => void }) => ReturnType<typeof createElement>) => {
+      drawn.add(id);
+      for (const dismissible of [true, false]) {
+        const closes: boolean[] = [];
+        const m = await mountWeb(draw({ dismissible, onOpenChange: (open) => void (open || closes.push(open)) }));
+        const panel = Array.from(document.querySelectorAll<HTMLElement>('[aria-modal="true"]')).at(-1);
+        const scrim = panel?.closest<HTMLElement>(`[data-slot="${id}-overlay"]`);
+        if (!panel || !scrim) found.keys.add(`${id}/web: no scrim drawn in the scrim-press probe`);
+        else {
+          const fire = async (el: HTMLElement, type: string, button: number) => act(async () => void el.dispatchEvent(new PointerEvent(type, { bubbles: true, button, pointerId: 1, pointerType: "mouse" })));
+          await fire(scrim, "pointerdown", 2);
+          await fire(scrim, "pointerup", 2);
+          if (closes.length) found.keys.add(`${id}/web: a right-click on the scrim closes`);
+          await fire(scrim, "pointerdown", 0);
+          await fire(panel, "pointerup", 0);
+          if (closes.length) found.keys.add(`${id}/web: a press from the scrim that ends in the panel closes`);
+          await fire(scrim, "pointerdown", 0);
+          await fire(scrim, "pointerup", 0);
+          if (dismissible && closes.length !== 1) found.keys.add(`${id}/web: a primary press on the scrim does not close`);
+          if (!dismissible && closes.length) found.keys.add(`${id}/web: a press on the scrim closes one that must be answered`);
+          const before = closes.length;
+          if (!panel.contains(document.activeElement)) await act(async () => panel.focus());
+          await press("Escape");
+          if (dismissible && closes.length !== before + 1) found.keys.add(`${id}/web: Escape does not close`);
+          if (!dismissible && closes.length !== before) found.keys.add(`${id}/web: Escape closes one that must be answered`);
+        }
+        await m.done();
       }
-      await m.done();
-    }
+    };
+    if (want("dialog"))
+      await scrimProbe("dialog", ({ dismissible, onOpenChange }) =>
+        createElement(Kit.Dialog, { open: true, onOpenChange },
+          createElement(Kit.DialogContent, { dismissible }, createElement(Kit.DialogHeader, null, createElement(Kit.DialogTitle, null, "Move AF-1182"), createElement(Kit.DialogDescription, null, "Pick a project.")))),
+      );
+    if (want("alert-dialog"))
+      await scrimProbe("alert-dialog", ({ dismissible, onOpenChange }) =>
+        createElement(Kit.AlertDialog, { open: true, onOpenChange },
+          createElement(Kit.AlertDialogContent, { dismissible },
+            createElement(Kit.AlertDialogHeader, null, createElement(Kit.AlertDialogTitle, null, "Delete this task?")),
+            createElement(Kit.AlertDialogFooter, null, createElement(Kit.AlertDialogCancel, null, "Cancel"), createElement(Kit.AlertDialogAction, { variant: "danger" }, "Delete task")))),
+      );
     // A value no tab has chooses none, and the first enabled tab is the strip's tab stop.
     if (want("tabs")) {
       drawn.add("tabs");

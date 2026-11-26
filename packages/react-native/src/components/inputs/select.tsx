@@ -11,7 +11,7 @@ import { partId, rootProps, setRef, type RootProps } from "../../lib/root-props"
 import { fontScale } from "../../lib/type";
 import { Avatar, type AvatarIdentity } from "../display/avatar";
 import { IconButton } from "../actions/icon-button";
-import { useFormField } from "./form-field";
+import { useFormField } from "./field";
 import { SearchField } from "./search-field";
 
 export interface SelectItem {

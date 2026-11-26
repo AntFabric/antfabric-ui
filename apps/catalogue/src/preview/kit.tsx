@@ -14,8 +14,8 @@ import * as RS from "@antfabric/ui-react/shell";
 import * as NS from "@antfabric/ui-react-native/shell";
 import * as RC from "@antfabric/ui-react/chat";
 import * as NC from "@antfabric/ui-react-native/chat";
-import { cssVarName, pascal, semanticVars, useControllable, type InteractionState, type NativeTokens, type OS, type Platform, type Scheme, type Theme } from "@antfabric/ui-core";
-import { ScopedVariables } from "uniwind";
+import { cssVarName, pascal, useControllable, type InteractionState, type NativeTokens, type OS, type Platform, type Scheme, type Theme } from "@antfabric/ui-core";
+import { applyUniwindOS } from "./uniwind";
 import { registry, type Scene, type SceneStyle } from "@antfabric/ui-docs";
 import { ANTFABRIC_STRINGS, TITLE_BAR_SAMPLE, WEB_TOP_BAR_SAMPLE } from "@antfabric/ui-docs/samples";
 // Every lucide icon, for the samples' names: a kit registers only its own.
@@ -77,15 +77,14 @@ export interface StageProps {
 export function Stage({ platform, os, osVersion, scheme, theme, state, autoFocus, children }: StageProps) {
   if (platform === "mobile") {
     const phoneOs = os === "android" ? "android" : "ios";
-    // The 2.0 names (`--primary`, `--control-md`) as plain values for this scheme, OS and theme, so a phone part styled with Uniwind classes
-    // (`bg-primary`) resolves them the way an app's `Uniwind.updateCSSVariables` makes it. It draws no element: a 1.2 render is unchanged.
+    // Uniwind's stylesheet for this OS (its `ios:` / `android:` are folded per stylesheet, as Metro builds one bundle per platform). The kit's
+    // ThemeProvider gives the class-styled parts their values (`ScopedVariables`) for this scheme, OS and theme.
+    applyUniwindOS(phoneOs);
     return (
       <N.ThemeProvider scheme={scheme} os={phoneOs} osVersion={osVersion} theme={theme} strings={ANTFABRIC_STRINGS}>
-        <ScopedVariables variables={semanticVars("mobile", scheme, { os: phoneOs, theme })}>
-          <N.ForceState state={state}>
-            <View style={{ alignSelf: "stretch" }}>{children}</View>
-          </N.ForceState>
-        </ScopedVariables>
+        <N.ForceState state={state}>
+          <View style={{ alignSelf: "stretch" }}>{children}</View>
+        </N.ForceState>
       </N.ThemeProvider>
     );
   }
@@ -116,7 +115,8 @@ const hasSceneField = (v: unknown): boolean => typeof v === "object" && v !== nu
 function inlineItem(v: unknown, i: number, platform: Platform): ReactNode {
   if (!isScene(v)) return v as ReactNode;
   // The kit's own Icon element (not a scene wrapper), so a component that treats a leading `<Icon>` specially (a loading Button) sees one.
-  if (v.el === "icon") return platform === "mobile" ? <N.Icon key={i} name={v.icon ?? ""} /> : <R.Icon key={i} name={v.icon ?? ""} />;
+  // Its `props.className` too on the web (a Select row's icon in its status colour, `text-info`).
+  if (v.el === "icon") return platform === "mobile" ? <N.Icon key={i} name={v.icon ?? ""} /> : <R.Icon key={i} name={v.icon ?? ""} className={v.props?.className as string | undefined} />;
   if (v.el === "component" && v.use && !isPartUse(v.use)) return <Thing key={i} id={v.use} platform={platform} props={v.props} />;
   return <SceneNode key={i} scene={v} platform={platform} />;
 }
@@ -228,20 +228,39 @@ function Missing({ id, platform }: { id: string; platform: Platform }) {
 
 /* ---------- scenes ---------- */
 
-/** A part of a compound component, drawn with its props and its children's scenes composed inside, or a note while the kit lacks it. */
+/**
+ * A part of a compound component, drawn with its props and its children's scenes composed inside, or a note while the kit lacks it. With no
+ * child scenes the part keeps a `children` its props give (a title's words); one child scene is passed alone, so a part drawn `asChild`
+ * (a DialogClose on a Button) has the one element Radix's Slot clones.
+ */
 function PartScene({ scene: s, platform, children }: { scene: Scene; platform: Platform; children: ReactNode }) {
   const C = kitPart(s.use ?? "", platform);
   const id = (s.use ?? "").replace(".", "-");
   if (!C) return <Missing id={id} platform={platform} />;
   const P = C as unknown as (props: Record<string, unknown>) => ReactNode;
-  const props = resolveProps(s.props ?? {}, platform);
+  // Scene children are the part's children (one alone, so a part drawn `asChild` has the one element Radix's Slot clones); with none, its
+  // `props.children` stays (text and inline scenes: a Select row's icon and words, a title's words).
+  const only = Array.isArray(children) && children.length === 1 ? children[0] : children;
+  const kids = only === undefined || only === null ? {} : { children: only };
   return (
     <Boundary id={id} platform={platform}>
-      {/* A part given its words as `props.children` (`{ children: "Channel name" }`) keeps them: only the scene's own children replace them. */}
-      {children === undefined ? <P {...props} /> : <P {...props}>{children}</P>}
+      <P {...resolveProps(s.props ?? {}, platform)} {...kids} />
     </Boundary>
   );
 }
+
+/**
+ * A component composed inside a part (a Button in a DialogFooter, a TextField in a DialogBody), drawn as an app writes it: the kit's element
+ * itself with its documented defaults, no box around it, so the part lays it out and a Slot over it (`asChild`) reaches it. A scene with a
+ * style or an entrance keeps its box.
+ */
+function BareThing({ id, platform, props = {} }: { id: string; platform: Platform; props?: Record<string, unknown> }) {
+  const defaults = useContext(Defaults)[id];
+  const C = kitComponent(id, platform);
+  if (!C) return <Missing id={id} platform={platform} />;
+  return <C {...resolveProps({ ...defaults, ...props }, platform)} />;
+}
+const bareInPart = (c: Scene) => c.el === "component" && !!c.use && !isPartUse(c.use) && !c.style && !c.enter;
 
 export function SceneNode({ scene, platform }: { scene: Scene; platform: Platform }) {
   return platform === "mobile" ? <NativeScene scene={scene} /> : <DomScene scene={scene} platform={platform} />;
@@ -318,7 +337,8 @@ const box: CSSProperties = { display: "flex", flexDirection: "column", boxSizing
 
 function DomScene({ scene: s, platform }: { scene: Scene; platform: Platform }): ReactNode {
   const style = { ...domStyle(s.style), ...R.enter(s.enter) };
-  const kids = s.children?.map((c, i) => <DomScene key={i} scene={c} platform={platform} />);
+  const inPart = isPartUse(s.use);
+  const kids = s.children?.map((c, i) => (inPart && bareInPart(c) ? <BareThing key={i} id={c.use!} platform={platform} props={c.props} /> : <DomScene key={i} scene={c} platform={platform} />));
   switch (s.el) {
     case "component":
       if (isPartUse(s.use)) return <PartScene scene={s} platform={platform}>{kids}</PartScene>;
@@ -330,7 +350,7 @@ function DomScene({ scene: s, platform }: { scene: Scene; platform: Platform }):
     case "text":
       return <span style={{ display: "block", margin: 0, minWidth: 0, ...style }}>{s.text}</span>;
     case "icon":
-      return <R.Icon name={s.icon ?? ""} style={style} />;
+      return <R.Icon name={s.icon ?? ""} className={s.props?.className as string | undefined} style={style} />;
     case "input":
       return <input data-af-input placeholder={String(s.attrs?.placeholder ?? "")} aria-label={String(s.attrs?.label ?? "")} style={{ border: 0, background: "transparent", font: "inherit", color: "inherit", outline: "none", ...style }} />;
     case "textarea":
@@ -456,44 +476,6 @@ export function nativeStyle(t: NativeTokens, style: SceneStyle = {}): ViewStyle 
   return out as ViewStyle & TextStyle;
 }
 
-/**
- * The phone has no Field parts yet (the phone kit is rebuilt in a later round): a docs scene that composes a text field from them
- * (`textFieldProps` in the docs) is drawn with the phone's TextField, from the same words. Null for a Field that is not a text field's.
- */
-function legacyTextField(props: Record<string, unknown> | undefined): Record<string, unknown> | null {
-  const kids = (props?.children ?? []) as Scene[];
-  const child = (list: Scene[] | undefined, use: string) => list?.find((c) => c.use === use);
-  const group = child(kids, "input-group.root");
-  if (!group) return null;
-  const text = (c?: Scene) => (typeof c?.props?.children === "string" ? c.props.children : undefined);
-  const header = child(kids, "field.header");
-  const footer = child(kids, "field.footer");
-  const tag = child(header?.children, "field.tag");
-  const input = (child(group.children, "input-group.input")?.props ?? {}) as Record<string, unknown>;
-  const icon = group.children?.find((c) => c.el === "icon");
-  const error = child(footer?.children, "field.error");
-  const counter = child(footer?.children, "field.counter");
-  const trailing = child(group.children, "input-group.addon")?.children;
-  const { defaultValue, type, ...inputRest } = input;
-  return {
-    label: text(child(header?.children, "field.label")) ?? "",
-    ...(tag && { tag: text(tag) ?? "" }),
-    required: Boolean(props?.required),
-    invalid: Boolean(props?.invalid),
-    value: defaultValue ?? "",
-    type,
-    prefix: text(child(group.children, "input-group.text")) ?? "",
-    leadingIcon: icon?.icon ?? "",
-    ...(trailing && { trailing }),
-    helper: text(child(footer?.children, "field.description")) ?? "",
-    error: text(error) ?? "",
-    maxLength: typeof counter?.props?.max === "number" ? counter.props.max : 0,
-    focused: Boolean(group.props?.focused),
-    ...inputRest,
-    disabled: Boolean(props?.disabled || input.disabled),
-  };
-}
-
 function NativeScene({ scene: s }: { scene: Scene }): ReactNode {
   const { t } = N.useTheme();
   const style = nativeStyle(t, s.style);
@@ -501,18 +483,6 @@ function NativeScene({ scene: s }: { scene: Scene }): ReactNode {
   const wrap = (node: ReactNode) => (s.enter ? <N.Enter motion={s.enter}>{node}</N.Enter> : node);
   switch (s.el) {
     case "component":
-      if (s.use === "field") {
-        const phone = legacyTextField(s.props);
-        if (phone)
-          return wrap(
-            // As a 1.2 `use: "text-field"` scene was drawn: dataSet is React Native Web's, and lands as data-af on the element.
-            <View {...({ dataSet: { af: "text-field" } } as object)} style={style}>
-              <Boundary id="text-field" platform="mobile">
-                <N.TextField {...(resolveProps(phone, "mobile") as object)} />
-              </Boundary>
-            </View>,
-          );
-      }
       if (isPartUse(s.use)) return wrap(<PartScene scene={s} platform="mobile">{kids}</PartScene>);
       return wrap(
         // dataSet is React Native Web's: it lands as data-af on the element, which a flow's press finds.

@@ -10,8 +10,11 @@ import { fieldSpec } from "./inputs/field";
 import { inputSpec } from "./inputs/input";
 import { inputGroupSpec } from "./inputs/input-group";
 import { labelSpec } from "./inputs/label";
+import { selectSpec } from "./inputs/select";
+import { alertDialogSpec } from "./overlays/alert-dialog";
+import { dialogSpec } from "./overlays/dialog";
 
-export { buttonSpec, fieldSpec, inputGroupSpec, inputSpec, labelSpec, separatorSpec };
+export { alertDialogSpec, buttonSpec, dialogSpec, fieldSpec, inputGroupSpec, inputSpec, labelSpec, selectSpec, separatorSpec };
 
 export const variantSpecs = {
   button: buttonSpec,
@@ -20,4 +23,7 @@ export const variantSpecs = {
   input: inputSpec,
   "input-group": inputGroupSpec,
   field: fieldSpec,
+  select: selectSpec,
+  dialog: dialogSpec,
+  "alert-dialog": alertDialogSpec,
 } as const satisfies Record<string, VariantSpec>;

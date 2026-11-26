@@ -181,7 +181,8 @@ import { PART_MARKS, canonical, normalise, unknownVars, type DrawnIn } from "./s
 import { engineFor, kitEntry } from "./css-cascade";
 import { LookRecorder, compareLooks, lookEntries, lookScope, readLookFile, writeLookFile } from "./look";
 import { checkVariantSpec, classNameProbe, classRuleErrors } from "./class-checks";
-import { phoneEngineEntry } from "./uniwind/runner";
+import { kitPhoneEngineEntry, prepareUniwind } from "./uniwind/runner";
+import { applyUniwindOS } from "../src/preview/uniwind";
 import { runClassProofs } from "./fixtures/proofs";
 import type { AnySpec as VariantSpec } from "./class-checks";
 import { citedPaths, componentsJson, llmsTxt } from "./agent-surface";
@@ -796,7 +797,7 @@ async function checkLiterals() {
     const phone = kit.kit.endsWith("react-native");
     const withClasses = kit.files.filter((f) => f.classes.length);
     if (!withClasses.length) continue;
-    const engine = phone ? await engineFor(phoneEngineEntry()) : kitEngine;
+    const engine = phone ? await engineFor(kitPhoneEngineEntry()) : kitEngine;
     for (const f of withClasses) for (const e of classRuleErrors(f.classes, engine, { phone })) err(f.file, e);
   }
   for (const kit of result.kits) {
@@ -1593,8 +1594,8 @@ function propsOf(src: string, name: string): string[] | null {
     if (c === "{" || c === "(" || c === "[" || c === "<") depth++;
     else if (c === "}" || c === ")" || c === "]" || (c === ">" && src[i - 1] !== "=")) depth--;
     if (c === "\n") {
-      // A name that is not an identifier is quoted (`"aria-invalid"?: …`).
-      const m = /^\s*(?:readonly\s+)?(?:"([^"]+)"|([A-Za-z_][A-Za-z0-9_]*))\??\s*:/.exec(line);
+      // A quoted member is a prop too (`"aria-label"?: string`, a part that documents the name it takes).
+      const m = /^\s*(?:readonly\s+)?(?:([A-Za-z_][A-Za-z0-9_]*)|"([a-z][a-z0-9-]*)")\??\s*:/.exec(line);
       if (m && line.startsWith(" ".repeat(2)) && !line.startsWith(" ".repeat(3))) out.push((m[1] ?? m[2])!);
       line = "";
     } else if (depth === 1 || c !== "}") line += c;
@@ -2157,7 +2158,6 @@ const PASS_THROUGH_TARGET: Record<string, { select?: string; kit?: "react" | "re
   // to its first invalid field and an `aria-describedby` must reach (AUTHORING.md "Pass-through").
   ...(
     [
-      ["text-field", "input"],
       ["text-area", "textarea"],
       ["search-field", 'input, [data-af-part="launcher"]'],
       ["select", '[role="combobox"], [role="button"]'],
@@ -2202,6 +2202,10 @@ function checkPassThrough() {
     const { id } = doc;
     for (const { kit, platform, os } of targets) {
       if (doc.platforms[platform].status === "not-applicable" || !kitComponent(id, platform)) continue;
+      // A 2.0 compound component whose root draws no element (Select: Radix's `Select.Root`) has nothing to name: each part spreads its own
+      // element's props, and the app names the part that is the control (`<SelectTrigger id aria-label>`), as the docs' scenes do.
+      const rootPart = doc.parts?.root;
+      if (kit === "react" && rootPart?.element === "Fragment" && (!rootPart.platforms || rootPart.platforms.includes(platform))) continue;
       const mobile = platform === "mobile";
       const probe = mobile ? { nativeID: ID, accessibilityLabel: NAME } : { id: ID, "aria-label": NAME };
       const defaults = defaultsFor(usedIds(doc), platform);
@@ -2518,9 +2522,9 @@ function checkStrings() {
   said("parts", formatParts("{current}/{max}", { current: 3, max: 80 }), ["3", "/", "80"]);
   said("parts escaped", formatParts("a {{b}} {c} d", { c: "x" }), ["a {b} ", "x", " d"]);
   said("parts join to the string", formatParts("{n} of {m}", { n: 1, m: 2 }).join(""), formatString("{n} of {m}", { n: 1, m: 2 }));
-  const over = mergeStrings({ "text-field": { required: "A", copied: "B" } }, { "text-field": { required: "C" } });
-  said("nested providers merge key by key", over, { "text-field": { required: "C", copied: "B" } });
-  said("instance over tree over default", [stringsFor("text-field", over, { required: "I" })("required"), stringsFor("text-field", over, undefined)("required"), stringsFor("text-field", over, undefined)("copied"), stringsFor("text-field", undefined, undefined)("copied")], ["I", "C", "B", "Copied"]);
+  const over = mergeStrings({ "field": { required: "A", limitReached: "B" } }, { "field": { required: "C" } });
+  said("nested providers merge key by key", over, { "field": { required: "C", limitReached: "B" } });
+  said("instance over tree over default", [stringsFor("field", over, { required: "I" })("required"), stringsFor("field", over, undefined)("required"), stringsFor("field", over, undefined)("limitReached"), stringsFor("field", undefined, undefined)("limitReached")], ["I", "C", "B", "Character limit reached"]);
   said("content key ignores order", stringsKey({ b: 1, a: { d: 1, c: 2 } }), stringsKey({ a: { c: 2, d: 1 }, b: 1 }));
   const dictionary = defaultStrings as unknown as Record<string, Record<string, StringTemplate>>;
   for (const id of Object.keys(dictionary)) if (id !== "common" && !registry[id]) err(`strings ${id}`, "is in defaultStrings but no component has this docs id: strings are keyed by docs id");
@@ -2729,6 +2733,7 @@ function checkBare(doc: ComponentDocs, platform: Platform) {
   );
   const body = createElement(C, resolveProps(required, platform));
   for (const os of osVariants(platform)) {
+    if (platform === "mobile") applyUniwindOS(os.os === "android" ? "android" : "ios");
     const stage =
       platform === "mobile"
         ? createElement(NativeKit.ThemeProvider, { scheme: "light", os: os.os === "android" ? "android" : "ios", osVersion: os.osVersion, theme: themes.neutral, children: createElement(View, { style: { alignSelf: "stretch" }, children: body }) })
@@ -2792,8 +2797,10 @@ function checkRecipes(id: string, recipe: Recipe) {
     seeVariants(part.variants);
     for (const l of Object.values(part.platforms ?? {})) seeVariants(l.variants);
   }
+  // A compound component's variant is the documented prop of the part that takes it (SelectTrigger's `size`), as in the variants check.
+  const variantDocs = doc.parts ? Object.assign({}, ...Object.values(doc.parts).map((p) => p.props)) : ownProps(doc);
   for (const [prop, values] of variantProps) {
-    const d = ownProps(doc)[prop];
+    const d = variantDocs[prop];
     if (!d) err(at, `variant prop "${prop}" is not a documented prop`);
     else {
       const options = d.type === "boolean" ? ["true", "false"] : (d.options ?? []).map(String);
@@ -2803,11 +2810,11 @@ function checkRecipes(id: string, recipe: Recipe) {
   }
 
   // Every part is drawn: on the web by a `data-af-part`, on the phone by a `testID`, in at least one render of every platform that draws it.
-  // A 2.0 component (`variantSpecs`) draws web and desktop from its spec, which the variants check holds; its recipe serves the phone alone.
+  // A 2.0 component (`variantSpecs`) draws every platform from its spec (the phone through Uniwind), which the variants check holds.
   const specced = isSpecced(id);
   for (const platform of PLATFORMS) {
     if (doc.platforms[platform].status === "not-applicable" || !kitComponent(id, platform)) continue;
-    if (specced && platform !== "mobile") continue;
+    if (specced) continue;
     const seen = partsSeen.get(`${id}/${platform}`);
     if (!seen) continue; // the component was not rendered in this run
     for (const part of recipe.parts) {
@@ -3015,18 +3022,21 @@ function record(key: string, html: string | null, platform: Platform, scheme: "l
     // captured. A 1.2 component that draws a 2.0 part inside (a Dialog's Button) is not a 2.0 one: its slots are the part's, not its own.
     if (ownLook && !key.includes("#") && !key.startsWith("screen/")) {
       const id = key.slice(0, key.indexOf("/"));
-      const hasSlots = registry[id]?.kind !== undefined && html.includes(' data-slot="');
+      // Its own slots: `<id>` or `<id>-…` (a Button drawn inside is the Button's, as a 1.2 component's own recipe parts are its own).
+      const ownSlot = (slot: string) => slot === id || slot.startsWith(`${id}-`);
+      const hasSlots = registry[id]?.kind !== undefined && [...html.matchAll(/ data-slot="([^"]+)"/g)].some((m) => ownSlot(m[1]!));
       if (hasSlots) {
         const slots = slotsSeen.get(key) ?? new Set<string>();
         slotsSeen.set(key, slots);
-        for (const m of html.matchAll(/ data-slot="([^"]+)"/g)) slots.add(m[1]!);
-        looks.add(`${key}~look`, lookEntries(cascaded, "slot", id, platform, drawnIn, lookScope(lookFile, id)));
+        for (const m of html.matchAll(/ data-slot="([^"]+)"/g)) if (ownSlot(m[1]!)) slots.add(m[1]!);
+        const scope = lookScope(lookFile, id);
+        looks.add(`${key}~look`, lookEntries(cascaded, "slot", id, platform, drawnIn, scope).filter(([part]) => scope || ownSlot(part)));
       } else if (captureLook && only.includes(id)) {
         // 1.2's marks: only the component's own recipe parts (a part of a component it draws inside, a dialog's `panel`, is that one's).
         // `AF_LOOK_ALSO=<id,…>` adds those components' parts: a 2.0 component that took over a 1.2 one's drawings (a Field draws what a FormField
         // and a TextField drew, TextField's own parts inside the FormField's examples included) is held to the look of all of them.
         const own = new Set([id, ...(process.env.AF_LOOK_ALSO?.split(",") ?? [])].flatMap((i) => (recipes as Record<string, Recipe>)[i]?.parts ?? []));
-        captured.add(`${key}~look`, lookEntries(cascaded, "part", id, platform, drawnIn).filter(([part]) => !own.size || own.has(part)));
+        captured.add(`${key}~look`, lookEntries(cascaded, "part", [id, ...(process.env.AF_LOOK_ALSO?.split(",") ?? [])].join("|"), platform, drawnIn).filter(([part]) => !own.size || own.has(part)));
       }
     }
   }
@@ -3156,7 +3166,9 @@ function checkParity() {
   // An accepted entry names a render the commit had (an id, or one of its keys), and says why. Prefer the key when only one moved.
   const ids = new Set(Object.keys(base.was).map(parityIdOf));
   for (const [id, why] of Object.entries(PARITY.accepted)) {
-    if (!id.startsWith(TOKEN_ACCEPT) && !ids.has(id) && !(id in base.was)) warn("reports/parity.json", `accepted: ${id} is neither an id nor a snapshot key the commit ${paritySha()} had`);
+    // A look (`select/web~look`, `select~look`) is accepted by the key or id it is the look of.
+    const of = id.endsWith("~look") ? id.slice(0, -"~look".length) : id;
+    if (!id.startsWith(TOKEN_ACCEPT) && !ids.has(of) && !(of in base.was)) warn("reports/parity.json", `accepted: ${id} is neither an id nor a snapshot key the commit ${paritySha()} had`);
     if (!why.trim()) err("reports/parity.json", `accepted: ${id} has no reason`);
   }
 
@@ -3269,7 +3281,7 @@ function checkNesting() {
   const Probe = () => (seen.push(ReactKit.usePlatform()), null);
   const chart: ReturnType<typeof ReactData.useChartTokens>[] = [];
   const ChartProbe = () => (chart.push(ReactData.useChartTokens()), null);
-  const inner = (children: ReactNode) => createElement(ReactKit.AntFabricProvider, { strings: { "text-field": { required: "Obligatoire" } }, children });
+  const inner = (children: ReactNode) => createElement(ReactKit.AntFabricProvider, { strings: { "field": { required: "Obligatoire" } }, children });
   renderToString(
     createElement(ReactKit.AntFabricRoot, { platform: "desktop", os: "windows", scheme: "dark", theme: antfabric, children: inner([createElement(Probe, { key: "p" }), createElement(ChartProbe, { key: "c" })]) }),
   );
@@ -3306,7 +3318,7 @@ function checkNesting() {
       scheme: "dark",
       os: "android",
       theme: antfabric,
-      children: createElement(NativeKit.ThemeProvider, { strings: { "text-field": { required: "Obligatoire" } }, children: createElement(NativeProbe) }),
+      children: createElement(NativeKit.ThemeProvider, { strings: { "field": { required: "Obligatoire" } }, children: createElement(NativeProbe) }),
     }),
   );
   const phone = native[0];
@@ -4055,6 +4067,7 @@ async function checkSemantic() {
   const Dtcg = await import("@antfabric/ui-core/dtcg");
   for (const [path, text] of [
     ["packages/core/theme.css", Dtcg.themeCssText()],
+    ["packages/core/native.css", Dtcg.nativeCssText()],
     ["packages/core/semantic.json", Dtcg.semanticJsonText()],
     ["packages/core/src/tw-merge-config.ts", Dtcg.twMergeConfigText()],
   ] as const)
@@ -4300,6 +4313,10 @@ async function checkSemantic() {
 
 /* ---------- run ---------- */
 
+// The phone kit's Uniwind stylesheets, compiled once and handed to `Stage` before anything draws the phone (scripts/uniwind/runner.ts).
+const uniwindMs = await prepareUniwind();
+if (process.argv.includes("--timing")) console.log(`  uniwind: stylesheets compiled in ${uniwindMs.toFixed(0)} ms`);
+
 if (!only.length || only.includes("tokens") || only.includes("semantic")) await checkSemantic();
 if (!only.length || only.includes("tokens")) checkTokenMap();
 if (!only.length || only.includes("tokens")) checkRegistry();
@@ -4393,9 +4410,11 @@ for (const [id, recipe] of Object.entries(recipeById)) if (!only.length || only.
       err(`variants ${id}`, "no component with this id in the docs");
       continue;
     }
-    // Web and desktop draw the spec's classes; the phone kit names the same slots but draws from its recipe until it has Uniwind.
-    const drawnSlots = new Set((["web", "desktop"] as Platform[]).flatMap((p) => [...(slotsSeen.get(`${id}/${p}`) ?? [])]));
-    checkVariantSpec(id, spec, { props: ownProps(doc) }, slotsSeen.size ? drawnSlots : undefined, kitEngine, err, { shell: doc.category === "shell" });
+    // Every kit draws the spec's classes: web and desktop with Tailwind, the phone with Uniwind (its `data-slot` is React Native Web's `dataSet`).
+    const drawnSlots = new Set((["web", "desktop", "mobile"] as Platform[]).flatMap((p) => [...(slotsSeen.get(`${id}/${p}`) ?? [])]));
+    // A variant is the documented prop of the part that takes it: the root's, or another part's in a compound component (SelectTrigger's `size`).
+    const partProps = doc.parts ? Object.assign({}, ...Object.values(doc.parts).map((p) => p.props)) : ownProps(doc);
+    checkVariantSpec(id, spec, { props: partProps }, slotsSeen.size ? drawnSlots : undefined, kitEngine, err, { shell: doc.category === "shell" });
   }
 }
 // The className probe, for every component a web or desktop render drew with `data-slot` (none yet: the fixtures prove it in `pnpm check classes`).
@@ -4500,6 +4519,7 @@ if (!only.length || parityRun) checkParity();
 // moved its hash) says nothing about a conversion, which must still draw what 1.2 drew.
 const lookAccepted = (key: string) => key in PARITY.accepted || `${key.slice(0, key.indexOf("/"))}~look` in PARITY.accepted;
 compareLooks(looks, readLookFile(), lookAccepted, err, (at, m) => warn(at, m));
+// `AF_LOOK_DUMP=<file>`: this run's looks as JSON, to compare a split or renamed component part by part outside the check.
 if (process.env.AF_LOOK_DUMP) writeFileSync(process.env.AF_LOOK_DUMP, JSON.stringify(Object.fromEntries(looks.keys().map((k) => [k, looks.get(k)])), null, 1));
 if (captureLook) {
   const ids = only.filter((id) => registry[id]);

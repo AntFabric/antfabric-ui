@@ -8,7 +8,7 @@ import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
 import { hitSlopTo } from "../../lib/a11y";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
 import { fontScale } from "../../lib/type";
-import { useFormField } from "./form-field";
+import { useFormField } from "./field";
 
 export interface CheckboxProps extends RootProps {
   /** The accessible name, and the visible text unless hideLabel is set. */

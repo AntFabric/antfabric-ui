@@ -7,7 +7,7 @@ import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
 import { hitSlopTo } from "../../lib/a11y";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
 import { fontScale } from "../../lib/type";
-import { useFormField } from "./form-field";
+import { useFormField } from "./field";
 import { bezier } from "../../lib/motion";
 import { Tag, type TagTone } from "../display/tag";
 

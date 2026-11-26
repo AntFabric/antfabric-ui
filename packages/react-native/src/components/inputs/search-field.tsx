@@ -6,7 +6,7 @@ import { Icon, Spinner } from "../../lib/icon";
 import { useRecipe, type PartStyles } from "../../lib/recipe";
 import { partId, rootProps, setRef, type RootProps } from "../../lib/root-props";
 import { fontScale } from "../../lib/type";
-import { useFormField } from "./form-field";
+import { useFormField } from "./field";
 import { IconButton } from "../actions/icon-button";
 
 /** `nativeID`, the accessibility label and hint, and `ref` name the input; `testID` and `style` stay on the root. */

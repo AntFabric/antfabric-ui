@@ -35,6 +35,7 @@ const docs: ComponentDocs = {
           type: "enum",
           options: ["lg", "sm"],
           default: "lg",
+          platforms: ["web", "desktop"],
           description: "lg is the 44px dialog and wizard field. sm is the 32px toolbar field.",
         },
         disabled: {
@@ -77,10 +78,13 @@ const docs: ComponentDocs = {
       notes: ["The 2px grey edge measures 1.57:1, under WCAG 2.2's 3:1 for a focus indicator. ADR-0421 records that as the cost of the owner's explicit call (width, not a darker grey); it is a known gap, not an oversight."],
     },
     mobile: {
-      status: "planned",
-      base: "The phone's text field is 1.2's TextField until it is rebuilt on rn-primitives",
-      import: "import { TextField } from \"@antfabric/ui-react-native\"",
-      alternative: "TextField",
+      status: "ready",
+      base: "A TextInput drawn with the same spec through Uniwind (the spec's classes, `mobile:` ones included), 48pt at least; focus is the input's, the invalid edge is `aria-invalid` set as `data-invalid`",
+      import: "import { Input } from \"@antfabric/ui-react-native\"",
+      notes: [
+        "The phone has one field size, the large one. The events are React Native's: `onChangeText`, `onSubmitEditing`, `onFocus`, `onBlur`.",
+        "A field needs a name: put it in a Field with a FieldLabel (the field gives its input the label's words as its accessibility label), or pass `accessibilityLabel`.",
+      ],
     },
   },
   a11y: {
