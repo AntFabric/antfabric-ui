@@ -1,5 +1,6 @@
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { Platform, StyleSheet } from "react-native";
+import { PortalHost } from "./primitives/portal";
 import { hasGlass, resolveTokens, StringsProvider, themes, type Direction, type NativeTokens, type Scheme, type StringsOverrides, type Theme } from "@antfabric/ui-core";
 
 const WEB = Platform.OS === "web";
@@ -55,6 +56,11 @@ export interface ThemeProviderProps {
    * `I18nManager`; this tells the components that draw a direction themselves (a swipe tray, a slide, an arrow) which way is forward.
    */
   dir?: Direction;
+  /**
+   * Mounts the host the vendored overlay primitives (dialog, popover, menu, select, tooltip) draw into, at the end of this provider's tree
+   * (default `false`: nothing is added). Set it on the app's outermost provider.
+   */
+  portalHost?: boolean;
   children: ReactNode;
 }
 
@@ -66,7 +72,7 @@ function assertTheme(theme: unknown): void {
     throw new Error(`ThemeProvider: theme takes a theme from defineTheme; light or dark is \`scheme\` (got ${typeof theme === "string" ? JSON.stringify(theme) : typeof theme})`);
 }
 
-export function ThemeProvider({ scheme: givenScheme, os: givenOs, osVersion, theme: given, strings, locale, dir, children }: ThemeProviderProps) {
+export function ThemeProvider({ scheme: givenScheme, os: givenOs, osVersion, theme: given, strings, locale, dir, portalHost, children }: ThemeProviderProps) {
   assertTheme(given);
   // What is not given is the parent's: a provider nested to scope `strings` keeps the scheme, OS and theme. The outermost one's parent is
   // the context default: light, the device's OS and version, `neutral`.
@@ -81,7 +87,14 @@ export function ThemeProvider({ scheme: givenScheme, os: givenOs, osVersion, the
   return (
     <ThemeContext.Provider value={value}>
       <StringsProvider strings={strings} locale={locale} dir={dir}>
-        {children}
+        {portalHost ? (
+          <>
+            {children}
+            <PortalHost />
+          </>
+        ) : (
+          children
+        )}
       </StringsProvider>
     </ThemeContext.Provider>
   );

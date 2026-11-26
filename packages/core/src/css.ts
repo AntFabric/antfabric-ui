@@ -199,6 +199,7 @@ export const kitCss = `
 [data-af-press]:focus{outline:none}
 [data-af-scroll]{scrollbar-width:thin}
 [data-af-scroll]:focus{outline:none}
+[data-af-portal=inline] [data-radix-popper-content-wrapper]{position:static!important;transform:none!important}
 [data-af-plot] .recharts-wrapper:focus,[data-af-plot] .recharts-surface:focus{outline:none}
 @media (forced-colors:active){[data-af-platform] :focus-visible,[data-af-platform] [data-af-input]:focus{outline:2px solid CanvasText;outline-offset:2px}[data-af-platform] [aria-current]:not([aria-current="false"]),[data-af-platform] [aria-selected="true"],[data-af-platform] [aria-checked="true"],[data-af-platform] [aria-pressed="true"]{outline:1px solid Highlight;outline-offset:-1px}}
 @media (prefers-reduced-motion:reduce){[data-af-platform] *{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}[data-af-platform] [data-af-spinner]{animation-duration:2.4s!important;animation-iteration-count:infinite!important}}
