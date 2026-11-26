@@ -125,11 +125,20 @@
  *            parity key whose id is not accepted, and names the file to edit. Without git history for the commit (a shallow clone) the
  *            comparisons are skipped with a warning
  *
+ *   cascade  every render goes through the cascade engine (css-cascade.ts) over the kit's Tailwind entry before `normalise()`: a class the
+ *            sheet knows is hashed as its declarations; a render with none (every 1.2 one) takes the fast path, unchanged
+ *   look     `<id>/<platform>~look` (look.ts) for a component that draws `data-slot`: its parts' declarations through the lenient rules, held to
+ *            reports/look-1.2.json unless parity.json accepts it; `--capture-look <id…>` writes a 1.2 component's look there before conversion
+ *   classes  the class pipeline's proofs on the fixtures (fixtures/proofs.tsx): cascade hash, forced state, ~look, class scanner, variants
+ *            check, className probe and Uniwind render, each with a case it must pass and one it must fail (the focus proof: rerender.tsx).
+ *            `literals` also holds the class rules (scan.ts `classFindings`, and every class compiling); the variants check and the className
+ *            probe (class-checks.ts) run on real components once they draw `data-slot`
+ *
  * Components a kit does not have yet are counted, not failed.
  */
 
 // First, before either kit loads: the phone's reduced-motion answer is the run's, not the clock's (reduced-motion.ts says why).
-import { setReducedMotion } from "./reduced-motion";
+import { reducedMotion, setReducedMotion } from "./reduced-motion";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -169,6 +178,12 @@ import { readControllable } from "./controllable-ast";
 import { readIconNames, readIconRegistry } from "./icons-ast";
 import { platformOnly, type PlatformOnly, type StringTemplate } from "../../../packages/core/src/strings";
 import { PART_MARKS, canonical, normalise, unknownVars, type DrawnIn } from "./snapshot-hash";
+import { engineFor, kitEntry } from "./css-cascade";
+import { LookRecorder, compareLooks, lookEntries, readLookFile, writeLookFile } from "./look";
+import { checkVariantSpec, classNameProbe, classRuleErrors } from "./class-checks";
+import { phoneEngineEntry } from "./uniwind/runner";
+import { runClassProofs } from "./fixtures/proofs";
+import type { AnySpec as VariantSpec } from "./class-checks";
 import { citedPaths, componentsJson, llmsTxt } from "./agent-surface";
 import { tokensJson, EXTENSION, REFERENCE } from "@antfabric/ui-core/dtcg";
 import { tokenLeaves, tokenPaths } from "./token-leaves";
@@ -212,6 +227,13 @@ let renders = 0;
 let neutralRenders = 0;
 let bareRenders = 0;
 const waiting = new Map<string, number>();
+/**
+ * The cascade engine over the kit's Tailwind entry (`kitEntry()`, css-cascade.ts), compiled once for the run. Every render goes through it
+ * before `normalise()`; a render with no class the sheet knows (every 1.2 render) takes its fast path and comes back as it was.
+ */
+const kitEngine = await engineFor(kitEntry());
+/** `--capture-look <id…>`: write the named components' current (1.2) looks into reports/look-1.2.json, from this run's renders. */
+const captureLook = process.argv.includes("--capture-look");
 const err = (at: string, m: string) => {
   errors++;
   console.error(`  ✗ ${at}: ${m}`);
@@ -765,9 +787,18 @@ function checkArchitecture() {
 }
 
 // A component that takes a new colour or size literal where a token should be read (or any file whose count rose above its allowance) lets the debt grow while the burn-down is under way.
-function checkLiterals() {
+async function checkLiterals() {
   const root = repoRoot();
   const result = scan(root);
+  // Class strings (2.0): the rules the text breaks, every class compiling, and none compiling to color-mix() over a variable. The phone kit's
+  // classes compile against Uniwind's entry, built only when a phone file has any.
+  for (const kit of result.kits) {
+    const phone = kit.kit.endsWith("react-native");
+    const withClasses = kit.files.filter((f) => f.classes.length);
+    if (!withClasses.length) continue;
+    const engine = phone ? await engineFor(phoneEngineEntry()) : kitEngine;
+    for (const f of withClasses) for (const e of classRuleErrors(f.classes, engine, { phone })) err(f.file, e);
+  }
   for (const kit of result.kits) {
     const allow = readAllowance(root, kit.kit);
     const at = `literals ${kit.kit.replace("packages/", "")}`;
@@ -2651,9 +2682,9 @@ function checkRenders(doc: ComponentDocs, platform: Platform, theme: Theme = ant
   const defaults = defaultsFor(usedIds(doc), platform);
   const cases = casesFor(doc, platform);
   const first = suffix === "";
-  const shot = (at: string, os: { os: OS; osVersion?: number }, body: ReactNode, state?: InteractionState) => {
+  const shot = (at: string, os: { os: OS; osVersion?: number }, body: ReactNode, state?: InteractionState, ownLook = true) => {
     const html = draw(`${doc.id} ${platform}/${os.os}${os.osVersion ? `@${os.osVersion}` : ""} ${at}${first ? "" : ` (${theme.name})`}`, createElement(DefaultsProvider, { value: defaults }, createElement(Stage, { platform, ...os, scheme: "light", theme, state, children: body })));
-    record(`${doc.id}/${platform}${suffix}`, html, platform, "light", { os: os.os, theme });
+    record(`${doc.id}/${platform}${suffix}`, html, platform, "light", { os: os.os, theme }, ownLook);
     return html;
   };
   const thing = (props?: Record<string, unknown>) => createElement(Thing, { id: doc.id, platform, props });
@@ -2670,7 +2701,8 @@ function checkRenders(doc: ComponentDocs, platform: Platform, theme: Theme = ant
         if (fr.platforms && !fr.platforms.includes(platform)) return;
         const at = `flow "${flow.id}" frame ${n}`;
         if (first && !shown.some(({ i }) => i === fr.step)) warn(`${doc.id} ${platform}`, `${at}: its step is not shown on this platform`);
-        const html = shot(at, os, fr.scene ? createElement(SceneNode, { scene: fr.scene, platform }) : thing(fr.props));
+        // A frame drawn as a scene composes other components: their parts are theirs, so it is left out of this one's `~look`.
+        const html = shot(at, os, fr.scene ? createElement(SceneNode, { scene: fr.scene, platform }) : thing(fr.props), undefined, !fr.scene);
         if (!first || html === null || fr.press === undefined || waitingFor(html)) return;
         const { document } = parseHTML(`<!doctype html><html><body>${html}</body></html>`);
         if (!pressTarget(document.body, fr.press)) err(`${doc.id} ${platform}/${os.os} ${at}`, `press ${JSON.stringify(fr.press)} lands on nothing (try \`pnpm frames ${doc.id} ${platform} ${os.os}\`)`);
@@ -2948,10 +2980,15 @@ const isMounted = (key: string) => /@mounted(?:#[\w-]+)?$/.test(key);
 
 /** Per "id/platform": the recipe parts its renders drew (`data-af-part="root"` on the web, `data-testid="button.root"` on the phone). */
 const partsSeen = new Map<string, Set<string>>();
+/** Per "id/platform": the `data-slot`s its renders drew (a class-styled, 2.0 component), for the variants check and the className probe. */
+const slotsSeen = new Map<string, Set<string>>();
+/** `<id>/<platform>~look` (look.ts): what this run's data-slot components look like, and the 1.2 looks `--capture-look` takes. */
+const looks = new LookRecorder();
+const captured = new LookRecorder();
 
 
 // A refactor that was meant to change no pixels but changed one is invisible to the render check, which only looks for warnings.
-function record(key: string, html: string | null, platform: Platform, scheme: "light" | "dark", drawnIn?: DrawnIn) {
+function record(key: string, html: string | null, platform: Platform, scheme: "light" | "dark", drawnIn?: DrawnIn, ownLook = true) {
   const entry = drawn.get(key) ?? { hash: createHash("sha256"), renders: 0, failed: false };
   drawn.set(key, entry);
   if (html === null) entry.failed = true;
@@ -2959,7 +2996,24 @@ function record(key: string, html: string | null, platform: Platform, scheme: "l
     const seen = partsSeen.get(key) ?? new Set<string>();
     partsSeen.set(key, seen);
     for (const m of html.matchAll(PART_MARKS)) seen.add(m[0].slice(1).replace(/^data-af-part="|^data-testid="|"$/g, ""));
-    entry.hash.update(`${normalise(html, platform, scheme, drawnIn)}\n\u0000\n`);
+    // Classes the kit's sheet knows are read back as declarations (css-cascade.ts); anything else, every 1.2 render, is left as it is.
+    const cascaded = kitEngine.apply(html, { reducedMotion: reducedMotion(), theme: drawnIn?.theme });
+    entry.hash.update(`${normalise(cascaded, platform, scheme, drawnIn)}\n\u0000\n`);
+    // The `~look` key: a component that names its parts with `data-slot` (2.0), in the `antfabric` pass; or a 1.2 one being captured.
+    if (ownLook && !key.includes("#") && !key.startsWith("screen/")) {
+      const id = key.slice(0, key.indexOf("/"));
+      const hasSlots = html.includes(' data-slot="');
+      if (hasSlots) {
+        const slots = slotsSeen.get(key) ?? new Set<string>();
+        slotsSeen.set(key, slots);
+        for (const m of html.matchAll(/ data-slot="([^"]+)"/g)) slots.add(m[1]!);
+        looks.add(`${key}~look`, lookEntries(cascaded, "slot", id, platform, drawnIn));
+      } else if (captureLook && only.includes(id)) {
+        // 1.2's marks: only the component's own recipe parts (a part of a component it draws inside, a dialog's `panel`, is that one's).
+        const own = new Set((recipes as Record<string, Recipe>)[id]?.parts ?? []);
+        captured.add(`${key}~look`, lookEntries(cascaded, "part", id, platform, drawnIn).filter(([part]) => !own.size || own.has(part)));
+      }
+    }
   }
   entry.renders++;
 }
@@ -4239,7 +4293,7 @@ if (!only.length || only.includes("api")) checkApi();
 if (!only.length || only.includes("tokens") || only.includes("names")) checkNames();
 if (!only.length || only.includes("tokens") || only.includes("deprecated")) checkDeprecated();
 if (!only.length || only.includes("architecture")) checkArchitecture();
-if (!only.length || only.includes("literals")) checkLiterals();
+if (!only.length || only.includes("literals")) await checkLiterals();
 if (!only.length || only.includes("helpers")) checkHelpers();
 // `brand` is the section's old name, kept so `pnpm check brand` still runs it.
 if (!only.length || only.includes("themes") || only.includes("brand")) {
@@ -4296,6 +4350,35 @@ for (const s of screens) {
   }
 }
 for (const [id, recipe] of Object.entries(recipeById)) if (!only.length || only.includes(id) || only.includes("recipes")) checkRecipes(id, recipe);
+// The variants check, for every component whose spec core exports (`variantSpecs`, `{ [id]: defineVariants(…) }`, none yet: the fixtures prove
+// it in `pnpm check classes`). checkRecipes above keeps running for the 1.2 components. TODO(P1 variants): read core's export by its final name.
+{
+  const specs = ((Core as Record<string, unknown>).variantSpecs ?? {}) as Record<string, VariantSpec>;
+  for (const [id, spec] of Object.entries(specs)) {
+    if (only.length && !only.includes(id) && !only.includes("recipes")) continue;
+    const doc = registry[id];
+    if (!doc) {
+      err(`variants ${id}`, "no component with this id in the docs");
+      continue;
+    }
+    const drawnSlots = new Set(PLATFORMS.flatMap((p) => [...(slotsSeen.get(`${id}/${p}`) ?? [])]));
+    checkVariantSpec(id, spec, doc, slotsSeen.size ? drawnSlots : undefined, kitEngine, err, { shell: doc.category === "shell" });
+  }
+}
+// The className probe, for every component a web or desktop render drew with `data-slot` (none yet: the fixtures prove it in `pnpm check classes`).
+// The root's classes come in `className`, every other part's in `classNames`. The styles probe keeps running for the 1.2 components.
+for (const [key, slots] of slotsSeen) {
+  const [id, platform] = key.split("/") as [string, Platform];
+  if (platform === "mobile") continue;
+  const doc = registry[id];
+  if (!doc) continue;
+  const os = PLATFORM_OS[platform][0]!;
+  classNameProbe(id, [...slots], (classNames) => {
+    const { root, ...rest } = classNames;
+    const props: Record<string, unknown> = { ...(root ? { className: root } : {}), ...(Object.keys(rest).length ? { classNames: rest } : {}) };
+    return renderToString(createElement(DefaultsProvider, { value: defaultsFor(usedIds(doc), platform) }, createElement(Stage, { platform, os, scheme: "light", theme: antfabric, children: createElement(Thing, { id, platform, props }) })));
+  }, kitEngine, err);
+}
 if (!only.length || only.includes("recipes") || only.includes("themes") || only.includes("button")) checkRecipeOverrides();
 // The same renders again under `neutral`, after every `antfabric` one: the kits draw `neutral` when no theme is given, and a product that extends
 // it must not meet a component that only ever drew in AntFabric's look. React Native Web's class sheet is global and its order feeds `canonical`,
@@ -4347,6 +4430,19 @@ if (!only.length || only.includes("recipes") || only.includes("themes") || only.
 // After every render a snapshot key holds, so its own drawings change neither a hash nor the count.
 if (!only.length || only.includes("docs")) checkDocsMechanics();
 if (!only.length || only.includes("docs")) checkDocsV2();
+// The class pipeline's proofs on the fixtures (fixtures/proofs.tsx): each mechanism passes one case and fails another. After every render a
+// snapshot key holds, like the docs mechanics: the phone fixture draws through React Native Web, whose one class sheet feeds `canonical`.
+if (!only.length || only.includes("classes")) {
+  const from = performance.now();
+  try {
+    const lines = await runClassProofs({ err, warn });
+    if (!quiet) for (const l of lines) console.log(`  classes ${l}`);
+  } catch (e) {
+    err("classes", e instanceof Error ? (e.stack ?? e.message).split("\n").slice(0, 4).join("\n    ") : String(e));
+  }
+  if (process.argv.includes("--timing")) console.log(`  classes: ${((performance.now() - from) / 1000).toFixed(1)}s`);
+}
+
 // The second pass needs a DOM, which would change how React Native Web renders here: its own process. It runs before the snapshot is read
 // because it hashes the mounted markup of the data components (`@mounted` keys) into a file; its own output is shown after the summary.
 const skipRerender = process.argv.includes("--no-rerender");
@@ -4362,6 +4458,21 @@ if (!skipRerender) {
 }
 checkSnapshot();
 if (!only.length || parityRun) checkParity();
+// `~look` (look.ts): each data-slot component against its 1.2 look, unless reports/parity.json accepts it; then `--capture-look` writes the ids asked for.
+compareLooks(looks, readLookFile(), parityAccepted, err, (at, m) => warn(at, m));
+if (captureLook) {
+  const ids = only.filter((id) => registry[id]);
+  for (const id of only) if (!registry[id]) err("--capture-look", `${id} is not a component id`);
+  if (!ids.length) err("--capture-look", "name the components to capture: pnpm check --capture-look <id…>");
+  else if (errors) err("--capture-look", "not written while the run has errors");
+  else {
+    const file = readLookFile();
+    for (const key of captured.keys()) file.looks[key] = captured.get(key)!;
+    for (const id of ids) if (!captured.keys().some((k) => k.startsWith(`${id}/`))) err("--capture-look", `${id} drew no part marks (data-af-part, testID "${id}.<part>") or already draws data-slot: nothing to capture`);
+    writeLookFile(file);
+    console.log(`look: captured ${captured.keys().join(", ")} into reports/look-1.2.json`);
+  }
+}
 if (unknownVars.size && !quiet) console.log(`snapshot: left as they are, not tokens: ${[...unknownVars].sort().join(", ")}`);
 
 const scope = only.length && !parityRun ? only.length : components.length;

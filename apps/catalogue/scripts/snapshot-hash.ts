@@ -98,6 +98,13 @@ export const roundCoords = (html: string) =>
   html.replace(/-?\d+(?:\.\d+)?e[-+]?\d+|-?\d+\.\d{4,}/gi, (n) => String(Number(Number(n).toFixed(3)) || 0));
 
 export const PART_MARKS = / data-af-part="[^"]*"| data-testid="[a-z][a-z0-9-]*\.[A-Za-z0-9]+"/g;
+/**
+ * The marks of a class-styled (2.0) component that are not drawing: `data-slot` names a part (as `data-af-part` does, read by the `~look` key
+ * and the variants check instead), `data-af-force` is the state Stage forces (the cascade reads it), `data-af-focused` the focus check's mark,
+ * `data-af-portal="inline"` the overlay mode Stage draws in (what it changes, the cascade reads from the rule that matches it). No 1.2 render
+ * carried any of them before Stage wrote the last three on its root, so leaving them out moves no frozen hash.
+ */
+export const INSTRUMENT_MARKS = / data-slot="[^"]*"| data-af-force="[^"]*"| data-af-focused(?:="[^"]*")?| data-af-portal="[^"]*"/g;
 
 /** React Native Web's atomic classes (`.r-height-1ugchlj{height:44px;}`) from the sheet it has built so far, with their place in the sheet (a later rule wins), to read a class back as its declarations. */
 const classRules = new Map<string, { at: number; decls: string[] }>();
@@ -277,6 +284,6 @@ export function normalise(html: string, platform: Platform, scheme: "light" | "d
   const theme = drawnIn?.theme?.id ? drawnIn.theme : undefined;
   const tableKey = `${platform}/${scheme}${theme ? `/${theme.id}/${drawnIn?.os ?? ""}` : ""}`;
   if (!tokenTables.has(tableKey)) tokenTables.set(tableKey, tokenValues(platform, scheme, theme ? drawnIn?.os : undefined, theme));
-  const bare = html.replace(PART_MARKS, "").replace(THEME_SHEET, "").replace(THEME_MARK, "");
+  const bare = html.replace(PART_MARKS, "").replace(INSTRUMENT_MARKS, "").replace(THEME_SHEET, "").replace(THEME_MARK, "");
   return canonical(evalCalc(resolveVars(foldIds(bare), tokenTables.get(tableKey)!)));
 }

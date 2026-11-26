@@ -36,3 +36,6 @@ export function setReducedMotion(next: boolean) {
   on = next;
   for (const read of readers) read(on);
 }
+
+/** What the run says now: the cascade evaluates `prefers-reduced-motion` with it, so a class-styled render agrees with the phone kit's answer. */
+export const reducedMotion = () => on;

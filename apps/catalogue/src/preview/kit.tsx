@@ -78,12 +78,22 @@ export function Stage({ platform, os, osVersion, scheme, theme, state, autoFocus
       </N.ThemeProvider>
     );
   }
+  // A forced state reaches both kinds of component: 1.2's inline-styled ones read `ForceState`, class-styled ones match the root's
+  // `data-af-force` (the kit's `hover:` / `active:` / `focus-visible:` variants also match `[data-af-force~=…] &`). Overlays are drawn in
+  // place (`portal={false}`, `data-af-portal="inline"`), on the server and in the catalogue. `normalise()` and the cascade leave both
+  // attributes out of the hash, so a 1.2 render hashes as it did.
   return (
-    <R.AntFabricRoot platform={platform} os={os} osVersion={osVersion} scheme={scheme} theme={theme} strings={ANTFABRIC_STRINGS} autoFocus={autoFocus} css="theme" style={{ display: "flex", flexDirection: "column" }}>
+    <R.AntFabricRoot platform={platform} os={os} osVersion={osVersion} scheme={scheme} theme={theme} strings={ANTFABRIC_STRINGS} autoFocus={autoFocus} css="theme" portal={false} force={state && FORCED[state]} style={{ display: "flex", flexDirection: "column" }}>
       <R.ForceState state={state}>{children}</R.ForceState>
     </R.AntFabricRoot>
   );
 }
+
+/**
+ * A forced state by the name the kit's variants match (`packages/core/theme.css`: `[data-af-force~="hover" | "active" | "focus-visible"]`).
+ * Disabled has no forced variant: a class-styled control is disabled by its own attribute (`disabled:`).
+ */
+export const FORCED: Record<InteractionState, "hover" | "active" | "focus-visible" | undefined> = { hover: "hover", pressed: "active", focus: "focus-visible", disabled: undefined };
 
 const isScene = (v: unknown): v is Scene => typeof v === "object" && v !== null && "el" in v && typeof (v as Scene).el === "string";
 const hasSceneField = (v: unknown): boolean => typeof v === "object" && v !== null && !Array.isArray(v) && !isScene(v) && Object.values(v).some(isScene);

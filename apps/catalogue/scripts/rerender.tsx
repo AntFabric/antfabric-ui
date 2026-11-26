@@ -34,6 +34,10 @@ const { DefaultsProvider, SceneNode, Stage, Thing, kitComponent } = await import
 const { casesFor, defaultsFor, usedIds } = await import("../src/lib/library");
 const { foldIds, foldUseIds } = await import("./ids");
 const { canonical, normalise, roundCoords } = await import("./snapshot-hash");
+// The cascade engine over the kit's entry, as check.tsx has it: mounted markup with classes the sheet knows is read back as declarations, and
+// the focus check reads a class-styled control's ring from it. Every 1.2 component takes its fast path.
+const { engineFor, kitEntry, fixtureEntry, ALLOWED_CLASS } = await import("./css-cascade");
+const kitEngine = await engineFor(kitEntry());
 // What Tab reaches, as the kit's focus trap reads it: the modal check below holds the trap to its own rule.
 const { focusables } = await import("../../../packages/react/src/lib/focus");
 const { createHash } = await import("node:crypto");
@@ -85,6 +89,22 @@ console.warn = (...a: unknown[]) => logged.push(format(a));
 const FOCUSABLE_CONTROLS = 'button:not(:disabled), a[href], input:not(:disabled):not([type="hidden"]), textarea:not(:disabled), select:not(:disabled), [role="button"], [role="tab"], [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], [role="radio"], [role="checkbox"], [role="switch"], [tabindex="0"]';
 /** What a control draws its focus on: itself, or for a native field the field around it (a checkbox's box, a text field's frame). */
 const ringHost = (el: HTMLElement): HTMLElement => (/^(?:INPUT|TEXTAREA|SELECT)$/.test(el.tagName) ? (el.parentElement?.closest<HTMLElement>("[data-af-part]") ?? el.parentElement ?? el) : el);
+/**
+ * What the focus check compares before and after `focus()`. A 1.2 control draws its ring through state (`useInteraction`), so its ring host's
+ * markup changes. A class-styled one draws it with `focus-visible:` classes, which leave the markup as it was: its ring host's declarations are
+ * read through the cascade engine instead, with the focused element marked (`data-af-focused` matches `:focus-visible`, and `:focus-within` up
+ * the tree).
+ */
+const classStyled = (el: HTMLElement, engine = kitEngine) => [el, ...Array.from(el.querySelectorAll<HTMLElement>("[class]"))].some((n) => Array.from(n.classList).some((c) => !ALLOWED_CLASS.test(c) && engine.knows(c)));
+function ringOf(el: HTMLElement, focused: boolean, engine = kitEngine): string {
+  const host = ringHost(el);
+  if (!classStyled(host, engine)) return host.outerHTML;
+  if (focused) el.setAttribute("data-af-focused", "");
+  const html = host.outerHTML;
+  el.removeAttribute("data-af-focused");
+  const first = /^<[a-zA-Z][\w-]*\s[^<>]*>|^<[a-zA-Z][\w-]*>/.exec(engine.apply(html, { focusMark: true, reducedMotion: true }))?.[0] ?? "";
+  return / style="([^"]*)"/.exec(first)?.[1] ?? "";
+}
 const controlKey = (el: HTMLElement) => [el.tagName, el.getAttribute("role") ?? "", el.getAttribute("aria-label") ?? "", (el.textContent ?? "").trim().slice(0, 40), el.getAttribute("data-af-part") ?? ""].join("|");
 /** Each control a keyboard reaches, by a readable key (one entry per distinct key: a list of like rows is named once). */
 function controlsOf(host: HTMLElement): Map<string, HTMLElement> {
@@ -192,7 +212,7 @@ for (const doc of components) {
         const key = `${doc.id}/${p}@mounted${suffix}`;
         const entry = mountedHashes.get(key) ?? { hash: createHash("sha256"), renders: 0 };
         mountedHashes.set(key, entry);
-        entry.hash.update(`${normalise(roundCoords(foldUseIds(html)), p, "light", { os: os.os, theme })}\n\u0000\n`);
+        entry.hash.update(`${normalise(roundCoords(foldUseIds(kitEngine.apply(html, { reducedMotion: true, theme }))), p, "light", { os: os.os, theme })}\n\u0000\n`);
         entry.renders++;
       };
       const thing = (props?: Record<string, unknown>) => createElement(Thing, { id: doc.id, platform, props });
@@ -239,11 +259,11 @@ for (const doc of components) {
             if (!el.isConnected) continue;
             // A control that took focus when it mounted (a menu's first row) is read at rest first.
             if (document.activeElement === el || el.contains(document.activeElement)) await act(async () => (document.activeElement as HTMLElement).blur());
-            const before = ringHost(el).outerHTML;
+            const before = ringOf(el, false);
             await act(async () => el.focus());
             // An element focus() cannot reach (a readout given a menu role with no tabIndex) is not a control the keyboard reaches.
             if (document.activeElement !== el) continue;
-            const after = el.isConnected ? ringHost(el).outerHTML : "";
+            const after = el.isConnected ? ringOf(el, true) : "";
             await act(async () => el.blur());
             if (before === after) found.focus.add(`${where}: ${nameOf(k)} draws nothing when focused`);
           }
@@ -1220,6 +1240,60 @@ if (!only.length || only.includes("toast-region")) {
   logged.length = quiet;
 }
 
+/*
+ * The focus check's class path, proved on the fixture (`pnpm rerender classes`, and every full run): the 2.0-style fixture Button draws its ring
+ * with `focus-visible:shadow-focus`, which changes no markup, so the 1.2 comparison of `outerHTML` would call it ringless; read through the
+ * engine it is not. The same Button with no focus style must be called ringless.
+ */
+let focusProof = "";
+if (!only.length || only.includes("classes")) {
+  const quiet = logged.length;
+  try {
+    const { ClassButton } = await import("./fixtures/button");
+    const fixtureEngine = await engineFor(fixtureEntry());
+    const ringed = async (focusRing: boolean) => {
+      const host = document.createElement("div");
+      document.body.appendChild(host);
+      const root = createRoot(host);
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
+      await act(async () => root.render(createElement(Stage, { platform: "web", os: "browser", scheme: "light", theme: antfabric, autoFocus: false, children: createElement(ClassButton, { label: "Save draft", iconLeading: "plus", focusRing }) })));
+      const el = host.querySelector<HTMLElement>("button")!;
+      const classPath = classStyled(el, fixtureEngine);
+      const before = ringOf(el, false, fixtureEngine);
+      await act(async () => el.focus());
+      const focused = document.activeElement === el;
+      const after = ringOf(el, true, fixtureEngine);
+      await act(async () => el.blur());
+      // What the 1.2 path would have compared: the markup, which a focus-visible class does not change.
+      const markupMoved = (() => {
+        const a = el.outerHTML;
+        el.focus();
+        const b = el.outerHTML;
+        el.blur();
+        return a !== b;
+      })();
+      await act(async () => root.unmount());
+      host.remove();
+      return { classPath, focused, drawn: before !== after, markupMoved };
+    };
+    const ring = await ringed(true);
+    const none = await ringed(false);
+    const fail = (m: string) => {
+      errors++;
+      keep.error(`  ✗ classes focus: ${m}`);
+    };
+    if (!ring.classPath || !ring.focused) fail(`the fixture is not read as class-styled (${ring.classPath}) or focus() did not reach it (${ring.focused})`);
+    else if (!ring.drawn) fail("the passing case failed: focus-visible:shadow-focus read as drawing nothing when focused");
+    if (none.drawn) fail("the failing case passed: a Button with no focus style read as drawing a ring");
+    if (ring.markupMoved) fail("the fixture's markup changed on focus, so the proof does not show the class path is needed");
+    focusProof = `classes focus: a focus-visible class is read as a ring through the engine (the markup alone does not move); a Button with none is caught`;
+  } catch (e) {
+    errors++;
+    keep.error(`  ✗ classes focus: ${(e as Error).stack?.split("\n").slice(0, 3).join(" | ")}`);
+  }
+  logged.length = quiet;
+}
+
 console.error = keep.error;
 console.warn = keep.warn;
 
@@ -1246,6 +1320,7 @@ if (process.env.AF_MOUNTED_OUT) {
 }
 console.log(`re-rendered through ${steps} updates${charts ? `; ${charts} charts mounted twice, one markup each` : ""}`);
 if (controlProbed) console.log(`handler only: ${controlProbed} changeable props probed (${controlMounts} mounts), ${controlMoved} moved by a press, ${found.control.size} held at their default`);
+if (focusProof) console.log(focusProof);
 console.log(errors ? `✗ ${errors} warning(s) on update` : "✓ no warnings on update");
 await GlobalRegistrator.unregister();
 process.exit(errors ? 1 : 0);

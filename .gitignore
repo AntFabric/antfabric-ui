@@ -13,3 +13,6 @@ push-notes/
 reports/drift.md
 .claude/
 reports/design-system-audit.md
+
+# Written by the check's Uniwind runner (apps/catalogue/scripts/uniwind/runner.ts)
+apps/catalogue/.uniwind/
