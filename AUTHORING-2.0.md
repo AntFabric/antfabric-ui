@@ -70,7 +70,7 @@ export interface ButtonProps extends ComponentProps<"button"> {
 - **Events per platform**: the web's are the DOM's (`onClick`, called with the event); the phone's are React Native's (`onPress`, called with
   no args). Document each with `platforms`. Never pass a handler straight through (`onClick={onPress}`): wrap it.
 - **Text is `children`** (`label` is gone); icons are `<Icon>` children; a shortcut is a `<Kbd keys>` child; `full` is
-  `className="self-stretch w-full"` on the web and `style={stretch}` (`src/lib/layout.ts`) on the phone, which has no Uniwind yet.
+  `className="self-stretch w-full"` on both kits (the kit's own 1.2 phone components still pass `style={stretch}`, `src/lib/layout.ts`).
 - Kit behaviour stays the kit's: `loading` keeps `aria-busy`, `aria-disabled`, `announce(s("loading"))` and the blocked click.
 
 ## 5. Strings and icons
@@ -138,9 +138,116 @@ pnpm build:packages && pnpm verify:packages
 - [ ] Spec in `variants/<category>/<id>.ts`, in `variantSpecs`, semantic utilities only; slot keys are the `data-slot` values.
 - [ ] Web file: element or primitive props extended and spread, documented props redeclared, `asChild` where it makes sense, `cn()` on
       the root's `className`, `data-slot` on every part, no inline style but dynamic CSS variables.
-- [ ] Phone file: same props and names, `onPress`, `slotProps` on every part, vendored primitive.
+- [ ] Phone file (section 11): same props and names, `onPress`, the spec through `defineVariants(spec, { merge: nativeClasses })`,
+      `className` on every part, type on the `Text` (`splitType`), state through `data-af-force`, `slotProps` on every part, vendored primitive.
+- [ ] Phone hashes unchanged (the component's and every phone parent's): what a view restates goes, what the phone must say is `mobile:`.
 - [ ] Old files, recipe, docs and exports removed; every kit call site and docs scene moved to the new API.
 - [ ] Docs v2: `kind`, `parts.root`, per-platform events, examples unchanged in number.
 - [ ] New theme differences are semantic roles (section 7), listed in `reports/2.0/semantic-tokens.md`.
 - [ ] `~look` equal; snapshot unchanged except `parity.json` entries with a finding id or a rename.
 - [ ] `pnpm typecheck`, `pnpm check`, `pnpm rerender`, `pnpm api:lock`, `pnpm build:packages`, `pnpm verify:packages`.
+
+## 11. The phone: the same spec through Uniwind
+
+The phone kit draws the web's spec with Uniwind (Tailwind v4 for React Native, pinned at 1.14.0, a peer of the kit). Uniwind's native runtime
+turns `className` into React Native style objects, so the phone gets plain styles and the hash reads them as it read 1.2's. Reference files:
+`packages/react-native/src/components/actions/button.tsx`, `display/separator.tsx`, `inputs/label.tsx`.
+
+### What an app sets up (and the catalogue and the check do the same)
+
+- Uniwind's Metro plugin (`withUniwindConfig` in `metro.config.js`): it routes every `react-native` import, the kit's included, to Uniwind's
+  className wrappers, and compiles the CSS entry per platform.
+- A CSS entry (`global.css`, the plugin's `cssEntryFile`):
+
+  ```css
+  @import "tailwindcss";
+  @import "uniwind";
+  @import "@antfabric/ui-core/theme.css";
+  @import "@antfabric/ui-core/native.css";
+  @source "../node_modules/@antfabric/ui-core/dist";
+  ```
+
+  `theme.css` is the vocabulary; `native.css` (generated beside it) redeclares the variants for the phone, maps weights to font files and
+  writes shadows as one declaration. The `@source` is where the specs' classes are (Uniwind compiles only the classes it finds).
+- The kit's `ThemeProvider` around the app. It gives its subtree the values (`ScopedVariables`: `semanticVars` plus the font files) and the
+  scheme (`ScopedTheme`), for its theme, scheme and OS; nothing else is needed (no `Uniwind.updateCSSVariables`).
+
+In the repository the same three are `apps/catalogue/scripts/uniwind/`: `hooks.mjs` routes the phone kit's `react-native` to the wrappers (the
+check, under tsx), `vite-plugin.mjs` does it for the catalogue's phone tab, `compile.mjs` compiles the kit's entry (`kitEntry()`) per OS
+with Uniwind's own Metro transformer, and `Stage` applies the OS's stylesheet (`src/preview/uniwind.ts`) before it draws the phone.
+
+### Variants on the phone (`native.css`)
+
+| Write | On the phone |
+|---|---|
+| `mobile:` | always (`@media native`) |
+| `desktop:` `mac:` `windows:` `linux:` | never |
+| `ios:` `android:` | Uniwind's, folded per platform stylesheet |
+| `dark:` | the provider's scheme |
+| `active:` | the Pressable's press, or `data-af-force="active"` on the element |
+| `focus-visible:` | the Pressable's focus, or `data-af-force="focus-visible"` |
+| `disabled:` | the element's `disabled` prop, or `data-af-force="disabled"` |
+| `hover:` `peer-*` `group-*` `aria-*:` | never (Uniwind's free version has no `group-active:`: do not write it) |
+
+### The file
+
+```tsx
+import { Pressable, Text } from "react-native";          // Uniwind's wrappers, by the app's (or the check's) resolver
+import { buttonSpec, defineVariants } from "@antfabric/ui-core";
+import { nativeClasses, splitType } from "../../lib/utils";
+
+const button = defineVariants(buttonSpec, { merge: nativeClasses });
+
+export function Button({ variant = "primary", size = "md", disabled = false, className, style, testID, children, ...rest }: ButtonProps) {
+  const press = usePress({ disabled });                    // real press and focus, and a forced state (`ForceState`)
+  const classes = button({ variant, size });
+  const root = splitType(classes.button);                  // { view, text }
+  const force = press.pressed ? "active" : press.focused ? "focus-visible" : undefined;
+  return (
+    <Pressable testID={partId(testID, "button", "root")} {...slotProps("button")} disabled={press.disabled} {...press.handlers}
+      className={nativeClasses(root.view, className)} data-af-force={force} style={style}>
+      <PartClasses.Provider value={{ icon: { slot: "button-icon", className: classes["button-icon"], colorClassName: root.text, force } }}>
+        <Text maxFontSizeMultiplier={fontScale.control} className={root.text} data-af-force={force}>{children}</Text>
+      </PartClasses.Provider>
+    </Pressable>
+  );
+}
+```
+
+- **The spec, once.** `defineVariants(spec, { merge: nativeClasses })`: `cn()`, then the classes a React Native view or text already is left
+  out (`nativeClasses` in `src/lib/utils.ts`: a `<button>`'s reset, `flex`, `flex-col`, `block`, `border-0` with its `border-transparent`,
+  `cursor-*`, `select-*`, `transition-*`, `duration-*`, `ease-*`). A part that must still say one on the phone writes it under `mobile:`
+  (`mobile:flex-col`, `mobile:flex-row`), which is never dropped and never applies on the web. Phone-only looks go the same way
+  (`mobile:active:scale-97`, `mobile:min-h-action-md`): the web's hash does not move, since `mobile:` never matches there.
+- **`className` per part.** Every element that is a part takes its slot's classes; the root merges the product's `className` last
+  (`nativeClasses(classes.<slot>, className)`), so tailwind-merge resolves the conflict (Uniwind applies conflicting classes in stylesheet
+  order, not string order). `style` still beats every class (Uniwind's wrappers draw `[classes, style]`).
+- **Type goes on the `Text`.** React Native has no inherited type: a web part that sets its words' colour, size and weight on itself (a
+  Button's root) is split with `splitType(classes)` into `view` (the Pressable) and `text` (its `Text`). A part that is only text (a
+  separator's label) takes its slot's classes as they are. Every `Text` keeps `maxFontSizeMultiplier={fontScale.<kind>}` (Dynamic Type).
+- **Weights are font files.** `font-sans font-semibold` draws `Figtree-SemiBold` on a device, with no `fontWeight` (Android would fake a bold),
+  and the face's CSS stack with weight 600 on React Native Web: `native.css` maps each weight to `--font-file-<weight>`, and the provider gives
+  those variables from `font()`'s table (`fontVars`, `src/lib/type.ts`). Never write a family name in a class.
+- **States.** A Pressable's `active:` / `focus-visible:` / `disabled:` are Uniwind's own. Every other part learns its control's state
+  through `data-af-force` (the label's `active:` ink while the button is pressed, a Label's `disabled:` ink): pass the same value to each
+  part, computed from `usePress` so `ForceState` reaches it. React Native Web drops the attribute, so nothing new is drawn. A blocked but
+  not greyed state (a loading Button) leaves the `disabled:` classes out of the root instead of dropping `disabled`.
+- **Icons with colour.** An icon takes a size and a colour, never a style. Inside a part, `Icon` and `Spinner` read
+  `{ slot, className, colorClassName, force }` from `PartClasses` and resolve their size from `className`'s width (`size-icon-md`) and their
+  colour from `colorClassName`'s `color` (the root's `text`, `active:` included), through `withUniwind`. An icon outside a part still needs
+  `color`.
+- **Portals.** Overlay content renders into the vendored `PortalHost` (`src/primitives/portal.tsx`), which `ThemeProvider portalHost` mounts
+  inside its `ScopedVariables`: portalled parts get the same values. It is opt-in, on the app's outermost provider; the catalogue and the
+  check draw overlays in place.
+- **testID prefixes.** Unchanged: every part's `testID` is `partId(testID, "<id>", "<part>")` (`<id>.<part>`, or the product's prefix), and
+  `slotProps(slot)` gives React Native Web its `data-slot`. The checks find phone parts by both.
+- **Tokens in code** only where no class can say it: a touch area (`hitSlopTo(t.size.target.min, drawn)`), granted by the recipe's `reads`.
+
+### Proving it
+
+- The hash reads Uniwind's output as it read 1.2's inline styles; `canonical()` folds the two spellings Uniwind adds (a shadow's `0px` and
+  empty layers, `scaleX(a) scaleY(a)`). Run `pnpm check <id> <every phone parent> --no-rerender`: the phone keys must not move. When one
+  does, `AF_DUMP=<id>/mobile AF_DUMP_FILE=<file>` before and after, and fix the class (a restated default to drop, a 1.2 declaration to add
+  under `mobile:`), not the hash.
+- `pnpm rerender <id>` mounts the phone through Uniwind too (presses reach `active:` through the Pressable and `data-af-force`).
+

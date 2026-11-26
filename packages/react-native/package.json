@@ -2,7 +2,7 @@
   "name": "@antfabric/ui-react-native",
   "version": "2.0.0",
   "type": "module",
-  "description": "A generic, themeable component kit for React Native and Expo. StyleSheet over useTheme() tokens.",
+  "description": "A generic, themeable component kit for React Native and Expo, styled with Uniwind (Tailwind v4 for React Native) over the AntFabric tokens.",
   "license": "MIT",
   "author": "GeekyAnts",
   "homepage": "https://github.com/AntFabric/antfabric-ui#readme",
@@ -80,9 +80,6 @@
   "peerDependenciesMeta": {
     "expo-glass-effect": {
       "optional": true
-    },
-    "uniwind": {
-      "optional": true
     }
   },
   "devDependencies": {
@@ -91,6 +88,7 @@
     "react": "19.1.10",
     "react-native": "0.81.6",
     "react-native-svg": "15.12.1",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "uniwind": "1.14.0"
   }
 }

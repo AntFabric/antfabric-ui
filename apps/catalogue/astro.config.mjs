@@ -4,6 +4,7 @@ import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "astro/config";
 import react from "@astrojs/react";
+import { uniwindNative } from "./scripts/uniwind/vite-plugin.mjs";
 
 const require = createRequire(import.meta.url);
 /** @param {string} name */
@@ -15,7 +16,8 @@ const pkg = (name) => dirname(require.resolve(`${name}/package.json`));
  * react-native-web here, lucide's native icons to its DOM ones (same names, same props: a DOM
  * <svg> sits inside a React Native Web view as it would in react-native-svg), and react-native-svg
  * itself to the DOM's own elements (src/preview/stubs: every one gifted-charts draws with, not only <svg> and <path>), and the
- * linear-gradient packages gifted-charts throws without to a <div> with a CSS gradient.
+ * linear-gradient packages gifted-charts throws without to a <div> with a CSS gradient. The phone kit is styled with Uniwind: its native
+ * runtime, its className wrappers for the kit's `react-native` and its stylesheets come from `uniwindNative()` (scripts/uniwind/vite-plugin.mjs).
  */
 export default defineConfig({
   site: "https://ui.antfabric.dev",
@@ -26,6 +28,7 @@ export default defineConfig({
   // The one Markdown file the site renders is CONSUMING.md (`/install`); its code blocks take the catalogue's own style, not Shiki's.
   markdown: { syntaxHighlight: false },
   vite: {
+    plugins: [uniwindNative()],
     resolve: {
       alias: [
         { find: /^react-native$/, replacement: pkg("react-native-web") },

@@ -8,6 +8,12 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 
 - `clsx` 2.1.1 and `tailwind-merge` 3.7.0 as dependencies, for `cn()` in `src/lib/utils.ts` (tailwind-merge extended with core's `twMergeConfig`, which Uniwind needs because it orders conflicting classes by the stylesheet, not the string). Internal for now: no component uses it and it is not exported.
 
+### Changed (pilot: the phone pattern)
+
+- **Uniwind is a required peer** (`uniwind` 1.14.0, exact). Button, Separator and Label draw the same spec as the web kit (`@antfabric/ui-core`'s `variantSpecs`) through Uniwind's `className`, on the vendored rn-primitives. An app adds Uniwind's Metro plugin and a CSS entry importing `@antfabric/ui-core/theme.css` and `native.css` (AUTHORING-2.0.md, section 11). What they draw is unchanged.
+- **`ThemeProvider`** gives its subtree Uniwind's values for its theme, scheme and OS (`ScopedVariables`: the 2.0 names and the font files) and the scheme (`ScopedTheme`). No element is added.
+- **`Icon` and `Spinner` inside a 2.0 part** take their size and ink from the part's classes (its slot's width, its text's colour), with the control's state.
+
 ## 1.2.0
 
 ### Changed
