@@ -7,9 +7,9 @@ import type { VariantSpec } from "../variants";
 import { buttonSpec } from "./actions/button";
 import { separatorSpec } from "./display/separator";
 import { labelSpec } from "./inputs/label";
-import { selectSpec } from "./inputs/select";
+import { selectSheet, selectSpec } from "./inputs/select";
 
-export { buttonSpec, labelSpec, selectSpec, separatorSpec };
+export { buttonSpec, labelSpec, selectSheet, selectSpec, separatorSpec };
 
 export const variantSpecs = {
   button: buttonSpec,

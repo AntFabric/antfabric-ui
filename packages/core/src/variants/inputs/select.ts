@@ -1,8 +1,10 @@
 import type { VariantSpec } from "../../variants";
 
 /**
- * Select: the one spec the web and desktop kit reads (`defineVariants(selectSpec, { merge: cn })`); the phone keeps its 1.2 recipe until it is
- * converted. A slot is named by the `data-slot` it draws. The root (`Select`) draws no element of its own, so it has no slot here.
+ * Select: the one spec both kits read (`defineVariants(selectSpec, { merge: cn })` on the web, `{ merge: nativeClasses }` on the phone). A slot is
+ * named by the `data-slot` it draws. The root (`Select`) draws no element of its own on the web, so it has no slot here. The phone draws the
+ * trigger, its value, icon and caret from these slots (its looks under `mobile:`, which never match on the web); its list is a bottom sheet,
+ * not a dropdown, drawn from `selectSheet` below.
  *
  * - `select-trigger`: the field. The first line is the reset a `<button>` needs, the second the look 1.2's recipe gave it: a card-coloured box
  *   with the field edge (`border-input`, a role each theme sets), hover the wash and the strong ink while the list is closed, focus the selected
@@ -26,10 +28,12 @@ export const selectSpec = {
       "flex flex-row box-border min-w-0 relative appearance-none border-solid m-0 [font-style:inherit] leading-[inherit] no-underline cursor-pointer text-start " +
       "items-center w-full gap-2 py-0 font-sans font-semibold text-foreground bg-card border border-input shadow-hairline rounded-control transition-field " +
       "enabled:not-data-[state=open]:hover:bg-accent enabled:not-data-[state=open]:hover:text-foreground-strong " +
-      "aria-invalid:border-destructive-text aria-invalid:focus-visible:border-destructive-text disabled:bg-muted disabled:text-foreground-faint disabled:cursor-not-allowed",
-    "select-trigger-icon": "block shrink-0 size-icon-md text-foreground-subtle",
+      "aria-invalid:border-destructive-text aria-invalid:focus-visible:border-destructive-text disabled:bg-muted disabled:text-foreground-faint disabled:cursor-not-allowed " +
+      // The phone has one trigger, the text field's 48pt box (any height is a floor there, so Dynamic Type can grow it), washed while pressed.
+      "mobile:gap-3 mobile:min-h-control-input mobile:ps-3 mobile:pe-3 mobile:rounded-input mobile:text-size-body mobile:active:bg-accent",
+    "select-trigger-icon": "block shrink-0 size-icon-md text-foreground-subtle mobile:size-icon-default",
     "select-caret": "block shrink-0 text-foreground-faint",
-    "select-value": "block box-border m-0 min-w-0 wrap-anywhere truncate grow in-data-placeholder:text-foreground-faint in-data-placeholder:font-medium",
+    "select-value": "block box-border m-0 min-w-0 wrap-anywhere truncate grow in-data-placeholder:text-foreground-faint in-data-placeholder:font-medium mobile:shrink",
     "select-content":
       "flex flex-col box-border min-w-0 relative w-full overflow-y-auto animate-pop p-1.25 rounded-card border border-border bg-raised shadow-menu max-h-80",
     "select-group": "flex flex-col",
@@ -64,3 +68,32 @@ export const selectSpec = {
   },
   defaultVariants: { size: "md", variant: "field" },
 } as const satisfies VariantSpec;
+
+/**
+ * The phone's list: a bottom sheet of 52pt rows (a dropdown anchored to a field is too small to tap and lands under the keyboard), so its parts
+ * are drawn apart from the web's list. The same file as the spec, so an app's `@source` on core finds these classes too. Each is 1.2's phone
+ * recipe in the 2.0 vocabulary:
+ *
+ * - `root`: the Select's own view, the label above the trigger and the sheet under it.
+ * - `content`: the sheet (`select-content`): the raised card with the sheet's top corners (its shadow is the token's, as a style: Uniwind
+ *   1.14 cannot parse an rgba() shadow), clear of the home indicator, 12pt under
+ *   the trigger (the root's 8 and 4 of its own).
+ * - `grabber`, `title`: the sheet's handle and its centred title (`select-grabber`, `select-title`).
+ * - `search`, `empty`: the phone's filter row (`SelectSearch`) and its "nothing" line (`SelectEmpty`), until Combobox has a phone part.
+ * - `item`: a row (`select-item`): 52pt, washed while pressed, faded when disabled; `itemBody` holds its words and supporting text, one line each.
+ * - `itemText`, `itemDescription`, `itemIndicator`, `itemIcon`: the words, the second line, the brand dot and a row's icon.
+ */
+export const selectSheet = {
+  root: "w-full gap-2",
+  content: "w-full mt-1 bg-raised rounded-t-sheet pb-home-indicator",
+  grabber: "self-center w-9 h-1.25 mt-1.5 rounded-pill bg-border-muted",
+  title: "px-gutter-pane py-3 font-sans text-title font-semibold text-foreground-strong text-center",
+  search: "px-gutter-pane pb-2",
+  empty: "py-2.5 px-gutter-pane font-sans text-size-body-sm font-normal text-foreground-faint",
+  item: "flex-row items-center gap-3 min-h-row-default px-gutter-pane py-1.5 active:bg-accent disabled:opacity-disabled",
+  itemBody: "grow shrink min-w-0",
+  itemText: "font-sans text-body font-semibold text-foreground-strong",
+  itemDescription: "font-sans text-body-sm font-medium text-foreground-faint",
+  itemIndicator: "size-2.5 rounded-circle bg-primary",
+  itemIcon: "size-icon-default text-foreground-subtle",
+} as const;
