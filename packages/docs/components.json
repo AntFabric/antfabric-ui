@@ -4,6 +4,11 @@
     { "id": "actions", "name": "Actions", "description": "Things you press." },
     { "id": "inputs", "name": "Inputs", "description": "Things you type into, pick from or switch." },
     { "id": "display", "name": "Display", "description": "People, counts, labels and containers." },
+    {
+      "id": "layout",
+      "name": "Layout",
+      "description": "Boxes that lay things out: stacks, rows, grids and surfaces. They draw nothing of their own."
+    },
     { "id": "feedback", "name": "Feedback", "description": "Progress, loading and the app talking back." },
     { "id": "overlays", "name": "Overlays", "description": "Anything that floats above the page." },
     { "id": "navigation", "name": "Navigation", "description": "Moving between places inside a screen." },
@@ -12821,6 +12826,122 @@
           "platforms": ["web", "desktop", "mobile"]
         }
       ]
+    },
+    "grid": {
+      "id": "grid",
+      "name": "Grid",
+      "category": "layout",
+      "level": "atom",
+      "status": "draft",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
+      "description": "A grid of equal columns: a fixed number of them with columns, or as many as fit with minColumn, a width role of the layout widths. It is for cards and stats, things of one size that wrap. A phone has no CSS grid, so its Grid lays the same cells out as rows of equal width, and measures its own width for minColumn.",
+      "files": {
+        "react": "packages/react/src/components/layout/grid.tsx",
+        "reactNative": "packages/react-native/src/components/layout/grid.tsx",
+        "docs": "packages/docs/src/components/layout/grid.ts",
+        "recipe": null
+      },
+      "exports": { "component": "Grid", "props": "GridProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "grid",
+          "element": "div",
+          "primitive": "radix-ui#Slot.Root",
+          "description": "The grid. With asChild it lays out its one child's children instead. The phone's is a View of rows (rn-primitives#slot.Slot with asChild).",
+          "required": true,
+          "props": {
+            "children": { "type": "node", "description": "The cells." },
+            "columns": {
+              "type": "enum",
+              "description": "A fixed number of equal columns. Left out, one.",
+              "sample": "2",
+              "options": ["1", "2", "3", "4", "5", "6", "12"]
+            },
+            "minColumn": {
+              "type": "enum",
+              "description": "As many columns as fit, each at least this wide: a role of the layout widths (sidebar, pane-aside, content-reading…). Wins over columns. On the phone the count is worked out from the grid's own width, so it is one column until the grid has been measured.",
+              "options": [
+                "sidebar",
+                "rail",
+                "pane-list",
+                "pane-aside",
+                "content-reading",
+                "content-prose",
+                "dialog-sm",
+                "dialog-md",
+                "dialog-auth"
+              ]
+            },
+            "gap": {
+              "type": "enum",
+              "description": "The space between cells, a step of the 4px scale: \"3\" is 12.",
+              "default": "0",
+              "sample": "3",
+              "options": ["0", "1", "2", "3", "4", "5", "6", "8"]
+            },
+            "asChild": {
+              "type": "boolean",
+              "description": "Lays out its one child instead of a <div> of its own.",
+              "default": false
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the grid, merged over its own. Padding and size belong here: p-4, max-w-content-reading."
+            },
+            "style": { "type": "object", "description": "Inline style over the classes. Prefer className." }
+          }
+        }
+      },
+      "recipe": null,
+      "a11y": {
+        "notes": ["It has no role and no name: it is only layout. Use asChild with a <ul> when the cells are a list."]
+      },
+      "examples": [
+        { "name": "Project cards", "description": "Four projects in two equal columns.", "props": {} },
+        { "name": "Three columns", "props": { "columns": "3", "gap": "2" }, "slots": ["children"] },
+        {
+          "name": "Fills the width",
+          "description": "minColumn sidebar: as many columns, at least a sidebar wide, as the width has room for: two here.",
+          "props": { "minColumn": "sidebar" }
+        },
+        {
+          "name": "Narrow",
+          "description": "The same grid in a narrow pane: one column, never narrower than the role.",
+          "props": { "minColumn": "sidebar" }
+        }
+      ],
+      "edgeCases": [
+        {
+          "title": "columns and minColumn together",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "minColumn wins: the grid fills the width, and columns is ignored. Pass one of them."
+        },
+        {
+          "title": "An odd number of cells",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "The last row has empty cells, which keep their width: a single card is not stretched across the grid."
+        }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "A <div> (or its one child, with asChild) with display: grid from the shared spec; minColumn is an inline grid-template-columns over the width role's variable",
+          "import": "import { Grid } from \"@antfabric/ui-react\""
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same <div> at desktop density",
+          "import": "import { Grid } from \"@antfabric/ui-react\""
+        },
+        "mobile": {
+          "status": "ready",
+          "base": "A View of rows of equal cells (React Native has no grid), measured with onLayout for minColumn",
+          "import": "import { Grid } from \"@antfabric/ui-react-native\""
+        }
+      },
+      "related": ["stack", "surface"]
     },
     "hover-card": {
       "id": "hover-card",
@@ -25851,6 +25972,109 @@
         { "id": "who-reacted", "title": "See who reacted", "platforms": ["web", "desktop"] }
       ]
     },
+    "row": {
+      "id": "row",
+      "name": "Row",
+      "category": "layout",
+      "level": "atom",
+      "status": "draft",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
+      "description": "A Stack that is a row and centres its children across: a header, a toolbar, a line of a list. It is the one to reach for when things sit side by side, and Spacer pushes the ones after it to the far end. Padding, margin and size are classes through className, as on Stack.",
+      "files": {
+        "react": "packages/react/src/components/layout/row.tsx",
+        "reactNative": "packages/react-native/src/components/layout/row.tsx",
+        "docs": "packages/docs/src/components/layout/row.ts",
+        "recipe": null
+      },
+      "exports": { "component": "Row", "props": "RowProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "row",
+          "element": "div",
+          "primitive": "radix-ui#Slot.Root",
+          "description": "The row. With asChild it lays out its one child instead. The phone's is a View (rn-primitives#slot.Slot with asChild).",
+          "required": true,
+          "props": {
+            "children": { "type": "node", "description": "What sits in the row." },
+            "gap": {
+              "type": "enum",
+              "description": "The space between children, a step of the 4px scale: \"2\" is 8.",
+              "default": "0",
+              "sample": "2",
+              "options": ["0", "1", "2", "3", "4", "5", "6", "8"]
+            },
+            "align": {
+              "type": "enum",
+              "description": "How children sit across the row. Centred by default; baseline lines up the first line of text.",
+              "default": "center",
+              "options": ["start", "center", "end", "stretch", "baseline"]
+            },
+            "justify": {
+              "type": "enum",
+              "description": "How children share the room along the row.",
+              "default": "start",
+              "options": ["start", "center", "end", "between", "around", "evenly"]
+            },
+            "wrap": {
+              "type": "boolean",
+              "description": "Children that do not fit go on a new line instead of squeezing.",
+              "default": false
+            },
+            "asChild": {
+              "type": "boolean",
+              "description": "Lays out its one child instead of a <div> of its own.",
+              "default": false
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the row, merged over its own. Padding and size belong here: px-4, h-top-bar."
+            },
+            "style": { "type": "object", "description": "Inline style over the classes. Prefer className." }
+          }
+        }
+      },
+      "recipe": null,
+      "a11y": {
+        "notes": [
+          "It has no role and no name: it is only layout. Use asChild with a <header> or a <nav> when the row is a landmark."
+        ]
+      },
+      "examples": [
+        {
+          "name": "Channel header",
+          "description": "A hash and the channel's name, its unread count, a Spacer, and a ghost action pushed to the far end.",
+          "props": { "style": { "padding": 12 } }
+        },
+        { "name": "Spread", "props": { "justify": "between" }, "slots": ["children"] },
+        {
+          "name": "Top aligned",
+          "description": "align start leaves a short child at the top of a tall one.",
+          "props": { "align": "start", "gap": "3" },
+          "slots": ["children"]
+        },
+        { "name": "Wrapping", "props": { "wrap": true, "gap": "2" }, "slots": ["children"] }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "A <div> (or its one child, with asChild) drawn with Tailwind classes from the shared spec (packages/core/src/variants/layout/layout.ts)",
+          "import": "import { Row } from \"@antfabric/ui-react\""
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same <div> at desktop density",
+          "import": "import { Row } from \"@antfabric/ui-react\""
+        },
+        "mobile": {
+          "status": "ready",
+          "base": "A View through Uniwind with flex-row and the same classes",
+          "import": "import { Row } from \"@antfabric/ui-react-native\""
+        }
+      },
+      "related": ["stack", "spacer", "surface"]
+    },
     "search-field": {
       "id": "search-field",
       "name": "Search field",
@@ -29062,6 +29286,73 @@
         }
       ]
     },
+    "spacer": {
+      "id": "spacer",
+      "name": "Spacer",
+      "category": "layout",
+      "level": "atom",
+      "status": "draft",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
+      "description": "A flex filler. In a Row or a Stack it takes the room the other children leave, so what follows it sits at the far end: the title on the left and the actions on the right.",
+      "files": {
+        "react": "packages/react/src/components/layout/spacer.tsx",
+        "reactNative": "packages/react-native/src/components/layout/spacer.tsx",
+        "docs": "packages/docs/src/components/layout/spacer.ts",
+        "recipe": null
+      },
+      "exports": { "component": "Spacer", "props": "SpacerProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "spacer",
+          "element": "div",
+          "description": "An empty box that grows. It is hidden from assistive technology. The phone's is a View.",
+          "required": true,
+          "props": {
+            "className": {
+              "type": "string",
+              "description": "Classes over the spacer, merged over its own: a minimum, say, with min-w-4."
+            },
+            "style": { "type": "object", "description": "Inline style over the classes. Prefer className." }
+          }
+        }
+      },
+      "recipe": null,
+      "a11y": { "notes": ["It is hidden from assistive technology: it is not content."] },
+      "examples": [
+        {
+          "name": "Its room, shaded",
+          "description": "A Spacer alone draws nothing; here it carries a fill so the room it takes shows. In the channel header (Row) it is the gap between the name and the Invite action.",
+          "props": { "className": "bg-muted rounded-control h-control-md" }
+        }
+      ],
+      "edgeCases": [
+        {
+          "title": "No room left",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "A Row that is already full leaves the Spacer no width: it shrinks to nothing and the children keep their own sizes."
+        }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "An aria-hidden <div> with flex-1 from the shared spec",
+          "import": "import { Spacer } from \"@antfabric/ui-react\""
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same <div>",
+          "import": "import { Spacer } from \"@antfabric/ui-react\""
+        },
+        "mobile": {
+          "status": "ready",
+          "base": "A View with flex-1, hidden from VoiceOver and TalkBack",
+          "import": "import { Spacer } from \"@antfabric/ui-react-native\""
+        }
+      },
+      "related": ["row", "stack"]
+    },
     "spark-bars": {
       "id": "spark-bars",
       "name": "SparkBars",
@@ -29454,6 +29745,122 @@
       },
       "related": ["delta"]
     },
+    "stack": {
+      "id": "stack",
+      "name": "Stack",
+      "category": "layout",
+      "level": "atom",
+      "status": "draft",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
+      "description": "A flex container: it lays its children out in a column or a row, with a gap, and says how they line up. It draws nothing of its own, and nothing in it is interactive. Padding, margin and size are utility classes through className (p-4, w-sidebar, grow), not props, so there is one way to write each. A Row is a Stack that is a row and centres its children.",
+      "files": {
+        "react": "packages/react/src/components/layout/stack.tsx",
+        "reactNative": "packages/react-native/src/components/layout/stack.tsx",
+        "docs": "packages/docs/src/components/layout/stack.ts",
+        "recipe": null
+      },
+      "exports": { "component": "Stack", "props": "StackProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "stack",
+          "element": "div",
+          "primitive": "radix-ui#Slot.Root",
+          "description": "The container. With asChild it lays out its one child (a <ul>, a <nav>, a <form>) instead. The phone's is a View (rn-primitives#slot.Slot with asChild).",
+          "required": true,
+          "props": {
+            "children": { "type": "node", "description": "What it lays out." },
+            "direction": {
+              "type": "enum",
+              "description": "row lays children out across, column down.",
+              "default": "column",
+              "options": ["row", "column"]
+            },
+            "gap": {
+              "type": "enum",
+              "description": "The space between children, a step of the 4px scale: \"3\" is 12.",
+              "default": "0",
+              "sample": "3",
+              "options": ["0", "1", "2", "3", "4", "5", "6", "8"]
+            },
+            "align": {
+              "type": "enum",
+              "description": "How children sit across the direction. stretch fills it.",
+              "default": "stretch",
+              "options": ["start", "center", "end", "stretch", "baseline"]
+            },
+            "justify": {
+              "type": "enum",
+              "description": "How children share the room along the direction.",
+              "default": "start",
+              "options": ["start", "center", "end", "between", "around", "evenly"]
+            },
+            "wrap": {
+              "type": "boolean",
+              "description": "Children that do not fit go on a new line instead of squeezing.",
+              "default": false
+            },
+            "asChild": {
+              "type": "boolean",
+              "description": "Lays out its one child instead of a <div> of its own. The child keeps its element, its props and its own className.",
+              "default": false
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the stack, merged over its own. Padding and size belong here: p-4, w-sidebar, max-w-content-prose, grow."
+            },
+            "style": { "type": "object", "description": "Inline style over the classes. Prefer className." }
+          }
+        }
+      },
+      "recipe": null,
+      "a11y": {
+        "notes": [
+          "It has no role and no name: it is only layout. Give the child a role (asChild with a <nav> or a <ul>) when the group means something to a screen reader."
+        ]
+      },
+      "examples": [
+        { "name": "Column", "props": { "gap": "2" } },
+        {
+          "name": "Row",
+          "props": { "direction": "row", "gap": "2", "align": "center" },
+          "slots": ["children"]
+        },
+        { "name": "Spread", "props": { "direction": "row", "justify": "between" }, "slots": ["children"] },
+        {
+          "name": "Wrapping",
+          "description": "Four filters in a row too narrow for them: the last wraps onto a new line.",
+          "props": { "direction": "row", "wrap": true, "gap": "2" },
+          "slots": ["children"]
+        }
+      ],
+      "edgeCases": [
+        {
+          "title": "Padding and size",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "There is no padding or width prop. Write p-4, w-sidebar or grow in className; tailwind-merge resolves a class that conflicts with one the stack sets, the last one winning."
+        }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "A <div> (or its one child, with asChild) drawn with Tailwind classes from the shared spec (packages/core/src/variants/layout/layout.ts)",
+          "import": "import { Stack } from \"@antfabric/ui-react\""
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same <div> at desktop density",
+          "import": "import { Stack } from \"@antfabric/ui-react\""
+        },
+        "mobile": {
+          "status": "ready",
+          "base": "A View through Uniwind with the same classes; a view is already a column, so only a row says its direction",
+          "import": "import { Stack } from \"@antfabric/ui-react-native\""
+        }
+      },
+      "related": ["row", "grid", "spacer", "surface"]
+    },
     "stat-tile": {
       "id": "stat-tile",
       "name": "StatTile",
@@ -29756,6 +30163,125 @@
         }
       },
       "related": ["kpi-card", "metric-value", "delta", "sparkline", "spark-bars", "progress-ring", "card"]
+    },
+    "surface": {
+      "id": "surface",
+      "name": "Surface",
+      "category": "layout",
+      "level": "atom",
+      "status": "draft",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
+      "description": "A box with a ground, corners, a shadow and a hairline on the sides you choose: a page, a rail, a column, a panel. Each is a role of the theme (a colour, a radius, a shadow), so a theme restyles every Surface at once. It is not a Card: a Card is a framed card with its own radius level and child gap, a Surface is the plain box under it. Padding and size are classes through className.",
+      "files": {
+        "react": "packages/react/src/components/layout/surface.tsx",
+        "reactNative": "packages/react-native/src/components/layout/surface.tsx",
+        "docs": "packages/docs/src/components/layout/surface.ts",
+        "recipe": null
+      },
+      "exports": { "component": "Surface", "props": "SurfaceProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "surface",
+          "element": "div",
+          "primitive": "radix-ui#Slot.Root",
+          "description": "The surface, a column. With asChild it draws on its one child (an <aside>, a <section>) instead. The phone's is a View (rn-primitives#slot.Slot with asChild).",
+          "required": true,
+          "props": {
+            "children": { "type": "node", "description": "What the surface holds." },
+            "tone": {
+              "type": "enum",
+              "description": "The ground, a colour role of the theme: background is the page, card and popover are the lifted whites, muted a quiet wash, sidebar the side column's, recessed a box on white.",
+              "default": "background",
+              "options": ["background", "card", "popover", "muted", "sidebar", "raised", "chrome", "recessed", "app"]
+            },
+            "radius": {
+              "type": "enum",
+              "description": "The corners, a radius role of the theme. none is square, for a page or a column that meets the window's edge.",
+              "default": "none",
+              "options": ["none", "tag", "row", "control", "input", "card", "rail", "panel", "sheet", "tray", "pill"]
+            },
+            "shadow": {
+              "type": "enum",
+              "description": "The shadow, a shadow role of the theme. On the phone it is drawn from the token's value as a style.",
+              "default": "none",
+              "options": ["none", "hairline", "card", "raise", "float", "menu", "modal"]
+            },
+            "border": {
+              "type": "object",
+              "description": "A hairline in the border colour: true on all four edges, or a list of the sides that have one (\"top\", \"right\", \"bottom\", \"left\"; physical sides, the same in both text directions).",
+              "default": false
+            },
+            "asChild": {
+              "type": "boolean",
+              "description": "Draws the surface on its one child instead of a <div> of its own.",
+              "default": false
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the surface, merged over its own. Padding and size belong here: p-4, w-sidebar, max-w-content-reading."
+            },
+            "style": {
+              "type": "object",
+              "description": "Inline style over the classes. Prefer className.",
+              "sample": { "padding": 12 }
+            }
+          }
+        }
+      },
+      "recipe": null,
+      "a11y": {
+        "notes": [
+          "It has no role and no name: it is only a ground. Use asChild with an <aside> or a <section> when the box is a landmark, and give it a label."
+        ]
+      },
+      "examples": [
+        { "name": "Plain", "props": {} },
+        {
+          "name": "Side panel",
+          "description": "The channels column: sidebar ground and a hairline on its inner edge only.",
+          "props": { "tone": "sidebar", "border": ["right"], "style": { "padding": 12, "width": 260 } },
+          "slots": ["children"]
+        },
+        {
+          "name": "Project card",
+          "description": "A card ground, the card radius and shadow, and an edge on all four sides.",
+          "props": { "tone": "card", "radius": "card", "shadow": "card", "border": true, "style": { "padding": 16 } },
+          "slots": ["children"]
+        },
+        {
+          "name": "Top and bottom",
+          "description": "A header band: a hairline above and below, none at the sides.",
+          "props": { "tone": "chrome", "border": ["top", "bottom"] },
+          "slots": ["children"]
+        }
+      ],
+      "edgeCases": [
+        {
+          "title": "A shadow on the phone",
+          "platforms": ["mobile"],
+          "handling": "The shadow is the theme's value written as a style, not a class: Uniwind's shadow parser cannot read an rgba() colour, so the device would draw none."
+        }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "A <div> (or its one child, with asChild) drawn with Tailwind classes from the shared spec (packages/core/src/variants/layout/layout.ts)",
+          "import": "import { Surface } from \"@antfabric/ui-react\""
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same <div> at desktop density",
+          "import": "import { Surface } from \"@antfabric/ui-react\""
+        },
+        "mobile": {
+          "status": "ready",
+          "base": "A View through Uniwind with the same classes; its shadow is the token's value as a style",
+          "import": "import { Surface } from \"@antfabric/ui-react-native\""
+        }
+      },
+      "related": ["card", "stack", "grid"]
     },
     "swipe-row": {
       "id": "swipe-row",

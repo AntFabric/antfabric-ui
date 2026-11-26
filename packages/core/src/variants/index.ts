@@ -11,10 +11,11 @@ import { inputSpec } from "./inputs/input";
 import { inputGroupSpec } from "./inputs/input-group";
 import { labelSpec } from "./inputs/label";
 import { selectSheet, selectSpec } from "./inputs/select";
+import { gridSheet, gridSpec, rowSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec } from "./layout/layout";
 import { alertDialogSheet, alertDialogSpec } from "./overlays/alert-dialog";
 import { dialogSheet, dialogSpec } from "./overlays/dialog";
 
-export { alertDialogSheet, alertDialogSpec, buttonSpec, dialogSheet, dialogSpec, fieldSpec, inputGroupSpec, inputSpec, labelSpec, selectSheet, selectSpec, separatorSpec };
+export { alertDialogSheet, alertDialogSpec, buttonSpec, dialogSheet, dialogSpec, fieldSpec, gridSheet, gridSpec, rowSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, inputGroupSpec, inputSpec, labelSpec, selectSheet, selectSpec, separatorSpec };
 
 export const variantSpecs = {
   button: buttonSpec,
@@ -26,4 +27,9 @@ export const variantSpecs = {
   select: selectSpec,
   dialog: dialogSpec,
   "alert-dialog": alertDialogSpec,
+  stack: stackSpec,
+  row: rowSpec,
+  grid: gridSpec,
+  spacer: spacerSpec,
+  surface: surfaceSpec,
 } as const satisfies Record<string, VariantSpec>;

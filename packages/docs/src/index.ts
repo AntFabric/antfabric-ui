@@ -25,6 +25,7 @@ export const categories: Category[] = [
   { id: "actions", name: "Actions", description: "Things you press." },
   { id: "inputs", name: "Inputs", description: "Things you type into, pick from or switch." },
   { id: "display", name: "Display", description: "People, counts, labels and containers." },
+  { id: "layout", name: "Layout", description: "Boxes that lay things out: stacks, rows, grids and surfaces. They draw nothing of their own." },
   { id: "feedback", name: "Feedback", description: "Progress, loading and the app talking back." },
   { id: "overlays", name: "Overlays", description: "Anything that floats above the page." },
   { id: "navigation", name: "Navigation", description: "Moving between places inside a screen." },
