@@ -1,9 +1,9 @@
 import type { ComponentDocs, Scene } from "../../types";
 
 /*
- * Web and desktop draw Select from its parts (docs schema v2): the scenes below compose them as an app writes them. The phone keeps 1.2's
- * one-component Select (items, label, a sheet) until it is converted, so the root part also lists the phone's props (`platforms: ["mobile"]`)
- * and an example that draws on every platform carries both: `children` for the parts, `items` and the rest for the phone, each kit reading its own.
+ * Both kits draw Select from its parts (docs schema v2): the scenes below compose them as an app writes them. The phone draws the same parts
+ * as a 48pt field and a bottom sheet; it adds two of its own (`SelectSearch`, `SelectEmpty`) and reads the content's `title`, which the web
+ * leaves out.
  */
 
 /** One row as the phone's `items` take it, and as the web's scenes are built from. */
@@ -48,26 +48,31 @@ interface Composition {
   content?: Record<string, unknown>;
   /** Rows in groups, with a heading each and a separator between. */
   groups?: { heading: string; rows: Row[] }[];
+  /** The phone's filter row at the top of the sheet, and the line it shows when nothing matches. */
+  search?: { value: string; placeholder?: string };
 }
 
 /** The parts of one Select, as the root's children: a Label (for a field), the trigger with the chosen value, the list. */
-function select({ rows, value = "", placeholder, label, id, trigger = {}, content = {}, groups }: Composition): Scene[] {
+function select({ rows, value = "", placeholder, label, id, trigger = {}, content = {}, groups, search }: Composition): Scene[] {
   const chosen = [...rows, ...(groups ?? []).flatMap((g) => g.rows)].find((r) => r.key === value);
   const field = (trigger.variant ?? "field") === "field";
   const valueScene = part("value", { ...(placeholder ? { placeholder } : {}), ...(chosen ? { children: words(chosen) } : {}) });
   const triggerScene = part("trigger", {
     ...(label && field && id ? { id } : {}),
-    ...(label && !field ? { "aria-label": label } : {}),
+    // The name lands on the trigger: the web's Label points at its id too; the phone's Label cannot, so the name is said here as well.
+    ...(label ? { "aria-label": label } : {}),
     ...trigger,
     children: chosen?.icon ? [icon(chosen.icon, chosen.tint), valueScene] : [valueScene],
   });
   const list = groups
     ? groups.flatMap((g, i) => [...(i ? [part("separator")] : []), part("group", { children: [part("label", { children: g.heading }), ...g.rows.map(item)] })])
     : rows.map(item);
-  const contentScene = part("content", { ...content, children: list });
+  const filter = search ? [part("search", { value: search.value, ...(search.placeholder ? { placeholder: search.placeholder } : {}) }), ...(list.length ? [] : [part("empty", { filter: search.value })])] : [];
+  // The phone's sheet is titled with the field's name; the web's list has no title.
+  const contentScene = part("content", { ...(label ? { title: label } : {}), ...content, children: [...filter, ...list] });
   if (!(label && field)) return [triggerScene, contentScene];
-  // A field's label sits above it, 6px apart, as 1.2's Select drew its own.
-  return [{ el: "view", style: { gap: "$space.xs" }, children: [{ el: "component", use: "label", props: { htmlFor: id, children: label } }, triggerScene, contentScene] }];
+  // A field's label sits above it, as 1.2's Select drew its own: 6px apart on the web, 8pt on the phone.
+  return [{ el: "view", style: { gap: "$space.xs", mobile: { gap: "$space.sm" } }, children: [{ el: "component", use: "label", props: { htmlFor: id, children: label } }, triggerScene, contentScene] }];
 }
 
 const PEOPLE: Row[] = [
@@ -76,14 +81,6 @@ const PEOPLE: Row[] = [
   { key: "aiyana", label: "Aiyana Whitehorse", supportingText: "@aiyana", avatar: { identity: "ochre" } },
   { key: "kwame", label: "Kwame Mensah", supportingText: "Not in this project", avatar: { identity: "ink" }, disabled: true },
   { key: "fabric", label: "Fabric", supportingText: "AI agent", avatar: { identity: "agent", agent: true } },
-];
-/** The same people as the phone's `items`. */
-const PEOPLE_ITEMS = [
-  { key: "priya", label: "Priya Raman", supportingText: "@priya", avatar: "", identity: "indigo" },
-  { key: "tomas", label: "Tomás Herrera", supportingText: "@tomas", avatar: "", identity: "green" },
-  { key: "aiyana", label: "Aiyana Whitehorse", supportingText: "@aiyana", avatar: "", identity: "ochre" },
-  { key: "kwame", label: "Kwame Mensah", supportingText: "Not in this project", avatar: "", identity: "ink", disabled: true },
-  { key: "fabric", label: "Fabric", supportingText: "AI agent", avatar: "", identity: "agent", agent: true },
 ];
 /** The catalogue's Select: the assignee field, with the people above. */
 const assignee = (over: Partial<Composition> = {}) => select({ rows: PEOPLE, value: "tomas", placeholder: "Select…", label: "Assignee", id: "select-assignee", ...over });
@@ -109,10 +106,18 @@ const CHANNELS: Row[] = [
   { key: "design", label: "#design-crit", supportingText: "38 members" },
 ];
 
-const PROJECT_ITEMS = [
+const PROJECTS: Row[] = [
   { key: "atlas", label: "Atlas onboarding", supportingText: "14 channels", icon: "folder-kanban" },
   { key: "billing", label: "Billing v2", supportingText: "6 channels", icon: "folder-kanban" },
   { key: "q4", label: "Q4 release train", supportingText: "9 channels", icon: "folder-kanban" },
+];
+/** The phone flow's project field, at a value and open or not. */
+const project = (value: string) => select({ rows: PROJECTS, value, label: "Project", id: "select-project-sheet" });
+
+const TICKETS: Row[] = [
+  { key: "AF-1182", label: "AF-1182 Auth token refresh loops on wake", supportingText: "In progress" },
+  { key: "AF-1204", label: "AF-1204 SSO callback drops the deep link", supportingText: "Backlog" },
+  { key: "AF-1219", label: "AF-1219 Rotate the OAuth signing keys", supportingText: "Done", disabled: true },
 ];
 
 const node = (description: string, extra: Record<string, unknown> = {}) => ({ type: "node" as const, description, ...extra });
@@ -134,39 +139,17 @@ const docs: ComponentDocs = {
       element: "Fragment",
       primitive: "radix-ui#Select.Root",
       required: true,
-      description: "Holds the value and the open state, and draws nothing of its own. On the web every prop of Radix's Select.Root passes through. The phone's is still 1.2's one-component Select: its rows are `items`, and it draws its trigger and sheet itself.",
+      description: "Holds the value and the open state. On the web it draws nothing of its own and every prop of Radix's Select.Root passes through; on the phone it is a view (rn-primitives#select.Root) that lays the label, the trigger and the sheet out.",
       props: {
         children: node("The parts: a SelectTrigger (holding a SelectValue) and a SelectContent (holding SelectItems), and, for a field, the Label that names the trigger.", {
           required: true,
-          platforms: web,
           sample: assignee(),
         }),
-        items: {
-          type: "array",
-          required: true,
-          platforms: phone,
-          description: "[{ key, label, supportingText?, icon?, color?, avatar?, identity?, agent?, disabled? }]. supportingText sits muted on a second line. One leading slot: icon (tinted by color, a token) or avatar (a photo URL; \"\" draws initials).",
-          sample: PEOPLE_ITEMS,
-        },
         value: {
           type: "string",
           default: "",
           sample: "tomas",
-          description: "The chosen row's value (the phone: its key). Left out on the web, the select holds its own (start it with defaultValue).",
-        },
-        label: {
-          type: "string",
-          default: "",
-          sample: "Assignee",
-          platforms: phone,
-          description: "Visible label above the trigger and the sheet's title, and its accessible name. On the web this is a Label beside the parts.",
-        },
-        placeholder: {
-          type: "string",
-          default: "",
-          sample: "Select…",
-          platforms: phone,
-          description: "Shown while nothing is chosen. On the web it is SelectValue's.",
+          description: "The chosen row's value. Left out, the select holds its own (on the web, start it with defaultValue).",
         },
         name: {
           type: "string",
@@ -189,41 +172,6 @@ const docs: ComponentDocs = {
           platforms: web,
           description: "A form refuses to submit while nothing is chosen.",
         },
-        activeKey: {
-          type: "string",
-          default: "",
-          platforms: phone,
-          description: "The key of the row under the cursor. Empty means the chosen row. On the web the row under the keyboard or the pointer is Radix's (data-highlighted).",
-        },
-        searchable: {
-          type: "boolean",
-          default: false,
-          platforms: phone,
-          description: "A filter box pinned at the top of the sheet. On the web and the desktop a list to type into is a Combobox, not a Select.",
-        },
-        query: {
-          type: "string",
-          default: "",
-          platforms: phone,
-          description: "What is in the filter box. items should already be the filtered list.",
-        },
-        searchPlaceholder: {
-          type: "string",
-          default: "Search",
-          platforms: phone,
-        },
-        invalid: {
-          type: "boolean",
-          default: false,
-          platforms: phone,
-          description: "The danger edge. On the web it is SelectTrigger's.",
-        },
-        title: {
-          type: "string",
-          default: "",
-          platforms: phone,
-          description: "Why a disabled select is disabled. On the web it is SelectTrigger's.",
-        },
         onValueChange: {
           type: "event",
           args: "value: string",
@@ -235,13 +183,6 @@ const docs: ComponentDocs = {
           changes: "open",
           description: "The list (the phone: the sheet) opened or closed: by the trigger, a choice, Escape, a press outside, focus leaving, the sheet's close button or Android's back button.",
         },
-        onQueryChange: {
-          type: "event",
-          args: "query: string",
-          changes: "query",
-          platforms: phone,
-          description: "The filter box's text changed. Filter `items` to match: the select shows what it is given.",
-        },
       },
     },
     trigger: {
@@ -249,21 +190,22 @@ const docs: ComponentDocs = {
       element: "button",
       primitive: "radix-ui#Select.Trigger",
       required: true,
-      platforms: web,
-      description: "The field: role=combobox, the chosen value and a caret. Every prop of a <button> passes through; aria-label and the id a Label points at land on this button, not on a wrapper.",
+      description: "The field: the chosen value and a caret. On the web a role=combobox <button> every prop of which passes through, aria-label and the id a Label points at landing on it, not on a wrapper; on the phone a button (rn-primitives#select.Trigger) the text field's 48pt box, named by aria-label or the FormField and valued by the chosen words.",
       props: {
         children: node("A SelectValue, after an <Icon> when the chosen row has one (14px, in the subtle ink unless it is given a colour). The trigger draws the caret itself.", { required: true }),
         variant: {
           type: "enum",
           options: ["field", "chip", "link"],
           default: "field",
+          platforms: web,
           description: "field is the bordered box every dialog uses. chip is the ticket table's 26px recessed Status control — squared, not a pill. link has no box at all: the value and a caret, sized to the value, for a record's detail rail.",
         },
         size: {
           type: "enum",
           options: ["sm", "md", "lg"],
           default: "md",
-          description: "sm 32px toolbar · md 36px · lg 44px dialog field. A chip or a link has its own height.",
+          platforms: web,
+          description: "sm 32px toolbar · md 36px · lg 44px dialog field. A chip or a link has its own height. The phone has one trigger, the text field's box.",
         },
         invalid: {
           type: "boolean",
@@ -272,6 +214,7 @@ const docs: ComponentDocs = {
         },
         id: {
           type: "string",
+          platforms: web,
           description: "The id a <Label htmlFor> points at. Inside a FormField it is the field's.",
         },
         "aria-label": {
@@ -280,7 +223,7 @@ const docs: ComponentDocs = {
         },
         title: {
           type: "string",
-          description: "Why a disabled select is disabled — the one case a native tooltip is the right control.",
+          description: "Why a disabled select is disabled — the one case a native tooltip is the right control (the phone: its accessibility hint).",
         },
         className: {
           type: "string",
@@ -292,7 +235,6 @@ const docs: ComponentDocs = {
       slot: "select-value",
       element: "span",
       primitive: "radix-ui#Select.Value",
-      platforms: web,
       description: "The chosen value inside the trigger, on one line and truncated, or the placeholder in the faint ink.",
       props: {
         placeholder: { type: "string", description: "Shown while nothing is chosen." },
@@ -304,32 +246,36 @@ const docs: ComponentDocs = {
       element: "div",
       primitive: "radix-ui#Select.Content",
       required: true,
-      platforms: web,
-      description: "The open list, in a portal (in place under AntFabricRoot portal={false}). It pops in from its top edge, is the trigger's width (a link trigger's is at least 200px), caps at 320px and scrolls, with arrows at its ends while there is more.",
+      description: "The open list. On the web, in a portal (in place under AntFabricRoot portal={false}): it pops in from its top edge, is the trigger's width (a link trigger's is at least 200px), caps at 320px and scrolls, with arrows at its ends while there is more. On the phone, a bottom sheet drawn under the trigger: a grabber, a close button, the title, then the rows up to 90% of the screen; modal to the screen reader, closed by a choice, the close button, the escape gesture or Android's back button.",
       props: {
         children: node("The rows: SelectItems, or SelectGroups with a SelectLabel each and SelectSeparators between.", { required: true }),
         position: {
           type: "enum",
+          platforms: web,
           options: ["popper", "item-aligned"],
           default: "popper",
           description: "popper opens the list beside the trigger; item-aligned lays the chosen row over the trigger, as macOS does.",
         },
         side: {
           type: "enum",
+          platforms: web,
           options: ["bottom", "top"],
           default: "bottom",
           description: "Where the list opens. It flips to the other side when it would not fit there.",
         },
         align: {
           type: "enum",
+          platforms: web,
           options: ["start", "center", "end"],
           default: "start",
         },
         sideOffset: {
           type: "number",
+          platforms: web,
           default: 6,
           description: "The gap between the trigger and the list, in px.",
         },
+        title: { type: "string", platforms: phone, description: "The sheet's title and accessibility label: the field's name. Inside a FormField it is the field's label." },
         className: { type: "string", description: "Classes over the list, merged over its own." },
       },
     },
@@ -337,7 +283,6 @@ const docs: ComponentDocs = {
       slot: "select-group",
       element: "div",
       primitive: "radix-ui#Select.Group",
-      platforms: web,
       description: "Rows under one heading (role=group, named by its SelectLabel).",
       props: { children: node("A SelectLabel, then the group's SelectItems.") },
     },
@@ -345,7 +290,6 @@ const docs: ComponentDocs = {
       slot: "select-label",
       element: "div",
       primitive: "radix-ui#Select.Label",
-      platforms: web,
       description: "A group's heading. Not a row: the keys skip it.",
       props: { children: node("The heading.") },
     },
@@ -354,28 +298,46 @@ const docs: ComponentDocs = {
       element: "div",
       primitive: "radix-ui#Select.Item",
       required: true,
-      platforms: web,
       description: "One row (role=option): its icon or avatar, its words on one line, truncated, and the brand dot when it is the chosen one. The row under the keyboard or the pointer carries the wash, never two at once.",
       props: {
         value: { type: "string", required: true, description: "What choosing the row sets the select's value to. Never empty." },
         children: node("In order: an <Icon> (16px, in the subtle ink unless given a colour) or an <Avatar>, the words, a SelectItemDescription.", { required: true }),
         disabled: { type: "boolean", default: false, description: "Faded; the keys and type-ahead skip it and a press does nothing." },
         textValue: { type: "string", description: "What type-ahead matches, when the words are not plain text." },
-        title: { type: "string", description: "The row's tooltip. Default: its words, so a truncated label can still be read." },
+        title: { type: "string", platforms: web, description: "The row's tooltip. Default: its words, so a truncated label can still be read." },
       },
     },
     itemDescription: {
       slot: "select-item-description",
       element: "span",
-      platforms: web,
       description: "Supporting text after a row's words, or after the chosen value in the trigger: muted, on the same line.",
       props: { children: node("A handle, a count, a status.") },
+    },
+    search: {
+      slot: "select-search",
+      element: "View",
+      platforms: phone,
+      description: "The phone's filter row at the top of the sheet, until Combobox has a phone part: a SearchField whose text the app filters the rows by. It takes focus when the sheet is opened by a tap (never when it is drawn open).",
+      props: {
+        value: { type: "string", description: "What is in the filter box. Filter the rows to match: the sheet shows what it is given." },
+        onValueChange: { type: "event", args: "value: string", changes: "value", description: "The filter box's text changed." },
+        placeholder: { type: "string", description: "What the empty box says. Default: the built-in \"Search\"." },
+      },
+    },
+    empty: {
+      slot: "select-empty",
+      element: "Text",
+      platforms: phone,
+      description: "The line in the sheet when there are no rows: \"Nothing matches “zzz”.\" after a filter, said once when the list empties, else \"Nothing to choose from.\"",
+      props: {
+        filter: { type: "string", description: "The filter that matched nothing. Empty: there is nothing to choose." },
+        children: node("Words of the app's own, over the built-in ones."),
+      },
     },
     separator: {
       slot: "select-separator",
       element: "div",
       primitive: "radix-ui#Select.Separator",
-      platforms: web,
       description: "The hairline between two groups.",
       props: {},
     },
@@ -440,7 +402,7 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "ready",
-      base: "Still 1.2's one-component Select: a Pressable trigger (the text field's 48pt box) and a sheet drawn under it that slides up through <Enter motion=\"slide-up\">: grabber, title, an optional SearchField, then Pressable radio rows in a ScrollView capped at 90% of the screen; `value`, `open` and `query` through useControllable. The sheet is not a Modal: the screen places the Select where its sheet should appear, and the backdrop is the screen's. Opening focuses the search field (searchable) or puts the screen reader on the title; closing puts it back on the trigger",
+      base: "The same parts on the vendored rn-primitives Select (packages/react-native/src/primitives/select.tsx), drawn with Uniwind from the shared spec (the trigger) and `selectSheet` (the sheet, both in packages/core/src/variants/inputs/select.ts): a button trigger (the text field's 48pt box) and a sheet drawn under it that slides up: grabber, close button, title, an optional SelectSearch, then radio rows in a ScrollView capped at 90% of the screen. The sheet is not a Modal: the screen places the Select where its sheet should appear, and the backdrop is the screen's. A filter takes focus when the sheet is opened by a tap; closing puts the screen reader back on the trigger",
       import: "import { Select } from \"@antfabric/ui-react-native\"",
       notes: [
         "No dropdown on the phone: a 48pt trigger (the text field's box) opens a bottom sheet. A popover anchored to a field is too small to tap reliably and lands under the keyboard.",
@@ -448,7 +410,8 @@ const docs: ComponentDocs = {
         "Choosing a row closes the sheet at once and returns VoiceOver / TalkBack focus to the trigger. There is no Done button — a single choice is its own confirmation.",
         "searchable opens the sheet at full height with the search field focused and the keyboard up; otherwise the sheet is as tall as its rows, up to 90% of the screen, and scrolls.",
         "For two to five options that should stay visible, use RadioGroup on the screen instead of a sheet.",
-        "The phone's parts (SelectTrigger, SelectContent…) come with its 2.0 conversion; until then it takes items.",
+        "A list to filter adds SelectSearch at the top of SelectContent (and SelectEmpty when nothing matches): the phone's sheet is already where one types, so its filter row is a phone part until Combobox has one. The app filters the rows.",
+        "The trigger shows the chosen row's words on one line: a SelectItemDescription inside SelectValue is not drawn on the phone.",
         "Tapping the trigger toggles `open` and the sheet slides up from the bottom edge; tapping a row sets `value` and closes it.",
       ],
       gestures: [
@@ -497,18 +460,8 @@ const docs: ComponentDocs = {
       name: "Searchable",
       description: "The phone's sheet filters its rows. On the web and the desktop, a list to type into is a Combobox.",
       props: {
-        label: "Parent ticket",
-        placeholder: "No parent",
         value: "",
-        searchable: true,
-        query: "auth",
-        searchPlaceholder: "Search tickets",
-        activeKey: "AF-1182",
-        items: [
-          { key: "AF-1182", label: "AF-1182 Auth token refresh loops on wake", supportingText: "In progress" },
-          { key: "AF-1204", label: "AF-1204 SSO callback drops the deep link", supportingText: "Backlog" },
-          { key: "AF-1219", label: "AF-1219 Rotate the OAuth signing keys", supportingText: "Done", disabled: true },
-        ],
+        children: select({ rows: TICKETS, placeholder: "No parent", label: "Parent ticket", id: "select-parent", search: { value: "auth", placeholder: "Search tickets" } }),
       },
       platforms: ["mobile"],
       width: 340,
@@ -528,11 +481,8 @@ const docs: ComponentDocs = {
     {
       name: "Invalid",
       props: {
-        label: "Channel",
-        placeholder: "Pick a channel",
         value: "",
         open: false,
-        invalid: true,
         children: assignee({ label: "Channel", id: "select-channel", value: "", placeholder: "Pick a channel", trigger: { invalid: true } }),
       },
       width: 300,
@@ -540,12 +490,9 @@ const docs: ComponentDocs = {
     {
       name: "Disabled, with reason",
       props: {
-        label: "Project",
         open: false,
         disabled: true,
-        title: "A channel filed under a project stays in it. Move it from the project.",
         value: "atlas",
-        items: [{ key: "atlas", label: "Atlas onboarding", icon: "folder-kanban" }],
         children: select({
           rows: [{ key: "atlas", label: "Atlas onboarding", icon: "folder-kanban" }],
           value: "atlas",
@@ -559,9 +506,8 @@ const docs: ComponentDocs = {
     {
       name: "Phone sheet",
       props: {
-        label: "Move to project",
         value: "billing",
-        items: [...PROJECT_ITEMS, { key: "none", label: "No project", icon: "folder" }],
+        children: select({ rows: [...PROJECTS, { key: "none", label: "No project", icon: "folder" }], value: "billing", label: "Move to project", id: "select-move" }),
       },
       platforms: ["mobile"],
       width: 375,
@@ -602,9 +548,7 @@ const docs: ComponentDocs = {
       example: {
         name: "Narrow",
         props: {
-          label: "Channel",
           value: "infra",
-          items: CHANNELS.map(({ key, label, supportingText }) => ({ key, label, supportingText })),
           children: select({ rows: CHANNELS, value: "infra", label: "Channel", id: "select-narrow" }),
         },
         width: 220,
@@ -617,12 +561,8 @@ const docs: ComponentDocs = {
       example: {
         name: "No match",
         props: {
-          label: "Assignee",
           value: "",
-          searchable: true,
-          query: "zzz",
-          searchPlaceholder: "Search people",
-          items: [],
+          children: select({ rows: [], placeholder: "Select…", label: "Assignee", id: "select-no-match", search: { value: "zzz", placeholder: "Search people" } }),
         },
         platforms: ["mobile"],
         width: 300,
@@ -789,153 +729,11 @@ const docs: ComponentDocs = {
         },
       ],
       replay: [
-        {
-          step: 0,
-          hold: 1300,
-          props: {
-            label: "Project",
-            open: false,
-            value: "atlas",
-            items: [
-              {
-                key: "atlas",
-                label: "Atlas onboarding",
-                supportingText: "14 channels",
-                icon: "folder-kanban",
-              },
-              {
-                key: "billing",
-                label: "Billing v2",
-                supportingText: "6 channels",
-                icon: "folder-kanban",
-              },
-              {
-                key: "q4",
-                label: "Q4 release train",
-                supportingText: "9 channels",
-                icon: "folder-kanban",
-              },
-            ],
-          },
-        },
-        {
-          step: 1,
-          press: 0,
-          hold: 900,
-          props: {
-            label: "Project",
-            open: false,
-            value: "atlas",
-            items: [
-              {
-                key: "atlas",
-                label: "Atlas onboarding",
-                supportingText: "14 channels",
-                icon: "folder-kanban",
-              },
-              {
-                key: "billing",
-                label: "Billing v2",
-                supportingText: "6 channels",
-                icon: "folder-kanban",
-              },
-              {
-                key: "q4",
-                label: "Q4 release train",
-                supportingText: "9 channels",
-                icon: "folder-kanban",
-              },
-            ],
-          },
-        },
-        {
-          step: 2,
-          hold: 1500,
-          props: {
-            label: "Project",
-            open: true,
-            value: "atlas",
-            items: [
-              {
-                key: "atlas",
-                label: "Atlas onboarding",
-                supportingText: "14 channels",
-                icon: "folder-kanban",
-              },
-              {
-                key: "billing",
-                label: "Billing v2",
-                supportingText: "6 channels",
-                icon: "folder-kanban",
-              },
-              {
-                key: "q4",
-                label: "Q4 release train",
-                supportingText: "9 channels",
-                icon: "folder-kanban",
-              },
-            ],
-          },
-        },
-        {
-          step: 3,
-          press: 2,
-          hold: 1000,
-          props: {
-            label: "Project",
-            open: true,
-            value: "atlas",
-            items: [
-              {
-                key: "atlas",
-                label: "Atlas onboarding",
-                supportingText: "14 channels",
-                icon: "folder-kanban",
-              },
-              {
-                key: "billing",
-                label: "Billing v2",
-                supportingText: "6 channels",
-                icon: "folder-kanban",
-              },
-              {
-                key: "q4",
-                label: "Q4 release train",
-                supportingText: "9 channels",
-                icon: "folder-kanban",
-              },
-            ],
-          },
-        },
-        {
-          step: 6,
-          hold: 1800,
-          props: {
-            label: "Project",
-            open: false,
-            value: "billing",
-            items: [
-              {
-                key: "atlas",
-                label: "Atlas onboarding",
-                supportingText: "14 channels",
-                icon: "folder-kanban",
-              },
-              {
-                key: "billing",
-                label: "Billing v2",
-                supportingText: "6 channels",
-                icon: "folder-kanban",
-              },
-              {
-                key: "q4",
-                label: "Q4 release train",
-                supportingText: "9 channels",
-                icon: "folder-kanban",
-              },
-            ],
-          },
-        },
+        { step: 0, hold: 1300, props: { open: false, value: "atlas", children: project("atlas") } },
+        { step: 1, press: "Project", hold: 900, props: { open: false, value: "atlas", children: project("atlas") } },
+        { step: 2, hold: 1500, props: { open: true, value: "atlas", children: project("atlas") } },
+        { step: 3, press: "Billing v2", hold: 1000, props: { open: true, value: "atlas", children: project("atlas") } },
+        { step: 6, hold: 1800, props: { open: false, value: "billing", children: project("billing") } },
       ],
     },
   ],

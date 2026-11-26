@@ -56,14 +56,28 @@ const formExamples: Example[] = [
     props: form({
       label: "Owner",
       description: "Only owners can change billing.",
-      control: scene("select", {
-        placeholder: "Choose an owner",
-        items: [
-          { key: "priya", label: "Priya Raman", supportingText: "@priya" },
-          { key: "tomas", label: "Tomás Herrera", supportingText: "@tomas" },
+      control: {
+        el: "component",
+        use: "select",
+        props: { value: "priya" },
+        children: [
+          {
+            el: "component",
+            use: "select.trigger",
+            props: { children: [{ el: "component", use: "select.value", props: { placeholder: "Choose an owner", children: ["Priya Raman", { el: "component", use: "select.itemDescription", props: { children: "@priya" } }] } }] },
+          },
+          {
+            el: "component",
+            use: "select.content",
+            props: {
+              children: [
+                { el: "component", use: "select.item", props: { value: "priya", children: ["Priya Raman", { el: "component", use: "select.itemDescription", props: { children: "@priya" } }] } },
+                { el: "component", use: "select.item", props: { value: "tomas", children: ["Tomás Herrera", { el: "component", use: "select.itemDescription", props: { children: "@tomas" } }] } },
+              ],
+            },
+          },
         ],
-        value: "priya",
-      }),
+      },
     }),
     width: 360,
   },

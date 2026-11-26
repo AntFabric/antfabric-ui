@@ -2160,7 +2160,6 @@ const PASS_THROUGH_TARGET: Record<string, { select?: string; kit?: "react" | "re
     [
       ["text-area", "textarea"],
       ["search-field", 'input, [data-af-part="launcher"]'],
-      ["select", '[role="combobox"], [role="button"]'],
       ["chip", 'button, [role="button"], [role="togglebutton"]'],
       ["checkbox", '[role="checkbox"]'],
       ["switch", '[role="switch"]'],

@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Text, View, type ViewStyle } from "react-native";
 import { recipes, useControllable, useStrings, type KitStrings } from "@antfabric/ui-core";
 import { clampPage, pageCountOf, pageRange, pageSlots } from "@antfabric/ui-core/chart";
@@ -8,7 +8,8 @@ import { useRecipe, type PartStyles } from "../../lib/recipe";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
 import { Button } from "../actions/button";
 import { IconButton } from "../actions/icon-button";
-import { Select } from "../inputs/select";
+import { Label } from "../inputs/label";
+import { Select, SelectContent, SelectEmpty, SelectItem, SelectSearch, SelectTrigger, SelectValue } from "../inputs/select";
 
 export interface PaginationProps extends RootProps<View> {
   /** The page on show, counted from 1. */
@@ -36,8 +37,31 @@ export interface PaginationProps extends RootProps<View> {
   style?: ViewStyle;
 }
 
-/** More pages than this and the jump Select is searchable. */
+/** More pages than this and the jump Select's sheet has a filter. */
 const SEARCHABLE_AFTER = 12;
+
+/** A labelled Select of numbers (the page size, the page to go to); with `searchable`, its sheet filters them as typed. */
+function NumberSelect({ label, value, values, searchable = false, onValueChange }: { label: string; value: string; values: string[]; searchable?: boolean; onValueChange: (value: string) => void }) {
+  const [query, setQuery] = useState("");
+  const shown = query ? values.filter((v) => v.includes(query.trim())) : values;
+  return (
+    <Select value={value} onValueChange={onValueChange} onOpenChange={() => setQuery("")}>
+      <Label>{label}</Label>
+      <SelectTrigger aria-label={label}>
+        <SelectValue>{value}</SelectValue>
+      </SelectTrigger>
+      <SelectContent title={label}>
+        {searchable ? <SelectSearch value={query} onValueChange={setQuery} /> : null}
+        {shown.length ? null : <SelectEmpty filter={query} />}
+        {shown.map((v) => (
+          <SelectItem key={v} value={v}>
+            {v}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
 
 /** Layout no token decides; the type and the gaps are the recipe's. */
 const useStyles = createStyles((t) => ({
@@ -69,7 +93,7 @@ export function Pagination({ page, total, pageCount, pageSize, pageSizes, jump =
   useAnnounce(summary);
   const sizes = pageSizes && pageSizes.length > 0 ? (pageSizes.includes(size) ? pageSizes : [size, ...pageSizes].sort((a, b) => a - b)) : null;
   // One item a page, built again only when the count changes.
-  const pages = useMemo(() => (jump ? Array.from({ length: count }, (_, i) => ({ key: String(i + 1), label: String(i + 1) })) : []), [jump, count]);
+  const pages = useMemo(() => (jump ? Array.from({ length: count }, (_, i) => String(i + 1)) : []), [jump, count]);
   // With the choices above it, the pager sits in a wrapper, which is then the root the pass-through names.
   const alone = !sizes && !(jump && count > 1);
   const pager = (
@@ -99,10 +123,10 @@ export function Pagination({ page, total, pageCount, pageSize, pageSizes, jump =
       <View style={s.choices}>
         {sizes ? (
           <View style={s.choice}>
-            <Select
+            <NumberSelect
               label={str("rowsPerPage")}
               value={String(size)}
-              items={sizes.map((n) => ({ key: String(n), label: String(n) }))}
+              values={sizes.map(String)}
               onValueChange={(key) => {
                 setSize(Number(key));
                 if (at !== 1) setCurrent(1);
@@ -112,13 +136,7 @@ export function Pagination({ page, total, pageCount, pageSize, pageSizes, jump =
         ) : null}
         {jump && count > 1 ? (
           <View style={s.choice}>
-            <Select
-              label={str("goToPage")}
-              value={String(at)}
-              searchable={count > SEARCHABLE_AFTER}
-              items={pages}
-              onValueChange={(key) => go(Number(key))}
-            />
+            <NumberSelect label={str("goToPage")} value={String(at)} values={pages} searchable={count > SEARCHABLE_AFTER} onValueChange={(key) => go(Number(key))} />
           </View>
         ) : null}
       </View>

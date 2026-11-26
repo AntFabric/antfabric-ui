@@ -10,11 +10,11 @@ import { fieldSpec } from "./inputs/field";
 import { inputSpec } from "./inputs/input";
 import { inputGroupSpec } from "./inputs/input-group";
 import { labelSpec } from "./inputs/label";
-import { selectSpec } from "./inputs/select";
+import { selectSheet, selectSpec } from "./inputs/select";
 import { alertDialogSpec } from "./overlays/alert-dialog";
 import { dialogSpec } from "./overlays/dialog";
 
-export { alertDialogSpec, buttonSpec, dialogSpec, fieldSpec, inputGroupSpec, inputSpec, labelSpec, selectSpec, separatorSpec };
+export { alertDialogSpec, buttonSpec, dialogSpec, fieldSpec, inputGroupSpec, inputSpec, labelSpec, selectSheet, selectSpec, separatorSpec };
 
 export const variantSpecs = {
   button: buttonSpec,

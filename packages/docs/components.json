@@ -26713,79 +26713,19 @@
           "slot": "select",
           "element": "Fragment",
           "primitive": "radix-ui#Select.Root",
-          "description": "Holds the value and the open state, and draws nothing of its own. On the web every prop of Radix's Select.Root passes through. The phone's is still 1.2's one-component Select: its rows are `items`, and it draws its trigger and sheet itself.",
+          "description": "Holds the value and the open state. On the web it draws nothing of its own and every prop of Radix's Select.Root passes through; on the phone it is a view (rn-primitives#select.Root) that lays the label, the trigger and the sheet out.",
           "required": true,
           "props": {
             "children": {
               "type": "node",
               "description": "The parts: a SelectTrigger (holding a SelectValue) and a SelectContent (holding SelectItems), and, for a field, the Label that names the trigger.",
-              "required": true,
-              "platforms": ["web", "desktop"]
-            },
-            "items": {
-              "type": "array",
-              "description": "[{ key, label, supportingText?, icon?, color?, avatar?, identity?, agent?, disabled? }]. supportingText sits muted on a second line. One leading slot: icon (tinted by color, a token) or avatar (a photo URL; \"\" draws initials).",
-              "sample": [
-                {
-                  "key": "priya",
-                  "label": "Priya Raman",
-                  "supportingText": "@priya",
-                  "avatar": "",
-                  "identity": "indigo"
-                },
-                {
-                  "key": "tomas",
-                  "label": "Tomás Herrera",
-                  "supportingText": "@tomas",
-                  "avatar": "",
-                  "identity": "green"
-                },
-                {
-                  "key": "aiyana",
-                  "label": "Aiyana Whitehorse",
-                  "supportingText": "@aiyana",
-                  "avatar": "",
-                  "identity": "ochre"
-                },
-                {
-                  "key": "kwame",
-                  "label": "Kwame Mensah",
-                  "supportingText": "Not in this project",
-                  "avatar": "",
-                  "identity": "ink",
-                  "disabled": true
-                },
-                {
-                  "key": "fabric",
-                  "label": "Fabric",
-                  "supportingText": "AI agent",
-                  "avatar": "",
-                  "identity": "agent",
-                  "agent": true
-                }
-              ],
-              "required": true,
-              "platforms": ["mobile"]
+              "required": true
             },
             "value": {
               "type": "string",
-              "description": "The chosen row's value (the phone: its key). Left out on the web, the select holds its own (start it with defaultValue).",
+              "description": "The chosen row's value. Left out, the select holds its own (on the web, start it with defaultValue).",
               "default": "",
               "sample": "tomas"
-            },
-            "label": {
-              "type": "string",
-              "description": "Visible label above the trigger and the sheet's title, and its accessible name. On the web this is a Label beside the parts.",
-              "default": "",
-              "sample": "Assignee",
-              "platforms": ["mobile"]
-            },
-            "placeholder": {
-              "type": "string",
-              "description": "Shown while nothing is chosen. On the web it is SelectValue's.",
-              "default": "",
-              "sample": "Select…",
-              "platforms": ["mobile"]
             },
             "name": {
               "type": "string",
@@ -26805,50 +26745,12 @@
               "default": false,
               "platforms": ["web", "desktop"]
             },
-            "activeKey": {
-              "type": "string",
-              "description": "The key of the row under the cursor. Empty means the chosen row. On the web the row under the keyboard or the pointer is Radix's (data-highlighted).",
-              "default": "",
-              "platforms": ["mobile"]
-            },
-            "searchable": {
-              "type": "boolean",
-              "description": "A filter box pinned at the top of the sheet. On the web and the desktop a list to type into is a Combobox, not a Select.",
-              "default": false,
-              "platforms": ["mobile"]
-            },
-            "query": {
-              "type": "string",
-              "description": "What is in the filter box. items should already be the filtered list.",
-              "default": "",
-              "platforms": ["mobile"]
-            },
-            "searchPlaceholder": { "type": "string", "default": "Search", "platforms": ["mobile"] },
-            "invalid": {
-              "type": "boolean",
-              "description": "The danger edge. On the web it is SelectTrigger's.",
-              "default": false,
-              "platforms": ["mobile"]
-            },
-            "title": {
-              "type": "string",
-              "description": "Why a disabled select is disabled. On the web it is SelectTrigger's.",
-              "default": "",
-              "platforms": ["mobile"]
-            },
             "onValueChange": { "type": "event", "args": "value: string", "changes": "value" },
             "onOpenChange": {
               "type": "event",
               "description": "The list (the phone: the sheet) opened or closed: by the trigger, a choice, Escape, a press outside, focus leaving, the sheet's close button or Android's back button.",
               "args": "open: boolean",
               "changes": "open"
-            },
-            "onQueryChange": {
-              "type": "event",
-              "description": "The filter box's text changed. Filter `items` to match: the select shows what it is given.",
-              "platforms": ["mobile"],
-              "args": "query: string",
-              "changes": "query"
             }
           }
         },
@@ -26856,9 +26758,8 @@
           "slot": "select-trigger",
           "element": "button",
           "primitive": "radix-ui#Select.Trigger",
-          "description": "The field: role=combobox, the chosen value and a caret. Every prop of a <button> passes through; aria-label and the id a Label points at land on this button, not on a wrapper.",
+          "description": "The field: the chosen value and a caret. On the web a role=combobox <button> every prop of which passes through, aria-label and the id a Label points at landing on it, not on a wrapper; on the phone a button (rn-primitives#select.Trigger) the text field's 48pt box, named by aria-label or the FormField and valued by the chosen words.",
           "required": true,
-          "platforms": ["web", "desktop"],
           "props": {
             "children": {
               "type": "node",
@@ -26869,13 +26770,15 @@
               "type": "enum",
               "description": "field is the bordered box every dialog uses. chip is the ticket table's 26px recessed Status control — squared, not a pill. link has no box at all: the value and a caret, sized to the value, for a record's detail rail.",
               "default": "field",
-              "options": ["field", "chip", "link"]
+              "options": ["field", "chip", "link"],
+              "platforms": ["web", "desktop"]
             },
             "size": {
               "type": "enum",
-              "description": "sm 32px toolbar · md 36px · lg 44px dialog field. A chip or a link has its own height.",
+              "description": "sm 32px toolbar · md 36px · lg 44px dialog field. A chip or a link has its own height. The phone has one trigger, the text field's box.",
               "default": "md",
-              "options": ["sm", "md", "lg"]
+              "options": ["sm", "md", "lg"],
+              "platforms": ["web", "desktop"]
             },
             "invalid": {
               "type": "boolean",
@@ -26884,7 +26787,8 @@
             },
             "id": {
               "type": "string",
-              "description": "The id a <Label htmlFor> points at. Inside a FormField it is the field's."
+              "description": "The id a <Label htmlFor> points at. Inside a FormField it is the field's.",
+              "platforms": ["web", "desktop"]
             },
             "aria-label": {
               "type": "string",
@@ -26892,7 +26796,7 @@
             },
             "title": {
               "type": "string",
-              "description": "Why a disabled select is disabled — the one case a native tooltip is the right control."
+              "description": "Why a disabled select is disabled — the one case a native tooltip is the right control (the phone: its accessibility hint)."
             },
             "className": { "type": "string", "description": "Classes over the trigger, merged over its own." }
           }
@@ -26902,7 +26806,6 @@
           "element": "span",
           "primitive": "radix-ui#Select.Value",
           "description": "The chosen value inside the trigger, on one line and truncated, or the placeholder in the faint ink.",
-          "platforms": ["web", "desktop"],
           "props": {
             "placeholder": { "type": "string", "description": "Shown while nothing is chosen." },
             "children": {
@@ -26915,9 +26818,8 @@
           "slot": "select-content",
           "element": "div",
           "primitive": "radix-ui#Select.Content",
-          "description": "The open list, in a portal (in place under AntFabricRoot portal={false}). It pops in from its top edge, is the trigger's width (a link trigger's is at least 200px), caps at 320px and scrolls, with arrows at its ends while there is more.",
+          "description": "The open list. On the web, in a portal (in place under AntFabricRoot portal={false}): it pops in from its top edge, is the trigger's width (a link trigger's is at least 200px), caps at 320px and scrolls, with arrows at its ends while there is more. On the phone, a bottom sheet drawn under the trigger: a grabber, a close button, the title, then the rows up to 90% of the screen; modal to the screen reader, closed by a choice, the close button, the escape gesture or Android's back button.",
           "required": true,
-          "platforms": ["web", "desktop"],
           "props": {
             "children": {
               "type": "node",
@@ -26928,19 +26830,32 @@
               "type": "enum",
               "description": "popper opens the list beside the trigger; item-aligned lays the chosen row over the trigger, as macOS does.",
               "default": "popper",
-              "options": ["popper", "item-aligned"]
+              "options": ["popper", "item-aligned"],
+              "platforms": ["web", "desktop"]
             },
             "side": {
               "type": "enum",
               "description": "Where the list opens. It flips to the other side when it would not fit there.",
               "default": "bottom",
-              "options": ["bottom", "top"]
+              "options": ["bottom", "top"],
+              "platforms": ["web", "desktop"]
             },
-            "align": { "type": "enum", "default": "start", "options": ["start", "center", "end"] },
+            "align": {
+              "type": "enum",
+              "default": "start",
+              "options": ["start", "center", "end"],
+              "platforms": ["web", "desktop"]
+            },
             "sideOffset": {
               "type": "number",
               "description": "The gap between the trigger and the list, in px.",
-              "default": 6
+              "default": 6,
+              "platforms": ["web", "desktop"]
+            },
+            "title": {
+              "type": "string",
+              "description": "The sheet's title and accessibility label: the field's name. Inside a FormField it is the field's label.",
+              "platforms": ["mobile"]
             },
             "className": { "type": "string", "description": "Classes over the list, merged over its own." }
           }
@@ -26950,7 +26865,6 @@
           "element": "div",
           "primitive": "radix-ui#Select.Group",
           "description": "Rows under one heading (role=group, named by its SelectLabel).",
-          "platforms": ["web", "desktop"],
           "props": { "children": { "type": "node", "description": "A SelectLabel, then the group's SelectItems." } }
         },
         "label": {
@@ -26958,7 +26872,6 @@
           "element": "div",
           "primitive": "radix-ui#Select.Label",
           "description": "A group's heading. Not a row: the keys skip it.",
-          "platforms": ["web", "desktop"],
           "props": { "children": { "type": "node", "description": "The heading." } }
         },
         "item": {
@@ -26967,7 +26880,6 @@
           "primitive": "radix-ui#Select.Item",
           "description": "One row (role=option): its icon or avatar, its words on one line, truncated, and the brand dot when it is the chosen one. The row under the keyboard or the pointer carries the wash, never two at once.",
           "required": true,
-          "platforms": ["web", "desktop"],
           "props": {
             "value": {
               "type": "string",
@@ -26987,7 +26899,8 @@
             "textValue": { "type": "string", "description": "What type-ahead matches, when the words are not plain text." },
             "title": {
               "type": "string",
-              "description": "The row's tooltip. Default: its words, so a truncated label can still be read."
+              "description": "The row's tooltip. Default: its words, so a truncated label can still be read.",
+              "platforms": ["web", "desktop"]
             }
           }
         },
@@ -26995,15 +26908,45 @@
           "slot": "select-item-description",
           "element": "span",
           "description": "Supporting text after a row's words, or after the chosen value in the trigger: muted, on the same line.",
-          "platforms": ["web", "desktop"],
           "props": { "children": { "type": "node", "description": "A handle, a count, a status." } }
+        },
+        "search": {
+          "slot": "select-search",
+          "element": "View",
+          "description": "The phone's filter row at the top of the sheet, until Combobox has a phone part: a SearchField whose text the app filters the rows by. It takes focus when the sheet is opened by a tap (never when it is drawn open).",
+          "platforms": ["mobile"],
+          "props": {
+            "value": {
+              "type": "string",
+              "description": "What is in the filter box. Filter the rows to match: the sheet shows what it is given."
+            },
+            "onValueChange": {
+              "type": "event",
+              "description": "The filter box's text changed.",
+              "args": "value: string",
+              "changes": "value"
+            },
+            "placeholder": { "type": "string", "description": "What the empty box says. Default: the built-in \"Search\"." }
+          }
+        },
+        "empty": {
+          "slot": "select-empty",
+          "element": "Text",
+          "description": "The line in the sheet when there are no rows: \"Nothing matches “zzz”.\" after a filter, said once when the list empties, else \"Nothing to choose from.\"",
+          "platforms": ["mobile"],
+          "props": {
+            "filter": {
+              "type": "string",
+              "description": "The filter that matched nothing. Empty: there is nothing to choose."
+            },
+            "children": { "type": "node", "description": "Words of the app's own, over the built-in ones." }
+          }
         },
         "separator": {
           "slot": "select-separator",
           "element": "div",
           "primitive": "radix-ui#Select.Separator",
           "description": "The hairline between two groups.",
-          "platforms": ["web", "desktop"],
           "props": {}
         },
         "scrollUpButton": {
@@ -27372,33 +27315,8 @@
         {
           "name": "Searchable",
           "description": "The phone's sheet filters its rows. On the web and the desktop, a list to type into is a Combobox.",
-          "props": {
-            "label": "Parent ticket",
-            "placeholder": "No parent",
-            "value": "",
-            "searchable": true,
-            "query": "auth",
-            "searchPlaceholder": "Search tickets",
-            "activeKey": "AF-1182",
-            "items": [
-              {
-                "key": "AF-1182",
-                "label": "AF-1182 Auth token refresh loops on wake",
-                "supportingText": "In progress"
-              },
-              {
-                "key": "AF-1204",
-                "label": "AF-1204 SSO callback drops the deep link",
-                "supportingText": "Backlog"
-              },
-              {
-                "key": "AF-1219",
-                "label": "AF-1219 Rotate the OAuth signing keys",
-                "supportingText": "Done",
-                "disabled": true
-              }
-            ]
-          },
+          "props": { "value": "" },
+          "slots": ["children"],
           "platforms": ["mobile"]
         },
         {
@@ -27409,50 +27327,16 @@
           "platforms": ["web", "desktop"]
         },
         { "name": "Closed", "props": { "open": false } },
-        {
-          "name": "Invalid",
-          "props": { "label": "Channel", "placeholder": "Pick a channel", "value": "", "open": false, "invalid": true },
-          "slots": ["children"]
-        },
+        { "name": "Invalid", "props": { "value": "", "open": false }, "slots": ["children"] },
         {
           "name": "Disabled, with reason",
-          "props": {
-            "label": "Project",
-            "open": false,
-            "disabled": true,
-            "title": "A channel filed under a project stays in it. Move it from the project.",
-            "value": "atlas",
-            "items": [{ "key": "atlas", "label": "Atlas onboarding", "icon": "folder-kanban" }]
-          },
+          "props": { "open": false, "disabled": true, "value": "atlas" },
           "slots": ["children"]
         },
         {
           "name": "Phone sheet",
-          "props": {
-            "label": "Move to project",
-            "value": "billing",
-            "items": [
-              {
-                "key": "atlas",
-                "label": "Atlas onboarding",
-                "supportingText": "14 channels",
-                "icon": "folder-kanban"
-              },
-              {
-                "key": "billing",
-                "label": "Billing v2",
-                "supportingText": "6 channels",
-                "icon": "folder-kanban"
-              },
-              {
-                "key": "q4",
-                "label": "Q4 release train",
-                "supportingText": "9 channels",
-                "icon": "folder-kanban"
-              },
-              { "key": "none", "label": "No project", "icon": "folder" }
-            ]
-          },
+          "props": { "value": "billing" },
+          "slots": ["children"],
           "platforms": ["mobile"]
         }
       ],
@@ -27545,7 +27429,7 @@
         },
         "mobile": {
           "status": "ready",
-          "base": "Still 1.2's one-component Select: a Pressable trigger (the text field's 48pt box) and a sheet drawn under it that slides up through <Enter motion=\"slide-up\">: grabber, title, an optional SearchField, then Pressable radio rows in a ScrollView capped at 90% of the screen; `value`, `open` and `query` through useControllable. The sheet is not a Modal: the screen places the Select where its sheet should appear, and the backdrop is the screen's. Opening focuses the search field (searchable) or puts the screen reader on the title; closing puts it back on the trigger",
+          "base": "The same parts on the vendored rn-primitives Select (packages/react-native/src/primitives/select.tsx), drawn with Uniwind from the shared spec (the trigger) and `selectSheet` (the sheet, both in packages/core/src/variants/inputs/select.ts): a button trigger (the text field's 48pt box) and a sheet drawn under it that slides up: grabber, close button, title, an optional SelectSearch, then radio rows in a ScrollView capped at 90% of the screen. The sheet is not a Modal: the screen places the Select where its sheet should appear, and the backdrop is the screen's. A filter takes focus when the sheet is opened by a tap; closing puts the screen reader back on the trigger",
           "import": "import { Select } from \"@antfabric/ui-react-native\"",
           "notes": [
             "No dropdown on the phone: a 48pt trigger (the text field's box) opens a bottom sheet. A popover anchored to a field is too small to tap reliably and lands under the keyboard.",
@@ -27553,7 +27437,8 @@
             "Choosing a row closes the sheet at once and returns VoiceOver / TalkBack focus to the trigger. There is no Done button — a single choice is its own confirmation.",
             "searchable opens the sheet at full height with the search field focused and the keyboard up; otherwise the sheet is as tall as its rows, up to 90% of the screen, and scrolls.",
             "For two to five options that should stay visible, use RadioGroup on the screen instead of a sheet.",
-            "The phone's parts (SelectTrigger, SelectContent…) come with its 2.0 conversion; until then it takes items.",
+            "A list to filter adds SelectSearch at the top of SelectContent (and SelectEmpty when nothing matches): the phone's sheet is already where one types, so its filter row is a phone part until Combobox has one. The app filters the rows.",
+            "The trigger shows the chosen row's words on one line: a SelectItemDescription inside SelectValue is not drawn on the phone.",
             "Tapping the trigger toggles `open` and the sheet slides up from the bottom edge; tapping a row sets `value` and closes it."
           ],
           "gestures": [
