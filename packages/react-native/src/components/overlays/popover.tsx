@@ -1,157 +1,174 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Dimensions, Modal, Pressable, View, type LayoutRectangle, type ViewStyle } from "react-native";
-import { recipes, useControllable, useStrings, type KitStrings } from "@antfabric/ui-core";
-import { createStyles, useTheme } from "../../theme";
-import { Enter } from "../../lib/motion";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
-import { partId, rootProps, type RootProps } from "../../lib/root-props";
-import { Button } from "../actions/button";
+import { createContext, Fragment, useContext, useEffect, useRef, type ReactNode } from "react";
+import { StyleSheet, View, type ViewStyle } from "react-native";
+import { popoverSheet, useStrings, type KitStrings } from "@antfabric/ui-core";
+import { withUniwind } from "uniwind";
+import { PortalHostContext, useTheme } from "../../theme";
+import { Close, Content, Overlay, Portal, Root, Trigger, useRootContext } from "../../primitives/popover";
+import { Slot } from "../../primitives/slot";
+import { Enter as Entering } from "../../lib/motion";
+import { slotProps } from "../../lib/part-classes";
+import { partId, rootProps } from "../../lib/root-props";
+import { cn, nativeClasses } from "../../lib/utils";
 
 export type PopoverSide = "top" | "bottom" | "left" | "right";
 export type PopoverAlign = "start" | "center" | "end";
 
-export interface PopoverProps extends RootProps {
-  /** What the panel holds: a list, a form, a Menu (with `bare`), a card of anything. */
-  content?: ReactNode;
-  /** The panel is showing. A press on the trigger toggles it; the backdrop and Android's back close it. */
+/** The entrance, with Uniwind reading its `className` (the panel is an Animated view). */
+const Enter = withUniwind(Entering);
+
+/** The root's `strings`, for the content's backdrop name. */
+const StringsContext = createContext<Partial<KitStrings["popover"]> | undefined>(undefined);
+
+export interface PopoverProps {
+  /** Open, when the app holds it (with `onOpenChange`). Left out, the popover holds its own, starting from `defaultOpen`. */
   open?: boolean;
+  /** Where an uncontrolled popover starts. */
+  defaultOpen?: boolean;
+  /** Reports every open and close: the trigger, a press on the backdrop, Android's back, a `PopoverClose`. */
   onOpenChange?: (open: boolean) => void;
-  /** Which side of the trigger the panel hangs on. Where there is no room, it flips to the other side. */
-  side?: PopoverSide;
-  align?: PopoverAlign;
-  /** The panel's width in points; 0 lets it take its content's width. */
-  width?: number;
-  /** The panel is exactly as wide as its trigger. */
-  matchTrigger?: boolean;
-  /** The panel's accessibility label, when its content does not name itself. */
-  label?: string;
-  /** No card: the content is already one (a Menu). */
-  bare?: boolean;
-  /** The screen behind is out of reach for a screen reader until it closes. */
+  /** The screen behind is out of reach for a screen reader while it is open (the web's `modal` is also a focus trap). */
   modal?: boolean;
-  /** With no `children`: draws a button the panel belongs to, and the panel beside it, as the catalogue does. */
-  showTrigger?: boolean;
-  triggerLabel?: string;
-  /** The control the panel belongs to. A press on it toggles the panel, drawn in a transparent Modal over the screen. */
+  /** The trigger or the anchor, and the content. */
   children?: ReactNode;
-  /** Per-part styles over the theme: `{ root: {…}, panel: {…} }`. */
-  styles?: PartStyles<"popover">;
-  /** This popover's built-in text (the backdrop's name, `common`'s close) over the tree's and the English defaults. */
+  className?: string;
+  style?: ViewStyle;
+  testID?: string;
+  /** This popover's built-in text (the backdrop's name) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["popover"]>;
+  /** The root view's `id` and `aria-*`. */
+  id?: string;
+  "aria-label"?: string;
+}
+
+/** The phone's popover: a panel that hangs from the control that opened it, drawn into the app's overlay host (`ThemeProvider portalHost`) over the screen, placed from the trigger's window position and flipped where there is no room. Without a host it is drawn in place, under its trigger. */
+export function Popover({ open, defaultOpen, onOpenChange, modal: _modal, children, className, style, testID, strings, ...rest }: PopoverProps) {
+  return (
+    <StringsContext.Provider value={strings}>
+      <Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange} testID={partId(testID, "popover", "root")} {...slotProps("popover")} {...rootProps(rest)} className={nativeClasses(popoverSheet.root, className)} style={style}>
+        {children}
+      </Root>
+    </StringsContext.Provider>
+  );
+}
+
+export interface PopoverTriggerProps {
+  /** Draws the trigger on its one child (a Button) instead of a Pressable of its own. */
+  asChild?: boolean;
+  children?: ReactNode;
+  className?: string;
+  disabled?: boolean;
+  onPress?: () => void;
+}
+
+/** The control that toggles the panel; it says whether it is expanded. */
+export function PopoverTrigger({ onPress, ...props }: PopoverTriggerProps) {
+  return <Trigger {...slotProps("popover-trigger")} {...props} onPress={() => onPress?.()} />;
+}
+
+export interface PopoverAnchorProps {
+  /** Draws the anchor on its one child instead of a `View` of its own. */
+  asChild?: boolean;
+  children?: ReactNode;
+  className?: string;
   style?: ViewStyle;
 }
 
-const DIRECTION: Record<PopoverSide, ViewStyle["flexDirection"]> = { top: "column-reverse", bottom: "column", left: "row-reverse", right: "row" };
-
-/** The layout no token decides; what the tokens decide is the recipe's. */
-const useStyles = createStyles((t) => ({
-  root: { alignSelf: "flex-start", alignItems: "flex-start", gap: t.space.xs },
-  backdrop: { flex: 1 },
-  floating: { position: "absolute" },
-}));
-
 /**
- * A panel that hangs from the control that opened it. On the phone it is drawn in a transparent `Modal` over the screen, placed from the
- * trigger's position in the window (`measureInWindow`), flipped to the other side where there is no room; a press on the backdrop and
- * Android's back close it. With no `children` it draws its own button and the panel in flow beside it, as the catalogue shows it.
+ * Where the panel hangs from, when that is not its trigger: a view the popover does not draw (a message's actions bar). It is measured each
+ * time the panel opens, so the panel is placed from it and not from the trigger.
  */
-export function Popover({
-  content = null,
-  open,
-  onOpenChange,
-  side = "bottom",
-  align = "start",
-  width = 0,
-  matchTrigger = false,
-  label = "",
-  bare = false,
-  modal = false,
-  showTrigger = true,
-  triggerLabel = "Open",
-  children,
-  styles,
-  strings,
-  style,
-  testID,
-  ...rest
-}: PopoverProps) {
-  const s = useStyles();
-  const str = useStrings("popover", strings);
-  const { t } = useTheme();
-  const r = useRecipe(recipes.popover, { variants: { bare }, styles });
-  const [shown = false, setShown] = useControllable(open, onOpenChange);
-  const trigger = useRef<View | null>(null);
-  const [at, setAt] = useState<LayoutRectangle | null>(null);
-  const [screen, setScreen] = useState<{ width: number; height: number } | null>(null);
-  const [size, setSize] = useState<{ width: number; height: number } | null>(null);
-  const floating = children !== undefined && children !== null && children !== false;
-  const gap = t.space.xs;
-
-  // The trigger is measured each time the panel shows, however it was opened (its own press or the `open` prop): until then the panel is
-  // drawn unseen, so it is never left invisible over a backdrop that takes the next tap.
-  // A turn of the phone (or a split-screen resize) moves the trigger, so it is measured again then.
+export function PopoverAnchor({ asChild = false, children, className, style }: PopoverAnchorProps) {
+  const { open, setTriggerPosition } = useRootContext();
+  const ref = useRef<View | null>(null);
   useEffect(() => {
-    if (!floating || !shown) return;
-    const measure = () => trigger.current?.measureInWindow((x, y, w, h) => setAt({ x, y, width: w, height: h }));
-    measure();
-    const sub = Dimensions.addEventListener("change", measure);
-    return () => sub.remove();
-  }, [floating, shown]);
-
-  const toggle = () => setShown(!shown);
-
-  const panel = (place?: ViewStyle) => (
-    <Enter
-      testID={partId(testID, "popover", "panel")}
-      motion={bare ? null : "pop"}
-      accessibilityViewIsModal={modal || undefined}
-      accessibilityLabel={!bare && label ? label : undefined}
-      onLayout={(e) => setSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}
-      style={[matchTrigger && at ? { width: at.width } : width ? { width } : null, partStyle(r, "panel").view, place]}
-    >
-      {content}
-    </Enter>
-  );
-
-  let place: ViewStyle | undefined;
-  if (at && screen && size) {
-    const vertical = side === "top" || side === "bottom";
-    const below = screen.height - (at.y + at.height) - gap * 2;
-    const above = at.y - gap * 2;
-    const flip = vertical && (side === "bottom" ? below < size.height && above > below : above < size.height && below > above);
-    const s0 = flip ? (side === "bottom" ? "top" : "bottom") : side;
-    let top = s0 === "bottom" ? at.y + at.height + gap : s0 === "top" ? at.y - gap - size.height : align === "start" ? at.y : align === "end" ? at.y + at.height - size.height : at.y + (at.height - size.height) / 2;
-    let left = s0 === "right" ? at.x + at.width + gap : s0 === "left" ? at.x - gap - size.width : align === "start" ? at.x : align === "end" ? at.x + at.width - size.width : at.x + (at.width - size.width) / 2;
-    left = Math.max(gap, Math.min(left, screen.width - size.width - gap));
-    top = Math.max(gap, Math.min(top, screen.height - size.height - gap));
-    place = { top, left };
-  }
-
+    if (!open) return;
+    ref.current?.measure((_x, _y, width, height, pageX, pageY) => setTriggerPosition({ width, height, pageX, pageY }));
+  }, [open, setTriggerPosition]);
+  const Comp = asChild ? Slot : View;
   return (
-    <View testID={partId(testID, "popover", "root")} {...rootProps(rest)} style={[s.root, !floating && { flexDirection: DIRECTION[side] }, r.root.view, style]}>
-      {floating ? (
-        <Pressable ref={trigger} onPress={toggle} accessibilityState={{ expanded: shown }}>
-          {children}
-        </Pressable>
-      ) : (
-        showTrigger && <Button variant="secondary" size="sm" onPress={() => setShown(!shown)}>{triggerLabel}</Button>
-      )}
-      {floating ? (
-        <Modal transparent visible={shown} animationType="none" onRequestClose={() => setShown(false)} supportedOrientations={["portrait", "landscape"]}>
-          <Pressable
-            style={s.backdrop}
-            accessibilityRole="button"
-            accessibilityLabel={str("close")}
-            onPress={() => setShown(false)}
-            onLayout={(e) => setScreen({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}
-          />
-          <View style={[s.floating, place ?? { opacity: 0 }]} pointerEvents="box-none">
-            {panel()}
-          </View>
-        </Modal>
-      ) : (
-        shown && panel()
-      )}
-    </View>
+    <Comp ref={ref} {...slotProps("popover-anchor")} className={className} style={style}>
+      {children}
+    </Comp>
   );
 }
+
+export interface PopoverPortalProps {
+  children?: ReactNode;
+  /** Ignored on the phone: the host is the one `ThemeProvider portalHost` mounts. */
+  container?: unknown;
+}
+
+/** Into the overlay host when a `ThemeProvider portalHost` is above; in place otherwise. `PopoverContent` draws its own. */
+export function PopoverPortal({ children }: PopoverPortalProps) {
+  const hosted = useContext(PortalHostContext);
+  return hosted ? <Portal>{children}</Portal> : <Fragment>{children}</Fragment>;
+}
+
+export interface PopoverContentProps {
+  /** Which side of the trigger the panel hangs on. Where that side has no room and the other has more, it flips. The phone places it above or below: `left` and `right` fall back to below. */
+  side?: PopoverSide;
+  /** Which edge of the trigger the panel lines up with along that side. */
+  align?: PopoverAlign;
+  /** The gap between the trigger and the panel, in points. */
+  sideOffset?: number;
+  /** No card: no fill, edge, corner, shadow or padding. For content that is already a card, such as a Menu. */
+  bare?: boolean;
+  /** The panel's accessible name, when its content does not name itself. */
+  accessibilityLabel?: string;
+  children?: ReactNode;
+  /** Classes over the panel, merged over its own (`w-72`). */
+  className?: string;
+  style?: ViewStyle;
+  testID?: string;
+}
+
+/**
+ * The panel, in the host over the screen (a transparent backdrop closes it) or, with no host, in place under its trigger. A hosted panel opens
+ * from its trigger (a press measures it), not from `open` alone.
+ */
+export function PopoverContent({ side = "bottom", align = "start", sideOffset = 6, bare = false, accessibilityLabel, className, style, testID, children }: PopoverContentProps) {
+  const { t } = useTheme();
+  const hosted = useContext(PortalHostContext);
+  const { onOpenChange, open } = useRootContext();
+  const strings = useContext(StringsContext);
+  const str = useStrings("popover", strings);
+  if (!open) return null;
+  const panel = (
+    <Content asChild side={side === "top" ? "top" : "bottom"} align={align} sideOffset={sideOffset} disablePositioningStyle={!hosted}>
+      <Enter
+        testID={partId(testID, "popover", "panel")}
+        {...slotProps("popover-content")}
+        motion={bare ? null : "pop"}
+        accessibilityLabel={!bare && accessibilityLabel ? accessibilityLabel : undefined}
+        className={cn(bare ? popoverSheet.contentBare : popoverSheet.content, className)}
+        // The token's shadow as a style (Uniwind 1.14 cannot draw an rgba() one).
+        style={[!bare && { boxShadow: t.elevation.shadow.menu }, style]}
+      >
+        {children}
+      </Enter>
+    </Content>
+  );
+  if (!hosted) return panel;
+  return (
+    <Portal>
+      <Overlay accessibilityRole="button" accessibilityLabel={str("close")} accessible style={StyleSheet.absoluteFill} testID={partId(testID, "popover", "backdrop")}>
+        {panel}
+      </Overlay>
+    </Portal>
+  );
+}
+
+export interface PopoverCloseProps {
+  /** Draws on its one child (a Button) instead of a Pressable of its own. */
+  asChild?: boolean;
+  children?: ReactNode;
+  className?: string;
+  onPress?: () => void;
+  style?: ViewStyle;
+}
+
+/** Closes the popover when pressed (`onOpenChange(false)`). */
+export function PopoverClose({ onPress, ...props }: PopoverCloseProps) {
+  return <Close {...slotProps("popover-close")} {...props} onPress={() => onPress?.()} />;
+}
+

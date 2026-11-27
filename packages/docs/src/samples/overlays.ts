@@ -89,3 +89,152 @@ export const EDIT_CHANNEL: DialogWords = {
     { ...textFieldAtRest({ label: "Description", value: "Where the mobile release is cut, smoke-tested and shipped. Release captain rotates weekly.", helper: "" }), style: {} },
   ],
 };
+
+/* ---------- Popover, as part scenes ---------- */
+
+/** What a popover's panel says and where it hangs from: the samples and examples of Popover are written in it. */
+export interface PopoverWords {
+  /** The trigger's words (a secondary Button); "" draws no trigger (the panel hangs from an anchor). */
+  trigger?: string;
+  /** The panel's accessible name. */
+  label?: string;
+  /** The panel is already a card (a Menu): no second one round it. */
+  bare?: boolean;
+  side?: "top" | "bottom" | "left" | "right";
+  align?: "start" | "center" | "end";
+  /** What the panel holds. */
+  content: Scene[];
+  /** An element the popover does not draw, which the panel hangs from (a message's actions bar). */
+  anchor?: Scene[];
+}
+
+/** Popover parts: the root's `children`. A trigger (the app's Button) or an anchor, then the panel. */
+export function popoverScene(w: PopoverWords): Scene[] {
+  const { trigger = "", bare = false, side, align } = w;
+  return [
+    ...(trigger ? [part("popover.trigger", { asChild: true }, [{ el: "component", use: "button", props: { variant: "secondary", size: "sm", children: trigger } } as Scene])] : []),
+    ...(w.anchor ? [part("popover.anchor", {}, w.anchor)] : []),
+    part("popover.content", { ...(w.label ? { "aria-label": w.label, accessibilityLabel: w.label } : {}), ...(bare ? { bare: true } : {}), ...(side ? { side } : {}), ...(align ? { align } : {}) }, w.content),
+  ];
+}
+
+/* ---------- Tooltip, as part scenes ---------- */
+
+/** What a tooltip says and where it hangs from: the samples and examples of Tooltip are written in it. */
+export interface TooltipWords {
+  /** The bubble's words; also the trigger's accessible name. */
+  label: string;
+  /** The icon button the bubble belongs to; "" draws the bubble alone. */
+  icon?: string;
+  side?: "top" | "bottom" | "left" | "right";
+  /** Draws the root's shortcut as a key cap after the words (the root's `shortcut` must be set too). */
+  shortcut?: boolean;
+}
+
+/** Tooltip parts: the root's `children`. The trigger (the app's IconButton) and the bubble. */
+export function tooltipScene(w: TooltipWords): Scene[] {
+  const { icon = "bell-off", side, shortcut = false } = w;
+  return [
+    ...(icon ? [part("tooltip.trigger", { asChild: true }, [{ el: "component", use: "icon-button", props: { icon, label: w.label, variant: "soft" } } as Scene])] : []),
+    part("tooltip.content", { ...(side ? { side } : {}) }, [{ el: "text", text: w.label } as Scene, ...(shortcut ? [part("tooltip.shortcut")] : [])]),
+  ];
+}
+
+/* ---------- HoverCard, as part scenes ---------- */
+
+/** What a person's card says: 1.2's HoverCard was this one card; now it is a composition in the card's content, built here. */
+export interface ProfileCardWords {
+  name: string;
+  src?: string;
+  identity?: "ink" | "indigo" | "green" | "ochre" | "red" | "agent";
+  /** Job title and team. Empty draws no line. */
+  title?: string;
+  /** unknown draws no dot and no word. */
+  presence?: "active" | "away" | "offline" | "unknown";
+  localTime?: string;
+  statusEmoji?: string;
+  statusText?: string;
+  statusUntil?: string;
+  /** An AI agent: the sparkle badge, the word Agent, no local time and no profile button. */
+  agent?: boolean;
+  /** A Guest tag after the name. */
+  guest?: boolean;
+  /** Your own card: Message reads Open your space. */
+  self?: boolean;
+  /** A deleted account: Deleted user, no presence, status, time or Message. */
+  deleted?: boolean;
+  /** up opens the card above its trigger (a row near the bottom of the window). */
+  placement?: "down" | "up";
+  /** Draws the name button the card hangs from; false draws the card alone. */
+  trigger?: boolean;
+}
+
+const word = (text: string, style: Record<string, string | number>): Scene => ({ el: "text", text, style });
+const view = (style: Record<string, string | number>, children: Scene[]): Scene => ({ el: "view", style, children });
+
+/**
+ * The person card 1.2's HoverCard drew, as the parts an app composes: a trigger (a name button) and a HoverCardContent holding an Avatar, the
+ * name, the title, the presence line, the status and two Buttons, in the card's own tokens. AntFabric's words (Active, Away, Guest, Message,
+ * Open your space) are here, in the docs, not in the kit.
+ */
+export function profileCardScene(w: ProfileCardWords): Scene[] {
+  const { src = "", identity = "indigo", title = "", presence = "active", localTime = "", statusEmoji = "", statusText = "", statusUntil = "", agent = false, guest = false, self = false, deleted = false, placement = "down", trigger = true } = w;
+  const shown = deleted ? "Deleted user" : w.name;
+  const ink = deleted ? "ink" : identity;
+  const hasPresence = agent || presence !== "unknown";
+  const status = [statusEmoji, statusText].filter(Boolean).join(" ") + (statusUntil ? ` · ${statusUntil}` : "");
+  const presenceWord = agent ? "Agent" : presence === "away" ? "Away" : presence === "offline" ? "Offline" : "Active";
+  const hollow = !agent && (presence === "away" || presence === "offline");
+  const dot = view(
+    { size: "$hoverCard.presenceDotSize", radius: "$radius.circle", bg: hollow ? "transparent" : agent ? "$color.background.brand.default" : "$color.background.presence.active", ...(hollow ? { border: "1.5px solid $color.text.faint" } : {}) },
+    [],
+  );
+  const avatar = (size: string): Scene => ({ el: "component", use: "avatar", props: { decorative: true, name: w.name, src, identity: ink, size, agent } });
+  return [
+    ...(trigger ? [{ el: "component", use: "hover-card.trigger", props: { asChild: true }, children: [{ el: "component", use: "button", props: { variant: "ghost", size: "sm", children: [avatar("sm"), shown] } } as Scene] } as Scene] : []),
+    {
+      el: "component",
+      use: "hover-card.content",
+      props: { side: placement === "up" ? "top" : "bottom", "aria-label": shown },
+      children: [
+        view({ direction: "row", align: "center", gap: "$hoverCard.headGap" }, [
+          { ...avatar("lg"), props: { ...avatar("lg").props, style: { width: 44, height: 44, fontSize: 14, fontWeight: 700 } } },
+          view({ grow: 1 }, [
+            view({ direction: "row", align: "center", gap: "$space.xs" }, [
+              word(shown, { fontSize: "$font.size.body", lineHeight: "$font.lineHeight.body", fontWeight: "$font.weight.bold", color: "$color.text.strong", truncate: 1, shrink: 1 }),
+              ...(guest && !deleted
+                ? [view({ shrink: 0, justify: "center", height: "$hoverCard.guestHeight", paddingX: "$hoverCard.guestPaddingX", radius: "$radius.tag", bg: "$color.background.tag.neutral" }, [word("Guest", { fontSize: "$font.size.micro", fontWeight: "$font.weight.semibold", color: "$color.text.tag.neutral", lineHeight: 1 })])]
+                : []),
+            ]),
+            ...(title && !deleted ? [word(title, { marginTop: "$border.width.hairline", fontSize: "$font.size.caption", lineHeight: "$font.lineHeight.caption", color: "$color.text.muted", truncate: 1 })] : []),
+          ]),
+        ]),
+        ...(!deleted && (hasPresence || localTime)
+          ? [
+              view({ direction: "row", align: "center", gap: "$space.xs", marginTop: "$space.smMd", fontSize: "$font.size.caption", lineHeight: "$font.lineHeight.caption", color: "$color.text.subtle" }, [
+                ...(hasPresence ? [dot, word(presenceWord, { whiteSpace: "nowrap" })] : []),
+                ...(localTime && !agent && presence !== "unknown" ? [word("·", { color: "$color.text.faint" })] : []),
+                ...(localTime && !agent ? [word(localTime, { truncate: 1 })] : []),
+              ]),
+            ]
+          : []),
+        ...(statusText && !deleted ? [word(status, { marginTop: "$space.smMd", fontSize: "$font.size.body", lineHeight: "$font.lineHeight.body", color: "$color.text.body", truncate: 2 })] : []),
+        view({ direction: "row", gap: "$space.sm", marginTop: "$space.md" }, [
+          ...(!deleted ? [{ el: "component", use: "button", style: { flex: 1, minWidth: 0 }, props: { variant: "secondary", size: "sm", children: self ? "Open your space" : "Message" } } as Scene] : []),
+          ...(!agent ? [{ el: "component", use: "button", style: { flex: 1, minWidth: 0 }, props: { variant: "secondary", size: "sm", children: "View profile" } } as Scene] : []),
+        ]),
+      ],
+    },
+  ];
+}
+
+/** The colleague the hover card's samples ask about. */
+export const COLLEAGUE: ProfileCardWords = {
+  name: "Kenji Watanabe",
+  title: "Staff Engineer · Platform",
+  presence: "active",
+  localTime: "4:12 pm local time",
+  statusEmoji: "🗓️",
+  statusText: "In a meeting",
+  statusUntil: "until 4:30 pm",
+};

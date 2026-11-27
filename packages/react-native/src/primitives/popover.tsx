@@ -12,6 +12,7 @@ import { Slot } from './slot';
 import * as React from 'react';
 import {
   BackHandler,
+  Platform,
   Pressable,
   View,
   type GestureResponderEvent,
@@ -237,16 +238,20 @@ const Content = ({
   const composedRef = useComposedRefs(ref, accessibilityFocusRef);
 
   React.useEffect(() => {
-    const backHandler = BackHandler.addEventListener('hardwareBackPress', () => {
-      setTriggerPosition(null);
-      setContentLayout(null);
-      onOpenChange(false);
-      return true;
-    });
+    // This repository's change: no hardware back button on the web (React Native Web warns when one is asked for).
+    const backHandler =
+      Platform.OS === 'web'
+        ? null
+        : BackHandler.addEventListener('hardwareBackPress', () => {
+            setTriggerPosition(null);
+            setContentLayout(null);
+            onOpenChange(false);
+            return true;
+          });
 
     return () => {
       setContentLayout(null);
-      backHandler.remove();
+      backHandler?.remove();
     };
   }, []);
 

@@ -246,6 +246,9 @@ export const semantic = {
     "dialog-sm": "dialog.width",
     "dialog-md": "dialog.widthForm",
     "dialog-auth": "size.layout.dialogAuth",
+    // A tooltip bubble's widest, and a hover card's width
+    "tooltip-max": "tooltip.maxWidth",
+    "hover-card": "hoverCard.width",
     "search-min": "size.layout.topBarSearchMin",
     "search-max": "size.layout.topBarSearchMax",
   },
@@ -289,6 +292,8 @@ export const semantic = {
   },
   leading: {
     // A paragraph that explains (a dialog's description): 1.55 of its size, which 1.2's Dialog wrote inline
+    // A short label that may wrap (a tooltip's bubble): 1.35, which 1.2's Tooltip wrote inline
+    snug: "font.lineHeight.snug",
     relaxed: "font.lineHeight.relaxed",
   },
   radius: {

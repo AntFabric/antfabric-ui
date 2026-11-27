@@ -2,26 +2,6 @@ import type { OnlyOn, StringGroups } from "./index";
 
 /** Built-in text of the `overlays` components, keyed by component id. See `strings/index.ts`. */
 export const overlays = {
-  "hover-card": {
-    /** The tag after a name from outside the workspace. */
-    guest: "Guest",
-    /** The word beside an AI agent's dot, where a person has a presence. */
-    agent: "Agent",
-    /** The presence word beside a filled dot. */
-    active: "Active",
-    /** The presence word beside a hollow dot. */
-    away: "Away",
-    /** The presence word beside a hollow dot (the dot is the same as away's; the word tells them apart). */
-    offline: "Offline",
-    /** The name drawn for a deleted account, and the card's accessible name. */
-    deletedUser: "Deleted user",
-    /** The button that starts a conversation with the person. */
-    message: "Message",
-    /** The same button on your own card. */
-    messageSelf: "Message yourself",
-    /** The button that opens their profile. */
-    viewProfile: "View profile",
-  },
   "command-palette": {
     /** The dialog's accessible name. */
     label: "Command palette",

@@ -12950,246 +12950,114 @@
       "level": "molecule",
       "status": "beta",
       "support": { "web": "ready", "desktop": "ready", "mobile": "not-applicable" },
-      "description": "Who someone is, without leaving the conversation: rest the pointer on a name or an avatar (360 ms in the kit; the app's own is 380) or tab to it and a 260px card shows their face, name, title, presence, local time and status, with Message and View profile. The card sits flush with its trigger, so the pointer can move into it without closing it.",
+      "description": "A card that says what is behind a name, an avatar or a link without leaving the page: rest the pointer on its trigger (360 ms) or tab to it and a 260px card opens beside it, and stays open while the pointer moves into it. Composed from HoverCardTrigger and HoverCardContent; what the card says is the app's own composition (a person's card here: face, name, title, presence, local time, status, Message and View profile; a channel's or a group's is built the same way).",
       "files": {
         "react": "packages/react/src/components/overlays/hover-card.tsx",
         "reactNative": null,
         "docs": "packages/docs/src/components/overlays/hover-card.ts",
-        "recipe": "packages/core/src/recipes/overlays/hover-card.ts"
+        "recipe": null
       },
       "exports": { "component": "HoverCard", "props": "HoverCardProps" },
-      "props": {
-        "name": {
-          "type": "string",
-          "description": "From the one profile source. Never an id: \"Unknown user\" when nothing resolves it.",
-          "sample": "Kenji Watanabe",
-          "required": true
-        },
-        "src": { "type": "string", "description": "Photo URL. Initials until it decodes.", "default": "" },
-        "identity": {
-          "type": "enum",
-          "default": "indigo",
-          "options": ["ink", "indigo", "green", "ochre", "red", "agent"]
-        },
-        "title": {
-          "type": "string",
-          "description": "Job title and team from the HR directory. Empty draws no line.",
-          "default": "",
-          "sample": "Staff Engineer · Platform"
-        },
-        "presence": {
-          "type": "enum",
-          "description": "Spelled out as a word beside a 9px dot. Away and offline use the same hollow dot on purpose; the word tells them apart. unknown is while this device is offline: no dot and no word, rather than a stale one.",
-          "default": "active",
-          "options": ["active", "away", "offline", "unknown"]
-        },
-        "localTime": {
-          "type": "string",
-          "description": "Their wall-clock time, in your time format. Empty when the profile has no timezone, and the line then reads presence alone.",
-          "default": "",
-          "sample": "4:12 pm local time"
-        },
-        "statusEmoji": { "type": "string", "default": "", "sample": "🗓️" },
-        "statusText": {
-          "type": "string",
-          "description": "Their own status. Empty draws no line at all, not a placeholder.",
-          "default": "",
-          "sample": "In a meeting"
-        },
-        "statusUntil": {
-          "type": "string",
-          "description": "The expiry, appended after a middle dot. Comes from expiryLabel so it reads the same as the sidebar's.",
-          "default": "",
-          "sample": "until 4:30 pm"
-        },
-        "agent": {
-          "type": "boolean",
-          "description": "An AI agent such as Fabric: the sparkle badge, the word Agent on a coral dot, no local time and no profile button.",
-          "default": false
-        },
-        "guest": {
-          "type": "boolean",
-          "description": "Someone from outside the organisation. A square Guest tag after the name.",
-          "default": false
-        },
-        "self": {
-          "type": "boolean",
-          "description": "Your own card. Message becomes Message yourself (AntFabric's copy says Open your space).",
-          "default": false
-        },
-        "deleted": {
-          "type": "boolean",
-          "description": "A deleted account. The card still opens (their old messages are on screen) but offers no Message, because that DM would be dropped by the next sidebar refresh.",
-          "default": false
-        },
-        "placement": {
-          "type": "enum",
-          "description": "Set by the caller, not measured: up for a trigger near the bottom of a list.",
-          "default": "down",
-          "options": ["down", "up"]
-        },
-        "showTrigger": {
-          "type": "boolean",
-          "description": "With no children: draws the name the card was opened from, above or below the card.",
-          "default": true
-        },
-        "children": {
-          "type": "node",
-          "description": "What the card hangs from (a name, an avatar, an @mention). The card floats beside it, opens on its hover after a short rest and on keyboard focus, closes on Esc, blur and leave, and the trigger is aria-describedby it while it is open."
-        },
-        "open": {
-          "type": "boolean",
-          "description": "The card is showing. Hover and keyboard focus change it; set it to draw the card open (the catalogue does).",
-          "default": false,
-          "sample": true
-        },
-        "onOpenChange": { "type": "event", "args": "open: boolean", "changes": "open" },
-        "onMessage": { "type": "event" },
-        "onViewProfile": { "type": "event" },
-        "onClose": { "type": "event" }
-      },
-      "parts": [
-        "root",
-        "trigger",
-        "triggerName",
-        "panel",
-        "header",
-        "name",
-        "guest",
-        "title",
-        "meta",
-        "dot",
-        "separator",
-        "status"
-      ],
-      "recipe": {
-        "parts": [
-          "root",
-          "trigger",
-          "triggerName",
-          "panel",
-          "header",
-          "name",
-          "guest",
-          "title",
-          "meta",
-          "dot",
-          "separator",
-          "status"
-        ],
-        "styles": {
-          "root": { "base": { "width": "$hoverCard.width", "font": "$font.family.sans" } },
-          "trigger": {
-            "base": { "radius": "$radius.tag" },
-            "states": { "focus": { "shadow": "$elevation.shadow.focus" } }
-          },
-          "triggerName": {
-            "base": {
-              "size": "$font.size.body",
-              "line": "$font.lineHeight.body",
-              "weight": "$font.weight.bold",
-              "fg": "$color.text.strong"
-            }
-          },
-          "panel": {
-            "base": {
-              "width": "$hoverCard.width",
-              "zIndex": "$zIndex.popover",
-              "padding": "$space.md",
-              "radius": "$radius.panel",
-              "bg": "$color.background.raised",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "shadow": "$elevation.shadow.menu",
-              "weight": "$font.weight.normal"
-            }
-          },
-          "header": { "base": { "gap": "$hoverCard.headGap" } },
-          "name": {
-            "base": {
-              "size": "$font.size.body",
-              "line": "$font.lineHeight.body",
-              "weight": "$font.weight.bold",
-              "fg": "$color.text.strong"
-            }
-          },
-          "guest": {
-            "base": {
-              "height": "$hoverCard.guestHeight",
-              "paddingX": "$hoverCard.guestPaddingX",
-              "radius": "$radius.tag",
-              "bg": "$color.background.tag.neutral",
-              "fg": "$color.text.tag.neutral",
-              "size": "$font.size.micro",
-              "weight": "$font.weight.semibold"
-            }
-          },
-          "title": {
-            "base": {
-              "marginTop": "$border.width.hairline",
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "fg": "$color.text.muted"
-            }
-          },
-          "meta": {
-            "base": { "size": "$font.size.caption", "line": "$font.lineHeight.caption", "fg": "$color.text.subtle" }
-          },
-          "dot": {
-            "base": {
-              "square": "$hoverCard.presenceDotSize",
-              "radius": "$radius.circle",
-              "bg": "$color.background.presence.active"
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "hover-card",
+          "element": "Fragment",
+          "primitive": "radix-ui#HoverCard.Root",
+          "description": "Holds whether the card is open; it draws nothing of its own. Hover (after a rest) and keyboard focus open it; Esc, blur and leaving close it, and the card is hoverable.",
+          "required": true,
+          "platforms": ["web", "desktop"],
+          "props": {
+            "open": {
+              "type": "boolean",
+              "description": "The card is showing. Hover and keyboard focus change it; set it to draw the card open (the catalogue does).",
+              "default": false,
+              "sample": true
             },
-            "variants": {
-              "presence": {
-                "away": { "bg": "transparent", "borderColor": "$color.text.faint" },
-                "offline": { "bg": "transparent", "borderColor": "$color.text.faint" }
-              },
-              "agent": { "true": { "bg": "$color.background.brand.default", "borderColor": "none" } }
+            "defaultOpen": { "type": "boolean", "description": "Where an uncontrolled card starts.", "default": false },
+            "onOpenChange": { "type": "event", "args": "open: boolean", "changes": "open" },
+            "openDelay": {
+              "type": "number",
+              "description": "The rest before hover opens the card, in ms: the motion tokens' drop, so a tooltip (320) on the same control arrives first. Keyboard focus opens it at once.",
+              "default": 360
+            },
+            "closeDelay": {
+              "type": "number",
+              "description": "How long the card waits to close once the pointer has left the trigger and the card, in ms: long enough to cross the gap between them.",
+              "default": 150
+            },
+            "children": {
+              "type": "node",
+              "description": "The HoverCardTrigger and the HoverCardContent.",
+              "required": true
             }
-          },
-          "separator": { "base": { "fg": "$color.text.faint" } },
-          "status": { "base": { "size": "$font.size.body", "line": "$font.lineHeight.body", "fg": "$color.text.body" } }
+          }
         },
-        "reads": ["$hoverCard.avatarSize", "$font.size.body", "$font.weight.bold"],
-        "tokens": [
-          "border.width.hairline",
-          "color.background.brand.default",
-          "color.background.presence.active",
-          "color.background.raised",
-          "color.background.tag.neutral",
-          "color.border.subtle",
-          "color.text.body",
-          "color.text.faint",
-          "color.text.muted",
-          "color.text.strong",
-          "color.text.subtle",
-          "color.text.tag.neutral",
-          "elevation.shadow.focus",
-          "elevation.shadow.menu",
-          "font.family.sans",
-          "font.lineHeight.body",
-          "font.lineHeight.caption",
-          "font.size.body",
-          "font.size.caption",
-          "font.size.micro",
-          "font.weight.bold",
-          "font.weight.normal",
-          "font.weight.semibold",
-          "hoverCard.avatarSize",
-          "hoverCard.guestHeight",
-          "hoverCard.guestPaddingX",
-          "hoverCard.headGap",
-          "hoverCard.presenceDotSize",
-          "hoverCard.width",
-          "radius.circle",
-          "radius.panel",
-          "radius.tag",
-          "space.md",
-          "zIndex.popover"
-        ]
+        "trigger": {
+          "slot": "hover-card-trigger",
+          "element": "a",
+          "primitive": "radix-ui#HoverCard.Trigger",
+          "description": "What the card hangs from. Pass a real link or button with asChild: it takes the keyboard focus that opens the card. The trigger is described by the card while it is open (aria-describedby), not marked aria-haspopup: this is a description, not a menu. Only a keyboard focus opens the card, not a click.",
+          "platforms": ["web", "desktop"],
+          "props": {
+            "asChild": { "type": "boolean", "default": false },
+            "children": { "type": "node" },
+            "className": { "type": "string" }
+          }
+        },
+        "portal": {
+          "slot": "hover-card-portal",
+          "element": "Fragment",
+          "primitive": "radix-ui#HoverCard.Portal",
+          "description": "Moves the card to the end of the document, out of any overflow; drawn in place under AntFabricRoot portal={false}. HoverCardContent draws its own.",
+          "platforms": ["web", "desktop"],
+          "props": {
+            "children": { "type": "node" },
+            "container": { "type": "object", "description": "Where the portal mounts (default: the document's body)." }
+          }
+        },
+        "content": {
+          "slot": "hover-card-content",
+          "element": "div",
+          "primitive": "radix-ui#HoverCard.Content",
+          "description": "The card: 260 wide, the raised surface with its edge and shadow, role=group. It pops in from its trigger. Esc closes it at once and stops there, so the dialog or panel behind stays open; with focus inside the card (on its Message button), focus goes back to the trigger.",
+          "required": true,
+          "platforms": ["web", "desktop"],
+          "props": {
+            "side": {
+              "type": "enum",
+              "description": "Which side of the trigger the card hangs on. It flips where there is no room (1.2's placement: up is side top).",
+              "default": "bottom",
+              "options": ["top", "bottom", "left", "right"]
+            },
+            "align": {
+              "type": "enum",
+              "description": "Which edge of the trigger the card lines up with.",
+              "default": "start",
+              "options": ["start", "center", "end"]
+            },
+            "sideOffset": {
+              "type": "number",
+              "description": "The gap between the trigger and the card, in px.",
+              "default": 4
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "The card's accessible name (a labelled group): the person's name."
+            },
+            "children": {
+              "type": "node",
+              "description": "What the card says: for a person, an Avatar, the name and title, a presence line, the status and two Buttons."
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the card, merged over its own (260 wide, 12 of room)."
+            }
+          }
+        }
       },
+      "recipe": null,
       "a11y": {
         "role": "group",
         "label": "{name}",
@@ -13201,53 +13069,11 @@
         ]
       },
       "examples": [
-        { "name": "Colleague in a meeting", "props": {} },
-        {
-          "name": "No status, away",
-          "props": {
-            "name": "Mei Lin",
-            "identity": "red",
-            "title": "QA Lead · Release Train",
-            "presence": "away",
-            "localTime": "9:42 am local time",
-            "statusText": ""
-          }
-        },
-        {
-          "name": "Agent",
-          "props": {
-            "name": "Fabric",
-            "identity": "agent",
-            "agent": true,
-            "title": "AI agent · answers from your workspace",
-            "statusText": ""
-          }
-        },
-        {
-          "name": "Guest",
-          "props": {
-            "name": "Lucía Ortega",
-            "identity": "green",
-            "guest": true,
-            "title": "Contractor · Brightline Studio",
-            "presence": "active",
-            "localTime": "11:12 am local time",
-            "statusEmoji": "🎨",
-            "statusText": "Reviewing #design-crit"
-          }
-        },
-        {
-          "name": "Card only",
-          "props": {
-            "showTrigger": false,
-            "name": "Aisha Bello",
-            "identity": "ochre",
-            "title": "Product Designer",
-            "statusEmoji": "🌴",
-            "statusText": "Out until Monday",
-            "statusUntil": ""
-          }
-        }
+        { "name": "Colleague in a meeting", "props": {}, "slots": ["children"] },
+        { "name": "No status, away", "props": {}, "slots": ["children"] },
+        { "name": "Agent", "props": {}, "slots": ["children"] },
+        { "name": "Guest", "props": {}, "slots": ["children"] },
+        { "name": "Card only", "props": {}, "slots": ["children"] }
       ],
       "edgeCases": [
         {
@@ -13294,12 +13120,13 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "A labelled role=\"group\" card that the trigger points at with aria-describedby: Avatar and two secondary Buttons, inline styles over `t`; pops in with enter(\"pop\"); Esc calls onClose and stops there. The open and close delays are the app's",
-          "import": "import { HoverCard } from \"@antfabric/ui-react\"",
+          "base": "Radix's HoverCard (radix-ui#HoverCard), drawn with Tailwind classes from the shared spec (packages/core/src/variants/overlays/hover-card.ts): a labelled role=\"group\" card in a portal that the trigger points at with aria-describedby; pops in; Esc stops there. Opens after 360 ms and at once on keyboard focus",
+          "import": "import { HoverCard, HoverCardTrigger, HoverCardContent } from \"@antfabric/ui-react\"",
           "notes": [
             "Same card, same timings and the same two buttons as desktop.",
             "Opens on hover only where (hover: hover) and (pointer: fine). Under pointer: coarse (a touch laptop, a tablet with a trackpad detached) a tap on the name or avatar opens it at once, a tap outside closes it, and a second tap on the trigger follows its own action (opens the profile).",
-            "The Positioner flips and shifts to stay 8px inside the viewport, so the web does not need the caller's placement; the prop is kept for parity and as the preferred side.",
+            "Radix flips and shifts the card to stay inside the window, so the app does not measure for it: 1.2's placement=\"up\" is side=\"top\", a preference.",
+            "1.2's person card (name, presence, status, Message and View profile) is a composition in HoverCardContent, as the examples show, and the same parts draw a channel's or a group's card. 1.2's showTrigger is the app's own HoverCardTrigger.",
             "View profile is a real link (<a href=\"/people/…\">), so ⌘-click and middle-click open the profile in a new tab."
           ],
           "keyboard": [
@@ -13320,7 +13147,7 @@
         "desktop": {
           "status": "ready",
           "base": "The same card as web at desktop density",
-          "import": "import { HoverCard } from \"@antfabric/ui-react\"",
+          "import": "import { HoverCard, HoverCardTrigger, HoverCardContent } from \"@antfabric/ui-react\"",
           "notes": [
             "Today the mechanism is hand-rolled in parts/HoverCard.tsx and the panel is a sibling of the trigger. The 6px gap is padding on the panel's wrapper, never a margin on the panel, so the pointer never crosses a dead zone on the way in; the panel's own mouseenter cancels the pending close.",
             "Both timers are cleared on unmount: the message list unmounts rows as it scrolls, and a timer that fires afterwards is a leak nobody sees.",
@@ -23361,123 +23188,161 @@
       "level": "molecule",
       "status": "draft",
       "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
-      "description": "A panel that hangs from the control that opened it: a menu, a short form, a list, a card of anything. It floats above the page in the overlay layer (whatever the page's overflow), flips to the other side where there is no room, follows its trigger as the page scrolls, and closes on Esc and a press outside, giving focus back to the trigger. Not for a decision that blocks the page (Dialog) or a side panel (Sheet).",
+      "description": "A panel that hangs from a control, or from any element the app points it at: a menu, a short form, a list, a card of anything. Composed from PopoverTrigger, PopoverAnchor, PopoverContent and PopoverClose. It floats above the page in the overlay layer (whatever the page's overflow), flips to the other side where there is no room, follows its anchor as the page scrolls, and closes on Esc and a press outside, giving focus back to the trigger. Not for a decision that blocks the page (Dialog) or a side panel (Sheet).",
       "files": {
         "react": "packages/react/src/components/overlays/popover.tsx",
         "reactNative": "packages/react-native/src/components/overlays/popover.tsx",
         "docs": "packages/docs/src/components/overlays/popover.ts",
-        "recipe": "packages/core/src/recipes/overlays/popover.ts"
+        "recipe": null
       },
       "exports": { "component": "Popover", "props": "PopoverProps" },
-      "props": {
-        "content": {
-          "type": "node",
-          "description": "What the panel holds. With `bare`, content that is already a card (a Menu) is drawn without a second one round it.",
-          "default": null
-        },
-        "open": {
-          "type": "boolean",
-          "description": "The panel is showing. A press on the trigger toggles it; Esc and a press outside close it.",
-          "default": false,
-          "sample": true
-        },
-        "onOpenChange": { "type": "event", "args": "open: boolean", "changes": "open" },
-        "side": {
-          "type": "enum",
-          "description": "Which side of the trigger the panel hangs on. Where that side has no room and the other has more, it flips.",
-          "default": "bottom",
-          "options": ["top", "bottom", "left", "right"]
-        },
-        "align": {
-          "type": "enum",
-          "description": "Which edge of the trigger the panel lines up with along that side (start is the reading start: the left in a left-to-right page). end suits a trigger at the window's right edge, such as an avatar.",
-          "default": "start",
-          "options": ["start", "center", "end"]
-        },
-        "width": {
-          "type": "number",
-          "description": "The panel's width; 0 lets it take its content's width.",
-          "default": 0
-        },
-        "matchTrigger": {
-          "type": "boolean",
-          "description": "The panel is exactly as wide as its trigger: a picker under a field.",
-          "default": false
-        },
-        "label": {
-          "type": "string",
-          "description": "The panel's accessible name, when its content does not name itself (a Menu names itself).",
-          "default": "",
-          "sample": "Filters"
-        },
-        "bare": {
-          "type": "boolean",
-          "description": "No card: no fill, edge, corner, shadow or padding. For content that is already a card, such as a Menu.",
-          "default": false
-        },
-        "modal": {
-          "type": "boolean",
-          "description": "Tab stays inside the panel, and the rest of the page is inert until it closes. Most popovers are not modal.",
-          "default": false
-        },
-        "showTrigger": {
-          "type": "boolean",
-          "description": "With no children: draws a button the panel belongs to, with the panel in flow beside it, as the catalogue shows it.",
-          "default": true
-        },
-        "triggerLabel": { "type": "string", "default": "Open", "sample": "Filters" },
-        "children": {
-          "type": "node",
-          "description": "The control the panel belongs to. A press on it toggles the panel; it is told it opens a panel (aria-haspopup), whether it is open (aria-expanded) and which (aria-controls)."
-        }
-      },
-      "parts": ["root", "panel"],
-      "recipe": {
-        "parts": ["root", "panel"],
-        "styles": {
-          "panel": {
-            "base": {
-              "bg": "$color.background.card",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "radius": "$radius.rail",
-              "shadow": "$elevation.shadow.menu",
-              "padding": "$space.sm",
-              "font": "$font.family.sans",
-              "fg": "$color.text.body"
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "popover",
+          "element": "Fragment",
+          "primitive": "radix-ui#Popover.Root",
+          "description": "Holds whether the panel is open; on the web it draws nothing of its own (its parts do). On the phone it is the view the trigger and, with no overlay host, the panel sit in.",
+          "required": true,
+          "props": {
+            "open": {
+              "type": "boolean",
+              "description": "Open, when the app holds it (with onOpenChange). Left out, the popover holds its own, starting from defaultOpen. A press on the trigger toggles it; Esc and a press outside close it.",
+              "default": false,
+              "sample": true
             },
-            "variants": {
-              "bare": {
-                "true": {
-                  "bg": "transparent",
-                  "shadow": "none",
-                  "borderWidth": "none",
-                  "borderColor": "none",
-                  "radius": "none",
-                  "padding": "none"
-                }
-              }
+            "defaultOpen": { "type": "boolean", "description": "Where an uncontrolled popover starts.", "default": false },
+            "onOpenChange": {
+              "type": "event",
+              "description": "Every open and close: the trigger, Esc, a press outside, the phone's backdrop and Android's back, and a PopoverClose.",
+              "args": "open: boolean",
+              "changes": "open"
+            },
+            "modal": {
+              "type": "boolean",
+              "description": "Tab stays inside the panel, and the rest of the page is inert until it closes. Most popovers are not modal. On the phone the screen behind is only hidden from a screen reader. Drawn in place under autoFocus={false} (a catalogue's pictures) a popover is never modal.",
+              "default": false
+            },
+            "children": {
+              "type": "node",
+              "description": "The PopoverTrigger (or a PopoverAnchor) and the PopoverContent.",
+              "required": true
             }
           }
         },
-        "reads": ["$zIndex.popover"],
-        "tokens": [
-          "border.width.hairline",
-          "color.background.card",
-          "color.border.subtle",
-          "color.text.body",
-          "elevation.shadow.menu",
-          "font.family.sans",
-          "radius.rail",
-          "space.sm",
-          "zIndex.popover"
-        ]
+        "trigger": {
+          "slot": "popover-trigger",
+          "element": "button",
+          "primitive": "radix-ui#Popover.Trigger",
+          "description": "The control that toggles the panel. It is told it opens a dialog (aria-haspopup), whether it is open (aria-expanded) and which panel (aria-controls). With asChild it is drawn on its one child (a Button).",
+          "props": {
+            "asChild": { "type": "boolean", "default": false },
+            "children": { "type": "node" },
+            "className": { "type": "string" },
+            "disabled": { "type": "boolean", "default": false, "platforms": ["mobile"] },
+            "onPress": { "type": "event", "platforms": ["mobile"] }
+          }
+        },
+        "anchor": {
+          "slot": "popover-anchor",
+          "element": "div",
+          "primitive": "radix-ui#Popover.Anchor",
+          "description": "Where the panel hangs from when that is not its trigger: an element the popover does not draw (a message's actions bar, a row, a field), or a virtual rect. The panel is placed from the anchor; the trigger, if there is one, still gets focus back. On the phone the anchor is measured each time the panel opens.",
+          "props": {
+            "asChild": {
+              "type": "boolean",
+              "description": "Draws the anchor on its one child instead of a div.",
+              "default": false
+            },
+            "virtualRef": {
+              "type": "object",
+              "description": "A ref to anything with getBoundingClientRect(): anchors the panel to a point or a rect with no element of its own (a context menu opened at the pointer).",
+              "platforms": ["web", "desktop"]
+            },
+            "children": { "type": "node" },
+            "className": { "type": "string" },
+            "style": { "type": "object", "platforms": ["mobile"] }
+          }
+        },
+        "portal": {
+          "slot": "popover-portal",
+          "element": "Fragment",
+          "primitive": "radix-ui#Popover.Portal",
+          "description": "Moves the panel to the end of the document, out of any overflow; drawn in place under AntFabricRoot portal={false} (a catalogue, a server render). On the phone it moves into the overlay host when a ThemeProvider portalHost is above. PopoverContent draws its own.",
+          "props": {
+            "children": { "type": "node" },
+            "container": { "type": "object", "description": "Where the portal mounts (default: the document's body)." }
+          }
+        },
+        "content": {
+          "slot": "popover-content",
+          "element": "div",
+          "primitive": "radix-ui#Popover.Content",
+          "description": "The panel. Focus moves in when it opens and back to the trigger when it closes. It is as wide as its content: a width is the product's, className=\"w-72\", and a panel exactly as wide as its trigger (1.2's matchTrigger) is className=\"w-(--radix-popover-trigger-width)\".",
+          "required": true,
+          "props": {
+            "side": {
+              "type": "enum",
+              "description": "Which side of the trigger (or anchor) the panel hangs on. Where that side has no room and the other has more, it flips. The phone places it above or below: left and right fall back to below.",
+              "default": "bottom",
+              "options": ["top", "bottom", "left", "right"]
+            },
+            "align": {
+              "type": "enum",
+              "description": "Which edge of the trigger the panel lines up with along that side (start is the reading start: the left in a left-to-right page). end suits a trigger at the window's right edge, such as an avatar.",
+              "default": "start",
+              "options": ["start", "center", "end"]
+            },
+            "sideOffset": {
+              "type": "number",
+              "description": "The gap between the trigger and the panel, in px (points on the phone).",
+              "default": 6
+            },
+            "bare": {
+              "type": "boolean",
+              "description": "No card: no fill, edge, corner, shadow or padding. For content that is already a card, such as a Menu.",
+              "default": false
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "The panel's accessible name, when its content does not name itself (a Menu names itself).",
+              "platforms": ["web", "desktop"]
+            },
+            "accessibilityLabel": {
+              "type": "string",
+              "description": "The panel's accessible name on the phone, when its content does not name itself.",
+              "platforms": ["mobile"]
+            },
+            "children": {
+              "type": "node",
+              "description": "What the panel holds: a list, a form, a Menu (with bare), a card of anything."
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the panel, merged over its own: a width (w-72), or w-(--radix-popover-trigger-width) to match the trigger."
+            }
+          }
+        },
+        "close": {
+          "slot": "popover-close",
+          "element": "button",
+          "primitive": "radix-ui#Popover.Close",
+          "description": "Closes the popover when pressed (onOpenChange(false)): Done, Cancel. With asChild it is drawn on its one child (a Button).",
+          "props": {
+            "asChild": { "type": "boolean", "default": false },
+            "children": { "type": "node" },
+            "className": { "type": "string" },
+            "onPress": { "type": "event", "platforms": ["mobile"] }
+          }
+        }
       },
+      "recipe": null,
       "a11y": {
         "role": "dialog",
         "notes": [
-          "The trigger gets aria-haspopup (\"menu\" with `bare`, else \"dialog\"), aria-expanded and, while open, aria-controls.",
-          "Name the panel with `label` unless its content names itself.",
+          "The trigger gets aria-haspopup (\"dialog\"), aria-expanded and, while open, aria-controls. A panel of a Menu (bare) drops the dialog role: the Menu names itself.",
+          "Name the panel with aria-label unless its content names itself.",
           "Focus moves into the panel when it opens and back to the trigger when it closes, unless the person moved it elsewhere."
         ]
       },
@@ -23485,19 +23350,21 @@
         {
           "name": "Filters",
           "description": "A short form hanging under its button.",
-          "props": { "label": "Filters", "triggerLabel": "Filters" },
-          "slots": ["content"]
+          "props": {},
+          "slots": ["children"]
         },
         {
           "name": "A menu (bare)",
           "description": "A Menu is already a card, so the popover draws none round it. end lines it up with a trigger at the window's right edge.",
-          "props": { "bare": true, "align": "end", "triggerLabel": "Profile" },
-          "slots": ["content"]
+          "props": {},
+          "slots": ["children"]
         },
+        { "name": "Above", "props": {}, "slots": ["children"] },
         {
-          "name": "Above",
-          "props": { "side": "top", "label": "Filters", "triggerLabel": "Filters" },
-          "slots": ["content"]
+          "name": "Anchored to an actions bar",
+          "description": "The panel hangs from an element the popover does not draw: a message's actions bar, wrapped in a PopoverAnchor. The app opens it (open) from the bar's own React button; the bar's other buttons stay the app's.",
+          "props": {},
+          "slots": ["children"]
         }
       ],
       "edgeCases": [
@@ -23524,23 +23391,29 @@
         {
           "title": "The page scrolls while it is open",
           "platforms": ["web", "desktop"],
-          "handling": "The panel follows its trigger, re-placed on every scroll of any box and on resize. It does not close on scroll."
+          "handling": "The panel follows its anchor, re-placed on every scroll of any box and on resize. It does not close on scroll."
         },
         {
           "title": "Nothing in the panel can take focus",
           "platforms": ["web", "desktop"],
           "handling": "Focus goes to the panel itself (it is focusable), so Esc still closes it."
+        },
+        {
+          "title": "Anchored to something the popover does not draw",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "A PopoverAnchor round the element (a message's actions bar), or on the web a virtualRef to anything with getBoundingClientRect() (the pointer's position for a context menu). The panel is placed from the anchor, flips and follows it, and the trigger, when there is one, still gets focus back. With no trigger the app owns open."
         }
       ],
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "A <div> round the trigger (`children`); while open, the panel (role=\"dialog\", or the content's own role when `bare`) is drawn in the overlay layer: a fixed, full-window box rendered into the nearest AntFabricRoot, so the theme's variables apply and no overflow clips it. Placed from the trigger's box, flipped and kept inside the window, re-placed on scroll and resize; focus moves in and back through useOverlayFocus; `open` through useControllable(open, onOpenChange)",
-          "import": "import { Popover } from \"@antfabric/ui-react\"",
+          "base": "Radix's Popover (radix-ui#Popover), drawn with Tailwind classes from the shared spec (packages/core/src/variants/overlays/popover.ts): the panel is a <div role=\"dialog\"> (or its content's own role when bare) in a portal, placed by Radix's popper from the trigger or the anchor, flipped and kept inside the window, re-placed on scroll and resize",
+          "import": "import { Popover, PopoverTrigger, PopoverAnchor, PopoverContent, PopoverClose } from \"@antfabric/ui-react\"",
           "notes": [
-            "Only the top overlay takes Esc and a press outside: a popover opened from a dialog closes before the dialog does.",
-            "On the server, and in the catalogue's pictures, the panel is drawn in place under its trigger; in the browser it moves into the layer before the first paint.",
-            "The trigger toggles the panel itself: an app passes `open` and `onOpenChange`, and does not toggle it again from the trigger's own onPress."
+            "Only the top overlay takes Esc and a press outside: a popover opened from a dialog closes before the dialog does, and one opened from the panel's content closes first.",
+            "On the server, and in the catalogue's pictures, the panel is drawn in place under its trigger (AntFabricRoot portal={false}); in an app it moves into the portal.",
+            "The trigger toggles the panel itself: an app passes open and onOpenChange, and does not toggle it again from the trigger's own onClick. With a PopoverAnchor and no trigger the app opens it with open.",
+            "1.2's content prop is the PopoverContent's children, label is its aria-label, width is className=\"w-72\", matchTrigger is className=\"w-(--radix-popover-trigger-width)\", and showTrigger and triggerLabel are the app's own PopoverTrigger and Button."
           ],
           "keyboard": [
             {
@@ -23548,22 +23421,23 @@
               "action": "Opens the panel; focus moves to its first control"
             },
             { "keys": "Esc", "action": "Closes it; focus goes back to the trigger" },
-            { "keys": "Tab", "action": "Moves through the panel; with `modal` it stays inside" }
+            { "keys": "Tab", "action": "Moves through the panel; with modal it stays inside" }
           ]
         },
         "desktop": {
           "status": "ready",
-          "base": "The same panel as web at desktop density",
-          "import": "import { Popover } from \"@antfabric/ui-react\""
+          "base": "The same parts as web at desktop density",
+          "import": "import { Popover, PopoverTrigger, PopoverAnchor, PopoverContent, PopoverClose } from \"@antfabric/ui-react\""
         },
         "mobile": {
           "status": "ready",
-          "base": "A Pressable round the trigger; while open, the panel is drawn in a transparent Modal over the screen, placed from the trigger's measureInWindow and flipped where there is no room. A press on the backdrop and Android's back close it",
-          "import": "import { Popover } from \"@antfabric/ui-react-native\"",
+          "base": "The vendored rn-primitives Popover (rn-primitives#popover): the root is a view round the trigger; the panel is drawn into the overlay host (ThemeProvider portalHost) over a transparent backdrop button, placed from the trigger's (or the anchor's) measureInWindow and flipped where there is no room; Android's back and a press on the backdrop close it. With no host it is drawn in place under its trigger",
+          "import": "import { Popover, PopoverTrigger, PopoverAnchor, PopoverContent, PopoverClose } from \"@antfabric/ui-react-native\"",
           "notes": [
-            "`modal` marks the panel accessibilityViewIsModal, so a screen reader stays inside it.",
-            "The backdrop is a button named Close (`common`'s close), so a screen reader can put the panel away as a press outside does.",
-            "Placed once it is measured: from the trigger's window position when it opens, and again when the window's size changes (the phone turned, a split screen resized). It does not follow a scroll under it, which the Modal stops anyway."
+            "A hosted panel opens from its trigger (a press measures it), not from open alone: the primitive needs the trigger's position. A PopoverAnchor is measured each time the panel opens, and the panel is placed from it.",
+            "The backdrop is a button named Close (common's close), so a screen reader can put the panel away as a press outside does.",
+            "The phone places the panel above or below its trigger; left and right fall back to below.",
+            "It does not follow a scroll under it, which the overlay stops anyway."
           ]
         }
       },
@@ -35182,83 +35056,126 @@
         "react": "packages/react/src/components/overlays/tooltip.tsx",
         "reactNative": null,
         "docs": "packages/docs/src/components/overlays/tooltip.ts",
-        "recipe": "packages/core/src/recipes/overlays/tooltip.ts"
+        "recipe": null
       },
       "exports": { "component": "Tooltip", "props": "TooltipProps" },
-      "props": {
-        "label": {
-          "type": "string",
-          "description": "The words the bubble says: the same as the control's accessible name when it has no visible text.",
-          "sample": "Mute notifications",
-          "required": true
-        },
-        "shortcut": {
-          "type": "string",
-          "description": "A shortcut drawn inside the bubble after the label, written once as Mod+Shift+M. The trigger also gets it as aria-keyshortcuts.",
-          "default": ""
-        },
-        "side": {
-          "type": "enum",
-          "description": "Which side of its control the bubble hangs on. The kit does not flip it at the window's edge: a product that needs that passes the side it computed.",
-          "default": "bottom",
-          "options": ["top", "bottom", "left", "right"]
-        },
-        "showTrigger": {
-          "type": "boolean",
-          "description": "With no children: draws the icon button the tooltip belongs to, with the bubble in flow beside it, as the catalogue shows it.",
-          "default": true
-        },
-        "triggerIcon": { "type": "icon", "default": "bell-off" },
-        "children": {
-          "type": "node",
-          "description": "The control the tooltip belongs to. The bubble floats beside it, opens on its hover (after a short rest) and keyboard focus, and the control is aria-describedby it."
-        },
-        "open": {
-          "type": "boolean",
-          "description": "The bubble is showing. Hover and keyboard focus change it; set it to draw the bubble open (the catalogue does).",
-          "default": false,
-          "sample": true
-        },
-        "onOpenChange": { "type": "event", "args": "open: boolean", "changes": "open" }
-      },
-      "parts": ["root", "bubble"],
-      "recipe": {
-        "parts": ["root", "bubble"],
-        "styles": {
-          "bubble": {
-            "base": {
-              "paddingX": "$tooltip.paddingX",
-              "maxWidth": "$tooltip.maxWidth",
-              "zIndex": "$zIndex.tooltip",
-              "radius": "$radius.control",
-              "bg": "$color.background.inverse",
-              "fg": "$color.text.onInverse",
-              "font": "$font.family.sans",
-              "size": "$font.size.micro",
-              "weight": "$font.weight.semibold",
-              "tracking": "$font.letterSpacing.tight",
-              "shadow": "$elevation.shadow.tooltip"
-            }
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "provider": {
+          "slot": "tooltip-provider",
+          "element": "Fragment",
+          "primitive": "radix-ui#Tooltip.Provider",
+          "description": "Groups the tooltips below it: once one bubble is open, moving to the next control opens its bubble at once. Optional: a lone Tooltip brings its own provider with the same delays.",
+          "platforms": ["web", "desktop"],
+          "props": {
+            "delayDuration": {
+              "type": "number",
+              "description": "How long the pointer rests on a control before its bubble opens, in ms. Keyboard focus opens it at once.",
+              "default": 320
+            },
+            "skipDelayDuration": {
+              "type": "number",
+              "description": "Once one bubble is open, how long after it closed another opens at once (moving along a toolbar), in ms.",
+              "default": 300
+            },
+            "children": { "type": "node", "required": true }
           }
         },
-        "reads": ["$tooltip.paddingY", "$tooltip.kbdHeight", "$tooltip.kbdFontSize"],
-        "tokens": [
-          "color.background.inverse",
-          "color.text.onInverse",
-          "elevation.shadow.tooltip",
-          "font.family.sans",
-          "font.letterSpacing.tight",
-          "font.size.micro",
-          "font.weight.semibold",
-          "radius.control",
-          "tooltip.kbdFontSize",
-          "tooltip.kbdHeight",
-          "tooltip.maxWidth",
-          "tooltip.paddingX",
-          "tooltip.paddingY",
-          "zIndex.tooltip"
-        ]
+        "root": {
+          "slot": "tooltip",
+          "element": "Fragment",
+          "primitive": "radix-ui#Tooltip.Root",
+          "description": "Holds whether the bubble is open; it draws nothing of its own. A control's hover (after a rest) and keyboard focus open it; Esc, blur, a press and leaving close it.",
+          "required": true,
+          "platforms": ["web", "desktop"],
+          "props": {
+            "open": {
+              "type": "boolean",
+              "description": "The bubble is showing. Hover and keyboard focus change it; set it to draw the bubble open (the catalogue does).",
+              "default": false,
+              "sample": true
+            },
+            "defaultOpen": { "type": "boolean", "description": "Where an uncontrolled tooltip starts.", "default": false },
+            "onOpenChange": { "type": "event", "args": "open: boolean", "changes": "open" },
+            "delayDuration": {
+              "type": "number",
+              "description": "The rest before hover opens this bubble, in ms (the group's, or 320).",
+              "default": 320
+            },
+            "shortcut": {
+              "type": "string",
+              "description": "A shortcut written once as Mod+Shift+M: the trigger gets it as aria-keyshortcuts and a TooltipShortcut draws it, in each OS's glyphs, inside the bubble.",
+              "default": ""
+            },
+            "children": { "type": "node", "description": "The TooltipTrigger and the TooltipContent.", "required": true }
+          }
+        },
+        "trigger": {
+          "slot": "tooltip-trigger",
+          "element": "button",
+          "primitive": "radix-ui#Tooltip.Trigger",
+          "description": "The control the bubble belongs to: aria-describedby the bubble while it is open, and aria-keyshortcuts its shortcut. With asChild it is drawn on its one child (an IconButton). A disabled control should use aria-disabled, so it still receives pointer events and its tooltip can say why.",
+          "platforms": ["web", "desktop"],
+          "props": {
+            "asChild": { "type": "boolean", "default": false },
+            "children": { "type": "node" },
+            "className": { "type": "string" }
+          }
+        },
+        "portal": {
+          "slot": "tooltip-portal",
+          "element": "Fragment",
+          "primitive": "radix-ui#Tooltip.Portal",
+          "description": "Moves the bubble to the end of the document, out of any overflow; drawn in place under AntFabricRoot portal={false}. TooltipContent draws its own.",
+          "platforms": ["web", "desktop"],
+          "props": {
+            "children": { "type": "node" },
+            "container": { "type": "object", "description": "Where the portal mounts (default: the document's body)." }
+          }
+        },
+        "content": {
+          "slot": "tooltip-content",
+          "element": "div",
+          "primitive": "radix-ui#Tooltip.Content",
+          "description": "The bubble, on the inverse ink, up to 260 wide, role=tooltip. It opens after a 320 ms rest on hover and at once on keyboard focus, and is hoverable and dismissible (Esc).",
+          "required": true,
+          "platforms": ["web", "desktop"],
+          "props": {
+            "side": {
+              "type": "enum",
+              "description": "Which side of its control the bubble hangs on. It flips at the window's edge.",
+              "default": "bottom",
+              "options": ["top", "bottom", "left", "right"]
+            },
+            "sideOffset": {
+              "type": "number",
+              "description": "The gap between the control and the bubble, in px.",
+              "default": 4
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "Replaces the words a screen reader reads as the description: set it when the control's own name already says the label, so it is not read twice."
+            },
+            "children": { "type": "node", "description": "The words, and a TooltipShortcut after them." },
+            "className": { "type": "string" }
+          }
+        },
+        "shortcut": {
+          "slot": "tooltip-shortcut",
+          "element": "kbd",
+          "description": "The key cap after the bubble's words, on the inverse ink, 16px tall in 10px type. It draws the root's shortcut unless given its own.",
+          "platforms": ["web", "desktop"],
+          "props": {
+            "keys": {
+              "type": "string",
+              "description": "Written once, Mod+Shift+M. Left out, the Tooltip's shortcut."
+            },
+            "className": { "type": "string" }
+          }
+        }
       },
+      "recipe": null,
       "a11y": {
         "role": "tooltip",
         "notes": [
@@ -35268,19 +35185,10 @@
         ]
       },
       "examples": [
-        { "name": "Icon button", "props": {} },
-        {
-          "name": "With a shortcut",
-          "props": { "label": "Search", "triggerIcon": "search", "shortcut": "Mod+K" }
-        },
-        {
-          "name": "Above (lower part of the window)",
-          "props": { "label": "Attach files", "triggerIcon": "paperclip", "side": "top" }
-        },
-        {
-          "name": "Bubble only",
-          "props": { "showTrigger": false, "label": "Thread panel", "shortcut": "Mod+Shift+T" }
-        }
+        { "name": "Icon button", "props": {}, "slots": ["children"] },
+        { "name": "With a shortcut", "props": { "shortcut": "Mod+K" }, "slots": ["children"] },
+        { "name": "Above (lower part of the window)", "props": {}, "slots": ["children"] },
+        { "name": "Bubble only", "props": { "shortcut": "Mod+Shift+T" }, "slots": ["children"] }
       ],
       "edgeCases": [
         {
@@ -35327,13 +35235,14 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "A <div> wrapping the control (`children`) with a role=\"tooltip\" bubble that the control is aria-describedby; it opens after a 320 ms rest on hover and at once on :focus-visible, closes on Esc, blur, press and leave, and the bubble itself is hoverable; inline styles over `t`, Kbd (inverse) for the shortcut; fades in with enter(\"fade\"); `open` through useControllable(open, onOpenChange). With no children it draws a built-in IconButton and the bubble in flow",
-          "import": "import { Tooltip } from \"@antfabric/ui-react\"",
+          "base": "Radix's Tooltip (radix-ui#Tooltip), drawn with Tailwind classes from the shared spec (packages/core/src/variants/overlays/tooltip.ts): a role=\"tooltip\" bubble in a portal that the control is aria-describedby; it opens after a 320 ms rest on hover and at once on keyboard focus, closes on Esc, blur, press and leave, and the bubble itself is hoverable; Kbd (inverse) for the shortcut; fades in",
+          "import": "import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent, TooltipShortcut } from \"@antfabric/ui-react\"",
           "notes": [
             "Hover opens it only where (hover: hover) holds and the pointer is not touch — a phone browser or a tap on a tablet never flashes one.",
             "The kit does not remove a `title` the control carries: leave it off a control that has a Tooltip, or the browser draws a second bubble.",
             "Shortcuts inside the bubble follow the web's alternatives, never a browser-reserved key.",
-            "The bubble floats flush to its control (no gap to cross, so it stays open while the pointer moves onto it) and does not flip at the window's edge."
+            "The bubble keeps the pointer's way to it open (hoverable, WCAG 1.4.13) and flips at the window's edge. 1.2's catalogue picture set pointer-events: none on it; the bubble now takes pointer events.",
+            "1.2's label is the TooltipContent's children, showTrigger and triggerIcon are the app's own TooltipTrigger and IconButton, and side is on TooltipContent."
           ],
           "keyboard": [
             {
@@ -35346,9 +35255,9 @@
         "desktop": {
           "status": "ready",
           "base": "The same bubble as web at desktop density, with ⌘ glyphs on macOS",
-          "import": "import { Tooltip } from \"@antfabric/ui-react\"",
+          "import": "import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent, TooltipShortcut } from \"@antfabric/ui-react\"",
           "notes": [
-            "The trigger is the Tooltip's `children`: the first button, link, field or [role=button] in it takes aria-describedby and aria-keyshortcuts.",
+            "The trigger is the TooltipTrigger (asChild on the control): it takes aria-describedby and aria-keyshortcuts.",
             "320 ms delay; labels wrap at the recipe's 260px max width with a 1.35 line height.",
             "The bubble fades in (no slide or scale: a label should not travel); the catalogue's Replay plays it.",
             "Hidden immediately on pointerdown, Esc and blur. The app's tooltip host (not built here) also hides on scroll, resize and window blur.",

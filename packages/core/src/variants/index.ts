@@ -14,8 +14,11 @@ import { selectSheet, selectSpec } from "./inputs/select";
 import { gridSheet, gridSpec, rowSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec } from "./layout/layout";
 import { alertDialogSheet, alertDialogSpec } from "./overlays/alert-dialog";
 import { dialogSheet, dialogSpec } from "./overlays/dialog";
+import { hoverCardSpec } from "./overlays/hover-card";
+import { popoverSheet, popoverSpec } from "./overlays/popover";
+import { tooltipSpec } from "./overlays/tooltip";
 
-export { alertDialogSheet, alertDialogSpec, buttonSpec, dialogSheet, dialogSpec, fieldSpec, gridSheet, gridSpec, rowSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, inputGroupSpec, inputSpec, labelSpec, selectSheet, selectSpec, separatorSpec };
+export { alertDialogSheet, alertDialogSpec, buttonSpec, dialogSheet, dialogSpec, fieldSpec, gridSheet, gridSpec, hoverCardSpec, inputGroupSpec, inputSpec, labelSpec, popoverSheet, popoverSpec, rowSpec, selectSheet, selectSpec, separatorSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, tooltipSpec };
 
 export const variantSpecs = {
   button: buttonSpec,
@@ -32,4 +35,7 @@ export const variantSpecs = {
   grid: gridSpec,
   spacer: spacerSpec,
   surface: surfaceSpec,
+  popover: popoverSpec,
+  tooltip: tooltipSpec,
+  "hover-card": hoverCardSpec,
 } as const satisfies Record<string, VariantSpec>;

@@ -835,6 +835,7 @@ export const descriptions: { readonly [P in TokenPath]: string | TokenNote } = {
   "font.letterSpacing.tight": "Slightly tighter letter spacing for titles of 26px and up, and the wordmark.",
 
   "font.weight.black": "Very small labels that carry a whole meaning, such as the file extension on an attachment card. Not a heavier heading weight.",
+  "font.lineHeight.snug": "A tight, unitless line height for a short label that may wrap to a second line (a tooltip's bubble): 1.35 of its own size.",
   "font.lineHeight.relaxed": "A loose, unitless line height for a paragraph that explains (a dialog's description): 1.55 of its own size, more air than the size's own line height.",
   "font.letterSpacing.wide": "A little air between the letters of a short label set small: a button's shortcut, an attachment's file type, the New marker on a message divider.",
   "radius.action": "Corners of an action: a button, and the controls that act like one. A pill in AntFabric's look (radius.pill); a theme sets it to a rounded rectangle (neutral: radius.control).",

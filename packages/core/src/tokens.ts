@@ -175,6 +175,7 @@ export const tokenSource = {
         wide: "0.02em",
       },
       lineHeight: {
+        snug: "1.35",
         relaxed: "1.55",
       },
     },
