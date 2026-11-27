@@ -14,7 +14,7 @@ import * as RS from "@antfabric/ui-react/shell";
 import * as NS from "@antfabric/ui-react-native/shell";
 import * as RC from "@antfabric/ui-react/chat";
 import * as NC from "@antfabric/ui-react-native/chat";
-import { cssVarName, pascal, useControllable, type InteractionState, type NativeTokens, type OS, type Platform, type Scheme, type Theme } from "@antfabric/ui-core";
+import { TodayProvider, cssVarName, pascal, useControllable, type InteractionState, type NativeTokens, type OS, type Platform, type Scheme, type Theme } from "@antfabric/ui-core";
 import { applyUniwindOS } from "./uniwind";
 import { registry, type Scene, type SceneStyle } from "@antfabric/ui-docs";
 import { ANTFABRIC_STRINGS, TITLE_BAR_SAMPLE, WEB_TOP_BAR_SAMPLE } from "@antfabric/ui-docs/samples";
@@ -69,12 +69,17 @@ export interface StageProps {
   children: ReactNode;
 }
 
+/** The day every stage draws as today: the docs' dates (a due date, a meeting, a snooze) are around it. */
+export const STAGE_TODAY = "2026-11-27";
+
 /**
  * The providers a kit's components need: where they are, the theme, AntFabric's copy, and a forced state for snapshots. `strings` is
  * `ANTFABRIC_STRINGS` on both roots, whatever the theme: the catalogue is AntFabric's showcase, and sets its copy once at the root the way
  * a product does. Everything drawn inside (a component, a screen, `RailWindow`) reads it.
  */
-export function Stage({ platform, os, osVersion, scheme, theme, state, autoFocus, children }: StageProps) {
+export function Stage({ platform, os, osVersion, scheme, theme, state, autoFocus, children: drawn }: StageProps) {
+  // The day drawn as today is pinned, so a calendar's picture (and its hash) does not move with the clock; a product's tree has no such provider.
+  const children = <TodayProvider today={STAGE_TODAY}>{drawn}</TodayProvider>;
   if (platform === "mobile") {
     const phoneOs = os === "android" ? "android" : "ios";
     // Uniwind's stylesheet for this OS (its `ios:` / `android:` are folded per stylesheet, as Metro builds one bundle per platform). The kit's

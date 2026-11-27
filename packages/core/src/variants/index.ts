@@ -18,7 +18,9 @@ import { progressSpec } from "./feedback/progress";
 import { skeletonSpec } from "./feedback/skeleton";
 import { toasterSpec, toastSpec } from "./feedback/toast";
 import { separatorSpec } from "./display/separator";
+import { calendarSheet, calendarSpec } from "./inputs/calendar";
 import { comboboxSheet, comboboxSpec } from "./inputs/combobox";
+import { datePickerSheet, datePickerSpec } from "./inputs/date-picker";
 import { inputOtpSheet, inputOtpSpec } from "./inputs/input-otp";
 import { checkboxBesideWords, checkboxPhone, checkboxSpec } from "./inputs/checkbox";
 import { fieldChoiceSheet, fieldSpec } from "./inputs/field";
@@ -49,7 +51,7 @@ import { hoverCardSpec } from "./overlays/hover-card";
 import { popoverSheet, popoverSpec } from "./overlays/popover";
 import { tooltipSpec } from "./overlays/tooltip";
 
-export { accordionSpec, alertDialogSheet, alertDialogSpec, alertSpec, aspectRatioSpec, avatarSpec, badgeSpec, breadcrumbSpec, buttonSpec, cardSpec, checkboxBesideWords, checkboxPhone, checkboxSpec, collapsibleSpec, comboboxSheet, comboboxSpec, commandSpec, contextMenuSheet, contextMenuSpec, dialogSheet, dialogSpec, drawerSheet, drawerSpec, dropdownMenuSheet, dropdownMenuSpec, emptySpec, fieldChoiceSheet, fieldSpec, gridSheet, gridSpec, hoverCardSpec, inputGroupSpec, inputOtpSheet, inputOtpSpec, inputSpec, kbdSpec, labelSpec, menubarSpec, navigationMenuIndicator, navigationMenuSpec, paneHeaderSpec, paneSpec, popoverSheet, popoverSpec, progressSpec, radioGroupPhone, radioGroupSpec, rowSpec, scrollAreaBars, scrollAreaSpec, selectSheet, selectSpec, separatorSpec, sheetSpec, sideColumnSpec, skeletonSpec, sliderSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, switchPhone, switchSpec, tabsPhone, tabsSpec, textareaSpec, textSpec, toasterSpec, toastSpec, toggleGroupPhone, toggleGroupSpec, togglePhone, toggleSpec, tooltipSpec };
+export { accordionSpec, alertDialogSheet, alertDialogSpec, alertSpec, aspectRatioSpec, avatarSpec, badgeSpec, breadcrumbSpec, buttonSpec, calendarSheet, calendarSpec, cardSpec, checkboxBesideWords, checkboxPhone, checkboxSpec, collapsibleSpec, comboboxSheet, comboboxSpec, commandSpec, contextMenuSheet, contextMenuSpec, datePickerSheet, datePickerSpec, dialogSheet, dialogSpec, drawerSheet, drawerSpec, dropdownMenuSheet, dropdownMenuSpec, emptySpec, fieldChoiceSheet, fieldSpec, gridSheet, gridSpec, hoverCardSpec, inputGroupSpec, inputOtpSheet, inputOtpSpec, inputSpec, kbdSpec, labelSpec, menubarSpec, navigationMenuIndicator, navigationMenuSpec, paneHeaderSpec, paneSpec, popoverSheet, popoverSpec, progressSpec, radioGroupPhone, radioGroupSpec, rowSpec, scrollAreaBars, scrollAreaSpec, selectSheet, selectSpec, separatorSpec, sheetSpec, sideColumnSpec, skeletonSpec, sliderSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, switchPhone, switchSpec, tabsPhone, tabsSpec, textareaSpec, textSpec, toasterSpec, toastSpec, toggleGroupPhone, toggleGroupSpec, togglePhone, toggleSpec, tooltipSpec };
 
 export const variantSpecs = {
   button: buttonSpec,
@@ -68,7 +70,9 @@ export const variantSpecs = {
   "input-group": inputGroupSpec,
   field: fieldSpec,
   select: selectSpec,
+  calendar: calendarSpec,
   combobox: comboboxSpec,
+  "date-picker": datePickerSpec,
   "input-otp": inputOtpSpec,
   checkbox: checkboxSpec,
   switch: switchSpec,

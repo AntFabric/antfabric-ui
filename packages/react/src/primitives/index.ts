@@ -9,6 +9,7 @@ export * from "./dropdown-menu";
 export * from "./context-menu";
 export * from "./menubar";
 export * from "./select";
+export * from "./calendar";
 export * from "./command";
 export * from "./input-otp";
 export * from "./tooltip";

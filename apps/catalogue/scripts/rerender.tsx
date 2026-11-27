@@ -1318,6 +1318,110 @@ if (!only.length || only.includes("toaster")) {
       }
       await many.done();
     }
+    if (want("calendar")) {
+      drawn.add("calendar");
+      // react-day-picker's keyboard model on the grid: one day is in the tab order (the picked one), the arrow keys move it by a day and a week, Home and
+      // End go to the week's ends, Page Down to the next month, and Enter picks the focused day (the event, with its ISO date).
+      const tick = () => new Promise((done) => setTimeout(done, 0));
+      const picked: string[] = [];
+      const alone = await mountWeb(createElement(Kit.Calendar as (props: Record<string, unknown>) => ReactNode, { selected: "2026-11-18", onSelectedChange: (day: string) => void picked.push(day) }));
+      const days = () => Array.from(alone.host.querySelectorAll<HTMLElement>('[data-slot="calendar-day-button"]'));
+      const stops = days().filter((d) => d.tabIndex === 0);
+      if (stops.length !== 1 || !stops[0]!.closest("td")?.getAttribute("data-selected")) found.keys.add("calendar/web: the picked day is not the one tab stop of the grid");
+      else {
+        const at = () => (document.activeElement as HTMLElement | null)?.closest("td")?.getAttribute("data-day");
+        await act(async () => stops[0]!.focus());
+        await press("ArrowRight");
+        await act(async () => tick());
+        if (at() !== "2026-11-19") found.keys.add("calendar/web: ArrowRight does not move focus to the next day");
+        await press("ArrowDown");
+        await act(async () => tick());
+        if (at() !== "2026-11-26") found.keys.add("calendar/web: ArrowDown does not move focus a week on");
+        await press("ArrowLeft");
+        await act(async () => tick());
+        if (at() !== "2026-11-25") found.keys.add("calendar/web: ArrowLeft does not move focus to the previous day");
+        await press("Home");
+        await act(async () => tick());
+        if (at() !== "2026-11-22") found.keys.add("calendar/web: Home does not move focus to the start of the week");
+        await press("End");
+        await act(async () => tick());
+        if (at() !== "2026-11-28") found.keys.add("calendar/web: End does not move focus to the end of the week");
+        await press("PageDown");
+        await act(async () => tick());
+        await act(async () => tick());
+        if (at() !== "2026-12-28") found.keys.add("calendar/web: PageDown does not move focus to the same day of the next month");
+        else if (!alone.host.textContent?.includes("December 2026")) found.keys.add("calendar/web: PageDown moves focus to the next month but does not show it");
+        // Enter on a button is a click in a browser; happy-dom does not synthesise it, so the focused day is clicked as Enter would.
+        await act(async () => {
+          (document.activeElement as HTMLElement).click();
+          await tick();
+        });
+        if (picked.length !== 1 || picked[0] !== "2026-12-28") found.keys.add("calendar/web: picking the focused day does not report its ISO date");
+      }
+      await alone.done();
+    }
+    if (want("date-picker")) {
+      drawn.add("date-picker");
+      // The picker's focus in and out: a press on the trigger opens the panel with focus on the calendar's day, a pick closes it with focus on the
+      // trigger, Escape closes with no pick and focus on the trigger, and a preset picks its day.
+      const tick = () => new Promise((done) => setTimeout(done, 0));
+      const picked: string[] = [];
+      const presets = [{ key: "tomorrow", label: "Tomorrow", value: "2026-11-28" }];
+      const picker = (extra: Record<string, unknown> = {}) =>
+        createElement(Kit.DatePicker as (props: Record<string, unknown>) => ReactNode, { onValueChange: (value: string) => void picked.push(value), value: "2026-12-04", ...extra }, [
+          createElement(Kit.DatePickerTrigger, { key: "trigger", "aria-label": "Due date" }),
+          createElement(Kit.DatePickerContent, { key: "content", label: "Due date" }, createElement(Kit.DatePickerPresets, { presets })),
+        ]);
+      const alone = await mountWeb(picker());
+      const trigger = alone.host.querySelector<HTMLElement>('[data-slot="date-picker-trigger"]');
+      if (!trigger) found.keys.add("date-picker/web: no trigger drawn");
+      else {
+        await act(async () => trigger.focus());
+        await act(async () => {
+          trigger.click();
+          await tick();
+        });
+        const grid = () => document.querySelector<HTMLElement>('[data-slot="calendar-grid"]');
+        if (trigger.getAttribute("aria-expanded") !== "true" || !grid()) found.keys.add("date-picker/web: a press on the trigger does not open the calendar");
+        else {
+          const at = () => (document.activeElement as HTMLElement | null)?.closest("td")?.getAttribute("data-day");
+          if (at() !== "2026-12-04") found.keys.add("date-picker/web: opening the panel does not focus the picked day");
+          await press("ArrowRight");
+          await act(async () => tick());
+          await act(async () => {
+            (document.activeElement as HTMLElement).click();
+            await tick();
+          });
+          await act(async () => tick());
+          if (picked.length !== 1 || picked[0] !== "2026-12-05") found.keys.add("date-picker/web: picking a day does not report its ISO date");
+          else if (trigger.getAttribute("aria-expanded") !== "false") found.keys.add("date-picker/web: picking a day does not close the panel");
+          else if (document.activeElement !== trigger) found.keys.add("date-picker/web: picking a day leaves focus off the trigger");
+          await act(async () => {
+            trigger.click();
+            await tick();
+          });
+          await press("Escape");
+          await act(async () => tick());
+          await act(async () => tick());
+          if (trigger.getAttribute("aria-expanded") !== "false") found.keys.add("date-picker/web: Escape does not close the panel");
+          else if (document.activeElement !== trigger) found.keys.add("date-picker/web: Escape leaves focus off the trigger");
+          else if (picked.length !== 1) found.keys.add("date-picker/web: Escape picked a day");
+          await act(async () => {
+            trigger.click();
+            await tick();
+          });
+          const preset = Array.from(document.querySelectorAll<HTMLElement>('[data-slot="date-picker-presets"] button'))[0];
+          await act(async () => {
+            preset?.click();
+            await tick();
+          });
+          await act(async () => tick());
+          if (picked[picked.length - 1] !== "2026-11-28") found.keys.add("date-picker/web: a preset does not pick its day");
+          else if (document.activeElement !== trigger) found.keys.add("date-picker/web: a preset leaves focus off the trigger");
+        }
+      }
+      await alone.done();
+    }
     if (want("sheet")) {
       drawn.add("sheet");
       const options = [

@@ -18,6 +18,9 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 
 - **Toast is parts, built in-house on `announce()`** (Radix's Toast draws a live region of its own, which the live-region rule forbids): `Toast` (`variant`: `success | danger | info`, where 1.2's `tone` was `success | error | info`; `dismissed`, `dismissible`, `duration`, `onDismiss`, `onPauseChange`), `ToastTitle` (1.2's `message`), `ToastDescription` (new), `ToastAction` (`onClick`; 1.2's `actionLabel` and `onAction`), `ToastClose`. The stack, the clock that stops on hover and focus, the focus hand-off and the announcement are kept. The pill is 12px for 13px and capped at 520px by a class (`max-w-none` lifts it).
 - **`ToastRegion` is `Toaster`** (`side`, `align`, `max`); its landmark name is the `toaster` string.
+### Added (P3 forms 3b: Calendar and DatePicker)
+- **Calendar** (new): `mode` (`single` | `range`), `selected` / `onSelectedChange` (ISO date strings, or `{ from, to }`), `month` / `onMonthChange`, `min`, `max`, `disabled` (a list of days or a function), `weekStartsOn` (from the locale by default), `modifiers` (`marked` draws a dot; any other name adds `modifiersClassNames[name]`). `react-day-picker` 9.14.0 behind `src/primitives/calendar.ts`: its grid, roving focus and keys (arrows, Home and End, Page Up and Page Down); the month, weekday names and day labels come from `Intl` in the tree's locale, so no locale data is bundled; the month buttons and chevrons mirror in right-to-left.
+- **DatePicker** (new, parts): `DatePicker` (`value` / `onValueChange` as an ISO date, `open` / `onOpenChange`, `min`, `max`, `clearable`, `name`, `disabled`), `DatePickerTrigger`, `DatePickerContent` and `DatePickerPresets` (`{ key, label, value }`). A Popover around a Calendar; focus opens on the picked day and returns to the trigger. `mode="datetime"` is not part of this version.
 
 ### Added (P3 forms 3a: Combobox and InputOTP)
 

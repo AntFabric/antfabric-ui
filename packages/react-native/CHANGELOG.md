@@ -15,6 +15,9 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 ### Changed (P3 display 3b: Toast and Toaster)
 
 - **Toast is parts**, the web's names: `Toast` (`variant`: `success | danger | info`, `dismissed`, `duration`, `onDismiss`), `ToastTitle`, `ToastDescription` (new), `ToastAction` (`onPress`). The whole toast is still the dismiss target, Undo its own tap and an accessibility action, and the pill's chip colour parsing is gone (the chips are the inverse wash). **`ToastRegion` is `Toaster`.**
+### Added (P3 forms 3b: Calendar and DatePicker)
+- **Calendar** (new), the web's props and names: the kit's own month grid of Pressables (44pt days, each a button named by its full date, a button each way to change month), no calendar library. `Intl` supplies the names and the week's first day (with a region fallback where Hermes has no week data).
+- **DatePicker** (new, parts), the web's names: `DatePicker`, `DatePickerTrigger`, `DatePickerContent`, `DatePickerPresets`. The hosted bottom sheet of Select holding the Calendar and the presets.
 
 ### Added (P3 forms 3a: Combobox and InputOTP)
 
