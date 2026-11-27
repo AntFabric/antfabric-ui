@@ -1,5 +1,5 @@
 import { Children, createContext, isValidElement, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { Animated, Dimensions, ScrollView, Text, View, type TextInput, type TextStyle, type ViewStyle } from "react-native";
+import { AccessibilityInfo, Animated, Dimensions, findNodeHandle, Platform, ScrollView, Text, View, type TextInput, type TextStyle, type ViewStyle } from "react-native";
 import { withUniwind } from "uniwind";
 import { defineVariants, selectSheet, selectSpec, useStrings, type KitStrings } from "@antfabric/ui-core";
 import { PortalHostContext, useTheme } from "../../theme";
@@ -254,6 +254,17 @@ export function SelectContent({
   // Android's back button closes the sheet, not the screen.
   useBackHandler(() => onOpenChange(false), open);
   const hosted = useContext(PortalHostContext);
+  // Opening puts the screen reader on the title (1.2's sheet did); a searchable list puts the keyboard in its search field instead.
+  const heading = useRef<Text>(null);
+  const searchable = Children.toArray(children).some((c) => isValidElement(c) && c.type === SelectSearch);
+  const wasOpen = useRef(open);
+  useEffect(() => {
+    if (wasOpen.current === open) return;
+    wasOpen.current = open;
+    if (!open || searchable || Platform.OS === "web") return;
+    const node = heading.current ? findNodeHandle(heading.current) : null;
+    if (node) AccessibilityInfo.setAccessibilityFocus(node);
+  }, [open, searchable]);
   if (!open) return null;
   const sheet = (
     <SheetView
@@ -276,7 +287,7 @@ export function SelectContent({
         onPress={() => onOpenChange(false)}
         style={{ position: "absolute", top: t.space.sm, end: t.space.sm, zIndex: 1 }}
       />
-      <Text testID={partId(testID, "select", "title")} {...slotProps("select-title")} maxFontSizeMultiplier={fontScale.content} className={selectSheet.title}>
+      <Text ref={heading} testID={partId(testID, "select", "title")} {...slotProps("select-title")} maxFontSizeMultiplier={fontScale.content} className={selectSheet.title}>
         {name}
       </Text>
       {Children.toArray(children).filter((c) => isValidElement(c) && (c.type === SelectSearch || c.type === SelectEmpty))}

@@ -5,6 +5,7 @@ import { useTheme } from "../../theme";
 import { hitSlopTo } from "../../lib/a11y";
 import { phoneClasses } from "../../lib/choice";
 import { Icon } from "../../lib/icon";
+import { Enter } from "../../lib/motion";
 import { PartClasses, slotProps } from "../../lib/part-classes";
 import { usePress } from "../../lib/press";
 import { useRowToggle } from "../../lib/row-toggle";
@@ -87,7 +88,9 @@ export function Checkbox({ checked, defaultChecked, onCheckedChange, disabled = 
       {filled ? (
         <CheckboxPrimitive.Indicator forceMount {...slotProps("checkbox-indicator")} className={phoneClasses(indicatorClass)}>
           <PartClasses.Provider value={{ icon: { slot: "checkbox-icon", className: phoneClasses(iconClass), colorClassName: root.text, force, testID: partId(testID, "checkbox", "tick") } }}>
-            <Icon key={mixed ? "minus" : "check"} name={mixed ? "minus" : "check"} strokeWidth={t.size.stroke.tick} />
+            <Enter key={mixed ? "minus" : "check"} motion="pop">
+              <Icon name={mixed ? "minus" : "check"} strokeWidth={t.size.stroke.tick} />
+            </Enter>
           </PartClasses.Provider>
         </CheckboxPrimitive.Indicator>
       ) : null}
