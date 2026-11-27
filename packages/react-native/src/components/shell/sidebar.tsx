@@ -417,12 +417,15 @@ export interface SidebarMenuLabelProps extends RootProps {
   className?: string;
 }
 
-/** The row's name: one line, an ellipsis at the end; bold when the row is unread, faint when it is muted. */
+/**
+ * The row's name: one line, an ellipsis at the end; bold when the row is unread, faint when it is muted. On the phone it keeps its own width
+ * (`flex-none`): under the web's `flex-1` a name directly in the row's Pressable collapsed to nothing (proved on the iOS Simulator).
+ */
 export function SidebarMenuLabel({ className, children, testID, ...rest }: SidebarMenuLabelProps) {
   const state = useContext(ButtonContext);
   const { "sidebar-menu-label": labelClass } = sidebar(state);
   return (
-    <Text testID={partId(testID, "sidebar", "name")} {...slotProps("sidebar-menu-label")} numberOfLines={1} maxFontSizeMultiplier={fontScale.content} {...rootProps(rest)} className={nativeClasses(labelClass, className)}>
+    <Text testID={partId(testID, "sidebar", "name")} {...slotProps("sidebar-menu-label")} numberOfLines={1} maxFontSizeMultiplier={fontScale.content} {...rootProps(rest)} className={nativeClasses(labelClass, "flex-none", className)}>
       {children}
     </Text>
   );
