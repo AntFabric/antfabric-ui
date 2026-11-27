@@ -77,3 +77,35 @@ export function emptyProps(p: Partial<EmptyWords> & { compact?: boolean }, mobil
   const { compact, ...words } = p;
   return { ...(compact ? { compact } : {}), children: emptyScene({ ...EMPTY_SAMPLE, ...words }, mobile) };
 }
+
+/** One attachment of a message: its glyph, its name and its size (the Carousel's sample, the paging base of an attachment preview). */
+export interface AttachmentSlide {
+  icon: string;
+  name: string;
+  size: string;
+}
+
+/** The files of a channel's thread, as the attachment preview pages through them. */
+export const ATTACHMENTS: AttachmentSlide[] = [
+  { icon: "file-image", name: "checkout-flow.png", size: "2.4 MB" },
+  { icon: "file-text", name: "q4-roadmap.pdf", size: "860 KB" },
+  { icon: "file-spreadsheet", name: "launch-budget.xlsx", size: "112 KB" },
+  { icon: "file-video", name: "design-crit.mp4", size: "48 MB" },
+];
+
+/** A Carousel's `children`: a track of one slide per attachment (a muted card with the glyph, the name and the size), then Previous and Next. A vertical carousel's `track` is the height of its track. */
+export function carouselScene(slides: AttachmentSlide[] = ATTACHMENTS, height = 176, track?: number): Scene[] {
+  return [
+    part(
+      "carousel.content",
+      track ? { style: { height: track } } : {},
+      slides.map((a) =>
+        part("carousel.item", {}, [
+          part("surface", { tone: "muted", radius: "card", style: { height, alignItems: "center", justifyContent: "center", gap: 8 }, children: [{ el: "icon", icon: a.icon } as Scene, words(a.name), words(a.size)] }),
+        ]),
+      ),
+    ),
+    part("carousel.previous"),
+    part("carousel.next"),
+  ];
+}

@@ -15,6 +15,7 @@ import { antfabricStrings } from "@antfabric/ui-core/antfabric";
 
 export * from "./display";
 export * from "./feedback";
+export * from "./layout";
 export * from "./messaging";
 export * from "./navigation";
 export * from "./notifications";

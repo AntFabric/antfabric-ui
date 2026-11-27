@@ -2302,6 +2302,8 @@ const ONLY_UNDER: { pkg: RegExp; under: string | string[]; why: string }[] = [
   { pkg: /^@rn-primitives\//, under: "packages/react-native/src/primitives/", why: "the phone's primitives are vendored there, never a dependency" },
   { pkg: /^cmdk$/, under: "packages/react/src/primitives/", why: "the web kit's command list is the one seam over cmdk" },
   { pkg: /^react-day-picker$/, under: "packages/react/src/primitives/", why: "the web kit's calendar grid is the one seam over react-day-picker" },
+  { pkg: /^react-resizable-panels$/, under: "packages/react/src/primitives/", why: "the web kit's resizable panels are the one seam over react-resizable-panels" },
+  { pkg: /^embla-carousel(-react)?$/, under: "packages/react/src/primitives/", why: "the web kit's carousel is the one seam over embla-carousel-react" },
   { pkg: /^input-otp$/, under: "packages/react/src/primitives/", why: "the web kit's one-time-code input is the one seam over input-otp" },
 ];
 

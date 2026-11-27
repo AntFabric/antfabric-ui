@@ -6223,6 +6223,165 @@
         }
       ]
     },
+    "carousel": {
+      "id": "carousel",
+      "name": "Carousel",
+      "category": "display",
+      "level": "organism",
+      "status": "draft",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
+      "description": "Slides that scroll one at a time, by swipe or drag, the Previous and Next buttons, or the arrow keys: the files of a message in an attachment preview, a product tour, a gallery. Each change of slide is said to screen readers (Slide 2 of 4). The web's is embla; the phone's is a paging list. It is the paging base of a media viewer.",
+      "files": {
+        "react": "packages/react/src/components/display/carousel.tsx",
+        "reactNative": "packages/react-native/src/components/display/carousel.tsx",
+        "docs": "packages/docs/src/components/display/carousel.ts",
+        "recipe": null
+      },
+      "exports": { "component": "Carousel", "props": "CarouselProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "carousel",
+          "element": "div",
+          "primitive": "embla-carousel-react#useEmblaCarousel",
+          "description": "The root: a region the carousel's buttons lie over (role region, aria-roledescription carousel). The phone's is a View that holds the paging list.",
+          "required": true,
+          "props": {
+            "children": {
+              "type": "node",
+              "description": "A CarouselContent (its CarouselItems), and a CarouselPrevious and a CarouselNext if the buttons are wanted."
+            },
+            "orientation": {
+              "type": "enum",
+              "description": "horizontal scrolls sideways, with the left and right arrows; vertical scrolls up and down, with the up and down arrows (give the content a height).",
+              "default": "horizontal",
+              "options": ["horizontal", "vertical"]
+            },
+            "opts": {
+              "type": "object",
+              "description": "The web passes embla's options through (loop, align, startIndex, dragFree, slidesToScroll). The phone reads startIndex and loop."
+            },
+            "onSlideChange": {
+              "type": "event",
+              "description": "Called with the slide's index (from 0) after the carousel settles on a different one.",
+              "args": "index: number"
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "The region's name, which the screen reader reads with 'carousel'. On the phone it is accessibilityLabel.",
+              "sample": "Attachments",
+              "platforms": ["web", "desktop"]
+            },
+            "className": { "type": "string", "description": "Classes over the root, merged over its own." }
+          }
+        },
+        "content": {
+          "slot": "carousel-content",
+          "element": "div",
+          "description": "The track of slides, a row (a column when vertical) pulled back by the slides' gap so the first slide sits flush with the edge. On the web it sits inside a clip that hides the slides out of view (slot carousel-viewport) and is what embla scrolls; on the phone it is the paging FlatList.",
+          "required": true,
+          "props": {
+            "children": { "type": "node", "description": "The CarouselItems." },
+            "className": {
+              "type": "string",
+              "description": "Classes over the track, merged over its own: a vertical carousel needs its height here."
+            },
+            "style": {
+              "type": "object",
+              "description": "Inline style over the classes: the vertical track's height, where a class is not at hand."
+            }
+          }
+        },
+        "item": {
+          "slot": "carousel-item",
+          "element": "div",
+          "description": "One slide, as wide as the clip (as tall, vertically), with the gap on its leading side and role group, aria-roledescription slide. Give it a basis (a class) to show more than one at a time on the web; the phone pages one slide at a time.",
+          "required": true,
+          "props": {
+            "children": { "type": "node", "description": "What the slide holds: an image, a card, a file's preview." },
+            "className": { "type": "string", "description": "Classes over the slide, merged over its own." }
+          }
+        },
+        "previous": {
+          "slot": "carousel-previous",
+          "element": "button",
+          "description": "Goes to the previous slide: a round secondary-look button with a chevron (slot carousel-icon) over the start edge. It is disabled on the first slide, unless the carousel loops.",
+          "props": {
+            "className": { "type": "string", "description": "Classes over the button, merged over its own." }
+          }
+        },
+        "next": {
+          "slot": "carousel-next",
+          "element": "button",
+          "description": "Goes to the next slide: the same button over the end edge. It is disabled on the last slide, unless the carousel loops.",
+          "props": {
+            "className": { "type": "string", "description": "Classes over the button, merged over its own." }
+          }
+        }
+      },
+      "recipe": null,
+      "a11y": {
+        "role": "region",
+        "label": "{aria-label}",
+        "notes": [
+          "The root is a region named 'carousel' (aria-roledescription) and each slide a group named 'slide'.",
+          "A change of slide is said through the screen-reader announcer ('Slide 2 of 4'), never a live region of the carousel's own, and not when the carousel first draws.",
+          "Previous and Next carry their names and are disabled at either end unless it loops. With reduced motion, a slide change jumps instead of gliding."
+        ]
+      },
+      "examples": [
+        {
+          "name": "Attachments",
+          "description": "The files of a message, one slide each: the paging base of an attachment preview.",
+          "props": {}
+        },
+        { "name": "Vertical", "props": { "orientation": "vertical" }, "slots": ["children"] },
+        {
+          "name": "Looping",
+          "description": "Previous on the first slide goes to the last.",
+          "props": { "opts": { "loop": true } }
+        },
+        { "name": "Starts on the third", "props": { "opts": { "startIndex": 2 } } }
+      ],
+      "edgeCases": [
+        {
+          "title": "One slide",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "Both buttons are disabled: there is nowhere to go, and nothing is announced."
+        }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "embla-carousel-react 8.6.0 behind primitives/carousel.ts, Tailwind classes over the shared spec (packages/core/src/variants/display/carousel.ts)",
+          "import": "import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from \"@antfabric/ui-react\"",
+          "keyboard": [
+            {
+              "keys": "ArrowLeft / ArrowRight",
+              "action": "While focus is inside a horizontal carousel (a button, or a control in a slide): the previous or next slide"
+            },
+            { "keys": "ArrowUp / ArrowDown", "action": "The same in a vertical carousel" },
+            { "keys": "Enter / Space", "action": "On Previous or Next: goes to that slide" }
+          ]
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same embla carousel",
+          "import": "import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from \"@antfabric/ui-react\""
+        },
+        "mobile": {
+          "status": "ready",
+          "base": "A paging FlatList (one page per slide) with the same parts drawn from the same spec; opts reads startIndex and loop",
+          "import": "import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from \"@antfabric/ui-react-native\"",
+          "gestures": [
+            { "gesture": "Swipe", "action": "Pages to the next or previous slide" },
+            { "gesture": "Tap Previous / Next", "action": "Pages one slide" }
+          ]
+        }
+      },
+      "related": ["aspect-ratio", "tabs", "card"]
+    },
     "checkbox": {
       "id": "checkbox",
       "name": "Checkbox",
@@ -27292,6 +27451,168 @@
         },
         { "id": "who-reacted", "title": "See who reacted", "platforms": ["web", "desktop"] }
       ]
+    },
+    "resizable": {
+      "id": "resizable",
+      "name": "Resizable",
+      "category": "layout",
+      "level": "organism",
+      "status": "draft",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "not-applicable" },
+      "description": "Panels side by side or stacked, parted by a line the person drags or moves with the arrow keys: the inbox's list against its reading pane, an editor over its preview. Each panel names its size as a percentage of the group and may name a least and a most. The sizes can be saved in the browser. A phone has no pointer to drag with, so it does not draw it: use a sheet or a stack there.",
+      "files": {
+        "react": "packages/react/src/components/layout/resizable.tsx",
+        "reactNative": null,
+        "docs": "packages/docs/src/components/layout/resizable.ts",
+        "recipe": null
+      },
+      "exports": { "component": "Resizable", "props": "ResizableProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "resizable-panel-group",
+          "element": "div",
+          "primitive": "react-resizable-panels#PanelGroup",
+          "description": "The group, the kit's ResizablePanelGroup (the bare Resizable is the same component). It fills the height it is given: size the thing around it, or give it a height.",
+          "required": true,
+          "props": {
+            "children": { "type": "node", "description": "ResizablePanels with a ResizableHandle between each pair." },
+            "direction": {
+              "type": "enum",
+              "description": "horizontal puts the panels side by side, parted by vertical lines; vertical stacks them, parted by horizontal lines.",
+              "default": "horizontal",
+              "options": ["horizontal", "vertical"]
+            },
+            "onLayout": {
+              "type": "event",
+              "description": "Called with every panel's size (a percentage of the group, in order) as a drag or a key leaves them.",
+              "args": "sizes: number[]"
+            },
+            "autoSaveId": {
+              "type": "string",
+              "description": "Saves the sizes in the browser under this key and restores them next time."
+            },
+            "className": { "type": "string", "description": "Classes over the group, merged over its own." },
+            "style": {
+              "type": "object",
+              "description": "Inline style over the classes: its height, where a class is not at hand."
+            }
+          }
+        },
+        "panel": {
+          "slot": "resizable-panel",
+          "element": "div",
+          "primitive": "react-resizable-panels#Panel",
+          "description": "One panel: a column that may shrink and holds what it is given.",
+          "required": true,
+          "props": {
+            "children": { "type": "node", "description": "What the panel holds." },
+            "defaultSize": {
+              "type": "number",
+              "description": "Its size at first, as a percentage of the group. Panels that name none share what the others leave.",
+              "sample": 36
+            },
+            "minSize": {
+              "type": "number",
+              "description": "The least it can be dragged to, as a percentage.",
+              "sample": 25
+            },
+            "maxSize": { "type": "number", "description": "The most it can be dragged to, as a percentage." },
+            "collapsible": {
+              "type": "boolean",
+              "description": "It may be dragged shut, or shut and opened with Enter on its handle.",
+              "default": false
+            },
+            "className": { "type": "string", "description": "Classes over the panel, merged over its own." }
+          }
+        },
+        "handle": {
+          "slot": "resizable-handle",
+          "element": "div",
+          "primitive": "react-resizable-panels#PanelResizeHandle",
+          "description": "The line between two panels, a separator the library names (aria-valuenow is the panel's size): drag it, or focus it and press an arrow key. It is a hairline that turns darker on hover and while dragged, with the kit's focus ring on the keyboard. With withHandle it carries a small grip (slot resizable-grip, its dots resizable-grip-icon).",
+          "required": true,
+          "props": {
+            "withHandle": {
+              "type": "boolean",
+              "description": "Draws a grip on the line, so it can be seen and found.",
+              "default": false
+            },
+            "disabled": {
+              "type": "boolean",
+              "description": "It cannot be dragged or moved with the keys.",
+              "default": false
+            },
+            "className": { "type": "string", "description": "Classes over the handle, merged over its own." }
+          }
+        }
+      },
+      "recipe": null,
+      "a11y": {
+        "role": "separator",
+        "label": "{aria-label}",
+        "notes": [
+          "Each handle is a focusable separator that carries aria-valuenow, aria-valuemin and aria-valuemax for the panel before it, and moves with the arrow keys.",
+          "The focus ring is drawn on the line itself (the neighbouring panels do not paint over it).",
+          "Give the group's panels names (aria-label) when they are landmarks, such as a list and its reading pane."
+        ]
+      },
+      "examples": [
+        {
+          "name": "Inbox: list and reading pane",
+          "description": "The list at 36%, the reading pane the rest; a grip on the line.",
+          "props": {}
+        },
+        {
+          "name": "Stacked",
+          "props": { "direction": "vertical", "style": { "height": 280 } },
+          "slots": ["children"]
+        },
+        { "name": "Three panels", "props": {}, "slots": ["children"] },
+        {
+          "name": "A bare line",
+          "description": "No grip: a hairline, still draggable and still keyboard-operable.",
+          "props": {},
+          "slots": ["children"]
+        }
+      ],
+      "edgeCases": [
+        {
+          "title": "A narrow group",
+          "platforms": ["web", "desktop"],
+          "handling": "Each panel stops at its minSize, so the list cannot be dragged away: the line stays where the least allows and the rest of the group is the reading pane's."
+        }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "react-resizable-panels 3.0.6 behind primitives/resizable.ts: panels sized by flex-grow, handles as separators, Tailwind classes over the shared spec (packages/core/src/variants/layout/resizable.ts)",
+          "import": "import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from \"@antfabric/ui-react\"",
+          "keyboard": [
+            {
+              "keys": "ArrowLeft / ArrowRight",
+              "action": "On a handle between side-by-side panels: moves the line one step"
+            },
+            {
+              "keys": "ArrowUp / ArrowDown",
+              "action": "On a handle between stacked panels: moves the line one step"
+            },
+            { "keys": "Home / End", "action": "Takes the line to the least or the most the panels allow" },
+            { "keys": "Enter", "action": "Shuts or opens the collapsible panel the handle is beside" }
+          ]
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same panels at desktop density",
+          "import": "import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from \"@antfabric/ui-react\""
+        },
+        "mobile": {
+          "status": "not-applicable",
+          "alternative": "A phone has no pointer to drag a line with and no room for two panes. Show the list, and push the detail over it (a stack), or open it in a sheet."
+        }
+      },
+      "related": ["pane", "side-column", "scroll-area"]
     },
     "row": {
       "id": "row",

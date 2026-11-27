@@ -8,3 +8,4 @@ export * from "./scroll-area";
 export * from "./pane-header";
 export * from "./pane";
 export * from "./side-column";
+export * from "./resizable";

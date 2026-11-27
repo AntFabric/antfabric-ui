@@ -32,6 +32,18 @@ export const display = {
     /** The accessible name of a number badge with no `label` and no `unread`: the count alone. */
     count: "{count}",
   },
+  carousel: {
+    /** The accessible name of the Previous button. */
+    previous: "Previous slide",
+    /** The accessible name of the Next button. */
+    next: "Next slide",
+    /** Said (through the screen-reader announcer) when the slide changes: where the person is. */
+    slide: "Slide {index} of {count}",
+    /** What a screen reader calls the carousel (`aria-roledescription`; the web's). */
+    roleDescription: "carousel",
+    /** What a screen reader calls one slide (`aria-roledescription`; the web's). */
+    slideRoleDescription: "slide",
+  },
   card: {
     /** The label of the card's long-press action in the screen reader's actions menu (phone, when the card has `onLongPress`). */
     select: "Select",
@@ -77,4 +89,4 @@ export const display = {
 } as const satisfies StringGroups;
 
 /** Keys one kit alone reads (`pnpm check strings`): the phone's long-press actions have no web counterpart. */
-export const displayOnly = { card: { select: ["mobile"] }, item: { longPress: ["mobile"] } } as const satisfies OnlyOn<typeof display>;
+export const displayOnly = { carousel: { roleDescription: ["web"], slideRoleDescription: ["web"] }, card: { select: ["mobile"] }, item: { longPress: ["mobile"] } } as const satisfies OnlyOn<typeof display>;

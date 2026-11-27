@@ -9,7 +9,7 @@
 
 import { appendFileSync } from "node:fs";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
-import { useState, type ReactNode } from "react";
+import { cloneElement, useEffect, useState, type ReactElement, type ReactNode } from "react";
 
 GlobalRegistrator.register({ url: "http://localhost/" });
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -1923,6 +1923,149 @@ if (!only.length || only.includes("toaster")) {
         }
       }
       await m.done();
+    }
+    // A Resizable's handle: a separator in the tab order that the arrow keys move (← → between side-by-side panels, ↑ ↓ between stacked ones),
+    // Home and End take to the ends, and every move is reported by onLayout and by aria-valuenow.
+    if (want("resizable")) {
+      drawn.add("resizable");
+      const E = createElement;
+      // The library reads its group element from a ref at render time, so a browser draws it a second time (the layout settling) before its handles
+      // are wired; happy-dom's first draw is the only one, so the group is drawn twice here.
+      const Twice = ({ children }: { children: ReactNode }) => {
+        const [tick, again] = useState(0);
+        useEffect(() => again(1), []);
+        return cloneElement(children as ReactElement<Record<string, unknown>>, { "data-tick": tick });
+      };
+      // The library measures the group's box (0 in happy-dom): 600 by 300.
+      const measuredBox = Element.prototype.getBoundingClientRect;
+      Element.prototype.getBoundingClientRect = function (this: Element) {
+        const r = this.hasAttribute("data-panel-group") ? { x: 0, y: 0, left: 0, top: 0, width: 600, height: 300, right: 600, bottom: 300, toJSON: () => ({}) } : measuredBox.call(this);
+        return r as DOMRect;
+      };
+      for (const direction of ["horizontal", "vertical"] as const) {
+        const at = `resizable/web (${direction})`;
+        const layouts: number[][] = [];
+        const m = await mountWeb(
+          E(
+            Twice,
+            null,
+          E(
+            Kit.ResizablePanelGroup,
+            { direction, id: `probe-${direction}`, onLayout: (sizes: number[]) => void layouts.push(sizes) },
+            E(Kit.ResizablePanel, { id: `list-${direction}`, order: 1, defaultSize: 40, minSize: 20, maxSize: 80 }, "List"),
+            E(Kit.ResizableHandle, { id: `handle-${direction}`, withHandle: true, "aria-label": "Resize the list" }),
+            E(Kit.ResizablePanel, { id: `reading-${direction}`, order: 2, defaultSize: 60, minSize: 20 }, "Reading pane"),
+          ),
+          ),
+        );
+        const handle = m.host.querySelector<HTMLElement>('[data-slot="resizable-handle"]');
+        const value = () => Number(handle?.getAttribute("aria-valuenow"));
+        if (!handle || handle.getAttribute("role") !== "separator") found.keys.add(`${at}: no separator drawn for the handle`);
+        else if (handle.tabIndex < 0) found.keys.add(`${at}: the handle is not in the tab order`);
+        else {
+          const [more, less] = direction === "horizontal" ? ["ArrowRight", "ArrowLeft"] : ["ArrowDown", "ArrowUp"];
+          await act(async () => handle.focus());
+          const first = value();
+          await press(more!);
+          if (!(value() > first)) found.keys.add(`${at}: ${more} does not move the line towards the end (${first} to ${value()})`);
+          const moved = value();
+          await press(less!);
+          if (!(value() < moved)) found.keys.add(`${at}: ${less} does not move the line back (${moved} to ${value()})`);
+          await press("End");
+          if (value() !== 80) found.keys.add(`${at}: End does not take the line to the most the panel allows (${value()}, not 80)`);
+          await press("Home");
+          if (value() !== 20) found.keys.add(`${at}: Home does not take the line to the least the panel allows (${value()}, not 20)`);
+          if (!layouts.length) found.keys.add(`${at}: the keys moved the line without onLayout being called`);
+          if (handle.getAttribute("aria-label") !== "Resize the list") found.keys.add(`${at}: the handle does not keep the product's aria-label`);
+        }
+        await m.done();
+      }
+      Element.prototype.getBoundingClientRect = measuredBox;
+    }
+    // A Carousel: ← → (↑ ↓ vertically) while focus is inside move the slide, each move is said through the announcer, the buttons stop at the
+    // ends, and a field inside a slide keeps its arrows. Embla measures, so the happy-dom boxes it reads are given sizes here.
+    if (want("carousel")) {
+      drawn.add("carousel");
+      const E = createElement;
+      // Embla reads `offsetLeft` / `offsetTop` / `offsetWidth` / `offsetHeight`, which are 0 in happy-dom: three slides of 300 by 100 in a viewport of the same.
+      const names = ["offsetLeft", "offsetTop", "offsetWidth", "offsetHeight"] as const;
+      const originals = names.map((n) => Object.getOwnPropertyDescriptor(HTMLElement.prototype, n));
+      const box = (el: HTMLElement) => {
+        const slot = el.getAttribute("data-slot");
+        const vertical = !!el.closest('[data-orientation="vertical"]');
+        if (slot === "carousel-viewport") return { offsetLeft: 0, offsetTop: 0, offsetWidth: 300, offsetHeight: 100 };
+        // The track is as big as the viewport (a flex row that overflows it), which is what embla takes for the view's size.
+        if (slot === "carousel-content") return { offsetLeft: 0, offsetTop: 0, offsetWidth: 300, offsetHeight: 100 };
+        if (slot === "carousel-item") {
+          const i = Array.from(el.parentElement!.children).indexOf(el);
+          return vertical ? { offsetLeft: 0, offsetTop: i * 100, offsetWidth: 300, offsetHeight: 100 } : { offsetLeft: i * 300, offsetTop: 0, offsetWidth: 300, offsetHeight: 100 };
+        }
+        return { offsetLeft: 0, offsetTop: 0, offsetWidth: 0, offsetHeight: 0 };
+      };
+      for (const n of names) Object.defineProperty(HTMLElement.prototype, n, { configurable: true, get(this: HTMLElement) { return box(this)[n]; } });
+      // It also reads the last slide's `margin-end` as a number; a browser says "0px" where happy-dom says nothing.
+      const computed = window.getComputedStyle;
+      window.getComputedStyle = ((el: Element, pseudo?: string | null) => {
+        const cs = computed.call(window, el, pseudo);
+        return new Proxy(cs, {
+          get: (target, key) => (key === "getPropertyValue" ? (name: string) => target.getPropertyValue(name) || (/^margin-/.test(name) ? "0px" : "") : typeof Reflect.get(target, key) === "function" ? (Reflect.get(target, key) as () => unknown).bind(target) : Reflect.get(target, key)),
+        });
+      }) as typeof window.getComputedStyle;
+      try {
+        for (const orientation of ["horizontal", "vertical"] as const) {
+          const at = `carousel/web (${orientation})`;
+          const changed: number[] = [];
+          const m = await mountWeb(
+            E(
+              "div",
+              { "data-orientation": orientation },
+              E(
+                Kit.Carousel,
+                { orientation, "aria-label": "Attachments", onSlideChange: (i: number) => void changed.push(i) },
+                E(Kit.CarouselContent, null, E(Kit.CarouselItem, null, E("input", { "aria-label": "Caption" })), E(Kit.CarouselItem, null, "Two"), E(Kit.CarouselItem, null, "Three")),
+                E(Kit.CarouselPrevious, null),
+                E(Kit.CarouselNext, null),
+              ),
+            ),
+          );
+          const settle = () => act(async () => void (await new Promise((r) => setTimeout(r, 60))));
+          await settle();
+          const prev = m.host.querySelector<HTMLButtonElement>('[data-slot="carousel-previous"]');
+          const next = m.host.querySelector<HTMLButtonElement>('[data-slot="carousel-next"]');
+          const said = () => document.querySelector('[data-af-announcer="polite"]')?.textContent ?? "";
+          const root = m.host.querySelector('[data-slot="carousel"]');
+          if (!prev || !next || root?.getAttribute("role") !== "region" || root.getAttribute("aria-roledescription") !== "carousel") found.keys.add(`${at}: no region with a Previous and a Next button`);
+          else if (m.host.querySelectorAll('[role="group"][aria-roledescription="slide"]').length !== 3) found.keys.add(`${at}: the slides are not three groups named slide`);
+          else {
+            const [forward, back] = orientation === "horizontal" ? ["ArrowRight", "ArrowLeft"] : ["ArrowDown", "ArrowUp"];
+            if (!prev.disabled) found.keys.add(`${at}: Previous is not disabled on the first slide`);
+            if (next.disabled) found.keys.add(`${at}: Next is disabled on the first of three slides`);
+            else {
+              await act(async () => next.focus());
+              await press(forward!);
+              await settle();
+              if (changed.at(-1) !== 1) found.keys.add(`${at}: ${forward} does not go to the second slide (onSlideChange: ${changed.join() || "never"})`);
+              if (!/Slide 2 of 3/.test(said())) found.keys.add(`${at}: the second slide is not announced (said: "${said()}")`);
+              if (prev.disabled) found.keys.add(`${at}: Previous is still disabled on the second slide`);
+              await press(back!);
+              await settle();
+              if (changed.at(-1) !== 0) found.keys.add(`${at}: ${back} does not go back to the first slide (onSlideChange: ${changed.join()})`);
+              // A field in a slide keeps its arrows.
+              const field = m.host.querySelector<HTMLInputElement>("input");
+              const before = changed.length;
+              await act(async () => field!.focus());
+              const ev = await press(forward!);
+              await settle();
+              if (ev.defaultPrevented || changed.length !== before) found.keys.add(`${at}: ${forward} in a field inside a slide moves the carousel`);
+            }
+            for (const l of m.host.querySelectorAll('[aria-live]:not([aria-live="off"]), [role="status"], [role="alert"]')) found.keys.add(`${at}: the carousel draws a live region of its own (${l.tagName})`);
+          }
+          await m.done();
+        }
+      } finally {
+        window.getComputedStyle = computed;
+        names.forEach((n, i) => (originals[i] ? Object.defineProperty(HTMLElement.prototype, n, originals[i]!) : delete (HTMLElement.prototype as unknown as Record<string, unknown>)[n]));
+      }
     }
     // A click inside a layer opened from the panel (an inner modal Dialog) is not a press on the popover's trigger.
     if (want("popover")) {
