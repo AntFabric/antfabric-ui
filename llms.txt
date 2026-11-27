@@ -1,6 +1,6 @@
 # AntFabric UI
 
-> One component library for AntFabric's web (TanStack Start), desktop (Tauri) and mobile (Expo) apps, written as real components. Two kits take the same props: `@antfabric/ui-react` draws web and desktop, `@antfabric/ui-react-native` draws the phone. 119 components in 13 categories (113 on web, 114 on desktop, 105 on mobile), 52 recipes, 688 design tokens, 17 sample screens.
+> One component library for AntFabric's web (TanStack Start), desktop (Tauri) and mobile (Expo) apps, written as real components. Two kits take the same props: `@antfabric/ui-react` draws web and desktop, `@antfabric/ui-react-native` draws the phone. 119 components in 13 categories (113 on web, 114 on desktop, 105 on mobile), 51 recipes, 688 design tokens, 17 sample screens.
 
 Paths are relative to the repository root. A path that starts with `/` is on the catalogue site, a static Astro site (`apps/catalogue`) that draws every component live on each platform.
 

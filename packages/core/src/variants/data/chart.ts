@@ -135,3 +135,78 @@ export const barChartPhone = {
 
 /** LineChart on the phone: the chrome. */
 export const lineChartPhone = chartChromeSheet("line-chart");
+
+/** A `<button>`'s reset, as 1.2's `pressable` wrote it: the type inherited, no edge, no margin, the pointer. */
+const PRESS =
+  "box-border min-w-0 appearance-none border-0 border-solid border-transparent m-0 text-[length:inherit] [font-weight:inherit] [font-style:inherit] leading-[inherit] text-inherit no-underline cursor-pointer";
+
+/**
+ * DonutChart: the chrome, the plot (the ring over its key), the ring a step of the scale (`size`: "50" is 200, `chart.donutSize`), the hole's total
+ * and its label, and the key's list: as many columns of at least 150 as fit (`grid-cols-chart-keys`, `chart.partMinWidth`), past a hairline.
+ */
+export const donutChartSpec = {
+  slots: {
+    ...chartChrome("donut-chart"),
+    "donut-chart-plot": "flex flex-col box-border min-w-0 relative items-stretch gap-4 rounded-row",
+    "donut-chart-ring": "flex flex-col box-border min-w-0 relative shrink-0 self-center",
+    "donut-chart-center": "flex flex-col box-border min-w-0 absolute inset-0 items-center justify-center pointer-events-none text-center",
+    "donut-chart-center-label":
+      "block box-border m-0 min-w-0 wrap-anywhere max-w-7/10 overflow-hidden text-ellipsis whitespace-nowrap font-sans text-caption text-muted-foreground",
+    "donut-chart-list": "grid grid-cols-chart-keys gap-1 [list-style:none] m-0 p-0 pt-3 border-t border-t-border",
+  },
+  variants: {
+    bare: bareChrome("donut-chart"),
+    size: {
+      "40": { "donut-chart-ring": "size-40" },
+      "50": { "donut-chart-ring": "size-50" },
+      "60": { "donut-chart-ring": "size-60" },
+    },
+  },
+  defaultVariants: { bare: false, size: "50" },
+} as const satisfies VariantSpec;
+
+/**
+ * DonutChart's key on the web, an entry per segment (1.2's `item` and its parts): a row button in two columns (`grid-cols-chart-key`: the swatch,
+ * then the name over the value and the share), washed while its segment is the one the ring shows (`active`), and beside it the swatch's own 24px
+ * toggle (`inset-chart-key-toggle`), centred on the swatch. A segment that is off (`on` false) is all faint, its name struck through and its swatch
+ * dimmed. A sheet the kit reads beside the spec: its variants are a segment's state, not props.
+ */
+export const donutChartKeys = {
+  slots: {
+    "donut-chart-entry": "block m-0 p-0 relative",
+    "donut-chart-item": `grid flex-col relative ${PRESS} grid-cols-chart-key items-center self-stretch text-left font-sans gap-x-2 gap-y-1 ps-2 pe-2 pt-1.5 pb-1.5 rounded-row focus-visible:shadow-focus`,
+    "donut-chart-swatch": "size-2.5 rounded-circle",
+    "donut-chart-label": "block box-border m-0 min-w-0 wrap-anywhere overflow-hidden text-ellipsis whitespace-nowrap text-caption",
+    "donut-chart-figures": "flex flex-row box-border min-w-0 relative items-baseline col-2 gap-2",
+    "donut-chart-value": "block box-border m-0 min-w-0 wrap-anywhere tabular-nums text-title font-semibold",
+    "donut-chart-share": "block box-border m-0 min-w-0 wrap-anywhere tabular-nums text-caption",
+    "donut-chart-toggle": `flex flex-col absolute ${PRESS} p-0 bg-transparent [font-family:inherit] [text-align:inherit] inset-chart-key-toggle size-target-min rounded-circle [box-shadow:none] focus-visible:shadow-focus`,
+  },
+  variants: {
+    on: {
+      true: { "donut-chart-label": "text-muted-foreground no-underline", "donut-chart-value": "text-foreground-strong", "donut-chart-share": "text-muted-foreground" },
+      false: { "donut-chart-label": "text-foreground-faint line-through", "donut-chart-value": "text-foreground-faint", "donut-chart-share": "text-foreground-faint" },
+    },
+    active: {
+      true: { "donut-chart-item": "bg-accent" },
+      false: { "donut-chart-item": "[background:none] hover:bg-accent focus-visible:bg-accent" },
+    },
+  },
+} as const satisfies VariantSpec;
+
+/**
+ * DonutChart on the phone (1.2's views and texts): the chrome, the plot, the list past its hairline, a row of a key (at least the 44pt target, washed
+ * while its segment is the picked one), the hole's label and the row's name, value and share (each `Text` with its own type). The ring is an entrance
+ * (`Enter`), the swatch is drawn in its segment's colour and the toggle is placed over it, all as styles.
+ */
+const donutChrome = chartChromeSheet("donut-chart");
+export const donutChartPhone = {
+  ...donutChrome,
+  slots: {
+    ...donutChrome.slots,
+    "donut-chart-plot": "items-stretch gap-4",
+    "donut-chart-list": "self-stretch gap-1 pt-3 border-t border-t-border",
+    "donut-chart-item": "flex-row items-center self-stretch min-h-target-min gap-2 px-2 py-1.5 rounded-row",
+    "donut-chart-center": "absolute inset-0 items-center justify-center",
+  },
+} as const;

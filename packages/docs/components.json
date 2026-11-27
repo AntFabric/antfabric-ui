@@ -12986,350 +12986,140 @@
         "react": "packages/react/src/components/data/donut-chart.tsx",
         "reactNative": "packages/react-native/src/components/data/donut-chart.tsx",
         "docs": "packages/docs/src/components/data/donut-chart.ts",
-        "recipe": "packages/core/src/recipes/data/donut-chart.ts"
+        "recipe": null
       },
       "exports": { "component": "DonutChart", "props": "DonutChartProps" },
-      "props": {
-        "headingLevel": {
-          "type": "number",
-          "description": "The heading level of the card's title, 1 to 6, so the chart keeps the page's heading order: a card under an h2 is an h3, one under an h1 is an h2. The phone has one kind of header and reads it for nothing. The card is not a landmark: the figure inside is named by the summary.",
-          "default": 3
-        },
-        "data": {
-          "type": "array",
-          "description": "Rows, one per segment: [{ channel: \"#support\", tickets: 312 }, …]. The same rows can feed a table, a stat and a bar chart. In the order they are given: a ring reads best largest first.",
-          "sample": [
-            { "channel": "#support", "tickets": 312 },
-            { "channel": "#billing", "tickets": 158 },
-            { "channel": "#platform-eng", "tickets": 121 },
-            { "channel": "#onboarding", "tickets": 96 },
-            { "channel": "Email", "tickets": 82 }
-          ],
-          "required": true
-        },
-        "name": {
-          "type": "string",
-          "description": "The field of each row that names its segment.",
-          "sample": "channel",
-          "required": true
-        },
-        "value": {
-          "type": "string",
-          "description": "The field of each row that is its value. A value under zero, or one that is not a number, counts as 0: a share is never negative.",
-          "sample": "tickets",
-          "required": true
-        },
-        "title": {
-          "type": "string",
-          "description": "The card's title. It names the figure on the page, and is the first words of what a screen reader hears.",
-          "sample": "Tickets by channel",
-          "required": true
-        },
-        "subtitle": {
-          "type": "string",
-          "description": "One line under the title: what it covers. Empty draws none.",
-          "default": "",
-          "sample": "October 2026"
-        },
-        "headline": {
-          "type": "object",
-          "description": "A number to lead with, under the title: { value, format, delta, deltaFormat, inverse, period }. It is a MetricValue (in the chart's format unless it names one), a Delta badge and what the change is against (\"resolved in October\"). Left out, the card has none."
-        },
-        "format": {
-          "type": "object",
-          "description": "A format name, its options or a function: what core's `fmt` takes. The axis, the labels at the ends of bars, the tooltip, the summary and \"View as table\" all print through it, so they agree.",
-          "default": "integer"
-        },
-        "valueLabel": {
-          "type": "string",
-          "description": "The value column's name in \"View as table\". Default \"Value\".",
-          "sample": "Tickets"
-        },
-        "centerLabel": {
-          "type": "string",
-          "description": "What the hole says above the total. It says the focused segment's name instead while one is.",
-          "default": "Total"
-        },
-        "size": {
-          "type": "number",
-          "description": "The ring's width and height, in px (points on the phone). Default 200: `chart.donutSize`."
-        },
-        "empty": {
-          "type": "string",
-          "description": "The title of the empty state when there are no rows. Say why: nothing yet and nothing matching a filter are different sentences.",
-          "default": "No data for this period"
-        },
-        "emptyLine": {
-          "type": "string",
-          "description": "One sentence under it: what to do about it.",
-          "default": "Try a longer period."
-        },
-        "loading": {
-          "type": "boolean",
-          "description": "Grey bars of uneven heights in place of the plot, from the kit's Skeleton, and no \"View as table\". The header stays, so the card does not jump when the data arrives. Screen readers hear \"Loading chart\" once.",
-          "default": false
-        },
-        "hidden": {
-          "type": "array",
-          "description": "The segments the list has turned off, by name: [\"Email\"]. A name that two rows share is two segments: the second is `Email#2`. Left out, the chart keeps its own, starting with every segment on. Controlled when the app passes it with `onHiddenChange`."
-        },
-        "onHiddenChange": {
-          "type": "event",
-          "description": "A list row was pressed. Called with every segment that is off now. The last segment showing cannot be turned off, so pressing it calls nothing.",
-          "args": "hidden: string[]",
-          "changes": "hidden"
-        },
-        "selected": {
-          "type": "string",
-          "description": "The segment that is picked, by name (`Email#2` for the second of two rows named Email): the hole shows it and the others step back until it is picked again. Pointing at a segment or tabbing to its row lights it too, for as long as the pointer or the keyboard is there. Left out, the chart keeps its own, starting with none. Controlled when the app passes it with `onSelectedChange`."
-        },
-        "onSelectedChange": {
-          "type": "event",
-          "description": "A segment was pressed on the ring. Called with its name, or with null when it was already the one picked.",
-          "args": "selected: string | null",
-          "changes": "selected"
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "donut-chart",
+          "element": "div",
+          "description": "The pattern: the chart's chrome as a Card composition (the Card frame, unless `bare`; a title with CardTitle's look, the line under it and \"View as table\", an optional headline), and the plot in the Chart's drawing, which holds its loading, empty and error states. The parts are `donut-chart-plot`, `-ring`, `-center`, `-center-label` and `-list`, and per segment `-entry`, `-item` (the row button), `-swatch`, `-label`, `-figures`, `-value`, `-share` and `-toggle` (the swatch's own 24px button, web and desktop), with the chrome's `-header`, `-title`, `-description`, `-headline` and `-period`.",
+          "required": true,
+          "props": {
+            "headingLevel": {
+              "type": "number",
+              "description": "The heading level of the card's title, 1 to 6, so the chart keeps the page's heading order: a card under an h2 is an h3, one under an h1 is an h2. The phone has one kind of header and reads it for nothing. The card is not a landmark: the figure inside is named by the summary.",
+              "default": 3
+            },
+            "data": {
+              "type": "array",
+              "description": "Rows, one per segment: [{ channel: \"#support\", tickets: 312 }, …]. The same rows can feed a table, a stat and a bar chart. In the order they are given: a ring reads best largest first.",
+              "sample": [
+                { "channel": "#support", "tickets": 312 },
+                { "channel": "#billing", "tickets": 158 },
+                { "channel": "#platform-eng", "tickets": 121 },
+                { "channel": "#onboarding", "tickets": 96 },
+                { "channel": "Email", "tickets": 82 }
+              ],
+              "required": true
+            },
+            "name": {
+              "type": "string",
+              "description": "The field of each row that names its segment.",
+              "sample": "channel",
+              "required": true
+            },
+            "value": {
+              "type": "string",
+              "description": "The field of each row that is its value. A value under zero, or one that is not a number, counts as 0: a share is never negative.",
+              "sample": "tickets",
+              "required": true
+            },
+            "title": {
+              "type": "string",
+              "description": "The card's title. It names the figure on the page, and is the first words of what a screen reader hears.",
+              "sample": "Tickets by channel",
+              "required": true
+            },
+            "subtitle": {
+              "type": "string",
+              "description": "One line under the title: what it covers. Empty draws none.",
+              "default": "",
+              "sample": "October 2026"
+            },
+            "headline": {
+              "type": "object",
+              "description": "A number to lead with, under the title: { value, format, delta, deltaFormat, inverse, period }. It is a MetricValue (in the chart's format unless it names one), a Delta badge and what the change is against (\"resolved in October\"). Left out, the card has none."
+            },
+            "format": {
+              "type": "object",
+              "description": "A format name, its options or a function: what core's `fmt` takes. The axis, the labels at the ends of bars, the tooltip, the summary and \"View as table\" all print through it, so they agree.",
+              "default": "integer"
+            },
+            "valueLabel": {
+              "type": "string",
+              "description": "The value column's name in \"View as table\". Default \"Value\".",
+              "sample": "Tickets"
+            },
+            "centerLabel": {
+              "type": "string",
+              "description": "What the hole says above the total. It says the focused segment's name instead while one is.",
+              "default": "Total"
+            },
+            "size": {
+              "type": "enum",
+              "description": "The ring's width and height, a step of the 4px scale as Grid's gap is (MISSING_COMPONENTS: sizes as token lengths, not px): \"50\" is `size-50`, 200 (points on the phone), `chart.donutSize`; \"40\" is 160, \"60\" 240.",
+              "default": "50",
+              "options": ["40", "50", "60"]
+            },
+            "bare": {
+              "type": "boolean",
+              "description": "No Card frame, no inset and a smaller title (body-small): a chart inside a message, a reply or a panel that is already a surface. The title still names the figure, and the plot keeps its states, its legend and \"View as table\".",
+              "default": false
+            },
+            "error": {
+              "type": "string",
+              "description": "The data failed: the error state (an alert icon, this title and \"Try again in a moment.\") in place of the plot, with no legend and no \"View as table\". `true` says the kit's words, \"This chart could not load\". Left out, there is none."
+            },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, merged over each part's own: an object keyed by the part's slot (`donut-chart-header`, `donut-chart-title`, `donut-chart-plot`, …)."
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the root, merged over its own. On the phone, through Uniwind."
+            },
+            "empty": {
+              "type": "string",
+              "description": "The title of the empty state when there are no rows. Say why: nothing yet and nothing matching a filter are different sentences.",
+              "default": "No data for this period"
+            },
+            "emptyLine": {
+              "type": "string",
+              "description": "One sentence under it: what to do about it.",
+              "default": "Try a longer period."
+            },
+            "loading": {
+              "type": "boolean",
+              "description": "Grey bars of uneven heights in place of the plot, from the kit's Skeleton, and no \"View as table\". The header stays, so the card does not jump when the data arrives. Screen readers hear \"Loading chart\" once.",
+              "default": false
+            },
+            "hidden": {
+              "type": "array",
+              "description": "The segments the list has turned off, by name: [\"Email\"]. A name that two rows share is two segments: the second is `Email#2`. Left out, the chart keeps its own, starting with every segment on. Controlled when the app passes it with `onHiddenChange`."
+            },
+            "onHiddenChange": {
+              "type": "event",
+              "description": "A list row was pressed. Called with every segment that is off now. The last segment showing cannot be turned off, so pressing it calls nothing.",
+              "args": "hidden: string[]",
+              "changes": "hidden"
+            },
+            "selected": {
+              "type": "string",
+              "description": "The segment that is picked, by name (`Email#2` for the second of two rows named Email): the hole shows it and the others step back until it is picked again. Pointing at a segment or tabbing to its row lights it too, for as long as the pointer or the keyboard is there. Left out, the chart keeps its own, starting with none. Controlled when the app passes it with `onSelectedChange`."
+            },
+            "onSelectedChange": {
+              "type": "event",
+              "description": "A segment was pressed on the ring. Called with its name, or with null when it was already the one picked.",
+              "args": "selected: string | null",
+              "changes": "selected"
+            }
+          }
         }
       },
-      "parts": [
-        "root",
-        "head",
-        "title",
-        "subtitle",
-        "headline",
-        "period",
-        "plot",
-        "ring",
-        "center",
-        "centerLabel",
-        "list",
-        "item",
-        "swatch",
-        "label",
-        "value",
-        "share"
-      ],
-      "recipe": {
-        "parts": [
-          "root",
-          "head",
-          "title",
-          "subtitle",
-          "headline",
-          "period",
-          "plot",
-          "ring",
-          "center",
-          "centerLabel",
-          "list",
-          "item",
-          "swatch",
-          "label",
-          "value",
-          "share"
-        ],
-        "styles": {
-          "root": {
-            "base": {
-              "padding": "$space.lg",
-              "gap": "$space.smMd",
-              "font": "$font.family.sans",
-              "fg": "$color.text.body"
-            },
-            "platforms": { "mobile": { "base": { "padding": "$space.md" } } }
-          },
-          "head": { "base": { "gap": "$space.smMd" } },
-          "title": {
-            "base": {
-              "font": "$font.family.sans",
-              "size": "$font.size.title",
-              "line": "$font.lineHeight.title",
-              "weight": "$font.weight.semibold",
-              "tracking": "$font.letterSpacing.normal",
-              "fg": "$color.text.strong"
-            }
-          },
-          "subtitle": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "weight": "$font.weight.regular",
-              "fg": "$color.text.muted"
-            }
-          },
-          "headline": { "base": { "gap": "$space.xs" } },
-          "period": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "weight": "$font.weight.regular",
-              "fg": "$color.text.faint"
-            }
-          },
-          "plot": {
-            "on": ["web", "desktop"],
-            "base": { "radius": "$radius.row" },
-            "states": {
-              "focus": {
-                "outlineWidth": "$border.width.thick",
-                "outlineColor": "$color.background.data.accent",
-                "outlineOffset": "$space.3xs"
-              }
-            },
-            "platforms": { "mobile": { "base": { "radius": "none" } } }
-          },
-          "centerLabel": {
-            "base": { "size": "$font.size.caption", "line": "$font.lineHeight.caption", "fg": "$color.text.muted" }
-          },
-          "list": {
-            "base": {
-              "gap": "$space.2xs",
-              "paddingTop": "$space.md",
-              "borderTopWidth": "$border.width.hairline",
-              "borderTopColor": "$color.border.subtle"
-            }
-          },
-          "item": {
-            "base": { "gap": "$space.2xs", "paddingX": "$space.sm", "paddingY": "$space.xs", "radius": "$radius.row" },
-            "states": {
-              "hover": { "bg": "$color.background.hover" },
-              "pressed": { "bg": "$color.background.hover" },
-              "focus": { "shadow": "$elevation.shadow.focus" }
-            },
-            "platforms": { "mobile": { "base": { "minHeight": "$size.target.min", "gap": "$space.sm" } } }
-          },
-          "swatch": { "base": { "square": "$space.smMd", "radius": "$radius.circle" } },
-          "label": {
-            "base": { "size": "$font.size.caption", "line": "$font.lineHeight.caption", "fg": "$color.text.faint" },
-            "states": { "on": { "fg": "$color.text.muted" } }
-          },
-          "value": {
-            "base": {
-              "size": "$font.size.title",
-              "line": "$font.lineHeight.title",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.faint"
-            },
-            "states": { "on": { "fg": "$color.text.strong" } }
-          },
-          "share": {
-            "base": { "size": "$font.size.caption", "line": "$font.lineHeight.caption", "fg": "$color.text.faint" },
-            "states": { "on": { "fg": "$color.text.muted" } }
-          }
-        },
-        "reads": [
-          "$chart.series1Color",
-          "$chart.axisHeight",
-          "$chart.lineWidth",
-          "$chart.pointRadius",
-          "$chart.activeRingWidth",
-          "$chart.barMaxWidth",
-          "$chart.barSoloWidth",
-          "$chart.barRadius",
-          "$chart.barGap",
-          "$chart.signedRadius",
-          "$chart.stackGap",
-          "$chart.endLabelWidth",
-          "$chart.labelSize",
-          "$chart.labelBandHeight",
-          "$chart.plotMinWidth",
-          "$chart.barMinWidth",
-          "$chart.edgeInset",
-          "$chart.tipWidth",
-          "$chart.tipBaseHeight",
-          "$chart.tipRowHeight",
-          "$chart.gridColor",
-          "$chart.axisColor",
-          "$chart.labelColor",
-          "$chart.crosshairColor",
-          "$chart.referenceColor",
-          "$chart.tooltipColor",
-          "$chart.trackColor",
-          "$color.background.data.positive",
-          "$color.background.data.negative",
-          "$color.background.card",
-          "$color.background.hover",
-          "$border.width.hairline",
-          "$border.width.thick",
-          "$radius.row",
-          "$chart.fontFamily",
-          "$chart.otherColor",
-          "$chart.donutSize",
-          "$chart.sliceGap",
-          "$chart.sliceRadius",
-          "$chart.sliceInset",
-          "$chart.partMinWidth",
-          "$opacity.muted",
-          "$size.target.min"
-        ],
-        "tokens": [
-          "border.width.hairline",
-          "border.width.thick",
-          "chart.activeRingWidth",
-          "chart.axisColor",
-          "chart.axisHeight",
-          "chart.barGap",
-          "chart.barMaxWidth",
-          "chart.barMinWidth",
-          "chart.barRadius",
-          "chart.barSoloWidth",
-          "chart.crosshairColor",
-          "chart.donutSize",
-          "chart.edgeInset",
-          "chart.endLabelWidth",
-          "chart.fontFamily",
-          "chart.gridColor",
-          "chart.labelBandHeight",
-          "chart.labelColor",
-          "chart.labelSize",
-          "chart.lineWidth",
-          "chart.otherColor",
-          "chart.partMinWidth",
-          "chart.plotMinWidth",
-          "chart.pointRadius",
-          "chart.referenceColor",
-          "chart.series1Color",
-          "chart.signedRadius",
-          "chart.sliceGap",
-          "chart.sliceInset",
-          "chart.sliceRadius",
-          "chart.stackGap",
-          "chart.tipBaseHeight",
-          "chart.tipRowHeight",
-          "chart.tipWidth",
-          "chart.tooltipColor",
-          "chart.trackColor",
-          "color.background.card",
-          "color.background.data.accent",
-          "color.background.data.negative",
-          "color.background.data.positive",
-          "color.background.hover",
-          "color.border.subtle",
-          "color.text.body",
-          "color.text.faint",
-          "color.text.muted",
-          "color.text.strong",
-          "elevation.shadow.focus",
-          "font.family.sans",
-          "font.letterSpacing.normal",
-          "font.lineHeight.caption",
-          "font.lineHeight.title",
-          "font.size.caption",
-          "font.size.title",
-          "font.weight.regular",
-          "font.weight.semibold",
-          "opacity.muted",
-          "radius.circle",
-          "radius.row",
-          "size.target.min",
-          "space.2xs",
-          "space.3xs",
-          "space.lg",
-          "space.md",
-          "space.sm",
-          "space.smMd",
-          "space.xs"
-        ]
-      },
+      "recipe": null,
       "a11y": {
         "role": "figure (web), one image and a list (phone)",
         "label": "The summary: \"Tickets by channel: #support 312 (40.6%), #billing 158 (20.5%), #platform-eng 121 (15.7%), #onboarding 96 (12.5%), Email 82 (10.7%); total 769.\"",
@@ -13491,6 +13281,16 @@
           "handling": "A name too long for its row is cut with an ellipsis, and the hole cuts its label the same way; the summary and the table have the whole name."
         },
         {
+          "title": "The data failed",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "`error` draws the error state in the plot's place (an alert icon, the title the app gives, \"Try again in a moment.\"), with no ring, no key and no \"View as table\". `true` says the kit's words. Loading wins over it, and it wins over an empty `data`."
+        },
+        {
+          "title": "In a message",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "`bare` (a chart in a reply, a thread or a panel that is already a surface) draws no Card frame and no inset, and the title in body-small. The title still names the figure, and the ring, its key and \"View as table\" stay."
+        },
+        {
           "title": "Loading",
           "platforms": ["web", "desktop", "mobile"],
           "handling": "Grey bars of uneven heights fill the plot and the card keeps its header. There is no list, no table button and no summary yet. A screen reader hears \"Loading chart\" once."
@@ -13499,7 +13299,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "The kit's Card (pad none) around a <section>: the title, an optional headline, \"View as table\" (Button); a ChartFrame holding recharts' PieChart with a Pie (paddingAngle, cornerRadius, 90 degrees round to -270) and a Cell per segment, MetricValue in the hole, and a list of <button> rows (aria-pressed) with a swatch, name, value and share",
+          "base": "The kit's Card (pad none) around a <section>: the title, an optional headline, \"View as table\" (Button); the Chart's frame holding recharts' PieChart with a Pie (paddingAngle, cornerRadius, 90 degrees round to -270) and a Cell per segment, MetricValue in the hole, and a list of <button> rows (aria-pressed) with a swatch, name, value and share",
           "import": "import { DonutChart } from \"@antfabric/ui-react/data\"",
           "notes": [
             "Shipped from the data subpath: recharts is reached only from there. The ring is handed an explicit size, never a responsive container.",
@@ -13534,7 +13334,7 @@
         },
         "mobile": {
           "status": "ready",
-          "base": "The kit's Card (pad none) around a View: the same header and Button, a ChartFrame holding react-native-gifted-charts' PieChart `donut` (the hole a disc in the card's colour, the segments cut apart by a stroke in the same), MetricValue in the hole, and the list below it as Pressable rows",
+          "base": "The kit's Card (pad none) around a View: the same header and Button, the Chart's frame holding react-native-gifted-charts' PieChart `donut` (the hole a disc in the card's colour, the segments cut apart by a stroke in the same), MetricValue in the hole, and the list below it as Pressable rows",
           "import": "import { DonutChart } from \"@antfabric/ui-react-native/data\"",
           "notes": [
             "Shipped from the data subpath: gifted-charts and react-native-svg are reached only from there.",

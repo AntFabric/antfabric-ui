@@ -308,6 +308,7 @@ ships from each kit's `./data` subpath only (CLAUDE.md, "Data components"): rech
   in `variantSpecs` by id. The vocabulary is `components/data/chart.tsx` in each kit; what the charts share and the vocabulary is built over
   stays in `src/data/` (`frame.tsx` is the Chart's drawing, `legend.tsx` and `tooltip.tsx` the key and the card, `bars.tsx` / `lines.tsx`
   the recharts and gifted-charts plots, `theme.ts` the tokens as the libraries' props, `chrome.tsx` the ready-made card).
+- **Structural utilities for a chart's own geometry.** What 1.2 drew inline and no utility spells (DonutChart's key: `grid-cols-chart-key`, `grid-cols-chart-keys`, `inset-chart-key-toggle`) is an `@utility` in `semantic-build.ts` (then `pnpm tokens:build`), read only from the 4px scale and existing variables, as `grid-cols-choice-cards` is: never a token, a role or an arbitrary value.
 - **Chart colours have no utility.** The plot, the tooltip card and the legend's keys are drawn in `chart.*` and `data.*` (never `brand.*`,
   `success.*`, `danger.*`, `warning.*`), read as resolved tokens (`useChartTokens()`), as the libraries need them. They are not given roles:
   each has one reader, which section 7 refuses. Only the frame, the body, the state box, the key's row and the chrome are classes.

@@ -510,3 +510,4 @@ The 1.2 values come from `tokenValues`, on the web profile unless a profile is n
 | opacity | `--opacity-secondary` | `opacity-secondary` | `opacity.secondary` | 0.7 |
 
 - `w-sheet` (width role `sheet`, alias of `sheet.width`, 480): a side Sheet panel's width; one reader so far (Sheet), accepted as the 1.2 `Sheet.width` token default that MISSING_COMPONENTS asks to be a token length.
+- `grid-cols-chart-key`, `grid-cols-chart-keys`, `inset-chart-key-toggle` (structural `@utility` classes in `semantic-build.ts`, as `grid-cols-choice-cards` is; no token, no role): DonutChart's key, what 1.2 drew inline. An entry's two columns (`calc(var(--spacing) * 2.5) 1fr`: the 10px swatch, then the words), the list's columns (`repeat(auto-fill, minmax(calc(var(--spacing) * 37.5), 1fr))`: at least 150, `chart.partMinWidth`), and the swatch's 24px toggle centred on the swatch (`top` and `left` from `--spacing`, `--text-caption--line-height` and `--target-min`). One reader.

@@ -1,5 +1,5 @@
 import type { ComponentDocs } from "../../types";
-import { CHANNELS, CHANNELS_MANY, commonProps, headingLevelProp } from "./chart-samples";
+import { CHANNELS, CHANNELS_MANY, chart2Props, commonProps, headingLevelProp } from "./chart-samples";
 
 /** The props every ready-made chart takes alike, less the ones that mean a plot's height or a series. */
 const { title, subtitle, headline, format, empty, emptyLine, loading } = commonProps({ title: "Tickets by channel", subtitle: "October 2026", labels: {}, height: 0 });
@@ -19,7 +19,16 @@ const docs: ComponentDocs = {
   status: "draft",
   description:
     "A whole split into segments on a ring, with its total in the hole, and under it, past a rule, a legend of every segment's name, value and share: in columns on the web and the desktop, as the reference dashboard draws it, and a row each on the phone. Pointing at a segment or its row puts that segment's value in the hole and steps the rest back; pressing a row picks the segment, and its swatch turns it off, when the shares re-fit. Past eight segments the rest fold into one called \"Other\". \"View as table\" shows every row, unfolded.",
-  props: {
+  kind: "pattern",
+  props: {},
+  parts: {
+    root: {
+      slot: "donut-chart",
+      element: "div",
+      required: true,
+      description:
+        "The pattern: the chart's chrome as a Card composition (the Card frame, unless `bare`; a title with CardTitle's look, the line under it and \"View as table\", an optional headline), and the plot in the Chart's drawing, which holds its loading, empty and error states. The parts are `donut-chart-plot`, `-ring`, `-center`, `-center-label` and `-list`, and per segment `-entry`, `-item` (the row button), `-swatch`, `-label`, `-figures`, `-value`, `-share` and `-toggle` (the swatch's own 24px button, web and desktop), with the chrome's `-header`, `-title`, `-description`, `-headline` and `-period`.",
+      props: {
     headingLevel: headingLevelProp,
     data: {
       type: "array",
@@ -35,7 +44,8 @@ const docs: ComponentDocs = {
     format,
     valueLabel: { type: "string", sample: "Tickets", description: "The value column's name in \"View as table\". Default \"Value\"." },
     centerLabel: { type: "string", default: "Total", description: "What the hole says above the total. It says the focused segment's name instead while one is." },
-    size: { type: "number", description: "The ring's width and height, in px (points on the phone). Default 200: `chart.donutSize`." },
+    size: { type: "enum", options: ["40", "50", "60"], default: "50", description: "The ring's width and height, a step of the 4px scale as Grid's gap is (MISSING_COMPONENTS: sizes as token lengths, not px): \"50\" is `size-50`, 200 (points on the phone), `chart.donutSize`; \"40\" is 160, \"60\" 240." },
+    ...chart2Props("donut-chart"),
     empty,
     emptyLine,
     loading,
@@ -59,11 +69,13 @@ const docs: ComponentDocs = {
       changes: "selected",
       description: "A segment was pressed on the ring. Called with its name, or with null when it was already the one picked.",
     },
+      },
+    },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "The kit's Card (pad none) around a <section>: the title, an optional headline, \"View as table\" (Button); a ChartFrame holding recharts' PieChart with a Pie (paddingAngle, cornerRadius, 90 degrees round to -270) and a Cell per segment, MetricValue in the hole, and a list of <button> rows (aria-pressed) with a swatch, name, value and share",
+      base: "The kit's Card (pad none) around a <section>: the title, an optional headline, \"View as table\" (Button); the Chart's frame holding recharts' PieChart with a Pie (paddingAngle, cornerRadius, 90 degrees round to -270) and a Cell per segment, MetricValue in the hole, and a list of <button> rows (aria-pressed) with a swatch, name, value and share",
       import: "import { DonutChart } from \"@antfabric/ui-react/data\"",
       notes: [
         "Shipped from the data subpath: recharts is reached only from there. The ring is handed an explicit size, never a responsive container.",
@@ -89,7 +101,7 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "ready",
-      base: "The kit's Card (pad none) around a View: the same header and Button, a ChartFrame holding react-native-gifted-charts' PieChart `donut` (the hole a disc in the card's colour, the segments cut apart by a stroke in the same), MetricValue in the hole, and the list below it as Pressable rows",
+      base: "The kit's Card (pad none) around a View: the same header and Button, the Chart's frame holding react-native-gifted-charts' PieChart `donut` (the hole a disc in the card's colour, the segments cut apart by a stroke in the same), MetricValue in the hole, and the list below it as Pressable rows",
       import: "import { DonutChart } from \"@antfabric/ui-react-native/data\"",
       notes: [
         "Shipped from the data subpath: gifted-charts and react-native-svg are reached only from there.",
@@ -163,6 +175,16 @@ const docs: ComponentDocs = {
       platforms: ["web", "desktop", "mobile"],
       handling: "A name too long for its row is cut with an ellipsis, and the hole cuts its label the same way; the summary and the table have the whole name.",
       example: { name: "Long names", props: { data: [{ channel: "#customer-success-enterprise-escalations", tickets: 96 }, { channel: "#partner-integrations-and-marketplace", tickets: 58 }, { channel: "#support", tickets: 312 }], name: "channel", value: "tickets", title: "Tickets by channel", subtitle: "Long channel names", valueLabel: "Tickets", selected: "#customer-success-enterprise-escalations" }, width: 520 },
+    },
+    {
+      title: "The data failed",
+      platforms: ["web", "desktop", "mobile"],
+      handling: "`error` draws the error state in the plot's place (an alert icon, the title the app gives, \"Try again in a moment.\"), with no ring, no key and no \"View as table\". `true` says the kit's words. Loading wins over it, and it wins over an empty `data`.",
+    },
+    {
+      title: "In a message",
+      platforms: ["web", "desktop", "mobile"],
+      handling: "`bare` (a chart in a reply, a thread or a panel that is already a surface) draws no Card frame and no inset, and the title in body-small. The title still names the figure, and the ring, its key and \"View as table\" stay.",
     },
     {
       title: "Loading",
