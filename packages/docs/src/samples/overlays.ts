@@ -1,14 +1,10 @@
 import { textFieldAtRest } from "../field-scenes";
 import type { Scene } from "../types";
 
-/** The app's quick reactions, in order: ContextMenu's `quickReactions`, which also double as "frequently used" at the top of the phone's emoji panel. None is yours yet (`picked` is empty). */
+/** The app's quick reactions, in order: the ContextMenuReactions a message's menu draws. */
 export const QUICK_REACTIONS: string[] = ["👍", "❤️", "😂", "🎉", "👀", "✅"];
 
-/** What AntFabric's ContextMenu says about itself: the reactions, the rows' name and (phone) the sheet's title. A screen spreads it. */
-export const CONTEXT_MENU_SAMPLE = { quickReactions: QUICK_REACTIONS, label: "Message actions", title: "Message" };
 
-/** CommandPalette's filters under the field: AntFabric's kinds of result. `All` is the resting state. */
-export const COMMAND_PALETTE_FILTERS = ["All", "People", "Channels", "Projects", "Meetings"];
 
 /* ---------- Dialog and AlertDialog, as part scenes ---------- */
 
@@ -406,7 +402,9 @@ export function drawerProps(p: { title?: string; description?: string; largeTitl
  * `dropdownMenuScene`. An entry is a row by default; `separator` and `label` draw the hairline and a group's heading.
  */
 export interface MenuRow {
-  type?: "separator" | "label";
+  type?: "separator" | "label" | "radio";
+  /** A one-of-many group (`type: "radio"`): the chosen row's value and the rows, as [value, words]. `label` is the group's heading. */
+  radio?: { value: string; options: [string, string][] };
   label?: string;
   icon?: string;
   /** The row's second line (DropdownMenuItemDescription). */
@@ -439,9 +437,12 @@ export interface DropdownMenuWords {
   align?: "start" | "center" | "end";
 }
 
+/** The menu whose parts a builder below draws: DropdownMenu, ContextMenu and Menubar share their rows, so one builder serves all three. */
+let menuUse = "dropdown-menu";
+
 const dm = (name: string, props: Record<string, unknown> = {}, children?: Scene[], platforms?: Scene["platforms"]): Scene => ({
   el: "component",
-  use: `dropdown-menu.${name}`,
+  use: `${menuUse}.${name}`,
   props,
   ...(children ? { children } : {}),
   ...(platforms ? { platforms } : {}),
@@ -454,6 +455,12 @@ const spoken = (r: MenuRow) => `${r.label ?? ""}${r.count != null ? `, ${r.count
 function menuRow(r: MenuRow): Scene {
   if (r.type === "separator") return dm("separator");
   if (r.type === "label") return dm("label", { children: r.label });
+  if (r.type === "radio" && r.radio) {
+    return dm("radioGroup", { value: r.radio.value }, [
+      ...(r.label ? [dm("label", { children: r.label })] : []),
+      ...r.radio.options.map(([value, words]) => dm("radioItem", { value, children: [words] })),
+    ]);
+  }
   const words: unknown[] = [
     ...(r.avatar ? [{ el: "component", use: "avatar", props: { name: r.label, size: "sm", identity: r.avatar.identity } } as Scene] : []),
     ...(r.icon ? [{ el: "icon", icon: r.icon } as Scene] : []),
@@ -522,3 +529,270 @@ export const CHANNEL_MENU_ROWS: MenuRow[] = [
 
 /** The channel menu, open in place: the root's `children` for the sample and for any frame that shows it. */
 export const channelMenu = (over: Partial<DropdownMenuWords> = {}): Scene[] => dropdownMenuScene({ label: "Actions for #release-train", rows: CHANNEL_MENU_ROWS, ...over });
+
+
+/** The rows of a ContextMenu or a Menubar menu, as the parts an app writes (`use` names the menu whose parts they are). */
+export function menuRowsScene(use: "context-menu" | "menubar", rows: MenuRow[]): Scene[] {
+  menuUse = use;
+  try {
+    return menuRows(rows);
+  } finally {
+    menuUse = "dropdown-menu";
+  }
+}
+
+/** A message the pointer is on, drawn as the ContextMenu's target (1.2's `showTarget`). */
+export interface ContextMenuWords {
+  /** The panel's accessible name. */
+  label?: string;
+  /** The message the right-click landed on, as the target's children. */
+  target?: { author: string; identity: string; time: string; body: string };
+  /** The quick reactions, in order, and which are the person's own. */
+  reactions?: { emojis: string[]; picked?: string[] };
+  rows: MenuRow[];
+  /** How far along the target the panel sits, in px (where the pointer was). */
+  alignOffset?: number;
+  title?: string;
+}
+
+/** ContextMenu parts: the root's `children`. The target the right-click lands on, then the panel: reactions over the rows. */
+export function contextMenuScene(w: ContextMenuWords): Scene[] {
+  menuUse = "context-menu";
+  try {
+    const reactions: Scene[] = w.reactions
+      ? [
+          dm("reactions", {}, [
+            ...w.reactions.emojis.map((emoji) => dm("reaction", { emoji, ...(w.reactions!.picked?.includes(emoji) ? { picked: true } : {}) })),
+            dm("reactionMore"),
+          ]),
+          dm("separator"),
+        ]
+      : [];
+    return [
+      // The target is the message on web and desktop; on the phone its words (the trigger is a pressable, which holds no other).
+      ...(w.target
+        ? [
+            dm("trigger", {}, [{ el: "component", use: "message", props: { ...w.target } } as Scene], ["web", "desktop"]),
+            dm(
+              "trigger",
+              {},
+              [
+                {
+                  el: "view",
+                  style: { gap: "$space.3xs", padding: "$space.md" },
+                  children: [
+                    { el: "text", text: w.target.author, style: { fontSize: "$font.size.bodySm", fontWeight: "$font.weight.bold", color: "$color.text.strong" } } as Scene,
+                    { el: "text", text: w.target.body, style: { fontSize: "$font.size.body", color: "$color.text.body" } } as Scene,
+                  ],
+                } as Scene,
+              ],
+              ["mobile"],
+            ),
+          ]
+        : []),
+      dm(
+        "content",
+        { ...(w.label ? { "aria-label": w.label, accessibilityLabel: w.label } : {}), ...(w.title ? { title: w.title } : {}), ...(w.alignOffset ? { alignOffset: w.alignOffset } : {}) },
+        [...reactions, ...menuRows(w.rows)],
+      ),
+    ];
+  } finally {
+    menuUse = "dropdown-menu";
+  }
+}
+
+/** The message actions AntFabric's ContextMenu shows (1.2's sample): reply, copy, forward, pin, and delete last. */
+export const MESSAGE_ACTION_ROWS: MenuRow[] = [
+  { label: "Reply in thread", icon: "message-square-reply" },
+  { label: "Copy text", icon: "copy" },
+  { label: "Forward", icon: "arrow-up-right" },
+  { label: "Edit message", icon: "pencil" },
+  { label: "Pin to channel", icon: "pin" },
+  { type: "separator" },
+  { label: "Delete message", icon: "trash-2", tone: "danger" },
+];
+
+/** A message and the ContextMenu a right-click on it opens: the root's `children` for the sample. */
+export const messageActionsMenu = (over: Partial<ContextMenuWords> = {}): Scene[] =>
+  contextMenuScene({
+    label: "Message actions",
+    target: { author: "Kenji Watanabe", identity: "indigo", time: "2:14 PM", body: "Release train is cut: 4.12.0 is on staging. Smoke tests start at 3." },
+    reactions: { emojis: QUICK_REACTIONS, picked: ["👍"] },
+    rows: MESSAGE_ACTION_ROWS,
+    ...over,
+  });
+
+/** One menu of a Menubar: its trigger and panel, as the parts an app writes. */
+export function menubarMenuScene(name: string, value: string, rows: MenuRow[], open = false): Scene {
+  menuUse = "menubar";
+  try {
+    return dm("menu", { value }, [dm("trigger", { children: name }), dm("content", { ...(open ? {} : {}), "aria-label": name }, menuRows(rows))]);
+  } finally {
+    menuUse = "dropdown-menu";
+  }
+}
+
+/** The menus an app's Menubar holds (File, Edit, View). */
+export const MENUBAR_MENUS: { name: string; value: string; rows: MenuRow[] }[] = [
+  {
+    name: "File",
+    value: "file",
+    rows: [
+      { label: "New channel", icon: "hash", shortcut: "Mod+N" },
+      { label: "New message", icon: "square-pen", shortcut: "Mod+Shift+N" },
+      { type: "separator" },
+      { label: "Close window", shortcut: "Mod+W" },
+    ],
+  },
+  {
+    name: "Edit",
+    value: "edit",
+    rows: [
+      { label: "Undo", shortcut: "Mod+Z" },
+      { label: "Redo", shortcut: "Mod+Shift+Z" },
+      { type: "separator" },
+      { label: "Find", icon: "search", submenu: [{ label: "Find in channel", shortcut: "Mod+F" }, { label: "Find in all channels", shortcut: "Mod+Shift+F" }] },
+      { label: "Clear draft", sublabel: "Removes what you have typed here" },
+    ],
+  },
+  {
+    name: "View",
+    value: "view",
+    rows: [
+      { type: "label", label: "Show" },
+      { label: "Sidebar", checked: true },
+      { label: "Pinned messages", checked: false },
+      { type: "radio", label: "Density", radio: { value: "comfortable", options: [["compact", "Compact"], ["comfortable", "Comfortable"]] } },
+    ],
+  },
+];
+
+/** A Menubar's `children`: the app's menus, in order. */
+export const menubarScene = (): Scene[] => MENUBAR_MENUS.map((m) => menubarMenuScene(m.name, m.value, m.rows));
+
+/* ---------- Command, as part scenes ---------- */
+
+/** A result row as 1.2's CommandPalette took it: the samples and examples of Command are written in this shape and built into parts by `commandScene`. */
+export interface CommandRow {
+  key: string;
+  label: string;
+  /** What Enter will do, drawn at the end: Message, Channel, Open. */
+  hint?: string;
+  icon?: string;
+  /** Draws the label's face before the words instead of `icon`. */
+  avatar?: { identity: string; presence?: string; agent?: boolean };
+  /** A status, inline after the label. */
+  status?: string;
+  /** A key hint at the end, written once (`Mod+N`). */
+  shortcut?: string;
+  /** What the web draws instead when the browser owns the shortcut. */
+  webShortcut?: string;
+}
+
+export interface CommandGroupWords {
+  label: string;
+  rows: CommandRow[];
+}
+
+export interface CommandWords {
+  placeholder?: string;
+  /** The field's text, when the picture shows a query. */
+  value?: string;
+  /** The result groups in order; "separator" is a hairline between two of them. */
+  groups: (CommandGroupWords | "separator")[];
+  /** The line under the results while the search is still running. */
+  loading?: string;
+  /** Says nothing matched, in this sentence. */
+  empty?: string;
+  /** The key hints along the foot (Esc closes, Enter opens...). */
+  footer?: boolean;
+  /** What Enter asks when nothing matches, in the footer's right end. */
+  askHint?: string;
+}
+
+const cm = (name: string, props: Record<string, unknown> = {}, children?: Scene[], platforms?: Scene["platforms"]): Scene => ({
+  el: "component",
+  use: `command.${name}`,
+  props,
+  ...(children ? { children } : {}),
+  ...(platforms ? { platforms } : {}),
+});
+
+function commandRow(r: CommandRow): Scene {
+  const words: unknown[] = [
+    ...(r.avatar ? [{ el: "component", use: "avatar", props: { name: r.label, size: "md", identity: r.avatar.identity, presence: r.avatar.presence ?? "none", agent: r.avatar.agent ?? false, className: "size-7.5 text-size-micro" } } as Scene] : r.icon ? [{ el: "icon", icon: r.icon } as Scene] : []),
+    r.label,
+    ...(r.status ? [cm("itemStatus", { children: r.status })] : []),
+    ...(r.shortcut && r.webShortcut !== ""
+      ? [cm("shortcut", {}, [{ el: "component", use: "kbd", props: { keys: r.webShortcut ?? r.shortcut, variant: "bare" } } as Scene])]
+      : []),
+    ...(r.hint ? [cm("shortcut", { children: r.hint })] : []),
+  ];
+  return cm("item", { value: r.key, children: words });
+}
+
+/** Command parts: the root's `children`. The field, then the list with its groups, a loading line and an empty state, then the foot's hints. */
+export function commandScene(w: CommandWords): Scene[] {
+  const hint = (keys: string[], word: string): Scene => ({
+    el: "view",
+    style: { direction: "row", align: "center", gap: "$space.2xs" },
+    children: [...keys.map((k) => ({ el: "component", use: "kbd", props: { keys: k } }) as Scene), { el: "text", text: word, style: { fontSize: "$font.size.micro", color: "$color.text.faint", marginLeft: "$space.3xs" } } as Scene],
+  });
+  return [
+    cm("input", { placeholder: w.placeholder, ...(w.value ? { value: w.value } : {}) }),
+    cm("list", {}, [
+      ...w.groups.map((g) => (g === "separator" ? cm("separator") : cm("group", { heading: g.label }, g.rows.map(commandRow)))),
+      ...(w.loading ? [cm("loading", { children: w.loading })] : []),
+      ...(w.empty !== undefined ? [cm("empty", { children: w.empty })] : []),
+    ]),
+    ...(w.footer
+      ? [
+          cm("footer", {}, [
+            hint(["↑", "↓"], "to move"),
+            hint(["Enter"], "to open"),
+            hint(["Esc"], "to close"),
+            ...(w.askHint ? [{ el: "view", style: { direction: "row", align: "center", gap: "$space.2xs", marginLeft: "auto" }, children: [{ el: "icon", icon: "sparkles" } as Scene, { el: "text", text: w.askHint, style: { fontSize: "$font.size.micro", color: "$color.text.faint" } } as Scene] } as Scene] : []),
+          ]),
+        ]
+      : []),
+  ];
+}
+
+/** AntFabric's palette results: recent picks first, then people, channels, projects, meetings and actions. */
+export const COMMAND_GROUPS: CommandGroupWords[] = [
+  {
+    label: "Recent",
+    rows: [
+      { key: "channel:release-train", icon: "hash", label: "release-train", hint: "Channel" },
+      { key: "person:kenji-watanabe", avatar: { identity: "indigo", presence: "active" }, label: "Kenji Watanabe", status: "🚆 Release captain this week", hint: "Message" },
+      { key: "project:atlas-mobile", icon: "folder-kanban", label: "Atlas Mobile", hint: "Project" },
+    ],
+  },
+  {
+    label: "People",
+    rows: [
+      { key: "person:amara-okafor", avatar: { identity: "green", presence: "away" }, label: "Amara Okafor", hint: "Message" },
+      { key: "person:priya-raman-you", avatar: { identity: "red", presence: "active" }, label: "Priya Raman (you)", hint: "Your space" },
+      { key: "person:fabric", avatar: { identity: "agent", agent: true }, label: "Fabric", hint: "Assistant" },
+    ],
+  },
+  {
+    label: "Channels",
+    rows: [
+      { key: "channel:platform-eng", icon: "hash", label: "platform-eng", hint: "Channel" },
+      { key: "channel:design-crit", icon: "lock", label: "design-crit", hint: "Private channel" },
+    ],
+  },
+  { label: "Meetings", rows: [{ key: "meeting:release-go-no-go", icon: "calendar", label: "Release go/no-go", hint: "Meeting · Thu 10:00" }] },
+  {
+    label: "Actions",
+    rows: [
+      { key: "action:new-message", icon: "square-pen", label: "New message", shortcut: "Mod+N", webShortcut: "Mod+Alt+N" },
+      { key: "action:keyboard-shortcuts", icon: "keyboard", label: "Keyboard shortcuts", shortcut: "Mod+/" },
+    ],
+  },
+];
+
+/** The palette's filters under the field are the app's own: AntFabric's kinds of result. */
+export const COMMAND_SAMPLE = (over: Partial<CommandWords> = {}): Scene[] =>
+  commandScene({ placeholder: "Search people, channels, projects, or DM someone…", groups: COMMAND_GROUPS, footer: true, ...over });

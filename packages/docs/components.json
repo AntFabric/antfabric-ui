@@ -2189,7 +2189,7 @@
           "alternative": "There is no app menu on a phone. The header photo opens /profile, which holds Preferences, Theme, Help, Report a problem and Sign out. Reload is pull-to-refresh, zoom is the system text size, and quitting is the app switcher."
         }
       },
-      "related": ["title-bar", "web-top-bar", "tray-menu", "command-palette", "keyboard-shortcuts"],
+      "related": ["title-bar", "web-top-bar", "tray-menu", "command", "keyboard-shortcuts"],
       "flows": [
         {
           "id": "reload-from-view",
@@ -7431,578 +7431,400 @@
         "empty"
       ]
     },
-    "command-palette": {
-      "id": "command-palette",
-      "name": "Command palette",
+    "command": {
+      "id": "command",
+      "name": "Command",
       "category": "overlays",
-      "level": "organism",
+      "level": "molecule",
       "status": "beta",
       "support": { "web": "ready", "desktop": "ready", "mobile": "not-applicable" },
-      "description": "⌘K: one field that finds people, channels, projects, meetings and actions, grouped, with recent picks first. It drops from the top so the field never moves as results change, and Enter with no match hands the question to Fabric instead of failing.",
+      "description": "⌘K: one field that finds people, channels, projects, meetings and actions, grouped, with the first result highlighted and the arrows moving the highlight while focus stays in the field. In a CommandDialog it drops from the top of the page so the field never moves as results change; used alone it fills whatever holds it. Composed from CommandInput, CommandList, CommandGroup, CommandItem and the rest (1.2's CommandPalette).",
       "files": {
-        "react": "packages/react/src/components/overlays/command-palette.tsx",
+        "react": "packages/react/src/components/overlays/command.tsx",
         "reactNative": null,
-        "docs": "packages/docs/src/components/overlays/command-palette.ts",
-        "recipe": "packages/core/src/recipes/overlays/command-palette.ts"
+        "docs": "packages/docs/src/components/overlays/command.ts",
+        "recipe": null
       },
-      "exports": { "component": "CommandPalette", "props": "CommandPaletteProps" },
-      "props": {
-        "query": { "type": "string", "default": "" },
-        "placeholder": {
-          "type": "string",
-          "description": "The field's placeholder. Default: the `placeholder` string (\"Search\"); AntFabric's copy says \"Search people, channels, projects, or DM someone…\"."
-        },
-        "filters": {
-          "type": "array",
-          "description": "The filter pills under the field, one per entry. Empty draws no filter row. AntFabric's are its kinds; All is the resting state, not a fifth filter.",
-          "default": [],
-          "sample": ["All", "People", "Channels", "Projects", "Meetings"]
-        },
-        "filter": {
-          "type": "string",
-          "description": "The pill that is on. A value no filter names leaves all of them off.",
-          "default": "",
-          "sample": "All"
-        },
-        "selected": {
-          "type": "string",
-          "description": "The key of the highlighted row, when it has moved off the row groups marks selected (pressing or arrowing to a row). Empty follows each row's own selected.",
-          "default": ""
-        },
-        "ask": {
-          "type": "boolean",
-          "description": "Enter asks the agent when nothing matches: the ask row, the hint along the foot and the empty state's \"Press Enter to ask\". Off, the empty state is \"No matches\" and the foot has no hint.",
-          "default": false,
-          "sample": true
-        },
-        "agentName": {
-          "type": "string",
-          "description": "The agent's name. It only words the ask row, the empty state and the foot's hint, and names the agent's face; `ask` is what shows them.",
-          "default": "",
-          "sample": "Fabric"
-        },
-        "groups": {
-          "type": "array",
-          "description": "Result groups in order: Recent (only while the query is empty), People, Channels, Projects, Meetings, Actions. Each { key?, label, items }; an item is { key, label, hint, icon, avatar, identity, presence, agent, status, shortcut, webShortcut, selected }: avatar draws the label's face in the slot instead of icon.",
-          "default": [],
-          "sample": [
-            {
-              "label": "Recent",
-              "items": [
-                {
-                  "key": "channel:release-train",
-                  "icon": "hash",
-                  "label": "release-train",
-                  "hint": "Channel",
-                  "selected": true
-                },
-                {
-                  "key": "person:kenji-watanabe",
-                  "avatar": true,
-                  "label": "Kenji Watanabe",
-                  "identity": "indigo",
-                  "presence": "active",
-                  "status": "🚆 Release captain this week",
-                  "hint": "Message"
-                },
-                {
-                  "key": "project:atlas-mobile",
-                  "icon": "folder-kanban",
-                  "label": "Atlas Mobile",
-                  "hint": "Project"
-                }
-              ]
+      "exports": { "component": "Command", "props": "CommandProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "command",
+          "element": "div",
+          "primitive": "cmdk#Command",
+          "description": "The field and the list, and what filters them. The highlight starts on the first result; ↑ ↓ move it, Enter chooses it, the pointer moves it too, and focus never leaves the field.",
+          "required": true,
+          "props": {
+            "value": {
+              "type": "string",
+              "description": "The highlighted row's value. Left out, the Command holds its own."
             },
-            {
-              "label": "People",
-              "items": [
-                {
-                  "key": "person:amara-okafor",
-                  "avatar": true,
-                  "label": "Amara Okafor",
-                  "identity": "green",
-                  "presence": "away",
-                  "hint": "Message"
-                },
-                {
-                  "key": "person:priya-raman-you",
-                  "avatar": true,
-                  "label": "Priya Raman (you)",
-                  "identity": "red",
-                  "presence": "active",
-                  "hint": "Your space"
-                },
-                {
-                  "key": "person:fabric",
-                  "avatar": true,
-                  "label": "Fabric",
-                  "identity": "agent",
-                  "agent": true,
-                  "hint": "Assistant"
-                }
-              ]
+            "onValueChange": {
+              "type": "event",
+              "description": "Called with the highlighted row's value as the arrows, the pointer or a new result list move it.",
+              "platforms": ["web", "desktop"],
+              "args": "value: string",
+              "changes": "value"
             },
-            {
-              "label": "Channels",
-              "items": [
-                { "key": "channel:platform-eng", "icon": "hash", "label": "platform-eng", "hint": "Channel" },
-                {
-                  "key": "channel:design-crit",
-                  "icon": "lock",
-                  "label": "design-crit",
-                  "hint": "Private channel"
-                }
-              ]
+            "shouldFilter": {
+              "type": "boolean",
+              "description": "Filters and ranks the rows by the field's text. Off, the rows are the app's own results (a server search), shown as given.",
+              "default": true
             },
-            {
-              "label": "Meetings",
-              "items": [
-                {
-                  "key": "meeting:release-go-no-go",
-                  "icon": "calendar",
-                  "label": "Release go/no-go",
-                  "hint": "Meeting · Thu 10:00"
-                }
-              ]
+            "filter": {
+              "type": "event",
+              "description": "Replaces the match: returns 0 to hide a row, up to 1 for the best match.",
+              "args": "value: string, search: string, keywords?: string[]"
             },
-            {
-              "label": "Actions",
-              "items": [
-                {
-                  "key": "action:new-message",
-                  "icon": "square-pen",
-                  "label": "New message",
-                  "shortcut": "Mod+N",
-                  "webShortcut": "Mod+Alt+N"
-                },
-                {
-                  "key": "action:keyboard-shortcuts",
-                  "icon": "keyboard",
-                  "label": "Keyboard shortcuts",
-                  "shortcut": "Mod+/"
-                }
-              ]
+            "loop": {
+              "type": "boolean",
+              "description": "↑ from the first row goes to the last and ↓ from the last to the first.",
+              "default": false
+            },
+            "label": { "type": "string", "description": "The Command's accessible name." },
+            "children": {
+              "type": "node",
+              "description": "The CommandInput, the CommandList and what goes with them.",
+              "required": true
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the root, merged over its own.",
+              "sample": "w-135 bg-card border border-border rounded-card shadow-modal overflow-hidden"
             }
-          ]
+          }
+        },
+        "dialog": {
+          "slot": "command-dialog-content",
+          "element": "div",
+          "primitive": "radix-ui#Dialog.Content",
+          "description": "The palette: a Command in a window that drops from the top of the page over a blurred backdrop (the scrim, command-dialog-overlay). A press on the backdrop closes it; so does Esc, which first clears what was typed. Focus moves to the field when it opens, Tab stays inside, and focus goes back to the control that had it when it closes. It takes the Command's own props.",
+          "props": {
+            "open": {
+              "type": "boolean",
+              "description": "Open, when the app holds it (with onOpenChange). Left out, the palette holds its own, starting from defaultOpen.",
+              "default": false,
+              "sample": true
+            },
+            "defaultOpen": { "type": "boolean", "default": false },
+            "onOpenChange": {
+              "type": "event",
+              "description": "Every open and close: Esc, a press on the backdrop and the app's own (1.2's onClose).",
+              "platforms": ["web", "desktop"],
+              "args": "open: boolean",
+              "changes": "open"
+            },
+            "value": {
+              "type": "string",
+              "description": "The highlighted row's value, when the app holds it. Left out, the palette holds its own."
+            },
+            "onValueChange": {
+              "type": "event",
+              "description": "Called with the highlighted row's value as the arrows, the pointer or a new result list move it.",
+              "platforms": ["web", "desktop"],
+              "args": "value: string",
+              "changes": "value"
+            },
+            "shouldFilter": {
+              "type": "boolean",
+              "description": "Filters and ranks the rows by the field's text. Off, the rows are the app's own results (a server search), shown as given.",
+              "default": true
+            },
+            "loop": {
+              "type": "boolean",
+              "description": "↑ from the first row goes to the last and ↓ from the last to the first.",
+              "default": false
+            },
+            "modal": {
+              "type": "boolean",
+              "description": "The page behind is inert and does not scroll, and focus stays inside. Off, the page stays usable while the palette is open.",
+              "default": true
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "The palette's accessible name. Default: the label string (\"Command palette\")."
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the panel, merged over its own: a width (w-dialog-md; the default is w-135, 540px)."
+            },
+            "overlayClassName": {
+              "type": "string",
+              "description": "Classes over the backdrop, merged over its own: how far from the top of the window it drops (pt-24; the default is 56px)."
+            },
+            "onCloseAutoFocus": {
+              "type": "event",
+              "description": "Called as focus goes back to the control that had it; event.preventDefault() leaves it where it is.",
+              "args": "event: Event"
+            },
+            "children": { "type": "node", "description": "The CommandInput, the CommandList and what goes with them." }
+          }
+        },
+        "input": {
+          "slot": "command-input",
+          "element": "input",
+          "primitive": "cmdk#Command.Input",
+          "description": "The search field: a magnifier, the input (role combobox, with aria-activedescendant on the highlighted row), a spinner while results are coming and, inside a CommandDialog, the ESC key cap that closes it. The hairline under the field darkens while the keyboard is in it (WCAG 2.4.7).",
+          "required": true,
+          "props": {
+            "value": {
+              "type": "string",
+              "description": "What the field holds, when the app holds it (with onValueChange). Left out, the field holds its own.",
+              "default": ""
+            },
+            "onValueChange": {
+              "type": "event",
+              "description": "Called with the field's text at every change: the app's search (1.2's onQueryChange).",
+              "platforms": ["web", "desktop"],
+              "args": "value: string",
+              "changes": "value"
+            },
+            "placeholder": {
+              "type": "string",
+              "description": "Shown while the field is empty. Default: the placeholder string (\"Search\"); AntFabric's copy says \"Search people, channels, projects, or DM someone…\"."
+            },
+            "escapeHint": {
+              "type": "boolean",
+              "description": "Draws the ESC key cap at the end of the field. Default: on inside a CommandDialog, off elsewhere. It reads ESC on every platform, as the design has it (1.2 drew ⎋ on a Mac)."
+            },
+            "searching": {
+              "type": "string",
+              "description": "The results are still coming: a spinner named by this sits at the end of the field (1.2's loading). Empty draws none."
+            },
+            "children": { "type": "node", "description": "What trails the field after the spinner and the key cap." },
+            "className": { "type": "string" }
+          }
+        },
+        "list": {
+          "slot": "command-list",
+          "element": "div",
+          "primitive": "cmdk#Command.List",
+          "description": "The scrolling column of results, 340px at most (role listbox, named \"Search results\"). The highlighted row is kept in view as the arrows move it.",
+          "required": true,
+          "props": {
+            "aria-label": {
+              "type": "string",
+              "description": "The list's accessible name. Default: the results string (\"Search results\")."
+            },
+            "children": { "type": "node", "description": "The groups, rows, an empty state and a loading line." },
+            "className": {
+              "type": "string",
+              "description": "Classes over the list, merged over its own: its largest height (max-h-64)."
+            }
+          }
+        },
+        "empty": {
+          "slot": "command-empty",
+          "element": "div",
+          "primitive": "cmdk#Command.Empty",
+          "description": "What the list says when no row matched (1.2's empty state): drawn only then. With shouldFilter off the app draws it when its own results are empty. The line to ask an agent instead (1.2's ask row) is a CommandItem with forceMount.",
+          "props": {
+            "children": {
+              "type": "node",
+              "description": "What it says. Default: the empty string (\"No matches\").",
+              "sample": "No matches"
+            },
+            "className": { "type": "string" }
+          }
+        },
+        "group": {
+          "slot": "command-group",
+          "element": "div",
+          "primitive": "cmdk#Command.Group",
+          "description": "Rows under one heading (Recent, People, Channels), a hairline parting it from the group above. A group none of whose rows match is not drawn.",
+          "props": {
+            "heading": {
+              "type": "string",
+              "description": "The group's heading, which names it for a screen reader.",
+              "sample": "People"
+            },
+            "forceMount": {
+              "type": "boolean",
+              "description": "Draws the group even when none of its rows match.",
+              "default": false
+            },
+            "children": { "type": "node", "description": "The group's rows." },
+            "className": { "type": "string" }
+          }
+        },
+        "item": {
+          "slot": "command-item",
+          "element": "div",
+          "primitive": "cmdk#Command.Item",
+          "description": "A result row (role option): a 30px slot for an icon or an avatar, the words (one line, truncated), a status after them and a key hint or word at the end. The highlighted row is washed: the first result, the one the arrows reach, the one under the pointer.",
+          "required": true,
+          "props": {
+            "value": {
+              "type": "string",
+              "description": "What the row is known by: what onValueChange reports and what the field's text is matched against. Default: its words.",
+              "sample": "release-train"
+            },
+            "keywords": {
+              "type": "array",
+              "description": "Extra words the field's text also matches (an alias, a person's handle)."
+            },
+            "disabled": {
+              "type": "boolean",
+              "description": "Faded; the arrows skip it and Enter does nothing.",
+              "default": false
+            },
+            "forceMount": {
+              "type": "boolean",
+              "description": "Draws the row even when the field's text does not match it (the ask row, a result the server ranked).",
+              "default": false
+            },
+            "onSelect": {
+              "type": "event",
+              "description": "The row was chosen: a press, or Enter on the highlighted row (1.2's onSelect).",
+              "platforms": ["web", "desktop"],
+              "args": "value: string"
+            },
+            "children": {
+              "type": "node",
+              "description": "In order: an <Icon> or an <Avatar>, the words, a CommandItemStatus, a CommandShortcut.",
+              "sample": ["release-train"]
+            },
+            "className": { "type": "string" }
+          }
+        },
+        "itemStatus": {
+          "slot": "command-item-status",
+          "element": "span",
+          "description": "A row's status (a person's: \"Release captain this week\"), faint, inline after its words so the rows keep one height.",
+          "props": { "children": { "type": "node" }, "className": { "type": "string" } }
+        },
+        "shortcut": {
+          "slot": "command-shortcut",
+          "element": "span",
+          "description": "What trails a row: a <Kbd variant=\"bare\"> for a shortcut, or a word saying what Enter will do (Channel, Open). It is for eyes: a row that owns a shortcut sets aria-keyshortcuts itself.",
+          "props": { "children": { "type": "node" }, "className": { "type": "string" } }
+        },
+        "separator": {
+          "slot": "command-separator",
+          "element": "div",
+          "primitive": "cmdk#Command.Separator",
+          "description": "The hairline between two groups. It is drawn while the field is empty; typing hides it, as the groups it parts are being filtered (alwaysRender keeps it).",
+          "props": { "alwaysRender": { "type": "boolean", "default": false }, "className": { "type": "string" } }
         },
         "loading": {
-          "type": "boolean",
-          "description": "The directory is still answering. Rows already known (from the cache) stay; a Searching row sits under them.",
-          "default": false
+          "slot": "command-loading",
+          "element": "div",
+          "primitive": "cmdk#Command.Loading",
+          "description": "The line under the results while a search is still running (1.2's loading): a spinner and its words. Rows already known stay above it.",
+          "props": {
+            "children": { "type": "node", "sample": "Searching…" },
+            "progress": { "type": "number", "description": "0 to 100, when the load has a measure." },
+            "className": { "type": "string" }
+          }
         },
-        "offline": { "type": "boolean", "default": false },
-        "showHints": { "type": "boolean", "description": "The keyboard hint strip at the foot.", "default": true },
-        "onQueryChange": { "type": "event", "args": "query: string", "changes": "query" },
-        "onFilterChange": { "type": "event", "args": "filter: string", "changes": "filter" },
-        "onSelect": { "type": "event", "args": "item: CommandPaletteItem" },
-        "onAsk": {
-          "type": "event",
-          "description": "Enter with no row selected: the query goes to the agent (with `ask` on, named by agentName).",
-          "args": "query: string"
-        },
-        "onClose": { "type": "event" }
+        "footer": {
+          "slot": "command-footer",
+          "element": "div",
+          "description": "The strip along the foot (1.2's hints): key hints and what Enter asks, on the recessed fill with a hairline above. Not read by a screen reader.",
+          "props": { "children": { "type": "node" }, "className": { "type": "string" } }
+        }
       },
-      "parts": [
-        "root",
-        "panel",
-        "field",
-        "searchIcon",
-        "input",
-        "fieldSpinner",
-        "filters",
-        "pill",
-        "offline",
-        "offlineIcon",
-        "offlineText",
-        "results",
-        "groupLabel",
-        "option",
-        "slot",
-        "slotIcon",
-        "label",
-        "status",
-        "hint",
-        "loading",
-        "loadingSpinner",
-        "loadingText",
-        "emptyText",
-        "hints",
-        "hintText",
-        "aiHint",
-        "aiIcon"
-      ],
-      "recipe": {
-        "parts": [
-          "root",
-          "panel",
-          "field",
-          "searchIcon",
-          "input",
-          "fieldSpinner",
-          "filters",
-          "pill",
-          "offline",
-          "offlineIcon",
-          "offlineText",
-          "results",
-          "groupLabel",
-          "option",
-          "slot",
-          "slotIcon",
-          "label",
-          "status",
-          "hint",
-          "loading",
-          "loadingSpinner",
-          "loadingText",
-          "emptyText",
-          "hints",
-          "hintText",
-          "aiHint",
-          "aiIcon"
-        ],
-        "styles": {
-          "root": { "base": { "bg": "$color.background.scrim.default", "font": "$font.family.sans" } },
-          "panel": {
-            "base": {
-              "width": "$commandPalette.width",
-              "zIndex": "$zIndex.modal",
-              "radius": "$radius.card",
-              "bg": "$color.background.card",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "shadow": "$elevation.shadow.modal"
-            }
-          },
-          "field": {
-            "base": {
-              "paddingY": "$commandPalette.fieldPaddingY",
-              "borderBottomWidth": "$border.width.hairline",
-              "borderBottomColor": "$color.border.subtle"
-            },
-            "states": { "focus": { "borderBottomColor": "$color.border.selected" } }
-          },
-          "searchIcon": { "base": { "square": "$size.icon.default", "fg": "$color.text.muted" } },
-          "input": { "base": { "size": "$font.size.body", "fg": "$color.text.strong" } },
-          "fieldSpinner": { "base": { "square": "$size.icon.md", "fg": "$color.text.faint" } },
-          "filters": {
-            "base": { "borderBottomWidth": "$border.width.hairline", "borderBottomColor": "$color.border.subtle" }
-          },
-          "pill": {
-            "base": {
-              "height": "$size.control.xs",
-              "radius": "$radius.pill",
-              "fg": "$color.text.muted",
-              "size": "$font.size.caption",
-              "weight": "$font.weight.semibold"
-            },
-            "states": {
-              "on": { "fg": "$color.text.strong" },
-              "hover": { "bg": "$color.background.hover" },
-              "focus": { "shadow": "$elevation.shadow.focus" }
-            }
-          },
-          "offline": { "base": { "bg": "$color.background.warning.soft", "fg": "$color.text.warning" } },
-          "offlineIcon": { "base": { "square": "$size.icon.md" } },
-          "offlineText": { "base": { "size": "$font.size.caption", "weight": "$font.weight.medium" } },
-          "results": { "base": { "maxHeight": "$commandPalette.listMaxHeight" } },
-          "groupLabel": { "base": { "size": "$font.size.micro", "weight": "$font.weight.bold", "fg": "$color.text.faint" } },
-          "option": {
-            "base": {
-              "radius": "$radius.input",
-              "fg": "$color.text.body",
-              "paddingX": "$commandPalette.optionPaddingX"
-            },
-            "states": {
-              "on": { "bg": "$color.background.hover" },
-              "hover": { "bg": "$color.background.hover" },
-              "focus": { "bg": "$color.background.hover" }
-            }
-          },
-          "slot": { "base": { "square": "$commandPalette.slotSize", "fg": "$color.text.muted" } },
-          "slotIcon": { "base": { "square": "$size.icon.default" } },
-          "label": {
-            "base": { "size": "$font.size.bodySm", "weight": "$font.weight.medium", "fg": "$color.text.body" }
-          },
-          "status": { "base": { "size": "$font.size.caption", "fg": "$color.text.faint" } },
-          "hint": { "base": { "size": "$font.size.micro", "fg": "$color.text.faint" } },
-          "loading": { "base": { "fg": "$color.text.faint", "paddingX": "$commandPalette.optionPaddingX" } },
-          "loadingSpinner": { "base": { "square": "$size.icon.md" } },
-          "loadingText": { "base": { "size": "$font.size.bodySm" } },
-          "emptyText": { "base": { "size": "$font.size.bodySm", "fg": "$color.text.faint" } },
-          "hints": {
-            "base": {
-              "bg": "$color.background.recessed",
-              "borderTopWidth": "$border.width.hairline",
-              "borderTopColor": "$color.border.subtle"
-            }
-          },
-          "hintText": { "base": { "size": "$font.size.micro", "fg": "$color.text.faint" } },
-          "aiHint": { "base": { "fg": "$color.text.faint" } },
-          "aiIcon": { "base": { "square": "$size.icon.sm" } }
-        },
-        "tokens": [
-          "border.width.hairline",
-          "color.background.card",
-          "color.background.hover",
-          "color.background.recessed",
-          "color.background.scrim.default",
-          "color.background.warning.soft",
-          "color.border.selected",
-          "color.border.subtle",
-          "color.text.body",
-          "color.text.faint",
-          "color.text.muted",
-          "color.text.strong",
-          "color.text.warning",
-          "commandPalette.fieldPaddingY",
-          "commandPalette.listMaxHeight",
-          "commandPalette.optionPaddingX",
-          "commandPalette.slotSize",
-          "commandPalette.width",
-          "elevation.shadow.focus",
-          "elevation.shadow.modal",
-          "font.family.sans",
-          "font.size.body",
-          "font.size.bodySm",
-          "font.size.caption",
-          "font.size.micro",
-          "font.weight.bold",
-          "font.weight.medium",
-          "font.weight.semibold",
-          "radius.card",
-          "radius.input",
-          "radius.pill",
-          "size.control.xs",
-          "size.icon.default",
-          "size.icon.md",
-          "size.icon.sm",
-          "zIndex.modal"
-        ]
-      },
+      "recipe": null,
       "a11y": {
         "role": "dialog",
-        "label": "Command palette",
+        "label": "{aria-label || \"Command palette\"}",
         "notes": [
-          "The field is a combobox controlling the results listbox (aria-expanded is true while there are results or the ask row); rows are options with aria-selected, and aria-activedescendant moves with the arrows (to the ask row when it is the only row) so focus never leaves the field.",
-          "Each group is a group named by its label. The number of results is announced politely 400 ms after typing pauses (\"6 results\", through the page's one polite live region), never per keystroke; the empty state says its own words in a status.",
-          "Avatars and glyphs are decorative; a row's name says its kind: \"release-train, Channel\".",
-          "Focus moves to the field when the palette mounts, Tab stays inside the panel, Esc clears the query and then closes, and focus returns to the opener when the palette unmounts. The Esc chip, the footer hints and the busy spinners are hidden from assistive tech (the loading line says it)."
+          "The palette is a modal dialog named by aria-label (default \"Command palette\"); the field is a combobox (aria-expanded, aria-controls the list, aria-activedescendant the highlighted row) and the list a listbox named \"Search results\" of options. Focus stays in the field; the arrows move aria-activedescendant.",
+          "How many results there are (or that there are none), and a search that is still running, are said once through the page's announcer, never as a region that arrives holding its text: the app announces them from its own results (1.2's palette did it itself).",
+          "The ESC key cap and the footer's hints are aria-hidden: the keys are the dialog's own."
         ]
       },
+      "states": ["hover", "focus"],
       "examples": [
         {
-          "name": "Opened, nothing typed",
-          "description": "Recent first, then each kind, then actions.",
-          "props": {}
+          "name": "AntFabric's palette",
+          "description": "Recent picks first, then people, channels, meetings and actions; the first result is highlighted.",
+          "props": { "className": "w-135 bg-card border border-border rounded-card shadow-modal overflow-hidden" },
+          "slots": ["children"]
         },
         {
-          "name": "Typing",
-          "props": {
-            "query": "rel",
-            "groups": [
-              {
-                "label": "People",
-                "items": [
-                  {
-                    "key": "person:relja-petrovi",
-                    "avatar": true,
-                    "label": "Relja Petrović",
-                    "identity": "ochre",
-                    "presence": "offline",
-                    "hint": "Message"
-                  }
-                ]
-              },
-              {
-                "label": "Channels",
-                "items": [
-                  {
-                    "key": "channel:release-train",
-                    "icon": "hash",
-                    "label": "release-train",
-                    "hint": "Channel",
-                    "selected": true
-                  },
-                  {
-                    "key": "channel:release-notes",
-                    "icon": "hash",
-                    "label": "release-notes",
-                    "hint": "Channel"
-                  }
-                ]
-              },
-              {
-                "label": "Projects",
-                "items": [
-                  {
-                    "key": "project:release-tooling",
-                    "icon": "folder-kanban",
-                    "label": "Release tooling",
-                    "hint": "Project"
-                  }
-                ]
-              },
-              {
-                "label": "Meetings",
-                "items": [
-                  {
-                    "key": "meeting:release-go-no-go",
-                    "icon": "calendar",
-                    "label": "Release go/no-go",
-                    "hint": "Meeting · Thu 10:00"
-                  }
-                ]
-              }
-            ]
-          }
+          "name": "A search with one match",
+          "props": { "className": "w-135 bg-card border border-border rounded-card shadow-modal overflow-hidden" },
+          "slots": ["children"]
         },
         {
-          "name": "Filtered to people",
-          "props": {
-            "query": "a",
-            "filter": "People",
-            "groups": [
-              {
-                "label": "People",
-                "items": [
-                  {
-                    "key": "person:amara-okafor",
-                    "avatar": true,
-                    "label": "Amara Okafor",
-                    "identity": "green",
-                    "presence": "away",
-                    "hint": "Message",
-                    "selected": true
-                  },
-                  {
-                    "key": "person:aisha-bello",
-                    "avatar": true,
-                    "label": "Aisha Bello",
-                    "identity": "ochre",
-                    "presence": "dnd",
-                    "status": "🎧 Heads down until 4",
-                    "hint": "Message"
-                  },
-                  {
-                    "key": "person:arjun-mehta",
-                    "avatar": true,
-                    "label": "Arjun Mehta",
-                    "identity": "indigo",
-                    "presence": "active",
-                    "hint": "Message"
-                  }
-                ]
-              }
-            ]
-          }
+          "name": "Nothing matched",
+          "description": "The empty line, with the agent to ask under it.",
+          "props": { "className": "w-135 bg-card border border-border rounded-card shadow-modal overflow-hidden" },
+          "slots": ["children"]
         },
-        { "name": "Without hints", "props": { "showHints": false } }
+        {
+          "name": "A hairline between two groups",
+          "description": "CommandSeparator, drawn while the field is empty.",
+          "props": { "className": "w-135 bg-card border border-border rounded-card shadow-modal overflow-hidden" },
+          "slots": ["children"]
+        },
+        {
+          "name": "Still searching",
+          "description": "Rows already known stay; a loading line sits under them.",
+          "props": { "className": "w-135 bg-card border border-border rounded-card shadow-modal overflow-hidden" },
+          "slots": ["children"]
+        },
+        {
+          "name": "In a CommandDialog",
+          "description": "The palette itself: dropped from the top over a blurred backdrop.",
+          "props": {},
+          "slots": ["children"]
+        }
       ],
       "edgeCases": [
         {
-          "title": "Nothing matches",
+          "title": "Nothing matches and an agent can be asked",
           "platforms": ["web", "desktop"],
-          "handling": "Not a dead end: the empty state says so and offers Ask Fabric as the selected row, so Enter sends the query to the assistant. Copy: \"No matches. Press Enter to ask Fabric\"."
+          "handling": "CommandEmpty says so (\"No matches. Press Enter to ask Fabric\") and the app draws one CommandItem with forceMount that asks: Enter chooses it as it would a result. With no agent the empty state is \"No matches\" and there is no hint."
         },
         {
-          "title": "The directory is slow",
+          "title": "The directory is still answering",
           "platforms": ["web", "desktop"],
-          "handling": "Channels and projects come from the local cache at once; people wait on the directory. After 300 ms a \"Searching people…\" row appears under what is known (and stays at least 400 ms). After 8 s it reads \"Still searching — showing people on this device\". The highlight never jumps when late rows arrive above it: it stays on the row it was on."
+          "handling": "Rows already known (from the cache) stay and a CommandLoading sits under them; the field's spinner (searching) says the same to a screen reader once."
         },
         {
-          "title": "Offline",
+          "title": "Only what is on this device can be found",
           "platforms": ["web", "desktop"],
-          "handling": "The desktop searches its SQLite cache and says so in one line; the web searches what this tab already loaded. Opening a result works from the cache; Ask Fabric is disabled until the connection returns."
+          "handling": "An offline strip (an Alert) sits under the field and is said once through the announcer when the palette opens or the connection changes while it is open."
         },
         {
-          "title": "Typing with an input method (Japanese, Chinese, Korean)",
+          "title": "An IME is composing",
           "platforms": ["web", "desktop"],
-          "handling": "Enter during composition (isComposing, or keyCode 229 in WebKit) commits the characters and never runs a row; search runs on the committed text only, so a half-composed query does not flash results."
+          "handling": "cmdk ignores an Enter that commits an IME's candidate: it does not choose a row, and Esc cancels the composition before it clears or closes."
         },
         {
-          "title": "Ctrl+K belongs to the browser",
-          "platforms": ["web"],
-          "handling": "The page claims Ctrl+K when it has focus; when it does not (address bar focused, devtools, fresh tab never clicked) the browser's search wins. / is the fallback no browser owns, and the rail's search field always works. Never advertise a shortcut that only sometimes works without its alternative beside it."
-        },
-        {
-          "title": "Changing the filter",
+          "title": "Right-to-left languages",
           "platforms": ["web", "desktop"],
-          "handling": "The highlight resets to the first row. Kept at its old index, it would land on a different row than the one it was on, and Enter would open that."
-        },
-        {
-          "title": "A recent that no longer exists",
-          "platforms": ["web", "desktop"],
-          "handling": "A channel you left, an archived project, a deactivated person: recents resolve through the live rows, so they drop out silently instead of rendering a row that opens nothing. The recent is pruned on the next save."
-        },
-        {
-          "title": "Long names and statuses",
-          "platforms": ["web", "desktop"],
-          "handling": "The status truncates first, then the name; the kind hint on the right never truncates. Rows keep one height."
-        },
-        {
-          "title": "Opened while something else is open",
-          "platforms": ["web", "desktop"],
-          "handling": "Mod+K does nothing while a modal dialog is open — the dialog owns the keyboard. An open menu closes on the way in. The shortcuts card (Mod+/) closes the palette on its way in, so the two are never stacked."
-        },
-        {
-          "title": "Reduced motion, dark mode",
-          "platforms": ["web", "desktop"],
-          "handling": "With reduced motion the panel appears without the rise. In dark mode the highlight is the dark hover surface, and an avatar's presence ring follows the row's background so the selected row never shows a pale disc behind the dot."
+          "handling": "The slot leads on the reading side; the hint and the key cap trail on the mirrored side."
         }
       ],
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "A <div role=\"dialog\"> on a 5px-blurred scrim: a combobox <input> (aria-activedescendant) over a role=\"listbox\" of option <button>s in labelled groups, with Avatar, Icon and Kbd in the rows; inline styles over `t`; ↑ ↓ Enter and Esc in the field; `query` through useControllable(query, onQueryChange) and `filter` through useControllable(filter, onFilterChange), `selected` kept inside; pops in with enter(\"pop\")",
-          "import": "import { CommandPalette } from \"@antfabric/ui-react\"",
+          "base": "cmdk (cmdk#Command) behind the kit's primitives/command seam, drawn with Tailwind classes from the shared spec (packages/core/src/variants/overlays/command.ts); the palette is Radix's Dialog around it, so it is modal, traps focus and returns it. The field is role=combobox over a role=listbox of role=option rows; the highlight is aria-selected / data-selected, kept by cmdk",
+          "import": "import { CommandDialog, CommandInput, CommandList, CommandGroup, CommandItem } from \"@antfabric/ui-react\"",
           "notes": [
-            "Mod+K on Windows and Linux is Ctrl+K, which Chrome and Edge bind to \"search the web\" in the address bar and Firefox to its search field. A focused page can claim it, so the web listens on window in the capture phase and calls preventDefault — but the browser still wins whenever focus is in its own chrome (address bar, devtools) or the page has not been clicked since load.",
-            "So the web also opens the palette with / whenever focus is not in a text field — a key no browser binds — and the search field in the rail is always one click away. The rail's tooltip names both: \"Search (Ctrl+K or /)\".",
-            "Rows whose desktop shortcut the browser owns show the web alternative: New message is ⌘N on desktop (a new browser window on the web), so the web draws Mod+Alt+N.",
-            "Recents live in localStorage for this origin and sync across open tabs through the storage event; opening the palette in one tab never opens it in another.",
-            "Below 640px of viewport it is a full-screen search page, not a floating panel."
+            "1.2's palette gets what MISSING_COMPONENTS (section 8) asked for: a press on the backdrop closes it, a modal mode, a top offset (overlayClassName), the ESC key cap reads ESC on a Mac, and the first result is highlighted.",
+            "The rows are the app's. With shouldFilter on, cmdk matches the field's text against each row's value and keywords and ranks them; with it off (a server search, as 1.2's palette was) the rows are shown as given and the app drives the field with value and onValueChange.",
+            "Filter pills, the offline strip and the hints along the foot are not parts: the app composes them (a row of Buttons under the input, an Alert, a CommandFooter). 1.2's loading, offline and ask states are a CommandLoading, an Alert and a CommandItem with forceMount.",
+            "Esc clears the field first and closes from an empty one. Enter chooses the highlighted row; with no row, the app's own handler on the field's keydown asks the agent."
           ],
           "keyboard": [
-            {
-              "keys": "Mod+K / /",
-              "action": "Opens (Mod+K toggles); / works only when focus is not in a text field"
-            },
-            {
-              "keys": "↑ / ↓",
-              "action": "Moves the highlighted row across groups; focus stays in the field (aria-activedescendant)"
-            },
-            { "keys": "Enter", "action": "Opens the highlighted row, or asks Fabric when nothing matches" },
-            {
-              "keys": "Esc",
-              "action": "Clears the query if there is one, otherwise closes and returns focus"
-            }
+            { "keys": "↑ / ↓", "action": "Moves the highlight, in view; with loop it wraps" },
+            { "keys": "Home / End", "action": "First / last row" },
+            { "keys": "Enter", "action": "Chooses the highlighted row" },
+            { "keys": "Esc", "action": "Clears the field; from an empty field, closes the palette" },
+            { "keys": "Tab", "action": "Stays inside the palette" }
           ]
         },
         "desktop": {
           "status": "ready",
-          "base": "The same dialog as web at desktop density, drawing the desktop shortcut rather than webShortcut",
-          "import": "import { CommandPalette } from \"@antfabric/ui-react\"",
+          "base": "The same parts as web",
+          "import": "import { CommandDialog, CommandInput, CommandList, CommandGroup, CommandItem } from \"@antfabric/ui-react\"",
           "notes": [
-            "Drops from 14vh instead of centring, so the field stays put as the result count changes under it.",
-            "Width is W_MODAL, imported rather than copied — the value moved five times in two days, and a literal here would have been left behind at every step. Height caps at 70vh and the list scrolls.",
-            "Rows are one fixed height: a person's status sits inline after the name, never on a second line, so the list does not jump while typing.",
-            "Recents come from lib/palette-recents (app data on disk) and resolve back through the live rows, so a recent that no longer exists cannot render.",
-            "The rail's search field (\"Search people, channels, projects (⌘K)\") opens the same palette.",
-            "In the catalogue the panel pops in over a fading scrim; pressing a kind pill sets `filter` and pressing a row moves the highlight to it (`selected`). Opening the row is the kit's.",
-            "This spec adds the Actions group, the Ask Fabric row on no match, the footer hints and the offline note; today the empty state is the line \"No matches. Press Enter to ask Fabric\" alone."
-          ],
-          "keyboard": [
-            { "keys": "Mod+K", "action": "Toggles the palette from anywhere, including inside the composer" },
-            {
-              "keys": "↑ / ↓",
-              "action": "Moves the highlight; hovering a row moves the same highlight, so pointing and arrowing never disagree"
-            },
-            {
-              "keys": "Enter",
-              "action": "Runs the highlighted row and records it as a recent; with no match, hands the query to Fabric"
-            },
-            { "keys": "Esc", "action": "Closes" }
+            "Key hints are drawn on the desktop; the web draws webShortcut where the browser owns the shortcut."
           ]
         },
         "mobile": {
@@ -8010,19 +7832,8 @@
           "alternative": "A phone has no ⌘K and no floating palette. Search is the field at the top of the Messages tab (\"Search Conversations\", and \"Search Channels\", \"Search Project Channels\", \"Search DMs\" on each filter), which narrows the list by name and project tag — never by message text, because the platform has no message-search endpoint. Finding a person to message is the New message sheet; a question in words goes to Fabric on the Assistant tab."
         }
       },
-      "related": ["dialog", "kbd", "search-field"],
-      "flows": [
-        {
-          "id": "jump-to-a-channel",
-          "title": "⌘K, type a few letters, open a channel",
-          "platforms": ["web", "desktop"]
-        },
-        {
-          "id": "ask-fabric",
-          "title": "No match hands the question to Fabric",
-          "platforms": ["web", "desktop"]
-        }
-      ]
+      "related": ["dialog", "search-field", "kbd", "dropdown-menu"],
+      "flows": []
     },
     "composer": {
       "id": "composer",
@@ -9070,689 +8881,551 @@
     },
     "context-menu": {
       "id": "context-menu",
-      "name": "Context menu",
+      "name": "ContextMenu",
       "category": "overlays",
       "level": "molecule",
       "status": "beta",
       "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
-      "description": "What you can do to the thing under the pointer or finger. A right-click on web and desktop opens our own menu at the pointer; a long-press on a phone opens the message actions sheet. Same quick reactions and the same rows on all three, in the same order.",
+      "description": "What you can do to the thing under the pointer or finger. A right-click on web and desktop opens the panel at the pointer; a long-press on a phone opens it as a sheet at the foot of the screen. The rows are DropdownMenu's (icon, words, a second line, a key hint, toggles, a one-of-many choice, sub-menus), with a strip of quick reactions on top when the thing is a message. Composed from ContextMenuTrigger, ContextMenuContent, ContextMenuItem and the rest.",
       "files": {
         "react": "packages/react/src/components/overlays/context-menu.tsx",
         "reactNative": "packages/react-native/src/components/overlays/context-menu.tsx",
         "docs": "packages/docs/src/components/overlays/context-menu.ts",
-        "recipe": "packages/core/src/recipes/overlays/context-menu.ts"
+        "recipe": null
       },
       "exports": { "component": "ContextMenu", "props": "ContextMenuProps" },
-      "props": {
-        "quickReactions": {
-          "type": "array",
-          "description": "The quick set, as emoji, in order. Empty draws no reaction row and no +. AntFabric's set is six — the same list doubles as \"frequently used\" at the top of the full emoji panel.",
-          "default": [],
-          "sample": ["👍", "❤️", "😂", "🎉", "👀", "✅"]
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "context-menu",
+          "element": "Fragment",
+          "primitive": "radix-ui#ContextMenu.Root",
+          "description": "Holds whether the menu is open; on the web it draws nothing of its own. On the phone it is the view the trigger and, with no overlay host, the sheet sit in.",
+          "required": true,
+          "props": {
+            "open": {
+              "type": "boolean",
+              "description": "Open, when the app holds it (with onOpenChange). Left out, a right-click, a long-press or the context-menu key opens the menu at the pointer. Given, the menu hangs from its trigger and a right-click does not open it: a picture, a tour, or a menu key the app handles itself.",
+              "default": false,
+              "sample": true
+            },
+            "defaultOpen": {
+              "type": "boolean",
+              "description": "Where a menu that hangs from its trigger starts.",
+              "default": false
+            },
+            "onOpenChange": {
+              "type": "event",
+              "description": "Every open and close: the pointer, a choice, Esc, a press outside, the phone's backdrop and Android's back (1.2's onClose).",
+              "args": "open: boolean",
+              "changes": "open"
+            },
+            "modal": {
+              "type": "boolean",
+              "description": "While it is open the rest of the page is out of reach: no presses, hidden from a screen reader. A catalogue's pictures are never modal. On the phone a menu is always modal to a screen reader.",
+              "default": true
+            },
+            "children": {
+              "type": "node",
+              "description": "The ContextMenuTrigger and the ContextMenuContent.",
+              "required": true
+            }
+          }
         },
-        "picked": {
-          "type": "array",
-          "description": "Which of quickReactions are the person's own, as emoji: pressing one takes its emoji out, pressing another puts it in (and both call onReact). In the kits pressing a reaction calls onReact and the menu closes.",
-          "default": [],
-          "sample": ["👍"]
+        "trigger": {
+          "slot": "context-menu-trigger",
+          "element": "span",
+          "primitive": "radix-ui#ContextMenu.Trigger",
+          "description": "The area a right-click lands on (a long-press on a touch screen, or the context-menu key with focus inside it): a message row, a file, a canvas. With asChild it is drawn on its one child. Disabled, the browser's own menu opens instead.",
+          "props": {
+            "asChild": {
+              "type": "boolean",
+              "description": "Draws the trigger on its one child instead of an element of its own.",
+              "default": false
+            },
+            "disabled": { "type": "boolean", "default": false },
+            "children": { "type": "node" },
+            "className": { "type": "string" },
+            "onLongPress": {
+              "type": "event",
+              "description": "The long-press that opens the sheet.",
+              "platforms": ["mobile"]
+            }
+          }
         },
-        "items": {
-          "type": "array",
-          "description": "Menu rows, in Menu's item shape. Every row is gated by what the server allows (abilitiesFor); a delete you cannot do is a disabled row that says why.",
-          "default": [],
-          "sample": [
-            { "label": "Reply in thread", "icon": "message-square-reply" },
-            { "label": "Copy text", "icon": "copy" },
-            { "label": "Forward", "icon": "arrow-up-right" },
-            { "label": "Edit message", "icon": "pencil" },
-            { "label": "Pin to channel", "icon": "pin" },
-            { "type": "separator" },
-            { "label": "Delete message", "icon": "trash-2", "tone": "danger" }
-          ]
+        "portal": {
+          "slot": "context-menu-portal",
+          "element": "Fragment",
+          "primitive": "radix-ui#ContextMenu.Portal",
+          "description": "Moves the panel to the end of the document, out of any overflow; drawn in place under AntFabricRoot portal={false} (a catalogue, a server render). ContextMenuContent draws its own.",
+          "props": {
+            "children": { "type": "node" },
+            "container": { "type": "object", "description": "Where the portal mounts (default: the document's body)." }
+          }
+        },
+        "content": {
+          "slot": "context-menu-content",
+          "element": "div",
+          "primitive": "radix-ui#ContextMenu.Content",
+          "description": "The panel: the card, 248 wide unless the app says otherwise (className=\"w-48\"), at the pointer, popping in. It is flipped where there is no room and scrolls inside the room there is. On the phone it is a sheet at the foot of the screen with a grabber, an optional title and the rows out to its edges. Focus moves in when it opens and back to the trigger when it closes.",
+          "required": true,
+          "props": {
+            "side": {
+              "type": "enum",
+              "description": "Which side of the pointer the panel is on (a menu that hangs from its trigger: of the trigger). Default: right of the pointer, below a trigger. Where that side has no room and the other has more, it flips.",
+              "options": ["top", "bottom", "left", "right"],
+              "platforms": ["web", "desktop"]
+            },
+            "align": {
+              "type": "enum",
+              "description": "Which edge of the pointer or trigger the panel lines up with along that side.",
+              "default": "start",
+              "options": ["start", "center", "end"],
+              "platforms": ["web", "desktop"]
+            },
+            "sideOffset": {
+              "type": "number",
+              "description": "The gap between the pointer (or trigger) and the panel, in px. Default 2 at the pointer, 6 from a trigger.",
+              "platforms": ["web", "desktop"]
+            },
+            "alignOffset": {
+              "type": "number",
+              "description": "Moves the panel along its side, in px: a menu under a wide target sits where the pointer was.",
+              "default": 0,
+              "platforms": ["web", "desktop"]
+            },
+            "loop": {
+              "type": "boolean",
+              "description": "↑ from the first row goes to the last and ↓ from the last to the first. Off, the keys stop at the ends.",
+              "default": true,
+              "platforms": ["web", "desktop"]
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "The panel's accessible name. Default: the actions string (\"Actions\").",
+              "platforms": ["web", "desktop"]
+            },
+            "title": {
+              "type": "string",
+              "description": "The sheet's title, and its accessible name. Empty draws none.",
+              "platforms": ["mobile"]
+            },
+            "accessibilityLabel": {
+              "type": "string",
+              "description": "The sheet's accessible name when it has no title. Default: the actions string.",
+              "platforms": ["mobile"]
+            },
+            "onOpenAutoFocus": {
+              "type": "event",
+              "description": "Called as focus is about to move into the panel when it opens. event.preventDefault() leaves focus where it is.",
+              "platforms": ["web", "desktop"],
+              "args": "event: Event"
+            },
+            "children": { "type": "node", "description": "The reactions, rows, groups, separators and sub-menus." },
+            "className": {
+              "type": "string",
+              "description": "Classes over the panel, merged over its own: a width (w-48; the default is w-62)."
+            }
+          }
+        },
+        "group": {
+          "slot": "context-menu-group",
+          "element": "div",
+          "primitive": "radix-ui#ContextMenu.Group",
+          "description": "A group of rows under one heading.",
+          "props": {
+            "children": { "type": "node", "description": "A ContextMenuLabel, then the group's rows." },
+            "className": { "type": "string" }
+          }
         },
         "label": {
-          "type": "string",
-          "description": "The rows' accessible name. Default: the `actions` string (\"Actions\").",
-          "sample": "Message actions"
+          "slot": "context-menu-label",
+          "element": "div",
+          "primitive": "radix-ui#ContextMenu.Label",
+          "description": "A group's heading: small, bold and faint. Not a row: the keys skip it.",
+          "props": {
+            "children": { "type": "node", "description": "The heading." },
+            "inset": {
+              "type": "boolean",
+              "description": "Lines the heading up with rows that have an icon.",
+              "default": false
+            },
+            "className": { "type": "string" }
+          }
         },
-        "title": {
-          "type": "string",
-          "description": "The sheet's title on the phone, and its accessible name. Empty draws none and the sheet is named by label.",
-          "default": "",
-          "sample": "Message",
-          "platforms": ["mobile"]
+        "item": {
+          "slot": "context-menu-item",
+          "element": "div",
+          "primitive": "radix-ui#ContextMenu.Item",
+          "description": "A row: its icon or avatar, its words (one line, truncated), a second line (ContextMenuItemDescription) and a trailing count or key hint (ContextMenuShortcut). Choosing it runs onSelect and closes the menu. 32px tall on web and desktop, 44pt on the phone.",
+          "required": true,
+          "props": {
+            "variant": {
+              "type": "enum",
+              "description": "destructive is danger-coloured text over a danger wash: Delete, Leave. Never a pill.",
+              "default": "default",
+              "options": ["default", "destructive"]
+            },
+            "inset": {
+              "type": "boolean",
+              "description": "Lines the words up with rows that have an icon.",
+              "default": false
+            },
+            "disabled": {
+              "type": "boolean",
+              "description": "Faded; the keys and type-ahead skip it and a press does nothing. Say why in its description: an option that vanishes teaches nothing.",
+              "default": false
+            },
+            "onSelect": {
+              "type": "event",
+              "description": "The row was chosen: a press, Enter or Space. event.preventDefault() keeps the menu open.",
+              "platforms": ["web", "desktop"],
+              "args": "event: Event"
+            },
+            "onPress": {
+              "type": "event",
+              "description": "The row was pressed; the menu closes.",
+              "platforms": ["mobile"]
+            },
+            "textValue": {
+              "type": "string",
+              "description": "The text type-ahead matches, when the words are not plain text. Default: the row's words.",
+              "platforms": ["web", "desktop"]
+            },
+            "title": {
+              "type": "string",
+              "description": "The row's tooltip. Default: its words, so a truncated label can still be read.",
+              "platforms": ["web", "desktop"]
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "The row's accessible name when it is more than its words.",
+              "platforms": ["web", "desktop"]
+            },
+            "accessibilityLabel": {
+              "type": "string",
+              "description": "The row's accessible name when it is more than its words.",
+              "platforms": ["mobile"]
+            },
+            "children": {
+              "type": "node",
+              "description": "In order: an <Icon> or an <Avatar>, the words, a ContextMenuItemDescription, a ContextMenuShortcut.",
+              "sample": ["Copy link"]
+            },
+            "className": { "type": "string" }
+          }
         },
-        "picking": {
-          "type": "boolean",
-          "description": "The full emoji panel is open under the quick set (the + was pressed).",
-          "default": false,
-          "platforms": ["mobile"]
+        "itemDescription": {
+          "slot": "context-menu-item-description",
+          "element": "span",
+          "description": "A row's second line, muted, under its words: what the row will do, or why it is disabled.",
+          "props": { "children": { "type": "node" }, "className": { "type": "string" } }
         },
-        "showTarget": {
-          "type": "boolean",
-          "description": "Draws the message that was right-clicked, highlighted, with the menu at the pointer.",
-          "default": false,
-          "platforms": ["web", "desktop"]
+        "checkboxItem": {
+          "slot": "context-menu-checkbox-item",
+          "element": "div",
+          "primitive": "radix-ui#ContextMenu.CheckboxItem",
+          "description": "A toggle row (role menuitemcheckbox): the words and a trailing check, a box that fills with the brand while the row is on. The state is the app's: pass checked and onCheckedChange.",
+          "props": {
+            "checked": { "type": "boolean", "description": "On or off.", "default": false },
+            "onCheckedChange": {
+              "type": "event",
+              "description": "The row was chosen: called with the value it moves to.",
+              "args": "checked: boolean",
+              "changes": "checked"
+            },
+            "inset": { "type": "boolean", "default": false },
+            "disabled": { "type": "boolean", "default": false },
+            "onSelect": {
+              "type": "event",
+              "description": "Called when the row is chosen. event.preventDefault() keeps the menu open.",
+              "platforms": ["web", "desktop"],
+              "args": "event: Event"
+            },
+            "onPress": { "type": "event", "platforms": ["mobile"] },
+            "textValue": { "type": "string", "platforms": ["web", "desktop"] },
+            "aria-label": { "type": "string", "platforms": ["web", "desktop"] },
+            "accessibilityLabel": { "type": "string", "platforms": ["mobile"] },
+            "children": {
+              "type": "node",
+              "description": "In order: an <Icon>, the words, a description, a shortcut. The check trails them."
+            },
+            "className": { "type": "string" }
+          }
         },
-        "author": { "type": "string", "default": "", "sample": "Kenji Watanabe" },
-        "identity": {
-          "type": "enum",
-          "description": "The author's fallback avatar colour.",
-          "default": "indigo",
-          "options": ["ink", "indigo", "green", "ochre", "red", "agent"]
+        "radioGroup": {
+          "slot": "context-menu-radio-group",
+          "element": "div",
+          "primitive": "radix-ui#ContextMenu.RadioGroup",
+          "description": "A one-of-many group: its rows are radio items and the one whose value matches is on.",
+          "props": {
+            "value": { "type": "string", "description": "The chosen row's value." },
+            "onValueChange": {
+              "type": "event",
+              "description": "The chosen row's value.",
+              "args": "value: string",
+              "changes": "value"
+            },
+            "children": { "type": "node", "description": "A ContextMenuLabel, then the ContextMenuRadioItems." },
+            "className": { "type": "string" }
+          }
         },
-        "time": { "type": "string", "default": "", "sample": "2:14 PM" },
-        "body": {
-          "type": "string",
-          "description": "The message text.",
-          "default": "",
-          "sample": "Release train is cut: 4.12.0 is on staging. Smoke tests start at 3."
+        "radioItem": {
+          "slot": "context-menu-radio-item",
+          "element": "div",
+          "primitive": "radix-ui#ContextMenu.RadioItem",
+          "description": "A row of a ContextMenuRadioGroup (role menuitemradio): the words and a trailing check that is filled while it is the chosen one.",
+          "props": {
+            "value": {
+              "type": "string",
+              "description": "What choosing the row sets the group's value to.",
+              "sample": "newest",
+              "required": true
+            },
+            "inset": { "type": "boolean", "default": false },
+            "disabled": { "type": "boolean", "default": false },
+            "onSelect": { "type": "event", "platforms": ["web", "desktop"], "args": "event: Event" },
+            "onPress": { "type": "event", "platforms": ["mobile"] },
+            "textValue": { "type": "string", "platforms": ["web", "desktop"] },
+            "accessibilityLabel": { "type": "string", "platforms": ["mobile"] },
+            "children": { "type": "node", "sample": ["Newest first"] },
+            "className": { "type": "string" }
+          }
         },
-        "onReact": { "type": "event", "args": "emoji: string" },
-        "onMoreReactions": {
-          "type": "event",
-          "description": "The + after the quick set was pressed. The kit draws no emoji picker on web and desktop: the app opens its own (the message row's Add a reaction picker) and reacts through it. The phone's + opens the kit's emoji panel instead (picking).",
-          "platforms": ["web", "desktop"]
+        "separator": {
+          "slot": "context-menu-separator",
+          "element": "div",
+          "primitive": "radix-ui#ContextMenu.Separator",
+          "description": "The hairline between two groups.",
+          "props": { "className": { "type": "string" } }
         },
-        "onSelect": { "type": "event", "args": "item: ContextMenuItem" },
-        "onClose": { "type": "event" }
+        "shortcut": {
+          "slot": "context-menu-shortcut",
+          "element": "span",
+          "description": "What trails a row's words, muted, on the same line: a count (3), a word (Mentions), or a <Kbd variant=\"bare\"> key hint. It is for eyes: a row that owns a shortcut sets aria-keyshortcuts itself. The phone has no key hints.",
+          "props": { "children": { "type": "node" }, "className": { "type": "string" } }
+        },
+        "sub": {
+          "slot": "context-menu-sub",
+          "element": "Fragment",
+          "primitive": "radix-ui#ContextMenu.Sub",
+          "description": "A sub-menu: a row that opens another panel beside it (under it on the phone).",
+          "props": {
+            "open": { "type": "boolean", "description": "Open, when the app holds it.", "default": false },
+            "defaultOpen": { "type": "boolean", "default": false },
+            "onOpenChange": {
+              "type": "event",
+              "description": "→ and Enter on the trigger, ← and Esc inside, the pointer resting on it.",
+              "args": "open: boolean",
+              "changes": "open"
+            },
+            "children": { "type": "node", "description": "The ContextMenuSubTrigger and the ContextMenuSubContent." }
+          }
+        },
+        "subTrigger": {
+          "slot": "context-menu-sub-trigger",
+          "element": "div",
+          "primitive": "radix-ui#ContextMenu.SubTrigger",
+          "description": "The row that opens a sub-menu: its words and a chevron. → and Enter open it, ← closes it.",
+          "props": {
+            "inset": { "type": "boolean", "default": false },
+            "disabled": { "type": "boolean", "default": false },
+            "textValue": { "type": "string", "platforms": ["web", "desktop"] },
+            "accessibilityLabel": { "type": "string", "platforms": ["mobile"] },
+            "children": { "type": "node", "description": "In order: an <Icon>, the words. The chevron trails them." },
+            "className": { "type": "string" }
+          }
+        },
+        "subContent": {
+          "slot": "context-menu-sub-content",
+          "element": "div",
+          "primitive": "radix-ui#ContextMenu.SubContent",
+          "description": "The sub-menu's panel: the same card, as wide as its rows.",
+          "props": { "children": { "type": "node" }, "className": { "type": "string" } }
+        },
+        "reactions": {
+          "slot": "context-menu-reactions",
+          "element": "div",
+          "description": "The quick reactions above the rows (1.2's reaction row): a group (role group, named \"Quick reactions\") that spreads its buttons across the panel. ← and → move across them; ↑ from the first row goes into it and ↓ from it to the first row.",
+          "props": {
+            "children": { "type": "node", "description": "The ContextMenuReactions, then a ContextMenuReactionMore." },
+            "className": { "type": "string" }
+          }
+        },
+        "reaction": {
+          "slot": "context-menu-reaction",
+          "element": "div",
+          "primitive": "radix-ui#ContextMenu.CheckboxItem",
+          "description": "One quick reaction: a 32px button (44pt on the phone) that reads as a menu item (role menuitemcheckbox). It is filled while it is the person's own, and says so (\"Remove your 👍\"); choosing it adds or takes back the reaction and closes the menu. It grows a little under the pointer.",
+          "props": {
+            "emoji": {
+              "type": "string",
+              "description": "The emoji the button draws and names.",
+              "sample": "👍",
+              "required": true
+            },
+            "picked": { "type": "boolean", "description": "The reaction is the person's own.", "default": false },
+            "onSelect": {
+              "type": "event",
+              "description": "The button was chosen: add or take back the reaction (1.2's onReact). event.preventDefault() keeps the menu open.",
+              "platforms": ["web", "desktop"],
+              "args": "event: Event"
+            },
+            "onPress": {
+              "type": "event",
+              "description": "The button was pressed; the sheet closes.",
+              "platforms": ["mobile"]
+            },
+            "disabled": { "type": "boolean", "default": false },
+            "className": { "type": "string" }
+          }
+        },
+        "reactionMore": {
+          "slot": "context-menu-reaction-more",
+          "element": "div",
+          "primitive": "radix-ui#ContextMenu.Item",
+          "description": "The + after the quick reactions: it asks the app for more. onSelect (onPress on the phone) is where the app opens its own emoji picker and reacts through it; the kit draws none (1.2's + had no handler on the web, and the phone's panel held eight emoji).",
+          "props": {
+            "onSelect": {
+              "type": "event",
+              "description": "The + was chosen: open the app's emoji picker. event.preventDefault() keeps the menu open.",
+              "platforms": ["web", "desktop"],
+              "args": "event: Event"
+            },
+            "onPress": {
+              "type": "event",
+              "description": "The + was pressed; the sheet closes.",
+              "platforms": ["mobile"]
+            },
+            "disabled": { "type": "boolean", "default": false },
+            "className": { "type": "string" }
+          }
+        }
       },
-      "parts": [
-        "root",
-        "target",
-        "author",
-        "time",
-        "message",
-        "panel",
-        "divider",
-        "reaction",
-        "more",
-        "emoji",
-        "moreIcon",
-        "sheet",
-        "handle",
-        "title",
-        "picker",
-        "search",
-        "searchIcon",
-        "input",
-        "heading",
-        "grid",
-        "home",
-        "rows",
-        "rowsSeparator",
-        "rowsSection",
-        "row",
-        "rowDanger",
-        "rowIcon",
-        "rowText",
-        "rowLabel",
-        "rowSublabel",
-        "rowCount",
-        "rowTick",
-        "rowTickIcon"
-      ],
-      "recipe": {
-        "parts": [
-          "root",
-          "target",
-          "author",
-          "time",
-          "message",
-          "panel",
-          "divider",
-          "reaction",
-          "more",
-          "emoji",
-          "moreIcon",
-          "sheet",
-          "handle",
-          "title",
-          "picker",
-          "search",
-          "searchIcon",
-          "input",
-          "heading",
-          "grid",
-          "home",
-          "rows",
-          "rowsSeparator",
-          "rowsSection",
-          "row",
-          "rowDanger",
-          "rowIcon",
-          "rowText",
-          "rowLabel",
-          "rowSublabel",
-          "rowCount",
-          "rowTick",
-          "rowTickIcon"
-        ],
-        "styles": {
-          "root": {
-            "base": { "font": "$font.family.sans" },
-            "platforms": { "mobile": { "base": { "bg": "$color.background.scrim.default" } } }
-          },
-          "target": {
-            "on": ["web", "desktop"],
-            "base": { "radius": "$radius.row", "bg": "$color.background.selected" }
-          },
-          "author": {
-            "on": ["web", "desktop"],
-            "base": { "size": "$font.size.bodySm", "weight": "$font.weight.bold", "fg": "$color.text.strong" }
-          },
-          "time": {
-            "on": ["web", "desktop"],
-            "base": { "size": "$font.size.caption", "weight": "$font.weight.normal", "fg": "$color.text.faint" }
-          },
-          "message": {
-            "on": ["web", "desktop"],
-            "base": { "size": "$font.size.body", "line": "$font.lineHeight.body", "fg": "$color.text.body" }
-          },
-          "panel": {
-            "on": ["web", "desktop"],
-            "base": {
-              "width": "$menu.widthContext",
-              "padding": "$space.2xs",
-              "zIndex": "$zIndex.popover",
-              "bg": "$color.background.card",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "radius": "$radius.rail",
-              "shadow": "$elevation.shadow.menu"
-            },
-            "variants": { "showTarget": { "true": { "marginLeft": "$contextMenu.sceneOffsetX" } } }
-          },
-          "divider": {
-            "on": ["web", "desktop"],
-            "base": { "height": "$border.width.hairline", "bg": "$color.border.subtle" }
-          },
-          "reaction": {
-            "base": {
-              "square": "$size.control.icon",
-              "radius": "$radius.control",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "transparent"
-            },
-            "states": {
-              "on": { "bg": "$color.background.brand.soft", "borderColor": "$color.background.brand.default" },
-              "hover": { "bg": "$color.background.hover" },
-              "pressed": { "bg": "$color.background.selected" },
-              "focus": { "shadow": "$elevation.shadow.focus" }
-            },
-            "platforms": { "mobile": { "base": { "square": "$size.control.md" } } }
-          },
-          "more": {
-            "base": {
-              "square": "$size.control.icon",
-              "radius": "$radius.control",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "transparent"
-            },
-            "states": {
-              "on": { "bg": "$color.background.brand.soft" },
-              "hover": { "bg": "$color.background.hover" },
-              "pressed": { "bg": "$color.background.selected" },
-              "focus": { "shadow": "$elevation.shadow.focus" }
-            },
-            "platforms": { "mobile": { "base": { "square": "$size.control.md" } } }
-          },
-          "emoji": {
-            "base": { "size": "$contextMenu.emojiFontSize" },
-            "platforms": {
-              "mobile": {
-                "base": {
-                  "size": "$font.size.lead",
-                  "line": "$font.lineHeight.lead",
-                  "weight": "$font.weight.normal",
-                  "fg": "$color.text.strong"
-                }
-              }
-            }
-          },
-          "moreIcon": {
-            "base": { "square": "$size.icon.default", "fg": "$color.text.muted" },
-            "states": { "on": { "fg": "$color.background.brand.default" } }
-          },
-          "sheet": {
-            "on": ["mobile"],
-            "base": { "bg": "$color.background.card", "paddingX": "$space.gutter.pane", "radiusTop": "$radius.sheet" }
-          },
-          "handle": {
-            "on": ["mobile"],
-            "base": {
-              "width": "$sheet.grabberWidth",
-              "height": "$sheet.grabberHeight",
-              "radius": "$radius.pill",
-              "bg": "$color.border.muted"
-            }
-          },
-          "title": {
-            "on": ["mobile"],
-            "base": {
-              "size": "$font.size.lead",
-              "line": "$sheet.titleLineHeight",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.strong"
-            }
-          },
-          "picker": {
-            "on": ["mobile"],
-            "base": {
-              "radius": "$radius.input",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle"
-            }
-          },
-          "search": {
-            "on": ["mobile"],
-            "base": { "height": "$size.control.xs", "radius": "$radius.pill", "bg": "$color.background.muted" }
-          },
-          "searchIcon": { "on": ["mobile"], "base": { "square": "$size.icon.md", "fg": "$color.text.muted" } },
-          "input": {
-            "on": ["mobile"],
-            "base": {
-              "size": "$font.size.bodySm",
-              "weight": "$font.weight.normal",
-              "fg": "$color.text.body",
-              "placeholder": "$color.text.placeholder"
-            }
-          },
-          "heading": {
-            "on": ["mobile"],
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.faint"
-            }
-          },
-          "grid": {
-            "on": ["mobile"],
-            "base": {
-              "size": "$contextMenu.emojiGridFontSize",
-              "weight": "$font.weight.normal",
-              "fg": "$color.text.strong"
-            }
-          },
-          "home": { "on": ["mobile"], "base": { "height": "$size.layout.homeIndicator" } },
-          "rows": {
-            "base": {
-              "bg": "transparent",
-              "zIndex": "$zIndex.popover",
-              "shadow": "none",
-              "font": "$font.family.sans"
-            },
-            "platforms": { "mobile": { "base": { "borderColor": "$color.border.subtle" } } }
-          },
-          "rowsSeparator": { "base": { "height": "$border.width.hairline", "bg": "$color.border.subtle" } },
-          "rowsSection": {
-            "base": { "size": "$font.size.micro", "weight": "$font.weight.bold", "fg": "$color.text.faint" },
-            "platforms": { "mobile": { "base": { "size": "$font.size.caption" } } }
-          },
-          "row": {
-            "base": {
-              "minHeight": "$size.row.default",
-              "radius": "$radius.row",
-              "font": "$font.family.sans",
-              "size": "$font.size.caption",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.body"
-            },
-            "states": {
-              "hover": { "bg": "$color.background.hover" },
-              "focus": { "bg": "$color.background.hover" },
-              "pressed": { "bg": "$color.background.selected" },
-              "disabled": { "opacity": "$opacity.disabled" }
-            },
-            "platforms": { "mobile": { "base": { "minHeight": "$size.control.md" } } }
-          },
-          "rowDanger": {
-            "base": {
-              "minHeight": "$size.row.default",
-              "radius": "$radius.row",
-              "font": "$font.family.sans",
-              "size": "$font.size.caption",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.danger"
-            },
-            "states": {
-              "hover": { "bg": "$color.background.danger.soft" },
-              "focus": { "bg": "$color.background.hover" },
-              "pressed": { "bg": "$color.background.selected" },
-              "disabled": { "opacity": "$opacity.disabled" }
-            },
-            "platforms": { "mobile": { "base": { "minHeight": "$size.control.md" } } }
-          },
-          "rowIcon": {
-            "base": { "square": "$size.icon.md" },
-            "platforms": { "mobile": { "base": { "square": "$size.icon.default" } } }
-          },
-          "rowText": { "base": { "gap": "$space.rowText" } },
-          "rowLabel": {
-            "base": { "line": "$font.lineHeight.caption" },
-            "platforms": {
-              "mobile": {
-                "base": {
-                  "size": "$font.size.body",
-                  "line": "$font.lineHeight.body",
-                  "weight": "$font.weight.semibold"
-                }
-              }
-            }
-          },
-          "rowSublabel": {
-            "base": {
-              "size": "$font.size.micro",
-              "weight": "$font.weight.normal",
-              "fg": "$color.text.muted",
-              "line": "$font.lineHeight.caption"
-            },
-            "platforms": { "mobile": { "base": { "size": "$font.size.caption" } } }
-          },
-          "rowCount": {
-            "base": { "weight": "$font.weight.normal", "fg": "$color.text.muted" },
-            "platforms": { "mobile": { "base": { "size": "$font.size.body", "line": "$font.lineHeight.body" } } }
-          },
-          "rowTick": {
-            "base": {
-              "square": "$checkbox.size",
-              "radius": "$checkbox.radius",
-              "borderWidth": "$border.width.thick",
-              "borderColor": "$color.border.default",
-              "fg": "$color.text.onBrand"
-            },
-            "states": {
-              "on": { "bg": "$color.background.brand.default", "borderColor": "$color.background.brand.default" }
-            },
-            "platforms": {
-              "mobile": {
-                "base": { "bg": "transparent" },
-                "states": { "on": { "bg": "$color.background.brand.default" } }
-              }
-            }
-          },
-          "rowTickIcon": { "base": { "square": "$checkbox.tickSize" } }
-        },
-        "reads": [
-          "$sheet.glassRadius",
-          "$space.gutter.pane",
-          "$size.target.min",
-          "$menu.rowHeightCoarse",
-          "$size.stroke.tick"
-        ],
-        "tokens": [
-          "border.width.hairline",
-          "border.width.thick",
-          "checkbox.radius",
-          "checkbox.size",
-          "checkbox.tickSize",
-          "color.background.brand.default",
-          "color.background.brand.soft",
-          "color.background.card",
-          "color.background.danger.soft",
-          "color.background.hover",
-          "color.background.muted",
-          "color.background.scrim.default",
-          "color.background.selected",
-          "color.border.default",
-          "color.border.muted",
-          "color.border.subtle",
-          "color.text.body",
-          "color.text.danger",
-          "color.text.faint",
-          "color.text.muted",
-          "color.text.onBrand",
-          "color.text.placeholder",
-          "color.text.strong",
-          "contextMenu.emojiFontSize",
-          "contextMenu.emojiGridFontSize",
-          "contextMenu.sceneOffsetX",
-          "elevation.shadow.focus",
-          "elevation.shadow.menu",
-          "font.family.sans",
-          "font.lineHeight.body",
-          "font.lineHeight.caption",
-          "font.lineHeight.lead",
-          "font.size.body",
-          "font.size.bodySm",
-          "font.size.caption",
-          "font.size.lead",
-          "font.size.micro",
-          "font.weight.bold",
-          "font.weight.normal",
-          "font.weight.semibold",
-          "menu.rowHeightCoarse",
-          "menu.widthContext",
-          "opacity.disabled",
-          "radius.control",
-          "radius.input",
-          "radius.pill",
-          "radius.rail",
-          "radius.row",
-          "radius.sheet",
-          "sheet.glassRadius",
-          "sheet.grabberHeight",
-          "sheet.grabberWidth",
-          "sheet.titleLineHeight",
-          "size.control.icon",
-          "size.control.md",
-          "size.control.xs",
-          "size.icon.default",
-          "size.icon.md",
-          "size.layout.homeIndicator",
-          "size.row.default",
-          "size.stroke.tick",
-          "size.target.min",
-          "space.2xs",
-          "space.gutter.pane",
-          "space.rowText",
-          "zIndex.popover"
-        ]
-      },
+      "recipe": null,
       "a11y": {
         "role": "menu",
-        "label": "Message actions",
+        "label": "{aria-label || \"Actions\"}",
         "notes": [
-          "Quick reactions are toggle buttons with aria-pressed, named \"React with 👍\" / \"Remove your 👍\".",
-          "Long-press is not discoverable with VoiceOver or TalkBack, so the message row exposes the same actions as accessibility actions (rotor / actions menu); \"Message actions\" opens this sheet.",
-          "Phone: the sheet is a modal view; Android's back button closes it, screen-reader focus starts at the title (else the handle), the handle's touch area is the 44pt target, the emoji panel's search field is lifted above the keyboard on iOS, and each emoji in the panel is a pressable button that reacts. The panel's emoji lists are the kit's own fixed sets; the search field narrows them to the emoji whose English Unicode name holds what is typed, and drops a heading with none left.",
-          "On web and desktop the menu rows are a Menu: focus moves to the first enabled row when the menu mounts, ↑ ↓ Home End and type-ahead move between rows, Esc closes, and focus returns to what had it (the message it was opened on) when the menu unmounts."
+          "The panel is role=menu named by aria-label (default \"Actions\"). Rows are menuitem; a toggle is menuitemcheckbox and a choice menuitemradio, each with aria-checked. The quick reactions are menuitemcheckbox rows in a group named \"Quick reactions\", each named \"React with 👍\" (\"Remove your 👍\" when it is the person's own).",
+          "A right-click is not the only way in: Shift+F10 and the context-menu key open it from the keyboard, and the phone's trigger has a \"long press\" accessibility action.",
+          "Web: ↑ ↓ Home End and type-ahead move between rows, → and ← open and close a sub-menu, Esc closes (and stops there), and focus returns to the trigger.",
+          "Phone: the sheet is modal to the screen reader; a press on the scrim, the screen reader's escape gesture and Android's back close it."
         ]
       },
-      "states": ["hover", "focus"],
+      "states": ["hover", "pressed", "focus"],
       "examples": [
-        { "name": "On your own message", "props": {} },
-        { "name": "At the pointer", "props": { "showTarget": true }, "platforms": ["web", "desktop"] },
         {
-          "name": "Someone else's message",
-          "description": "No Edit, no Delete; Forward and Pin stay.",
-          "props": {
-            "author": "Amara Okafor",
-            "identity": "green",
-            "body": "Can someone from #design-crit look at the onboarding copy before Friday?",
-            "showTarget": true,
-            "quickReactions": ["👍", "❤️", "😂", "🎉", "👀", "✅"],
-            "picked": ["👀"],
-            "items": [
-              { "label": "Reply in thread", "icon": "message-square-reply" },
-              { "label": "Copy text", "icon": "copy" },
-              { "label": "Forward", "icon": "arrow-up-right" },
-              { "label": "Pin to channel", "icon": "pin" },
-              { "label": "Mark as unread", "icon": "mail-check" }
-            ]
-          }
+          "name": "Message actions",
+          "description": "A right-click on a message: the quick reactions over the rows, a destructive row last. 👍 is the person's own.",
+          "props": {},
+          "slots": ["children"]
         },
         {
-          "name": "Pinned message",
-          "props": {
-            "items": [
-              { "label": "Reply in thread", "icon": "message-square-reply" },
-              { "label": "Copy text", "icon": "copy" },
-              { "label": "Forward", "icon": "arrow-up-right" },
-              { "label": "Edit message", "icon": "pencil" },
-              { "label": "Unpin from channel", "icon": "pin-off" },
-              { "type": "separator" },
-              { "label": "Delete message", "icon": "trash-2", "tone": "danger" }
-            ]
-          }
+          "name": "Rows only",
+          "description": "No reactions: a file's menu.",
+          "props": {},
+          "slots": ["children"]
         },
-        { "name": "Full emoji panel", "props": { "picking": true }, "platforms": ["mobile"] }
+        {
+          "name": "Toggles, a choice and a sub-menu",
+          "description": "A canvas's menu: checked rows are toggles, one group is a one-of-many choice, and a row opens more with its key hint at the end.",
+          "props": {},
+          "slots": ["children"]
+        },
+        {
+          "name": "Opened over a message with its sheet title",
+          "description": "The phone's sheet carries a title; the web's panel does not.",
+          "props": {},
+          "slots": ["children"],
+          "platforms": ["mobile"]
+        }
       ],
       "edgeCases": [
         {
-          "title": "Headings, counts and toggles among the rows",
-          "platforms": ["web", "desktop", "mobile"],
-          "handling": "The rows under the reactions take what a menu row takes: a heading (type \"label\"), a trailing count or word, and a check for a setting (checked true or false), which the caller flips on onSelect."
-        },
-        {
-          "title": "Right-click in a text field or on selected text",
+          "title": "The pointer is near the window's edge",
           "platforms": ["web", "desktop"],
-          "handling": "The system's text menu opens, never ours: Cut, Copy, Paste, spelling suggestions and writing tools belong to the OS. The test walks up from the target, so a mention chip or bold run inside the composer counts as text. A disabled or read-only field is not text entry and gets nothing."
+          "handling": "Radix measures the space beside the pointer against the panel and flips it to the other side, keeping it inside the window; a long menu scrolls inside the room there is."
         },
         {
-          "title": "Right-click where there are no actions",
-          "platforms": ["desktop"],
-          "handling": "Nothing opens. The WKWebView's own menu (Reload, Back, Inspect Element, Open Link in New Window) is suppressed in the capture phase everywhere outside text entry — Reload would throw away the workspace's whole in-memory state, and the menu tells people they are looking at a web page."
-        },
-        {
-          "title": "Past the 12-hour delete window",
+          "title": "A row that has nothing behind it",
           "platforms": ["web", "desktop", "mobile"],
-          "handling": "Delete stays, disabled, with the reason as its second line. The phone used to draw a faint note in its place; one rule everywhere is simpler: an option that vanishes teaches nothing."
+          "handling": "Disabled, not hidden, and it says why in its description: a delete past the 12-hour window is a disabled Delete reading \"Messages can only be deleted within 12 hours of sending.\" Rows are gated by what the server allows (abilitiesFor)."
         },
         {
-          "title": "A reply inside a thread",
+          "title": "The + (more reactions)",
           "platforms": ["web", "desktop", "mobile"],
-          "handling": "No \"Reply in thread\": a thread is one level deep and the server answers 400 thread_depth to a reply's reply. Two tests decide it — the surface passes no reply handler, and the message's own ability says it cannot carry a thread — so the row cannot leak onto a reply drawn somewhere else."
+          "handling": "ContextMenuReactionMore calls onSelect (onPress on the phone) and closes the menu; the app opens its own emoji picker and reacts through it. The kit draws no picker."
         },
         {
-          "title": "A message with no text",
-          "platforms": ["web", "desktop", "mobile"],
-          "handling": "A message that is only an attachment or a meeting card has no Copy text row; the attachment's own menu offers Download and Copy link instead."
-        },
-        {
-          "title": "The message changes on another device while the menu is open",
-          "platforms": ["web", "desktop", "mobile"],
-          "handling": "Deleted elsewhere: the menu closes and the row shows \"This message was deleted.\" Edited elsewhere: the menu stays, and Edit opens the latest text, never the version under the pointer when it opened."
-        },
-        {
-          "title": "Offline",
-          "platforms": ["web", "desktop", "mobile"],
-          "handling": "Copy text and Forward (which only opens the picker) stay. Reactions, Edit, Pin and Delete are disabled with \"You're offline\" as the sublabel; the phone refuses writes while offline and the desktop does not queue destructive ones."
-        },
-        {
-          "title": "Opened near the window edge",
+          "title": "A touch screen on a laptop",
           "platforms": ["web", "desktop"],
-          "handling": "Anchored at the pointer, then flipped on whichever axis would overflow (left of the pointer at the right edge, above it at the bottom) and shifted to stay 8px inside the window."
+          "handling": "A long-press opens the menu as a right-click does. With pointer: coarse rows grow to 40px and the panel to the phone's 6px padding, so a finger can hit them."
         },
         {
-          "title": "Long-press while scrolling, or on a link",
-          "platforms": ["mobile"],
-          "handling": "The press only counts if the finger stays within 10pt for 400 ms, so a scroll never opens the sheet. A long-press on a link inside a message opens this sheet with Copy link and Open link added at the top, not the OS link preview."
-        },
-        {
-          "title": "Touch screen on a laptop",
-          "platforms": ["web", "desktop"],
-          "handling": "A 500 ms touch-and-hold opens the same menu at the finger, rows at 40px; the reaction strip never relies on hover to show itself."
-        },
-        {
-          "title": "Liquid Glass and earlier iOS",
-          "platforms": ["mobile"],
-          "handling": "The glass follows the iPhone's own settings with no work from us, because the kit draws it with the system material (GlassView): Clear or Tinted (Settings → Display & Brightness → Liquid Glass) changes how much shows through, Reduce Transparency makes it frosted and nearly opaque while keeping its shape, and Increase Contrast adds a contrasting edge. The app subscribes to AccessibilityInfo 'reduceTransparencyChanged' only to adjust what it draws around the glass. iOS before 26 keeps the blur look. This happens live in the app as the person changes the setting."
+          "title": "Right-to-left languages",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "The panel opens on the pointer's reading side; icons lead and counts, key hints and checks trail on the mirrored side. ← and → across the reactions mirror, and a sub-menu's chevron mirrors."
         }
       ],
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "A card that pops in with enter(\"pop\"): a role=\"group\" of reaction <button>s (aria-pressed) above Menu (bare) for the rows; inline styles over `t`, hover, press and focus from useInteraction; `picked` through useControllable; Esc calls onClose. Avatar for the highlighted target",
-          "import": "import { ContextMenu } from \"@antfabric/ui-react\"",
+          "base": "Radix's ContextMenu (radix-ui#ContextMenu), drawn with Tailwind classes from the shared spec (packages/core/src/variants/overlays/context-menu.ts): the panel is a <div role=\"menu\"> in a portal, opened at the pointer by a right-click, a long-press or the context-menu key (Shift+F10), placed by Radix's popper, flipped and kept inside the window. A menu the app holds open (open or defaultOpen) hangs from its trigger and is drawn by Radix's DropdownMenu core, the same menu with an anchor",
+          "import": "import { ContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuItem } from \"@antfabric/ui-react\"",
           "notes": [
-            "Only targets that have actions get our menu: a message, a sidebar row, a file, a person. Everywhere else, and always inside a text field, the browser's own menu opens.",
-            "With text selected inside the message, the browser's menu wins, so Copy works on the selection and Look Up / Translate keep working.",
-            "Shift+right-click always gives the browser's menu — the escape hatch for Inspect, Save image, Open link in new tab.",
-            "Opens at the pointer and flips or shifts on both axes to stay 8px inside the viewport."
+            "Radix owns the behaviour: ↑ ↓ Home End and type-ahead between rows, → into a sub-menu and ← out, Enter and Space choose, Esc closes and stops there, Tab closes, and focus goes back to the trigger.",
+            "A disabled row is skipped by the arrow keys (Radix's choice). 1.2 kept it reachable so a screen reader could hear why: say why in the row's description, which is read with its words.",
+            "1.2's reaction strip is ContextMenuReactions with a ContextMenuReaction each and a ContextMenuReactionMore: they are menu items (the arrows reach them, ← and → move across them), and choosing one closes the menu, as 1.2's did.",
+            "1.2's items array is the rows as parts (see DropdownMenu): an entry is a ContextMenuItem, { checked } a ContextMenuCheckboxItem, { tone: 'danger' } variant=\"destructive\", { type: 'separator' } a ContextMenuSeparator. onReact is each reaction's onSelect; onClose is onOpenChange.",
+            "The target (1.2's showTarget, author, time, body) is the app's own element inside ContextMenuTrigger: a message row, a file card.",
+            "On the server, and in the catalogue's pictures, the panel is drawn in place (AntFabricRoot portal={false}); in an app it moves into the portal."
           ],
           "keyboard": [
             {
-              "keys": "Shift+F10 / ContextMenu key",
-              "action": "Opens at the focused message's top-left corner"
+              "keys": "Shift+F10 / the context-menu key",
+              "action": "On the trigger: opens the menu at the trigger"
             },
             {
               "keys": "↑ / ↓",
-              "action": "Moves between rows; ↑ from the first row (↓ from the last) moves to the quick reactions, and ↓ (↑) from them back to the rows"
+              "action": "Moves between rows, wrapping at either end; disabled rows are skipped"
             },
-            { "keys": "← / → · Home / End", "action": "Move across the quick reactions and the +" },
+            { "keys": "← / →", "action": "Across the reactions; → opens a sub-menu and ← closes it" },
+            { "keys": "Home / End", "action": "First / last row" },
+            { "keys": "A–Z", "action": "Type-ahead to the next row starting with that letter" },
             {
               "keys": "Enter / Space",
-              "action": "On a quick reaction: reacts; on the +: calls onMoreReactions"
+              "action": "Runs the row and closes; preventDefault in onSelect keeps it open"
             },
-            { "keys": "Tab", "action": "Closes, from the rows and from the quick reactions" },
-            { "keys": "Esc", "action": "Closes and returns focus to the message" }
+            { "keys": "Esc", "action": "Closes and returns focus to the trigger" }
           ]
         },
         "desktop": {
           "status": "ready",
-          "base": "The same card as web at desktop density, with Menu (bare) for the rows",
-          "import": "import { ContextMenu } from \"@antfabric/ui-react\"",
-          "notes": [
-            "Today a right-click outside a text field does nothing: useSuppressContextMenu (no-context-menu.ts) cancels the WKWebView menu — Reload, Back, Inspect Element — in the capture phase, because every item on it is a no-op or a way to break the app. This spec puts our own menu where there are actions and keeps the suppression everywhere else.",
-            "Text entry keeps the system text menu, decided by walking up from the target (input, textarea, contenteditable) — Cut, Copy, Paste, spelling and writing tools are the OS's, and nothing here reimplements them.",
-            "The menu's rows are the same as the message row's ⋮ menu, so a keyboard or touch-laptop user who cannot hover the toolbar has the full set.",
-            "In the catalogue the panel pops in at the pointer, and pressing a quick reaction marks it yours (pressing yours takes it away) through `picked`; the app also closes the menu."
-          ],
-          "keyboard": [
-            { "keys": "Shift+F10 / Menu key", "action": "Opens on the message cursor (Windows, Linux)" },
-            { "keys": "Ctrl+click", "action": "Same as right-click on macOS" },
-            {
-              "keys": "↑ / ↓ · ← / →",
-              "action": "As on the web: ↑ from the first row reaches the quick reactions, ← → move across them"
-            },
-            { "keys": "Esc", "action": "Closes this menu only and leaves the message cursor where it was" }
-          ]
+          "base": "The same parts as web at desktop density (32px rows)",
+          "import": "import { ContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuItem } from \"@antfabric/ui-react\"",
+          "notes": ["Key hints are drawn on the desktop; the web leaves out the ones the browser owns."]
         },
         "mobile": {
           "status": "ready",
-          "base": "<Enter motion=\"slide-up\"> (role dialog, accessibilityViewIsModal) over GlassSurface (Liquid Glass on iOS 26+): Pressable reactions, the emoji panel, and Menu (bare) bled to the gutter; `picked` and `picking` through useControllable",
-          "import": "import { ContextMenu } from \"@antfabric/ui-react-native\"",
+          "base": "The vendored rn-primitives ContextMenu (rn-primitives#context-menu): the root is a view round the trigger; a long-press on the trigger opens a bottom sheet drawn into the overlay host (ThemeProvider portalHost) over a scrim; Android's back and a press on the scrim close it. With no host it is drawn in place under its trigger (the catalogue, the check)",
+          "import": "import { ContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuItem } from \"@antfabric/ui-react-native\"",
           "notes": [
-            "A sheet titled \"Message\": the quick reactions first (the commonest act), then Copy text, Reply in thread, Forward, Edit message, Pin to channel, and Delete message last in red.",
-            "Copy text is first among the rows because it is the one row that cannot fail for a reason the message decides; it is dropped for a message with no text.",
-            "The + opens the full emoji panel (260pt) under the quick set; the quick set doubles as its \"Frequently used\".",
-            "Forward is never gated on ability: the only permissions are \"can I read this\" (seeing it answers that) and \"can I post there\", which the picker and the server decide.",
-            "iOS 26+: Liquid Glass — the surface is drawn through expo-glass-effect's GlassView (gated on its availability check; the material itself follows the device's Clear / Tinted, Reduce Transparency and Increase Contrast settings). iOS 18 and earlier keep today's blur/opaque look. The actions sheet floats inset with fully rounded corners. The desktop right-click menu is our own surface and does not change on macOS 26.",
-            "In the catalogue the sheet slides up; a quick reaction marks itself yours (or takes yours away) through `picked`, and + toggles `picking`, fading the emoji panel in where the rows were."
+            "A sheet, not a dropdown: a grabber, an optional title, the reactions and the rows out to the sheet's edges, 44pt rows. 1.2's built-in emoji panel (eight emoji and a search field) is gone: the + calls onPress and the app opens its own picker, as on the web.",
+            "A hosted sheet opens from a long-press on its trigger, not from open alone. The scrim is a button named Close, so a screen reader can put the sheet away; the trigger's \"long press\" accessibility action opens it.",
+            "Rows are pressed (onPress), and a press closes the sheet. There are no key hints on the phone."
           ],
           "gestures": [
-            {
-              "gesture": "Long-press a message (400 ms)",
-              "action": "Opens the sheet with a medium haptic; the message stays highlighted under the scrim"
-            },
-            {
-              "gesture": "Tap a quick reaction",
-              "action": "Adds it, or removes yours if it is already yours, and closes"
-            },
-            { "gesture": "Tap +", "action": "Opens the full emoji panel in the sheet; tap again to close it" },
-            { "gesture": "Tap a row", "action": "Runs it and closes" },
-            {
-              "gesture": "Drag down, tap the backdrop, Android back",
-              "action": "Closes without doing anything"
-            }
+            { "gesture": "Long-press the target", "action": "Opens the sheet" },
+            { "gesture": "Tap a row or a reaction", "action": "Runs it and closes the sheet" },
+            { "gesture": "Tap the scrim or the grabber", "action": "Closes without running anything" },
+            { "gesture": "Android back", "action": "Closes the sheet" }
           ]
         }
       },
-      "related": ["dropdown-menu", "drawer", "reaction-pill"],
-      "flows": [
-        {
-          "id": "react-from-the-menu",
-          "title": "Right-click or long-press a message, then react",
-          "platforms": ["web", "desktop", "mobile"]
-        },
-        {
-          "id": "delete-hands-off",
-          "title": "Delete from the menu hands off to a confirm",
-          "platforms": ["web", "desktop", "mobile"]
-        }
-      ]
+      "related": ["dropdown-menu", "message", "kbd", "dialog"],
+      "flows": []
     },
     "delta": {
       "id": "delta",
@@ -16917,6 +16590,445 @@
         }
       ]
     },
+    "menubar": {
+      "id": "menubar",
+      "name": "Menubar",
+      "category": "overlays",
+      "level": "molecule",
+      "status": "beta",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "not-applicable" },
+      "description": "A row of menus (File, Edit, View) that share one set of keys: ← and → move across the triggers, ↓ and Enter open one, and once one is open the pointer or the arrows move to its neighbour. The rows are DropdownMenu's. Composed from MenubarMenu, MenubarTrigger, MenubarContent, MenubarItem and the rest.",
+      "files": {
+        "react": "packages/react/src/components/overlays/menubar.tsx",
+        "reactNative": null,
+        "docs": "packages/docs/src/components/overlays/menubar.ts",
+        "recipe": null
+      },
+      "exports": { "component": "Menubar", "props": "MenubarProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "menubar",
+          "element": "div",
+          "primitive": "radix-ui#Menubar.Root",
+          "description": "The bar (role menubar): a row of triggers on the card's fill and edge. It holds which menu is open.",
+          "required": true,
+          "props": {
+            "value": {
+              "type": "string",
+              "description": "The open menu's value, when the app holds it (with onValueChange); empty is all closed. Left out, the bar holds its own, starting from defaultValue.",
+              "default": "",
+              "sample": "view"
+            },
+            "defaultValue": {
+              "type": "string",
+              "description": "Where an uncontrolled bar starts: the value of the menu that is open.",
+              "default": ""
+            },
+            "onValueChange": {
+              "type": "event",
+              "description": "Called with the value of the menu that opened, or \"\" when the open one closed.",
+              "platforms": ["web", "desktop"],
+              "args": "value: string",
+              "changes": "value"
+            },
+            "loop": {
+              "type": "boolean",
+              "description": "← at the first menu goes to the last and → at the last to the first. Off, the keys stop at the ends.",
+              "default": true
+            },
+            "aria-label": { "type": "string", "description": "The bar's accessible name.", "sample": "Application" },
+            "children": { "type": "node", "description": "The MenubarMenus, in order.", "required": true },
+            "className": { "type": "string", "description": "Classes over the bar, merged over its own." }
+          }
+        },
+        "menu": {
+          "slot": "menubar-menu",
+          "element": "Fragment",
+          "primitive": "radix-ui#Menubar.Menu",
+          "description": "One menu of the bar: its trigger and its panel. It draws nothing of its own.",
+          "props": {
+            "value": {
+              "type": "string",
+              "description": "What names this menu in the bar's value. Default: its position.",
+              "sample": "file"
+            },
+            "children": { "type": "node", "description": "The MenubarTrigger and the MenubarContent." }
+          }
+        },
+        "trigger": {
+          "slot": "menubar-trigger",
+          "element": "button",
+          "primitive": "radix-ui#Menubar.Trigger",
+          "description": "A menu's name in the bar (role menuitem): it says it opens a menu (aria-haspopup) and whether it is open. Washed under the pointer, the keyboard and while its menu is open.",
+          "required": true,
+          "props": {
+            "children": { "type": "node", "description": "The menu's name.", "sample": "File" },
+            "asChild": {
+              "type": "boolean",
+              "description": "Draws the trigger on its one child instead of a button of its own.",
+              "default": false
+            },
+            "disabled": {
+              "type": "boolean",
+              "description": "Does nothing when pressed, and the keys skip it.",
+              "default": false
+            },
+            "className": { "type": "string" }
+          }
+        },
+        "portal": {
+          "slot": "menubar-portal",
+          "element": "Fragment",
+          "primitive": "radix-ui#Menubar.Portal",
+          "description": "Moves the panel to the end of the document; drawn in place under AntFabricRoot portal={false}. MenubarContent draws its own.",
+          "props": { "children": { "type": "node" }, "container": { "type": "object" } }
+        },
+        "content": {
+          "slot": "menubar-content",
+          "element": "div",
+          "primitive": "radix-ui#Menubar.Content",
+          "description": "The panel: the DropdownMenu card, 240 wide unless the app says otherwise, hanging under its trigger and flipped where there is no room. Focus moves in when it opens and back to the trigger when it closes.",
+          "required": true,
+          "props": {
+            "side": {
+              "type": "enum",
+              "description": "Which side of the trigger the panel hangs on.",
+              "default": "bottom",
+              "options": ["top", "bottom", "left", "right"]
+            },
+            "align": {
+              "type": "enum",
+              "description": "Which edge of the trigger the panel lines up with.",
+              "default": "start",
+              "options": ["start", "center", "end"]
+            },
+            "sideOffset": {
+              "type": "number",
+              "description": "The gap between the trigger and the panel, in px.",
+              "default": 6
+            },
+            "alignOffset": {
+              "type": "number",
+              "description": "Moves the panel along its side, in px (Radix's default pulls it 4px back under its trigger)."
+            },
+            "loop": {
+              "type": "boolean",
+              "description": "↑ from the first row goes to the last and ↓ from the last to the first.",
+              "default": true
+            },
+            "aria-label": { "type": "string", "description": "The panel's accessible name. Default: the trigger's." },
+            "onOpenAutoFocus": {
+              "type": "event",
+              "description": "Called as focus is about to move into the panel; event.preventDefault() leaves it where it is.",
+              "args": "event: Event"
+            },
+            "children": { "type": "node", "description": "The rows: items, groups, separators, sub-menus." },
+            "className": {
+              "type": "string",
+              "description": "Classes over the panel, merged over its own: a width (w-48)."
+            }
+          }
+        },
+        "group": {
+          "slot": "menubar-group",
+          "element": "div",
+          "primitive": "radix-ui#Menubar.Group",
+          "description": "A group of rows under one heading.",
+          "props": {
+            "children": { "type": "node", "description": "A MenubarLabel, then the group's rows." },
+            "className": { "type": "string" }
+          }
+        },
+        "label": {
+          "slot": "menubar-label",
+          "element": "div",
+          "primitive": "radix-ui#Menubar.Label",
+          "description": "A group's heading: small, bold and faint. Not a row: the keys skip it.",
+          "props": {
+            "children": { "type": "node", "description": "The heading." },
+            "inset": {
+              "type": "boolean",
+              "description": "Lines the heading up with rows that have an icon.",
+              "default": false
+            },
+            "className": { "type": "string" }
+          }
+        },
+        "item": {
+          "slot": "menubar-item",
+          "element": "div",
+          "primitive": "radix-ui#Menubar.Item",
+          "description": "A row: its icon or avatar, its words (one line, truncated), a second line (MenubarItemDescription) and a trailing count or key hint (MenubarShortcut). Choosing it runs onSelect and closes the menu. 32px tall on web and desktop, 44pt on the phone.",
+          "required": true,
+          "props": {
+            "variant": {
+              "type": "enum",
+              "description": "destructive is danger-coloured text over a danger wash: Delete, Leave. Never a pill.",
+              "default": "default",
+              "options": ["default", "destructive"]
+            },
+            "inset": {
+              "type": "boolean",
+              "description": "Lines the words up with rows that have an icon.",
+              "default": false
+            },
+            "disabled": {
+              "type": "boolean",
+              "description": "Faded; the keys and type-ahead skip it and a press does nothing. Say why in its description: an option that vanishes teaches nothing.",
+              "default": false
+            },
+            "onSelect": {
+              "type": "event",
+              "description": "The row was chosen: a press, Enter or Space. event.preventDefault() keeps the menu open.",
+              "platforms": ["web", "desktop"],
+              "args": "event: Event"
+            },
+            "onPress": {
+              "type": "event",
+              "description": "The row was pressed; the menu closes.",
+              "platforms": ["mobile"]
+            },
+            "textValue": {
+              "type": "string",
+              "description": "The text type-ahead matches, when the words are not plain text. Default: the row's words.",
+              "platforms": ["web", "desktop"]
+            },
+            "title": {
+              "type": "string",
+              "description": "The row's tooltip. Default: its words, so a truncated label can still be read.",
+              "platforms": ["web", "desktop"]
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "The row's accessible name when it is more than its words.",
+              "platforms": ["web", "desktop"]
+            },
+            "accessibilityLabel": {
+              "type": "string",
+              "description": "The row's accessible name when it is more than its words.",
+              "platforms": ["mobile"]
+            },
+            "children": {
+              "type": "node",
+              "description": "In order: an <Icon> or an <Avatar>, the words, a MenubarItemDescription, a MenubarShortcut.",
+              "sample": ["Copy link"]
+            },
+            "className": { "type": "string" }
+          }
+        },
+        "itemDescription": {
+          "slot": "menubar-item-description",
+          "element": "span",
+          "description": "A row's second line, muted, under its words: what the row will do, or why it is disabled.",
+          "props": { "children": { "type": "node" }, "className": { "type": "string" } }
+        },
+        "checkboxItem": {
+          "slot": "menubar-checkbox-item",
+          "element": "div",
+          "primitive": "radix-ui#Menubar.CheckboxItem",
+          "description": "A toggle row (role menuitemcheckbox): the words and a trailing check, a box that fills with the brand while the row is on. The state is the app's: pass checked and onCheckedChange.",
+          "props": {
+            "checked": { "type": "boolean", "description": "On or off.", "default": false },
+            "onCheckedChange": {
+              "type": "event",
+              "description": "The row was chosen: called with the value it moves to.",
+              "args": "checked: boolean",
+              "changes": "checked"
+            },
+            "inset": { "type": "boolean", "default": false },
+            "disabled": { "type": "boolean", "default": false },
+            "onSelect": {
+              "type": "event",
+              "description": "Called when the row is chosen. event.preventDefault() keeps the menu open.",
+              "platforms": ["web", "desktop"],
+              "args": "event: Event"
+            },
+            "onPress": { "type": "event", "platforms": ["mobile"] },
+            "textValue": { "type": "string", "platforms": ["web", "desktop"] },
+            "aria-label": { "type": "string", "platforms": ["web", "desktop"] },
+            "accessibilityLabel": { "type": "string", "platforms": ["mobile"] },
+            "children": {
+              "type": "node",
+              "description": "In order: an <Icon>, the words, a description, a shortcut. The check trails them."
+            },
+            "className": { "type": "string" }
+          }
+        },
+        "radioGroup": {
+          "slot": "menubar-radio-group",
+          "element": "div",
+          "primitive": "radix-ui#Menubar.RadioGroup",
+          "description": "A one-of-many group: its rows are radio items and the one whose value matches is on.",
+          "props": {
+            "value": { "type": "string", "description": "The chosen row's value." },
+            "onValueChange": {
+              "type": "event",
+              "description": "The chosen row's value.",
+              "args": "value: string",
+              "changes": "value"
+            },
+            "children": { "type": "node", "description": "A MenubarLabel, then the MenubarRadioItems." },
+            "className": { "type": "string" }
+          }
+        },
+        "radioItem": {
+          "slot": "menubar-radio-item",
+          "element": "div",
+          "primitive": "radix-ui#Menubar.RadioItem",
+          "description": "A row of a MenubarRadioGroup (role menuitemradio): the words and a trailing check that is filled while it is the chosen one.",
+          "props": {
+            "value": {
+              "type": "string",
+              "description": "What choosing the row sets the group's value to.",
+              "sample": "newest",
+              "required": true
+            },
+            "inset": { "type": "boolean", "default": false },
+            "disabled": { "type": "boolean", "default": false },
+            "onSelect": { "type": "event", "platforms": ["web", "desktop"], "args": "event: Event" },
+            "onPress": { "type": "event", "platforms": ["mobile"] },
+            "textValue": { "type": "string", "platforms": ["web", "desktop"] },
+            "accessibilityLabel": { "type": "string", "platforms": ["mobile"] },
+            "children": { "type": "node", "sample": ["Newest first"] },
+            "className": { "type": "string" }
+          }
+        },
+        "separator": {
+          "slot": "menubar-separator",
+          "element": "div",
+          "primitive": "radix-ui#Menubar.Separator",
+          "description": "The hairline between two groups.",
+          "props": { "className": { "type": "string" } }
+        },
+        "shortcut": {
+          "slot": "menubar-shortcut",
+          "element": "span",
+          "description": "What trails a row's words, muted, on the same line: a count (3), a word (Mentions), or a <Kbd variant=\"bare\"> key hint. It is for eyes: a row that owns a shortcut sets aria-keyshortcuts itself. The phone has no key hints.",
+          "props": { "children": { "type": "node" }, "className": { "type": "string" } }
+        },
+        "sub": {
+          "slot": "menubar-sub",
+          "element": "Fragment",
+          "primitive": "radix-ui#Menubar.Sub",
+          "description": "A sub-menu: a row that opens another panel beside it (under it on the phone).",
+          "props": {
+            "open": { "type": "boolean", "description": "Open, when the app holds it.", "default": false },
+            "defaultOpen": { "type": "boolean", "default": false },
+            "onOpenChange": {
+              "type": "event",
+              "description": "→ and Enter on the trigger, ← and Esc inside, the pointer resting on it.",
+              "args": "open: boolean",
+              "changes": "open"
+            },
+            "children": { "type": "node", "description": "The MenubarSubTrigger and the MenubarSubContent." }
+          }
+        },
+        "subTrigger": {
+          "slot": "menubar-sub-trigger",
+          "element": "div",
+          "primitive": "radix-ui#Menubar.SubTrigger",
+          "description": "The row that opens a sub-menu: its words and a chevron. → and Enter open it, ← closes it.",
+          "props": {
+            "inset": { "type": "boolean", "default": false },
+            "disabled": { "type": "boolean", "default": false },
+            "textValue": { "type": "string", "platforms": ["web", "desktop"] },
+            "accessibilityLabel": { "type": "string", "platforms": ["mobile"] },
+            "children": { "type": "node", "description": "In order: an <Icon>, the words. The chevron trails them." },
+            "className": { "type": "string" }
+          }
+        },
+        "subContent": {
+          "slot": "menubar-sub-content",
+          "element": "div",
+          "primitive": "radix-ui#Menubar.SubContent",
+          "description": "The sub-menu's panel: the same card, as wide as its rows.",
+          "props": { "children": { "type": "node" }, "className": { "type": "string" } }
+        }
+      },
+      "recipe": null,
+      "a11y": {
+        "role": "menubar",
+        "label": "{aria-label}",
+        "notes": [
+          "The bar is role=menubar named by aria-label. Each trigger is a menuitem with aria-haspopup=\"menu\" and aria-expanded; each panel is role=menu named by its trigger. Rows are menuitem; a toggle is menuitemcheckbox and a choice menuitemradio, each with aria-checked.",
+          "← and → across the triggers, ↓ to open, Esc to close and return to the trigger, type-ahead inside a panel: all Radix's."
+        ]
+      },
+      "states": ["hover", "pressed", "focus"],
+      "examples": [
+        {
+          "name": "File, Edit and View",
+          "description": "The application menus of a desktop window; View is open, with toggles and a choice.",
+          "props": { "value": "view", "aria-label": "Application" },
+          "slots": ["children"]
+        },
+        {
+          "name": "Edit open",
+          "props": { "value": "edit", "aria-label": "Application" },
+          "slots": ["children"]
+        }
+      ],
+      "edgeCases": [
+        {
+          "title": "A menu with nothing to offer",
+          "platforms": ["web", "desktop"],
+          "handling": "Disable its trigger rather than hiding it: the bar keeps its shape and the keys skip it."
+        },
+        {
+          "title": "A narrow window",
+          "platforms": ["web", "desktop"],
+          "handling": "The bar does not wrap or scroll: with more menus than fit, group the last ones under one (a \"More\" menu with sub-menus)."
+        },
+        {
+          "title": "Right-to-left languages",
+          "platforms": ["web", "desktop"],
+          "handling": "The triggers run from the reading start, ← and → mirror, and a panel lines up with its trigger's reading start."
+        }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "Radix's Menubar (radix-ui#Menubar), drawn with Tailwind classes from the shared spec (packages/core/src/variants/overlays/menubar.ts): the bar is a <div role=\"menubar\">, each trigger a <button role=\"menuitem\">, each panel a <div role=\"menu\"> in a portal",
+          "import": "import { Menubar, MenubarMenu, MenubarTrigger, MenubarContent, MenubarItem } from \"@antfabric/ui-react\"",
+          "notes": [
+            "Radix owns the behaviour, with DropdownMenu's keys inside each panel. Between menus: ← and → move across the triggers (and, with a menu open, open the neighbour's), ↓ ↑ Enter and Space open one, and once one is open the pointer moving over another trigger opens that.",
+            "A disabled row is skipped by the arrow keys (Radix's choice): say why in its description.",
+            "A bar that sits at the top of a window is the app's frame. The shell's AppMenuBar is the picture of the desktop's own native menu bar (a macOS menu bar the app does not draw), kept as it is; a web or Tauri app that draws its own bar composes Menubar."
+          ],
+          "keyboard": [
+            {
+              "keys": "← / →",
+              "action": "Across the triggers; with a menu open, opens the neighbour's, wrapping at either end"
+            },
+            {
+              "keys": "↓ / Enter / Space",
+              "action": "On a trigger: opens its menu and focuses the first row"
+            },
+            { "keys": "↑", "action": "On a trigger: opens its menu and focuses the last row" },
+            {
+              "keys": "↑ / ↓ / Home / End / A–Z",
+              "action": "Inside a panel: between rows, to the ends, type-ahead"
+            },
+            { "keys": "Enter / Space", "action": "Runs the row and closes" },
+            { "keys": "Esc", "action": "Closes and returns focus to the trigger" }
+          ]
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same parts as web at desktop density (32px rows)",
+          "import": "import { Menubar, MenubarMenu, MenubarTrigger, MenubarContent, MenubarItem } from \"@antfabric/ui-react\"",
+          "notes": ["Key hints are drawn on the desktop; the web leaves out the ones the browser owns."]
+        },
+        "mobile": {
+          "status": "not-applicable",
+          "alternative": "A phone has no menu bar: a screen's actions are a DropdownMenu behind a button, or a Drawer."
+        }
+      },
+      "related": ["dropdown-menu", "context-menu", "app-menu-bar", "kbd"],
+      "flows": []
+    },
     "message": {
       "id": "message",
       "name": "Message",
@@ -20054,7 +20166,7 @@
         "web-top-bar",
         "tab-bar",
         "update-notice",
-        "command-palette",
+        "command",
         "profile-menu"
       ],
       "flows": [
@@ -26574,7 +26686,7 @@
           ]
         }
       },
-      "related": ["input", "command-palette", "select"],
+      "related": ["input", "command", "select"],
       "flows": [
         {
           "id": "narrow-a-list",
@@ -35014,7 +35126,7 @@
           "alternative": "mobile-header. A phone has no window: the status bar and safe area belong to the OS, Back is the header's chevron or the system back gesture, and search is a field on each tab screen."
         }
       },
-      "related": ["app-menu-bar", "web-top-bar", "nav-rail", "command-palette", "recording-indicator", "offline-bar"],
+      "related": ["app-menu-bar", "web-top-bar", "nav-rail", "command", "recording-indicator", "offline-bar"],
       "flows": [
         {
           "id": "search-opens-palette",
@@ -37268,7 +37380,7 @@
           "alternative": "mobile-header. In the native app each tab has a large-title header with the bell and your photo; pushed screens get a back chevron. A phone-sized browser is offered the mobile app instead of a squeezed web top bar."
         }
       },
-      "related": ["title-bar", "app-menu-bar", "nav-rail", "command-palette", "tab-badge", "mobile-header"],
+      "related": ["title-bar", "app-menu-bar", "nav-rail", "command", "tab-badge", "mobile-header"],
       "flows": [
         {
           "id": "back-through-history",

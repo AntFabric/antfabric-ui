@@ -109,7 +109,7 @@ export const tokenRegistry: Record<string, TokenGroup> = {
   workspaceSwitcher: component(byKey, ["workspace-switcher"], { internal: ["markerOffsetY", "markerWidth", "markerRadius", "badgeOffsetY", "badgeOffsetX"] }),
   mobileHeader: component(byKey, ["mobile-header"], { internal: ["rowMinHeight", "largeTitleLineHeight", "titleInset"] }),
   tabBar: component(byKey, ["tab-bar"], { internal: ["badgeOffsetX", "labelLineHeight", "labelMaxWidth", "itemSizeSqueezed"] }),
-  commandPalette: component(byKey, ["command-palette"], { internal: ["slotSize", "listMaxHeight"] }),
+  commandPalette: component(byKey, ["command"], { internal: ["slotSize", "listMaxHeight"] }),
   contextMenu: component(byKey, ["context-menu"], { internal: ["emojiFontSize", "emojiGridFontSize", "sceneOffsetX"] }),
   dialog: component(byKey, ["dialog"], { internal: ["bodyMaxHeight", "actionMinWidth", "bodyGap"] }),
   hoverCard: component(byKey, ["hover-card"], { internal: ["headGap", "guestHeight", "guestPaddingX", "presenceDotSize"] }),

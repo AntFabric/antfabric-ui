@@ -108,8 +108,8 @@ Shape, pill to rounded rectangle:
 - `radio-group.pill.base.radius` (the pill-shaped choice, field height): to `$radius.input`, so it matches a field.
 - `nav-rail.chip.base.radius` and `nav-rail.item.base.radius` to `$radius.control`. `nav-rail.profile` is an avatar and stays round.
 - `app-menu-bar.segment.base.radius` (the web theme switch's segments) to `$radius.control`, and `.themeTrack.base.radius` to `$radius.control` with it.
-- `command-palette.pill.base.radius` (filter pills, hXs) to `$radius.control`.
-- `in-app-banner.field.base.radius` (reply field, web and desktop) to `$radius.input`; `context-menu.search.base.radius` (phone search) to `$radius.input`.
+- (Command has no filter pills now: they are the app's buttons.)
+- `in-app-banner.field.base.radius` (reply field, web and desktop) to `$radius.input`. (ContextMenu's phone emoji search is gone.)
 - `update-banner.banner.base.radius` (web inverse pill) to `$radius.card`; `connection-banner.retry.base.radius` to `$radius.control`.
 - `notification-schedule.resume`, `.resumeBordered` to `$radius.control` (small action buttons).
 - (removed at 1.0 with ProjectMoveCard) `project-move-card` mobile choice row (`radius.pill`) to `$radius.control`.

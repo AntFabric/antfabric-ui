@@ -1,1310 +1,275 @@
-import { alertDialogScene } from "../../samples";
-import type { ComponentDocs } from "../../types";
+import { contextMenuScene, messageActionsMenu, QUICK_REACTIONS } from "../../samples";
+import type { ComponentDocs, Platform } from "../../types";
+import { menuRowParts } from "./menu-parts";
+
+/*
+ * Both kits draw ContextMenu from its parts (docs schema v2), 1.2's ContextMenu taken apart: the reaction strip and the rows were props
+ * (`quickReactions`, `picked`, `items`, `showTarget`, `author`, `time`, `body`), they are now ContextMenuReactions, ContextMenuReaction and the rows
+ * DropdownMenu has. The target a right-click lands on is the app's own element, inside ContextMenuTrigger.
+ */
+const web = ["web", "desktop"] as Platform[];
+const phone = ["mobile"] as Platform[];
 
 const docs: ComponentDocs = {
   id: "context-menu",
-  name: "Context menu",
+  name: "ContextMenu",
   category: "overlays",
   level: "molecule",
   status: "beta",
-  description: "What you can do to the thing under the pointer or finger. A right-click on web and desktop opens our own menu at the pointer; a long-press on a phone opens the message actions sheet. Same quick reactions and the same rows on all three, in the same order.",
-  props: {
-    quickReactions: {
-      type: "array",
-      description: "The quick set, as emoji, in order. Empty draws no reaction row and no +. AntFabric's set is six — the same list doubles as \"frequently used\" at the top of the full emoji panel.",
-      default: [],
-      sample: ["👍", "❤️", "😂", "🎉", "👀", "✅"],
-    },
-    picked: {
-      type: "array",
-      description: "Which of quickReactions are the person's own, as emoji: pressing one takes its emoji out, pressing another puts it in (and both call onReact). In the kits pressing a reaction calls onReact and the menu closes.",
-      default: [],
-      sample: ["👍"],
-    },
-    items: {
-      type: "array",
-      description: "Menu rows, in Menu's item shape. Every row is gated by what the server allows (abilitiesFor); a delete you cannot do is a disabled row that says why.",
-      default: [],
-      sample: [
-        {
-          label: "Reply in thread",
-          icon: "message-square-reply",
+  kind: "primitive",
+  description:
+    "What you can do to the thing under the pointer or finger. A right-click on web and desktop opens the panel at the pointer; a long-press on a phone opens it as a sheet at the foot of the screen. The rows are DropdownMenu's (icon, words, a second line, a key hint, toggles, a one-of-many choice, sub-menus), with a strip of quick reactions on top when the thing is a message. Composed from ContextMenuTrigger, ContextMenuContent, ContextMenuItem and the rest.",
+  props: {},
+  parts: {
+    root: {
+      slot: "context-menu",
+      element: "Fragment",
+      primitive: "radix-ui#ContextMenu.Root",
+      required: true,
+      description: "Holds whether the menu is open; on the web it draws nothing of its own. On the phone it is the view the trigger and, with no overlay host, the sheet sit in.",
+      props: {
+        open: {
+          type: "boolean",
+          default: false,
+          sample: true,
+          description: "Open, when the app holds it (with onOpenChange). Left out, a right-click, a long-press or the context-menu key opens the menu at the pointer. Given, the menu hangs from its trigger and a right-click does not open it: a picture, a tour, or a menu key the app handles itself.",
         },
-        {
-          label: "Copy text",
-          icon: "copy",
-        },
-        {
-          label: "Forward",
-          icon: "arrow-up-right",
-        },
-        {
-          label: "Edit message",
-          icon: "pencil",
-        },
-        {
-          label: "Pin to channel",
-          icon: "pin",
-        },
-        {
-          type: "separator",
-        },
-        {
-          label: "Delete message",
-          icon: "trash-2",
-          tone: "danger",
-        },
-      ],
+        defaultOpen: { type: "boolean", default: false, description: "Where a menu that hangs from its trigger starts." },
+        onOpenChange: { type: "event", args: "open: boolean", changes: "open", description: "Every open and close: the pointer, a choice, Esc, a press outside, the phone's backdrop and Android's back (1.2's onClose)." },
+        modal: { type: "boolean", default: true, description: "While it is open the rest of the page is out of reach: no presses, hidden from a screen reader. A catalogue's pictures are never modal. On the phone a menu is always modal to a screen reader." },
+        children: { type: "node", required: true, sample: messageActionsMenu(), description: "The ContextMenuTrigger and the ContextMenuContent." },
+      },
     },
-    label: {
-      type: "string",
-      sample: "Message actions",
-      description: "The rows' accessible name. Default: the `actions` string (\"Actions\").",
+    trigger: {
+      slot: "context-menu-trigger",
+      element: "span",
+      primitive: "radix-ui#ContextMenu.Trigger",
+      description: "The area a right-click lands on (a long-press on a touch screen, or the context-menu key with focus inside it): a message row, a file, a canvas. With asChild it is drawn on its one child. Disabled, the browser's own menu opens instead.",
+      props: {
+        asChild: { type: "boolean", default: false, description: "Draws the trigger on its one child instead of an element of its own." },
+        disabled: { type: "boolean", default: false },
+        children: { type: "node" },
+        className: { type: "string" },
+        onLongPress: { type: "event", platforms: phone, description: "The long-press that opens the sheet." },
+      },
     },
-    title: {
-      type: "string",
-      default: "",
-      sample: "Message",
-      platforms: ["mobile"],
-      description: "The sheet's title on the phone, and its accessible name. Empty draws none and the sheet is named by label.",
+    portal: {
+      slot: "context-menu-portal",
+      element: "Fragment",
+      primitive: "radix-ui#ContextMenu.Portal",
+      description: "Moves the panel to the end of the document, out of any overflow; drawn in place under AntFabricRoot portal={false} (a catalogue, a server render). ContextMenuContent draws its own.",
+      props: { children: { type: "node" }, container: { type: "object", description: "Where the portal mounts (default: the document's body)." } },
     },
-    picking: {
-      type: "boolean",
-      default: false,
-      platforms: ["mobile"],
-      description: "The full emoji panel is open under the quick set (the + was pressed).",
+    content: {
+      slot: "context-menu-content",
+      element: "div",
+      primitive: "radix-ui#ContextMenu.Content",
+      required: true,
+      description: "The panel: the card, 248 wide unless the app says otherwise (className=\"w-48\"), at the pointer, popping in. It is flipped where there is no room and scrolls inside the room there is. On the phone it is a sheet at the foot of the screen with a grabber, an optional title and the rows out to its edges. Focus moves in when it opens and back to the trigger when it closes.",
+      props: {
+        side: { type: "enum", options: ["top", "bottom", "left", "right"], platforms: web, description: "Which side of the pointer the panel is on (a menu that hangs from its trigger: of the trigger). Default: right of the pointer, below a trigger. Where that side has no room and the other has more, it flips." },
+        align: { type: "enum", options: ["start", "center", "end"], default: "start", platforms: web, description: "Which edge of the pointer or trigger the panel lines up with along that side." },
+        sideOffset: { type: "number", platforms: web, description: "The gap between the pointer (or trigger) and the panel, in px. Default 2 at the pointer, 6 from a trigger." },
+        alignOffset: { type: "number", default: 0, platforms: web, description: "Moves the panel along its side, in px: a menu under a wide target sits where the pointer was." },
+        loop: { type: "boolean", default: true, platforms: web, description: "↑ from the first row goes to the last and ↓ from the last to the first. Off, the keys stop at the ends." },
+        "aria-label": { type: "string", platforms: web, description: "The panel's accessible name. Default: the actions string (\"Actions\")." },
+        title: { type: "string", platforms: phone, description: "The sheet's title, and its accessible name. Empty draws none." },
+        accessibilityLabel: { type: "string", platforms: phone, description: "The sheet's accessible name when it has no title. Default: the actions string." },
+        onOpenAutoFocus: { type: "event", args: "event: Event", platforms: web, description: "Called as focus is about to move into the panel when it opens. event.preventDefault() leaves focus where it is." },
+        children: { type: "node", description: "The reactions, rows, groups, separators and sub-menus." },
+        className: { type: "string", description: "Classes over the panel, merged over its own: a width (w-48; the default is w-62)." },
+      },
     },
-    showTarget: {
-      type: "boolean",
-      default: false,
-      platforms: ["web", "desktop"],
-      description: "Draws the message that was right-clicked, highlighted, with the menu at the pointer.",
+    ...menuRowParts({ id: "context-menu", Pascal: "ContextMenu", radix: "radix-ui#ContextMenu" }),
+    reactions: {
+      slot: "context-menu-reactions",
+      element: "div",
+      description: "The quick reactions above the rows (1.2's reaction row): a group (role group, named \"Quick reactions\") that spreads its buttons across the panel. ← and → move across them; ↑ from the first row goes into it and ↓ from it to the first row.",
+      props: { children: { type: "node", description: "The ContextMenuReactions, then a ContextMenuReactionMore." }, className: { type: "string" } },
     },
-    author: {
-      type: "string",
-      default: "",
-      sample: "Kenji Watanabe",
+    reaction: {
+      slot: "context-menu-reaction",
+      element: "div",
+      primitive: "radix-ui#ContextMenu.CheckboxItem",
+      description: "One quick reaction: a 32px button (44pt on the phone) that reads as a menu item (role menuitemcheckbox). It is filled while it is the person's own, and says so (\"Remove your 👍\"); choosing it adds or takes back the reaction and closes the menu. It grows a little under the pointer.",
+      props: {
+        emoji: { type: "string", required: true, sample: "👍", description: "The emoji the button draws and names." },
+        picked: { type: "boolean", default: false, description: "The reaction is the person's own." },
+        onSelect: { type: "event", args: "event: Event", platforms: web, description: "The button was chosen: add or take back the reaction (1.2's onReact). event.preventDefault() keeps the menu open." },
+        onPress: { type: "event", platforms: phone, description: "The button was pressed; the sheet closes." },
+        disabled: { type: "boolean", default: false },
+        className: { type: "string" },
+      },
     },
-    identity: {
-      type: "enum",
-      options: ["ink", "indigo", "green", "ochre", "red", "agent"],
-      default: "indigo",
-      description: "The author's fallback avatar colour.",
-    },
-    time: {
-      type: "string",
-      default: "",
-      sample: "2:14 PM",
-    },
-    body: {
-      type: "string",
-      default: "",
-      sample: "Release train is cut: 4.12.0 is on staging. Smoke tests start at 3.",
-      description: "The message text.",
-    },
-    onReact: {
-      type: "event",
-      args: "emoji: string",
-    },
-    onMoreReactions: {
-      type: "event",
-      platforms: ["web", "desktop"],
-      description: "The + after the quick set was pressed. The kit draws no emoji picker on web and desktop: the app opens its own (the message row's Add a reaction picker) and reacts through it. The phone's + opens the kit's emoji panel instead (picking).",
-    },
-    onSelect: {
-      type: "event",
-      args: "item: ContextMenuItem",
-    },
-    onClose: {
-      type: "event",
+    reactionMore: {
+      slot: "context-menu-reaction-more",
+      element: "div",
+      primitive: "radix-ui#ContextMenu.Item",
+      description: "The + after the quick reactions: it asks the app for more. onSelect (onPress on the phone) is where the app opens its own emoji picker and reacts through it; the kit draws none (1.2's + had no handler on the web, and the phone's panel held eight emoji).",
+      props: {
+        onSelect: { type: "event", args: "event: Event", platforms: web, description: "The + was chosen: open the app's emoji picker. event.preventDefault() keeps the menu open." },
+        onPress: { type: "event", platforms: phone, description: "The + was pressed; the sheet closes." },
+        disabled: { type: "boolean", default: false },
+        className: { type: "string" },
+      },
     },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "A card that pops in with enter(\"pop\"): a role=\"group\" of reaction <button>s (aria-pressed) above Menu (bare) for the rows; inline styles over `t`, hover, press and focus from useInteraction; `picked` through useControllable; Esc calls onClose. Avatar for the highlighted target",
-      import: "import { ContextMenu } from \"@antfabric/ui-react\"",
+      base: "Radix's ContextMenu (radix-ui#ContextMenu), drawn with Tailwind classes from the shared spec (packages/core/src/variants/overlays/context-menu.ts): the panel is a <div role=\"menu\"> in a portal, opened at the pointer by a right-click, a long-press or the context-menu key (Shift+F10), placed by Radix's popper, flipped and kept inside the window. A menu the app holds open (open or defaultOpen) hangs from its trigger and is drawn by Radix's DropdownMenu core, the same menu with an anchor",
+      import: "import { ContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuItem } from \"@antfabric/ui-react\"",
       notes: [
-        "Only targets that have actions get our menu: a message, a sidebar row, a file, a person. Everywhere else, and always inside a text field, the browser's own menu opens.",
-        "With text selected inside the message, the browser's menu wins, so Copy works on the selection and Look Up / Translate keep working.",
-        "Shift+right-click always gives the browser's menu — the escape hatch for Inspect, Save image, Open link in new tab.",
-        "Opens at the pointer and flips or shifts on both axes to stay 8px inside the viewport.",
+        "Radix owns the behaviour: ↑ ↓ Home End and type-ahead between rows, → into a sub-menu and ← out, Enter and Space choose, Esc closes and stops there, Tab closes, and focus goes back to the trigger.",
+        "A disabled row is skipped by the arrow keys (Radix's choice). 1.2 kept it reachable so a screen reader could hear why: say why in the row's description, which is read with its words.",
+        "1.2's reaction strip is ContextMenuReactions with a ContextMenuReaction each and a ContextMenuReactionMore: they are menu items (the arrows reach them, ← and → move across them), and choosing one closes the menu, as 1.2's did.",
+        "1.2's items array is the rows as parts (see DropdownMenu): an entry is a ContextMenuItem, { checked } a ContextMenuCheckboxItem, { tone: 'danger' } variant=\"destructive\", { type: 'separator' } a ContextMenuSeparator. onReact is each reaction's onSelect; onClose is onOpenChange.",
+        "The target (1.2's showTarget, author, time, body) is the app's own element inside ContextMenuTrigger: a message row, a file card.",
+        "On the server, and in the catalogue's pictures, the panel is drawn in place (AntFabricRoot portal={false}); in an app it moves into the portal.",
       ],
       keyboard: [
-        {
-          keys: "Shift+F10 / ContextMenu key",
-          action: "Opens at the focused message's top-left corner",
-        },
-        {
-          keys: "↑ / ↓",
-          action: "Moves between rows; ↑ from the first row (↓ from the last) moves to the quick reactions, and ↓ (↑) from them back to the rows",
-        },
-        {
-          keys: "← / → · Home / End",
-          action: "Move across the quick reactions and the +",
-        },
-        {
-          keys: "Enter / Space",
-          action: "On a quick reaction: reacts; on the +: calls onMoreReactions",
-        },
-        {
-          keys: "Tab",
-          action: "Closes, from the rows and from the quick reactions",
-        },
-        {
-          keys: "Esc",
-          action: "Closes and returns focus to the message",
-        },
+        { keys: "Shift+F10 / the context-menu key", action: "On the trigger: opens the menu at the trigger" },
+        { keys: "↑ / ↓", action: "Moves between rows, wrapping at either end; disabled rows are skipped" },
+        { keys: "← / →", action: "Across the reactions; → opens a sub-menu and ← closes it" },
+        { keys: "Home / End", action: "First / last row" },
+        { keys: "A–Z", action: "Type-ahead to the next row starting with that letter" },
+        { keys: "Enter / Space", action: "Runs the row and closes; preventDefault in onSelect keeps it open" },
+        { keys: "Esc", action: "Closes and returns focus to the trigger" },
       ],
     },
     desktop: {
       status: "ready",
-      base: "The same card as web at desktop density, with Menu (bare) for the rows",
-      import: "import { ContextMenu } from \"@antfabric/ui-react\"",
-      notes: [
-        "Today a right-click outside a text field does nothing: useSuppressContextMenu (no-context-menu.ts) cancels the WKWebView menu — Reload, Back, Inspect Element — in the capture phase, because every item on it is a no-op or a way to break the app. This spec puts our own menu where there are actions and keeps the suppression everywhere else.",
-        "Text entry keeps the system text menu, decided by walking up from the target (input, textarea, contenteditable) — Cut, Copy, Paste, spelling and writing tools are the OS's, and nothing here reimplements them.",
-        "The menu's rows are the same as the message row's ⋮ menu, so a keyboard or touch-laptop user who cannot hover the toolbar has the full set.",
-        "In the catalogue the panel pops in at the pointer, and pressing a quick reaction marks it yours (pressing yours takes it away) through `picked`; the app also closes the menu.",
-      ],
-      keyboard: [
-        {
-          keys: "Shift+F10 / Menu key",
-          action: "Opens on the message cursor (Windows, Linux)",
-        },
-        {
-          keys: "Ctrl+click",
-          action: "Same as right-click on macOS",
-        },
-        {
-          keys: "↑ / ↓ · ← / →",
-          action: "As on the web: ↑ from the first row reaches the quick reactions, ← → move across them",
-        },
-        {
-          keys: "Esc",
-          action: "Closes this menu only and leaves the message cursor where it was",
-        },
-      ],
+      base: "The same parts as web at desktop density (32px rows)",
+      import: "import { ContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuItem } from \"@antfabric/ui-react\"",
+      notes: ["Key hints are drawn on the desktop; the web leaves out the ones the browser owns."],
     },
     mobile: {
       status: "ready",
-      base: "<Enter motion=\"slide-up\"> (role dialog, accessibilityViewIsModal) over GlassSurface (Liquid Glass on iOS 26+): Pressable reactions, the emoji panel, and Menu (bare) bled to the gutter; `picked` and `picking` through useControllable",
-      import: "import { ContextMenu } from \"@antfabric/ui-react-native\"",
+      base: "The vendored rn-primitives ContextMenu (rn-primitives#context-menu): the root is a view round the trigger; a long-press on the trigger opens a bottom sheet drawn into the overlay host (ThemeProvider portalHost) over a scrim; Android's back and a press on the scrim close it. With no host it is drawn in place under its trigger (the catalogue, the check)",
+      import: "import { ContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuItem } from \"@antfabric/ui-react-native\"",
       notes: [
-        "A sheet titled \"Message\": the quick reactions first (the commonest act), then Copy text, Reply in thread, Forward, Edit message, Pin to channel, and Delete message last in red.",
-        "Copy text is first among the rows because it is the one row that cannot fail for a reason the message decides; it is dropped for a message with no text.",
-        "The + opens the full emoji panel (260pt) under the quick set; the quick set doubles as its \"Frequently used\".",
-        "Forward is never gated on ability: the only permissions are \"can I read this\" (seeing it answers that) and \"can I post there\", which the picker and the server decide.",
-        "iOS 26+: Liquid Glass — the surface is drawn through expo-glass-effect's GlassView (gated on its availability check; the material itself follows the device's Clear / Tinted, Reduce Transparency and Increase Contrast settings). iOS 18 and earlier keep today's blur/opaque look. The actions sheet floats inset with fully rounded corners. The desktop right-click menu is our own surface and does not change on macOS 26.",
-        "In the catalogue the sheet slides up; a quick reaction marks itself yours (or takes yours away) through `picked`, and + toggles `picking`, fading the emoji panel in where the rows were.",
+        "A sheet, not a dropdown: a grabber, an optional title, the reactions and the rows out to the sheet's edges, 44pt rows. 1.2's built-in emoji panel (eight emoji and a search field) is gone: the + calls onPress and the app opens its own picker, as on the web.",
+        "A hosted sheet opens from a long-press on its trigger, not from open alone. The scrim is a button named Close, so a screen reader can put the sheet away; the trigger's \"long press\" accessibility action opens it.",
+        "Rows are pressed (onPress), and a press closes the sheet. There are no key hints on the phone.",
       ],
       gestures: [
-        {
-          gesture: "Long-press a message (400 ms)",
-          action: "Opens the sheet with a medium haptic; the message stays highlighted under the scrim",
-        },
-        {
-          gesture: "Tap a quick reaction",
-          action: "Adds it, or removes yours if it is already yours, and closes",
-        },
-        {
-          gesture: "Tap +",
-          action: "Opens the full emoji panel in the sheet; tap again to close it",
-        },
-        {
-          gesture: "Tap a row",
-          action: "Runs it and closes",
-        },
-        {
-          gesture: "Drag down, tap the backdrop, Android back",
-          action: "Closes without doing anything",
-        },
+        { gesture: "Long-press the target", action: "Opens the sheet" },
+        { gesture: "Tap a row or a reaction", action: "Runs it and closes the sheet" },
+        { gesture: "Tap the scrim or the grabber", action: "Closes without running anything" },
+        { gesture: "Android back", action: "Closes the sheet" },
       ],
     },
   },
   a11y: {
     role: "menu",
-    label: "Message actions",
+    label: "{aria-label || \"Actions\"}",
     notes: [
-      "Quick reactions are toggle buttons with aria-pressed, named \"React with 👍\" / \"Remove your 👍\".",
-      "Long-press is not discoverable with VoiceOver or TalkBack, so the message row exposes the same actions as accessibility actions (rotor / actions menu); \"Message actions\" opens this sheet.",
-      "Phone: the sheet is a modal view; Android's back button closes it, screen-reader focus starts at the title (else the handle), the handle's touch area is the 44pt target, the emoji panel's search field is lifted above the keyboard on iOS, and each emoji in the panel is a pressable button that reacts. The panel's emoji lists are the kit's own fixed sets; the search field narrows them to the emoji whose English Unicode name holds what is typed, and drops a heading with none left.",
-      "On web and desktop the menu rows are a Menu: focus moves to the first enabled row when the menu mounts, ↑ ↓ Home End and type-ahead move between rows, Esc closes, and focus returns to what had it (the message it was opened on) when the menu unmounts.",
+      "The panel is role=menu named by aria-label (default \"Actions\"). Rows are menuitem; a toggle is menuitemcheckbox and a choice menuitemradio, each with aria-checked. The quick reactions are menuitemcheckbox rows in a group named \"Quick reactions\", each named \"React with 👍\" (\"Remove your 👍\" when it is the person's own).",
+      "A right-click is not the only way in: Shift+F10 and the context-menu key open it from the keyboard, and the phone's trigger has a \"long press\" accessibility action.",
+      "Web: ↑ ↓ Home End and type-ahead move between rows, → and ← open and close a sub-menu, Esc closes (and stops there), and focus returns to the trigger.",
+      "Phone: the sheet is modal to the screen reader; a press on the scrim, the screen reader's escape gesture and Android's back close it.",
     ],
   },
   examples: [
     {
-      name: "On your own message",
+      name: "Message actions",
+      description: "A right-click on a message: the quick reactions over the rows, a destructive row last. 👍 is the person's own.",
+      props: { children: messageActionsMenu() },
     },
     {
-      name: "At the pointer",
+      name: "Rows only",
+      description: "No reactions: a file's menu.",
       props: {
-        showTarget: true,
-      },
-      platforms: ["web", "desktop"],
-    },
-    {
-      name: "Someone else's message",
-      description: "No Edit, no Delete; Forward and Pin stay.",
-      props: {
-        author: "Amara Okafor",
-        identity: "green",
-        body: "Can someone from #design-crit look at the onboarding copy before Friday?",
-        showTarget: true,
-        quickReactions: ["👍", "❤️", "😂", "🎉", "👀", "✅"],
-        picked: ["👀"],
-        items: [
-          {
-            label: "Reply in thread",
-            icon: "message-square-reply",
-          },
-          {
-            label: "Copy text",
-            icon: "copy",
-          },
-          {
-            label: "Forward",
-            icon: "arrow-up-right",
-          },
-          {
-            label: "Pin to channel",
-            icon: "pin",
-          },
-          {
-            label: "Mark as unread",
-            icon: "mail-check",
-          },
-        ],
+        children: contextMenuScene({
+          label: "File actions",
+          rows: [
+            { label: "Open", icon: "folder-open" },
+            { label: "Rename", icon: "pencil" },
+            { label: "Copy link", icon: "link" },
+            { type: "separator" },
+            { label: "Delete", icon: "trash-2", tone: "danger" },
+          ],
+        }),
       },
     },
     {
-      name: "Pinned message",
+      name: "Toggles, a choice and a sub-menu",
+      description: "A canvas's menu: checked rows are toggles, one group is a one-of-many choice, and a row opens more with its key hint at the end.",
       props: {
-        items: [
-          {
-            label: "Reply in thread",
-            icon: "message-square-reply",
-          },
-          {
-            label: "Copy text",
-            icon: "copy",
-          },
-          {
-            label: "Forward",
-            icon: "arrow-up-right",
-          },
-          {
-            label: "Edit message",
-            icon: "pencil",
-          },
-          {
-            label: "Unpin from channel",
-            icon: "pin-off",
-          },
-          {
-            type: "separator",
-          },
-          {
-            label: "Delete message",
-            icon: "trash-2",
-            tone: "danger",
-          },
-        ],
+        children: contextMenuScene({
+          label: "Canvas actions",
+          rows: [
+            { type: "label", label: "Show" },
+            { label: "Grid", checked: true, shortcut: "Mod+'" },
+            { label: "Rulers", checked: false },
+            { type: "separator" },
+            { type: "radio", label: "Zoom", radio: { value: "fit", options: [["fit", "Fit to window"], ["full", "100%"]] } },
+            { type: "separator" },
+            { label: "Export as", icon: "download", submenu: [{ label: "PNG" }, { label: "PDF" }] },
+          ],
+        }),
       },
     },
     {
-      name: "Full emoji panel",
+      name: "Opened over a message with its sheet title",
+      description: "The phone's sheet carries a title; the web's panel does not.",
       props: {
-        picking: true,
+        children: contextMenuScene({
+          label: "Message actions",
+          title: "Message",
+          reactions: { emojis: QUICK_REACTIONS, picked: ["👍"] },
+          rows: [
+            { label: "Reply in thread", icon: "message-square-reply" },
+            { label: "Copy text", icon: "copy" },
+          ],
+        }),
       },
-      platforms: ["mobile"],
+      platforms: phone,
     },
   ],
-  states: ["hover", "focus"],
+  states: ["hover", "pressed", "focus"],
   edgeCases: [
     {
-      title: "Headings, counts and toggles among the rows",
+      title: "The pointer is near the window's edge",
+      platforms: ["web", "desktop"],
+      handling: "Radix measures the space beside the pointer against the panel and flips it to the other side, keeping it inside the window; a long menu scrolls inside the room there is.",
+    },
+    {
+      title: "A row that has nothing behind it",
       platforms: ["web", "desktop", "mobile"],
-      handling: "The rows under the reactions take what a menu row takes: a heading (type \"label\"), a trailing count or word, and a check for a setting (checked true or false), which the caller flips on onSelect.",
+      handling: "Disabled, not hidden, and it says why in its description: a delete past the 12-hour window is a disabled Delete reading \"Messages can only be deleted within 12 hours of sending.\" Rows are gated by what the server allows (abilitiesFor).",
       example: {
-        name: "Headings and toggles",
+        name: "Explains itself",
         props: {
-          items: [
-            { type: "label", label: "This message" },
-            { label: "Pinned messages", icon: "pin", count: 3 },
-            { label: "Notify me about replies", icon: "bell", checked: true },
-            { label: "Preview links", checked: false },
-          ],
+          children: contextMenuScene({
+            label: "Message actions",
+            rows: [
+              { label: "Reply in thread", icon: "message-square-reply" },
+              { type: "separator" },
+              { label: "Delete message", icon: "trash-2", tone: "danger", disabled: true, sublabel: "Messages can only be deleted within 12 hours of sending." },
+            ],
+          }),
         },
       },
     },
     {
-      title: "Right-click in a text field or on selected text",
+      title: "The + (more reactions)",
+      platforms: ["web", "desktop", "mobile"],
+      handling: "ContextMenuReactionMore calls onSelect (onPress on the phone) and closes the menu; the app opens its own emoji picker and reacts through it. The kit draws no picker.",
+    },
+    {
+      title: "A touch screen on a laptop",
       platforms: ["web", "desktop"],
-      handling: "The system's text menu opens, never ours: Cut, Copy, Paste, spelling suggestions and writing tools belong to the OS. The test walks up from the target, so a mention chip or bold run inside the composer counts as text. A disabled or read-only field is not text entry and gets nothing.",
+      handling: "A long-press opens the menu as a right-click does. With pointer: coarse rows grow to 40px and the panel to the phone's 6px padding, so a finger can hit them.",
     },
     {
-      title: "Right-click where there are no actions",
-      platforms: ["desktop"],
-      handling: "Nothing opens. The WKWebView's own menu (Reload, Back, Inspect Element, Open Link in New Window) is suppressed in the capture phase everywhere outside text entry — Reload would throw away the workspace's whole in-memory state, and the menu tells people they are looking at a web page.",
-    },
-    {
-      title: "Past the 12-hour delete window",
+      title: "Right-to-left languages",
       platforms: ["web", "desktop", "mobile"],
-      handling: "Delete stays, disabled, with the reason as its second line. The phone used to draw a faint note in its place; one rule everywhere is simpler: an option that vanishes teaches nothing.",
-      example: {
-        name: "Delete blocked",
-        props: {
-          items: [
-            {
-              label: "Reply in thread",
-              icon: "message-square-reply",
-            },
-            {
-              label: "Copy text",
-              icon: "copy",
-            },
-            {
-              label: "Forward",
-              icon: "arrow-up-right",
-            },
-            {
-              label: "Edit message",
-              icon: "pencil",
-            },
-            {
-              type: "separator",
-            },
-            {
-              label: "Delete message",
-              icon: "trash-2",
-              tone: "danger",
-              disabled: true,
-              sublabel: "Messages can only be deleted within 12 hours of sending.",
-            },
-          ],
-        },
-      },
-    },
-    {
-      title: "A reply inside a thread",
-      platforms: ["web", "desktop", "mobile"],
-      handling: "No \"Reply in thread\": a thread is one level deep and the server answers 400 thread_depth to a reply's reply. Two tests decide it — the surface passes no reply handler, and the message's own ability says it cannot carry a thread — so the row cannot leak onto a reply drawn somewhere else.",
-      example: {
-        name: "In a thread",
-        props: {
-          items: [
-            {
-              label: "Copy text",
-              icon: "copy",
-            },
-            {
-              label: "Forward",
-              icon: "arrow-up-right",
-            },
-            {
-              label: "Edit message",
-              icon: "pencil",
-            },
-            {
-              type: "separator",
-            },
-            {
-              label: "Delete message",
-              icon: "trash-2",
-              tone: "danger",
-            },
-          ],
-        },
-      },
-    },
-    {
-      title: "A message with no text",
-      platforms: ["web", "desktop", "mobile"],
-      handling: "A message that is only an attachment or a meeting card has no Copy text row; the attachment's own menu offers Download and Copy link instead.",
-    },
-    {
-      title: "The message changes on another device while the menu is open",
-      platforms: ["web", "desktop", "mobile"],
-      handling: "Deleted elsewhere: the menu closes and the row shows \"This message was deleted.\" Edited elsewhere: the menu stays, and Edit opens the latest text, never the version under the pointer when it opened.",
-    },
-    {
-      title: "Offline",
-      platforms: ["web", "desktop", "mobile"],
-      handling: "Copy text and Forward (which only opens the picker) stay. Reactions, Edit, Pin and Delete are disabled with \"You're offline\" as the sublabel; the phone refuses writes while offline and the desktop does not queue destructive ones.",
-    },
-    {
-      title: "Opened near the window edge",
-      platforms: ["web", "desktop"],
-      handling: "Anchored at the pointer, then flipped on whichever axis would overflow (left of the pointer at the right edge, above it at the bottom) and shifted to stay 8px inside the window.",
-    },
-    {
-      title: "Long-press while scrolling, or on a link",
-      platforms: ["mobile"],
-      handling: "The press only counts if the finger stays within 10pt for 400 ms, so a scroll never opens the sheet. A long-press on a link inside a message opens this sheet with Copy link and Open link added at the top, not the OS link preview.",
-    },
-    {
-      title: "Touch screen on a laptop",
-      platforms: ["web", "desktop"],
-      handling: "A 500 ms touch-and-hold opens the same menu at the finger, rows at 40px; the reaction strip never relies on hover to show itself.",
-    },
-    {
-      title: "Liquid Glass and earlier iOS",
-      platforms: ["mobile"],
-      handling: "The glass follows the iPhone's own settings with no work from us, because the kit draws it with the system material (GlassView): Clear or Tinted (Settings → Display & Brightness → Liquid Glass) changes how much shows through, Reduce Transparency makes it frosted and nearly opaque while keeping its shape, and Increase Contrast adds a contrasting edge. The app subscribes to AccessibilityInfo 'reduceTransparencyChanged' only to adjust what it draws around the glass. iOS before 26 keeps the blur look. This happens live in the app as the person changes the setting.",
+      handling: "The panel opens on the pointer's reading side; icons lead and counts, key hints and checks trail on the mirrored side. ← and → across the reactions mirror, and a sub-menu's chevron mirrors.",
     },
   ],
-  related: ["dropdown-menu", "drawer", "reaction-pill"],
-  flows: [
-    {
-      id: "react-from-the-menu",
-      title: "Right-click or long-press a message, then react",
-      description: "The quick reactions are the commonest thing done to a message, so they lead the menu. Pressing one adds it before the server answers and closes the menu.",
-      platforms: ["web", "desktop", "mobile"],
-      steps: [
-        {
-          kind: "data",
-          title: "What the menu offers comes from what the server allows",
-          detail: "abilitiesFor works out edit, pin and delete from authorship, the 12-hour window and the channel role. A message with nothing to offer opens no menu at all, rather than an empty one.",
-          code: "if (!hasMenuActions(abilitiesFor({ createdAt, isMine, hasText, isReply, isModerator, now: Date.now() }))) return",
-          platforms: ["desktop"],
-        },
-        {
-          kind: "data",
-          title: "The sheet reads the message that was pressed",
-          detail: "Which quick reactions are already yours comes from the message's own reactions; the rows are gated by the same abilitiesFor as the desktop.",
-          code: "const mine = new Set((message?.reactions ?? []).filter((r) => r.reacted).map((r) => r.emoji))",
-          platforms: ["mobile"],
-        },
-        {
-          kind: "data",
-          title: "The message comes from the channel's query",
-          detail: "The row already holds the message from the channel's infinite query, so the menu needs no request; the same abilitiesFor gates its rows.",
-          code: "const ability = abilitiesFor({ createdAt: m.createdAt, isMine: m.authorId === me.id, isModerator, hasText, now: Date.now() })",
-          platforms: ["web"],
-        },
-        {
-          kind: "trigger",
-          title: "A right-click on the message",
-          detail: "Anywhere on the row except inside a text field, where the system's own Cut, Copy and Paste menu stands. It also puts the message cursor on that row.",
-          code: "onContextMenu={(e) => { if (isTextEntry(e.target)) return; e.preventDefault(); a.setMsgCursor(m.id); a.openMsgMenu(m.id) }}",
-          platforms: ["web", "desktop"],
-        },
-        {
-          kind: "trigger",
-          title: "A long-press on the message",
-          detail: "300 ms in today's row. The keyboard goes down first, because on Android a Modal and the keyboard fight over the bottom edge.",
-          code: "onLongPress={(m) => { Keyboard.dismiss(); composerRef.current?.blur(); setActing(m) }}",
-          platforms: ["mobile"],
-        },
-        {
-          kind: "motion",
-          title: "The menu pops in at the pointer",
-          detail: "Reactions on top, rows under them. Today the desktop opens the row's ⋮ menu instead, hung from the ⋮ through MenuSurface with a short rise and focus on the first row; this spec opens at the pointer.",
-          enter: "pop",
-          platforms: ["web", "desktop"],
-        },
-        {
-          kind: "motion",
-          title: "The sheet slides up",
-          detail: "Titled Message, the six quick reactions first, then the rows. The channel stays where it was under the backdrop.",
-          enter: "slide-up",
-          platforms: ["mobile"],
-        },
-        {
-          kind: "trigger",
-          title: "🎉 is pressed",
-          detail: "A reaction that is already yours is drawn filled; pressing it takes yours away instead.",
-        },
-        {
-          kind: "event",
-          title: "onReact fires with the emoji",
-          detail: "The menu closes in the same press; the reaction is the caller's to apply.",
-          code: "onReact?.('🎉')",
-        },
-        {
-          kind: "effect",
-          title: "The chip appears before the server answers",
-          detail: "Optimistic: applyReaction adds 🎉 in place, so nothing on the row reorders, and a refusal rolls it back. Today the desktop reaches this from the row's Add a reaction picker; the menu's strip calls the same action. On the web it is the same, as a mutation's onMutate.",
-          code: "a.toggleReaction(message.id, emoji)",
-          platforms: ["web", "desktop"],
-        },
-        {
-          kind: "effect",
-          title: "The mutation patches the cached pages first",
-          detail: "onMutate flips your reaction on the cached message and on the device cache; an error re-reads the channel.",
-          code: "reactTo.mutate(reactionIntent(acting, emoji), { onError: surface })",
-          platforms: ["mobile"],
-        },
-        {
-          kind: "result",
-          title: "The menu is gone and 🎉 is on the message",
-          detail: "Escape, a click outside, a drag down or Android back close it without reacting. On the desktop Escape also puts focus back on the message's ⋮.",
-        },
-      ],
-      replay: [
-        {
-          step: 3,
-          hold: 1300,
-          platforms: ["web", "desktop"],
-          scene: {
-            el: "view",
-            style: {
-              position: "relative",
-              width: 560,
-              minHeight: 380,
-              paddingTop: "$space.lg",
-            },
-            children: [
-              {
-                el: "component",
-                use: "message",
-                props: {
-                  author: "Kenji Watanabe",
-                  identity: "indigo",
-                  time: "2:14 PM",
-                  body: "Release train is cut: 4.12.0 is on staging. Smoke tests start at 3.",
-                  reactions: [],
-                },
-              },
-            ],
-          },
-        },
-        {
-          step: 5,
-          hold: 1600,
-          platforms: ["web", "desktop"],
-          scene: {
-            el: "view",
-            style: {
-              position: "relative",
-              width: 560,
-              minHeight: 380,
-              paddingTop: "$space.lg",
-            },
-            children: [
-              {
-                el: "component",
-                use: "message",
-                props: {
-                  author: "Kenji Watanabe",
-                  identity: "indigo",
-                  time: "2:14 PM",
-                  body: "Release train is cut: 4.12.0 is on staging. Smoke tests start at 3.",
-                  reactions: [],
-                  highlighted: true,
-                },
-              },
-              {
-                el: "component",
-                use: "context-menu",
-                style: {
-                  position: "absolute",
-                  top: 44,
-                  left: 220,
-                },
-                props: {
-                  reactions: [
-                    {
-                      emoji: "👍",
-                      mine: true,
-                    },
-                    {
-                      emoji: "❤️",
-                    },
-                    {
-                      emoji: "😂",
-                    },
-                    {
-                      emoji: "🎉",
-                    },
-                    {
-                      emoji: "👀",
-                    },
-                    {
-                      emoji: "✅",
-                    },
-                  ],
-                  items: [
-                    {
-                      label: "Reply in thread",
-                      icon: "message-square-reply",
-                    },
-                    {
-                      label: "Copy text",
-                      icon: "copy",
-                    },
-                    {
-                      label: "Forward",
-                      icon: "arrow-up-right",
-                    },
-                    {
-                      label: "Pin to channel",
-                      icon: "pin",
-                    },
-                  ],
-                },
-              },
-            ],
-          },
-        },
-        {
-          step: 7,
-          press: "React with 🎉",
-          hold: 1000,
-          platforms: ["web", "desktop"],
-          scene: {
-            el: "view",
-            style: {
-              position: "relative",
-              width: 560,
-              minHeight: 380,
-              paddingTop: "$space.lg",
-            },
-            children: [
-              {
-                el: "component",
-                use: "message",
-                props: {
-                  author: "Kenji Watanabe",
-                  identity: "indigo",
-                  time: "2:14 PM",
-                  body: "Release train is cut: 4.12.0 is on staging. Smoke tests start at 3.",
-                  reactions: [],
-                  highlighted: true,
-                },
-              },
-              {
-                el: "component",
-                use: "context-menu",
-                style: {
-                  position: "absolute",
-                  top: 44,
-                  left: 220,
-                },
-                props: {
-                  reactions: [
-                    {
-                      emoji: "👍",
-                      mine: true,
-                    },
-                    {
-                      emoji: "❤️",
-                    },
-                    {
-                      emoji: "😂",
-                    },
-                    {
-                      emoji: "🎉",
-                    },
-                    {
-                      emoji: "👀",
-                    },
-                    {
-                      emoji: "✅",
-                    },
-                  ],
-                  items: [
-                    {
-                      label: "Reply in thread",
-                      icon: "message-square-reply",
-                    },
-                    {
-                      label: "Copy text",
-                      icon: "copy",
-                    },
-                    {
-                      label: "Forward",
-                      icon: "arrow-up-right",
-                    },
-                    {
-                      label: "Pin to channel",
-                      icon: "pin",
-                    },
-                  ],
-                },
-              },
-            ],
-          },
-        },
-        {
-          step: 9,
-          hold: 1700,
-          platforms: ["web", "desktop"],
-          scene: {
-            el: "view",
-            style: {
-              position: "relative",
-              width: 560,
-              minHeight: 380,
-              paddingTop: "$space.lg",
-            },
-            children: [
-              {
-                el: "component",
-                use: "message",
-                props: {
-                  author: "Kenji Watanabe",
-                  identity: "indigo",
-                  time: "2:14 PM",
-                  body: "Release train is cut: 4.12.0 is on staging. Smoke tests start at 3.",
-                  reactions: [
-                    {
-                      emoji: "🎉",
-                      count: 1,
-                      mine: true,
-                      reactors: "You reacted",
-                    },
-                  ],
-                  highlighted: true,
-                },
-              },
-            ],
-          },
-        },
-        {
-          step: 4,
-          hold: 1300,
-          platforms: ["mobile"],
-          scene: {
-            el: "view",
-            style: {
-              position: "relative",
-              width: 375,
-              minHeight: 660,
-              paddingTop: "$space.xl",
-            },
-            children: [
-              {
-                el: "component",
-                use: "message",
-                props: {
-                  author: "Kenji Watanabe",
-                  identity: "indigo",
-                  time: "2:14 PM",
-                  body: "Release train is cut: 4.12.0 is on staging. Smoke tests start at 3.",
-                  reactions: [],
-                },
-              },
-            ],
-          },
-        },
-        {
-          step: 6,
-          hold: 1600,
-          platforms: ["mobile"],
-          scene: {
-            el: "view",
-            style: {
-              position: "relative",
-              width: 375,
-              minHeight: 660,
-              paddingTop: "$space.xl",
-            },
-            children: [
-              {
-                el: "component",
-                use: "message",
-                props: {
-                  author: "Kenji Watanabe",
-                  identity: "indigo",
-                  time: "2:14 PM",
-                  body: "Release train is cut: 4.12.0 is on staging. Smoke tests start at 3.",
-                  reactions: [],
-                },
-              },
-              {
-                el: "component",
-                use: "context-menu",
-                style: {
-                  position: "absolute",
-                  inset: 0,
-                  alignSelf: "stretch",
-                },
-                props: {
-                  reactions: [
-                    {
-                      emoji: "👍",
-                      mine: true,
-                    },
-                    {
-                      emoji: "❤️",
-                    },
-                    {
-                      emoji: "😂",
-                    },
-                    {
-                      emoji: "🎉",
-                    },
-                    {
-                      emoji: "👀",
-                    },
-                    {
-                      emoji: "✅",
-                    },
-                  ],
-                  items: [
-                    {
-                      label: "Reply in thread",
-                      icon: "message-square-reply",
-                    },
-                    {
-                      label: "Copy text",
-                      icon: "copy",
-                    },
-                    {
-                      label: "Forward",
-                      icon: "arrow-up-right",
-                    },
-                    {
-                      label: "Pin to channel",
-                      icon: "pin",
-                    },
-                  ],
-                },
-              },
-            ],
-          },
-        },
-        {
-          step: 7,
-          press: "React with 🎉",
-          hold: 1000,
-          platforms: ["mobile"],
-          scene: {
-            el: "view",
-            style: {
-              position: "relative",
-              width: 375,
-              minHeight: 660,
-              paddingTop: "$space.xl",
-            },
-            children: [
-              {
-                el: "component",
-                use: "message",
-                props: {
-                  author: "Kenji Watanabe",
-                  identity: "indigo",
-                  time: "2:14 PM",
-                  body: "Release train is cut: 4.12.0 is on staging. Smoke tests start at 3.",
-                  reactions: [],
-                },
-              },
-              {
-                el: "component",
-                use: "context-menu",
-                style: {
-                  position: "absolute",
-                  inset: 0,
-                  alignSelf: "stretch",
-                },
-                props: {
-                  reactions: [
-                    {
-                      emoji: "👍",
-                      mine: true,
-                    },
-                    {
-                      emoji: "❤️",
-                    },
-                    {
-                      emoji: "😂",
-                    },
-                    {
-                      emoji: "🎉",
-                    },
-                    {
-                      emoji: "👀",
-                    },
-                    {
-                      emoji: "✅",
-                    },
-                  ],
-                  items: [
-                    {
-                      label: "Reply in thread",
-                      icon: "message-square-reply",
-                    },
-                    {
-                      label: "Copy text",
-                      icon: "copy",
-                    },
-                    {
-                      label: "Forward",
-                      icon: "arrow-up-right",
-                    },
-                    {
-                      label: "Pin to channel",
-                      icon: "pin",
-                    },
-                  ],
-                },
-              },
-            ],
-          },
-        },
-        {
-          step: 10,
-          hold: 1700,
-          platforms: ["mobile"],
-          scene: {
-            el: "view",
-            style: {
-              position: "relative",
-              width: 375,
-              minHeight: 660,
-              paddingTop: "$space.xl",
-            },
-            children: [
-              {
-                el: "component",
-                use: "message",
-                props: {
-                  author: "Kenji Watanabe",
-                  identity: "indigo",
-                  time: "2:14 PM",
-                  body: "Release train is cut: 4.12.0 is on staging. Smoke tests start at 3.",
-                  reactions: [
-                    {
-                      emoji: "🎉",
-                      count: 1,
-                      mine: true,
-                      reactors: "You reacted",
-                    },
-                  ],
-                },
-              },
-            ],
-          },
-        },
-      ],
-    },
-    {
-      id: "delete-hands-off",
-      title: "Delete from the menu hands off to a confirm",
-      description: "A destructive row never acts on its own. Choosing it closes the menu and opens the confirm in its place, so only one overlay is ever up.",
-      platforms: ["web", "desktop", "mobile"],
-      steps: [
-        {
-          kind: "data",
-          title: "Delete is offered only when the server would allow it",
-          detail: "Your own message inside the 12-hour window, or any message for a channel moderator. Past the window, your message keeps Delete disabled with the reason as its second line.",
-          code: "{ability.canDelete && item('Delete', () => a.askDeleteMessage(message.id), <Icon name=\"close\" />, { danger: true })}",
-          platforms: ["web", "desktop"],
-        },
-        {
-          kind: "data",
-          title: "The sheet's last row is Delete message",
-          detail: "Red, and last. Past the window today's phone draws the reason as a faint note where the row was; this spec draws the disabled row everywhere.",
-          code: "ability.canDelete ? row('delete', 'trash-outline', 'Delete message', onDelete, 'danger') : ability.deleteBlockedReason",
-          platforms: ["mobile"],
-        },
-        {
-          kind: "trigger",
-          title: "Delete message is pressed",
-          detail: "Opened from a right-click or a long-press on your own message.",
-        },
-        {
-          kind: "event",
-          title: "onSelect fires with the row",
-          detail: "The whole row comes back, so the caller can switch on it rather than on its label.",
-          code: "onSelect?.(item)  // { label: \"Delete message\", icon: \"trash-2\", tone: \"danger\" }",
-        },
-        {
-          kind: "state",
-          title: "The store swaps the menu for the confirm",
-          detail: "One update clears msgMenuFor and sets deletingMsg, so the menu leaves in the same frame the confirm arrives.",
-          code: "askDeleteMessage: (messageId) => set(() => ({ deletingMsg: messageId, msgMenuFor: null }))",
-          platforms: ["web", "desktop"],
-        },
-        {
-          kind: "state",
-          title: "The row runs its action, then closes the sheet",
-          detail: "Delete's action raises the confirm sheet on the channel screen. This spec presents it from the actions sheet's onDismiss, because iOS drops a modal presented while another is still leaving; today both changes land in the same press.",
-          code: "onPress={() => { act(); onClose() }}  ·  onDelete={() => setConfirmDelete(acting)}",
-          platforms: ["mobile"],
-        },
-        {
-          kind: "motion",
-          title: "The menu goes and the confirm pops",
-          detail: "Over a fading scrim, centred, with focus inside it.",
-          enter: "pop",
-          platforms: ["web", "desktop"],
-        },
-        {
-          kind: "motion",
-          title: "One sheet goes down, the confirm comes up",
-          detail: "Both are bottom sheets, so the hand-off reads as one surface being replaced.",
-          enter: "slide-up",
-          platforms: ["mobile"],
-        },
-        {
-          kind: "result",
-          title: "The confirm owns the rest",
-          detail: "Cancel leaves the message as it was; Delete removes it for everyone. Dialog's flows follow it from here.",
-        },
-      ],
-      replay: [
-        {
-          step: 2,
-          press: "Delete message",
-          hold: 1300,
-          platforms: ["web", "desktop"],
-          scene: {
-            el: "view",
-            style: {
-              position: "relative",
-              width: 560,
-              minHeight: 380,
-              paddingTop: "$space.lg",
-            },
-            children: [
-              {
-                el: "component",
-                use: "message",
-                props: {
-                  author: "Priya Raman",
-                  identity: "red",
-                  time: "2:16 PM",
-                  body: "Ignore the build link above, it points at last night's branch.",
-                  reactions: [],
-                  highlighted: true,
-                },
-              },
-              {
-                el: "component",
-                use: "context-menu",
-                style: {
-                  position: "absolute",
-                  top: 44,
-                  left: 220,
-                },
-                props: {
-                  reactions: [
-                    {
-                      emoji: "👍",
-                      mine: true,
-                    },
-                    {
-                      emoji: "❤️",
-                    },
-                    {
-                      emoji: "😂",
-                    },
-                    {
-                      emoji: "🎉",
-                    },
-                    {
-                      emoji: "👀",
-                    },
-                    {
-                      emoji: "✅",
-                    },
-                  ],
-                  items: [
-                    {
-                      label: "Reply in thread",
-                      icon: "message-square-reply",
-                    },
-                    {
-                      label: "Copy text",
-                      icon: "copy",
-                    },
-                    {
-                      label: "Forward",
-                      icon: "arrow-up-right",
-                    },
-                    {
-                      label: "Edit message",
-                      icon: "pencil",
-                    },
-                    {
-                      label: "Pin to channel",
-                      icon: "pin",
-                    },
-                    {
-                      type: "separator",
-                    },
-                    {
-                      label: "Delete message",
-                      icon: "trash-2",
-                      tone: "danger",
-                    },
-                  ],
-                },
-              },
-            ],
-          },
-        },
-        {
-          step: 6,
-          hold: 1700,
-          platforms: ["web", "desktop"],
-          scene: {
-            el: "view",
-            style: {
-              position: "relative",
-              width: 560,
-              minHeight: 380,
-              paddingTop: "$space.lg",
-            },
-            children: [
-              {
-                el: "component",
-                use: "message",
-                props: {
-                  author: "Priya Raman",
-                  identity: "red",
-                  time: "2:16 PM",
-                  body: "Ignore the build link above, it points at last night's branch.",
-                  reactions: [],
-                  highlighted: true,
-                },
-              },
-              {
-                el: "component",
-                use: "alert-dialog",
-                style: {
-                  position: "absolute",
-                  inset: 0,
-                  alignSelf: "stretch",
-                },
-                props: { children: alertDialogScene({ title: "Delete this message?", body: "This cannot be undone.", confirmLabel: "Delete" }) },
-              },
-            ],
-          },
-        },
-        {
-          step: 2,
-          press: "Delete message",
-          hold: 1300,
-          platforms: ["mobile"],
-          scene: {
-            el: "view",
-            style: {
-              position: "relative",
-              width: 375,
-              minHeight: 660,
-              paddingTop: "$space.xl",
-            },
-            children: [
-              {
-                el: "component",
-                use: "message",
-                props: {
-                  author: "Priya Raman",
-                  identity: "red",
-                  time: "2:16 PM",
-                  body: "Ignore the build link above, it points at last night's branch.",
-                  reactions: [],
-                },
-              },
-              {
-                el: "component",
-                use: "context-menu",
-                style: {
-                  position: "absolute",
-                  inset: 0,
-                  alignSelf: "stretch",
-                },
-                props: {
-                  reactions: [
-                    {
-                      emoji: "👍",
-                      mine: true,
-                    },
-                    {
-                      emoji: "❤️",
-                    },
-                    {
-                      emoji: "😂",
-                    },
-                    {
-                      emoji: "🎉",
-                    },
-                    {
-                      emoji: "👀",
-                    },
-                    {
-                      emoji: "✅",
-                    },
-                  ],
-                  items: [
-                    {
-                      label: "Reply in thread",
-                      icon: "message-square-reply",
-                    },
-                    {
-                      label: "Copy text",
-                      icon: "copy",
-                    },
-                    {
-                      label: "Forward",
-                      icon: "arrow-up-right",
-                    },
-                    {
-                      label: "Edit message",
-                      icon: "pencil",
-                    },
-                    {
-                      label: "Pin to channel",
-                      icon: "pin",
-                    },
-                    {
-                      type: "separator",
-                    },
-                    {
-                      label: "Delete message",
-                      icon: "trash-2",
-                      tone: "danger",
-                    },
-                  ],
-                },
-              },
-            ],
-          },
-        },
-        {
-          step: 7,
-          hold: 1700,
-          platforms: ["mobile"],
-          scene: {
-            el: "view",
-            style: {
-              position: "relative",
-              width: 375,
-              minHeight: 660,
-              paddingTop: "$space.xl",
-            },
-            children: [
-              {
-                el: "component",
-                use: "message",
-                props: {
-                  author: "Priya Raman",
-                  identity: "red",
-                  time: "2:16 PM",
-                  body: "Ignore the build link above, it points at last night's branch.",
-                  reactions: [],
-                },
-              },
-              {
-                el: "component",
-                use: "alert-dialog",
-                style: {
-                  position: "absolute",
-                  inset: 0,
-                  alignSelf: "stretch",
-                },
-                props: { children: alertDialogScene({ title: "Delete this message?", body: "It will be removed for everyone in the channel. This cannot be undone.", confirmLabel: "Delete" }) },
-              },
-            ],
-          },
-        },
-      ],
-    },
-  ],
+  related: ["dropdown-menu", "message", "kbd", "dialog"],
+  flows: [],
 };
 
 export default docs;

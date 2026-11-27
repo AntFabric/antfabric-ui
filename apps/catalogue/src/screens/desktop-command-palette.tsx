@@ -1,8 +1,8 @@
 import { useState, type CSSProperties } from "react";
-import { CommandPalette, Icon, IconButton, t } from "@antfabric/ui-react";
+import { Avatar, CommandDialog, CommandEmpty, CommandFooter, CommandGroup, CommandInput, CommandItem, CommandList, CommandShortcut, Icon, IconButton, Kbd, t } from "@antfabric/ui-react";
 import { Composer, Message, MessageDivider, TypingIndicator } from "@antfabric/ui-react/chat";
 import { NavRail, SidebarSection, TitleBar } from "@antfabric/ui-react/shell";
-import { COMMAND_PALETTE_FILTERS, composerTools, messageBar, NAV_RAIL_SAMPLE, TITLE_BAR_SAMPLE } from "@antfabric/ui-docs/samples";
+import { composerTools, messageBar, NAV_RAIL_SAMPLE, TITLE_BAR_SAMPLE } from "@antfabric/ui-docs/samples";
 
 const view: CSSProperties = { display: "flex", flexDirection: "column", boxSizing: "border-box", minWidth: 0, position: "relative" };
 const row: CSSProperties = { ...view, flexDirection: "row", alignItems: "center" };
@@ -139,34 +139,27 @@ export default function DesktopCommandPalette() {
       </div>
 
       {/* The palette draws its own scrim; here it covers the whole window, title bar included. */}
-      {open && (
-        <CommandPalette
-          query="rel"
-          filters={COMMAND_PALETTE_FILTERS}
-          filter="All"
-          ask
-          agentName="Fabric"
-          groups={[
-            {
-              label: "People",
-              items: [{ key: "person:relja-petrovic", avatar: true, label: "Relja Petrović", identity: "ochre", presence: "offline", hint: "Message" }],
-            },
-            {
-              label: "Channels",
-              items: [
-                { key: "channel:release-train", icon: "hash", label: "release-train", hint: "Channel", selected: true },
-                { key: "channel:release-notes", icon: "hash", label: "release-notes", hint: "Channel" },
-              ],
-            },
-            {
-              label: "Projects",
-              items: [{ key: "project:release-tooling", icon: "folder-kanban", label: "Release tooling", hint: "Project" }],
-            },
-          ]}
-          onClose={() => setOpen(false)}
-          style={{ position: "absolute", inset: 0, alignSelf: "stretch", zIndex: t.zIndex.modal, paddingTop: 92 }}
-        />
-      )}
+      <CommandDialog open={open} onOpenChange={setOpen} shouldFilter={false} value="channel:release-train" overlayClassName="absolute inset-0 pt-23">
+        <CommandInput value="rel" placeholder="Search people, channels, projects, or DM someone…" />
+        <CommandList>
+          <CommandGroup heading="People">
+            <CommandItem value="person:relja-petrovic"><Avatar name="Relja Petrović" identity="ochre" presence="offline" className="size-7.5 text-size-micro" />Relja Petrović<CommandShortcut>Message</CommandShortcut></CommandItem>
+          </CommandGroup>
+          <CommandGroup heading="Channels">
+            <CommandItem value="channel:release-train"><Icon name="hash" />release-train<CommandShortcut>Channel</CommandShortcut></CommandItem>
+            <CommandItem value="channel:release-notes"><Icon name="hash" />release-notes<CommandShortcut>Channel</CommandShortcut></CommandItem>
+          </CommandGroup>
+          <CommandGroup heading="Projects">
+            <CommandItem value="project:release-tooling"><Icon name="folder-kanban" />Release tooling<CommandShortcut>Project</CommandShortcut></CommandItem>
+          </CommandGroup>
+          <CommandEmpty />
+        </CommandList>
+        <CommandFooter>
+          <Kbd>↑</Kbd><Kbd>↓</Kbd> to move
+          <Kbd>Enter</Kbd> to open
+          <Kbd>Esc</Kbd> to close
+        </CommandFooter>
+      </CommandDialog>
     </div>
   );
 }

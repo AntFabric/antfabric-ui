@@ -4,6 +4,12 @@
 
 In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-primitives (phone), standard component, prop and token names, Tailwind v4 styling. See `MIGRATION-2.0.md` when it lands.
 
+### Changed (P3 overlays 3)
+
+- **ContextMenu is parts, on Radix ContextMenu**: `ContextMenu`, `ContextMenuTrigger`, `ContextMenuPortal`, `ContextMenuContent`, `ContextMenuGroup`, `ContextMenuLabel`, `ContextMenuItem`, `ContextMenuItemDescription`, `ContextMenuShortcut`, `ContextMenuCheckboxItem`, `ContextMenuRadioGroup`, `ContextMenuRadioItem`, `ContextMenuSeparator`, `ContextMenuSub`, `ContextMenuSubTrigger`, `ContextMenuSubContent` (DropdownMenu's rows), and the quick reactions: `ContextMenuReactions`, `ContextMenuReaction` (`emoji`, `picked`, `onSelect`) and `ContextMenuReactionMore` (a real `onSelect`). `open` / `defaultOpen` hang the menu from its trigger instead of the pointer. The `items`, `quickReactions`, `picked`, `showTarget`, `author`, `time`, `body`, `onReact`, `onMoreReactions` and `onClose` props, the `ContextMenuItem` type and `MenuRows` are gone. A disabled row is now skipped by the arrow keys (Radix).
+- **CommandPalette is `Command`, on cmdk** (behind `primitives/command`; `cmdk` 1.1.1 is a dependency): `Command`, `CommandDialog` (backdrop press closes, `modal`, `overlayClassName` for the top offset, Esc clears the field first), `CommandInput` (the ESC key cap reads ESC on every platform), `CommandList`, `CommandEmpty`, `CommandGroup`, `CommandItem`, `CommandItemStatus`, `CommandShortcut`, `CommandSeparator`, `CommandLoading`, `CommandFooter`. The first result is highlighted. `CommandPalette`, `CommandPaletteItem` and `CommandPaletteGroup` are gone.
+- **Menubar** (new, web and desktop): `Menubar`, `MenubarMenu`, `MenubarTrigger`, `MenubarPortal`, `MenubarContent` and DropdownMenu's row parts, on Radix Menubar.
+
 ### Added (P1)
 
 - `clsx` 2.1.1 and `tailwind-merge` 3.7.0 as dependencies, for `cn()` in `src/lib/utils.ts` (tailwind-merge extended with core's `twMergeConfig`). Internal for now: no component uses it and it is not exported.

@@ -62,12 +62,13 @@ import osNotificationDocs from "./notifications/os-notification";
 import permissionPromptDocs from "./notifications/permission-prompt";
 import trayMenuDocs from "./notifications/tray-menu";
 import drawerDocs from "./overlays/drawer";
-import commandPaletteDocs from "./overlays/command-palette";
+import commandDocs from "./overlays/command";
 import alertDialogDocs from "./overlays/alert-dialog";
 import contextMenuDocs from "./overlays/context-menu";
 import dialogDocs from "./overlays/dialog";
 import hoverCardDocs from "./overlays/hover-card";
 import dropdownMenuDocs from "./overlays/dropdown-menu";
+import menubarDocs from "./overlays/menubar";
 import popoverDocs from "./overlays/popover";
 import sheetDocs from "./overlays/sheet";
 import tooltipDocs from "./overlays/tooltip";
@@ -171,12 +172,13 @@ export const docs = [
   permissionPromptDocs,
   trayMenuDocs,
   drawerDocs,
-  commandPaletteDocs,
+  commandDocs,
   contextMenuDocs,
   dialogDocs,
   alertDialogDocs,
   hoverCardDocs,
   dropdownMenuDocs,
+  menubarDocs,
   popoverDocs,
   sheetDocs,
   tooltipDocs,

@@ -1,3 +1,4 @@
+import { COMMAND_SAMPLE } from "../../samples";
 import type { ComponentDocs } from "../../types";
 
 const docs: ComponentDocs = {
@@ -311,7 +312,7 @@ const docs: ComponentDocs = {
       handling: "The count is announced once typing pauses, never per keystroke. Clearing returns focus to the field and announces \"Search cleared\".",
     },
   ],
-  related: ["input", "command-palette", "select"],
+  related: ["input", "command", "select"],
   flows: [
     {
       id: "narrow-a-list",
@@ -971,13 +972,9 @@ const docs: ComponentDocs = {
                 },
               },
               {
-                el: "component",
-                use: "command-palette",
-                style: {
-                  position: "absolute",
-                  inset: 0,
-                },
-                props: {},
+                el: "view",
+                style: { position: "absolute", inset: 0 },
+                children: [{ el: "component", use: "command.dialog", props: { open: true, shouldFilter: false }, children: COMMAND_SAMPLE({ footer: true }) }],
               },
             ],
           },

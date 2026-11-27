@@ -520,7 +520,7 @@ const docs: ComponentDocs = {
       handling: "macOS draws the menu bar and its menus, so Clear or Tinted, Reduce Transparency and Increase Contrast apply by themselves. Our items and shortcuts don't change.",
     },
   ],
-  related: ["title-bar", "web-top-bar", "tray-menu", "command-palette", "keyboard-shortcuts"],
+  related: ["title-bar", "web-top-bar", "tray-menu", "command", "keyboard-shortcuts"],
   flows: [
     {
       id: "reload-from-view",

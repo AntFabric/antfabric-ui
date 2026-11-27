@@ -1,5 +1,5 @@
 import type { ComponentDocs } from "../../types";
-import { TITLE_BAR_ACTIONS } from "../../samples";
+import { TITLE_BAR_ACTIONS, COMMAND_SAMPLE } from "../../samples";
 
 const docs: ComponentDocs = {
   id: "title-bar",
@@ -356,7 +356,7 @@ const docs: ComponentDocs = {
     "app-menu-bar",
     "web-top-bar",
     "nav-rail",
-    "command-palette",
+    "command",
     "recording-indicator",
     "offline-bar",
   ],
@@ -458,61 +458,9 @@ const docs: ComponentDocs = {
                 props: {},
               },
               {
-                el: "component",
-                use: "command-palette",
-                style: {
-                  position: "absolute",
-                  inset: 0,
-                  alignSelf: "stretch",
-                },
-                props: {
-                  groups: [
-                    {
-                      label: "Recent",
-                      items: [
-                        {
-                          key: "channel:release-train",
-                          icon: "hash",
-                          label: "release-train",
-                          hint: "Channel",
-                          selected: true,
-                        },
-                        {
-                          key: "person:kenji-watanabe",
-                          avatar: true,
-                          label: "Kenji Watanabe",
-                          identity: "indigo",
-                          presence: "active",
-                          status: "🚆 Release captain this week",
-                          hint: "Message",
-                        },
-                        {
-                          key: "project:atlas-mobile",
-                          icon: "folder-kanban",
-                          label: "Atlas Mobile",
-                          hint: "Project",
-                        },
-                      ],
-                    },
-                    {
-                      label: "Channels",
-                      items: [
-                        {
-                          key: "channel:platform-eng",
-                          icon: "hash",
-                          label: "platform-eng",
-                          hint: "Channel",
-                        },
-                        {
-                          key: "channel:design-crit",
-                          icon: "lock",
-                          label: "design-crit",
-                          hint: "Private channel",
-                        },
-                      ],
-                    },
-                  ],
-                },
+                el: "view",
+                style: { position: "absolute", inset: 0 },
+                children: [{ el: "component", use: "command.dialog", props: { open: true, shouldFilter: false }, children: COMMAND_SAMPLE({ footer: true }) }],
               },
             ],
           },

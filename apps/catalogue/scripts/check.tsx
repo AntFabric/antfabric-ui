@@ -2177,6 +2177,7 @@ const PASS_THROUGH_TARGET: Record<string, { select?: string; kit?: "react" | "re
   // No selector: the root, though a dialog is drawn inside it.
   ["popover", { why: "the root holds the trigger and the panel, which mounts only while open: the pass-through names the popover, not the panel" }],
   ["update-banner", { why: "the confirm it raises is a Dialog of its own: the pass-through names the banner" }],
+  ["command", { why: "the root is the Command (field and list); a CommandDialog drawn inside it is named by its own aria-label, and the pass-through names the Command" }],
 ]);
 /** `"<id>/<kit>: <what>"` the check would report, kept on purpose, with the reason. Unlike `passThroughTodo`, these are not meant to go. */
 const PASS_THROUGH_EXCEPT: Record<string, string> = {
@@ -2296,6 +2297,7 @@ const ONLY_UNDER: { pkg: RegExp; under: string | string[]; why: string }[] = [
   { pkg: /^lucide-react(?:\/|$)/, under: "packages/react/src/lib/icons.ts", why: "the kit's icons are its registry's, imported one by one" },
   { pkg: /^lucide-react-native(?:\/|$)/, under: "packages/react-native/src/lib/icons.ts", why: "the kit's icons are its registry's, imported one by one" },
   { pkg: /^(?:radix-ui|@radix-ui\/)/, under: "packages/react/src/primitives/", why: "the web kit's primitives are the one seam over Radix" },
+  { pkg: /^cmdk$/, under: "packages/react/src/primitives/", why: "the web kit's command palette is the one seam over cmdk" },
   { pkg: /^@rn-primitives\//, under: "packages/react-native/src/primitives/", why: "the phone's primitives are vendored there, never a dependency" },
 ];
 

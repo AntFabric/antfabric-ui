@@ -11,6 +11,10 @@ import type {
 } from './types';
 
 type RootProps = SlottableViewProps & {
+  /** Controlled open state (this repository's addition to upstream). */
+  open?: boolean;
+  /** Initial open state when `open` is not given. */
+  defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   /**
    * Platform: NATIVE ONLY
