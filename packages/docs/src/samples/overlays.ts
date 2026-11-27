@@ -238,3 +238,163 @@ export const COLLEAGUE: ProfileCardWords = {
   statusText: "In a meeting",
   statusUntil: "until 4:30 pm",
 };
+
+/* ---------- Sheet and Drawer, as part scenes ---------- */
+
+/** What a 1.2 Sheet said, as the parts a 2.0 composition draws: the samples and examples of Sheet are written in it. */
+export interface SheetWords {
+  title?: string;
+  subtitle?: string;
+  /** The panel's accessible name when it has no title. */
+  label?: string;
+  /** The edge it slides in from. */
+  side?: "top" | "right" | "bottom" | "left";
+  /** A class over the panel (`w-71`: a narrower navigation drawer). */
+  className?: string;
+  /** The ✕ in the header; false draws no ✕. */
+  showClose?: boolean;
+  dismissible?: boolean;
+  /** Between the header and the footer. */
+  body: Scene[];
+  /** The actions under the body. */
+  footer?: Scene[];
+}
+
+/** Sheet parts: the root's `children`. */
+export function sheetScene(w: SheetWords): Scene[] {
+  const { side, showClose = true, dismissible = true } = w;
+  const name = w.title || w.label;
+  return [
+    part(
+      "sheet.content",
+      { ...(side ? { side } : {}), ...(name ? { "aria-label": name, accessibilityLabel: name } : {}), ...(w.className ? { className: w.className } : {}), ...(showClose ? {} : { showCloseButton: false }), ...(dismissible ? {} : { dismissible: false }) },
+      [
+        ...(w.title || showClose
+          ? [part("sheet.header", {}, [...(w.title ? [part("sheet.title", { children: w.title })] : []), ...(w.subtitle ? [part("sheet.description", { children: w.subtitle })] : [])])]
+          : []),
+        part("sheet.body", {}, w.body),
+        ...(w.footer ? [part("sheet.footer", {}, w.footer)] : []),
+      ],
+    ),
+  ];
+}
+
+/** What a 1.2 BottomSheet said, as the parts a 2.0 composition draws: the samples and examples of Drawer are written in it. */
+export interface DrawerWords {
+  /** Empty draws no header: the handle and the content only. */
+  title?: string;
+  /** A line under the title row. */
+  description?: string;
+  largeTitle?: boolean;
+  tall?: boolean;
+  /** What the drawer holds. */
+  body: Scene[];
+  /** A full-width action pinned at the foot (Add 2 people). */
+  primaryLabel?: string;
+  keyboard?: boolean;
+  dragging?: boolean;
+  dismissible?: boolean;
+}
+
+/** Drawer parts: the root's `children`. */
+export function drawerScene(w: DrawerWords): Scene[] {
+  const { largeTitle = false, tall = false, keyboard = false, dragging = false, dismissible = true } = w;
+  return [
+    part(
+      "drawer.content",
+      { ...(w.title ? { accessibilityLabel: w.title, "aria-label": w.title } : {}), ...(largeTitle ? { largeTitle } : {}), ...(tall ? { tall } : {}), ...(keyboard ? { keyboard } : {}), ...(dragging ? { dragging } : {}), ...(dismissible ? {} : { dismissible: false }) },
+      [
+        ...(w.title ? [part("drawer.header", {}, [part("drawer.title", { children: w.title })])] : []),
+        ...(w.description ? [part("drawer.description", { children: w.description })] : []),
+        part("drawer.body", {}, w.body),
+        ...(w.primaryLabel ? [part("drawer.footer", {}, [{ el: "component", use: "button", props: { size: "lg", className: "self-stretch w-full", children: w.primaryLabel } } as Scene])] : []),
+      ],
+    ),
+  ];
+}
+
+/** The Drawer's sample body: Add people, a search field and a checklist. */
+export const PICKER_BODY: Scene[] = [
+  {
+    // The kit's own search field, so the sample's field draws focus like any other (it was a bare input).
+    el: "component",
+    use: "search-field",
+    props: { placeholder: "Search people" },
+  },
+  {
+    el: "text",
+    text: "Not in #release-train yet",
+    style: {
+      fontSize: "$font.size.caption",
+      fontWeight: "$font.weight.semibold",
+      color: "$color.text.faint",
+      paddingY: "$space.xs",
+    },
+  },
+  {
+    el: "component",
+    use: "list-item",
+    props: {
+      leading: "avatar",
+      avatar: {
+        name: "Amara Okafor",
+        identity: "green",
+      },
+      title: "Amara Okafor",
+      subtitle: "Product Designer",
+      role: "checkbox",
+      selected: true,
+    },
+    style: {
+      paddingX: 0,
+    },
+  },
+  {
+    el: "component",
+    use: "list-item",
+    props: {
+      leading: "avatar",
+      avatar: {
+        name: "Diego Fernández",
+        identity: "ochre",
+      },
+      title: "Diego Fernández",
+      subtitle: "Android Engineer",
+      role: "checkbox",
+      selected: true,
+    },
+    style: {
+      paddingX: 0,
+    },
+  },
+  {
+    el: "component",
+    use: "list-item",
+    props: {
+      leading: "avatar",
+      avatar: {
+        name: "Mei Lin",
+        identity: "red",
+      },
+      title: "Mei Lin",
+      subtitle: "QA Lead",
+      role: "checkbox",
+      selected: false,
+    },
+    style: {
+      paddingX: 0,
+    },
+  },
+];
+
+/**
+ * What a 1.2 BottomSheet took as props, as the Drawer root's props: its `children` are the composition (`drawerScene`). `title` left out is
+ * the picker's "Add people", `children` left out its body (a string is body text); `closed` is the drawer put away (`open: false`).
+ */
+export function drawerProps(p: { title?: string; description?: string; largeTitle?: boolean; tall?: boolean; keyboard?: boolean; dragging?: boolean; closed?: boolean; dismissible?: boolean; primaryLabel?: string; children?: Scene[] | string }) {
+  const body: Scene[] = typeof p.children === "string" ? [{ el: "text", text: p.children } as Scene] : (p.children ?? PICKER_BODY);
+  return {
+    ...(p.closed ? { open: false } : {}),
+    children: drawerScene({ title: p.title ?? "Add people", description: p.description, largeTitle: p.largeTitle, tall: p.tall, keyboard: p.keyboard, dragging: p.dragging, dismissible: p.dismissible, primaryLabel: p.primaryLabel, body }),
+  };
+}

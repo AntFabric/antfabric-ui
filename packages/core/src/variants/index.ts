@@ -17,11 +17,13 @@ import { selectSheet, selectSpec } from "./inputs/select";
 import { gridSheet, gridSpec, rowSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec } from "./layout/layout";
 import { alertDialogSheet, alertDialogSpec } from "./overlays/alert-dialog";
 import { dialogSheet, dialogSpec } from "./overlays/dialog";
+import { drawerSheet, drawerSpec } from "./overlays/drawer";
+import { sheetSpec } from "./overlays/sheet";
 import { hoverCardSpec } from "./overlays/hover-card";
 import { popoverSheet, popoverSpec } from "./overlays/popover";
 import { tooltipSpec } from "./overlays/tooltip";
 
-export { alertDialogSheet, alertDialogSpec, badgeSpec, buttonSpec, cardSpec, dialogSheet, dialogSpec, fieldSpec, gridSheet, gridSpec, hoverCardSpec, inputGroupSpec, inputSpec, kbdSpec, labelSpec, popoverSheet, popoverSpec, rowSpec, selectSheet, selectSpec, separatorSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, tooltipSpec };
+export { alertDialogSheet, alertDialogSpec, badgeSpec, buttonSpec, cardSpec, dialogSheet, dialogSpec, drawerSheet, drawerSpec, fieldSpec, gridSheet, gridSpec, hoverCardSpec, inputGroupSpec, inputSpec, kbdSpec, labelSpec, popoverSheet, popoverSpec, rowSpec, selectSheet, selectSpec, separatorSpec, sheetSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, tooltipSpec };
 
 export const variantSpecs = {
   button: buttonSpec,
@@ -36,6 +38,8 @@ export const variantSpecs = {
   select: selectSpec,
   dialog: dialogSpec,
   "alert-dialog": alertDialogSpec,
+  sheet: sheetSpec,
+  drawer: drawerSpec,
   stack: stackSpec,
   row: rowSpec,
   grid: gridSpec,

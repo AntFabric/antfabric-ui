@@ -52,7 +52,7 @@ import notificationScheduleDocs from "./notifications/notification-schedule";
 import osNotificationDocs from "./notifications/os-notification";
 import permissionPromptDocs from "./notifications/permission-prompt";
 import trayMenuDocs from "./notifications/tray-menu";
-import bottomSheetDocs from "./overlays/bottom-sheet";
+import drawerDocs from "./overlays/drawer";
 import commandPaletteDocs from "./overlays/command-palette";
 import alertDialogDocs from "./overlays/alert-dialog";
 import contextMenuDocs from "./overlays/context-menu";
@@ -152,7 +152,7 @@ export const docs = [
   osNotificationDocs,
   permissionPromptDocs,
   trayMenuDocs,
-  bottomSheetDocs,
+  drawerDocs,
   commandPaletteDocs,
   contextMenuDocs,
   dialogDocs,

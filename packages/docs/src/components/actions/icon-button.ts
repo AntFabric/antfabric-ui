@@ -1,3 +1,4 @@
+import { drawerProps } from "../../samples";
 import type { ComponentDocs } from "../../types";
 
 const docs: ComponentDocs = {
@@ -637,12 +638,12 @@ const docs: ComponentDocs = {
               },
               {
                 el: "component",
-                use: "bottom-sheet",
+                use: "drawer",
                 style: {
                   position: "absolute",
                   inset: 0,
                 },
-                props: {
+                props: drawerProps({
                   title: "Filter recordings",
                   children: [
                     {
@@ -699,7 +700,7 @@ const docs: ComponentDocs = {
                       },
                     },
                   ],
-                },
+                }),
               },
             ],
           },
@@ -747,12 +748,12 @@ const docs: ComponentDocs = {
               },
               {
                 el: "component",
-                use: "bottom-sheet",
+                use: "drawer",
                 style: {
                   position: "absolute",
                   inset: 0,
                 },
-                props: {
+                props: drawerProps({
                   title: "Filter recordings",
                   children: [
                     {
@@ -809,7 +810,7 @@ const docs: ComponentDocs = {
                       },
                     },
                   ],
-                },
+                }),
               },
             ],
           },

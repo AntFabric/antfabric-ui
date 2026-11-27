@@ -18,7 +18,7 @@ export { resolveTokens, tokenVars, type Native, type NativeTokens, type TokenVar
 export { SEMANTIC_SCOPE, semantic, semanticCss, semanticEntries, semanticVars, type SemanticEntry, type SemanticKind, type SemanticTable, type TextRole } from "./semantic";
 export { twMergeConfig } from "./tw-merge-config";
 export { defineVariants, type CompoundVariant, type VariantProps, type VariantSelection, type VariantSpec, type Variants } from "./variants";
-export { alertDialogSheet, alertDialogSpec, badgeSpec, buttonSpec, cardSpec, dialogSheet, dialogSpec, fieldSpec, gridSheet, gridSpec, hoverCardSpec, inputGroupSpec, inputSpec, kbdSpec, labelSpec, popoverSheet, popoverSpec, rowSpec, selectSheet, selectSpec, separatorSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, tooltipSpec, variantSpecs } from "./variants/index";
+export { alertDialogSheet, alertDialogSpec, badgeSpec, buttonSpec, cardSpec, dialogSheet, dialogSpec, drawerSheet, drawerSpec, fieldSpec, gridSheet, gridSpec, hoverCardSpec, inputGroupSpec, inputSpec, kbdSpec, labelSpec, popoverSheet, popoverSpec, rowSpec, selectSheet, selectSpec, separatorSpec, sheetSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, tooltipSpec, variantSpecs } from "./variants/index";
 export { descriptions, type TokenNote, type TokenPath } from "./descriptions";
 export { glossaryMd, naming, namingJson, semanticNameProblems, tokenNameProblems } from "./naming";
 export { tokenMeta, tokenRegistry, type DtcgType, type TokenGroup, type TokenMeta, type TokenSection, type TokenTier, type TokenVisibility } from "./token-registry";

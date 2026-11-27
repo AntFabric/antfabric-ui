@@ -246,6 +246,8 @@ export const semantic = {
     "dialog-sm": "dialog.width",
     "dialog-md": "dialog.widthForm",
     "dialog-auth": "size.layout.dialogAuth",
+    // A side sheet's panel (480); any other width is the product's own class
+    sheet: "sheet.width",
     // A tooltip bubble's widest, and a hover card's width
     "tooltip-max": "tooltip.maxWidth",
     "hover-card": "hoverCard.width",

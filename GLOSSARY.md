@@ -256,6 +256,7 @@ Size steps: `xxs`, `xs`, `sm`, `md`, `lg`, `xl`, `input`, `icon`, `default`, `mi
 | `pane` | A pane beside the content. |
 | `content` | A reading column. |
 | `dialog` | A dialog. |
+| `sheet` | A side sheet's panel. |
 | `search` | The search slot in the top bar. |
 | `tooltip` | A tooltip's bubble. |
 | `hover-card` | A hover card. |
@@ -269,7 +270,7 @@ A component token's group is the camelCase of its component's docs id. These gro
 | Group | Components |
 |---|---|
 | `chart` | bar-chart, breakdown, combo-chart, donut-chart, gauge-chart, goal-rings, line-chart, meter, metric-tabs, period-compare, progress-ring, radar-chart, spark-bars, sparkline |
-| `sheet` | bottom-sheet, context-menu, dialog, in-app-banner, notification-schedule, permission-prompt, select, sheet, tab-bar, update-banner, workspace-switcher |
+| `sheet` | context-menu, dialog, drawer, in-app-banner, notification-schedule, permission-prompt, select, sheet, tab-bar, update-banner, workspace-switcher |
 | `choice` | checkbox, radio-group, select, switch |
 | `checkbox` | checkbox, composer, list-item, menu |
 | `textField` | field, input-group, text-area |

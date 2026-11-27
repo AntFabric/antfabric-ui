@@ -191,6 +191,7 @@
   --width-dialog-sm:var(--af-dialog-width);
   --width-dialog-md:var(--af-dialog-width-form);
   --width-dialog-auth:var(--af-size-layout-dialog-auth);
+  --width-sheet:var(--af-sheet-width);
   --width-tooltip-max:var(--af-tooltip-max-width);
   --width-hover-card:var(--af-hover-card-width);
   --width-search-min:var(--af-size-layout-top-bar-search-min);
@@ -470,6 +471,7 @@
   --container-dialog-sm: var(--width-dialog-sm);
   --container-dialog-md: var(--width-dialog-md);
   --container-dialog-auth: var(--width-dialog-auth);
+  --container-sheet: var(--width-sheet);
   --container-tooltip-max: var(--width-tooltip-max);
   --container-hover-card: var(--width-hover-card);
   --container-search-min: var(--width-search-min);
