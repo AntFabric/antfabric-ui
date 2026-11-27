@@ -377,8 +377,7 @@ export const neutralInput: ThemeInput = {
     "question-panel": { field: { base: { borderColor: "$color.border.default" } } },
     // 24px targets on the web and the desktop (WCAG 2.2 2.5.8, X-05): a radio row and the connection banner's retry were under 24px. The
     // phone reaches 44pt by hitSlop and is left as it is. (A label-less checkbox, a chip's ✕ and a notification row's actions are 24 in the schema since B10.)
-    chip: { count: { base: { opacity: "none" } } },
-    // Text that faded to 0.7 or 0.6 over its own ink fell under 4.5:1 (X-06): a chip's count (2.89:1), the shortcut on a danger button
+    // Text that faded to 0.7 or 0.6 over its own ink fell under 4.5:1 (X-06): a chip's count (2.89:1, now the `opacity-hint` role), the shortcut on a danger button
     // (2.98:1) and a sending message's time (2.38:1). Neutral draws them at full ink; the status line still says "Sending…".
     message: { root: { variants: { status: { sending: { opacity: "none" } } } } },
     // (The segmented strip's corners are the `radius.action` and `radius.segment` roles now: ToggleGroup, 2.0.)

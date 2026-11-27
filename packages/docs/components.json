@@ -6565,194 +6565,93 @@
         "react": "packages/react/src/components/inputs/chip.tsx",
         "reactNative": "packages/react-native/src/components/inputs/chip.tsx",
         "docs": "packages/docs/src/components/inputs/chip.ts",
-        "recipe": "packages/core/src/recipes/inputs/chip.ts"
+        "recipe": null
       },
       "exports": { "component": "Chip", "props": "ChipProps" },
-      "props": {
-        "label": { "type": "string", "sample": "All", "required": true },
-        "icon": { "type": "icon", "default": "", "sample": "layout-grid" },
-        "variant": {
-          "type": "enum",
-          "description": "filter narrows what you are looking at. suggestion is a prompt under the composer. object is a saved thing (a project, a saved search) and is the only chip allowed the brand colour.",
-          "default": "filter",
-          "options": ["filter", "suggestion", "object"]
-        },
-        "selected": {
-          "type": "boolean",
-          "description": "filter: the chosen filter — ink fill. suggestion: the highlighted prompt — the hover look, never the brand colour.",
-          "default": false,
-          "sample": true
-        },
-        "count": {
-          "type": "number",
-          "description": "How many are in there — a quiet number after the label, never a brand-coloured badge. 0 draws nothing.",
-          "default": 0
-        },
-        "removable": {
-          "type": "boolean",
-          "description": "Adds a ✕ with its own label (\"Remove From: Priya Raman\") as a second target.",
-          "default": false
-        },
-        "removed": {
-          "type": "boolean",
-          "description": "The chip has been removed and draws nothing. The ✕ (and Backspace / Delete) only reports onRemove: the chip stays until the app drops it from its list or sets this.",
-          "default": false
-        },
-        "disabled": { "type": "boolean", "default": false },
-        "onSelectedChange": {
-          "type": "event",
-          "description": "A filter chip: called with `selected` as the press leaves it, flipped. A suggestion or object chip never changes `selected` itself; its highlight is the app's.",
-          "args": "selected: boolean",
-          "changes": "selected"
-        },
-        "onPress": {
-          "type": "event",
-          "description": "The chip was pressed. A filter's `selected` changes through `onSelectedChange`."
-        },
-        "onRemove": {
-          "type": "event",
-          "description": "The ✕, or Backspace / Delete on the focused chip, asks to remove it. Once per press: a held key does not repeat it."
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "chip",
+          "element": "div",
+          "description": "A row of two sibling <button>s, the chip (aria-pressed on a filter) and its ✕, never nested; the row takes the hover, press and keyboard focus of either. `id`, `aria-*` and `ref` name the chip's button; `className` and `data-*` stay on the row. The phone's is a View over two Pressables.",
+          "required": true,
+          "props": {
+            "children": {
+              "type": "node",
+              "description": "The content, in order: an <Icon> before the words, then the words, on one line and truncated.",
+              "required": true
+            },
+            "label": {
+              "type": "string",
+              "description": "The chip's accessible name and tooltip. Left out, it is the words in `children`; a chip of an icon alone needs one."
+            },
+            "variant": {
+              "type": "enum",
+              "description": "filter narrows what you are looking at. suggestion is a prompt under the composer. object is a saved thing (a project, a saved search) and is the only chip allowed the brand colour.",
+              "default": "filter",
+              "options": ["filter", "suggestion", "object"]
+            },
+            "selected": {
+              "type": "boolean",
+              "description": "filter: the chosen filter — ink fill. suggestion: the highlighted prompt — the hover look, never the brand colour.",
+              "default": false,
+              "sample": true
+            },
+            "count": {
+              "type": "number",
+              "description": "How many are in there — a quiet number after the label, never a brand-coloured badge. 0 draws nothing unless showZero; left out, there is no count."
+            },
+            "showZero": {
+              "type": "boolean",
+              "description": "Draws a count of 0 too (\"DMs 0\"), for a row where nothing in it is an answer. Off, a count of 0 draws nothing.",
+              "default": false
+            },
+            "color": {
+              "type": "enum",
+              "description": "A colour marker (a dot) before the words, an identity colour: the palette that already names a person's or thing's colour. The words still say the meaning, the dot never does alone. Left out, no dot.",
+              "options": ["ink", "indigo", "green", "ochre", "red", "agent"]
+            },
+            "removable": {
+              "type": "boolean",
+              "description": "Adds a ✕ with its own label (\"Remove From: Priya Raman\") as a second target.",
+              "default": false
+            },
+            "removed": {
+              "type": "boolean",
+              "description": "The chip has been removed and draws nothing. The ✕ (and Backspace / Delete) only reports onRemove: the chip stays until the app drops it from its list or sets this.",
+              "default": false
+            },
+            "disabled": { "type": "boolean", "default": false },
+            "className": {
+              "type": "string",
+              "description": "Classes over the row, merged over the chip's own. On the phone, through Uniwind."
+            },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, by data-slot (chip-main, chip-icon, chip-count, chip-dot, chip-remove, chip-remove-icon), merged over each part's own."
+            },
+            "style": { "type": "object", "description": "Inline style over the row, last." },
+            "onSelectedChange": {
+              "type": "event",
+              "description": "A filter chip: called with `selected` as the press leaves it, flipped. A suggestion or object chip never changes `selected` itself; its highlight is the app's.",
+              "args": "selected: boolean",
+              "changes": "selected"
+            },
+            "onPress": {
+              "type": "event",
+              "description": "The chip was pressed. A filter's `selected` changes through `onSelectedChange`."
+            },
+            "onRemove": {
+              "type": "event",
+              "description": "The ✕, or Backspace / Delete on the focused chip, asks to remove it. Once per press: a held key does not repeat it."
+            }
+          }
         }
       },
-      "parts": ["root", "main", "icon", "count", "remove", "removeIcon"],
-      "recipe": {
-        "parts": ["root", "main", "icon", "count", "remove", "removeIcon"],
-        "styles": {
-          "root": {
-            "base": {
-              "maxWidth": "$chip.maxWidth",
-              "height": "$chip.height",
-              "radius": "$radius.pill",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "bg": "$color.background.card",
-              "fg": "$color.text.faint",
-              "font": "$font.family.sans",
-              "size": "$font.size.caption",
-              "weight": "$font.weight.medium"
-            },
-            "variants": {
-              "variant": {
-                "filter": {
-                  "states": {
-                    "hover": { "bg": "$color.background.hover", "fg": "$color.text.strong" },
-                    "pressed": { "bg": "$color.background.hover" },
-                    "on": {
-                      "bg": "$color.background.inverse",
-                      "borderColor": "$color.background.inverse",
-                      "fg": "$color.text.onInverse"
-                    }
-                  }
-                },
-                "suggestion": {
-                  "radius": "$radius.control",
-                  "shadow": "$elevation.shadow.hairline",
-                  "fg": "$color.text.muted",
-                  "states": {
-                    "hover": { "bg": "$color.background.hover", "fg": "$color.text.strong" },
-                    "pressed": { "bg": "$color.background.hover" },
-                    "on": {
-                      "bg": "$color.background.hover",
-                      "borderColor": "$color.border.subtle",
-                      "fg": "$color.text.strong"
-                    },
-                    "focus": { "halo": "$elevation.shadow.hairline" }
-                  }
-                },
-                "object": {
-                  "radius": "$radius.control",
-                  "bg": "$color.background.brand.soft",
-                  "borderColor": "$color.border.brand",
-                  "fg": "$color.text.onBrandSoft",
-                  "weight": "$font.weight.semibold",
-                  "states": {
-                    "hover": { "bg": "$color.background.brand.softHover", "fg": "$color.text.onBrandSoft" },
-                    "pressed": { "bg": "$color.background.brand.softHover" },
-                    "on": {
-                      "bg": "$color.background.brand.softHover",
-                      "borderColor": "$color.border.brand",
-                      "fg": "$color.text.onBrandSoft"
-                    }
-                  }
-                }
-              }
-            },
-            "states": {
-              "focus": { "shadow": "$elevation.shadow.focus" },
-              "disabled": { "opacity": "$opacity.disabled" }
-            },
-            "platforms": { "mobile": { "base": { "size": "$font.size.bodySm" } } }
-          },
-          "main": {
-            "base": { "gap": "$space.sm", "paddingLeft": "$chip.paddingX", "paddingRight": "$chip.paddingX" },
-            "variants": { "removable": { "true": { "paddingRight": "$space.2xs" }, "false": {} } }
-          },
-          "icon": { "base": { "square": "$size.icon.md" } },
-          "count": { "base": { "weight": "$font.weight.semibold", "opacity": "$opacity.secondary" } },
-          "remove": {
-            "base": { "square": "$chip.removeSize", "marginRight": "$space.xs", "radius": "$radius.circle" },
-            "variants": {
-              "variant": {
-                "filter": {
-                  "states": {
-                    "hover": { "bg": "$color.background.muted" },
-                    "hover+on": { "bg": "$color.background.inverseHover" }
-                  }
-                },
-                "suggestion": { "states": { "hover": { "bg": "$color.background.muted" } } },
-                "object": { "states": { "hover": { "bg": "$color.background.muted" } } }
-              }
-            },
-            "states": { "focus": { "shadow": "$elevation.shadow.focus" } }
-          },
-          "removeIcon": {
-            "base": { "square": "$size.icon.sm" },
-            "platforms": { "mobile": { "base": { "square": "$size.icon.md" } } }
-          }
-        },
-        "reads": ["$size.target.min"],
-        "tokens": [
-          "border.width.hairline",
-          "chip.height",
-          "chip.maxWidth",
-          "chip.paddingX",
-          "chip.removeSize",
-          "color.background.brand.soft",
-          "color.background.brand.softHover",
-          "color.background.card",
-          "color.background.hover",
-          "color.background.inverse",
-          "color.background.inverseHover",
-          "color.background.muted",
-          "color.border.brand",
-          "color.border.subtle",
-          "color.text.faint",
-          "color.text.muted",
-          "color.text.onBrandSoft",
-          "color.text.onInverse",
-          "color.text.strong",
-          "elevation.shadow.focus",
-          "elevation.shadow.hairline",
-          "font.family.sans",
-          "font.size.bodySm",
-          "font.size.caption",
-          "font.weight.medium",
-          "font.weight.semibold",
-          "opacity.disabled",
-          "opacity.secondary",
-          "radius.circle",
-          "radius.control",
-          "radius.pill",
-          "size.icon.md",
-          "size.icon.sm",
-          "size.target.min",
-          "space.2xs",
-          "space.sm",
-          "space.xs"
-        ]
-      },
+      "recipe": null,
       "a11y": {
-        "label": "{label}",
+        "label": "{words}",
         "notes": [
           "A filter chip's main button exposes its state as aria-pressed (the phone: a toggle button with checked). A suggestion and an object chip are plain buttons.",
           "The count joins the label (\"DMs, 3\"); the ✕ is a second button named \"Remove {label}\", never just \"Remove\".",
@@ -6763,42 +6662,28 @@
       "states": ["hover", "pressed", "focus", "disabled"],
       "examples": [
         { "name": "Filter, chosen", "props": {} },
-        { "name": "Filter", "props": { "label": "Channels", "icon": "hash", "selected": false } },
-        {
-          "name": "Filter with count",
-          "props": { "label": "DMs", "icon": "message-circle", "selected": false, "count": 3 }
-        },
-        {
-          "name": "Project filter",
-          "props": { "label": "Project", "icon": "folder-kanban", "selected": false }
-        },
+        { "name": "Filter", "props": { "selected": false }, "slots": ["children"] },
+        { "name": "Filter with count", "props": { "selected": false, "count": 3 }, "slots": ["children"] },
+        { "name": "Project filter", "props": { "selected": false }, "slots": ["children"] },
         {
           "name": "Suggestion",
-          "props": {
-            "variant": "suggestion",
-            "label": "Summarise #design-crit since Monday",
-            "icon": "sparkles",
-            "selected": false
-          },
+          "props": { "variant": "suggestion", "selected": false },
+          "slots": ["children"],
           "platforms": ["web", "desktop"]
         },
         {
           "name": "Object",
-          "props": {
-            "variant": "object",
-            "label": "Weekly release review",
-            "icon": "calendar-check",
-            "selected": false
-          },
+          "props": { "variant": "object", "selected": false },
+          "slots": ["children"],
           "platforms": ["web", "desktop"]
         },
+        { "name": "Removable search filter", "props": { "removable": true }, "slots": ["children"] },
+        { "name": "Disabled", "props": { "selected": false, "disabled": true }, "slots": ["children"] },
+        { "name": "Label colour", "props": { "children": ["Bug"], "color": "red", "selected": false } },
         {
-          "name": "Removable search filter",
-          "props": { "label": "From: Priya Raman", "icon": "at-sign", "removable": true }
-        },
-        {
-          "name": "Disabled",
-          "props": { "label": "Recordings", "icon": "inbox", "selected": false, "disabled": true }
+          "name": "Zero shown",
+          "props": { "count": 0, "showZero": true, "selected": false },
+          "slots": ["children"]
         }
       ],
       "edgeCases": [
@@ -6846,7 +6731,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "A row holding two sibling <button>s — the chip (aria-pressed on a filter) and its ✕ — never nested; inline styles over `t`, the root taking the hover and press of either; `selected` through useControllable; Backspace / Delete on a removable chip reports onRemove",
+          "base": "A row holding two sibling <button>s — the chip (aria-pressed on a filter) and its ✕ — never nested; Tailwind classes from the shared spec (packages/core/src/variants/inputs/chip.ts), the root taking the hover, press and keyboard focus of either button through CSS (`has-hover:`, `has-focus-visible:`); `selected` through useControllable; Backspace / Delete on a removable chip reports onRemove",
           "import": "import { Chip } from \"@antfabric/ui-react\"",
           "notes": [
             "A single-choice filter row is a ToggleGroup (or tablist when it switches a list in place); a multi-choice row is independent Toggles with aria-pressed.",
@@ -6883,7 +6768,7 @@
         },
         "mobile": {
           "status": "ready",
-          "base": "A View with a Pressable chip (togglebutton for a filter) and a Pressable ✕ with hitSlop, StyleSheet over useTheme(); the 0.96 press bounce; `selected` through useControllable. The scrolling filter row is the caller's",
+          "base": "A View with a Pressable chip (togglebutton for a filter) and a Pressable ✕ with hitSlop, drawn with Uniwind classes from the same spec (`chipPhone` adds the chosen and pressed looks); the 0.96 press bounce; `selected` through useControllable. The scrolling filter row is the caller's",
           "import": "import { Chip } from \"@antfabric/ui-react-native\"",
           "notes": [
             "A 33pt pill: a 16pt glyph and a 14pt label 8 apart, 16 either side, and a 1pt Rim drawn over the edge so it takes no room.",
@@ -35632,88 +35517,49 @@
         "react": "packages/react/src/components/display/tag.tsx",
         "reactNative": "packages/react-native/src/components/display/tag.tsx",
         "docs": "packages/docs/src/components/display/tag.ts",
-        "recipe": "packages/core/src/recipes/display/tag.ts"
+        "recipe": null
       },
       "exports": { "component": "Tag", "props": "TagProps" },
-      "props": {
-        "label": { "type": "string", "sample": "In review", "required": true },
-        "tone": {
-          "type": "enum",
-          "description": "One colour family per tone in every theme: grey, BLUE, green, amber, red, purple. brand is blue, not coral — coral is the brand fill and means it needs you; a status tag is neither.",
-          "default": "neutral",
-          "options": ["neutral", "brand", "success", "warning", "danger", "info"]
-        },
-        "icon": {
-          "type": "icon",
-          "description": "Optional leading glyph, 12px. Use it when the word alone is ambiguous at a glance (lock for Private), not as decoration.",
-          "default": ""
-        },
-        "size": {
-          "type": "enum",
-          "description": "md is the platform's own tag: 2 × 8 on web and desktop, 4 × 8 on mobile so it sits in a 44pt row. sm is 2 × 8 everywhere, for the phone's densest rows.",
-          "default": "md",
-          "options": ["sm", "md"]
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "tag",
+          "element": "span",
+          "description": "The tag: a <span> with no role, not focusable, whose words are read as part of its row's text. Every prop of a <span> passes through; the full words are its title tooltip. The phone's is a View with a Text.",
+          "required": true,
+          "props": {
+            "children": {
+              "type": "node",
+              "description": "The content, in order: an <Icon> before the words (a lock for Private), then the words, on one line and truncated. Use an icon when the word alone is ambiguous at a glance, not as decoration.",
+              "sample": "In review",
+              "required": true
+            },
+            "tone": {
+              "type": "enum",
+              "description": "One colour family per tone in every theme: grey, BLUE, green, amber, red, purple. brand is blue, not coral — coral is the brand fill and means it needs you; a status tag is neither.",
+              "default": "neutral",
+              "options": ["neutral", "brand", "success", "warning", "danger", "info"]
+            },
+            "size": {
+              "type": "enum",
+              "description": "md is the platform's own tag: 2 × 8 on web and desktop, 4 × 8 on mobile so it sits in a 44pt row. sm is 2 × 8 everywhere, for the phone's densest rows.",
+              "default": "md",
+              "options": ["sm", "md"]
+            },
+            "color": {
+              "type": "enum",
+              "description": "A colour marker (a dot) before the words, an identity colour: the palette that already names a person's or thing's colour (a label's, a project's). The words still say the meaning, the dot never does alone. Left out, no dot.",
+              "options": ["ink", "indigo", "green", "ochre", "red", "agent"]
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the tag, merged over its own. On the phone, through Uniwind."
+            }
+          }
         }
       },
-      "parts": ["root", "icon"],
-      "recipe": {
-        "parts": ["root", "icon"],
-        "styles": {
-          "root": {
-            "base": {
-              "gap": "$space.2xs",
-              "radius": "$radius.tag",
-              "font": "$font.family.sans",
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "weight": "$font.weight.semibold",
-              "outlineWidth": "$border.width.hairline",
-              "outlineColor": "transparent"
-            },
-            "variants": {
-              "tone": {
-                "neutral": { "bg": "$color.background.tag.neutral", "fg": "$color.text.tag.neutral" },
-                "brand": { "bg": "$color.background.tag.brand", "fg": "$color.text.tag.brand" },
-                "success": { "bg": "$color.background.tag.success", "fg": "$color.text.tag.success" },
-                "warning": { "bg": "$color.background.tag.warning", "fg": "$color.text.tag.warning" },
-                "danger": { "bg": "$color.background.tag.danger", "fg": "$color.text.tag.danger" },
-                "info": { "bg": "$color.background.tag.info", "fg": "$color.text.tag.info" }
-              }
-            },
-            "platforms": {
-              "mobile": {
-                "base": { "paddingX": "$space.sm" },
-                "variants": { "size": { "md": { "paddingY": "$space.2xs" }, "sm": { "paddingY": "$space.3xs" } } }
-              }
-            }
-          },
-          "icon": { "base": { "square": "$size.icon.sm" } }
-        },
-        "tokens": [
-          "border.width.hairline",
-          "color.background.tag.brand",
-          "color.background.tag.danger",
-          "color.background.tag.info",
-          "color.background.tag.neutral",
-          "color.background.tag.success",
-          "color.background.tag.warning",
-          "color.text.tag.brand",
-          "color.text.tag.danger",
-          "color.text.tag.info",
-          "color.text.tag.neutral",
-          "color.text.tag.success",
-          "color.text.tag.warning",
-          "font.family.sans",
-          "font.lineHeight.caption",
-          "font.size.caption",
-          "font.weight.semibold",
-          "radius.tag",
-          "size.icon.sm",
-          "space.2xs",
-          "space.3xs",
-          "space.sm"
-        ]
-      },
+      "recipe": null,
       "a11y": {
         "notes": [
           "The label is the meaning; colour only repeats it. Never ship a tag whose tone is the only thing that says \"blocked\".",
@@ -35721,16 +35567,17 @@
         ]
       },
       "examples": [
-        { "name": "Neutral", "props": { "label": "Draft" } },
-        { "name": "Brand (blue)", "props": { "label": "Design", "tone": "brand" } },
-        { "name": "Success", "props": { "label": "Shipped", "tone": "success" } },
-        { "name": "Warning", "props": { "label": "Due Friday", "tone": "warning" } },
-        { "name": "Danger", "props": { "label": "Blocked", "tone": "danger" } },
-        { "name": "Info", "props": { "label": "Fabric draft", "tone": "info", "icon": "sparkles" } },
-        { "name": "With icon", "props": { "label": "Private", "icon": "lock" } },
+        { "name": "Neutral", "props": { "children": "Draft" } },
+        { "name": "Brand (blue)", "props": { "children": "Design", "tone": "brand" } },
+        { "name": "Success", "props": { "children": "Shipped", "tone": "success" } },
+        { "name": "Warning", "props": { "children": "Due Friday", "tone": "warning" } },
+        { "name": "Danger", "props": { "children": "Blocked", "tone": "danger" } },
+        { "name": "Info", "props": { "tone": "info" }, "slots": ["children"] },
+        { "name": "With icon", "props": {}, "slots": ["children"] },
+        { "name": "Label colour", "props": { "children": "Design", "color": "indigo" } },
         {
           "name": "Dense mobile row",
-          "props": { "label": "P1", "tone": "danger", "size": "sm" },
+          "props": { "children": "P1", "tone": "danger", "size": "sm" },
           "platforms": ["mobile"]
         }
       ],
@@ -35774,7 +35621,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "A <span> (no role, not focusable) with the full label as its title tooltip, on the color.tag.* roles; a transparent outline becomes its shape under forced colours; inline styles over `t`",
+          "base": "A <span> (no role, not focusable) with the full label as its title tooltip, on the color.tag.* roles; a transparent outline becomes its shape under forced colours; Tailwind classes from the shared spec (packages/core/src/variants/display/tag.ts)",
           "import": "import { Tag } from \"@antfabric/ui-react\"",
           "notes": [
             "Not a button and not focusable. A tag that filters a list is a Chip (a pill that takes a press), never a pressable Tag.",
@@ -35794,7 +35641,7 @@
         },
         "mobile": {
           "status": "ready",
-          "base": "View + Text (numberOfLines 1, maxFontSizeMultiplier 1.3) on the color.tag.* roles; StyleSheet over useTheme()",
+          "base": "View + Text (numberOfLines 1, maxFontSizeMultiplier 1.3) on the color.tag.* roles; Uniwind classes from the same spec",
           "import": "import { Tag } from \"@antfabric/ui-react-native\"",
           "notes": [
             "Today's mobile component is called Badge and is this label. It is renamed Tag so that Badge means an unread count on every platform, as it does on the desktop.",

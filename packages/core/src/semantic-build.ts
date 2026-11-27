@@ -105,6 +105,10 @@ export const MOTION_UTILITIES = {
   // A tab's ink over `duration-base` on the standard curve, and its bar scaling in and fading over `duration-base` on the out curve, as 1.2's Tabs wrote them inline.
   "transition-tab": "transition: color var(--duration-base) var(--ease-standard)",
   "transition-indicator": "transition: transform var(--duration-base) var(--ease-out), opacity var(--duration-base)",
+  // A chip's fill, edge and ink over `duration-base` and its press scale over `duration-fast` on the out curve, as 1.2's Chip wrote them inline; a tag's fill and
+  // ink over `duration-base`, as 1.2's Tag did (each has one reader, kept as a utility rather than a component token).
+  "transition-chip": "transition: background var(--duration-base), border-color var(--duration-base), color var(--duration-base), transform var(--duration-fast) var(--ease-out)",
+  "transition-tag": "transition: background var(--duration-base), color var(--duration-base)",
   // A strip's hairline drawn inside its box (an inset shadow on one edge, which takes no room): under a horizontal strip, and at the end of a vertical one (right to left flips it).
   "inset-rule-b": "box-shadow: inset 0 -1px 0 var(--border)",
   "inset-rule-e": "box-shadow: inset -1px 0 0 var(--border);\n  &:where([dir=\"rtl\"], [dir=\"rtl\"] *) {\n    box-shadow: inset 1px 0 0 var(--border);\n  }",

@@ -79,7 +79,7 @@ const CARD: Scene[] = [
     style: { direction: "row", align: "center", justify: "space-between", gap: 8 },
     children: [
       { el: "text", text: "Checkout revamp", style: { fontSize: "$font.size.title", fontWeight: "$font.weight.semibold", color: "$color.text.strong" } },
-      { el: "component", use: "tag", props: { label: "On track", tone: "success" } },
+      { el: "component", use: "tag", props: { children: "On track", tone: "success" } },
     ],
   },
   { el: "text", text: "Priya shipped the payment sheet. Two reviews left before Friday.", style: { fontSize: "$font.size.bodySm", color: "$color.text.muted" } },
@@ -97,7 +97,7 @@ function Sample({ platform }: { platform: Platform }) {
       <SceneNode scene={textFieldAtRest({ label: "Channel name", value: "platform-eng", prefix: "#", helper: "Lowercase, no spaces." })} platform={platform} />
       <Thing id="switch" platform={platform} props={{ label: "Notify me about mentions", checked: true }} />
       <Thing id="card" platform={platform} props={{ children: CARD }} />
-      <Thing id="tag" platform={platform} props={{ label: "Design review", tone: "brand" }} />
+      <Thing id="tag" platform={platform} props={{ children: "Design review", tone: "brand" }} />
       <Thing id="alert" platform={platform} props={alertProps({ tone: "brand", icon: "sparkles", title: "Fabric drafted a reply", message: "Review it before it goes out.", actionLabel: "Review draft" })} />
     </>
   );

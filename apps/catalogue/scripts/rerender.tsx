@@ -131,8 +131,10 @@ console.warn = (...a: unknown[]) => logged.push(format(a));
 const FOCUSABLE_CONTROLS = 'button:not(:disabled), a[href], input:not(:disabled):not([type="hidden"]), textarea:not(:disabled), select:not(:disabled), [role="button"], [role="tab"], [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], [role="radio"], [role="checkbox"], [role="switch"], [tabindex="0"]';
 /** What a control draws its focus on: itself, or for a native field the field around it (a checkbox's box, a text field's frame). */
 const ringHost = (el: HTMLElement): HTMLElement =>
+  // A row of controls that draws its ring when any control inside has focus (`has-focus-visible:`, a Chip's two buttons) draws it on the row.
+  el.parentElement?.closest<HTMLElement>('[class*="has-focus-visible:"]') ??
   // A native field draws on the frame around it, unless it is the frame itself (a bare Input styled with `focus-visible:` classes).
-  /^(?:INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && !/(?:^|\s)focus-visible:/.test(el.className) ? (el.parentElement?.closest<HTMLElement>("[data-af-part]") ?? el.parentElement ?? el) : el;
+  (/^(?:INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && !/(?:^|\s)focus-visible:/.test(el.className) ? (el.parentElement?.closest<HTMLElement>("[data-af-part]") ?? el.parentElement ?? el) : el);
 /**
  * What the focus check compares before and after `focus()`. A 1.2 control draws its ring through state (`useInteraction`), so its ring host's
  * markup changes. A class-styled one draws it with `focus-visible:` classes, which leave the markup as it was: its ring host's declarations are

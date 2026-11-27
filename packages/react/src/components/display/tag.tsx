@@ -1,52 +1,45 @@
-import type { CSSProperties } from "react";
-import { recipes } from "@antfabric/ui-core";
-import { t } from "../../tokens";
-import { Icon, type IconName } from "../../lib/icon";
-import { useRecipe, type PartStyles } from "../../lib/recipe";
-import { css, text, truncate } from "../../lib/style";
-import { rootProps, type RootProps } from "../../lib/root-props";
+import { Children, type ComponentProps, type ReactNode } from "react";
+import { defineVariants, tagSpec, textOf } from "@antfabric/ui-core";
+import { PartClasses } from "../../lib/part-classes";
+import { cn } from "../../lib/utils";
 
 export type TagTone = "neutral" | "brand" | "success" | "warning" | "danger" | "info";
 export type TagSize = "sm" | "md";
+export type TagColor = "ink" | "indigo" | "green" | "ochre" | "red" | "agent";
 
-export interface TagProps extends RootProps<HTMLSpanElement> {
-  label: string;
+const tag = defineVariants(tagSpec, { merge: cn });
+
+/** The label's line: text children on one line, truncated. It names no part. */
+const LABEL = "block box-border m-0 min-w-0 wrap-anywhere truncate";
+
+/** Every prop of a `<span>` passes through; the ones the docs name are spelt out here. */
+export interface TagProps extends Omit<ComponentProps<"span">, "children" | "color"> {
+  /** The content, in order: an `<Icon>` before the words (a lock for Private), then the words (one line, truncated). */
+  children?: ReactNode;
   /** One colour family per tone in every theme. brand is blue, not coral: a status tag never says "needs you". */
   tone?: TagTone;
-  /** Optional leading glyph, for when the word alone is ambiguous at a glance (lock for Private). */
-  icon?: IconName;
   /** md is the platform's own tag; sm is the phone's dense one. Both are 2 × 8 on web and desktop. */
   size?: TagSize;
-  /** Per-part styles over the theme: `{ root: {…}, icon: {…} }`. */
-  styles?: PartStyles<"tag">;
-  style?: CSSProperties;
+  /** A colour marker before the words, an identity colour (the palette for a person's or thing's colour). The words still say the meaning. */
+  color?: TagColor;
+  /** Classes over the tag, merged over its own. */
+  className?: string;
 }
 
-/** The layout and the motion no token decides; what the tokens decide (fill, ink, type, radius, gap) is the recipe's. The padding is the kit's (see the recipe). */
-const root: CSSProperties = {
-  display: "flex",
-  flexDirection: "row",
-  alignItems: "center",
-  alignSelf: "flex-start",
-  boxSizing: "border-box",
-  minWidth: 0,
-  maxWidth: "100%",
-  paddingBlock: t.space["3xs"],
-  paddingInline: t.space.sm,
-  whiteSpace: "nowrap",
-  userSelect: "none",
-  // Invisible until forced colours drop the fill; then it keeps the tag's shape without moving it. The width and colour are the recipe's.
-  outlineOffset: -1,
-  transition: `background ${t.motion.duration.base}, color ${t.motion.duration.base}`,
-};
-
-/** A fact about its row, never a control: no press, no hover, not focusable. `size` only differs on the phone. */
-export function Tag({ label, tone = "neutral", icon = "", styles, style, ...rest }: TagProps) {
-  const r = useRecipe(recipes.tag, { variants: { tone }, styles });
+/**
+ * A small square-cornered label for metadata: a status, a priority, a kind. A fact about the row it sits in, never a control: no press, no hover, not
+ * focusable. Its children are its content (an `<Icon>` before the words).
+ *
+ *   <Tag tone="success">On track</Tag>
+ */
+export function Tag({ tone = "neutral", size = "md", color, className, title, children, ...props }: TagProps) {
+  const { tag: rootClass, "tag-icon": iconClass, "tag-dot": dotClass } = tag({ tone, size, color });
   return (
-    <span data-af-part="root" title={label} {...rootProps(rest)} style={css(root, r.root, style)}>
-      {icon && <Icon part="icon" name={icon} size={r.icon.width} style={r.icon} />}
-      <span style={css(text, truncate(1))}>{label}</span>
+    <span data-slot="tag" title={title ?? (textOf(children) || undefined)} {...props} className={cn(rootClass, className)}>
+      {color ? <span aria-hidden data-slot="tag-dot" className={dotClass} /> : null}
+      <PartClasses.Provider value={{ icon: { slot: "tag-icon", className: iconClass } }}>
+        {Children.map(children, (child) => (typeof child === "string" || typeof child === "number" ? <span className={LABEL}>{child}</span> : child))}
+      </PartClasses.Provider>
     </span>
   );
 }

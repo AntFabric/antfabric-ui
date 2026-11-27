@@ -126,14 +126,26 @@ export function ApprovalItem({
   return (
     <article ref={setRef} aria-label={subject} aria-busy={deciding || undefined} data-af-part="root" {...rootProps(rest)} style={css(box, { alignSelf: "stretch" }, r.root, style)}>
       <div data-af-part="head" style={css(row, r.head)}>
-        {source && <Tag label={source} size="sm" tone={agent ? "brand" : "neutral"} />}
+        {source && (
+          <Tag size="sm" tone={agent ? "brand" : "neutral"}>
+            {source}
+          </Tag>
+        )}
         {reference && (
           <span data-af-part="reference" style={css(text, r.reference)}>
             {reference}
           </span>
         )}
-        {status === "question" && <Tag label={s("question")} size="sm" tone="warning" />}
-        {closed && <Tag label={outcomeLabel} size="sm" tone={status === "approved" ? "success" : status === "expired" ? "neutral" : "danger"} />}
+        {status === "question" && (
+          <Tag size="sm" tone="warning">
+            {s("question")}
+          </Tag>
+        )}
+        {closed && (
+          <Tag size="sm" tone={status === "approved" ? "success" : status === "expired" ? "neutral" : "danger"}>
+            {outcomeLabel}
+          </Tag>
+        )}
         <span style={{ flex: 1 }} />
         {time && (
           <span data-af-part="time" style={css(text, { whiteSpace: "nowrap" }, r.time)}>

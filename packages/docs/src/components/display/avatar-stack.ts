@@ -609,7 +609,7 @@ const docs: ComponentDocs = {
                       el: "component",
                       use: "tag",
                       props: {
-                        label: "Transcribing",
+                        children: "Transcribing",
                         tone: "info",
                         size: "sm",
                       },
