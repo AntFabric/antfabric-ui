@@ -127,17 +127,19 @@ export interface PopoverContentProps {
 
 /**
  * The panel, in the host over the screen (a transparent backdrop closes it) or, with no host, in place under its trigger. A hosted panel opens
- * from its trigger (a press measures it), not from `open` alone.
+ * under its trigger (a press measures it), or centred when `open` alone opens it.
  */
 export function PopoverContent({ side = "bottom", align = "start", sideOffset = 6, bare = false, accessibilityLabel, className, style, testID, children }: PopoverContentProps) {
   const { t } = useTheme();
   const hosted = useContext(PortalHostContext);
-  const { onOpenChange, open } = useRootContext();
+  const { onOpenChange, open, triggerPosition } = useRootContext();
+  // Opened by `open` alone, nothing was measured: the panel is centred in the host instead of waiting for a trigger.
+  const unplaced = hosted && !triggerPosition;
   const strings = useContext(StringsContext);
   const str = useStrings("popover", strings);
   if (!open) return null;
   const panel = (
-    <Content asChild side={side === "top" ? "top" : "bottom"} align={align} sideOffset={sideOffset} disablePositioningStyle={!hosted}>
+    <Content asChild side={side === "top" ? "top" : "bottom"} align={align} sideOffset={sideOffset} disablePositioningStyle={!hosted || unplaced}>
       <Enter
         testID={partId(testID, "popover", "panel")}
         {...slotProps("popover-content")}
@@ -153,7 +155,7 @@ export function PopoverContent({ side = "bottom", align = "start", sideOffset = 
   if (!hosted) return panel;
   return (
     <Portal>
-      <Overlay accessibilityRole="button" accessibilityLabel={str("close")} accessible style={StyleSheet.absoluteFill} testID={partId(testID, "popover", "backdrop")}>
+      <Overlay accessibilityRole="button" accessibilityLabel={str("close")} accessible style={unplaced ? [StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center" }] : StyleSheet.absoluteFill} testID={partId(testID, "popover", "backdrop")}>
         {panel}
       </Overlay>
     </Portal>
