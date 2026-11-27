@@ -31,20 +31,30 @@ export const shell = {
   "sidebar-section": {
     /** The + action's name when the section has no `addLabel` of its own. */
     add: "Add",
-    /** The count's name while the section is collapsed: what the unread number is of. */
-    unreadIn: "unread in {label}",
-    /** The header's accessible name while collapsed and something is unread: the label, then the count. */
-    withUnread: "{label}, {count} unread",
-    /** The header's tooltip while the section is collapsed (web and desktop). */
-    expand: "Expand {label}",
-    /** The header's tooltip while the section is open (web and desktop). */
-    collapse: "Collapse {label}",
-    /** The header's screen-reader hint while the section is collapsed (phone). */
-    expandPhone: "Expands {label}",
-    /** The header's screen-reader hint while the section is open (phone). */
-    collapsePhone: "Collapses {label}",
     /** The ⋯ button's accessible name (web and desktop), and of the phone header's long-press accessibility action. */
     options: "{label} options",
+    /** What a nested row's count is read as. */
+    mentions: "mentions",
+    /** A nested row's accessible name when it has mentions: the count, then what it counts. */
+    withMentions: "{count} mentions",
+    /** Read when a nested row is muted. */
+    muted: "muted",
+  },
+  sidebar: {
+    /** The count's name while the group is collapsed: what the unread number is of. */
+    unreadIn: "unread in {label}",
+    /** The group label's accessible name while collapsed and something is unread: the label, then the count. */
+    withUnread: "{label}, {count} unread",
+    /** The group label's tooltip while the group is collapsed (web and desktop). */
+    expand: "Expand {label}",
+    /** The group label's tooltip while the group is open (web and desktop). */
+    collapse: "Collapse {label}",
+    /** The group label's screen-reader hint while the group is collapsed (phone). */
+    expandPhone: "Expands {label}",
+    /** The group label's screen-reader hint while the group is open (phone). */
+    collapsePhone: "Collapses {label}",
+    /** A row's ⋮ button name when the app gives none (web and desktop), and the phone's long-press action name. */
+    options: "Options",
   },
   "workspace-switcher": {
     /** The accessible name of the list, menu or sheet, and its title where one is drawn. */
@@ -190,6 +200,6 @@ export const shell = {
 
 /** Keys one kit draws and the other has no use for. */
 export const shellOnly = {
-  "sidebar-section": { expand: ["web"], collapse: ["web"], expandPhone: ["mobile"], collapsePhone: ["mobile"] },
+  sidebar: { expand: ["web"], collapse: ["web"], expandPhone: ["mobile"], collapsePhone: ["mobile"] },
   "workspace-switcher": { addMenu: ["web"], current: ["web"] },
 } as const satisfies OnlyOn<typeof shell>;

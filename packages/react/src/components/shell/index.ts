@@ -1,4 +1,5 @@
 export {};
+export * from "./sidebar";
 export * from "./sidebar-item";
 export * from "./sidebar-section";
 export * from "./app-menu-bar";

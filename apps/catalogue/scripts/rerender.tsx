@@ -707,7 +707,7 @@ const PENDING_CASES: PendingCase[] = [
         }
       };
       // A sidebar section's rows: `*1` is the first item, its key in an answer and its name in a press.
-      const item = (v: unknown) => (typeof v === "string" && /^\*\d+$/.test(v) ? ((doc.props.items?.sample ?? doc.props.items?.default) as { key: string; name: string }[] | undefined)?.[Number(v.slice(1)) - 1] : undefined);
+      const item = (v: unknown) => (typeof v === "string" && /^\*\d+$/.test(v) ? (((doc.props.items ?? doc.parts?.root?.props.items)?.sample ?? (doc.props.items ?? doc.parts?.root?.props.items)?.default) as { key: string; name: string }[] | undefined)?.[Number(v.slice(1)) - 1] : undefined);
       const resolve = (props: Record<string, unknown>) => Object.fromEntries(Object.entries(props).map(([k, v]) => [k, item(v)?.key ?? v]));
       const calls: Record<string, number> = {};
       const settles: (() => void)[] = [];
@@ -1225,6 +1225,45 @@ if (!only.length || only.includes("toaster")) {
         else if (document.activeElement !== own) found.keys.add("select/web: Escape leaves focus off the trigger");
       }
       await alone.done();
+    }
+    if (want("sidebar") || want("sidebar-section")) {
+      drawn.add("sidebar");
+      // A section of rows: ArrowUp, ArrowDown, Home and End move focus between its buttons (every one stays a tab stop), Shift+F10 on a row asks for its
+      // menu, and the group's label folds it with the arrow toward the start (and opens it with the one toward the end).
+      const Shell = await import("@antfabric/ui-react/shell");
+      const asked: string[] = [];
+      const view = await mountWeb(
+        createElement(Shell.SidebarSection as unknown as (props: Record<string, unknown>) => ReactNode, {
+          label: "Channels",
+          items: ["platform-eng", "design-crit", "release-train"].map((name) => ({ key: name, name })),
+          onItemMenu: (key: string) => void asked.push(key),
+        }),
+      );
+      const rows = () => Array.from(view.host.querySelectorAll<HTMLElement>('[data-slot="sidebar-menu-button"]'));
+      const label = view.host.querySelector<HTMLElement>('[data-slot="sidebar-group-label"]');
+      if (rows().length !== 3 || !label) found.keys.add("sidebar/web: a section did not draw its rows and its label");
+      else {
+        await act(async () => rows()[0]!.focus());
+        await press("ArrowDown");
+        if (document.activeElement !== rows()[1]) found.keys.add("sidebar/web: ArrowDown does not move focus to the next row");
+        await press("End");
+        if (document.activeElement !== rows()[2]) found.keys.add("sidebar/web: End does not move focus to the last row");
+        await press("ArrowUp");
+        if (document.activeElement !== rows()[1]) found.keys.add("sidebar/web: ArrowUp does not move focus to the previous row");
+        await press("Home");
+        if (document.activeElement !== rows()[0]) found.keys.add("sidebar/web: Home does not move focus to the first row");
+        if (rows().some((row) => row.tabIndex < 0)) found.keys.add("sidebar/web: a row left the tab order");
+        await press("F10", { shiftKey: true });
+        if (asked.join() !== "platform-eng") found.keys.add("sidebar/web: Shift+F10 on a row does not ask for its menu");
+        await act(async () => label.focus());
+        await press("ArrowLeft");
+        if (label.getAttribute("aria-expanded") !== "false") found.keys.add("sidebar/web: ArrowLeft on a group's label does not collapse it");
+        await press("ArrowRight");
+        if (label.getAttribute("aria-expanded") !== "true") found.keys.add("sidebar/web: ArrowRight on a group's label does not expand it");
+        await act(async () => label.click());
+        if (label.getAttribute("aria-expanded") !== "false" || rows().length !== 0) found.keys.add("sidebar/web: pressing a group's label does not fold its rows away");
+      }
+      await view.done();
     }
     if (want("item")) {
       drawn.add("item");
