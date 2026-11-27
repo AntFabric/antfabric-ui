@@ -295,12 +295,12 @@ ships from each kit's `./data` subpath only (CLAUDE.md, "Data components"): rech
 |---|---|---|
 | `Chart` (also `ChartContainer`) | the figure (`role="figure"`, named by `label`), measured width, `height` a step of the 4px scale (`"60"` is `h-60`, 240), `config`, and the loading, empty and error states | one image (`accessibilityRole="image"`), `onLayout` width, the same props, `interactive` for a plot of controls |
 | `ChartTooltip` | recharts' `Tooltip` with the kit's glide, crosshair and card | none: hand the card to gifted-charts' `renderTooltip` / `pointerLabelComponent` |
-| `ChartTooltipContent` | the card, from `tip` (`tipRows`) or recharts' `payload` through the config | the same card in Views and Texts |
+| `ChartTooltipContent` | the card (`chart-tooltip-content`, `className`), from `tip` (`tipRows`) or recharts' `payload` through the config (`nameKey`, `labelKey`, shadcn's `formatter`) | the same card in Views and Texts |
 | `ChartLegend` | recharts' `Legend`, for a key inside the plot | none |
 | `ChartLegendContent` | the series toggles (`aria-pressed`, struck through when off), from `series` or the config | the same toggles (`selected`) |
 | `useChart()` | `{ config, colors, labels, width, height }` inside a Chart | the same |
 
-- **`config`** names and colours each series key (`{ fabric: { label: "Fabric", color? } }`): a key with no colour takes the palette's at its
+- **`config`** names and colours each series key (`{ fabric: { label: "Fabric", color?, theme?: { light, dark } } }`): a key with no colour takes its scheme's (`theme`), else the palette's at its
   place (`chartColors`, core's `chart/config.ts`). The web writes `--color-<key>` on the figure for a product's own drawing; a library is
   always handed `useChart().colors[key]`, a plain colour. The snapshot hash leaves the `--color-*` declarations out (`canonical()`), since the
   same colours are hashed where they are drawn.
@@ -308,6 +308,8 @@ ships from each kit's `./data` subpath only (CLAUDE.md, "Data components"): rech
   in `variantSpecs` by id. The vocabulary is `components/data/chart.tsx` in each kit; what the charts share and the vocabulary is built over
   stays in `src/data/` (`frame.tsx` is the Chart's drawing, `legend.tsx` and `tooltip.tsx` the key and the card, `bars.tsx` / `lines.tsx`
   the recharts and gifted-charts plots, `theme.ts` the tokens as the libraries' props, `chrome.tsx` the ready-made card).
+- **A tooltip's rows are found by key as shadcn finds them** (`payloadKey`): the row's `nameKey` field, else the item's `dataKey` when the config
+  has it, else its name. A pie's `dataKey` is its value field, so a pie's tooltip passes `nameKey` (or keys its config by segment name).
 - **Structural utilities for a chart's own geometry.** What 1.2 drew inline and no utility spells (DonutChart's key: `grid-cols-chart-key`, `grid-cols-chart-keys`, `inset-chart-key-toggle`) is an `@utility` in `semantic-build.ts` (then `pnpm tokens:build`), read only from the 4px scale and existing variables, as `grid-cols-choice-cards` is: never a token, a role or an arbitrary value.
 - **Chart colours have no utility.** The plot, the tooltip card and the legend's keys are drawn in `chart.*` and `data.*` (never `brand.*`,
   `success.*`, `danger.*`, `warning.*`), read as resolved tokens (`useChartTokens()`), as the libraries need them. They are not given roles:
@@ -316,15 +318,21 @@ ships from each kit's `./data` subpath only (CLAUDE.md, "Data components"): rech
 ### A ready-made chart
 
 - **The chrome is a Card composition, the states are the Chart's.** `ChartChrome` (`src/data/chrome.tsx`) draws the Card frame (`pad="none"`,
-  none when `bare`), the header (title, description, the legend and "View as table" in `-actions`), the optional headline (MetricValue, Delta,
+  none when `bare`) as the chart's root: it carries `data-slot="<id>"`, the product's `className`, `style` and native props (`id`, `aria-*`, on the
+  phone `nativeID` and the `<id>.root` testID), so a grid span or a width acts on the frame; the inset is `<id>-body` inside it. A bare chart's root
+  is its body. Inside: the header (title, description, the legend and "View as table" in `-actions`), the optional headline (MetricValue, Delta,
   period) and, in place of the plot, DataTable. The plot's loading, empty and error states belong to `Chart`, so a bare chart in a message has
   them too and a product composing its own chart gets them for free.
-- **The spec.** `chartChrome("<id>")` gives the chrome's slots by the chart's id (`<id>`, `-header`, `-titles`, `-title`, `-description`,
+- **The spec.** `chartChrome("<id>")` gives the chrome's slots by the chart's id (`<id>` the frame, `-body`, `-header`, `-titles`, `-title`, `-description`,
   `-actions`, `-headline`, `-meta`, `-period`); the title is CardTitle's classes by reference (`cardSpec.slots["card-title"]`). Add the chart's
-  own slots (`<id>-plot`, and its parts), and `bare` as a variant. The phone reads `chartChromeSheet("<id>")` (no wrap on the header, the type
-  on each `Text`) and a sheet of its own parts (`barChartSheet`).
-- **Props.** The 1.2 props stay, with `height` a scale step (`chartHeightProp`, never px), `bare`, `error`, `classNames` keyed by the chart's
-  slots and `className` (`chart2Props(id)` in `chart-samples.ts`). Native props spread onto the chart's root, inside the Card. `styles` and the
+  own slots (`<id>-plot`, and its parts), and `bare` as a variant. The slots stay per chart, not shared `chart-header` / `chart-title`: the
+  variants check holds a spec to the slots its own renders draw (`<id>-*`), and CardHeader / CardDescription would move the look (an inner
+  stack with its own gap and basis, a declared family). The phone reads `chartChromeSheet("<id>")` (no wrap on the header, the type
+  on each `Text`) and a sheet of its own parts (`barChartPhone`, `donutChartPhone`).
+- **Props.** The 1.2 props stay, with `height` a scale step (`chartHeightProp`, never px), `config` (shadcn's, over `labels` and the palette), `bare`, `error`,
+  `classNames` keyed by the chart's slots and `className` (`chart2Props(id)` in `chart-samples.ts`). Native props spread onto the chart's root,
+  the Card. The plot is always a `Chart` (`ChartContainer`); a plot that grows with its content (DonutChart's ring over its key) passes `grow`, so
+  the body takes `min-h-<step>`. `styles` and the
   recipe go: delete `recipes/data/<id>.ts` and its line in `recipes/data/index.ts`.
 - **The plot** is the shared helper with the spec's plot classes (`plotSlot`, `plotClassName` on `RechartsBars` / `RechartsLines`): the
   focus edge is `focus-within:`, so recharts' surface inside it draws it.
@@ -334,13 +342,14 @@ ships from each kit's `./data` subpath only (CLAUDE.md, "Data components"): rech
 ### Proving it
 
 - Capture first: `pnpm check --capture-look <id>`. Then in `reports/look-1.2.json` map the 1.2 parts to the slots (`slotNames`: `root` to
-  `<id>`, `head` to `<id>-header`, `subtitle` to `<id>-description`, `plot` to `<id>-plot`, …) and add the id to `withParts`: MetricValue's
+  `<id>-body`, `head` to `<id>-header`, `subtitle` to `<id>-description`, `plot` to `<id>-plot`, …) and add the id to `withParts`: MetricValue's
   and Delta's 1.2 `root` parts are in the baseline's `root`.
 - `pnpm check <id> --no-rerender` holds the server keys and the `~look`; `pnpm check <id>` (with the re-render pass) holds the `@mounted` keys,
   which hash the libraries' geometry after mount. Every key must hold; when one moves, dump it before and after
   (`AF_DUMP=<id>/mobile@mounted AF_DUMP_FILE=<file> pnpm rerender <id>`, the "before" from the 1.2 files checked out over a WIP commit) and
   diff the tags.
-- The pass-through check selects a 2.0 chart's root by its slot (`[data-slot="<id>"]` in `check.tsx`'s list of chart ids).
+- The pass-through check holds a 2.0 chart's outermost element (the Card) to the passed `id`, `aria-label` and, on the web, `className`
+  (`ROOT_CLASS_PATTERNS` in `check.tsx`).
 
 ### The phone (gifted-charts)
 
@@ -352,5 +361,7 @@ ships from each kit's `./data` subpath only (CLAUDE.md, "Data components"): rech
   `Text` whose figures are tabular sets `fontVariant` as a style (Uniwind does not hand it to React Native Web once mounted).
 - Tracking is points on a phone: `parseFloat(letterSpacing) * fontSize` as a style (Uniwind hands React Native the token's em as it is).
 - A colour no utility has (`chart.trackColor`) is a style from `useChartTokens()`.
+- A position computed from a part's classes (DonutChart's toggle, centred over the row's swatch) reads them back with Uniwind's
+  `useResolveClassNames(className)`, so a product's `classNames` padding moves it too; never a token the class may no longer say.
 - The mounted pass compacts a class-styled view's colours (`uniwindColours` in `rerender.tsx`); a chart's root and the vocabulary's parts are
   containers whose 1.2 and library content keeps its own spelling (the regex beside Card's there).

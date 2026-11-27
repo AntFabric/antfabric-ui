@@ -1,7 +1,8 @@
 import { createContext, useContext, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { Legend as RechartsLegend, Tooltip as RechartsTooltip } from "recharts";
 import { CHART_HEIGHT_STEPS, SCALE_STEP, useStrings, type ChartHeight, type KitStrings } from "@antfabric/ui-core";
-import { chartColors, chartLabels, chartVars, payloadTip, seriesColors, useSeries, type ChartConfig, type ChartPayloadItem, type Series, type Tip } from "@antfabric/ui-core/chart";
+import { chartColors, chartLabels, chartVars, payloadTip, seriesColors, useSeries, type ChartConfig, type ChartFormatter, type ChartPayloadItem, type Series, type Tip } from "@antfabric/ui-core/chart";
+import { usePlatform } from "../../platform";
 import { ChartFrame } from "../../data/frame";
 import { Legend } from "../../data/legend";
 import { rechartsTheme, useChartTokens, useReducedMotion } from "../../data/theme";
@@ -35,6 +36,8 @@ export interface ChartProps extends Omit<ComponentProps<"div">, "children" | "ro
   config?: ChartConfig;
   /** The plot's height, a step of the 4px scale: "60" is 240, "45" is 180. */
   height?: ChartHeight;
+  /** The plot grows with its content (a ring over its key), and `height` is the least it has. */
+  grow?: boolean;
   /** What the chart is, for a screen reader: the figure's name. A sentence that says what the data shows reads best. */
   label: string;
   /** Grey bars in place of the plot, from the kit's Skeleton; the figure is `aria-busy`. */
@@ -75,10 +78,11 @@ export interface ChartProps extends Omit<ComponentProps<"div">, "children" | "ro
  *     )}
  *   </ChartContainer>
  */
-export function Chart({ config = {}, height = "60", label, loading = false, empty = false, error = false, emptyTitle, emptyLine, errorLine, strings, children, className, style, ...props }: ChartProps) {
+export function Chart({ config = {}, height = "60", grow = false, label, loading = false, empty = false, error = false, emptyTitle, emptyLine, errorLine, strings, children, className, style, ...props }: ChartProps) {
   const str = useStrings("chart", strings);
   const tk = useChartTokens();
-  const colors = chartColors(config, seriesColors(tk));
+  const { scheme } = usePlatform();
+  const colors = chartColors(config, seriesColors(tk), scheme);
   const labels = chartLabels(config);
   const px = chartHeight(height);
   return (
@@ -86,6 +90,7 @@ export function Chart({ config = {}, height = "60", label, loading = false, empt
       {...props}
       height={px}
       scale={height}
+      grow={grow}
       label={label}
       loading={loading}
       empty={empty}
@@ -118,8 +123,14 @@ export interface ChartTooltipContentProps {
   active?: boolean;
   payload?: readonly ChartPayloadItem[];
   label?: string | number;
-  /** Prints a value of the payload (the value as it is when left out). */
-  formatter?: (value: unknown) => string;
+  /** The row's field that names each item's config key (shadcn's `nameKey`): a pie's segment name, since its `dataKey` is its value field. */
+  nameKey?: string;
+  /** The config key (or the row's field) whose label is the card's title, instead of the category (shadcn's `labelKey`). */
+  labelKey?: string;
+  /** Prints a row's value (shadcn's signature, returning the text): `(value, name, item, index, payload)`. Left out, the value as it is. */
+  formatter?: ChartFormatter;
+  /** Classes over the card, merged over its own. */
+  className?: string;
   style?: CSSProperties;
 }
 
@@ -128,10 +139,10 @@ export interface ChartTooltipContentProps {
  * which have no utility, from the resolved tokens, as the libraries draw. Give it `tip`, or put it in `ChartTooltip` and it reads recharts' payload
  * through the config.
  */
-export function ChartTooltipContent({ tip, totalLabel, active = true, payload, label, formatter, style }: ChartTooltipContentProps) {
+export function ChartTooltipContent({ tip, totalLabel, active = true, payload, label, nameKey, labelKey, formatter, className, style }: ChartTooltipContentProps) {
   const chart = useChart();
-  const card = tip ?? (active && payload?.length ? payloadTip(String(label ?? ""), payload, chart?.config ?? {}, chart?.colors ?? {}, formatter) : null);
-  return card ? <TipCard tip={card} totalLabel={totalLabel} style={style} /> : null;
+  const card = tip ?? (active && payload?.length ? payloadTip(String(label ?? ""), payload, chart?.config ?? {}, chart?.colors ?? {}, { nameKey, labelKey, formatter }) : null);
+  return card ? <TipCard tip={card} totalLabel={totalLabel} className={className} style={style} /> : null;
 }
 
 export interface ChartTooltipProps extends ComponentProps<typeof RechartsTooltip> {

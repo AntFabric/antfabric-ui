@@ -10,6 +10,8 @@ import { cardSpec } from "../display/card";
  * - `chart-body`: the drawing box under it, as tall as `height` (a step of the 4px scale, as Grid's gap is: "60" is `h-60`, 240). A chart that grows
  *   with its content (a ring over its list) has `height` as its least.
  * - `chart-state`: the box that holds the empty and the error state, the plot's height, centred.
+ * - `chart-tooltip-content`: ChartTooltipContent's card, its measure (at least 150, at most 240), inset, corners, hairline and menu shadow; its fill and
+ *   edge colour are the chart's tooltip colours, which have no utility (the kit sets them from the resolved tokens).
  * - `chart-legend-content`: ChartLegendContent's row of series keys (toggles while it is given the chart's series). The keys themselves and the tooltip's
  *   card (ChartTooltipContent) are drawn in the chart colours, which have no utility: they read the resolved chart tokens, as the libraries do.
  *
@@ -21,19 +23,42 @@ export const chartSpec = {
     "chart-body": "flex flex-col box-border min-w-0 relative",
     "chart-state": "flex items-center justify-center",
     "chart-legend-content": "flex flex-row box-border min-w-0 relative items-center flex-wrap gap-x-1.5 gap-y-0.5",
+    "chart-tooltip-content":
+      "flex flex-col box-border relative min-w-37.5 max-w-60 gap-0.5 pt-2 pb-2 ps-2.5 pe-2.5 rounded-control border border-solid shadow-menu font-sans text-size-caption pointer-events-none",
   },
   variants: {
     height: {
-      "40": { "chart-body": "h-40", "chart-state": "h-40" },
-      "45": { "chart-body": "h-45", "chart-state": "h-45" },
-      "50": { "chart-body": "h-50", "chart-state": "h-50" },
-      "55": { "chart-body": "h-55", "chart-state": "h-55" },
-      "60": { "chart-body": "h-60", "chart-state": "h-60" },
-      "65": { "chart-body": "h-65", "chart-state": "h-65" },
-      "70": { "chart-body": "h-70", "chart-state": "h-70" },
-      "80": { "chart-body": "h-80", "chart-state": "h-80" },
+      "40": { "chart-state": "h-40" },
+      "45": { "chart-state": "h-45" },
+      "50": { "chart-state": "h-50" },
+      "55": { "chart-state": "h-55" },
+      "60": { "chart-state": "h-60" },
+      "65": { "chart-state": "h-65" },
+      "70": { "chart-state": "h-70" },
+      "80": { "chart-state": "h-80" },
     },
+    grow: { true: {}, false: {} },
   },
+  // The body is as tall as `height`; one that grows with its content (a ring over its key) has it as its least.
+  compoundVariants: [
+    { when: { height: "40", grow: false }, class: { "chart-body": "h-40" } },
+    { when: { height: "40", grow: true }, class: { "chart-body": "min-h-40" } },
+    { when: { height: "45", grow: false }, class: { "chart-body": "h-45" } },
+    { when: { height: "45", grow: true }, class: { "chart-body": "min-h-45" } },
+    { when: { height: "50", grow: false }, class: { "chart-body": "h-50" } },
+    { when: { height: "50", grow: true }, class: { "chart-body": "min-h-50" } },
+    { when: { height: "55", grow: false }, class: { "chart-body": "h-55" } },
+    { when: { height: "55", grow: true }, class: { "chart-body": "min-h-55" } },
+    { when: { height: "60", grow: false }, class: { "chart-body": "h-60" } },
+    { when: { height: "60", grow: true }, class: { "chart-body": "min-h-60" } },
+    { when: { height: "65", grow: false }, class: { "chart-body": "h-65" } },
+    { when: { height: "65", grow: true }, class: { "chart-body": "min-h-65" } },
+    { when: { height: "70", grow: false }, class: { "chart-body": "h-70" } },
+    { when: { height: "70", grow: true }, class: { "chart-body": "min-h-70" } },
+    { when: { height: "80", grow: false }, class: { "chart-body": "h-80" } },
+    { when: { height: "80", grow: true }, class: { "chart-body": "min-h-80" } },
+  ],
+  defaultVariants: { grow: false },
 } as const satisfies VariantSpec;
 
 /** A plot's height, a step of the 4px scale (MISSING_COMPONENTS: sizes as token lengths, not px): "60" is `h-60`, 240. */
@@ -43,13 +68,14 @@ export type ChartHeight = keyof typeof CHART_HEIGHT_STEPS;
 export const SCALE_STEP = 4;
 
 /** The slots of a ready-made chart's chrome, named for the chart (`bar-chart`, `bar-chart-header`, …). */
-type Chrome<Id extends string> = { readonly [K in Id | `${Id}-${"header" | "titles" | "title" | "description" | "actions" | "headline" | "meta" | "period"}`]: string };
+type Chrome<Id extends string> = { readonly [K in Id | `${Id}-${"body" | "header" | "titles" | "title" | "description" | "actions" | "headline" | "meta" | "period"}`]: string };
 
 /**
  * The chrome a ready-made chart draws, part for part what 1.2's shared chart card drew (`chart-card.ts` in the recipes), named for the chart:
  *
- * - `<id>`: the chart's root, inside the Card frame (`Card pad="none" shadow="card"`) unless the chart is `bare`: the inset (one step in on the
- *   phone), a 10px gap, the sans face in the body ink.
+ * - `<id>`: the chart's root, the Card frame (`Card pad="none" shadow="card"`, clipped to its corners), which takes the product's `className`
+ *   and native props; a `bare` chart has no frame and its root is the body.
+ * - `<id>-body`: the inset (one step in on the phone), a 10px gap, the sans face in the body ink.
  * - `<id>-header`: a row that wraps: the title and the line under it (`-titles`), and at its far end the legend and "View as table" (`-actions`).
  * - `<id>-title`: CardTitle's look (the card's title, by reference to its spec) with the normal tracking 1.2's title named, so an app's heading rules
  *   do not reach it. `<id>-description`: the muted caption under it.
@@ -57,7 +83,8 @@ type Chrome<Id extends string> = { readonly [K in Id | `${Id}-${"header" | "titl
  */
 export function chartChrome<Id extends string>(id: Id): Chrome<Id> {
   return {
-    [id]: "flex flex-col box-border min-w-0 relative p-4 gap-2.5 font-sans text-foreground mobile:p-3",
+    [id]: "overflow-hidden",
+    [`${id}-body`]: "flex flex-col box-border min-w-0 relative p-4 gap-2.5 font-sans text-foreground mobile:p-3",
     [`${id}-header`]: "flex flex-row box-border min-w-0 relative items-start justify-between flex-wrap gap-2.5",
     [`${id}-titles`]: "flex flex-col box-border min-w-0 relative flex-auto",
     [`${id}-title`]: `${cardSpec.slots["card-title"]} tracking-normal`,
@@ -71,7 +98,7 @@ export function chartChrome<Id extends string>(id: Id): Chrome<Id> {
 
 /** `bare` (MISSING_COMPONENTS, charts in a message): no Card frame and no inset, and a smaller title. */
 function bareChrome<Id extends string>(id: Id) {
-  return { true: { [id]: "p-0 mobile:p-0", [`${id}-title`]: "text-body-sm" }, false: {} } as { readonly true: { readonly [K in Id | `${Id}-title`]: string }; readonly false: {} };
+  return { true: { [`${id}-body`]: "p-0 mobile:p-0", [`${id}-title`]: "text-body-sm" }, false: {} } as { readonly true: { readonly [K in `${Id}-body` | `${Id}-title`]: string }; readonly false: {} };
 }
 
 /**
@@ -101,15 +128,16 @@ export const lineChartSpec = {
 export function chartChromeSheet<Id extends string>(id: Id) {
   return {
     slots: {
-      [id]: "p-3 gap-2.5",
+      [id]: "",
+      [`${id}-body`]: "p-3 gap-2.5",
       [`${id}-header`]: "flex-row items-start justify-between gap-2.5",
       [`${id}-titles`]: "flex-1 min-w-0",
       [`${id}-title`]: "font-sans text-title font-semibold text-foreground-strong",
       [`${id}-description`]: "font-sans text-caption font-regular text-muted-foreground",
       [`${id}-headline`]: "items-start gap-1.5",
       [`${id}-period`]: "font-sans text-caption font-regular text-foreground-faint",
-    } as { readonly [K in Id | `${Id}-${"header" | "titles" | "title" | "description" | "headline" | "period"}`]: string },
-    variants: { bare: { true: { [id]: "p-0", [`${id}-title`]: "text-body-sm" } as { readonly [K in Id | `${Id}-title`]: string }, false: {} } },
+    } as { readonly [K in Id | `${Id}-${"body" | "header" | "titles" | "title" | "description" | "headline" | "period"}`]: string },
+    variants: { bare: { true: { [`${id}-body`]: "p-0", [`${id}-title`]: "text-body-sm" } as { readonly [K in `${Id}-body` | `${Id}-title`]: string }, false: {} } },
     defaultVariants: { bare: false },
   } as const;
 }

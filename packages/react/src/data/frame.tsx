@@ -69,7 +69,7 @@ export interface ChartFrameProps extends Omit<ComponentProps<"div">, "children" 
  */
 export function ChartFrame({ height, scale, grow = false, label, loading = false, empty = false, emptyTitle, emptyLine, error, errorLine = "", loadingLabel, children, className, style, ...props }: ChartFrameProps) {
   const [width, ref] = useWidth();
-  const c = chart({ height: scale });
+  const c = chart({ height: scale, grow });
   // A height on the scale is the class's; any other is the frame's own, measured by the chart (a ring's diameter).
   const sized: CSSProperties | undefined = scale ? undefined : grow ? { minHeight: height } : { height };
   const state = (icon: "chart-column" | "circle-alert", title: string, line: string) => (

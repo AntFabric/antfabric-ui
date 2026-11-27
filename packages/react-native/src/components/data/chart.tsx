@@ -1,10 +1,11 @@
 import { createContext, useContext, type ReactNode } from "react";
 import type { ViewStyle } from "react-native";
 import { CHART_HEIGHT_STEPS, SCALE_STEP, useStrings, type ChartHeight, type KitStrings } from "@antfabric/ui-core";
-import { chartColors, chartLabels, payloadTip, seriesColors, useSeries, type ChartConfig, type ChartPayloadItem, type Series, type Tip } from "@antfabric/ui-core/chart";
+import { chartColors, chartLabels, payloadTip, seriesColors, useSeries, type ChartConfig, type ChartFormatter, type ChartPayloadItem, type Series, type Tip } from "@antfabric/ui-core/chart";
 import { ChartFrame } from "../../data/frame";
 import { Legend } from "../../data/legend";
 import { useChartTokens } from "../../data/theme";
+import { useTheme } from "../../theme";
 import { TipCard } from "../../data/tooltip";
 import { rootProps, type RootProps } from "../../lib/root-props";
 
@@ -36,6 +37,8 @@ export interface ChartProps extends RootProps {
   config?: ChartConfig;
   /** The plot's height, a step of the 4px scale: "60" is 240, "45" is 180. */
   height?: ChartHeight;
+  /** The plot grows with its content (a ring over its key), and `height` is the least it has. */
+  grow?: boolean;
   /** What the chart is, for a screen reader: the plot's name. A sentence that says what the data shows reads best. */
   label: string;
   /** Grey bars in place of the plot, from the kit's Skeleton; the frame is busy. */
@@ -66,15 +69,17 @@ export interface ChartProps extends RootProps {
  * plot its height on the scale, names the plot as one image, and stands in for it while it loads, when there is nothing to draw and when the data
  * failed. Its config names and colours each series; the plain colour of each key is what gifted-charts is handed (`useChart().colors`).
  */
-export function Chart({ config = {}, height = "60", label, loading = false, empty = false, error = false, emptyTitle, emptyLine, errorLine, strings, interactive = false, children, className, style, testID, ...rest }: ChartProps) {
+export function Chart({ config = {}, height = "60", grow = false, label, loading = false, empty = false, error = false, emptyTitle, emptyLine, errorLine, strings, interactive = false, children, className, style, testID, ...rest }: ChartProps) {
   const str = useStrings("chart", strings);
   const tk = useChartTokens();
-  const colors = chartColors(config, seriesColors(tk));
+  const { scheme } = useTheme();
+  const colors = chartColors(config, seriesColors(tk), scheme);
   const labels = chartLabels(config);
   return (
     <ChartFrame
       height={chartHeight(height)}
       scale={height}
+      grow={grow}
       interactive={interactive}
       label={label}
       loading={loading}
@@ -109,8 +114,14 @@ export interface ChartTooltipContentProps {
   active?: boolean;
   payload?: readonly ChartPayloadItem[];
   label?: string | number;
-  /** Prints a value of the payload (the value as it is when left out). */
-  formatter?: (value: unknown) => string;
+  /** The row's field that names each item's config key (shadcn's `nameKey`): a pie's segment name. */
+  nameKey?: string;
+  /** The config key (or the row's field) whose label is the card's title, instead of the category (shadcn's `labelKey`). */
+  labelKey?: string;
+  /** Prints a row's value (shadcn's signature, returning the text): `(value, name, item, index, payload)`. Left out, the value as it is. */
+  formatter?: ChartFormatter;
+  /** Classes over the card (through Uniwind). */
+  className?: string;
   style?: ViewStyle;
 }
 
@@ -118,10 +129,10 @@ export interface ChartTooltipContentProps {
  * The tooltip's card, the one gifted-charts shows over a pressed bar or point: the category, then a row per series (its swatch, name and value) and
  * a stack's total, in the chart's tooltip colours from the resolved tokens. Every `Text` carries its own colour, size and font file.
  */
-export function ChartTooltipContent({ tip, totalLabel, active = true, payload, label, formatter, style }: ChartTooltipContentProps) {
+export function ChartTooltipContent({ tip, totalLabel, active = true, payload, label, nameKey, labelKey, formatter, className, style }: ChartTooltipContentProps) {
   const chart = useChart();
-  const card = tip ?? (active && payload?.length ? payloadTip(String(label ?? ""), payload, chart?.config ?? {}, chart?.colors ?? {}, formatter) : null);
-  return card ? <TipCard tip={card} totalLabel={totalLabel} style={style} /> : null;
+  const card = tip ?? (active && payload?.length ? payloadTip(String(label ?? ""), payload, chart?.config ?? {}, chart?.colors ?? {}, { nameKey, labelKey, formatter }) : null);
+  return card ? <TipCard tip={card} totalLabel={totalLabel} className={className} style={style} /> : null;
 }
 
 export interface ChartLegendContentProps {

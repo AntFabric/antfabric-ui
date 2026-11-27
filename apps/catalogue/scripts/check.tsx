@@ -2191,7 +2191,7 @@ const PASS_THROUGH_TARGET: Record<string, { select?: string; kit?: "react" | "re
   ["menu", { select: '[role="menu"]', why: "the root lays the trigger out beside the panel; the menu is the panel" }],
   ...["bar-chart", "line-chart", "donut-chart"].map((id) => [
     id,
-    { select: `[data-slot="${id}"], [data-testid="${id}.root"]`, why: "a ready-made chart (2.0) sits in the kit's Card unless bare: the chart's own root inside it" },
+    { why: "a ready-made chart (2.0): its root is the Card frame (the body inside it unless bare), so the product's props name the outermost element" },
   ]),
   ...["breakdown", "combo-chart", "gauge-chart", "goal-rings", "kpi-card", "metric-tabs", "period-compare", "radar-chart", "stat-tile"].map((id) => [
     id,
@@ -2204,6 +2204,8 @@ const PASS_THROUGH_TARGET: Record<string, { select?: string; kit?: "react" | "re
   ["update-banner", { why: "the confirm it raises is a Dialog of its own: the pass-through names the banner" }],
   ["command", { why: "the root is the Command (field and list); a CommandDialog drawn inside it is named by its own aria-label, and the pass-through names the Command" }],
 ]);
+/** Patterns whose root wraps their body (a ready-made chart's Card frame): a passed className must reach that outermost element. */
+const ROOT_CLASS_PATTERNS = new Set(["bar-chart", "line-chart", "donut-chart"]);
 /** `"<id>/<kit>: <what>"` the check would report, kept on purpose, with the reason. Unlike `passThroughTodo`, these are not meant to go. */
 const PASS_THROUGH_EXCEPT: Record<string, string> = {
   "message/react-native: aria-label lands on a <div>, not the root":
@@ -2259,6 +2261,13 @@ function checkPassThrough() {
         if (named !== NAME) {
           const elsewhere = document.querySelector(`[aria-label="${NAME}"]`);
           fail(elsewhere ? `aria-label lands on a <${elsewhere.tagName.toLowerCase()}>, not the ${where}` : named ? `the kit's aria-label wins on the ${where}` : `aria-label is dropped`);
+        }
+        // A pattern whose root is a frame around its body (a ready-made chart's Card) takes the product's className on that frame, where a grid span or a width acts.
+        if (kit === "react" && ROOT_CLASS_PATTERNS.has(id)) {
+          const classed = drawQuiet(createElement(DefaultsProvider, { value: defaults }, createElement(Stage, { platform, os, scheme: "light", theme: antfabric, state: c.state, children: createElement(Thing, { id, platform, props: { ...c.props, className: "af-probe-root" } }) })));
+          const first = classed.html && parseHTML(`<!doctype html><html><body>${classed.html}</body></html>`).document.querySelector("[data-af-platform]");
+          const outer = first ? [...first.children].find((e) => !/^(?:STYLE|SCRIPT)$/.test(e.tagName)) : null;
+          if (outer && !outer.classList.contains("af-probe-root")) fail("className does not land on the root");
         }
       }
     }

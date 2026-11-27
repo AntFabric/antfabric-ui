@@ -60,7 +60,7 @@ export interface ChartFrameProps {
  */
 export function ChartFrame({ height, scale, grow = false, interactive = false, label, loading = false, empty = false, emptyTitle, emptyLine, error, errorLine = "", loadingLabel, children, testID = "chart-frame", root, className, style }: ChartFrameProps) {
   const [width, measure] = useWidth();
-  const c = chart({ height: scale });
+  const c = chart({ height: scale, grow });
   const sized: ViewStyle | undefined = scale ? undefined : grow ? { minHeight: height } : { height };
   const state = (icon: "chart-column" | "circle-alert", title: string, line: string) => (
     <View {...slotProps("chart-state")} className={c["chart-state"]} style={scale ? undefined : { height }}>
