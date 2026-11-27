@@ -8,6 +8,8 @@ import { buttonSpec } from "./actions/button";
 import { avatarSpec } from "./display/avatar";
 import { accordionSpec } from "./display/accordion";
 import { aspectRatioSpec } from "./display/aspect-ratio";
+import { carouselSpec } from "./display/carousel";
+import { resizableSpec } from "./layout/resizable";
 import { badgeSpec } from "./display/badge";
 import { collapsibleSpec } from "./display/collapsible";
 import { cardSpec } from "./display/card";
@@ -51,10 +53,12 @@ import { hoverCardSpec } from "./overlays/hover-card";
 import { popoverSheet, popoverSpec } from "./overlays/popover";
 import { tooltipSpec } from "./overlays/tooltip";
 
-export { accordionSpec, alertDialogSheet, alertDialogSpec, alertSpec, aspectRatioSpec, avatarSpec, badgeSpec, breadcrumbSpec, buttonSpec, calendarSheet, calendarSpec, cardSpec, checkboxBesideWords, checkboxPhone, checkboxSpec, collapsibleSpec, comboboxSheet, comboboxSpec, commandSpec, contextMenuSheet, contextMenuSpec, datePickerSheet, datePickerSpec, dialogSheet, dialogSpec, drawerSheet, drawerSpec, dropdownMenuSheet, dropdownMenuSpec, emptySpec, fieldChoiceSheet, fieldSpec, gridSheet, gridSpec, hoverCardSpec, inputGroupSpec, inputOtpSheet, inputOtpSpec, inputSpec, kbdSpec, labelSpec, menubarSpec, navigationMenuIndicator, navigationMenuSpec, paneHeaderSpec, paneSpec, popoverSheet, popoverSpec, progressSpec, radioGroupPhone, radioGroupSpec, rowSpec, scrollAreaBars, scrollAreaSpec, selectSheet, selectSpec, separatorSpec, sheetSpec, sideColumnSpec, skeletonSpec, sliderSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, switchPhone, switchSpec, tabsPhone, tabsSpec, textareaSpec, textSpec, toasterSpec, toastSpec, toggleGroupPhone, toggleGroupSpec, togglePhone, toggleSpec, tooltipSpec };
+export { accordionSpec, alertDialogSheet, alertDialogSpec, alertSpec, aspectRatioSpec, avatarSpec, badgeSpec, breadcrumbSpec, buttonSpec, calendarSheet, calendarSpec, cardSpec, carouselSpec, checkboxBesideWords, checkboxPhone, checkboxSpec, collapsibleSpec, comboboxSheet, comboboxSpec, commandSpec, contextMenuSheet, contextMenuSpec, datePickerSheet, datePickerSpec, dialogSheet, dialogSpec, drawerSheet, drawerSpec, dropdownMenuSheet, dropdownMenuSpec, emptySpec, fieldChoiceSheet, fieldSpec, gridSheet, gridSpec, hoverCardSpec, inputGroupSpec, inputOtpSheet, inputOtpSpec, inputSpec, kbdSpec, labelSpec, menubarSpec, navigationMenuIndicator, navigationMenuSpec, paneHeaderSpec, paneSpec, popoverSheet, popoverSpec, progressSpec, radioGroupPhone, radioGroupSpec, resizableSpec, rowSpec, scrollAreaBars, scrollAreaSpec, selectSheet, selectSpec, separatorSpec, sheetSpec, sideColumnSpec, skeletonSpec, sliderSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, switchPhone, switchSpec, tabsPhone, tabsSpec, textareaSpec, textSpec, toasterSpec, toastSpec, toggleGroupPhone, toggleGroupSpec, togglePhone, toggleSpec, tooltipSpec };
 
 export const variantSpecs = {
   button: buttonSpec,
+  carousel: carouselSpec,
+  resizable: resizableSpec,
   separator: separatorSpec,
   avatar: avatarSpec,
   badge: badgeSpec,

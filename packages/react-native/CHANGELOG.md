@@ -4,6 +4,10 @@
 
 In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-primitives (phone), standard component, prop and token names, Tailwind v4 styling. See `MIGRATION-2.0.md` when it lands.
 
+### Added (P3 layout and display)
+
+- **Carousel** (new): `Carousel` (`orientation`, `opts` with `startIndex` and `loop`, `onSlideChange`), `CarouselContent` (a paging `FlatList`), `CarouselItem`, `CarouselPrevious` and `CarouselNext`, drawn from the shared spec. Each change of slide is said through VoiceOver and TalkBack; with reduced motion it jumps. Resizable has no phone counterpart (a phone has no pointer to drag with).
+
 ### Changed (P3 overlays 3)
 
 - **ContextMenu is parts**, on the vendored rn-primitives context-menu: a long-press on `ContextMenuTrigger` opens a bottom sheet (`ContextMenuContent`, `title`) drawn into the portal host over a scrim, or in place when there is none. The rows are DropdownMenu's, plus `ContextMenuReactions`, `ContextMenuReaction` and `ContextMenuReactionMore` (`onPress`). The phone's built-in emoji panel (`picking`, the search field and its eight emoji) is gone: the + calls `onPress` and the app opens its own picker. The sheet is a plain card for now (1.2 drew Liquid Glass). The vendored primitive takes `open` / `defaultOpen` and no longer asks the web for a hardware back button.

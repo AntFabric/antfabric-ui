@@ -4,6 +4,11 @@
 
 In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-primitives (phone), standard component, prop and token names, Tailwind v4 styling. See `MIGRATION-2.0.md` when it lands.
 
+### Added (P3 layout and display)
+
+- **Resizable** (new, web and desktop): `ResizablePanelGroup` (`direction`, `onLayout`, `autoSaveId`; also exported as `Resizable`), `ResizablePanel` (`defaultSize`, `minSize`, `maxSize`, `collapsible`) and `ResizableHandle` (`withHandle`, `disabled`), on `react-resizable-panels` 3.0.6 (a dependency, behind `primitives/resizable`). The handle is a focusable separator moved by the arrow keys, Home and End, with the kit's focus ring.
+- **Carousel** (new): `Carousel` (`orientation`, `opts`, `onSlideChange`), `CarouselContent`, `CarouselItem`, `CarouselPrevious` and `CarouselNext`, on `embla-carousel-react` 8.6.0 (a dependency, behind `primitives/carousel`). Arrow keys move the slide while focus is inside, each change is said through `announce()` ("Slide 2 of 4"), and reduced motion jumps instead of gliding.
+
 ### Changed (P3 overlays 3)
 
 - **ContextMenu is parts, on Radix ContextMenu**: `ContextMenu`, `ContextMenuTrigger`, `ContextMenuPortal`, `ContextMenuContent`, `ContextMenuGroup`, `ContextMenuLabel`, `ContextMenuItem`, `ContextMenuItemDescription`, `ContextMenuShortcut`, `ContextMenuCheckboxItem`, `ContextMenuRadioGroup`, `ContextMenuRadioItem`, `ContextMenuSeparator`, `ContextMenuSub`, `ContextMenuSubTrigger`, `ContextMenuSubContent` (DropdownMenu's rows), and the quick reactions: `ContextMenuReactions`, `ContextMenuReaction` (`emoji`, `picked`, `onSelect`) and `ContextMenuReactionMore` (a real `onSelect`). `open` / `defaultOpen` hang the menu from its trigger instead of the pointer. The `items`, `quickReactions`, `picked`, `showTarget`, `author`, `time`, `body`, `onReact`, `onMoreReactions` and `onClose` props, the `ContextMenuItem` type and `MenuRows` are gone. A disabled row is now skipped by the arrow keys (Radix).

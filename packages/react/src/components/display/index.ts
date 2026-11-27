@@ -9,3 +9,4 @@ export * from "./separator";
 export * from "./accordion";
 export * from "./aspect-ratio";
 export * from "./collapsible";
+export * from "./carousel";

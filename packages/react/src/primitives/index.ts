@@ -31,3 +31,5 @@ export * from "./progress";
 export * from "./navigation-menu";
 export * from "./aspect-ratio";
 export * from "./command";
+export * from "./resizable";
+export * from "./carousel";

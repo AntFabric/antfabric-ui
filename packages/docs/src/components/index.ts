@@ -11,6 +11,8 @@ import separatorDocs from "./display/separator";
 import accordionDocs from "./display/accordion";
 import aspectRatioDocs from "./display/aspect-ratio";
 import collapsibleDocs from "./display/collapsible";
+import carouselDocs from "./display/carousel";
+import resizableDocs from "./layout/resizable";
 import kbdDocs from "./display/kbd";
 import paneHeaderDocs from "./layout/pane-header";
 import paneDocs from "./layout/pane";
@@ -126,6 +128,8 @@ export const docs = [
   separatorDocs,
   accordionDocs,
   aspectRatioDocs,
+  carouselDocs,
+  resizableDocs,
   collapsibleDocs,
   kbdDocs,
   stackDocs,
