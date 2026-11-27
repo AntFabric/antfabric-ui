@@ -44,7 +44,7 @@ export const twMergeConfig = {
       ],
       transition: [
         {
-          transition: ["control", "field", "frame", "surface", "choice", "thumb", "track"]
+          transition: ["control", "field", "frame", "surface", "choice", "thumb", "track", "reveal", "instant"]
         }
       ],
       "border-w": [
@@ -54,7 +54,7 @@ export const twMergeConfig = {
       ],
       animate: [
         {
-          animate: ["pop"]
+          animate: ["pop", "sheen"]
         }
       ]
     },

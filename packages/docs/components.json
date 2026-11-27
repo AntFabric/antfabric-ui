@@ -2910,118 +2910,86 @@
         "react": "packages/react/src/components/display/avatar.tsx",
         "reactNative": "packages/react-native/src/components/display/avatar.tsx",
         "docs": "packages/docs/src/components/display/avatar.ts",
-        "recipe": "packages/core/src/recipes/display/avatar.ts"
+        "recipe": null
       },
       "exports": { "component": "Avatar", "props": "AvatarProps" },
-      "props": {
-        "name": { "type": "string", "sample": "Priya Raman", "required": true },
-        "src": {
-          "type": "string",
-          "description": "Photo URL. A broken or slow image falls back to initials — never an empty circle.",
-          "default": ""
-        },
-        "size": { "type": "enum", "default": "md", "options": ["xs", "sm", "md", "lg", "xl"] },
-        "shape": {
-          "type": "enum",
-          "description": "square is for channels, projects and bots; people are circles.",
-          "default": "circle",
-          "options": ["circle", "square"]
-        },
-        "identity": {
-          "type": "enum",
-          "default": "indigo",
-          "options": ["ink", "indigo", "green", "ochre", "red", "agent"]
-        },
-        "presence": { "type": "enum", "default": "none", "options": ["none", "active", "away", "dnd", "offline"] },
-        "agent": {
-          "type": "boolean",
-          "description": "Marks an AI agent: a sparkle badge, so a person never mistakes an agent's message for a colleague's. Its accessible name says it too: 'Fabric, AI agent'.",
-          "default": false
-        },
-        "decorative": {
-          "type": "boolean",
-          "description": "Beside the person's name drawn as text (a message, a list row, a hover card): the face is hidden from assistive tech, so the name is not read twice.",
-          "default": false
-        }
-      },
-      "parts": ["root", "initials", "photo", "presence", "agent"],
-      "recipe": {
-        "parts": ["root", "initials", "photo", "presence", "agent"],
-        "styles": {
-          "root": {
-            "base": { "radius": "$radius.circle", "font": "$font.family.sans", "weight": "$font.weight.semibold" },
-            "variants": {
-              "size": {
-                "xs": { "square": "$size.avatar.xs" },
-                "sm": { "square": "$size.avatar.sm" },
-                "md": { "square": "$size.avatar.md", "size": "$font.size.caption" },
-                "lg": { "square": "$size.avatar.lg", "size": "$font.size.bodySm" },
-                "xl": { "square": "$size.avatar.xl", "size": "$font.size.h3" }
-              },
-              "shape": { "square": { "radius": "$radius.control" } },
-              "identity": {
-                "ink": { "bg": "$color.background.identity.ink" },
-                "indigo": { "bg": "$color.background.identity.indigo" },
-                "green": { "bg": "$color.background.identity.green" },
-                "ochre": { "bg": "$color.background.identity.ochre" },
-                "red": { "bg": "$color.background.identity.red" },
-                "agent": { "bg": "$color.background.identity.agent" }
-              }
-            }
-          },
-          "presence": {
-            "base": {
-              "radius": "$radius.circle",
-              "borderWidth": "$border.width.thick",
-              "borderColor": "$color.background.card"
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "avatar",
+          "element": "span",
+          "description": "The disc: a <span role=\"img\"> (Radix Avatar.Root; a View on the phone) named by the person, and by the presence word or \"AI agent\" when it shows them. With no children it draws the src over the initials of the name; presence and the agent sparkle are drawn inside it (slots avatar-presence, avatar-agent).",
+          "required": true,
+          "props": {
+            "name": { "type": "string", "sample": "Priya Raman", "required": true },
+            "src": {
+              "type": "string",
+              "description": "Photo URL. A broken or slow image falls back to initials — never an empty circle.",
+              "default": ""
             },
-            "variants": {
-              "presence": {
-                "active": { "bg": "$color.background.presence.active" },
-                "away": { "bg": "$color.background.presence.away" },
-                "dnd": { "bg": "$color.background.presence.dnd" },
-                "offline": { "bg": "$color.background.card", "borderColor": "$color.background.presence.offline" }
-              }
-            }
-          },
-          "agent": {
-            "base": {
-              "radius": "$radius.circle",
-              "bg": "$color.background.card",
-              "fg": "$color.background.brand.default",
-              "shadow": "$elevation.shadow.hairline"
+            "size": { "type": "enum", "default": "md", "options": ["xs", "sm", "md", "lg", "xl"] },
+            "shape": {
+              "type": "enum",
+              "description": "square is for channels, projects and bots; people are circles.",
+              "default": "circle",
+              "options": ["circle", "square"]
+            },
+            "identity": {
+              "type": "enum",
+              "default": "indigo",
+              "options": ["ink", "indigo", "green", "ochre", "red", "agent"]
+            },
+            "presence": { "type": "enum", "default": "none", "options": ["none", "active", "away", "dnd", "offline"] },
+            "agent": {
+              "type": "boolean",
+              "description": "Marks an AI agent: a sparkle badge, so a person never mistakes an agent's message for a colleague's. Its accessible name says it too: 'Fabric, AI agent'.",
+              "default": false
+            },
+            "decorative": {
+              "type": "boolean",
+              "description": "Beside the person's name drawn as text (a message, a list row, a hover card): the face is hidden from assistive tech, so the name is not read twice.",
+              "default": false
+            },
+            "children": {
+              "type": "node",
+              "description": "The parts, to compose yourself: an AvatarImage and an AvatarFallback. Left out, the avatar draws its src and the initials of its name."
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the disc, merged over the avatar's own. On the phone, through Uniwind."
+            },
+            "style": {
+              "type": "object",
+              "description": "Inline style over the disc (a size the avatar scale has no step for, a ring): beats every class."
             }
           }
         },
-        "tokens": [
-          "border.width.thick",
-          "color.background.brand.default",
-          "color.background.card",
-          "color.background.identity.agent",
-          "color.background.identity.green",
-          "color.background.identity.indigo",
-          "color.background.identity.ink",
-          "color.background.identity.ochre",
-          "color.background.identity.red",
-          "color.background.presence.active",
-          "color.background.presence.away",
-          "color.background.presence.dnd",
-          "color.background.presence.offline",
-          "elevation.shadow.hairline",
-          "font.family.sans",
-          "font.size.bodySm",
-          "font.size.caption",
-          "font.size.h3",
-          "font.weight.semibold",
-          "radius.circle",
-          "radius.control",
-          "size.avatar.lg",
-          "size.avatar.md",
-          "size.avatar.sm",
-          "size.avatar.xl",
-          "size.avatar.xs"
-        ]
+        "image": {
+          "slot": "avatar-image",
+          "element": "img",
+          "primitive": "radix-ui#Avatar.Image",
+          "description": "The photo, over the initials: drawn only once it has loaded, fading in, so a slow or broken one leaves the fallback (never an empty circle). Decorative: the disc carries the name. The phone's is an Image over rn-primitives' avatar.",
+          "props": {
+            "src": { "type": "string", "description": "The photo URL." },
+            "className": { "type": "string", "description": "Classes over the image, merged over its own." }
+          }
+        },
+        "fallback": {
+          "slot": "avatar-fallback",
+          "element": "span",
+          "primitive": "radix-ui#Avatar.Fallback",
+          "description": "What shows until the photo has loaded, or when there is none: the initials of the name (a Text on the phone).",
+          "props": {
+            "children": {
+              "type": "node",
+              "description": "Something else to show: an icon, a glyph. Left out, the initials of the avatar's name."
+            },
+            "className": { "type": "string", "description": "Classes over the fallback, merged over its own." }
+          }
+        }
       },
+      "recipe": null,
       "a11y": {
         "role": "img",
         "label": "{name}, {presence}",
@@ -3070,7 +3038,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "<span role=\"img\"> named by the person (and presence, in words), inline styles over `t`; initials always drawn, a lazy <img> fading in over them and dropped on error",
+          "base": "<span role=\"img\"> named by the person (and presence, in words), Radix Avatar with Tailwind classes from the shared spec (packages/core/src/variants/display/avatar.ts); the initials are the fallback, a lazy <img> fades in over them once loaded",
           "import": "import { Avatar } from \"@antfabric/ui-react\"",
           "notes": [
             "Images are lazy-loaded with an explicit width and height so the row never reflows when the photo arrives."
@@ -3078,7 +3046,7 @@
         },
         "desktop": {
           "status": "ready",
-          "base": "The same <span role=\"img\"> as web, at desktop density; initials under a lazy <img> that fades in and is dropped on error",
+          "base": "The same <span role=\"img\"> as web, at desktop density; initials as the fallback under a lazy <img> that fades in once loaded",
           "import": "import { Avatar } from \"@antfabric/ui-react\"",
           "notes": [
             "Photos are cached in the Tauri app data folder so the sidebar draws offline.",
@@ -29034,115 +29002,74 @@
         "react": "packages/react/src/components/feedback/skeleton.tsx",
         "reactNative": "packages/react-native/src/components/feedback/skeleton.tsx",
         "docs": "packages/docs/src/components/feedback/skeleton.ts",
-        "recipe": "packages/core/src/recipes/feedback/skeleton.ts"
+        "recipe": null
       },
       "exports": { "component": "Skeleton", "props": "SkeletonProps" },
-      "props": {
-        "shape": {
-          "type": "enum",
-          "description": "line a line of text (a pill), block an icon tile or thumbnail, circle a face, tag a tag or chip, panel a card or picture. row is the ListRowSkeleton preset: a lead, a title and a subtitle per row.",
-          "default": "line",
-          "options": ["line", "block", "circle", "tag", "panel", "row"]
-        },
-        "width": {
-          "type": "string",
-          "description": "Shapes only. A length or a percentage; size it to what is coming.",
-          "default": "160px"
-        },
-        "height": { "type": "string", "description": "Shapes only.", "default": "12px" },
-        "label": {
-          "type": "string",
-          "description": "What a screen reader hears, once — \"Loading messages\", not \"Loading\".",
-          "sample": "Loading messages"
-        },
-        "visible": {
-          "type": "boolean",
-          "description": "Pass useSlowFlag(loading): false for the first 300 ms (laid out but invisible, so nothing jumps when it fades in), then true for at least 400 ms.",
-          "default": true
-        },
-        "lead": {
-          "type": "enum",
-          "description": "Row preset: a face (circle), an icon tile (rounded square) or text only.",
-          "default": "face",
-          "options": ["face", "tile", "none"]
-        },
-        "lines": {
-          "type": "enum",
-          "description": "Row preset: 1 a name-only row, 2 name and subtitle, 3 name and a two-line subtitle.",
-          "default": 2,
-          "options": [1, 2, 3]
-        },
-        "trailing": {
-          "type": "boolean",
-          "description": "Row preset: a short line at the trailing edge — a notification's age, a message's time.",
-          "default": false
-        },
-        "rows": {
-          "type": "array",
-          "description": "Row preset: one entry per row, with its title and subtitle bar widths. The kit cycles 148/96/132/112/160/104 so a column of rows never reads as one stamp.",
-          "default": [
-            { "title": 148, "subtitle": 196 },
-            { "title": 96, "subtitle": 140 },
-            { "title": 132, "subtitle": 180 }
-          ]
-        }
-      },
-      "parts": ["root", "shape", "row", "lead", "titleBox", "subBox", "bar"],
-      "recipe": {
-        "parts": ["root", "shape", "row", "lead", "titleBox", "subBox", "bar"],
-        "styles": {
-          "shape": {
-            "base": { "bg": "$color.background.skeleton.fill", "fg": "$color.background.skeleton.sheen" },
-            "variants": {
-              "shape": {
-                "line": { "radius": "$radius.pill" },
-                "block": { "radius": "$radius.control" },
-                "circle": { "radius": "$radius.circle" },
-                "tag": { "radius": "$radius.tag" },
-                "panel": { "radius": "$radius.card" }
-              }
-            }
-          },
-          "row": {
-            "base": { "gap": "$space.sm", "minHeight": "$size.row.default" },
-            "platforms": { "mobile": { "base": { "gap": "$space.md" } } }
-          },
-          "lead": {
-            "base": { "bg": "$color.background.skeleton.fill", "fg": "$color.background.skeleton.sheen" },
-            "variants": { "lead": { "face": { "radius": "$radius.circle" } } }
-          },
-          "titleBox": {
-            "base": { "height": "$font.lineHeight.bodySm" },
-            "platforms": { "mobile": { "base": { "height": "$font.lineHeight.body" } } }
-          },
-          "subBox": {
-            "base": { "height": "$font.lineHeight.caption" },
-            "platforms": { "mobile": { "base": { "height": "$font.lineHeight.bodySm" } } }
-          },
-          "bar": {
-            "base": {
-              "bg": "$color.background.skeleton.fill",
-              "fg": "$color.background.skeleton.sheen",
-              "radius": "$radius.pill"
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "skeleton",
+          "element": "div",
+          "description": "The placeholder: a <div role=\"group\" aria-busy> named by its label, holding one shape or the list-row preset's rows (slots skeleton-shape, skeleton-row, skeleton-lead, skeleton-title, skeleton-subtitle, skeleton-bar). Its shapes are aria-hidden. The phone's is an Animated View.",
+          "required": true,
+          "props": {
+            "shape": {
+              "type": "enum",
+              "description": "line a line of text (a pill), block an icon tile or thumbnail, circle a face, tag a tag or chip, panel a card or picture. row is the ListRowSkeleton preset: a lead, a title and a subtitle per row.",
+              "default": "line",
+              "options": ["line", "block", "circle", "tag", "panel", "row"]
+            },
+            "width": {
+              "type": "string",
+              "description": "Shapes only. A length or a percentage; size it to what is coming.",
+              "default": "160px"
+            },
+            "height": { "type": "string", "description": "Shapes only.", "default": "12px" },
+            "label": {
+              "type": "string",
+              "description": "What a screen reader hears, once — \"Loading messages\", not \"Loading\".",
+              "sample": "Loading messages"
+            },
+            "visible": {
+              "type": "boolean",
+              "description": "Pass useSlowFlag(loading): false for the first 300 ms (laid out but invisible, so nothing jumps when it fades in), then true for at least 400 ms.",
+              "default": true
+            },
+            "lead": {
+              "type": "enum",
+              "description": "Row preset: a face (circle), an icon tile (rounded square) or text only.",
+              "default": "face",
+              "options": ["face", "tile", "none"]
+            },
+            "lines": {
+              "type": "enum",
+              "description": "Row preset: 1 a name-only row, 2 name and subtitle, 3 name and a two-line subtitle.",
+              "default": 2,
+              "options": [1, 2, 3]
+            },
+            "trailing": {
+              "type": "boolean",
+              "description": "Row preset: a short line at the trailing edge — a notification's age, a message's time.",
+              "default": false
+            },
+            "rows": {
+              "type": "array",
+              "description": "Row preset: one entry per row, with its title and subtitle bar widths. The kit cycles 148/96/132/112/160/104 so a column of rows never reads as one stamp.",
+              "default": [
+                { "title": 148, "subtitle": 196 },
+                { "title": 96, "subtitle": 140 },
+                { "title": 132, "subtitle": 180 }
+              ]
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the placeholder, merged over its own. On the phone, through Uniwind."
             }
           }
-        },
-        "tokens": [
-          "color.background.skeleton.fill",
-          "color.background.skeleton.sheen",
-          "font.lineHeight.body",
-          "font.lineHeight.bodySm",
-          "font.lineHeight.caption",
-          "radius.card",
-          "radius.circle",
-          "radius.control",
-          "radius.pill",
-          "radius.tag",
-          "size.row.default",
-          "space.md",
-          "space.sm"
-        ]
+        }
       },
+      "recipe": null,
       "a11y": {
         "role": "group (status on the phone)",
         "label": "Loading messages",
@@ -29248,7 +29175,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "A role=\"status\" aria-busy <div> fading in with enter(\"fade\"), its shapes aria-hidden; the sweep is the af-sheen keyframes moving a linear-gradient band; inline styles over `t`",
+          "base": "A role=\"status\" aria-busy <div> fading in with enter(\"fade\"), its shapes aria-hidden; the sweep is the shared animate-sheen utility (the af-sheen keyframes moving a linear-gradient band), drawn with Tailwind classes from the shared spec (packages/core/src/variants/feedback/skeleton.ts)",
           "import": "import { Skeleton } from \"@antfabric/ui-react\"",
           "notes": [
             "Every shape starts at the same phase of the 1.4 s sweep (negative animation-delay from performance.now()), so a list sweeps as one surface rather than forty out-of-step bars.",
@@ -29267,7 +29194,7 @@
         },
         "mobile": {
           "status": "ready",
-          "base": "A View (role status, busy) with hidden shapes; one shared Animated.loop moves a sheen band (sliced, since React Native draws no gradient) across every shape on screen, and is off under Reduce Motion",
+          "base": "A View (role status, busy), drawn with Uniwind classes from the same spec, with hidden shapes; one shared Animated.loop moves a sheen band (sliced, since React Native draws no gradient) across every shape on screen, and is off under Reduce Motion",
           "import": "import { Skeleton } from \"@antfabric/ui-react-native\"",
           "notes": [
             "One Animated loop drives every shape on screen, started by the first and stopped by the last — forty rows cost one animation. An invisible group does not run it.",
