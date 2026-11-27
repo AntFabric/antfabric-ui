@@ -8,6 +8,8 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 
 - **Resizable** (new, web and desktop): `ResizablePanelGroup` (`direction`, `onLayout`, `autoSaveId`; also exported as `Resizable`), `ResizablePanel` (`defaultSize`, `minSize`, `maxSize`, `collapsible`) and `ResizableHandle` (`withHandle`, `disabled`), on `react-resizable-panels` 3.0.6 (a dependency, behind `primitives/resizable`). The handle is a focusable separator moved by the arrow keys, Home and End, with the kit's focus ring.
 - **Carousel** (new): `Carousel` (`orientation`, `opts`, `onSlideChange`), `CarouselContent`, `CarouselItem`, `CarouselPrevious` and `CarouselNext`, on `embla-carousel-react` 8.6.0 (a dependency, behind `primitives/carousel`). Arrow keys move the slide while focus is inside, each change is said through `announce()` ("Slide 2 of 4"), and reduced motion jumps instead of gliding.
+### Added (EmojiPicker)
+- **EmojiPicker** (new, web and desktop; owner decision, 27 November 2026): `EmojiPicker` (`onEmojiSelect(emoji)`, `recent`, `skinTone`, `searchable`, `emojis`, `categories`), `EmojiPickerSearch`, `EmojiPickerCategories`, `EmojiPickerList` (the grid: one tab stop, arrow keys, Home and End, Ctrl for the grid's ends; each emoji is a button named by its name) and `EmojiPickerEmpty`. It is the panel an app puts in a `Popover` (`bare`); the kit holds no recents and never closes itself. It replaces the emoji panel 1.2's phone ContextMenu drew and 2.0's dropped; `ContextMenuReactionMore` is where an app opens it.
 
 ### Changed (P3 overlays 3)
 

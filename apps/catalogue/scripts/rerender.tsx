@@ -1574,6 +1574,83 @@ if (!only.length || only.includes("toaster")) {
     }
     // A CommandDialog is a modal: focus goes to the field, Tab stays inside. The first result is highlighted, the arrows move the highlight while focus
     // stays in the field, Enter chooses it (and the app closes the palette: focus returns to the opener), Esc clears the field and then closes.
+    if (want("emoji-picker")) {
+      drawn.add("emoji-picker");
+      // The picker's keys: the search field takes focus and narrows the list, ArrowDown moves from it into the grid (one tab stop, a roving one),
+      // the arrow keys, Home and End (Ctrl for the grid's ends) move over the sections as rows of eight, and a pick reports the glyph in the skin tone.
+      const E = createElement;
+      const tick = () => new Promise((done) => setTimeout(done, 0));
+      const picked: string[] = [];
+      const alone = await mountWeb(
+        E(Kit.EmojiPicker as (props: Record<string, unknown>) => ReactNode, { onEmojiSelect: (emoji: string) => void picked.push(emoji), recent: ["🎉"], skinTone: "dark" }, [
+          E(Kit.EmojiPickerSearch, { key: "search" }),
+          E(Kit.EmojiPickerCategories, { key: "categories" }),
+          E(Kit.EmojiPickerList, { key: "list" }),
+          E(Kit.EmojiPickerEmpty, { key: "empty" }),
+        ]),
+      );
+      const field = alone.host.querySelector<HTMLInputElement>('[data-slot="emoji-picker-search-input"]');
+      const cells = () => Array.from(alone.host.querySelectorAll<HTMLElement>('[data-slot="emoji-picker-emoji"]'));
+      const type = async (text: string) => {
+        await act(async () => {
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, text);
+          field!.dispatchEvent(new Event("input", { bubbles: true }));
+          await tick();
+        });
+      };
+      const at = () => (document.activeElement as HTMLElement | null)?.dataset.index;
+      if (!field) found.keys.add("emoji-picker/web: no search field drawn");
+      else {
+        const total = cells().length;
+        await act(async () => field.focus());
+        if (document.activeElement !== field) found.keys.add("emoji-picker/web: the search field does not take focus");
+        const stops = cells().filter((c) => c.tabIndex === 0);
+        if (stops.length !== 1 || stops[0]!.dataset.index !== "0") found.keys.add("emoji-picker/web: the grid is not one tab stop on its first emoji");
+        if (cells().some((c) => !c.getAttribute("aria-label"))) found.keys.add("emoji-picker/web: an emoji has no accessible name");
+        // Typing narrows the list to the names that hold it.
+        await type("heart");
+        const names = cells().map((c) => c.getAttribute("aria-label") ?? "");
+        if (!names.length || names.length >= total || names.some((n) => !n.includes("heart"))) found.keys.add(`emoji-picker/web: searching "heart" lists ${names.length} of ${total} emoji (${names.slice(0, 3).join(", ")}…), not the ones named for it`);
+        if (document.activeElement !== field) found.keys.add("emoji-picker/web: typing takes focus off the search field");
+        await type("qqqq");
+        if (cells().length || !alone.host.querySelector('[data-slot="emoji-picker-empty"]')) found.keys.add("emoji-picker/web: a search that matches nothing does not draw the empty line");
+        await type("");
+        if (cells().length !== total) found.keys.add("emoji-picker/web: clearing the search does not bring the whole list back");
+        // ArrowDown leaves the field for the grid; then the grid's own keys. Sections: Frequently used (1), then the built-in two.
+        await press("ArrowDown");
+        if (at() !== "0") found.keys.add(`emoji-picker/web: ArrowDown in the search field does not move to the first emoji (${at()})`);
+        const key = async (name: string, init: KeyboardEventInit = {}) => {
+          await press(name, init);
+          await act(async () => tick());
+        };
+        await key("ArrowDown");
+        if (at() !== "1") found.keys.add(`emoji-picker/web: ArrowDown from a one-emoji section does not enter the next one (${at()})`);
+        await key("ArrowDown");
+        if (at() !== "9") found.keys.add(`emoji-picker/web: ArrowDown does not move a row of eight (${at()})`);
+        await key("ArrowRight");
+        if (at() !== "10") found.keys.add(`emoji-picker/web: ArrowRight does not move to the next emoji (${at()})`);
+        await key("ArrowLeft");
+        if (at() !== "9") found.keys.add(`emoji-picker/web: ArrowLeft does not move to the previous emoji (${at()})`);
+        await key("ArrowRight");
+        await key("Home");
+        if (at() !== "9") found.keys.add(`emoji-picker/web: Home does not move to the start of the row (${at()})`);
+        await key("End");
+        if (at() !== "16") found.keys.add(`emoji-picker/web: End does not move to the end of the row (${at()})`);
+        await key("End", { ctrlKey: true });
+        if (at() !== String(total - 1)) found.keys.add(`emoji-picker/web: Ctrl+End does not move to the last emoji (${at()})`);
+        await key("Home", { ctrlKey: true });
+        if (at() !== "0") found.keys.add(`emoji-picker/web: Ctrl+Home does not move to the first emoji (${at()})`);
+        if (cells().filter((c) => c.tabIndex === 0).length !== 1 || cells().find((c) => c.tabIndex === 0)?.dataset.index !== "0") found.keys.add("emoji-picker/web: the tab stop does not follow the focus");
+        // A pick reports the glyph, in the skin tone where the emoji takes one.
+        const thumbs = cells().find((c) => c.getAttribute("aria-label") === "thumbs up");
+        await act(async () => thumbs?.click());
+        if (picked[picked.length - 1] !== "👍\u{1F3FF}") found.keys.add(`emoji-picker/web: a pick reports ${picked[picked.length - 1] ?? "nothing"}, not the thumbs up in the picker's skin tone`);
+        const grin = cells().find((c) => c.getAttribute("aria-label") === "grinning face");
+        await act(async () => grin?.click());
+        if (picked[picked.length - 1] !== "😀") found.keys.add(`emoji-picker/web: a pick of an emoji that takes no tone reports ${picked[picked.length - 1] ?? "nothing"}`);
+      }
+      await alone.done();
+    }
     if (want("command")) {
       drawn.add("command");
       const E = createElement;

@@ -536,6 +536,8 @@ export interface ContextMenuWords {
   /** The quick reactions, in order, and which are the person's own. */
   reactions?: { emojis: string[]; picked?: string[] };
   rows: MenuRow[];
+  /** The + was pressed: this (an EmojiPicker's scene) takes the place of the rows, under the reactions, as 1.2's phone panel did. */
+  picker?: Scene[];
   /** How far along the target the panel sits, in px (where the pointer was). */
   alignOffset?: number;
   title?: string;
@@ -579,7 +581,7 @@ export function contextMenuScene(w: ContextMenuWords): Scene[] {
       dm(
         "content",
         { ...(w.label ? { "aria-label": w.label, accessibilityLabel: w.label } : {}), ...(w.title ? { title: w.title } : {}), ...(w.alignOffset ? { alignOffset: w.alignOffset } : {}) },
-        [...reactions, ...menuRows(w.rows)],
+        [...reactions, ...(w.picker ?? menuRows(w.rows))],
       ),
     ];
   } finally {

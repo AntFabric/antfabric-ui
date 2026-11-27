@@ -7,6 +7,8 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 ### Added (P3 layout and display)
 
 - **Carousel** (new): `Carousel` (`orientation`, `opts` with `startIndex` and `loop`, `onSlideChange`), `CarouselContent` (a paging `FlatList`), `CarouselItem`, `CarouselPrevious` and `CarouselNext`, drawn from the shared spec. Each change of slide is said through VoiceOver and TalkBack; with reduced motion it jumps. Resizable has no phone counterpart (a phone has no pointer to drag with).
+### Added (EmojiPicker)
+- **EmojiPicker** (new; owner decision, 27 November 2026): the same parts and props as the web (`EmojiPicker`, `EmojiPickerSearch`, `EmojiPickerCategories`, `EmojiPickerList`, `EmojiPickerEmpty`) and the panel 1.2's ContextMenu drew under its reactions (a pill search field, sections under their headings, 260pt, a hairline edge), now its own component with a category bar, scrolling, skin tone and the app's own recents and set. With `open` (and `onOpenChange`, `title`) it is a bottom sheet in the overlay host over a scrim (in place without a host): Liquid Glass on iOS 26, Android's back, the grabber and the escape gesture dismiss it, its search rises above the keyboard. The emoji glyph is the h1 role (28pt; 1.2 drew 26) and each emoji is a 44pt button.
 
 ### Changed (P3 overlays 3)
 
