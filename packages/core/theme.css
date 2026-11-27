@@ -160,6 +160,7 @@
   --action-sm:var(--af-size-control-action-sm);
   --action-md:var(--af-size-control-action-md);
   --action-lg:var(--af-size-control-action-lg);
+  --segment:var(--af-segmented-control-height);
   --field-tag:var(--af-text-field-tag-padding-x);
   --field-prefix:var(--af-text-field-prefix-offset-x);
   --field-trailing:var(--af-text-field-trailing-offset-x);
@@ -251,6 +252,7 @@
   --radius-pill:var(--af-radius-pill);
   --radius-circle:var(--af-radius-circle);
   --radius-action:var(--af-radius-action);
+  --radius-segment:var(--af-radius-segment);
   --radius-checkbox:var(--af-checkbox-radius);
   --shadow-hairline:var(--af-elevation-shadow-hairline);
   --shadow-card:var(--af-elevation-shadow-card);
@@ -447,6 +449,7 @@
   --spacing-action-sm: var(--action-sm);
   --spacing-action-md: var(--action-md);
   --spacing-action-lg: var(--action-lg);
+  --spacing-segment: var(--segment);
   --spacing-field-tag: var(--field-tag);
   --spacing-field-prefix: var(--field-prefix);
   --spacing-field-trailing: var(--field-trailing);
@@ -538,6 +541,7 @@
   --radius-pill: var(--af-radius-pill);
   --radius-circle: var(--af-radius-circle);
   --radius-action: var(--af-radius-action);
+  --radius-segment: var(--af-radius-segment);
   --radius-checkbox: var(--af-checkbox-radius);
   --shadow-hairline: var(--af-elevation-shadow-hairline);
   --shadow-card: var(--af-elevation-shadow-card);
@@ -627,6 +631,15 @@
 }
 @utility transition-wash {
   transition: background var(--duration-fast);
+}
+@utility transition-segment {
+  transition: color var(--duration-base) var(--ease-standard), background var(--duration-base) var(--ease-standard);
+}
+@utility transition-slide {
+  transition: transform var(--duration-slow) var(--ease-out), width var(--duration-slow) var(--ease-out);
+}
+@utility translate-card {
+  transform: translate(var(--card-x), var(--card-y));
 }
 @utility transition-surface {
   transition: background-color var(--duration-fast), color var(--duration-fast);

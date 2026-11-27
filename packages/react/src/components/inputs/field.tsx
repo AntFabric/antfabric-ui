@@ -75,7 +75,7 @@ const FieldContext = createContext<FieldContextValue | null>(null);
 const FooterContext = createContext(false);
 
 /**
- * The Field this control sits in, or `null` when it sits in none. Input and InputGroupInput, SearchField, Select, Checkbox, Switch, TextArea
+ * The Field this control sits in, or `null` when it sits in none. Input and InputGroupInput, SearchField, Select, Checkbox, Switch, Textarea
  * and RadioGroup read it; a product's own control can too, to take the same `id`, `aria-describedby`, `aria-invalid` and `aria-required`.
  */
 export function useFormField(): FieldContextValue | null {

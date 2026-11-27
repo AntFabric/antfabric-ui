@@ -1695,6 +1695,18 @@
         }
       }
     },
+    "segment": {
+      "$type": "dimension",
+      "$value": "{segmentedControl.height}",
+      "$description": "Height of one segment of a segmented control, and so of the control: 32 on web and desktop.",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--segment",
+          "utility": "h-segment",
+          "source": "segmentedControl.height"
+        }
+      }
+    },
     "field-tag": {
       "$type": "dimension",
       "$value": "{textField.tagPaddingX}",
@@ -2800,6 +2812,18 @@
           "cssVar": "--radius-action",
           "utility": "rounded-action",
           "source": "radius.action"
+        }
+      }
+    },
+    "segment": {
+      "$type": "dimension",
+      "$value": "{radius.segment}",
+      "$description": "Corners of a segment of a toggle group, and of a toggle: nested inside the track's action corner by its padding. A pill in AntFabric's look (radius.pill); a theme sets it to a smaller rounded rectangle (neutral: 4, radius.tag's).",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--radius-segment",
+          "utility": "rounded-segment",
+          "source": "radius.segment"
         }
       }
     },

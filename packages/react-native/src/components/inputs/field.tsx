@@ -74,7 +74,7 @@ export interface FieldContextValue {
 const FieldContext = createContext<FieldContextValue | null>(null);
 const FooterContext = createContext(false);
 
-/** The Field this control sits in, or `null`. InputGroupInput, SearchField, Select, Checkbox, Switch, TextArea and RadioGroup read it. */
+/** The Field this control sits in, or `null`. InputGroupInput, SearchField, Select, Checkbox, Switch, Textarea and RadioGroup read it. */
 export function useFormField(): FieldContextValue | null {
   return useContext(FieldContext);
 }

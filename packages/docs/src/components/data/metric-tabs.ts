@@ -170,7 +170,7 @@ const docs: ComponentDocs = {
       example: { name: "Loading", props: { ...resolved, loading: true }, width: 640 },
     },
   ],
-  related: ["bar-chart", "period-compare", "line-chart", "tabs", "segmented-control", "metric-value", "table", "card", "button", "skeleton", "empty"],
+  related: ["bar-chart", "period-compare", "line-chart", "tabs", "segmented-control", "metric-value", "table", "card", "button", "skeleton", "empty", "toggle-group", "empty-state"],
   flows: [
     {
       id: "switch-a-metric",

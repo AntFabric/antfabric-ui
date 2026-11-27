@@ -838,6 +838,7 @@ export const descriptions: { readonly [P in TokenPath]: string | TokenNote } = {
   "font.lineHeight.snug": "A tight, unitless line height for a short label that may wrap to a second line (a tooltip's bubble): 1.35 of its own size.",
   "font.lineHeight.relaxed": "A loose, unitless line height for a paragraph that explains (a dialog's description): 1.55 of its own size, more air than the size's own line height.",
   "font.letterSpacing.wide": "A little air between the letters of a short label set small: a button's shortcut, an attachment's file type, the New marker on a message divider.",
+  "radius.segment": "Corners of a segment of a toggle group, and of a toggle: nested inside the track's action corner by its padding. A pill in AntFabric's look (radius.pill); a theme sets it to a smaller rounded rectangle (neutral: 4, radius.tag's).",
   "radius.action": "Corners of an action: a button, and the controls that act like one. A pill in AntFabric's look (radius.pill); a theme sets it to a rounded rectangle (neutral: radius.control).",
   "font.weight.action": "Weight of an action's label: a button's. Semibold in AntFabric's look; a theme sets its own (neutral: medium).",
   "opacity.hint": "Fade of a hint drawn in its control's own ink, such as a button's shortcut. opacity.secondary in AntFabric's look; a theme whose ink would fall under 4.5:1 faded sets it to 1 (neutral, X-06).",

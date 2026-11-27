@@ -116,7 +116,7 @@ const docs: ComponentDocs = {
       handling: "The input sets dir=\"auto\" for a text or search field, so an Arabic or Hebrew value aligns right inside an English interface and a Latin slug aligns left inside an RTL one. An address, a number or a password is always laid out left to right.",
     },
   ],
-  related: ["input-group", "field", "label", "text-area", "search-field", "select"],
+  related: ["input-group", "field", "label", "textarea", "search-field", "select"],
 };
 
 export default docs;
