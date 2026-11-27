@@ -81,6 +81,7 @@ import tooltipDocs from "./overlays/tooltip";
 import appMenuBarDocs from "./shell/app-menu-bar";
 import mobileHeaderDocs from "./shell/mobile-header";
 import navRailDocs from "./shell/nav-rail";
+import sidebarDocs from "./shell/sidebar";
 import sidebarItemDocs from "./shell/sidebar-item";
 import sidebarSectionDocs from "./shell/sidebar-section";
 import tabBarDocs from "./shell/tab-bar";
@@ -197,6 +198,7 @@ export const docs = [
   appMenuBarDocs,
   mobileHeaderDocs,
   navRailDocs,
+  sidebarDocs,
   sidebarItemDocs,
   sidebarSectionDocs,
   tabBarDocs,

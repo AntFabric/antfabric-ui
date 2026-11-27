@@ -4,6 +4,11 @@
 
 In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-primitives (phone), standard component, prop and token names, Tailwind v4 styling. See `MIGRATION-2.0.md` when it lands.
 
+### Changed (P4 shell: Sidebar parts)
+
+- **Sidebar parts** (`@antfabric/ui-react/shell`), replacing 1.2's SidebarItem and SidebarSection internals: `Sidebar`, `SidebarGroup` (`label`, `divided`, `expanded` / `onExpandedChange`), `SidebarGroupHeader`, `SidebarGroupLabel` (`icon`, `unread`; ← and → fold it, the chevron turns), `SidebarGroupAction` (`showOnHover`), `SidebarGroupContent` (`peek`), `SidebarGroupEmpty`, `SidebarMenu` (↑ ↓ Home End move between the buttons), `SidebarMenuItem` (`onMenu`: right click, Shift+F10), `SidebarMenuButton` (`glyph`, `icon`, `isActive`, `unread`, `muted`, `hasAction`, `asChild`), `SidebarMenuLabel`, `SidebarMenuTyping`, `SidebarMenuAction` (`showOnHover`), `SidebarMenuBadge`, `SidebarMenuSub`, `SidebarMenuSubItem` and `SidebarMenuSubButton` (a project's nested channels under a connector line). One spec, `sidebarSpec`, for both kits.
+- **`SidebarItem` and `SidebarSection` stay as patterns** built from the parts, with every 1.2 prop and behaviour. They lose `styles` for `classNames`. New: a section's `footer` row ("Add channels"), nested `items` under a row, a row's own `onMenu` and `actionsVisible` inside a section, and a row's `mark` and `children`.
+
 ### Changed (P3 overlays 3)
 
 - **ContextMenu is parts, on Radix ContextMenu**: `ContextMenu`, `ContextMenuTrigger`, `ContextMenuPortal`, `ContextMenuContent`, `ContextMenuGroup`, `ContextMenuLabel`, `ContextMenuItem`, `ContextMenuItemDescription`, `ContextMenuShortcut`, `ContextMenuCheckboxItem`, `ContextMenuRadioGroup`, `ContextMenuRadioItem`, `ContextMenuSeparator`, `ContextMenuSub`, `ContextMenuSubTrigger`, `ContextMenuSubContent` (DropdownMenu's rows), and the quick reactions: `ContextMenuReactions`, `ContextMenuReaction` (`emoji`, `picked`, `onSelect`) and `ContextMenuReactionMore` (a real `onSelect`). `open` / `defaultOpen` hang the menu from its trigger instead of the pointer. The `items`, `quickReactions`, `picked`, `showTarget`, `author`, `time`, `body`, `onReact`, `onMoreReactions` and `onClose` props, the `ContextMenuItem` type and `MenuRows` are gone. A disabled row is now skipped by the arrow keys (Radix).

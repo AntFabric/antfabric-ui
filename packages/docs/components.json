@@ -29321,6 +29321,523 @@
       },
       "related": ["pane", "surface", "nav-rail"]
     },
+    "sidebar": {
+      "id": "sidebar",
+      "name": "Sidebar",
+      "category": "shell",
+      "level": "organism",
+      "status": "beta",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
+      "description": "The sidebar's parts: a group with a header, a label that folds it, and a list of rows, each a button with a mark, a name and what it needs from you (bold when unread, a count for mentions, dimmed when muted), a ⋮ laid over its end, and a nested list under a row with a connector line. They replace 1.2's SidebarItem and SidebarSection, whose data-driven APIs stay as patterns drawn from these parts.",
+      "files": {
+        "react": "packages/react/src/components/shell/sidebar.tsx",
+        "reactNative": "packages/react-native/src/components/shell/sidebar.tsx",
+        "docs": "packages/docs/src/components/shell/sidebar.ts",
+        "recipe": null
+      },
+      "exports": { "component": "Sidebar", "props": "SidebarProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "sidebar",
+          "element": "div",
+          "description": "The sidebar's column: one SidebarGroup under another.",
+          "required": true,
+          "props": {
+            "children": { "type": "node", "description": "The groups, one under another." },
+            "className": { "type": "string", "description": "Classes over the column, merged over its own." }
+          }
+        },
+        "group": {
+          "slot": "sidebar-group",
+          "element": "div",
+          "description": "A collapsible section (role=group): a header over its rows. A hairline above it parts it from the section before.",
+          "props": {
+            "children": { "type": "node", "description": "A SidebarGroupHeader and a SidebarGroupContent." },
+            "label": {
+              "type": "string",
+              "description": "The group's name: what the role=group is called, and what its label's tooltip, unread count and hint say.",
+              "sample": "Channels"
+            },
+            "divided": {
+              "type": "boolean",
+              "description": "A hairline above the group, parting it from the one before (and 12px of air above the rule on the web and desktop). Off for the first group.",
+              "default": false
+            },
+            "expanded": {
+              "type": "boolean",
+              "description": "Whether the group's rows are shown. Left out, the group keeps its own state, which pressing its label flips."
+            },
+            "onExpandedChange": {
+              "type": "event",
+              "description": "The group was opened or closed: its label was pressed.",
+              "args": "expanded: boolean",
+              "changes": "expanded"
+            },
+            "className": { "type": "string", "description": "Classes over the group, merged over its own." }
+          }
+        },
+        "groupHeader": {
+          "slot": "sidebar-group-header",
+          "element": "div",
+          "description": "The row of the group's label and its actions. The actions are drawn transparent until the pointer is over it or focus is in it.",
+          "props": {
+            "children": { "type": "node", "description": "A SidebarGroupLabel, then a SidebarGroupAction." },
+            "className": { "type": "string", "description": "Classes over the header, merged over its own." }
+          }
+        },
+        "groupLabel": {
+          "slot": "sidebar-group-label",
+          "element": "button",
+          "description": "The group's disclosure toggle: a chevron that turns, an optional mark, the words, and the unread count while the group is collapsed. Pressing it opens or closes the group.",
+          "props": {
+            "children": { "type": "node", "description": "The group's name, as words.", "sample": "Channels" },
+            "icon": {
+              "type": "icon",
+              "description": "A mark before the words, in the group's accent (a star for Starred). Empty draws none.",
+              "default": ""
+            },
+            "unread": {
+              "type": "number",
+              "description": "Unread across the group's rows, muted rows excluded unless they hold a mention. Drawn only while the group is collapsed.",
+              "default": 0
+            },
+            "onClick": {
+              "type": "event",
+              "description": "The label was pressed (the group has already been toggled).",
+              "platforms": ["web", "desktop"]
+            },
+            "onPress": {
+              "type": "event",
+              "description": "The label was pressed (the group has already been toggled).",
+              "platforms": ["mobile"]
+            },
+            "onLongPress": {
+              "type": "event",
+              "description": "A long press on the label, and the screen reader's options action in its place: the group's menu (Rename, Sort, Move up, Delete). Only with a handler.",
+              "platforms": ["mobile"]
+            },
+            "optionsLabel": {
+              "type": "string",
+              "description": "The long-press action's name ('Channels options'). Empty uses the `options` string.",
+              "default": "",
+              "platforms": ["mobile"]
+            },
+            "className": { "type": "string", "description": "Classes over the label, merged over its own." }
+          }
+        },
+        "groupAction": {
+          "slot": "sidebar-group-action",
+          "element": "div",
+          "description": "The group's trailing buttons: a + and a ⋯, each an IconButton. The kit reveals them on header hover and focus-within, in the layout at rest so revealing never moves the label. The phone draws only a +; the group's other actions are a long press on the label.",
+          "props": {
+            "children": { "type": "node", "description": "The buttons. Each is drawn only when it does something." },
+            "showOnHover": {
+              "type": "boolean",
+              "description": "Draw the buttons transparent until the header is hovered or holds focus. Off, they are always there.",
+              "default": false
+            },
+            "className": { "type": "string", "description": "Classes over the buttons' box, merged over its own." }
+          }
+        },
+        "groupContent": {
+          "slot": "sidebar-group-content",
+          "element": "div",
+          "description": "The room a group's rows sit in. A collapsed group hides it.",
+          "props": {
+            "children": { "type": "node", "description": "A SidebarMenu, or a SidebarGroupEmpty." },
+            "peek": {
+              "type": "boolean",
+              "description": "While the group is collapsed, still draw the children: for a group that keeps only the open row, as SidebarSection does. Left out, a collapsed group hides its content.",
+              "default": false
+            },
+            "className": { "type": "string", "description": "Classes over the content, merged over its own." }
+          }
+        },
+        "groupEmpty": {
+          "slot": "sidebar-group-empty",
+          "element": "span",
+          "description": "The line a group with no rows says ('Star a channel to keep it here').",
+          "props": {
+            "children": { "type": "node", "sample": "Star a channel to keep it here" },
+            "className": { "type": "string", "description": "Classes over the line, merged over its own." }
+          }
+        },
+        "menu": {
+          "slot": "sidebar-menu",
+          "element": "div",
+          "description": "The list of rows (role=list), a hairline apart. On web and desktop ↑ and ↓ (and Home and End) move focus between its buttons, nested ones included; every button also stays in the tab order.",
+          "props": {
+            "children": { "type": "node", "description": "SidebarMenuItems." },
+            "className": { "type": "string", "description": "Classes over the list, merged over its own." }
+          }
+        },
+        "menuItem": {
+          "slot": "sidebar-menu-item",
+          "element": "div",
+          "description": "One row's box (role=listitem inside a SidebarMenu). It knows when the pointer is over the row or focus is in it, so its SidebarMenuAction can show, and it asks for the row's menu on a right click or Shift+F10.",
+          "props": {
+            "children": {
+              "type": "node",
+              "description": "A SidebarMenuButton, a SidebarMenuAction and a SidebarMenuSub."
+            },
+            "onMenu": {
+              "type": "event",
+              "description": "The row's options were asked for: the context menu was opened on it, or Shift+F10 or the Menu key was pressed on it. The app opens its menu (Move to…, Mute, Leave) from it.",
+              "platforms": ["web", "desktop"]
+            },
+            "className": { "type": "string", "description": "Classes over the row's box, merged over its own." }
+          }
+        },
+        "menuButton": {
+          "slot": "sidebar-menu-button",
+          "element": "button",
+          "primitive": "radix-ui#Slot.Root",
+          "description": "The row's press: a mark (a glyph, an icon, a face), the name and what it needs from you. A grey wash on hover, a deeper one when pressed or open; the open row is medium weight, never coral. On the phone it is a 44pt full-width line (56 with a face, 64 while someone types) with no hover.",
+          "props": {
+            "children": {
+              "type": "node",
+              "description": "What the row holds: a face (an Avatar), the SidebarMenuLabel, small glyphs after it (an Icon is the faint meta glyph) and a SidebarMenuBadge. With asChild, the one link that holds them."
+            },
+            "asChild": {
+              "type": "boolean",
+              "description": "Draws the row on its one child (a link: <SidebarMenuButton asChild><a href>…</a></SidebarMenuButton>).",
+              "default": false
+            },
+            "glyph": {
+              "type": "string",
+              "description": "A one-character text mark before the name ('#' for a channel), not read. Empty draws none.",
+              "default": ""
+            },
+            "icon": {
+              "type": "icon",
+              "description": "A leading icon, not read ('lock', 'users'). Empty draws none.",
+              "default": ""
+            },
+            "isActive": {
+              "type": "boolean",
+              "description": "This is the conversation on screen: a grey wash and a medium weight, never coral (which marks selection only in the nav rail). Sets aria-current=\"page\".",
+              "default": false
+            },
+            "unread": {
+              "type": "boolean",
+              "description": "Something new you have not read: the name is bold, unless the row is muted.",
+              "default": false
+            },
+            "muted": {
+              "type": "boolean",
+              "description": "Dims the mark and the name. A mention count still shows.",
+              "default": false
+            },
+            "hasAction": {
+              "type": "boolean",
+              "description": "Keeps the room of a trailing SidebarMenuAction at the row's end, so the action never covers the count.",
+              "default": false,
+              "platforms": ["web", "desktop"]
+            },
+            "size": {
+              "type": "enum",
+              "description": "default is the 44pt line; lg is the 56pt one that holds a face.",
+              "default": "default",
+              "options": ["default", "lg"],
+              "platforms": ["mobile"]
+            },
+            "twoLines": {
+              "type": "boolean",
+              "description": "The row is 64pt tall: it holds a second line (someone is typing).",
+              "default": false,
+              "platforms": ["mobile"]
+            },
+            "optionsLabel": {
+              "type": "string",
+              "description": "The name of the long-press accessibility action. Empty uses the `options` string.",
+              "default": "",
+              "platforms": ["mobile"]
+            },
+            "onClick": { "type": "event", "description": "The row was pressed.", "platforms": ["web", "desktop"] },
+            "onPress": {
+              "type": "event",
+              "description": "The row was pressed. The app navigates and marks the row isActive: a press never makes a row current on its own.",
+              "platforms": ["mobile"]
+            },
+            "onLongPress": {
+              "type": "event",
+              "description": "A long press, and the screen reader's options action in its place: the row's action sheet. Only with a handler; attached, a hold is taken by the long press and never becomes the press.",
+              "platforms": ["mobile"]
+            },
+            "className": { "type": "string", "description": "Classes over the press, merged over its own." }
+          }
+        },
+        "menuBody": {
+          "slot": "sidebar-menu-body",
+          "element": "div",
+          "description": "The phone's column of a row: its name line over a second line while someone types. A phone row is two lines tall at most, so the web draws none of this.",
+          "platforms": ["mobile"],
+          "props": {
+            "children": { "type": "node", "description": "One or two SidebarMenuLines." },
+            "className": { "type": "string", "description": "Classes over the column, merged over its own." }
+          }
+        },
+        "menuLine": {
+          "slot": "sidebar-menu-line",
+          "element": "div",
+          "description": "One line of a phone row: the name, the marks after it and, at the end, the draft, the bell and the count.",
+          "platforms": ["mobile"],
+          "props": {
+            "children": {
+              "type": "node",
+              "description": "The name (a SidebarMenuLabel) or the preview, the marks, a SidebarMenuSpacer and a SidebarMenuBadge."
+            },
+            "className": { "type": "string", "description": "Classes over the line, merged over its own." }
+          }
+        },
+        "menuSpacer": {
+          "slot": "sidebar-menu-spacer",
+          "element": "div",
+          "description": "Takes the room left on a line, so what follows it sits at the end.",
+          "platforms": ["mobile"],
+          "props": {
+            "className": { "type": "string", "description": "Classes over the spacer, merged over its own." }
+          }
+        },
+        "menuPreview": {
+          "slot": "sidebar-menu-button-preview",
+          "element": "span",
+          "description": "The phone's second line of a row, in a faint italic: what someone is doing ('typing…'). The web draws the typing dots instead.",
+          "platforms": ["mobile"],
+          "props": {
+            "children": { "type": "node", "sample": "typing…" },
+            "className": { "type": "string", "description": "Classes over the line, merged over its own." }
+          }
+        },
+        "menuLabel": {
+          "slot": "sidebar-menu-label",
+          "element": "span",
+          "description": "The row's name: one line and an ellipsis at the end; bold when the row is unread, medium when it is open, faint when it is muted.",
+          "props": {
+            "children": { "type": "node", "sample": "platform-eng" },
+            "className": { "type": "string", "description": "Classes over the name, merged over its own." }
+          }
+        },
+        "menuTyping": {
+          "slot": "sidebar-menu-button-typing",
+          "element": "svg",
+          "description": "The dots that say someone is typing, drawn after the name. The phone says it on a second line instead.",
+          "platforms": ["web", "desktop"],
+          "props": {
+            "className": { "type": "string", "description": "Classes over the dots, merged over their own." }
+          }
+        },
+        "menuAction": {
+          "slot": "sidebar-menu-action",
+          "element": "div",
+          "description": "The row's ⋮: an IconButton laid over the row's end. Give the row's SidebarMenuButton hasAction so it never covers the count. A phone has no hover, so it draws none: a long press opens the row's menu.",
+          "platforms": ["web", "desktop"],
+          "props": {
+            "label": {
+              "type": "string",
+              "description": "The button's accessible name and tooltip ('Options for #design-crit'). Empty uses the `options` string.",
+              "default": ""
+            },
+            "icon": { "type": "icon", "description": "The button's icon.", "default": "ellipsis-vertical" },
+            "showOnHover": {
+              "type": "boolean",
+              "description": "Draw it transparent until the pointer is over the row or focus is in it; hidden, it takes no press (a tap on a touch screen lands on the row). Off, it is always there.",
+              "default": false
+            },
+            "onClick": { "type": "event", "description": "The button was pressed." },
+            "className": { "type": "string", "description": "Classes over the button's box, merged over its own." }
+          }
+        },
+        "menuBadge": {
+          "slot": "sidebar-menu-badge",
+          "element": "span",
+          "description": "The row's count: a coral pill that says someone asked for you (a mention, or every unread message in a DM). Shown even when the row is muted. The count caps at 99+.",
+          "props": {
+            "count": { "type": "number", "description": "The number. Zero draws nothing.", "sample": 3 },
+            "label": {
+              "type": "string",
+              "description": "What the number counts, for the accessible name.",
+              "sample": "mentions"
+            },
+            "className": { "type": "string", "description": "Classes over the pill, merged over its own." }
+          }
+        },
+        "menuSub": {
+          "slot": "sidebar-menu-sub",
+          "element": "div",
+          "description": "The list nested under a row (a project's channels), with a connector line down its start edge, drawn from the hairline token. The phone indents it and draws no line.",
+          "props": {
+            "children": { "type": "node", "description": "SidebarMenuSubItems." },
+            "className": { "type": "string", "description": "Classes over the nested list, merged over its own." }
+          }
+        },
+        "menuSubItem": {
+          "slot": "sidebar-menu-sub-item",
+          "element": "div",
+          "description": "One nested row's box (role=listitem).",
+          "props": {
+            "children": { "type": "node", "description": "A SidebarMenuSubButton." },
+            "className": { "type": "string", "description": "Classes over the box, merged over its own." }
+          }
+        },
+        "menuSubButton": {
+          "slot": "sidebar-menu-sub-button",
+          "element": "button",
+          "primitive": "radix-ui#Slot.Root",
+          "description": "A nested row's press: one step denser and quieter than a top-level row, with the same washes.",
+          "props": {
+            "children": {
+              "type": "node",
+              "description": "The words (a SidebarMenuLabel) and a count. With asChild, the one link that holds them."
+            },
+            "asChild": { "type": "boolean", "description": "Draws the row on its one child (a link).", "default": false },
+            "glyph": {
+              "type": "string",
+              "description": "A one-character text mark before the name ('#' for a channel), not read.",
+              "default": ""
+            },
+            "isActive": {
+              "type": "boolean",
+              "description": "This is the page on screen: a grey wash and a medium weight. Sets aria-current=\"page\".",
+              "default": false
+            },
+            "unread": {
+              "type": "boolean",
+              "description": "Something new you have not read: the name is bold, unless the row is muted.",
+              "default": false
+            },
+            "muted": { "type": "boolean", "description": "Dims the mark and the name.", "default": false },
+            "onClick": { "type": "event", "description": "The row was pressed.", "platforms": ["web", "desktop"] },
+            "onPress": { "type": "event", "description": "The row was pressed.", "platforms": ["mobile"] },
+            "className": { "type": "string", "description": "Classes over the press, merged over its own." }
+          }
+        }
+      },
+      "recipe": null,
+      "a11y": {
+        "notes": [
+          "A group is role=group named by its label; its rows are a role=list of role=listitem, each holding a button.",
+          "The group's label is a button with aria-expanded. Collapsed with something unread, it is named '<label>, 12 unread'.",
+          "The open row is aria-current=\"page\" (selected on the phone); selection is never carried by colour alone.",
+          "Mentions and unread are said in the row's accessible name (the SidebarItem pattern composes it: '#design-crit, 3 mentions, muted, draft'); a bare SidebarMenuButton takes the aria-label the product gives it."
+        ]
+      },
+      "states": ["hover", "pressed", "focus"],
+      "examples": [
+        { "name": "Group", "props": {}, "slots": ["children"] },
+        { "name": "Rows", "props": {}, "slots": ["children"] },
+        { "name": "Collapsed", "props": {}, "slots": ["children"] },
+        {
+          "name": "Row with a ⋮",
+          "description": "The row's ⋮ (web and desktop), laid over its end, with the room reserved so it never covers the count.",
+          "props": {},
+          "slots": ["children"],
+          "platforms": ["web", "desktop"]
+        },
+        {
+          "name": "Tree",
+          "description": "Projects with their channels nested under a connector line (MISSING_COMPONENTS section 5).",
+          "props": {},
+          "slots": ["children"]
+        },
+        {
+          "name": "Empty group",
+          "description": "A group with a mark and no rows says what it is for.",
+          "props": {},
+          "slots": ["children"]
+        },
+        {
+          "name": "Typing",
+          "description": "Someone is typing: the web draws dots after the name; the phone draws a second line under it.",
+          "props": {},
+          "slots": ["children"]
+        },
+        {
+          "name": "Footer row",
+          "description": "A last row that is an action, not a conversation: 'Add channels' (MISSING_COMPONENTS section 5).",
+          "props": {},
+          "slots": ["children"]
+        },
+        {
+          "name": "Custom leading mark",
+          "description": "A row whose mark is the product's own: a square Avatar for a project (MISSING_COMPONENTS section 8).",
+          "props": {},
+          "slots": ["children"]
+        }
+      ],
+      "edgeCases": [
+        {
+          "title": "Name longer than the sidebar",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "One line, ellipsis at the end; the count and the small glyphs never shrink."
+        },
+        {
+          "title": "A collapsed group with nothing open",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "A group's content is hidden: only the header stays, carrying the unread total. SidebarSection keeps the open row visible under it (peek)."
+        }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "Plain elements drawn from one Tailwind spec (data-slot on every part): a role=group <div>, a toggle <button> (aria-expanded), role=list of role=listitem rows and a <button> per row. Hover, press and focus are CSS variants. Behaviour is the kit's: the ⋮ shows on hover or focus-within, ↑ and ↓ move between rows, right-click and Shift+F10 ask for the row's menu.",
+          "import": "import { Sidebar, SidebarGroup, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from \"@antfabric/ui-react/shell\"",
+          "notes": [
+            "A row that is one link is <SidebarMenuButton asChild><a href>…</a></SidebarMenuButton>; the row's ⋮ is a sibling of the link, never inside it.",
+            "The open row is aria-current=\"page\" and the grey wash: never coral, which marks selection only in the nav rail.",
+            "The nested list's connector line sits under the parent's glyph column and is the hairline token, so it follows the theme."
+          ],
+          "keyboard": [
+            {
+              "keys": "Enter / Space",
+              "action": "On a row: opens the conversation. On a group's label: collapses or expands it"
+            },
+            {
+              "keys": "← / →",
+              "action": "On a group's label: collapses / expands (swapped in right-to-left)"
+            },
+            { "keys": "↑ / ↓ / Home / End", "action": "Moves between a menu's rows, nested ones included" },
+            { "keys": "Shift+F10 / Menu key", "action": "On a row with onMenu: opens the row's menu" }
+          ]
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same @antfabric/ui-react parts as the web: dense rows (30px, a 7px radius fill) and a 22px group label.",
+          "import": "import { Sidebar, SidebarGroup, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from \"@antfabric/ui-react/shell\"",
+          "notes": [
+            "The same keys as the web; Alt+↑ / Alt+↓ (previous and next conversation from anywhere) are the app's."
+          ],
+          "keyboard": [
+            {
+              "keys": "Enter / Space",
+              "action": "On a row: opens the conversation. On a group's label: collapses or expands it"
+            },
+            { "keys": "↑ / ↓", "action": "Moves between a menu's rows" },
+            { "keys": "Shift+F10", "action": "On a row with onMenu: opens the row's menu" }
+          ]
+        },
+        "mobile": {
+          "status": "ready",
+          "base": "Pressable, View and Text with Uniwind classes from the same spec; a row is a 44pt full-width line (56 with a face, 64 with a second line). The group label's chevron turns with Animated, still under reduced motion.",
+          "import": "import { Sidebar, SidebarGroup, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from \"@antfabric/ui-react-native/shell\"",
+          "notes": [
+            "There is no hover, so the ⋮ does not exist on a phone: a long press (and the screen reader's options action) opens the row's menu.",
+            "A group's label takes a long press for the group's menu (Rename, Sort, Move up, Delete).",
+            "The nested list is indented and draws no connector line: a phone row is already a full-width target."
+          ],
+          "gestures": [
+            {
+              "gesture": "Tap",
+              "action": "On a row: opens the conversation. On a group's label: collapses or expands it"
+            },
+            { "gesture": "Long press", "action": "On a row or a group's label: its options" }
+          ]
+        }
+      },
+      "related": ["sidebar-section", "sidebar-item", "nav-rail", "context-menu"]
+    },
     "sidebar-item": {
       "id": "sidebar-item",
       "name": "Sidebar item",
@@ -29333,202 +29850,111 @@
         "react": "packages/react/src/components/shell/sidebar-item.tsx",
         "reactNative": "packages/react-native/src/components/shell/sidebar-item.tsx",
         "docs": "packages/docs/src/components/shell/sidebar-item.ts",
-        "recipe": "packages/core/src/recipes/shell/sidebar-item.ts"
+        "recipe": null
       },
       "exports": { "component": "SidebarItem", "props": "SidebarItemProps" },
-      "props": {
-        "name": {
-          "type": "string",
-          "description": "The name. The row draws `glyph` before it.",
-          "sample": "platform-eng",
-          "required": true
-        },
-        "glyph": {
-          "type": "string",
-          "description": "A one-character text mark before the name, read with it (\"#\" for a channel). Empty draws none.",
-          "default": "",
-          "sample": "#"
-        },
-        "icon": {
-          "type": "icon",
-          "description": "A leading icon, not read (\"lock\", \"users\"). Empty draws none.",
-          "default": ""
-        },
-        "avatar": {
-          "type": "boolean",
-          "description": "Draws the name's face, from `avatarSrc`, `identity`, `presence` and `agent`.",
-          "default": false
-        },
-        "description": {
-          "type": "string",
-          "description": "Read after the name, not drawn (\"private channel\").",
-          "default": ""
-        },
-        "avatarSrc": { "type": "string", "default": "" },
-        "identity": {
-          "type": "enum",
-          "default": "indigo",
-          "options": ["ink", "indigo", "green", "ochre", "red", "agent"]
-        },
-        "presence": { "type": "enum", "default": "none", "options": ["none", "active", "away", "dnd", "offline"] },
-        "agent": { "type": "boolean", "description": "A conversation with an AI agent.", "default": false },
-        "unread": {
-          "type": "boolean",
-          "description": "Something new you have not read. Bold — unless muted.",
-          "default": false
-        },
-        "mentions": {
-          "type": "number",
-          "description": "Mentions, or every unread message in a DM. Shown even when muted.",
-          "default": 0
-        },
-        "muted": { "type": "boolean", "default": false },
-        "draft": { "type": "boolean", "description": "An unsent draft is waiting here.", "default": false },
-        "active": {
-          "type": "boolean",
-          "description": "This is the conversation on screen. Medium weight on a grey fill — never coral, which marks selection only in the nav rail.",
-          "default": false
-        },
-        "selectedName": {
-          "type": "string",
-          "description": "The row a surrounding list has selected — sidebar-section passes its `selected`. When set, this row is active exactly when it is the named one, whatever `active` says; empty leaves it to `active`.",
-          "default": ""
-        },
-        "typing": { "type": "boolean", "default": false },
-        "typingText": {
-          "type": "string",
-          "description": "What is read while someone types, and what the phone's second line says. Empty uses the `typing` string (\"typing…\"); a channel might say \"Aisha is typing…\".",
-          "default": ""
-        },
-        "external": { "type": "boolean", "description": "Shared with another organisation.", "default": false },
-        "actionsVisible": {
-          "type": "boolean",
-          "description": "The row's ⋮ (Move to…, Mute, Leave), always shown when set. With `onMenu` alone it is there but transparent until the pointer is over the row or keyboard focus is in it, and takes no press while transparent (a tap on a touch screen lands on the row); the room for it is reserved, so showing it never reflows the row.",
-          "default": false,
-          "platforms": ["web", "desktop"]
-        },
-        "onPress": { "type": "event" },
-        "onMenu": {
-          "type": "event",
-          "description": "The row's options were asked for: its ⋮ was pressed, the context menu was opened on the row, or Shift+F10 or the Menu key was pressed on it. The app opens its menu (Move to…, Mute, Leave) from it.",
-          "platforms": ["web", "desktop"]
-        },
-        "onLongPress": { "type": "event", "platforms": ["mobile"] }
-      },
-      "parts": ["row", "hash", "kindIcon", "metaIcon", "typingIcon", "name", "preview"],
-      "recipe": {
-        "parts": ["row", "hash", "kindIcon", "metaIcon", "typingIcon", "name", "preview"],
-        "styles": {
-          "row": {
-            "base": { "gap": "$space.sm" },
-            "states": { "on": { "bg": "$color.background.selected" }, "focus": { "shadow": "$elevation.shadow.focus" } },
-            "platforms": {
-              "web": {
-                "base": {
-                  "minHeight": "$size.row.default",
-                  "radius": "$radius.row",
-                  "fg": "$color.text.strong",
-                  "size": "$font.size.body"
-                },
-                "states": {
-                  "hover": { "bg": "$color.background.hover" },
-                  "hover+on": { "bg": "$color.background.selected" },
-                  "pressed": { "bg": "$color.background.selected" }
-                }
-              },
-              "desktop": {
-                "base": {
-                  "minHeight": "$size.row.default",
-                  "radius": "$radius.row",
-                  "fg": "$color.text.strong",
-                  "size": "$font.size.body"
-                },
-                "states": {
-                  "hover": { "bg": "$color.background.hover" },
-                  "hover+on": { "bg": "$color.background.selected" },
-                  "pressed": { "bg": "$color.background.selected" }
-                }
-              },
-              "mobile": {
-                "base": { "gap": "$space.md", "paddingX": "$space.gutter.pane", "radius": "$radius.row" },
-                "states": { "pressed": { "bg": "$color.background.selected" } }
-              }
-            }
-          },
-          "hash": {
-            "base": { "width": "$sidebarSection.hashWidth", "weight": "$font.weight.normal" },
-            "platforms": {
-              "web": { "base": { "size": "$font.size.title" } },
-              "desktop": { "base": { "size": "$font.size.title" } },
-              "mobile": {
-                "base": { "size": "$font.size.lead", "fg": "$color.text.faint" },
-                "variants": { "unread": { "true": { "fg": "$color.text.strong" } } }
-              }
-            }
-          },
-          "kindIcon": {
-            "base": { "square": "$size.icon.sm" },
-            "platforms": { "mobile": { "base": { "square": "$size.icon.md", "fg": "$color.text.faint" } } }
-          },
-          "metaIcon": {
-            "base": { "square": "$size.icon.sm", "fg": "$color.text.faint" },
-            "platforms": { "mobile": { "base": { "square": "$size.icon.md" } } }
-          },
-          "typingIcon": { "on": ["web", "desktop"], "base": { "square": "$size.icon.md", "fg": "$color.text.muted" } },
-          "name": {
-            "base": { "line": "$font.lineHeight.body", "weight": "$font.weight.normal" },
-            "variants": {
-              "active": { "true": { "weight": "$font.weight.medium" } },
-              "unread": { "true": { "weight": "$font.weight.bold" } },
-              "muted": { "true": { "fg": "$color.text.faint" } }
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "sidebar-item",
+          "element": "div",
+          "description": "The data-driven row: one conversation as props, drawn from the Sidebar parts (a SidebarMenuItem holding a SidebarMenuButton, a SidebarMenuLabel, a SidebarMenuBadge and a SidebarMenuAction). A product that wants a different row composes the parts itself.",
+          "required": true,
+          "props": {
+            "name": {
+              "type": "string",
+              "description": "The name. The row draws `glyph` before it.",
+              "sample": "platform-eng",
+              "required": true
             },
-            "platforms": {
-              "mobile": {
-                "base": { "size": "$font.size.body", "weight": "$font.weight.medium", "fg": "$color.text.strong" },
-                "variants": {
-                  "unread": { "true": { "weight": "$font.weight.bold" } },
-                  "muted": { "true": { "fg": "$color.text.faint" } }
-                }
-              }
-            }
-          },
-          "preview": {
-            "on": ["mobile"],
-            "base": {
-              "size": "$font.size.bodySm",
-              "line": "$font.lineHeight.bodySm",
-              "weight": "$font.weight.normal",
-              "fg": "$color.text.faint"
+            "glyph": {
+              "type": "string",
+              "description": "A one-character text mark before the name, read with it (\"#\" for a channel). Empty draws none.",
+              "default": "",
+              "sample": "#"
             },
-            "variants": { "typing": { "true": { "fg": "$color.text.muted" } } }
+            "icon": {
+              "type": "icon",
+              "description": "A leading icon, not read (\"lock\", \"users\"). Empty draws none.",
+              "default": ""
+            },
+            "avatar": {
+              "type": "boolean",
+              "description": "Draws the name's face, from `avatarSrc`, `identity`, `presence` and `agent`.",
+              "default": false
+            },
+            "description": {
+              "type": "string",
+              "description": "Read after the name, not drawn (\"private channel\").",
+              "default": ""
+            },
+            "avatarSrc": { "type": "string", "default": "" },
+            "identity": {
+              "type": "enum",
+              "default": "indigo",
+              "options": ["ink", "indigo", "green", "ochre", "red", "agent"]
+            },
+            "presence": { "type": "enum", "default": "none", "options": ["none", "active", "away", "dnd", "offline"] },
+            "agent": { "type": "boolean", "description": "A conversation with an AI agent.", "default": false },
+            "unread": {
+              "type": "boolean",
+              "description": "Something new you have not read. Bold — unless muted.",
+              "default": false
+            },
+            "mentions": {
+              "type": "number",
+              "description": "Mentions, or every unread message in a DM. Shown even when muted.",
+              "default": 0
+            },
+            "muted": { "type": "boolean", "default": false },
+            "draft": { "type": "boolean", "description": "An unsent draft is waiting here.", "default": false },
+            "active": {
+              "type": "boolean",
+              "description": "This is the conversation on screen. Medium weight on a grey fill — never coral, which marks selection only in the nav rail.",
+              "default": false
+            },
+            "selectedName": {
+              "type": "string",
+              "description": "The row a surrounding list has selected — sidebar-section passes its `selected`. When set, this row is active exactly when it is the named one, whatever `active` says; empty leaves it to `active`.",
+              "default": ""
+            },
+            "typing": { "type": "boolean", "default": false },
+            "typingText": {
+              "type": "string",
+              "description": "What is read while someone types, and what the phone's second line says. Empty uses the `typing` string (\"typing…\"); a channel might say \"Aisha is typing…\".",
+              "default": ""
+            },
+            "external": { "type": "boolean", "description": "Shared with another organisation.", "default": false },
+            "mark": {
+              "type": "node",
+              "description": "The row's own leading mark, drawn after `glyph`, `icon` and the face and before the name: a coloured square, a project's logo (an Avatar with shape=\"square\"). It is a child of the row's SidebarMenuButton."
+            },
+            "children": {
+              "type": "node",
+              "description": "What goes under the row inside its box: a SidebarMenuSub of nested rows (a project's channels)."
+            },
+            "classNames": {
+              "type": "object",
+              "description": "Classes over the row's parts, merged over their own: { item, button, label, badge, action }. `className` is the row's box."
+            },
+            "actionsVisible": {
+              "type": "boolean",
+              "description": "The row's ⋮ (Move to…, Mute, Leave), always shown when set. With `onMenu` alone it is there but transparent until the pointer is over the row or keyboard focus is in it, and takes no press while transparent (a tap on a touch screen lands on the row); the room for it is reserved, so showing it never reflows the row.",
+              "default": false,
+              "platforms": ["web", "desktop"]
+            },
+            "onPress": { "type": "event" },
+            "onMenu": {
+              "type": "event",
+              "description": "The row's options were asked for: its ⋮ was pressed, the context menu was opened on the row, or Shift+F10 or the Menu key was pressed on it. The app opens its menu (Move to…, Mute, Leave) from it.",
+              "platforms": ["web", "desktop"]
+            },
+            "onLongPress": { "type": "event", "platforms": ["mobile"] }
           }
-        },
-        "tokens": [
-          "color.background.hover",
-          "color.background.selected",
-          "color.text.faint",
-          "color.text.muted",
-          "color.text.strong",
-          "elevation.shadow.focus",
-          "font.lineHeight.body",
-          "font.lineHeight.bodySm",
-          "font.size.body",
-          "font.size.bodySm",
-          "font.size.lead",
-          "font.size.title",
-          "font.weight.bold",
-          "font.weight.medium",
-          "font.weight.normal",
-          "radius.row",
-          "sidebarSection.hashWidth",
-          "size.icon.md",
-          "size.icon.sm",
-          "size.row.default",
-          "space.gutter.pane",
-          "space.md",
-          "space.sm"
-        ]
+        }
       },
+      "recipe": null,
       "a11y": {
         "role": "button",
         "notes": [
@@ -29715,7 +30141,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "A <button data-af-press> row (aria-current=\"page\" when open, one aria-label for the whole row) with Avatar and Badge, and the ⋮ IconButton laid over its right end as a sibling; inline styles over t, hover, press and focus from useInteraction. There is no href prop yet, so the kit's row is a button, not a link; the ⋮ reports `onMenu`, from which the app opens its Base UI <Menu>",
+          "base": "A <button data-af-press> row (aria-current=\"page\" when open, one aria-label for the whole row) with Avatar and Badge, and the ⋮ IconButton laid over its right end as a sibling: a SidebarMenuItem holding a SidebarMenuButton, SidebarMenuLabel, SidebarMenuBadge and SidebarMenuAction from the Sidebar parts; hover, press and focus are CSS variants. There is no href prop yet, so the kit's row is a button, not a link; the ⋮ reports `onMenu`, from which the app opens its Base UI <Menu>",
           "import": "import { SidebarItem } from \"@antfabric/ui-react/shell\"",
           "notes": [
             "Right-click opens the same menu as the ⋮; the browser's own context menu is still one Shift+right-click away."
@@ -29731,7 +30157,7 @@
         },
         "desktop": {
           "status": "ready",
-          "base": "The same @antfabric/ui-react component as the web: a <button> row (6/10 padding, radius.row) + Avatar, Badge and the ⋮ IconButton as a sibling; inline styles over t, states from useInteraction. active is the app's (a press reports onPress and never makes the row current itself); a surrounding section decides through selectedName",
+          "base": "The same @antfabric/ui-react component as the web: a <button> row (6/10 padding, radius.row) + Avatar, Badge and the ⋮ IconButton as a sibling, all from the Sidebar parts. active is the app's (a press reports onPress and never makes the row current itself); a surrounding section decides through selectedName",
           "import": "import { SidebarItem } from \"@antfabric/ui-react/shell\"",
           "notes": [
             "Unread is asked first: a channel you have open can still gather unread (window in the background) and then it is bold AND selected.",
@@ -29748,7 +30174,7 @@
         },
         "mobile": {
           "status": "partial",
-          "base": "A full-bleed Pressable (accessibilityRole button, accessibilityState.selected, onLongPress) with inset content: Avatar, Badge, Icon and Text in StyleSheet over useTheme() tokens, fonts by file. Swipe actions are not in the kit; the list wraps rows in swipe-row",
+          "base": "A full-bleed Pressable (accessibilityRole button, accessibilityState.selected, onLongPress) with inset content: Avatar, Badge, Icon and Text from the Sidebar parts through Uniwind, fonts by file. Swipe actions are not in the kit; the list wraps rows in swipe-row",
           "import": "import { SidebarItem } from \"@antfabric/ui-react-native/shell\"",
           "notes": [
             "V2 today (owner, 2026-10-06) draws the name only — 44pt for a channel, 56pt for a DM — with no last message and no time, and so does the kit (2026-11-11): the last message and its time would need a backend change, so the row leaves them out. It grows to 64pt with a second line only while someone types.",
@@ -29785,179 +30211,108 @@
         "react": "packages/react/src/components/shell/sidebar-section.tsx",
         "reactNative": "packages/react-native/src/components/shell/sidebar-section.tsx",
         "docs": "packages/docs/src/components/shell/sidebar-section.ts",
-        "recipe": "packages/core/src/recipes/shell/sidebar-section.ts"
+        "recipe": null
       },
       "exports": { "component": "SidebarSection", "props": "SidebarSectionProps" },
-      "props": {
-        "label": { "type": "string", "sample": "Channels", "required": true },
-        "icon": {
-          "type": "icon",
-          "description": "Drawn before the label, in the section's accent (a star for Starred). Empty draws none.",
-          "default": ""
-        },
-        "expanded": {
-          "type": "boolean",
-          "description": "Whether the rows are shown. Collapsed (false), the header carries the section's unread total and only the open row stays.",
-          "default": true
-        },
-        "selected": {
-          "type": "string",
-          "description": "The key of the row that is open. Empty falls back to each item's own `active`, so a section built from data keeps working; pressing a row sets it.",
-          "default": ""
-        },
-        "unread": {
-          "type": "number",
-          "description": "Unread across the section's rows, muted rows excluded unless they hold a mention. Drawn only while collapsed.",
-          "default": 0
-        },
-        "addLabel": {
-          "type": "string",
-          "description": "The + action's name: 'Add channels', 'New message', 'Add to this section'. Empty uses the `add` string (\"Add\").",
-          "default": "",
-          "sample": "Add channels"
-        },
-        "actionsVisible": {
-          "type": "boolean",
-          "description": "Draws + (when there is an `onAdd`) and ⋯ (when there is an `onMenu`; the phone has no ⋯, a long press on the header instead). On web and desktop the kit reveals them on header hover or focus-within (opacity, so revealing never reflows); on a phone + is always there. A button with nothing to fire is never drawn.",
-          "default": true
-        },
-        "divided": {
-          "type": "boolean",
-          "description": "A hairline above the header, parting it from the section before. Off for the first section.",
-          "default": true
-        },
-        "emptyText": {
-          "type": "string",
-          "description": "Shown when the section has no rows, e.g. Starred before anything is starred.",
-          "default": ""
-        },
-        "items": {
-          "type": "array",
-          "description": "SidebarItem props, one object per row, without `selectedName`, `actionsVisible` and the events: { key, name, glyph?, icon?, avatar?, description?, unread?, mentions?, muted?, draft?, active?, typing?, typingText?, external?, avatarSrc?, identity?, presence?, agent? }. The row that was opened is `onSelectedChange`'s.",
-          "default": [],
-          "sample": [
-            { "key": "platform-eng", "name": "platform-eng", "glyph": "#", "active": true },
-            { "key": "design-crit", "name": "design-crit", "glyph": "#", "unread": true, "mentions": 3 },
-            { "key": "release-train", "name": "release-train", "glyph": "#", "unread": true },
-            {
-              "key": "leadership-sync",
-              "name": "leadership-sync",
-              "icon": "lock",
-              "description": "private channel"
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "sidebar-section",
+          "element": "div",
+          "description": "The data-driven section: a group and its rows as props, drawn from the Sidebar parts (a SidebarGroup with its header, label and actions, and a SidebarMenu of SidebarItem rows). A product that wants a different layout composes the parts itself.",
+          "required": true,
+          "props": {
+            "label": { "type": "string", "sample": "Channels", "required": true },
+            "icon": {
+              "type": "icon",
+              "description": "Drawn before the label, in the section's accent (a star for Starred). Empty draws none.",
+              "default": ""
             },
-            { "key": "random", "name": "random", "glyph": "#", "muted": true }
-          ]
-        },
-        "onExpandedChange": { "type": "event", "args": "expanded: boolean", "changes": "expanded" },
-        "onSelectedChange": { "type": "event", "args": "selected: string", "changes": "selected" },
-        "onItemMenu": {
-          "type": "event",
-          "description": "A row's options were asked for: its ⋮ (drawn on each row while this is given, shown on hover or focus), the context menu on it, or Shift+F10 or the Menu key. Its key; the app opens the row's menu (Mark as read, Mute, Star, Move to…, Leave) from it. The phone's is `onItemLongPress`.",
-          "platforms": ["web", "desktop"],
-          "args": "key: string"
-        },
-        "onItemLongPress": {
-          "type": "event",
-          "description": "A row was long-pressed: its key. The app opens the row's action sheet (Mark as read, Mute, Star, Move to…, Leave) from it. Left out, a hold is a press and the rows offer no options action. The web's is `onItemMenu`.",
-          "platforms": ["mobile"],
-          "args": "key: string"
-        },
-        "onAdd": { "type": "event", "description": "+ was pressed. Left out, no + is drawn." },
-        "onMenu": {
-          "type": "event",
-          "description": "The section's options were asked for: ⋯ on web and desktop, a long press on the header (and its accessibility action) on the phone. Left out, no ⋯ is drawn and the header takes no long press."
-        }
-      },
-      "parts": ["root", "header", "toggle", "chevron", "starIcon", "label", "list", "emptyText"],
-      "recipe": {
-        "parts": ["root", "header", "toggle", "chevron", "starIcon", "label", "list", "emptyText"],
-        "styles": {
-          "root": {
-            "base": { "font": "$font.family.sans" },
-            "variants": {
-              "divided": {
-                "true": { "borderTopWidth": "$border.width.hairline", "borderTopColor": "$color.border.subtle" }
-              }
+            "expanded": {
+              "type": "boolean",
+              "description": "Whether the rows are shown. Collapsed (false), the header carries the section's unread total and only the open row stays.",
+              "default": true
             },
-            "platforms": {
-              "web": { "variants": { "divided": { "true": { "marginTop": "$space.md" } } } },
-              "desktop": { "variants": { "divided": { "true": { "marginTop": "$space.md" } } } }
-            }
-          },
-          "header": {
-            "platforms": {
-              "web": { "base": { "paddingTop": "$sidebarSection.sectionPaddingTop" } },
-              "desktop": { "base": { "paddingTop": "$sidebarSection.sectionPaddingTop" } },
-              "mobile": { "base": { "minHeight": "$size.target.min", "paddingLeft": "$space.gutter.pane" } }
-            }
-          },
-          "toggle": {
-            "base": { "gap": "$sidebarSection.sectionGap", "radius": "$radius.tag", "fg": "$color.text.subtle" },
-            "states": { "hover": { "fg": "$color.text.strong" }, "focus": { "shadow": "$elevation.shadow.focus" } },
-            "platforms": {
-              "web": {
-                "base": {
-                  "minHeight": "$sidebarSection.sectionHeaderHeight",
-                  "size": "$font.size.body",
-                  "weight": "$font.weight.semibold"
-                }
-              },
-              "desktop": {
-                "base": {
-                  "minHeight": "$sidebarSection.sectionHeaderHeight",
-                  "size": "$font.size.body",
-                  "weight": "$font.weight.semibold"
-                }
-              },
-              "mobile": { "base": { "minHeight": "$size.target.min" } }
-            }
-          },
-          "chevron": {
-            "base": { "square": "$size.icon.md" },
-            "platforms": { "mobile": { "base": { "fg": "$color.text.subtle" } } }
-          },
-          "starIcon": { "base": { "square": "$size.icon.md", "fg": "$color.text.faint" } },
-          "list": { "on": ["web", "desktop"], "base": { "gap": "$border.width.hairline" } },
-          "label": {
-            "on": ["mobile"],
-            "base": { "size": "$font.size.bodySm", "weight": "$font.weight.semibold", "fg": "$color.text.subtle" }
-          },
-          "emptyText": {
-            "base": { "size": "$font.size.bodySm", "fg": "$color.text.faint" },
-            "platforms": {
-              "mobile": {
-                "base": {
-                  "line": "$font.lineHeight.bodySm",
-                  "weight": "$font.weight.normal",
-                  "paddingX": "$space.gutter.pane"
-                }
-              }
+            "selected": {
+              "type": "string",
+              "description": "The key of the row that is open. Empty falls back to each item's own `active`, so a section built from data keeps working; pressing a row sets it.",
+              "default": ""
+            },
+            "unread": {
+              "type": "number",
+              "description": "Unread across the section's rows, muted rows excluded unless they hold a mention. Drawn only while collapsed.",
+              "default": 0
+            },
+            "addLabel": {
+              "type": "string",
+              "description": "The + action's name: 'Add channels', 'New message', 'Add to this section'. Empty uses the `add` string (\"Add\").",
+              "default": "",
+              "sample": "Add channels"
+            },
+            "actionsVisible": {
+              "type": "boolean",
+              "description": "Draws + (when there is an `onAdd`) and ⋯ (when there is an `onMenu`; the phone has no ⋯, a long press on the header instead). On web and desktop the kit reveals them on header hover or focus-within (opacity, so revealing never reflows); on a phone + is always there. A button with nothing to fire is never drawn.",
+              "default": true
+            },
+            "divided": {
+              "type": "boolean",
+              "description": "A hairline above the header, parting it from the section before. Off for the first section.",
+              "default": true
+            },
+            "emptyText": {
+              "type": "string",
+              "description": "Shown when the section has no rows, e.g. Starred before anything is starred.",
+              "default": ""
+            },
+            "items": {
+              "type": "array",
+              "description": "SidebarItem props, one object per row, without `selectedName` and `onPress`: { key, name, glyph?, icon?, avatar?, description?, unread?, mentions?, muted?, draft?, active?, typing?, typingText?, external?, avatarSrc?, identity?, presence?, agent?, mark?, actionsVisible?, onMenu?, items? } (items nests rows under a row as { key, name, glyph?, active?, unread?, muted?, mentions?, description? }: a project and its channels, drawn under a connector line). The row that was opened is `onSelectedChange`'s.",
+              "default": [],
+              "sample": [
+                { "key": "platform-eng", "name": "platform-eng", "glyph": "#", "active": true },
+                { "key": "design-crit", "name": "design-crit", "glyph": "#", "unread": true, "mentions": 3 },
+                { "key": "release-train", "name": "release-train", "glyph": "#", "unread": true },
+                {
+                  "key": "leadership-sync",
+                  "name": "leadership-sync",
+                  "icon": "lock",
+                  "description": "private channel"
+                },
+                { "key": "random", "name": "random", "glyph": "#", "muted": true }
+              ]
+            },
+            "onExpandedChange": { "type": "event", "args": "expanded: boolean", "changes": "expanded" },
+            "onSelectedChange": { "type": "event", "args": "selected: string", "changes": "selected" },
+            "footer": {
+              "type": "object",
+              "description": "The last row, under the others and gone while the section is collapsed: an action that is not a conversation, as { label, icon?, onPress? } ('Add channels', a plus by default)."
+            },
+            "classNames": {
+              "type": "object",
+              "description": "Classes over the section's parts, merged over their own: { header, label, action, content, empty, menu }."
+            },
+            "onItemMenu": {
+              "type": "event",
+              "description": "A row's options were asked for: its ⋮ (drawn on each row while this is given, shown on hover or focus), the context menu on it, or Shift+F10 or the Menu key. Its key; the app opens the row's menu (Mark as read, Mute, Star, Move to…, Leave) from it. The phone's is `onItemLongPress`.",
+              "platforms": ["web", "desktop"],
+              "args": "key: string"
+            },
+            "onItemLongPress": {
+              "type": "event",
+              "description": "A row was long-pressed: its key. The app opens the row's action sheet (Mark as read, Mute, Star, Move to…, Leave) from it. Left out, a hold is a press and the rows offer no options action. The web's is `onItemMenu`.",
+              "platforms": ["mobile"],
+              "args": "key: string"
+            },
+            "onAdd": { "type": "event", "description": "+ was pressed. Left out, no + is drawn." },
+            "onMenu": {
+              "type": "event",
+              "description": "The section's options were asked for: ⋯ on web and desktop, a long press on the header (and its accessibility action) on the phone. Left out, no ⋯ is drawn and the header takes no long press."
             }
           }
-        },
-        "tokens": [
-          "border.width.hairline",
-          "color.border.subtle",
-          "color.text.faint",
-          "color.text.strong",
-          "color.text.subtle",
-          "elevation.shadow.focus",
-          "font.family.sans",
-          "font.lineHeight.bodySm",
-          "font.size.body",
-          "font.size.bodySm",
-          "font.weight.normal",
-          "font.weight.semibold",
-          "radius.tag",
-          "sidebarSection.sectionGap",
-          "sidebarSection.sectionHeaderHeight",
-          "sidebarSection.sectionPaddingTop",
-          "size.icon.md",
-          "size.target.min",
-          "space.gutter.pane",
-          "space.md"
-        ]
+        }
       },
+      "recipe": null,
       "a11y": {
         "role": "group",
         "notes": [
@@ -30103,7 +30458,61 @@
           },
           "platforms": ["mobile"]
         },
-        { "name": "Phone, collapsed", "props": { "expanded": false, "unread": 4 }, "platforms": ["mobile"] }
+        { "name": "Phone, collapsed", "props": { "expanded": false, "unread": 4 }, "platforms": ["mobile"] },
+        {
+          "name": "Projects with channels",
+          "description": "A project row with its channels nested under a connector line (MISSING_COMPONENTS section 5).",
+          "props": {
+            "label": "Projects",
+            "divided": false,
+            "selected": "atlas-launch",
+            "items": [
+              {
+                "key": "atlas",
+                "name": "Atlas",
+                "icon": "folder",
+                "items": [
+                  { "key": "atlas-launch", "name": "atlas-launch", "glyph": "#" },
+                  {
+                    "key": "atlas-design",
+                    "name": "atlas-design",
+                    "glyph": "#",
+                    "unread": true,
+                    "mentions": 2
+                  },
+                  { "key": "atlas-qa", "name": "atlas-qa", "glyph": "#", "muted": true }
+                ]
+              },
+              { "key": "beacon", "name": "Beacon", "icon": "folder" }
+            ]
+          }
+        },
+        {
+          "name": "Footer row",
+          "description": "The section's last row is an action, not a conversation (MISSING_COMPONENTS section 5).",
+          "props": {
+            "label": "Channels",
+            "divided": false,
+            "footer": { "label": "Add channels" },
+            "items": [
+              { "key": "platform-eng", "name": "platform-eng", "glyph": "#" },
+              { "key": "design-crit", "name": "design-crit", "glyph": "#", "unread": true, "mentions": 3 }
+            ]
+          }
+        },
+        {
+          "name": "Row menus",
+          "description": "A row takes its own actionsVisible: its ⋮ is always there on this row, and a row that has an onMenu of its own (or the section's onItemMenu) shows it on hover or focus (MISSING_COMPONENTS section 5).",
+          "props": {
+            "label": "Channels",
+            "divided": false,
+            "items": [
+              { "key": "platform-eng", "name": "platform-eng", "glyph": "#", "actionsVisible": true },
+              { "key": "design-crit", "name": "design-crit", "glyph": "#", "unread": true, "mentions": 3 }
+            ]
+          },
+          "platforms": ["web", "desktop"]
+        }
       ],
       "edgeCases": [
         {
@@ -30150,7 +30559,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "A role=group <div>: a header row holding the toggle <button> (aria-expanded) and the + / ⋯ IconButtons as siblings, then a role=list of SidebarItem rows; inline styles over t. Hover, focus and the actions' reveal (header hover or focus-within, by opacity) come from useInteraction and pointer/focus events, never :hover. expanded is useControllable with onExpandedChange; selected is kept by the section (onSelectedChange) and set by a row press",
+          "base": "A role=group <div>: a header row holding the toggle <button> (aria-expanded) and the + / ⋯ IconButtons as siblings, then a role=list of SidebarItem rows: SidebarGroup, SidebarGroupHeader, SidebarGroupLabel, SidebarGroupAction, SidebarGroupContent and SidebarMenu from the Sidebar parts. The actions' reveal (header hover or focus-within, by opacity) is the header's pointer and focus events. expanded is useControllable with onExpandedChange; selected is kept by the section (onSelectedChange) and set by a row press",
           "import": "import { SidebarSection } from \"@antfabric/ui-react/shell\"",
           "notes": [
             "Collapse state belongs to the account, not the browser: collapsing Channels on the web collapses it on the desktop app too. It is saved with the sidebar layout, the same record that holds section order and which channel lives where.",
@@ -30164,7 +30573,7 @@
         },
         "desktop": {
           "status": "ready",
-          "base": "The same @antfabric/ui-react component as the web: a header row holding the toggle <button> and sibling + / ⋯ IconButtons (never a button inside a button), then SidebarItem rows; inline styles over t, states from useInteraction",
+          "base": "The same @antfabric/ui-react component as the web: a header row holding the toggle <button> and sibling + / ⋯ IconButtons (never a button inside a button), then SidebarItem rows, all from the Sidebar parts",
           "import": "import { SidebarSection } from \"@antfabric/ui-react/shell\"",
           "notes": [
             "One component for all six kinds today — Starred, Channels, Projects, Direct messages, each project inside Projects, and custom sections.",
@@ -30183,7 +30592,7 @@
         },
         "mobile": {
           "status": "partial",
-          "base": "A View (role group): a Pressable header (accessibilityState.expanded, long press → onMenu) with an Animated chevron and the + IconButton, then SidebarItem rows in a list View; StyleSheet over useTheme() tokens. A long list virtualises in the app's own FlashList around it",
+          "base": "A View (role group): a Pressable header (accessibilityState.expanded, long press → onMenu) with an Animated chevron and the + IconButton, then SidebarItem rows in a list View, all from the Sidebar parts through Uniwind. A long list virtualises in the app's own FlashList around it",
           "import": "import { SidebarSection } from \"@antfabric/ui-react-native/shell\"",
           "notes": [
             "Today the Messages tab groups Channels and Direct messages with plain headings and no collapse; collapsing, Starred and custom sections are new on the phone.",

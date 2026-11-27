@@ -7,119 +7,141 @@ const docs: ComponentDocs = {
   level: "molecule",
   status: "beta",
   description: "One channel or conversation in the sidebar: a # or lock or a face, the name, and what it needs from you. Bold means unread, a coral count means someone asked for you, dimmed with a crossed bell means muted. Dense on desktop and web; on a phone it is a full-width row of one line, as V2 draws it today, with a second only while someone types.",
-  props: {
-    name: {
-      type: "string",
-      sample: "platform-eng",
+  kind: "pattern",
+  props: {},
+  parts: {
+    root: {
+      slot: "sidebar-item",
+      element: "div",
+      description: "The data-driven row: one conversation as props, drawn from the Sidebar parts (a SidebarMenuItem holding a SidebarMenuButton, a SidebarMenuLabel, a SidebarMenuBadge and a SidebarMenuAction). A product that wants a different row composes the parts itself.",
       required: true,
-      description: "The name. The row draws `glyph` before it.",
-    },
-    glyph: {
-      type: "string",
-      default: "",
-      sample: "#",
-      description: "A one-character text mark before the name, read with it (\"#\" for a channel). Empty draws none.",
-    },
-    icon: {
-      type: "icon",
-      default: "",
-      description: "A leading icon, not read (\"lock\", \"users\"). Empty draws none.",
-    },
-    avatar: {
-      type: "boolean",
-      default: false,
-      description: "Draws the name's face, from `avatarSrc`, `identity`, `presence` and `agent`.",
-    },
-    description: {
-      type: "string",
-      default: "",
-      description: "Read after the name, not drawn (\"private channel\").",
-    },
-    avatarSrc: {
-      type: "string",
-      default: "",
-    },
-    identity: {
-      type: "enum",
-      options: ["ink", "indigo", "green", "ochre", "red", "agent"],
-      default: "indigo",
-    },
-    presence: {
-      type: "enum",
-      options: ["none", "active", "away", "dnd", "offline"],
-      default: "none",
-    },
-    agent: {
-      type: "boolean",
-      default: false,
-      description: "A conversation with an AI agent.",
-    },
-    unread: {
-      type: "boolean",
-      default: false,
-      description: "Something new you have not read. Bold — unless muted.",
-    },
-    mentions: {
-      type: "number",
-      default: 0,
-      description: "Mentions, or every unread message in a DM. Shown even when muted.",
-    },
-    muted: {
-      type: "boolean",
-      default: false,
-    },
-    draft: {
-      type: "boolean",
-      default: false,
-      description: "An unsent draft is waiting here.",
-    },
-    active: {
-      type: "boolean",
-      default: false,
-      description: "This is the conversation on screen. Medium weight on a grey fill — never coral, which marks selection only in the nav rail.",
-    },
-    selectedName: {
-      type: "string",
-      default: "",
-      description: "The row a surrounding list has selected — sidebar-section passes its `selected`. When set, this row is active exactly when it is the named one, whatever `active` says; empty leaves it to `active`.",
-    },
-    typing: {
-      type: "boolean",
-      default: false,
-    },
-    typingText: {
-      type: "string",
-      default: "",
-      description: "What is read while someone types, and what the phone's second line says. Empty uses the `typing` string (\"typing…\"); a channel might say \"Aisha is typing…\".",
-    },
-    external: {
-      type: "boolean",
-      default: false,
-      description: "Shared with another organisation.",
-    },
-    actionsVisible: {
-      type: "boolean",
-      default: false,
-      platforms: ["web", "desktop"],
-      description: "The row's ⋮ (Move to…, Mute, Leave), always shown when set. With `onMenu` alone it is there but transparent until the pointer is over the row or keyboard focus is in it, and takes no press while transparent (a tap on a touch screen lands on the row); the room for it is reserved, so showing it never reflows the row.",
-    },
-    onPress: {
-      type: "event",
-    },
-    onMenu: {
-      type: "event",
-      platforms: ["web", "desktop"],
-      description: "The row's options were asked for: its ⋮ was pressed, the context menu was opened on the row, or Shift+F10 or the Menu key was pressed on it. The app opens its menu (Move to…, Mute, Leave) from it.",
-    },
-    onLongPress: {
-      type: "event",
-      platforms: ["mobile"],
+      props: {
+        name: {
+          type: "string",
+          sample: "platform-eng",
+          required: true,
+          description: "The name. The row draws `glyph` before it.",
+        },
+        glyph: {
+          type: "string",
+          default: "",
+          sample: "#",
+          description: "A one-character text mark before the name, read with it (\"#\" for a channel). Empty draws none.",
+        },
+        icon: {
+          type: "icon",
+          default: "",
+          description: "A leading icon, not read (\"lock\", \"users\"). Empty draws none.",
+        },
+        avatar: {
+          type: "boolean",
+          default: false,
+          description: "Draws the name's face, from `avatarSrc`, `identity`, `presence` and `agent`.",
+        },
+        description: {
+          type: "string",
+          default: "",
+          description: "Read after the name, not drawn (\"private channel\").",
+        },
+        avatarSrc: {
+          type: "string",
+          default: "",
+        },
+        identity: {
+          type: "enum",
+          options: ["ink", "indigo", "green", "ochre", "red", "agent"],
+          default: "indigo",
+        },
+        presence: {
+          type: "enum",
+          options: ["none", "active", "away", "dnd", "offline"],
+          default: "none",
+        },
+        agent: {
+          type: "boolean",
+          default: false,
+          description: "A conversation with an AI agent.",
+        },
+        unread: {
+          type: "boolean",
+          default: false,
+          description: "Something new you have not read. Bold — unless muted.",
+        },
+        mentions: {
+          type: "number",
+          default: 0,
+          description: "Mentions, or every unread message in a DM. Shown even when muted.",
+        },
+        muted: {
+          type: "boolean",
+          default: false,
+        },
+        draft: {
+          type: "boolean",
+          default: false,
+          description: "An unsent draft is waiting here.",
+        },
+        active: {
+          type: "boolean",
+          default: false,
+          description: "This is the conversation on screen. Medium weight on a grey fill — never coral, which marks selection only in the nav rail.",
+        },
+        selectedName: {
+          type: "string",
+          default: "",
+          description: "The row a surrounding list has selected — sidebar-section passes its `selected`. When set, this row is active exactly when it is the named one, whatever `active` says; empty leaves it to `active`.",
+        },
+        typing: {
+          type: "boolean",
+          default: false,
+        },
+        typingText: {
+          type: "string",
+          default: "",
+          description: "What is read while someone types, and what the phone's second line says. Empty uses the `typing` string (\"typing…\"); a channel might say \"Aisha is typing…\".",
+        },
+        external: {
+          type: "boolean",
+          default: false,
+          description: "Shared with another organisation.",
+        },
+        mark: {
+          type: "node",
+          description: "The row's own leading mark, drawn after `glyph`, `icon` and the face and before the name: a coloured square, a project's logo (an Avatar with shape=\"square\"). It is a child of the row's SidebarMenuButton.",
+        },
+        children: {
+          type: "node",
+          description: "What goes under the row inside its box: a SidebarMenuSub of nested rows (a project's channels).",
+        },
+        classNames: {
+          type: "object",
+          description: "Classes over the row's parts, merged over their own: { item, button, label, badge, action }. `className` is the row's box.",
+        },
+        actionsVisible: {
+          type: "boolean",
+          default: false,
+          platforms: ["web", "desktop"],
+          description: "The row's ⋮ (Move to…, Mute, Leave), always shown when set. With `onMenu` alone it is there but transparent until the pointer is over the row or keyboard focus is in it, and takes no press while transparent (a tap on a touch screen lands on the row); the room for it is reserved, so showing it never reflows the row.",
+        },
+        onPress: {
+          type: "event",
+        },
+        onMenu: {
+          type: "event",
+          platforms: ["web", "desktop"],
+          description: "The row's options were asked for: its ⋮ was pressed, the context menu was opened on the row, or Shift+F10 or the Menu key was pressed on it. The app opens its menu (Move to…, Mute, Leave) from it.",
+        },
+        onLongPress: {
+          type: "event",
+          platforms: ["mobile"],
+        },
+      },
     },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "A <button data-af-press> row (aria-current=\"page\" when open, one aria-label for the whole row) with Avatar and Badge, and the ⋮ IconButton laid over its right end as a sibling; inline styles over t, hover, press and focus from useInteraction. There is no href prop yet, so the kit's row is a button, not a link; the ⋮ reports `onMenu`, from which the app opens its Base UI <Menu>",
+      base: "A <button data-af-press> row (aria-current=\"page\" when open, one aria-label for the whole row) with Avatar and Badge, and the ⋮ IconButton laid over its right end as a sibling: a SidebarMenuItem holding a SidebarMenuButton, SidebarMenuLabel, SidebarMenuBadge and SidebarMenuAction from the Sidebar parts; hover, press and focus are CSS variants. There is no href prop yet, so the kit's row is a button, not a link; the ⋮ reports `onMenu`, from which the app opens its Base UI <Menu>",
       import: "import { SidebarItem } from \"@antfabric/ui-react/shell\"",
       notes: [
         "Right-click opens the same menu as the ⋮; the browser's own context menu is still one Shift+right-click away.",
@@ -141,7 +163,7 @@ const docs: ComponentDocs = {
     },
     desktop: {
       status: "ready",
-      base: "The same @antfabric/ui-react component as the web: a <button> row (6/10 padding, radius.row) + Avatar, Badge and the ⋮ IconButton as a sibling; inline styles over t, states from useInteraction. active is the app's (a press reports onPress and never makes the row current itself); a surrounding section decides through selectedName",
+      base: "The same @antfabric/ui-react component as the web: a <button> row (6/10 padding, radius.row) + Avatar, Badge and the ⋮ IconButton as a sibling, all from the Sidebar parts. active is the app's (a press reports onPress and never makes the row current itself); a surrounding section decides through selectedName",
       import: "import { SidebarItem } from \"@antfabric/ui-react/shell\"",
       notes: [
         "Unread is asked first: a channel you have open can still gather unread (window in the background) and then it is bold AND selected.",
@@ -167,7 +189,7 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "partial",
-      base: "A full-bleed Pressable (accessibilityRole button, accessibilityState.selected, onLongPress) with inset content: Avatar, Badge, Icon and Text in StyleSheet over useTheme() tokens, fonts by file. Swipe actions are not in the kit; the list wraps rows in swipe-row",
+      base: "A full-bleed Pressable (accessibilityRole button, accessibilityState.selected, onLongPress) with inset content: Avatar, Badge, Icon and Text from the Sidebar parts through Uniwind, fonts by file. Swipe actions are not in the kit; the list wraps rows in swipe-row",
       import: "import { SidebarItem } from \"@antfabric/ui-react-native/shell\"",
       notes: [
         "V2 today (owner, 2026-10-06) draws the name only — 44pt for a channel, 56pt for a DM — with no last message and no time, and so does the kit (2026-11-11): the last message and its time would need a backend change, so the row leaves them out. It grows to 64pt with a second line only while someone types.",

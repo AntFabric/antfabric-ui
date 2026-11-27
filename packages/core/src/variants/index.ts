@@ -51,8 +51,9 @@ import { sheetSpec } from "./overlays/sheet";
 import { hoverCardSpec } from "./overlays/hover-card";
 import { popoverSheet, popoverSpec } from "./overlays/popover";
 import { tooltipSpec } from "./overlays/tooltip";
+import { sidebarSpec } from "./shell/sidebar";
 
-export { accordionSpec, alertDialogSheet, alertDialogSpec, alertSpec, aspectRatioSpec, avatarSpec, badgeSpec, breadcrumbSpec, buttonSpec, calendarSheet, calendarSpec, cardSpec, checkboxBesideWords, checkboxPhone, checkboxSpec, collapsibleSpec, comboboxSheet, comboboxSpec, commandSpec, contextMenuSheet, contextMenuSpec, datePickerSheet, datePickerSpec, dialogSheet, dialogSpec, drawerSheet, drawerSpec, dropdownMenuSheet, dropdownMenuSpec, emptySpec, fieldChoiceSheet, fieldSpec, gridSheet, gridSpec, hoverCardSpec, inputGroupSpec, inputOtpSheet, inputOtpSpec, inputSpec, itemSpec, kbdSpec, labelSpec, menubarSpec, navigationMenuIndicator, navigationMenuSpec, paneHeaderSpec, paneSpec, popoverSheet, popoverSpec, progressSpec, radioGroupPhone, radioGroupSpec, rowSpec, scrollAreaBars, scrollAreaSpec, selectSheet, selectSpec, separatorSpec, sheetSpec, sideColumnSpec, skeletonSpec, sliderSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, switchPhone, switchSpec, tabsPhone, tabsSpec, textareaSpec, textSpec, toasterSpec, toastSpec, toggleGroupPhone, toggleGroupSpec, togglePhone, toggleSpec, tooltipSpec };
+export { sidebarSpec, accordionSpec, alertDialogSheet, alertDialogSpec, alertSpec, aspectRatioSpec, avatarSpec, badgeSpec, breadcrumbSpec, buttonSpec, calendarSheet, calendarSpec, cardSpec, checkboxBesideWords, checkboxPhone, checkboxSpec, collapsibleSpec, comboboxSheet, comboboxSpec, commandSpec, contextMenuSheet, contextMenuSpec, datePickerSheet, datePickerSpec, dialogSheet, dialogSpec, drawerSheet, drawerSpec, dropdownMenuSheet, dropdownMenuSpec, emptySpec, fieldChoiceSheet, fieldSpec, gridSheet, gridSpec, hoverCardSpec, inputGroupSpec, inputOtpSheet, inputOtpSpec, inputSpec, itemSpec, kbdSpec, labelSpec, menubarSpec, navigationMenuIndicator, navigationMenuSpec, paneHeaderSpec, paneSpec, popoverSheet, popoverSpec, progressSpec, radioGroupPhone, radioGroupSpec, rowSpec, scrollAreaBars, scrollAreaSpec, selectSheet, selectSpec, separatorSpec, sheetSpec, sideColumnSpec, skeletonSpec, sliderSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, switchPhone, switchSpec, tabsPhone, tabsSpec, textareaSpec, textSpec, toasterSpec, toastSpec, toggleGroupPhone, toggleGroupSpec, togglePhone, toggleSpec, tooltipSpec };
 
 export const variantSpecs = {
   button: buttonSpec,
@@ -111,4 +112,5 @@ export const variantSpecs = {
   empty: emptySpec,
   accordion: accordionSpec,
   "aspect-ratio": aspectRatioSpec,
+  sidebar: sidebarSpec,
 } as const satisfies Record<string, VariantSpec>;

@@ -4,6 +4,11 @@
 
 In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-primitives (phone), standard component, prop and token names, Tailwind v4 styling. See `MIGRATION-2.0.md` when it lands.
 
+### Changed (P4 shell: Sidebar parts)
+
+- **Sidebar parts** (`@antfabric/ui-react-native/shell`), replacing 1.2's SidebarItem and SidebarSection internals: `Sidebar`, `SidebarGroup` (`label`, `divided`, `expanded` / `onExpandedChange`), `SidebarGroupHeader`, `SidebarGroupLabel` (`icon`, `unread`, `onLongPress`; the chevron turns, still under reduced motion), `SidebarGroupAction`, `SidebarGroupContent` (`peek`), `SidebarGroupEmpty`, `SidebarMenu`, `SidebarMenuItem`, `SidebarMenuButton` (`glyph`, `icon`, `isActive`, `unread`, `muted`, `size`, `twoLines`, `onLongPress`, `asChild`), `SidebarMenuBody`, `SidebarMenuLine`, `SidebarMenuSpacer`, `SidebarMenuLabel`, `SidebarMenuPreview`, `SidebarMenuBadge`, `SidebarMenuSub`, `SidebarMenuSubItem` and `SidebarMenuSubButton`. One spec, `sidebarSpec`, for both kits.
+- **`SidebarItem` and `SidebarSection` stay as patterns** built from the parts, with every 1.2 prop and behaviour (long press and its accessibility action, the typing line, the chevron's turn). They lose `styles` for `classNames`. New: a section's `footer` row, nested `items` under a row, and a row's `mark` and `children`.
+
 ### Changed (P3 overlays 3)
 
 - **ContextMenu is parts**, on the vendored rn-primitives context-menu: a long-press on `ContextMenuTrigger` opens a bottom sheet (`ContextMenuContent`, `title`) drawn into the portal host over a scrim, or in place when there is none. The rows are DropdownMenu's, plus `ContextMenuReactions`, `ContextMenuReaction` and `ContextMenuReactionMore` (`onPress`). The phone's built-in emoji panel (`picking`, the search field and its eight emoji) is gone: the + calls `onPress` and the app opens its own picker. The sheet is a plain card for now (1.2 drew Liquid Glass). The vendored primitive takes `open` / `defaultOpen` and no longer asks the web for a hardware back button.
