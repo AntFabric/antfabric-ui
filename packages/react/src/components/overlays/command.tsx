@@ -1,6 +1,7 @@
-import { Children, createContext, isValidElement, useContext, useRef, type ComponentProps, type ReactNode, type Ref } from "react";
+import { Children, createContext, isValidElement, useContext, useEffect, useMemo, useRef, type ComponentProps, type ReactNode, type Ref } from "react";
 import { commandSpec, defineVariants, useStrings, type KitStrings } from "@antfabric/ui-core";
-import { Command as CommandPrimitive } from "../../primitives/command";
+import { Command as CommandPrimitive, useCommandState } from "../../primitives/command";
+import { announce, useAnnounce } from "../../lib/announce";
 import { Dialog as DialogPrimitive } from "../../primitives/dialog";
 import { inlinePortal } from "../../primitives/portal-mode";
 import { Icon, Spinner } from "../../lib/icon";
@@ -20,6 +21,8 @@ const Portal = inlinePortal(DialogPrimitive.Portal);
 const InDialog = createContext(false);
 /** The root's `strings`, for the parts that say words of their own. */
 const Overrides = createContext<Partial<KitStrings["command"]> | undefined>(undefined);
+/** What the Command says about itself to its parts: the agent Enter asks when nothing matches (it words the empty line and its announcement) and whether only this device is searched. */
+const AgentName = createContext({ agentName: "", offline: false });
 
 export interface CommandProps extends Omit<ComponentProps<typeof CommandPrimitive>, "className" | "ref"> {
   /** The field, the list and what goes with them. */
@@ -39,8 +42,39 @@ export interface CommandProps extends Omit<ComponentProps<typeof CommandPrimitiv
   ref?: Ref<HTMLDivElement>;
   /** Classes over the root, merged over its own. */
   className?: string;
+  /** The agent that Enter asks when nothing matches. Set, the empty line says "No matches. Press Enter to ask {name}" (the app draws the ask row itself) and so does the announcement. */
+  agentName?: string;
+  /** Only what is on this device can be found: said politely when the Command mounts with it and when it turns on. The app draws the strip (an Alert). */
+  offline?: boolean;
   /** This Command's built-in text (the input's placeholder, the list's name, the empty line, the ESC key cap) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["command"]>;
+}
+
+/** How long typing must pause before the result count is said (1.2's 400ms): never per keystroke. */
+const PAUSE = 400;
+
+/**
+ * Says how many results there are, or that there are none, once typing pauses; and offline when it is news. Draws nothing. It sits in the
+ * field (a part every palette has) so the Command's own children, and the ids React numbers for them, are as they were.
+ */
+function Announcements({ field, strings }: { field: { current: HTMLElement | null }; strings?: Partial<KitStrings["command"]> }) {
+  const { agentName, offline } = useContext(AgentName);
+  const s = useStrings("command", strings);
+  const search = useCommandState((st) => st.search);
+  const count = useCommandState((st) => st.filtered.count);
+  useEffect(() => {
+    if (search === "") return;
+    const wait = setTimeout(() => {
+      // A search still running (a CommandLoading is drawn) is not done: its count is not the answer.
+      if (field.current?.closest('[data-slot="command"]')?.querySelector('[data-slot="command-loading"]')) return;
+      announce(count ? s("resultCount", { count }) : agentName ? s("emptyAsk", { name: agentName }) : s("empty"));
+    }, PAUSE);
+    return () => clearTimeout(wait);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search, count]);
+  // Offline is news when the palette opens with it, and when it changes while open.
+  useAnnounce(offline && s("offline"), "polite", { initial: true });
+  return null;
 }
 
 /**
@@ -55,11 +89,14 @@ export interface CommandProps extends Omit<ComponentProps<typeof CommandPrimitiv
  *     </CommandList>
  *   </CommandDialog>
  */
-export function Command({ className, ref, strings, ...props }: CommandProps) {
+export function Command({ className, ref, strings, agentName = "", offline = false, ...props }: CommandProps) {
   const { command: rootClass } = command();
+  const said = useMemo(() => ({ agentName, offline }), [agentName, offline]);
   return (
     <Overrides.Provider value={strings}>
-      <CommandPrimitive data-slot="command" ref={ref} className={cn(rootClass, className)} {...props} />
+      <AgentName.Provider value={said}>
+        <CommandPrimitive data-slot="command" ref={ref} className={cn(rootClass, className)} {...props} />
+      </AgentName.Provider>
     </Overrides.Provider>
   );
 }
@@ -85,6 +122,10 @@ export interface CommandDialogProps extends Omit<CommandProps, "className" | "re
   modal?: boolean;
   /** The palette's accessible name. Default: the `label` string ("Command palette"). */
   "aria-label"?: string;
+  /** The agent that Enter asks when nothing matches: the empty line and its announcement say so. */
+  agentName?: string;
+  /** Only what is on this device can be found: said politely when the palette opens with it and when it turns on. */
+  offline?: boolean;
   /** This palette's built-in text (its name, the Esc key cap) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["command"]>;
   /** Classes over the panel, merged over its own: a width (`w-dialog-md`). */
@@ -198,9 +239,10 @@ export function CommandInput({ className, placeholder, escapeHint, searching, ch
   const strings = useContext(Overrides);
   const s = useStrings("command", strings);
   const dialog = useContext(InDialog);
+  const field = useRef<HTMLDivElement | null>(null);
   const { "command-input-field": fieldClass, "command-input-icon": iconClass, "command-input": inputClass, "command-loading-icon": spinnerClass } = command();
   return (
-    <div data-slot="command-input-field" className={fieldClass}>
+    <div data-slot="command-input-field" ref={field} className={fieldClass}>
       <PartClasses.Provider value={{ icon: { slot: "command-input-icon", className: iconClass }, spinner: { slot: "command-loading-icon", className: spinnerClass } }}>
         <Icon name="search" />
       </PartClasses.Provider>
@@ -212,6 +254,7 @@ export function CommandInput({ className, placeholder, escapeHint, searching, ch
       )}
       {(escapeHint ?? dialog) && <Kbd aria-hidden>{s("escape")}</Kbd>}
       {children}
+      <Announcements field={field} strings={strings} />
     </div>
   );
 }
@@ -245,10 +288,11 @@ export interface CommandEmptyProps extends Omit<ComponentProps<typeof CommandPri
 export function CommandEmpty({ className, children, ...props }: CommandEmptyProps) {
   const strings = useContext(Overrides);
   const s = useStrings("command", strings);
+  const { agentName } = useContext(AgentName);
   const { "command-empty": emptyClass } = command();
   return (
     <CommandPrimitive.Empty data-slot="command-empty" className={cn(emptyClass, className)} {...props}>
-      {children ?? s("empty")}
+      {children ?? (agentName ? s("emptyAsk", { name: agentName }) : s("empty"))}
     </CommandPrimitive.Empty>
   );
 }

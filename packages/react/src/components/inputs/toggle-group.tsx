@@ -18,7 +18,7 @@ const LABEL = "block relative box-border m-0 whitespace-nowrap leading-[1.2]";
 const DIGITS = "block leading-[1] tabular-nums";
 
 /** What the items read from the group: how it is drawn, what is chosen and the words it says. */
-const GroupContext = createContext<{ type: ToggleGroupType; size: ToggleGroupSize; full: boolean; scrollable: boolean; chosen: string | string[]; slid: boolean; strings?: Partial<KitStrings["toggle-group"]> }>({ type: "single", size: "md", full: false, scrollable: false, chosen: "", slid: false });
+const GroupContext = createContext<{ type: ToggleGroupType; size: ToggleGroupSize; full: boolean; scrollable: boolean; chosen: string | string[]; slid: boolean; strings?: Partial<KitStrings["toggle-group"]>; byArrow: { current: boolean }; choose: (value: string) => void }>({ type: "single", size: "md", full: false, scrollable: false, chosen: "", slid: false, byArrow: { current: false }, choose: () => {} });
 
 /** Where the chosen segment is in its track, in the track's own pixels: what the sliding card is placed from. */
 interface Slot { x: number; y: number; w: number; h: number }
@@ -65,7 +65,7 @@ export interface ToggleGroupProps<T extends ToggleGroupType = "single"> extends 
  *     <ToggleGroupItem value="dms">DMs<ToggleGroupCount count={2} /></ToggleGroupItem>
  *   </ToggleGroup>
  */
-export function ToggleGroup<T extends ToggleGroupType = "single">({ type, value, defaultValue, onValueChange, size = "md", full = false, scrollable = false, disabled = false, className, children, strings, ref, ...props }: ToggleGroupProps<T>) {
+export function ToggleGroup<T extends ToggleGroupType = "single">({ type, value, defaultValue, onValueChange, size = "md", full = false, scrollable = false, disabled = false, className, children, strings, ref, onKeyDown, ...props }: ToggleGroupProps<T>) {
   const kind: ToggleGroupType = type ?? "single";
   const none: string | string[] = kind === "multiple" ? [] : "";
   const [chosen = defaultValue ?? none, setChosen] = useControllable<string | string[] | undefined>(value, onValueChange as ((next: string | string[] | undefined) => void) | undefined);
@@ -75,6 +75,12 @@ export function ToggleGroup<T extends ToggleGroupType = "single">({ type, value,
     if (typeof next === "string" && !next) return;
     setChosen(next);
   };
+
+  // A single group is a radiogroup, where the arrow keys choose as they move: focus that arrives by an arrow key (or Home, End) chooses its segment.
+  const byArrow = useRef(false);
+  const settle = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(settle.current), []);
+  const choose = (next: string) => pick(next);
 
   // ONE card travels between segments (one chosen). It is measured after mount; until then (and on the server) the chosen segment draws its own,
   // in the same place. A value that matches no segment is no card.
@@ -97,10 +103,19 @@ export function ToggleGroup<T extends ToggleGroupType = "single">({ type, value,
   }, [chosen, kind, size, full, scrollable, children]);
   const slid = kind === "single" && slot !== null;
   return (
-    <GroupContext.Provider value={{ type: kind, size, full, scrollable, chosen: chosen as string | string[], slid, strings }}>
+    <GroupContext.Provider value={{ type: kind, size, full, scrollable, chosen: chosen as string | string[], slid, strings, byArrow, choose }}>
       <ToggleGroupPrimitive.Root
         data-slot="toggle-group"
         {...({ type: kind, value: chosen, onValueChange: pick, disabled, className: cn(groupClass, className), ...props } as ComponentProps<typeof ToggleGroupPrimitive.Root>)}
+        onKeyDown={(e) => {
+          onKeyDown?.(e);
+          // Radix moves focus a tick after the key: the flag lives until then. A modified key (Alt+Arrow, Cmd+Arrow) is not the group's.
+          if (kind !== "single" || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
+          if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) return;
+          byArrow.current = true;
+          clearTimeout(settle.current);
+          settle.current = setTimeout(() => (byArrow.current = false), 50);
+        }}
         ref={(el: HTMLDivElement | null) => {
           track.current = el;
           setRef(ref as Ref<HTMLDivElement> | undefined, el);
@@ -145,8 +160,8 @@ function wordsOf(children: ReactNode): string {
 }
 
 /** One segment. Its name is its words and, when it has a `ToggleGroupCount`, "Mentions, 3" (or "Assets, more than 100" for a count that is a floor). */
-export function ToggleGroupItem({ value, className, children, ...props }: ToggleGroupItemProps) {
-  const { type, size, full, scrollable, chosen, slid, strings } = useContext(GroupContext);
+export function ToggleGroupItem({ value, className, children, onFocus, ...props }: ToggleGroupItemProps) {
+  const { type, size, full, scrollable, chosen, slid, strings, byArrow, choose } = useContext(GroupContext);
   const s = useStrings("toggle-group", strings);
   const state = Array.isArray(chosen) ? (chosen.includes(value) ? "on" : "off") : chosen === value ? "on" : "off";
   const forced = useForcedState();
@@ -156,7 +171,16 @@ export function ToggleGroupItem({ value, className, children, ...props }: Toggle
   const words = wordsOf(children);
   const label = counted && words ? (counted.more ? s("labelWithCountMore", { label: words, count: counted.count }) : s("labelWithCount", { label: words, count: counted.count })) : undefined;
   return (
-    <ToggleGroupPrimitive.Item data-slot="toggle-group-item" data-af-press data-af-force={forced ? FORCE[forced] : undefined} value={value} aria-label={label} className={cn(itemClass, "z-1", className)} {...props}>
+    <ToggleGroupPrimitive.Item data-slot="toggle-group-item" data-af-press data-af-force={forced ? FORCE[forced] : undefined} value={value}
+      aria-label={label}
+      className={cn(itemClass, "z-1", className)}
+      onFocus={(e) => {
+        onFocus?.(e);
+        // Selection follows focus in a single group: the arrow keys choose the segment they land on (a disabled one is never landed on).
+        if (type === "single" && byArrow.current && state !== "on" && !props.disabled) choose(value);
+      }}
+      {...props}
+    >
       {/* Before the strip is measured the chosen segment draws its own card, inset over its transparent edge. */}
       {type === "single" && state === "on" && !slid && <span aria-hidden data-slot="toggle-group-card" className={cn(cardClass, "-inset-px -z-1")} />}
       <ItemContext.Provider value={{ state, register: setCounted }}>

@@ -1,1 +1,1 @@
-export { Command } from "cmdk";
+export { Command, useCommandState } from "cmdk";

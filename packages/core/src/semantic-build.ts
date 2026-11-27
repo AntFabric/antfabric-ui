@@ -62,6 +62,8 @@ export const MOTION_UTILITIES = {
   // A field's edge, fill and ink over `duration-base` on the browser's default curve: what 1.2's Select trigger wrote inline.
   "transition-field": "transition: border-color var(--duration-base), background var(--duration-base), color var(--duration-base)",
   // An overlay that pops in from its top edge (1.2's `enter("pop")`: `MOTION.pop` over the af-in-pop keyframes in kitCss), as a Select's list does.
+  // A bottom sheet leaving (`data-[state=closed]:`): 1.2 slid it down over `motion.duration.slow` on the out curve before `onDismiss`; Radix Presence waits for it.
+  "animate-slide-away": "animation: af-out-slide-down var(--duration-slow) var(--ease-out) both",
   "animate-pop": "animation: af-in-pop 220ms cubic-bezier(.16,1,.3,1) both;\n  transform-origin: top center",
   // A text field's edge, fill and ring over `duration-base`, as 1.2 wrote it inline (a Select's trigger moves no ring: `transition-field`).
   "transition-frame": "transition: border-color var(--duration-base), background var(--duration-base), box-shadow var(--duration-base)",

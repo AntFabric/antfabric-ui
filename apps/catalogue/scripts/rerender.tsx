@@ -1634,6 +1634,48 @@ if (!only.length || only.includes("toaster")) {
       }
       await m.done();
     }
+    // A single ToggleGroup is a radiogroup: the arrow keys choose the segment they land on (selection follows focus), and skip a disabled one. A
+    // multiple group only moves focus. 1.2's SegmentedControl chose on arrows; Radix's roving focus alone does not.
+    if (want("toggle-group")) {
+      drawn.add("toggle-group");
+      const E = createElement;
+      const single: string[] = [];
+      const multiple: string[][] = [];
+      const items = (names: string[]) => names.map((n) => E(Kit.ToggleGroupItem, { key: n, value: n, disabled: n === "c" }, n));
+      const m = await mountWeb(
+        E(
+          "div",
+          null,
+          E(Kit.ToggleGroup, { type: "single", "aria-label": "Single", defaultValue: "a", onValueChange: ((v: string) => void single.push(v)) as never }, ...items(["a", "b", "c", "d"])),
+          E(Kit.ToggleGroup, { type: "multiple", "aria-label": "Multiple", defaultValue: ["a"], onValueChange: ((v: string[]) => void multiple.push(v)) as never }, ...items(["a", "b", "d"])),
+        ),
+      );
+      const settle = () => act(async () => void (await new Promise((r) => setTimeout(r, 80))));
+      const group = (name: string) => m.host.querySelector<HTMLElement>(`[aria-label="${name}"]`);
+      const segment = (name: string, text: string) => Array.from(group(name)?.querySelectorAll<HTMLElement>('[data-slot="toggle-group-item"]') ?? []).find((el) => el.textContent === text);
+      const first = segment("Single", "a");
+      if (!first) found.keys.add("toggle-group/web: no group drawn in the keys probe");
+      else {
+        await act(async () => first.focus());
+        await press("ArrowRight");
+        await settle();
+        if (single.join() !== "b" || segment("Single", "b")?.getAttribute("data-state") !== "on") found.keys.add(`toggle-group/web: → in a single group chose ${single.join() || "nothing"}, not the next segment`);
+        await press("ArrowRight");
+        await settle();
+        if (single.join() !== "b,d") found.keys.add(`toggle-group/web: → did not skip the disabled segment and choose the next (${single.join()})`);
+        await press("Home");
+        await settle();
+        if (single.join() !== "b,d,a") found.keys.add(`toggle-group/web: Home did not choose the first segment (${single.join()})`);
+        const other = segment("Multiple", "a");
+        if (other) {
+          await act(async () => other.focus());
+          await press("ArrowRight");
+          await settle();
+          if (multiple.length) found.keys.add("toggle-group/web: an arrow key changed a multiple group's value");
+        }
+      }
+      await m.done();
+    }
     // Enter while an IME composes commits the candidate; plain Enter after it submits (the probe's control).
     const composing: [string, (spy: unknown[]) => ReturnType<typeof createElement>][] = [
       ["search-field", (spy) => createElement(Kit.SearchField, { placeholder: "Search messages", value: "デプロイ", onSubmit: () => spy.push(1) })],

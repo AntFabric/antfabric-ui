@@ -1,9 +1,13 @@
-import { createContext, useContext, type ComponentProps, type ReactNode } from "react";
-import { defineVariants, inputGroupSpec, useForcedState, type InteractionState } from "@antfabric/ui-core";
+import { createContext, useContext, useEffect, type ComponentProps, type ReactNode } from "react";
+import { defineVariants, inputGroupSpec, useControllable, useForcedState, useStrings, type InteractionState, type KitStrings } from "@antfabric/ui-core";
+import { announce } from "../../lib/announce";
 import { PartClasses } from "../../lib/part-classes";
 import { cn } from "../../lib/utils";
 import { Button, type ButtonProps } from "../actions/button";
 import { joinIds, useFormField } from "./field";
+
+/** How long `copied` stays on before the kit clears it (1.2's TextField). */
+const COPIED_MS = 1500;
 
 export type InputGroupSize = "lg" | "sm";
 
@@ -16,6 +20,9 @@ const useClasses = (): Classes => useContext(GroupContext) ?? group();
 
 /** A forced state by the name the variants match (`hover:`, `focus-within:` also match `[data-af-force~=…]`). */
 const FORCE: Record<InteractionState, string> = { hover: "hover", pressed: "active", focus: "focus-visible", disabled: "disabled" };
+
+/** The group's `strings`, for the buttons inside it. */
+const StringsContext = createContext<Partial<KitStrings["input-group"]> | undefined>(undefined);
 
 export interface InputGroupProps extends ComponentProps<"div"> {
   /** The box's contents, in order: an `<Icon>`, an InputGroupText, an InputGroupInput, an InputGroupAddon. */
@@ -32,6 +39,8 @@ export interface InputGroupProps extends ComponentProps<"div"> {
   readOnly?: boolean;
   /** Classes over the box, merged over its own. */
   className?: string;
+  /** The group's built-in text (what a `copied` button announces) over the tree's and the English defaults. */
+  strings?: Partial<KitStrings["input-group"]>;
 }
 
 /**
@@ -43,7 +52,7 @@ export interface InputGroupProps extends ComponentProps<"div"> {
  *     <InputGroupInput type="email" placeholder="name@company.com" />
  *   </InputGroup>
  */
-export function InputGroup({ size = "lg", focused = false, invalid, disabled, readOnly, className, children, ...props }: InputGroupProps) {
+export function InputGroup({ size = "lg", focused = false, invalid, disabled, readOnly, className, children, strings, ...props }: InputGroupProps) {
   const f = useFormField();
   // A catalogue or a check forcing a state (`ForceState`) forces it on the first control below it only: this one writes it on itself when it is that one.
   const forced = useForcedState();
@@ -52,6 +61,7 @@ export function InputGroup({ size = "lg", focused = false, invalid, disabled, re
   const force = [focused && "focus-visible", forced && FORCE[forced]].filter(Boolean).join(" ");
   return (
     <GroupContext.Provider value={classes}>
+      <StringsContext.Provider value={strings}>
       <PartClasses.Provider value={{ icon: { slot: "input-group-icon", className: iconClass } }}>
         <div
           data-slot="input-group"
@@ -65,6 +75,7 @@ export function InputGroup({ size = "lg", focused = false, invalid, disabled, re
           {children}
         </div>
       </PartClasses.Provider>
+      </StringsContext.Provider>
     </GroupContext.Provider>
   );
 }
@@ -145,6 +156,8 @@ export function InputGroupAddon({ className, children, ...props }: InputGroupAdd
 export interface InputGroupButtonProps extends ButtonProps {
   /** The words, or an `<Icon>`. */
   children?: ReactNode;
+  /** The app's Copy worked: "Copied" is said once and the kit clears it after 1.5s, so the button can swap its own glyph and name meanwhile. */
+  copied?: boolean;
   /** The button's name when it differs from its words: `Show password` says what Show shows. */
   "aria-label"?: string;
   /** Classes over the button, merged over its own. */
@@ -152,7 +165,17 @@ export interface InputGroupButtonProps extends ButtonProps {
 }
 
 /** A small ghost Button for an InputGroupAddon: Show, Copy, Clear. */
-export function InputGroupButton({ className, variant = "ghost", size = "sm", ...props }: InputGroupButtonProps) {
+export function InputGroupButton({ className, variant = "ghost", size = "sm", copied = false, ...props }: InputGroupButtonProps) {
   const { "input-group-button": buttonClass } = useClasses();
+  const strings = useContext(StringsContext);
+  const s = useStrings("input-group", strings);
+  const [justCopied, setCopied] = useControllable(copied);
+  const copiedSaid = s("copied");
+  useEffect(() => {
+    if (!justCopied) return;
+    announce(copiedSaid);
+    const timer = setTimeout(() => setCopied(false), COPIED_MS);
+    return () => clearTimeout(timer);
+  }, [justCopied, setCopied, copiedSaid]);
   return <Button data-slot="input-group-button" variant={variant} size={size} className={cn(buttonClass, className)} {...props} />;
 }

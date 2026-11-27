@@ -197,6 +197,7 @@ export const kitCss = `
 @keyframes af-in-slide-left{from{opacity:0;transform:translateX(24px)}}
 @keyframes af-in-slide-right{from{opacity:0;transform:translateX(-24px)}}
 @keyframes af-in-grow-x{from{opacity:0;transform:scaleX(.4)}}
+@keyframes af-out-slide-down{to{transform:translateY(100%)}}
 [data-af-input]::placeholder{color:var(--af-color-text-placeholder);opacity:1}
 [data-af-input]:focus{outline:none}
 [data-af-press]{-webkit-tap-highlight-color:transparent}

@@ -375,7 +375,7 @@ AppBadge, OsNotification and TrayMenu import from `/shell`; the rest stay in the
 
 | 0.1 | 1.0 | |
 |---|---|---|
-| HoverCard | no prop change; "Message yourself" is `strings["hover-card"].messageSelf` | None |
+| HoverCard | the person card is composed in `HoverCardContent` (see the examples); `strings["hover-card"].messageSelf` is gone, so the button on your own card is a `Button` whose words the app passes ("Message yourself" or "Open your space") | Manual |
 | Breadcrumbs `recording="recording" elapsed="4:31" onOpenRecordings={f}` | `status="live" statusLabel="Recording" statusDetail="4:31" statusAction="Open Recordings" onStatus={f}`; `paused` stays; `stopping` becomes `busy`; idle is `""`; recipe variant `recording` becomes `status` | Manual |
 | Breadcrumbs `collapsed` | `expanded` (default `true`), new `onExpandedChange(expanded)`; every item takes `key` | Codemod for `collapsed`; manual for the items' `key` |
 | ConnectionBanner phone `queued={n}` | `pending={n}`; copy through `strings["connection-banner"]` | Codemod |

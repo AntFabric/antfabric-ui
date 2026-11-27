@@ -1,6 +1,7 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { Text, TextInput, View, type TextInputProps, type ViewStyle } from "react-native";
-import { defineVariants, inputGroupSpec } from "@antfabric/ui-core";
+import { defineVariants, inputGroupSpec, useControllable, useStrings, type KitStrings } from "@antfabric/ui-core";
+import { announce } from "../../lib/a11y";
 import { useTheme } from "../../theme";
 import { PartClasses, slotProps } from "../../lib/part-classes";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
@@ -8,6 +9,9 @@ import { fontScale } from "../../lib/type";
 import { nativeClasses, splitType } from "../../lib/utils";
 import { Button, type ButtonProps } from "../actions/button";
 import { useFormField } from "./field";
+
+/** How long `copied` stays on before the kit clears it (1.2's TextField). */
+const COPIED_MS = 1500;
 
 /** The web's spec, as the phone applies it (`nativeClasses`: what a view already is left out). The phone has one field size. */
 const group = defineVariants(inputGroupSpec, { merge: nativeClasses });
@@ -23,6 +27,9 @@ const INPUT_VIEW = INPUT.split(" ").filter((c) => c !== "bg-transparent" && c !=
 /** What the box tells its input: that it has focus (the phone has no `focus-within`, so the box is drawn focused from here). */
 const GroupContext = createContext<{ setFocus: (on: boolean) => void } | null>(null);
 
+/** The group's `strings`, for the buttons inside it. */
+const StringsContext = createContext<Partial<KitStrings["input-group"]> | undefined>(undefined);
+
 export interface InputGroupProps extends RootProps {
   /** The box's contents, in order: an `<Icon>`, an InputGroupText, an InputGroupInput, an InputGroupAddon. */
   children?: ReactNode;
@@ -37,6 +44,8 @@ export interface InputGroupProps extends RootProps {
   /** Classes over the box, merged over its own. */
   className?: string;
   style?: ViewStyle;
+  /** The group's built-in text (what a `copied` button announces) over the tree's and the English defaults. */
+  strings?: Partial<KitStrings["input-group"]>;
 }
 
 /**
@@ -44,7 +53,7 @@ export interface InputGroupProps extends RootProps {
  * `invalid`, `disabled` and `readOnly` as props (the Field's `invalid` and `disabled` when it has none), and learns the input's focus
  * from `InputGroupInput`.
  */
-export function InputGroup({ focused = false, invalid, disabled, readOnly, className, style, children, testID, ...rest }: InputGroupProps) {
+export function InputGroup({ focused = false, invalid, disabled, readOnly, className, style, children, testID, strings, ...rest }: InputGroupProps) {
   const f = useFormField();
   const [hasFocus, setFocus] = useState(false);
   const { t } = useTheme();
@@ -54,6 +63,7 @@ export function InputGroup({ focused = false, invalid, disabled, readOnly, class
   const ring = force ? { boxShadow: `inset 0 0 0 1px ${bad ? t.color.text.danger : t.color.border.selected}` } : undefined;
   return (
     <GroupContext.Provider value={{ setFocus }}>
+      <StringsContext.Provider value={strings}>
       <PartClasses.Provider value={{ icon: { slot: "input-group-icon", className: ICON, colorClassName: ICON, testID: partId(testID, "input-group", "icon") } }}>
         <View
           testID={partId(testID, "input-group", "root")}
@@ -69,6 +79,7 @@ export function InputGroup({ focused = false, invalid, disabled, readOnly, class
           {children}
         </View>
       </PartClasses.Provider>
+      </StringsContext.Provider>
     </GroupContext.Provider>
   );
 }
@@ -197,6 +208,8 @@ export function InputGroupAddon({ className, children, testID }: InputGroupAddon
 export interface InputGroupButtonProps extends ButtonProps {
   /** The words, or an `<Icon>`. */
   children?: ReactNode;
+  /** The app's Copy worked: "Copied" is said once and the kit clears it after 1.5s, so the button can swap its own glyph and name meanwhile. */
+  copied?: boolean;
   /** The button's name when it differs from its words: `Show password` says what Show shows. */
   "aria-label"?: string;
   /** Classes over the button, merged over its own. */
@@ -204,6 +217,16 @@ export interface InputGroupButtonProps extends ButtonProps {
 }
 
 /** A small ghost Button for an InputGroupAddon: Show, Copy, Clear. */
-export function InputGroupButton({ className, "aria-label": label, ...props }: InputGroupButtonProps) {
+export function InputGroupButton({ className, "aria-label": label, copied = false, ...props }: InputGroupButtonProps) {
+  const strings = useContext(StringsContext);
+  const s = useStrings("input-group", strings);
+  const [justCopied, setCopied] = useControllable(copied);
+  const copiedSaid = s("copied");
+  useEffect(() => {
+    if (!justCopied) return;
+    announce(copiedSaid);
+    const timer = setTimeout(() => setCopied(false), COPIED_MS);
+    return () => clearTimeout(timer);
+  }, [justCopied, setCopied, copiedSaid]);
   return <Button variant="ghost" size="sm" accessibilityLabel={label} className={nativeClasses(BUTTON, className)} {...props} />;
 }

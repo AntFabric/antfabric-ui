@@ -13,6 +13,12 @@ export const overlays = {
     empty: "No matches",
     /** The key cap in the field that closes the palette. Upper case on every platform, as the design has it. */
     escape: "ESC",
+    /** Said politely when the typing pauses and there are results: how many (the empty state says its own words). */
+    resultCount: { one: "{count} result", other: "{count} results" },
+    /** What nothing matched says when `agentName` is set (CommandEmpty without children, and the announcement): Enter asks the agent. */
+    emptyAsk: "No matches. Press Enter to ask {name}",
+    /** Said politely when the palette opens offline, and when it goes offline while open (`offline`). */
+    offline: "You’re offline. Showing what’s on this device.",
   },
   "context-menu": {
     /** The reaction row's group name. */
