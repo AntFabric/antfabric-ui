@@ -274,9 +274,8 @@ A component token's group is the camelCase of its component's docs id. These gro
 | `chart` | bar-chart, breakdown, combo-chart, donut-chart, gauge-chart, goal-rings, line-chart, meter, metric-tabs, period-compare, progress-ring, radar-chart, spark-bars, sparkline |
 | `sheet` | context-menu, dialog, drawer, in-app-banner, notification-schedule, permission-prompt, select, sheet, tab-bar, update-banner, workspace-switcher |
 | `choice` | checkbox, radio-group, select, switch |
-| `checkbox` | checkbox, composer, list-item, menu |
+| `checkbox` | checkbox, composer, context-menu, list-item |
 | `textField` | field, input-group |
-| `menu` | context-menu, menu |
 | `kpi` | kpi-card, meter, metric-tabs, period-compare, progress-ring, spark-bars, stat-tile |
 | `navRail` | nav-rail, workspace-switcher |
 | `sidebarSection` | sidebar-item, sidebar-section |

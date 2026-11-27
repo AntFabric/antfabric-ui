@@ -1,5 +1,5 @@
 import type { ComponentDocs } from "../../types";
-import { WEB_TOP_BAR_ACTIONS, WEB_TOP_BAR_DOWNLOAD, WEB_TOP_BAR_HELP } from "../../samples";
+import { WEB_TOP_BAR_ACTIONS, WEB_TOP_BAR_DOWNLOAD, WEB_TOP_BAR_HELP, dropdownMenuScene } from "../../samples";
 
 const docs: ComponentDocs = {
   id: "web-top-bar",
@@ -457,62 +457,30 @@ const docs: ComponentDocs = {
               },
               {
                 el: "component",
-                use: "menu",
+                use: "dropdown-menu",
                 style: {
                   position: "absolute",
                   top: 46,
                   right: 8,
                 },
-                props: {
+                props: { open: true },
+                children: dropdownMenuScene({
                   label: "GeekyAnts menu",
                   width: 264,
-                  items: [
-                    {
-                      label: "Preferences",
-                      icon: "settings",
-                      shortcut: "Mod+,",
-                    },
-                    {
-                      label: "Keyboard shortcuts",
-                      icon: "keyboard",
-                      shortcut: "Mod+/",
-                    },
-                    {
-                      label: "Theme",
-                      icon: "sun-moon",
-                      count: "System",
-                    },
-                    {
-                      type: "separator",
-                    },
-                    {
-                      label: "Open in desktop app",
-                      icon: "square-arrow-out-up-right",
-                    },
-                    {
-                      label: "Download the desktop app",
-                      icon: "monitor-down",
-                    },
-                    {
-                      type: "separator",
-                    },
-                    {
-                      label: "Help",
-                      icon: "life-buoy",
-                    },
-                    {
-                      label: "Report a problem…",
-                      icon: "bug",
-                    },
-                    {
-                      type: "separator",
-                    },
-                    {
-                      label: "Sign out of GeekyAnts",
-                      icon: "log-out",
-                    },
+                  rows: [
+                    { label: "Preferences", icon: "settings", shortcut: "Mod+," },
+                    { label: "Keyboard shortcuts", icon: "keyboard", shortcut: "Mod+/" },
+                    { label: "Theme", icon: "sun-moon", count: "System" },
+                    { type: "separator" },
+                    { label: "Open in desktop app", icon: "square-arrow-out-up-right" },
+                    { label: "Download the desktop app", icon: "monitor-down" },
+                    { type: "separator" },
+                    { label: "Help", icon: "life-buoy" },
+                    { label: "Report a problem…", icon: "bug" },
+                    { type: "separator" },
+                    { label: "Sign out of GeekyAnts", icon: "log-out" },
                   ],
-                },
+                }),
               },
             ],
           },

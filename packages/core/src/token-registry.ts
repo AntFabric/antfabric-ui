@@ -84,9 +84,9 @@ export const tokenRegistry: Record<string, TokenGroup> = {
   // Components: families several components share
   sheet: component(byKey, ["context-menu", "dialog", "drawer", "in-app-banner", "notification-schedule", "permission-prompt", "select", "sheet", "tab-bar", "update-banner", "workspace-switcher"], { internal: ["grabberWidth", "grabberHeight", "contentMinHeight", "titleLineHeight"] }),
   choice: component(byKey, ["checkbox", "radio-group", "select", "switch"], { internal: ["pillGap", "ringOffsetY"] }),
-  checkbox: component(byKey, ["checkbox", "composer", "list-item", "menu"], { internal: ["tickSize"] }),
+  checkbox: component(byKey, ["checkbox", "composer", "context-menu", "list-item"], { internal: ["tickSize"] }),
   textField: component(byKey, ["field", "input-group"], { internal: ["tagPaddingX", "trailingOffsetX", "prefixOffsetX"] }),
-  menu: component(byKey, ["context-menu", "menu"]),
+  menu: component(byKey, ["context-menu"]),
   kpi: component(byKey, ["kpi-card", "meter", "metric-tabs", "period-compare", "progress-ring", "spark-bars", "stat-tile"], { internal: ["sparkBarRadius", "meterMinWidth", "ringMinWidth", "cardTrendHeight", "tileTrendWidth", "tileBarsWidth", "loadWidthSm", "loadWidthMd", "loadWidthLg", "loadWidthXl", "loadLineHeight", "loadValueHeight", "sparkBarMaxWidth", "tileTrendHeight"] }),
   navRail: component(byKey, ["nav-rail", "workspace-switcher"], { internal: ["badgeOffsetY", "badgeOffsetX", "logoFontSize", "chipHeight"] }),
   sidebarSection: component(byKey, ["sidebar-item", "sidebar-section"], { internal: ["hashWidth", "sectionPaddingTop", "sectionGap", "sectionHeaderHeight"] }),

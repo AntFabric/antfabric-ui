@@ -323,6 +323,22 @@ const docs: ComponentDocs = {
   states: ["hover", "focus"],
   edgeCases: [
     {
+      title: "Headings, counts and toggles among the rows",
+      platforms: ["web", "desktop", "mobile"],
+      handling: "The rows under the reactions take what a menu row takes: a heading (type \"label\"), a trailing count or word, and a check for a setting (checked true or false), which the caller flips on onSelect.",
+      example: {
+        name: "Headings and toggles",
+        props: {
+          items: [
+            { type: "label", label: "This message" },
+            { label: "Pinned messages", icon: "pin", count: 3 },
+            { label: "Notify me about replies", icon: "bell", checked: true },
+            { label: "Preview links", checked: false },
+          ],
+        },
+      },
+    },
+    {
       title: "Right-click in a text field or on selected text",
       platforms: ["web", "desktop"],
       handling: "The system's text menu opens, never ours: Cut, Copy, Paste, spelling suggestions and writing tools belong to the OS. The test walks up from the target, so a mention chip or bold run inside the composer counts as text. A disabled or read-only field is not text entry and gets nothing.",
@@ -438,7 +454,7 @@ const docs: ComponentDocs = {
       handling: "The glass follows the iPhone's own settings with no work from us, because the kit draws it with the system material (GlassView): Clear or Tinted (Settings → Display & Brightness → Liquid Glass) changes how much shows through, Reduce Transparency makes it frosted and nearly opaque while keeping its shape, and Increase Contrast adds a contrasting edge. The app subscribes to AccessibilityInfo 'reduceTransparencyChanged' only to adjust what it draws around the glass. iOS before 26 keeps the blur look. This happens live in the app as the person changes the setting.",
     },
   ],
-  related: ["menu", "drawer", "reaction-pill"],
+  related: ["dropdown-menu", "drawer", "reaction-pill"],
   flows: [
     {
       id: "react-from-the-menu",

@@ -507,7 +507,7 @@ const docs: ComponentDocs = {
       },
     },
   ],
-  related: ["toggle-group", "select", "checkbox", "menu"],
+  related: ["toggle-group", "select", "checkbox", "dropdown-menu"],
   flows: [
     {
       id: "answer-going",

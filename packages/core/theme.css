@@ -629,6 +629,18 @@
 @utility transition-frame {
   transition: border-color var(--duration-base), background var(--duration-base), box-shadow var(--duration-base);
 }
+@utility transition-wash {
+  transition: background var(--duration-fast);
+}
+@utility transition-segment {
+  transition: color var(--duration-base) var(--ease-standard), background var(--duration-base) var(--ease-standard);
+}
+@utility transition-slide {
+  transition: transform var(--duration-slow) var(--ease-out), width var(--duration-slow) var(--ease-out);
+}
+@utility translate-card {
+  transform: translate(var(--card-x), var(--card-y));
+}
 @utility transition-surface {
   transition: background-color var(--duration-fast), color var(--duration-fast);
 }

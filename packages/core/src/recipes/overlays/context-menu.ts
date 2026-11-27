@@ -15,8 +15,19 @@ const reaction = (on: PartRecipe["states"]): PartRecipe => ({
   platforms: { mobile: { base: { square: "$size.control.md" } } }, // idiom: the 44pt touch button
 });
 
+/**
+ * The rows under the reactions (1.2's Menu drawn `bare`, which DropdownMenu replaced): `rows` is their panel, with no card of its own (the context
+ * menu is the card). A row that is `tone: "danger"` is `rowDanger`, a second part with the danger colours. The kit reads `$menu.rowHeightCoarse`
+ * (a touch laptop's taller row) and the tick's stroke (`$size.stroke.tick`).
+ */
+const menuRow = (fg: "$color.text.body" | "$color.text.danger", hover: "$color.background.hover" | "$color.background.danger.soft"): PartRecipe => ({
+  base: { minHeight: "$size.row.default", radius: "$radius.row", font: "$font.family.sans", size: "$font.size.caption", weight: "$font.weight.semibold", fg },
+  states: { hover: { bg: hover }, focus: { bg: "$color.background.hover" }, pressed: { bg: "$color.background.selected" }, disabled: { opacity: "$opacity.disabled" } },
+  platforms: { mobile: { base: { minHeight: "$size.control.md" } } }, // idiom: the 44pt touch row
+});
+
 export const contextMenu = defineRecipe({
-  parts: ["root", "target", "author", "time", "message", "panel", "divider", "reaction", "more", "emoji", "moreIcon", "sheet", "handle", "title", "picker", "search", "searchIcon", "input", "heading", "grid", "home"],
+  parts: ["root", "target", "author", "time", "message", "panel", "divider", "reaction", "more", "emoji", "moreIcon", "sheet", "handle", "title", "picker", "search", "searchIcon", "input", "heading", "grid", "home", "rows", "rowsSeparator", "rowsSection", "row", "rowDanger", "rowIcon", "rowText", "rowLabel", "rowSublabel", "rowCount", "rowTick", "rowTickIcon"],
   styles: {
     root: { base: { font: "$font.family.sans" }, platforms: { mobile: { base: { bg: "$color.background.scrim.default" } } } },
     target: { on: ["web", "desktop"], base: { radius: "$radius.row", bg: "$color.background.selected" } },
@@ -48,6 +59,36 @@ export const contextMenu = defineRecipe({
     heading: { on: ["mobile"], base: { size: "$font.size.caption", line: "$font.lineHeight.caption", weight: "$font.weight.semibold", fg: "$color.text.faint" } },
     grid: { on: ["mobile"], base: { size: "$contextMenu.emojiGridFontSize", weight: "$font.weight.normal", fg: "$color.text.strong" } },
     home: { on: ["mobile"], base: { height: "$size.layout.homeIndicator" } },
+    // The menu's panel without its card: no fill and no shadow (the kit zeroes the edge and the corners); the layer and, on the phone, the edge's colour stay as the panel had them.
+    rows: { base: { bg: "transparent", zIndex: "$zIndex.popover", shadow: "none", font: "$font.family.sans" }, platforms: { mobile: { base: { borderColor: "$color.border.subtle" } } } },
+    rowsSeparator: { base: { height: "$border.width.hairline", bg: "$color.border.subtle" } },
+    rowsSection: {
+      base: { size: "$font.size.micro", weight: "$font.weight.bold", fg: "$color.text.faint" },
+      platforms: { mobile: { base: { size: "$font.size.caption" } } },
+    },
+    row: menuRow("$color.text.body", "$color.background.hover"),
+    rowDanger: menuRow("$color.text.danger", "$color.background.danger.soft"),
+    rowIcon: { base: { square: "$size.icon.md" }, platforms: { mobile: { base: { square: "$size.icon.default" } } } },
+    rowText: { base: { gap: "$space.rowText" } },
+    rowLabel: {
+      base: { line: "$font.lineHeight.caption" },
+      platforms: { mobile: { base: { size: "$font.size.body", line: "$font.lineHeight.body", weight: "$font.weight.semibold" } } },
+    },
+    rowSublabel: {
+      base: { size: "$font.size.micro", weight: "$font.weight.normal", fg: "$color.text.muted", line: "$font.lineHeight.caption" },
+      platforms: { mobile: { base: { size: "$font.size.caption" } } },
+    },
+    rowCount: {
+      base: { weight: "$font.weight.normal", fg: "$color.text.muted" },
+      platforms: { mobile: { base: { size: "$font.size.body", line: "$font.lineHeight.body" } } },
+    },
+    rowTick: {
+      base: { square: "$checkbox.size", radius: "$checkbox.radius", borderWidth: "$border.width.thick", borderColor: "$color.border.default", fg: "$color.text.onBrand" },
+      states: { on: { bg: "$color.background.brand.default", borderColor: "$color.background.brand.default" } },
+      // The phone draws the empty box with a transparent fill; a platform entry is laid over the states, so its `on` fill is repeated.
+      platforms: { mobile: { base: { bg: "transparent" }, states: { on: { bg: "$color.background.brand.default" } } } },
+    },
+    rowTickIcon: { base: { square: "$checkbox.tickSize" } },
   },
-  reads: ["$sheet.glassRadius", "$space.gutter.pane", "$size.target.min"],
+  reads: ["$sheet.glassRadius", "$space.gutter.pane", "$size.target.min", "$menu.rowHeightCoarse", "$size.stroke.tick"],
 });

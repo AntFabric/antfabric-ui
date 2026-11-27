@@ -99,6 +99,22 @@ const docs: ComponentDocs = {
         className: { type: "string", description: "Classes over the segment, merged over its own." },
       },
     },
+    card: {
+      slot: "toggle-group-card",
+      element: "span",
+      platforms: ["web", "desktop"],
+      description:
+        "The raised card under the chosen segment when one is chosen: the card fill, the hairline edge and shadow. One card travels between segments by transform and width over the slow duration, placed from the chosen segment's measured box; before the strip is measured the chosen segment draws its own. It draws nothing when no segment is chosen or several are.",
+      props: {},
+    },
+    lens: {
+      slot: "toggle-group-lens",
+      element: "View",
+      platforms: ["mobile"],
+      description:
+        "iOS 26's selection lens: a clear-glass surface the size of the chosen segment, scaled 1.15, that follows a drag across the strip and settles on the segment under the finger. It exists only while a finger is on the strip, so no still render draws it, and only where glass is on.",
+      props: {},
+    },
     count: {
       slot: "toggle-group-count",
       element: "span",
@@ -113,12 +129,12 @@ const docs: ComponentDocs = {
   platforms: {
     web: {
       status: "ready",
-      base: "Radix ToggleGroup: a <div role=\"radiogroup\"> of <button role=\"radio\"> segments (several chosen: a group of pressed buttons) with a roving tabindex, Tailwind classes over the shared spec (packages/core/src/variants/inputs/toggle-group.ts); the chosen segment is the card, drawn from Radix's data-state, and its fill and ink fade over the base duration",
+      base: "Radix ToggleGroup: a <div role=\"radiogroup\"> of <button role=\"radio\"> segments (several chosen: a group of pressed buttons) with a roving tabindex, Tailwind classes over the shared spec (packages/core/src/variants/inputs/toggle-group.ts); one chosen: the card is its own part, positioned from the chosen segment and sliding by transform over the slow duration, as 1.2's did (several chosen: each is the card, drawn from Radix's data-state)",
       import: "import { ToggleGroup, ToggleGroupItem, ToggleGroupCount } from \"@antfabric/ui-react\"",
       notes: [
         "Web values are the desktop's (32px segments inside a 42px track). The web profile's taller controls do not apply: a strip is not a press target on its own row.",
         "When the group switches a routed view, pass the router's value to `value` and its setter to `onValueChange`, so the URL holds the choice and back/forward and a shared link land on the same segment.",
-        "Pressing a segment sets `value`. 1.2 slid one card under the chosen segment; the card is the segment's own fill now, so it changes with the segment's ink instead of travelling (the arrow keys also move focus without choosing, as Radix's radio groups do).",
+        "Pressing a segment sets `value`, and the one card slides under it by transform; under reduced motion it jumps there (the arrow keys also move focus without choosing, as Radix's radio groups do). Before the strip is measured (the server, the first paint) the chosen segment draws its own card in the same place.",
         "An icon is an Icon child before the words (MISSING_COMPONENTS, section 6); an icon-only segment takes an aria-label.",
       ],
       keyboard: [
@@ -164,7 +180,7 @@ const docs: ComponentDocs = {
         "The fill does not travel on the phone: the chosen segment fills itself on the render after the tap, matching V2's FilterChips decision (\"No smooth motion\").",
         "One size: 36pt tall (8 + 20 line + 8) with a 1pt edge on every segment, transparent when unchosen, so nothing moves when the choice does; each segment's touch area grows to 44pt without drawing more.",
         "A count chip is hidden when it is 0, as on the desktop: a chip reading 0 is a worse answer than no chip.",
-        "iOS 26's selection lens (a clear-glass card that follows a drag across the segments) is not part of the group yet; a tap chooses the segment on every OS.",
+        "On iOS 26, dragging across a strip that keeps one chosen and does not scroll lifts the chosen segment into a clear-glass lens that follows the finger and settles on the segment under it (1.2's selection lens, a GlassSurface scaled 1.15); a tap chooses the segment on every OS.",
       ],
       gestures: [
         {
@@ -173,7 +189,7 @@ const docs: ComponentDocs = {
         },
         {
           gesture: "Horizontal swipe",
-          action: "Scrolls the strip when scrollable",
+          action: "Scrolls the strip when scrollable; on iOS 26, on a strip that does not scroll, drags the glass lens and chooses the segment it lands on",
         },
       ],
     },
@@ -368,7 +384,7 @@ const docs: ComponentDocs = {
         {
           kind: "motion",
           title: "The chosen segment fills in place",
-          detail: "The raised card is the chosen segment's own fill: it appears with the segment's ink cross-fading, and nothing slides.",
+          detail: "The raised card slides under the chosen segment by transform over the slow duration (under reduced motion it jumps); on the phone the chosen segment fills itself at once.",
         },
         {
           kind: "result",

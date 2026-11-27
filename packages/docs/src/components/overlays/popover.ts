@@ -1,21 +1,22 @@
-import { popoverScene } from "../../samples";
+import { dropdownMenuScene, popoverScene } from "../../samples";
 import type { ComponentDocs, Scene } from "../../types";
 import { checkboxField } from "../../choice-scenes";
 
+/** A DropdownMenu panel open in place: already a card, so the popover round it is `bare`. */
 const profileMenu: Scene = {
   el: "component",
-  use: "menu",
-  props: {
+  use: "dropdown-menu",
+  props: { open: true },
+  children: dropdownMenuScene({
     label: "Your profile",
-    width: 240,
-    items: [
+    rows: [
       { type: "label", label: "priya.raman@example.com" },
-      { key: "account", label: "My account", icon: "user-round" },
-      { key: "settings", label: "Notification settings", icon: "bell" },
+      { label: "My account", icon: "user-round" },
+      { label: "Notification settings", icon: "bell" },
       { type: "separator" },
-      { key: "signout", label: "Sign out", icon: "log-out" },
+      { label: "Sign out", icon: "log-out" },
     ],
-  },
+  }),
 };
 
 const filters: Scene = {
@@ -149,10 +150,10 @@ const docs: ComponentDocs = {
           description: "Which edge of the trigger the panel lines up with along that side (start is the reading start: the left in a left-to-right page). end suits a trigger at the window's right edge, such as an avatar.",
         },
         sideOffset: { type: "number", default: 6, description: "The gap between the trigger and the panel, in px (points on the phone)." },
-        bare: { type: "boolean", default: false, description: "No card: no fill, edge, corner, shadow or padding. For content that is already a card, such as a Menu." },
-        "aria-label": { type: "string", platforms: ["web", "desktop"], description: "The panel's accessible name, when its content does not name itself (a Menu names itself)." },
+        bare: { type: "boolean", default: false, description: "No card: no fill, edge, corner, shadow or padding. For content that is already a card, such as a DropdownMenu's panel." },
+        "aria-label": { type: "string", platforms: ["web", "desktop"], description: "The panel's accessible name, when its content does not name itself (a DropdownMenu names itself)." },
         accessibilityLabel: { type: "string", platforms: ["mobile"], description: "The panel's accessible name on the phone, when its content does not name itself." },
-        children: { type: "node", description: "What the panel holds: a list, a form, a Menu (with bare), a card of anything." },
+        children: { type: "node", description: "What the panel holds: a list, a form, a DropdownMenu panel (with bare), a card of anything." },
         className: { type: "string", description: "Classes over the panel, merged over its own: a width (w-72), or w-(--radix-popover-trigger-width) to match the trigger." },
       },
     },
@@ -206,7 +207,7 @@ const docs: ComponentDocs = {
   a11y: {
     role: "dialog",
     notes: [
-      "The trigger gets aria-haspopup (\"dialog\"), aria-expanded and, while open, aria-controls. A panel of a Menu (bare) drops the dialog role: the Menu names itself.",
+      "The trigger gets aria-haspopup (\"dialog\"), aria-expanded and, while open, aria-controls. A panel of a DropdownMenu (bare) drops the dialog role: the menu names itself.",
       "Name the panel with aria-label unless its content names itself.",
       "Focus moves into the panel when it opens and back to the trigger when it closes, unless the person moved it elsewhere.",
     ],
@@ -219,7 +220,7 @@ const docs: ComponentDocs = {
     },
     {
       name: "A menu (bare)",
-      description: "A Menu is already a card, so the popover draws none round it. end lines it up with a trigger at the window's right edge.",
+      description: "A DropdownMenu's panel is already a card, so the popover draws none round it. end lines it up with a trigger at the window's right edge.",
       props: { children: popoverScene({ trigger: "Profile", bare: true, align: "end", content: [profileMenu] }) },
     },
     {
@@ -269,7 +270,7 @@ const docs: ComponentDocs = {
       handling: "A PopoverAnchor round the element (a message's actions bar), or on the web a virtualRef to anything with getBoundingClientRect() (the pointer's position for a context menu). The panel is placed from the anchor, flips and follows it, and the trigger, when there is one, still gets focus back. With no trigger the app owns open.",
     },
   ],
-  related: ["menu", "dialog", "hover-card", "tooltip"],
+  related: ["dropdown-menu", "dialog", "hover-card", "tooltip"],
 };
 
 export default docs;

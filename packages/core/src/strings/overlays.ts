@@ -58,10 +58,8 @@ export const overlays = {
     /** The emoji panel's second heading (phone). */
     smileys: "Smileys & people",
   },
-  menu: {
-    /** The accessible name of the ⋮ trigger the menu hangs from, when the caller gives no `triggerLabel`. */
-    moreActions: "More actions",
-  },
+  // The phone's backdrop (`close`) is `common`'s word.
+  "dropdown-menu": {},
   // The cancel button, the ✕ and the grabber (`cancel`, `close`, `dismiss`) are `common`'s words.
   dialog: {
     /** The word drawn on the grey block that stands in for the on-screen keyboard (phone). */

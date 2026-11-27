@@ -7,9 +7,11 @@ import type { VariantSpec } from "../../variants";
  * - `toggle-group`: 1.2's `track`: a hairline pill on the track fill, 4px of padding, the segments 6px apart. Its corner is the action's
  *   (`rounded-action`: a pill in AntFabric's look, 6px in neutral). `full` stretches it to its column and `scrollable` scrolls it sideways.
  * - `toggle-group-item`: 1.2's `tab`: a segment, `h-segment` tall (32 on the web and desktop, 36pt on the phone) with a transparent 1px edge so nothing
- *   moves when it is chosen, a semibold caption on faint ink (body-small on the phone), muted under the pointer, strong ink when chosen. The chosen segment
- *   is the raised card itself (1.2 slid one card under it on the web; the phone always filled the segment): the card fill, the hairline edge and the
- *   hairline shadow. Focus draws the ring. `sm` is the 28px dense segment.
+ *   moves when it is chosen, a semibold caption on faint ink (body-small on the phone), muted under the pointer, strong ink when chosen. One chosen: a `toggle-group-card`
+ *   slides under it on the web and desktop (1.2's card: `transition-slide` and its place are the kit's; the phone fills the segment itself); several chosen: each is the card itself (the card fill, the
+ *   hairline edge and shadow). Focus draws the ring. `sm` is the 28px dense segment.
+ * - `toggle-group-card`: 1.2's `card`: the raised card (card fill, hairline edge and shadow) that travels under the chosen segment by transform. Before the strip is
+ *   measured (the server, the first paint) the chosen segment draws its own, inset over its transparent edge. Web and desktop only.
  * - `toggle-group-count`: 1.2's `count`: the quiet bordered chip of how many are in there.
  * - `toggle-group-icon`: an `<Icon>` child, before the words.
  *
@@ -21,14 +23,20 @@ export const toggleGroupSpec = {
     "toggle-group-item":
       "flex flex-row box-border min-w-0 relative appearance-none m-0 p-0 [font-family:inherit] [font-style:inherit] leading-[inherit] [text-align:inherit] no-underline cursor-pointer " +
       "items-center justify-center shrink-0 whitespace-nowrap gap-1.5 h-segment mobile:min-h-segment px-3.25 mobile:px-4 rounded-segment border border-solid border-transparent bg-transparent " +
-      "font-sans text-size-caption mobile:text-size-body-sm font-semibold text-foreground-faint transition-field " +
-      "data-[state=off]:hover:text-muted-foreground data-[state=on]:text-foreground-strong data-[state=on]:bg-card data-[state=on]:border-border data-[state=on]:shadow-hairline " +
+      "font-sans text-size-caption mobile:text-size-body-sm font-semibold text-foreground-faint transition-segment " +
+      "data-[state=off]:hover:text-muted-foreground data-[state=on]:text-foreground-strong " +
       "focus-visible:outline-none focus-visible:shadow-focus disabled:opacity-disabled disabled:cursor-not-allowed",
+    "toggle-group-card": "absolute box-border pointer-events-none rounded-segment border border-solid border-border bg-card shadow-hairline",
     "toggle-group-count":
       "flex flex-col box-border relative items-center justify-center min-w-4.5 h-4.5 px-1 rounded-control border border-solid border-border bg-card text-size-caption font-semibold text-foreground-subtle data-[state=on]:text-foreground",
-    "toggle-group-icon": "block shrink-0 size-icon-sm",
+    "toggle-group-icon": "block relative shrink-0 size-icon-sm",
   },
   variants: {
+    // One chosen: the card slides under it. Several: each chosen segment is the card itself (nothing to slide between).
+    type: {
+      single: {},
+      multiple: { "toggle-group-item": "data-[state=on]:bg-card data-[state=on]:border-border data-[state=on]:shadow-hairline" },
+    },
     size: {
       md: {},
       sm: { "toggle-group-item": "h-control-xs px-2.5 mobile:px-2.5" },
@@ -42,7 +50,7 @@ export const toggleGroupSpec = {
       false: {},
     },
   },
-  defaultVariants: { size: "md", full: false, scrollable: false },
+  defaultVariants: { type: "single", size: "md", full: false, scrollable: false },
 } as const satisfies VariantSpec;
 
 /**

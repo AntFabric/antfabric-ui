@@ -1,3 +1,4 @@
+import { dropdownMenuScene } from "../../samples";
 import type { ComponentDocs } from "../../types";
 
 const docs: ComponentDocs = {
@@ -187,7 +188,7 @@ const docs: ComponentDocs = {
       handling: "Jumping to a day scrolls instantly instead of smoothly; the mobile scroll pill appears and disappears without a fade.",
     },
   ],
-  related: ["message", "typing-indicator", "menu"],
+  related: ["message", "typing-indicator", "dropdown-menu"],
   flows: [
     {
       id: "open-at-first-unread",
@@ -618,34 +619,24 @@ const docs: ComponentDocs = {
               },
               {
                 el: "component",
-                use: "menu",
+                use: "dropdown-menu",
                 style: {
                   position: "absolute",
                   top: 40,
                   alignSelf: "center",
                 },
-                props: {
+                props: { open: true },
+                children: dropdownMenuScene({
                   label: "Jump to a day",
                   width: 244,
-                  items: [
-                    {
-                      label: "Today",
-                    },
-                    {
-                      label: "Yesterday",
-                    },
-                    {
-                      label: "Last week",
-                    },
-                    {
-                      type: "separator",
-                    },
-                    {
-                      label: "Jump to a specific date",
-                      icon: "calendar",
-                    },
+                  rows: [
+                    { label: "Today" },
+                    { label: "Yesterday" },
+                    { label: "Last week" },
+                    { type: "separator" },
+                    { label: "Jump to a specific date", icon: "calendar" },
                   ],
-                },
+                }),
               },
             ],
           },
@@ -699,34 +690,24 @@ const docs: ComponentDocs = {
               },
               {
                 el: "component",
-                use: "menu",
+                use: "dropdown-menu",
                 style: {
                   position: "absolute",
                   top: 40,
                   alignSelf: "center",
                 },
-                props: {
+                props: { open: true },
+                children: dropdownMenuScene({
                   label: "Jump to a day",
                   width: 244,
-                  items: [
-                    {
-                      label: "Today",
-                    },
-                    {
-                      label: "Yesterday",
-                    },
-                    {
-                      label: "Last week",
-                    },
-                    {
-                      type: "separator",
-                    },
-                    {
-                      label: "Jump to a specific date",
-                      icon: "calendar",
-                    },
+                  rows: [
+                    { label: "Today" },
+                    { label: "Yesterday" },
+                    { label: "Last week" },
+                    { type: "separator" },
+                    { label: "Jump to a specific date", icon: "calendar" },
                   ],
-                },
+                }),
               },
             ],
           },

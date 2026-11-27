@@ -299,7 +299,7 @@ const docs: ComponentDocs = {
       handling: "The trail runs right to left with the root at the right edge and the recording pill at the left. A crumb's icon sits on the reading side of its words (its margin is logical), and the separators lead toward the next crumb.",
     },
   ],
-  related: ["tabs", "navigation-menu", "title-bar", "web-top-bar", "mobile-header", "menu", "recording-indicator"],
+  related: ["tabs", "navigation-menu", "title-bar", "web-top-bar", "mobile-header", "dropdown-menu", "recording-indicator"],
   flows: [
     {
       id: "go-up-the-trail",

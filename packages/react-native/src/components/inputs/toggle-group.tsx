@@ -1,8 +1,9 @@
-import { Children, createContext, isValidElement, useContext, useEffect, useState, type ComponentProps, type ReactNode } from "react";
-import { ScrollView, Text, View, type ViewStyle } from "react-native";
+import { Children, createContext, isValidElement, useContext, useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { Animated, I18nManager, PanResponder, ScrollView, Text, View, type ViewStyle } from "react-native";
 import { cap, defineVariants, toggleGroupPhone, toggleGroupSpec, useControllable, useStrings, type KitStrings } from "@antfabric/ui-core";
 import { useTheme } from "../../theme";
 import { hitSlopTo } from "../../lib/a11y";
+import { GlassSurface } from "../../lib/glass";
 import { phoneClasses } from "../../lib/choice";
 import { PartClasses, slotProps } from "../../lib/part-classes";
 import { usePress } from "../../lib/press";
@@ -23,7 +24,10 @@ const LABEL = "leading-[1.2]";
 const DIGITS = "leading-[1] tabular-nums";
 
 /** What the items read from the group: how it is drawn, what is chosen, the words it says and its test id. */
-const GroupContext = createContext<{ full: boolean; chosen: string | string[]; disabled: boolean; testID?: string; strings?: Partial<KitStrings["toggle-group"]>; label?: string }>({ full: false, chosen: "", disabled: false });
+const GroupContext = createContext<{ full: boolean; chosen: string | string[]; disabled: boolean; testID?: string; strings?: Partial<KitStrings["toggle-group"]>; label?: string; place: (value: string, slot: Slot | null) => void }>({ full: false, chosen: "", disabled: false, place: () => {} });
+
+/** Where a segment is in its track: what iOS 26's selection lens is placed from. */
+interface Slot { x: number; y: number; w: number; h: number }
 
 /** What an item's count reads from its item: whether it is chosen, and where it tells the item its number. */
 const ItemContext = createContext<{ on: boolean; register: (count: { count: number; more: boolean } | null) => void }>({ on: false, register: () => {} });
@@ -58,9 +62,51 @@ export interface ToggleGroupProps<T extends ToggleGroupType = "single"> extends 
 
 /** The phone's ToggleGroup: the same parts and names as the web's, on the vendored rn-primitives ToggleGroup. */
 export function ToggleGroup<T extends ToggleGroupType = "single">({ type, value, defaultValue, onValueChange, full = false, scrollable = false, disabled = false, className, style, strings, testID, children, "aria-label": ariaLabel, ...rest }: ToggleGroupProps<T>) {
+  const { t, glass } = useTheme();
   const kind: ToggleGroupType = type ?? "single";
   const none: string | string[] = kind === "multiple" ? [] : "";
   const [chosen = defaultValue ?? none, setChosen] = useControllable<string | string[] | undefined>(value, onValueChange as ((next: string | string[] | undefined) => void) | undefined);
+
+  // iOS 26's selection lens: dragging across the strip lifts the chosen segment into clear glass that follows the finger and settles on the
+  // segment under it. A plain tap still lands on the segment. One chosen, a track that does not scroll, and a chosen segment to lift.
+  const slots = useRef(new Map<string, Slot>());
+  const lensX = useRef(new Animated.Value(0)).current;
+  const [lens, setLens] = useState<{ y: number; w: number; h: number } | null>(null);
+  const lensOn = glass && !scrollable && kind === "single" && typeof chosen === "string" && chosen !== "";
+  // The responder is made once and reads the latest props from here: one rebuilt by a parent's re-render mid-drag would lose the gesture.
+  const drag = useRef({ from: 0, chosen, lensOn, setChosen }).current;
+  Object.assign(drag, { chosen, lensOn, setChosen });
+  /** The segments by their place along the track. */
+  const ordered = () => [...slots.current.entries()].map(([key, slot]) => ({ key, ...slot })).sort((a, b) => a.x - b.x);
+  const responder = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponderCapture: (_, g) => drag.lensOn && Math.abs(g.dx) > 6 && Math.abs(g.dx) > Math.abs(g.dy),
+      onPanResponderGrant: () => {
+        const from = typeof drag.chosen === "string" ? slots.current.get(drag.chosen) : undefined;
+        if (!from) return;
+        drag.from = from.x;
+        lensX.setValue(from.x);
+        setLens({ y: from.y, w: from.w, h: from.h });
+      },
+      onPanResponderMove: (_, g) => {
+        const all = ordered();
+        const last = all[all.length - 1];
+        const w = typeof drag.chosen === "string" ? (slots.current.get(drag.chosen)?.w ?? 0) : 0;
+        if (last) lensX.setValue(Math.min(Math.max(drag.from + g.dx, all[0]!.x), last.x + last.w - w));
+      },
+      onPanResponderRelease: (_, g) => {
+        const all = ordered();
+        const w = typeof drag.chosen === "string" ? (slots.current.get(drag.chosen)?.w ?? 0) : 0;
+        const centre = drag.from + g.dx + w / 2;
+        const off = (s: { x: number; w: number }) => Math.abs(s.x + s.w / 2 - centre);
+        let best = all.find((s) => s.key === drag.chosen);
+        for (const s of all) if (!best || off(s) < off(best)) best = s;
+        setLens(null);
+        if (best) drag.setChosen(best.key);
+      },
+      onPanResponderTerminate: () => setLens(null),
+    }),
+  ).current;
   // The scrolling track is a ScrollView that is the group's root (its gap is its content container's, as the Tabs list's).
   const { "toggle-group": groupClass } = toggleGroup({ full, scrollable: false });
   const state = {
@@ -80,7 +126,20 @@ export function ToggleGroup<T extends ToggleGroupType = "single">({ type, value,
     ...slotProps("toggle-group"),
   };
   return (
-    <GroupContext.Provider value={{ full, chosen: chosen as string | string[], disabled, testID, strings, label: ariaLabel || (rest.accessibilityLabel as string | undefined) }}>
+    <GroupContext.Provider
+      value={{
+        full,
+        chosen: chosen as string | string[],
+        disabled,
+        testID,
+        strings,
+        label: ariaLabel || (rest.accessibilityLabel as string | undefined),
+        place: (key, slot) => {
+          if (slot) slots.current.set(key, slot);
+          else slots.current.delete(key);
+        },
+      }}
+    >
       {scrollable ? (
         <ToggleGroupPrimitive.Root asChild {...(state as ComponentProps<typeof ToggleGroupPrimitive.Root>)}>
           <ScrollView
@@ -102,8 +161,17 @@ export function ToggleGroup<T extends ToggleGroupType = "single">({ type, value,
           </ScrollView>
         </ToggleGroupPrimitive.Root>
       ) : (
-        <ToggleGroupPrimitive.Root {...attrs} {...(state as ComponentProps<typeof ToggleGroupPrimitive.Root>)} className={nativeClasses(phoneClasses(groupClass), className)} style={style}>
+        <ToggleGroupPrimitive.Root {...attrs} {...(lensOn ? responder.panHandlers : null)} {...(state as ComponentProps<typeof ToggleGroupPrimitive.Root>)} className={nativeClasses(phoneClasses(groupClass), className)} style={style}>
           {children}
+          {lens ? (
+            <Animated.View
+              pointerEvents="none"
+              {...slotProps("toggle-group-lens")}
+              style={[{ position: "absolute", left: 0 }, I18nManager.isRTL ? { right: 0, left: undefined } : null, { top: lens.y, width: lens.w, height: lens.h, transform: [{ translateX: lensX }, { scale: 1.15 }] }]}
+            >
+              <GlassSurface clear style={{ flex: 1, borderRadius: t.radius.segment }} />
+            </Animated.View>
+          ) : null}
         </ToggleGroupPrimitive.Root>
       )}
     </GroupContext.Provider>
@@ -137,7 +205,7 @@ function wordsOf(children: ReactNode): string {
 /** One segment. Its name is its words and, when it has a `ToggleGroupCount`, "Mentions, 3" (or "Assets, more than 100" for a count that is a floor). */
 export function ToggleGroupItem({ value, children, disabled: own = false, className, style, testID, ...rest }: ToggleGroupItemProps) {
   const { t } = useTheme();
-  const { full, chosen, disabled: groupOff, strings, label: group, testID: rootId } = useContext(GroupContext);
+  const { full, chosen, disabled: groupOff, strings, label: group, testID: rootId, place } = useContext(GroupContext);
   const str = useStrings("toggle-group", strings);
   const on = Array.isArray(chosen) ? chosen.includes(value) : chosen === value;
   const disabled = own || groupOff;
@@ -159,6 +227,10 @@ export function ToggleGroupItem({ value, children, disabled: own = false, classN
       accessibilityLabel={label}
       accessibilityHint={group || undefined}
       hitSlop={hitSlopTo(t.size.target.min, t.segmentedControl.height)}
+      onLayout={(e) => {
+        const { x, y, width, height } = e.nativeEvent.layout;
+        place(value, { x, y, w: width, h: height });
+      }}
       {...press.handlers}
       {...rootProps(rest)}
       className={nativeClasses(viewClass, press.disabled && "opacity-disabled", className)}
@@ -182,6 +254,9 @@ export function ToggleGroupItem({ value, children, disabled: own = false, classN
     </ToggleGroupPrimitive.Item>
   );
 }
+
+/** The selection lens has no props of its own: it is drawn while a finger is dragging, from the chosen segment's measured box. */
+export interface ToggleGroupLensProps extends RootProps {}
 
 export interface ToggleGroupCountProps extends RootProps {
   /** How many are in the segment, never how many need you: a quiet bordered chip, never the brand colour. 0 draws none; over 99 reads 99+. */

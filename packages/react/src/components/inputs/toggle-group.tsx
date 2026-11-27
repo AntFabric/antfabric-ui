@@ -1,6 +1,7 @@
-import { Children, createContext, isValidElement, useContext, useEffect, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
+import { Children, createContext, isValidElement, useContext, useEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode, type Ref } from "react";
 import { cap, defineVariants, toggleGroupSpec, useControllable, useForcedState, useStrings, type InteractionState, type KitStrings } from "@antfabric/ui-core";
 import { PartClasses } from "../../lib/part-classes";
+import { setRef } from "../../lib/root-props";
 import { cn } from "../../lib/utils";
 import { ToggleGroup as ToggleGroupPrimitive } from "../../primitives/toggle-group";
 
@@ -13,11 +14,14 @@ const toggleGroup = defineVariants(toggleGroupSpec, { merge: cn });
 const FORCE: Record<InteractionState, string> = { hover: "hover", pressed: "active", focus: "focus-visible", disabled: "disabled" };
 
 /** The label's line, one step over its size (1.2 drew `lineHeight: 1.2`); the digits' line is their size. Neither names a part. */
-const LABEL = "block box-border m-0 whitespace-nowrap leading-[1.2]";
+const LABEL = "block relative box-border m-0 whitespace-nowrap leading-[1.2]";
 const DIGITS = "block leading-[1] tabular-nums";
 
 /** What the items read from the group: how it is drawn, what is chosen and the words it says. */
-const GroupContext = createContext<{ size: ToggleGroupSize; full: boolean; scrollable: boolean; chosen: string | string[]; strings?: Partial<KitStrings["toggle-group"]> }>({ size: "md", full: false, scrollable: false, chosen: "" });
+const GroupContext = createContext<{ type: ToggleGroupType; size: ToggleGroupSize; full: boolean; scrollable: boolean; chosen: string | string[]; slid: boolean; strings?: Partial<KitStrings["toggle-group"]> }>({ type: "single", size: "md", full: false, scrollable: false, chosen: "", slid: false });
+
+/** Where the chosen segment is in its track, in the track's own pixels: what the sliding card is placed from. */
+interface Slot { x: number; y: number; w: number; h: number }
 
 /** What an item's count reads from its item: whether it is chosen, and where it tells the item its number. */
 const ItemContext = createContext<{ state: "on" | "off"; register: (count: { count: number; more: boolean } | null) => void }>({ state: "off", register: () => {} });
@@ -54,29 +58,62 @@ export interface ToggleGroupProps<T extends ToggleGroupType = "single"> extends 
 }
 
 /**
- * A pill track of segments with one raised card on the chosen. Compose it from its parts:
+ * A pill track of segments with one raised card under the chosen, sliding to the next when the choice moves. Compose it from its parts:
  *
  *   <ToggleGroup value={filter} onValueChange={setFilter} aria-label="Notifications">
  *     <ToggleGroupItem value="all">All</ToggleGroupItem>
  *     <ToggleGroupItem value="dms">DMs<ToggleGroupCount count={2} /></ToggleGroupItem>
  *   </ToggleGroup>
  */
-export function ToggleGroup<T extends ToggleGroupType = "single">({ type, value, defaultValue, onValueChange, size = "md", full = false, scrollable = false, disabled = false, className, children, strings, ...props }: ToggleGroupProps<T>) {
+export function ToggleGroup<T extends ToggleGroupType = "single">({ type, value, defaultValue, onValueChange, size = "md", full = false, scrollable = false, disabled = false, className, children, strings, ref, ...props }: ToggleGroupProps<T>) {
   const kind: ToggleGroupType = type ?? "single";
   const none: string | string[] = kind === "multiple" ? [] : "";
   const [chosen = defaultValue ?? none, setChosen] = useControllable<string | string[] | undefined>(value, onValueChange as ((next: string | string[] | undefined) => void) | undefined);
-  const { "toggle-group": groupClass } = toggleGroup({ size, full, scrollable });
+  const { "toggle-group": groupClass, "toggle-group-card": cardClass } = toggleGroup({ type: kind, size, full, scrollable });
   const pick = (next: string | string[]) => {
     // A single group keeps one chosen: pressing the chosen one (which Radix reports as "") changes nothing.
     if (typeof next === "string" && !next) return;
     setChosen(next);
   };
+
+  // ONE card travels between segments (one chosen). It is measured after mount; until then (and on the server) the chosen segment draws its own,
+  // in the same place. A value that matches no segment is no card.
+  const track = useRef<HTMLDivElement | null>(null);
+  const [slot, setSlot] = useState<Slot | null>(null);
+  useEffect(() => {
+    const strip = track.current;
+    if (!strip || kind !== "single") return;
+    const measure = () => {
+      const el = strip.querySelector<HTMLElement>('[data-slot="toggle-group-item"][data-state="on"]');
+      const next = el ? { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight } : null;
+      setSlot((was) => (was && next && was.x === next.x && was.y === next.y && was.w === next.w && was.h === next.h ? was : next));
+    };
+    measure();
+    // A test DOM has no ResizeObserver: the card is measured once.
+    if (typeof ResizeObserver === "undefined") return;
+    const watch = new ResizeObserver(measure);
+    watch.observe(strip);
+    return () => watch.disconnect();
+  }, [chosen, kind, size, full, scrollable, children]);
+  const slid = kind === "single" && slot !== null;
   return (
-    <GroupContext.Provider value={{ size, full, scrollable, chosen: chosen as string | string[], strings }}>
+    <GroupContext.Provider value={{ type: kind, size, full, scrollable, chosen: chosen as string | string[], slid, strings }}>
       <ToggleGroupPrimitive.Root
         data-slot="toggle-group"
         {...({ type: kind, value: chosen, onValueChange: pick, disabled, className: cn(groupClass, className), ...props } as ComponentProps<typeof ToggleGroupPrimitive.Root>)}
+        ref={(el: HTMLDivElement | null) => {
+          track.current = el;
+          setRef(ref as Ref<HTMLDivElement> | undefined, el);
+        }}
       >
+        {slot && kind === "single" && (
+          <span
+            aria-hidden
+            data-slot="toggle-group-card"
+            className={cn(cardClass, "top-0 left-0 w-(--card-w) h-(--card-h) translate-card transition-slide")}
+            style={{ "--card-x": `${slot.x}px`, "--card-y": `${slot.y}px`, "--card-w": `${slot.w}px`, "--card-h": `${slot.h}px` } as CSSProperties}
+          />
+        )}
         {children}
       </ToggleGroupPrimitive.Root>
     </GroupContext.Provider>
@@ -109,17 +146,19 @@ function wordsOf(children: ReactNode): string {
 
 /** One segment. Its name is its words and, when it has a `ToggleGroupCount`, "Mentions, 3" (or "Assets, more than 100" for a count that is a floor). */
 export function ToggleGroupItem({ value, className, children, ...props }: ToggleGroupItemProps) {
-  const { size, full, scrollable, chosen, strings } = useContext(GroupContext);
+  const { type, size, full, scrollable, chosen, slid, strings } = useContext(GroupContext);
   const s = useStrings("toggle-group", strings);
   const state = Array.isArray(chosen) ? (chosen.includes(value) ? "on" : "off") : chosen === value ? "on" : "off";
   const forced = useForcedState();
-  const { "toggle-group-item": itemClass, "toggle-group-icon": iconClass } = toggleGroup({ size, full, scrollable });
+  const { "toggle-group-item": itemClass, "toggle-group-icon": iconClass, "toggle-group-card": cardClass } = toggleGroup({ type, size, full, scrollable });
   // A `ToggleGroupCount` inside tells its segment the number (through the context, so a wrapper around it still counts).
   const [counted, setCounted] = useState<{ count: number; more: boolean } | null>(null);
   const words = wordsOf(children);
   const label = counted && words ? (counted.more ? s("labelWithCountMore", { label: words, count: counted.count }) : s("labelWithCount", { label: words, count: counted.count })) : undefined;
   return (
-    <ToggleGroupPrimitive.Item data-slot="toggle-group-item" data-af-press data-af-force={forced ? FORCE[forced] : undefined} value={value} aria-label={label} className={cn(itemClass, className)} {...props}>
+    <ToggleGroupPrimitive.Item data-slot="toggle-group-item" data-af-press data-af-force={forced ? FORCE[forced] : undefined} value={value} aria-label={label} className={cn(itemClass, "z-1", className)} {...props}>
+      {/* Before the strip is measured the chosen segment draws its own card, inset over its transparent edge. */}
+      {type === "single" && state === "on" && !slid && <span aria-hidden data-slot="toggle-group-card" className={cn(cardClass, "-inset-px -z-1")} />}
       <ItemContext.Provider value={{ state, register: setCounted }}>
         <PartClasses.Provider value={{ icon: { slot: "toggle-group-icon", className: iconClass } }}>
           {Children.map(children, (child) => (typeof child === "string" || typeof child === "number" ? <span className={LABEL}>{child}</span> : child))}
@@ -128,6 +167,9 @@ export function ToggleGroupItem({ value, className, children, ...props }: Toggle
     </ToggleGroupPrimitive.Item>
   );
 }
+
+/** The sliding card has no props of its own: its look is the spec's and its place is measured. */
+export interface ToggleGroupCardProps extends ComponentProps<"span"> {}
 
 export interface ToggleGroupCountProps extends ComponentProps<"span"> {
   /** How many are in the segment, never how many need you: a quiet bordered chip, never the brand colour. 0 draws none; over 99 reads 99+. */
@@ -141,10 +183,10 @@ export interface ToggleGroupCountProps extends ComponentProps<"span"> {
 
 /** The chip of a segment's count, hidden from assistive technology: the segment's name carries the number. */
 export function ToggleGroupCount({ count, more = false, className, ...props }: ToggleGroupCountProps) {
-  const { size, full, scrollable, strings } = useContext(GroupContext);
+  const { type, size, full, scrollable, strings } = useContext(GroupContext);
   const s = useStrings("toggle-group", strings);
   const { state, register } = useContext(ItemContext);
-  const { "toggle-group-count": countClass } = toggleGroup({ size, full, scrollable });
+  const { "toggle-group-count": countClass } = toggleGroup({ type, size, full, scrollable });
   // The segment's name joins the number to its words.
   useEffect(() => {
     if (count <= 0) return;
