@@ -24,7 +24,7 @@ export const sliderSpec = {
   variants: {
     orientation: {
       horizontal: {},
-      vertical: { slider: "flex-col w-auto h-full min-h-40 mobile:h-full", "slider-track": "w-1.5 h-auto", "slider-range": "h-auto w-full" },
+      vertical: { slider: "flex-col w-auto h-full min-h-40 mobile:h-40", "slider-track": "w-1.5 h-auto", "slider-range": "h-auto w-full" },
     },
   },
   defaultVariants: { orientation: "horizontal" },
