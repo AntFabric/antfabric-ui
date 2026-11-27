@@ -902,6 +902,31 @@ const HANDOFF_CASES: HandoffCase[] = [
   console.log(`focus hand-off: ${handoffSteps} presses probed`);
 }
 
+// The phone's InputOTP: its hidden field is alpha 0, which iOS never hit-tests, so a tap on the drawn cells must focus it through the row's own
+// press (a Simulator bug that React Native Web, which hit-tests the field, never showed).
+{
+  const Native = await import("@antfabric/ui-react-native");
+  const host = document.createElement("div");
+  document.body.appendChild(host);
+  const root = createRoot(host);
+  logged.length = 0;
+  steps++;
+  const cell = (i: number) => createElement(Native.InputOTPSlot, { key: i, index: i });
+  await act(async () =>
+    root.render(createElement(Stage, { platform: "mobile", ...PROBE_OS.mobile, scheme: "light", theme: antfabric, children: createElement(Native.InputOTP, { maxLength: 3 }, createElement(Native.InputOTPGroup, null, cell(0), cell(1), cell(2))) })),
+  );
+  const field = host.querySelector<HTMLElement>("input");
+  const slot = host.querySelector<HTMLElement>('[data-slot="input-otp-slot"]');
+  if (!field || !slot) found.focus.add("input-otp/mobile: no field or cell drawn for the tap probe");
+  else {
+    await act(async () => slot.click());
+    if (document.activeElement !== field) found.focus.add("input-otp/mobile: pressing a cell does not focus the hidden field");
+  }
+  await act(async () => root.unmount());
+  host.remove();
+  logged.length = 0;
+}
+
 // `styles` on the web: a longhand the recipe also writes as a shorthand (`styles.root.backgroundColor` beside the recipe's `background`) must stay
 // through every state, and updating the recipe's value must not warn of the two fighting. IconButton (a 1.2 pressable: Button is class-styled since 2.0) is mounted with it and driven like a pointer would.
 {

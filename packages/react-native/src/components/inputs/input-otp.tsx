@@ -1,5 +1,5 @@
 import { createContext, useContext, useRef, useState, type ReactNode } from "react";
-import { Text, TextInput, View, type ViewStyle } from "react-native";
+import { Pressable, Text, TextInput, View, type ViewStyle } from "react-native";
 import { defineVariants, inputOtpSheet, inputOtpSpec, useControllable } from "@antfabric/ui-core";
 import { slotProps } from "../../lib/part-classes";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
@@ -95,7 +95,16 @@ export function InputOTP({
   };
   return (
     <CodeContext.Provider value={{ code, maxLength, focused, invalid: bad, disabled, testID }}>
-      <View testID={partId(testID, "input-otp", "root")} {...slotProps("input-otp")} className={nativeClasses(phone(rootClass), disabled && "opacity-disabled", className)} style={style}>
+      {/* The hidden field is invisible (alpha 0), and iOS never hit-tests a view that faint, so a tap lands on the drawn cells: the row focuses the field. */}
+      <Pressable
+        accessible={false}
+        disabled={disabled}
+        onPress={() => field.current?.focus()}
+        testID={partId(testID, "input-otp", "root")}
+        {...slotProps("input-otp")}
+        className={nativeClasses(phone(rootClass), disabled && "opacity-disabled", className)}
+        style={style}
+      >
         {children}
         <TextInput
           ref={field}
@@ -120,7 +129,7 @@ export function InputOTP({
           accessibilityState={{ disabled }}
           className={INPUT}
         />
-      </View>
+      </Pressable>
     </CodeContext.Provider>
   );
 }
