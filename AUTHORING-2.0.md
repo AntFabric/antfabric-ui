@@ -132,6 +132,11 @@ the success ink in neutral; owner decision, 27 November 2026). Add nothing to th
 - A change that is meant goes in `reports/parity.json` `accepted`, keyed by snapshot key, with a reason that is an audit finding id
   (`reports/audit/2026-11-23-component-review.md`, `COMPONENTS-AUDIT.md`), a MISSING_COMPONENTS row, or a pure rename. Then
   `pnpm check <ids> --update-snapshot` and commit both files.
+- **Before converting, list what 1.2 did, and keep all of it** (lost-behaviour sweep, 27 November 2026: twelve were dropped in wave 2).
+  Read `git show v1.2.0:<file>` in both kits and write down every behaviour: Liquid Glass (`GlassSurface`), entrance and exit motion
+  (`Enter`, slides, pops, fades), gestures and hit slop, `useBackHandler`, keyboard avoidance, accessibility actions and focus moves,
+  `announce()` calls, `textContentType` / `autoComplete` / `maxLength`, and every string. Each must exist in 2.0 or have a source (audit,
+  MISSING_COMPONENTS row, owner). A `parity.json` reason never says "gone", "dropped" or "deferred" without that source.
 - **A conversion is accepted per snapshot key, never per id**, and its reason lists each declaration that moves. "Rename" is a valid reason
   only when no declaration moves (the markup and names change, the drawing does not). An id-level entry already in `parity.json` (a 1.2
   fix, the Geist decision) never covers a conversion: add the keyed entry anyway, so a later regression in that id stays visible.
