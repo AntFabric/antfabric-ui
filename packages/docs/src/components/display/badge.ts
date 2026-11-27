@@ -1,4 +1,5 @@
 import type { ComponentDocs } from "../../types";
+import { itemScene } from "../../item-scenes";
 
 const docs: ComponentDocs = {
   id: "badge",
@@ -245,28 +246,16 @@ const docs: ComponentDocs = {
               width: 248,
             },
             children: [
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+              itemScene({
                   title: "platform-eng",
                   selected: true,
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "design-crit",
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "release-train",
-                },
-              },
+                }),
             ],
           },
         },
@@ -281,27 +270,15 @@ const docs: ComponentDocs = {
               width: 343,
             },
             children: [
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+              itemScene({
                   title: "platform-eng",
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "design-crit",
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "release-train",
-                },
-              },
+                }),
             ],
           },
         },
@@ -316,28 +293,16 @@ const docs: ComponentDocs = {
               width: 248,
             },
             children: [
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+              itemScene({
                   title: "platform-eng",
                   selected: true,
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "design-crit",
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "release-train",
-                },
-              },
+                }),
             ],
           },
         },
@@ -352,30 +317,18 @@ const docs: ComponentDocs = {
               width: 248,
             },
             children: [
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+              itemScene({
                   title: "platform-eng",
                   selected: true,
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "design-crit",
                   unread: true,
                   count: 1,
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "release-train",
-                },
-              },
+                }),
             ],
           },
         },
@@ -390,29 +343,17 @@ const docs: ComponentDocs = {
               width: 343,
             },
             children: [
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+              itemScene({
                   title: "platform-eng",
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "design-crit",
                   unread: true,
                   count: 1,
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "release-train",
-                },
-              },
+                }),
             ],
           },
         },
@@ -427,30 +368,18 @@ const docs: ComponentDocs = {
               width: 248,
             },
             children: [
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+              itemScene({
                   title: "platform-eng",
                   selected: true,
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "design-crit",
                   unread: true,
                   count: 2,
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "release-train",
-                },
-              },
+                }),
             ],
           },
         },
@@ -465,29 +394,17 @@ const docs: ComponentDocs = {
               width: 343,
             },
             children: [
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+              itemScene({
                   title: "platform-eng",
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "design-crit",
                   unread: true,
                   count: 2,
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "release-train",
-                },
-              },
+                }),
             ],
           },
         },

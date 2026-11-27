@@ -1,5 +1,6 @@
 import { toastProps } from "../../samples";
 import type { ComponentDocs } from "../../types";
+import { itemScene } from "../../item-scenes";
 
 const docs: ComponentDocs = {
   id: "connection-banner",
@@ -503,28 +504,20 @@ const docs: ComponentDocs = {
               bg: "$color.background.card",
             },
             children: [
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+              itemScene({
                   title: "Design crit",
                   subtitle: "Recorded today · 42 min",
                   leading: "tile",
                   icon: "mic",
                   chevron: true,
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "Release train sync",
                   subtitle: "Yesterday · 18 min",
                   leading: "tile",
                   icon: "mic",
                   chevron: true,
-                },
-              },
+                }),
             ],
           },
         },
@@ -544,28 +537,20 @@ const docs: ComponentDocs = {
               bg: "$color.background.card",
             },
             children: [
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+              itemScene({
                   title: "Design crit",
                   subtitle: "Recorded today · 42 min",
                   leading: "tile",
                   icon: "mic",
                   chevron: true,
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "Release train sync",
                   subtitle: "Yesterday · 18 min",
                   leading: "tile",
                   icon: "mic",
                   chevron: true,
-                },
-              },
+                }),
               {
                 el: "component",
                 use: "connection-banner",
@@ -599,28 +584,20 @@ const docs: ComponentDocs = {
               bg: "$color.background.card",
             },
             children: [
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+              itemScene({
                   title: "Design crit",
                   subtitle: "Recorded today · 42 min",
                   leading: "tile",
                   icon: "mic",
                   chevron: true,
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "Release train sync",
                   subtitle: "Yesterday · 18 min",
                   leading: "tile",
                   icon: "mic",
                   chevron: true,
-                },
-              },
+                }),
               {
                 el: "component",
                 use: "connection-banner",

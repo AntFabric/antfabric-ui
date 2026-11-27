@@ -1,6 +1,5 @@
 {
   "packages/react-native/src/components/display/avatar.tsx": { "colours": 0, "dimensions": 1, "text": 0 },
-  "packages/react-native/src/components/display/list-item.tsx": { "colours": 0, "dimensions": 2, "text": 0 },
   "packages/react-native/src/components/feedback/alert.tsx": { "colours": 0, "dimensions": 2, "text": 0 },
   "packages/react-native/src/components/feedback/progress.tsx": { "colours": 0, "dimensions": 1, "text": 0 },
   "packages/react-native/src/components/feedback/skeleton.tsx": { "colours": 0, "dimensions": 1, "text": 0 },

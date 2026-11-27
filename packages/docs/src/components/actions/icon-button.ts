@@ -1,5 +1,6 @@
 import { drawerProps } from "../../samples";
 import type { ComponentDocs } from "../../types";
+import { itemScene } from "../../item-scenes";
 
 const docs: ComponentDocs = {
   id: "icon-button",
@@ -646,59 +647,39 @@ const docs: ComponentDocs = {
                 props: drawerProps({
                   title: "Filter recordings",
                   children: [
-                    {
-                      el: "component",
-                      use: "list-item",
-                      props: {
+                    itemScene({
                         title: "All",
                         subtitle: "12 recordings",
                         leading: "none",
                         role: "option",
                         selected: true,
-                      },
-                      style: {
+                      }, { style: {
                         paddingX: 0,
-                      },
-                    },
-                    {
-                      el: "component",
-                      use: "list-item",
-                      props: {
+                      } }),
+                    itemScene({
                         title: "This phone",
                         subtitle: "5 recordings",
                         leading: "none",
                         role: "option",
-                      },
-                      style: {
+                      }, { style: {
                         paddingX: 0,
-                      },
-                    },
-                    {
-                      el: "component",
-                      use: "list-item",
-                      props: {
+                      } }),
+                    itemScene({
                         title: "Desktop",
                         subtitle: "6 recordings",
                         leading: "none",
                         role: "option",
-                      },
-                      style: {
+                      }, { style: {
                         paddingX: 0,
-                      },
-                    },
-                    {
-                      el: "component",
-                      use: "list-item",
-                      props: {
+                      } }),
+                    itemScene({
                         title: "Shared",
                         subtitle: "1 recording",
                         leading: "none",
                         role: "option",
-                      },
-                      style: {
+                      }, { style: {
                         paddingX: 0,
-                      },
-                    },
+                      } }),
                   ],
                 }),
               },
@@ -756,59 +737,39 @@ const docs: ComponentDocs = {
                 props: drawerProps({
                   title: "Filter recordings",
                   children: [
-                    {
-                      el: "component",
-                      use: "list-item",
-                      props: {
+                    itemScene({
                         title: "All",
                         subtitle: "12 recordings",
                         leading: "none",
                         role: "option",
                         selected: true,
-                      },
-                      style: {
+                      }, { style: {
                         paddingX: 0,
-                      },
-                    },
-                    {
-                      el: "component",
-                      use: "list-item",
-                      props: {
+                      } }),
+                    itemScene({
                         title: "This phone",
                         subtitle: "5 recordings",
                         leading: "none",
                         role: "option",
-                      },
-                      style: {
+                      }, { style: {
                         paddingX: 0,
-                      },
-                    },
-                    {
-                      el: "component",
-                      use: "list-item",
-                      props: {
+                      } }),
+                    itemScene({
                         title: "Desktop",
                         subtitle: "6 recordings",
                         leading: "none",
                         role: "option",
-                      },
-                      style: {
+                      }, { style: {
                         paddingX: 0,
-                      },
-                    },
-                    {
-                      el: "component",
-                      use: "list-item",
-                      props: {
+                      } }),
+                    itemScene({
                         title: "Shared",
                         subtitle: "1 recording",
                         leading: "none",
                         role: "option",
-                      },
-                      style: {
+                      }, { style: {
                         paddingX: 0,
-                      },
-                    },
+                      } }),
                   ],
                 }),
               },

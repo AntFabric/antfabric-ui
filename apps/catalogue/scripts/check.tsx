@@ -4418,8 +4418,8 @@ for (const [id, recipe] of Object.entries(recipeById)) if (!only.length || only.
     }
     // Every kit draws the spec's classes: web and desktop with Tailwind, the phone with Uniwind (its `data-slot` is React Native Web's `dataSet`).
     // A slot that only exists once something has loaded (Avatar's photo: Radix draws `Avatar.Image` after the image loads, never on the server)
-    // cannot be in a server render: LAZY_SLOTS names it, with the reason.
-    const LAZY_SLOTS: Record<string, string[]> = { avatar: ["avatar-image"] };
+    // cannot be in a server render: LAZY_SLOTS names it, with the reason (an Item's group and separator are drawn by the list frames of its flows, which a render leaves out of the component's own slots).
+    const LAZY_SLOTS: Record<string, string[]> = { avatar: ["avatar-image"], item: ["item-group", "item-separator"] };
     const drawnSlots = new Set([...(["web", "desktop", "mobile"] as Platform[]).flatMap((p) => [...(slotsSeen.get(`${id}/${p}`) ?? [])]), ...(LAZY_SLOTS[id] ?? [])]);
     // A variant is the documented prop of the part that takes it: the root's, or another part's in a compound component (SelectTrigger's `size`). The root's wins a name
     // two parts share (an Alert's `variant` and its AlertAction's).

@@ -1,4 +1,5 @@
 import type { ComponentDocs } from "../../types";
+import { itemScene } from "../../item-scenes";
 
 const docs: ComponentDocs = {
   id: "chip",
@@ -415,35 +416,23 @@ const docs: ComponentDocs = {
               {
                 el: "view",
                 children: [
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                  itemScene({
                       title: "platform-eng",
                       icon: "hash",
                       count: 2,
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "design-crit",
                       icon: "hash",
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "Priya Raman",
                       leading: "avatar",
                       avatar: {
                         name: "Priya Raman",
                         identity: "indigo",
                       },
-                    },
-                  },
+                    }),
                 ],
               },
             ],
@@ -520,35 +509,23 @@ const docs: ComponentDocs = {
               {
                 el: "view",
                 children: [
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                  itemScene({
                       title: "platform-eng",
                       icon: "hash",
                       count: 2,
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "design-crit",
                       icon: "hash",
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "Priya Raman",
                       leading: "avatar",
                       avatar: {
                         name: "Priya Raman",
                         identity: "indigo",
                       },
-                    },
-                  },
+                    }),
                 ],
               },
             ],
@@ -625,35 +602,23 @@ const docs: ComponentDocs = {
               {
                 el: "view",
                 children: [
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                  itemScene({
                       title: "platform-eng",
                       icon: "hash",
                       count: 2,
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "design-crit",
                       icon: "hash",
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "Priya Raman",
                       leading: "avatar",
                       avatar: {
                         name: "Priya Raman",
                         identity: "indigo",
                       },
-                    },
-                  },
+                    }),
                 ],
               },
             ],
@@ -730,23 +695,15 @@ const docs: ComponentDocs = {
               {
                 el: "view",
                 children: [
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                  itemScene({
                       title: "platform-eng",
                       icon: "hash",
                       count: 2,
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "design-crit",
                       icon: "hash",
-                    },
-                  },
+                    }),
                 ],
               },
             ],
@@ -823,23 +780,15 @@ const docs: ComponentDocs = {
               {
                 el: "view",
                 children: [
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                  itemScene({
                       title: "platform-eng",
                       icon: "hash",
                       count: 2,
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "design-crit",
                       icon: "hash",
-                    },
-                  },
+                    }),
                 ],
               },
             ],

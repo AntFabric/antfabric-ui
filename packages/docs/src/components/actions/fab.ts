@@ -1,5 +1,6 @@
 import { drawerProps } from "../../samples";
 import type { ComponentDocs } from "../../types";
+import { itemScene } from "../../item-scenes";
 
 const docs: ComponentDocs = {
   id: "fab",
@@ -348,31 +349,19 @@ const docs: ComponentDocs = {
                             color: "$color.text.muted",
                           },
                         },
-                        {
-                          el: "component",
-                          use: "list-item",
-                          props: {
+                        itemScene({
                             title: "Projects and tickets",
                             icon: "folder-kanban",
-                          },
-                        },
-                        {
-                          el: "component",
-                          use: "list-item",
-                          props: {
+                          }),
+                        itemScene({
                             title: "Channels and messages",
                             icon: "hash",
-                          },
-                        },
-                        {
-                          el: "component",
-                          use: "list-item",
-                          props: {
+                          }),
+                        itemScene({
                             title: "Calendar",
                             icon: "calendar",
                             detail: "Needs Google sign-in",
-                          },
-                        },
+                          }),
                       ],
                     },
                   },
@@ -461,35 +450,23 @@ const docs: ComponentDocs = {
                   wiggle: true,
                 },
               },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+              itemScene({
                   title: "platform-eng",
                   icon: "hash",
                   count: 2,
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "design-crit",
                   icon: "hash",
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "Kenji Watanabe",
                   leading: "avatar",
                   avatar: {
                     name: "Kenji Watanabe",
                     identity: "indigo",
                   },
-                },
-              },
+                }),
             ],
           },
         },
@@ -518,35 +495,23 @@ const docs: ComponentDocs = {
                   wiggle: true,
                 },
               },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+              itemScene({
                   title: "platform-eng",
                   icon: "hash",
                   count: 2,
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "design-crit",
                   icon: "hash",
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "Kenji Watanabe",
                   leading: "avatar",
                   avatar: {
                     name: "Kenji Watanabe",
                     identity: "indigo",
                   },
-                },
-              },
+                }),
             ],
           },
         },
@@ -574,35 +539,23 @@ const docs: ComponentDocs = {
                   wiggle: true,
                 },
               },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+              itemScene({
                   title: "platform-eng",
                   icon: "hash",
                   count: 2,
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "design-crit",
                   icon: "hash",
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "Kenji Watanabe",
                   leading: "avatar",
                   avatar: {
                     name: "Kenji Watanabe",
                     identity: "indigo",
                   },
-                },
-              },
+                }),
               {
                 el: "component",
                 use: "drawer",

@@ -634,10 +634,6 @@ const PENDING_CASES: PendingCase[] = [
   // question-panel: Sending… comes back to Submit when the send settles with nothing changed.
   { id: "question-panel", platforms: ["web", "mobile"], props: { value: "deny", sending: false }, events: ["onSubmit"], steps: [{ press: "Submit", expect: "pending" }, { answer: { sending: true } }, { answer: { sending: false } }] },
   { id: "question-panel", platforms: ["web", "mobile"], props: { value: "deny", sending: false }, events: ["onSubmit"], promise: true, steps: [{ press: "Submit", expect: "pending" }, { settle: true }] },
-  // list-item (H7): only a selection row toggles; a link, button or menu row is never current on its own.
-  { id: "list-item", platforms: ["web", "mobile"], props: { role: "link", selected: false }, events: ["onPress"], steps: [{ press: 0, expect: "unchanged", calls: "onPress" }] },
-  { id: "list-item", platforms: ["web", "mobile"], props: { role: "button", selected: false }, events: ["onPress"], steps: [{ press: 0, expect: "unchanged", calls: "onPress" }] },
-  { id: "list-item", platforms: ["web", "mobile"], props: { role: "menuitem", selected: false }, events: ["onPress"], steps: [{ press: 0, expect: "unchanged", calls: "onPress" }] },
   // thread-summary (M24): opening is not following.
   { id: "thread-summary", platforms: ["web", "mobile"], props: { following: false }, events: ["onPress"], steps: [{ press: 0, expect: "unchanged", calls: "onPress" }] },
   // toast (M27): the action reports the dismissal too, so the app unmounts it.
@@ -1229,6 +1225,145 @@ if (!only.length || only.includes("toaster")) {
         else if (document.activeElement !== own) found.keys.add("select/web: Escape leaves focus off the trigger");
       }
       await alone.done();
+    }
+    if (want("item")) {
+      drawn.add("item");
+      // A row with controls of its own: the link is on the title, stretched over the row, and the action beside it is its own control.
+      const presses = { row: 0, action: 0 };
+      const nested = await mountWeb(
+        createElement(Kit.Item, {
+          interactive: true,
+          children: [
+            createElement(Kit.ItemContent, { key: "content", children: createElement(Kit.ItemTitle, { asChild: true, children: createElement("a", { href: "#design-crit", onClick: (e: Event) => (e.preventDefault(), void presses.row++) }, "design-crit") }) }),
+            createElement(Kit.ItemActions, { key: "actions", children: createElement(Kit.Button, { variant: "ghost", onClick: () => void presses.action++, children: "Mute" }) }),
+          ],
+        }),
+      );
+      const stretched = nested.host.querySelector<HTMLElement>("a[href]");
+      const mute = nested.host.querySelector<HTMLElement>("button");
+      if (!stretched || !mute) found.keys.add("item/web: a row with a title link and an action did not draw both controls");
+      else {
+        if (stretched.closest("button") || mute.closest("a")) found.keys.add("item/web: a control of the row is nested inside the other (a button inside a link is invalid)");
+        if (stretched.getAttribute("data-slot") !== "item-title") found.keys.add("item/web: ItemTitle asChild does not draw the item-title slot on the link");
+        await act(async () => mute.click());
+        if (presses.action !== 1 || presses.row !== 0) found.keys.add(`item/web: pressing an action in ItemActions ${presses.row ? "also presses the row" : "does not press the action"}`);
+        await act(async () => stretched.click());
+        if (presses.row !== 1 || presses.action !== 1) found.keys.add("item/web: pressing the title link does not press the row only");
+        // Both are in the Tab order, the link first; the focus lands on each.
+        await act(async () => stretched.focus());
+        if (document.activeElement !== stretched) found.keys.add("item/web: the title link of a row cannot take focus");
+        await act(async () => mute.focus());
+        if (document.activeElement !== mute) found.keys.add("item/web: an action in ItemActions cannot take focus");
+        if (stretched.compareDocumentPosition(mute) & Node.DOCUMENT_POSITION_PRECEDING) found.keys.add("item/web: the row's link comes after its action in the Tab order");
+      }
+      await nested.done();
+      // A row that is one link: the link is the row, reached by Tab.
+      const whole = await mountWeb(createElement(Kit.Item, { asChild: true, children: createElement("a", { href: "#release-train" }, createElement(Kit.ItemContent, null, createElement(Kit.ItemTitle, null, "release-train"))) }));
+      const link = whole.host.querySelector<HTMLElement>("a[href]");
+      if (!link || link.getAttribute("data-slot") !== "item") found.keys.add("item/web: Item asChild does not draw the row on its link");
+      else {
+        await act(async () => link.focus());
+        if (document.activeElement !== link) found.keys.add("item/web: a whole-row link cannot take focus");
+      }
+      await whole.done();
+      // A selection row: a press on the row toggles its Checkbox (the way a horizontal Field's row presses its control), and a press on another
+      // control of the row, or on the box itself, does not also toggle it. The Checkbox stays the control with the role.
+      const checks: boolean[] = [];
+      const rowOf = (extra: Record<string, unknown>, inner: ReturnType<typeof createElement>) =>
+        createElement(Kit.Item, { interactive: true, ...extra },
+          createElement(Kit.ItemMedia, { key: "media" }, createElement(Kit.Checkbox, { "aria-label": "Amara Okafor", onCheckedChange: (on: boolean) => void checks.push(on) })),
+          inner);
+      const words = createElement(Kit.ItemContent, { key: "words" }, createElement(Kit.ItemTitle, null, "Amara Okafor"));
+      for (const [name, row] of [
+        ["a button row", () => createElement(Kit.Item, { asChild: true }, createElement("button", { type: "button" }, createElement(Kit.ItemMedia, null, createElement(Kit.Checkbox, { "aria-label": "Amara Okafor", onCheckedChange: (on: boolean) => void checks.push(on) })), words))],
+        ["a label row", () => createElement(Kit.Item, { asChild: true }, createElement("label", null, createElement(Kit.ItemMedia, null, createElement(Kit.Checkbox, { "aria-label": "Amara Okafor", onCheckedChange: (on: boolean) => void checks.push(on) })), words))],
+        ["a row with a stretched title", () => rowOf({}, createElement(Kit.ItemContent, { key: "words" }, createElement(Kit.ItemTitle, { asChild: true }, createElement("button", { type: "button" }, "Amara Okafor"))))],
+      ] as const) {
+        checks.length = 0;
+        const picked = await mountWeb(row());
+        const box = picked.host.querySelector<HTMLElement>('[role="checkbox"]');
+        const target = picked.host.querySelector<HTMLElement>('[data-slot="item-title"]');
+        if (!box || !target) found.keys.add(`item/web: ${name} did not draw a Checkbox and its words`);
+        else {
+          await act(async () => target.click());
+          if (checks.length !== 1 || checks[0] !== true || box.getAttribute("aria-checked") !== "true") found.keys.add(`item/web: pressing the words of ${name} does not toggle its Checkbox once (${checks.join(",") || "no event"})`);
+          await act(async () => box.click());
+          if (checks.length !== 2 || checks[1] !== false || box.getAttribute("aria-checked") !== "false") found.keys.add(`item/web: pressing the Checkbox in ${name} does not toggle it once (${checks.join(",") || "no event"})`);
+        }
+        await picked.done();
+      }
+      // A selection row that also has an action: the action presses itself, not the box.
+      checks.length = 0;
+      const withAction = await mountWeb(
+        createElement(Kit.Item, { interactive: true },
+          createElement(Kit.ItemMedia, null, createElement(Kit.Checkbox, { "aria-label": "Amara Okafor", onCheckedChange: (on: boolean) => void checks.push(on) })),
+          createElement(Kit.ItemContent, null, createElement(Kit.ItemTitle, { asChild: true }, createElement("button", { type: "button" }, "Amara Okafor"))),
+          createElement(Kit.ItemActions, null, createElement(Kit.Button, { variant: "ghost", children: "Mute" }))),
+      );
+      const rowMute = Array.from(withAction.host.querySelectorAll<HTMLElement>("button")).find((el) => el.textContent === "Mute");
+      if (rowMute) {
+        await act(async () => rowMute.click());
+        if (checks.length) found.keys.add("item/web: pressing an action in ItemActions also toggles the row's Checkbox");
+      }
+      await withAction.done();
+      // The phone: the row's one Pressable toggles the Checkbox; a long press on it, and the screen reader's action for it, call onLongPress.
+      const Native = await import("@antfabric/ui-react-native");
+      const RN = await import("react-native");
+      const mountPhone = async (children: ReturnType<typeof createElement>) => {
+        const host = document.createElement("div");
+        document.body.appendChild(host);
+        const root = createRoot(host);
+        await act(async () => root.render(createElement(Stage, { platform: "mobile", os: "ios", osVersion: 26, scheme: "light", theme: antfabric, children })));
+        return { host, done: async () => { await act(async () => root.unmount()); host.remove(); } };
+      };
+      const phoneBox = (extra: Record<string, unknown> = {}) => createElement(Native.Checkbox as (props: Record<string, unknown>) => ReactNode, { accessibilityLabel: "Amara Okafor", onCheckedChange: (on: boolean) => void checks.push(on), ...extra });
+      for (const [name, row] of [
+        ["a Pressable row", () => createElement(Native.Item, { asChild: true }, createElement(RN.Pressable, null, createElement(Native.ItemMedia, null, phoneBox()), createElement(Native.ItemContent, null, createElement(Native.ItemTitle, null, "Amara Okafor"))))],
+        ["a row with a title Pressable", () => createElement(Native.Item, { interactive: true }, createElement(Native.ItemMedia, null, phoneBox()), createElement(Native.ItemContent, null, createElement(Native.ItemTitle, { asChild: true }, createElement(RN.Pressable, null, "Amara Okafor"))))],
+      ] as const) {
+        checks.length = 0;
+        const picked = await mountPhone(row());
+        const box = picked.host.querySelector<HTMLElement>('[role="checkbox"]');
+        const target = picked.host.querySelector<HTMLElement>('[data-slot="item"], [data-slot="item-title"]');
+        if (!box || !target) found.keys.add(`item/mobile: ${name} did not draw a Checkbox and its row`);
+        else {
+          const pressed = (name === "a Pressable row" ? target : picked.host.querySelector<HTMLElement>('[data-slot="item-title"]')) ?? target;
+          await act(async () => pressed.click());
+          if (checks.length !== 1 || checks[0] !== true) found.keys.add(`item/mobile: pressing the words of ${name} does not toggle its Checkbox once (${checks.join(",") || "no event"})`);
+        }
+        await picked.done();
+      }
+      checks.length = 0;
+      const phoneAction = await mountPhone(
+        createElement(Native.Item, { interactive: true },
+          createElement(Native.ItemMedia, null, phoneBox()),
+          createElement(Native.ItemContent, null, createElement(Native.ItemTitle, { asChild: true }, createElement(RN.Pressable, null, "Amara Okafor"))),
+          createElement(Native.ItemActions, null, createElement(Native.Button, { variant: "ghost", children: "Mute" }))),
+      );
+      const phoneMute = Array.from(phoneAction.host.querySelectorAll<HTMLElement>('[role="button"], button')).find((el) => (el.textContent ?? "").includes("Mute"));
+      if (phoneMute) {
+        await act(async () => phoneMute.click());
+        if (checks.length) found.keys.add("item/mobile: pressing an action in ItemActions also toggles the row's Checkbox");
+      } else found.keys.add("item/mobile: the row's action did not draw a pressable Mute");
+      await phoneAction.done();
+      // The long press: the props the row's Pressable receives (a probe in its place records them).
+      let seen: Record<string, unknown> = {};
+      const Probe = (props: Record<string, unknown>) => ((seen = props), null);
+      let longs = 0;
+      const lone = await mountPhone(createElement(Native.Item, { asChild: true, onLongPress: () => void longs++ }, createElement(Probe as never)));
+      const actions = seen.accessibilityActions as { name: string; label: string }[] | undefined;
+      if (typeof seen.onLongPress !== "function") found.keys.add("item/mobile: an Item with onLongPress gives its Pressable no onLongPress");
+      else (seen.onLongPress as () => void)(), longs !== 1 && found.keys.add("item/mobile: the row's onLongPress does not call the app's");
+      if (!actions || actions[0]?.name !== "longpress" || !actions[0]?.label) found.keys.add("item/mobile: an Item with onLongPress gives its Pressable no named longpress accessibility action");
+      else {
+        (seen.onAccessibilityAction as (e: unknown) => void)({ nativeEvent: { actionName: "longpress" } });
+        if (longs !== 2) found.keys.add("item/mobile: the longpress accessibility action does not call onLongPress");
+      }
+      await lone.done();
+      seen = {};
+      const titled = await mountPhone(createElement(Native.Item, { interactive: true }, createElement(Native.ItemContent, null, createElement(Native.ItemTitle, { asChild: true, onLongPress: () => void longs++ }, createElement(Probe as never)))));
+      if (typeof seen.onLongPress !== "function" || (seen.accessibilityActions as { name: string }[] | undefined)?.[0]?.name !== "longpress") found.keys.add("item/mobile: ItemTitle asChild with onLongPress gives its Pressable no long press and accessibility action");
+      await titled.done();
     }
     if (want("combobox")) {
       drawn.add("combobox");

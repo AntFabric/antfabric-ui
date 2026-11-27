@@ -7,6 +7,7 @@ import { phoneClasses } from "../../lib/choice";
 import { Icon } from "../../lib/icon";
 import { PartClasses, slotProps } from "../../lib/part-classes";
 import { usePress } from "../../lib/press";
+import { useRowToggle } from "../../lib/row-toggle";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
 import { nativeClasses, splitType } from "../../lib/utils";
 import * as CheckboxPrimitive from "../../primitives/checkbox";
@@ -52,8 +53,9 @@ export function Checkbox({ checked, defaultChecked, onCheckedChange, disabled = 
     setOwn(next);
     onCheckedChange?.(next);
   };
-  // The row's words press the box: the field calls this.
-  const register = form?.toggle;
+  // The row's words press the box: the field (or the Item) calls this.
+  const rowToggle = useRowToggle();
+  const register = form?.toggle ?? rowToggle;
   useEffect(() => {
     if (!register) return;
     register.current = press.disabled ? null : toggle;

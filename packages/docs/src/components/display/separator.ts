@@ -46,7 +46,7 @@ const docs: ComponentDocs = {
       example: { name: "Long label", props: { children: "Fabric summarised 148 unread messages from #design-crit" }, width: 240 },
     },
   ],
-  related: ["message-divider", "list-item"],
+  related: ["message-divider", "item"],
 };
 
 export default docs;

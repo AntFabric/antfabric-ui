@@ -224,7 +224,7 @@ const docs: ComponentDocs = {
       handling: "Mirrored: swipe right to reveal actions on the left, and the back gesture comes from the right edge, so the closed-row rule applies to leftward drags instead.",
     },
   ],
-  related: ["notification-row", "context-menu", "list-item"],
+  related: ["notification-row", "context-menu", "item"],
   flows: [
     {
       id: "swipe-to-mark-read",

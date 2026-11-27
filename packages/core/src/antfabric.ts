@@ -119,6 +119,5 @@ export const antfabricStrings: StringsOverrides = {
 
   // Base components: what a count badge counts in a chat product, and what a placeholder holds.
   badge: { countUnread: "{count} unread mentions" },
-  "list-item": { withUnreadCount: { one: "{label}, {count} mention", other: "{label}, {count} mentions" } },
   skeleton: { loading: "Loading messages" },
 };

@@ -1,4 +1,5 @@
 import type { ComponentDocs } from "../../types";
+import { itemScene } from "../../item-scenes";
 
 const docs: ComponentDocs = {
   id: "skeleton",
@@ -308,7 +309,7 @@ const docs: ComponentDocs = {
       handling: "The fill is one step above the card in each theme (#2c2c2f on #222124) and the sheen one step above that, so the shape reads without glowing.",
     },
   ],
-  related: ["list-item", "card", "empty", "progress"],
+  related: ["item", "card", "empty", "progress"],
   flows: [
     {
       id: "slow-first-read",
@@ -667,26 +668,15 @@ const docs: ComponentDocs = {
                   color: "$color.text.strong",
                 },
               },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+              itemScene({
                   title: "design-crit",
                   unread: true,
                   count: 2,
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "platform-eng",
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "Aisha Bello",
                   leading: "avatar",
                   avatar: {
@@ -694,8 +684,7 @@ const docs: ComponentDocs = {
                     identity: "ochre",
                   },
                   subtitle: "Can you check the rollout plan before 4?",
-                },
-              },
+                }),
             ],
           },
         },

@@ -1,6 +1,6 @@
 # AntFabric UI
 
-> One component library for AntFabric's web (TanStack Start), desktop (Tauri) and mobile (Expo) apps, written as real components. Two kits take the same props: `@antfabric/ui-react` draws web and desktop, `@antfabric/ui-react-native` draws the phone. 114 components in 13 categories (108 on web, 109 on desktop, 101 on mobile), 62 recipes, 690 design tokens, 17 sample screens.
+> One component library for AntFabric's web (TanStack Start), desktop (Tauri) and mobile (Expo) apps, written as real components. Two kits take the same props: `@antfabric/ui-react` draws web and desktop, `@antfabric/ui-react-native` draws the phone. 114 components in 13 categories (108 on web, 109 on desktop, 101 on mobile), 61 recipes, 690 design tokens, 17 sample screens.
 
 Paths are relative to the repository root. A path that starts with `/` is on the catalogue site, a static Astro site (`apps/catalogue`) that draws every component live on each platform.
 
@@ -72,7 +72,7 @@ Ids by category. `/components/<id>` is the component's page on the site.
 
 - Actions (Things you press): button, fab, icon-button
 - Inputs (Things you type into, pick from or switch): calendar, checkbox, chip, combobox, date-picker, field, input, input-group, input-otp, label, radio-group, search-field, select, slider, switch, textarea, toggle, toggle-group
-- Display (People, counts, labels and containers): accordion, aspect-ratio, avatar, avatar-stack, badge, card, collapsible, kbd, list-item, separator, tag
+- Display (People, counts, labels and containers): accordion, aspect-ratio, avatar, avatar-stack, badge, card, collapsible, item, kbd, separator, tag
 - Layout (Boxes that lay things out: stacks, rows, grids and surfaces. They draw nothing of their own): grid, pane, pane-header, row, scroll-area, side-column, spacer, stack, surface, text
 - Feedback (Progress, loading and the app talking back): alert, empty, progress, skeleton, toast, toaster
 - Overlays (Anything that floats above the page): alert-dialog, command, context-menu, dialog, drawer, dropdown-menu, hover-card, menubar, popover, sheet, tooltip
@@ -87,5 +87,5 @@ Ids by category. `/components/<id>` is the component's page on the site.
 Ids by level, smallest first: the order the site's sidebar lists them in. A component imports only components at its own level or below.
 
 - Atoms (One control or mark that does not break down further: a button, a badge, a checkbox): app-badge, aspect-ratio, avatar, badge, button, card, checkbox, chip, collapsible, delta, fab, field, grid, icon-button, input, kbd, label, message-divider, meter, metric-value, progress, progress-ring, reaction-pill, row, scroll-area, separator, side-column, skeleton, slider, spacer, spark-bars, sparkline, stack, surface, switch, tag, text, textarea, toggle, tooltip, typing-indicator
-- Molecules (A few atoms doing one job together: a search field, a list item, a menu): accordion, agent-steps, alert, approval-item, attachment-card, avatar-stack, breadcrumb, calendar, combobox, command, connection-banner, context-menu, date-picker, dropdown-menu, empty, hover-card, in-app-banner, input-group, input-otp, kpi-card, list-item, menubar, message-actions, notification-item, os-notification, pagination, pane-header, permission-prompt, popover, radio-group, search-field, select, sidebar-item, stat-tile, swipe-row, tabs, thinking-indicator, thread-summary, toast, toaster, toggle-group, update-banner
+- Molecules (A few atoms doing one job together: a search field, a list item, a menu): accordion, agent-steps, alert, approval-item, attachment-card, avatar-stack, breadcrumb, calendar, combobox, command, connection-banner, context-menu, date-picker, dropdown-menu, empty, hover-card, in-app-banner, input-group, input-otp, item, kpi-card, menubar, message-actions, notification-item, os-notification, pagination, pane-header, permission-prompt, popover, radio-group, search-field, select, sidebar-item, stat-tile, swipe-row, tabs, thinking-indicator, thread-summary, toast, toaster, toggle-group, update-banner
 - Organisms (A whole region of a screen, built from molecules and atoms: a dialog, the composer, the nav rail): alert-dialog, app-menu-bar, bar-chart, breakdown, combo-chart, composer, dialog, donut-chart, drawer, gauge-chart, goal-rings, line-chart, message, metric-tabs, mobile-header, nav-rail, navigation-menu, notification-schedule, pane, period-compare, question-panel, radar-chart, session-state, sheet, sidebar-section, tab-bar, table, title-bar, tray-menu, web-top-bar, workspace-switcher
