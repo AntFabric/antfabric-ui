@@ -285,7 +285,7 @@ const docs: ComponentDocs = {
       handling: "pointer: coarse raises the chip to 36px and the ✕ to a 32px target; hover fills still apply to a mouse on the same device.",
     },
   ],
-  related: ["segmented-control", "radio-group", "badge", "tag"],
+  related: ["toggle-group", "radio-group", "badge", "tag"],
   flows: [
     {
       id: "filter-the-list",

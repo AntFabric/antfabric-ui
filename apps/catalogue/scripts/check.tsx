@@ -2167,6 +2167,7 @@ const PASS_THROUGH_TARGET: Record<string, { select?: string; kit?: "react" | "re
       ["segmented-control", '[role="tablist"]'],
     ] as const
   ).map(([id, select]) => [id, { select, why: "a single-control composite: the control, not its wrapper" }]),
+  ["input-otp", { select: "input", why: "one hidden input holds the code: the control, not the row of cells drawn from it" }],
   ["menu", { select: '[role="menu"]', why: "the root lays the trigger out beside the panel; the menu is the panel" }],
   ...["bar-chart", "breakdown", "combo-chart", "donut-chart", "gauge-chart", "goal-rings", "kpi-card", "line-chart", "metric-tabs", "period-compare", "radar-chart", "stat-tile"].map((id) => [
     id,
@@ -2297,6 +2298,8 @@ const ONLY_UNDER: { pkg: RegExp; under: string | string[]; why: string }[] = [
   { pkg: /^lucide-react-native(?:\/|$)/, under: "packages/react-native/src/lib/icons.ts", why: "the kit's icons are its registry's, imported one by one" },
   { pkg: /^(?:radix-ui|@radix-ui\/)/, under: "packages/react/src/primitives/", why: "the web kit's primitives are the one seam over Radix" },
   { pkg: /^@rn-primitives\//, under: "packages/react-native/src/primitives/", why: "the phone's primitives are vendored there, never a dependency" },
+  { pkg: /^cmdk$/, under: "packages/react/src/primitives/", why: "the web kit's command list is the one seam over cmdk" },
+  { pkg: /^input-otp$/, under: "packages/react/src/primitives/", why: "the web kit's one-time-code input is the one seam over input-otp" },
 ];
 
 /** Every module a file names: `from "x"`, `import "x"`, `import("x")`, `require("x")`, with comments blanked first. */

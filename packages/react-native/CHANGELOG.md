@@ -8,6 +8,11 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 
 - `clsx` 2.1.1 and `tailwind-merge` 3.7.0 as dependencies, for `cn()` in `src/lib/utils.ts` (tailwind-merge extended with core's `twMergeConfig`, which Uniwind needs because it orders conflicting classes by the stylesheet, not the string). Internal for now: no component uses it and it is not exported.
 
+### Added (P3 forms 3a: Combobox and InputOTP)
+
+- **Combobox** (new, parts), the web's names: `Combobox` (`value`, `open`, `inputValue`, `multiple`, `shouldFilter`), `ComboboxTrigger`, `ComboboxValue`, `ComboboxContent`, `ComboboxInput`, `ComboboxList`, `ComboboxEmpty`, `ComboboxGroup`, `ComboboxSeparator`, `ComboboxItem`, `ComboboxItemDescription`. The hosted bottom sheet of Select with a search field at the top; the rows narrow as you type. `multiple` toggles rows and closes with Done.
+- **InputOTP** (new, parts): `InputOTP`, `InputOTPGroup`, `InputOTPSlot`, `InputOTPSeparator`: one hidden `TextInput` over the drawn cells (the number pad, the SMS code offered above the keyboard).
+
 ### Changed (pilot: the phone pattern)
 
 - **Uniwind is a required peer** (`uniwind` 1.14.0, exact). Button, Separator and Label draw the same spec as the web kit (`@antfabric/ui-core`'s `variantSpecs`) through Uniwind's `className`, on the vendored rn-primitives. An app adds Uniwind's Metro plugin and a CSS entry importing `@antfabric/ui-core/theme.css` and `native.css` (AUTHORING-2.0.md, section 11). What they draw is unchanged.

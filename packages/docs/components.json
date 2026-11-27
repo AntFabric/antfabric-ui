@@ -5692,7 +5692,7 @@
           ]
         }
       },
-      "related": ["icon-button", "segmented-control"],
+      "related": ["icon-button", "toggle-group"],
       "flows": [
         {
           "id": "cta-opens-confirm",
@@ -6529,7 +6529,7 @@
           ]
         }
       },
-      "related": ["segmented-control", "radio-group", "badge", "tag"],
+      "related": ["toggle-group", "radio-group", "badge", "tag"],
       "flows": [
         {
           "id": "filter-the-list",
@@ -7429,6 +7429,433 @@
         "button",
         "skeleton",
         "empty"
+      ]
+    },
+    "combobox": {
+      "id": "combobox",
+      "name": "Combobox",
+      "category": "inputs",
+      "level": "molecule",
+      "status": "beta",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
+      "description": "Pick a value from a list you can search: the assignee of a task out of a team, a parent ticket out of hundreds. A trigger shows the chosen value and opens a panel with a search box over the rows; the rows narrow as you type, the arrow keys move the highlight while focus stays in the search box, Enter chooses and Escape closes. On web and desktop it is a Popover around cmdk's command list, the trigger's width; on the phone it is Select's bottom sheet with a search field at the top. With multiple it holds a list of values, and the list stays open between choices. A few options to point at are a Select, not a Combobox.",
+      "files": {
+        "react": "packages/react/src/components/inputs/combobox.tsx",
+        "reactNative": "packages/react-native/src/components/inputs/combobox.tsx",
+        "docs": "packages/docs/src/components/inputs/combobox.ts",
+        "recipe": null
+      },
+      "exports": { "component": "Combobox", "props": "ComboboxProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "combobox",
+          "element": "Fragment",
+          "primitive": "radix-ui#Popover.Root",
+          "description": "Holds the chosen value, the open state and the search text. On the web it draws nothing of its own (its parts do), on the phone it is a view the label, the trigger and, in place, the sheet sit in.",
+          "required": true,
+          "props": {
+            "children": {
+              "type": "node",
+              "description": "The parts: a ComboboxTrigger (holding a ComboboxValue) and a ComboboxContent (holding a ComboboxInput and a ComboboxList), and, for a field, the Label that names the trigger.",
+              "required": true
+            },
+            "multiple": {
+              "type": "boolean",
+              "description": "Many choices instead of one: value is a list of values, a press toggles a row, and the list stays open (the phone's sheet closes with Done). A chosen row shows a tick instead of the dot.",
+              "default": false
+            },
+            "value": {
+              "type": "string",
+              "description": "The chosen row's value, or, with multiple, the list of them (string[]). Left out, the combobox holds its own.",
+              "sample": "tomas"
+            },
+            "open": {
+              "type": "boolean",
+              "description": "The list (the phone: the sheet) is open. On in the catalogue so it is visible; left out, the combobox opens and closes itself: the trigger toggles it, choosing a row (one choice), Escape or a press outside closes it.",
+              "default": false,
+              "sample": true
+            },
+            "inputValue": {
+              "type": "string",
+              "description": "What is typed in the search box. Left out, the combobox holds its own and clears it as the list closes. Pass it to read the search (a server query) or to set it.",
+              "default": ""
+            },
+            "shouldFilter": {
+              "type": "boolean",
+              "description": "The list narrows itself to the rows that match what is typed, in the row's words and keywords: loosely and best match first on the web (cmdk's own scoring), every word as a part of a word on the phone. Off, the app filters (rows that come from a server) and the list shows what it is given.",
+              "default": true
+            },
+            "name": {
+              "type": "string",
+              "description": "The name a form posts the chosen value under: a hidden input with it for each chosen value.",
+              "platforms": ["web", "desktop"]
+            },
+            "disabled": { "type": "boolean", "default": false },
+            "onValueChange": {
+              "type": "event",
+              "description": "A row was chosen: the new value, or with multiple the new list.",
+              "args": "value: string | string[]",
+              "changes": "value"
+            },
+            "onOpenChange": {
+              "type": "event",
+              "description": "The list (the phone: the sheet) opened or closed: by the trigger, a choice, Escape, a press outside, the sheet's close button, Done or Android's back button.",
+              "args": "open: boolean",
+              "changes": "open"
+            },
+            "onInputValueChange": {
+              "type": "event",
+              "description": "The search text changed: typing, or the list closing (which clears it).",
+              "args": "inputValue: string",
+              "changes": "inputValue"
+            }
+          }
+        },
+        "trigger": {
+          "slot": "combobox-trigger",
+          "element": "button",
+          "primitive": "radix-ui#Popover.Trigger",
+          "description": "The field: the chosen value and a caret. On the web a role=combobox <button> every prop of which passes through, aria-label and the id a Label points at landing on it; on the phone a button (the text field's 48pt box) named by aria-label or the Field and valued by the chosen words.",
+          "required": true,
+          "props": {
+            "children": {
+              "type": "node",
+              "description": "A ComboboxValue, after an <Icon> when the chosen row has one (14px, in the subtle ink unless it is given a colour). The trigger draws the caret itself.",
+              "required": true
+            },
+            "size": {
+              "type": "enum",
+              "description": "sm 32px toolbar · md 36px · lg 44px dialog field. The phone has one trigger, the text field's box.",
+              "default": "md",
+              "options": ["sm", "md", "lg"],
+              "platforms": ["web", "desktop"]
+            },
+            "invalid": {
+              "type": "boolean",
+              "description": "The danger edge, and aria-invalid. Inside a Field with an error it is on already.",
+              "default": false
+            },
+            "id": {
+              "type": "string",
+              "description": "The id a <Label htmlFor> points at. Inside a Field it is the field's.",
+              "platforms": ["web", "desktop"]
+            },
+            "aria-label": { "type": "string", "description": "The accessible name when no Label names the trigger." },
+            "title": {
+              "type": "string",
+              "description": "Why a disabled combobox is disabled: the one case a native tooltip is the right control (the phone: its accessibility hint)."
+            },
+            "className": { "type": "string", "description": "Classes over the trigger, merged over its own." }
+          }
+        },
+        "value": {
+          "slot": "combobox-value",
+          "element": "span",
+          "description": "The chosen value inside the trigger, on one line and truncated, or the placeholder in the faint ink. With multiple and more than one choice, and no children, it says how many (\"3 selected\").",
+          "props": {
+            "placeholder": { "type": "string", "description": "Shown while nothing is chosen." },
+            "children": {
+              "type": "node",
+              "description": "The chosen row as the trigger shows it (its words, a ComboboxItemDescription). Pass it: the list is not drawn while closed, so a server render cannot read the rows."
+            },
+            "className": { "type": "string" }
+          }
+        },
+        "content": {
+          "slot": "combobox-content",
+          "element": "div",
+          "primitive": "cmdk#Command",
+          "description": "The open panel. On the web, a Popover's content in a portal (in place under AntFabricRoot portal={false}), the trigger's width and at least 220px, holding the search box and the list; focus moves to the search box. On the phone, the hosted sheet: a grabber, a close button, the label as its title, then the same parts (a multiple list adds Done).",
+          "required": true,
+          "props": {
+            "children": { "type": "node", "description": "A ComboboxInput, then a ComboboxList.", "required": true },
+            "label": {
+              "type": "string",
+              "description": "The list's accessible name (the field's), which names the search box too; the phone's sheet title. Inside a Field on the phone it is the field's label."
+            },
+            "side": {
+              "type": "enum",
+              "description": "Where the panel opens. It flips to the other side when it would not fit there.",
+              "default": "bottom",
+              "options": ["bottom", "top"],
+              "platforms": ["web", "desktop"]
+            },
+            "align": {
+              "type": "enum",
+              "default": "start",
+              "options": ["start", "center", "end"],
+              "platforms": ["web", "desktop"]
+            },
+            "sideOffset": {
+              "type": "number",
+              "description": "The gap between the trigger and the panel, in px.",
+              "default": 6,
+              "platforms": ["web", "desktop"]
+            },
+            "className": { "type": "string", "description": "Classes over the panel, merged over its own." }
+          }
+        },
+        "input": {
+          "slot": "combobox-input",
+          "element": "input",
+          "primitive": "cmdk#Command.Input",
+          "description": "The search box at the top of the panel: a glass and a bare input. Focus stays here while the arrow keys move the highlight through the rows (aria-activedescendant); on the phone it takes focus when the sheet is opened by a tap, never when it is drawn open.",
+          "props": {
+            "placeholder": {
+              "type": "string",
+              "description": "What the empty box says. Default: the built-in \"Search\". Say what is searched: \"Search people\"."
+            },
+            "aria-label": { "type": "string", "description": "The accessible name when the content has no label." },
+            "className": { "type": "string" }
+          }
+        },
+        "list": {
+          "slot": "combobox-list",
+          "element": "div",
+          "primitive": "cmdk#Command.List",
+          "description": "The scrolling list of rows (role=listbox), up to 288px tall on the web and 60% of the screen on the phone.",
+          "props": {
+            "children": { "type": "node", "description": "A ComboboxEmpty, then the rows, or groups of them." },
+            "className": { "type": "string" }
+          }
+        },
+        "empty": {
+          "slot": "combobox-empty",
+          "element": "div",
+          "primitive": "cmdk#Command.Empty",
+          "description": "The line shown when no row matches: \"Nothing matches “zzz”.\", or \"Nothing to choose from.\" when nothing is typed. Said once to a screen reader as it appears.",
+          "props": {
+            "children": { "type": "node", "description": "Words of the app's own, over the built-in ones." },
+            "className": { "type": "string" }
+          }
+        },
+        "group": {
+          "slot": "combobox-group",
+          "element": "div",
+          "primitive": "cmdk#Command.Group",
+          "description": "Rows under one heading. A group none of whose rows match the search is left out.",
+          "props": {
+            "heading": { "type": "string", "description": "The group's heading, which names the group." },
+            "children": { "type": "node", "description": "The group's rows." },
+            "className": { "type": "string" }
+          }
+        },
+        "separator": {
+          "slot": "combobox-separator",
+          "element": "div",
+          "primitive": "cmdk#Command.Separator",
+          "description": "The hairline between two groups; hidden while a search narrows the list.",
+          "props": { "className": { "type": "string" } }
+        },
+        "item": {
+          "slot": "combobox-item",
+          "element": "div",
+          "primitive": "cmdk#Command.Item",
+          "description": "One row (role=option): its icon or avatar, its words on one line, truncated, and, when it is chosen, the brand dot (one choice) or a tick (multiple). The row under the keyboard or the pointer carries the wash, never two at once.",
+          "required": true,
+          "props": {
+            "value": {
+              "type": "string",
+              "description": "What choosing the row sets the combobox's value to, or with multiple adds to it. Never empty.",
+              "required": true
+            },
+            "children": {
+              "type": "node",
+              "description": "In order: an <Icon> (16px, in the subtle ink unless given a colour) or an <Avatar>, the words, a ComboboxItemDescription.",
+              "required": true
+            },
+            "disabled": {
+              "type": "boolean",
+              "description": "Faded; the keys skip it and a press does nothing.",
+              "default": false
+            },
+            "textValue": { "type": "string", "description": "What a search matches, when the words are not plain text." },
+            "keywords": {
+              "type": "array",
+              "description": "More words a search matches (a handle, an email), beside the row's own."
+            },
+            "onSelect": {
+              "type": "event",
+              "description": "The row was chosen, after the combobox's own onValueChange.",
+              "args": ""
+            },
+            "title": {
+              "type": "string",
+              "description": "The row's tooltip. Default: its words, so a truncated label can still be read.",
+              "platforms": ["web", "desktop"]
+            },
+            "className": { "type": "string" }
+          }
+        },
+        "itemDescription": {
+          "slot": "combobox-item-description",
+          "element": "span",
+          "description": "Supporting text after a row's words (web) or on a second line (phone): a handle, a count, a status. Not drawn in the phone's trigger, which is one line.",
+          "props": {
+            "children": { "type": "node", "description": "A handle, a count, a status." },
+            "className": { "type": "string" }
+          }
+        }
+      },
+      "recipe": null,
+      "a11y": {
+        "role": "combobox",
+        "label": "{Label htmlFor || aria-label || Field label}",
+        "notes": [
+          "Web and desktop: the trigger is role=combobox with aria-expanded and aria-controls (the panel, a dialog). In the panel the search box is a role=combobox with aria-controls on the role=listbox and aria-activedescendant on the highlighted row: focus never leaves the search box. Rows are role=option, the chosen one aria-checked, a multiple list aria-multiselectable.",
+          "A search that matches nothing is said once (\"Nothing matches “zzz”.\") when the line appears.",
+          "Phone: the trigger is a button that opens a modal sheet (accessibilityViewIsModal), closed by its close button, the screen reader's escape gesture, Android's back button and a choice. Rows are radios (checkboxes with multiple).",
+          "Inside a Field with no name of its own, the field's label names the trigger, and it takes the field's description, error, aria-invalid and aria-required."
+        ]
+      },
+      "states": ["hover", "pressed", "focus", "disabled"],
+      "examples": [
+        { "name": "Assignee", "props": {} },
+        { "name": "Closed", "props": { "open": false } },
+        { "name": "Nothing chosen", "props": { "value": "", "open": false }, "slots": ["children"] },
+        {
+          "name": "Several people",
+          "description": "With multiple the rows toggle and the list stays open; the trigger says how many are chosen.",
+          "props": { "multiple": true, "value": ["priya", "tomas"] },
+          "slots": ["children"]
+        },
+        {
+          "name": "Parent ticket",
+          "description": "A long list to search: the rows narrow as you type, by their words and their ticket number.",
+          "props": { "value": "" },
+          "slots": ["children"]
+        },
+        { "name": "Grouped", "props": { "value": "billing" }, "slots": ["children"] },
+        {
+          "name": "Opens above",
+          "description": "Near the bottom of the window the panel opens above the trigger (and flips there by itself when it would not fit below).",
+          "props": {},
+          "slots": ["children"],
+          "platforms": ["web", "desktop"]
+        },
+        { "name": "Invalid", "props": { "value": "", "open": false }, "slots": ["children"] },
+        {
+          "name": "Disabled, with reason",
+          "props": { "open": false, "disabled": true, "value": "priya" },
+          "slots": ["children"]
+        }
+      ],
+      "edgeCases": [
+        {
+          "title": "Near the bottom of the window",
+          "platforms": ["web", "desktop"],
+          "handling": "The panel is placed beside the trigger and flips to the other side when it does not fit there and there is more room on the other (collision handling); it also keeps inside the window as the page scrolls."
+        },
+        {
+          "title": "Nothing matches",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "The list says \"Nothing matches “zzz”.\" once, as it appears, and the search box keeps focus so the person can fix the typo. A list with no rows at all says \"Nothing to choose from.\""
+        },
+        {
+          "title": "Many options",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "The list caps at 288px and scrolls, and the highlight scrolls into view with the arrow keys. Group long lists under headings (ComboboxGroup); a search leaves out a group with no match. Past a few thousand rows, filter on the server (shouldFilter off)."
+        },
+        {
+          "title": "Rows from a server",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "Pass shouldFilter={false} and read inputValue: the list shows the rows the query returned and the app says it is loading. The search text is cleared when the list closes, so the next open starts whole."
+        },
+        {
+          "title": "The chosen value is gone",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "A value that matches no row (a person removed from the project on another device) shows the placeholder when the app passes no words for it, rather than a stale label, and the form's save is refused with a reason until a new one is chosen."
+        },
+        {
+          "title": "IME composition",
+          "platforms": ["web", "desktop"],
+          "handling": "While a composition is open (Japanese, Chinese, Korean input) cmdk does not take Enter as a choice, so the candidate is confirmed first and the row second."
+        },
+        {
+          "title": "Screen reader and text scaled to 130%",
+          "platforms": ["mobile"],
+          "handling": "The sheet is modal: focus moves to its title, the screen behind is hidden from VoiceOver and TalkBack, and choosing returns focus to the trigger. Rows grow past 52pt with the text and labels wrap to two lines before truncating."
+        }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "Popover (2.0) around cmdk's command list (packages/react/src/primitives/command.ts is the one seam over cmdk), drawn with Tailwind classes from the shared spec (packages/core/src/variants/inputs/combobox.ts): a <button role=\"combobox\"> trigger, and a panel holding a search input and a role=\"listbox\"",
+          "import": "import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxItemDescription, ComboboxList, ComboboxTrigger, ComboboxValue, Label } from \"@antfabric/ui-react\"",
+          "notes": [
+            "Compose it: <Combobox value onValueChange> holds a <ComboboxTrigger> (with a <ComboboxValue>) and a <ComboboxContent> of a <ComboboxInput> and a <ComboboxList> of <ComboboxItem>s. Name the trigger with a <Label htmlFor> pointing at its id, or aria-label: either lands on the button.",
+            "Pass the chosen value's words as ComboboxValue's children: the panel is not drawn while it is closed, so a server render has nothing else to show in the trigger.",
+            "A press on the trigger opens the panel and moves focus to the search box. The list narrows as you type, matching loosely over the row's words and keywords, best match first; the first row takes the highlight.",
+            "Choosing a row sets the value and closes the panel, giving focus back to the trigger. With multiple the row toggles and the panel stays open, so a person can pick several without reopening it.",
+            "The panel is portalled and positioned beside the trigger, the trigger's width, and flips to the other side when it would not fit: a combobox inside a clipping container is not cut off.",
+            "Rows that come from a server: set shouldFilter={false}, read inputValue / onInputValueChange, and pass the rows the query returned. The list shows what it is given.",
+            "Chips in the field with free-typed tokens (a recipient input, a people picker that shows its choices as chips) are not part of this version: multiple shows a count in the trigger and ticks in the list."
+          ],
+          "keyboard": [
+            {
+              "keys": "Enter / Space / ArrowDown",
+              "action": "On the trigger: opens the panel and focuses the search box"
+            },
+            { "keys": "A–Z", "action": "In the search box: narrows the list" },
+            {
+              "keys": "ArrowDown / ArrowUp",
+              "action": "Moves the highlight to the next row, skipping disabled rows (focus stays in the search box)"
+            },
+            { "keys": "Home / End", "action": "Highlights the first / last row" },
+            { "keys": "Enter", "action": "Chooses the highlighted row" },
+            { "keys": "Escape", "action": "Closes and returns focus to the trigger" },
+            { "keys": "Tab", "action": "Moves on; the panel is a popover, not a modal" }
+          ]
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same parts as the web — the kit's own list, never a native <select> or <datalist>; Escape closes the panel only, not the pane behind",
+          "import": "import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxItemDescription, ComboboxList, ComboboxTrigger, ComboboxValue, Label } from \"@antfabric/ui-react\"",
+          "notes": [
+            "The panel is exactly the trigger's width, left-aligned to it, and at least 220px, as a Select's list. Long rows ellipsize.",
+            "The chosen row has a coral dot, as a Select's (one of many); with multiple the chosen rows have a tick (many of many).",
+            "The row under the keyboard carries the wash, and the pointer moves the same highlight, so two rows are never lit at once."
+          ],
+          "keyboard": [
+            { "keys": "ArrowDown / ArrowUp", "action": "Moves the highlight, skipping disabled rows" },
+            { "keys": "Enter", "action": "Chooses the highlighted row" },
+            {
+              "keys": "Escape",
+              "action": "Closes and returns focus to the trigger — only the panel, not the pane behind"
+            }
+          ]
+        },
+        "mobile": {
+          "status": "ready",
+          "base": "The same parts on Select's hosted bottom sheet (packages/react-native/src/primitives/select.tsx), drawn with Uniwind from the shared spec (the trigger) and `comboboxSheet` (the sheet, both in packages/core/src/variants/inputs/combobox.ts): a button trigger, and a modal sheet with a search field and 52pt rows",
+          "import": "import { Combobox } from \"@antfabric/ui-react-native\"",
+          "notes": [
+            "A 48pt trigger (the text field's box) opens a bottom sheet: a grabber, the label as its title, a search field, then 52pt rows with the leading icon or avatar, the label, supporting text as a second line and the same coral dot on the chosen row.",
+            "The search field takes focus, and the keyboard comes up, when the sheet is opened by a tap. The rows narrow as you type; the parts written directly under the list (and in its groups) are filtered, a part of the app's own around rows is not.",
+            "A single choice closes the sheet at once and returns VoiceOver / TalkBack focus to the trigger. With multiple the rows toggle (checkboxes) and Done closes the sheet.",
+            "A filter that matches nothing says so in the sheet, once, to the screen reader; the search field keeps focus so the person can fix the typo.",
+            "For two to five options that should stay visible, use RadioGroup on the screen instead of a sheet."
+          ],
+          "gestures": [
+            { "gesture": "Tap the trigger", "action": "Opens the sheet with the search focused" },
+            { "gesture": "Tap a row", "action": "Chooses it and closes (many: toggles it)" },
+            {
+              "gesture": "Tap the backdrop / Done / the close button",
+              "action": "Closes without changing the value"
+            },
+            { "gesture": "Android back", "action": "Closes the sheet, not the screen" }
+          ]
+        }
+      },
+      "related": ["select", "popover", "input", "label", "avatar"],
+      "flows": [
+        {
+          "id": "assign-a-task",
+          "title": "Assign a task to someone on the project",
+          "platforms": ["web", "desktop", "mobile"]
+        }
       ]
     },
     "command-palette": {
@@ -14878,7 +15305,7 @@
           ]
         }
       },
-      "related": ["input-group", "field", "label", "text-area", "search-field", "select"]
+      "related": ["input-group", "field", "label", "textarea", "search-field", "select"]
     },
     "input-group": {
       "id": "input-group",
@@ -15052,6 +15479,248 @@
         }
       },
       "related": ["input", "field", "button", "icon-button"]
+    },
+    "input-otp": {
+      "id": "input-otp",
+      "name": "Input OTP",
+      "category": "inputs",
+      "level": "molecule",
+      "status": "beta",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
+      "description": "A code typed one character a cell: the six digits a sign-in sends to a phone, a recovery code. One real input holds the code, so typing, paste, a password manager's or the SMS suggestion's fill and a screen reader all work as on any field; the cells are drawn from it, the next one to type has the selected edge and a caret, and a pattern refuses a character that does not belong. Composed from InputOTPGroup, InputOTPSlot and InputOTPSeparator. On the web it is the input-otp library; on the phone a hidden TextInput over the cells.",
+      "files": {
+        "react": "packages/react/src/components/inputs/input-otp.tsx",
+        "reactNative": "packages/react-native/src/components/inputs/input-otp.tsx",
+        "docs": "packages/docs/src/components/inputs/input-otp.ts",
+        "recipe": null
+      },
+      "exports": { "component": "InputOTP", "props": "InputOTPProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "input-otp",
+          "element": "div",
+          "primitive": "input-otp#OTPInput",
+          "description": "The code: it holds the one hidden input and draws its parts around it. Every prop of an <input> passes through to it (on the web); the id a Label points at and the accessible name land on it.",
+          "required": true,
+          "props": {
+            "children": {
+              "type": "node",
+              "description": "The cells: InputOTPGroups of InputOTPSlots, with an InputOTPSeparator between groups.",
+              "required": true
+            },
+            "maxLength": {
+              "type": "number",
+              "description": "How many characters the code has: the number of InputOTPSlots drawn.",
+              "sample": 6,
+              "required": true
+            },
+            "value": {
+              "type": "string",
+              "description": "The code typed so far. Left out, the field holds its own.",
+              "default": "",
+              "sample": "428"
+            },
+            "pattern": {
+              "type": "string",
+              "description": "A regular expression the typed or pasted code must match as a whole: \"^\\\\d+$\" for digits only. A character it refuses is dropped, and a paste that does not match is ignored.",
+              "sample": "^\\d+$"
+            },
+            "inputMode": {
+              "type": "enum",
+              "description": "Which keyboard a touch screen shows. A code with letters is \"text\".",
+              "default": "numeric",
+              "options": ["numeric", "text", "tel", "decimal", "email", "search", "url", "none"]
+            },
+            "autoComplete": {
+              "type": "string",
+              "description": "What a password manager or the phone's SMS suggestion fills in.",
+              "default": "one-time-code"
+            },
+            "autoFocus": {
+              "type": "boolean",
+              "description": "Takes focus when it first appears. Use it on a screen whose only job is the code.",
+              "default": false
+            },
+            "disabled": { "type": "boolean", "default": false },
+            "invalid": {
+              "type": "boolean",
+              "description": "The danger edge on every cell, and aria-invalid. Inside a Field with an error it is on already.",
+              "default": false
+            },
+            "name": {
+              "type": "string",
+              "description": "The name a form posts the code under.",
+              "platforms": ["web", "desktop"]
+            },
+            "id": {
+              "type": "string",
+              "description": "The id a <Label htmlFor> points at. Inside a Field it is the field's.",
+              "platforms": ["web", "desktop"]
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "The accessible name when no Label names the code.",
+              "sample": "Sign-in code"
+            },
+            "className": { "type": "string", "description": "Classes over the row of cells, merged over its own." },
+            "onValueChange": {
+              "type": "event",
+              "description": "A character was typed, deleted or pasted: the code as it is now.",
+              "args": "value: string",
+              "changes": "value"
+            },
+            "onComplete": {
+              "type": "event",
+              "description": "The last cell was filled: the whole code. Verify it here; the field does not.",
+              "args": "value: string"
+            }
+          }
+        },
+        "group": {
+          "slot": "input-otp-group",
+          "element": "div",
+          "description": "Cells side by side: a code of six is two groups of three, or one of six.",
+          "props": {
+            "children": { "type": "node", "description": "The group's InputOTPSlots." },
+            "className": { "type": "string" }
+          }
+        },
+        "slot": {
+          "slot": "input-otp-slot",
+          "element": "div",
+          "description": "One cell, 44pt tall and 40 wide, in an Input's box: the character centred. The next cell to be typed has the selected edge and, while empty, a caret; a filled code marks its last cell. Every cell of an invalid code has the danger edge.",
+          "required": true,
+          "props": {
+            "index": {
+              "type": "number",
+              "description": "Which character of the code this cell shows, from 0.",
+              "required": true
+            },
+            "className": { "type": "string" }
+          }
+        },
+        "separator": {
+          "slot": "input-otp-separator",
+          "element": "div",
+          "description": "The dash between two groups. Decorative: a screen reader reads the code, not the dash.",
+          "props": { "className": { "type": "string" } }
+        }
+      },
+      "recipe": null,
+      "a11y": {
+        "role": "textbox",
+        "label": "{Label htmlFor || aria-label || Field label}",
+        "notes": [
+          "One field, not six: the hidden input is the textbox, named by the Label or aria-label and read with the code typed so far. The cells are drawn text a screen reader does not visit, and the separator is hidden from it.",
+          "autoComplete is one-time-code and the keyboard is numeric by default, so the code can be filled from a message or an authenticator without typing.",
+          "Inside a Field, the field's label, description, error, aria-invalid and aria-required land on the input.",
+          "Selecting the cells with a pointer moves the caret in the one input, as WCAG 2.5.3 (label in name) and 3.3.7 (redundant entry, a code can be pasted) want."
+        ]
+      },
+      "states": ["focus", "disabled"],
+      "examples": [
+        { "name": "Sign-in code", "props": {} },
+        { "name": "Empty", "props": { "value": "" }, "slots": ["children"] },
+        { "name": "Complete", "props": { "value": "428193" }, "slots": ["children"] },
+        {
+          "name": "One group of four",
+          "description": "A short code, as a card's four-digit PIN: one group, no dash.",
+          "props": { "maxLength": 4, "value": "42" },
+          "slots": ["children"]
+        },
+        { "name": "Invalid", "props": { "value": "428193", "invalid": true }, "slots": ["children"] },
+        {
+          "name": "Disabled while it verifies",
+          "props": { "value": "428193", "disabled": true },
+          "slots": ["children"]
+        }
+      ],
+      "edgeCases": [
+        {
+          "title": "A code pasted whole",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "A paste fills every cell it has a character for, after the pattern is applied; a paste longer than the code is cut to maxLength, and one the pattern refuses is ignored. onComplete fires when it filled the last cell."
+        },
+        {
+          "title": "The code fills in from a text message or an authenticator",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "autoComplete is one-time-code (the phone: textContentType oneTimeCode too), so the browser or the keyboard offers the code and fills the one field at once. onValueChange and onComplete fire as they would for a paste."
+        },
+        {
+          "title": "A wrong code",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "The app marks the code invalid and says why in the Field's error (\"That code has expired. Send a new one.\"). The cells keep the code so a person can fix a digit instead of retyping it; typing replaces from the cursor."
+        },
+        {
+          "title": "Letters and digits",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "A recovery code of letters and digits sets inputMode to text and a pattern of ^[a-zA-Z0-9]+$ (or none). The cells show the characters as typed; the library never changes their case."
+        },
+        {
+          "title": "Screen reader and text scaled to 130%",
+          "platforms": ["mobile"],
+          "handling": "The cells' type scales to the control's cap, so a six-digit code still fits a 320pt screen; the one field is read with its label and the typed code, and the separator is hidden."
+        }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "The input-otp library (packages/react/src/primitives/input-otp.ts is the one seam over it) drawn with Tailwind classes from the shared spec (packages/core/src/variants/inputs/input-otp.ts): one hidden <input> that holds the code, and cells drawn from its state",
+          "import": "import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot, Label } from \"@antfabric/ui-react\"",
+          "notes": [
+            "Compose it: <InputOTP maxLength={6} value onValueChange onComplete> holds <InputOTPGroup>s of <InputOTPSlot index>es, with an <InputOTPSeparator> between. Name it with a <Label htmlFor> pointing at its id, or aria-label: either lands on the hidden input.",
+            "Typing fills the cells in order, Backspace empties the last, the arrow keys and a click move the caret, and a paste fills as many cells as it has characters (after the pattern is applied).",
+            "onComplete fires once, when the last cell is filled. It is the app's cue to verify the code: while it does, disable the field or show a Spinner beside it.",
+            "autoComplete is one-time-code, so a browser or a password manager offers the code from a text message or an authenticator; the field does not move focus away when that fills it.",
+            "The cells are drawn, not inputs: a screen reader reads one field holding the code. A code of digits only sets pattern and the numeric keyboard (inputMode, the default)."
+          ],
+          "keyboard": [
+            { "keys": "0–9 / A–Z", "action": "Fills the next cell (what the pattern allows)" },
+            { "keys": "Backspace", "action": "Empties the last filled cell" },
+            { "keys": "ArrowLeft / ArrowRight", "action": "Moves the caret between cells" },
+            { "keys": "Ctrl/Cmd + V", "action": "Pastes a code across the cells" },
+            { "keys": "Tab", "action": "Moves on to the next control" }
+          ]
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same parts as the web",
+          "import": "import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot, Label } from \"@antfabric/ui-react\"",
+          "notes": [
+            "A code from an authenticator app is pasted: paste fills every cell at once and fires onComplete.",
+            "The hidden input covers the cells, so a click anywhere on them focuses the field."
+          ],
+          "keyboard": [
+            { "keys": "Backspace", "action": "Empties the last filled cell" },
+            { "keys": "Ctrl/Cmd + V", "action": "Pastes a code across the cells" }
+          ]
+        },
+        "mobile": {
+          "status": "ready",
+          "base": "An accessible build of its own (packages/react-native/src/components/inputs/input-otp.tsx): one hidden TextInput over the cells, drawn with Uniwind from the shared spec and `inputOtpSheet` (packages/core/src/variants/inputs/input-otp.ts)",
+          "import": "import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from \"@antfabric/ui-react-native\"",
+          "notes": [
+            "One TextInput holds the code, laid over the cells, so a tap anywhere on them opens the keyboard, and the screen reader finds one field with the accessibilityLabel (aria-label, or the Field's label) and the typed code as its value.",
+            "The keyboard is the number pad by default (inputMode), and on iOS and Android the text message's code is offered above it (textContentType oneTimeCode, autoComplete one-time-code).",
+            "The cells are not focusable: the field is. The cell the next character goes in has the selected edge and a caret while the field has focus.",
+            "A pattern refuses a character that does not belong, the code stays as it was; a paste of a whole code fills every cell and fires onComplete."
+          ],
+          "gestures": [
+            { "gesture": "Tap the cells", "action": "Focuses the field and opens the keyboard" },
+            { "gesture": "Long-press, Paste", "action": "Pastes a code across the cells" }
+          ]
+        }
+      },
+      "related": ["input", "field", "label", "button"],
+      "flows": [
+        {
+          "id": "verify-a-sign-in",
+          "title": "Confirm a sign-in with the code sent by text",
+          "platforms": ["web", "desktop", "mobile"]
+        }
+      ]
     },
     "item": {
       "id": "item",
@@ -18735,7 +19404,9 @@
         "card",
         "button",
         "skeleton",
-        "empty"
+        "empty",
+        "toggle-group",
+        "empty-state"
       ],
       "flows": [
         {
@@ -22194,7 +22865,7 @@
         },
         "jump": {
           "type": "boolean",
-          "description": "A labelled \"Go to page\" Select of every page, to go straight to one. Meant for up to a few hundred pages; past twelve it is searchable.",
+          "description": "A labelled \"Go to page\" Select of every page, to go straight to one. Past twelve pages, on the web and the desktop, it is a Combobox: the page number is typed to narrow the list.",
           "default": false
         },
         "onPageSizeChange": {
@@ -22250,7 +22921,7 @@
         "notes": [
           "The summary is announced politely when it changes, so paging says \"Showing 6–10 of 48\" without moving focus; it is plain text, not a live region.",
           "On the first page previous is disabled, on the last next is. When the button a keyboard user pressed becomes disabled, focus moves to the current page button (or, in a compact pager, to the other arrow) so they keep their place.",
-          "`pageSizes` and `jump` are labelled Selects (\"Rows per page\", \"Go to page\").",
+          "`pageSizes` and `jump` are labelled Selects (\"Rows per page\", \"Go to page\"); a jump past twelve pages is a Combobox on the web and the desktop, so a page number can be typed.",
           "The gap between page numbers is hidden from screen readers."
         ]
       },
@@ -22268,6 +22939,12 @@
           "props": { "page": 3, "pageCount": 7 }
         },
         { "name": "The last page", "props": { "page": 10, "total": 48, "pageSize": 5 } },
+        {
+          "name": "Many pages to jump to",
+          "description": "Past twelve pages the jump is searchable: a Combobox on the web and the desktop.",
+          "props": { "page": 120, "total": 2400, "pageSize": 10, "jump": true },
+          "platforms": ["web", "desktop"]
+        },
         {
           "name": "Page size and jump",
           "description": "Rows per page and a Select to go straight to a page.",
@@ -25588,7 +26265,7 @@
           "gestures": [{ "gesture": "Tap a row", "action": "Chooses it; tapping the chosen row does nothing" }]
         }
       },
-      "related": ["segmented-control", "select", "checkbox", "dropdown-menu"],
+      "related": ["toggle-group", "select", "checkbox", "dropdown-menu"],
       "flows": [
         { "id": "answer-going", "title": "Answer Going? on a meeting", "platforms": ["web", "desktop"] },
         { "id": "who-can-post", "title": "Choose who can post, then Save", "platforms": ["mobile"] }
@@ -26439,352 +27116,6 @@
           "id": "launcher-opens-palette",
           "title": "The rail's Search opens ⌘K",
           "platforms": ["web", "desktop"]
-        }
-      ]
-    },
-    "segmented-control": {
-      "id": "segmented-control",
-      "name": "Segmented control",
-      "category": "actions",
-      "level": "molecule",
-      "status": "stable",
-      "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
-      "description": "A pill track that switches the view of one pane: one raised card marks the chosen segment, and a segment may carry a count of how many are in it. Desktop slides that one card between segments; the phone fills the chosen segment in place.",
-      "files": {
-        "react": "packages/react/src/components/actions/segmented-control.tsx",
-        "reactNative": "packages/react-native/src/components/actions/segmented-control.tsx",
-        "docs": "packages/docs/src/components/actions/segmented-control.ts",
-        "recipe": "packages/core/src/recipes/actions/segmented-control.ts"
-      },
-      "exports": { "component": "SegmentedControl", "props": "SegmentedControlProps" },
-      "props": {
-        "items": {
-          "type": "array",
-          "description": "[{ key, label, count? }]. count is how many are in there, never how many need you, so it is a quiet bordered chip and never the brand colour. 0 or missing draws no chip.",
-          "sample": [
-            { "key": "all", "label": "All" },
-            { "key": "dms", "label": "DMs", "count": 2 },
-            { "key": "mentions", "label": "Mentions", "count": 3 },
-            { "key": "recordings", "label": "Recordings" }
-          ],
-          "required": true
-        },
-        "value": {
-          "type": "string",
-          "description": "The chosen item's key. A value that matches no item is allowed and draws no card — for a strip whose panel can be closed.",
-          "default": "",
-          "sample": "all"
-        },
-        "size": {
-          "type": "enum",
-          "description": "md tabs are 32px tall and sm tabs 28px; the strip adds its 4px padding and hairline edge around them (42px and 38px). The phone has one size.",
-          "default": "md",
-          "options": ["sm", "md"],
-          "platforms": ["web", "desktop"]
-        },
-        "full": {
-          "type": "boolean",
-          "description": "Stretch the track to its column. Segments share the SPARE width (flex 1 1 auto), so a long label keeps its words. Usual on phones.",
-          "default": false
-        },
-        "scrollable": {
-          "type": "boolean",
-          "description": "The track scrolls sideways instead of squeezing, for labels that cannot fit (localised copy, 130% text).",
-          "default": false
-        },
-        "label": {
-          "type": "string",
-          "description": "The strip's accessible name.",
-          "default": "",
-          "sample": "Notifications"
-        },
-        "panel": {
-          "type": "string",
-          "description": "The id of the panel the strip switches: the chosen tab points at it (aria-controls). Each tab's id is the strip's id (or a generated one) and its key, `<id>-<key>`, so the panel can name itself with aria-labelledby.",
-          "default": "",
-          "platforms": ["web", "desktop"]
-        },
-        "onValueChange": { "type": "event", "args": "key: string", "changes": "value" }
-      },
-      "parts": ["track", "card", "tab", "count"],
-      "recipe": {
-        "parts": ["track", "card", "tab", "count"],
-        "styles": {
-          "track": {
-            "base": {
-              "gap": "$space.xs",
-              "radius": "$radius.pill",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "bg": "$color.background.track"
-            }
-          },
-          "card": {
-            "on": ["web", "desktop"],
-            "base": {
-              "radius": "$radius.pill",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "bg": "$color.background.card",
-              "shadow": "$elevation.shadow.hairline"
-            }
-          },
-          "tab": {
-            "base": {
-              "gap": "$space.xs",
-              "height": "$segmentedControl.height",
-              "paddingX": "$segmentedControl.paddingX",
-              "radius": "$radius.pill",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "transparent",
-              "font": "$font.family.sans",
-              "size": "$font.size.caption",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.faint"
-            },
-            "variants": {
-              "size": { "sm": { "height": "$size.control.xs", "paddingX": "$space.smMd" }, "md": {} },
-              "full": { "true": { "paddingX": "$space.sm" }, "false": {} }
-            },
-            "states": {
-              "hover": { "fg": "$color.text.muted" },
-              "on": { "fg": "$color.text.strong" },
-              "focus": { "shadow": "$elevation.shadow.focus" }
-            },
-            "platforms": {
-              "mobile": {
-                "base": { "size": "$font.size.bodySm" },
-                "states": {
-                  "on": {
-                    "bg": "$color.background.card",
-                    "borderColor": "$color.border.subtle",
-                    "shadow": "$elevation.shadow.hairline"
-                  },
-                  "pressed": { "bg": "$color.background.hover" },
-                  "pressed+on": { "bg": "$color.background.card" },
-                  "focus": { "shadow": "$elevation.shadow.focus" }
-                }
-              }
-            }
-          },
-          "count": {
-            "base": {
-              "height": "$segmentedControl.countSize",
-              "minWidth": "$segmentedControl.countSize",
-              "paddingX": "$space.2xs",
-              "radius": "$radius.control",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "bg": "$color.background.card",
-              "size": "$font.size.caption",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.subtle"
-            },
-            "states": { "on": { "fg": "$color.text.body" } },
-            "platforms": { "mobile": { "base": { "line": "$font.size.caption" } } }
-          }
-        },
-        "reads": ["$segmentedControl.cardInset", "$size.target.min"],
-        "tokens": [
-          "border.width.hairline",
-          "color.background.card",
-          "color.background.hover",
-          "color.background.track",
-          "color.border.subtle",
-          "color.text.body",
-          "color.text.faint",
-          "color.text.muted",
-          "color.text.strong",
-          "color.text.subtle",
-          "elevation.shadow.focus",
-          "elevation.shadow.hairline",
-          "font.family.sans",
-          "font.size.bodySm",
-          "font.size.caption",
-          "font.weight.semibold",
-          "radius.control",
-          "radius.pill",
-          "segmentedControl.cardInset",
-          "segmentedControl.countSize",
-          "segmentedControl.height",
-          "segmentedControl.paddingX",
-          "size.control.xs",
-          "size.target.min",
-          "space.2xs",
-          "space.sm",
-          "space.smMd",
-          "space.xs"
-        ]
-      },
-      "a11y": {
-        "role": "tablist",
-        "label": "{label}",
-        "notes": [
-          "Each segment is role=tab with aria-selected / accessibilityState.selected. The count chip is hidden and joins the tab's name instead: \"Mentions, 3\".",
-          "The strip is one tab stop; the arrow keys move to the neighbouring segment and choose it, and Home and End go to the first and last. In a right-to-left tree ArrowRight goes to the previous segment. A key held with Alt, Cmd, Ctrl or Shift is not taken. There is no live region: the panel change is the feedback.",
-          "Web and desktop: each tab's id is the strip's id (or a generated one) and its key (`inbox-view-mentions`); given `panel`, the chosen tab points at that panel with aria-controls, and the panel names itself with aria-labelledby set to the chosen tab's id.",
-          "On the phone each segment's touch area is grown to 44pt without drawing more; the strip takes the same slop, since iOS drops a touch outside a parent before asking its children (a scrollable strip's ScrollView still clips it). VoiceOver and TalkBack never read a container's name, so each tab says the strip's label after its own, as its hint."
-        ]
-      },
-      "states": ["hover", "pressed", "focus"],
-      "examples": [
-        { "name": "Notification rail", "props": {} },
-        { "name": "Full width", "props": { "full": true }, "platforms": ["web", "desktop"] },
-        {
-          "name": "Switches a panel",
-          "description": "The chosen tab points at the panel it shows (aria-controls); the panel names itself after that tab.",
-          "props": { "panel": "notifications-panel" },
-          "platforms": ["web", "desktop"]
-        },
-        {
-          "name": "Tasks with counts",
-          "props": {
-            "full": true,
-            "label": "Action items",
-            "value": "all",
-            "items": [
-              { "key": "all", "label": "All tasks", "count": 23 },
-              { "key": "mine", "label": "Assigned to me", "count": 4 }
-            ]
-          }
-        },
-        {
-          "name": "Microphone gain",
-          "props": {
-            "full": true,
-            "label": "Microphone gain",
-            "value": "2",
-            "items": [
-              { "key": "1", "label": "Low" },
-              { "key": "2", "label": "Medium" },
-              { "key": "3", "label": "High" }
-            ]
-          },
-          "platforms": ["mobile"]
-        },
-        {
-          "name": "Small",
-          "props": {
-            "size": "sm",
-            "label": "Calendar range",
-            "value": "week",
-            "items": [
-              { "key": "day", "label": "Day" },
-              { "key": "week", "label": "Week" },
-              { "key": "month", "label": "Month" }
-            ]
-          },
-          "platforms": ["web", "desktop"]
-        }
-      ],
-      "edgeCases": [
-        {
-          "title": "Labels that do not fit",
-          "platforms": ["web", "desktop", "mobile"],
-          "handling": "A label never wraps and never truncates first: a two-line tab changes the strip's height and moves everything under it. With full, short labels lend their spare width to long ones (Recordings needed 74 of 76px at the rail's 360px minimum). If the words still do not fit, the strip becomes scrollable rather than clipping a label."
-        },
-        {
-          "title": "A huge count",
-          "platforms": ["web", "desktop", "mobile"],
-          "handling": "The chip caps at 99+ so a segment cannot outgrow its neighbours; the exact number stays in the tab's accessible name. A count from a capped read (a 100-row page) is drawn 100+ — at least this many — never as a bare 100 that reads as a fact."
-        },
-        {
-          "title": "Nothing chosen",
-          "platforms": ["web", "desktop", "mobile"],
-          "handling": "A value that matches no segment draws no card at all. Never default to the first segment: a card under Files with no Files panel open is the control telling a lie. Tab then lands on the first segment."
-        },
-        {
-          "title": "Count still loading",
-          "platforms": ["web", "desktop", "mobile"],
-          "handling": "No chip until the count is known — never 0, never a skeleton. When it arrives the segment widens and the desktop indicator re-measures in the same frame, so the card never sits short of its segment."
-        },
-        {
-          "title": "Text scaled to 130%",
-          "platforms": ["mobile"],
-          "handling": "Segments grow taller with the text (font scale capped at 1.3×). A fixed three-way strip that no longer fits at 393pt switches to scrollable instead of wrapping."
-        },
-        {
-          "title": "Reduced motion",
-          "platforms": ["web", "desktop"],
-          "handling": "The desktop card jumps to the chosen segment instead of sliding; the label inks still cross-fade, since a colour change is not motion."
-        },
-        {
-          "title": "Right-to-left languages",
-          "platforms": ["web", "desktop", "mobile"],
-          "handling": "Segments run right to left, ArrowRight moves toward the end of the reading order, and the desktop card slides leftward to the next segment."
-        },
-        {
-          "title": "Keyboard-only and screen readers",
-          "platforms": ["web", "desktop"],
-          "handling": "Only the chosen segment is tabbable; arrows move and select. The focus ring is drawn on the segment, outside the card, so it is visible whether or not the card is under it."
-        }
-      ],
-      "platforms": {
-        "web": {
-          "status": "ready",
-          "base": "role=\"tablist\" of <button role=\"tab\"> segments, inline styles over `t`; ONE card, measured after mount (and on resize), slides by transform to the chosen segment — on the server and the first paint the chosen segment draws its own card in the same place; roving tabindex with ArrowLeft / ArrowRight / Home / End (automatic activation); hover and focus from useInteraction; `value` through useControllable",
-          "import": "import { SegmentedControl } from \"@antfabric/ui-react\"",
-          "notes": [
-            "Web values are the desktop's (32px tabs inside a 42px strip). The web profile's taller controls do not apply: a tab strip is not a press target on its own row.",
-            "When the strip switches a routed view, each tab is a link (Tabs.Tab render={<Link>}) so the URL holds the choice and back/forward and a shared link land on the same tab.",
-            "Pressing a segment sets `value`, and the one card slides to it, 250ms ease-out."
-          ],
-          "keyboard": [
-            {
-              "keys": "ArrowLeft / ArrowRight",
-              "action": "Moves to and selects the previous / next segment (automatic activation); wraps at the ends. Only the plain keys: Alt / Cmd / Ctrl / Shift with an arrow are left to the browser"
-            },
-            { "keys": "Home / End", "action": "Selects the first / last segment" },
-            {
-              "keys": "Tab",
-              "action": "Leaves the strip for the panel; only the chosen segment is in the tab order"
-            }
-          ]
-        },
-        "desktop": {
-          "status": "ready",
-          "base": "The same tablist as web, at desktop density: the one card slides 250ms ease-out between segments",
-          "import": "import { SegmentedControl } from \"@antfabric/ui-react\"",
-          "notes": [
-            "The chosen card is ONE absolutely-positioned element that travels (ADR-0518); the segments paint no fill of their own.",
-            "Labels are semibold in both states so nothing changes width while the card is in flight; only the ink changes (text.strong chosen, text.faint not).",
-            "Today's desktop Tabs are plain buttons with no arrow-key handling; this spec adds the roving focus Radix Tabs gives for free.",
-            "This spec adds a label-ink hover for unchosen segments (text.muted). The desktop has none today; there is still no hover fill, because the card is the only fill in the strip.",
-            "A strip inside a segmented strip must be the underline Tabs instead — two grooves nested read as two peers.",
-            "Pressing a segment sets `value` and the single card slides to it. Until the strip has been measured (on the server, and the first paint) the chosen segment draws its own card in the same place."
-          ],
-          "keyboard": [
-            { "keys": "ArrowLeft / ArrowRight", "action": "Moves to and selects the previous / next segment" },
-            { "keys": "Home / End", "action": "Selects the first / last segment" }
-          ]
-        },
-        "mobile": {
-          "status": "ready",
-          "base": "A View (tablist) of Pressable segments, in a horizontal ScrollView when scrollable; StyleSheet over useTheme(); the chosen segment fills itself at once; on iOS 26 a PanResponder drives the selection lens (a clear GlassSurface at 1.15 scale that follows a horizontal drag and settles on the nearest segment); `value` through useControllable",
-          "import": "import { SegmentedControl } from \"@antfabric/ui-react-native\"",
-          "notes": [
-            "The fill does not travel on the phone: the chosen segment fills itself on the render after the tap, matching V2's FilterChips decision (\"No smooth motion\").",
-            "One size: 36pt tall (8 + 20 line + 8) with a 1pt edge on every segment, transparent when unchosen, so nothing moves when the choice does.",
-            "Today the phone draws a count chip even for 0; this spec hides it, as the desktop does — a chip reading 0 is a worse answer than no chip.",
-            "With scrollable, choosing a segment scrolls it fully into view.",
-            "Tapping a segment sets `value`. On the phone the card appears at once, with no transition, keeping the \"No smooth motion\" decision; only the label inks cross-fade.",
-            "iOS 26+: the selection lens, as on the tab bar — touching the control lifts the selected card into a clear-glass lens that can be dragged across the segments and settles on release, selecting that segment. iOS 18 and Android keep the plain tap."
-          ],
-          "gestures": [
-            {
-              "gesture": "Tap",
-              "action": "Chooses the segment; an unchosen segment washes surface.hover while pressed"
-            },
-            { "gesture": "Horizontal swipe", "action": "Scrolls the strip when scrollable" }
-          ]
-        }
-      },
-      "related": ["tabs", "chip", "radio-group", "button"],
-      "flows": [
-        {
-          "id": "switch-the-view",
-          "title": "Choose a segment and the list below follows",
-          "platforms": ["web", "desktop", "mobile"]
         }
       ]
     },
@@ -29403,6 +29734,158 @@
           "platforms": ["web", "desktop", "mobile"]
         }
       ]
+    },
+    "slider": {
+      "id": "slider",
+      "name": "Slider",
+      "category": "inputs",
+      "level": "atom",
+      "status": "draft",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
+      "description": "A value, or a range, picked by dragging a thumb along a track: volume, zoom, a playback position. One thumb per value, so [40] is a slider and [20, 80] a range. The track and the thumb are the switch's colours, the filled part is the brand. Radix Slider on the web; the phone draws the same parts on the vendored rn-primitives Slider with a drag of its own. New in 2.0 (MISSING_COMPONENTS: the range slider and the base of a playback scrubber).",
+      "files": {
+        "react": "packages/react/src/components/inputs/slider.tsx",
+        "reactNative": "packages/react-native/src/components/inputs/slider.tsx",
+        "docs": "packages/docs/src/components/inputs/slider.ts",
+        "recipe": null
+      },
+      "exports": { "component": "Slider", "props": "SliderProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "slider",
+          "element": "span",
+          "primitive": "radix-ui#Slider.Root",
+          "description": "The control: a track holding the filled range, and a thumb per value (each role slider). Every prop of Radix's Slider.Root passes through on the web; the phone's root is a View with the drag.",
+          "required": true,
+          "props": {
+            "value": {
+              "type": "array",
+              "description": "The thumbs' values, one thumb each: [40], or [20, 80] for a range. Pass it with onValueChange to control the slider; left out, the slider holds its own (start it with defaultValue).",
+              "sample": [40]
+            },
+            "defaultValue": { "type": "array", "description": "The starting values of a slider that holds its own." },
+            "min": { "type": "number", "description": "The least a thumb can be.", "default": 0 },
+            "max": { "type": "number", "description": "The most a thumb can be.", "default": 100 },
+            "step": {
+              "type": "number",
+              "description": "What a key or a drag moves a thumb by; a value is snapped to the nearest step.",
+              "default": 1
+            },
+            "orientation": {
+              "type": "enum",
+              "description": "horizontal runs left to right (right to left in a right-to-left tree); vertical runs bottom to top.",
+              "default": "horizontal",
+              "options": ["horizontal", "vertical"]
+            },
+            "disabled": {
+              "type": "boolean",
+              "description": "Dimmed, skipped by Tab and not draggable.",
+              "default": false
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "The thumbs' accessible name when no FieldLabel names the slider.",
+              "sample": "Volume"
+            },
+            "onValueChange": {
+              "type": "event",
+              "description": "Called with the thumbs' values as one is dragged or moved by a key.",
+              "args": "value: number[]",
+              "changes": "value"
+            },
+            "onValueCommit": {
+              "type": "event",
+              "description": "Called with the thumbs' values when the drag ends or a key lands: the moment to save, where onValueChange is for what is drawn.",
+              "args": "value: number[]"
+            },
+            "className": { "type": "string", "description": "Classes over the slider, merged over its own." }
+          }
+        }
+      },
+      "recipe": null,
+      "a11y": {
+        "role": "slider",
+        "label": "{FieldLabel || aria-label}",
+        "notes": [
+          "Each thumb is role=slider with aria-valuemin, aria-valuemax and aria-valuenow (the phone: accessibilityValue), so a range has two sliders, each announced with its value.",
+          "A thumb's name is the FieldLabel of the Field around the slider, or the aria-label. A range's two thumbs share it; say which is which in the label (\"Price, minimum\")."
+        ]
+      },
+      "states": ["hover", "focus", "disabled"],
+      "examples": [
+        { "name": "Volume", "props": {} },
+        {
+          "name": "Range",
+          "description": "Two values, two thumbs, and the span between them filled.",
+          "props": { "value": [20, 80], "aria-label": "Price range" }
+        },
+        {
+          "name": "Stepped",
+          "description": "step 10: a drag lands on 0, 10, 20 and so on.",
+          "props": { "value": [30], "step": 10, "aria-label": "Zoom" }
+        },
+        {
+          "name": "Vertical",
+          "props": { "value": [60], "orientation": "vertical", "aria-label": "Brightness" }
+        },
+        { "name": "Disabled", "props": { "value": [40], "disabled": true } }
+      ],
+      "edgeCases": [
+        {
+          "title": "A range's thumbs meet",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "Two thumbs never cross: each stops against the other, so the range is never negative and the thumb a drag started on stays the one it moves."
+        }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "Radix Slider (packages/react/src/primitives/slider.ts): a Slider.Root with a Track, a Range and a Thumb per value, Tailwind classes over the shared spec (packages/core/src/variants/inputs/slider.ts); the track and thumb read the switch's track-off, track-thumb and shadow roles, the range is the brand",
+          "import": "import { Slider } from \"@antfabric/ui-react\"",
+          "notes": [
+            "Name it with a FieldLabel in a Field (the thumb is labelled by it) or an aria-label. Show the value beside it in your own text: the slider draws none.",
+            "Save on `onValueCommit`, not on every `onValueChange`: a drag fires the second many times and the first once."
+          ],
+          "keyboard": [
+            {
+              "keys": "ArrowLeft / ArrowRight / ArrowUp / ArrowDown",
+              "action": "Moves the focused thumb by one step (right to left reverses left and right)"
+            },
+            { "keys": "PageUp / PageDown", "action": "Moves it by ten steps" },
+            { "keys": "Home / End", "action": "Moves it to min / max" }
+          ]
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same Radix Slider as web at desktop density",
+          "import": "import { Slider } from \"@antfabric/ui-react\"",
+          "keyboard": [
+            { "keys": "Arrow keys", "action": "Move the focused thumb by one step" },
+            { "keys": "Home / End", "action": "Move it to min / max" }
+          ]
+        },
+        "mobile": {
+          "status": "ready",
+          "base": "The vendored rn-primitives Slider (packages/react-native/src/primitives/slider.tsx) with a PanResponder: a touch picks the nearest thumb and moves it, snapped to `step`; Uniwind classes from the same spec; `value` through useControllable",
+          "import": "import { Slider } from \"@antfabric/ui-react-native\"",
+          "notes": [
+            "The 44pt-tall track area is the touch target. A screen reader adjusts the focused thumb by `step` with increment and decrement."
+          ],
+          "gestures": [
+            {
+              "gesture": "Touch and drag",
+              "action": "Moves the nearest thumb along the track; lifting calls onValueCommit"
+            },
+            {
+              "gesture": "Swipe up / down (screen reader)",
+              "action": "Increments or decrements the thumb by one step"
+            }
+          ]
+        }
+      },
+      "related": ["switch", "progress", "toggle"]
     },
     "spacer": {
       "id": "spacer",
@@ -33226,7 +33709,7 @@
           ]
         }
       },
-      "related": ["segmented-control", "chip", "breadcrumb", "navigation-menu"],
+      "related": ["toggle-group", "chip", "breadcrumb", "navigation-menu"],
       "flows": [
         {
           "id": "switch-the-shelf",
@@ -33573,253 +34056,91 @@
       },
       "related": ["stack", "row", "pane-header"]
     },
-    "text-area": {
-      "id": "text-area",
-      "name": "Text area",
+    "textarea": {
+      "id": "textarea",
+      "name": "Textarea",
       "category": "inputs",
       "level": "atom",
       "status": "draft",
       "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
-      "description": "Several lines of text with its label, a help line, an error and an optional character count: Input's multi-line sibling, with the same anatomy and states. Hover moves the fill, focus draws a 2px grey edge, invalid paints the edge red and wins over focus. `mono` sets the text in the monospace face for code, JSON and templates.",
+      "description": "The bare multi-line field: one textarea drawn as a box, Input's multi-line sibling with the same states. Hover moves the fill, focus draws a 2px grey edge, aria-invalid paints the edge red and wins over focus. `mono` sets the text in the monospace face for code, JSON and templates. Inside a Field it takes the field's id, description, aria-invalid and aria-required; the label, the help line, the error and the counter are the Field's parts (FieldLabel, FieldDescription, FieldError, FieldCounter).",
       "files": {
-        "react": "packages/react/src/components/inputs/text-area.tsx",
-        "reactNative": "packages/react-native/src/components/inputs/text-area.tsx",
-        "docs": "packages/docs/src/components/inputs/text-area.ts",
-        "recipe": "packages/core/src/recipes/inputs/text-area.ts"
+        "react": "packages/react/src/components/inputs/textarea.tsx",
+        "reactNative": "packages/react-native/src/components/inputs/textarea.tsx",
+        "docs": "packages/docs/src/components/inputs/textarea.ts",
+        "recipe": null
       },
-      "exports": { "component": "TextArea", "props": "TextAreaProps" },
-      "props": {
-        "label": {
-          "type": "string",
-          "description": "Visible label and the field's accessible name. Always pass one: with `hideLabel` it is still the name a screen reader says.",
-          "sample": "Channel description",
-          "required": true
-        },
-        "value": {
-          "type": "string",
-          "description": "The text. Left out, the field keeps its own text, starting from `defaultValue`, and still reports each change through onValueChange."
-        },
-        "defaultValue": {
-          "type": "string",
-          "description": "The text a field with no `value` starts with: a form that only reads the field when it is sent.",
-          "default": ""
-        },
-        "placeholder": {
-          "type": "string",
-          "description": "An example of the answer, never the instructions — placeholders vanish the moment someone types.",
-          "default": "",
-          "sample": "What this channel is for, and who should join it"
-        },
-        "rows": {
-          "type": "number",
-          "description": "How many lines tall the field is. On the web the person can drag it taller (`resize`); on the phone it is the least it is tall and it grows with the text.",
-          "default": 4
-        },
-        "mono": {
-          "type": "boolean",
-          "description": "Sets the text in the monospace face (`font.family.mono`) at the regular weight, for code, JSON and templates. Spellcheck, capitals and autocorrect are off and the text is laid out left to right.",
-          "default": false
-        },
-        "name": {
-          "type": "string",
-          "description": "The name a form posts this field under.",
-          "platforms": ["web", "desktop"]
-        },
-        "resize": {
-          "type": "enum",
-          "description": "vertical draws the browser's grip in the field's corner, so the person can drag it taller; none keeps it at `rows`. The phone's field grows with its text instead.",
-          "default": "vertical",
-          "options": ["vertical", "none"],
-          "platforms": ["web", "desktop"]
-        },
-        "helper": {
-          "type": "string",
-          "description": "One clause under the field. Replaced by the error while invalid.",
-          "default": "",
-          "sample": "Shown under the channel name in search and in the channel list."
-        },
-        "error": {
-          "type": "string",
-          "description": "What is wrong and how to fix it, shown in place of helper while invalid is true.",
-          "default": ""
-        },
-        "invalid": { "type": "boolean", "default": false },
-        "required": {
-          "type": "boolean",
-          "description": "Sets aria-required and draws a \"Required\" tag beside the label, as Input does.",
-          "default": false
-        },
-        "maxLength": {
-          "type": "number",
-          "description": "Caps typing at this many characters and shows the count. 0 is no cap and no counter.",
-          "default": 0
-        },
-        "disabled": {
-          "type": "boolean",
-          "description": "Skipped by Tab and not announced as editable. Say why in helper.",
-          "default": false
-        },
-        "readOnly": {
-          "type": "boolean",
-          "description": "The text can be read, selected and copied but not changed. Stays in the tab order — use this, not disabled, for anything someone may need to read.",
-          "default": false
-        },
-        "hideLabel": {
-          "type": "boolean",
-          "description": "Hides the label and the tag visually, for a field whose heading already says what it is. The label stays the field's accessible name.",
-          "default": false
-        },
-        "onValueChange": { "type": "event", "args": "value: string", "changes": "value" },
-        "onBlur": {
-          "type": "event",
-          "description": "Focus left the field: the moment to check the value and set invalid."
+      "exports": { "component": "Textarea", "props": "TextareaProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "textarea",
+          "element": "textarea",
+          "description": "A native <textarea>: every prop of one passes through. It replaces the box and the input of 1.2's TextArea; the label, the helper, the error and the counter moved to Field's parts.",
+          "required": true,
+          "props": {
+            "placeholder": {
+              "type": "string",
+              "description": "An example of the answer, never the instructions: placeholders vanish the moment someone types.",
+              "sample": "What this channel is for, and who should join it"
+            },
+            "defaultValue": {
+              "type": "string",
+              "description": "The starting value of an uncontrolled field. Pass value and onChange (the native ones; the phone's is onChangeText) to control it."
+            },
+            "rows": {
+              "type": "number",
+              "description": "How many lines tall the field is. On the web the person can drag it taller (`resize`); on the phone it is the least it is tall and it grows with the text.",
+              "default": 4
+            },
+            "mono": {
+              "type": "boolean",
+              "description": "Sets the text in the monospace face (font.family.mono) at the regular weight, for code, JSON and templates. Spellcheck, capitals and autocorrect are off and the text is laid out left to right.",
+              "default": false
+            },
+            "name": {
+              "type": "string",
+              "description": "The name a form posts this field under.",
+              "platforms": ["web", "desktop"]
+            },
+            "resize": {
+              "type": "enum",
+              "description": "vertical draws the browser's grip in the field's corner, so the person can drag it taller; none keeps it at `rows`. The phone's field grows with its text instead.",
+              "default": "vertical",
+              "options": ["vertical", "none"],
+              "platforms": ["web", "desktop"]
+            },
+            "maxLength": {
+              "type": "number",
+              "description": "Caps typing at this many characters. Pair it with a FieldCounter to show the count; a paste that overruns is cut at the limit."
+            },
+            "disabled": {
+              "type": "boolean",
+              "description": "Skipped by Tab and not announced as editable. Say why in a FieldDescription.",
+              "default": false
+            },
+            "readOnly": {
+              "type": "boolean",
+              "description": "The text can be read, selected and copied but not changed. Stays in the tab order: use this, not disabled, for anything someone may need to read.",
+              "default": false
+            },
+            "aria-invalid": {
+              "type": "boolean",
+              "description": "Paints the edge red, and keeps it red while focused. Inside a Field with an error it is set for you."
+            },
+            "className": { "type": "string", "description": "Classes over the field, merged over its own." }
+          }
         }
       },
-      "parts": ["root", "label", "tag", "field", "input", "error", "errorIcon", "errorText", "helper", "counter"],
-      "recipe": {
-        "parts": ["root", "label", "tag", "field", "input", "error", "errorIcon", "errorText", "helper", "counter"],
-        "styles": {
-          "root": {
-            "base": { "gap": "$space.xs", "font": "$font.family.sans" },
-            "platforms": { "mobile": { "base": { "gap": "$space.sm" } } }
-          },
-          "label": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.body"
-            },
-            "states": { "disabled": { "fg": "$color.text.faint" } },
-            "platforms": { "mobile": { "base": { "size": "$font.size.bodySm", "line": "$font.lineHeight.bodySm" } } }
-          },
-          "tag": {
-            "base": {
-              "paddingY": "$space.3xs",
-              "paddingX": "$textField.tagPaddingX",
-              "radius": "$radius.pill",
-              "bg": "$color.background.brand.soft",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.background.brand.softHover",
-              "fg": "$color.text.onBrandSoft",
-              "size": "$font.size.caption",
-              "weight": "$font.weight.semibold",
-              "tracking": "$font.letterSpacing.caps"
-            }
-          },
-          "field": {
-            "base": {
-              "radius": "$radius.input",
-              "bg": "$color.background.card",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle"
-            },
-            "states": {
-              "readOnly": { "bg": "$color.background.recessed" },
-              "disabled": { "bg": "$color.background.muted" },
-              "hover": { "bg": "$color.background.hover" },
-              "focus": { "borderColor": "$color.border.selected", "ring": "$color.border.selected" },
-              "invalid": { "borderColor": "$color.text.danger" },
-              "invalid+focus": { "borderColor": "$color.text.danger", "ring": "$color.text.danger" }
-            }
-          },
-          "input": {
-            "base": {
-              "paddingX": "$space.mdLg",
-              "paddingY": "$space.smMd",
-              "font": "$font.family.sans",
-              "size": "$font.size.body",
-              "line": "$font.lineHeight.body",
-              "weight": "$font.weight.medium",
-              "fg": "$color.text.body"
-            },
-            "variants": { "mono": { "true": { "font": "$font.family.mono", "weight": "$font.weight.regular" } } },
-            "states": { "disabled": { "fg": "$color.text.faint" } },
-            "platforms": { "mobile": { "base": { "paddingX": "$space.md", "placeholder": "$color.text.placeholder" } } }
-          },
-          "error": { "base": { "gap": "$space.2xs", "fg": "$color.text.danger" } },
-          "errorIcon": {
-            "base": { "square": "$size.icon.sm" },
-            "platforms": { "mobile": { "base": { "square": "$size.icon.md" } } }
-          },
-          "errorText": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "weight": "$font.weight.medium"
-            },
-            "platforms": {
-              "mobile": {
-                "base": { "size": "$font.size.bodySm", "line": "$font.lineHeight.bodySm", "fg": "$color.text.danger" }
-              }
-            }
-          },
-          "helper": {
-            "base": { "size": "$font.size.caption", "line": "$font.lineHeight.caption", "fg": "$color.text.faint" },
-            "platforms": {
-              "mobile": {
-                "base": {
-                  "size": "$font.size.bodySm",
-                  "line": "$font.lineHeight.bodySm",
-                  "weight": "$font.weight.normal"
-                }
-              }
-            }
-          },
-          "counter": {
-            "base": { "size": "$font.size.caption", "line": "$font.lineHeight.caption", "fg": "$color.text.faint" },
-            "platforms": { "mobile": { "base": { "weight": "$font.weight.normal" } } }
-          }
-        },
-        "tokens": [
-          "border.width.hairline",
-          "color.background.brand.soft",
-          "color.background.brand.softHover",
-          "color.background.card",
-          "color.background.hover",
-          "color.background.muted",
-          "color.background.recessed",
-          "color.border.selected",
-          "color.border.subtle",
-          "color.text.body",
-          "color.text.danger",
-          "color.text.faint",
-          "color.text.onBrandSoft",
-          "color.text.placeholder",
-          "font.family.mono",
-          "font.family.sans",
-          "font.letterSpacing.caps",
-          "font.lineHeight.body",
-          "font.lineHeight.bodySm",
-          "font.lineHeight.caption",
-          "font.size.body",
-          "font.size.bodySm",
-          "font.size.caption",
-          "font.weight.medium",
-          "font.weight.normal",
-          "font.weight.regular",
-          "font.weight.semibold",
-          "radius.input",
-          "radius.pill",
-          "size.icon.md",
-          "size.icon.sm",
-          "space.2xs",
-          "space.3xs",
-          "space.md",
-          "space.mdLg",
-          "space.sm",
-          "space.smMd",
-          "space.xs",
-          "textField.tagPaddingX"
-        ]
-      },
+      "recipe": null,
       "a11y": {
         "role": "textbox (multi-line)",
-        "label": "{label}",
+        "label": "{aria-label}",
         "notes": [
-          "The label is a real <label for> (the phone: the accessibility label); with `hideLabel` it is hidden visually and still the name.",
-          "The helper or the error and the counter are the textarea's aria-describedby (the phone: its accessibility hint) and the field sets aria-invalid; an error that appears is announced once, politely. Required is aria-required (the phone: said after the name).",
-          "The counter is not a live region. When typing pauses within the last 10% of the limit (at least 5 characters) the characters left are announced, and reaching the limit is announced once."
+          "A field needs a name: put it in a Field with a FieldLabel, or pass aria-label. The placeholder is never the name unless there is nothing else.",
+          "aria-invalid is the invalid state: it paints the edge and tells a screen reader. Required is aria-required (the field sets it).",
+          "The FieldDescription or the FieldError and the FieldCounter are the textarea's aria-describedby (the phone: its accessibility hint). The counter is not a live region: when typing pauses within the last 10% of the limit (at least 5 characters) the characters left are announced, and reaching the limit is announced once."
         ]
       },
       "examples": [
@@ -33828,9 +34149,7 @@
           "name": "Monospace template",
           "description": "`mono` for JSON and templates: the monospace face, no spellcheck, laid out left to right.",
           "props": {
-            "label": "Webhook body",
             "placeholder": "",
-            "helper": "Placeholders in double braces are filled in when the webhook fires.",
             "mono": true,
             "rows": 6,
             "defaultValue": "{\n  \"channel\": \"#platform-eng\",\n  \"text\": \"{{author}} opened {{title}}\",\n  \"notify\": true\n}"
@@ -33838,61 +34157,34 @@
         },
         {
           "name": "With counter",
+          "description": "maxLength caps the typing; a FieldCounter in a Field shows how many characters are left.",
           "props": {
-            "label": "Status message",
             "placeholder": "",
-            "helper": "",
-            "value": "Heads-down on the Q4 release train until Thursday. Ping #platform-eng for anything urgent.",
+            "defaultValue": "Heads-down on the Q4 release train until Thursday. Ping #platform-eng for anything urgent.",
             "maxLength": 140,
             "rows": 3
           }
         },
         {
           "name": "Invalid",
-          "props": {
-            "label": "Reason for the change",
-            "placeholder": "",
-            "helper": "",
-            "value": "fix",
-            "invalid": true,
-            "error": "Say what changed and why, in a sentence or two.",
-            "required": true,
-            "rows": 3
-          }
+          "props": { "placeholder": "", "defaultValue": "fix", "aria-invalid": true, "rows": 3 }
         },
         {
           "name": "Read-only",
           "props": {
-            "label": "Audit note",
             "placeholder": "",
-            "value": "Ananya Rao removed Rohan Mehta from #design-crit on 12 Nov at 14:05.",
+            "defaultValue": "Ananya Rao removed Rohan Mehta from #design-crit on 12 Nov at 14:05.",
             "readOnly": true,
-            "helper": "Audit notes cannot be edited.",
             "rows": 2
           }
         },
         {
           "name": "Disabled",
-          "props": {
-            "value": "The platform team's channel for on-call hand-offs.",
-            "disabled": true,
-            "helper": "Only a channel owner or admin can change this."
-          }
+          "props": { "defaultValue": "The platform team's channel for on-call hand-offs.", "disabled": true }
         },
         {
           "name": "Two rows, no resize",
-          "props": {
-            "label": "Short note",
-            "placeholder": "Add a note for the reviewer",
-            "helper": "",
-            "rows": 2,
-            "resize": "none"
-          }
-        },
-        {
-          "name": "Label hidden",
-          "description": "The label is the accessible name only: the heading above the field already says what it is.",
-          "props": { "label": "Reply", "placeholder": "Write a reply", "helper": "", "hideLabel": true, "rows": 3 }
+          "props": { "placeholder": "Add a note for the reviewer", "rows": 2, "resize": "none" }
         }
       ],
       "edgeCases": [
@@ -33904,22 +34196,22 @@
         {
           "title": "At the character limit",
           "platforms": ["web", "desktop", "mobile"],
-          "handling": "maxLength stops the keystroke rather than explaining a truncation afterwards; a paste that overruns is cut at the limit and the field announces \"Character limit reached\" once."
+          "handling": "maxLength stops the keystroke rather than explaining a truncation afterwards; a paste that overruns is cut at the limit and the FieldCounter announces \"Character limit reached\" once."
         },
         {
           "title": "Required and invalid",
           "platforms": ["web", "desktop", "mobile"],
-          "handling": "The \"Required\" tag sits beside the label; an error replaces the helper and is announced once. Format errors appear on blur, never on the first keystroke."
+          "handling": "The \"Required\" tag sits beside the FieldLabel (a FieldTag); a FieldError replaces the description and is announced once. Format errors appear on blur, never on the first keystroke."
         }
       ],
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "<label for> + <textarea data-af-input rows> in a drawn box, inline styles over `t`; hover and focus from useInteraction on the box (the 2px edge is a 1px border plus a 1px inset ring, so nothing shifts); the error, the helper and the counter are tied to the textarea by aria-describedby; `value` through useControllable",
-          "import": "import { TextArea } from \"@antfabric/ui-react\"",
+          "base": "A native <textarea data-af-input rows> drawn with Tailwind classes from the shared spec (packages/core/src/variants/inputs/textarea.ts); hover, focus and invalid are CSS states, and the 2px edge is a 1px border plus a 1px inset ring so nothing shifts",
+          "import": "import { Textarea } from \"@antfabric/ui-react\"",
           "notes": [
-            "The textarea fills its box and carries the inset, so the resize grip sits in the box's corner. `resize=\"none\"` removes the grip.",
-            "Inside a Field the field supplies the id, aria-describedby, aria-invalid and aria-required, as it does for Input.",
+            "The textarea is the box and carries the inset, so the resize grip sits in its corner. `resize=\"none\"` removes the grip.",
+            "Inside a Field the field supplies the id, aria-describedby, aria-invalid and aria-required, as it does for Input. The counter is a FieldCounter beside the description; cap the typing with `maxLength`.",
             "Enter types a new line: a text area never submits its form on Enter."
           ],
           "keyboard": [
@@ -33932,8 +34224,8 @@
         },
         "desktop": {
           "status": "ready",
-          "base": "The same <label> + <textarea> as web, at desktop density",
-          "import": "import { TextArea } from \"@antfabric/ui-react\"",
+          "base": "The same <textarea> as web, at desktop density",
+          "import": "import { Textarea } from \"@antfabric/ui-react\"",
           "keyboard": [
             { "keys": "Tab", "action": "Moves into the field" },
             { "keys": "Enter", "action": "Starts a new line" }
@@ -33941,11 +34233,12 @@
         },
         "mobile": {
           "status": "ready",
-          "base": "A multiline TextInput (textAlignVertical top, font from the recipe, placeholderTextColor, maxFontSizeMultiplier fontScale.content) in a View box from the recipe; its least height is `rows` lines of the input's line height plus its inset; an error and the characters left are announced with announceForAccessibility; `value` through useControllable",
-          "import": "import { TextArea } from \"@antfabric/ui-react-native\"",
+          "base": "A multiline TextInput (textAlignVertical top, placeholderTextColor, maxFontSizeMultiplier fontScale.content) drawn with the same spec through Uniwind; its least height is `rows` lines of the body's line height plus its inset; focus is the input's, the invalid edge is `aria-invalid` set as `data-invalid`",
+          "import": "import { Textarea } from \"@antfabric/ui-react-native\"",
           "notes": [
             "The field grows with its text from `rows` lines; there is no resize grip on a phone, so `resize` and `name` are web props.",
-            "`mono` uses the system's monospace face (Menlo on iOS, monospace on Android) and turns off capitals and autocorrect."
+            "`mono` uses the monospace face and turns off capitals and autocorrect. The events are React Native's: `onChangeText`, `onFocus`, `onBlur`.",
+            "A field needs a name: put it in a Field with a FieldLabel (the field gives its input the label's words as its accessibility label), or pass `accessibilityLabel`."
           ],
           "gestures": [
             { "gesture": "Tap", "action": "Focuses and raises the keyboard" },
@@ -35311,6 +35604,420 @@
         }
       },
       "related": ["toast", "alert"]
+    },
+    "toggle": {
+      "id": "toggle",
+      "name": "Toggle",
+      "category": "inputs",
+      "level": "atom",
+      "status": "draft",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
+      "description": "A button that is on or off: bold in an editor, mute on a call, a filter. Off it is quiet; on it is washed and inked. It is the control a ToggleGroup's segments are, alone. Radix Toggle on the web, the vendored rn-primitives Toggle on the phone. New in 2.0 (MISSING_COMPONENTS).",
+      "files": {
+        "react": "packages/react/src/components/inputs/toggle.tsx",
+        "reactNative": "packages/react-native/src/components/inputs/toggle.tsx",
+        "docs": "packages/docs/src/components/inputs/toggle.ts",
+        "recipe": null
+      },
+      "exports": { "component": "Toggle", "props": "ToggleProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "toggle",
+          "element": "button",
+          "primitive": "radix-ui#Toggle.Root",
+          "description": "The button (aria-pressed): every prop of Radix's Toggle.Root passes through on the web, a Pressable on the phone (rn-primitives#toggle.Root). Name it with its words, or an aria-label when it is an icon alone.",
+          "required": true,
+          "props": {
+            "children": {
+              "type": "node",
+              "description": "Its words, with an Icon before them or alone (then name it with an aria-label).",
+              "sample": "Bold"
+            },
+            "pressed": {
+              "type": "boolean",
+              "description": "On or off. Pass it with onPressedChange to control the toggle; left out, the toggle holds its own (start it with defaultPressed)."
+            },
+            "defaultPressed": { "type": "boolean", "description": "The starting state of a toggle that holds its own." },
+            "variant": {
+              "type": "enum",
+              "description": "default is quiet until it is on. outline draws its edge at rest, for a toggle among bordered controls.",
+              "default": "default",
+              "options": ["default", "outline"]
+            },
+            "size": {
+              "type": "enum",
+              "description": "sm is the 28px toolbar toggle, md the 32px one (a ToggleGroup segment's height) and lg the 36px one. The phone's touch area grows to 44pt in each.",
+              "default": "md",
+              "options": ["sm", "md", "lg"]
+            },
+            "disabled": {
+              "type": "boolean",
+              "description": "Dimmed, skipped by Tab and not pressable.",
+              "default": false
+            },
+            "aria-label": { "type": "string", "description": "The name of an icon-only toggle." },
+            "onPressedChange": {
+              "type": "event",
+              "description": "Called with the value the press moves the toggle to.",
+              "args": "pressed: boolean",
+              "changes": "pressed"
+            },
+            "className": { "type": "string", "description": "Classes over the toggle, merged over its own." }
+          }
+        }
+      },
+      "recipe": null,
+      "a11y": {
+        "role": "button (aria-pressed)",
+        "label": "{children || aria-label}",
+        "notes": [
+          "A toggle is a button with aria-pressed (the phone: role switch with checked). Its name is its words or its aria-label; \"Bold, toggle button, pressed\".",
+          "The on state is a wash and a stronger ink, not a colour alone; keyboard focus draws a ring."
+        ]
+      },
+      "states": ["hover", "pressed", "focus", "disabled"],
+      "examples": [
+        { "name": "Off", "props": { "defaultPressed": false } },
+        { "name": "On", "props": { "defaultPressed": true } },
+        {
+          "name": "Icon only",
+          "description": "An Icon alone, named by the aria-label.",
+          "props": { "aria-label": "Mute", "defaultPressed": true },
+          "slots": ["children"]
+        },
+        { "name": "With an icon", "props": { "defaultPressed": false }, "slots": ["children"] },
+        { "name": "Outline", "props": { "variant": "outline", "defaultPressed": false } },
+        { "name": "Disabled", "props": { "disabled": true, "defaultPressed": true } }
+      ],
+      "edgeCases": [
+        {
+          "title": "A toggle with only an icon",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "Without words the toggle has no name: pass an aria-label (the phone: accessibilityLabel), and say what it does, not how it looks (\"Mute\", never \"Microphone\")."
+        }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "Radix Toggle: a <button aria-pressed> with data-state on and off, Tailwind classes over the shared spec (packages/core/src/variants/inputs/toggle.ts); hover and focus are CSS states, and the on wash and ink fade over the base duration",
+          "import": "import { Toggle } from \"@antfabric/ui-react\"",
+          "notes": [
+            "Use a toggle for a setting that applies at once and has a verb for a name (Bold, Mute). A setting that reads as a sentence is a Switch in a Field.",
+            "An icon-only toggle needs an aria-label: `<Toggle aria-label=\"Mute\"><Icon name=\"mic-off\" /></Toggle>`.",
+            "A row of related toggles is a ToggleGroup (type multiple), which draws them on one track."
+          ],
+          "keyboard": [
+            { "keys": "Space", "action": "Toggles" },
+            { "keys": "Enter", "action": "Toggles (it is a button)" }
+          ]
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same <button aria-pressed> as web, at desktop density",
+          "import": "import { Toggle } from \"@antfabric/ui-react\"",
+          "keyboard": [{ "keys": "Space / Enter", "action": "Toggles" }]
+        },
+        "mobile": {
+          "status": "ready",
+          "base": "The vendored rn-primitives Toggle (packages/react-native/src/primitives/toggle.tsx): a Pressable (role switch, aria-checked) drawn with Uniwind from the same spec; `pressed` is the toggle's own state unless the app passes it",
+          "import": "import { Toggle } from \"@antfabric/ui-react-native\"",
+          "notes": [
+            "Each toggle's touch area grows to 44pt without drawing more. The on wash is the selected wash; an off toggle washes surface.hover while pressed."
+          ],
+          "gestures": [{ "gesture": "Tap", "action": "Toggles" }]
+        }
+      },
+      "related": ["toggle-group", "switch", "button", "chip"]
+    },
+    "toggle-group": {
+      "id": "toggle-group",
+      "name": "Toggle group",
+      "category": "inputs",
+      "level": "molecule",
+      "status": "beta",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
+      "description": "A pill track that switches the view of one pane: the chosen segment is raised as a card, and a segment may carry an icon and a count of how many are in it. One segment is chosen (a segmented control) or several (a row of filters). It replaces 1.2's Segmented control: its `items` are ToggleGroupItems now, built on Radix ToggleGroup on the web and the vendored rn-primitives on the phone.",
+      "files": {
+        "react": "packages/react/src/components/inputs/toggle-group.tsx",
+        "reactNative": "packages/react-native/src/components/inputs/toggle-group.tsx",
+        "docs": "packages/docs/src/components/inputs/toggle-group.ts",
+        "recipe": null
+      },
+      "exports": { "component": "ToggleGroup", "props": "ToggleGroupProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "toggle-group",
+          "element": "div",
+          "primitive": "radix-ui#ToggleGroup.Root",
+          "description": "The track (role radiogroup for one chosen, group for several): a hairline pill on the track fill with the segments inside. It holds what is chosen. On the phone it is the vendored rn-primitives ToggleGroup.Root over a View.",
+          "required": true,
+          "props": {
+            "children": { "type": "node", "description": "The ToggleGroupItems." },
+            "type": {
+              "type": "enum",
+              "description": "single keeps one chosen: pressing the chosen segment changes nothing. multiple lets each segment be on or off, a row of filters, and `value` is the list of the ones that are on.",
+              "default": "single",
+              "options": ["single", "multiple"]
+            },
+            "value": {
+              "type": "string",
+              "description": "What is chosen: the segment's value for single (a string), the list of values for multiple. `\"\"`, or a value no segment has, chooses none: no card, for a strip whose panel can be closed. Left out, the group holds its own (start it with defaultValue).",
+              "sample": "all"
+            },
+            "defaultValue": {
+              "type": "string",
+              "description": "What a group that holds its own starts with: a value for single, a list for multiple."
+            },
+            "size": {
+              "type": "enum",
+              "description": "md segments are 32px tall and sm segments 28px; the track adds its 4px padding and hairline edge around them (42px and 38px). The phone has one size.",
+              "default": "md",
+              "options": ["sm", "md"],
+              "platforms": ["web", "desktop"]
+            },
+            "full": {
+              "type": "boolean",
+              "description": "Stretch the track to its column. Segments share the SPARE width (flex 1 1 auto), so a long label keeps its words. Usual on phones.",
+              "default": false
+            },
+            "scrollable": {
+              "type": "boolean",
+              "description": "The track scrolls sideways instead of squeezing, for labels that cannot fit (localised copy, 130% text).",
+              "default": false
+            },
+            "disabled": {
+              "type": "boolean",
+              "description": "The whole group, for a write in flight or a person who may read but not change it. A segment can also be disabled alone.",
+              "default": false
+            },
+            "aria-label": { "type": "string", "description": "The group's accessible name.", "sample": "Notifications" },
+            "aria-controls": {
+              "type": "string",
+              "description": "The id of the panel the group switches (aria-controls on the group), so a screen reader can jump to it.",
+              "platforms": ["web", "desktop"]
+            },
+            "onValueChange": {
+              "type": "event",
+              "description": "Called with what the press, or the key, chose: the segment's value (single) or the list of values (multiple).",
+              "args": "value: string | string[]",
+              "changes": "value"
+            },
+            "className": { "type": "string", "description": "Classes over the track, merged over its own." }
+          }
+        },
+        "item": {
+          "slot": "toggle-group-item",
+          "element": "button",
+          "primitive": "radix-ui#ToggleGroup.Item",
+          "description": "One segment (role radio for single, a pressed button for multiple): its words, an Icon before them and a ToggleGroupCount after. Its name joins the count to the words (\"Mentions, 3\"). Chosen, it is the raised card itself: the card fill, the hairline edge and shadow. Focus draws its ring.",
+          "required": true,
+          "props": {
+            "value": {
+              "type": "string",
+              "description": "The segment's key: what the group's value holds and onValueChange reports.",
+              "sample": "dms",
+              "required": true
+            },
+            "children": {
+              "type": "node",
+              "description": "Its words, an Icon before them (or alone, with an aria-label) and a ToggleGroupCount after.",
+              "sample": "DMs"
+            },
+            "disabled": {
+              "type": "boolean",
+              "description": "Drawn dimmed, skipped by the arrow keys and by a press; it stays in the group so its place is seen.",
+              "default": false
+            },
+            "className": { "type": "string", "description": "Classes over the segment, merged over its own." }
+          }
+        },
+        "card": {
+          "slot": "toggle-group-card",
+          "element": "span",
+          "description": "The raised card under the chosen segment when one is chosen: the card fill, the hairline edge and shadow. One card travels between segments by transform and width over the slow duration, placed from the chosen segment's measured box; before the strip is measured the chosen segment draws its own. It draws nothing when no segment is chosen or several are.",
+          "platforms": ["web", "desktop"],
+          "props": {}
+        },
+        "lens": {
+          "slot": "toggle-group-lens",
+          "element": "View",
+          "description": "iOS 26's selection lens: a clear-glass surface the size of the chosen segment, scaled 1.15, that follows a drag across the strip and settles on the segment under the finger. It exists only while a finger is on the strip, so no still render draws it, and only where glass is on.",
+          "platforms": ["mobile"],
+          "props": {}
+        },
+        "count": {
+          "slot": "toggle-group-count",
+          "element": "span",
+          "description": "The chip of how many are in the segment, never how many need you: a quiet bordered chip and never the brand colour. 0 draws none; over 99 reads 99+. It is hidden from assistive technology and joins the segment's name.",
+          "props": {
+            "count": { "type": "number", "description": "How many are in the segment.", "sample": 3, "required": true },
+            "more": {
+              "type": "boolean",
+              "description": "The count is a floor, from a capped read: drawn 100+ and said \"more than 100\".",
+              "default": false
+            },
+            "className": { "type": "string", "description": "Classes over the chip, merged over its own." }
+          }
+        }
+      },
+      "recipe": null,
+      "a11y": {
+        "role": "radiogroup",
+        "label": "{aria-label}",
+        "notes": [
+          "A group that keeps one chosen is role=radiogroup of role=radio segments with aria-checked; several chosen is role=group of buttons with aria-pressed. The count chip is hidden and joins the segment's name instead: \"Mentions, 3\".",
+          "The group is one tab stop; the arrow keys move focus to the neighbouring segment, Home and End to the first and last. In a right-to-left tree ArrowRight goes to the previous segment. There is no live region: the panel change is the feedback.",
+          "On the phone each segment's touch area is grown to 44pt without drawing more. VoiceOver and TalkBack never read a container's name, so each segment says the group's label after its own, as its hint."
+        ]
+      },
+      "states": ["hover", "pressed", "focus"],
+      "examples": [
+        { "name": "Notification rail", "props": {} },
+        { "name": "Full width", "props": { "full": true }, "platforms": ["web", "desktop"] },
+        {
+          "name": "Switches a panel",
+          "description": "The group names the panel it switches (aria-controls).",
+          "props": { "aria-controls": "notifications-panel" },
+          "platforms": ["web", "desktop"]
+        },
+        {
+          "name": "Tasks with counts",
+          "props": { "full": true, "aria-label": "Action items", "value": "all" },
+          "slots": ["children"]
+        },
+        {
+          "name": "Microphone gain",
+          "props": { "full": true, "aria-label": "Microphone gain", "value": "2" },
+          "slots": ["children"],
+          "platforms": ["mobile"]
+        },
+        {
+          "name": "Small",
+          "props": { "size": "sm", "aria-label": "Calendar range", "value": "week" },
+          "slots": ["children"],
+          "platforms": ["web", "desktop"]
+        },
+        {
+          "name": "An icon per segment",
+          "description": "Each segment's Icon before its words, the view's name in the group's label: a layout switch.",
+          "props": { "aria-label": "Project view", "value": "board" },
+          "slots": ["children"]
+        },
+        {
+          "name": "Several chosen",
+          "description": "type multiple: each segment is on or off, and value is the list of the ones that are on.",
+          "props": { "type": "multiple", "aria-label": "Show in the rail", "value": ["mentions", "files"] },
+          "slots": ["children"]
+        }
+      ],
+      "edgeCases": [
+        {
+          "title": "Labels that do not fit",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "A label never wraps and never truncates first: a two-line segment changes the strip's height and moves everything under it. With full, short labels lend their spare width to long ones (Recordings needed 74 of 76px at the rail's 360px minimum). If the words still do not fit, the strip becomes scrollable rather than clipping a label."
+        },
+        {
+          "title": "A huge count",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "The chip caps at 99+ so a segment cannot outgrow its neighbours; the exact number stays in the segment's accessible name. A count from a capped read (a 100-row page) is drawn 100+ (`more`) — at least this many — never as a bare 100 that reads as a fact."
+        },
+        {
+          "title": "Nothing chosen",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "A value that matches no segment draws no card at all. Never default to the first segment: a card under Files with no Files panel open is the control telling a lie. Tab then lands on the first segment."
+        },
+        {
+          "title": "Count still loading",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "No chip until the count is known — never 0, never a skeleton. When it arrives the segment widens by the chip."
+        },
+        {
+          "title": "Text scaled to 130%",
+          "platforms": ["mobile"],
+          "handling": "Segments grow taller with the text (font scale capped at 1.3×). A fixed three-way strip that no longer fits at 393pt switches to scrollable instead of wrapping."
+        },
+        {
+          "title": "Right-to-left languages",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "Segments run right to left, and ArrowRight moves toward the end of the reading order."
+        },
+        {
+          "title": "Keyboard-only and screen readers",
+          "platforms": ["web", "desktop"],
+          "handling": "Only the chosen segment is tabbable; the arrows move focus and Space or Enter chooses. The focus ring is drawn on the segment, so it is visible whether or not the card is under it."
+        }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "Radix ToggleGroup: a <div role=\"radiogroup\"> of <button role=\"radio\"> segments (several chosen: a group of pressed buttons) with a roving tabindex, Tailwind classes over the shared spec (packages/core/src/variants/inputs/toggle-group.ts); one chosen: the card is its own part, positioned from the chosen segment and sliding by transform over the slow duration, as 1.2's did (several chosen: each is the card, drawn from Radix's data-state)",
+          "import": "import { ToggleGroup, ToggleGroupItem, ToggleGroupCount } from \"@antfabric/ui-react\"",
+          "notes": [
+            "Web values are the desktop's (32px segments inside a 42px track). The web profile's taller controls do not apply: a strip is not a press target on its own row.",
+            "When the group switches a routed view, pass the router's value to `value` and its setter to `onValueChange`, so the URL holds the choice and back/forward and a shared link land on the same segment.",
+            "Pressing a segment sets `value`, and the one card slides under it by transform; under reduced motion it jumps there (the arrow keys also move focus without choosing, as Radix's radio groups do). Before the strip is measured (the server, the first paint) the chosen segment draws its own card in the same place.",
+            "An icon is an Icon child before the words (MISSING_COMPONENTS, section 6); an icon-only segment takes an aria-label."
+          ],
+          "keyboard": [
+            {
+              "keys": "ArrowLeft / ArrowRight",
+              "action": "Moves focus to the previous / next segment, wrapping at the ends (in right-to-left, the other way round); Space or Enter chooses it"
+            },
+            { "keys": "Home / End", "action": "Moves focus to the first / last segment" },
+            {
+              "keys": "Tab",
+              "action": "Leaves the group; only the chosen segment (or the first, with none chosen) is in the tab order"
+            }
+          ]
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same Radix ToggleGroup as web, at desktop density: 32px segments in a 42px track",
+          "import": "import { ToggleGroup, ToggleGroupItem, ToggleGroupCount } from \"@antfabric/ui-react\"",
+          "notes": [
+            "Labels are semibold in both states so nothing changes width when the choice moves; only the ink and the card change (text.strong chosen, text.faint not).",
+            "Unchosen segments get a label-ink hover (text.muted); there is still no hover fill, because the card is the only fill in the strip.",
+            "A strip inside a segmented strip must be the underline Tabs instead: two grooves nested read as two peers."
+          ],
+          "keyboard": [
+            { "keys": "ArrowLeft / ArrowRight", "action": "Moves focus to the previous / next segment" },
+            { "keys": "Home / End", "action": "Moves focus to the first / last segment" }
+          ]
+        },
+        "mobile": {
+          "status": "ready",
+          "base": "The vendored rn-primitives ToggleGroup: a View (radiogroup) of Pressable segments (accessibilityState.checked), in a horizontal ScrollView when scrollable; Uniwind classes from the same spec, the chosen segment fills itself at once; `value` through useControllable",
+          "import": "import { ToggleGroup, ToggleGroupItem, ToggleGroupCount } from \"@antfabric/ui-react-native\"",
+          "notes": [
+            "The fill does not travel on the phone: the chosen segment fills itself on the render after the tap, matching V2's FilterChips decision (\"No smooth motion\").",
+            "One size: 36pt tall (8 + 20 line + 8) with a 1pt edge on every segment, transparent when unchosen, so nothing moves when the choice does; each segment's touch area grows to 44pt without drawing more.",
+            "A count chip is hidden when it is 0, as on the desktop: a chip reading 0 is a worse answer than no chip.",
+            "On iOS 26, dragging across a strip that keeps one chosen and does not scroll lifts the chosen segment into a clear-glass lens that follows the finger and settles on the segment under it (1.2's selection lens, a GlassSurface scaled 1.15); a tap chooses the segment on every OS."
+          ],
+          "gestures": [
+            {
+              "gesture": "Tap",
+              "action": "Chooses the segment; an unchosen segment washes surface.hover while pressed"
+            },
+            {
+              "gesture": "Horizontal swipe",
+              "action": "Scrolls the strip when scrollable; on iOS 26, on a strip that does not scroll, drags the glass lens and chooses the segment it lands on"
+            }
+          ]
+        }
+      },
+      "related": ["tabs", "toggle", "chip", "radio-group", "button"],
+      "flows": [
+        {
+          "id": "switch-the-view",
+          "title": "Choose a segment and the list below follows",
+          "platforms": ["web", "desktop", "mobile"]
+        }
+      ]
     },
     "tooltip": {
       "id": "tooltip",

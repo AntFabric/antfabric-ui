@@ -108,6 +108,8 @@ Button recipe override named beside it, and is `proposal` in `tokens.map.json`.
 | 2.0 name | Utility | 1.2 token | antfabric | neutral | Replaces |
 |---|---|---|---|---|---|
 | `--radius-action` | `rounded-action` | `radius.action` | `radius.pill` (999px) | 6 (`radius.control`) | `button.root.base.radius`; also serves segmented, nav-rail pill, retry, resume |
+| `--radius-segment` | `rounded-segment` | `radius.segment` | `radius.pill` (999px) | 4 (`radius.tag`'s) | the segmented-control recipe override for `tab` and `card` radius (ToggleGroup items, and Toggle) |
+| `--segment` | `h-segment` | `segmentedControl.height` | 32 web and desktop, 36 phone | 26 web, 24 desktop, 34 phone | the segmented strip's tab height (ToggleGroup items and a medium Toggle) |
 | `--font-weight-action` | `font-action` | `font.weight.action` | `font.weight.semibold` | 500 | `button.root.base.weight` |
 | `--action-sm` / `-md` / `-lg` | `h-action-sm` … | `size.control.actionSm/Md/Lg` | `size.control.xs` / `md` / `xl` | `size.control.sm` / `md` / `input` (per profile) | `button.root.variants.size` heights ("one height per size name") |
 | `--opacity-hint` | `opacity-hint` | `opacity.hint` | `opacity.secondary` (0.7) | 1 | `button.shortcut.base.opacity: none` (X-06) |

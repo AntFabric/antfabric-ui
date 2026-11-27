@@ -212,6 +212,8 @@ export const semantic = {
     "action-sm": "size.control.actionSm",
     "action-md": "size.control.actionMd",
     "action-lg": "size.control.actionLg",
+    // A segment of a toggle group (1.2's segmented control tab), and a medium toggle: 32 on web and desktop, 36 on the phone in AntFabric's look; neutral's are 26, 24 and 34
+    segment: "segmentedControl.height",
     // A field's small furniture: the side padding of its tag, and the pull-outs that let a prefix and a trailing control sit on the field's inner edge
     "field-tag": "textField.tagPaddingX",
     "field-prefix": "textField.prefixOffsetX",
@@ -321,6 +323,8 @@ export const semantic = {
     circle: "radius.circle",
     // An action's corners, which the themes set apart (a pill in AntFabric's look, radius-control in neutral)
     action: "radius.action",
+    // A segment of a toggle group, and a toggle: the corner nested inside the track's action corner (a pill in AntFabric's look, 4 in neutral)
+    segment: "radius.segment",
     // A checkbox's corner, which the phone sets one point larger
     checkbox: "checkbox.radius",
   },

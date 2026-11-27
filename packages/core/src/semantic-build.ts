@@ -68,6 +68,12 @@ export const MOTION_UTILITIES = {
   // A surface's fill and ink over `duration-fast`, as 1.2's Card wrote it inline: an interactive card fills on hover and nothing else moves.
   // A menu row's wash over `duration-fast` on the browser's default curve, as 1.2's Menu wrote it inline (background and nothing else moves).
   "transition-wash": "transition: background var(--duration-fast)",
+  // A toggle group's card travelling to the chosen segment, as 1.2 wrote it inline (transform and width over `duration-slow` on the out curve), and the
+  // transform that places it from its measured box (`--card-x`, `--card-y`: the segment's offset in the track).
+  // A toggle group segment's ink and fill over `duration-base` on the standard curve, as 1.2 wrote it inline.
+  "transition-segment": "transition: color var(--duration-base) var(--ease-standard), background var(--duration-base) var(--ease-standard)",
+  "transition-slide": "transition: transform var(--duration-slow) var(--ease-out), width var(--duration-slow) var(--ease-out)",
+  "translate-card": "transform: translate(var(--card-x), var(--card-y))",
   "transition-surface": "transition: background-color var(--duration-fast), color var(--duration-fast)",
   // What 1.2 drew inline for a choice: a radio's ring edge (1.5, between hairline and thick), a checkbox's fill and edge fading with a press scale, a
   // switch thumb sliding, and the radio cards' columns (as many of at least 55 steps of the scale, 220, as fit; one when the group is narrower).

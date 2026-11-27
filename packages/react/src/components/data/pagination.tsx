@@ -8,6 +8,7 @@ import { rootProps, setRef, type RootProps } from "../../lib/root-props";
 import { box, css, row, text } from "../../lib/style";
 import { Button } from "../actions/button";
 import { IconButton } from "../actions/icon-button";
+import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList, ComboboxTrigger, ComboboxValue } from "../inputs/combobox";
 import { Label } from "../inputs/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../inputs/select";
 
@@ -22,7 +23,7 @@ export interface PaginationProps extends RootProps<HTMLElement> {
   pageSize?: number;
   /** The choices of rows a page ([10, 25, 100]): a labelled Select beside the summary. Left out, the page size is not the reader's to change. */
   pageSizes?: number[];
-  /** A Select of every page, to go straight to one. Meant for up to a few hundred pages; a longer list is searchable. */
+  /** A Select of every page, to go straight to one; past twelve pages it is a Combobox, so a page number can be typed. */
   jump?: boolean;
   /** Previous, next and the summary alone: no page buttons. For a narrow place, and the phone's table. */
   compact?: boolean;
@@ -39,6 +40,35 @@ export interface PaginationProps extends RootProps<HTMLElement> {
 
 /** The layout no token decides; the type and the gaps are the recipe's. */
 const list: CSSProperties = { ...row, listStyle: "none", margin: 0, padding: 0 };
+
+/** Past this many pages the page to go to is searched, not scrolled: a Combobox in place of the Select. */
+const SEARCHABLE_PAGES = 12;
+
+/** The page to go to, as a labelled small Combobox: type a page number to narrow the list, the label above, the trigger as wide as its value. */
+function PageJump({ label, value, values, onValueChange }: { label: string; value: string; values: string[]; onValueChange: (value: string) => void }): ReactNode {
+  const id = useId();
+  return (
+    <div style={css(box, { gap: t.space.xs })}>
+      <Label htmlFor={id}>{label}</Label>
+      <Combobox value={value} onValueChange={onValueChange}>
+        <ComboboxTrigger id={id} size="sm">
+          <ComboboxValue>{value}</ComboboxValue>
+        </ComboboxTrigger>
+        <ComboboxContent label={label}>
+          <ComboboxInput placeholder={label} />
+          <ComboboxList>
+            <ComboboxEmpty />
+            {values.map((v) => (
+              <ComboboxItem key={v} value={v}>
+                {v}
+              </ComboboxItem>
+            ))}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    </div>
+  );
+}
 
 /** A labelled small Select of numbers (the page size, the page to go to): the label above, the trigger as wide as its value. */
 function NumberSelect({ label, value, values, onValueChange }: { label: string; value: string; values: string[]; onValueChange: (value: string) => void }): ReactNode {
@@ -123,7 +153,11 @@ export function Pagination({ page, total, pageCount, pageSize, pageSizes, jump =
         />
       ) : null}
       {jump && count > 1 ? (
-        <NumberSelect label={s("goToPage")} value={String(at)} values={pages} onValueChange={(key) => go(Number(key))} />
+        count > SEARCHABLE_PAGES ? (
+          <PageJump label={s("goToPage")} value={String(at)} values={pages} onValueChange={(key) => go(Number(key))} />
+        ) : (
+          <NumberSelect label={s("goToPage")} value={String(at)} values={pages} onValueChange={(key) => go(Number(key))} />
+        )
       ) : null}
       <ul data-af-part="pages" style={css(list, r.pages)}>
         <li style={css(row)}>

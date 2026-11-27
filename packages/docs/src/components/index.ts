@@ -3,7 +3,6 @@
 import buttonDocs from "./actions/button";
 import fabDocs from "./actions/fab";
 import iconButtonDocs from "./actions/icon-button";
-import segmentedControlDocs from "./actions/segmented-control";
 import avatarStackDocs from "./display/avatar-stack";
 import avatarDocs from "./display/avatar";
 import badgeDocs from "./display/badge";
@@ -39,8 +38,13 @@ import inputGroupDocs from "./inputs/input-group";
 import radioGroupDocs from "./inputs/radio-group";
 import searchFieldDocs from "./inputs/search-field";
 import selectDocs from "./inputs/select";
+import comboboxDocs from "./inputs/combobox";
+import inputOtpDocs from "./inputs/input-otp";
 import switchDocs from "./inputs/switch";
-import textAreaDocs from "./inputs/text-area";
+import textareaDocs from "./inputs/textarea";
+import sliderDocs from "./inputs/slider";
+import toggleDocs from "./inputs/toggle";
+import toggleGroupDocs from "./inputs/toggle-group";
 import labelDocs from "./inputs/label";
 import attachmentCardDocs from "./messaging/attachment-card";
 import composerDocs from "./messaging/composer";
@@ -112,7 +116,6 @@ export const docs = [
   buttonDocs,
   fabDocs,
   iconButtonDocs,
-  segmentedControlDocs,
   avatarStackDocs,
   avatarDocs,
   badgeDocs,
@@ -148,8 +151,13 @@ export const docs = [
   radioGroupDocs,
   searchFieldDocs,
   selectDocs,
+  comboboxDocs,
+  inputOtpDocs,
   switchDocs,
-  textAreaDocs,
+  textareaDocs,
+  sliderDocs,
+  toggleDocs,
+  toggleGroupDocs,
   labelDocs,
   attachmentCardDocs,
   composerDocs,

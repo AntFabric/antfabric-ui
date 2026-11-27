@@ -104,7 +104,7 @@ Shape, pill to rounded rectangle:
 
 - `button.root.base.radius`: `$radius.pill` to `$radius.control`. Also `button.root.base.weight`: `$font.weight.semibold` to `$font.weight.medium` (shadcn buttons are medium; optional).
 - `button.root.variant.ink`: its hover is `bg: $color.background.brand.default`, which now equals the ink fill, so hover does nothing. Hover to `$color.background.brand.hover` (and `fg` to `$color.text.onBrand` follows), pressed stays `$color.background.brand.pressed`. Needed.
-- `segmented-control.track.base.radius` to `$radius.control`; `.tab.base.radius` and `.card.base.radius` to `$radius.tag` (nested inside the track by its padding).
+- (2.0) The segmented strip is ToggleGroup: its track radius is `radius.action` (6) and a segment's `radius.segment` (4, `radius.tag`'s, nested inside the track by its padding), roles each theme sets, no recipe override.
 - `radio-group.pill.base.radius` (the pill-shaped choice, field height): to `$radius.input`, so it matches a field.
 - `nav-rail.chip.base.radius` and `nav-rail.item.base.radius` to `$radius.control`. `nav-rail.profile` is an avatar and stays round.
 - `app-menu-bar.segment.base.radius` (the web theme switch's segments) to `$radius.control`, and `.themeTrack.base.radius` to `$radius.control` with it.

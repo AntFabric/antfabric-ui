@@ -39,6 +39,21 @@ export function nativeClasses(...inputs: ClassValue[]): string {
   return list.filter((c) => !DOM_ONLY.has(c) && !DOM_ONLY_FAMILY.test(utility(c)) && !(edgeless && c === "border-transparent")).join(" ");
 }
 
+/**
+ * Classes of a web field's spec the phone does not draw: a fixed height (the phone's is a floor, `mobile:min-h-control-input`, so Dynamic Type
+ * can grow it), the restated zero padding and start alignment, the inset ring (the phone's focus is the edge), one-line truncation (a `Text`'s
+ * `numberOfLines`) and the states a phone has no way to match (hover, the ARIA and Radix data attributes, `enabled:`). The shadow is
+ * `shadowStyle`'s (`nativeClasses` leaves every `shadow-*` out).
+ */
+const WEB_UTILITY = /^(?:h-|py-0$|text-start$|truncate$|inset-ring)/;
+const WEB_VARIANT = /(?:^|:)(?:hover|enabled|aria-[^:]+|in-[^:]+|not-[^:]+|data-[^:]+):/;
+
+/** A web part's classes without the states a phone has no way to match (`WEB_VARIANT`): its sizes stay. */
+export const phoneVariants = (classes: string): string => classes.split(" ").filter((c) => c && !WEB_VARIANT.test(c)).join(" ");
+
+/** A web field's classes as the phone's trigger draws them: `WEB_UTILITY` and `WEB_VARIANT` classes left out. */
+export const phoneField = (classes: string): string => phoneVariants(classes).split(" ").filter((c) => c && !WEB_UTILITY.test(utility(c))).join(" ");
+
 /** A class's utility without its variants (`active:text-primary-foreground` -> `text-primary-foreground`). */
 function utility(c: string): string {
   let depth = 0;

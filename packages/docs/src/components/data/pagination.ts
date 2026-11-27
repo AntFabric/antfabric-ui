@@ -32,7 +32,7 @@ const docs: ComponentDocs = {
     jump: {
       type: "boolean",
       default: false,
-      description: "A labelled \"Go to page\" Select of every page, to go straight to one. Meant for up to a few hundred pages; past twelve it is searchable.",
+      description: "A labelled \"Go to page\" Select of every page, to go straight to one. Past twelve pages, on the web and the desktop, it is a Combobox: the page number is typed to narrow the list.",
     },
     onPageSizeChange: {
       type: "event",
@@ -88,7 +88,7 @@ const docs: ComponentDocs = {
     notes: [
       "The summary is announced politely when it changes, so paging says \"Showing 6–10 of 48\" without moving focus; it is plain text, not a live region.",
       "On the first page previous is disabled, on the last next is. When the button a keyboard user pressed becomes disabled, focus moves to the current page button (or, in a compact pager, to the other arrow) so they keep their place.",
-      "`pageSizes` and `jump` are labelled Selects (\"Rows per page\", \"Go to page\").",
+      "`pageSizes` and `jump` are labelled Selects (\"Rows per page\", \"Go to page\"); a jump past twelve pages is a Combobox on the web and the desktop, so a page number can be typed.",
       "The gap between page numbers is hidden from screen readers.",
     ],
   },
@@ -98,6 +98,7 @@ const docs: ComponentDocs = {
     { name: "Compact", props: { page: 2, total: 48, pageSize: 5, compact: true }, width: 360 },
     { name: "Total not known", description: "A feed that only says how many pages there are.", props: { page: 3, pageCount: 7, total: undefined }, width: 560 },
     { name: "The last page", props: { page: 10, total: 48, pageSize: 5 }, width: 560 },
+    { name: "Many pages to jump to", description: "Past twelve pages the jump is searchable: a Combobox on the web and the desktop.", props: { page: 120, total: 2400, pageSize: 10, jump: true }, platforms: ["web", "desktop"], width: 560 },
     { name: "Page size and jump", description: "Rows per page and a Select to go straight to a page.", props: { page: 2, total: 240, pageSize: 25, pageSizes: [10, 25, 100], jump: true }, width: 760 },
   ],
   matrix: [{ prop: "compact", width: 560 }],

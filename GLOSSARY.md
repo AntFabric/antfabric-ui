@@ -246,6 +246,7 @@ Qualifiers: `strong`, `subtle`, `faint`, `muted`, `emphasis`, `selected`, `prima
 | `tab-bar` | The phone's tab bar. |
 | `status-bar` | The phone's status bar. |
 | `home-indicator` | The phone's home indicator inset. |
+| `segment` | A segment's height (a toggle group's, and a medium toggle's), which a theme may set apart from control's. |
 | `choice` | The row around a choice (a checkbox, a radio, a switch): the gap between its control and its words, and its padding. |
 
 Size steps: `xxs`, `xs`, `sm`, `md`, `lg`, `xl`, `input`, `icon`, `default`, `min`, `pane`, `page`, `tag`, `prefix`, `trailing`, `gap`, `padding`.
@@ -278,3 +279,4 @@ A component token's group is the camelCase of its component's docs id. These gro
 | `kpi` | kpi-card, meter, metric-tabs, period-compare, progress-ring, spark-bars, stat-tile |
 | `navRail` | nav-rail, workspace-switcher |
 | `sidebarSection` | sidebar-item, sidebar-section |
+| `segmentedControl` | toggle, toggle-group |

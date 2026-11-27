@@ -18,6 +18,8 @@ import { emptySpec } from "./feedback/empty";
 import { progressSpec } from "./feedback/progress";
 import { skeletonSpec } from "./feedback/skeleton";
 import { separatorSpec } from "./display/separator";
+import { comboboxSheet, comboboxSpec } from "./inputs/combobox";
+import { inputOtpSheet, inputOtpSpec } from "./inputs/input-otp";
 import { checkboxBesideWords, checkboxPhone, checkboxSpec } from "./inputs/checkbox";
 import { fieldChoiceSheet, fieldSpec } from "./inputs/field";
 import { inputSpec } from "./inputs/input";
@@ -26,7 +28,11 @@ import { labelSpec } from "./inputs/label";
 import { radioGroupPhone, radioGroupSpec } from "./inputs/radio-group";
 import { selectSheet, selectSpec } from "./inputs/select";
 import { gridSheet, gridSpec, rowSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec } from "./layout/layout";
+import { sliderSpec } from "./inputs/slider";
 import { switchPhone, switchSpec } from "./inputs/switch";
+import { textareaSpec } from "./inputs/textarea";
+import { togglePhone, toggleSpec } from "./inputs/toggle";
+import { toggleGroupPhone, toggleGroupSpec } from "./inputs/toggle-group";
 import { paneHeaderSpec, paneSpec, scrollAreaBars, scrollAreaSpec, sideColumnSpec, textSpec } from "./layout/panes";
 import { breadcrumbSpec } from "./navigation/breadcrumb";
 import { navigationMenuIndicator, navigationMenuSpec } from "./navigation/navigation-menu";
@@ -40,7 +46,7 @@ import { hoverCardSpec } from "./overlays/hover-card";
 import { popoverSheet, popoverSpec } from "./overlays/popover";
 import { tooltipSpec } from "./overlays/tooltip";
 
-export { accordionSpec, alertDialogSheet, alertDialogSpec, alertSpec, aspectRatioSpec, avatarSpec, badgeSpec, breadcrumbSpec, buttonSpec, cardSpec, checkboxBesideWords, checkboxPhone, checkboxSpec, collapsibleSpec, dialogSheet, dialogSpec, drawerSheet, drawerSpec, dropdownMenuSheet, dropdownMenuSpec, emptySpec, fieldChoiceSheet, fieldSpec, gridSheet, gridSpec, hoverCardSpec, inputGroupSpec, inputSpec, itemSpec, kbdSpec, labelSpec, navigationMenuIndicator, navigationMenuSpec, paneHeaderSpec, paneSpec, popoverSheet, popoverSpec, progressSpec, radioGroupPhone, radioGroupSpec, rowSpec, scrollAreaBars, scrollAreaSpec, selectSheet, selectSpec, separatorSpec, sheetSpec, sideColumnSpec, skeletonSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, switchPhone, switchSpec, tabsPhone, tabsSpec, textSpec, tooltipSpec };
+export { accordionSpec, alertDialogSheet, alertDialogSpec, alertSpec, aspectRatioSpec, avatarSpec, badgeSpec, breadcrumbSpec, buttonSpec, cardSpec, checkboxBesideWords, checkboxPhone, checkboxSpec, collapsibleSpec, comboboxSheet, comboboxSpec, dialogSheet, dialogSpec, drawerSheet, drawerSpec, dropdownMenuSheet, dropdownMenuSpec, emptySpec, fieldChoiceSheet, fieldSpec, gridSheet, gridSpec, hoverCardSpec, inputGroupSpec, inputOtpSheet, inputOtpSpec, inputSpec, itemSpec, kbdSpec, labelSpec, navigationMenuIndicator, navigationMenuSpec, paneHeaderSpec, paneSpec, popoverSheet, popoverSpec, progressSpec, radioGroupPhone, radioGroupSpec, rowSpec, scrollAreaBars, scrollAreaSpec, selectSheet, selectSpec, separatorSpec, sheetSpec, sideColumnSpec, skeletonSpec, sliderSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, switchPhone, switchSpec, tabsPhone, tabsSpec, textareaSpec, textSpec, toggleGroupPhone, toggleGroupSpec, togglePhone, toggleSpec, tooltipSpec };
 
 export const variantSpecs = {
   button: buttonSpec,
@@ -58,8 +64,14 @@ export const variantSpecs = {
   "input-group": inputGroupSpec,
   field: fieldSpec,
   select: selectSpec,
+  combobox: comboboxSpec,
+  "input-otp": inputOtpSpec,
   checkbox: checkboxSpec,
   switch: switchSpec,
+  textarea: textareaSpec,
+  toggle: toggleSpec,
+  "toggle-group": toggleGroupSpec,
+  slider: sliderSpec,
   "radio-group": radioGroupSpec,
   dialog: dialogSpec,
   "alert-dialog": alertDialogSpec,
