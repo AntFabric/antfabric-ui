@@ -2,11 +2,9 @@ import type { StringGroups } from "./index";
 
 /** Built-in text of the `navigation` components, keyed by component id. See `strings/index.ts`. */
 export const navigation = {
-  breadcrumbs: {
-    /** The navigation landmark's name, when the caller gives no `label`. */
+  breadcrumb: {
+    /** The navigation landmark's name, when the caller gives no `aria-label`. */
     label: "Breadcrumb",
-    /** The status pill's accessible name: its word, its detail, then what pressing it does (`action` has its first letter lowered). */
-    status: "{label}: {detail}, {action}",
     /** The fold's name and title: the … that unfolds a collapsed trail. */
     showRest: "Show the rest of the path",
   },

@@ -104,7 +104,7 @@ export const tokenRegistry: Record<string, TokenGroup> = {
   notificationItem: component(byKey, ["notification-item"], { internal: ["kindBadgeSize", "kindBadgeRadius", "textGap", "metaGap"] }),
   notificationSchedule: component(byKey, ["notification-schedule"], { internal: ["noteMaxWidth"] }),
   permissionPrompt: component(byKey, ["permission-prompt"], { internal: ["addressHeight", "lockSize"] }),
-  breadcrumbs: component(byKey, ["breadcrumbs"], { internal: ["recordingGap", "recordingDotSize", "crumbMaxWidth"] }),
+  breadcrumbs: component(byKey, ["breadcrumb"], { internal: ["recordingGap", "recordingDotSize", "crumbMaxWidth"] }),
   tabs: component(byKey, ["tabs"], { internal: ["countSize"] }),
   workspaceSwitcher: component(byKey, ["workspace-switcher"], { internal: ["markerOffsetY", "markerWidth", "markerRadius", "badgeOffsetY", "badgeOffsetX"] }),
   mobileHeader: component(byKey, ["mobile-header"], { internal: ["rowMinHeight", "largeTitleLineHeight", "titleInset"] }),
@@ -126,7 +126,7 @@ export const tokenRegistry: Record<string, TokenGroup> = {
   osNotification: picture("dimension", ["os-notification"]),
   osTray: picture("dimension", ["tray-menu"]),
   osMenu: picture("dimension", ["app-menu-bar"]),
-  osWindow: picture("dimension", ["breadcrumbs", "title-bar"]),
+  osWindow: picture("dimension", ["breadcrumb", "title-bar"]),
   osHeader: picture("dimension", ["mobile-header", "tab-bar"]),
 };
 

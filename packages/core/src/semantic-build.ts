@@ -82,6 +82,14 @@ export const MOTION_UTILITIES = {
   // A skeleton's sheen (1.2's `sheen()`): a 120px band of the sheen colour crossing the shape every 1.4s, linear, over the `af-sheen` keyframes
   // the root's sheet declares. Reduced motion is the sheet's (`kitCss`): the band is parked off the shape. The fill (`bg-skeleton`) is separate.
   "animate-sheen": "background-image: linear-gradient(90deg, transparent, var(--skeleton-sheen), transparent);\n  background-size: 120px 100%;\n  background-repeat: no-repeat;\n  background-position: 48px 0;\n  animation: af-sheen 1.4s linear infinite",
+  // A tab's ink over `duration-base` on the standard curve, and its bar scaling in and fading over `duration-base` on the out curve, as 1.2's Tabs wrote them inline.
+  "transition-tab": "transition: color var(--duration-base) var(--ease-standard)",
+  "transition-indicator": "transition: transform var(--duration-base) var(--ease-out), opacity var(--duration-base)",
+  // A strip's hairline drawn inside its box (an inset shadow on one edge, which takes no room): under a horizontal strip, and at the end of a vertical one (right to left flips it).
+  "inset-rule-b": "box-shadow: inset 0 -1px 0 var(--border)",
+  "inset-rule-e": "box-shadow: inset -1px 0 0 var(--border);\n  &:where([dir=\"rtl\"], [dir=\"rtl\"] *) {\n    box-shadow: inset 1px 0 0 var(--border);\n  }",
+  // A strip that scrolls sideways draws no scrollbar (1.2's `scrollbarWidth: none`).
+  "scrollbar-none": "scrollbar-width: none",
 } as const;
 
 /** An element's arrival, over the kit's `af-in-*` keyframes (`MOTION` in motion.ts: 220ms on the out curve for a fade). */

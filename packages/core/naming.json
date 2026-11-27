@@ -554,7 +554,7 @@
     "breadcrumbs": {
       "tier": "component",
       "components": [
-        "breadcrumbs"
+        "breadcrumb"
       ]
     },
     "tabs": {
@@ -678,7 +678,7 @@
     "osWindow": {
       "tier": "component",
       "components": [
-        "breadcrumbs",
+        "breadcrumb",
         "title-bar"
       ],
       "visibility": "internal"
