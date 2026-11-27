@@ -4,6 +4,15 @@
 
 In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-primitives (phone), standard component, prop and token names, Tailwind v4 styling. See `MIGRATION-2.0.md` when it lands.
 
+### Added (P4 data: the chart vocabulary)
+
+- **Chart** (new, from `./data`), after shadcn's chart API: `Chart` (also `ChartContainer`; `config`, `height` a step of the 4px scale, `label`, `loading`, `empty`, `error`, `emptyTitle`, `emptyLine`, `errorLine`, children as a function of the measured size), `ChartTooltip` (recharts' Tooltip with the kit's glide, crosshair and card), `ChartTooltipContent` (`tip`, or recharts' `payload` through the config), `ChartLegend` and `ChartLegendContent` (the series toggles, from `series` or the config), and `useChart()`. The config's colours are `--color-<key>` on the figure.
+
+### Changed (P4 data)
+
+- **BarChart, LineChart** are drawn from the vocabulary and a Card composition, from specs (`bar-chart-*`, `line-chart-*` slots). `height` is a step of the 4px scale (`"60"` is 240; MISSING_COMPONENTS: sizes as token lengths), not px. New: `bare` (no Card frame, a smaller title: a chart in a message), `error` (the error state in place of the plot), `classNames` and `className`. `styles` is gone.
+- **Removed from `./data`:** `ChartFrame`, `Legend` and the card `ChartTooltip` (now `ChartContainer`, `ChartLegendContent` and `ChartTooltipContent`; `ChartTooltip` is the recharts Tooltip).
+
 ### Added (P3 layout and display)
 
 - **Resizable** (new, web and desktop): `ResizablePanelGroup` (`direction`, `onLayout`, `autoSaveId`; also exported as `Resizable`), `ResizablePanel` (`defaultSize`, `minSize`, `maxSize`, `collapsible`) and `ResizableHandle` (`withHandle`, `disabled`), on `react-resizable-panels` 3.0.6 (a dependency, behind `primitives/resizable`). The handle is a focusable separator moved by the arrow keys, Home and End, with the kit's focus ring.

@@ -5,7 +5,7 @@ import { BarChart as GiftedBarChart } from "react-native-gifted-charts";
 import { DIMMED, labelWidth, seriesMark, sparseLabels, tipRows, type FormatSpec, type FormatWords, type PreparedRow, type Scale, type Series } from "@antfabric/ui-core/chart";
 import { giftedAxis, labelScale, plotHeight, plotWidth } from "./axis";
 import { Texture } from "./texture";
-import { ChartTooltip } from "./tooltip";
+import { ChartTooltipContent } from "../components/data/chart";
 import { giftedTheme, type ChartTokens } from "./theme";
 
 /** How much of a category's slot its bars fill: the rest is the air between categories. */
@@ -105,7 +105,7 @@ export function GiftedBars({ tk, theme, rows, s, fields, labels, format, formatW
     focusedBarIndex: pressed ?? -1,
     renderTooltip: (_item: unknown, index: number) => (
       <View style={{ marginBottom: tk.space.xs, marginLeft: -(theme.tooltip.width / 2 - barW / 2) }}>
-        <ChartTooltip totalLabel={totalLabel} tip={tipOf(rowOf(index))} />
+        <ChartTooltipContent totalLabel={totalLabel} tip={tipOf(rowOf(index))} />
       </View>
     ),
     leftShiftForTooltip: 0,
@@ -142,7 +142,7 @@ export function GiftedBars({ tk, theme, rows, s, fields, labels, format, formatW
         <GiftedBarChart {...common} stackData={stackData} stackBorderTopLeftRadius={theme.bar.radius} stackBorderTopRightRadius={theme.bar.radius} {...press()} />
         {active !== null ? (
           <View pointerEvents="none" style={[overlay, { left, width: theme.tooltip.width }]}>
-            <ChartTooltip totalLabel={totalLabel} tip={tipOf(active)} />
+            <ChartTooltipContent totalLabel={totalLabel} tip={tipOf(active)} />
           </View>
         ) : null}
       </View>

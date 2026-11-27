@@ -2,6 +2,7 @@ import { useId } from "react";
 import { Pressable, Text, View, type ViewStyle } from "react-native";
 import Svg, { Line, Path } from "react-native-svg";
 import { markPath, seriesMark, type Series } from "@antfabric/ui-core/chart";
+import { slotProps } from "../lib/part-classes";
 import { createStyles } from "../theme";
 import { usePress } from "../lib/press";
 import { Texture } from "./texture";
@@ -15,6 +16,8 @@ export interface LegendProps {
   label: string;
   /** The key draws each series' dash and marker beside its colour (`seriesMark`), the same ones the plot draws when it is told to; `"texture"` draws its swatch in its texture, as a bar chart fills its bars. */
   marks?: boolean | "texture";
+  /** Classes over the row, merged over its own (through Uniwind). */
+  className?: string;
   style?: ViewStyle;
 }
 
@@ -22,6 +25,7 @@ export interface LegendProps {
 const KEY = { w: 24, h: 12, stroke: 2 } as const;
 
 const useStyles = createStyles((t) => ({
+  // The row is a StyleSheet style, as 1.2 drew it: a wrapping row is a React Native Web class the mounted hash reads as 1.2 wrote it.
   root: { flexDirection: "row", flexWrap: "wrap", gap: t.space["3xs"] },
   item: { flexDirection: "row", alignItems: "center", gap: t.space.xs, minHeight: t.size.target.min, paddingHorizontal: t.space.sm, borderRadius: t.radius.pill },
   swatch: { width: t.space.smMd, height: t.space.smMd, borderRadius: t.radius.tag },
@@ -62,11 +66,11 @@ function Item({ label, on, color, onPress, index, texture = false }: { label: st
  * The series colour key, and the way to turn a series off: a toggle per series, the same state as the web's. One series needs no key,
  * so it draws nothing. The last series showing cannot be turned off.
  */
-export function Legend({ series, labels = {}, label, marks = false, style }: LegendProps) {
+export function Legend({ series, labels = {}, label, marks = false, className, style }: LegendProps) {
   const s = useStyles();
   if (series.fields.length < 2) return null;
   return (
-    <View accessibilityRole="toolbar" accessibilityLabel={label} style={[s.root, style]}>
+    <View {...slotProps("chart-legend-content")} accessibilityRole="toolbar" accessibilityLabel={label} className={className} style={[s.root, style]}>
       {series.fields.map((f) => (
         <Item key={f} label={labels[f] ?? f} on={!series.hidden.has(f)} color={series.colorOf(f)} onPress={() => series.toggle(f)} index={marks ? series.fields.indexOf(f) : undefined} texture={marks === "texture"} />
       ))}

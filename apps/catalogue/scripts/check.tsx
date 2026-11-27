@@ -2189,7 +2189,11 @@ const PASS_THROUGH_TARGET: Record<string, { select?: string; kit?: "react" | "re
   ).map(([id, select]) => [id, { select, why: "a single-control composite: the control, not its wrapper" }]),
   ["input-otp", { select: "input", why: "one hidden input holds the code: the control, not the row of cells drawn from it" }],
   ["menu", { select: '[role="menu"]', why: "the root lays the trigger out beside the panel; the menu is the panel" }],
-  ...["bar-chart", "breakdown", "combo-chart", "donut-chart", "gauge-chart", "goal-rings", "kpi-card", "line-chart", "metric-tabs", "period-compare", "radar-chart", "stat-tile"].map((id) => [
+  ...["bar-chart", "line-chart"].map((id) => [
+    id,
+    { select: `[data-slot="${id}"], [data-testid="${id}.root"]`, why: "a ready-made chart (2.0) sits in the kit's Card unless bare: the chart's own root inside it" },
+  ]),
+  ...["breakdown", "combo-chart", "donut-chart", "gauge-chart", "goal-rings", "kpi-card", "metric-tabs", "period-compare", "radar-chart", "stat-tile"].map((id) => [
     id,
     { select: `[data-af-part="root"], [data-testid="${id}.root"]`, why: "a ready-made chart sits in the kit's Card: the chart's own root inside it (ChartCard's `root`)" },
   ]),

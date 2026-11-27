@@ -255,7 +255,9 @@ export function canonical(html: string): string {
     const classes: string[] = [];
     const rest: string[] = [];
     for (const [name, value] of found) {
-      if (name === "style") inline.push(...(value ?? "").split(";").map((d) => d.trim()).filter(Boolean));
+      // A chart's config colours (ChartContainer's `--color-<key>`) are left out: the kit hands the library the same colours as values, so the
+      // hash reads them where they are drawn; the variables are there for a product's own drawing, which no render here holds.
+      if (name === "style") inline.push(...(value ?? "").split(";").map((d) => d.trim()).filter((d) => d && !/^--color-[\w-]+\s*:/.test(d)));
       else if (name === "class") {
         for (const c of (value ?? "").split(/\s+/).filter(Boolean)) {
           const rule = classRules.get(c);

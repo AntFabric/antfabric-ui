@@ -1,9 +1,10 @@
 import { Text, View, type TextStyle, type ViewStyle } from "react-native";
 import type { Tip } from "@antfabric/ui-core/chart";
 import { createStyles } from "../theme";
+import { slotProps } from "../lib/part-classes";
 import { chartFont, useChartTokens } from "./theme";
 
-export interface ChartTooltipProps {
+export interface TipCardProps {
   /** What the card lists: `tipRows`' title, its rows (swatch, label, value) and the total of a stack. */
   tip: Tip;
   /** The label of the total's row, for a tip that has one (a stack). The chart passes its own string: the card has no text of its own. */
@@ -30,13 +31,13 @@ const useStyles = createStyles((t) => ({
 }));
 
 /** The tooltip every chart shows when a point or a bar is pressed: one card, fed by core's `tipRows`. The React kit draws the same card in the DOM. */
-export function ChartTooltip({ tip, totalLabel, style }: ChartTooltipProps) {
+export function TipCard({ tip, totalLabel, style }: TipCardProps) {
   const s = useStyles();
   const t = useChartTokens();
   // A `Text` inherits nothing: each one sets its own colour, size and font file.
   const words = (weight: "regular" | "semibold", color: string): TextStyle => ({ ...chartFont(t, weight), color, fontSize: t.font.size.caption });
   return (
-    <View testID="chart-tooltip" style={[s.card, style]}>
+    <View testID="chart-tooltip" {...slotProps("chart-tooltip-content")} style={[s.card, style]}>
       <Text style={words("semibold", t.chart.tooltipTextColor)}>{tip.title}</Text>
       {tip.rows.map((r) => (
         <View key={r.key} style={s.row}>

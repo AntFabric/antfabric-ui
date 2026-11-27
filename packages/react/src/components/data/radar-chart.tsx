@@ -10,7 +10,7 @@ import { ChartCard, type ChartHeadline } from "../../data/chart-card";
 import { ChartFrame } from "../../data/frame";
 import { Legend } from "../../data/legend";
 import { rechartsTheme, useChartTokens, useReducedMotion } from "../../data/theme";
-import { ChartTooltip, hoveredRow, type TipContentArgs } from "../../data/tooltip";
+import { TipCard, hoveredRow, type TipContentArgs } from "../../data/tooltip";
 
 export type { ChartHeadline };
 
@@ -114,7 +114,7 @@ export function RadarChart({ data, x, y, title, subtitle = "", headline, max = 1
                 {...theme.tooltip}
                 content={(args: TipContentArgs) => {
                   const row = hoveredRow(args);
-                  return row ? <ChartTooltip tip={tipRows(rows[row.__i as number]!, { fields: s.visible, labels, colorOf: s.colorOf, format, formatWords, locale })} /> : null;
+                  return row ? <TipCard tip={tipRows(rows[row.__i as number]!, { fields: s.visible, labels, colorOf: s.colorOf, format, formatWords, locale })} /> : null;
                 }}
               />
               {s.visible.map((f) => {

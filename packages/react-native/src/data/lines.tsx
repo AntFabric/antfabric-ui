@@ -5,7 +5,7 @@ import { LineChart as GiftedLineChart } from "react-native-gifted-charts";
 import { FLAT_FILL, markPath, seriesMark, sparseLabels, tipRows, type FormatSpec, type FormatWords, type MarkShape, type PreparedRow, type Scale, type Series } from "@antfabric/ui-core/chart";
 import { giftedAxis, labelScale, plotHeight, plotWidth } from "./axis";
 import { giftedTheme, type ChartTokens } from "./theme";
-import { ChartTooltip } from "./tooltip";
+import { ChartTooltipContent } from "../components/data/chart";
 
 export interface GiftedLinesProps {
   tk: ChartTokens;
@@ -124,7 +124,7 @@ export function GiftedLines({ tk, theme, rows, s, labels, format, formatWords, s
         activatePointersInstantlyOnTouch: true,
         persistPointer: false,
         shiftPointerLabelY: tk.space.sm,
-        pointerLabelComponent: (_items: unknown, _secondary: unknown, index: number) => <ChartTooltip tip={shown(index ?? 0)} />,
+        pointerLabelComponent: (_items: unknown, _secondary: unknown, index: number) => <ChartTooltipContent tip={shown(index ?? 0)} />,
       }}
     />
   );

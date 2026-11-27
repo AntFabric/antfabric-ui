@@ -282,3 +282,74 @@ export function Button({ variant = "primary", size = "md", disabled = false, cla
   under `mobile:`), not the hash.
 - `pnpm rerender <id>` mounts the phone through Uniwind too (presses reach `active:` through the Pressable and `data-af-force`).
 
+
+## 12. Data components
+
+The chart pattern, from BarChart and LineChart (P4). The other data components convert to it; copy those two files per kit. A data component
+ships from each kit's `./data` subpath only (CLAUDE.md, "Data components"): recharts lives under `packages/react/src/data/` and
+`packages/react/src/components/data/`, gifted-charts under the same two folders of the phone kit, and nothing of either reaches a root entry.
+
+### The vocabulary (`chart`, shadcn's chart API)
+
+| Part | Web and desktop | Phone |
+|---|---|---|
+| `Chart` (also `ChartContainer`) | the figure (`role="figure"`, named by `label`), measured width, `height` a step of the 4px scale (`"60"` is `h-60`, 240), `config`, and the loading, empty and error states | one image (`accessibilityRole="image"`), `onLayout` width, the same props, `interactive` for a plot of controls |
+| `ChartTooltip` | recharts' `Tooltip` with the kit's glide, crosshair and card | none: hand the card to gifted-charts' `renderTooltip` / `pointerLabelComponent` |
+| `ChartTooltipContent` | the card, from `tip` (`tipRows`) or recharts' `payload` through the config | the same card in Views and Texts |
+| `ChartLegend` | recharts' `Legend`, for a key inside the plot | none |
+| `ChartLegendContent` | the series toggles (`aria-pressed`, struck through when off), from `series` or the config | the same toggles (`selected`) |
+| `useChart()` | `{ config, colors, labels, width, height }` inside a Chart | the same |
+
+- **`config`** names and colours each series key (`{ fabric: { label: "Fabric", color? } }`): a key with no colour takes the palette's at its
+  place (`chartColors`, core's `chart/config.ts`). The web writes `--color-<key>` on the figure for a product's own drawing; a library is
+  always handed `useChart().colors[key]`, a plain colour. The snapshot hash leaves the `--color-*` declarations out (`canonical()`), since the
+  same colours are hashed where they are drawn.
+- **Where the files go.** The spec is `packages/core/src/variants/data/chart.ts` (`chartSpec`, and each chart's spec beside it), registered
+  in `variantSpecs` by id. The vocabulary is `components/data/chart.tsx` in each kit; what the charts share and the vocabulary is built over
+  stays in `src/data/` (`frame.tsx` is the Chart's drawing, `legend.tsx` and `tooltip.tsx` the key and the card, `bars.tsx` / `lines.tsx`
+  the recharts and gifted-charts plots, `theme.ts` the tokens as the libraries' props, `chrome.tsx` the ready-made card).
+- **Chart colours have no utility.** The plot, the tooltip card and the legend's keys are drawn in `chart.*` and `data.*` (never `brand.*`,
+  `success.*`, `danger.*`, `warning.*`), read as resolved tokens (`useChartTokens()`), as the libraries need them. They are not given roles:
+  each has one reader, which section 7 refuses. Only the frame, the body, the state box, the key's row and the chrome are classes.
+
+### A ready-made chart
+
+- **The chrome is a Card composition, the states are the Chart's.** `ChartChrome` (`src/data/chrome.tsx`) draws the Card frame (`pad="none"`,
+  none when `bare`), the header (title, description, the legend and "View as table" in `-actions`), the optional headline (MetricValue, Delta,
+  period) and, in place of the plot, DataTable. The plot's loading, empty and error states belong to `Chart`, so a bare chart in a message has
+  them too and a product composing its own chart gets them for free.
+- **The spec.** `chartChrome("<id>")` gives the chrome's slots by the chart's id (`<id>`, `-header`, `-titles`, `-title`, `-description`,
+  `-actions`, `-headline`, `-meta`, `-period`); the title is CardTitle's classes by reference (`cardSpec.slots["card-title"]`). Add the chart's
+  own slots (`<id>-plot`, and its parts), and `bare` as a variant. The phone reads `chartChromeSheet("<id>")` (no wrap on the header, the type
+  on each `Text`) and a sheet of its own parts (`barChartSheet`).
+- **Props.** The 1.2 props stay, with `height` a scale step (`chartHeightProp`, never px), `bare`, `error`, `classNames` keyed by the chart's
+  slots and `className` (`chart2Props(id)` in `chart-samples.ts`). Native props spread onto the chart's root, inside the Card. `styles` and the
+  recipe go: delete `recipes/data/<id>.ts` and its line in `recipes/data/index.ts`.
+- **The plot** is the shared helper with the spec's plot classes (`plotSlot`, `plotClassName` on `RechartsBars` / `RechartsLines`): the
+  focus edge is `focus-within:`, so recharts' surface inside it draws it.
+- **Docs v2.** `kind: "pattern"`, `props: {}`, `parts.root` with the props; keep every 1.2 example, edge case and flow (the look is a count
+  of renders). A new behaviour with no 1.2 render (`bare`, `error`) is an edge case's text, not a new example, so the keys stay held.
+
+### Proving it
+
+- Capture first: `pnpm check --capture-look <id>`. Then in `reports/look-1.2.json` map the 1.2 parts to the slots (`slotNames`: `root` to
+  `<id>`, `head` to `<id>-header`, `subtitle` to `<id>-description`, `plot` to `<id>-plot`, …) and add the id to `withParts`: MetricValue's
+  and Delta's 1.2 `root` parts are in the baseline's `root`.
+- `pnpm check <id> --no-rerender` holds the server keys and the `~look`; `pnpm check <id>` (with the re-render pass) holds the `@mounted` keys,
+  which hash the libraries' geometry after mount. Every key must hold; when one moves, dump it before and after
+  (`AF_DUMP=<id>/mobile@mounted AF_DUMP_FILE=<file> pnpm rerender <id>`, the "before" from the 1.2 files checked out over a WIP commit) and
+  diff the tags.
+- The pass-through check selects a 2.0 chart's root by its slot (`[data-slot="<id>"]` in `check.tsx`'s list of chart ids).
+
+### The phone (gifted-charts)
+
+- gifted-charts takes numbers and plain colours: widths from the Chart's measured width, heights from the scale step, colours from
+  `useChart().colors` or the series. It draws only once mounted under React Native Web with its animation off (`giftedAnimated`).
+- **A view whose style is dynamic or wraps keeps 1.2's StyleSheet path.** A wrapping row (`flexWrap`: the legend's row, the headline's meta)
+  and a view whose values are the data's (a ranked bar's fill, made with `StyleSheet.create` as it draws, as 1.2's `partStyle` made it) are
+  React Native Web classes in 1.2's hashes; a class through Uniwind would be an inline style, which the mounted hash spells otherwise. A
+  `Text` whose figures are tabular sets `fontVariant` as a style (Uniwind does not hand it to React Native Web once mounted).
+- Tracking is points on a phone: `parseFloat(letterSpacing) * fontSize` as a style (Uniwind hands React Native the token's em as it is).
+- A colour no utility has (`chart.trackColor`) is a style from `useChartTokens()`.
+- The mounted pass compacts a class-styled view's colours (`uniwindColours` in `rerender.tsx`); a chart's root and the vocabulary's parts are
+  containers whose 1.2 and library content keeps its own spelling (the regex beside Card's there).

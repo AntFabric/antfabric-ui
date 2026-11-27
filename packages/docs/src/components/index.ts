@@ -100,6 +100,7 @@ import questionPanelDocs from "./agent/question-panel";
 import thinkingIndicatorDocs from "./agent/thinking-indicator";
 import barChartDocs from "./data/bar-chart";
 import breakdownDocs from "./data/breakdown";
+import chartDocs from "./data/chart";
 import comboChartDocs from "./data/combo-chart";
 import deltaDocs from "./data/delta";
 import donutChartDocs from "./data/donut-chart";
@@ -221,6 +222,7 @@ export const docs = [
   thinkingIndicatorDocs,
   barChartDocs,
   breakdownDocs,
+  chartDocs,
   comboChartDocs,
   deltaDocs,
   donutChartDocs,
