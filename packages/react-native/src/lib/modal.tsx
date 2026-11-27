@@ -49,8 +49,6 @@ export const SheetIdContext = createContext<SheetId>("dialog");
 export const DrawerFlagsContext = createContext<{ largeTitle: boolean; tall: boolean; pan?: GestureResponderHandlers }>({ largeTitle: false, tall: false });
 /** A drawer or a sheet is dragged down to dismiss, and has its own title row and footer. */
 const isDrawer = (id: SheetId) => id === "drawer" || id === "sheet";
-/** Inside a header: a dialog's description there is the web's subtitle, which the phone's sheet title stands without. */
-export const InHeaderContext = createContext(false);
 /** Whether the content may be dismissed, for the parts that close it. */
 const DismissContext = createContext(true);
 /** What closes the content from inside (a drawer slides off-screen first, as 1.2's sheet did); the parts that close it call this. */
@@ -130,11 +128,14 @@ export interface SheetContentOptions {
  * bottom). The Select's sheet draws into the host with it; the Dialog's `SheetContent` draws the same pieces itself.
  */
 export function HostedScrim({ testID, onBackdropPress, children }: { testID?: string; onBackdropPress: () => void; children?: ReactNode }) {
+  // The fade is on a sibling that only paints the scrim: a view whose opacity animates draws nothing of an iOS 26 GlassView below it, so
+  // the sheet (children) must never be inside one.
   return (
-    <Enter testID={partId(testID, "dialog", "root")} motion="fade" className={sheets.dialog.root} style={[frame.scrim, frame.screen]}>
+    <View testID={partId(testID, "dialog", "root")} style={[frame.scrim, frame.screen]}>
+      <Enter testID={partId(testID, "dialog", "scrim")} motion="fade" pointerEvents="none" className={sheets.dialog.root} style={StyleSheet.absoluteFill} />
       <Pressable testID={partId(testID, "dialog", "backdrop")} accessible={false} className={sheets.dialog.backdrop} onPress={onBackdropPress} />
       {children}
-    </Enter>
+    </View>
   );
 }
 
@@ -282,11 +283,18 @@ export function SheetHeader({ children, testID }: { children?: ReactNode; testID
   const { pan } = useContext(DrawerFlagsContext);
   const close = useSheetClose();
   const drawer = isDrawer(id);
+  // A description placed in the header is drawn under the title row, as 1.2's sheet subtitle was (the row holds the title and the close button).
+  const list = Children.toArray(children);
+  const said = list.filter((c) => isPart(c, IS_DESCRIPTION));
+  const rest = list.filter((c) => !isPart(c, IS_DESCRIPTION));
   return (
-    <View {...slotProps(`${id}-header`)} testID={testID} className={sheetOf(id).header} {...pan}>
-      {drawer ? children : <InHeaderContext.Provider value>{children}</InHeaderContext.Provider>}
-      {drawer && !dismissible ? null : <IconButton icon="x" label={words.close} onPress={close} />}
-    </View>
+    <>
+      <View {...slotProps(`${id}-header`)} testID={testID} className={sheetOf(id).header} {...pan}>
+        {rest}
+        {drawer && !dismissible ? null : <IconButton icon="x" label={words.close} onPress={close} />}
+      </View>
+      {said}
+    </>
   );
 }
 
@@ -315,11 +323,9 @@ export function SheetTitle({ children, testID }: { children?: ReactNode; testID?
   );
 }
 
-/** What will be lost, in words (in a header, a dialog's subtitle: not drawn on the phone). */
+/** What will be lost, in words; in a header it is drawn under the title row (SheetHeader). */
 export function SheetDescription({ children, testID }: { children?: ReactNode; testID?: string }) {
   const id = useContext(SheetIdContext);
-  const inHeader = useContext(InHeaderContext);
-  if (inHeader) return null;
   return (
     <Text testID={partId(testID, id, "body")} {...slotProps(`${id}-description`)} className={sheetOf(id).body}>
       {children}

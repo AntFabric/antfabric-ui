@@ -1,5 +1,5 @@
 import { Children, createContext, Fragment, isValidElement, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { Animated, Dimensions, Pressable, ScrollView, Text, View, type TextInput, type TextStyle, type ViewStyle } from "react-native";
+import { Animated, Dimensions, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View, type TextInput, type TextStyle, type ViewStyle } from "react-native";
 import { withUniwind } from "uniwind";
 import { comboboxSheet, comboboxSpec, defineVariants, useControllable, useStrings, type KitStrings } from "@antfabric/ui-core";
 import { PortalHostContext, useTheme } from "../../theme";
@@ -346,7 +346,8 @@ export function ComboboxContent({ children, label, side: _s, align: _a, sideOffs
     <SelectPrimitive.Portal>
       <SharedContext.Provider value={shared}>
         <HostedScrim testID={testID} onBackdropPress={() => onOpenChange(false)}>
-          {body}
+          {/* Its search box takes focus on open: the sheet rises above the keyboard, as a form's sheet does (SheetContent `lift`). */}
+          <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined}>{body}</KeyboardAvoidingView>
         </HostedScrim>
       </SharedContext.Provider>
     </SelectPrimitive.Portal>
