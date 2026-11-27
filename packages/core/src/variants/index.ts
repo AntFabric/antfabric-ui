@@ -12,10 +12,11 @@ import { inputGroupSpec } from "./inputs/input-group";
 import { labelSpec } from "./inputs/label";
 import { selectSheet, selectSpec } from "./inputs/select";
 import { gridSheet, gridSpec, rowSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec } from "./layout/layout";
+import { paneHeaderSpec, paneSpec, scrollAreaBars, scrollAreaSpec, sideColumnSpec, textSpec } from "./layout/panes";
 import { alertDialogSheet, alertDialogSpec } from "./overlays/alert-dialog";
 import { dialogSheet, dialogSpec } from "./overlays/dialog";
 
-export { alertDialogSheet, alertDialogSpec, buttonSpec, dialogSheet, dialogSpec, fieldSpec, gridSheet, gridSpec, rowSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, inputGroupSpec, inputSpec, labelSpec, selectSheet, selectSpec, separatorSpec };
+export { paneHeaderSpec, paneSpec, scrollAreaBars, scrollAreaSpec, sideColumnSpec, textSpec, alertDialogSheet, alertDialogSpec, buttonSpec, dialogSheet, dialogSpec, fieldSpec, gridSheet, gridSpec, rowSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, inputGroupSpec, inputSpec, labelSpec, selectSheet, selectSpec, separatorSpec };
 
 export const variantSpecs = {
   button: buttonSpec,
@@ -32,4 +33,9 @@ export const variantSpecs = {
   grid: gridSpec,
   spacer: spacerSpec,
   surface: surfaceSpec,
+  text: textSpec,
+  "scroll-area": scrollAreaSpec,
+  "pane-header": paneHeaderSpec,
+  pane: paneSpec,
+  "side-column": sideColumnSpec,
 } as const satisfies Record<string, VariantSpec>;

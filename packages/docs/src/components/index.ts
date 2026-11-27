@@ -10,6 +10,11 @@ import badgeDocs from "./display/badge";
 import cardDocs from "./display/card";
 import separatorDocs from "./display/separator";
 import kbdDocs from "./display/kbd";
+import paneHeaderDocs from "./layout/pane-header";
+import paneDocs from "./layout/pane";
+import scrollAreaDocs from "./layout/scroll-area";
+import sideColumnDocs from "./layout/side-column";
+import textDocs from "./layout/text";
 import gridDocs from "./layout/grid";
 import rowDocs from "./layout/row";
 import spacerDocs from "./layout/spacer";
@@ -115,6 +120,11 @@ export const docs = [
   gridDocs,
   spacerDocs,
   surfaceDocs,
+  textDocs,
+  scrollAreaDocs,
+  paneHeaderDocs,
+  paneDocs,
+  sideColumnDocs,
   listItemDocs,
   tagDocs,
   emptyStateDocs,

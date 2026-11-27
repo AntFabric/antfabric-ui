@@ -22413,6 +22413,263 @@
         }
       ]
     },
+    "pane": {
+      "id": "pane",
+      "name": "Pane",
+      "category": "layout",
+      "level": "organism",
+      "status": "draft",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
+      "description": "A full-height pane: a main column with a header, a body that scrolls and a footer pinned under it (a composer), and an optional aside beside it. It is composed from parts (PaneMain, PaneBody, PaneFooter, PaneAside, with a PaneHeader in the main column) so a product passes exactly what the pane has, and it is built from Stack's flex classes, ScrollArea and PaneHeader. The pane fills the height it is given: size the thing around it.",
+      "files": {
+        "react": "packages/react/src/components/layout/pane.tsx",
+        "reactNative": "packages/react-native/src/components/layout/pane.tsx",
+        "docs": "packages/docs/src/components/layout/pane.ts",
+        "recipe": null
+      },
+      "exports": { "component": "Pane", "props": "PaneProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "pane",
+          "element": "div",
+          "primitive": "radix-ui#Slot.Root",
+          "description": "The pane, a row of the main column and the aside, as tall as its parent. With asChild it draws on its one child. The phone's is a View (rn-primitives#slot.Slot with asChild).",
+          "required": true,
+          "props": {
+            "children": { "type": "node", "description": "A PaneMain and, optionally, a PaneAside." },
+            "asChild": {
+              "type": "boolean",
+              "description": "Draws the pane on its one child instead of a <div> of its own.",
+              "default": false
+            },
+            "className": { "type": "string", "description": "Classes over the pane, merged over its own." },
+            "style": {
+              "type": "object",
+              "description": "Inline style over the classes. Its height comes from its parent, or a class (h-full, h-screen)."
+            }
+          }
+        },
+        "main": {
+          "slot": "pane-main",
+          "element": "div",
+          "description": "The column that holds the header, the body and the footer.",
+          "props": {
+            "children": { "type": "node" },
+            "className": { "type": "string", "description": "Classes over the part, merged over its own." },
+            "style": { "type": "object" }
+          }
+        },
+        "body": {
+          "slot": "pane-body",
+          "element": "div",
+          "description": "The part that scrolls: a ScrollArea that takes the height the header and the footer leave. It takes ScrollArea's props.",
+          "props": {
+            "children": { "type": "node" },
+            "axis": { "type": "enum", "default": "y", "options": ["y", "x", "both"] },
+            "aria-label": {
+              "type": "string",
+              "description": "The body's accessible name, since it is focusable while it scrolls.",
+              "platforms": ["web", "desktop"]
+            },
+            "className": { "type": "string", "description": "Classes over the body, merged over its own." },
+            "style": { "type": "object" }
+          }
+        },
+        "footer": {
+          "slot": "pane-footer",
+          "element": "div",
+          "description": "Pinned under the body, under a hairline: a composer, a row of actions.",
+          "props": {
+            "children": { "type": "node" },
+            "className": { "type": "string", "description": "Classes over the part, merged over its own." },
+            "style": { "type": "object" }
+          }
+        },
+        "aside": {
+          "slot": "pane-aside",
+          "element": "aside",
+          "description": "A detail column beside the main one, a pane-aside wide, with a hairline on its inner edge.",
+          "props": {
+            "children": { "type": "node" },
+            "className": { "type": "string", "description": "Classes over the part, merged over its own." },
+            "style": { "type": "object" }
+          }
+        }
+      },
+      "recipe": null,
+      "a11y": {
+        "notes": [
+          "The body is a focusable region while it scrolls: give it an aria-label. Draw the aside as a named landmark by giving it an aria-label."
+        ]
+      },
+      "examples": [
+        { "name": "Channel", "props": { "style": { "height": 320 } } },
+        { "name": "With an aside", "props": { "style": { "height": 320 } }, "slots": ["children"] },
+        {
+          "name": "No footer, scrolling",
+          "description": "Six lines in a 220-tall pane: the body scrolls under the header, and takes focus.",
+          "props": { "style": { "height": 220 } },
+          "slots": ["children"]
+        }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "A <div> of parts drawn from the shared spec; the body is a Radix ScrollArea",
+          "import": "import { Pane, PaneMain, PaneBody, PaneFooter } from \"@antfabric/ui-react\""
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same, at desktop density",
+          "import": "import { Pane, PaneMain, PaneBody, PaneFooter } from \"@antfabric/ui-react\""
+        },
+        "mobile": {
+          "status": "ready",
+          "base": "Views and a ScrollView through Uniwind with the same classes",
+          "import": "import { Pane, PaneMain, PaneBody, PaneFooter } from \"@antfabric/ui-react-native\""
+        }
+      },
+      "related": ["pane-header", "scroll-area", "side-column", "stack"]
+    },
+    "pane-header": {
+      "id": "pane-header",
+      "name": "PaneHeader",
+      "category": "layout",
+      "level": "molecule",
+      "status": "draft",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
+      "description": "The strip every pane starts with: a leading mark, the title over its description, the actions, and an optional second row of tabs or filters, under a hairline. It is composed from parts (PaneHeaderLeading, PaneHeaderHeading, PaneHeaderTitle, PaneHeaderDescription, PaneHeaderActions, PaneHeaderBelow) rather than slot props, as Dialog is, so a product passes exactly what it has. TitleBar and WebTopBar are window-level; this is a pane's.",
+      "files": {
+        "react": "packages/react/src/components/layout/pane-header.tsx",
+        "reactNative": "packages/react-native/src/components/layout/pane-header.tsx",
+        "docs": "packages/docs/src/components/layout/pane-header.ts",
+        "recipe": null
+      },
+      "exports": { "component": "PaneHeader", "props": "PaneHeaderProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "pane-header",
+          "element": "div",
+          "primitive": "radix-ui#Slot.Root",
+          "description": "The strip, a wrapping row. With asChild it draws on its one child (a <header>). The phone's is a View (rn-primitives#slot.Slot with asChild).",
+          "required": true,
+          "props": {
+            "children": { "type": "node", "description": "The parts, in order." },
+            "asChild": {
+              "type": "boolean",
+              "description": "Draws the strip on its one child instead of a <div> of its own.",
+              "default": false
+            },
+            "className": { "type": "string", "description": "Classes over the strip, merged over its own." },
+            "style": { "type": "object", "description": "Inline style over the classes." }
+          }
+        },
+        "leading": {
+          "slot": "pane-header-leading",
+          "element": "div",
+          "description": "A mark or a back button before the heading.",
+          "props": {
+            "children": { "type": "node" },
+            "className": { "type": "string", "description": "Classes over the part, merged over its own." },
+            "style": { "type": "object" }
+          }
+        },
+        "heading": {
+          "slot": "pane-header-heading",
+          "element": "div",
+          "description": "Groups the title and its description; it takes the room the leading and the actions leave.",
+          "props": {
+            "children": { "type": "node" },
+            "className": { "type": "string", "description": "Classes over the part, merged over its own." },
+            "style": { "type": "object" }
+          }
+        },
+        "title": {
+          "slot": "pane-header-title",
+          "element": "h2",
+          "description": "The pane's name, on one line, an <h2> (the phone marks it a header).",
+          "props": {
+            "children": { "type": "node" },
+            "className": { "type": "string", "description": "Classes over the part, merged over its own." },
+            "style": { "type": "object" }
+          }
+        },
+        "description": {
+          "slot": "pane-header-description",
+          "element": "p",
+          "description": "A line under the title: a count, a topic.",
+          "props": {
+            "children": { "type": "node" },
+            "className": { "type": "string", "description": "Classes over the part, merged over its own." },
+            "style": { "type": "object" }
+          }
+        },
+        "actions": {
+          "slot": "pane-header-actions",
+          "element": "div",
+          "description": "The controls at the end of the strip.",
+          "props": {
+            "children": { "type": "node" },
+            "className": { "type": "string", "description": "Classes over the part, merged over its own." },
+            "style": { "type": "object" }
+          }
+        },
+        "below": {
+          "slot": "pane-header-below",
+          "element": "div",
+          "description": "A second row under the title, the strip's full width: tabs or filters.",
+          "props": {
+            "children": { "type": "node" },
+            "className": { "type": "string", "description": "Classes over the part, merged over its own." },
+            "style": { "type": "object" }
+          }
+        }
+      },
+      "recipe": null,
+      "a11y": {
+        "notes": [
+          "The title is a heading (<h2>, accessibilityRole header). Draw the header with asChild on a <header> when it is the pane's banner."
+        ]
+      },
+      "examples": [
+        { "name": "Channel header", "props": {} },
+        { "name": "Title only", "props": {}, "slots": ["children"] },
+        {
+          "name": "With tabs",
+          "description": "A second row under the title for filters.",
+          "props": {},
+          "slots": ["children"]
+        },
+        {
+          "name": "Long title",
+          "description": "The title and its description stay on one line each and are cut; the actions keep their size.",
+          "props": {},
+          "slots": ["children"]
+        }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "A <div> of parts drawn from the shared spec; the title is an <h2>",
+          "import": "import { PaneHeader, PaneHeaderHeading, PaneHeaderTitle } from \"@antfabric/ui-react\""
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same, at desktop density",
+          "import": "import { PaneHeader, PaneHeaderHeading, PaneHeaderTitle } from \"@antfabric/ui-react\""
+        },
+        "mobile": {
+          "status": "ready",
+          "base": "Views and Texts through Uniwind with the same classes",
+          "import": "import { PaneHeader, PaneHeaderHeading, PaneHeaderTitle } from \"@antfabric/ui-react-native\""
+        }
+      },
+      "related": ["pane", "title-bar", "web-top-bar"]
+    },
     "period-compare": {
       "id": "period-compare",
       "name": "PeriodCompare",
@@ -26075,6 +26332,93 @@
       },
       "related": ["stack", "spacer", "surface"]
     },
+    "scroll-area": {
+      "id": "scroll-area",
+      "name": "ScrollArea",
+      "category": "layout",
+      "level": "atom",
+      "status": "draft",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
+      "description": "A region that scrolls: a message list, a settings column, a wide table. Give it a size and it scrolls what does not fit, along y, x or both. On the web it is Radix's ScrollArea with the kit's bars, and it takes focus (with the kit's ring) while it has something to scroll, so a keyboard can scroll it with the arrow keys; give it an aria-label. On the phone it is a ScrollView.",
+      "files": {
+        "react": "packages/react/src/components/layout/scroll-area.tsx",
+        "reactNative": "packages/react-native/src/components/layout/scroll-area.tsx",
+        "docs": "packages/docs/src/components/layout/scroll-area.ts",
+        "recipe": null
+      },
+      "exports": { "component": "ScrollArea", "props": "ScrollAreaProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "scroll-area",
+          "element": "div",
+          "primitive": "radix-ui#ScrollArea.Root",
+          "description": "The clipped box, with a viewport inside and the bars that show the scrolling. The phone's is a View around a ScrollView (react-native ScrollView).",
+          "required": true,
+          "props": {
+            "children": { "type": "node", "description": "What scrolls." },
+            "axis": {
+              "type": "enum",
+              "description": "Which way it scrolls. both scrolls two ways and draws a corner.",
+              "default": "y",
+              "options": ["y", "x", "both"]
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "The region's accessible name. A region that scrolls is focusable, and a focusable region needs a name.",
+              "sample": "Messages",
+              "platforms": ["web", "desktop"]
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the area, merged over its own. Its size goes here (h-64, grow); without one it is as tall as what it holds."
+            },
+            "style": { "type": "object", "description": "Inline style over the classes. Prefer className." }
+          }
+        }
+      },
+      "recipe": null,
+      "a11y": {
+        "role": "region",
+        "label": "{aria-label}",
+        "notes": [
+          "While it scrolls it is a focusable region named by aria-label; the arrow keys, Page Up and Page Down scroll it. When everything fits it is neither focusable nor a region."
+        ]
+      },
+      "examples": [
+        {
+          "name": "Messages",
+          "description": "A height of 120 and six lines: it scrolls, and takes focus.",
+          "props": { "style": { "height": 120 } }
+        },
+        { "name": "Everything fits", "props": { "style": { "height": 240 } } },
+        {
+          "name": "Wide",
+          "description": "axis x: a row too wide for its box scrolls sideways.",
+          "props": { "axis": "x", "aria-label": "Filters", "style": { "height": 56 } },
+          "slots": ["children"]
+        }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "Radix ScrollArea (Root, Viewport, Scrollbar, Thumb, Corner) drawn from the shared spec; the viewport is focusable only while it overflows",
+          "import": "import { ScrollArea } from \"@antfabric/ui-react\""
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same, at desktop density",
+          "import": "import { ScrollArea } from \"@antfabric/ui-react\""
+        },
+        "mobile": {
+          "status": "ready",
+          "base": "A View around a ScrollView; the bars are the system's",
+          "import": "import { ScrollArea } from \"@antfabric/ui-react-native\""
+        }
+      },
+      "related": ["pane", "stack"]
+    },
     "search-field": {
       "id": "search-field",
       "name": "Search field",
@@ -28135,6 +28479,107 @@
         }
       },
       "related": ["dialog", "bottom-sheet", "popover"]
+    },
+    "side-column": {
+      "id": "side-column",
+      "name": "SideColumn",
+      "category": "layout",
+      "level": "atom",
+      "status": "draft",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
+      "description": "A fixed-width column with a hairline on its inner edge: a history rail, a folder column, a detail panel. Its width is a role of the layout widths (or any width through className), its ground a surface tone, and side says which edge of the window it sits on. NavRail and SidebarSection draw rows; this draws the column they sit in.",
+      "files": {
+        "react": "packages/react/src/components/layout/side-column.tsx",
+        "reactNative": "packages/react-native/src/components/layout/side-column.tsx",
+        "docs": "packages/docs/src/components/layout/side-column.ts",
+        "recipe": null
+      },
+      "exports": { "component": "SideColumn", "props": "SideColumnProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "side-column",
+          "element": "aside",
+          "primitive": "radix-ui#Slot.Root",
+          "description": "The column, an <aside>. With asChild it draws on its one child. The phone's is a View (rn-primitives#slot.Slot with asChild).",
+          "required": true,
+          "props": {
+            "children": { "type": "node", "description": "What the column holds." },
+            "width": {
+              "type": "enum",
+              "description": "The column's width, a role of the layout widths: sidebar 260, rail 64, pane-list 400, pane-aside 360. Any other through className (w-dialog-sm).",
+              "default": "sidebar",
+              "options": ["sidebar", "rail", "pane-list", "pane-aside"]
+            },
+            "tone": {
+              "type": "enum",
+              "description": "The ground, a surface tone.",
+              "default": "sidebar",
+              "options": ["background", "card", "muted", "sidebar", "raised", "chrome", "recessed"]
+            },
+            "side": {
+              "type": "enum",
+              "description": "Which edge of the window it sits on, by reading direction. Its hairline is on the other, inner, edge.",
+              "default": "start",
+              "options": ["start", "end"]
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "The column's accessible name, for the landmark list. The phone's is accessibilityLabel.",
+              "sample": "Channels",
+              "platforms": ["web", "desktop"]
+            },
+            "asChild": {
+              "type": "boolean",
+              "description": "Draws the column on its one child instead of an <aside> of its own.",
+              "default": false
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the column, merged over its own. Padding goes here: p-3."
+            },
+            "style": {
+              "type": "object",
+              "description": "Inline style over the classes. Prefer className.",
+              "sample": { "padding": 12 }
+            }
+          }
+        }
+      },
+      "recipe": null,
+      "a11y": {
+        "role": "complementary",
+        "label": "{aria-label}",
+        "notes": ["An <aside> is a landmark: name it so a screen reader's landmark list says which column it is."]
+      },
+      "examples": [
+        { "name": "Channels", "props": {} },
+        {
+          "name": "At the end",
+          "description": "A detail panel on the far side: its hairline is on its start edge.",
+          "props": { "side": "end", "width": "pane-aside", "tone": "card", "aria-label": "Details" }
+        },
+        { "name": "Rail", "props": { "width": "rail", "tone": "chrome" } }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "An <aside> (or its one child, with asChild) drawn from the shared spec",
+          "import": "import { SideColumn } from \"@antfabric/ui-react\""
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same <aside> at desktop density",
+          "import": "import { SideColumn } from \"@antfabric/ui-react\""
+        },
+        "mobile": {
+          "status": "ready",
+          "base": "A View with the same classes",
+          "import": "import { SideColumn } from \"@antfabric/ui-react-native\""
+        }
+      },
+      "related": ["pane", "surface", "nav-rail"]
     },
     "sidebar-item": {
       "id": "sidebar-item",
@@ -33430,6 +33875,150 @@
           "platforms": ["web", "desktop", "mobile"]
         }
       ]
+    },
+    "text": {
+      "id": "text",
+      "name": "Text",
+      "category": "layout",
+      "level": "atom",
+      "status": "draft",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
+      "description": "Words in one of the type roles, an ink and a weight, in Geist (or its mono for code). It sets the size, line height, face and colour together, so a screen never restyles a span by hand. The element is a <span>; asChild draws the type on the element it should be (an <h2>, a <p>). On the phone it is the kit's Text: it scales with Dynamic Type, and a weight is a font file.",
+      "files": {
+        "react": "packages/react/src/components/layout/text.tsx",
+        "reactNative": "packages/react-native/src/components/layout/text.tsx",
+        "docs": "packages/docs/src/components/layout/text.ts",
+        "recipe": null
+      },
+      "exports": { "component": "Text", "props": "TextProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "text",
+          "element": "span",
+          "primitive": "radix-ui#Slot.Root",
+          "description": "The words. With asChild it draws the type on its one child. The phone's is a React Native Text (rn-primitives#slot.Slot with asChild).",
+          "required": true,
+          "props": {
+            "children": {
+              "type": "node",
+              "description": "The words.",
+              "sample": "Fabric summarised 148 unread messages from #design-crit"
+            },
+            "variant": {
+              "type": "enum",
+              "description": "The type role: size and line height. micro and caption are for small print, body for messages, title to h1 for headings, display for a greeting.",
+              "default": "body",
+              "options": ["micro", "caption", "body-sm", "body", "title", "lead", "h3", "h2", "h1", "display"]
+            },
+            "tone": {
+              "type": "enum",
+              "description": "The ink, a text colour role of the theme. default is body ink, strong the heading ink, muted and faint the quieter ones.",
+              "default": "default",
+              "options": [
+                "default",
+                "strong",
+                "subtle",
+                "faint",
+                "muted",
+                "brand",
+                "danger",
+                "success",
+                "warning",
+                "info",
+                "link"
+              ]
+            },
+            "weight": {
+              "type": "enum",
+              "description": "The weight. On the phone it picks the font file of that weight.",
+              "default": "normal",
+              "options": ["normal", "medium", "semibold", "bold"]
+            },
+            "align": {
+              "type": "enum",
+              "description": "Where the words sit in the line, by reading direction.",
+              "default": "start",
+              "options": ["start", "center", "end"]
+            },
+            "truncate": {
+              "type": "boolean",
+              "description": "One line, cut with an ellipsis. Give the text a width (or put it in a flex child with min-w-0).",
+              "default": false
+            },
+            "lines": {
+              "type": "enum",
+              "description": "At most this many lines, the last cut with an ellipsis. Left out, no limit.",
+              "options": ["1", "2", "3", "4", "5", "6"]
+            },
+            "mono": {
+              "type": "boolean",
+              "description": "The monospace face, for code, ids and paths.",
+              "default": false
+            },
+            "asChild": {
+              "type": "boolean",
+              "description": "Draws the type on its one child instead of a <span>: <Text asChild variant=\"h2\"><h2>Roadmap</h2></Text>.",
+              "default": false
+            },
+            "className": { "type": "string", "description": "Classes over the text, merged over its own." },
+            "style": { "type": "object", "description": "Inline style over the classes. Prefer className." }
+          }
+        }
+      },
+      "recipe": null,
+      "a11y": {
+        "notes": [
+          "A <span> has no role. For a heading, draw an <h2> with asChild, so the page outline and a screen reader's heading list have it."
+        ]
+      },
+      "examples": [
+        { "name": "Body", "props": {} },
+        {
+          "name": "Heading",
+          "props": { "variant": "h2", "weight": "semibold", "tone": "strong", "children": "Platform Engineering" }
+        },
+        {
+          "name": "Muted caption",
+          "props": { "variant": "caption", "tone": "muted", "children": "12 members · last active 2m ago" }
+        },
+        {
+          "name": "Mono",
+          "props": { "mono": true, "variant": "body-sm", "children": "antfabric.app/join/platform-eng" }
+        },
+        { "name": "Two lines", "props": { "lines": "2" } },
+        { "name": "Truncated", "props": { "truncate": true } },
+        {
+          "name": "Danger",
+          "props": { "tone": "danger", "children": "#release-train already exists. Pick another name." }
+        }
+      ],
+      "edgeCases": [
+        {
+          "title": "Truncate in a row",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "Truncation needs a width to cut at. In a Row put the Text in a child that can shrink (min-w-0 on the web; the phone's views already can)."
+        }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "A <span> (or its one child, with asChild) with the type role, ink and weight as classes from the shared spec",
+          "import": "import { Text } from \"@antfabric/ui-react\""
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same <span> at desktop density",
+          "import": "import { Text } from \"@antfabric/ui-react\""
+        },
+        "mobile": {
+          "status": "ready",
+          "base": "A React Native Text through Uniwind: the weight is a font file, numberOfLines does truncate and lines, Dynamic Type scales it up to twice",
+          "import": "import { Text } from \"@antfabric/ui-react-native\""
+        }
+      },
+      "related": ["stack", "row", "pane-header"]
     },
     "text-area": {
       "id": "text-area",
