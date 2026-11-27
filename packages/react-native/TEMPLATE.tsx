@@ -26,7 +26,7 @@ import { Icon, type IconName } from "./src/lib/icon";
 import { Enter } from "./src/lib/motion";
 import { usePress } from "./src/lib/press";
 import { useRecipe } from "./src/lib/recipe";
-import { IconButton } from "./src/components/actions/icon-button";
+import { Button } from "./src/components/actions/button";
 
 /** Styles are data: a `$group.leaf` token per part, per variant prop and value, per state, per platform. No literals. */
 const recipe = defineRecipe({
@@ -104,7 +104,9 @@ export function Example({ message, tone = "info", icon = "info", detail = "", ex
             </Text>
           ) : null}
         </View>
-        {dismissible ? <IconButton icon="x" label="Dismiss" size="sm" onPress={() => onDismiss?.()} style={s.dismiss} /> : null}
+        {dismissible ? <Button size="icon-sm" variant="ghost" accessibilityLabel="Dismiss" onPress={() => onDismiss?.()} style={s.dismiss}>
+          <Icon name="x" />
+        </Button> : null}
       </View>
     </Enter>
   );

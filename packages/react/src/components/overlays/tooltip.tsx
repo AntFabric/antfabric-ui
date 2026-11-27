@@ -62,7 +62,7 @@ export interface TooltipProps extends ComponentProps<typeof TooltipPrimitive.Roo
  * hoverable, persistent until the pointer or focus leaves). Compose it from its parts:
  *
  *   <Tooltip shortcut="Mod+Shift+M">
- *     <TooltipTrigger asChild><IconButton icon="bell-off" label="Mute notifications" /></TooltipTrigger>
+ *     <TooltipTrigger asChild><Button size="icon" variant="ghost" aria-label="Mute notifications"><Icon name="bell-off" /></Button></TooltipTrigger>
  *     <TooltipContent>Mute notifications<TooltipShortcut /></TooltipContent>
  *   </Tooltip>
  */
@@ -77,7 +77,7 @@ export function Tooltip({ shortcut = "", children, ...props }: TooltipProps) {
 }
 
 export interface TooltipTriggerProps extends ComponentProps<typeof TooltipPrimitive.Trigger> {
-  /** Draws the trigger on its one child (an IconButton) instead of a button of its own. */
+  /** Draws the trigger on its one child (an icon Button) instead of a button of its own. */
   asChild?: boolean;
   children?: ReactNode;
   className?: string;

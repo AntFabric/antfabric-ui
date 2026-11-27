@@ -34,7 +34,7 @@ import { announce } from "../../lib/announce";
 import { Icon } from "../../lib/icon";
 import { cn } from "../../lib/utils";
 import { useChartTokens, type ChartTokens } from "../../data/theme";
-import { IconButton } from "../actions/icon-button";
+import { Button } from "../actions/button";
 import { Avatar } from "../display/avatar";
 import { Tag } from "../display/tag";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "../feedback/empty";
@@ -559,14 +559,15 @@ export function DataTable({
             </div>
           ) : null}
           {sortable.length > 0 && order ? (
-            <IconButton
-              icon={order.direction === "asc" ? "arrow-up" : "arrow-down"}
-              label={order.direction === "asc" ? s("sortedAscending") : s("sortedDescending")}
-              variant="outline"
-              shape="square"
-              size="sm"
-              onPress={() => change({ ...order, direction: order.direction === "asc" ? "desc" : "asc" })}
-            />
+            <Button
+              size="icon-sm"
+              variant="secondary"
+              className="rounded-control"
+              aria-label={order.direction === "asc" ? s("sortedAscending") : s("sortedDescending")}
+              onClick={() => change({ ...order, direction: order.direction === "asc" ? "desc" : "asc" })}
+            >
+              <Icon name={order.direction === "asc" ? "arrow-up" : "arrow-down"} />
+            </Button>
           ) : null}
         </div>
       ) : null;

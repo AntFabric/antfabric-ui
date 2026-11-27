@@ -16,7 +16,7 @@ export interface RovingOptions {
   onMove?: (item: HTMLElement, index: number) => void;
   /**
    * Keep the group one tab stop by setting the items' `tabIndex` here: the item last focused (the first, to start) is 0 and the rest -1.
-   * For a group whose items cannot take a `tabIndex` prop (a toolbar of IconButtons). Set after mount, so the server's markup is unchanged.
+   * For a group whose items cannot take a `tabIndex` prop (a toolbar of icon Buttons). Set after mount, so the server's markup is unchanged.
    */
   roving?: boolean;
 }

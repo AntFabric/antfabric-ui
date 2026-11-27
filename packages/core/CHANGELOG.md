@@ -4,6 +4,10 @@
 
 In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-primitives (phone), standard component, prop and token names, Tailwind v4 styling. See `MIGRATION-2.0.md` when it lands.
 
+### Changed (P4 IconButton and SearchField)
+
+- **Button's spec gains `size`: `icon`, `icon-sm`, `icon-lg`** (IconButton's md and sm, and a larger one), `buttonPhone` (an icon size's phone-only press and toggled-on look) and the motion utility `transition-icon`; `searchFieldSpec` and the motion utilities `transition-search` and `transition-hint` are new. The recipes `icon-button` and `search-field`, the strings `icon-button` (the unread name is now Composer's, MessageActions', TitleBar's, WebTopBar's and MobileHeader's `labelWithUnread`) and the tokens `iconButton.badgeOffsetY` and `iconButton.badgeOffsetX` (with their deprecated 1.2 names) are removed.
+
 - Resizable and Carousel (new): `resizableSpec` (group, panel, handle, grip) and `carouselSpec` (viewport, content, item, previous, next, icon), both read from existing roles only; `carousel` strings (`previous`, `next`, `slide` for the announcer, and the web's two `aria-roledescription` words).
 - EmojiPicker (new): `emoji.ts` (`EMOJI`, `EMOJI_CATEGORIES`, `EMOJI_FREQUENT`, `emojiSections`, `matchEmoji`, `toneEmoji`, `emojiGridMove` and the `EmojiItem`, `EmojiCategory`, `EmojiSection`, `EmojiSkinTone` types: a small built-in emoji set with names and categories, the search over it, the sections and the grid's key steps, no dependency), `emojiPickerSpec` and `emojiPickerSheet` (the phone's sheet), and the `emoji-picker` strings (`searchEmoji`, `frequent` and `smileys` are the phone panel 1.2 had).
 - ContextMenu, Command and Menubar are 2.0 parts: `contextMenuSpec` and `contextMenuSheet` (the phone's sheet), `commandSpec` and `menubarSpec`; the `context-menu` and `command-palette` recipes are gone, `command-palette` strings are `command` (`label`, `placeholder`, `results`, `empty`, `escape`: "ESC"), and the context menu's phone-only emoji panel strings are gone. `menuRow` and `menuPanel` are exported from the DropdownMenu spec for the menus that share its rows.

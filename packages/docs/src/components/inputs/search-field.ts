@@ -9,77 +9,91 @@ const docs: ComponentDocs = {
   level: "molecule",
   status: "stable",
   description: "The app's one search box: a recessed field with the glass at the start and one trailing slot that is either a clear button or a keyboard hint, never both. A slow search turns the glass into a spinner so the clear button stays put. The desktop rail's search is this field drawn as a button that opens the command palette.",
-  props: {
-    value: {
-      type: "string",
-      default: "",
-      description: "Controlled when the caller passes onValueChange: the field shows `value` and asks for every change, and clearing is the caller's job (the ✕ reports onValueChange(\"\") then onClear()). Given no onValueChange, the field keeps its own text.",
-    },
-    placeholder: {
-      type: "string",
-      default: "",
-      sample: "Search channels and DMs",
-      description: "Say what is searched, not \"Search\" — the field is the only hint of what a screen holds.",
-    },
-    label: {
-      type: "string",
-      default: "",
-      description: "Accessible name when it should differ from the placeholder. Falls back to a Field's label, then the placeholder.",
-    },
-    shortcut: {
-      type: "string",
-      default: "",
-      platforms: ["web", "desktop"],
-      description: "A key that focuses or opens this search, written once as Mod+K or /. Drawn as a key in the trailing slot, hidden at rest and while there is text to clear.",
-    },
-    busy: {
-      type: "boolean",
-      default: false,
-      description: "A search is in flight: the glass becomes a spinner. Off for instant filtering — a spinner that flickers on every keystroke is worse than none.",
-    },
-    accent: {
-      type: "boolean",
-      default: false,
-      description: "Mark the edge while the field holds text — for a box narrowing a list you can see, where \"why is this list short\" is a real question.",
-    },
-    launcher: {
-      type: "boolean",
-      default: false,
-      platforms: ["web", "desktop"],
-      description: "Draw the field as a button that opens the command palette, like the desktop nav rail. A real input there would have to duplicate the palette's filtering or throw its first keystroke away.",
-    },
-    focused: {
-      type: "boolean",
-      default: false,
-      description: "Draws the focused look (edge and shortcut hint) without real focus — for the catalogue and screenshots.",
-    },
-    disabled: {
-      type: "boolean",
-      default: false,
-    },
-    onValueChange: {
-      type: "event",
-      args: "value: string",
-      changes: "value",
-    },
-    onClear: {
-      type: "event",
-      description: "The ✕ was pressed (or Escape with text in the box), after onValueChange(\"\").",
-    },
-    onSubmit: {
-      type: "event",
-      description: "Enter on web and desktop; the keyboard's Search key on the phone.",
-    },
-    onPress: {
-      type: "event",
-      platforms: ["web", "desktop"],
-      description: "launcher only — opens the command palette.",
+  kind: "pattern",
+  props: {},
+  parts: {
+    root: {
+      slot: "search-field",
+      element: "div",
+      description: "The box: a glass (or a spinner while loading), the input, and a trailing slot that is a clear button or a key hint. Drawn from the Icon, Spinner, Button and Kbd parts inside a box of its own. With launcher it is a button laid over the box, not an input.",
+      required: true,
+      props: {
+        value: {
+          type: "string",
+          default: "",
+          description: "Controlled when the caller passes onValueChange: the field shows `value` and asks for every change, and clearing is the caller's job (the ✕ reports onValueChange(\"\") then onClear()). Given no onValueChange, the field keeps its own text.",
+        },
+        placeholder: {
+          type: "string",
+          default: "",
+          sample: "Search channels and DMs",
+          description: "Say what is searched, not \"Search\" — the field is the only hint of what a screen holds.",
+        },
+        label: {
+          type: "string",
+          default: "",
+          description: "Accessible name when it should differ from the placeholder. Falls back to a Field's label, then the placeholder.",
+        },
+        shortcut: {
+          type: "string",
+          default: "",
+          platforms: ["web", "desktop"],
+          description: "A key that focuses or opens this search, written once as Mod+K or /. Drawn as a key in the trailing slot, hidden at rest and while there is text to clear.",
+        },
+        loading: {
+          type: "boolean",
+          default: false,
+          description: "A search is in flight: the glass becomes a spinner. Off for instant filtering — a spinner that flickers on every keystroke is worse than none.",
+        },
+        accent: {
+          type: "boolean",
+          default: false,
+          description: "Mark the edge while the field holds text — for a box narrowing a list you can see, where \"why is this list short\" is a real question.",
+        },
+        launcher: {
+          type: "boolean",
+          default: false,
+          platforms: ["web", "desktop"],
+          description: "Draw the field as a button that opens the command palette, like the desktop nav rail. A real input there would have to duplicate the palette's filtering or throw its first keystroke away.",
+        },
+        focused: {
+          type: "boolean",
+          default: false,
+          description: "Draws the focused look (edge and shortcut hint) without real focus — for the catalogue and screenshots.",
+        },
+        disabled: {
+          type: "boolean",
+          default: false,
+        },
+        onValueChange: {
+          type: "event",
+          args: "value: string",
+          changes: "value",
+        },
+        onClear: {
+          type: "event",
+          description: "The ✕ was pressed (or Escape with text in the box), after onValueChange(\"\").",
+        },
+        onSubmit: {
+          type: "event",
+          description: "Enter on web and desktop; the keyboard's Search key on the phone.",
+        },
+        onClick: {
+          type: "event",
+          platforms: ["web", "desktop"],
+          description: "launcher only — opens the command palette.",
+        },
+        classNames: {
+          type: "object",
+          description: "Classes per part, by data-slot, merged over each part's own: { search-field-icon, search-field-spinner, search-field-input, search-field-clear, search-field-shortcut, search-field-launcher-label, search-field-launcher }. `className` is the box.",
+        },
+      },
     },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "<input type=\"text\" role=\"searchbox\" data-af-input> in a drawn box, inline styles over `t`; hover and focus-within from useInteraction; the ✕ is IconButton and the hint is Kbd, faded in on hover and focus while it holds its box; Escape clears then blurs, Enter calls onSubmit; launcher is a <button aria-haspopup=\"dialog\"> laid over the whole field; `value` through useControllable",
+      base: "<input type=\"text\" role=\"searchbox\" data-af-input> in a drawn box, inline styles over `t`; hover and focus-within from useInteraction; the ✕ is icon Button and the hint is Kbd, faded in on hover and focus while it holds its box; Escape clears then blurs, Enter calls onSubmit; launcher is a <button aria-haspopup=\"dialog\"> laid over the whole field; `value` through useControllable",
       import: "import { SearchField } from \"@antfabric/ui-react\"",
       notes: [
         "type=\"text\" with role=\"searchbox\", NOT type=\"search\": WebKit draws its own cancel ✕ beside ours as a shadow pseudo-element the kit cannot style (the owner: \"I see two close icons\").",
@@ -140,7 +154,7 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "ready",
-      base: "TextInput with returnKeyType=\"search\" (onSubmitEditing → onSubmit) in a View over a StyleSheet from useTheme(); focus is a 1pt inset boxShadow ring over the 1pt edge; the ✕ is IconButton; `value` through useControllable. No shortcut hint or launcher on the phone",
+      base: "TextInput with returnKeyType=\"search\" (onSubmitEditing → onSubmit) in a View over a StyleSheet from useTheme(); focus is a 1pt inset boxShadow ring over the 1pt edge; the ✕ is icon Button; `value` through useControllable. No shortcut hint or launcher on the phone",
       import: "import { SearchField } from \"@antfabric/ui-react-native\"",
       notes: [
         "V2's search box: 44pt, 12pt corners, a hairline Rim and NO shadow, filled surface.hover; a 20pt glass in text.faint; 16pt medium text. Focus is the same 2pt border.active edge.",
@@ -209,7 +223,7 @@ const docs: ComponentDocs = {
       props: {
         placeholder: "Search messages",
         value: "Q4 roadmap",
-        busy: true,
+        loading: true,
       },
       width: 280,
     },
@@ -247,7 +261,7 @@ const docs: ComponentDocs = {
   ],
   matrix: [
     {
-      prop: "busy",
+      prop: "loading",
     },
     {
       prop: "accent",
@@ -258,13 +272,13 @@ const docs: ComponentDocs = {
     {
       title: "A slow search",
       platforms: ["web", "desktop", "mobile"],
-      handling: "busy is set only for searches that go to the server, after 300 ms, and held at least 400 ms. The GLASS becomes the spinner, not the trailing slot, so the ✕ stays where it is — a search taking eleven seconds is exactly the one somebody wants to cancel. Still busy after 8 s, the results area says \"Still searching…\"; a failure says \"Search didn't finish. Try again.\" with a Retry.",
+      handling: "loading is set only for searches that go to the server, after 300 ms, and held at least 400 ms. The GLASS becomes the spinner, not the trailing slot, so the ✕ stays where it is — a search taking eleven seconds is exactly the one somebody wants to cancel. Still busy after 8 s, the results area says \"Still searching…\"; a failure says \"Search didn't finish. Try again.\" with a Retry.",
       example: {
         name: "Busy",
         props: {
           placeholder: "Search messages",
           value: "incident 4471 postmortem",
-          busy: true,
+          loading: true,
         },
         width: 300,
       },
@@ -356,7 +370,7 @@ const docs: ComponentDocs = {
         {
           kind: "state",
           title: "The list is filtered where it is",
-          detail: "No request per keystroke: both apps filter what they already hold, so busy stays off and no spinner flickers.",
+          detail: "No request per keystroke: both apps filter what they already hold, so loading stays off and no spinner flickers.",
           code: "searchRows(filterRows(rows, filter), query)  ·  messagesSections(channelRows, dmRows, filter, project, query)",
         },
         {
@@ -783,8 +797,8 @@ const docs: ComponentDocs = {
         },
         {
           kind: "event",
-          title: "onPress fires",
-          code: "onPress?.()  // onClick={a.openPalette}",
+          title: "onClick fires",
+          code: "onClick?.()  // onClick={a.openPalette}",
         },
         {
           kind: "state",

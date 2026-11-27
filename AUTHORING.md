@@ -163,7 +163,7 @@ export const switchRecipe = defineRecipe({
     the size, the rest of the view style, the colour), so `styles` reaches it, not only the keys the component reads for a size. Never a
     `className`.
   - **A root, in every drawing.** A recipe with a `root` part draws it in every state: the outermost element of a drawing is the `root`, never
-    only its other parts around a nested component's root (a collapsed bar that draws `bar` and an IconButton, a phone sheet that draws
+    only its other parts around a nested component's root (a collapsed bar that draws `bar` and an icon Button, a phone sheet that draws
     `sheet` and no `root`). The probe fails a drawing whose outermost part is not the root; today's are in `stylesProofTodo`.
   - **What `pnpm check` holds** (`pnpm check generic`; `styles` is universal, so the docs file does not list it): `pnpm check code` requires the exact type
     `PartStyles<"<id>">`, the pass-through to `useRecipe`, and the same prop in both kits; a component that does not declare it yet is in

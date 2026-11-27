@@ -13,6 +13,7 @@
 import type { StringsOverrides } from "@antfabric/ui-core";
 import { antfabricStrings } from "@antfabric/ui-core/antfabric";
 
+export * from "./actions";
 export * from "./display";
 export * from "./feedback";
 export * from "./layout";

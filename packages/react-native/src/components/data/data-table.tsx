@@ -35,7 +35,7 @@ import { partId, rootProps, type RootProps } from "../../lib/root-props";
 import { fontScale } from "../../lib/type";
 import { cn } from "../../lib/utils";
 import { useChartTokens, type ChartTokens } from "../../data/theme";
-import { IconButton } from "../actions/icon-button";
+import { Button } from "../actions/button";
 import { Icon } from "../../lib/icon";
 import { Avatar } from "../display/avatar";
 import { Tag } from "../display/tag";
@@ -303,14 +303,15 @@ export function DataTable({ columns, rows, rowKey = "key", sort, onSortChange, s
             </Select>
           </View>
           {order$ ? (
-            <IconButton
-              icon={order$.direction === "asc" ? "arrow-up" : "arrow-down"}
-              label={order$.direction === "asc" ? str("sortedAscending") : str("sortedDescending")}
-              variant="outline"
-              shape="square"
-              size="sm"
+            <Button
+              size="icon-sm"
+              variant="secondary"
+              className="rounded-control"
+              accessibilityLabel={order$.direction === "asc" ? str("sortedAscending") : str("sortedDescending")}
               onPress={() => change({ ...order$, direction: order$.direction === "asc" ? "desc" : "asc" })}
-            />
+            >
+              <Icon name={order$.direction === "asc" ? "arrow-up" : "arrow-down"} />
+            </Button>
           ) : null}
         </>
       )}
@@ -386,7 +387,15 @@ export function DataTable({ columns, rows, rowKey = "key", sort, onSortChange, s
                 )}
                 {layout.badge ? content(layout.badge, x, name, dataTableSheet.value, false) : null}
                 {renderActions?.(x)}
-                {more ? <IconButton icon={shows ? "chevron-up" : "chevron-down"} label={str(shows ? "hideDetails" : "showDetails", { name })} variant="ghost" shape="square" size="sm" onPress={() => setOpen(toggleRow(key, opened))} /> : null}
+                {more ? <Button
+                  size="icon-sm"
+                  variant="ghost"
+                  className="rounded-control"
+                  accessibilityLabel={str(shows ? "hideDetails" : "showDetails", { name })}
+                  onPress={() => setOpen(toggleRow(key, opened))}
+                >
+                  <Icon name={shows ? "chevron-up" : "chevron-down"} />
+                </Button> : null}
               </View>
               {layout.lines.length || shows ? (
                 <View testID={id("cardLines")} {...slotProps("data-table-card-lines")} className={k.cardLines}>

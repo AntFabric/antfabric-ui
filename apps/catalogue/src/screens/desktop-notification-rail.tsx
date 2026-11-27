@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from "react";
-import { Icon, IconButton, NotificationItem, NotificationSchedule, Tabs, TabsCount, TabsList, TabsTrigger, t } from "@antfabric/ui-react";
+import { Button, Icon, NotificationItem, NotificationSchedule, Tabs, TabsCount, TabsList, TabsTrigger, t } from "@antfabric/ui-react";
 import { Composer, Message, MessageDivider, TypingIndicator } from "@antfabric/ui-react/chat";
 import { NavRail, SidebarSection, TitleBar } from "@antfabric/ui-react/shell";
 import { composerTools, messageBar, NAV_RAIL_SAMPLE, NOTIFICATION_SCHEDULE_NOTE, NOTIFICATION_SCHEDULE_OPTIONS, TITLE_BAR_SAMPLE } from "@antfabric/ui-docs/samples";
@@ -41,7 +41,9 @@ function Sidebar() {
     <div style={sidebar}>
       <div style={{ ...line, justifyContent: "space-between", paddingInline: t.space.lg, paddingBottom: t.space.sm }}>
         <span style={{ ...heading, fontFamily: t.font.family.display }}>GeekyAnts</span>
-        <IconButton icon="square-pen" label="New message" size="sm" />
+        <Button size="icon-sm" variant="ghost" aria-label="New message">
+          <Icon name="square-pen" />
+        </Button>
       </div>
       <SidebarSection
         label="Starred"
@@ -96,9 +98,15 @@ function Channel() {
         >
           Builds, rollouts and the 3pm release train · 24 members
         </span>
-        <IconButton icon="pin" label="Pinned messages" />
-        <IconButton icon="users" label="Members" />
-        <IconButton icon="panel-right" label="Channel details" />
+        <Button size="icon" variant="ghost" aria-label="Pinned messages">
+          <Icon name="pin" />
+        </Button>
+        <Button size="icon" variant="ghost" aria-label="Members">
+          <Icon name="users" />
+        </Button>
+        <Button size="icon" variant="ghost" aria-label="Channel details">
+          <Icon name="panel-right" />
+        </Button>
       </div>
       <div style={{ ...col, flex: 1, minHeight: 0, justifyContent: "flex-end", gap: t.space["3xs"], paddingBlock: t.space.md, overflow: "hidden" }}>
         <MessageDivider kind="date" label="Yesterday" />
@@ -160,9 +168,15 @@ export default function DesktopNotificationRail() {
         <div style={{ ...col, width: 420, flexShrink: 0, background: t.color.background.card, borderLeft: `1px solid ${t.color.border.subtle}` }}>
           <div style={{ ...head, paddingLeft: t.space.xl, paddingRight: t.space.md }}>
             <span style={{ ...heading, flex: 1 }}>Notifications</span>
-            <IconButton icon="check-check" label="Mark all as read" size="sm" />
-            <IconButton icon="bell-off" label="Pause notifications" size="sm" active />
-            <IconButton icon="x" label="Close notifications" size="sm" />
+            <Button size="icon-sm" variant="ghost" aria-label="Mark all as read">
+              <Icon name="check-check" />
+            </Button>
+            <Button size="icon-sm" variant="ghost" aria-label="Pause notifications" aria-pressed>
+              <Icon name="bell-off" />
+            </Button>
+            <Button size="icon-sm" variant="ghost" aria-label="Close notifications">
+              <Icon name="x" />
+            </Button>
           </div>
           <div style={{ ...col, paddingInline: t.space.lg, paddingTop: t.space.xs }}>
             <Tabs defaultValue="all">

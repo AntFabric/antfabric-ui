@@ -14,7 +14,6 @@ import { fontScale } from "../../lib/type";
 import { cn, nativeClasses, phoneField as phone, shadowStyle, splitType } from "../../lib/utils";
 import * as SelectPrimitive from "../../primitives/select";
 import { Button } from "../actions/button";
-import { IconButton } from "../actions/icon-button";
 import { useFormField } from "./field";
 import { SearchField } from "./search-field";
 
@@ -318,14 +317,16 @@ export function ComboboxContent({ children, label, side: _s, align: _a, sideOffs
     >
       <View testID={partId(testID, "combobox", "grabber")} {...slotProps("combobox-grabber")} className={sheet.grabber} />
       {/* The way out that is not a choice: a screen reader that opened the sheet by mistake can close it. */}
-      <IconButton
-        testID={partId(testID, "combobox", "close")}
-        icon="x"
-        label={str("close")}
-        size="sm"
+      <Button
+        size="icon-sm"
+        variant="ghost"
+        accessibilityLabel={str("close")}
         onPress={() => onOpenChange(false)}
+        testID={partId(testID, "combobox", "close")}
         style={{ position: "absolute", top: t.space.sm, end: t.space.sm, zIndex: 1 }}
-      />
+      >
+        <Icon name="x" />
+      </Button>
       <Text testID={partId(testID, "combobox", "title")} {...slotProps("combobox-title")} maxFontSizeMultiplier={fontScale.content} className={sheet.title}>
         {name}
       </Text>

@@ -193,7 +193,7 @@ export function SidebarGroupLabel({ icon, unread = 0, onPress, onLongPress, opti
 }
 
 export interface SidebarGroupActionProps extends RootProps {
-  /** The group's button: a +, an `IconButton`. The phone has no ⋯: the group's other actions are a long press on the label. */
+  /** The group's button: a +, an icon `Button`. The phone has no ⋯: the group's other actions are a long press on the label. */
   children?: ReactNode;
   /** Kept for the shared API: the phone has no hover, so its buttons are always there. */
   showOnHover?: boolean;

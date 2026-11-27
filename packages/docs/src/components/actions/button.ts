@@ -1,4 +1,5 @@
-import { alertDialogScene, DELETE_TASK, toastProps } from "../../samples";
+import { alertDialogScene, DELETE_TASK, drawerProps, iconButtonProps, iconButtonScene, toastProps } from "../../samples";
+import { itemScene } from "../../item-scenes";
 import type { ComponentDocs, Scene } from "../../types";
 
 /** An icon child, as a scene: `<Icon name="send" />` inside the Button. */
@@ -37,8 +38,30 @@ const docs: ComponentDocs = {
         },
         size: {
           type: "enum",
-          options: ["sm", "md", "lg"],
+          options: ["sm", "md", "lg", "icon", "icon-sm", "icon-lg"],
           default: "md",
+          description:
+            "sm, md and lg are heights for words. icon and icon-sm are a circle with one glyph (an icon button's md and sm: 32 and 24 on the web, 28 and 24 on the desktop, 40 and 32 on the phone); icon-lg is the large button's height as a square. An icon size has no words: name it with aria-label (accessibilityLabel on the phone).",
+        },
+        "aria-label": {
+          type: "string",
+          platforms: ["web", "desktop"],
+          description: "Names an icon-only button, and is its tooltip (the native title) when the button has none of its own: an icon is never unnamed. With a count on the corner, say it too: \"Notifications, 4 unread\".",
+        },
+        "data-slot": {
+          type: "string",
+          platforms: ["mobile"],
+          description: "The part this button is in a pattern (a search field's clear), as the web's data-slot says it. Left out, button.",
+        },
+        accessibilityLabel: {
+          type: "string",
+          platforms: ["mobile"],
+          description: "Names an icon-only button for the screen reader. With a count on the corner, say it too: \"Notifications, 4 unread\".",
+        },
+        "aria-pressed": {
+          type: "boolean",
+          description:
+            "Toggled on, for an icon size: the coral wash (it deepens under the pointer, and stays on while pressed), and the state a screen reader reads (accessibilityState.selected on the phone). The app owns the state: flip it in onClick (onPress).",
         },
         asChild: {
           type: "boolean",
@@ -148,7 +171,8 @@ const docs: ComponentDocs = {
     label: "{children}",
     notes: [
       "Loading sets aria-busy and aria-disabled (the phone: accessibilityState.busy) and keeps the button in the tab order, so focus is not lost; only `disabled` removes it. Pressing a loading button does nothing, and the wait is announced once, politely, as \"Loading\". The spinner itself is hidden from assistive technology.",
-      "Icon-only buttons are IconButton, which requires a label.",
+      "An icon-only button (size icon, icon-sm, icon-lg) is named by `aria-label` (accessibilityLabel on the phone), which is also its tooltip on web and desktop. A count on its corner joins the name: \"Notifications, 4 unread\". With a person's face in place of the glyph, the face is hidden from screen readers (Avatar `decorative`) so the name is read once.",
+      "A toggle is `aria-pressed` (accessibilityState.selected on the phone). The web draws a box of 24 or 32px and grows it to the phone's 32 or 40px on a touch screen (`pointer-coarse:`); the phone draws 32 or 40pt and grows the touch area to 44pt without drawing more.",
       "`type=\"submit\"` makes it the form's submit button; a loading submit button does not submit.",
       "On the phone a small button (sm) keeps its drawn size and its touch area is grown to 44pt.",
     ],
@@ -207,6 +231,68 @@ const docs: ComponentDocs = {
       },
       width: 320,
     },
+    {
+      name: "Icon",
+      props: iconButtonProps({
+        icon: "bell",
+        label: "Notifications",
+      }),
+    },
+    {
+      name: "Icon, toggle off",
+      description: "A toggle off: the app sets `aria-pressed` and flips it on a press.",
+      props: iconButtonProps({
+        icon: "panel-right",
+        label: "Thread panel",
+        pressed: false,
+      }),
+    },
+    {
+      name: "Icon with badge",
+      props: iconButtonProps({
+        icon: "bell",
+        label: "Notifications",
+        badge: 4,
+      }),
+    },
+    {
+      name: "Icon, toggled on",
+      props: iconButtonProps({
+        icon: "panel-right",
+        label: "Thread panel",
+        active: true,
+      }),
+    },
+    {
+      name: "Icon, soft square",
+      props: iconButtonProps({
+        icon: "paperclip",
+        label: "Attach",
+        variant: "soft",
+        shape: "square",
+      }),
+    },
+    {
+      name: "Icon, solid",
+      props: iconButtonProps({
+        icon: "plus",
+        label: "New message",
+        variant: "solid",
+      }),
+    },
+    {
+      name: "Icon, profile",
+      description: "A person's face in place of the icon: the button that opens their profile, at the end of a top bar.",
+      props: iconButtonProps({
+        icon: "user",
+        label: "Your profile: Priya Raman",
+        avatar: {
+          name: "Priya Raman",
+          identity: "indigo",
+          presence: "active",
+        },
+      }),
+    },
   ],
   matrix: [
     {
@@ -257,8 +343,45 @@ const docs: ComponentDocs = {
       platforms: ["web", "desktop", "mobile"],
       handling: "Leading and trailing icons swap sides; directional icons (arrow-right, send) mirror. Styles use start/end, never left/right.",
     },
+    {
+      title: "Badge over 9",
+      platforms: ["web", "desktop", "mobile"],
+      handling: "A corner badge caps at 9+ so it never covers the glyph.",
+      example: {
+        name: "Capped",
+        props: iconButtonProps({
+          icon: "inbox",
+          label: "Inbox",
+          badge: 27,
+        }),
+      },
+    },
+    {
+      title: "A face in place of the icon",
+      platforms: ["web", "desktop", "mobile"],
+      handling: "With `avatar`, the face fills the button's own box at every size and platform (its own avatar sizes differ), takes the button's shape, and keeps the focus ring and badge. A photo that fails to load falls back to the initials, as Avatar does.",
+      example: {
+        name: "Small square profile with a badge",
+        props: iconButtonProps({
+          icon: "user",
+          label: "Your profile: Arjun Mehta",
+          size: "sm",
+          shape: "square",
+          badge: 2,
+          avatar: {
+            name: "Arjun Mehta",
+            identity: "green",
+          },
+        }),
+      },
+    },
+    {
+      title: "Touch on a laptop screen",
+      platforms: ["web", "desktop"],
+      handling: "pointer: coarse raises the box to the mobile 40px so a finger on a Surface or touch Chromebook can hit it; the glyph stays the same size.",
+    },
   ],
-  related: ["icon-button", "toggle-group"],
+  related: ["badge", "avatar", "tooltip", "toggle-group"],
   flows: [
     {
       id: "cta-opens-confirm",
@@ -727,6 +850,535 @@ const docs: ComponentDocs = {
                   tone: "success",
                   dismissible: false,
                 }),
+              },
+            ],
+          },
+        },
+      ],
+    },
+    {
+      id: "bell-opens-rail",
+      title: "The bell opens the notification rail",
+      description: "A toggle icon button: the bell shows how many are waiting, opens the rail, and stays lit for as long as the rail is open.",
+      platforms: ["web", "desktop"],
+      width: 420,
+      steps: [
+        {
+          kind: "data",
+          title: "The store holds the count and whether the rail is open",
+          detail: "unread feeds the badge (capped at 9+) and the accessible name; railOpen lights the bell and sets aria-pressed. Today the rail's NotifButton is its own <button>, drawn the way this spec draws a toggle icon button with a badge.",
+          code: "aria-label={hasUnread ? `Notifications, ${s.unread} unread` : 'Notifications'}  aria-pressed={s.railOpen}",
+          platforms: ["desktop"],
+        },
+        {
+          kind: "data",
+          title: "The count comes from the notifications query",
+          detail: "The shell route reads the inbox with TanStack Query and keeps the rail's open state in the URL's search params, so a reload lands with the rail as it was.",
+          code: "const { data } = useQuery(notificationsQuery)  // badge={data.unread}  active={search.rail}",
+          platforms: ["web"],
+        },
+        {
+          kind: "trigger",
+          title: "The bell is pressed",
+          detail: "A click, or Enter / Space with the bell focused. Pressing it again closes the rail, as Escape and a click on the scrim do.",
+        },
+        {
+          kind: "event",
+          title: "onPress fires",
+          detail: "The button asks for nothing; the caller decides what the press opens. A toggle also reports `active` as the press leaves it, through `onActiveChange`.",
+          code: "onPress?.()  // onClick={a.toggleNotif}",
+        },
+        {
+          kind: "state",
+          title: "The store flips railOpen and closes its neighbours",
+          detail: "Opening the rail closes the notification popover and the profile card, so one panel owns the right edge.",
+          code: "toggleNotif: () => set((s) => ({ railOpen: !s.railOpen, notifOpen: false, profileOpen: false }))",
+        },
+        {
+          kind: "motion",
+          title: "The rail slides in from the right",
+          detail: "A light scrim comes up behind it and the rail slides in over 0.28 s, easing out; the panes underneath do not move. The bell's soft coral fill fades in at the same time.",
+          enter: "slide-left",
+        },
+        {
+          kind: "result",
+          title: "The bell stays lit while the rail is open",
+          detail: "active is railOpen read back from the store, not the button's own memory, so the bell, the scrim and Escape always agree.",
+        },
+      ],
+      replay: [
+        {
+          step: 0,
+          hold: 1300,
+          platforms: ["desktop"],
+          scene: {
+            el: "view",
+            style: {
+              position: "relative",
+              width: 420,
+              minHeight: 300,
+              padding: "$space.md",
+            },
+            children: [
+              iconButtonScene({
+                  icon: "bell",
+                  label: "Notifications",
+                  badge: 4,
+                }),
+            ],
+          },
+        },
+        {
+          step: 1,
+          hold: 1300,
+          platforms: ["web"],
+          scene: {
+            el: "view",
+            style: {
+              position: "relative",
+              width: 420,
+              minHeight: 300,
+              padding: "$space.md",
+            },
+            children: [
+              iconButtonScene({
+                  icon: "bell",
+                  label: "Notifications",
+                  badge: 4,
+                }),
+            ],
+          },
+        },
+        {
+          step: 2,
+          press: 0,
+          hold: 900,
+          scene: {
+            el: "view",
+            style: {
+              position: "relative",
+              width: 420,
+              minHeight: 300,
+              padding: "$space.md",
+            },
+            children: [
+              iconButtonScene({
+                  icon: "bell",
+                  label: "Notifications",
+                  badge: 4,
+                }),
+            ],
+          },
+        },
+        {
+          step: 5,
+          hold: 2000,
+          scene: {
+            el: "view",
+            style: {
+              position: "relative",
+              width: 420,
+              minHeight: 300,
+              padding: "$space.md",
+            },
+            children: [
+              iconButtonScene({
+                  icon: "bell",
+                  label: "Notifications",
+                  badge: 4,
+                  active: true,
+                }),
+              {
+                el: "view",
+                enter: "slide-left",
+                style: {
+                  position: "absolute",
+                  top: 0,
+                  right: 0,
+                  bottom: 0,
+                  width: 320,
+                  bg: "$color.background.card",
+                  borderLeft: "1px solid $color.border.subtle",
+                  shadow: "$elevation.shadow.float",
+                  padding: "$space.sm",
+                  gap: "$space.2xs",
+                },
+                children: [
+                  {
+                    el: "text",
+                    text: "Notifications",
+                    style: {
+                      fontSize: "$font.size.body",
+                      fontWeight: "$font.weight.semibold",
+                      color: "$color.text.strong",
+                      paddingX: "$space.xs",
+                      paddingY: "$space.xs",
+                    },
+                  },
+                  {
+                    el: "component",
+                    use: "notification-item",
+                    props: {
+                      icon: "at-sign",
+                      sender: "Priya Raman",
+                      title: "Priya Raman · #platform-eng",
+                      body: "@Arjun can you sanity-check the rollout plan before the 3pm train?",
+                      time: "4m ago",
+                    },
+                  },
+                  {
+                    el: "component",
+                    use: "notification-item",
+                    props: {
+                      icon: "message-square-reply",
+                      lead: "Replied in a thread",
+                      sender: "Kwame Mensah",
+                      title: "Kwame Mensah replied in #design-crit",
+                      body: "Pushed the new empty states. Have a look before crit at 3.",
+                      time: "12m ago",
+                    },
+                  },
+                ],
+              },
+            ],
+          },
+        },
+      ],
+    },
+    {
+      id: "funnel-opens-filters",
+      title: "The funnel opens the recording filters",
+      description: "A one-shot icon button that opens a sheet. It isn't a toggle, but its glyph and name still say whether the list behind it is narrowed.",
+      platforms: ["mobile"],
+      steps: [
+        {
+          kind: "data",
+          title: "The screen works out whether the list is narrowed",
+          detail: "Either filter away from All makes the funnel solid and coral and renames it Filters, active, so a short list never passes for the whole one.",
+          code: "const filtering = deviceNarrowing || projectNarrowing  // name={filtering ? 'funnel' : 'funnel-outline'}",
+        },
+        {
+          kind: "trigger",
+          title: "The funnel is tapped",
+          detail: "A light impact haptic lands with the press, and the glyph springs down and back while the 44pt target stays put.",
+          code: "Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)",
+        },
+        {
+          kind: "event",
+          title: "onPress fires",
+          code: "onPress?.()  // onPress={() => setFiltersOpen(true)}",
+        },
+        {
+          kind: "state",
+          title: "The screen opens its filter sheet",
+          detail: "filtersOpen is local to the Meetings screen. The sheet gets the current device and project and a count for each device, so a choice is made knowing what it leaves.",
+          code: "<RecordingFilterSheet visible={filtersOpen} device={device} deviceCounts={deviceCounts} onDevice={setDevice} … />",
+        },
+        {
+          kind: "motion",
+          title: "The sheet slides up",
+          enter: "slide-up",
+        },
+        {
+          kind: "trigger",
+          title: "Desktop is chosen",
+          detail: "Choosing a device moves the tick and keeps the sheet open, so device and project can both be set in one visit. ✕ or a swipe down closes it.",
+          code: "onPress={() => onDevice(value)}",
+        },
+        {
+          kind: "result",
+          title: "The funnel turns coral",
+          detail: "Back on the list the funnel reads Filters, active. If nothing matches, the empty state explains the filter and offers Clear filters instead of claiming there are no meetings.",
+          code: "accessibilityLabel={filtering ? 'Filters, active' : 'Filters'}",
+        },
+      ],
+      replay: [
+        {
+          step: 0,
+          hold: 1300,
+          scene: {
+            el: "view",
+            style: {
+              position: "relative",
+              width: 375,
+              minHeight: 560,
+            },
+            children: [
+              {
+                el: "view",
+                style: {
+                  direction: "row",
+                  align: "center",
+                  justify: "space-between",
+                  paddingX: "$space.gutter.pane",
+                  paddingY: "$space.sm",
+                },
+                children: [
+                  {
+                    el: "text",
+                    text: "Meetings",
+                    style: {
+                      fontSize: "$font.size.h3",
+                      fontWeight: "$font.weight.semibold",
+                      color: "$color.text.strong",
+                    },
+                  },
+                  iconButtonScene({
+                      icon: "funnel",
+                      label: "Filters",
+                    }),
+                ],
+              },
+            ],
+          },
+        },
+        {
+          step: 1,
+          press: 0,
+          hold: 900,
+          scene: {
+            el: "view",
+            style: {
+              position: "relative",
+              width: 375,
+              minHeight: 560,
+            },
+            children: [
+              {
+                el: "view",
+                style: {
+                  direction: "row",
+                  align: "center",
+                  justify: "space-between",
+                  paddingX: "$space.gutter.pane",
+                  paddingY: "$space.sm",
+                },
+                children: [
+                  {
+                    el: "text",
+                    text: "Meetings",
+                    style: {
+                      fontSize: "$font.size.h3",
+                      fontWeight: "$font.weight.semibold",
+                      color: "$color.text.strong",
+                    },
+                  },
+                  iconButtonScene({
+                      icon: "funnel",
+                      label: "Filters",
+                    }),
+                ],
+              },
+            ],
+          },
+        },
+        {
+          step: 4,
+          hold: 1700,
+          scene: {
+            el: "view",
+            style: {
+              position: "relative",
+              width: 375,
+              minHeight: 560,
+            },
+            children: [
+              {
+                el: "view",
+                style: {
+                  direction: "row",
+                  align: "center",
+                  justify: "space-between",
+                  paddingX: "$space.gutter.pane",
+                  paddingY: "$space.sm",
+                },
+                children: [
+                  {
+                    el: "text",
+                    text: "Meetings",
+                    style: {
+                      fontSize: "$font.size.h3",
+                      fontWeight: "$font.weight.semibold",
+                      color: "$color.text.strong",
+                    },
+                  },
+                  iconButtonScene({
+                      icon: "funnel",
+                      label: "Filters",
+                    }),
+                ],
+              },
+              {
+                el: "component",
+                use: "drawer",
+                style: {
+                  position: "absolute",
+                  inset: 0,
+                },
+                props: drawerProps({
+                  title: "Filter recordings",
+                  children: [
+                    itemScene({
+                        title: "All",
+                        subtitle: "12 recordings",
+                        leading: "none",
+                        role: "option",
+                        selected: true,
+                      }, { style: {
+                        paddingX: 0,
+                      } }),
+                    itemScene({
+                        title: "This phone",
+                        subtitle: "5 recordings",
+                        leading: "none",
+                        role: "option",
+                      }, { style: {
+                        paddingX: 0,
+                      } }),
+                    itemScene({
+                        title: "Desktop",
+                        subtitle: "6 recordings",
+                        leading: "none",
+                        role: "option",
+                      }, { style: {
+                        paddingX: 0,
+                      } }),
+                    itemScene({
+                        title: "Shared",
+                        subtitle: "1 recording",
+                        leading: "none",
+                        role: "option",
+                      }, { style: {
+                        paddingX: 0,
+                      } }),
+                  ],
+                }),
+              },
+            ],
+          },
+        },
+        {
+          step: 5,
+          press: "Desktop, 6 recordings",
+          hold: 1200,
+          scene: {
+            el: "view",
+            style: {
+              position: "relative",
+              width: 375,
+              minHeight: 560,
+            },
+            children: [
+              {
+                el: "view",
+                style: {
+                  direction: "row",
+                  align: "center",
+                  justify: "space-between",
+                  paddingX: "$space.gutter.pane",
+                  paddingY: "$space.sm",
+                },
+                children: [
+                  {
+                    el: "text",
+                    text: "Meetings",
+                    style: {
+                      fontSize: "$font.size.h3",
+                      fontWeight: "$font.weight.semibold",
+                      color: "$color.text.strong",
+                    },
+                  },
+                  iconButtonScene({
+                      icon: "funnel",
+                      label: "Filters",
+                    }),
+                ],
+              },
+              {
+                el: "component",
+                use: "drawer",
+                style: {
+                  position: "absolute",
+                  inset: 0,
+                },
+                props: drawerProps({
+                  title: "Filter recordings",
+                  children: [
+                    itemScene({
+                        title: "All",
+                        subtitle: "12 recordings",
+                        leading: "none",
+                        role: "option",
+                        selected: true,
+                      }, { style: {
+                        paddingX: 0,
+                      } }),
+                    itemScene({
+                        title: "This phone",
+                        subtitle: "5 recordings",
+                        leading: "none",
+                        role: "option",
+                      }, { style: {
+                        paddingX: 0,
+                      } }),
+                    itemScene({
+                        title: "Desktop",
+                        subtitle: "6 recordings",
+                        leading: "none",
+                        role: "option",
+                      }, { style: {
+                        paddingX: 0,
+                      } }),
+                    itemScene({
+                        title: "Shared",
+                        subtitle: "1 recording",
+                        leading: "none",
+                        role: "option",
+                      }, { style: {
+                        paddingX: 0,
+                      } }),
+                  ],
+                }),
+              },
+            ],
+          },
+        },
+        {
+          step: 6,
+          hold: 1800,
+          scene: {
+            el: "view",
+            style: {
+              position: "relative",
+              width: 375,
+              minHeight: 560,
+            },
+            children: [
+              {
+                el: "view",
+                style: {
+                  direction: "row",
+                  align: "center",
+                  justify: "space-between",
+                  paddingX: "$space.gutter.pane",
+                  paddingY: "$space.sm",
+                },
+                children: [
+                  {
+                    el: "text",
+                    text: "Meetings",
+                    style: {
+                      fontSize: "$font.size.h3",
+                      fontWeight: "$font.weight.semibold",
+                      color: "$color.text.strong",
+                    },
+                  },
+                  iconButtonScene({
+                      icon: "funnel",
+                      label: "Filters, active",
+                      active: true,
+                    }),
+                ],
               },
             ],
           },

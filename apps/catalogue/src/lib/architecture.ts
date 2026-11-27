@@ -527,12 +527,12 @@ const BUTTON_DIFFERENCES: DifferenceSpec[] = [
   },
   {
     what: "Label size",
-    react: { at: { file: BUTTON_SPEC, at: /md: \{ button: "h-action-md/ }, says: () => `sm and md are text-size-caption, lg text-size-body-sm: the values of t.button.labelFontSizeMd (${acrossProfiles("button.labelFontSizeMd")}) and labelFontSizeLg (${acrossProfiles("button.labelFontSizeLg")}) on the web and the desktop.` },
-    native: { at: { file: BUTTON_SPEC, at: /md: \{ button: "h-action-md/ }, says: () => `The same spec line: mobile:text-size-body at every size, the phone's body size (${acrossProfiles("button.labelFontSizeMd")}).` },
+    react: { at: { file: BUTTON_SPEC, at: /md: \{ button: `\$\{WORDS\} h-action-md/ }, says: () => `sm and md are text-size-caption, lg text-size-body-sm: the values of t.button.labelFontSizeMd (${acrossProfiles("button.labelFontSizeMd")}) and labelFontSizeLg (${acrossProfiles("button.labelFontSizeLg")}) on the web and the desktop.` },
+    native: { at: { file: BUTTON_SPEC, at: /md: \{ button: `\$\{WORDS\} h-action-md/ }, says: () => `The same spec line: mobile:text-size-body at every size, the phone's body size (${acrossProfiles("button.labelFontSizeMd")}).` },
   },
   {
     what: "Icon size",
-    react: { at: { file: BUTTON_SPEC, at: /sm: \{ button: "h-action-sm/ }, says: () => `sm is size-icon-sm, md and lg size-icon-md: the values of t.button.iconSizeSm (${acrossProfiles("button.iconSizeSm")}) and iconSizeMd (${acrossProfiles("button.iconSizeMd")}) on the web and the desktop.` },
+    react: { at: { file: BUTTON_SPEC, at: /sm: \{ button: `\$\{WORDS\} h-action-sm/ }, says: () => `sm is size-icon-sm, md and lg size-icon-md: the values of t.button.iconSizeSm (${acrossProfiles("button.iconSizeSm")}) and iconSizeMd (${acrossProfiles("button.iconSizeMd")}) on the web and the desktop.` },
     native: { at: { file: BUTTON_NATIVE, at: /icon: \{ slot: "button-icon", className: iconClass/ }, says: () => `mobile:size-icon-default at every size, read by each <Icon> child from the slot's classes (${acrossProfiles("button.iconSizeMd")}).` },
   },
   {

@@ -26,7 +26,6 @@ import { fontScale } from "../../lib/type";
 import { cn, nativeClasses, phoneField as phone, shadowStyle, splitType } from "../../lib/utils";
 import * as SelectPrimitive from "../../primitives/select";
 import { Button } from "../actions/button";
-import { IconButton } from "../actions/icon-button";
 import { Calendar } from "./calendar";
 import { useFormField } from "./field";
 
@@ -262,14 +261,16 @@ export function DatePickerContent({ children, label, side: _s, align: _a, sideOf
     >
       <View testID={partId(testID, "date-picker", "grabber")} {...slotProps("date-picker-grabber")} className={sheet.grabber} />
       {/* The way out that is not a pick: a screen reader that opened the sheet by mistake can close it. */}
-      <IconButton
-        testID={partId(testID, "date-picker", "close")}
-        icon="x"
-        label={str("close")}
-        size="sm"
+      <Button
+        size="icon-sm"
+        variant="ghost"
+        accessibilityLabel={str("close")}
         onPress={() => onOpenChange(false)}
+        testID={partId(testID, "date-picker", "close")}
         style={{ position: "absolute", top: t.space.sm, end: t.space.sm, zIndex: 1 }}
-      />
+      >
+        <Icon name="x" />
+      </Button>
       <Text testID={partId(testID, "date-picker", "title")} {...slotProps("date-picker-title")} maxFontSizeMultiplier={fontScale.content} className={sheet.title}>
         {name}
       </Text>

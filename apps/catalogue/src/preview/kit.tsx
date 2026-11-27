@@ -203,7 +203,7 @@ export function Thing({ id, platform, props = {} }: { id: string; platform: Plat
   const defaults = useContext(Defaults)[id];
   const C = kitComponent(id, platform);
   if (!C) return <Missing id={id} platform={platform} />;
-  const resolved = resolveProps({ ...defaults, ...props }, platform);
+  const resolved = resolveProps(partProps(id, { ...defaults, ...props }, platform), platform);
   const frame = FRAMES[id]?.(resolved, platform);
   // Under the root's own `styles`, so a product's (the styles probe's) still wins.
   if (frame) resolved.styles = { ...(resolved.styles as object | undefined), root: { ...frame, ...(resolved.styles as { root?: object } | undefined)?.root } };
@@ -290,7 +290,7 @@ function BareThing({ id, platform, props = {} }: { id: string; platform: Platfor
   const defaults = useContext(Defaults)[id];
   const C = kitComponent(id, platform);
   if (!C) return <Missing id={id} platform={platform} />;
-  return <C {...resolveProps({ ...defaults, ...props }, platform)} />;
+  return <C {...resolveProps(partProps(id, { ...defaults, ...props }, platform), platform)} />;
 }
 const bareInPart = (c: Scene) => c.el === "component" && !!c.use && !isPartUse(c.use) && !c.style && !c.enter;
 

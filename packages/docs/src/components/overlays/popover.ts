@@ -1,4 +1,4 @@
-import { dropdownMenuScene, popoverScene } from "../../samples";
+import { dropdownMenuScene, iconButtonScene, popoverScene } from "../../samples";
 import type { ComponentDocs, Scene } from "../../types";
 import { checkboxField } from "../../choice-scenes";
 
@@ -35,9 +35,9 @@ const actionsBar: Scene = {
   el: "view",
   style: { direction: "row", gap: 2, padding: 2, bg: "$color.background.card", radius: "$radius.control", borderWidth: 1, borderStyle: "solid", borderColor: "$color.border.subtle", alignSelf: "flex-start" },
   children: [
-    { el: "component", use: "icon-button", props: { icon: "smile-plus", label: "Add reaction", size: "sm" } },
-    { el: "component", use: "icon-button", props: { icon: "reply", label: "Reply in thread", size: "sm" } },
-    { el: "component", use: "icon-button", props: { icon: "ellipsis", label: "More actions", size: "sm" } },
+    iconButtonScene({ icon: "smile-plus", label: "Add reaction", size: "sm" }),
+    iconButtonScene({ icon: "reply", label: "Reply in thread", size: "sm" }),
+    iconButtonScene({ icon: "ellipsis", label: "More actions", size: "sm" }),
   ],
 };
 

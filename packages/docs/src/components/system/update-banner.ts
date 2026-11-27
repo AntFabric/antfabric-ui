@@ -1,3 +1,4 @@
+import { iconButtonScene } from "../../samples";
 import type { ComponentDocs } from "../../types";
 
 const docs: ComponentDocs = {
@@ -406,15 +407,11 @@ const docs: ComponentDocs = {
               radius: "$radius.card",
             },
             children: [
-              {
-                el: "component",
-                use: "icon-button",
-                props: {
+              iconButtonScene({
                   icon: "bell",
                   label: "Notifications",
                   badge: 3,
-                },
-              },
+                }),
             ],
           },
         },
@@ -435,15 +432,11 @@ const docs: ComponentDocs = {
               radius: "$radius.card",
             },
             children: [
-              {
-                el: "component",
-                use: "icon-button",
-                props: {
+              iconButtonScene({
                   icon: "bell",
                   label: "Notifications",
                   badge: 3,
-                },
-              },
+                }),
               {
                 el: "component",
                 use: "update-banner",
@@ -478,15 +471,11 @@ const docs: ComponentDocs = {
               radius: "$radius.card",
             },
             children: [
-              {
-                el: "component",
-                use: "icon-button",
-                props: {
+              iconButtonScene({
                   icon: "bell",
                   label: "Notifications",
                   badge: 3,
-                },
-              },
+                }),
               {
                 el: "component",
                 use: "update-banner",
@@ -520,15 +509,11 @@ const docs: ComponentDocs = {
               radius: "$radius.card",
             },
             children: [
-              {
-                el: "component",
-                use: "icon-button",
-                props: {
+              iconButtonScene({
                   icon: "bell",
                   label: "Notifications",
                   badge: 3,
-                },
-              },
+                }),
               {
                 el: "component",
                 use: "update-banner",
@@ -563,15 +548,11 @@ const docs: ComponentDocs = {
               radius: "$radius.card",
             },
             children: [
-              {
-                el: "component",
-                use: "icon-button",
-                props: {
+              iconButtonScene({
                   icon: "bell",
                   label: "Notifications",
                   badge: 3,
-                },
-              },
+                }),
               {
                 el: "component",
                 use: "update-banner",
@@ -606,15 +587,11 @@ const docs: ComponentDocs = {
               radius: "$radius.card",
             },
             children: [
-              {
-                el: "component",
-                use: "icon-button",
-                props: {
+              iconButtonScene({
                   icon: "bell",
                   label: "Notifications",
                   badge: 3,
-                },
-              },
+                }),
               {
                 el: "component",
                 use: "update-banner",
@@ -648,15 +625,11 @@ const docs: ComponentDocs = {
               radius: "$radius.card",
             },
             children: [
-              {
-                el: "component",
-                use: "icon-button",
-                props: {
+              iconButtonScene({
                   icon: "bell",
                   label: "Notifications",
                   badge: 3,
-                },
-              },
+                }),
             ],
           },
         },

@@ -160,13 +160,6 @@ export const FINDINGS: Finding[] = [
     refs: ["packages/react/src/components/inputs/switch.tsx:38", "packages/react-native/src/components/inputs/switch.tsx:25"],
   },
   {
-    id: "icon-button-coarse-literal",
-    topic: "components",
-    tag: "verified",
-    text: "IconButton uses literal 32px and 40px boxes on coarse pointers instead of a size token.",
-    refs: ["packages/react/src/components/actions/icon-button.tsx:71"],
-  },
-  {
     id: "react-colour-literals",
     topic: "components",
     tag: "verified",

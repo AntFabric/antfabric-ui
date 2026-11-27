@@ -1,7 +1,7 @@
 import { defineRecipe } from "../../recipe";
 
 /**
- * Pagination. A summary of the rows on show ("Showing 6–10 of 12") at the start and the controls at the end: previous and next are the kit's IconButton,
+ * Pagination. A summary of the rows on show ("Showing 6–10 of 12") at the start and the controls at the end: previous and next are the kit's icon Button,
  * the pages its Button (the current one soft), so their sizes and fills are theirs. This is the row's own type, its gaps and the gap that stands for
  * the pages left out.
  */

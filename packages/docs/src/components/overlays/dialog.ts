@@ -216,7 +216,7 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "ready",
-      base: "A bottom sheet: <Enter motion=\"slide-up\"> (role alertdialog or dialog, accessibilityViewIsModal) over a fading scrim, StyleSheet over useTheme(); the CTA and Cancel as full-width Buttons, IconButton to close; a press waits for the app's answer through usePending (`loading` or a new `error` ends it)",
+      base: "A bottom sheet: <Enter motion=\"slide-up\"> (role alertdialog or dialog, accessibilityViewIsModal) over a fading scrim, StyleSheet over useTheme(); the CTA and Cancel as full-width Buttons, icon Button to close; a press waits for the app's answer through usePending (`loading` or a new `error` ends it)",
       import: "import { Dialog } from \"@antfabric/ui-react-native\"",
       notes: [
         "Title row 16 under the handle, message 28 above the buttons, then the CTA and an outlined Cancel, both 56pt and full width — Cancel under the CTA, where the thumb rests after reading.",

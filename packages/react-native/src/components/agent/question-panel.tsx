@@ -7,7 +7,7 @@ import { usePress } from "../../lib/press";
 import { rootProps, partId, type RootProps } from "../../lib/root-props";
 import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
 import { Button } from "../actions/button";
-import { IconButton } from "../actions/icon-button";
+import { Icon } from "../../lib/icon";
 
 export interface QuestionPanelProps extends RootProps {
   /** "Approve this action?", "Choose one", "Type your answer". */
@@ -198,7 +198,9 @@ export function QuestionPanel({
             {waiting}
           </Text>
         </Pressable>
-        <IconButton icon="chevron-up" label={str("expand")} size="sm" onPress={() => setOpen(true)} />
+        <Button size="icon-sm" variant="ghost" accessibilityLabel={str("expand")} onPress={() => setOpen(true)}>
+          <Icon name="chevron-up" />
+        </Button>
       </View>
     );
   }
@@ -212,7 +214,9 @@ export function QuestionPanel({
         <Text ref={heading} testID="question-panel.title" accessibilityRole="header" style={[s.grow, r.title.view, r.title.text]}>
           {title}
         </Text>
-        <IconButton icon="chevron-down" label={str("collapse")} size="sm" onPress={() => setOpen(false)} />
+        <Button size="icon-sm" variant="ghost" accessibilityLabel={str("collapse")} onPress={() => setOpen(false)}>
+          <Icon name="chevron-down" />
+        </Button>
       </View>
 
       {toolName || details || args.length > 0 ? (

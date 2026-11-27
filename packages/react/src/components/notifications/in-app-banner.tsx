@@ -11,7 +11,6 @@ import { useRecipe, type PartStyles } from "../../lib/recipe";
 import { rootProps, type RootProps } from "../../lib/root-props";
 import { box, css, enter, input, neg, pressable, row, rtl, text, truncate } from "../../lib/style";
 import { Button } from "../actions/button";
-import { IconButton } from "../actions/icon-button";
 import { Avatar, type AvatarIdentity } from "../display/avatar";
 
 export type InAppBannerLeading = "avatar" | "tile";
@@ -220,7 +219,15 @@ export function InAppBanner({
               )}
             </div>
           </button>
-          <IconButton icon="x" label={s("dismiss")} size="sm" onPress={() => dismiss("close")} style={rtl({ position: "absolute", top: t.space.sm, right: t.space.sm }, dir)} />
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            aria-label={s("dismiss")}
+            onClick={() => dismiss("close")}
+            style={rtl({ position: "absolute", top: t.space.sm, right: t.space.sm }, dir)}
+          >
+            <Icon name="x" />
+          </Button>
           {!open && (replyable || actions.length > 0) && (
             <div ref={actionsRef} style={css(row, rtl({ gap: t.space["2xs"], paddingLeft: t.size.avatar.md, marginTop: neg(t.space["3xs"]), flexWrap: "wrap" }, dir), enter("fade"))}>
               {replyable && <Button variant="ghost" size="sm" onClick={() => setOpen(true)}><Icon name="reply" />{s("reply")}</Button>}

@@ -71,7 +71,7 @@ export const composer = defineRecipe({
       states: { focus: { borderColor: "$color.border.selected" } },
       platforms: { mobile: { base: { radius: "$radius.sheet" } } },
     },
-    // The web's formatting toolbar; its buttons take the tag radius from `reads` (they are IconButtons, which the kit styles by prop).
+    // The web's formatting toolbar; its buttons take the tag radius from `reads` (they are icon Buttons, which the kit styles by prop).
     toolbar: { on: ["web", "desktop"], base: { fg: "$color.text.muted" } },
     toolbarRule: { on: ["web", "desktop"], base: { width: "$border.width.hairline", bg: "$color.border.subtle" } },
     input: {

@@ -184,7 +184,7 @@ const docs: ComponentDocs = {
       handling: "The glass follows the iPhone's own settings with no work from us, because the kit draws it with the system material (GlassView): Clear or Tinted (Settings → Display & Brightness → Liquid Glass) changes how much shows through, Reduce Transparency makes it frosted and nearly opaque while keeping its shape, and Increase Contrast adds a contrasting edge. The app subscribes to AccessibilityInfo 'reduceTransparencyChanged' only to adjust what it draws around the glass. iOS before 26 keeps the blur look. This happens live in the app as the person changes the setting.",
     },
   ],
-  related: ["icon-button", "button", "bottom-bar"],
+  related: ["button", "bottom-bar"],
   flows: [
     {
       id: "help-opens-card",

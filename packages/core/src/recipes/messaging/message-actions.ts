@@ -2,7 +2,7 @@ import { defineRecipe } from "../../recipe";
 
 /**
  * MessageActions: the hover toolbar on a message. Web and desktop only (the phone has the long-press sheet). The bar's own radius
- * and the padding and gaps between its buttons are the kit's. The buttons beside the quick reactions are IconButtons, which have
+ * and the padding and gaps between its buttons are the kit's. The buttons beside the quick reactions are icon Buttons, which have
  * their own recipe.
  */
 export const messageActions = defineRecipe({

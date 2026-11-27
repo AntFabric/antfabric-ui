@@ -64,7 +64,7 @@ export function DropdownMenu({ open, defaultOpen, onOpenChange, modal: _modal, c
 }
 
 export interface DropdownMenuTriggerProps {
-  /** Draws the trigger on its one child (a Button, an IconButton) instead of a Pressable of its own: the menu button. */
+  /** Draws the trigger on its one child (a Button, an icon Button) instead of a Pressable of its own: the menu button. */
   asChild?: boolean;
   children?: ReactNode;
   className?: string;

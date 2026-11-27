@@ -4,6 +4,11 @@
 
 In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-primitives (phone), standard component, prop and token names, Tailwind v4 styling. See `MIGRATION-2.0.md` when it lands.
 
+### Changed (P4 IconButton and SearchField)
+
+- **`IconButton` is removed: it is `Button` with `size="icon"`** (`icon`: 40pt, `icon-sm`: 32pt, both with the 44pt hit slop and the 0.92 press scale; `icon-lg` is new). `<IconButton icon="x" label="Close" onPress={…} />` is `<Button size="icon" variant="ghost" accessibilityLabel="Close" onPress={…}><Icon name="x" /></Button>`. `solid` is `variant="primary"`, `outline` is `secondary`, `soft` is `ghost` with `className="bg-muted text-foreground"` (a Button's className ink now reaches its label and icons), `active` / `toggle` is `aria-pressed` (`accessibilityState.selected`), `badge` / `dot` is a `<Badge>` child and the face an `<Avatar decorative className="size-full">`. A Button takes `data-slot` to name the part it is in a pattern.
+- **SearchField is a pattern drawn from the 2.0 parts** with the same look: `busy` is `loading` and `styles` is `classNames` by `data-slot` (`className` is the box).
+
 ### Added (P3 layout and display)
 
 - **Carousel** (new): `Carousel` (`orientation`, `opts` with `startIndex` and `loop`, `onSlideChange`), `CarouselContent` (a paging `FlatList`), `CarouselItem`, `CarouselPrevious` and `CarouselNext`, drawn from the shared spec. Each change of slide is said through VoiceOver and TalkBack; with reduced motion it jumps. Resizable has no phone counterpart (a phone has no pointer to drag with).

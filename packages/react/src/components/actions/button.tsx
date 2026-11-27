@@ -7,7 +7,7 @@ import { PartClasses } from "../../lib/part-classes";
 import { cn } from "../../lib/utils";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "soft" | "ink" | "danger";
-export type ButtonSize = "sm" | "md" | "lg";
+export type ButtonSize = "sm" | "md" | "lg" | "icon" | "icon-sm" | "icon-lg";
 
 const button = defineVariants(buttonSpec, { merge: cn });
 
@@ -19,11 +19,16 @@ const LABEL = "block box-border m-0 min-w-0 wrap-anywhere truncate leading-[1.2]
 
 /** Every prop of a `<button>` passes through; the ones the docs name are spelt out here. */
 export interface ButtonProps extends ComponentProps<"button"> {
-  /** The content, in order: an `<Icon>` before the words, the words, an `<Icon>` after them, a `<Kbd>` for the shortcut. */
+  /** The content, in order: an `<Icon>` before the words, the words, an `<Icon>` after them, a `<Kbd>` for the shortcut. An icon size holds one `<Icon>`, or a person's `<Avatar>`, and a `<Badge>` for a count. */
   children?: ReactNode;
   /** primary is the brand fill: one per view. danger is for an action that cannot be undone. */
   variant?: ButtonVariant;
+  /** sm, md and lg are heights for words. icon and icon-sm are a square with one glyph (an icon button's md and sm), icon-lg a larger one: name it with `aria-label`, which is also its tooltip. */
   size?: ButtonSize;
+  /** Names an icon-only button, and is its tooltip (the native `title`) when it has none of its own. */
+  "aria-label"?: string;
+  /** Toggled on, for an icon size: the coral wash, and the state a screen reader reads. Press it with `onClick`: the app owns the state. */
+  "aria-pressed"?: boolean;
   /** Draws the button's look on its one child instead of a `<button>` (a link: `<Button asChild><a href="…">Docs</a></Button>`). */
   asChild?: boolean;
   /** Shows a spinner in place of the leading icon and blocks presses. The label stays, so the width does not change. */
@@ -48,6 +53,8 @@ export interface ButtonProps extends ComponentProps<"button"> {
  *   <Button variant="danger" onClick={remove}><Icon name="trash-2" />Delete channel</Button>
  */
 export function Button({ variant = "primary", size = "md", asChild = false, loading = false, disabled = false, type = "button", className, children, onClick, strings, ...props }: ButtonProps) {
+  // An icon button has no words, so its name is its tooltip too (1.2's icon Button drew `title={label}`).
+  const named = size.startsWith("icon") && props.title === undefined ? props["aria-label"] : undefined;
   const s = useStrings("button", strings);
   // A catalogue or a check forcing a state (`ForceState`) forces it on the first control below it only: this one writes it on itself when it is that one.
   const forced = useForcedState();
@@ -69,6 +76,7 @@ export function Button({ variant = "primary", size = "md", asChild = false, load
       disabled={disabled}
       aria-disabled={loading || undefined}
       aria-busy={loading || undefined}
+      title={named}
       className={cn(rootClass, className)}
       onClick={(e) => {
         if (loading) {

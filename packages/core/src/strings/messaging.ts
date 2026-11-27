@@ -68,6 +68,8 @@ export const messaging = {
     openThread: "Open thread",
   },
   composer: {
+    /** An action button's accessible name when a count is drawn on its corner: the action's label, then the count. */
+    labelWithUnread: "{label}, {count} unread",
     /** The field's placeholder when `placeholder` is empty. */
     placeholder: "Message",
     /** The field's accessible name, by mode. */
@@ -120,6 +122,8 @@ export const messaging = {
     modSend: "{send} to send · {newline} for a new line",
   },
   "message-actions": {
+    /** An action button's accessible name when a count is drawn on its corner: the action's label, then the count. */
+    labelWithUnread: "{label}, {count} unread",
     /** The toolbar's accessible name. */
     label: "Message actions",
     /** A quick reaction's accessible name and tooltip. */

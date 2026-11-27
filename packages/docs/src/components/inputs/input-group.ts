@@ -88,7 +88,7 @@ const docs: ComponentDocs = {
       element: "div",
       description: "The end of the box: a control that sits on its inner edge, not behind its padding.",
       props: {
-        children: { type: "node", required: true, description: "An InputGroupButton, an IconButton." },
+        children: { type: "node", required: true, description: "An InputGroupButton, an icon Button." },
         className: { type: "string", description: "Classes over the addon, merged over its own." },
       },
     },
@@ -153,7 +153,7 @@ const docs: ComponentDocs = {
       handling: "The icon and the prefix sit at the start edge and the addon at the end. The input sets dir=\"auto\", so an Arabic or Hebrew value aligns right inside an English interface.",
     },
   ],
-  related: ["input", "field", "button", "icon-button"],
+  related: ["input", "field", "button"],
 };
 
 export default docs;

@@ -13,7 +13,7 @@ import { partId, rootProps, type RootProps } from "../../lib/root-props";
 import { fontScale } from "../../lib/type";
 import { cn, nativeClasses, phoneField as phone, shadowStyle, splitType } from "../../lib/utils";
 import * as SelectPrimitive from "../../primitives/select";
-import { IconButton } from "../actions/icon-button";
+import { Button } from "../actions/button";
 import { useFormField } from "./field";
 import { SearchField } from "./search-field";
 
@@ -279,14 +279,16 @@ export function SelectContent({
     >
       <View testID={partId(testID, "select", "grabber")} {...slotProps("select-grabber")} className={selectSheet.grabber} />
       {/* The way out that is not a choice: a screen reader that opened the sheet by mistake can close it. */}
-      <IconButton
-        testID={partId(testID, "select", "close")}
-        icon="x"
-        label={str("close")}
-        size="sm"
+      <Button
+        size="icon-sm"
+        variant="ghost"
+        accessibilityLabel={str("close")}
         onPress={() => onOpenChange(false)}
+        testID={partId(testID, "select", "close")}
         style={{ position: "absolute", top: t.space.sm, end: t.space.sm, zIndex: 1 }}
-      />
+      >
+        <Icon name="x" />
+      </Button>
       <Text ref={heading} testID={partId(testID, "select", "title")} {...slotProps("select-title")} maxFontSizeMultiplier={fontScale.content} className={selectSheet.title}>
         {name}
       </Text>

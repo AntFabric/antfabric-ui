@@ -475,12 +475,6 @@
         "fab"
       ]
     },
-    "iconButton": {
-      "tier": "component",
-      "components": [
-        "icon-button"
-      ]
-    },
     "segmentedControl": {
       "tier": "component",
       "components": [

@@ -26,7 +26,7 @@ import { partId } from "./root-props";
 import { stretch } from "./layout";
 import { GlassSurface } from "./glass";
 import { cn, nativeClasses } from "./utils";
-import { IconButton } from "../components/actions/icon-button";
+import { Button } from "../components/actions/button";
 
 export interface SheetWords {
   close: string;
@@ -291,7 +291,9 @@ export function SheetHeader({ children, testID }: { children?: ReactNode; testID
     <>
       <View {...slotProps(`${id}-header`)} testID={testID} className={sheetOf(id).header} {...pan}>
         {rest}
-        {drawer && !dismissible ? null : <IconButton icon="x" label={words.close} onPress={close} />}
+        {drawer && !dismissible ? null : <Button size="icon" variant="ghost" accessibilityLabel={words.close} onPress={close}>
+          <Icon name="x" />
+        </Button>}
       </View>
       {said}
     </>

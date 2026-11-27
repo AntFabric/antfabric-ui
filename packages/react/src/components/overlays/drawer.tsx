@@ -6,7 +6,8 @@ import { inlinePortal } from "../../primitives/portal-mode";
 import { CloseContext, ModalContentContext, ModalShellContext, Scrim, useFocusReturn, useModalShell, useModalState, wantsEscape, type DialogNaming } from "../../lib/modal";
 import { setRef } from "../../lib/root-props";
 import { cn } from "../../lib/utils";
-import { IconButton } from "../actions/icon-button";
+import { Button } from "../actions/button";
+import { Icon } from "../../lib/icon";
 
 const drawer = defineVariants(drawerSpec, { merge: cn });
 /** The parts whose classes no variant changes. */
@@ -198,7 +199,9 @@ export function DrawerHeader({ className, children, ...props }: DrawerHeaderProp
   return (
     <div data-slot="drawer-header" className={cn(headerClass, className)} {...props}>
       {children}
-      {close && dismissible ? <IconButton data-slot="drawer-close" icon="x" label={shell.closeLabel} onPress={() => shell.setOpen(false)} /> : null}
+      {close && dismissible ? <Button size="icon" variant="ghost" aria-label={shell.closeLabel} onClick={() => shell.setOpen(false)} data-slot="drawer-close">
+        <Icon name="x" />
+      </Button> : null}
     </div>
   );
 }

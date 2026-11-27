@@ -9,7 +9,7 @@ import { isComposing } from "../../lib/keys";
 import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
 import { box, css, input, neg, pressable, row, rtl, text } from "../../lib/style";
 import { Button } from "../actions/button";
-import { IconButton } from "../actions/icon-button";
+import { Icon } from "../../lib/icon";
 
 export interface QuestionPanelProps extends RootProps<HTMLDivElement> {
   /** "Approve this action?", "Choose one", "Type your answer". */
@@ -242,7 +242,7 @@ export function QuestionPanel({
     toggled.current = false;
     caret.current?.focus();
   }, [shut]);
-  // The caret's state, on the button IconButton draws: it says whether the question is open, whatever its label says.
+  // The caret's state, on the button icon Button draws: it says whether the question is open, whatever its label says.
   useEffect(() => {
     caret.current?.setAttribute("aria-expanded", String(!shut));
   });
@@ -254,7 +254,9 @@ export function QuestionPanel({
           {waiting}
         </span>
         <span ref={(el) => void (caret.current = el?.querySelector("button") ?? null)} onClick={(e) => e.stopPropagation()}>
-          <IconButton icon="chevron-up" label={s("expand")} size="sm" onPress={() => toggle(false)} />
+          <Button size="icon-sm" variant="ghost" aria-label={s("expand")} onClick={() => toggle(false)}>
+            <Icon name="chevron-up" />
+          </Button>
         </span>
       </div>
     );
@@ -267,7 +269,9 @@ export function QuestionPanel({
           {title}
         </span>
         <span ref={(el) => void (caret.current = el?.querySelector("button") ?? null)}>
-          <IconButton icon="chevron-down" label={s("collapse")} size="sm" onPress={() => toggle(true)} />
+          <Button size="icon-sm" variant="ghost" aria-label={s("collapse")} onClick={() => toggle(true)}>
+            <Icon name="chevron-down" />
+          </Button>
         </span>
       </div>
 

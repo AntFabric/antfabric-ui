@@ -94,7 +94,6 @@ export const tokenRegistry: Record<string, TokenGroup> = {
   // Components: one component's own
   button: component(byKey, ["button"]),
   fab: component(byKey, ["fab"]),
-  iconButton: component(byKey, ["icon-button"], { internal: ["badgeOffsetY", "badgeOffsetX"] }),
   segmentedControl: component(byKey, ["toggle", "toggle-group"], { internal: ["countSize", "cardInset"] }),
   radioGroup: component(byKey, ["radio-group"], { internal: ["cardMinWidth"] }),
   chip: component(byKey, ["chip"]),

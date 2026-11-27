@@ -16,7 +16,7 @@ const docs: ComponentDocs = {
       slot: "alert",
       element: "div",
       required: true,
-      description: "The notice: a <div> (an Animated View on the phone) with the icon, a body (slot alert-body) that holds the title and the description, the action and, when dismissible, the dismiss ×. It fades in where it appears and, dismissed, out and inert. It is not a live region: its words are said through announce() when it appears or they change. The dismiss × is the kit's IconButton, named \"Dismiss\".",
+      description: "The notice: a <div> (an Animated View on the phone) with the icon, a body (slot alert-body) that holds the title and the description, the action and, when dismissible, the dismiss ×. It fades in where it appears and, dismissed, out and inert. It is not a live region: its words are said through announce() when it appears or they change. The dismiss × is the kit's icon Button, named \"Dismiss\".",
       props: {
         children: {
           type: "node",
@@ -94,7 +94,7 @@ const docs: ComponentDocs = {
   platforms: {
     web: {
       status: "ready",
-      base: "A <div> (no role: its words go through announce()) that fades in with enter-fade, with the kit's Button (sm) for AlertAction and IconButton for Dismiss; the × keeps `dismissed` inside and fades it out; Tailwind classes from the shared spec (packages/core/src/variants/feedback/alert.ts)",
+      base: "A <div> (no role: its words go through announce()) that fades in with enter-fade, with the kit's Button (sm) for AlertAction and icon Button for Dismiss; the × keeps `dismissed` inside and fades it out; Tailwind classes from the shared spec (packages/core/src/variants/feedback/alert.ts)",
       import: "import { Alert, AlertTitle, AlertDescription, AlertAction } from \"@antfabric/ui-react\"",
       notes: [
         "A warning's and a danger's rim is their ink at 24%, a color-mix no class can say, so the kit writes it as the border colour.",
@@ -115,7 +115,7 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "ready",
-      base: "A View with <Enter motion=\"fade\"> (its words announced with the screen reader's call, no live region); Uniwind classes from the same spec; the action under the words as the kit's Button (sm) and the kit's IconButton for Dismiss; dismissing fades it with Animated.timing",
+      base: "A View with <Enter motion=\"fade\"> (its words announced with the screen reader's call, no live region); Uniwind classes from the same spec; the action under the words as the kit's Button (sm) and the kit's icon Button for Dismiss; dismissing fades it with Animated.timing",
       import: "import { Alert, AlertTitle, AlertDescription, AlertAction } from \"@antfabric/ui-react-native\"",
       notes: [
         "Today's InfoBanner: a sunken strip (surface.muted), 12 × 8 padding, radius 8, a 16pt faint icon nudged 2pt down against the first line, one sentence and no heading. It has no bottom margin — the next SectionHeader owns the gap.",

@@ -6,7 +6,7 @@ import { Icon, type IconName } from "../../lib/icon";
 import { useInteraction } from "../../lib/interaction";
 import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
 import { box, css, enter, glass, pressable, row, rtl, text, truncate } from "../../lib/style";
-import { IconButton } from "../actions/icon-button";
+import { Button } from "../actions/button";
 import { Avatar, type AvatarIdentity } from "../display/avatar";
 import { Kbd } from "../display/kbd";
 import { useRovingKeys } from "../../lib/roving";
@@ -695,7 +695,9 @@ function WebMenu({
   const firstRow = items.findIndex((item) => item.type !== "separator" && item.type !== "scheme" && !!item.label);
   return (
     <div style={css(box, { alignItems: "flex-end", gap: t.space.xs })}>
-      <IconButton icon="ellipsis" label={named} active />
+      <Button size="icon" variant="ghost" aria-label={named} aria-pressed>
+        <Icon name="ellipsis" />
+      </Button>
       <div ref={keys.ref} role="menu" aria-label={named} data-af-part="webMenu" onKeyDown={(e) => void keys.onKeyDown(e)} style={css(webMenu, r.webMenu)}>
         {workspace ? (
           <>
@@ -801,7 +803,15 @@ export function AppMenuBar({
       ) : (
         <div style={css(box, { alignItems: "flex-start", width: "100%" })}>
           <div data-af-part="strip" style={css(strip, r.strip)}>
-            <IconButton icon="menu" label={s("applicationMenu")} active shape={os === "linux" ? "circle" : "square"} />
+            <Button
+              size="icon"
+              variant="ghost"
+              className={os === "linux" ? undefined : "rounded-control"}
+              aria-label={s("applicationMenu")}
+              aria-pressed
+            >
+              <Icon name="menu" />
+            </Button>
           </div>
           {os === "linux" ? <GnomeMenu {...desk} /> : <WindowsMenu {...desk} />}
         </div>

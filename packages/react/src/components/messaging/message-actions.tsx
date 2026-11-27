@@ -6,7 +6,9 @@ import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
 import { css, enter, pressable, row, text } from "../../lib/style";
 import { useRovingKeys } from "../../lib/roving";
 import { rootProps, type RootProps } from "../../lib/root-props";
-import { IconButton } from "../actions/icon-button";
+import { Button } from "../actions/button";
+import { Icon } from "../../lib/icon";
+import { Badge } from "../display/badge";
 
 
 export interface MessageActionsProps extends RootProps<HTMLDivElement> {
@@ -107,25 +109,45 @@ export function MessageActions({
         <QuickReaction key={emoji} emoji={emoji} onPress={() => onReact?.(emoji)} strings={strings} styles={styles} />
       ))}
       {quickReactions.length > 0 && <span data-af-part="rule" style={partStyle(r, "rule", { height: 18, flexShrink: 0, marginInline: t.space["3xs"] })} />}
-      {addReaction && <IconButton icon="smile-plus" label={s("addReaction")} shape="square" onPress={() => onAddReaction?.()} />}
-      {replyInThread && <IconButton icon="message-square-reply" label={s("replyInThread")} shape="square" onPress={() => onReplyInThread?.()} />}
-      {forward && <IconButton icon="forward" label={s("forward")} shape="square" onPress={() => onForward?.()} />}
+      {addReaction && <Button size="icon" variant="ghost" className="rounded-control" aria-label={s("addReaction")} onClick={() => onAddReaction?.()}>
+        <Icon name="smile-plus" />
+      </Button>}
+      {replyInThread && <Button size="icon" variant="ghost" className="rounded-control" aria-label={s("replyInThread")} onClick={() => onReplyInThread?.()}>
+        <Icon name="message-square-reply" />
+      </Button>}
+      {forward && <Button size="icon" variant="ghost" className="rounded-control" aria-label={s("forward")} onClick={() => onForward?.()}>
+        <Icon name="forward" />
+      </Button>}
       {actions.map((a) => (
-        <IconButton key={a.key} icon={a.icon} label={a.label} badge={a.badge} disabled={a.disabled} shape="square" onPress={() => onAction?.(a)} />
+        <Button
+          size="icon"
+          variant="ghost"
+          className="rounded-control"
+          aria-label={a.badge ? s("labelWithUnread", { label: a.label, count: a.badge }) : a.label}
+          onClick={() => onAction?.(a)}
+          key={a.key}
+          disabled={a.disabled}
+        >
+          <Icon name={a.icon} />
+          <Badge count={a.badge} max={9} className="absolute -top-0.5 -right-1" />
+        </Button>
       ))}
       {more && (
         // A menu button, not a toggle: it says it opens a menu and whether the menu is open (a null `aria-pressed` drops the toggle's
         // attribute); it still draws pressed while the menu is open.
-        <IconButton
-          icon="ellipsis"
-          label={s("more")}
-          shape="square"
-          active={open}
-          onPress={() => setOpen(!open)}
+        <Button
+          size="icon"
+          variant="ghost"
+          className="rounded-control"
+          aria-label={s("more")}
+          aria-pressed={open || undefined}
+          onClick={() => setOpen(!open)}
           aria-haspopup="menu"
           aria-expanded={open}
           {...({ "aria-pressed": null } as object)}
-        />
+        >
+          <Icon name="ellipsis" />
+        </Button>
       )}
     </div>
   );

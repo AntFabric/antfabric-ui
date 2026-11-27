@@ -1662,7 +1662,7 @@
     "control-icon-sm": {
       "$type": "dimension",
       "$value": "{size.control.iconSm}",
-      "$description": "Small round icon button: a toast's dismiss, IconButton's sm. 24 on web and desktop, WCAG 2.2's minimum target (the product's desktop draws 20).",
+      "$description": "Small round icon button: a toast's dismiss, the `icon-sm` Button. 24 on web and desktop, WCAG 2.2's minimum target (the product's desktop draws 20).",
       "$extensions": {
         "com.antfabric": {
           "cssVar": "--control-icon-sm",

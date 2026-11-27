@@ -4,6 +4,11 @@
 
 In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-primitives (phone), standard component, prop and token names, Tailwind v4 styling. See `MIGRATION-2.0.md` when it lands.
 
+### Changed (P4 IconButton and SearchField)
+
+- **`IconButton` is removed: it is `Button` with `size="icon"`** (`icon`: 32px on the web, 28 on the desktop; `icon-sm`: 24; `icon-lg`, new: the large button's height as a square). 1.2's `md` is `icon` and its `sm` is `icon-sm`, the same boxes. `<IconButton icon="x" label="Close" onPress={…} />` is `<Button size="icon" variant="ghost" aria-label="Close" onClick={…}><Icon name="x" /></Button>`; `aria-label` is also the tooltip. `solid` is `variant="primary"`, `outline` is `secondary`, `soft` is `ghost` with `className="bg-muted text-foreground"`, `shape="square"` is `className="rounded-control"`, `active` / `toggle` is `aria-pressed` (the coral wash; `aria-expanded` lights it too), `badge` / `dot` is a `<Badge>` child and `avatar` is an `<Avatar decorative className="size-full">` child. The coarse-pointer box is `pointer-coarse:` in the spec, so nothing calls `matchMedia`. Token `iconButton.badgeOffsetY` and `iconButton.badgeOffsetX`, the `icon-button` strings and the `useCoarsePointer` hook are gone. An icon size does not set `align-self: flex-start` (1.2's IconButton never did); a words size still does. Composer, MessageActions, TitleBar and WebTopBar name an action with a count "{label}, {count} unread" (`labelWithUnread`).
+- **SearchField is a pattern drawn from the 2.0 parts** (Icon, Spinner, Button, Kbd) in a box of its own, with the same look. `busy` is `loading`, the launcher's `onPress` is `onClick`, and `styles` is `classNames` by `data-slot` (`className` is the box).
+
 ### Added (P3 layout and display)
 
 - **Resizable** (new, web and desktop): `ResizablePanelGroup` (`direction`, `onLayout`, `autoSaveId`; also exported as `Resizable`), `ResizablePanel` (`defaultSize`, `minSize`, `maxSize`, `collapsible`) and `ResizableHandle` (`withHandle`, `disabled`), on `react-resizable-panels` 3.0.6 (a dependency, behind `primitives/resizable`). The handle is a focusable separator moved by the arrow keys, Home and End, with the kit's focus ring.

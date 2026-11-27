@@ -5,7 +5,8 @@ import { inlinePortal } from "../../primitives/portal-mode";
 import { CloseContext, ModalContentContext, ModalShellContext, Scrim, useFocusReturn, useModalShell, useModalState, wantsEscape, type DialogNaming } from "../../lib/modal";
 import { setRef } from "../../lib/root-props";
 import { cn } from "../../lib/utils";
-import { IconButton } from "../actions/icon-button";
+import { Button } from "../actions/button";
+import { Icon } from "../../lib/icon";
 
 export type SheetSide = "top" | "right" | "bottom" | "left";
 
@@ -192,7 +193,16 @@ export function SheetHeader({ className, children, ...props }: SheetHeaderProps)
   return (
     <div data-slot="sheet-header" className={cn(headerClass, className)} {...props}>
       <div className="flex flex-col box-border min-w-0 relative flex-1">{children}</div>
-      {close ? <IconButton data-slot="sheet-close" icon="x" label={shell.closeLabel} disabled={!dismissible} onPress={() => shell.setOpen(false)} /> : null}
+      {close ? <Button
+        size="icon"
+        variant="ghost"
+        aria-label={shell.closeLabel}
+        onClick={() => shell.setOpen(false)}
+        data-slot="sheet-close"
+        disabled={!dismissible}
+      >
+        <Icon name="x" />
+      </Button> : null}
     </div>
   );
 }

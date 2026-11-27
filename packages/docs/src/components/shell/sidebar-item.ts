@@ -141,7 +141,7 @@ const docs: ComponentDocs = {
   platforms: {
     web: {
       status: "ready",
-      base: "A <button data-af-press> row (aria-current=\"page\" when open, one aria-label for the whole row) with Avatar and Badge, and the ⋮ IconButton laid over its right end as a sibling: a SidebarMenuItem holding a SidebarMenuButton, SidebarMenuLabel, SidebarMenuBadge and SidebarMenuAction from the Sidebar parts; hover, press and focus are CSS variants. There is no href prop yet, so the kit's row is a button, not a link; the ⋮ reports `onMenu`, from which the app opens its Base UI <Menu>",
+      base: "A <button data-af-press> row (aria-current=\"page\" when open, one aria-label for the whole row) with Avatar and Badge, and the ⋮ icon Button laid over its right end as a sibling: a SidebarMenuItem holding a SidebarMenuButton, SidebarMenuLabel, SidebarMenuBadge and SidebarMenuAction from the Sidebar parts; hover, press and focus are CSS variants. There is no href prop yet, so the kit's row is a button, not a link; the ⋮ reports `onMenu`, from which the app opens its Base UI <Menu>",
       import: "import { SidebarItem } from \"@antfabric/ui-react/shell\"",
       notes: [
         "Right-click opens the same menu as the ⋮; the browser's own context menu is still one Shift+right-click away.",
@@ -163,7 +163,7 @@ const docs: ComponentDocs = {
     },
     desktop: {
       status: "ready",
-      base: "The same @antfabric/ui-react component as the web: a <button> row (6/10 padding, radius.row) + Avatar, Badge and the ⋮ IconButton as a sibling, all from the Sidebar parts. active is the app's (a press reports onPress and never makes the row current itself); a surrounding section decides through selectedName",
+      base: "The same @antfabric/ui-react component as the web: a <button> row (6/10 padding, radius.row) + Avatar, Badge and the ⋮ icon Button as a sibling, all from the Sidebar parts. active is the app's (a press reports onPress and never makes the row current itself); a surrounding section decides through selectedName",
       import: "import { SidebarItem } from \"@antfabric/ui-react/shell\"",
       notes: [
         "Unread is asked first: a channel you have open can still gather unread (window in the background) and then it is bold AND selected.",
