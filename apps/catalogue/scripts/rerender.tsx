@@ -142,11 +142,13 @@ const classStyled = (el: HTMLElement, engine = kitEngine) => [el, ...Array.from(
 function ringOf(el: HTMLElement, focused: boolean, engine = kitEngine): string {
   const host = ringHost(el);
   if (!classStyled(host, engine)) return host.outerHTML;
+  // A 1.2 control inside a host that also holds a class-styled part (an Avatar in a notification) still draws its ring through state: its markup counts too.
+  const plain = host.outerHTML;
   if (focused) el.setAttribute("data-af-focused", "");
   const html = host.outerHTML;
   el.removeAttribute("data-af-focused");
   const first = /^<[a-zA-Z][\w-]*\s[^<>]*>|^<[a-zA-Z][\w-]*>/.exec(engine.apply(html, { focusMark: true, reducedMotion: true }))?.[0] ?? "";
-  return / style="([^"]*)"/.exec(first)?.[1] ?? "";
+  return `${plain}\u0000${/ style="([^"]*)"/.exec(first)?.[1] ?? ""}`;
 }
 const controlKey = (el: HTMLElement) => [el.tagName, el.getAttribute("role") ?? "", el.getAttribute("aria-label") ?? "", (el.textContent ?? "").trim().slice(0, 40), el.getAttribute("data-af-part") ?? ""].join("|");
 /** Each control a keyboard reaches, by a readable key (one entry per distinct key: a list of like rows is named once). */

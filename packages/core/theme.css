@@ -612,6 +612,22 @@
 @utility transition-surface {
   transition: background-color var(--duration-fast), color var(--duration-fast);
 }
+@utility transition-reveal {
+  transition: opacity 160ms ease-out;
+}
+@utility opacity-clear {
+  opacity: 0;
+}
+@utility transition-instant {
+  transition: none;
+}
+@utility animate-sheen {
+  background-image: linear-gradient(90deg, transparent, var(--skeleton-sheen), transparent);
+  background-size: 120px 100%;
+  background-repeat: no-repeat;
+  background-position: 48px 0;
+  animation: af-sheen 1.4s linear infinite;
+}
 @utility enter-fade {
   animation: af-in-fade 220ms var(--ease-out) both;
 }

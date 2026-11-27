@@ -67,6 +67,14 @@ export const MOTION_UTILITIES = {
   "transition-frame": "transition: border-color var(--duration-base), background var(--duration-base), box-shadow var(--duration-base)",
   // A surface's fill and ink over `duration-fast`, as 1.2's Card wrote it inline: an interactive card fills on hover and nothing else moves.
   "transition-surface": "transition: background-color var(--duration-fast), color var(--duration-fast)",
+  // A placeholder's arrival: its opacity over 160ms, as 1.2's Skeleton wrote inline (the fade-in once the wait is over).
+  "transition-reveal": "transition: opacity 160ms ease-out",
+  // A placeholder before it is revealed: laid out and invisible, with no transition (1.2 wrote `opacity: 0; transition: none` inline): `opacity-clear` and `transition-instant`.
+  "opacity-clear": "opacity: 0",
+  "transition-instant": "transition: none",
+  // A skeleton's sheen (1.2's `sheen()`): a 120px band of the sheen colour crossing the shape every 1.4s, linear, over the `af-sheen` keyframes
+  // the root's sheet declares. Reduced motion is the sheet's (`kitCss`): the band is parked off the shape. The fill (`bg-skeleton`) is separate.
+  "animate-sheen": "background-image: linear-gradient(90deg, transparent, var(--skeleton-sheen), transparent);\n  background-size: 120px 100%;\n  background-repeat: no-repeat;\n  background-position: 48px 0;\n  animation: af-sheen 1.4s linear infinite",
 } as const;
 
 /** An element's arrival, over the kit's `af-in-*` keyframes (`MOTION` in motion.ts: 220ms on the out curve for a fade). */

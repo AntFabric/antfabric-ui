@@ -44,12 +44,12 @@ export const twMergeConfig = {
       ],
       transition: [
         {
-          transition: ["control", "field", "frame", "surface"]
+          transition: ["control", "field", "frame", "surface", "reveal", "instant"]
         }
       ],
       animate: [
         {
-          animate: ["pop"]
+          animate: ["pop", "sheen"]
         }
       ]
     },

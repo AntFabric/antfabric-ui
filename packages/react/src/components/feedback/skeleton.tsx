@@ -1,10 +1,7 @@
-import { useEffect, type CSSProperties } from "react";
-import { recipes, useStrings, type KitStrings } from "@antfabric/ui-core";
-import { t } from "../../tokens";
+import { useEffect, type ComponentProps, type CSSProperties } from "react";
+import { defineVariants, skeletonSpec, useStrings, type KitStrings } from "@antfabric/ui-core";
 import { announce } from "../../lib/announce";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
-import { rootProps, type RootProps } from "../../lib/root-props";
-import { box, css, enter, row } from "../../lib/style";
+import { cn } from "../../lib/utils";
 
 export type SkeletonShape = "line" | "block" | "circle" | "tag" | "panel" | "row";
 export type SkeletonLead = "face" | "tile" | "none";
@@ -16,7 +13,9 @@ export interface SkeletonRow {
   subtitle: number;
 }
 
-export interface SkeletonProps extends RootProps<HTMLDivElement> {
+const skeleton = defineVariants(skeletonSpec, { merge: cn });
+
+export interface SkeletonProps extends Omit<ComponentProps<"div">, "children"> {
   /** A single shape, or `row`: the list-row preset (a lead, a title and a subtitle per row). */
   shape?: SkeletonShape;
   /** Shapes only: a length or a percentage, sized to what is coming. */
@@ -35,31 +34,26 @@ export interface SkeletonProps extends RootProps<HTMLDivElement> {
   trailing?: boolean;
   /** Row preset: one entry per row, with its bar widths. Vary them so a column never reads as one stamp. */
   rows?: SkeletonRow[];
-  /** Per-part styles over the theme: `{ shape: {…}, bar: {…} }`. */
-  styles?: PartStyles<"skeleton">;
+  /** Classes over the root, merged over the skeleton's own. */
+  className?: string;
   /** This placeholder's built-in text (the default announcement) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["skeleton"]>;
   style?: CSSProperties;
 }
 
-/**
- * A part's fill with a 120px band of sheen crossing it every 1.4 s. Reduced motion parks the band off the shape.
- * The recipe's `bg` is the fill and its `fg` the band's colour: written here as the longhands the gradient needs, not as `background` and `color`.
- */
-function sheen(part: CSSProperties): CSSProperties {
-  const { background, color, ...rest } = part;
-  return {
-    ...rest,
-    // A `styles` longhand (`backgroundColor`) replaces the recipe's fill, which the overlay then no longer writes as `background`.
-    backgroundColor: rest.backgroundColor ?? (background as string | undefined),
-    backgroundImage: `linear-gradient(90deg, transparent, ${color}, transparent)`,
-    backgroundSize: "120px 100%",
-    backgroundRepeat: "no-repeat",
-    backgroundPosition: "48px 0",
-    animation: "af-sheen 1.4s linear infinite",
-  };
-}
+/** The rows when the app passes none: widths that vary, so a column never reads as one stamp. */
+const ROWS: SkeletonRow[] = [
+  { title: 148, subtitle: 196 },
+  { title: 96, subtitle: 140 },
+  { title: 132, subtitle: 180 },
+];
 
+/**
+ * A grey shape where data is about to appear, or a list-row preset. A 120px band of sheen crosses each shape every 1.4s (`animate-sheen`);
+ * reduced motion parks it. Said once, through the page's announcer, when it appears: it is a group named by its label, never a live region.
+ *
+ *   <Skeleton shape="line" width="160px" label="Loading messages" />
+ */
 export function Skeleton({
   shape = "line",
   width = "160px",
@@ -69,67 +63,59 @@ export function Skeleton({
   lead = "face",
   lines = 2,
   trailing = false,
-  rows = [
-    { title: 148, subtitle: 196 },
-    { title: 96, subtitle: 140 },
-    { title: 132, subtitle: 180 },
-  ],
-  styles,
+  rows = ROWS,
+  className,
   strings,
   style,
-  ...rest
+  ...props
 }: SkeletonProps) {
   const s = useStrings("skeleton", strings);
-  const r = useRecipe(recipes.skeleton, { variants: { shape, lead }, styles });
-  const leadSize = lines === 1 ? 20 : 36;
-  const bar = (width: number, height: number): CSSProperties => ({ ...box, ...sheen(partStyle(r, "bar", { width, height, maxWidth: "100%" })) });
-  const subBox: CSSProperties = { ...box, justifyContent: "center", flexShrink: 0 };
+  const classes = skeleton({ shape, lead, visible });
+  const { "skeleton-bar": skeletonBarClass, "skeleton-lead": skeletonLeadClass, "skeleton-row": skeletonRowClass, "skeleton-shape": skeletonShapeClass, "skeleton-subtitle": skeletonSubtitleClass, "skeleton-title": skeletonTitleClass } = classes;
   const name = label ?? s("loading");
   // Said once, through the page's announcer, when the placeholder appears: a live region that arrives with its text is not read, and
   // a page of placeholders should not be a page of live regions.
   useEffect(() => {
     if (visible) announce(name);
   }, [name, visible]);
+  const leadSize = lines === 1 ? "size-5" : "size-9";
+  const bar = (w: number, h: "h-2.5" | "h-2") => <div data-slot="skeleton-bar" className={cn(skeletonBarClass, h)} style={{ width: w }} />;
   return (
     <div
-      data-af-part="root"
+      data-slot="skeleton"
       role="group"
       aria-busy
       aria-label={name}
       // Invisible for its first moments: nothing is said, and nothing is there to find.
       aria-hidden={!visible || undefined}
-      {...rootProps(rest)}
-      style={css(
-        box,
-        { alignSelf: shape === "row" ? "stretch" : "flex-start", maxWidth: "100%", transition: "opacity 160ms ease-out" },
-        partStyle(r, "root", enter("fade"), !visible && { opacity: 0, transition: "none" }),
-        style,
-      )}
+      {...props}
+      className={cn(classes.skeleton, className)}
+      style={style}
     >
       {shape !== "row" ? (
-        <div aria-hidden data-af-part="shape" style={css(box, sheen(partStyle(r, "shape", { width, height, maxWidth: "100%" })))} />
+        <div aria-hidden data-slot="skeleton-shape" className={skeletonShapeClass} style={{ width, height }} />
       ) : (
         rows.map((spec, i) => (
-          <div key={i} aria-hidden data-af-part="row" style={css(row, { paddingInline: t.space.smMd, paddingBlock: t.space["2xs"] }, r.row)}>
-            {lead !== "none" && <div data-af-part="lead" style={css(box, sheen(partStyle(r, "lead", { width: leadSize, height: leadSize, flexShrink: 0 }, lead === "tile" && { borderRadius: lines === 1 ? 6 : 10 })))} />}
-            <div style={css(box, { flex: 1, gap: 1 })}>
-              <div data-af-part="titleBox" style={css(box, { justifyContent: "center" }, r.titleBox)}>
-                <div data-af-part="bar" style={bar(spec.title, 10)} />
+          <div key={i} aria-hidden data-slot="skeleton-row" className={skeletonRowClass}>
+            {lead !== "none" && <div data-slot="skeleton-lead" className={cn(skeletonLeadClass, leadSize)} style={lead === "tile" ? { borderRadius: lines === 1 ? 6 : 10 } : undefined} />}
+            <div className="flex flex-col box-border min-w-0 relative flex-1 gap-px">
+              <div data-slot="skeleton-title" className={skeletonTitleClass}>
+                {bar(spec.title, "h-2.5")}
               </div>
               {lines >= 2 && (
-                <div data-af-part="subBox" style={css(subBox, r.subBox)}>
-                  <div data-af-part="bar" style={bar(spec.subtitle, 8)} />
+                <div data-slot="skeleton-subtitle" className={skeletonSubtitleClass}>
+                  {bar(spec.subtitle, "h-2")}
                 </div>
               )}
               {lines === 3 && (
-                <div data-af-part="subBox" style={css(subBox, r.subBox)}>
-                  <div data-af-part="bar" style={bar(168, 8)} />
+                <div data-slot="skeleton-subtitle" className={skeletonSubtitleClass}>
+                  {bar(168, "h-2")}
                 </div>
               )}
             </div>
             {trailing && (
-              <div data-af-part="subBox" style={css(subBox, r.subBox)}>
-                <div data-af-part="bar" style={bar(32, 8)} />
+              <div data-slot="skeleton-subtitle" className={skeletonSubtitleClass}>
+                {bar(32, "h-2")}
               </div>
             )}
           </div>
