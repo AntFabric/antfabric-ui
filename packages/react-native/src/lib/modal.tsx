@@ -11,7 +11,7 @@
  */
 import { Children, cloneElement, createContext, isValidElement, useContext, useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { AccessibilityInfo, Animated, Easing, KeyboardAvoidingView, PanResponder, Platform, Pressable, ScrollView, Text, View, findNodeHandle, StyleSheet, type GestureResponderHandlers, type ViewStyle } from "react-native";
-import { alertDialogSheet, dialogSheet, drawerSheet } from "@antfabric/ui-core";
+import { alertDialogSheet, defineVariants, dialogSheet, drawerSheet } from "@antfabric/ui-core";
 import { PortalHostContext, useTheme } from "../theme";
 import { Portal, useRootContext } from "../primitives/dialog";
 import { announce, useBackHandler } from "./a11y";
@@ -24,7 +24,7 @@ const Enter = withUniwind(Entering);
 import { PartClasses, slotProps } from "./part-classes";
 import { partId } from "./root-props";
 import { stretch } from "./layout";
-import { cn } from "./utils";
+import { cn, nativeClasses } from "./utils";
 import { IconButton } from "../components/actions/icon-button";
 
 export interface SheetWords {
@@ -72,7 +72,8 @@ function titleOf(children: ReactNode): string | undefined {
 }
 
 /** The sheet's classes, by the component the parts belong to. */
-const sheetOf = (id: SheetId) => (id === "dialog" ? dialogSheet : id === "alert-dialog" ? alertDialogSheet : drawerSheet);
+const sheets = { dialog: defineVariants(dialogSheet, { merge: nativeClasses })(), "alert-dialog": defineVariants(alertDialogSheet, { merge: nativeClasses })(), drawer: defineVariants(drawerSheet, { merge: nativeClasses })() };
+const sheetOf = (id: SheetId) => sheets[id === "sheet" ? "drawer" : id];
 
 /** How far a drag must go, or how fast, before letting go dismisses instead of springing back; and the scrim's mid-drag picture. */
 const DISMISS_AT = 120;
@@ -114,8 +115,8 @@ export interface SheetContentOptions {
  */
 export function HostedScrim({ testID, onBackdropPress, children }: { testID?: string; onBackdropPress: () => void; children?: ReactNode }) {
   return (
-    <Enter testID={partId(testID, "dialog", "root")} motion="fade" className={dialogSheet.root} style={[frame.scrim, frame.screen]}>
-      <Pressable testID={partId(testID, "dialog", "backdrop")} accessible={false} className={dialogSheet.backdrop} onPress={onBackdropPress} />
+    <Enter testID={partId(testID, "dialog", "root")} motion="fade" className={sheets.dialog.root} style={[frame.scrim, frame.screen]}>
+      <Pressable testID={partId(testID, "dialog", "backdrop")} accessible={false} className={sheets.dialog.backdrop} onPress={onBackdropPress} />
       {children}
     </Enter>
   );
@@ -173,8 +174,8 @@ export function SheetContent({ role, lift, dismissible, keyboard, tall = false, 
   if (!open) return null;
   const Lift = lift ? KeyboardAvoidingView : View;
   const lifted = d && (dragging || held);
-  const sheetClass = cn(c.sheet, d && tall && drawerSheet.sheetTall, className);
-  const handleClass = cn(c.handle, lifted && drawerSheet.handleDragging);
+  const sheetClass = cn(c.sheet, d && tall && sheets.drawer.sheetTall, className);
+  const handleClass = cn(c.handle, lifted && sheets.drawer.handleDragging);
   const handle = (
     <Pressable testID={partId(testID, id, "handle")} accessibilityRole="button" accessibilityLabel={words.dismiss} accessible={dismissible} disabled={!dismissible} hitSlop={12} onPress={() => dismissible && close()} className={handleClass} />
   );
@@ -200,7 +201,7 @@ export function SheetContent({ role, lift, dismissible, keyboard, tall = false, 
     </Enter>
   );
   const drawn = (
-    <Enter testID={partId(testID, id, "root")} {...slotProps(`${id}-overlay`)} motion="fade" className={cn(c.root, lifted && drawerSheet.rootDragging)} style={[d ? [frame.drawer, tall && frame.drawerTall] : frame.scrim, hosted && frame.screen]}>
+    <Enter testID={partId(testID, id, "root")} {...slotProps(`${id}-overlay`)} motion="fade" className={cn(c.root, lifted && sheets.drawer.rootDragging)} style={[d ? [frame.drawer, tall && frame.drawerTall] : frame.scrim, hosted && frame.screen]}>
       {hosted ? <Pressable testID={partId(testID, id, "backdrop")} accessible={false} className={c.backdrop} onPress={() => dismissible && close()} /> : null}
       <Lift {...(lift ? { behavior: Platform.OS === "ios" ? ("padding" as const) : undefined } : null)} style={d && tall ? frame.fill : undefined}>
         {d ? <Animated.View style={[tall && frame.fill, { transform: [{ translateY: drop }] }]}>{sheet}</Animated.View> : sheet}
@@ -248,7 +249,7 @@ export function SheetTitle({ children, testID }: { children?: ReactNode; testID?
       {...slotProps(`${id}-title`)}
       accessibilityRole="header"
       numberOfLines={isDrawer(id) ? (largeTitle ? 1 : undefined) : 2}
-      className={cn(sheetOf(id).title, largeTitle && drawerSheet.titleLarge)}
+      className={cn(sheetOf(id).title, largeTitle && sheets.drawer.titleLarge)}
       style={isDrawer(id) ? undefined : { letterSpacing: t.font.size.lead * parseFloat(t.font.letterSpacing.tight) }}
     >
       {children}

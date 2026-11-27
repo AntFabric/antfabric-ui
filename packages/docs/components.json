@@ -5510,23 +5510,23 @@
               "description": "Whatever the card holds. The card adds the frame and an 8px gap between direct children; it never styles the content.",
               "sample": "Card content"
             },
-            "level": {
+            "radius": {
               "type": "enum",
-              "description": "The nesting level, named instead of the radius so a 16px card inside a 16px pane cannot be written by accident. Mobile cards are always 16.",
-              "default": "pane",
-              "options": ["pane", "rail", "inner"]
+              "description": "The corners, by the radius role as Surface names them: panel (16) holds rail (14) holds card (12), so a 16px card inside a 16px pane cannot be written by accident. Mobile cards are always 16.",
+              "default": "panel",
+              "options": ["panel", "rail", "card"]
             },
-            "elevate": {
+            "shadow": {
               "type": "enum",
               "description": "Pick by the ground: card on the cream page, hairline on a tinted surface, none for a card inside a panel. Mobile cards are flat; the hairline border separates them.",
               "default": "hairline",
               "options": ["none", "hairline", "card", "raise", "float"]
             },
-            "tint": {
+            "tone": {
               "type": "enum",
               "description": "brand is a coral-tinted note — \"Fabric wrote this\" — never decoration. recessed is a box on white (an inset inside a panel).",
-              "default": "default",
-              "options": ["default", "brand", "recessed"]
+              "default": "card",
+              "options": ["card", "brand", "recessed"]
             },
             "interactive": {
               "type": "boolean",
@@ -5642,26 +5642,26 @@
         { "name": "Placeholder", "props": {} },
         {
           "name": "Project card (house treatment)",
-          "props": { "level": "inner", "elevate": "none", "interactive": true, "label": "Open Checkout revamp" },
+          "props": { "radius": "card", "shadow": "none", "interactive": true, "label": "Open Checkout revamp" },
           "slots": ["children"]
         },
         {
           "name": "Hovered — fills, does not lift",
-          "props": { "level": "inner", "elevate": "none", "interactive": true, "label": "Open Design crit, Thursday" },
+          "props": { "radius": "card", "shadow": "none", "interactive": true, "label": "Open Design crit, Thursday" },
           "slots": ["children"],
           "platforms": ["web", "desktop"],
           "state": "hover"
         },
-        { "name": "Note from Fabric", "props": { "tint": "brand", "level": "inner" }, "slots": ["children"] },
+        { "name": "Note from Fabric", "props": { "tone": "brand", "radius": "card" }, "slots": ["children"] },
         {
           "name": "Rail card on the page",
-          "props": { "level": "rail", "elevate": "card" },
+          "props": { "radius": "rail", "shadow": "card" },
           "slots": ["children"],
           "platforms": ["web", "desktop"]
         },
         {
           "name": "Recessed inset",
-          "props": { "tint": "recessed", "level": "inner", "elevate": "none" },
+          "props": { "tone": "recessed", "radius": "card", "shadow": "none" },
           "slots": ["children"]
         },
         {
@@ -5677,7 +5677,7 @@
         {
           "name": "Composed from parts",
           "description": "The same card as Project card, from the standard parts: a header with its title, description and action, a body and a footer. The parts add no inset of their own, so it looks as the card holding raw content.",
-          "props": { "level": "inner", "elevate": "none" },
+          "props": { "radius": "card", "shadow": "none" },
           "slots": ["children"]
         }
       ],
@@ -5685,7 +5685,7 @@
         {
           "title": "A card inside a card",
           "platforms": ["web", "desktop"],
-          "handling": "Name the level, not the radius: pane (16) holds rail (14) holds inner (12). The inner card takes elevate=\"none\" — a shadow says it left the surface, which a row inside a panel does not do, and in a 320px rail the blur eats the gap between neighbours."
+          "handling": "Name the nesting by the radius role: panel (16) holds rail (14) holds card (12). The inner card takes shadow=\"none\" — a shadow says it left the surface, which a row inside a panel does not do, and in a 320px rail the blur eats the gap between neighbours."
         },
         {
           "title": "Hover must not move anything",
@@ -5748,10 +5748,10 @@
         },
         "desktop": {
           "status": "ready",
-          "base": "The same <div> as web: level / elevate / tint at desktop density, from the same spec",
+          "base": "The same <div> as web: radius / shadow / tone at desktop density, from the same spec",
           "import": "import { Card } from \"@antfabric/ui-react\"",
           "notes": [
-            "The house treatment inside a panel is level=\"inner\" elevate=\"none\" interactive: white on white, the hairline as the whole separation, and a hover that fills to the hover surface while NOTHING moves (owner, 2026-08-28; ADR-0322). The border does not change colour on hover.",
+            "The house treatment inside a panel is radius=\"card\" shadow=\"none\" interactive: white on white, the hairline as the whole separation, and a hover that fills to the hover surface while NOTHING moves (owner, 2026-08-28; ADR-0322). The border does not change colour on hover.",
             "A brand card hovers one step further, to brand.soft-hover — it is already soft-filled, so the plain hover would be a no-op.",
             "`ref` reaches the root <div> (React 19: a prop), because a card is often the scroll container whose position has to be restored.",
             "A Panel (flat region, no radius) is a different component: a region is a Panel, a thing is a Card (ADR-0307)."
@@ -14263,7 +14263,13 @@
               "description": "What the cap holds when it is one key (⌘) or the words of a hint. Left out, the cap holds keys."
             },
             "className": { "type": "string", "description": "Classes over the cap, merged over its own." },
-            "variant": { "type": "enum", "default": "default", "options": ["default", "inverse", "bare"] }
+            "variant": { "type": "enum", "default": "default", "options": ["default", "inverse", "bare"] },
+            "size": {
+              "type": "enum",
+              "description": "md is the standalone cap (20 tall); sm is the smaller cap a tooltip draws (16 tall).",
+              "default": "md",
+              "options": ["sm", "md"]
+            }
           }
         },
         "group": {
@@ -14640,7 +14646,7 @@
           "import": "import { KpiCard } from \"@antfabric/ui-react-native/data\"",
           "notes": [
             "On the phone a row of KpiCards is a sideways snap row, each card about 82% of the screen so the next one peeks in. That is the screen's layout, not the card's: put the cards in a horizontal ScrollView with snapToInterval and the kit's own gap.",
-            "The Card is flat on the phone: the hairline border separates it, and `elevate` does not apply."
+            "The Card is flat on the phone: the hairline border separates it, and `shadow` does not apply."
           ]
         }
       },
@@ -25119,7 +25125,7 @@
             "defaultValue": { "type": "string", "description": "The starting choice of an uncontrolled group." },
             "appearance": {
               "type": "enum",
-              "description": "list is a ring and a label per row. pills is the desktop's ChoicePills — a wrapping row of short answers (Yes · No · Maybe); the phone draws them as the list. cards is a card per option, for a choice that needs a picture or a few more words (a layout, a plan): its RadioGroupCardPreview on top, its label with its tags, its description. The chosen card takes a 2px edge in the strong ink, not the brand, and draws no ring. Web and desktop lay the cards out in as many columns of at least `choice-card-min` (220) as fit; the phone stacks them one per row.",
+              "description": "list is a ring and a label per row. pills is the desktop's ChoicePills — a wrapping row of short answers (Yes · No · Maybe); the phone draws them as the list. cards is a card per option, for a choice that needs a picture or a few more words (a layout, a plan): its RadioGroupCardPreview on top, its label with its tags, its description. The chosen card takes a 2px edge in the strong ink, not the brand, and draws no ring. Web and desktop lay the cards out in as many columns of at least 220px as fit; the phone stacks them one per row.",
               "default": "list",
               "options": ["list", "pills", "cards"]
             },
@@ -25327,7 +25333,7 @@
         {
           "title": "Cards in a narrow column",
           "platforms": ["web", "desktop", "mobile"],
-          "handling": "Cards take as many columns of at least `choice-card-min` (220) as fit and wrap; narrower than one, a card is the column's full width. A long label wraps and its tags move under it whole. The phone always stacks the cards one per row."
+          "handling": "Cards take as many columns of at least 220px as fit and wrap; narrower than one, a card is the column's full width. A long label wraps and its tags move under it whole. The phone always stacks the cards one per row."
         }
       ],
       "platforms": {
@@ -25338,7 +25344,7 @@
           "notes": [
             "Compose it: <Field><FieldHeader><FieldLabel>Notify me about</FieldLabel></FieldHeader><RadioGroup value onValueChange>…</RadioGroup></Field>, each option a <Field orientation=\"horizontal\"><RadioGroupItem value /><FieldContent><FieldLabel>…</FieldLabel></FieldContent></Field>. The inner field is the option's own row: pressing its label chooses it, its description is the item's aria-describedby.",
             "Pressing an option sets `value` (an `on.press` action, so the catalogue preview is interactive): the new dot grows from the ring's centre as the old one shrinks away, and a pill's ink fill cross-fades. Disabled options set nothing.",
-            "appearance=\"cards\": each card is the <button role=\"radio\">, in a CSS grid of as many columns of at least `choice-card-min` as fit. Hover takes the edge to border.default; the chosen card's edge is the strong ink at 2px (a hairline plus an inset ring, so nothing moves), never the brand. The preview is aria-hidden; the card is named by its label and its tags (aria-labelledby), and its description is its aria-describedby."
+            "appearance=\"cards\": each card is the <button role=\"radio\">, in a CSS grid of as many columns of at least 220px as fit. Hover takes the edge to border.default; the chosen card's edge is the strong ink at 2px (a hairline plus an inset ring, so nothing moves), never the brand. The preview is aria-hidden; the card is named by its label and its tags (aria-labelledby), and its description is its aria-describedby."
           ],
           "keyboard": [
             {
@@ -30070,7 +30076,7 @@
           "import": "import { StatTile } from \"@antfabric/ui-react-native/data\"",
           "notes": [
             "The phone stacks a sparkline or bars under the value and stretches them to the tile; a ring stays beside it.",
-            "The Card is flat on the phone: the hairline border separates it, and `elevate` does not apply.",
+            "The Card is flat on the phone: the hairline border separates it, and `shadow` does not apply.",
             "On the phone a dashboard lays two tiles to a row."
           ]
         }

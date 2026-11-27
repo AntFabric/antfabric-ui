@@ -64,9 +64,9 @@ export function Grid({ columns, minColumn, gap = "0", asChild = false, className
       onLayout={minColumn ? (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width) : undefined}
     >
       {rows.map((row, r) => (
-        <View key={r} className={rowClass}>
+        <View key={r} testID={partId(testID, "grid", "row")} {...slotProps("grid-row")} className={rowClass}>
           {Array.from({ length: count }, (_, c) => (
-            <View key={c} className={cellClass}>
+            <View key={c} testID={partId(testID, "grid", "cell")} {...slotProps("grid-cell")} className={cellClass}>
               {row[c]}
             </View>
           ))}

@@ -195,6 +195,8 @@ export const semantic = {
     "identity-ochre": "color.background.identity.ochre",
     "identity-red": "color.background.identity.red",
     "identity-agent": "color.background.identity.agent",
+    // The ink on any identity colour (an avatar's initials): white in every theme and scheme, which is what each identity colour is tested against
+    "identity-foreground": "color.text.onDanger",
   },
   size: {
     "control-xxs": "size.control.xxs",
@@ -230,22 +232,10 @@ export const semantic = {
     "target-min": "size.target.min",
     "dot-sm": "size.dot.sm",
     "dot-default": "size.dot.default",
-    // A checkbox, a radio and a switch: the box, its tick, the gap to the label and the row's padding, the ring and its dot, the track and the thumb
-    checkbox: "checkbox.size",
-    "checkbox-tick": "checkbox.tickSize",
+    // A checkbox, a radio and a switch in a horizontal Field: the gap to the words and the row's padding, which all three share
+    // (the box, ring, dot, track and thumb are each the spec's own scale classes)
     "choice-gap": "choice.gap",
-    "choice-py": "choice.paddingY",
-    "choice-ring": "choice.ringSize",
-    "choice-ring-width": "choice.ringWidth",
-    "choice-ring-offset": "choice.ringOffsetY",
-    "choice-dot": "choice.dotSize",
-    "choice-pill-gap": "choice.pillGap",
-    "choice-card-min": "radioGroup.cardMinWidth",
-    "switch-track-w": "switch.trackWidth",
-    "switch-track-h": "switch.trackHeight",
-    "switch-track-p": "switch.trackPadding",
-    "switch-knob": "switch.thumbSize",
-    "switch-travel": "switch.thumbTravel",
+    "choice-padding": "choice.paddingY",
     "gutter-pane": "space.gutter.pane",
     "gutter-page": "space.gutter.page",
     "top-bar": "size.layout.topBar",

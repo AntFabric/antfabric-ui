@@ -9,21 +9,27 @@ import type { VariantSpec } from "../../variants";
  * - `kbd-group`: the row of caps. `<KbdGroup keys="Mod+Shift+K" />` draws one cap per key (MISSING_COMPONENTS, section 6), or it holds `<Kbd>`
  *   children of its own.
  *
- * The glyphs and the visually hidden words are plain spans inside the cap (they name no part). The phone draws no Kbd (it has no keyboard hint).
+ * - `kbd-glyph`: what the cap holds, on one line. The visually hidden words beside it are a plain span (they name no part). The phone draws no Kbd (it has no keyboard hint).
  */
 export const kbdSpec = {
   slots: {
     kbd:
-      "flex flex-row items-center self-start shrink-0 box-border h-5 m-0 px-1.5 rounded-tag border border-solid border-border-muted bg-card text-muted-foreground " +
-      "font-sans text-size-micro font-semibold mac:tracking-caps",
+      "flex flex-row items-center self-start shrink-0 box-border m-0 rounded-tag border border-solid border-border-muted bg-card text-muted-foreground " +
+      "font-sans font-semibold mac:tracking-caps",
+    "kbd-glyph": "block box-border m-0 min-w-0 wrap-anywhere leading-none whitespace-nowrap",
     "kbd-group": "inline-flex flex-row items-center self-start shrink-0 box-border gap-1",
   },
   variants: {
+    // sm is the cap inside a tooltip, a size down from the standalone cap: 16 tall in 4px of room and 10px type (2.5 steps of the scale).
+    size: {
+      sm: { kbd: "h-4 px-1 text-size-cap-sm" },
+      md: { kbd: "h-5 px-1.5 text-size-micro" },
+    },
     variant: {
       default: { kbd: "border-b-2" },
       inverse: { kbd: "bg-inverse-soft border-inverse-border border-b-2 text-inverse-foreground" },
       bare: { kbd: "bg-transparent text-foreground-faint border-0 px-0" },
     },
   },
-  defaultVariants: { variant: "default" },
+  defaultVariants: { variant: "default", size: "md" },
 } as const satisfies VariantSpec;

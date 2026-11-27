@@ -85,7 +85,7 @@ export function StatTile({ label, icon = "", aside = "", value, format = "intege
   const formatWords: FormatWords = { unavailable: str("unavailable"), points: ({ value }) => str("formatPoints", { value }), duration: ({ minutes, seconds }) => str("formatDuration", { minutes, seconds }) };
   if (loading) {
     const lines = [{ width: `${t.kpi.loadWidthMd}px`, height: `${t.kpi.loadLineHeight}px` }, { width: `${t.kpi.loadWidthSm}px`, height: `${t.kpi.loadValueHeight}px` }, { width: `${t.kpi.loadWidthLg}px`, height: `${t.kpi.loadLineHeight}px` }];
-    return <Card pad="none" elevate="card" style={StyleSheet.flatten([s.card, style])} children={<View testID={id("root")} accessible accessibilityLabel={str("loading", { label })} accessibilityState={{ busy: true }} {...rootProps(rest)} style={r.root.view}><LoadingLines lines={lines} label={str("loadingLines", { label })} /></View>} />;
+    return <Card pad="none" shadow="card" style={StyleSheet.flatten([s.card, style])} children={<View testID={id("root")} accessible accessibilityLabel={str("loading", { label })} accessibilityState={{ busy: true }} {...rootProps(rest)} style={r.root.view}><LoadingLines lines={lines} label={str("loadingLines", { label })} /></View>} />;
   }
   // A ring takes the place of a trend; no rows or no y is no visual.
   const rows = trend && trend.length > 0 && trendY !== "" && progress === undefined ? trend : null;
@@ -124,5 +124,5 @@ export function StatTile({ label, icon = "", aside = "", value, format = "intege
       </View>
     </View>
   );
-  return <Card pad="none" elevate="card" style={StyleSheet.flatten([s.card, style])} children={body} />;
+  return <Card pad="none" shadow="card" style={StyleSheet.flatten([s.card, style])} children={body} />;
 }

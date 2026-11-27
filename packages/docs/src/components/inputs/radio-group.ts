@@ -86,7 +86,7 @@ const docs: ComponentDocs = {
           type: "enum",
           options: ["list", "pills", "cards"],
           default: "list",
-          description: "list is a ring and a label per row. pills is the desktop's ChoicePills — a wrapping row of short answers (Yes · No · Maybe); the phone draws them as the list. cards is a card per option, for a choice that needs a picture or a few more words (a layout, a plan): its RadioGroupCardPreview on top, its label with its tags, its description. The chosen card takes a 2px edge in the strong ink, not the brand, and draws no ring. Web and desktop lay the cards out in as many columns of at least `choice-card-min` (220) as fit; the phone stacks them one per row.",
+          description: "list is a ring and a label per row. pills is the desktop's ChoicePills — a wrapping row of short answers (Yes · No · Maybe); the phone draws them as the list. cards is a card per option, for a choice that needs a picture or a few more words (a layout, a plan): its RadioGroupCardPreview on top, its label with its tags, its description. The chosen card takes a 2px edge in the strong ink, not the brand, and draws no ring. Web and desktop lay the cards out in as many columns of at least 220px as fit; the phone stacks them one per row.",
         },
         disabled: {
           type: "boolean",
@@ -160,7 +160,7 @@ const docs: ComponentDocs = {
       notes: [
         "Compose it: <Field><FieldHeader><FieldLabel>Notify me about</FieldLabel></FieldHeader><RadioGroup value onValueChange>…</RadioGroup></Field>, each option a <Field orientation=\"horizontal\"><RadioGroupItem value /><FieldContent><FieldLabel>…</FieldLabel></FieldContent></Field>. The inner field is the option's own row: pressing its label chooses it, its description is the item's aria-describedby.",
         "Pressing an option sets `value` (an `on.press` action, so the catalogue preview is interactive): the new dot grows from the ring's centre as the old one shrinks away, and a pill's ink fill cross-fades. Disabled options set nothing.",
-        "appearance=\"cards\": each card is the <button role=\"radio\">, in a CSS grid of as many columns of at least `choice-card-min` as fit. Hover takes the edge to border.default; the chosen card's edge is the strong ink at 2px (a hairline plus an inset ring, so nothing moves), never the brand. The preview is aria-hidden; the card is named by its label and its tags (aria-labelledby), and its description is its aria-describedby.",
+        "appearance=\"cards\": each card is the <button role=\"radio\">, in a CSS grid of as many columns of at least 220px as fit. Hover takes the edge to border.default; the chosen card's edge is the strong ink at 2px (a hairline plus an inset ring, so nothing moves), never the brand. The preview is aria-hidden; the card is named by its label and its tags (aria-labelledby), and its description is its aria-describedby.",
       ],
       keyboard: [
         {
@@ -494,7 +494,7 @@ const docs: ComponentDocs = {
     {
       title: "Cards in a narrow column",
       platforms: ["web", "desktop", "mobile"],
-      handling: "Cards take as many columns of at least `choice-card-min` (220) as fit and wrap; narrower than one, a card is the column's full width. A long label wraps and its tags move under it whole. The phone always stacks the cards one per row.",
+      handling: "Cards take as many columns of at least 220px as fit and wrap; narrower than one, a card is the column's full width. A long label wraps and its tags move under it whole. The phone always stacks the cards one per row.",
       example: {
         name: "Narrow cards",
         props: {

@@ -83,7 +83,7 @@ const docs: ComponentDocs = {
       import: "import { StatTile } from \"@antfabric/ui-react-native/data\"",
       notes: [
         "The phone stacks a sparkline or bars under the value and stretches them to the tile; a ring stays beside it.",
-        "The Card is flat on the phone: the hairline border separates it, and `elevate` does not apply.",
+        "The Card is flat on the phone: the hairline border separates it, and `shadow` does not apply.",
         "On the phone a dashboard lays two tiles to a row.",
       ],
     },

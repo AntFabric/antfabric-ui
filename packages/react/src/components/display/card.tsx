@@ -1,35 +1,30 @@
 import { Children, isValidElement, useEffect, useId, useRef, type ComponentProps, type MouseEvent, type MouseEventHandler, type ReactNode } from "react";
-import { cardSpec, defineVariants } from "@antfabric/ui-core";
+import { cardSpec, defineVariants, useForcedState, type InteractionState } from "@antfabric/ui-core";
 import { Slot } from "../../primitives/slot";
-import { useInteraction } from "../../lib/interaction";
 import { cn } from "../../lib/utils";
 
-export type CardLevel = "pane" | "rail" | "inner";
-export type CardElevate = "none" | "hairline" | "card" | "raise" | "float";
-export type CardTint = "default" | "brand" | "recessed";
+export type CardRadius = "panel" | "rail" | "card";
+export type CardShadow = "none" | "hairline" | "card" | "raise" | "float";
+export type CardTone = "card" | "brand" | "recessed";
 export type CardPad = "default" | "none";
 
 const card = defineVariants(cardSpec, { merge: cn });
 
+/** A forced state by the name the variants match (`hover:`, `focus-visible:` also match `[data-af-force~=…]`). */
+const FORCE: Record<InteractionState, string> = { hover: "hover", pressed: "active", focus: "focus-visible", disabled: "disabled" };
+
 /** The parts' classes, which no variant changes. */
 const { "card-header": HEADER_CLASS, "card-title": TITLE_CLASS, "card-description": DESCRIPTION_CLASS, "card-action": ACTION_CLASS, "card-content": CONTENT_CLASS, "card-footer": FOOTER_CLASS } = card();
-
-/**
- * The stretched press target of an interactive card: under the content (below it in the card's own stacking context, which `isolate` opens), so
- * a link, button or field the product nests stays its own control and the card's text can be selected. It names no part.
- */
-const TARGET =
-  "flex flex-col box-border min-w-0 absolute inset-0 -z-1 appearance-none border-0 border-solid border-transparent [background:none] m-0 p-0 [font-family:inherit] [font-size:inherit] [font-weight:inherit] [font-style:inherit] leading-[inherit] [color:inherit] [text-align:inherit] no-underline cursor-pointer rounded-[inherit]";
 
 export interface CardProps extends Omit<ComponentProps<"div">, "onClick" | "children"> {
   /** Whatever the card holds: the card's parts, or any content. The card adds the frame and an 8px gap between direct children; it never styles the content. */
   children?: ReactNode;
-  /** The nesting level, named instead of the radius: pane 16 → rail 14 → inner 12. */
-  level?: CardLevel;
+  /** The corners by the radius role, as Surface names them: panel 16 → rail 14 → card 12. */
+  radius?: CardRadius;
   /** card on the cream page, hairline on a tinted surface, none for a card inside a panel. */
-  elevate?: CardElevate;
+  shadow?: CardShadow;
   /** brand is a coral-tinted note ("Fabric wrote this"); recessed is a box on white. */
-  tint?: CardTint;
+  tone?: CardTone;
   /** The whole card opens something. Hover fills it; the border and the shadow hold still. */
   interactive?: boolean;
   /** Accessible name of the press target when interactive, e.g. "Open Checkout revamp". Left out, the target is named by the card's first heading, else by its text. */
@@ -59,7 +54,7 @@ const onSurface = (e: MouseEvent<HTMLElement>) => !(e.target as HTMLElement).clo
  *
  *   <Card interactive label="Open Checkout revamp" onClick={open}><CardHeader><CardTitle>Checkout revamp</CardTitle></CardHeader></Card>
  */
-export function Card({ children, level = "pane", elevate = "hairline", tint = "default", interactive = false, label = "", href, pad = "default", onClick, className, ref, ...props }: CardProps) {
+export function Card({ children, radius = "panel", shadow = "hairline", tone = "card", interactive = false, label = "", href, pad = "default", onClick, className, ref, ...props }: CardProps) {
   const host = useRef<HTMLDivElement>(null);
   const target = useRef<HTMLElement | null>(null);
   const headingId = useId();
@@ -78,12 +73,10 @@ export function Card({ children, level = "pane", elevate = "hairline", tint = "d
     const said = (host.current?.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 120);
     if (said) el.setAttribute("aria-label", said);
   });
-  const ui = useInteraction();
-  const { onFocus, onBlur, ...pointer } = ui.handlers;
-  const classes = card({ level, elevate, tint, pad, interactive });
-  const { "card-placeholder": placeholderClass } = classes;
-  // The state the `hover:` and `focus-visible:` classes match: a pointer over the card, keyboard focus on its target (or a forced state).
-  const force = interactive ? [ui.hovered && "hover", ui.focused && "focus-visible"].filter(Boolean).join(" ") || undefined : undefined;
+  // Hover is the card's own `hover:`; keyboard focus on its target rings the whole card through `has-[:focus-visible]:`. A catalogue or a check forcing a state (`ForceState`) forces it on the first control below it only, and this card is that control when it is interactive.
+  const forced = useForcedState();
+  const classes = card({ radius, shadow, tone, pad, interactive });
+  const { "card-placeholder": placeholderClass, "card-target": targetClass } = classes;
   return (
     <div
       ref={(el) => {
@@ -92,9 +85,8 @@ export function Card({ children, level = "pane", elevate = "hairline", tint = "d
         else if (ref) ref.current = el;
       }}
       data-slot="card"
-      data-af-force={force}
+      data-af-force={interactive && forced ? FORCE[forced] : undefined}
       {...props}
-      {...(interactive ? pointer : null)}
       className={cn(classes.card, className)}
       onClick={
         interactive
@@ -121,9 +113,8 @@ export function Card({ children, level = "pane", elevate = "hairline", tint = "d
             e.preventDefault();
             onClick(e);
           }}
-          onFocus={onFocus}
-          onBlur={onBlur}
-          className={cn(TARGET, "block")}
+          data-slot="card-target"
+          className={cn(targetClass, "block")}
         />
       ) : interactive ? (
         <button
@@ -134,9 +125,8 @@ export function Card({ children, level = "pane", elevate = "hairline", tint = "d
           data-af-press
           aria-label={label || undefined}
           onClick={(e) => onClick?.(e)}
-          onFocus={onFocus}
-          onBlur={onBlur}
-          className={TARGET}
+          data-slot="card-target"
+          className={targetClass}
         />
       ) : null}
       {typeof children === "string" || typeof children === "number" ? (

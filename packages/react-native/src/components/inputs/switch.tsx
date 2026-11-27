@@ -102,3 +102,6 @@ export function Switch({ checked, defaultChecked, onCheckedChange, loading = fal
     </SwitchPrimitive.Root>
   );
 }
+
+/** What a horizontal Field reads to lay out its row for this control. */
+Switch.fieldChoice = "switch" as const;

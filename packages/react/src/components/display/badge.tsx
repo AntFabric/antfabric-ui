@@ -7,9 +7,7 @@ import { cn } from "../../lib/utils";
 export type BadgeVariant = "brand" | "neutral" | "inverse";
 
 const badge = defineVariants(badgeSpec, { merge: cn });
-
-/** The digits: tabular figures on one line. They name no part. */
-const COUNT = "block box-border m-0 min-w-0 wrap-anywhere leading-none tabular-nums";
+const { "badge-count": COUNT } = badge();
 
 export interface BadgeProps extends Omit<ComponentProps<"span">, "children"> {
   /** The number the badge shows. Zero (or none) draws nothing, never an empty pill. */
@@ -60,7 +58,7 @@ export function Badge({ count = 0, max = 99, dot = false, variant = "brand", lab
   return (
     <span data-slot="badge" role="img" aria-label={name} {...props} className={cn(classes.badge, className)}>
       {dot ? null : (
-        <span aria-hidden className={COUNT}>
+        <span aria-hidden data-slot="badge-count" className={COUNT}>
           {cap(count, max)}
         </span>
       )}

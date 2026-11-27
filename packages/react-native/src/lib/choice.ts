@@ -4,8 +4,8 @@
  * shadows, which Uniwind 1.14 writes with `px` inside `rgba()` so a device draws none (the kit passes the token's shadow as a style). The
  * phone's chosen look is the small table beside each spec (`checkboxPhone`, `switchPhone`, `radioGroupPhone`).
  */
-const WEB_UTILITY = /^(?:peer$|grid$|grid-cols-|animate-|translate-|-translate-|scale-0$|opacity-0$|shadow-|inset-ring|whitespace-)/;
-const WEB_VARIANT = /(?:^|:)(?:hover|enabled|rtl|aria-[^:]+|in-[^:]+|not-[^:]+|data-[^:]+|peer-[^:]+):/;
+const WEB_UTILITY = /^(?:peer$|group\/|grid$|grid-cols-|animate-|translate-|-translate-|scale-0$|opacity-0$|shadow-|inset-ring|whitespace-)/;
+const WEB_VARIANT = /(?:^|:)(?:hover|enabled|rtl|aria-[^:]+|in-[^:]+|not-[^:]+|data-[^:]+|peer-[^:]+|group-[^:]+|has-[^:]+):/;
 
 /** A web class list as the phone applies it, before `nativeClasses`. */
 export function phoneClasses(classes: string): string {

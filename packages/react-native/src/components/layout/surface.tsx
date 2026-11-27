@@ -3,7 +3,7 @@ import { View, type ViewStyle } from "react-native";
 import { defineVariants, surfaceBorderClasses, surfaceSpec } from "@antfabric/ui-core";
 import { slotProps } from "../../lib/part-classes";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
-import { nativeClasses } from "../../lib/utils";
+import { nativeClasses, shadowStyle } from "../../lib/utils";
 import { Slot } from "../../primitives/slot";
 import { useTheme } from "../../theme";
 
@@ -12,12 +12,8 @@ export type SurfaceRadius = "none" | "tag" | "row" | "control" | "input" | "card
 export type SurfaceShadow = "none" | "hairline" | "card" | "raise" | "float" | "menu" | "modal";
 export type SurfaceSide = "top" | "right" | "bottom" | "left";
 
-/**
- * The web's spec, as the phone applies it (`nativeClasses`: what a view already is left out). The shadow is the token's, as a style, so the
- * spec's `shadow-*` class is left out here: Uniwind 1.14's box-shadow parser appends `px` to every number, the ones inside `rgba()` too, which
- * a device cannot draw.
- */
-const surface = defineVariants(surfaceSpec, { merge: (...c) => nativeClasses(...c).split(" ").filter((k) => !k.startsWith("shadow-")).join(" ") });
+/** The web's spec, as the phone applies it (`nativeClasses`: what a view already is left out, every `shadow-*` included: the shadow is `shadowStyle`'s). */
+const surface = defineVariants(surfaceSpec, { merge: nativeClasses });
 
 export interface SurfaceProps extends RootProps {
   /** What the surface holds. */
@@ -47,7 +43,7 @@ export function Surface({ tone = "background", radius = "none", shadow = "none",
       {...slotProps("surface")}
       {...rootProps(rest)}
       className={nativeClasses(surface({ tone, radius, shadow }).surface, surfaceBorderClasses(border), className)}
-      style={shadow === "none" ? style : [{ boxShadow: t.elevation.shadow[shadow] }, style]}
+      style={[shadowStyle(t, shadow), style]}
     >
       {children}
     </Root>

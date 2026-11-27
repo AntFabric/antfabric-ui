@@ -21,22 +21,22 @@ const docs: ComponentDocs = {
             sample: "Card content",
             description: "Whatever the card holds. The card adds the frame and an 8px gap between direct children; it never styles the content.",
           },
-          level: {
+          radius: {
             type: "enum",
-            options: ["pane", "rail", "inner"],
-            default: "pane",
-            description: "The nesting level, named instead of the radius so a 16px card inside a 16px pane cannot be written by accident. Mobile cards are always 16.",
+            options: ["panel", "rail", "card"],
+            default: "panel",
+            description: "The corners, by the radius role as Surface names them: panel (16) holds rail (14) holds card (12), so a 16px card inside a 16px pane cannot be written by accident. Mobile cards are always 16.",
           },
-          elevate: {
+          shadow: {
             type: "enum",
             options: ["none", "hairline", "card", "raise", "float"],
             default: "hairline",
             description: "Pick by the ground: card on the cream page, hairline on a tinted surface, none for a card inside a panel. Mobile cards are flat; the hairline border separates them.",
           },
-          tint: {
+          tone: {
             type: "enum",
-            options: ["default", "brand", "recessed"],
-            default: "default",
+            options: ["card", "brand", "recessed"],
+            default: "card",
             description: "brand is a coral-tinted note — \"Fabric wrote this\" — never decoration. recessed is a box on white (an inset inside a panel).",
           },
           interactive: {
@@ -168,10 +168,10 @@ const docs: ComponentDocs = {
     },
     desktop: {
       status: "ready",
-      base: "The same <div> as web: level / elevate / tint at desktop density, from the same spec",
+      base: "The same <div> as web: radius / shadow / tone at desktop density, from the same spec",
       import: "import { Card } from \"@antfabric/ui-react\"",
       notes: [
-        "The house treatment inside a panel is level=\"inner\" elevate=\"none\" interactive: white on white, the hairline as the whole separation, and a hover that fills to the hover surface while NOTHING moves (owner, 2026-08-28; ADR-0322). The border does not change colour on hover.",
+        "The house treatment inside a panel is radius=\"card\" shadow=\"none\" interactive: white on white, the hairline as the whole separation, and a hover that fills to the hover surface while NOTHING moves (owner, 2026-08-28; ADR-0322). The border does not change colour on hover.",
         "A brand card hovers one step further, to brand.soft-hover — it is already soft-filled, so the plain hover would be a no-op.",
         "`ref` reaches the root <div> (React 19: a prop), because a card is often the scroll container whose position has to be restored.",
         "A Panel (flat region, no radius) is a different component: a region is a Panel, a thing is a Card (ADR-0307).",
@@ -220,8 +220,8 @@ const docs: ComponentDocs = {
     {
       name: "Project card (house treatment)",
       props: {
-        level: "inner",
-        elevate: "none",
+        radius: "card",
+        shadow: "none",
         interactive: true,
         label: "Open Checkout revamp",
         children: [
@@ -269,8 +269,8 @@ const docs: ComponentDocs = {
     {
       name: "Hovered — fills, does not lift",
       props: {
-        level: "inner",
-        elevate: "none",
+        radius: "card",
+        shadow: "none",
         interactive: true,
         label: "Open Design crit, Thursday",
         children: [
@@ -300,8 +300,8 @@ const docs: ComponentDocs = {
     {
       name: "Note from Fabric",
       props: {
-        tint: "brand",
-        level: "inner",
+        tone: "brand",
+        radius: "card",
         children: [
           {
             el: "view",
@@ -343,8 +343,8 @@ const docs: ComponentDocs = {
     {
       name: "Rail card on the page",
       props: {
-        level: "rail",
-        elevate: "card",
+        radius: "rail",
+        shadow: "card",
         children: [
           {
             el: "text",
@@ -380,9 +380,9 @@ const docs: ComponentDocs = {
     {
       name: "Recessed inset",
       props: {
-        tint: "recessed",
-        level: "inner",
-        elevate: "none",
+        tone: "recessed",
+        radius: "card",
+        shadow: "none",
         children: [
           {
             el: "text",
@@ -429,8 +429,8 @@ const docs: ComponentDocs = {
       name: "Composed from parts",
       description: "The same card as Project card, from the standard parts: a header with its title, description and action, a body and a footer. The parts add no inset of their own, so it looks as the card holding raw content.",
       props: {
-        level: "inner",
-        elevate: "none",
+        radius: "card",
+        shadow: "none",
         children: [
           {
             el: "component",
@@ -458,25 +458,25 @@ const docs: ComponentDocs = {
   ],
   matrix: [
     {
-      prop: "level",
+      prop: "radius",
     },
     {
-      prop: "elevate",
+      prop: "shadow",
     },
     {
-      prop: "tint",
+      prop: "tone",
     },
   ],
   edgeCases: [
     {
       title: "A card inside a card",
       platforms: ["web", "desktop"],
-      handling: "Name the level, not the radius: pane (16) holds rail (14) holds inner (12). The inner card takes elevate=\"none\" — a shadow says it left the surface, which a row inside a panel does not do, and in a 320px rail the blur eats the gap between neighbours.",
+      handling: "Name the nesting by the radius role: panel (16) holds rail (14) holds card (12). The inner card takes shadow=\"none\" — a shadow says it left the surface, which a row inside a panel does not do, and in a 320px rail the blur eats the gap between neighbours.",
       example: {
         name: "Inner card",
         props: {
-          level: "inner",
-          elevate: "none",
+          radius: "card",
+          shadow: "none",
           children: [
             {
               el: "text",
@@ -527,8 +527,8 @@ const docs: ComponentDocs = {
       example: {
         name: "A button inside an interactive card",
         props: {
-          level: "inner",
-          elevate: "none",
+          radius: "card",
+          shadow: "none",
           interactive: true,
           label: "Open Design crit, Thursday",
           children: [
@@ -557,8 +557,8 @@ const docs: ComponentDocs = {
       example: {
         name: "Focused",
         props: {
-          level: "inner",
-          elevate: "none",
+          radius: "card",
+          shadow: "none",
           interactive: true,
           label: "Open Checkout revamp",
           children: [
@@ -672,8 +672,8 @@ const docs: ComponentDocs = {
           hold: 1300,
           platforms: ["desktop"],
           props: {
-            level: "inner",
-            elevate: "none",
+            radius: "card",
+            shadow: "none",
             interactive: true,
             label: "Open Checkout revamp",
             children: [
@@ -750,8 +750,8 @@ const docs: ComponentDocs = {
           hold: 1300,
           platforms: ["web"],
           props: {
-            level: "inner",
-            elevate: "none",
+            radius: "card",
+            shadow: "none",
             interactive: true,
             label: "Open Checkout revamp",
             children: [
@@ -801,8 +801,8 @@ const docs: ComponentDocs = {
           hold: 1000,
           platforms: ["web", "desktop"],
           props: {
-            level: "inner",
-            elevate: "none",
+            radius: "card",
+            shadow: "none",
             interactive: true,
             label: "Open Checkout revamp",
             children: [

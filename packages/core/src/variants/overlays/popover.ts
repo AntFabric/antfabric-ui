@@ -25,16 +25,18 @@ export const popoverSpec = {
 } as const satisfies VariantSpec;
 
 /**
- * The phone's panel: a card hung from its trigger, in the host's layer. 1.2's phone recipe in the 2.0 vocabulary (its shadow is the token's, as a
- * style: Uniwind 1.14 cannot parse an rgba() shadow).
+ * The phone's panel: a card hung from its trigger, in the host's layer. 1.2's phone recipe in the 2.0 vocabulary (its shadow is `shadow-menu`, which
+ * the phone leaves to `shadowStyle`: Uniwind 1.14 cannot parse an rgba() shadow).
  *
  * - `root`: the Popover's own view, the trigger and, in place, the panel under it (`popover`).
- * - `content`: the panel (`popover-content`), card or `bare`.
+ * - `content`: the panel (`popover-content`), a card; `content-bare` is `bare`'s (no fill, edge, shadow or room).
  * - `backdrop`: the tap-away area of a hosted panel.
  */
 export const popoverSheet = {
-  root: "mobile:flex-col self-start items-start gap-1.5",
-  content: "p-2 bg-card border border-border rounded-rail",
-  contentBare: "bg-transparent",
-  backdrop: "flex-1",
-} as const;
+  slots: {
+    root: "mobile:flex-col self-start items-start gap-1.5",
+    content: "p-2 bg-card border border-border rounded-rail shadow-menu",
+    "content-bare": "bg-transparent",
+    backdrop: "flex-1",
+  },
+} as const satisfies VariantSpec;

@@ -8,9 +8,9 @@ import { partId, rootProps, type RootProps } from "../../lib/root-props";
 import { nativeClasses, splitType } from "../../lib/utils";
 import { Slot } from "../../primitives/slot";
 
-export type CardLevel = "pane" | "rail" | "inner";
-export type CardElevate = "none" | "hairline" | "card" | "raise" | "float";
-export type CardTint = "default" | "brand" | "recessed";
+export type CardRadius = "panel" | "rail" | "card";
+export type CardShadow = "none" | "hairline" | "card" | "raise" | "float";
+export type CardTone = "card" | "brand" | "recessed";
 export type CardPad = "default" | "none";
 export type CardAccent = "none" | "brand" | "success" | "warning" | "danger" | "info";
 
@@ -20,18 +20,15 @@ const card = defineVariants(cardSpec, { merge: nativeClasses });
 /** The parts' classes, which no variant changes. */
 const { "card-header": HEADER_CLASS, "card-title": TITLE_CLASS, "card-description": DESCRIPTION_CLASS, "card-action": ACTION_CLASS, "card-content": CONTENT_CLASS, "card-footer": FOOTER_CLASS } = card();
 
-/** What the web's spec says that a phone card does not: its shadows (`elevate`, the focus ring) and its stacking context. */
-const PHONE_OFF = /^(?:isolate|shadow-|\[box-shadow|focus-visible:shadow-)/;
-
 export interface CardProps extends RootProps {
   /** Whatever the card holds: the card's parts, or any content. The card adds the frame and an 8pt gap between direct children; it never styles the content. */
   children?: ReactNode;
   /** Kept for the shared API: a phone card is always radius 16. */
-  level?: CardLevel;
+  radius?: CardRadius;
   /** Kept for the shared API: phone cards are flat, and the hairline border separates them. */
-  elevate?: CardElevate;
+  shadow?: CardShadow;
   /** brand is a coral-tinted note ("Fabric wrote this"); recessed is a box on white. */
-  tint?: CardTint;
+  tone?: CardTone;
   /** The whole card opens something: it scales to 0.99 under the finger. */
   interactive?: boolean;
   /** Accessibility label of the card when interactive, e.g. "Open Checkout revamp". */
@@ -56,16 +53,16 @@ export interface CardProps extends RootProps {
  * radius, flat, a 12pt inset, clipped to its radius. React Native has no inherited type, so what the surface's own type classes say is left to the
  * `Text` inside it.
  */
-export function Card({ children, level = "pane", elevate = "hairline", tint = "default", interactive = false, label = "", pad = "default", accent = "none", onPress, onLongPress, className, strings, style, testID, ...rest }: CardProps) {
+export function Card({ children, radius = "panel", shadow = "hairline", tone = "card", interactive = false, label = "", pad = "default", accent = "none", onPress, onLongPress, className, strings, style, testID, ...rest }: CardProps) {
   const { t } = useTheme();
   const str = useStrings("card", strings);
   // The rail takes 3pt of the inset (a number no class says: see the spec's note on `card-accent`).
   const railInset = accent !== "none" ? (I18nManager.isRTL ? { paddingRight: t.space.md + 3 } : { paddingLeft: t.space.md + 3 }) : null;
   const press = usePress({ disabled: !interactive });
-  const classes = card({ level, elevate, tint, pad, interactive, accent });
+  const classes = card({ radius, shadow, tone, pad, interactive, accent });
   const { "card-placeholder": placeholderClass, "card-accent": accentClass } = classes;
-  // The phone's card is flat and does not isolate (the web's elevation, its focus ring and its stacking context are the web's): `PHONE_OFF`.
-  const root = splitType(classes.card).view.split(" ").filter((c) => !PHONE_OFF.test(c)).join(" ");
+  // The phone's card is flat and does not isolate: `nativeClasses` leaves out every `shadow-*` and `isolate`.
+  const root = splitType(classes.card).view;
   const force = interactive ? (press.pressed ? "active" : press.focused ? "focus-visible" : undefined) : undefined;
   const body = (
     <>

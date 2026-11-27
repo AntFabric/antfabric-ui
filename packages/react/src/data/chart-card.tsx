@@ -61,7 +61,7 @@ export function ChartCard({ r, title, subtitle = "", headline, table, legend, ch
   return (
     <Card
       pad="none"
-      elevate="card"
+      shadow="card"
       style={css({ overflow: "hidden", minWidth: 0 }, style)}
       children={
         // A plain element, not a landmark: a page of charts would otherwise add one region each. The figure inside is named by the summary.

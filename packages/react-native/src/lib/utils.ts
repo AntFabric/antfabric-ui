@@ -8,7 +8,8 @@
  * tailwind-merge.
  */
 
-import { twMergeConfig } from "@antfabric/ui-core";
+import { twMergeConfig, type NativeTokens } from "@antfabric/ui-core";
+import type { ViewStyle } from "react-native";
 import { clsx, type ClassValue } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 
@@ -25,11 +26,11 @@ export type { ClassValue };
  * Classes a spec writes for the DOM that a React Native view or text already is, or that only a browser draws. The phone drops them, so a
  * part draws what it drew in 1.2 and nothing a view would restate: a `<button>`'s reset (`flex box-border min-w-0 relative appearance-none
  * border-solid m-0 p-0`, the inherited type), a text's (`block wrap-anywhere`), a fill's empty edge (`border-0`, and `border-transparent`
- * beside it), and the pointer and motion only a browser has (`cursor-*`, `select-*`, `transition-*`, `duration-*`, `ease-*`, `animate-*`: the phone's entrance is `Enter`). A part that must
+ * beside it), every shadow (`shadow-*`: the phone draws the token's through `shadowStyle`), `isolate` (a view has no stacking context to open), and the pointer and motion only a browser has (`cursor-*`, `select-*`, `transition-*`, `duration-*`, `ease-*`, `animate-*`: the phone's entrance is `Enter`). A part that must
  * restate one on the phone says it under `mobile:` (`mobile:flex-col`), which is not dropped.
  */
-const DOM_ONLY = new Set(["flex", "flex-col", "box-border", "min-w-0", "relative", "appearance-none", "border-solid", "m-0", "p-0", "[font-style:inherit]", "leading-[inherit]", "[text-align:inherit]", "no-underline", "block", "wrap-anywhere", "border-0"]);
-const DOM_ONLY_FAMILY = /^(?:cursor-|select-|transition|duration-|ease-|enter-|animate-|scrollbar-|inset-rule-)/;
+const DOM_ONLY = new Set(["flex", "flex-col", "box-border", "min-w-0", "relative", "appearance-none", "border-solid", "m-0", "p-0", "[font-style:inherit]", "leading-[inherit]", "[text-align:inherit]", "no-underline", "block", "wrap-anywhere", "border-0", "isolate", "[box-shadow:none]"]);
+const DOM_ONLY_FAMILY = /^(?:cursor-|select-|transition|duration-|ease-|enter-|animate-|shadow-|scrollbar-|inset-rule-)/;
 
 /** A class list as the phone applies it: `cn()`, then the classes in `DOM_ONLY` left out. */
 export function nativeClasses(...inputs: ClassValue[]): string {
@@ -60,4 +61,16 @@ export function splitType(classes: string): { view: string; text: string } {
   const text: string[] = [];
   for (const c of classes.split(" ").filter(Boolean)) (TYPE.test(utility(c)) ? text : view).push(c);
   return { view: view.join(" "), text: text.join(" ") };
+}
+
+/** The names of the theme's shadows: the `shadow-*` roles of the web's vocabulary. */
+export type ShadowRole = keyof NativeTokens["elevation"]["shadow"];
+
+/**
+ * The phone's one way to draw a shadow: the token's, as a style. Uniwind 1.14 writes a shadow class's `px` inside `rgba()`, so a device draws
+ * none from `shadow-*` (and `nativeClasses` leaves every one out); `shadowStyle(t, "menu")` passes the resolved value through
+ * React Native's `boxShadow`. `"none"` or no role is no style.
+ */
+export function shadowStyle(t: Pick<NativeTokens, "elevation">, role: ShadowRole | "none" | undefined): ViewStyle | undefined {
+  return role && role !== "none" ? { boxShadow: t.elevation.shadow[role] } : undefined;
 }

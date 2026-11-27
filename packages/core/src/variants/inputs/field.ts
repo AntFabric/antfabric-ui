@@ -18,6 +18,11 @@ import type { VariantSpec } from "../../variants";
  * `orientation` is how a field lays out its parts: `vertical` is the column above; `horizontal` is a row for a control that carries its words
  * beside it (a checkbox, a switch, a radio): the control, then a `FieldContent` of the label and the description (or the other way for a switch,
  * whose track is at the end). Its row is at least a target tall and a choice's gap apart, and its label is one step larger on the phone.
+ *
+ * `choice` is the control in a horizontal row, which the Field reads from its children (`fieldChoice` on Checkbox, Switch and RadioGroupItem): a
+ * row of a radio has no minimum height, and its label is body-small and normal weight, semibold in the strong ink when its radio is chosen (the web
+ * reads Radix's `data-state` through `group-has`; the phone, which has no `data-state`, is told with `chosen`); a checkbox's row has its target
+ * minimum on the web and the desktop only.
  */
 export const fieldSpec = {
   slots: {
@@ -38,10 +43,29 @@ export const fieldSpec = {
     orientation: {
       vertical: {},
       horizontal: {
-        field: "flex-row items-start gap-choice-gap mobile:gap-choice-gap py-choice-py min-h-target-min",
+        field: "flex-row items-start gap-choice-gap mobile:gap-choice-gap py-choice-padding min-h-target-min",
         "field-label": "mobile:text-body",
       },
     },
   },
   defaultVariants: { orientation: "vertical" },
+} as const satisfies VariantSpec;
+
+/**
+ * What a horizontal row adds for the control it is for: the Field reads the control from its children (`fieldChoice` on Checkbox, Switch and
+ * RadioGroupItem) and merges these into its row and its label. Not parts, so nothing draws them as slots.
+ *
+ * - `choice-checkbox`: a checkbox's row has its target minimum on the web and the desktop only (the phone's box is reached by hit slop).
+ * - `choice-radio`: a radio's row has no minimum height. On the web it also makes its label semibold in the strong ink when its radio is
+ *   chosen, read from Radix's `data-state`.
+ * - `choice-radio-label`: a radio's label is body-small and normal weight.
+ * - `choice-radio-chosen`: the phone, which has no `data-state`, adds this to a chosen radio's label.
+ */
+export const fieldChoiceSheet = {
+  slots: {
+    "choice-checkbox": "mobile:min-h-0",
+    "choice-radio": "min-h-0 has-[[data-state=checked]]:**:data-[slot=field-label]:font-semibold has-[[data-state=checked]]:**:data-[slot=field-label]:text-foreground-strong",
+    "choice-radio-label": "text-body-sm font-normal",
+    "choice-radio-chosen": "font-semibold text-foreground-strong",
+  },
 } as const satisfies VariantSpec;

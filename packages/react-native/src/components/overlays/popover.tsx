@@ -1,6 +1,6 @@
 import { createContext, Fragment, useContext, useEffect, useRef, type ReactNode } from "react";
 import { StyleSheet, View, type ViewStyle } from "react-native";
-import { popoverSheet, useStrings, type KitStrings } from "@antfabric/ui-core";
+import { defineVariants, popoverSheet, useStrings, type KitStrings } from "@antfabric/ui-core";
 import { withUniwind } from "uniwind";
 import { PortalHostContext, useTheme } from "../../theme";
 import { Close, Content, Overlay, Portal, Root, Trigger, useRootContext } from "../../primitives/popover";
@@ -8,10 +8,13 @@ import { Slot } from "../../primitives/slot";
 import { Enter as Entering } from "../../lib/motion";
 import { slotProps } from "../../lib/part-classes";
 import { partId, rootProps } from "../../lib/root-props";
-import { cn, nativeClasses } from "../../lib/utils";
+import { nativeClasses, shadowStyle } from "../../lib/utils";
 
 export type PopoverSide = "top" | "bottom" | "left" | "right";
 export type PopoverAlign = "start" | "center" | "end";
+
+/** The phone's panel, the root and the backdrop: `popoverSheet`, through the same spec path as every part. */
+const { root: ROOT, content: CONTENT, "content-bare": CONTENT_BARE } = defineVariants(popoverSheet, { merge: nativeClasses })();
 
 /** The entrance, with Uniwind reading its `className` (the panel is an Animated view). */
 const Enter = withUniwind(Entering);
@@ -41,10 +44,10 @@ export interface PopoverProps {
 }
 
 /** The phone's popover: a panel that hangs from the control that opened it, drawn into the app's overlay host (`ThemeProvider portalHost`) over the screen, placed from the trigger's window position and flipped where there is no room. Without a host it is drawn in place, under its trigger. */
-export function Popover({ open, defaultOpen, onOpenChange, modal: _modal, children, className, style, testID, strings, ...rest }: PopoverProps) {
+export function Popover({ open, defaultOpen, onOpenChange, modal = false, children, className, style, testID, strings, ...rest }: PopoverProps) {
   return (
     <StringsContext.Provider value={strings}>
-      <Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange} testID={partId(testID, "popover", "root")} {...slotProps("popover")} {...rootProps(rest)} className={nativeClasses(popoverSheet.root, className)} style={style}>
+      <Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange} modal={modal} testID={partId(testID, "popover", "root")} {...slotProps("popover")} {...rootProps(rest)} className={nativeClasses(ROOT, className)} style={style}>
         {children}
       </Root>
     </StringsContext.Provider>
@@ -140,9 +143,8 @@ export function PopoverContent({ side = "bottom", align = "start", sideOffset = 
         {...slotProps("popover-content")}
         motion={bare ? null : "pop"}
         accessibilityLabel={!bare && accessibilityLabel ? accessibilityLabel : undefined}
-        className={cn(bare ? popoverSheet.contentBare : popoverSheet.content, className)}
-        // The token's shadow as a style (Uniwind 1.14 cannot draw an rgba() one).
-        style={[!bare && { boxShadow: t.elevation.shadow.menu }, style]}
+        className={nativeClasses(bare ? CONTENT_BARE : CONTENT, className)}
+        style={[!bare && shadowStyle(t, "menu"), style]}
       >
         {children}
       </Enter>

@@ -7,16 +7,16 @@ import type { VariantSpec } from "../../variants";
  *
  * - `switch`: the track. Off it is the neutral track colour (`switch-track`), under the pointer the muted edge; on it is the brand (`data-state`),
  *   deeper under the pointer. Focus draws the ring. While the app is saving the change (`aria-busy`) it keeps its place and is dimmed.
- * - `switch-thumb`: the knob, white in both schemes, sliding by `switch-travel` (the other way in right-to-left).
+ * - `switch-thumb`: the knob, white in both schemes, sliding 12px (the phone slides it by `t.switch.thumbTravel`, an Animated transform) (the other way in right-to-left).
  */
 export const switchSpec = {
   slots: {
     switch:
-      "inline-flex flex-row box-border min-w-0 relative shrink-0 appearance-none m-0 items-center justify-start w-switch-track-w h-switch-track-h p-switch-track-p rounded-pill bg-track-off cursor-pointer transition-track " +
+      "inline-flex flex-row box-border min-w-0 relative shrink-0 appearance-none m-0 items-center justify-start w-7.5 h-4.5 p-0.5 ios:w-12.75 ios:h-7.75 android:w-9 android:h-3.5 android:p-0 rounded-pill bg-track-off cursor-pointer transition-track " +
       "hover:bg-border-muted data-[state=checked]:bg-primary data-[state=checked]:hover:bg-primary-hover " +
       "focus-visible:shadow-focus disabled:opacity-disabled disabled:cursor-not-allowed aria-busy:opacity-secondary aria-busy:cursor-progress",
     "switch-thumb":
-      "block shrink-0 size-switch-knob rounded-circle bg-track-thumb shadow-switch-thumb transition-thumb translate-x-0 data-[state=checked]:translate-x-switch-travel rtl:data-[state=checked]:-translate-x-switch-travel",
+      "block shrink-0 size-3.5 ios:size-6.75 android:size-5 rounded-circle bg-track-thumb shadow-switch-thumb transition-thumb translate-x-0 data-[state=checked]:translate-x-3 rtl:data-[state=checked]:-translate-x-3",
   },
 } as const satisfies VariantSpec;
 

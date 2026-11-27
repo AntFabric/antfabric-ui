@@ -14,6 +14,8 @@ type RootProps = SlottableViewProps & {
   /** Initial open state when `open` is not given. */
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** The screen behind is hidden from a screen reader while it is open (`aria-modal` on the panel). This repository's addition to upstream. */
+  modal?: boolean;
 };
 interface PortalProps extends ForceMountable {
   children: React.ReactNode;

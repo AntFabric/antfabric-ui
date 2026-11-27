@@ -12,7 +12,7 @@ import { partId, rootProps, type RootProps } from "../../lib/root-props";
 import { fontScale } from "../../lib/type";
 import { nativeClasses } from "../../lib/utils";
 import * as RadioGroupPrimitive from "../../primitives/radio-group";
-import { useFormField } from "./field";
+import { ChosenContext, useFormField } from "./field";
 
 export type RadioGroupAppearance = "list" | "pills" | "cards";
 
@@ -73,6 +73,7 @@ export function RadioGroup({ children, value, defaultValue, onValueChange, appea
   const { "radio-group": groupClass } = radio({ appearance: appearance === "pills" ? "list" : appearance });
   return (
     <GroupContext.Provider value={{ appearance, value: current, choose, testID }}>
+      <ChosenContext.Provider value={current}>
       <RadioGroupPrimitive.Root
         testID={partId(testID, "radio-group", "root")}
         {...slotProps("radio-group")}
@@ -88,6 +89,7 @@ export function RadioGroup({ children, value, defaultValue, onValueChange, appea
       >
         {children}
       </RadioGroupPrimitive.Root>
+      </ChosenContext.Provider>
     </GroupContext.Provider>
   );
 }
@@ -216,7 +218,7 @@ export function RadioGroupItem({ children, value, disabled = false, className, s
   // A pills group is drawn as the list on the phone: the ring, then the words.
   if (group.appearance === "pills" && children)
     return (
-      <View className="flex-row items-start gap-choice-gap py-choice-py">
+      <View className="flex-row items-start gap-choice-gap py-choice-padding">
         {item}
         <Text maxFontSizeMultiplier={fontScale.content} className="text-body font-sans text-foreground">
           {children}
@@ -230,6 +232,9 @@ interface CardPartProps extends RootProps {
   children?: ReactNode;
   className?: string;
 }
+
+/** What a horizontal Field reads to lay out its row for this control, and to tell its label the item is chosen. */
+RadioGroupItem.fieldChoice = "radio" as const;
 
 export interface RadioGroupCardPreviewProps extends CardPartProps {
   /** The picture: a small drawing of a layout, a theme's colours. Decorative: the card's label names the option. */

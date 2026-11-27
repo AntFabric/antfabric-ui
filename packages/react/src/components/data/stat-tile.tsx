@@ -59,7 +59,7 @@ export function StatTile({ label, icon = "", aside = "", value, format = "intege
   const frame = css({ overflow: "hidden", minWidth: 0 }, style);
   if (loading) {
     const lines = [{ width: t.kpi.loadWidthMd, height: t.kpi.loadLineHeight }, { width: t.kpi.loadWidthSm, height: t.kpi.loadValueHeight }, { width: t.kpi.loadWidthLg, height: t.kpi.loadLineHeight }];
-    return <Card pad="none" elevate="card" style={frame} children={<div role="group" data-af-part="root" aria-busy aria-label={s("loading", { label })} {...rootProps(rest)} style={css(box, r.root)}><LoadingLines lines={lines} label={s("loadingLines", { label })} /></div>} />;
+    return <Card pad="none" shadow="card" style={frame} children={<div role="group" data-af-part="root" aria-busy aria-label={s("loading", { label })} {...rootProps(rest)} style={css(box, r.root)}><LoadingLines lines={lines} label={s("loadingLines", { label })} /></div>} />;
   }
   // A ring takes the place of a trend; no rows or no y is no visual.
   const rows = trend && trend.length > 0 && trendY !== "" && progress === undefined ? trend : null;
@@ -91,5 +91,5 @@ export function StatTile({ label, icon = "", aside = "", value, format = "intege
       </div>
     </div>
   );
-  return <Card pad="none" elevate="card" style={frame} children={body} />;
+  return <Card pad="none" shadow="card" style={frame} children={body} />;
 }

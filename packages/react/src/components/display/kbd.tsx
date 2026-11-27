@@ -6,12 +6,10 @@ import { useChildPart } from "../../lib/part-classes";
 import { cn } from "../../lib/utils";
 
 export type KbdVariant = "default" | "inverse" | "bare";
+export type KbdSize = "sm" | "md";
 
 const kbd = defineVariants(kbdSpec, { merge: cn });
-const { "kbd-group": GROUP_CLASS } = kbd();
-
-/** The glyphs: one line, as the cap's own text. They name no part. */
-const GLYPH = "block box-border m-0 min-w-0 wrap-anywhere leading-none whitespace-nowrap";
+const { "kbd-group": GROUP_CLASS, "kbd-glyph": GLYPH } = kbd();
 
 export interface KbdProps extends Omit<ComponentProps<"kbd">, "children"> {
   /** A shortcut written once, `Mod+Shift+K`: one cap, each OS drawing its own glyphs, named in words for a screen reader. Or give `children`. */
@@ -20,6 +18,8 @@ export interface KbdProps extends Omit<ComponentProps<"kbd">, "children"> {
   children?: ReactNode;
   /** inverse sits on a dark tooltip; bare drops the key cap for a quiet hint in a row. */
   variant?: KbdVariant;
+  /** md is the standalone cap; sm is the smaller one inside a tooltip. */
+  size?: KbdSize;
   /** Classes over the cap, merged over its own. */
   className?: string;
   /** Overrides the built-in text (the key names a screen reader says) for this instance. */
@@ -89,7 +89,7 @@ export function KbdGroup({ keys, variant = "default", className, children, ...pr
  * A key cap: `<Kbd keys="Mod+K" />` draws a shortcut written once as ⌘K on a Mac and Ctrl+K elsewhere; `<Kbd>⌘</Kbd>` is a cap for one key.
  * Inside a Button it is the button's own quiet hint (no cap, the button's ink and type).
  */
-export function Kbd({ keys, variant = "default", className, children, strings, ...props }: KbdProps) {
+export function Kbd({ keys, variant = "default", size = "md", className, children, strings, ...props }: KbdProps) {
   const { shortcutOs } = usePlatform();
   const s = useStrings("kbd", strings);
   // How each key is said, on a Mac and elsewhere: the accessible name is words, not glyphs.
@@ -126,15 +126,15 @@ export function Kbd({ keys, variant = "default", className, children, strings, .
       </span>
     );
   return (
-    <kbd data-slot="kbd" {...props} className={cn(kbd({ variant }).kbd, className)}>
+    <kbd data-slot="kbd" {...props} className={cn(kbd({ variant, size }).kbd, className)}>
       {keys ? (
         <>
           {/* The glyphs are for eyes; the words are what a screen reader reads (a <kbd> has no role to carry a name). */}
-          <span aria-hidden className={GLYPH}>{formatShortcut(keys, shortcutOs)}</span>
+          <span aria-hidden data-slot="kbd-glyph" className={GLYPH}>{formatShortcut(keys, shortcutOs)}</span>
           <span style={visuallyHidden}>{spoken(keys, shortcutOs, said)}</span>
         </>
       ) : (
-        <span className={GLYPH}>{children}</span>
+        <span data-slot="kbd-glyph" className={GLYPH}>{children}</span>
       )}
     </kbd>
   );

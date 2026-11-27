@@ -80,7 +80,7 @@ export function KpiCard({ label, value, format = { type: "currency" }, delta, de
   const frame = css({ overflow: "hidden", minWidth: 0, gap: 0 }, style);
   if (loading) {
     const lines = [{ width: t.kpi.loadWidthMd, height: t.kpi.loadLineHeight }, { width: t.kpi.loadWidthLg, height: t.kpi.loadValueHeight }, { width: t.kpi.loadWidthXl, height: t.kpi.loadLineHeight }];
-    return <Card pad="none" elevate="card" style={frame} children={<div role="group" data-af-part="root" aria-busy aria-label={s("loading", { label })} {...rootProps(rest)} style={css(box, r.root)}><LoadingLines lines={lines} label={s("loadingLines", { label })} /></div>} />;
+    return <Card pad="none" shadow="card" style={frame} children={<div role="group" data-af-part="root" aria-busy aria-label={s("loading", { label })} {...rootProps(rest)} style={css(box, r.root)}><LoadingLines lines={lines} label={s("loadingLines", { label })} /></div>} />;
   }
   // The sentence about the change: core says which way it went and by how much, the words are the card's.
   const known = delta !== undefined && Number.isFinite(delta);
@@ -92,7 +92,7 @@ export function KpiCard({ label, value, format = { type: "currency" }, delta, de
   return (
     <Card
       pad="none"
-      elevate="card"
+      shadow="card"
       style={frame}
       children={
         <>

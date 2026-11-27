@@ -6,8 +6,8 @@ import type { VariantSpec } from "../../variants";
  * - `avatar`: the disc (`shape`: a circle, or a rounded square for channels, projects and bots), `size` from the avatar roles
  *   (`size-avatar-*`: each profile's own: 24 on the desktop, 28 on the phone for `sm`), and the identity colour behind the initials. The
  *   type (caption up to h3) goes with the size; the two smallest sizes' 9 and 10 point type is written inline by the kit, as 1.2 did (no
- *   scale step is that small). The initials' ink is white in every theme and scheme (the one ink every identity colour is tested against):
- *   `text-destructive-foreground` is that value, read for it (no role of its own: only the avatar needs it).
+ *   scale step is that small). The initials' ink is `identity-foreground`, white in every theme and scheme (the one ink every identity colour is tested against).
+ *   It is the ink of any identity colour, not the avatar's alone.
  * - `avatar-image`: the photo (`AvatarImage`), over the initials, fading in once it has loaded. Its corners are the disc's (`rounded-[inherit]`
  *   on the web; the phone has no inheritance, so it names the radius).
  * - `avatar-fallback`: the initials, or what the app puts there (`AvatarFallback`): one line, 1.2's lead 1 and 0.01em tracking.
@@ -17,7 +17,7 @@ import type { VariantSpec } from "../../variants";
  */
 export const avatarSpec = {
   slots: {
-    avatar: "flex items-center justify-center relative shrink-0 box-border font-sans font-semibold text-destructive-foreground rounded-circle",
+    avatar: "flex items-center justify-center relative shrink-0 box-border font-sans font-semibold text-identity-foreground rounded-circle",
     "avatar-image": "absolute inset-0 block w-full h-full object-cover rounded-[inherit] enter-fade",
     "avatar-fallback": "block box-border m-0 min-w-0 wrap-anywhere leading-none",
     "avatar-presence": "absolute -right-px -bottom-px box-border min-w-2 min-h-2 mobile:min-w-2.5 mobile:min-h-2.5 rounded-circle border-2 border-solid border-card",

@@ -948,8 +948,8 @@ const docs: ComponentDocs = {
                 el: "component",
                 use: "card",
                 props: {
-                  level: "inner",
-                  elevate: "none",
+                  radius: "card",
+                  shadow: "none",
                   interactive: true,
                   label: "Open Checkout revamp",
                   children: [
@@ -996,8 +996,8 @@ const docs: ComponentDocs = {
                 el: "component",
                 use: "card",
                 props: {
-                  level: "inner",
-                  elevate: "none",
+                  radius: "card",
+                  shadow: "none",
                   interactive: true,
                   label: "Open Atlas Mobile",
                   children: [

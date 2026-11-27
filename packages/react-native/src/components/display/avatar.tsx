@@ -5,7 +5,7 @@ import { useTheme } from "../../theme";
 import { Icon } from "../../lib/icon";
 import { slotProps } from "../../lib/part-classes";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
-import { nativeClasses, splitType } from "../../lib/utils";
+import { nativeClasses, shadowStyle, splitType } from "../../lib/utils";
 import * as Primitive from "../../primitives/avatar";
 import type { ImageProps } from "../../primitives/avatar.types";
 
@@ -47,7 +47,7 @@ export interface AvatarProps extends RootProps {
 }
 
 /** What the web's classes say that a view does not need: `rounded-[inherit]` (the phone's image names its radius under `mobile:`), a view's `shrink-0`, the badge's web-only floor and its shadow (a style, below). */
-const WEB_ONLY = new Set(["rounded-[inherit]", "shrink-0", "min-w-3", "min-h-3", "shadow-hairline"]);
+const WEB_ONLY = new Set(["rounded-[inherit]", "shrink-0", "min-w-3", "min-h-3"]);
 const phone = (classes: string) => classes.split(" ").filter((c) => !WEB_ONLY.has(c)).join(" ");
 
 /**
@@ -90,7 +90,7 @@ export function Avatar({ name, src = "", children, size = "md", shape = "circle"
         )}
         {presence !== "none" && !agent ? <View testID={partId(testID, "avatar", "presence")} {...slotProps("avatar-presence")} className={avatarPresenceClass} style={{ width: "34%", height: "34%" }} /> : null}
         {agent ? (
-          <View testID={partId(testID, "avatar", "agent")} {...slotProps("avatar-agent")} className={phone(splitType(avatarAgentClass).view)} style={{ width: badge, height: badge, boxShadow: t.elevation.shadow.hairline /* the token as a style: Uniwind 1.14 cannot draw an rgba() shadow class */ }}>
+          <View testID={partId(testID, "avatar", "agent")} {...slotProps("avatar-agent")} className={phone(splitType(avatarAgentClass).view)} style={{ width: badge, height: badge, ...shadowStyle(t, "hairline") }}>
             <Icon name="sparkles" size={Math.round(badge * 0.7)} color={t.color.background.brand.default} />
           </View>
         ) : null}

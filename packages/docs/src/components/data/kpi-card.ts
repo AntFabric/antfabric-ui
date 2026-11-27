@@ -67,7 +67,7 @@ const docs: ComponentDocs = {
       import: "import { KpiCard } from \"@antfabric/ui-react-native/data\"",
       notes: [
         "On the phone a row of KpiCards is a sideways snap row, each card about 82% of the screen so the next one peeks in. That is the screen's layout, not the card's: put the cards in a horizontal ScrollView with snapToInterval and the kit's own gap.",
-        "The Card is flat on the phone: the hairline border separates it, and `elevate` does not apply.",
+        "The Card is flat on the phone: the hairline border separates it, and `shadow` does not apply.",
       ],
     },
   },

@@ -13,8 +13,8 @@ import { alertSpec } from "./feedback/alert";
 import { progressSpec } from "./feedback/progress";
 import { skeletonSpec } from "./feedback/skeleton";
 import { separatorSpec } from "./display/separator";
-import { checkboxPhone, checkboxSpec } from "./inputs/checkbox";
-import { fieldSpec } from "./inputs/field";
+import { checkboxBesideWords, checkboxPhone, checkboxSpec } from "./inputs/checkbox";
+import { fieldChoiceSheet, fieldSpec } from "./inputs/field";
 import { inputSpec } from "./inputs/input";
 import { inputGroupSpec } from "./inputs/input-group";
 import { labelSpec } from "./inputs/label";
@@ -34,7 +34,7 @@ import { hoverCardSpec } from "./overlays/hover-card";
 import { popoverSheet, popoverSpec } from "./overlays/popover";
 import { tooltipSpec } from "./overlays/tooltip";
 
-export { alertDialogSheet, alertDialogSpec, alertSpec, avatarSpec, badgeSpec, breadcrumbSpec, buttonSpec, cardSpec, checkboxPhone, checkboxSpec, dialogSheet, dialogSpec, drawerSheet, drawerSpec, fieldSpec, gridSheet, gridSpec, hoverCardSpec, inputGroupSpec, inputSpec, kbdSpec, labelSpec, navigationMenuIndicator, navigationMenuSpec, paneHeaderSpec, paneSpec, popoverSheet, popoverSpec, progressSpec, radioGroupPhone, radioGroupSpec, rowSpec, scrollAreaBars, scrollAreaSpec, selectSheet, selectSpec, separatorSpec, sheetSpec, sideColumnSpec, skeletonSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, switchPhone, switchSpec, tabsPhone, tabsSpec, textSpec, tooltipSpec };
+export { alertDialogSheet, alertDialogSpec, alertSpec, avatarSpec, badgeSpec, breadcrumbSpec, buttonSpec, cardSpec, checkboxBesideWords, checkboxPhone, checkboxSpec, dialogSheet, dialogSpec, drawerSheet, drawerSpec, fieldChoiceSheet, fieldSpec, gridSheet, gridSpec, hoverCardSpec, inputGroupSpec, inputSpec, kbdSpec, labelSpec, navigationMenuIndicator, navigationMenuSpec, paneHeaderSpec, paneSpec, popoverSheet, popoverSpec, progressSpec, radioGroupPhone, radioGroupSpec, rowSpec, scrollAreaBars, scrollAreaSpec, selectSheet, selectSpec, separatorSpec, sheetSpec, sideColumnSpec, skeletonSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, switchPhone, switchSpec, tabsPhone, tabsSpec, textSpec, tooltipSpec };
 
 export const variantSpecs = {
   button: buttonSpec,

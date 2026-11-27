@@ -99,8 +99,6 @@ export interface PopoverContentProps extends ComponentProps<typeof PopoverPrimit
   bare?: boolean;
   /** The panel's name, when its content does not name itself (a Menu names itself). */
   "aria-label"?: string;
-  /** The phone's panel name; on the web it is `aria-label`. */
-  accessibilityLabel?: string;
   children?: ReactNode;
   /** Classes over the panel, merged over its own: a width (`w-72`), or `w-(--radix-popover-trigger-width)` to match the trigger. */
   className?: string;
@@ -110,7 +108,7 @@ export interface PopoverContentProps extends ComponentProps<typeof PopoverPrimit
  * The panel. Focus moves in when it opens and back to the trigger when it closes; Tab goes through it (it stays inside with `modal` on the
  * root); Esc and a press outside close it, the top layer first.
  */
-export function PopoverContent({ side = "bottom", align = "start", sideOffset = 6, bare = false, className, children, accessibilityLabel: _phoneName, onOpenAutoFocus, onEscapeKeyDown, onInteractOutside, ...props }: PopoverContentProps) {
+export function PopoverContent({ side = "bottom", align = "start", sideOffset = 6, bare = false, className, children, onOpenAutoFocus, onEscapeKeyDown, onInteractOutside, ...props }: PopoverContentProps) {
   const portalled = usePortalMode();
   const picture = usePicture();
   const { "popover-content": contentClass } = popover({ bare });

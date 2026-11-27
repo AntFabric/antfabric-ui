@@ -8,7 +8,7 @@ import { PartClasses, slotProps } from "../../lib/part-classes";
 import { usePress } from "../../lib/press";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
 import { fontScale } from "../../lib/type";
-import { nativeClasses, splitType } from "../../lib/utils";
+import { nativeClasses, shadowStyle, splitType } from "../../lib/utils";
 import { Slot } from "../../primitives/slot";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "soft" | "ink" | "danger";
@@ -87,7 +87,7 @@ export function Button({ children, variant = "primary", size = "md", asChild = f
       data-af-force={force}
       // The class's height is a floor on a device (`mobile:min-h-action-*`), so a label grown by Dynamic Type fits: an undefined height
       // after it unsets it there. React Native Web keeps the class's, as it kept 1.2's.
-      style={[{ height: undefined }, style]}
+      style={[{ height: undefined }, press.focused ? shadowStyle(t, "focus") : undefined, style]}
     >
       {asChild ? (
         children

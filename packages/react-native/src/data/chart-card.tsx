@@ -72,7 +72,7 @@ export function ChartCard({ id, r, title, subtitle = "", headline, table, legend
   return (
     <Card
       pad="none"
-      elevate="card"
+      shadow="card"
       style={StyleSheet.flatten([s.card, style])}
       children={
         <View testID={partId(testID, id, "root")} {...root} style={r.root.view}>
