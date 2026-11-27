@@ -6,10 +6,11 @@ import { Icon, type IconName } from "../../lib/icon";
 import { useInteraction } from "../../lib/interaction";
 import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
 import { box, css, glass, pressable, row, rtl, text, truncate } from "../../lib/style";
-import { IconButton } from "../actions/icon-button";
+import { Button } from "../actions/button";
 import { Kbd } from "../display/kbd";
 import { rootProps, type RootProps } from "../../lib/root-props";
 import { MenuButton } from "./menu-button";
+import { Badge } from "../display/badge";
 
 export interface TitleBarProps extends RootProps<HTMLDivElement> {
   /** False at the first place visited this session. */
@@ -231,21 +232,29 @@ export function TitleBar({
         )}
         {/* The nav rail's own toggle lives here, outside the rail, where shadcn's sidebar puts its trigger. */}
         <div style={css(row, { gap: t.space["3xs"] }, isGlass && css(glass(), { borderRadius: t.radius.pill, paddingInline: t.space["3xs"] }))}>
-          <IconButton
-            icon={sidebar ? "panel-left-close" : "panel-left-open"}
-            label={sidebar ? s("collapseSidebar") : s("expandSidebar")}
-            size="sm"
-            onPress={() => setSidebar(!sidebar)}
-          />
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            aria-label={sidebar ? s("collapseSidebar") : s("expandSidebar")}
+            onClick={() => setSidebar(!sidebar)}
+          >
+            <Icon name={sidebar ? "panel-left-close" : "panel-left-open"} />
+          </Button>
         </div>
         <div
           role="group"
           aria-label={s("history")}
           style={css(row, { gap: t.space["3xs"] }, isGlass && css(glass(), { borderRadius: t.radius.pill, paddingInline: t.space["3xs"] }))}
         >
-          <IconButton icon={dir === "rtl" ? "arrow-right" : "arrow-left"} label={s("back")} size="sm" disabled={!canGoBack} onPress={() => onBack?.()} />
-          <IconButton icon={dir === "rtl" ? "arrow-left" : "arrow-right"} label={s("forward")} size="sm" disabled={!canGoForward} onPress={() => onForward?.()} />
-          {history ? <IconButton icon="clock" label={s("recentHistory")} size="sm" onPress={() => onHistory?.()} /> : null}
+          <Button size="icon-sm" variant="ghost" aria-label={s("back")} onClick={() => onBack?.()} disabled={!canGoBack}>
+            <Icon name={dir === "rtl" ? "arrow-right" : "arrow-left"} />
+          </Button>
+          <Button size="icon-sm" variant="ghost" aria-label={s("forward")} onClick={() => onForward?.()} disabled={!canGoForward}>
+            <Icon name={dir === "rtl" ? "arrow-left" : "arrow-right"} />
+          </Button>
+          {history ? <Button size="icon-sm" variant="ghost" aria-label={s("recentHistory")} onClick={() => onHistory?.()}>
+            <Icon name="clock" />
+          </Button> : null}
         </div>
       </div>
       <div {...drag} data-af-part="searchSlot" style={css(row, { justifyContent: "center", alignSelf: "stretch" }, r.searchSlot)}>
@@ -263,7 +272,10 @@ export function TitleBar({
       <div {...drag} style={css(side, { justifyContent: "flex-end" })}>
         {trailing ? <div data-af-part="trailing" style={css(row, rtl({ marginRight: t.space["2xs"] }, dir), { whiteSpace: "nowrap" }, r.trailing)}>{trailing}</div> : null}
         {actions.map((a) => (
-          <IconButton key={a.key} icon={a.icon} label={a.label} size="sm" badge={a.badge} disabled={a.disabled} onPress={() => onAction?.(a)} />
+          <Button size="icon-sm" variant="ghost" aria-label={a.badge ? s("labelWithUnread", { label: a.label, count: a.badge }) : a.label} onClick={() => onAction?.(a)} key={a.key} disabled={a.disabled}>
+            <Icon name={a.icon} />
+            <Badge count={a.badge} max={9} className="absolute -top-0.5 -right-1" />
+          </Button>
         ))}
         {caption === "windows" && (
           <div data-af-part="captions" style={css(box, { flexDirection: "row", alignSelf: "stretch" }, rtl({ marginLeft: t.space.sm }, dir), r.captions)}>

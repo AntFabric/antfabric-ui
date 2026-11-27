@@ -1474,10 +1474,10 @@ function checkDocs(doc: ComponentDocs, fail: (at: string, msg: string) => void =
  */
 function checkDocsMechanics() {
   const at = "docs mechanics";
-  const real = registry["icon-button"]!; // a v1 component (Button is docs v2 since 2.0)
+  const real = registry["fab"]!; // a v1 component (Button is docs v2 since 2.0; Fab is drawn on the desktop and the phone)
   const label = real.props.label!;
   const variant = real.props.variant!;
-  if (variant.type !== "enum" || !variant.options?.length) return err(at, "the fixture expects IconButton's `variant` to be an enum with options");
+  if (variant.type !== "enum" || !variant.options?.length) return err(at, "the fixture expects Fab's `variant` to be an enum with options");
   // The real label is a `sample` (a required prop has no `default`); the fixture gives it a generic default beneath it: what a chrome prop's AntFabric value does in W7–W9.
   const sampled: ComponentDocs = {
     ...real,
@@ -1495,24 +1495,24 @@ function checkDocsMechanics() {
   same("withDefaults takes the sample over the default", withDefaults(sampled), withDefaults({ ...real, matrix: [{ prop: "variant" }] }));
   same("withDefaults: a later prop wins over the sample", withDefaults(sampled, { label: "Save" }).label, "Save");
   same("withDefaults leaves events out", Object.keys(withDefaults(sampled)).filter((k) => sampled.props[k]?.type === "event"), []);
-  same("defaultsFor is withDefaults on the platform", defaultsFor(["icon-button"], "web")["icon-button"], Object.fromEntries(Object.entries(withDefaults(real)).filter(([k]) => !real.props[k]?.platforms || real.props[k]!.platforms!.includes("web"))));
+  same("defaultsFor is withDefaults on the platform", defaultsFor(["fab"], "desktop")["fab"], Object.fromEntries(Object.entries(withDefaults(real)).filter(([k]) => !real.props[k]?.platforms || real.props[k]!.platforms!.includes("desktop"))));
 
   // A plain row is one case per value, captioned with it; a cases row is its cases, as written.
-  const plain = casesFor(sampled, "web").matrix[0]!;
+  const plain = casesFor(sampled, "desktop").matrix[0]!;
   same("a plain row's cases", plain.cases, variant.options.filter((v) => v !== "").map((v) => ({ name: String(v), props: { variant: v } })));
-  const viaCases = casesFor(bundled, "web").matrix[0]!;
+  const viaCases = casesFor(bundled, "desktop").matrix[0]!;
   same("a cases row's heading", viaCases.prop, "look");
   same("a cases row's cases are as written", viaCases.cases, bundled.matrix![0]!.cases);
   same("a boolean row is false, then true", matrixCases({ ...real, props: { ...real.props, full: { type: "boolean" } } }, { prop: "full" }).map((c) => c.name), ["false", "true"]);
 
   // Drawn as checkRenders draws them (the same Stage, theme and defaults), the three docs give one markup, render for render.
   const drawAll = (doc: ComponentDocs) => {
-    const defaults = { "icon-button": withDefaults(doc) };
+    const defaults = { fab: withDefaults(doc) };
     const out: string[] = [];
     const one = (props?: Record<string, unknown>) =>
-      out.push(renderToString(createElement(DefaultsProvider, { value: defaults }, createElement(Stage, { platform: "web", os: "browser", scheme: "light", theme: antfabric, children: createElement(Thing, { id: "icon-button", platform: "web", props }) }))));
+      out.push(renderToString(createElement(DefaultsProvider, { value: defaults }, createElement(Stage, { platform: "desktop", os: "mac", scheme: "light", theme: antfabric, children: createElement(Thing, { id: "fab", platform: "desktop", props }) }))));
     one();
-    for (const m of casesFor(doc, "web").matrix) for (const c of m.cases) one(c.props);
+    for (const m of casesFor(doc, "desktop").matrix) for (const c of m.cases) one(c.props);
     return out;
   };
   const before = drawAll({ ...real, matrix: [{ prop: "variant" }] });
@@ -1748,7 +1748,7 @@ function checkStyles() {
 }
 
 // `styles` over a 1.2 component's root changes what it names in both kits and nothing else: the root's other declarations and the rest of the markup are the
-// same. Drawn on IconButton (Button, its first subject, is class-styled since 2.0 and takes `className` instead).
+// same. Drawn on Fab (Button, its first subject, and IconButton, its second, are class-styled since 2.0 and take `className` instead).
 // Three cases: the key the recipe writes (`borderRadius`), a longhand of a shorthand the recipe writes (`borderTopLeftRadius` beside its `borderRadius`, and
 // `backgroundColor` beside its `background`: the other three corners and the rest of the background stay the recipe's), and every other part's whole style
 // (`styles.icon.opacity` reaches the icon, `styles.spinner.opacity` the spinner).
@@ -1764,7 +1764,7 @@ function checkStylesProof() {
     { name: "borderTopLeftRadius", styles: { root: { borderTopLeftRadius: 2 } }, sets: { "border-top-left-radius": "2px" } },
     { name: "backgroundColor", styles: { root: { backgroundColor: "red" } }, sets: { "background-color": ["red", "rgba(255,0,0,1.00)"] }, moves: ["background"] },
   ];
-  for (const [platform, os, mark, Button] of [["web", "browser", 'data-af-part="root"', ReactKit.IconButton], ["mobile", "ios", 'data-testid="icon-button.root"', NativeKit.IconButton]] as const) {
+  for (const [platform, os, mark, Button] of [["desktop", "mac", 'data-af-part="root"', ReactKit.Fab], ["mobile", "ios", 'data-testid="fab.root"', NativeKit.Fab]] as const) {
     const of = (styles?: object, props?: object) => draw(`${at} ${platform}`, createElement(Stage, { platform, os, scheme: "light", theme: antfabric, children: createElement(Button as never, { icon: "x", label: "Save", ...props, ...(styles ? { styles } : {}) }) }));
     const plain = of();
     if (plain === null) continue;
@@ -1801,7 +1801,7 @@ function checkStylesProof() {
     }
     // The other parts: the icon takes its whole style, so a key nobody reads for the size still reaches it.
     for (const [part, props] of [["icon", {}]] as const) {
-      const mark2 = platform === "web" ? `data-af-part="${part}"` : `data-testid="icon-button.${part}"`;
+      const mark2 = platform !== "mobile" ? `data-af-part="${part}"` : `data-testid="fab.${part}"`;
       const base = of(undefined, props);
       const styled = of({ [part]: { opacity: 0.5 } }, props);
       if (base === null || styled === null) continue;
@@ -2012,7 +2012,7 @@ function webParts(html: string): WebPart[] {
 }
 /**
  * Which of a web drawing's part elements are the component's own. A kit component draws every part of its own under its own `root`, so a component drawn inside
- * it (an IconButton, an Icon, a ListItem, the TitleBar and WebTopBar the catalogue's RailWindow draws around a NavRail) is a nested `root` with its parts below it,
+ * it (a Button, an Icon, a ListItem, the TitleBar and WebTopBar the catalogue's RailWindow draws around a NavRail) is a nested `root` with its parts below it,
  * named like this one's ("root", "icon"). `styles` is not passed to it, so it is not held to it. The component's own elements are the ones under no nested root and
  * the ones under a root that took the probe; when no root took it and several are drawn, the component's own is the one that failed and nothing tells which (`lost`).
  * A component with no `root` part (Menu's is its `panel`) is a nested root by its outermost part, when something below it is a part of that component this one does not
@@ -2041,7 +2041,7 @@ function ownWebParts(els: WebPart[], ownParts: readonly string[], others: Record
   const roots = els.flatMap((e, i) => (e.part === "root" ? [i] : []));
   const mine = new Set(roots.filter((i) => carries(els[i]!)));
   // A component's own root is its outermost part: a root with a part above it is a nested component's (QuestionPanel's collapsed bar
-  // draws an IconButton, whose root is the only root on the page), so only an outermost root can stand in for an own root that lost.
+  // draws a Button, whose root is the only root on the page), so only an outermost root can stand in for an own root that lost.
   const outermost = roots.filter((i) => els[i]!.up === -1);
   if (ownParts.includes("root") && !mine.size && outermost.length === 1) mine.add(outermost[0]!);
   return { own: scopes.map((sc) => sc === -1 || mine.has(sc)), lost: ownParts.includes("root") && !mine.size && outermost.length > 1 };
@@ -2110,7 +2110,7 @@ function checkStylesProbe() {
         const { own, lost } = mobile ? { own: [], lost: false } : ownWebParts(drawn, recipe.parts, otherRecipes, carries);
         const rootCount = drawn.filter((e) => e.part === "root").length;
         // A recipe with a `root` part draws it: a drawing whose outermost element is one of the component's parts and has no root (QuestionPanel's collapsed
-        // bar: its only `root` is the IconButton's, inside the bar) has a part that `styles.root` and `style` cannot reach. The web judges the outermost
+        // bar: its only `root` is the Button's, inside the bar) has a part that `styles.root` and `style` cannot reach. The web judges the outermost
         // part-bearing elements; the phone has no nesting to read, so any part of the component with no `<id>.root` beside it. Nothing drawn (a component
         // that returns null) is not judged.
         if (recipe.parts.includes("root")) {
@@ -2179,7 +2179,7 @@ const PASS_THROUGH_TARGET: Record<string, { select?: string; kit?: "react" | "re
   ...(
     [
       ["text-area", "textarea"],
-      ["search-field", 'input, [data-af-part="launcher"]'],
+      ["search-field", 'input, [data-slot="search-field-launcher"]'],
       ["chip", 'button, [role="button"], [role="togglebutton"]'],
       ["checkbox", '[role="checkbox"]'],
       ["switch", '[role="switch"]'],
@@ -2427,7 +2427,7 @@ function Row({ tone, glyph = "pin" }) {
       {meta("pencil")}
       <Icon name={glyph} />
       <Icon name={tone === "danger" ? "triangle-alert" : MAP[tone]} />
-      {LIST.map((t) => (t === "rule" ? null : <IconButton icon={t[1]} label={t[0]} />))}
+      {LIST.map((t) => (t === "rule" ? null : <Fab icon={t[1]} label={t[0]} />))}
       <Button iconLeading={\`chevron-\${tone}\`} />
     </div>
   );

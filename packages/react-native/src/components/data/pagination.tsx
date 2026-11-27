@@ -7,9 +7,9 @@ import { useAnnounce } from "../../lib/a11y";
 import { useRecipe, type PartStyles } from "../../lib/recipe";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
 import { Button } from "../actions/button";
-import { IconButton } from "../actions/icon-button";
 import { Label } from "../inputs/label";
 import { Select, SelectContent, SelectEmpty, SelectItem, SelectSearch, SelectTrigger, SelectValue } from "../inputs/select";
+import { Icon } from "../../lib/icon";
 
 export interface PaginationProps extends RootProps<View> {
   /** The page on show, counted from 1. */
@@ -100,7 +100,16 @@ export function Pagination({ page, total, pageCount, pageSize, pageSizes, jump =
     <View testID={id("root")} {...(alone ? rootProps(rest) : null)} style={[s.root, r.root.view, style]}>
       <Text testID={id("summary")} style={[r.summary.view, s.summary, r.summary.text]}>{summary}</Text>
       <View testID={id("pages")} style={[s.pages, r.pages.view]}>
-        <IconButton icon="chevron-left" label={str("previous")} variant="outline" shape="square" size="sm" disabled={at <= 1} onPress={() => go(at - 1)} />
+        <Button
+          size="icon-sm"
+          variant="secondary"
+          className="rounded-control"
+          accessibilityLabel={str("previous")}
+          onPress={() => go(at - 1)}
+          disabled={at <= 1}
+        >
+          <Icon name="chevron-left" />
+        </Button>
         {compact
           ? null
           : pageSlots(at, count).map((slot, i) =>
@@ -113,7 +122,16 @@ export function Pagination({ page, total, pageCount, pageSize, pageSizes, jump =
                 <Button key={slot} size="sm" variant={slot === at ? "soft" : "ghost"} onPress={() => go(slot)} {...({ accessibilityLabel: str("page", { page: slot }), accessibilityState: { selected: slot === at } } as object)}>{String(slot)}</Button>
               ),
             )}
-        <IconButton icon="chevron-right" label={str("next")} variant="outline" shape="square" size="sm" disabled={at >= count} onPress={() => go(at + 1)} />
+        <Button
+          size="icon-sm"
+          variant="secondary"
+          className="rounded-control"
+          accessibilityLabel={str("next")}
+          onPress={() => go(at + 1)}
+          disabled={at >= count}
+        >
+          <Icon name="chevron-right" />
+        </Button>
       </View>
     </View>
   );

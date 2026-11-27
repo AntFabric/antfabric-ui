@@ -8,7 +8,8 @@ import { partId, rootProps, type RootProps } from "../../lib/root-props";
 import { fontScale } from "../../lib/type";
 import { nativeClasses, splitType } from "../../lib/utils";
 import * as Primitive from "../../primitives/progress";
-import { IconButton } from "../actions/icon-button";
+import { Button } from "../actions/button";
+import { Icon } from "../../lib/icon";
 
 export type ProgressTone = "brand" | "neutral" | "success" | "danger";
 export type ProgressAction = "none" | "cancel" | "retry";
@@ -101,8 +102,24 @@ export function Progress({ value, indeterminate = false, label, tone = "brand", 
               {detail}
             </Text>
           ) : null}
-          {action === "cancel" ? <IconButton icon="x" label={str("cancelUpload", { name: title })} size="sm" onPress={() => onCancel?.()} style={s.control} /> : null}
-          {action === "retry" ? <IconButton icon="rotate-ccw" label={str("retryUpload", { name: title })} size="sm" onPress={() => onRetry?.()} style={s.control} /> : null}
+          {action === "cancel" ? <Button
+            size="icon-sm"
+            variant="ghost"
+            accessibilityLabel={str("cancelUpload", { name: title })}
+            onPress={() => onCancel?.()}
+            style={s.control}
+          >
+            <Icon name="x" />
+          </Button> : null}
+          {action === "retry" ? <Button
+            size="icon-sm"
+            variant="ghost"
+            accessibilityLabel={str("retryUpload", { name: title })}
+            onPress={() => onRetry?.()}
+            style={s.control}
+          >
+            <Icon name="rotate-ccw" />
+          </Button> : null}
         </View>
       ) : null}
       <Primitive.Root

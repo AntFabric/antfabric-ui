@@ -20,8 +20,6 @@ export const renames = {
   "sheet.contentMin": "sheet.contentMinHeight",
   "sheet.titleLine": "sheet.titleLineHeight",
   "sheet.w": "sheet.width",
-  "iconButton.badgeTop": "iconButton.badgeOffsetY",
-  "iconButton.badgeRight": "iconButton.badgeOffsetX",
   "segmentedControl.h": "segmentedControl.height",
   "segmentedControl.padX": "segmentedControl.paddingX",
   "choice.ringW": "choice.ringWidth",
@@ -477,12 +475,6 @@ export interface DeprecatedTokens<T> {
     titleLine: At<T, "sheet.titleLineHeight">;
     /** @deprecated since 1.2.0: renamed to `sheet.width`. */
     w: At<T, "sheet.width">;
-  };
-  iconButton: {
-    /** @deprecated since 1.2.0: renamed to `iconButton.badgeOffsetY`. */
-    badgeTop: At<T, "iconButton.badgeOffsetY">;
-    /** @deprecated since 1.2.0: renamed to `iconButton.badgeOffsetX`. */
-    badgeRight: At<T, "iconButton.badgeOffsetX">;
   };
   segmentedControl: {
     /** @deprecated since 1.2.0: renamed to `segmentedControl.height`. */

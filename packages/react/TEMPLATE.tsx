@@ -27,7 +27,7 @@ import { Icon, type IconName } from "./src/lib/icon";
 import { useInteraction } from "./src/lib/interaction";
 import { useRecipe } from "./src/lib/recipe";
 import { box, css, enter, pressable, row, text } from "./src/lib/style";
-import { IconButton } from "./src/components/actions/icon-button";
+import { Button } from "./src/components/actions/button";
 
 /** Styles are data: a `$group.leaf` token per part, per variant prop and value, per state, per platform. No literals. */
 const recipe = defineRecipe({
@@ -96,7 +96,9 @@ export function Example({ message, tone = "info", icon = "info", detail = "", ex
           </span>
         )}
       </div>
-      {dismissible && <IconButton icon="x" label="Dismiss" size="sm" onPress={() => onDismiss?.()} style={{ flexShrink: 0 }} />}
+      {dismissible && <Button size="icon-sm" variant="ghost" aria-label="Dismiss" onClick={() => onDismiss?.()}>
+        <Icon name="x" />
+      </Button>}
     </div>
   );
 }
@@ -127,7 +129,7 @@ const docs: ComponentDocs = {
     desktop: { status: "ready", base: "The same <div> at desktop density", import: 'import { Example } from "@antfabric/ui-react"' },
     mobile: { status: "ready", base: "View and Text drawn from the same recipe", import: 'import { Example } from "@antfabric/ui-react-native"' },
   },
-  a11y: { role: "status", notes: ["The toggle sets aria-expanded; Dismiss is a labelled IconButton."] },
+  a11y: { role: "status", notes: ["The toggle sets aria-expanded; Dismiss is a labelled icon Button."] },
   examples: [{ name: "Info", props: { message: "Fabric summarised #platform-eng while you were out." } }],
   related: ["alert"],
 };

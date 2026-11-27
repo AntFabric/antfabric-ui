@@ -183,7 +183,7 @@ const docs: ComponentDocs = {
   platforms: {
     web: {
       status: "ready",
-      base: "Inline styles over `t`: the open target is a <button> (an <a href target=_blank> for a link), hover and focus from useInteraction; Download / Cancel / Retry are the kit's IconButton and Button. The lightbox is the app's, from onOpen.",
+      base: "Inline styles over `t`: the open target is a <button> (an <a href target=_blank> for a link), hover and focus from useInteraction; Download / Cancel / Retry are the kit's icon Button and Button. The lightbox is the app's, from onOpen.",
       import: "import { AttachmentCard } from \"@antfabric/ui-react\"",
       notes: [
         "Download is a real link to a short-lived signed URL with Content-Disposition: attachment, so the browser's own download UI and ⌘-click both work.",
@@ -207,7 +207,7 @@ const docs: ComponentDocs = {
     },
     desktop: {
       status: "ready",
-      base: "The same file as web (one component, desktop density tokens): the 40px letter badge, the middle-truncated name and the kit's IconButton / Button; the preview is the app's, from onOpen.",
+      base: "The same file as web (one component, desktop density tokens): the 40px letter badge, the middle-truncated name and the kit's icon Button / Button; the preview is the app's, from onOpen.",
       import: "import { AttachmentCard } from \"@antfabric/ui-react\"",
       notes: [
         "The FileRow shape: 40px letter badge in the family colour, name in 13 SemiBold, \"PDF document · 2.4 MB\", a 26px Download. 320 wide, 100% on narrow panes.",

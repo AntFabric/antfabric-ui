@@ -2,7 +2,7 @@
  * The icon names a kit file draws, read from the TypeScript syntax tree (no regular expressions over source): every string literal that flows
  * to `<Icon name>`, to a JSX prop whose name says icon (`icon`, `iconLeading`, `triggerIcon`), or to an object property or a default so named
  * (`{ icon: "x" }`, `icon = "x"`), following names declared in the same file: a ternary (`tone === "danger" ? "circle-alert" : "info"`), a
- * map read by key (`ICONS[tone]`), a list of tuples read in a `.map` (`formats.map((tool) => <IconButton icon={tool[1]} />)`) and a local
+ * map read by key (`ICONS[tone]`), a list of tuples read in a `.map` (`formats.map((tool) => <Fab icon={tool[1]} />)`) and a local
  * helper's argument (`meta("pencil")` for `const meta = (named) => <Icon name={named} />`). `check.tsx` holds each against the kit's
  * built-in registry (`src/lib/icons.ts`): a name the kit draws that an app has not registered would otherwise draw an empty box.
  */

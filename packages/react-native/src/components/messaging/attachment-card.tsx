@@ -8,7 +8,6 @@ import { announce } from "../../lib/a11y";
 import { rootProps, partId, type RootProps } from "../../lib/root-props";
 import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
 import { Button } from "../actions/button";
-import { IconButton } from "../actions/icon-button";
 
 export type AttachmentCardKind = NonNullable<Attachment["kind"]>;
 export type AttachmentCardFileType = NonNullable<Attachment["fileType"]>;
@@ -242,7 +241,9 @@ function FileCard(p: Card) {
         <FileBadge fileType={p.fileType} side={40} radius={11} {...shared} />
         <Meta p={p} compact={false} />
       </Pressable>
-      {p.status === "uploading" || p.status === "paused" ? <IconButton icon="x" label={str("cancelUpload", { name: p.name })} size="sm" onPress={p.cancel} /> : null}
+      {p.status === "uploading" || p.status === "paused" ? <Button size="icon-sm" variant="ghost" accessibilityLabel={str("cancelUpload", { name: p.name })} onPress={p.cancel}>
+        <Icon name="x" />
+      </Button> : null}
       {p.status === "failed" ? <Button variant="secondary" size="sm" loading={p.retrying} onPress={p.retry}><Icon name="rotate-ccw" />{str("retry")}</Button> : null}
     </View>
   );
@@ -337,7 +338,9 @@ function LinkCard(p: Card) {
         </View>
         {p.src ? <Image testID="attachment-card.linkThumb" source={{ uri: p.src }} accessibilityIgnoresInvertColors resizeMode="cover" style={[s.linkThumb, r.linkThumb.view as ImageStyle]} /> : null}
       </Pressable>
-      {p.removable ? <IconButton icon="x" label={str("removePreview")} size="sm" onPress={p.cancel} /> : null}
+      {p.removable ? <Button size="icon-sm" variant="ghost" accessibilityLabel={str("removePreview")} onPress={p.cancel}>
+        <Icon name="x" />
+      </Button> : null}
     </View>
   );
 }
@@ -351,14 +354,16 @@ function VoiceCard(p: Card & { playing: boolean; onPlaying: (on: boolean) => voi
   const duration = partStyle(r, "duration", { text: s.duration });
   return (
     <View testID="attachment-card.voiceCard" style={[s.voiceCard, r.voiceCard.view]}>
-      <IconButton
-        icon={p.playing ? "pause" : "play"}
-        label={str(p.playing ? "pause" : "play", { duration: p.duration })}
-        variant="soft"
-        toggle
-        active={p.playing}
-        onActiveChange={(on) => p.onPlaying(on)}
-      />
+      <Button
+        size="icon"
+        variant="ghost"
+        className="bg-muted text-foreground"
+        accessibilityLabel={str(p.playing ? "pause" : "play", { duration: p.duration })}
+        aria-pressed={p.playing}
+        onPress={() => p.onPlaying(!p.playing)}
+      >
+        <Icon name={p.playing ? "pause" : "play"} />
+      </Button>
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={s.wave}>
         {p.waveform.map((h, i) => (
           <View key={i} testID="attachment-card.bar" style={[s.bar, partStyle(i < p.played ? played : r, "bar", { view: { height: h } }).view]} />
@@ -406,8 +411,17 @@ function Chip(p: Card) {
       ) : (
         body
       )}
-      {p.status === "failed" ? <IconButton icon="rotate-ccw" label={str("retryName", { name: p.name })} size="sm" disabled={p.retrying} onPress={p.retry} /> : null}
-      <IconButton icon="x" label={moving ? str("cancelUpload", { name: p.name }) : str("remove", { name: p.name })} size="sm" onPress={p.cancel} />
+      {p.status === "failed" ? <Button size="icon-sm" variant="ghost" accessibilityLabel={str("retryName", { name: p.name })} onPress={p.retry} disabled={p.retrying}>
+        <Icon name="rotate-ccw" />
+      </Button> : null}
+      <Button
+        size="icon-sm"
+        variant="ghost"
+        accessibilityLabel={moving ? str("cancelUpload", { name: p.name }) : str("remove", { name: p.name })}
+        onPress={p.cancel}
+      >
+        <Icon name="x" />
+      </Button>
     </View>
   );
 }

@@ -5,7 +5,7 @@ import { PartClasses } from "../../lib/part-classes";
 import { useRovingKeys } from "../../lib/roving";
 import { cn } from "../../lib/utils";
 import { Slot } from "../../primitives/slot";
-import { IconButton } from "../actions/icon-button";
+import { Button } from "../actions/button";
 import { Badge } from "../display/badge";
 
 const sidebar = defineVariants(sidebarSpec, { merge: cn });
@@ -199,7 +199,7 @@ export function SidebarGroupLabel({ icon, unread = 0, className, children, onCli
 }
 
 export interface SidebarGroupActionProps extends ComponentProps<"div"> {
-  /** The group's buttons: a + and a ⋯, each an `IconButton`. */
+  /** The group's buttons: a + and a ⋯, each an icon `Button`. */
   children?: ReactNode;
   /** Draw the actions transparent until the header is hovered or holds focus (opacity, so revealing never reflows). Off, they are always there. */
   showOnHover?: boolean;
@@ -442,7 +442,9 @@ export function SidebarMenuAction({ label, icon = "ellipsis-vertical", showOnHov
   const { "sidebar-menu-action": actionClass } = sidebar({ showOnHover: showOnHover && !shown });
   return (
     <div data-slot="sidebar-menu-action" {...props} className={cn(actionClass, className)}>
-      <IconButton icon={icon} label={label || s("options")} size="sm" onPress={() => onClick?.()} />
+      <Button size="icon-sm" variant="ghost" aria-label={label || s("options")} onClick={() => onClick?.()}>
+        <Icon name={icon} />
+      </Button>
     </div>
   );
 }

@@ -251,7 +251,7 @@ One import per kit. The catalogue lists each component's props, and the same pro
 the desktop app and the phone unless a prop is marked for some platforms.
 
 ```tsx
-import { Button, IconButton, Fab, SegmentedControl } from "@antfabric/ui-react";                                  // actions
+import { Button, Fab, SegmentedControl } from "@antfabric/ui-react";                                  // actions
 import { Checkbox, Switch, RadioGroup, Chip, TextField, SearchField, Select } from "@antfabric/ui-react";        // inputs
 import { Avatar, AvatarStack, Badge, Card, ListItem, Kbd, Tag } from "@antfabric/ui-react";                      // display
 import { Skeleton, Toast, Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription, EmptyContent, Alert, Progress } from "@antfabric/ui-react";                    // feedback

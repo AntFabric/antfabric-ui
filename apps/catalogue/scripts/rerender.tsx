@@ -975,7 +975,7 @@ const HANDOFF_CASES: HandoffCase[] = [
 }
 
 // `styles` on the web: a longhand the recipe also writes as a shorthand (`styles.root.backgroundColor` beside the recipe's `background`) must stay
-// through every state, and updating the recipe's value must not warn of the two fighting. IconButton (a 1.2 pressable: Button is class-styled since 2.0) is mounted with it and driven like a pointer would.
+// through every state, and updating the recipe's value must not warn of the two fighting. Fab (a 1.2 pressable: Button and IconButton are class-styled since 2.0) is mounted with it and driven like a pointer would.
 {
   const ReactKit = await import("@antfabric/ui-react");
   const cases: [string, Record<string, unknown>, (el: HTMLElement) => string | undefined][] = [
@@ -990,8 +990,8 @@ const HANDOFF_CASES: HandoffCase[] = [
       const root = createRoot(host);
       logged.length = 0;
       steps++;
-      const at = `styles.root.${name} on IconButton (web${theme === antfabric ? "" : `, ${theme.name}`})`;
-      await act(async () => root.render(createElement(Stage, { platform: "web", os: "browser", scheme: "light", theme, children: createElement(ReactKit.IconButton, { icon: "x", label: "Save", styles }) })));
+      const at = `styles.root.${name} on Fab (desktop${theme === antfabric ? "" : `, ${theme.name}`})`;
+      await act(async () => root.render(createElement(Stage, { platform: "desktop", os: "mac", scheme: "light", theme, children: createElement(ReactKit.Fab, { icon: "x", label: "Save", styles }) })));
       const el = host.querySelector("button")!;
       const fire = (type: string) => el.dispatchEvent(new PointerEvent(type, { bubbles: true, button: 0, pointerId: 1, pointerType: "mouse" }));
       const problems: string[] = [];
@@ -1132,11 +1132,11 @@ if (!only.length || only.includes("toaster")) {
   delete (globalThis as { matchMedia?: unknown }).matchMedia;
   try {
     const m = await mount();
-    await m.render(createElement(Stage, { platform: "web", os: "browser", scheme: "light", theme: antfabric, children: createElement(ReactKit.IconButton, { icon: "x", label: "Close" }) }));
-    if (!m.host.querySelector("button")) fail("IconButton drew no button where there is no matchMedia");
+    await m.render(createElement(Stage, { platform: "web", os: "browser", scheme: "light", theme: antfabric, children: createElement(ReactKit.Button, { size: "icon", "aria-label": "Close", children: createElement(ReactKit.Icon, { name: "x" }) }) }));
+    if (!m.host.querySelector("button")) fail("a Button drew no button where there is no matchMedia");
     await m.done();
   } catch (e) {
-    fail(`IconButton throws where there is no matchMedia (jsdom): ${(e as Error).message}`);
+    fail(`a Button throws where there is no matchMedia (jsdom): ${(e as Error).message}`);
   } finally {
     globalThis.matchMedia = media;
   }

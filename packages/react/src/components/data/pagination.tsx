@@ -7,10 +7,10 @@ import { useRecipe, type PartStyles } from "../../lib/recipe";
 import { rootProps, setRef, type RootProps } from "../../lib/root-props";
 import { box, css, row, text } from "../../lib/style";
 import { Button } from "../actions/button";
-import { IconButton } from "../actions/icon-button";
 import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList, ComboboxTrigger, ComboboxValue } from "../inputs/combobox";
 import { Label } from "../inputs/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../inputs/select";
+import { Icon } from "../../lib/icon";
 
 export interface PaginationProps extends RootProps<HTMLElement> {
   /** The page on show, counted from 1. */
@@ -161,7 +161,16 @@ export function Pagination({ page, total, pageCount, pageSize, pageSizes, jump =
       ) : null}
       <ul data-af-part="pages" style={css(list, r.pages)}>
         <li style={css(row)}>
-          <IconButton icon="chevron-left" label={s("previous")} variant="outline" shape="square" size="sm" disabled={at <= 1} onPress={() => go(at - 1)} />
+          <Button
+            size="icon-sm"
+            variant="secondary"
+            className="rounded-control"
+            aria-label={s("previous")}
+            onClick={() => go(at - 1)}
+            disabled={at <= 1}
+          >
+            <Icon name="chevron-left" />
+          </Button>
         </li>
         {compact
           ? null
@@ -178,7 +187,16 @@ export function Pagination({ page, total, pageCount, pageSize, pageSizes, jump =
               ),
             )}
         <li style={css(row)}>
-          <IconButton icon="chevron-right" label={s("next")} variant="outline" shape="square" size="sm" disabled={at >= count} onPress={() => go(at + 1)} />
+          <Button
+            size="icon-sm"
+            variant="secondary"
+            className="rounded-control"
+            aria-label={s("next")}
+            onClick={() => go(at + 1)}
+            disabled={at >= count}
+          >
+            <Icon name="chevron-right" />
+          </Button>
         </li>
       </ul>
     </nav>

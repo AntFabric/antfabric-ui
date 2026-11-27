@@ -7,10 +7,10 @@ import { useInteraction } from "../../lib/interaction";
 import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
 import { css, pressable, row, rtl, text, truncate } from "../../lib/style";
 import { Button } from "../actions/button";
-import { IconButton } from "../actions/icon-button";
 import { Kbd } from "../display/kbd";
 import { rootProps, type RootProps } from "../../lib/root-props";
 import { MenuButton } from "./menu-button";
+import { Badge } from "../display/badge";
 
 /** An action of the bar: a ghost button with its label while the bar is not `compact` when `showLabel` is on, an icon button otherwise. */
 export interface WebTopBarAction extends IconActionItem {
@@ -201,16 +201,24 @@ export function WebTopBar({
     >
       <div style={side}>
         {/* The nav rail's own toggle lives here, outside the rail, where shadcn's sidebar puts its trigger. */}
-        <IconButton
-          icon={sidebar ? "panel-left-close" : "panel-left-open"}
-          label={sidebar ? s("collapseSidebar") : s("expandSidebar")}
-          size="sm"
-          onPress={() => setSidebar(!sidebar)}
-        />
+        <Button
+          size="icon-sm"
+          variant="ghost"
+          aria-label={sidebar ? s("collapseSidebar") : s("expandSidebar")}
+          onClick={() => setSidebar(!sidebar)}
+        >
+          <Icon name={sidebar ? "panel-left-close" : "panel-left-open"} />
+        </Button>
         <div role="group" aria-label={s("history")} style={css(row, { gap: t.space["3xs"] })}>
-          <IconButton icon={dir === "rtl" ? "arrow-right" : "arrow-left"} label={s("back")} size="sm" disabled={!canGoBack} onPress={() => onBack?.()} />
-          <IconButton icon={dir === "rtl" ? "arrow-left" : "arrow-right"} label={s("forward")} size="sm" disabled={!canGoForward} onPress={() => onForward?.()} />
-          {history && !small ? <IconButton icon="clock" label={s("recentHistory")} size="sm" onPress={() => onHistory?.()} /> : null}
+          <Button size="icon-sm" variant="ghost" aria-label={s("back")} onClick={() => onBack?.()} disabled={!canGoBack}>
+            <Icon name={dir === "rtl" ? "arrow-right" : "arrow-left"} />
+          </Button>
+          <Button size="icon-sm" variant="ghost" aria-label={s("forward")} onClick={() => onForward?.()} disabled={!canGoForward}>
+            <Icon name={dir === "rtl" ? "arrow-left" : "arrow-right"} />
+          </Button>
+          {history && !small ? <Button size="icon-sm" variant="ghost" aria-label={s("recentHistory")} onClick={() => onHistory?.()}>
+            <Icon name="clock" />
+          </Button> : null}
         </div>
       </div>
       {!small && (
@@ -228,13 +236,18 @@ export function WebTopBar({
         </div>
       )}
       <div style={css(side, { justifyContent: "flex-end" })}>
-        {small && showSearch ? <IconButton icon="search" label={searchName} size="sm" onPress={() => onSearch?.()} /> : null}
+        {small && showSearch ? <Button size="icon-sm" variant="ghost" aria-label={searchName} onClick={() => onSearch?.()}>
+          <Icon name="search" />
+        </Button> : null}
         {trailing}
         {actions.map((a) =>
           a.showLabel && !small ? (
             <Button key={a.key} variant="ghost" size="sm" disabled={a.disabled} onClick={() => onAction?.(a)}>{a.icon ? <Icon name={a.icon} /> : null}{a.label}</Button>
           ) : (
-            <IconButton key={a.key} icon={a.icon} label={a.label} size="sm" badge={a.badge} disabled={a.disabled} onPress={() => onAction?.(a)} />
+            <Button size="icon-sm" variant="ghost" aria-label={a.badge ? s("labelWithUnread", { label: a.label, count: a.badge }) : a.label} onClick={() => onAction?.(a)} key={a.key} disabled={a.disabled}>
+              <Icon name={a.icon} />
+              <Badge count={a.badge} max={9} className="absolute -top-0.5 -right-1" />
+            </Button>
           ),
         )}
         {menu ? (

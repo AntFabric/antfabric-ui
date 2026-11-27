@@ -213,7 +213,7 @@ const docs: ComponentDocs = {
   platforms: {
     web: {
       status: "partial",
-      base: "A plain <textarea data-af-input> (field-sizing: content, and a measured height as a fallback) in a card drawn with inline styles over `t`; the toolbar and footer are the kit's IconButton, staged files the kit's AttachmentCard (compact). Enter / Shift+Enter / Mod+Enter / Escape on the textarea, IME-safe. Rich text, the emoji panel and the @ / # / : / slash pickers are the app's.",
+      base: "A plain <textarea data-af-input> (field-sizing: content, and a measured height as a fallback) in a card drawn with inline styles over `t`; the toolbar and footer are the kit's icon Button, staged files the kit's AttachmentCard (compact). Enter / Shift+Enter / Mod+Enter / Escape on the textarea, IME-safe. Rich text, the emoji panel and the @ / # / : / slash pickers are the app's.",
       import: "import { Composer } from \"@antfabric/ui-react/chat\"",
       notes: [
         "Centred at clamp(680px, 34vw, 880px) — the desktop's --content-w-composer — so a 2560px window does not stretch a line of text across the screen.",
@@ -264,7 +264,7 @@ const docs: ComponentDocs = {
     },
     desktop: {
       status: "partial",
-      base: "The same file as web (one component): the textarea grows 22–220px, then scrolls; IconButton footer; ⌘ glyphs in the hints from usePlatform().os. The RichInput, EmojiPanel and MentionPicker are the app's.",
+      base: "The same file as web (one component): the textarea grows 22–220px, then scrolls; icon Button footer; ⌘ glyphs in the hints from usePlatform().os. The RichInput, EmojiPanel and MentionPicker are the app's.",
       import: "import { Composer } from \"@antfabric/ui-react/chat\"",
       notes: [
         "Footer today: + Attach files, Insert emoji, Mention someone, Slash command, the silent-until-needed LengthCounter, and a Send that turns into a coral circle once there is something to send (ADR-8930).",
@@ -307,7 +307,7 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "partial",
-      base: "A multiline TextInput (34–112pt, then it scrolls) in a View (radius 20) + the bar of the kit's IconButtons at 36pt with no gaps; staged files are the kit's AttachmentCard (compact). Keyboard avoidance and haptics are the screen's.",
+      base: "A multiline TextInput (34–112pt, then it scrolls) in a View (radius 20) + the bar of the kit's icon Buttons at 36pt with no gaps; staged files are the kit's AttachmentCard (compact). Keyboard avoidance and haptics are the screen's.",
       import: "import { Composer } from \"@antfabric/ui-react-native/chat\"",
       notes: [
         "Keyboard-aware: the composer rides the keyboard (useKeyboardInset), sits on the home-indicator inset when it is down, and tapping the timeline dismisses the keyboard without losing the draft.",
@@ -342,7 +342,7 @@ const docs: ComponentDocs = {
       "The formatting toolbar is one group: arrow keys, Home and End move between its buttons (web and desktop).",
       "Going offline (and the channel locking) is announced when it happens, so a screen-reader user hears why the send will not go; the line itself is plain text.",
       "Read-only and archived notices replace the box entirely, so there is no field to land in that cannot be used.",
-      "`disabled` disables the field and every tool. On the phone the toolbar buttons are 36pt drawn with a touch area that stops short of 44pt until IconButton grows its hit area from the drawn size.",
+      "`disabled` disables the field and every tool. On the phone the toolbar buttons are 36pt drawn with a touch area that stops short of 44pt until icon Button grows its hit area from the drawn size.",
     ],
   },
   examples: [

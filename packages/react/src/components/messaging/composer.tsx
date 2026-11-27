@@ -10,8 +10,9 @@ import { box, css, enter, input, pressable, row, rtl, text } from "../../lib/sty
 import { announce, useAnnounce } from "../../lib/announce";
 import { useRovingKeys } from "../../lib/roving";
 import { rootProps, type RootProps } from "../../lib/root-props";
-import { IconButton } from "../actions/icon-button";
+import { Button } from "../actions/button";
 import { AttachmentCard } from "./attachment-card";
+import { Badge } from "../display/badge";
 
 
 export type ComposerMode = "default" | "editing" | "thread" | "offline" | "readonly" | "archived";
@@ -296,7 +297,18 @@ export function Composer({
                 tool === "rule" ? (
                   <span key={i} data-af-part="toolbarRule" style={partStyle(r, "toolbarRule", { height: 14, flexShrink: 0, marginInline: t.space["2xs"] })} />
                 ) : (
-                  <IconButton key={tool[0]} icon={tool[1]} label={tool[2]} size="sm" shape="square" disabled={disabled} onPress={() => onFormat?.(tool[0])} style={{ borderRadius: t.radius.tag }} />
+                  <Button
+                    size="icon-sm"
+                    variant="ghost"
+                    className="rounded-control"
+                    aria-label={tool[2]}
+                    onClick={() => onFormat?.(tool[0])}
+                    key={tool[0]}
+                    disabled={disabled}
+                    style={{ borderRadius: t.radius.tag }}
+                  >
+                    <Icon name={tool[1]} />
+                  </Button>
                 ),
               )}
             </div>
@@ -361,12 +373,23 @@ export function Composer({
             )}
           />
           <div style={css(row, { gap: 1, padding: `5px ${t.space.sm} 7px` })}>
-            {attach && <IconButton icon="plus" label={s("attach")} disabled={offline || disabled} onPress={() => onAttach?.()} style={{ flexShrink: 0 }} />}
-            {emoji && <IconButton icon="smile" label={s("emoji")} disabled={disabled} onPress={() => onEmoji?.()} style={{ flexShrink: 0 }} />}
-            {mention && <IconButton icon="at-sign" label={s("mention")} disabled={disabled} onPress={() => onMention?.()} style={{ flexShrink: 0 }} />}
-            {commands && !editing && <IconButton icon="slash" label={s("commands")} disabled={disabled} onPress={() => onCommands?.()} style={{ flexShrink: 0 }} />}
+            {attach && <Button size="icon" variant="ghost" aria-label={s("attach")} onClick={() => onAttach?.()} disabled={offline || disabled}>
+              <Icon name="plus" />
+            </Button>}
+            {emoji && <Button size="icon" variant="ghost" aria-label={s("emoji")} onClick={() => onEmoji?.()} disabled={disabled}>
+              <Icon name="smile" />
+            </Button>}
+            {mention && <Button size="icon" variant="ghost" aria-label={s("mention")} onClick={() => onMention?.()} disabled={disabled}>
+              <Icon name="at-sign" />
+            </Button>}
+            {commands && !editing && <Button size="icon" variant="ghost" aria-label={s("commands")} onClick={() => onCommands?.()} disabled={disabled}>
+              <Icon name="slash" />
+            </Button>}
             {tools.map((a) => (
-              <IconButton key={a.key} icon={a.icon} label={a.label} badge={a.badge} disabled={a.disabled || disabled} onPress={() => onAction?.(a)} style={{ flexShrink: 0 }} />
+              <Button size="icon" variant="ghost" aria-label={a.badge ? s("labelWithUnread", { label: a.label, count: a.badge }) : a.label} onClick={() => onAction?.(a)} key={a.key} disabled={a.disabled || disabled}>
+                <Icon name={a.icon} />
+                <Badge count={a.badge} max={9} className="absolute -top-0.5 -right-1" />
+              </Button>
             ))}
             <span style={spacer} />
             {lengthHint && (
@@ -374,15 +397,17 @@ export function Composer({
                 {lengthHint}
               </span>
             )}
-            <IconButton
-              icon={editing ? "check" : "send"}
-              label={editing ? s("save") : s("sendMessage")}
-              variant={sendable ? "solid" : "ghost"}
+            <Button
+              size="icon"
+              variant={sendable ? "primary" : "ghost"}
+              aria-label={editing ? s("save") : s("sendMessage")}
+              onClick={() => send()}
               disabled={!sendable && !waiting}
               aria-disabled={waiting || undefined}
-              onPress={send}
               style={{ flexShrink: 0, ...rtl({ marginLeft: t.space["2xs"] }, dir) }}
-            />
+            >
+              <Icon name={editing ? "check" : "send"} />
+            </Button>
           </div>
         </div>
       )}

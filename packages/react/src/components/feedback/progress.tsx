@@ -2,7 +2,8 @@ import { useId, type ComponentProps, type CSSProperties } from "react";
 import { defineVariants, progressSpec, useDirection, useStrings, type KitStrings } from "@antfabric/ui-core";
 import { Progress as Primitive } from "../../primitives/progress";
 import { cn } from "../../lib/utils";
-import { IconButton } from "../actions/icon-button";
+import { Button } from "../actions/button";
+import { Icon } from "../../lib/icon";
 
 export type ProgressTone = "brand" | "neutral" | "success" | "danger";
 export type ProgressAction = "none" | "cancel" | "retry";
@@ -63,8 +64,24 @@ export function Progress({ value, indeterminate = false, label, tone = "brand", 
               {detail}
             </span>
           )}
-          {action === "cancel" && <IconButton icon="x" label={s("cancelUpload", { name: title })} size="sm" onPress={() => onCancel?.()} style={{ marginInlineEnd: -4 }} />}
-          {action === "retry" && <IconButton icon="rotate-ccw" label={s("retryUpload", { name: title })} size="sm" onPress={() => onRetry?.()} style={{ marginInlineEnd: -4 }} />}
+          {action === "cancel" && <Button
+            size="icon-sm"
+            variant="ghost"
+            aria-label={s("cancelUpload", { name: title })}
+            onClick={() => onCancel?.()}
+            style={{ marginInlineEnd: -4 }}
+          >
+            <Icon name="x" />
+          </Button>}
+          {action === "retry" && <Button
+            size="icon-sm"
+            variant="ghost"
+            aria-label={s("retryUpload", { name: title })}
+            onClick={() => onRetry?.()}
+            style={{ marginInlineEnd: -4 }}
+          >
+            <Icon name="rotate-ccw" />
+          </Button>}
         </div>
       )}
       <Primitive.Root

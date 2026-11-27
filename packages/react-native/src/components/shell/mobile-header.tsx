@@ -8,8 +8,9 @@ import { announce } from "../../lib/a11y";
 import { fontScale } from "../../lib/type";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
 import { partStyle, useRecipe, type PartStyle, type PartStyles } from "../../lib/recipe";
-import { IconButton } from "../actions/icon-button";
+import { Button } from "../actions/button";
 import { Avatar, type AvatarIdentity } from "../display/avatar";
+import { Badge } from "../display/badge";
 
 export type MobileHeaderVariant = "main" | "pushed";
 export type MobileHeaderTitleAlign = "platform" | "start" | "center";
@@ -143,7 +144,10 @@ export function MobileHeader({
     </>
   );
 
-  const buttons = actions.map((a) => <IconButton key={a.key} icon={a.icon} label={a.label} badge={a.badge} disabled={a.disabled} onPress={() => onAction?.(a)} />);
+  const buttons = actions.map((a) => <Button size="icon" variant="ghost" accessibilityLabel={a.badge ? str("labelWithUnread", { label: a.label, count: a.badge }) : a.label} onPress={() => onAction?.(a)} key={a.key} disabled={a.disabled}>
+    <Icon name={a.icon} />
+    <Badge count={a.badge} max={9} className="absolute -top-0.5 -right-1" />
+  </Button>);
 
   return (
     <View testID={partId(testID, "mobile-header", "root")} {...rootProps(rest)} style={[s.root, r.root.view, style]}>
@@ -162,7 +166,9 @@ export function MobileHeader({
       <View testID={partId(testID, "mobile-header", "header")} style={[s.header, header.view]}>
         {pushed ? (
           <>
-            <IconButton icon={android ? "arrow-left" : "chevron-left"} label={str("back")} onPress={() => onBack?.()} />
+            <Button size="icon" variant="ghost" accessibilityLabel={str("back")} onPress={() => onBack?.()}>
+              <Icon name={android ? "arrow-left" : "chevron-left"} />
+            </Button>
             {centred ? (
               <>
                 <View testID={partId(testID, "mobile-header", "titleCentre")} style={[s.titleCentre, r.titleCentre.view]}>{titleBlock}</View>

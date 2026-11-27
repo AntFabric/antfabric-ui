@@ -118,10 +118,6 @@ export const tokenSource = {
     fab: {
       markSize: "{primitives.raw.32}",
     },
-    iconButton: {
-      badgeOffsetY: -2,
-      badgeOffsetX: -4,
-    },
     segmentedControl: {
       countSize: "{primitives.raw.18}",
       cardInset: -1,

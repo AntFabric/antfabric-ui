@@ -40,5 +40,5 @@ export const button = defineRecipe({
     shortcut: { on: ["web", "desktop"], base: { size: "$font.size.caption", weight: "$font.weight.medium", opacity: "$opacity.secondary" } },
   },
   // The phone grows the touch area to this from the drawn height (`hitSlopTo`); nothing is drawn with them.
-  reads: ["$size.target.min", "$size.control.actionSm", "$size.control.actionMd", "$size.control.actionLg"],
+  reads: ["$size.target.min", "$size.control.actionSm", "$size.control.actionMd", "$size.control.actionLg", "$size.control.icon", "$size.control.iconSm"],
 });

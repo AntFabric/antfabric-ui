@@ -137,7 +137,7 @@ export function InputGroupText({ className, ...props }: InputGroupTextProps) {
 }
 
 export interface InputGroupAddonProps extends ComponentProps<"div"> {
-  /** A control at the end of the box: an InputGroupButton, an IconButton. */
+  /** A control at the end of the box: an InputGroupButton, an icon Button. */
   children?: ReactNode;
   className?: string;
 }
@@ -147,7 +147,7 @@ export function InputGroupAddon({ className, children, ...props }: InputGroupAdd
   const { "input-group-addon": addonClass } = useClasses();
   return (
     <div data-slot="input-group-addon" className={cn(addonClass, className)} {...props}>
-      {/* The group's icon classes are for the icon before the input; a control in the addon (an IconButton, a Button) draws its own icon. */}
+      {/* The group's icon classes are for the icon before the input; a control in the addon (an icon Button, a Button) draws its own icon. */}
       <PartClasses.Provider value={{}}>{children}</PartClasses.Provider>
     </div>
   );

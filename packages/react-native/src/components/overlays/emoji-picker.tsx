@@ -27,7 +27,7 @@ import { partId, rootProps, type RootProps } from "../../lib/root-props";
 import { fontScale } from "../../lib/type";
 import { cn, nativeClasses, splitType } from "../../lib/utils";
 import { Portal } from "../../primitives/portal";
-import { IconButton } from "../actions/icon-button";
+import { Button } from "../actions/button";
 
 export type { EmojiCategory, EmojiItem, EmojiSkinTone } from "@antfabric/ui-core";
 
@@ -207,7 +207,9 @@ export function EmojiPicker({
           <Text ref={titleRef} testID={partId(testID, "emoji-picker", "title")} accessibilityRole="header" numberOfLines={1} maxFontSizeMultiplier={fontScale.content} className={emojiPickerSheet.title}>
             {title}
           </Text>
-          <IconButton icon="x" label={s("close")} onPress={close} />
+          <Button size="icon" variant="ghost" accessibilityLabel={s("close")} onPress={close}>
+            <Icon name="x" />
+          </Button>
         </View>
       ) : null}
       {panel}

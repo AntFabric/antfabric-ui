@@ -2,9 +2,10 @@ import { memo, useCallback, useRef, type CSSProperties } from "react";
 import { useControllable, useStrings, type KitStrings } from "@antfabric/ui-core";
 import type { IconName } from "../../lib/icon";
 import { rootProps, type RootProps } from "../../lib/root-props";
-import { IconButton } from "../actions/icon-button";
+import { Button } from "../actions/button";
 import { SidebarItem, type SidebarItemProps } from "./sidebar-item";
 import { SidebarGroup, SidebarGroupAction, SidebarGroupContent, SidebarGroupEmpty, SidebarGroupHeader, SidebarGroupLabel, SidebarMenu, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, SidebarMenuLabel, SidebarMenuSub, SidebarMenuSubButton, SidebarMenuSubItem } from "./sidebar";
+import { Icon } from "../../lib/icon";
 
 /** One nested row, under a row of the list (a project's channels). */
 export interface SidebarSectionSubItem {
@@ -169,8 +170,12 @@ export function SidebarSection({
         {/* Each is drawn only when it fires something. */}
         {actionsVisible && (onAdd || onMenu) && (
           <SidebarGroupAction showOnHover className={classNames?.action}>
-            {onAdd ? <IconButton icon="plus" label={addLabel || s("add")} size="sm" onPress={() => onAdd()} /> : null}
-            {onMenu ? <IconButton icon="ellipsis" label={s("options", { label })} size="sm" onPress={() => onMenu()} /> : null}
+            {onAdd ? <Button size="icon-sm" variant="ghost" aria-label={addLabel || s("add")} onClick={() => onAdd()}>
+              <Icon name="plus" />
+            </Button> : null}
+            {onMenu ? <Button size="icon-sm" variant="ghost" aria-label={s("options", { label })} onClick={() => onMenu()}>
+              <Icon name="ellipsis" />
+            </Button> : null}
           </SidebarGroupAction>
         )}
       </SidebarGroupHeader>

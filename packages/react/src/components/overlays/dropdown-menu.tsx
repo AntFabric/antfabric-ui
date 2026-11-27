@@ -42,7 +42,7 @@ export interface DropdownMenuProps extends ComponentProps<typeof DropdownMenuPri
  * rows, → into a sub-menu and ← out, Enter and Space choose, Esc closes. Compose it from its parts:
  *
  *   <DropdownMenu>
- *     <DropdownMenuTrigger asChild><IconButton icon="ellipsis-vertical" label="More actions" /></DropdownMenuTrigger>
+ *     <DropdownMenuTrigger asChild><Button size="icon" variant="ghost" aria-label="More actions"><Icon name="ellipsis-vertical" /></Button></DropdownMenuTrigger>
  *     <DropdownMenuContent aria-label="Channel actions">
  *       <DropdownMenuItem onSelect={copyLink}><Icon name="link" />Copy link<DropdownMenuShortcut><Kbd keys="Mod+L" variant="bare" /></DropdownMenuShortcut></DropdownMenuItem>
  *       <DropdownMenuSeparator />
@@ -57,7 +57,7 @@ export function DropdownMenu({ modal = true, ...props }: DropdownMenuProps) {
 }
 
 export interface DropdownMenuTriggerProps extends ComponentProps<typeof DropdownMenuPrimitive.Trigger> {
-  /** Draws the trigger on its one child (a Button, an IconButton) instead of a button of its own: the menu button. */
+  /** Draws the trigger on its one child (a Button, an icon Button) instead of a button of its own: the menu button. */
   asChild?: boolean;
   /** Does nothing when pressed; the menu cannot be opened. */
   disabled?: boolean;

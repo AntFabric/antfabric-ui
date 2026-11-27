@@ -55,7 +55,7 @@ const docs: ComponentDocs = {
   platforms: {
     web: {
       status: "ready",
-      base: "A <nav> labelled \"Pages\" holding the summary and a list: the kit's IconButton for previous and next, its Button for each page (the current one soft)",
+      base: "A <nav> labelled \"Pages\" holding the summary and a list: the kit's icon Button for previous and next, its Button for each page (the current one soft)",
       import: "import { Pagination } from \"@antfabric/ui-react/data\"",
       notes: [
         "Seven page slots at most: past seven pages the first, the last and the neighbours of the current one are drawn with a gap between, so the pager is always the same width.",
@@ -77,7 +77,7 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "ready",
-      base: "A View holding the summary and the kit's IconButton and Button, at the phone's sizes",
+      base: "A View holding the summary and the kit's icon Button and Button, at the phone's sizes",
       import: "import { Pagination } from \"@antfabric/ui-react-native/data\"",
       notes: ["A phone has room for the summary and the two arrows: pass `compact`, as the phone's Table does. Page buttons are there for a tablet."],
     },
@@ -122,7 +122,7 @@ const docs: ComponentDocs = {
       example: { name: "A long list", props: { page: 120, total: 2400, pageSize: 10 }, width: 560 },
     },
   ],
-  related: ["table", "button", "icon-button"],
+  related: ["table", "button"],
   flows: [
     {
       id: "next-page",
@@ -140,7 +140,7 @@ const docs: ComponentDocs = {
         {
           kind: "trigger",
           title: "Next page is pressed",
-          detail: "An IconButton labelled \"Next page\", disabled on the last page.",
+          detail: "An icon Button labelled \"Next page\", disabled on the last page.",
         },
         {
           kind: "event",

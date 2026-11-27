@@ -59,6 +59,11 @@ export const VARIANTS = {
  */
 export const MOTION_UTILITIES = {
   "transition-control": "transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast), transform var(--duration-fast)",
+  // An icon button's fill and ink over `duration-fast` on the browser's default curve, its press scale on the out curve: what 1.2's IconButton wrote inline.
+  "transition-icon": "transition: background var(--duration-fast), color var(--duration-fast), transform var(--duration-fast) var(--ease-out)",
+  // A search box's edge and fill over `duration-base`, and its key hint fading over `duration-fast`: what 1.2's SearchField wrote inline.
+  "transition-search": "transition: border-color var(--duration-base), background var(--duration-base)",
+  "transition-hint": "transition: opacity var(--duration-fast)",
   // A field's edge, fill and ink over `duration-base` on the browser's default curve: what 1.2's Select trigger wrote inline.
   "transition-field": "transition: border-color var(--duration-base), background var(--duration-base), color var(--duration-base)",
   // An overlay that pops in from its top edge (1.2's `enter("pop")`: `MOTION.pop` over the af-in-pop keyframes in kitCss), as a Select's list does.

@@ -885,14 +885,6 @@
     "source": "unmapped",
     "note": "ours: the checkbox tick's heavy stroke, 3.4 on web and desktop, 3 on the phone; the product has one icon stroke only on the phone"
   },
-  "iconButton.badgeOffsetX": {
-    "source": "unmapped",
-    "note": "ours: the count badge's hang past an icon button; the product has no icon-button tokens"
-  },
-  "iconButton.badgeOffsetY": {
-    "source": "unmapped",
-    "note": "ours: the count badge's hang above an icon button; the product has no icon-button tokens"
-  },
   "color.background.identity.agent": {
     "source": "--identity-agent"
   },

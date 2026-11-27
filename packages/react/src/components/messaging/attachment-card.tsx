@@ -8,7 +8,6 @@ import { box, css, pressable, row, rtl, text, truncate, visuallyHidden } from ".
 import { announce } from "../../lib/announce";
 import { rootProps, type RootProps } from "../../lib/root-props";
 import { Button } from "../actions/button";
-import { IconButton } from "../actions/icon-button";
 
 export type AttachmentCardKind = NonNullable<Attachment["kind"]>;
 export type AttachmentCardFileType = NonNullable<Attachment["fileType"]>;
@@ -199,8 +198,18 @@ function FileCard(p: Card) {
           )}
         </span>
       </button>
-      {p.status === "ready" && <IconButton icon="download" label={s("download", { name: p.name })} size="sm" shape="square" onPress={p.download} style={{ flexShrink: 0 }} />}
-      {(p.status === "uploading" || p.status === "paused") && <IconButton icon="x" label={s("cancelUpload", { name: p.name })} size="sm" onPress={p.cancel} style={{ flexShrink: 0 }} />}
+      {p.status === "ready" && <Button
+        size="icon-sm"
+        variant="ghost"
+        className="rounded-control"
+        aria-label={s("download", { name: p.name })}
+        onClick={() => p.download()}
+      >
+        <Icon name="download" />
+      </Button>}
+      {(p.status === "uploading" || p.status === "paused") && <Button size="icon-sm" variant="ghost" aria-label={s("cancelUpload", { name: p.name })} onClick={() => p.cancel()}>
+        <Icon name="x" />
+      </Button>}
       {p.status === "failed" && <Button variant="secondary" size="sm" loading={p.retrying} onClick={p.retry} style={{ flexShrink: 0 }}><Icon name="rotate-ccw" />{s("retry")}</Button>}
     </div>
   );
@@ -317,7 +326,15 @@ function LinkCard(p: Card) {
           />
         )}
       </a>
-      {p.removable && <IconButton icon="x" label={s("removePreview")} size="sm" onPress={p.cancel} style={{ position: "absolute", top: 0, ...rtl({ right: -6 }, dir) }} />}
+      {p.removable && <Button
+        size="icon-sm"
+        variant="ghost"
+        aria-label={s("removePreview")}
+        onClick={() => p.cancel()}
+        style={{ position: "absolute", top: 0, ...rtl({ right: -6 }, dir) }}
+      >
+        <Icon name="x" />
+      </Button>}
     </div>
   );
 }
@@ -330,15 +347,16 @@ function VoiceCard(p: Card & { playing: boolean; onPlaying: (on: boolean) => voi
   const dir = useDirection();
   return (
     <div data-af-part="voiceCard" style={css(row, rtl({ width: 300, maxWidth: "100%", paddingTop: t.space.xs, paddingRight: t.space.mdLg, paddingBottom: t.space.xs, paddingLeft: t.space.xs }, dir), r.voiceCard)}>
-      <IconButton
-        icon={p.playing ? "pause" : "play"}
-        label={s(p.playing ? "pause" : "play", { duration: p.duration })}
-        variant="soft"
-        toggle
-        active={p.playing}
-        onActiveChange={(on) => p.onPlaying(on)}
-        style={{ flexShrink: 0 }}
-      />
+      <Button
+        size="icon"
+        variant="ghost"
+        className="bg-muted text-foreground"
+        aria-label={s(p.playing ? "pause" : "play", { duration: p.duration })}
+        aria-pressed={p.playing}
+        onClick={() => p.onPlaying(!p.playing)}
+      >
+        <Icon name={p.playing ? "pause" : "play"} />
+      </Button>
       <span aria-hidden style={css(row, { gap: t.space["3xs"], flex: 1, height: 28, overflow: "hidden" })}>
         {p.waveform.map((h, i) => (
           <span key={i} data-af-part="bar" style={partStyle(i < p.played ? played : r, "bar", { width: 3, height: h, flexShrink: 0 })} />
@@ -424,8 +442,24 @@ function Chip(p: Card) {
       ) : (
         body
       )}
-      {p.status === "failed" && <IconButton icon="rotate-ccw" label={s("retryName", { name: p.name })} size="sm" disabled={p.retrying} aria-busy={p.retrying || undefined} onPress={p.retry} style={{ flexShrink: 0 }} />}
-      <IconButton icon="x" label={moving ? s("cancelUpload", { name: p.name }) : s("remove", { name: p.name })} size="sm" onPress={p.cancel} style={{ flexShrink: 0 }} />
+      {p.status === "failed" && <Button
+        size="icon-sm"
+        variant="ghost"
+        aria-label={s("retryName", { name: p.name })}
+        onClick={() => p.retry()}
+        disabled={p.retrying}
+        aria-busy={p.retrying || undefined}
+      >
+        <Icon name="rotate-ccw" />
+      </Button>}
+      <Button
+        size="icon-sm"
+        variant="ghost"
+        aria-label={moving ? s("cancelUpload", { name: p.name }) : s("remove", { name: p.name })}
+        onClick={() => p.cancel()}
+      >
+        <Icon name="x" />
+      </Button>
     </div>
   );
 }

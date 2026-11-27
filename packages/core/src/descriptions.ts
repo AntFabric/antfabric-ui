@@ -307,7 +307,7 @@ export const descriptions: { readonly [P in TokenPath]: string | TokenNote } = {
     web: "32, over desktop's 28.",
   },
   "size.control.iconSm": {
-    text: "Small round icon button: a toast's dismiss, IconButton's sm. 24 on web and desktop, WCAG 2.2's minimum target (the product's desktop draws 20).",
+    text: "Small round icon button: a toast's dismiss, the `icon-sm` Button. 24 on web and desktop, WCAG 2.2's minimum target (the product's desktop draws 20).",
     mobile: "32pt, not 24.",
   },
   "size.icon.lg": {
@@ -397,8 +397,6 @@ export const descriptions: { readonly [P in TokenPath]: string | TokenNote } = {
     mobile: "56pt, not 40.",
   },
   "fab.markSize": "Side of the brand mark a floating action button draws in place of its glyph.",
-  "iconButton.badgeOffsetY": "How far a count badge sits above an icon button's top edge (negative: it hangs outside).",
-  "iconButton.badgeOffsetX": "How far a count badge sits past an icon button's right edge (negative: it hangs outside).",
   "segmentedControl.height": {
     text: "Height of one segment of a segmented control, and so of the control: 32 on web and desktop.",
     mobile: "36pt, not 32.",

@@ -126,7 +126,7 @@ const docs: ComponentDocs = {
       slot: "dropdown-menu-trigger",
       element: "button",
       primitive: "radix-ui#DropdownMenu.Trigger",
-      description: "The control that opens the menu: with asChild it is drawn on its one child (an IconButton for the ⋮, a Button for a ▾), the menu button. It is told it opens a menu (aria-haspopup), whether it is open (aria-expanded) and which panel (aria-controls). Enter, Space and ↓ open it from the keyboard.",
+      description: "The control that opens the menu: with asChild it is drawn on its one child (an icon Button for the ⋮, a Button for a ▾), the menu button. It is told it opens a menu (aria-haspopup), whether it is open (aria-expanded) and which panel (aria-controls). Enter, Space and ↓ open it from the keyboard.",
       props: {
         asChild: { type: "boolean", default: false, description: "Draws the trigger on its one child instead of a button of its own: the menu button." },
         children: { type: "node" },
@@ -317,7 +317,7 @@ const docs: ComponentDocs = {
         "A disabled row is skipped by the arrow keys (Radix's choice). 1.2 kept it reachable so a screen reader could hear why: say why in the row's description, which is read with its words.",
         "Opening with a pointer focuses the panel; opening from the keyboard focuses its first row. onOpenAutoFocus={(e) => e.preventDefault()} leaves focus where it was (1.2's autoFocus={false}).",
         "1.2's items array is the rows as parts: an entry is a DropdownMenuItem, { checked } a DropdownMenuCheckboxItem, { radio } a DropdownMenuRadioItem in a DropdownMenuRadioGroup, { type: 'separator' } a DropdownMenuSeparator, { type: 'label' } a DropdownMenuLabel, { tone: 'danger' } variant=\"destructive\", count and shortcut a DropdownMenuShortcut, sublabel a DropdownMenuItemDescription. bare is gone: rows on another surface are that surface's.",
-        "A row that navigates is a DropdownMenuItem with asChild around an <a href>. The menu button (1.2's showTrigger and placement) is the trigger with asChild on an IconButton, and side=\"top\".",
+        "A row that navigates is a DropdownMenuItem with asChild around an <a href>. The menu button (1.2's showTrigger and placement) is the trigger with asChild on an icon Button, and side=\"top\".",
         "On the server, and in the catalogue's pictures, the panel is drawn in place (AntFabricRoot portal={false}); in an app it moves into the portal.",
       ],
       keyboard: [
@@ -530,7 +530,7 @@ const docs: ComponentDocs = {
       handling: "The panel anchors to the trigger's end edge in the reading direction; icons lead and counts, key hints and checks trail on the mirrored side. A sub-menu's chevron mirrors.",
     },
   ],
-  related: ["context-menu", "icon-button", "kbd", "dialog"],
+  related: ["context-menu", "button", "kbd", "dialog"],
   flows: [
     {
       id: "pick-a-row",
@@ -542,7 +542,7 @@ const docs: ComponentDocs = {
         { kind: "data", title: "The screen builds the rows", detail: "The menu holds no data of its own. The DM menu reads the conversation from the workspace store and only offers Go to profile once the peer has resolved, so no row's only outcome is a refusal.", code: "const dm = useWorkspace().dms.find((d) => d.id === dmId)", platforms: ["desktop"] },
         { kind: "data", title: "The screen builds the rows from its queries", detail: "The channel's ⋮ rows come from two React Query reads, so Pinned messages and Files show their real counts, and a public channel you haven't joined shows them locked.", code: "shelfMenuRows({ pins: pins.data?.length, files: files.data?.items.length, locked: canJoin })", platforms: ["mobile"] },
         { kind: "data", title: "The route builds the rows from its loader", detail: "The channel route's loader already fetched pins and files for the header, so the ⋮ reads the same TanStack Query cache and draws the counts without a second request.", code: "const { pins, files } = Route.useLoaderData()", platforms: ["web"] },
-        { kind: "trigger", title: "The ⋮ is pressed", detail: "A click, or Enter / Space / ↓ with the ⋮ focused. On the phone a tap, and the primitive measures the ⋮ with measureInWindow so the panel hangs from it.", code: "<DropdownMenuTrigger asChild><IconButton icon=\"ellipsis-vertical\" label=\"More actions\" /></DropdownMenuTrigger>" },
+        { kind: "trigger", title: "The ⋮ is pressed", detail: "A click, or Enter / Space / ↓ with the ⋮ focused. On the phone a tap, and the primitive measures the ⋮ with measureInWindow so the panel hangs from it.", code: "<DropdownMenuTrigger asChild><Button size=\"icon\" variant=\"ghost\" aria-label=\"More actions\"><Icon name=\"ellipsis-vertical\" /></Button></DropdownMenuTrigger>" },
         { kind: "motion", title: "The panel pops in under the ⋮", detail: "It grows from the ⋮'s corner over the dimmed-free page; nothing else moves.", enter: "pop" },
         { kind: "state", title: "Focus moves to the first row", detail: "Opened from the keyboard, focus lands on the first row that isn't disabled. ↑ ↓ move it, Home / End jump, typing a letter jumps to the row that starts with it. Radix holds all of it.", platforms: ["web", "desktop"] },
         { kind: "trigger", title: "A row is chosen", detail: "Pinned messages is pressed. A disabled row (Files, with none yet) takes no press at all." },

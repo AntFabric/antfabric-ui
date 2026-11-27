@@ -11,7 +11,6 @@ import { partId, rootProps, type RootProps } from "../../lib/root-props";
 import { fontScale } from "../../lib/type";
 import { nativeClasses, splitType } from "../../lib/utils";
 import { Button } from "../actions/button";
-import { IconButton } from "../actions/icon-button";
 
 export type AlertVariant = "neutral" | "brand" | "warning" | "danger";
 export type AlertActionVariant = "secondary" | "primary";
@@ -110,16 +109,18 @@ export function Alert({ variant = "neutral", icon: given, dismissible = false, d
           </View>
         </AlertClasses.Provider>
         {dismissible ? (
-          <IconButton
-            icon="x"
-            label={str("dismiss")}
-            size="sm"
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            accessibilityLabel={str("dismiss")}
             onPress={() => {
-              setGone(true);
-              onDismiss?.();
-            }}
+            setGone(true);
+            onDismiss?.();
+          }}
             style={{ flexShrink: 0, marginEnd: -4 }}
-          />
+          >
+            <Icon name="x" />
+          </Button>
         ) : null}
       </Fade>
     </Enter>

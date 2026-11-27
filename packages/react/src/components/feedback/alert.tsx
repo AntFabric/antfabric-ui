@@ -7,7 +7,6 @@ import { Icon, type IconName } from "../../lib/icon";
 import { PartClasses } from "../../lib/part-classes";
 import { cn } from "../../lib/utils";
 import { Button, type ButtonProps } from "../actions/button";
-import { IconButton } from "../actions/icon-button";
 
 export type AlertVariant = "neutral" | "brand" | "warning" | "danger";
 export type AlertActionVariant = "secondary" | "primary";
@@ -93,18 +92,20 @@ export function Alert({ variant = "neutral", icon: given, dismissible = false, d
         </div>
         {actions}
         {dismissible && (
-          <IconButton
-            icon="x"
-            label={s("dismiss")}
-            size="sm"
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            aria-label={s("dismiss")}
+            onClick={() => {
+            focusNear(close.current?.parentElement);
+            setGone(true);
+            onDismiss?.();
+          }}
             ref={close}
-            onPress={() => {
-              focusNear(close.current?.parentElement);
-              setGone(true);
-              onDismiss?.();
-            }}
             style={{ marginInlineEnd: -4 }}
-          />
+          >
+            <Icon name="x" />
+          </Button>
         )}
       </div>
     </AlertClasses.Provider>

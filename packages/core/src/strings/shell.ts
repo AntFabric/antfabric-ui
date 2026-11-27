@@ -145,6 +145,8 @@ export const shell = {
     presenceOffline: "offline",
   },
   "title-bar": {
+    /** An action button's accessible name when a count is drawn on its corner: the action's label, then the count. */
+    labelWithUnread: "{label}, {count} unread",
     /** The bar's accessible name. */
     windowTitleBar: "Window title bar",
     /** The search field's accessible name. A product says what it searches. */
@@ -163,6 +165,8 @@ export const shell = {
     restoreDown: "Restore down",
   },
   "web-top-bar": {
+    /** An action button's accessible name when a count is drawn on its corner: the action's label, then the count. */
+    labelWithUnread: "{label}, {count} unread",
     /** The search field's accessible name, and the magnifier's while the bar is compact. A product says what it searches. */
     searchLabel: "Search",
     /** The search field's text when the bar has no `searchPlaceholder`. A product says what it searches. */
@@ -175,6 +179,8 @@ export const shell = {
     menu: "Menu",
   },
   "mobile-header": {
+    /** An action button's accessible name when a count is drawn on its corner: the action's label, then the count. */
+    labelWithUnread: "{label}, {count} unread",
     /** The photo button's accessible name: it opens the person's settings. */
     profile: "Settings",
     /** The status line while the socket is not connected yet. */

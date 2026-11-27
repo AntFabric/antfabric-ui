@@ -373,7 +373,6 @@ export const neutralInput: ThemeInput = {
       },
     },
     select: { trigger: { base: { height: "$size.control.md", borderColor: "$color.border.default" } } },
-    "search-field": { root: { base: { height: "$size.control.md", borderColor: "$color.border.default" } } },
     "question-panel": { field: { base: { borderColor: "$color.border.default" } } },
     // 24px targets on the web and the desktop (WCAG 2.2 2.5.8, X-05): a radio row and the connection banner's retry were under 24px. The
     // phone reaches 44pt by hitSlop and is left as it is. (A label-less checkbox, a chip's ✕ and a notification row's actions are 24 in the schema since B10.)

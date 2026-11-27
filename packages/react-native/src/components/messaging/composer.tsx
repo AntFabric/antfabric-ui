@@ -9,8 +9,9 @@ import { announce, useAnnounce } from "../../lib/a11y";
 import { rootProps, partId, type RootProps } from "../../lib/root-props";
 import { fontScale } from "../../lib/type";
 import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
-import { IconButton } from "../actions/icon-button";
+import { Button } from "../actions/button";
 import { AttachmentCard } from "./attachment-card";
+import { Badge } from "../display/badge";
 
 
 export type ComposerMode = "default" | "editing" | "thread" | "offline" | "readonly" | "archived";
@@ -332,13 +333,55 @@ export function Composer({
             style={[s.input, grown, r.input.view, inputText]}
           />
           <View style={s.footer}>
-            {attach ? <IconButton icon="plus" label={str("attachPhone")} disabled={offline || disabled} onPress={() => onAttach?.()} style={s.bar} /> : null}
-            {formatting ? <IconButton icon="type" label={str("formatting")} disabled={disabled} onPress={() => onFormatting?.()} style={s.bar} /> : null}
-            {emoji ? <IconButton icon="smile" label={str("emojiPhone")} disabled={disabled} onPress={() => onEmoji?.()} style={s.bar} /> : null}
-            {mention ? <IconButton icon="at-sign" label={str("mention")} disabled={disabled} onPress={() => onMention?.()} style={s.bar} /> : null}
-            {commands && !editing ? <IconButton icon="slash" label={str("commandsPhone")} disabled={disabled} onPress={() => onCommands?.()} style={s.bar} /> : null}
+            {attach ? <Button
+              size="icon"
+              variant="ghost"
+              accessibilityLabel={str("attachPhone")}
+              onPress={() => onAttach?.()}
+              disabled={offline || disabled}
+              style={s.bar}
+            >
+              <Icon name="plus" />
+            </Button> : null}
+            {formatting ? <Button
+              size="icon"
+              variant="ghost"
+              accessibilityLabel={str("formatting")}
+              onPress={() => onFormatting?.()}
+              disabled={disabled}
+              style={s.bar}
+            >
+              <Icon name="type" />
+            </Button> : null}
+            {emoji ? <Button size="icon" variant="ghost" accessibilityLabel={str("emojiPhone")} onPress={() => onEmoji?.()} disabled={disabled} style={s.bar}>
+              <Icon name="smile" />
+            </Button> : null}
+            {mention ? <Button size="icon" variant="ghost" accessibilityLabel={str("mention")} onPress={() => onMention?.()} disabled={disabled} style={s.bar}>
+              <Icon name="at-sign" />
+            </Button> : null}
+            {commands && !editing ? <Button
+              size="icon"
+              variant="ghost"
+              accessibilityLabel={str("commandsPhone")}
+              onPress={() => onCommands?.()}
+              disabled={disabled}
+              style={s.bar}
+            >
+              <Icon name="slash" />
+            </Button> : null}
             {tools.map((a) => (
-              <IconButton key={a.key} icon={a.icon} label={a.label} badge={a.badge} disabled={a.disabled || disabled} onPress={() => onAction?.(a)} style={s.bar} />
+              <Button
+                size="icon"
+                variant="ghost"
+                accessibilityLabel={a.badge ? str("labelWithUnread", { label: a.label, count: a.badge }) : a.label}
+                onPress={() => onAction?.(a)}
+                key={a.key}
+                disabled={a.disabled || disabled}
+                style={s.bar}
+              >
+                <Icon name={a.icon} />
+                <Badge count={a.badge} max={9} className="absolute -top-0.5 -right-1" />
+              </Button>
             ))}
             <View style={s.spacer} />
             {lengthHint ? (
@@ -346,8 +389,26 @@ export function Composer({
                 {lengthHint}
               </Text>
             ) : null}
-            {record && !editing ? <IconButton icon="mic" label={str("record")} disabled={offline || disabled} onPress={() => onRecord?.()} style={s.bar} /> : null}
-            <IconButton icon={editing ? "check" : "send"} label={editing ? str("save") : str("sendMessage")} variant={sendable ? "solid" : "ghost"} disabled={!sendable && !waiting} onPress={send} style={s.bar} />
+            {record && !editing ? <Button
+              size="icon"
+              variant="ghost"
+              accessibilityLabel={str("record")}
+              onPress={() => onRecord?.()}
+              disabled={offline || disabled}
+              style={s.bar}
+            >
+              <Icon name="mic" />
+            </Button> : null}
+            <Button
+              size="icon"
+              variant={sendable ? "primary" : "ghost"}
+              accessibilityLabel={editing ? str("save") : str("sendMessage")}
+              onPress={send}
+              disabled={!sendable && !waiting}
+              style={s.bar}
+            >
+              <Icon name={editing ? "check" : "send"} />
+            </Button>
           </View>
         </View>
       ) : null}

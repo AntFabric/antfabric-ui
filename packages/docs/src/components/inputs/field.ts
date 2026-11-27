@@ -1,3 +1,4 @@
+import { iconButtonScene } from "../../samples";
 import type { ComponentDocs, Example, Scene } from "../../types";
 import { checkboxField, radioGroupProps, switchField } from "../../choice-scenes";
 import { TEXT_FIELD_REST as REST, formFieldProps, inputGroupScenes, textFieldProps, type FormFieldScene, type TextFieldScene } from "../../field-scenes";
@@ -22,7 +23,7 @@ const form = (p: Partial<FormFieldScene> = {}): Record<string, unknown> => formF
 
 const scene = (use: string, props: Record<string, unknown>): Scene => ({ el: "component", use, props });
 
-const COPY: Scene = scene("icon-button", { icon: "copy", label: "Copy invite link", size: "sm" });
+const COPY: Scene = iconButtonScene({ icon: "copy", label: "Copy invite link", size: "sm" });
 
 const textExamples: Example[] = [
   { name: "Password with Show", description: "type password and a Show button in the addon: the characters stay hidden until Show is pressed.", props: text({ label: "Password", type: "password", value: "Demo-Pass-1!", autoComplete: "current-password", reveal: true }) },

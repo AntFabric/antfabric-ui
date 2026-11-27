@@ -190,7 +190,7 @@ export function InputGroupText({ className, children, testID }: InputGroupTextPr
 }
 
 export interface InputGroupAddonProps extends RootProps {
-  /** A control at the end of the box: an InputGroupButton, an IconButton. */
+  /** A control at the end of the box: an InputGroupButton, an icon Button. */
   children?: ReactNode;
   className?: string;
 }
@@ -199,7 +199,7 @@ export interface InputGroupAddonProps extends RootProps {
 export function InputGroupAddon({ className, children, testID }: InputGroupAddonProps) {
   return (
     <View testID={partId(testID, "input-group", "addon")} {...slotProps("input-group-addon")} className={nativeClasses(ADDON_VIEW, className)}>
-      {/* The group's icon classes are for the icon before the input; a control in the addon (an IconButton, a Button) draws its own icon. */}
+      {/* The group's icon classes are for the icon before the input; a control in the addon (an icon Button, a Button) draws its own icon. */}
       <PartClasses.Provider value={{}}>{children}</PartClasses.Provider>
     </View>
   );

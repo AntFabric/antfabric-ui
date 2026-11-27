@@ -15,7 +15,7 @@ const docs: ComponentDocs = {
       element: "div",
       primitive: "radix-ui#Progress.Root",
       required: true,
-      description: "The bar and, with a title, its upload row: a <div> holding the header (slots progress-header, progress-title, progress-detail, and the kit's IconButton for Cancel or Retry) over the track (slot progress-track), which is Radix's Progress.Root with role=\"progressbar\", its value and max, and holds the fill (progress-indicator, Radix's Progress.Indicator). The phone's is a View over the vendored progress primitive.",
+      description: "The bar and, with a title, its upload row: a <div> holding the header (slots progress-header, progress-title, progress-detail, and the kit's icon Button for Cancel or Retry) over the track (slot progress-track), which is Radix's Progress.Root with role=\"progressbar\", its value and max, and holds the fill (progress-indicator, Radix's Progress.Indicator). The phone's is a View over the vendored progress primitive.",
       props: {
         value: {
           type: "number",
@@ -70,7 +70,7 @@ const docs: ComponentDocs = {
   platforms: {
     web: {
       status: "ready",
-      base: "Radix's Progress (a role=\"progressbar\" <div> track with aria-valuenow, aria-busy) whose fill slides by transform over duration.slow (transition-fill), or sweeps with the af-indeterminate keyframes (animate-indeterminate); the upload row's Cancel / Retry is the kit's IconButton; Tailwind classes from the shared spec (packages/core/src/variants/feedback/progress.ts)",
+      base: "Radix's Progress (a role=\"progressbar\" <div> track with aria-valuenow, aria-busy) whose fill slides by transform over duration.slow (transition-fill), or sweeps with the af-indeterminate keyframes (animate-indeterminate); the upload row's Cancel / Retry is the kit's icon Button; Tailwind classes from the shared spec (packages/core/src/variants/feedback/progress.ts)",
       import: "import { Progress } from \"@antfabric/ui-react\"",
       notes: [
         "While an upload is in flight, closing or reloading the tab asks first (beforeunload); the tab title gains nothing — the composer row is where progress lives.",
@@ -89,7 +89,7 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "ready",
-      base: "A View over the vendored Progress primitive (role progressbar, accessibilityValue) with an Animated fill, drawn with Uniwind classes from the same spec: the width eases on Animated.timing, the indeterminate segment loops on Animated.loop and parks mid-track under Reduce Motion; the kit's IconButton for Cancel / Retry",
+      base: "A View over the vendored Progress primitive (role progressbar, accessibilityValue) with an Animated fill, drawn with Uniwind classes from the same spec: the width eases on Animated.timing, the indeterminate segment loops on Animated.loop and parks mid-track under Reduce Motion; the kit's icon Button for Cancel / Retry",
       import: "import { Progress } from \"@antfabric/ui-react-native\"",
       notes: [
         "6pt track on surface.muted. Today's API is value 0–1; the kit keeps accepting that and maps it.",

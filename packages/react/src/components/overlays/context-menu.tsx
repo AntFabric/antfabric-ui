@@ -89,7 +89,7 @@ export function ContextMenu({ modal = true, open, defaultOpen, strings, ...props
 }
 
 export interface ContextMenuTriggerProps extends ComponentProps<typeof ContextMenuPrimitive.Trigger> {
-  /** Draws the trigger on its one child (a Button, an IconButton) instead of a button of its own: the menu button. */
+  /** Draws the trigger on its one child (a Button, an icon Button) instead of a button of its own: the menu button. */
   asChild?: boolean;
   /** Does nothing when pressed; the menu cannot be opened. */
   disabled?: boolean;

@@ -1,4 +1,4 @@
-import { tooltipScene } from "../../samples";
+import { iconButtonScene, tooltipScene } from "../../samples";
 import type { ComponentDocs } from "../../types";
 
 const docs: ComponentDocs = {
@@ -58,7 +58,7 @@ const docs: ComponentDocs = {
       element: "button",
       primitive: "radix-ui#Tooltip.Trigger",
       platforms: ["web", "desktop"],
-      description: "The control the bubble belongs to: aria-describedby the bubble while it is open, and aria-keyshortcuts its shortcut. With asChild it is drawn on its one child (an IconButton). A disabled control should use aria-disabled, so it still receives pointer events and its tooltip can say why.",
+      description: "The control the bubble belongs to: aria-describedby the bubble while it is open, and aria-keyshortcuts its shortcut. With asChild it is drawn on its one child (an icon Button). A disabled control should use aria-disabled, so it still receives pointer events and its tooltip can say why.",
       props: {
         asChild: { type: "boolean", default: false },
         children: { type: "node" },
@@ -112,7 +112,7 @@ const docs: ComponentDocs = {
         "The kit does not remove a `title` the control carries: leave it off a control that has a Tooltip, or the browser draws a second bubble.",
         "Shortcuts inside the bubble follow the web's alternatives, never a browser-reserved key.",
         "The bubble keeps the pointer's way to it open (hoverable, WCAG 1.4.13) and flips at the window's edge. 1.2's catalogue picture set pointer-events: none on it; the bubble now takes pointer events.",
-        "1.2's label is the TooltipContent's children, showTrigger and triggerIcon are the app's own TooltipTrigger and IconButton, and side is on TooltipContent.",
+        "1.2's label is the TooltipContent's children, showTrigger and triggerIcon are the app's own TooltipTrigger and icon Button, and side is on TooltipContent.",
       ],
       keyboard: [
         {
@@ -228,7 +228,7 @@ const docs: ComponentDocs = {
       handling: "With reduced motion the 120 ms fade is dropped. In dark mode the ink bubble inverts to the light inverse surface with dark text, so it still reads as \"not part of the page\".",
     },
   ],
-  related: ["icon-button", "hover-card", "kbd"],
+  related: ["button", "hover-card", "kbd"],
   flows: [
     {
       id: "rest-on-an-icon-button",
@@ -300,15 +300,11 @@ const docs: ComponentDocs = {
               paddingTop: "$space.lg",
             },
             children: [
-              {
-                el: "component",
-                use: "icon-button",
-                props: {
+              iconButtonScene({
                   icon: "bell-off",
                   label: "Mute notifications",
                   variant: "soft",
-                },
-              },
+                }),
             ],
           },
         },
@@ -325,15 +321,11 @@ const docs: ComponentDocs = {
               paddingTop: "$space.lg",
             },
             children: [
-              {
-                el: "component",
-                use: "icon-button",
-                props: {
+              iconButtonScene({
                   icon: "bell-off",
                   label: "Mute notifications",
                   variant: "soft",
-                },
-              },
+                }),
               {
                 el: "component",
                 use: "tooltip",
@@ -356,15 +348,11 @@ const docs: ComponentDocs = {
               paddingTop: "$space.lg",
             },
             children: [
-              {
-                el: "component",
-                use: "icon-button",
-                props: {
+              iconButtonScene({
                   icon: "bell-off",
                   label: "Mute notifications",
                   variant: "soft",
-                },
-              },
+                }),
               {
                 el: "component",
                 use: "tooltip",
@@ -386,15 +374,11 @@ const docs: ComponentDocs = {
               paddingTop: "$space.lg",
             },
             children: [
-              {
-                el: "component",
-                use: "icon-button",
-                props: {
+              iconButtonScene({
                   icon: "bell-off",
                   label: "Mute notifications",
                   variant: "soft",
-                },
-              },
+                }),
             ],
           },
         },

@@ -429,7 +429,7 @@
         "root": {
           "slot": "alert",
           "element": "div",
-          "description": "The notice: a <div> (an Animated View on the phone) with the icon, a body (slot alert-body) that holds the title and the description, the action and, when dismissible, the dismiss ×. It fades in where it appears and, dismissed, out and inert. It is not a live region: its words are said through announce() when it appears or they change. The dismiss × is the kit's IconButton, named \"Dismiss\".",
+          "description": "The notice: a <div> (an Animated View on the phone) with the icon, a body (slot alert-body) that holds the title and the description, the action and, when dismissible, the dismiss ×. It fades in where it appears and, dismissed, out and inert. It is not a live region: its words are said through announce() when it appears or they change. The dismiss × is the kit's icon Button, named \"Dismiss\".",
           "required": true,
           "props": {
             "children": {
@@ -618,7 +618,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "A <div> (no role: its words go through announce()) that fades in with enter-fade, with the kit's Button (sm) for AlertAction and IconButton for Dismiss; the × keeps `dismissed` inside and fades it out; Tailwind classes from the shared spec (packages/core/src/variants/feedback/alert.ts)",
+          "base": "A <div> (no role: its words go through announce()) that fades in with enter-fade, with the kit's Button (sm) for AlertAction and icon Button for Dismiss; the × keeps `dismissed` inside and fades it out; Tailwind classes from the shared spec (packages/core/src/variants/feedback/alert.ts)",
           "import": "import { Alert, AlertTitle, AlertDescription, AlertAction } from \"@antfabric/ui-react\"",
           "notes": [
             "A warning's and a danger's rim is their ink at 24%, a color-mix no class can say, so the kit writes it as the border colour.",
@@ -639,7 +639,7 @@
         },
         "mobile": {
           "status": "ready",
-          "base": "A View with <Enter motion=\"fade\"> (its words announced with the screen reader's call, no live region); Uniwind classes from the same spec; the action under the words as the kit's Button (sm) and the kit's IconButton for Dismiss; dismissing fades it with Animated.timing",
+          "base": "A View with <Enter motion=\"fade\"> (its words announced with the screen reader's call, no live region); Uniwind classes from the same spec; the action under the words as the kit's Button (sm) and the kit's icon Button for Dismiss; dismissing fades it with Animated.timing",
           "import": "import { Alert, AlertTitle, AlertDescription, AlertAction } from \"@antfabric/ui-react-native\"",
           "notes": [
             "Today's InfoBanner: a sunken strip (surface.muted), 12 × 8 padding, radius 8, a 16pt faint icon nudged 2pt down against the first line, one sentence and no heading. It has no bottom margin — the next SectionHeader owns the gap.",
@@ -2126,7 +2126,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "The ⋯ IconButton over a <div role=\"menu\"> that pops in (enter(\"pop\")): an Avatar header, <button role=\"menuitem\"> rows with Kbd hints, and a role=\"radiogroup\" Theme row of <button role=\"radio\"> segments; inline styles over `t`, hover / press / focus from useInteraction, `colorScheme` through useControllable. The kit draws the menu open; opening it from the top bar, Esc and arrow-key movement belong to the menu primitive the app wraps it in.",
+          "base": "The ⋯ icon Button over a <div role=\"menu\"> that pops in (enter(\"pop\")): an Avatar header, <button role=\"menuitem\"> rows with Kbd hints, and a role=\"radiogroup\" Theme row of <button role=\"radio\"> segments; inline styles over `t`, hover / press / focus from useInteraction, `colorScheme` through useControllable. The kit draws the menu open; opening it from the top bar, Esc and arrow-key movement belong to the menu primitive the app wraps it in.",
           "import": "import { AppMenuBar } from \"@antfabric/ui-react/shell\"",
           "notes": [
             "Deliberately NOT here: Reload, Force Reload, Zoom, Full Screen, Close Window, Quit. The browser owns every one of them and its own shortcuts (⌘R, ⌘+, ⌘W, ⌘Q) reach the browser before the page. Offering them twice teaches people a command that sometimes does something different.",
@@ -2152,7 +2152,7 @@
         },
         "desktop": {
           "status": "partial",
-          "base": "macOS: a picture of the system menu bar over the wallpaper (role=\"menubar\", <button role=\"menuitem\"> titles, a dropdown that fades in; glass() on macOS 26) — in the app the real bar is Tauri's native Menu. Windows: the ☰ IconButton over a panel that pops in, each menu a row whose cascade fades in beside it. Linux: the same panel as a GNOME popover, the submenu sliding in place (enter(\"slide-left\")) with a ‹ back row. Rows are <button role=\"menuitem\"> with Kbd hints; inline styles over `t`, hover / press / focus from useInteraction, `openMenu` through useControllable.",
+          "base": "macOS: a picture of the system menu bar over the wallpaper (role=\"menubar\", <button role=\"menuitem\"> titles, a dropdown that fades in; glass() on macOS 26) — in the app the real bar is Tauri's native Menu. Windows: the ☰ icon Button over a panel that pops in, each menu a row whose cascade fades in beside it. Linux: the same panel as a GNOME popover, the submenu sliding in place (enter(\"slide-left\")) with a ‹ back row. Rows are <button role=\"menuitem\"> with Kbd hints; inline styles over `t`, hover / press / focus from useInteraction, `openMenu` through useControllable.",
           "import": "import { AppMenuBar } from \"@antfabric/ui-react/shell\"",
           "notes": [
             "Today: Tauri's Menu::default (AntFabric, File, Edit, View, Window, Help) with five items prepended into View (view_menu.rs) and Report a Problem… appended to Help (help_menu.rs). On Windows and Linux that default renders as a native menu strip under the native title bar.",
@@ -3303,7 +3303,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "Inline styles over `t`: the open target is a <button> (an <a href target=_blank> for a link), hover and focus from useInteraction; Download / Cancel / Retry are the kit's IconButton and Button. The lightbox is the app's, from onOpen.",
+          "base": "Inline styles over `t`: the open target is a <button> (an <a href target=_blank> for a link), hover and focus from useInteraction; Download / Cancel / Retry are the kit's icon Button and Button. The lightbox is the app's, from onOpen.",
           "import": "import { AttachmentCard } from \"@antfabric/ui-react\"",
           "notes": [
             "Download is a real link to a short-lived signed URL with Content-Disposition: attachment, so the browser's own download UI and ⌘-click both work.",
@@ -3318,7 +3318,7 @@
         },
         "desktop": {
           "status": "ready",
-          "base": "The same file as web (one component, desktop density tokens): the 40px letter badge, the middle-truncated name and the kit's IconButton / Button; the preview is the app's, from onOpen.",
+          "base": "The same file as web (one component, desktop density tokens): the 40px letter badge, the middle-truncated name and the kit's icon Button / Button; the preview is the app's, from onOpen.",
           "import": "import { AttachmentCard } from \"@antfabric/ui-react\"",
           "notes": [
             "The FileRow shape: 40px letter badge in the family colour, name in 13 SemiBold, \"PDF document · 2.4 MB\", a 26px Download. 320 wide, 100% on narrow panes.",
@@ -5246,7 +5246,31 @@
               "default": "primary",
               "options": ["primary", "secondary", "ghost", "soft", "ink", "danger"]
             },
-            "size": { "type": "enum", "default": "md", "options": ["sm", "md", "lg"] },
+            "size": {
+              "type": "enum",
+              "description": "sm, md and lg are heights for words. icon and icon-sm are a circle with one glyph (an icon button's md and sm: 32 and 24 on the web, 28 and 24 on the desktop, 40 and 32 on the phone); icon-lg is the large button's height as a square. An icon size has no words: name it with aria-label (accessibilityLabel on the phone).",
+              "default": "md",
+              "options": ["sm", "md", "lg", "icon", "icon-sm", "icon-lg"]
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "Names an icon-only button, and is its tooltip (the native title) when the button has none of its own: an icon is never unnamed. With a count on the corner, say it too: \"Notifications, 4 unread\".",
+              "platforms": ["web", "desktop"]
+            },
+            "data-slot": {
+              "type": "string",
+              "description": "The part this button is in a pattern (a search field's clear), as the web's data-slot says it. Left out, button.",
+              "platforms": ["mobile"]
+            },
+            "accessibilityLabel": {
+              "type": "string",
+              "description": "Names an icon-only button for the screen reader. With a count on the corner, say it too: \"Notifications, 4 unread\".",
+              "platforms": ["mobile"]
+            },
+            "aria-pressed": {
+              "type": "boolean",
+              "description": "Toggled on, for an icon size: the coral wash (it deepens under the pointer, and stays on while pressed), and the state a screen reader reads (accessibilityState.selected on the phone). The app owns the state: flip it in onClick (onPress)."
+            },
             "asChild": {
               "type": "boolean",
               "description": "Draws the button's look on its one child instead of a button of its own: a link (<a href>, a router Link) that looks like a button.",
@@ -5386,7 +5410,14 @@
             "base": { "size": "$font.size.caption", "weight": "$font.weight.medium", "opacity": "$opacity.secondary" }
           }
         },
-        "reads": ["$size.target.min", "$size.control.actionSm", "$size.control.actionMd", "$size.control.actionLg"],
+        "reads": [
+          "$size.target.min",
+          "$size.control.actionSm",
+          "$size.control.actionMd",
+          "$size.control.actionLg",
+          "$size.control.icon",
+          "$size.control.iconSm"
+        ],
         "tokens": [
           "border.width.hairline",
           "button.iconSizeLg",
@@ -5424,6 +5455,8 @@
           "size.control.actionLg",
           "size.control.actionMd",
           "size.control.actionSm",
+          "size.control.icon",
+          "size.control.iconSm",
           "size.control.md",
           "size.control.xl",
           "size.control.xs",
@@ -5441,7 +5474,8 @@
         "label": "{children}",
         "notes": [
           "Loading sets aria-busy and aria-disabled (the phone: accessibilityState.busy) and keeps the button in the tab order, so focus is not lost; only `disabled` removes it. Pressing a loading button does nothing, and the wait is announced once, politely, as \"Loading\". The spinner itself is hidden from assistive technology.",
-          "Icon-only buttons are IconButton, which requires a label.",
+          "An icon-only button (size icon, icon-sm, icon-lg) is named by `aria-label` (accessibilityLabel on the phone), which is also its tooltip on web and desktop. A count on its corner joins the name: \"Notifications, 4 unread\". With a person's face in place of the glyph, the face is hidden from screen readers (Avatar `decorative`) so the name is read once.",
+          "A toggle is `aria-pressed` (accessibilityState.selected on the phone). The web draws a box of 24 or 32px and grows it to the phone's 32 or 40px on a touch screen (`pointer-coarse:`); the phone draws 32 or 40pt and grows the touch area to 44pt without drawing more.",
           "`type=\"submit\"` makes it the form's submit button; a loading submit button does not submit.",
           "On the phone a small button (sm) keeps its drawn size and its touch area is grown to 44pt."
         ]
@@ -5472,6 +5506,81 @@
             "className": "self-stretch w-full",
             "style": { "alignSelf": "stretch", "width": "100%" }
           }
+        },
+        {
+          "name": "Icon",
+          "props": {
+            "size": "icon",
+            "variant": "ghost",
+            "aria-label": "Notifications",
+            "accessibilityLabel": "Notifications"
+          },
+          "slots": ["children"]
+        },
+        {
+          "name": "Icon, toggle off",
+          "description": "A toggle off: the app sets `aria-pressed` and flips it on a press.",
+          "props": {
+            "size": "icon",
+            "variant": "ghost",
+            "aria-label": "Thread panel",
+            "accessibilityLabel": "Thread panel",
+            "aria-pressed": false
+          },
+          "slots": ["children"]
+        },
+        {
+          "name": "Icon with badge",
+          "props": {
+            "size": "icon",
+            "variant": "ghost",
+            "aria-label": "Notifications, 4 unread",
+            "accessibilityLabel": "Notifications, 4 unread"
+          },
+          "slots": ["children"]
+        },
+        {
+          "name": "Icon, toggled on",
+          "props": {
+            "size": "icon",
+            "variant": "ghost",
+            "aria-label": "Thread panel",
+            "accessibilityLabel": "Thread panel",
+            "aria-pressed": true
+          },
+          "slots": ["children"]
+        },
+        {
+          "name": "Icon, soft square",
+          "props": {
+            "size": "icon",
+            "variant": "ghost",
+            "className": "rounded-control bg-muted text-foreground",
+            "aria-label": "Attach",
+            "accessibilityLabel": "Attach"
+          },
+          "slots": ["children"]
+        },
+        {
+          "name": "Icon, solid",
+          "props": {
+            "size": "icon",
+            "variant": "primary",
+            "aria-label": "New message",
+            "accessibilityLabel": "New message"
+          },
+          "slots": ["children"]
+        },
+        {
+          "name": "Icon, profile",
+          "description": "A person's face in place of the icon: the button that opens their profile, at the end of a top bar.",
+          "props": {
+            "size": "icon",
+            "variant": "ghost",
+            "aria-label": "Your profile: Priya Raman",
+            "accessibilityLabel": "Your profile: Priya Raman"
+          },
+          "slots": ["children"]
         }
       ],
       "edgeCases": [
@@ -5499,6 +5608,21 @@
           "title": "Right-to-left languages",
           "platforms": ["web", "desktop", "mobile"],
           "handling": "Leading and trailing icons swap sides; directional icons (arrow-right, send) mirror. Styles use start/end, never left/right."
+        },
+        {
+          "title": "Badge over 9",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "A corner badge caps at 9+ so it never covers the glyph."
+        },
+        {
+          "title": "A face in place of the icon",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "With `avatar`, the face fills the button's own box at every size and platform (its own avatar sizes differ), takes the button's shape, and keeps the focus ring and badge. A photo that fails to load falls back to the initials, as Avatar does."
+        },
+        {
+          "title": "Touch on a laptop screen",
+          "platforms": ["web", "desktop"],
+          "handling": "pointer: coarse raises the box to the mobile 40px so a finger on a Surface or touch Chromebook can hit it; the glyph stays the same size."
         }
       ],
       "platforms": {
@@ -5543,12 +5667,22 @@
           ]
         }
       },
-      "related": ["icon-button", "toggle-group"],
+      "related": ["badge", "avatar", "tooltip", "toggle-group"],
       "flows": [
         {
           "id": "cta-opens-confirm",
           "title": "A destructive CTA opens a confirm",
           "platforms": ["web", "desktop", "mobile"]
+        },
+        {
+          "id": "bell-opens-rail",
+          "title": "The bell opens the notification rail",
+          "platforms": ["web", "desktop"]
+        },
+        {
+          "id": "funnel-opens-filters",
+          "title": "The funnel opens the recording filters",
+          "platforms": ["mobile"]
         }
       ]
     },
@@ -9141,7 +9275,7 @@
           "The formatting toolbar is one group: arrow keys, Home and End move between its buttons (web and desktop).",
           "Going offline (and the channel locking) is announced when it happens, so a screen-reader user hears why the send will not go; the line itself is plain text.",
           "Read-only and archived notices replace the box entirely, so there is no field to land in that cannot be used.",
-          "`disabled` disables the field and every tool. On the phone the toolbar buttons are 36pt drawn with a touch area that stops short of 44pt until IconButton grows its hit area from the drawn size."
+          "`disabled` disables the field and every tool. On the phone the toolbar buttons are 36pt drawn with a touch area that stops short of 44pt until icon Button grows its hit area from the drawn size."
         ]
       },
       "examples": [
@@ -9291,7 +9425,7 @@
       "platforms": {
         "web": {
           "status": "partial",
-          "base": "A plain <textarea data-af-input> (field-sizing: content, and a measured height as a fallback) in a card drawn with inline styles over `t`; the toolbar and footer are the kit's IconButton, staged files the kit's AttachmentCard (compact). Enter / Shift+Enter / Mod+Enter / Escape on the textarea, IME-safe. Rich text, the emoji panel and the @ / # / : / slash pickers are the app's.",
+          "base": "A plain <textarea data-af-input> (field-sizing: content, and a measured height as a fallback) in a card drawn with inline styles over `t`; the toolbar and footer are the kit's icon Button, staged files the kit's AttachmentCard (compact). Enter / Shift+Enter / Mod+Enter / Escape on the textarea, IME-safe. Rich text, the emoji panel and the @ / # / : / slash pickers are the app's.",
           "import": "import { Composer } from \"@antfabric/ui-react/chat\"",
           "notes": [
             "Centred at clamp(680px, 34vw, 880px) — the desktop's --content-w-composer — so a 2560px window does not stretch a line of text across the screen.",
@@ -9321,7 +9455,7 @@
         },
         "desktop": {
           "status": "partial",
-          "base": "The same file as web (one component): the textarea grows 22–220px, then scrolls; IconButton footer; ⌘ glyphs in the hints from usePlatform().os. The RichInput, EmojiPanel and MentionPicker are the app's.",
+          "base": "The same file as web (one component): the textarea grows 22–220px, then scrolls; icon Button footer; ⌘ glyphs in the hints from usePlatform().os. The RichInput, EmojiPanel and MentionPicker are the app's.",
           "import": "import { Composer } from \"@antfabric/ui-react/chat\"",
           "notes": [
             "Footer today: + Attach files, Insert emoji, Mention someone, Slash command, the silent-until-needed LengthCounter, and a Send that turns into a coral circle once there is something to send (ADR-8930).",
@@ -9343,7 +9477,7 @@
         },
         "mobile": {
           "status": "partial",
-          "base": "A multiline TextInput (34–112pt, then it scrolls) in a View (radius 20) + the bar of the kit's IconButtons at 36pt with no gaps; staged files are the kit's AttachmentCard (compact). Keyboard avoidance and haptics are the screen's.",
+          "base": "A multiline TextInput (34–112pt, then it scrolls) in a View (radius 20) + the bar of the kit's icon Buttons at 36pt with no gaps; staged files are the kit's AttachmentCard (compact). Keyboard avoidance and haptics are the screen's.",
           "import": "import { Composer } from \"@antfabric/ui-react-native/chat\"",
           "notes": [
             "Keyboard-aware: the composer rides the keyboard (useKeyboardInset), sits on the home-indicator inset when it is down, and tapping the timeline dismisses the keyboard without losing the draft.",
@@ -11827,7 +11961,7 @@
             "Shipped from the data subpath. Core's `@antfabric/ui-core/chart` holds what both kits agree on: how a column is read, how rows are ordered and paged, what the phone's card keeps.",
             "The header sticks to the top of the scroll region. A table that is as tall as its rows never scrolls the region, so it has nothing to stick to: pass `maxHeight` (or give the table a parent with a height) and the rows scroll under the header.",
             "A column is as wide as its widest cell. Wider than the region, the table scrolls sideways; the region is a keyboard stop, so the arrow keys scroll it.",
-            "`narrow=\"cards\"`: below `table.cardsBreakpoint` (600px) of its own width the table draws the phone's card per row instead of the grid, a description list of label and value lines per card, under a sort bar (the kit's Select and an IconButton). It measures its box before paint, so a page drawn in the browser never shows the other layout first; drawn on the server it starts as cards and turns into the grid once it measures a wide box. The web's card shows every column (the card's own lines, then the rest): it has no details button."
+            "`narrow=\"cards\"`: below `table.cardsBreakpoint` (600px) of its own width the table draws the phone's card per row instead of the grid, a description list of label and value lines per card, under a sort bar (the kit's Select and an icon Button). It measures its box before paint, so a page drawn in the browser never shows the other layout first; drawn on the server it starts as cards and turns into the grid once it measures a wide box. The web's card shows every column (the card's own lines, then the rest): it has no details button."
           ],
           "keyboard": [
             {
@@ -11860,7 +11994,7 @@
         },
         "mobile": {
           "status": "ready",
-          "base": "A View per row, as a card (decision D3): the title column beside its box and a badge, then label and value lines. A sort bar above holds the kit's Select and an IconButton; Pagination below is compact",
+          "base": "A View per row, as a card (decision D3): the title column beside its box and a badge, then label and value lines. A sort bar above holds the kit's Select and an icon Button; Pagination below is compact",
           "import": "import { DataTable } from \"@antfabric/ui-react-native/data\"",
           "notes": [
             "One card per row. The column with the lowest `priority` is the card's title, a `badge` column among the next three sits beside it, and the rest are label and value lines. A column with no priority is left off the card; when none has one, the columns' order is the priority.",
@@ -12814,7 +12948,7 @@
         },
         "mobile": {
           "status": "ready",
-          "base": "A bottom sheet: <Enter motion=\"slide-up\"> (role alertdialog or dialog, accessibilityViewIsModal) over a fading scrim, StyleSheet over useTheme(); the CTA and Cancel as full-width Buttons, IconButton to close; a press waits for the app's answer through usePending (`loading` or a new `error` ends it)",
+          "base": "A bottom sheet: <Enter motion=\"slide-up\"> (role alertdialog or dialog, accessibilityViewIsModal) over a fading scrim, StyleSheet over useTheme(); the CTA and Cancel as full-width Buttons, icon Button to close; a press waits for the app's answer through usePending (`loading` or a new `error` ends it)",
           "import": "import { Dialog } from \"@antfabric/ui-react-native\"",
           "notes": [
             "Title row 16 under the handle, message 28 above the buttons, then the CTA and an outlined Cancel, both 56pt and full width — Cancel under the CTA, where the thumb rests after reading.",
@@ -13786,7 +13920,7 @@
           "slot": "dropdown-menu-trigger",
           "element": "button",
           "primitive": "radix-ui#DropdownMenu.Trigger",
-          "description": "The control that opens the menu: with asChild it is drawn on its one child (an IconButton for the ⋮, a Button for a ▾), the menu button. It is told it opens a menu (aria-haspopup), whether it is open (aria-expanded) and which panel (aria-controls). Enter, Space and ↓ open it from the keyboard.",
+          "description": "The control that opens the menu: with asChild it is drawn on its one child (an icon Button for the ⋮, a Button for a ▾), the menu button. It is told it opens a menu (aria-haspopup), whether it is open (aria-expanded) and which panel (aria-controls). Enter, Space and ↓ open it from the keyboard.",
           "props": {
             "asChild": {
               "type": "boolean",
@@ -14191,7 +14325,7 @@
             "A disabled row is skipped by the arrow keys (Radix's choice). 1.2 kept it reachable so a screen reader could hear why: say why in the row's description, which is read with its words.",
             "Opening with a pointer focuses the panel; opening from the keyboard focuses its first row. onOpenAutoFocus={(e) => e.preventDefault()} leaves focus where it was (1.2's autoFocus={false}).",
             "1.2's items array is the rows as parts: an entry is a DropdownMenuItem, { checked } a DropdownMenuCheckboxItem, { radio } a DropdownMenuRadioItem in a DropdownMenuRadioGroup, { type: 'separator' } a DropdownMenuSeparator, { type: 'label' } a DropdownMenuLabel, { tone: 'danger' } variant=\"destructive\", count and shortcut a DropdownMenuShortcut, sublabel a DropdownMenuItemDescription. bare is gone: rows on another surface are that surface's.",
-            "A row that navigates is a DropdownMenuItem with asChild around an <a href>. The menu button (1.2's showTrigger and placement) is the trigger with asChild on an IconButton, and side=\"top\".",
+            "A row that navigates is a DropdownMenuItem with asChild around an <a href>. The menu button (1.2's showTrigger and placement) is the trigger with asChild on an icon Button, and side=\"top\".",
             "On the server, and in the catalogue's pictures, the panel is drawn in place (AntFabricRoot portal={false}); in an app it moves into the portal."
           ],
           "keyboard": [
@@ -14238,7 +14372,7 @@
           ]
         }
       },
-      "related": ["context-menu", "icon-button", "kbd", "dialog"],
+      "related": ["context-menu", "button", "kbd", "dialog"],
       "flows": [
         {
           "id": "pick-a-row",
@@ -15050,7 +15184,7 @@
           ]
         }
       },
-      "related": ["icon-button", "button", "bottom-bar"],
+      "related": ["button", "bottom-bar"],
       "flows": [
         {
           "id": "help-opens-card",
@@ -16715,290 +16849,6 @@
         }
       ]
     },
-    "icon-button": {
-      "id": "icon-button",
-      "name": "Icon button",
-      "category": "actions",
-      "level": "atom",
-      "status": "stable",
-      "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
-      "description": "A single glyph that does one thing. The label is required: it is the tooltip on web and desktop and the accessibility label on mobile, so an icon is never unnamed.",
-      "files": {
-        "react": "packages/react/src/components/actions/icon-button.tsx",
-        "reactNative": "packages/react-native/src/components/actions/icon-button.tsx",
-        "docs": "packages/docs/src/components/actions/icon-button.ts",
-        "recipe": "packages/core/src/recipes/actions/icon-button.ts"
-      },
-      "exports": { "component": "IconButton", "props": "IconButtonProps" },
-      "props": {
-        "icon": { "type": "icon", "sample": "bell", "required": true },
-        "label": { "type": "string", "sample": "Notifications", "required": true },
-        "variant": { "type": "enum", "default": "ghost", "options": ["ghost", "soft", "solid", "outline"] },
-        "shape": { "type": "enum", "default": "circle", "options": ["circle", "square"] },
-        "size": { "type": "enum", "default": "md", "options": ["sm", "md"] },
-        "active": {
-          "type": "boolean",
-          "description": "Toggled on (e.g. the notification rail is open). Sets aria-pressed.",
-          "default": false
-        },
-        "toggle": {
-          "type": "boolean",
-          "description": "A toggle button (aria-pressed): pressing flips `active`, e.g. opening the notification rail or the thread panel. Off for one-shot actions — Close, Copy, Clear — which only give press feedback.",
-          "default": false
-        },
-        "tone": { "type": "enum", "default": "neutral", "options": ["neutral", "danger"] },
-        "badge": { "type": "number", "description": "Unread count drawn on the corner. 0 hides it.", "default": 0 },
-        "dot": { "type": "boolean", "default": false },
-        "disabled": { "type": "boolean", "default": false },
-        "avatar": {
-          "type": "object",
-          "description": "{ name, src?, identity?, presence? }: a person's face in place of the icon, filling the button (a profile button). `label` stays the name read aloud; the face is hidden from screen readers so it is not read twice. `icon` is still required and is not drawn while `avatar` is set."
-        },
-        "onActiveChange": {
-          "type": "event",
-          "description": "Called with `active` as the press leaves it: flipped. Only a toggle changes it; a one-shot button never calls it.",
-          "args": "active: boolean",
-          "changes": "active"
-        },
-        "onPress": { "type": "event", "description": "The button was pressed, toggle or not." }
-      },
-      "parts": ["root", "icon", "avatar"],
-      "recipe": {
-        "parts": ["root", "icon", "avatar"],
-        "styles": {
-          "root": {
-            "base": { "fg": "$color.text.muted", "radius": "$radius.circle" },
-            "variants": {
-              "variant": {
-                "ghost": {
-                  "states": {
-                    "hover": { "bg": "$color.background.hover", "fg": "$color.text.strong" },
-                    "pressed": { "bg": "$color.background.selected" }
-                  }
-                },
-                "soft": {
-                  "bg": "$color.background.muted",
-                  "fg": "$color.text.body",
-                  "states": {
-                    "hover": { "bg": "$color.background.hover", "fg": "$color.text.strong" },
-                    "pressed": { "bg": "$color.background.selected" }
-                  }
-                },
-                "solid": {
-                  "bg": "$color.background.brand.default",
-                  "fg": "$color.text.onBrand",
-                  "states": {
-                    "hover": { "bg": "$color.background.brand.hover", "fg": "$color.text.onBrand" },
-                    "pressed": { "bg": "$color.background.brand.pressed" }
-                  }
-                },
-                "outline": {
-                  "borderWidth": "$border.width.hairline",
-                  "borderColor": "$color.border.muted",
-                  "bg": "$color.background.card",
-                  "states": {
-                    "hover": { "bg": "$color.background.hover", "fg": "$color.text.strong" },
-                    "pressed": { "bg": "$color.background.selected" }
-                  }
-                }
-              },
-              "shape": { "circle": {}, "square": { "radius": "$radius.control" } },
-              "size": { "sm": { "square": "$size.control.iconSm" }, "md": { "square": "$size.control.icon" } },
-              "active": {
-                "true": {
-                  "bg": "$color.background.brand.soft",
-                  "fg": "$color.background.brand.default",
-                  "states": {
-                    "hover": { "bg": "$color.background.brand.softHover", "fg": "$color.background.brand.default" },
-                    "pressed": { "bg": "$color.background.selected" }
-                  }
-                },
-                "false": {}
-              },
-              "tone": {
-                "neutral": {},
-                "danger": {
-                  "states": {
-                    "hover": { "fg": "$color.text.danger", "bg": "$color.background.danger.soft" },
-                    "pressed": { "fg": "$color.text.danger", "bg": "$color.background.selected" }
-                  }
-                }
-              }
-            },
-            "states": {
-              "focus": { "shadow": "$elevation.shadow.focus" },
-              "disabled": { "opacity": "$opacity.disabled" }
-            },
-            "platforms": {
-              "mobile": {
-                "variants": {
-                  "variant": {
-                    "ghost": { "bg": "transparent", "states": { "pressed": { "bg": "transparent" } } },
-                    "soft": { "states": { "pressed": { "bg": "$color.background.muted" } } },
-                    "solid": { "states": { "pressed": { "bg": "$color.background.brand.default" } } },
-                    "outline": { "states": { "pressed": { "bg": "$color.background.card" } } }
-                  },
-                  "active": {
-                    "true": {
-                      "bg": "$color.background.brand.soft",
-                      "fg": "$color.background.brand.default",
-                      "states": { "pressed": { "bg": "$color.background.brand.soft" } }
-                    }
-                  },
-                  "tone": { "danger": { "states": { "pressed": { "fg": "$color.text.danger" } } } }
-                }
-              }
-            }
-          },
-          "icon": {
-            "variants": { "size": { "sm": { "square": "$size.icon.md" }, "md": { "square": "$size.icon.default" } } }
-          },
-          "avatar": {
-            "base": { "radius": "$radius.circle" },
-            "variants": { "shape": { "circle": {}, "square": { "radius": "$radius.control" } } }
-          }
-        },
-        "reads": ["$size.target.min", "$iconButton.badgeOffsetY", "$iconButton.badgeOffsetX"],
-        "tokens": [
-          "border.width.hairline",
-          "color.background.brand.default",
-          "color.background.brand.hover",
-          "color.background.brand.pressed",
-          "color.background.brand.soft",
-          "color.background.brand.softHover",
-          "color.background.card",
-          "color.background.danger.soft",
-          "color.background.hover",
-          "color.background.muted",
-          "color.background.selected",
-          "color.border.muted",
-          "color.text.body",
-          "color.text.danger",
-          "color.text.muted",
-          "color.text.onBrand",
-          "color.text.strong",
-          "elevation.shadow.focus",
-          "iconButton.badgeOffsetX",
-          "iconButton.badgeOffsetY",
-          "opacity.disabled",
-          "radius.circle",
-          "radius.control",
-          "size.control.icon",
-          "size.control.iconSm",
-          "size.icon.default",
-          "size.icon.md",
-          "size.target.min"
-        ]
-      },
-      "a11y": {
-        "role": "button",
-        "label": "{label}",
-        "notes": [
-          "Toggle buttons expose aria-pressed / accessibilityState.selected.",
-          "The badge count joins the label: \"Notifications, 4 unread\".",
-          "The web draws a 24px (sm) or 28px (md) target by default and grows to a finger's size on a touch screen; the phone draws 32 or 40pt and grows the touch area to 44pt without drawing more.",
-          "With `avatar`, the face is aria-hidden (web) / hidden from accessibility (phone): the button is named by `label` once, e.g. \"Your profile: Priya Raman\"."
-        ]
-      },
-      "states": ["hover", "pressed", "focus", "disabled"],
-      "examples": [
-        { "name": "Ghost", "props": { "icon": "bell", "label": "Notifications" } },
-        {
-          "name": "Toggle — press it",
-          "description": "A toggle button: each press flips it on and off.",
-          "props": { "icon": "panel-right", "label": "Thread panel", "toggle": true }
-        },
-        { "name": "With badge", "props": { "icon": "bell", "label": "Notifications", "badge": 4 } },
-        {
-          "name": "Active",
-          "props": { "icon": "panel-right", "label": "Thread panel", "active": true, "toggle": true }
-        },
-        {
-          "name": "Soft square",
-          "props": { "icon": "paperclip", "label": "Attach", "variant": "soft", "shape": "square" }
-        },
-        { "name": "Solid", "props": { "icon": "plus", "label": "New message", "variant": "solid" } },
-        {
-          "name": "Profile",
-          "description": "A person's face in place of the icon: the button that opens their profile, at the end of a top bar.",
-          "props": {
-            "icon": "user",
-            "label": "Your profile: Priya Raman",
-            "avatar": { "name": "Priya Raman", "identity": "indigo", "presence": "active" }
-          }
-        }
-      ],
-      "edgeCases": [
-        {
-          "title": "Badge over 9",
-          "platforms": ["web", "desktop", "mobile"],
-          "handling": "A corner badge caps at 9+ so it never covers the glyph."
-        },
-        {
-          "title": "A face in place of the icon",
-          "platforms": ["web", "desktop", "mobile"],
-          "handling": "With `avatar`, the face fills the button's own box at every size and platform (its own avatar sizes differ), takes the button's shape, and keeps the focus ring and badge. A photo that fails to load falls back to the initials, as Avatar does."
-        },
-        {
-          "title": "Touch on a laptop screen",
-          "platforms": ["web", "desktop"],
-          "handling": "pointer: coarse raises the box to the mobile 40px so a finger on a Surface or touch Chromebook can hit it; the glyph stays the same size."
-        }
-      ],
-      "platforms": {
-        "web": {
-          "status": "ready",
-          "base": "<button> with the label as aria-label and native title tooltip, inline styles over `t`; hover, press and focus from useInteraction; `active` through useControllable; corner Badge",
-          "import": "import { IconButton } from \"@antfabric/ui-react\"",
-          "notes": [
-            "Pressing a toggle button (toggle: true) flips `active` (through useControllable, so the catalogue preview is interactive): the brand-soft fill and brand glyph fade in and out, and aria-pressed follows. A one-shot button's own action (open, send, close) stays with the caller."
-          ],
-          "keyboard": [
-            { "keys": "Enter / Space", "action": "Activates" },
-            { "keys": "Focus", "action": "Shows the tooltip immediately (no hover delay)" }
-          ]
-        },
-        "desktop": {
-          "status": "ready",
-          "base": "The same <button> as web: inline styles over `t` at desktop density (28px box); the label is the native title tooltip",
-          "import": "import { IconButton } from \"@antfabric/ui-react\"",
-          "notes": [
-            "Today the desktop draws 28px; that stays. The 24px hit minimum is met by the 28px box.",
-            "Pressing a toggle button (toggle: true) flips `active`: the brand-soft fill fades in over 120ms and aria-pressed follows."
-          ]
-        },
-        "mobile": {
-          "status": "ready",
-          "base": "Pressable (Animated) with hitSlop to 44pt, StyleSheet over useTheme(); press scale with Animated.timing; `active` through useControllable; corner Badge. Haptics and the long-press callout are left to the app",
-          "import": "import { IconButton } from \"@antfabric/ui-react-native\"",
-          "notes": [
-            "40pt visible box (V2), with hitSlop to make 44pt.",
-            "Danger tone turns red only while pressed — a resting red icon reads as an error.",
-            "Tapping toggles `active` (accessibilityState.selected follows); the press scale eases back over 120ms."
-          ],
-          "gestures": [
-            { "gesture": "Tap", "action": "Activates with a light haptic" },
-            {
-              "gesture": "Long press",
-              "action": "Shows the label as a tooltip-style callout (iOS 17 / Android 14 pattern)"
-            }
-          ]
-        }
-      },
-      "related": ["button", "badge", "tooltip"],
-      "flows": [
-        {
-          "id": "bell-opens-rail",
-          "title": "The bell opens the notification rail",
-          "platforms": ["web", "desktop"]
-        },
-        {
-          "id": "funnel-opens-filters",
-          "title": "The funnel opens the recording filters",
-          "platforms": ["mobile"]
-        }
-      ]
-    },
     "in-app-banner": {
       "id": "in-app-banner",
       "name": "In-app banner",
@@ -17408,7 +17258,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "<div role=\"group\"> named \"New notification\" holding a card that slides in from the right with enter(): one <button> that opens it, an IconButton ×, Button actions and an inline reply <input> with Send; Escape dismisses, Enter sends. Inline styles over `t`; `dismissed`, `replying` and `replyText` kept in local state that follows the props. The app hosts it in its own top-right viewport, apart from the action toasts",
+          "base": "<div role=\"group\"> named \"New notification\" holding a card that slides in from the right with enter(): one <button> that opens it, an icon Button ×, Button actions and an inline reply <input> with Send; Escape dismisses, Enter sends. Inline styles over `t`; `dismissed`, `replying` and `replyText` kept in local state that follows the props. The app hosts it in its own top-right viewport, apart from the action toasts",
           "import": "import { InAppBanner } from \"@antfabric/ui-react\"",
           "notes": [
             "Shown only while this tab is visible AND focused (document.visibilityState === 'visible' && document.hasFocus()). A background tab raises the browser notification instead, and the tab title count changes either way.",
@@ -17719,7 +17569,7 @@
           "element": "div",
           "description": "The end of the box: a control that sits on its inner edge, not behind its padding.",
           "props": {
-            "children": { "type": "node", "description": "An InputGroupButton, an IconButton.", "required": true },
+            "children": { "type": "node", "description": "An InputGroupButton, an icon Button.", "required": true },
             "className": { "type": "string", "description": "Classes over the addon, merged over its own." }
           }
         },
@@ -17791,7 +17641,7 @@
           ]
         }
       },
-      "related": ["input", "field", "button", "icon-button"]
+      "related": ["input", "field", "button"]
     },
     "input-otp": {
       "id": "input-otp",
@@ -20944,7 +20794,7 @@
         "notes": [
           "Every control is a real button with a name (\"React with 👍\", \"Reply in thread\").",
           "⋯ is a menu button, not a toggle: a screen reader hears that it opens a menu and whether the menu is open (aria-haspopup=\"menu\", aria-expanded), never \"pressed\".",
-          "Arrow keys, Home and End move between the buttons; left and right follow the tree's direction, so in right-to-left they turn round. Every button is still its own Tab stop: a single roving stop needs IconButton to take a tabIndex, which it does not yet.",
+          "Arrow keys, Home and End move between the buttons; left and right follow the tree's direction, so in right-to-left they turn round. Every button is still its own Tab stop: a single roving stop needs icon Button to take a tabIndex, which it does not yet.",
           "Inside a Message, the bar shows on hover, on focus in the row, and after a long press or Shift+F10 / the Menu key; Escape closes it back to the row."
         ]
       },
@@ -20998,7 +20848,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "A role=\"toolbar\" box with inline styles over `t`: quick reactions are <button>s with hover and press from useInteraction, the rest the kit's IconButton (square); ⋯ is a menu button (aria-haspopup=\"menu\", aria-expanded) that holds `menuOpen` and draws pressed while the menu is open. ← / → move focus along the bar. Tooltips are each button's title.",
+          "base": "A role=\"toolbar\" box with inline styles over `t`: quick reactions are <button>s with hover and press from useInteraction, the rest the kit's icon Button (square); ⋯ is a menu button (aria-haspopup=\"menu\", aria-expanded) that holds `menuOpen` and draws pressed while the menu is open. ← / → move focus along the bar. Tooltips are each button's title.",
           "import": "import { MessageActions } from \"@antfabric/ui-react/chat\"",
           "notes": [
             "Shown on row hover and on :focus-within, positioned absolute at top 2 / right 14 of the row so it costs the message no height and no reflow.",
@@ -21020,7 +20870,7 @@
         },
         "desktop": {
           "status": "ready",
-          "base": "The same toolbar as web (one file): the kit's IconButton ×n in a floating card (surface.raised, shadow raise), fading in on mount; the caller opens its menu from onMenuOpenChange.",
+          "base": "The same toolbar as web (one file): the kit's icon Button ×n in a floating card (surface.raised, shadow raise), fading in on mount; the caller opens its menu from onMenuOpenChange.",
           "import": "import { MessageActions } from \"@antfabric/ui-react/chat\"",
           "notes": [
             "Today's bar is Add a reaction, Reply in thread, Copy text and ⋯ (Edit, Forward, Pin to channel, Delete). This spec adds three quick reactions and moves Forward onto the bar; Copy text moves into ⋯.",
@@ -22560,7 +22410,7 @@
         },
         "mobile": {
           "status": "partial",
-          "base": "Views and Text in StyleSheet over useTheme() tokens (fonts by file; the status bar's clock in the system face), IconButton for bell, back and actions, a Pressable around the Avatar, the kit's Spinner for Connecting…; title as accessibilityRole header. The drawn status bar is a stand-in: in the app the header sits in SafeAreaView edges={['top']} with expo-status-bar",
+          "base": "Views and Text in StyleSheet over useTheme() tokens (fonts by file; the status bar's clock in the system face), icon Button for bell, back and actions, a Pressable around the Avatar, the kit's Spinner for Connecting…; title as accessibilityRole header. The drawn status bar is a stand-in: in the app the header sits in SafeAreaView edges={['top']} with expo-status-bar",
           "import": "import { MobileHeader } from \"@antfabric/ui-react-native/shell\"",
           "notes": [
             "main is MainHeader today: the 28pt title is Geist, not the Heading face; the bell and photo are 40pt boxes 8pt apart, 12pt under the status bar on the 12pt gutter.",
@@ -25628,7 +25478,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "A <nav> labelled \"Pages\" holding the summary and a list: the kit's IconButton for previous and next, its Button for each page (the current one soft)",
+          "base": "A <nav> labelled \"Pages\" holding the summary and a list: the kit's icon Button for previous and next, its Button for each page (the current one soft)",
           "import": "import { Pagination } from \"@antfabric/ui-react/data\"",
           "notes": [
             "Seven page slots at most: past seven pages the first, the last and the neighbours of the current one are drawn with a gap between, so the pager is always the same width.",
@@ -25650,14 +25500,14 @@
         },
         "mobile": {
           "status": "ready",
-          "base": "A View holding the summary and the kit's IconButton and Button, at the phone's sizes",
+          "base": "A View holding the summary and the kit's icon Button and Button, at the phone's sizes",
           "import": "import { Pagination } from \"@antfabric/ui-react-native/data\"",
           "notes": [
             "A phone has room for the summary and the two arrows: pass `compact`, as the phone's Table does. Page buttons are there for a tablet."
           ]
         }
       },
-      "related": ["table", "button", "icon-button"],
+      "related": ["table", "button"],
       "flows": [
         {
           "id": "next-page",
@@ -27148,7 +26998,7 @@
           "slot": "progress",
           "element": "div",
           "primitive": "radix-ui#Progress.Root",
-          "description": "The bar and, with a title, its upload row: a <div> holding the header (slots progress-header, progress-title, progress-detail, and the kit's IconButton for Cancel or Retry) over the track (slot progress-track), which is Radix's Progress.Root with role=\"progressbar\", its value and max, and holds the fill (progress-indicator, Radix's Progress.Indicator). The phone's is a View over the vendored progress primitive.",
+          "description": "The bar and, with a title, its upload row: a <div> holding the header (slots progress-header, progress-title, progress-detail, and the kit's icon Button for Cancel or Retry) over the track (slot progress-track), which is Radix's Progress.Root with role=\"progressbar\", its value and max, and holds the fill (progress-indicator, Radix's Progress.Indicator). The phone's is a View over the vendored progress primitive.",
           "required": true,
           "props": {
             "value": {
@@ -27310,7 +27160,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "Radix's Progress (a role=\"progressbar\" <div> track with aria-valuenow, aria-busy) whose fill slides by transform over duration.slow (transition-fill), or sweeps with the af-indeterminate keyframes (animate-indeterminate); the upload row's Cancel / Retry is the kit's IconButton; Tailwind classes from the shared spec (packages/core/src/variants/feedback/progress.ts)",
+          "base": "Radix's Progress (a role=\"progressbar\" <div> track with aria-valuenow, aria-busy) whose fill slides by transform over duration.slow (transition-fill), or sweeps with the af-indeterminate keyframes (animate-indeterminate); the upload row's Cancel / Retry is the kit's icon Button; Tailwind classes from the shared spec (packages/core/src/variants/feedback/progress.ts)",
           "import": "import { Progress } from \"@antfabric/ui-react\"",
           "notes": [
             "While an upload is in flight, closing or reloading the tab asks first (beforeunload); the tab title gains nothing — the composer row is where progress lives.",
@@ -27329,7 +27179,7 @@
         },
         "mobile": {
           "status": "ready",
-          "base": "A View over the vendored Progress primitive (role progressbar, accessibilityValue) with an Animated fill, drawn with Uniwind classes from the same spec: the width eases on Animated.timing, the indeterminate segment loops on Animated.loop and parks mid-track under Reduce Motion; the kit's IconButton for Cancel / Retry",
+          "base": "A View over the vendored Progress primitive (role progressbar, accessibilityValue) with an Animated fill, drawn with Uniwind classes from the same spec: the width eases on Animated.timing, the indeterminate segment loops on Animated.loop and parks mid-track under Reduce Motion; the kit's icon Button for Cancel / Retry",
           "import": "import { Progress } from \"@antfabric/ui-react-native\"",
           "notes": [
             "6pt track on surface.muted. Today's API is value 0–1; the kit keeps accepting that and maps it.",
@@ -28087,7 +27937,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "A labelled region drawn from its recipe; the rows are a radiogroup of <button role=radio> with a roving tab stop, focus from useInteraction; inputs are plain <input> parts; Submit and the carets are Button and IconButton",
+          "base": "A labelled region drawn from its recipe; the rows are a radiogroup of <button role=radio> with a roving tab stop, focus from useInteraction; inputs are plain <input> parts; Submit and the carets are Button and icon Button",
           "import": "import { QuestionPanel } from \"@antfabric/ui-react\"",
           "notes": ["There is no web app yet; this is the desktop's panel at web density."],
           "keyboard": [
@@ -28119,7 +27969,7 @@
         },
         "mobile": {
           "status": "ready",
-          "base": "A View drawn from the same recipe; rows are Pressables with the radio role, fields are TextInputs, Submit and the carets are Button and IconButton. No number keys",
+          "base": "A View drawn from the same recipe; rows are Pressables with the radio role, fields are TextInputs, Submit and the carets are Button and icon Button. No number keys",
           "import": "import { QuestionPanel } from \"@antfabric/ui-react-native\"",
           "notes": [
             "Today's phone draws two cards instead: ApprovalCard (\"Allow send mail?\", Decline and Allow side by side, the arguments in a 220pt box) and DirectiveCard (pills for a choice, No and Yes for a consent, Send for a typed answer). This kit draws the desktop's one panel on the phone; which is right is still an open question.",
@@ -29619,155 +29469,84 @@
         "react": "packages/react/src/components/inputs/search-field.tsx",
         "reactNative": "packages/react-native/src/components/inputs/search-field.tsx",
         "docs": "packages/docs/src/components/inputs/search-field.ts",
-        "recipe": "packages/core/src/recipes/inputs/search-field.ts"
+        "recipe": null
       },
       "exports": { "component": "SearchField", "props": "SearchFieldProps" },
-      "props": {
-        "value": {
-          "type": "string",
-          "description": "Controlled when the caller passes onValueChange: the field shows `value` and asks for every change, and clearing is the caller's job (the ✕ reports onValueChange(\"\") then onClear()). Given no onValueChange, the field keeps its own text.",
-          "default": ""
-        },
-        "placeholder": {
-          "type": "string",
-          "description": "Say what is searched, not \"Search\" — the field is the only hint of what a screen holds.",
-          "default": "",
-          "sample": "Search channels and DMs"
-        },
-        "label": {
-          "type": "string",
-          "description": "Accessible name when it should differ from the placeholder. Falls back to a Field's label, then the placeholder.",
-          "default": ""
-        },
-        "shortcut": {
-          "type": "string",
-          "description": "A key that focuses or opens this search, written once as Mod+K or /. Drawn as a key in the trailing slot, hidden at rest and while there is text to clear.",
-          "default": "",
-          "platforms": ["web", "desktop"]
-        },
-        "busy": {
-          "type": "boolean",
-          "description": "A search is in flight: the glass becomes a spinner. Off for instant filtering — a spinner that flickers on every keystroke is worse than none.",
-          "default": false
-        },
-        "accent": {
-          "type": "boolean",
-          "description": "Mark the edge while the field holds text — for a box narrowing a list you can see, where \"why is this list short\" is a real question.",
-          "default": false
-        },
-        "launcher": {
-          "type": "boolean",
-          "description": "Draw the field as a button that opens the command palette, like the desktop nav rail. A real input there would have to duplicate the palette's filtering or throw its first keystroke away.",
-          "default": false,
-          "platforms": ["web", "desktop"]
-        },
-        "focused": {
-          "type": "boolean",
-          "description": "Draws the focused look (edge and shortcut hint) without real focus — for the catalogue and screenshots.",
-          "default": false
-        },
-        "disabled": { "type": "boolean", "default": false },
-        "onValueChange": { "type": "event", "args": "value: string", "changes": "value" },
-        "onClear": {
-          "type": "event",
-          "description": "The ✕ was pressed (or Escape with text in the box), after onValueChange(\"\")."
-        },
-        "onSubmit": {
-          "type": "event",
-          "description": "Enter on web and desktop; the keyboard's Search key on the phone."
-        },
-        "onPress": {
-          "type": "event",
-          "description": "launcher only — opens the command palette.",
-          "platforms": ["web", "desktop"]
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "search-field",
+          "element": "div",
+          "description": "The box: a glass (or a spinner while loading), the input, and a trailing slot that is a clear button or a key hint. Drawn from the Icon, Spinner, Button and Kbd parts inside a box of its own. With launcher it is a button laid over the box, not an input.",
+          "required": true,
+          "props": {
+            "value": {
+              "type": "string",
+              "description": "Controlled when the caller passes onValueChange: the field shows `value` and asks for every change, and clearing is the caller's job (the ✕ reports onValueChange(\"\") then onClear()). Given no onValueChange, the field keeps its own text.",
+              "default": ""
+            },
+            "placeholder": {
+              "type": "string",
+              "description": "Say what is searched, not \"Search\" — the field is the only hint of what a screen holds.",
+              "default": "",
+              "sample": "Search channels and DMs"
+            },
+            "label": {
+              "type": "string",
+              "description": "Accessible name when it should differ from the placeholder. Falls back to a Field's label, then the placeholder.",
+              "default": ""
+            },
+            "shortcut": {
+              "type": "string",
+              "description": "A key that focuses or opens this search, written once as Mod+K or /. Drawn as a key in the trailing slot, hidden at rest and while there is text to clear.",
+              "default": "",
+              "platforms": ["web", "desktop"]
+            },
+            "loading": {
+              "type": "boolean",
+              "description": "A search is in flight: the glass becomes a spinner. Off for instant filtering — a spinner that flickers on every keystroke is worse than none.",
+              "default": false
+            },
+            "accent": {
+              "type": "boolean",
+              "description": "Mark the edge while the field holds text — for a box narrowing a list you can see, where \"why is this list short\" is a real question.",
+              "default": false
+            },
+            "launcher": {
+              "type": "boolean",
+              "description": "Draw the field as a button that opens the command palette, like the desktop nav rail. A real input there would have to duplicate the palette's filtering or throw its first keystroke away.",
+              "default": false,
+              "platforms": ["web", "desktop"]
+            },
+            "focused": {
+              "type": "boolean",
+              "description": "Draws the focused look (edge and shortcut hint) without real focus — for the catalogue and screenshots.",
+              "default": false
+            },
+            "disabled": { "type": "boolean", "default": false },
+            "onValueChange": { "type": "event", "args": "value: string", "changes": "value" },
+            "onClear": {
+              "type": "event",
+              "description": "The ✕ was pressed (or Escape with text in the box), after onValueChange(\"\")."
+            },
+            "onSubmit": {
+              "type": "event",
+              "description": "Enter on web and desktop; the keyboard's Search key on the phone."
+            },
+            "onClick": {
+              "type": "event",
+              "description": "launcher only — opens the command palette.",
+              "platforms": ["web", "desktop"]
+            },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, by data-slot, merged over each part's own: { search-field-icon, search-field-spinner, search-field-input, search-field-clear, search-field-shortcut, search-field-launcher-label, search-field-launcher }. `className` is the box."
+            }
+          }
         }
       },
-      "parts": ["root", "icon", "spinner", "input", "clear", "launcherLabel", "launcher"],
-      "recipe": {
-        "parts": ["root", "icon", "spinner", "input", "clear", "launcherLabel", "launcher"],
-        "styles": {
-          "root": {
-            "base": {
-              "gap": "$space.sm",
-              "height": "$size.control.lg",
-              "paddingLeft": "$space.md",
-              "paddingRight": "$space.sm",
-              "radius": "$radius.control",
-              "bg": "$color.background.hover",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "shadow": "$elevation.shadow.hairline",
-              "font": "$font.family.sans"
-            },
-            "states": {
-              "on": { "borderColor": "$color.border.selected" },
-              "hover": { "bg": "$color.background.raised" },
-              "focus": { "borderColor": "$color.border.selected" },
-              "disabled": { "opacity": "$opacity.disabled" }
-            },
-            "platforms": {
-              "web": {
-                "states": {
-                  "focus": { "outlineWidth": "$border.width.hairline", "outlineColor": "$color.border.selected" }
-                }
-              },
-              "desktop": {
-                "states": {
-                  "focus": { "outlineWidth": "$border.width.hairline", "outlineColor": "$color.border.selected" }
-                }
-              },
-              "mobile": {
-                "base": {
-                  "gap": "$space.md",
-                  "height": "$size.control.md",
-                  "minHeight": "$size.control.md",
-                  "paddingRight": "$space.2xs",
-                  "radius": "$radius.input"
-                },
-                "states": { "focus": { "ring": "$color.border.selected" } }
-              }
-            }
-          },
-          "icon": { "base": { "square": "$size.icon.default", "fg": "$color.text.subtle" } },
-          "spinner": { "base": { "square": "$size.icon.default", "fg": "$color.background.brand.default" } },
-          "input": {
-            "base": { "size": "$font.size.bodySm", "weight": "$font.weight.medium", "fg": "$color.text.body" },
-            "platforms": { "mobile": { "base": { "size": "$font.size.body", "placeholder": "$color.text.placeholder" } } }
-          },
-          "launcherLabel": {
-            "on": ["web", "desktop"],
-            "base": { "size": "$font.size.bodySm", "weight": "$font.weight.medium", "fg": "$color.text.faint" }
-          },
-          "launcher": { "on": ["web", "desktop"], "base": { "inset": "$space.none" } }
-        },
-        "tokens": [
-          "border.width.hairline",
-          "color.background.brand.default",
-          "color.background.hover",
-          "color.background.raised",
-          "color.border.selected",
-          "color.border.subtle",
-          "color.text.body",
-          "color.text.faint",
-          "color.text.placeholder",
-          "color.text.subtle",
-          "elevation.shadow.hairline",
-          "font.family.sans",
-          "font.size.body",
-          "font.size.bodySm",
-          "font.weight.medium",
-          "opacity.disabled",
-          "radius.control",
-          "radius.input",
-          "size.control.lg",
-          "size.control.md",
-          "size.icon.default",
-          "space.2xs",
-          "space.md",
-          "space.none",
-          "space.sm"
-        ]
-      },
+      "recipe": null,
       "a11y": {
         "role": "searchbox",
         "label": "{label || Field label || placeholder}",
@@ -29793,7 +29572,7 @@
         },
         {
           "name": "Searching",
-          "props": { "placeholder": "Search messages", "value": "Q4 roadmap", "busy": true }
+          "props": { "placeholder": "Search messages", "value": "Q4 roadmap", "loading": true }
         },
         {
           "name": "Rail launcher",
@@ -29822,7 +29601,7 @@
         {
           "title": "A slow search",
           "platforms": ["web", "desktop", "mobile"],
-          "handling": "busy is set only for searches that go to the server, after 300 ms, and held at least 400 ms. The GLASS becomes the spinner, not the trailing slot, so the ✕ stays where it is — a search taking eleven seconds is exactly the one somebody wants to cancel. Still busy after 8 s, the results area says \"Still searching…\"; a failure says \"Search didn't finish. Try again.\" with a Retry."
+          "handling": "loading is set only for searches that go to the server, after 300 ms, and held at least 400 ms. The GLASS becomes the spinner, not the trailing slot, so the ✕ stays where it is — a search taking eleven seconds is exactly the one somebody wants to cancel. Still busy after 8 s, the results area says \"Still searching…\"; a failure says \"Search didn't finish. Try again.\" with a Retry."
         },
         {
           "title": "Two clear buttons",
@@ -29863,7 +29642,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "<input type=\"text\" role=\"searchbox\" data-af-input> in a drawn box, inline styles over `t`; hover and focus-within from useInteraction; the ✕ is IconButton and the hint is Kbd, faded in on hover and focus while it holds its box; Escape clears then blurs, Enter calls onSubmit; launcher is a <button aria-haspopup=\"dialog\"> laid over the whole field; `value` through useControllable",
+          "base": "<input type=\"text\" role=\"searchbox\" data-af-input> in a drawn box, inline styles over `t`; hover and focus-within from useInteraction; the ✕ is icon Button and the hint is Kbd, faded in on hover and focus while it holds its box; Escape clears then blurs, Enter calls onSubmit; launcher is a <button aria-haspopup=\"dialog\"> laid over the whole field; `value` through useControllable",
           "import": "import { SearchField } from \"@antfabric/ui-react\"",
           "notes": [
             "type=\"text\" with role=\"searchbox\", NOT type=\"search\": WebKit draws its own cancel ✕ beside ours as a shadow pseudo-element the kit cannot style (the owner: \"I see two close icons\").",
@@ -29906,7 +29685,7 @@
         },
         "mobile": {
           "status": "ready",
-          "base": "TextInput with returnKeyType=\"search\" (onSubmitEditing → onSubmit) in a View over a StyleSheet from useTheme(); focus is a 1pt inset boxShadow ring over the 1pt edge; the ✕ is IconButton; `value` through useControllable. No shortcut hint or launcher on the phone",
+          "base": "TextInput with returnKeyType=\"search\" (onSubmitEditing → onSubmit) in a View over a StyleSheet from useTheme(); focus is a 1pt inset boxShadow ring over the 1pt edge; the ✕ is icon Button; `value` through useControllable. No shortcut hint or launcher on the phone",
           "import": "import { SearchField } from \"@antfabric/ui-react-native\"",
           "notes": [
             "V2's search box: 44pt, 12pt corners, a hairline Rim and NO shadow, filled surface.hover; a 20pt glass in text.faint; 16pt medium text. Focus is the same 2pt border.active edge.",
@@ -31554,7 +31333,7 @@
         "groupAction": {
           "slot": "sidebar-group-action",
           "element": "div",
-          "description": "The group's trailing buttons: a + and a ⋯, each an IconButton. The kit reveals them on header hover and focus-within, in the layout at rest so revealing never moves the label. The phone draws only a +; the group's other actions are a long press on the label.",
+          "description": "The group's trailing buttons: a + and a ⋯, each an icon Button. The kit reveals them on header hover and focus-within, in the layout at rest so revealing never moves the label. The phone draws only a +; the group's other actions are a long press on the label.",
           "props": {
             "children": { "type": "node", "description": "The buttons. Each is drawn only when it does something." },
             "showOnHover": {
@@ -31756,7 +31535,7 @@
         "menuAction": {
           "slot": "sidebar-menu-action",
           "element": "div",
-          "description": "The row's ⋮: an IconButton laid over the row's end. Give the row's SidebarMenuButton hasAction so it never covers the count. A phone has no hover, so it draws none: a long press opens the row's menu.",
+          "description": "The row's ⋮: an icon Button laid over the row's end. Give the row's SidebarMenuButton hasAction so it never covers the count. A phone has no hover, so it draws none: a long press opens the row's menu.",
           "platforms": ["web", "desktop"],
           "props": {
             "label": {
@@ -32265,7 +32044,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "A <button data-af-press> row (aria-current=\"page\" when open, one aria-label for the whole row) with Avatar and Badge, and the ⋮ IconButton laid over its right end as a sibling: a SidebarMenuItem holding a SidebarMenuButton, SidebarMenuLabel, SidebarMenuBadge and SidebarMenuAction from the Sidebar parts; hover, press and focus are CSS variants. There is no href prop yet, so the kit's row is a button, not a link; the ⋮ reports `onMenu`, from which the app opens its Base UI <Menu>",
+          "base": "A <button data-af-press> row (aria-current=\"page\" when open, one aria-label for the whole row) with Avatar and Badge, and the ⋮ icon Button laid over its right end as a sibling: a SidebarMenuItem holding a SidebarMenuButton, SidebarMenuLabel, SidebarMenuBadge and SidebarMenuAction from the Sidebar parts; hover, press and focus are CSS variants. There is no href prop yet, so the kit's row is a button, not a link; the ⋮ reports `onMenu`, from which the app opens its Base UI <Menu>",
           "import": "import { SidebarItem } from \"@antfabric/ui-react/shell\"",
           "notes": [
             "Right-click opens the same menu as the ⋮; the browser's own context menu is still one Shift+right-click away."
@@ -32281,7 +32060,7 @@
         },
         "desktop": {
           "status": "ready",
-          "base": "The same @antfabric/ui-react component as the web: a <button> row (6/10 padding, radius.row) + Avatar, Badge and the ⋮ IconButton as a sibling, all from the Sidebar parts. active is the app's (a press reports onPress and never makes the row current itself); a surrounding section decides through selectedName",
+          "base": "The same @antfabric/ui-react component as the web: a <button> row (6/10 padding, radius.row) + Avatar, Badge and the ⋮ icon Button as a sibling, all from the Sidebar parts. active is the app's (a press reports onPress and never makes the row current itself); a surrounding section decides through selectedName",
           "import": "import { SidebarItem } from \"@antfabric/ui-react/shell\"",
           "notes": [
             "Unread is asked first: a channel you have open can still gather unread (window in the background) and then it is bold AND selected.",
@@ -32683,7 +32462,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "A role=group <div>: a header row holding the toggle <button> (aria-expanded) and the + / ⋯ IconButtons as siblings, then a role=list of SidebarItem rows: SidebarGroup, SidebarGroupHeader, SidebarGroupLabel, SidebarGroupAction, SidebarGroupContent and SidebarMenu from the Sidebar parts. The actions' reveal (header hover or focus-within, by opacity) is the header's pointer and focus events. expanded is useControllable with onExpandedChange; selected is kept by the section (onSelectedChange) and set by a row press",
+          "base": "A role=group <div>: a header row holding the toggle <button> (aria-expanded) and the + / ⋯ icon Buttons as siblings, then a role=list of SidebarItem rows: SidebarGroup, SidebarGroupHeader, SidebarGroupLabel, SidebarGroupAction, SidebarGroupContent and SidebarMenu from the Sidebar parts. The actions' reveal (header hover or focus-within, by opacity) is the header's pointer and focus events. expanded is useControllable with onExpandedChange; selected is kept by the section (onSelectedChange) and set by a row press",
           "import": "import { SidebarSection } from \"@antfabric/ui-react/shell\"",
           "notes": [
             "Collapse state belongs to the account, not the browser: collapsing Channels on the web collapses it on the desktop app too. It is saved with the sidebar layout, the same record that holds section order and which channel lives where.",
@@ -32697,7 +32476,7 @@
         },
         "desktop": {
           "status": "ready",
-          "base": "The same @antfabric/ui-react component as the web: a header row holding the toggle <button> and sibling + / ⋯ IconButtons (never a button inside a button), then SidebarItem rows, all from the Sidebar parts",
+          "base": "The same @antfabric/ui-react component as the web: a header row holding the toggle <button> and sibling + / ⋯ icon Buttons (never a button inside a button), then SidebarItem rows, all from the Sidebar parts",
           "import": "import { SidebarSection } from \"@antfabric/ui-react/shell\"",
           "notes": [
             "One component for all six kinds today — Starred, Channels, Projects, Direct messages, each project inside Projects, and custom sections.",
@@ -32716,7 +32495,7 @@
         },
         "mobile": {
           "status": "partial",
-          "base": "A View (role group): a Pressable header (accessibilityState.expanded, long press → onMenu) with an Animated chevron and the + IconButton, then SidebarItem rows in a list View, all from the Sidebar parts through Uniwind. A long list virtualises in the app's own FlashList around it",
+          "base": "A View (role group): a Pressable header (accessibilityState.expanded, long press → onMenu) with an Animated chevron and the + icon Button, then SidebarItem rows in a list View, all from the Sidebar parts through Uniwind. A long list virtualises in the app's own FlashList around it",
           "import": "import { SidebarSection } from \"@antfabric/ui-react-native/shell\"",
           "notes": [
             "Today the Messages tab groups Channels and Direct messages with plain headings and no collapse; collapsing, Starred and custom sections are new on the phone.",
@@ -36884,7 +36663,7 @@
         },
         "desktop": {
           "status": "partial",
-          "base": "A <div role=\"banner\"> whose empty strips carry data-tauri-drag-region, for Tauri 2's window chrome (macOS: titleBarStyle \"Overlay\", trafficLightPosition {x:16, y:24}; Windows/Linux: decorations false + shadow true). IconButton for ☰, the sidebar button, Back / Forward / History and Help; the search field is a <button> with a Kbd hint; the macOS lights are drawn in place (aria-hidden), Windows' caption buttons and GNOME's round ones are <button tabIndex=-1>. Inline styles over `t`, hover / press / focus from useInteraction, `menuOpen` and `sidebarExpanded` through useControllable; on macOS 26 the bar goes transparent and the sidebar button, history and search become glass() capsules.",
+          "base": "A <div role=\"banner\"> whose empty strips carry data-tauri-drag-region, for Tauri 2's window chrome (macOS: titleBarStyle \"Overlay\", trafficLightPosition {x:16, y:24}; Windows/Linux: decorations false + shadow true). icon Button for ☰, the sidebar button, Back / Forward / History and Help; the search field is a <button> with a Kbd hint; the macOS lights are drawn in place (aria-hidden), Windows' caption buttons and GNOME's round ones are <button tabIndex=-1>. Inline styles over `t`, hover / press / focus from useInteraction, `menuOpen` and `sidebarExpanded` through useControllable; on macOS 26 the bar goes transparent and the sidebar button, history and search become glass() capsules.",
           "import": "import { TitleBar } from \"@antfabric/ui-react/shell\"",
           "notes": [
             "Today: macOS overlays the traffic lights on the breadcrumb row with a 96px left inset (TRAFFIC_LIGHT_INSET, ADR-5322) and Windows/Linux keep the native title bar and native menu bar. The ☰ button, the custom Windows/Linux bar and the visible Back / Forward / History buttons are new in this spec — today history is only ⌘[ / ⌘] (ADR-6130) with nothing on screen.",
@@ -37820,7 +37599,7 @@
           "slot": "tooltip-trigger",
           "element": "button",
           "primitive": "radix-ui#Tooltip.Trigger",
-          "description": "The control the bubble belongs to: aria-describedby the bubble while it is open, and aria-keyshortcuts its shortcut. With asChild it is drawn on its one child (an IconButton). A disabled control should use aria-disabled, so it still receives pointer events and its tooltip can say why.",
+          "description": "The control the bubble belongs to: aria-describedby the bubble while it is open, and aria-keyshortcuts its shortcut. With asChild it is drawn on its one child (an icon Button). A disabled control should use aria-disabled, so it still receives pointer events and its tooltip can say why.",
           "platforms": ["web", "desktop"],
           "props": {
             "asChild": { "type": "boolean", "default": false },
@@ -37947,7 +37726,7 @@
             "The kit does not remove a `title` the control carries: leave it off a control that has a Tooltip, or the browser draws a second bubble.",
             "Shortcuts inside the bubble follow the web's alternatives, never a browser-reserved key.",
             "The bubble keeps the pointer's way to it open (hoverable, WCAG 1.4.13) and flips at the window's edge. 1.2's catalogue picture set pointer-events: none on it; the bubble now takes pointer events.",
-            "1.2's label is the TooltipContent's children, showTrigger and triggerIcon are the app's own TooltipTrigger and IconButton, and side is on TooltipContent."
+            "1.2's label is the TooltipContent's children, showTrigger and triggerIcon are the app's own TooltipTrigger and icon Button, and side is on TooltipContent."
           ],
           "keyboard": [
             {
@@ -37974,7 +37753,7 @@
           "alternative": "No hover on a phone. Every icon-only control already carries an accessibilityLabel, which VoiceOver and TalkBack read; an accessibilityHint adds what it does when the name alone is not enough. A long-press on an icon button shows its label as a callout above the finger (the iOS 17 / Android 14 pattern), with a light haptic — and only for icon-only controls, so long-press stays free for rows."
         }
       },
-      "related": ["icon-button", "hover-card", "kbd"],
+      "related": ["button", "hover-card", "kbd"],
       "flows": [
         {
           "id": "rest-on-an-icon-button",
@@ -39523,7 +39302,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "A <header role=\"banner\">: IconButton for the sidebar button, Back / Forward / History, Help and ⋯; the search field is a <button> with a Kbd hint (an IconButton when compact); Button (ghost, sm) or IconButton for the desktop app. Inline styles over `t`, hover / press / focus from useInteraction, `menuOpen` and `sidebarExpanded` through useControllable. The app wires onBack / onForward to TanStack Router (router.history.back / forward, useCanGoBack).",
+          "base": "A <header role=\"banner\">: icon Button for the sidebar button, Back / Forward / History, Help and ⋯; the search field is a <button> with a Kbd hint (an icon Button when compact); Button (ghost, sm) or icon Button for the desktop app. Inline styles over `t`, hover / press / focus from useInteraction, `menuOpen` and `sidebarExpanded` through useControllable. The app wires onBack / onForward to TanStack Router (router.history.back / forward, useCanGoBack).",
           "import": "import { WebTopBar } from \"@antfabric/ui-react/shell\"",
           "notes": [
             "Back and Forward ARE the browser's history — every in-app navigation is a router push, so the buttons, the browser's own arrows, a mouse's side buttons and a trackpad swipe all walk one stack and can never disagree.",

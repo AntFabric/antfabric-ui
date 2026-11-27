@@ -75,7 +75,7 @@ const docs: ComponentDocs = {
   platforms: {
     web: {
       status: "ready",
-      base: "A labelled region drawn from its recipe; the rows are a radiogroup of <button role=radio> with a roving tab stop, focus from useInteraction; inputs are plain <input> parts; Submit and the carets are Button and IconButton",
+      base: "A labelled region drawn from its recipe; the rows are a radiogroup of <button role=radio> with a roving tab stop, focus from useInteraction; inputs are plain <input> parts; Submit and the carets are Button and icon Button",
       import: 'import { QuestionPanel } from "@antfabric/ui-react"',
       notes: ["There is no web app yet; this is the desktop's panel at web density."],
       keyboard: [
@@ -101,7 +101,7 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "ready",
-      base: "A View drawn from the same recipe; rows are Pressables with the radio role, fields are TextInputs, Submit and the carets are Button and IconButton. No number keys",
+      base: "A View drawn from the same recipe; rows are Pressables with the radio role, fields are TextInputs, Submit and the carets are Button and icon Button. No number keys",
       import: 'import { QuestionPanel } from "@antfabric/ui-react-native"',
       notes: [
         "Today's phone draws two cards instead: ApprovalCard (\"Allow send mail?\", Decline and Allow side by side, the arguments in a 220pt box) and DirectiveCard (pills for a choice, No and Yes for a consent, Send for a typed answer). This kit draws the desktop's one panel on the phone; which is right is still an open question.",

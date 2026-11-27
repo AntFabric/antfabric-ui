@@ -6,8 +6,4 @@ export const actions = {
     /** The spinner's accessible name, announced while the button is loading. */
     loading: "Loading",
   },
-  "icon-button": {
-    /** The accessible name when an unread count is drawn on the corner: the button's label, then the count. */
-    labelWithUnread: "{label}, {count} unread",
-  },
 } as const satisfies StringGroups;

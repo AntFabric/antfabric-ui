@@ -1,6 +1,7 @@
 import { textFieldAtRest } from "../field-scenes";
 import type { Scene } from "../types";
 import { itemScene } from "../item-scenes";
+import { iconButtonScene } from "./actions";
 
 /** The app's quick reactions, in order: the ContextMenuReactions a message's menu draws. */
 export const QUICK_REACTIONS: string[] = ["👍", "❤️", "😂", "🎉", "👀", "✅"];
@@ -128,11 +129,11 @@ export interface TooltipWords {
   shortcut?: boolean;
 }
 
-/** Tooltip parts: the root's `children`. The trigger (the app's IconButton) and the bubble. */
+/** Tooltip parts: the root's `children`. The trigger (the app's icon Button) and the bubble. */
 export function tooltipScene(w: TooltipWords): Scene[] {
   const { icon = "bell-off", side, shortcut = false } = w;
   return [
-    ...(icon ? [part("tooltip.trigger", { asChild: true }, [{ el: "component", use: "icon-button", props: { icon, label: w.label, variant: "soft" } } as Scene])] : []),
+    ...(icon ? [part("tooltip.trigger", { asChild: true }, [iconButtonScene({ icon, label: w.label, variant: "soft" })])] : []),
     part("tooltip.content", { ...(side ? { side } : {}) }, [{ el: "text", text: w.label } as Scene, ...(shortcut ? [part("tooltip.shortcut")] : [])]),
   ];
 }
@@ -417,7 +418,7 @@ export interface DropdownMenuWords {
   /** A width in px (a multiple of 4: the scale's class); the default panel is 240. */
   width?: number;
   rows: MenuRow[];
-  /** The ⋮ the menu hangs from (an IconButton, drawn pressed while the menu is open); left out, the panel alone. */
+  /** The ⋮ the menu hangs from (an icon Button, drawn pressed while the menu is open); left out, the panel alone. */
   trigger?: { label: string; icon?: string };
   side?: "top" | "bottom" | "left" | "right";
   align?: "start" | "center" | "end";
@@ -488,10 +489,10 @@ function menuRows(rows: MenuRow[]): Scene[] {
   return out;
 }
 
-/** DropdownMenu parts: the root's `children`. The ⋮ (the app's IconButton), then the panel with its rows. */
+/** DropdownMenu parts: the root's `children`. The ⋮ (the app's icon Button), then the panel with its rows. */
 export function dropdownMenuScene(w: DropdownMenuWords): Scene[] {
   return [
-    ...(w.trigger ? [dm("trigger", { asChild: true }, [{ el: "component", use: "icon-button", props: { icon: w.trigger.icon ?? "ellipsis-vertical", label: w.trigger.label, active: true } } as Scene])] : []),
+    ...(w.trigger ? [dm("trigger", { asChild: true }, [iconButtonScene({ icon: w.trigger.icon ?? "ellipsis-vertical", label: w.trigger.label, active: true })])] : []),
     dm(
       "content",
       { ...(w.label ? { "aria-label": w.label, accessibilityLabel: w.label } : {}), ...(w.side ? { side: w.side } : {}), ...(w.align ? { align: w.align } : {}), ...(w.width ? { className: `w-${w.width / 4}` } : {}) },

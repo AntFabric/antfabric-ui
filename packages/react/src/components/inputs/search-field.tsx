@@ -1,15 +1,18 @@
-import { useRef, type CSSProperties, type Ref } from "react";
-import { recipes, useControllable, useStrings, type KitStrings } from "@antfabric/ui-core";
-import { t } from "../../tokens";
+import { useRef, useState, type CSSProperties, type Ref } from "react";
+import { defineVariants, searchFieldSpec, useControllable, useForcedState, useStrings, type KitStrings } from "@antfabric/ui-core";
 import { Icon, Spinner } from "../../lib/icon";
-import { useInteraction } from "../../lib/interaction";
 import { isComposing } from "../../lib/keys";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
+import { PartClasses } from "../../lib/part-classes";
 import { setRef, splitRootProps, type RootProps } from "../../lib/root-props";
-import { css, input, pressable, row, text, truncate } from "../../lib/style";
-import { IconButton } from "../actions/icon-button";
+import { cn } from "../../lib/utils";
+import { Button } from "../actions/button";
 import { Kbd } from "../display/kbd";
 import { joinIds, useFormField } from "./field";
+
+const searchField = defineVariants(searchFieldSpec, { merge: cn });
+
+/** The parts a product styles through `classNames`, by the `data-slot` each draws. */
+export type SearchFieldSlot = "search-field-icon" | "search-field-spinner" | "search-field-input" | "search-field-clear" | "search-field-shortcut" | "search-field-launcher-label" | "search-field-launcher";
 
 /** `id`, `aria-*` and `ref` name the input (the launcher button with `launcher`); `className` and `data-*` go on the root (`splitRootProps`). */
 export interface SearchFieldProps extends RootProps<HTMLInputElement | HTMLButtonElement> {
@@ -22,7 +25,7 @@ export interface SearchFieldProps extends RootProps<HTMLInputElement | HTMLButto
   /** A key that focuses or opens this search, written once as Mod+K or /. Shown on hover and focus while the field is empty. */
   shortcut?: string;
   /** A search is in flight: the glass becomes a spinner. Off for instant filtering. */
-  busy?: boolean;
+  loading?: boolean;
   /** Mark the edge while the field holds text — for a box narrowing a list you can see. */
   accent?: boolean;
   /** Draw the field as a button that opens the command palette, like the desktop nav rail. */
@@ -34,31 +37,26 @@ export interface SearchFieldProps extends RootProps<HTMLInputElement | HTMLButto
   onClear?: () => void;
   onSubmit?: () => void;
   /** launcher only — opens the command palette. */
-  onPress?: () => void;
+  onClick?: () => void;
+  /** Classes per part, by `data-slot`, merged over each part's own. `className` is the box. */
+  classNames?: Partial<Record<SearchFieldSlot, string>>;
   /** This field's built-in text (the clear button's label) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["search-field"]>;
-  /** Per-part styles over the theme: `{ root: {…}, input: {…}, clear: {…} }`. */
-  styles?: PartStyles<"search-field">;
   style?: CSSProperties;
 }
 
-/** Layout and motion no token decides; what the tokens decide (size, fill, edge, type) is the recipe's. */
-const root: CSSProperties = {
-  ...row,
-  width: "100%",
-  cursor: "text",
-  transition: `border-color ${t.motion.duration.base}, background ${t.motion.duration.base}`,
-};
-
-// The focused edge is the border plus an outline drawn inside it (a -2 offset, which no token names).
-const focusOffset: CSSProperties = { outlineOffset: -2 };
-
+/**
+ * The app's one search box: a glass, the input, and a trailing slot that is a clear button or a key hint. Drawn from the parts a product composes
+ * (Icon, Spinner, Button, Kbd) inside a box of its own (`searchFieldSpec`).
+ *
+ *   <SearchField placeholder="Search channels and DMs" shortcut="Mod+K" onValueChange={setQuery} />
+ */
 export function SearchField({
   value,
   placeholder = "",
   label = "",
   shortcut = "",
-  busy = false,
+  loading = false,
   accent = false,
   launcher = false,
   focused = false,
@@ -66,40 +64,76 @@ export function SearchField({
   onValueChange,
   onClear,
   onSubmit,
-  onPress,
+  onClick,
+  classNames,
   strings,
-  styles,
   style,
   ...rest
 }: SearchFieldProps) {
   const s = useStrings("search-field", strings);
   const form = useFormField();
-  const ui = useInteraction({ disabled });
+  // A catalogue or a check forcing a state (`ForceState`) forces it on the first control below it only: this one draws it itself (not as `data-af-force`,
+  // which would light the clear button's own focus and hover too).
+  const forced = useForcedState();
+  const [hovered, setHovered] = useState(false);
+  const [focusedWithin, setFocusedWithin] = useState(false);
   const [query = "", setQuery] = useControllable(value, onValueChange);
+  const isDisabled = disabled || forced === "disabled";
+  const isFocused = focused || focusedWithin || forced === "focus";
+  const isHovered = hovered || forced === "hover";
   const name = label || placeholder;
   // Its own label first; inside a Field the field's visible label beats the placeholder (WCAG 2.5.3); else the placeholder.
   const named = label ? { "aria-label": label } : form ? { "aria-labelledby": form.labelId } : placeholder ? { "aria-label": placeholder } : {};
-  const isFocused = focused || ui.focused;
   const inputRef = useRef<HTMLInputElement>(null);
   const pass = splitRootProps(rest);
   const { ref, ...control } = pass.control as { ref?: Ref<HTMLInputElement | HTMLButtonElement> } & Record<string, unknown>;
+  const { className, ...root } = pass.root as { className?: string } & Record<string, unknown>;
+  const {
+    "search-field": boxClass,
+    "search-field-icon": iconClass,
+    "search-field-spinner": spinnerClass,
+    "search-field-input": inputClass,
+    "search-field-clear": clearClass,
+    "search-field-shortcut": shortcutClass,
+    "search-field-launcher-label": launcherLabelClass,
+    "search-field-launcher": launcherClass,
+  } = searchField({ accent: accent && !!query, focused: isFocused, launcher, disabled: isDisabled });
+  const {
+    "search-field-icon": iconExtra,
+    "search-field-spinner": spinnerExtra,
+    "search-field-input": inputExtra,
+    "search-field-clear": clearExtra,
+    "search-field-shortcut": shortcutExtra,
+    "search-field-launcher-label": launcherLabelExtra,
+    "search-field-launcher": launcherExtra,
+  } = classNames ?? {};
   const clear = () => {
     setQuery("");
     onClear?.();
     // The clear button goes away with the text: focus goes to the field, not to the page.
     inputRef.current?.focus({ preventScroll: true });
   };
-  const r = useRecipe(recipes["search-field"], { state: { on: accent && !!query, hover: ui.hovered && !isFocused, focus: isFocused, disabled: ui.disabled }, styles });
   return (
     <div
-      data-af-part="root"
-      {...ui.handlers}
-      {...pass.root}
-      style={css(root, partStyle(r, "root", isFocused && focusOffset, launcher && { cursor: "pointer" }, ui.disabled && { cursor: "not-allowed" }), style)}
+      data-slot="search-field"
+      onPointerEnter={() => setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+      onFocus={() => setFocusedWithin(true)}
+      onBlur={() => setFocusedWithin(false)}
+      {...root}
+      className={cn(boxClass, isHovered && !isFocused && forced === "hover" && "bg-raised", className)}
+      style={style}
     >
-      {busy ? <Spinner part="spinner" label={s("loading")} style={r.spinner} /> : <Icon part="icon" name="search" style={r.icon} />}
+      <PartClasses.Provider
+        value={{
+          icon: { slot: "search-field-icon", className: cn(iconClass, iconExtra) },
+          spinner: { slot: "search-field-spinner", className: cn(spinnerClass, spinnerExtra) },
+        }}
+      >
+        {loading ? <Spinner label={s("loading")} /> : <Icon name="search" />}
+      </PartClasses.Provider>
       {launcher ? (
-        <span data-af-part="launcherLabel" style={css(text, truncate(1), { flexGrow: 1 }, r.launcherLabel)}>
+        <span data-slot="search-field-launcher-label" className={cn(launcherLabelClass, launcherLabelExtra)}>
           {placeholder}
         </span>
       ) : (
@@ -108,16 +142,17 @@ export function SearchField({
             inputRef.current = el;
             setRef(ref, el);
           }}
+          data-slot="search-field-input"
           data-af-input
           type="text"
           role="searchbox"
           {...named}
-          aria-busy={busy || undefined}
+          aria-busy={loading || undefined}
           aria-invalid={form?.invalid || undefined}
           aria-required={form?.required || undefined}
           placeholder={placeholder}
           value={query}
-          disabled={ui.disabled}
+          disabled={isDisabled}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
             // An IME's Enter commits its candidate and its Escape cancels it: neither submits nor clears.
@@ -135,26 +170,39 @@ export function SearchField({
           {...control}
           id={form?.id ?? (control.id as string | undefined)}
           aria-describedby={joinIds(form?.describedBy, control["aria-describedby"] as string | undefined)}
-          data-af-part="input"
-          style={css(input, { flexGrow: 1, alignSelf: "stretch" }, r.input)}
+          className={cn(inputClass, inputExtra)}
         />
       )}
-      {!launcher && query && <IconButton part="clear" icon="x" label={s("clearSearch")} size="sm" disabled={ui.disabled} onPress={() => clear()} style={partStyle(r, "clear", { flexShrink: 0 })} />}
+      {!launcher && query && (
+        <Button
+          size="icon-sm"
+          variant="ghost"
+          data-slot="search-field-clear"
+          aria-label={s("clearSearch")}
+          onClick={() => clear()}
+          disabled={isDisabled}
+          className={cn(clearClass, clearExtra)}
+        >
+          <Icon name="x" />
+        </Button>
+      )}
       {/* The hint holds its box at rest, so the placeholder never stretches into its space. */}
-      {shortcut && !query && <Kbd keys={shortcut} style={{ flexShrink: 0, opacity: isFocused || ui.hovered ? 1 : 0, transition: `opacity ${t.motion.duration.fast}` }} />}
+      {shortcut && !query && (
+        <Kbd data-slot="search-field-shortcut" keys={shortcut} className={cn(shortcutClass, isFocused || isHovered ? "opacity-100" : "opacity-0", shortcutExtra)} />
+      )}
       {launcher && (
         <button
           type="button"
+          data-slot="search-field-launcher"
           data-af-press
           aria-label={name}
           title={name}
           aria-haspopup="dialog"
-          disabled={ui.disabled}
-          onClick={() => onPress?.()}
+          disabled={isDisabled}
+          onClick={() => onClick?.()}
           {...control}
           ref={(el) => setRef(ref, el)}
-          data-af-part="launcher"
-          style={css(pressable, { position: "absolute", borderRadius: "inherit", zIndex: 1 }, partStyle(r, "launcher", ui.disabled && { cursor: "not-allowed" }))}
+          className={cn(launcherClass, launcherExtra)}
         />
       )}
     </div>

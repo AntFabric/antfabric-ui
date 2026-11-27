@@ -3,9 +3,10 @@ import { type ViewStyle } from "react-native";
 import { useControllable, useStrings, type KitStrings } from "@antfabric/ui-core";
 import type { IconName } from "../../lib/icon";
 import { rootProps, type RootProps } from "../../lib/root-props";
-import { IconButton } from "../actions/icon-button";
+import { Button } from "../actions/button";
 import { SidebarItem, type SidebarItemProps } from "./sidebar-item";
 import { SidebarGroup, SidebarGroupAction, SidebarGroupContent, SidebarGroupEmpty, SidebarGroupHeader, SidebarGroupLabel, SidebarMenu, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, SidebarMenuLabel, SidebarMenuSub, SidebarMenuSubButton, SidebarMenuSubItem } from "./sidebar";
+import { Icon } from "../../lib/icon";
 
 /** One nested row, under a row of the list (a project's channels). */
 export interface SidebarSectionSubItem {
@@ -147,7 +148,9 @@ export function SidebarSection({
         {/* Drawn only when it fires something. */}
         {actionsVisible && onAdd ? (
           <SidebarGroupAction className={classNames?.action}>
-            <IconButton icon="plus" label={addLabel || str("add")} size="sm" onPress={() => onAdd()} />
+            <Button size="icon-sm" variant="ghost" accessibilityLabel={addLabel || str("add")} onPress={() => onAdd()}>
+              <Icon name="plus" />
+            </Button>
           </SidebarGroupAction>
         ) : null}
       </SidebarGroupHeader>

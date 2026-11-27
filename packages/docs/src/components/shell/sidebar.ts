@@ -125,7 +125,7 @@ const docs: ComponentDocs = {
     groupAction: {
       slot: "sidebar-group-action",
       element: "div",
-      description: "The group's trailing buttons: a + and a ⋯, each an IconButton. The kit reveals them on header hover and focus-within, in the layout at rest so revealing never moves the label. The phone draws only a +; the group's other actions are a long press on the label.",
+      description: "The group's trailing buttons: a + and a ⋯, each an icon Button. The kit reveals them on header hover and focus-within, in the layout at rest so revealing never moves the label. The phone draws only a +; the group's other actions are a long press on the label.",
       props: {
         children: { type: "node", description: "The buttons. Each is drawn only when it does something." },
         showOnHover: { type: "boolean", default: false, description: "Draw the buttons transparent until the header is hovered or holds focus. Off, they are always there." },
@@ -254,7 +254,7 @@ const docs: ComponentDocs = {
       slot: "sidebar-menu-action",
       element: "div",
       platforms: ["web", "desktop"],
-      description: "The row's ⋮: an IconButton laid over the row's end. Give the row's SidebarMenuButton hasAction so it never covers the count. A phone has no hover, so it draws none: a long press opens the row's menu.",
+      description: "The row's ⋮: an icon Button laid over the row's end. Give the row's SidebarMenuButton hasAction so it never covers the count. A phone has no hover, so it draws none: a long press opens the row's menu.",
       props: {
         label: { type: "string", default: "", description: "The button's accessible name and tooltip ('Options for #design-crit'). Empty uses the `options` string." },
         icon: { type: "icon", default: "ellipsis-vertical", description: "The button's icon." },

@@ -113,7 +113,7 @@ const docs: ComponentDocs = {
   platforms: {
     web: {
       status: "ready",
-      base: "A role=group <div>: a header row holding the toggle <button> (aria-expanded) and the + / ⋯ IconButtons as siblings, then a role=list of SidebarItem rows: SidebarGroup, SidebarGroupHeader, SidebarGroupLabel, SidebarGroupAction, SidebarGroupContent and SidebarMenu from the Sidebar parts. The actions' reveal (header hover or focus-within, by opacity) is the header's pointer and focus events. expanded is useControllable with onExpandedChange; selected is kept by the section (onSelectedChange) and set by a row press",
+      base: "A role=group <div>: a header row holding the toggle <button> (aria-expanded) and the + / ⋯ icon Buttons as siblings, then a role=list of SidebarItem rows: SidebarGroup, SidebarGroupHeader, SidebarGroupLabel, SidebarGroupAction, SidebarGroupContent and SidebarMenu from the Sidebar parts. The actions' reveal (header hover or focus-within, by opacity) is the header's pointer and focus events. expanded is useControllable with onExpandedChange; selected is kept by the section (onSelectedChange) and set by a row press",
       import: "import { SidebarSection } from \"@antfabric/ui-react/shell\"",
       notes: [
         "Collapse state belongs to the account, not the browser: collapsing Channels on the web collapses it on the desktop app too. It is saved with the sidebar layout, the same record that holds section order and which channel lives where.",
@@ -136,7 +136,7 @@ const docs: ComponentDocs = {
     },
     desktop: {
       status: "ready",
-      base: "The same @antfabric/ui-react component as the web: a header row holding the toggle <button> and sibling + / ⋯ IconButtons (never a button inside a button), then SidebarItem rows, all from the Sidebar parts",
+      base: "The same @antfabric/ui-react component as the web: a header row holding the toggle <button> and sibling + / ⋯ icon Buttons (never a button inside a button), then SidebarItem rows, all from the Sidebar parts",
       import: "import { SidebarSection } from \"@antfabric/ui-react/shell\"",
       notes: [
         "One component for all six kinds today — Starred, Channels, Projects, Direct messages, each project inside Projects, and custom sections.",
@@ -158,7 +158,7 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "partial",
-      base: "A View (role group): a Pressable header (accessibilityState.expanded, long press → onMenu) with an Animated chevron and the + IconButton, then SidebarItem rows in a list View, all from the Sidebar parts through Uniwind. A long list virtualises in the app's own FlashList around it",
+      base: "A View (role group): a Pressable header (accessibilityState.expanded, long press → onMenu) with an Animated chevron and the + icon Button, then SidebarItem rows in a list View, all from the Sidebar parts through Uniwind. A long list virtualises in the app's own FlashList around it",
       import: "import { SidebarSection } from \"@antfabric/ui-react-native/shell\"",
       notes: [
         "Today the Messages tab groups Channels and Direct messages with plain headings and no collapse; collapsing, Starred and custom sections are new on the phone.",

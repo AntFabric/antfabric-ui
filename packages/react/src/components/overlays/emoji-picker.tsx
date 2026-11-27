@@ -99,7 +99,7 @@ export interface EmojiPickerProps extends Omit<ComponentProps<"div">, "onSelect"
  * the panel is its own card) and closes that from `onEmojiSelect`; the kit keeps no recents, the app passes them.
  *
  *   <Popover>
- *     <PopoverTrigger asChild><IconButton icon="smile-plus" label="Add reaction" /></PopoverTrigger>
+ *     <PopoverTrigger asChild><Button size="icon" variant="ghost" aria-label="Add reaction"><Icon name="smile-plus" /></Button></PopoverTrigger>
  *     <PopoverContent bare>
  *       <EmojiPicker recent={recent} onEmojiSelect={(emoji) => { react(emoji); setOpen(false); }}>
  *         <EmojiPickerSearch /><EmojiPickerCategories /><EmojiPickerList /><EmojiPickerEmpty />
