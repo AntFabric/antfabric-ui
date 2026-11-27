@@ -107,6 +107,12 @@ never a component token:
 Roles so far: `rounded-action`, `font-action`, `h-action-sm|md|lg`, `opacity-hint`, `bg-inverse-primary-hover`, `tracking-wide`. If a look
 cannot be kept without a component token, stop and ask.
 
+**Fixed geometry is a scale class in the spec, not a role** (wave-1 review). A size, width, offset or radius that one component draws is
+written in the spec with the 4px scale, fractions allowed (`size-3.75`, `w-7.5 h-4.5 p-0.5`, `translate-x-3`, `min-w-55`); a platform
+difference is a `mobile:` class. A new semantic role needs **two or more components** that read it, and a name made of whole words (no
+`w`, `h`, `p`, `py` steps). A one-to-one mapping onto a 1.2 component token (`checkbox.size` → `--checkbox`) is a component tier by another
+name and is refused in review.
+
 ## 8. Proving the look
 
 - **Before converting**, capture the 1.2 look: `pnpm check --capture-look <id>` writes `<id>/<platform>~look` to `reports/look-1.2.json`.
@@ -121,6 +127,9 @@ cannot be kept without a component token, stop and ask.
 - A change that is meant goes in `reports/parity.json` `accepted`, keyed by snapshot key, with a reason that is an audit finding id
   (`reports/audit/2026-11-23-component-review.md`, `COMPONENTS-AUDIT.md`), a MISSING_COMPONENTS row, or a pure rename. Then
   `pnpm check <ids> --update-snapshot` and commit both files.
+- **A conversion is accepted per snapshot key, never per id**, and its reason lists each declaration that moves. "Rename" is a valid reason
+  only when no declaration moves (the markup and names change, the drawing does not). An id-level entry already in `parity.json` (a 1.2
+  fix, the Geist decision) never covers a conversion: add the keyed entry anyway, so a later regression in that id stays visible.
 
 ## 9. Checks to run
 
@@ -188,6 +197,18 @@ with Uniwind's own Metro transformer, and `Stage` applies the OS's stylesheet (`
 | `focus-visible:` | the Pressable's focus, or `data-af-force="focus-visible"` |
 | `disabled:` | the element's `disabled` prop, or `data-af-force="disabled"` |
 | `hover:` `peer-*` `group-*` `aria-*:` | never (Uniwind's free version has no `group-active:`: do not write it) |
+
+**One way for each phone concern** (wave-1 review):
+
+- The phone always reads the shared spec through `defineVariants`. Phone-only parts are a `VariantSpec` sheet beside the web spec
+  (`gridSheet`'s shape), never a bag of plain strings.
+- Shadows on the phone go through one place: `nativeClasses` drops every `shadow-*` class, and the shared `shadowStyle(t, role)` helper in
+  `packages/react-native/src/lib/utils.ts` writes the token shadow as a style (Uniwind 1.14 writes `px` inside `rgba()`). No per-file
+  regex, filter or `PHONE_OFF` list.
+- Classes for an element that is not a part still live in the spec (add the slot), never as a constant in the kit file.
+- Overlays pass `modal` through (`aria-modal={modal}`); none hard-codes it.
+- One concept, one prop name across components: `tone` (surface colour), `radius`, `shadow` (Surface's names), and `variant` for a
+  component's look. Card and later components use the same names.
 
 ### The file
 
