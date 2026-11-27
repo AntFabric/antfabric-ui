@@ -8,6 +8,7 @@ import {
   cellText,
   clampPage,
   firstDirection,
+  groupRows,
   identityOf,
   isBlank,
   isSortable,
@@ -94,6 +95,10 @@ export interface DataTableProps extends Omit<ComponentProps<"div">, "children"> 
   renderCell?: (column: TableColumn, row: Row) => ReactNode;
   /** Draws a row's actions (a menu, a button) in a last column: called with the row. Returning `undefined` or `null` leaves the cell empty. */
   renderActions?: (row: Row) => ReactNode;
+  /** The field of each row that groups it: rows that share its value sit under one heading row (the value, and its count of rows), groups in the order their first row appears. The rows on the page are grouped, so with `total` (server paging) send them in group order. Left out, no headings. */
+  groupBy?: string;
+  /** Draws a group's heading yourself: called with the group's value (text; "" for rows with none) and its rows, it returns what goes in the heading. Returning `undefined` keeps the value and its count. */
+  renderGroup?: (group: string, rows: Row[]) => ReactNode;
   /** A row was pressed: its first cell is a button, and a click on the row elsewhere does the same, except on a box, a button or any control inside it. Called with the row's key and the row. */
   onRowPress?: (key: string, row: Row) => void;
   /** The page on show, counted from 1. Sorting goes back to page 1. */
@@ -401,6 +406,8 @@ export function DataTable({
   renderCell,
   renderActions,
   onRowPress,
+  groupBy,
+  renderGroup,
   page,
   onPageChange,
   loading = false,
@@ -444,6 +451,8 @@ export function DataTable({
     "data-table-cards": cardsClass,
     "data-table-card": cardClass,
     "data-table-empty": emptyClass,
+    "data-table-group": groupClass,
+    "data-table-group-count": groupCountClass,
   } = m;
   // The Table parts the grid draws take the product's classes by their own slots.
   const { "table-container": containerClass, table: tableClass, "table-row": rowClass, "table-head": headClass, "table-cell": cellClass } = classNames ?? {};
@@ -496,6 +505,17 @@ export function DataTable({
   }, [loading, shown.length, s]);
   const pager = pageSize > 0 && rowTotal > pageSize ? <Pagination page={current} total={rowTotal} pageSize={pageSize} compact={asCards} onPageChange={(n) => setAt(n)} /> : null;
   const rootClass = cn(rootSlotClass, className);
+  // The rows on the page under their group's heading, when the table groups by a field.
+  const groups = groupBy ? groupRows(shown, groupBy) : null;
+  const heading = (group: { value: string; rows: Row[] }) =>
+    renderGroup?.(group.value, group.rows) ?? (
+      <>
+        {group.value || s("unavailable")}
+        <span data-slot="data-table-group-count" className={groupCountClass}>
+          {s("groupCount", { count: group.rows.length })}
+        </span>
+      </>
+    );
   const emptyState = (
     <Empty compact>
       <EmptyHeader>
@@ -576,27 +596,33 @@ export function DataTable({
     } else {
       body = (
         <div data-slot="data-table-cards" role="list" aria-label={label} className={cardsClass}>
-          {shown.map((x, i) => (
-            <Card
-              key={ids[i]}
-              row={x}
-              id={ids[i]!}
-              layout={layout}
-              lines={lines}
-              selectable={selectable}
-              on={picked.includes(ids[i]!)}
-              name={cellText(layout.title, x[layout.title.key], formatWords, locale, currency)}
-              tk={tk}
-              locale={locale}
-              currency={currency}
-              renderCell={renderCell}
-              renderActions={renderActions}
-              onRowPress={onRowPress}
-              onToggle={toggle}
-              classes={classes}
-              strings={strings}
-            />
-          ))}
+          {(groups ?? [{ value: "", rows: shown, at: shown.map((_, i) => i) }]).flatMap((group) => [
+            ...(groups ? [<div key={`group-${group.value}`} data-slot="data-table-group" role="presentation" className={groupClass}>{heading(group)}</div>] : []),
+            ...group.rows.map((x, j) => {
+              const i = group.at[j]!;
+              return (
+                <Card
+                  key={ids[i]}
+                  row={x}
+                  id={ids[i]!}
+                  layout={layout}
+                  lines={lines}
+                  selectable={selectable}
+                  on={picked.includes(ids[i]!)}
+                  name={cellText(layout.title, x[layout.title.key], formatWords, locale, currency)}
+                  tk={tk}
+                  locale={locale}
+                  currency={currency}
+                  renderCell={renderCell}
+                  renderActions={renderActions}
+                  onRowPress={onRowPress}
+                  onToggle={toggle}
+                  classes={classes}
+                  strings={strings}
+                />
+              );
+            }),
+          ])}
         </div>
       );
     }
@@ -669,29 +695,43 @@ export function DataTable({
                     </td>
                   </TableRow>
                 )
-              : shown.map((x, i) => (
-                  <BodyRow
-                    key={ids[i]}
-                    row={x}
-                    id={ids[i]!}
-                    columns={columns}
-                    selectable={selectable}
-                    on={picked.includes(ids[i]!)}
-                    last={i === shown.length - 1}
-                    name={lead ? cellText(lead, x[lead.key], formatWords, locale, currency) : ids[i]!}
-                    tk={tk}
-                    locale={locale}
-                    currency={currency}
-                    actions={actions}
-                    renderCell={renderCell}
-                    renderActions={renderActions}
-                    onRowPress={onRowPress}
-                    onToggle={toggle}
-                    m={m}
-                    parts={parts}
-                    strings={strings}
-                  />
-                ))}
+              : (groups ?? [{ value: "", rows: shown, at: shown.map((_, i) => i) }]).flatMap((group) => [
+                  ...(groups
+                    ? [
+                        <TableRow key={`group-${group.value}`}>
+                          <th colSpan={wide} scope="colgroup" data-slot="data-table-group" className={groupClass}>
+                            {heading(group)}
+                          </th>
+                        </TableRow>,
+                      ]
+                    : []),
+                  ...group.rows.map((x, j) => {
+                    const i = group.at[j]!;
+                    return (
+                      <BodyRow
+                        key={ids[i]}
+                        row={x}
+                        id={ids[i]!}
+                        columns={columns}
+                        selectable={selectable}
+                        on={picked.includes(ids[i]!)}
+                        last={i === shown.length - 1}
+                        name={lead ? cellText(lead, x[lead.key], formatWords, locale, currency) : ids[i]!}
+                        tk={tk}
+                        locale={locale}
+                        currency={currency}
+                        actions={actions}
+                        renderCell={renderCell}
+                        renderActions={renderActions}
+                        onRowPress={onRowPress}
+                        onToggle={toggle}
+                        m={m}
+                        parts={parts}
+                        strings={strings}
+                      />
+                    );
+                  }),
+                ])}
         </TableBody>
       </Table>
       {pager}

@@ -130,6 +130,8 @@ export const dataKpi = {
     hideDetails: "Hide details for {name}",
     /** A card's label and value line as one spoken line. */
     cardLine: "{label}: {value}",
+    /** The count of rows after a group's name in its heading, when the rows are grouped (`groupBy`). */
+    groupCount: { one: "{count} row", other: "{count} rows" },
   },
 } as const satisfies StringGroups;
 

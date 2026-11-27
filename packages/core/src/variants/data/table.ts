@@ -112,6 +112,8 @@ export const tableSheet = {
  * - `data-table-content`, `data-table-emphasis`: the box around a cell's content, set to its column's side (`align`); a column with `emphasis` draws the
  *   second, in the strong ink at medium weight. `data-table-cut`, `data-table-wrap`: a text longer than its column's `maxWidth`, cut with an ellipsis or
  *   wrapped.
+ * - `data-table-group`, `data-table-group-count`: the heading over a group's rows when the rows are grouped (`groupBy`): a header row spanning the grid
+ *   on the recessed fill (a rounded row in the cards), the group's name in strong caption type, and its count of rows muted after it.
  * - `data-table-link`: the first cell's button of a pressable row. `data-table-check`: the 24px target around a tick box. `data-table-actions`: the box
  *   in the actions column. `data-table-empty`: the empty state's box (a cell in the grid, `narrow="cards"` a column). `data-table-person`,
  *   `data-table-person-name`: an `avatar` cell's face and its name.
@@ -141,6 +143,9 @@ export const dataTableSpec = {
     "data-table-check": "flex flex-col box-border relative shrink-0 items-center justify-center min-w-target-min min-h-target-min cursor-pointer",
     "data-table-actions": "flex flex-row items-center box-border min-w-0 relative justify-end",
     "data-table-empty": "py-4 text-muted-foreground text-center",
+    "data-table-group":
+      "box-border align-middle h-9 ps-3 pe-3 text-start bg-recessed text-foreground-strong text-size-caption font-semibold border-b border-b-border",
+    "data-table-group-count": "ms-2 font-regular text-muted-foreground",
     "data-table-person": "flex flex-row items-center box-border min-w-0 relative gap-2",
     "data-table-person-name": "block box-border m-0 min-w-0 wrap-anywhere truncate text-size-body-sm font-regular text-foreground",
   },
@@ -151,7 +156,7 @@ export const dataTableSpec = {
     },
     narrow: {
       scroll: {},
-      cards: { "data-table-empty": "flex flex-col box-border min-w-0 relative" },
+      cards: { "data-table-empty": "flex flex-col box-border min-w-0 relative", "data-table-group": "flex flex-row items-center rounded-row" },
     },
   },
   defaultVariants: { narrow: "scroll" },
@@ -178,6 +183,9 @@ export const dataTableSheet = {
   cardValue: "items-end shrink-0 max-w-7/10",
   value: "font-sans text-size-body-sm font-regular text-foreground",
   empty: "py-4",
+  group: "flex-row items-center gap-2 px-3 py-2 rounded-input bg-recessed",
+  groupText: "font-sans text-size-caption font-semibold text-foreground-strong",
+  groupCount: "font-sans text-size-caption font-regular text-muted-foreground",
   person: "flex-row items-center gap-2",
   personName: "font-sans text-size-body-sm font-regular text-foreground",
   num: "tabular-nums",

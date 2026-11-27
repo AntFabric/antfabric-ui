@@ -1530,6 +1530,7 @@
       "fmt",
       "gaugeState",
       "goalsOf",
+      "groupRows",
       "identityOf",
       "isBlank",
       "isSortable",

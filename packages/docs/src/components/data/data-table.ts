@@ -139,6 +139,16 @@ const docs: ComponentDocs = {
       args: "key: string, row: Row",
       description: "A row was pressed. On the web its first cell is a button (so the row is reachable by keyboard) and a click elsewhere on the row does the same, except on a box or a button inside it; on the phone the card's title is a button and a tap on the card does the same.",
     },
+    groupBy: {
+      type: "string",
+      description:
+        "The field of each row that groups it: rows that share its value sit under one heading (a header row across the grid, a heading over the cards) that says the value and how many rows it holds, groups in the order their first row appears. The rows on the page are grouped, so with `total` (server paging) send them in group order. Left out, no headings.",
+    },
+    renderGroup: {
+      type: "event",
+      args: "group: string, rows: Row[]",
+      description: "Draws a group's heading yourself: called with the group's value (text, \"\" for rows with none) and its rows, it RETURNS what goes in the heading. Returning `undefined` keeps the value and its count.",
+    },
     expanded: {
       type: "array",
       default: [],
@@ -307,6 +317,12 @@ const docs: ComponentDocs = {
       props: { columns: lean.map((c, i) => (i === 0 ? { ...c, emphasis: true } : c)), rows: accounts.slice(0, 5), label: "Accounts" },
       width: 640,
       platforms: ["web", "desktop"],
+    },
+    {
+      name: "Grouped by stage",
+      description: "`groupBy=\"stage\"`: the rows sit under a heading for each stage, with how many rows it holds.",
+      props: { columns: lean, rows: accounts.slice(0, 8), label: "Accounts", groupBy: "stage" },
+      width: 640,
     },
     {
       name: "Cards when narrow",

@@ -10357,6 +10357,15 @@
               "description": "A row was pressed. On the web its first cell is a button (so the row is reachable by keyboard) and a click elsewhere on the row does the same, except on a box or a button inside it; on the phone the card's title is a button and a tap on the card does the same.",
               "args": "key: string, row: Row"
             },
+            "groupBy": {
+              "type": "string",
+              "description": "The field of each row that groups it: rows that share its value sit under one heading (a header row across the grid, a heading over the cards) that says the value and how many rows it holds, groups in the order their first row appears. The rows on the page are grouped, so with `total` (server paging) send them in group order. Left out, no headings."
+            },
+            "renderGroup": {
+              "type": "event",
+              "description": "Draws a group's heading yourself: called with the group's value (text, \"\" for rows with none) and its rows, it RETURNS what goes in the heading. Returning `undefined` keeps the value and its count.",
+              "args": "group: string, rows: Row[]"
+            },
             "expanded": {
               "type": "array",
               "description": "The keys of the cards that show every column. A card with columns it does not show (a column with no `priority`, or one past the card's three lines) has a button that opens them as more label and value lines.",
@@ -11086,6 +11095,131 @@
             "label": "Accounts"
           },
           "platforms": ["web", "desktop"]
+        },
+        {
+          "name": "Grouped by stage",
+          "description": "`groupBy=\"stage\"`: the rows sit under a heading for each stage, with how many rows it holds.",
+          "props": {
+            "columns": [
+              { "key": "account", "label": "Account", "priority": 1 },
+              {
+                "key": "health",
+                "label": "Health",
+                "cell": "badge",
+                "tones": { "Healthy": "success", "Watch": "warning", "At risk": "danger" },
+                "rank": { "At risk": 0, "Watch": 1, "Healthy": 2 },
+                "priority": 2
+              },
+              { "key": "arr", "label": "ARR", "cell": "currency", "priority": 3 },
+              { "key": "change", "label": "Change", "cell": "delta" },
+              {
+                "key": "renewal",
+                "label": "Renews",
+                "cell": "date",
+                "format": { "type": "date", "timeZone": "UTC" }
+              }
+            ],
+            "rows": [
+              {
+                "key": "acc-1",
+                "account": "Northwind Logistics",
+                "owner": "Ananya Rao",
+                "stage": "Customer",
+                "health": "Healthy",
+                "arr": 186000,
+                "change": 0.12,
+                "trend": [140, 148, 155, 162, 171, 186],
+                "usage": 0.86,
+                "renewal": 1802563200000
+              },
+              {
+                "key": "acc-2",
+                "account": "Helio Labs",
+                "owner": "Rohan Mehta",
+                "stage": "Customer",
+                "health": "Watch",
+                "arr": 92400,
+                "change": -0.04,
+                "trend": [101, 99, 97, 96, 95, 92.4],
+                "usage": 0.58,
+                "renewal": 1796083200000
+              },
+              {
+                "key": "acc-3",
+                "account": "Kestrel Health",
+                "owner": "Priya Nair",
+                "stage": "Renewal",
+                "health": "At risk",
+                "arr": 148000,
+                "change": -0.11,
+                "trend": [171, 168, 164, 159, 152, 148],
+                "usage": 0.37,
+                "renewal": 1795996800000
+              },
+              {
+                "key": "acc-4",
+                "account": "Brightline Retail",
+                "owner": "Karan Shah",
+                "stage": "Customer",
+                "health": "Healthy",
+                "arr": 64800,
+                "change": 0.07,
+                "trend": [55, 57, 58, 60, 61, 64.8],
+                "usage": 0.74,
+                "renewal": 1809820800000
+              },
+              {
+                "key": "acc-5",
+                "account": "Orbit Finance",
+                "owner": "Meera Iyer",
+                "stage": "Trial",
+                "health": "Watch",
+                "arr": 18000,
+                "change": 0,
+                "trend": [0, 0, 0, 12, 18, 18],
+                "usage": 0.49,
+                "renewal": 1795132800000
+              },
+              {
+                "key": "acc-6",
+                "account": "Tidewater Foods",
+                "owner": "Arjun Das",
+                "stage": "Customer",
+                "health": "Healthy",
+                "arr": 121500,
+                "change": 0.18,
+                "trend": [88, 94, 99, 104, 110, 121.5],
+                "usage": 0.91,
+                "renewal": 1817078400000
+              },
+              {
+                "key": "acc-7",
+                "account": "Summit Learning",
+                "owner": "Sara Thomas",
+                "stage": "Renewal",
+                "health": "Watch",
+                "arr": 57600,
+                "change": 0.02,
+                "trend": [55, 55, 56, 56, 57, 57.6],
+                "usage": 0.63,
+                "renewal": 1797292800000
+              },
+              {
+                "key": "acc-8",
+                "account": "Lumen Energy",
+                "owner": "Vikram Singh",
+                "stage": "Customer",
+                "health": "Healthy",
+                "arr": 233000,
+                "change": 0.09,
+                "trend": [198, 204, 210, 216, 221, 233],
+                "usage": 0.82,
+                "renewal": 1805673600000
+              }
+            ],
+            "label": "Accounts",
+            "groupBy": "stage"
+          }
         },
         {
           "name": "Cards when narrow",

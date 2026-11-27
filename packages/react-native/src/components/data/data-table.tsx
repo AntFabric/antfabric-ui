@@ -9,6 +9,7 @@ import {
   clampPage,
   firstDirection,
   fmt,
+  groupRows,
   identityOf,
   isBlank,
   isSortable,
@@ -31,6 +32,7 @@ import { useTheme } from "../../theme";
 import { announce } from "../../lib/a11y";
 import { slotProps } from "../../lib/part-classes";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
+import { fontScale } from "../../lib/type";
 import { cn } from "../../lib/utils";
 import { useChartTokens, type ChartTokens } from "../../data/theme";
 import { IconButton } from "../actions/icon-button";
@@ -59,6 +61,7 @@ export type DataTableSlot =
   | "data-table-card-title"
   | "data-table-card-lines"
   | "data-table-card-line"
+  | "data-table-group"
   | "data-table-card-label"
   | "data-table-card-value"
   | "data-table-empty"
@@ -78,6 +81,7 @@ function merged(classNames: SlotClasses | undefined, className: string | undefin
     "data-table-card-title": cardTitleC,
     "data-table-card-lines": cardLinesC,
     "data-table-card-line": cardLineC,
+    "data-table-group": groupC,
     "data-table-card-label": cardLabelC,
     "data-table-card-value": cardValueC,
     "data-table-empty": emptyC,
@@ -95,6 +99,7 @@ function merged(classNames: SlotClasses | undefined, className: string | undefin
     cardTitle: cn(dataTableSheet.cardTitle, cardTitleC),
     cardLines: cn(dataTableSheet.cardLines, cardLinesC),
     cardLine: cn(dataTableSheet.cardLine, cardLineC),
+    group: cn(dataTableSheet.group, groupC),
     cardLabel: cn(dataTableSheet.cardLabel, cardLabelC),
     cardValue: cn(dataTableSheet.cardValue, cardValueC),
     empty: cn(dataTableSheet.empty, emptyC),
@@ -131,6 +136,10 @@ export interface DataTableProps extends RootProps<View> {
   renderCell?: (column: TableColumn, row: Row) => ReactNode;
   /** Draws a row's actions (a button, a menu) at the end of the card's head: called with the row. */
   renderActions?: (row: Row) => ReactNode;
+  /** The field of each row that groups it: cards that share its value sit under one heading (the value, and its count of rows), groups in the order their first card appears. The rows on the page are grouped, so with `total` (server paging) send them in group order. Left out, no headings. */
+  groupBy?: string;
+  /** Draws a group's heading yourself: called with the group's value (text; "" for rows with none) and its rows, it returns what goes in the heading. Returning `undefined` keeps the value and its count. */
+  renderGroup?: (group: string, rows: Row[]) => ReactNode;
   /** A card was tapped. Called with the row's key and the row. */
   onRowPress?: (key: string, row: Row) => void;
   /** The keys of the cards that show every column, not only the card's own few. A card with columns it does not show has a button for it. */
@@ -210,7 +219,7 @@ const AS_LISTED = " as listed";
  * Data in, cards out: a card per row, the title column beside its box and a badge, then a label and value line for the columns after it. Sorting,
  * ticking and paging are its own, and each reports its change. The web's `DataTable` draws the same cards in a narrow box.
  */
-export function DataTable({ columns, rows, rowKey = "key", sort, onSortChange, selectable = false, selected, onSelectedChange, pageSize = 0, total, currency, renderCell, renderActions, onRowPress, expanded, onExpandedChange, page, onPageChange, loading = false, empty, emptyLine = "", label, classNames, strings, className, style, testID, ...rest }: DataTableProps) {
+export function DataTable({ columns, rows, rowKey = "key", sort, onSortChange, selectable = false, selected, onSelectedChange, pageSize = 0, total, currency, renderCell, renderActions, onRowPress, groupBy, renderGroup, expanded, onExpandedChange, page, onPageChange, loading = false, empty, emptyLine = "", label, classNames, strings, className, style, testID, ...rest }: DataTableProps) {
   const { t } = useTheme();
   const tk = useChartTokens();
   const str = useStrings("data-table", strings);
@@ -319,6 +328,16 @@ export function DataTable({ columns, rows, rowKey = "key", sort, onSortChange, s
     );
   };
 
+  // The cards on the page under their group's heading, when the table groups by a field.
+  const groups = groupBy ? groupRows(shown, groupBy) : null;
+  const heading = (group: { value: string; rows: Row[] }) =>
+    renderGroup?.(group.value, group.rows) ?? (
+      <>
+        <Text numberOfLines={1} maxFontSizeMultiplier={fontScale.content} className={dataTableSheet.groupText}>{group.value || str("unavailable")}</Text>
+        <Text maxFontSizeMultiplier={fontScale.content} className={dataTableSheet.groupCount}>{str("groupCount", { count: group.rows.length })}</Text>
+      </>
+    );
+
   let body: ReactNode;
   if (loading) {
     const title = `${t.table.loadCardWidthLg}px`;
@@ -343,7 +362,10 @@ export function DataTable({ columns, rows, rowKey = "key", sort, onSortChange, s
   } else {
     body = (
       <View testID={id("cards")} {...slotProps("data-table-cards")} accessibilityRole="list" accessibilityLabel={label} className={k.cards}>
-        {shown.map((x, i) => {
+        {(groups ?? [{ value: "", rows: shown, at: shown.map((_, i) => i) }]).flatMap((group) => [
+          ...(groups ? [<View key={`group-${group.value}`} testID={id("group")} {...slotProps("data-table-group")} accessibilityRole="header" className={k.group}>{heading(group)}</View>] : []),
+          ...group.rows.map((x, j) => {
+          const i = group.at[j]!;
           const key = ids[i]!;
           const ticks = picked.includes(key);
           const cardClass = ticks ? k.cardOn : k.card;
@@ -383,7 +405,8 @@ export function DataTable({ columns, rows, rowKey = "key", sort, onSortChange, s
               {inner}
             </View>
           );
-        })}
+          }),
+        ])}
       </View>
     );
   }

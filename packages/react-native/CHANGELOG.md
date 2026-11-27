@@ -7,6 +7,7 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 ### Changed (P3 data: Table)
 
 - **Table is the standard parts, and 1.2's data-driven Table is `DataTable`** (both from `@antfabric/ui-react-native/data`). `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableCaption`, `TableRow` (`selected`), `TableHead` (`align`, and `sort` / `onSortChange` / `firstDirection` for a sort button) and `TableCell` (`align`) are plain views in a column and a row (the phone has no grid). `DataTable` is the card per row with the sort bar, selection, paging, the details button (`expanded`), `renderCell` and `renderActions`, drawn from the same classes through Uniwind, with `classNames` (by the web's slot names) in place of `styles`. The strings key `table` is `data-table`.
+- **DataTable groups its rows** (`groupBy`, `renderGroup`; MISSING_COMPONENTS section 2): rows that share a value of the field sit under one heading that says the value and how many rows it holds (a heading over the cards), groups in the order their first row appears. Core adds `groupRows` and the string `groupCount`.
 
 ### Changed (P3 overlays 3)
 
