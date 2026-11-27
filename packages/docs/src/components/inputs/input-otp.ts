@@ -1,7 +1,7 @@
 import type { ComponentDocs, Scene } from "../../types";
 
 /*
- * Both kits draw InputOtp from its parts (docs schema v2). The web is `input-otp`'s one hidden input with cells drawn from it; the phone is one
+ * Both kits draw InputOTP from its parts (docs schema v2). The web is `input-otp`'s one hidden input with cells drawn from it; the phone is one
  * hidden TextInput over drawn cells. The scenes compose the parts as an app writes them: groups of cells with a dash between.
  */
 
@@ -27,7 +27,7 @@ const docs: ComponentDocs = {
   status: "beta",
   kind: "primitive",
   description:
-    "A code typed one character a cell: the six digits a sign-in sends to a phone, a recovery code. One real input holds the code, so typing, paste, a password manager's or the SMS suggestion's fill and a screen reader all work as on any field; the cells are drawn from it, the next one to type has the selected edge and a caret, and a pattern refuses a character that does not belong. Composed from InputOtpGroup, InputOtpSlot and InputOtpSeparator. On the web it is the input-otp library; on the phone a hidden TextInput over the cells.",
+    "A code typed one character a cell: the six digits a sign-in sends to a phone, a recovery code. One real input holds the code, so typing, paste, a password manager's or the SMS suggestion's fill and a screen reader all work as on any field; the cells are drawn from it, the next one to type has the selected edge and a caret, and a pattern refuses a character that does not belong. Composed from InputOTPGroup, InputOTPSlot and InputOTPSeparator. On the web it is the input-otp library; on the phone a hidden TextInput over the cells.",
   props: {},
   parts: {
     root: {
@@ -40,10 +40,10 @@ const docs: ComponentDocs = {
         children: {
           type: "node",
           required: true,
-          description: "The cells: InputOtpGroups of InputOtpSlots, with an InputOtpSeparator between groups.",
+          description: "The cells: InputOTPGroups of InputOTPSlots, with an InputOTPSeparator between groups.",
           sample: signIn(),
         },
-        maxLength: { type: "number", required: true, sample: 6, description: "How many characters the code has: the number of InputOtpSlots drawn." },
+        maxLength: { type: "number", required: true, sample: 6, description: "How many characters the code has: the number of InputOTPSlots drawn." },
         value: { type: "string", default: "", sample: "428", description: "The code typed so far. Left out, the field holds its own." },
         pattern: { type: "string", sample: DIGITS, description: "A regular expression the typed or pasted code must match as a whole: \"^\\\\d+$\" for digits only. A character it refuses is dropped, and a paste that does not match is ignored." },
         inputMode: {
@@ -69,7 +69,7 @@ const docs: ComponentDocs = {
       element: "div",
       description: "Cells side by side: a code of six is two groups of three, or one of six.",
       props: {
-        children: { type: "node", description: "The group's InputOtpSlots." },
+        children: { type: "node", description: "The group's InputOTPSlots." },
         className: { type: "string" },
       },
     },
@@ -94,9 +94,9 @@ const docs: ComponentDocs = {
     web: {
       status: "ready",
       base: "The input-otp library (packages/react/src/primitives/input-otp.ts is the one seam over it) drawn with Tailwind classes from the shared spec (packages/core/src/variants/inputs/input-otp.ts): one hidden <input> that holds the code, and cells drawn from its state",
-      import: "import { InputOtp, InputOtpGroup, InputOtpSeparator, InputOtpSlot, Label } from \"@antfabric/ui-react\"",
+      import: "import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot, Label } from \"@antfabric/ui-react\"",
       notes: [
-        "Compose it: <InputOtp maxLength={6} value onValueChange onComplete> holds <InputOtpGroup>s of <InputOtpSlot index>es, with an <InputOtpSeparator> between. Name it with a <Label htmlFor> pointing at its id, or aria-label: either lands on the hidden input.",
+        "Compose it: <InputOTP maxLength={6} value onValueChange onComplete> holds <InputOTPGroup>s of <InputOTPSlot index>es, with an <InputOTPSeparator> between. Name it with a <Label htmlFor> pointing at its id, or aria-label: either lands on the hidden input.",
         "Typing fills the cells in order, Backspace empties the last, the arrow keys and a click move the caret, and a paste fills as many cells as it has characters (after the pattern is applied).",
         "onComplete fires once, when the last cell is filled. It is the app's cue to verify the code: while it does, disable the field or show a Spinner beside it.",
         "autoComplete is one-time-code, so a browser or a password manager offers the code from a text message or an authenticator; the field does not move focus away when that fills it.",
@@ -113,7 +113,7 @@ const docs: ComponentDocs = {
     desktop: {
       status: "ready",
       base: "The same parts as the web",
-      import: "import { InputOtp, InputOtpGroup, InputOtpSeparator, InputOtpSlot, Label } from \"@antfabric/ui-react\"",
+      import: "import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot, Label } from \"@antfabric/ui-react\"",
       notes: [
         "A code from an authenticator app is pasted: paste fills every cell at once and fires onComplete.",
         "The hidden input covers the cells, so a click anywhere on them focuses the field.",
@@ -126,7 +126,7 @@ const docs: ComponentDocs = {
     mobile: {
       status: "ready",
       base: "An accessible build of its own (packages/react-native/src/components/inputs/input-otp.tsx): one hidden TextInput over the cells, drawn with Uniwind from the shared spec and `inputOtpSheet` (packages/core/src/variants/inputs/input-otp.ts)",
-      import: "import { InputOtp, InputOtpGroup, InputOtpSeparator, InputOtpSlot } from \"@antfabric/ui-react-native\"",
+      import: "import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from \"@antfabric/ui-react-native\"",
       notes: [
         "One TextInput holds the code, laid over the cells, so a tap anywhere on them opens the keyboard, and the screen reader finds one field with the accessibilityLabel (aria-label, or the Field's label) and the typed code as its value.",
         "The keyboard is the number pad by default (inputMode), and on iOS and Android the text message's code is offered above it (textContentType oneTimeCode, autoComplete one-time-code).",
@@ -233,7 +233,7 @@ const docs: ComponentDocs = {
           kind: "data",
           title: "The service sent a six-digit code",
           detail: "The screen knows how many digits to ask for, and which phone the code went to (its last digits are said above the field).",
-          code: "<InputOtp maxLength={6} pattern={REGEXP_ONLY_DIGITS} onComplete={verify}>",
+          code: "<InputOTP maxLength={6} pattern={REGEXP_ONLY_DIGITS} onComplete={verify}>",
           lane: "system",
         },
         {

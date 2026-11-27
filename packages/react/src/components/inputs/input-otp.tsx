@@ -1,6 +1,6 @@
 import { useContext, type ComponentProps, type ReactNode } from "react";
 import { defineVariants, inputOtpSpec, useControllable } from "@antfabric/ui-core";
-import { InputOTP as InputOtpPrimitive, InputOTPContext } from "../../primitives/input-otp";
+import { InputOTP as InputOTPPrimitive, InputOTPContext } from "../../primitives/input-otp";
 import { cn } from "../../lib/utils";
 import { joinIds, useFormField } from "./field";
 
@@ -13,10 +13,10 @@ const inputOtp = defineVariants(inputOtpSpec, { merge: cn });
 const FOCUS_RING = "rounded-input focus-visible:outline-2! focus-visible:outline-offset-4 focus-visible:outline-ring!";
 
 /** Every prop of an `<input>` passes through to the one hidden field that holds the code; the ones the docs name are spelt out here. */
-export interface InputOtpProps extends Omit<ComponentProps<typeof InputOtpPrimitive>, "onChange" | "value" | "children" | "render" | "containerClassName" | "maxLength"> {
-  /** The groups, separators and cells that draw the code: `InputOtpGroup`s of `InputOtpSlot`s, with an `InputOtpSeparator` between. */
+export interface InputOTPProps extends Omit<ComponentProps<typeof InputOTPPrimitive>, "onChange" | "value" | "children" | "render" | "containerClassName" | "maxLength"> {
+  /** The groups, separators and cells that draw the code: `InputOTPGroup`s of `InputOTPSlot`s, with an `InputOTPSeparator` between. */
   children?: ReactNode;
-  /** How many characters the code has: the number of `InputOtpSlot`s drawn. */
+  /** How many characters the code has: the number of `InputOTPSlot`s drawn. */
   maxLength: number;
   /** The code typed so far. Left out, the field holds its own. */
   value?: string;
@@ -49,13 +49,13 @@ export interface InputOtpProps extends Omit<ComponentProps<typeof InputOtpPrimit
  * fill, the SMS suggestion and a screen reader all work as on any field; the cells are drawn from it (`input-otp` owns that).
  *
  *   <Label htmlFor="code">Sign-in code</Label>
- *   <InputOtp id="code" maxLength={6} pattern="^\d+$" value={code} onValueChange={setCode} onComplete={verify}>
- *     <InputOtpGroup><InputOtpSlot index={0} /><InputOtpSlot index={1} /><InputOtpSlot index={2} /></InputOtpGroup>
- *     <InputOtpSeparator />
- *     <InputOtpGroup><InputOtpSlot index={3} /><InputOtpSlot index={4} /><InputOtpSlot index={5} /></InputOtpGroup>
- *   </InputOtp>
+ *   <InputOTP id="code" maxLength={6} pattern="^\d+$" value={code} onValueChange={setCode} onComplete={verify}>
+ *     <InputOTPGroup><InputOTPSlot index={0} /><InputOTPSlot index={1} /><InputOTPSlot index={2} /></InputOTPGroup>
+ *     <InputOTPSeparator />
+ *     <InputOTPGroup><InputOTPSlot index={3} /><InputOTPSlot index={4} /><InputOTPSlot index={5} /></InputOTPGroup>
+ *   </InputOTP>
  */
-export function InputOtp({
+export function InputOTP({
   children,
   maxLength,
   value,
@@ -69,14 +69,14 @@ export function InputOtp({
   className,
   id,
   ...props
-}: InputOtpProps) {
+}: InputOTPProps) {
   const form = useFormField();
   const [code = "", setCode] = useControllable(value, onValueChange);
   const { "input-otp": rootClass } = inputOtp();
   const named = props["aria-label"] !== undefined || props["aria-labelledby"] !== undefined;
   const bad = invalid || !!form?.invalid;
   return (
-    <InputOtpPrimitive
+    <InputOTPPrimitive
       maxLength={maxLength}
       className={FOCUS_RING}
       noScriptCSSFallback={null}
@@ -97,32 +97,32 @@ export function InputOtp({
       <div data-slot="input-otp" data-disabled={disabled ? "" : undefined} data-invalid={bad ? "" : undefined} className={cn(rootClass, className)}>
         {children}
       </div>
-    </InputOtpPrimitive>
+    </InputOTPPrimitive>
   );
 }
 
 /** Every prop of a `<div>` passes through. */
-export interface InputOtpGroupProps extends ComponentProps<"div"> {
-  /** The group's `InputOtpSlot`s. */
+export interface InputOTPGroupProps extends ComponentProps<"div"> {
+  /** The group's `InputOTPSlot`s. */
   children?: ReactNode;
   className?: string;
 }
 
 /** Cells side by side: a code of six is two groups of three, or one of six. */
-export function InputOtpGroup({ className, ...props }: InputOtpGroupProps) {
+export function InputOTPGroup({ className, ...props }: InputOTPGroupProps) {
   const { "input-otp-group": groupClass } = inputOtp();
   return <div data-slot="input-otp-group" className={cn(groupClass, className)} {...props} />;
 }
 
 /** Every prop of a `<div>` passes through; the ones the docs name are spelt out here. */
-export interface InputOtpSlotProps extends ComponentProps<"div"> {
+export interface InputOTPSlotProps extends ComponentProps<"div"> {
   /** Which character of the code this cell shows, from 0. */
   index: number;
   className?: string;
 }
 
 /** One cell: its character, or while it is the next to be typed, a caret. The active cell has the selected edge. */
-export function InputOtpSlot({ index, className, ...props }: InputOtpSlotProps) {
+export function InputOTPSlot({ index, className, ...props }: InputOTPSlotProps) {
   const { slots } = useContext(InputOTPContext);
   const { char, isActive, hasFakeCaret } = slots[index] ?? { char: null, isActive: false, hasFakeCaret: false };
   const { "input-otp-slot": slotClass, "input-otp-caret": caretClass } = inputOtp();
@@ -135,12 +135,12 @@ export function InputOtpSlot({ index, className, ...props }: InputOtpSlotProps) 
 }
 
 /** Every prop of a `<div>` passes through. */
-export interface InputOtpSeparatorProps extends ComponentProps<"div"> {
+export interface InputOTPSeparatorProps extends ComponentProps<"div"> {
   className?: string;
 }
 
 /** The dash between two groups. Decorative: a screen reader reads the code, not the dash. */
-export function InputOtpSeparator({ className, ...props }: InputOtpSeparatorProps) {
+export function InputOTPSeparator({ className, ...props }: InputOTPSeparatorProps) {
   const { "input-otp-separator": separatorClass } = inputOtp();
   return <div data-slot="input-otp-separator" aria-hidden className={cn(separatorClass, className)} {...props} />;
 }

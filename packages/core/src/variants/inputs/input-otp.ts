@@ -1,7 +1,7 @@
 import type { VariantSpec } from "../../variants";
 
 /**
- * InputOtp: a code typed one character a cell: a sign-in code, a recovery code. A new component (no 1.2): it reads only roles that exist, and
+ * InputOTP: a code typed one character a cell: a sign-in code, a recovery code. A new component (no 1.2): it reads only roles that exist, and
  * each cell is an Input's box (the card fill, the field edge, the selected edge with an inset ring on focus) so a code field looks like the
  * fields around it. The web draws it over `input-otp`'s one hidden input; the phone over one hidden `TextInput`. A slot is named by the
  * `data-slot` it draws.

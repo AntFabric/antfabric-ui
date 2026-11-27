@@ -8,10 +8,10 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 
 - `clsx` 2.1.1 and `tailwind-merge` 3.7.0 as dependencies, for `cn()` in `src/lib/utils.ts` (tailwind-merge extended with core's `twMergeConfig`, which Uniwind needs because it orders conflicting classes by the stylesheet, not the string). Internal for now: no component uses it and it is not exported.
 
-### Added (P3 forms 3a: Combobox and InputOtp)
+### Added (P3 forms 3a: Combobox and InputOTP)
 
 - **Combobox** (new, parts), the web's names: `Combobox` (`value`, `open`, `inputValue`, `multiple`, `shouldFilter`), `ComboboxTrigger`, `ComboboxValue`, `ComboboxContent`, `ComboboxInput`, `ComboboxList`, `ComboboxEmpty`, `ComboboxGroup`, `ComboboxSeparator`, `ComboboxItem`, `ComboboxItemDescription`. The hosted bottom sheet of Select with a search field at the top; the rows narrow as you type. `multiple` toggles rows and closes with Done.
-- **InputOtp** (new, parts): `InputOtp`, `InputOtpGroup`, `InputOtpSlot`, `InputOtpSeparator`: one hidden `TextInput` over the drawn cells (the number pad, the SMS code offered above the keyboard).
+- **InputOTP** (new, parts): `InputOTP`, `InputOTPGroup`, `InputOTPSlot`, `InputOTPSeparator`: one hidden `TextInput` over the drawn cells (the number pad, the SMS code offered above the keyboard).
 
 ### Changed (pilot: the phone pattern)
 

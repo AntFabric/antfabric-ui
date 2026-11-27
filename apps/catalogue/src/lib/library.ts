@@ -75,7 +75,7 @@ const pascal = (n: string) =>
   n
     .split(/[-_ ]/)
     .filter(Boolean)
-    .map((w) => w[0]!.toUpperCase() + w.slice(1))
+    .map((w) => (w === "otp" ? "OTP" : w[0]!.toUpperCase() + w.slice(1)))
     .join("");
 
 /** Icons the playground offers for `icon` props, on top of the one the docs default to. */

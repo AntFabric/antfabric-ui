@@ -22,10 +22,10 @@ interface Code {
 }
 const CodeContext = createContext<Code | null>(null);
 
-export interface InputOtpProps extends RootProps<TextInput> {
-  /** The groups, separators and cells that draw the code: `InputOtpGroup`s of `InputOtpSlot`s, with an `InputOtpSeparator` between. */
+export interface InputOTPProps extends RootProps<TextInput> {
+  /** The groups, separators and cells that draw the code: `InputOTPGroup`s of `InputOTPSlot`s, with an `InputOTPSeparator` between. */
   children?: ReactNode;
-  /** How many characters the code has: the number of `InputOtpSlot`s drawn. */
+  /** How many characters the code has: the number of `InputOTPSlot`s drawn. */
   maxLength: number;
   /** The code typed so far. Left out, the field holds its own. */
   value?: string;
@@ -55,10 +55,10 @@ export interface InputOtpProps extends RootProps<TextInput> {
 }
 
 /**
- * The phone's InputOtp: the web's parts and names. One hidden `TextInput` lies over the drawn cells, so a tap anywhere on them opens the keyboard,
+ * The phone's InputOTP: the web's parts and names. One hidden `TextInput` lies over the drawn cells, so a tap anywhere on them opens the keyboard,
  * typing, paste, the SMS suggestion and the screen reader all work on one real field, and the cells draw what it holds.
  */
-export function InputOtp({
+export function InputOTP({
   children,
   maxLength,
   value,
@@ -77,7 +77,7 @@ export function InputOtp({
   style,
   testID,
   ...rest
-}: InputOtpProps) {
+}: InputOTPProps) {
   const form = useFormField();
   const [code = "", setCode] = useControllable(value, onValueChange);
   const [focused, setFocused] = useState(false);
@@ -127,18 +127,18 @@ export function InputOtp({
 
 function useCode(part: string): Code {
   const code = useContext(CodeContext);
-  if (!code) throw new Error(`${part} is drawn inside an InputOtp`);
+  if (!code) throw new Error(`${part} is drawn inside an InputOTP`);
   return code;
 }
 
-export interface InputOtpGroupProps {
-  /** The group's `InputOtpSlot`s. */
+export interface InputOTPGroupProps {
+  /** The group's `InputOTPSlot`s. */
   children?: ReactNode;
   className?: string;
 }
 
 /** Cells side by side: a code of six is two groups of three, or one of six. */
-export function InputOtpGroup({ children, className }: InputOtpGroupProps) {
+export function InputOTPGroup({ children, className }: InputOTPGroupProps) {
   const { "input-otp-group": groupClass } = inputOtp();
   return (
     <View {...slotProps("input-otp-group")} className={nativeClasses(groupClass, className)}>
@@ -147,15 +147,15 @@ export function InputOtpGroup({ children, className }: InputOtpGroupProps) {
   );
 }
 
-export interface InputOtpSlotProps {
+export interface InputOTPSlotProps {
   /** Which character of the code this cell shows, from 0. */
   index: number;
   className?: string;
 }
 
 /** One cell: its character, or while it is the next to be typed, a caret. The active cell has the selected edge. */
-export function InputOtpSlot({ index, className }: InputOtpSlotProps) {
-  const { code, maxLength, focused, invalid, disabled, testID } = useCode("InputOtpSlot");
+export function InputOTPSlot({ index, className }: InputOTPSlotProps) {
+  const { code, maxLength, focused, invalid, disabled, testID } = useCode("InputOTPSlot");
   const { "input-otp-slot": slotClass, "input-otp-caret": caretClass } = inputOtp();
   const split = splitType(phone(slotClass));
   const char = code[index] ?? null;
@@ -177,12 +177,12 @@ export function InputOtpSlot({ index, className }: InputOtpSlotProps) {
   );
 }
 
-export interface InputOtpSeparatorProps {
+export interface InputOTPSeparatorProps {
   className?: string;
 }
 
 /** The dash between two groups. Decorative: a screen reader reads the code, not the dash. */
-export function InputOtpSeparator({ className }: InputOtpSeparatorProps) {
+export function InputOTPSeparator({ className }: InputOTPSeparatorProps) {
   const { "input-otp-separator": separatorClass } = inputOtp();
   return <View {...slotProps("input-otp-separator")} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" className={nativeClasses(separatorClass, className)} />;
 }
