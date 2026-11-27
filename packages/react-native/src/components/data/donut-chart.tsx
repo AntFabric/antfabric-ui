@@ -1,7 +1,8 @@
 import { Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native";
 import { PieChart } from "react-native-gifted-charts";
+import { useResolveClassNames } from "uniwind";
 import { SCALE_STEP, defineVariants, donutChartPhone, useControllable, useLocale, useStrings, type KitStrings } from "@antfabric/ui-core";
-import { DIMMED, DONUT_HOLE, fmt, labelWidth, segmentAt, segmentsOf, seriesColors, shareOf, summarizeSegments, totalOf, useSeries, withAlpha, type FormatSpec, type FormatWords, type Row } from "@antfabric/ui-core/chart";
+import { DIMMED, DONUT_HOLE, fmt, labelWidth, segmentAt, segmentsOf, seriesColors, shareOf, summarizeSegments, totalOf, useSeries, withAlpha, type FormatSpec, type FormatWords, type Row, type ChartConfig } from "@antfabric/ui-core/chart";
 import { createStyles } from "../../theme";
 import { Enter } from "../../lib/motion";
 import { slotProps } from "../../lib/part-classes";
@@ -11,7 +12,8 @@ import { fontScale } from "../../lib/type";
 import { cn, shadowStyle } from "../../lib/utils";
 import type { ChartHeadline } from "../../data/chart-card";
 import { ChartChrome, chromeClasses } from "../../data/chrome";
-import { ChartFrame } from "../../data/frame";
+import { ChartContainer } from "./chart";
+import { useTheme } from "../../theme";
 import { chartFont, useChartTokens, type ChartTokens } from "../../data/theme";
 import { MetricValue } from "./metric-value";
 
@@ -43,6 +45,8 @@ export interface DonutChartProps extends RootProps {
   format?: FormatSpec;
   /** The value column's name in "View as table". */
   valueLabel?: string;
+  /** Each segment's name and colour by its name (shadcn's config): a label here wins over the row's, a colour over the palette's. */
+  config?: ChartConfig;
   /** What the hole says above the total: "Total". It says the picked segment's name instead while one is. */
   centerLabel?: string;
   /** The ring's width and height, a step of the 4px scale: "50" is 200pt. */
@@ -120,7 +124,10 @@ function Item({ label, value, share, color, shareW, on, active, onPick, onToggle
   const swatch = StyleSheet.create({ swatch: { width: tk.space.smMd, height: tk.space.smMd, borderRadius: tk.radius.circle, backgroundColor: color, opacity: on ? 1 : tk.opacity.muted } }).swatch;
   // The switch sits beside the row's button, not inside it: a control nested in an accessible Pressable is folded into it, so a screen reader
   // never reaches it. It is drawn over the swatch, the 44pt target wide and the row's height, the swatch's centre on its centre.
-  const left = tk.space.sm + (tk.space.smMd - tk.control.hit) / 2;
+  // The row's leading inset is read from its classes (a product's `classNames` may change it), as 1.2 read it from the part's style.
+  const inset = StyleSheet.flatten(useResolveClassNames(itemClass)) as ViewStyle;
+  const lead = Number(inset.paddingLeft ?? inset.paddingStart ?? inset.paddingHorizontal ?? inset.padding ?? tk.space.sm);
+  const left = (Number.isFinite(lead) ? lead : tk.space.sm) + (tk.space.smMd - tk.control.hit) / 2;
   return (
     <View style={s.row}>
       <Pressable
@@ -158,7 +165,7 @@ function Item({ label, value, share, color, shareW, on, active, onPick, onToggle
   );
 }
 
-export function DonutChart({ data, name, value, title, subtitle = "", headline, format = "integer", valueLabel, centerLabel, size = "50", bare = false, empty, emptyLine, loading = false, error = false, hidden, onHiddenChange, selected, onSelectedChange, strings, headingLevel: _headingLevel, classNames, className, testID, style, ...rest }: DonutChartProps) {
+export function DonutChart({ data, name, value, title, subtitle = "", headline, format = "integer", valueLabel, centerLabel, size = "50", config, bare = false, empty, emptyLine, loading = false, error = false, hidden, onHiddenChange, selected, onSelectedChange, strings, headingLevel: _headingLevel, classNames, className, testID, style, ...rest }: DonutChartProps) {
   const str = useStrings("donut-chart", strings);
   const formatWords: FormatWords = { unavailable: str("unavailable"), points: ({ value }) => str("formatPoints", { value }), duration: ({ minutes, seconds }) => str("formatDuration", { minutes, seconds }) };
   const locale = useLocale();
@@ -169,9 +176,10 @@ export function DonutChart({ data, name, value, title, subtitle = "", headline, 
   const { "donut-chart-plot": plotClass, "donut-chart-list": listClass, "donut-chart-item": itemClass, "donut-chart-center": centerClass } = c;
   const diameter = Number(size) * SCALE_STEP;
   // Up to eight segments keep a colour of the palette; any after that are one more, "Other", in a neutral grey.
-  const all = segmentsOf(data, name, value, str("other"));
+  const { scheme } = useTheme();
+  const all = segmentsOf(data, name, value, str("other")).map((x) => ({ ...x, label: config?.[x.key]?.label ?? x.label }));
   const palette = seriesColors(tk);
-  const colors = all.map((x, i) => (x.folded ? tk.chart.other : palette[i % palette.length]!));
+  const colors = all.map((x, i) => config?.[x.key]?.color ?? config?.[x.key]?.theme?.[scheme] ?? (x.folded ? tk.chart.other : palette[i % palette.length]!));
   const series = useSeries(all.map((x) => x.key), colors, { hidden, onHiddenChange });
   const shown = all.filter((x) => series.visible.includes(x.key));
   const total = totalOf(shown);
@@ -206,7 +214,7 @@ export function DonutChart({ data, name, value, title, subtitle = "", headline, 
       style={style}
     >
       {/* The Chart's drawing, its least height the ring's: the key under the ring may be taller, and holds controls, so the plot is not one image. */}
-      <ChartFrame height={diameter} grow interactive label={loading ? str("loading", { title }) : summary} loading={loading} empty={data.length === 0} error={failed ? (error === true ? str("error") : error) : undefined} errorLine={str("errorLine")} emptyTitle={empty ?? str("empty")} emptyLine={emptyLine ?? str("emptyLine")} loadingLabel={str("loadingChart")}>
+      <ChartContainer config={Object.fromEntries(all.map((x) => [x.key, { label: x.label, color: series.colorOf(x.key) }]))} height={size} grow interactive label={loading ? str("loading", { title }) : summary} loading={loading} empty={data.length === 0} error={error} emptyTitle={empty ?? str("empty")} emptyLine={emptyLine ?? str("emptyLine")} strings={{ loadingChart: str("loadingChart"), error: str("error"), errorLine: str("errorLine") }}>
         {() => (
           <View testID={partId(testID, "donut-chart", "plot")} {...slotProps("donut-chart-plot")} className={plotClass}>
             <Enter motion="pop" testID={partId(testID, "donut-chart", "ring")} {...slotProps("donut-chart-ring")} accessible accessibilityRole="image" accessibilityLabel={summary} style={[s.ring, { width: diameter, height: diameter }]}>
@@ -265,7 +273,7 @@ export function DonutChart({ data, name, value, title, subtitle = "", headline, 
             </View>
           </View>
         )}
-      </ChartFrame>
+      </ChartContainer>
     </ChartChrome>
   );
 }

@@ -9,6 +9,8 @@ export interface TipCardProps {
   tip: Tip;
   /** The label of the total's row, for a tip that has one (a stack). The chart passes its own string: the card has no text of its own. */
   totalLabel?: string;
+  /** Classes over the card (through Uniwind). */
+  className?: string;
   style?: ViewStyle;
 }
 
@@ -31,13 +33,13 @@ const useStyles = createStyles((t) => ({
 }));
 
 /** The tooltip every chart shows when a point or a bar is pressed: one card, fed by core's `tipRows`. The React kit draws the same card in the DOM. */
-export function TipCard({ tip, totalLabel, style }: TipCardProps) {
+export function TipCard({ tip, totalLabel, className, style }: TipCardProps) {
   const s = useStyles();
   const t = useChartTokens();
   // A `Text` inherits nothing: each one sets its own colour, size and font file.
   const words = (weight: "regular" | "semibold", color: string): TextStyle => ({ ...chartFont(t, weight), color, fontSize: t.font.size.caption });
   return (
-    <View testID="chart-tooltip" {...slotProps("chart-tooltip-content")} style={[s.card, style]}>
+    <View testID="chart-tooltip" {...slotProps("chart-tooltip-content")} className={className} style={[s.card, style]}>
       <Text style={words("semibold", t.chart.tooltipTextColor)}>{tip.title}</Text>
       {tip.rows.map((r) => (
         <View key={r.key} style={s.row}>

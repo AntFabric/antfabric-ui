@@ -1,10 +1,11 @@
 import { StyleSheet, Text, View, type ViewStyle } from "react-native";
 import { barChartPhone, defineVariants, useLocale, useStrings, type ChartHeight, type KitStrings } from "@antfabric/ui-core";
-import { barScale, bySign, fmt, prepare, summarize, useSeries, type FormatSpec, type FormatWords, type Row } from "@antfabric/ui-core/chart";
+import { barScale, bySign, fmt, prepare, summarize, useSeries, type FormatSpec, type FormatWords, type Row, configColors, configLabels, type ChartConfig } from "@antfabric/ui-core/chart";
 import { slotProps } from "../../lib/part-classes";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
 import { fontScale } from "../../lib/type";
 import { cn } from "../../lib/utils";
+import { useTheme } from "../../theme";
 import { createStyles } from "../../theme";
 import { GiftedBars } from "../../data/bars";
 import type { ChartHeadline } from "../../data/chart-card";
@@ -38,6 +39,8 @@ export interface BarChartProps extends RootProps {
   xFormat?: FormatSpec;
   /** A field's name for people, for the legend and the tooltip: `{ revenue: "Revenue" }`. */
   labels?: Record<string, string>;
+  /** Each series key's name, icon and colour (shadcn's config): a label here wins over `labels`, a colour over the palette's. */
+  config?: ChartConfig;
   /** Stack the series on one bar, in order, instead of side by side. The tooltip adds a total. */
   stacked?: boolean;
   /** Bars run left to right, categories down the side. A single series is a ranked list of rows on the phone, not a rotated chart. */
@@ -77,23 +80,25 @@ const LEAST = 0.02;
 /** The fill and the value are styles, as 1.2 drew them: the fill's width and colour are the value's (a sheet made as it draws, as 1.2's `partStyle` made it), and the value's tabular figures are a `fontVariant` Uniwind does not hand React Native Web once mounted. */
 const useStyles = createStyles((t) => ({ fill: { height: "100%" }, value: { fontVariant: ["tabular-nums"], fontSize: t.font.size.bodySm } }));
 
-export function BarChart({ data, x, y, title, subtitle = "", headline, format = "integer", xFormat, labels = {}, stacked = false, horizontal = false, marks: marksProp, height = "60", bare = false, empty, emptyLine, loading = false, error = false, hidden, onHiddenChange, strings, headingLevel: _headingLevel, classNames, className, testID, style, ...rest }: BarChartProps) {
+export function BarChart({ data, x, y, title, subtitle = "", headline, format = "integer", xFormat, labels: labelsProp = {}, config, stacked = false, horizontal = false, marks: marksProp, height = "60", bare = false, empty, emptyLine, loading = false, error = false, hidden, onHiddenChange, strings, headingLevel: _headingLevel, classNames, className, testID, style, ...rest }: BarChartProps) {
   const str = useStrings("bar-chart", strings);
   const formatWords: FormatWords = { unavailable: str("unavailable"), points: ({ value }) => str("formatPoints", { value }), duration: ({ minutes, seconds }) => str("formatDuration", { minutes, seconds }) };
   const locale = useLocale();
   const tk = useChartTokens();
+  const { scheme } = useTheme();
+  const labels = configLabels(labelsProp, config);
   const s = useStyles();
   const theme = giftedTheme(tk, useReducedMotion());
   const base = barChart({ bare });
   const c = Object.fromEntries(Object.entries(base).map(([slot, value]) => [slot, cn(value, classNames?.[slot as BarChartSlot])])) as typeof base;
   const fields = [y].flat();
   const marks = marksProp ?? fields.length > 1;
-  const series = useSeries(fields, theme.series, { hidden, onHiddenChange });
+  const series = useSeries(fields, configColors(fields, config, theme.series, scheme), { hidden, onHiddenChange });
   const { rows, keys, ordered } = prepare(data, x, formatWords, xFormat, locale);
   // A single series with a loss colours each bar by its sign, so a bar below zero reads as a loss.
   const signed = bySign(data, fields, stacked);
   const scale = barScale(data, series.visible, { stacked });
-  const config = Object.fromEntries(fields.map((f) => [f, { label: labels[f] ?? f, color: series.colorOf(f) }]));
+  const chartConfig = Object.fromEntries(fields.map((f) => [f, { label: labels[f] ?? f, color: series.colorOf(f) }]));
   const summary = summarize({ label: title, data, keys, fields: series.visible, labels, format, formatWords, locale, ordered }, {
     noData: (v) => str("noData", v),
     noValues: (v) => str("summaryNoValues", v),
@@ -135,7 +140,7 @@ export function BarChart({ data, x, y, title, subtitle = "", headline, format = 
       table={!loading && !failed && data.length ? { data, x, y: fields, format, xFormat, labels } : null}
       style={style}
     >
-      <ChartContainer config={config} height={height} label={loading ? str("loading", { title }) : summary} loading={loading} empty={data.length === 0} error={error} emptyTitle={empty ?? str("empty")} emptyLine={emptyLine ?? str("emptyLine")} strings={{ loadingChart: str("loadingChart") }}>
+      <ChartContainer config={chartConfig} height={height} label={loading ? str("loading", { title }) : summary} loading={loading} empty={data.length === 0} error={error} emptyTitle={empty ?? str("empty")} emptyLine={emptyLine ?? str("emptyLine")} strings={{ loadingChart: str("loadingChart") }}>
         {({ width, height: h }) =>
           ranked ? (
             <View testID={partId(testID, "bar-chart", "rank")} {...slotProps("bar-chart-rank")} className={rankClass}>

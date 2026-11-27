@@ -4029,6 +4029,10 @@
               "args": "hidden: string[]",
               "changes": "hidden"
             },
+            "config": {
+              "type": "object",
+              "description": "Each key's name and colour (shadcn's config, as `Chart` takes it): `{ fabric: { label: \"Fabric\", color: \"#…\" } }`, or a colour per scheme in `theme: { light, dark }`. A label here wins over `labels`, a colour over the palette's; a key with neither keeps the kit's."
+            },
             "bare": {
               "type": "boolean",
               "description": "No Card frame, no inset and a smaller title (body-small): a chart inside a message, a reply or a panel that is already a surface. The title still names the figure, and the plot keeps its states, its legend and \"View as table\".",
@@ -6393,7 +6397,7 @@
           "props": {
             "config": {
               "type": "object",
-              "description": "Each series key's name, icon and colour: { fabric: { label: \"Fabric\" }, people: { label: \"People\", color: \"#…\" } }. A key with no colour takes the palette's (`chart.series1Color` …) at its place, so a config of labels alone draws the kit's series colours. A colour is a plain colour, never a variable: a chart library takes values.",
+              "description": "Each series key's name, icon and colour: { fabric: { label: \"Fabric\" }, people: { label: \"People\", color: \"#…\" } }. A key with no colour takes the palette's (`chart.series1Color` …) at its place, so a config of labels alone draws the kit's series colours. A colour is a plain colour, never a variable: a chart library takes values. `theme: { light, dark }` (shadcn's) gives a key a colour per scheme.",
               "default": {},
               "sample": { "fabric": { "label": "Fabric" }, "people": { "label": "People" } }
             },
@@ -6402,6 +6406,11 @@
               "description": "The plot's height, a step of the 4px scale as Grid's gap is: \"60\" is `h-60`, 240px (points on the phone); \"45\" is 180. The loading, empty and error states keep it. The card is as wide as the space it is given.",
               "default": "60",
               "options": ["40", "45", "50", "55", "60", "65", "70", "80"]
+            },
+            "grow": {
+              "type": "boolean",
+              "description": "The plot grows with its content (a ring over its key), and `height` is the least it has: the body takes `min-h-<step>` instead of `h-<step>`. The loading, empty and error states keep `height`.",
+              "default": false
             },
             "label": {
               "type": "string",
@@ -6496,10 +6505,22 @@
               "description": "What recharts hands its content: the series at the point, [{ dataKey, name, value, color }]. Each row is named and coloured by the config when it has the key."
             },
             "label": { "type": "string", "description": "The category recharts hands its content: the card's title." },
+            "nameKey": {
+              "type": "string",
+              "description": "The row's field that names each item's config key (shadcn's `nameKey`): a pie's segment name, since recharts' `dataKey` for a pie is its value field. Left out, the item's `dataKey` when the config has it, else its name."
+            },
+            "labelKey": {
+              "type": "string",
+              "description": "The config key (or the row's field) whose label is the card's title instead of the category (shadcn's `labelKey`)."
+            },
             "formatter": {
               "type": "event",
-              "description": "Prints a value of the payload and RETURNS the text. Left out, the value as it is.",
-              "args": "value: unknown"
+              "description": "Prints a row's value and RETURNS the text (shadcn's signature). Left out, the value as it is.",
+              "args": "value: unknown, name: string, item: ChartPayloadItem, index: number, payload: ChartPayloadItem[]"
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the card, merged over its own (`chart-tooltip-content`). On the phone, through Uniwind."
             }
           }
         },
@@ -13064,6 +13085,10 @@
               "default": "50",
               "options": ["40", "50", "60"]
             },
+            "config": {
+              "type": "object",
+              "description": "Each key's name and colour (shadcn's config, as `Chart` takes it): `{ fabric: { label: \"Fabric\", color: \"#…\" } }`, or a colour per scheme in `theme: { light, dark }`. A label here wins over `labels`, a colour over the palette's; a key with neither keeps the kit's."
+            },
             "bare": {
               "type": "boolean",
               "description": "No Card frame, no inset and a smaller title (body-small): a chart inside a message, a reply or a panel that is already a surface. The title still names the figure, and the plot keeps its states, its legend and \"View as table\".",
@@ -18729,6 +18754,10 @@
               "description": "A legend entry was pressed. Called with every series that is off now. The last series showing cannot be turned off, so pressing it calls nothing.",
               "args": "hidden: string[]",
               "changes": "hidden"
+            },
+            "config": {
+              "type": "object",
+              "description": "Each key's name and colour (shadcn's config, as `Chart` takes it): `{ fabric: { label: \"Fabric\", color: \"#…\" } }`, or a colour per scheme in `theme: { light, dark }`. A label here wins over `labels`, a colour over the palette's; a key with neither keeps the kit's."
             },
             "bare": {
               "type": "boolean",

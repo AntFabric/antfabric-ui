@@ -18,6 +18,7 @@ import { createStyles } from "../theme";
 /** The chrome's parts on the phone, by their place: a chart passes its sheet's classes for them (`chartChromeSheet(id)` in core). */
 export interface ChromeClasses {
   root: string;
+  body: string;
   header: string;
   titles: string;
   title: string;
@@ -29,7 +30,7 @@ export interface ChromeClasses {
 /** A chart's phone classes for its chrome, read from its sheet's result by the chart's id. */
 export function chromeClasses<Id extends string>(id: Id, c: { [K in Id | `${Id}-${keyof Omit<ChromeClasses, "root">}`]: string }): ChromeClasses {
   const at = (part: keyof Omit<ChromeClasses, "root">) => c[`${id}-${part}` as `${Id}-${typeof part}`];
-  return { root: c[id], header: at("header"), titles: at("titles"), title: at("title"), description: at("description"), headline: at("headline"), period: at("period") };
+  return { root: c[id], body: at("body"), header: at("header"), titles: at("titles"), title: at("title"), description: at("description"), headline: at("headline"), period: at("period") };
 }
 
 // The headline's meta row is a StyleSheet style, as 1.2 drew it: a wrapping row is a React Native Web class the mounted hash reads as 1.2 wrote it.
@@ -75,7 +76,7 @@ export function ChartChrome({ chart: id, classes: c, bare = false, title, subtit
   const rows = table ? chartTable(table) : null;
   const showing = asTable && rows !== null;
   const body = (
-    <View testID={partId(testID, id, "root")} {...slotProps(id)} {...root} className={cn(c.root, className)} style={style}>
+    <View testID={partId(testID, id, bare ? "root" : "body")} {...slotProps(bare ? id : `${id}-body`)} {...(bare ? root : {})} className={bare ? cn(c.body, className) : c.body} style={bare ? style : undefined}>
       <View testID={partId(testID, id, "head")} {...slotProps(`${id}-header`)} className={c.header}>
         <View {...slotProps(`${id}-titles`)} className={c.titles}>
           <Text testID={partId(testID, id, "title")} {...slotProps(`${id}-title`)} accessibilityRole="header" maxFontSizeMultiplier={fontScale.chrome} className={c.title} style={tracking}>
@@ -120,5 +121,12 @@ export function ChartChrome({ chart: id, classes: c, bare = false, title, subtit
       )}
     </View>
   );
-  return bare ? body : <Card pad="none" shadow="card">{body}</Card>;
+  // The Card is the root: the product's `className`, `style` and pass-through props reach the frame. A bare chart's root is its body.
+  return bare ? (
+    body
+  ) : (
+    <Card pad="none" shadow="card" testID={partId(testID, id, "root")} {...root} className={cn(c.root, className)} style={style}>
+      {body}
+    </Card>
+  );
 }

@@ -198,8 +198,12 @@ export const chartHeightProp: PropDoc = {
 };
 
 /** The 2.0 props every ready-made chart adds to `commonProps`: the bare density, the error state and the classes per part. */
-export function chart2Props(id: string): Record<"bare" | "error" | "classNames" | "className", PropDoc> {
+export function chart2Props(id: string): Record<"config" | "bare" | "error" | "classNames" | "className", PropDoc> {
   return {
+    config: {
+      type: "object",
+      description: "Each key's name and colour (shadcn's config, as `Chart` takes it): `{ fabric: { label: \"Fabric\", color: \"#…\" } }`, or a colour per scheme in `theme: { light, dark }`. A label here wins over `labels`, a colour over the palette's; a key with neither keeps the kit's.",
+    },
     bare: {
       type: "boolean",
       default: false,

@@ -1,7 +1,8 @@
 import type { ComponentProps } from "react";
 import { barChartSpec, defineVariants, useLocale, useStrings, type ChartHeight, type KitStrings } from "@antfabric/ui-core";
-import { barScale, prepare, summarize, useSeries, type FormatSpec, type FormatWords, type Row } from "@antfabric/ui-core/chart";
+import { barScale, prepare, summarize, useSeries, type FormatSpec, type FormatWords, type Row, configColors, configLabels, type ChartConfig } from "@antfabric/ui-core/chart";
 import { cn } from "../../lib/utils";
+import { usePlatform } from "../../platform";
 import { RechartsBars } from "../../data/bars";
 import type { ChartHeadline } from "../../data/chart-card";
 import { ChartChrome, chromeClasses } from "../../data/chrome";
@@ -34,6 +35,8 @@ export interface BarChartProps extends Omit<ComponentProps<"div">, "title" | "ch
   xFormat?: FormatSpec;
   /** A field's name for people, for the legend and the tooltip: `{ revenue: "Revenue" }`. */
   labels?: Record<string, string>;
+  /** Each series key's name, icon and colour (shadcn's config): a label here wins over `labels`, a colour over the palette's. */
+  config?: ChartConfig;
   /** Stack the series on one bar, in order, instead of side by side. The tooltip adds a total. */
   stacked?: boolean;
   /** Bars run left to right, categories down the side: for long labels and ranked lists. A single series gets its value at each bar's end. */
@@ -66,20 +69,22 @@ export interface BarChartProps extends Omit<ComponentProps<"div">, "title" | "ch
   className?: string;
 }
 
-export function BarChart({ data, x, y, title, subtitle = "", headline, format = "integer", xFormat, labels = {}, stacked = false, horizontal = false, marks: marksProp, height = "60", bare = false, empty, emptyLine, loading = false, error = false, hidden, onHiddenChange, strings, headingLevel, classNames, className, ...props }: BarChartProps) {
+export function BarChart({ data, x, y, title, subtitle = "", headline, format = "integer", xFormat, labels: labelsProp = {}, config, stacked = false, horizontal = false, marks: marksProp, height = "60", bare = false, empty, emptyLine, loading = false, error = false, hidden, onHiddenChange, strings, headingLevel, classNames, className, ...props }: BarChartProps) {
   const str = useStrings("bar-chart", strings);
   const formatWords: FormatWords = { unavailable: str("unavailable"), points: ({ value }) => str("formatPoints", { value }), duration: ({ minutes, seconds }) => str("formatDuration", { minutes, seconds }) };
   const locale = useLocale();
   const tk = useChartTokens();
+  const { scheme } = usePlatform();
+  const labels = configLabels(labelsProp, config);
   const theme = rechartsTheme(tk, useReducedMotion());
   const base = barChart({ bare });
   const c = Object.fromEntries(Object.entries(base).map(([slot, value]) => [slot, cn(value, classNames?.[slot as BarChartSlot])])) as typeof base;
   const fields = [y].flat();
   const marks = marksProp ?? fields.length > 1;
-  const s = useSeries(fields, theme.series, { hidden, onHiddenChange });
+  const s = useSeries(fields, configColors(fields, config, theme.series, scheme), { hidden, onHiddenChange });
   const { rows, keys, ordered } = prepare(data, x, formatWords, xFormat, locale);
   const scale = barScale(data, s.visible, { stacked });
-  const config = Object.fromEntries(fields.map((f) => [f, { label: labels[f] ?? f, color: s.colorOf(f) }]));
+  const chartConfig = Object.fromEntries(fields.map((f) => [f, { label: labels[f] ?? f, color: s.colorOf(f) }]));
   const summary = summarize({ label: title, data, keys, fields: s.visible, labels, format, formatWords, locale, ordered }, {
     noData: (v) => str("noData", v),
     noValues: (v) => str("summaryNoValues", v),
@@ -111,7 +116,7 @@ export function BarChart({ data, x, y, title, subtitle = "", headline, format = 
       headline={headline && { format, ...headline }}
       table={!loading && !failed && data.length ? { data, x, y: fields, format, xFormat, labels } : null}
     >
-      <ChartContainer config={config} height={height} label={loading ? str("loading", { title }) : summary} loading={loading} empty={data.length === 0} error={error} emptyTitle={empty ?? str("empty")} emptyLine={emptyLine ?? str("emptyLine")} strings={{ loadingChart: str("loadingChart") }}>
+      <ChartContainer config={chartConfig} height={height} label={loading ? str("loading", { title }) : summary} loading={loading} empty={data.length === 0} error={error} emptyTitle={empty ?? str("empty")} emptyLine={emptyLine ?? str("emptyLine")} strings={{ loadingChart: str("loadingChart") }}>
         {({ width, height: h }) => (
           <RechartsBars tk={tk} theme={theme} plotSlot="bar-chart-plot" plotClassName={plotClass} hint={str("arrowKeys", { title })} data={data} rows={rows} keys={keys} fields={fields} s={s} labels={labels} format={format} formatWords={formatWords} scale={scale} stacked={stacked} totalLabel={str("total")} horizontal={horizontal} marks={marks} width={width} height={h} />
         )}

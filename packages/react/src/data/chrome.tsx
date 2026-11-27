@@ -12,6 +12,7 @@ import type { ChartHeadline } from "./chart-card";
 /** The chrome's parts, by their place: a chart passes its own spec's classes for them (`chartChrome(id)` in core). */
 export interface ChromeClasses {
   root: string;
+  body: string;
   header: string;
   titles: string;
   title: string;
@@ -25,7 +26,7 @@ export interface ChromeClasses {
 /** A chart's classes for its chrome, read from its spec's result by the chart's id. */
 export function chromeClasses<Id extends string>(id: Id, c: { [K in Id | `${Id}-${keyof Omit<ChromeClasses, "root">}`]: string }): ChromeClasses {
   const at = (part: keyof Omit<ChromeClasses, "root">) => c[`${id}-${part}` as `${Id}-${typeof part}`];
-  return { root: c[id], header: at("header"), titles: at("titles"), title: at("title"), description: at("description"), actions: at("actions"), headline: at("headline"), meta: at("meta"), period: at("period") };
+  return { root: c[id], body: at("body"), header: at("header"), titles: at("titles"), title: at("title"), description: at("description"), actions: at("actions"), headline: at("headline"), meta: at("meta"), period: at("period") };
 }
 
 export interface ChartChromeProps extends Omit<ComponentProps<"div">, "title" | "children"> {
@@ -61,7 +62,7 @@ export function ChartChrome({ chart: id, classes: c, bare = false, title, subtit
   const showing = asTable && rows !== null;
   // A plain element, not a landmark: a page of charts would otherwise add one region each. The figure inside is named by the summary.
   const body = (
-    <div data-slot={id} {...props} className={cn(c.root, className)}>
+    <div data-slot={bare ? id : `${id}-body`} {...(bare ? props : {})} className={bare ? cn(c.body, className) : c.body}>
       <div data-slot={`${id}-header`} className={c.header}>
         <div data-slot={`${id}-titles`} className={c.titles}>
           <Title data-slot={`${id}-title`} className={c.title}>
@@ -103,5 +104,12 @@ export function ChartChrome({ chart: id, classes: c, bare = false, title, subtit
       {showing ? <DataTable columns={rows.columns} rows={rows.rows as Row[]} rowKey={rows.rowKey} dense label={title} /> : children}
     </div>
   );
-  return bare ? body : <Card pad="none" shadow="card" className="overflow-hidden">{body}</Card>;
+  // The Card is the root: the product's `className` (a grid span, a width) and its native props (`id`, `aria-*`) reach the frame. A bare chart's root is its body.
+  return bare ? (
+    body
+  ) : (
+    <Card pad="none" shadow="card" data-slot={id} {...props} className={cn(c.root, className)}>
+      {body}
+    </Card>
+  );
 }

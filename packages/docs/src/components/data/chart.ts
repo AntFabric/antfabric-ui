@@ -37,9 +37,10 @@ const docs: ComponentDocs = {
           type: "object",
           default: {},
           sample: config,
-          description: "Each series key's name, icon and colour: { fabric: { label: \"Fabric\" }, people: { label: \"People\", color: \"#…\" } }. A key with no colour takes the palette's (`chart.series1Color` …) at its place, so a config of labels alone draws the kit's series colours. A colour is a plain colour, never a variable: a chart library takes values.",
+          description: "Each series key's name, icon and colour: { fabric: { label: \"Fabric\" }, people: { label: \"People\", color: \"#…\" } }. A key with no colour takes the palette's (`chart.series1Color` …) at its place, so a config of labels alone draws the kit's series colours. A colour is a plain colour, never a variable: a chart library takes values. `theme: { light, dark }` (shadcn's) gives a key a colour per scheme.",
         },
         height: chartHeightProp,
+        grow: { type: "boolean", default: false, description: "The plot grows with its content (a ring over its key), and `height` is the least it has: the body takes `min-h-<step>` instead of `h-<step>`. The loading, empty and error states keep `height`." },
         label: {
           type: "string",
           required: true,
@@ -90,7 +91,10 @@ const docs: ComponentDocs = {
         active: { type: "boolean", default: true, description: "Whether the card is showing, as recharts hands it to its content. A tip given as `tip` always shows." },
         payload: { type: "array", description: "What recharts hands its content: the series at the point, [{ dataKey, name, value, color }]. Each row is named and coloured by the config when it has the key." },
         label: { type: "string", description: "The category recharts hands its content: the card's title." },
-        formatter: { type: "event", args: "value: unknown", description: "Prints a value of the payload and RETURNS the text. Left out, the value as it is." },
+        nameKey: { type: "string", description: "The row's field that names each item's config key (shadcn's `nameKey`): a pie's segment name, since recharts' `dataKey` for a pie is its value field. Left out, the item's `dataKey` when the config has it, else its name." },
+        labelKey: { type: "string", description: "The config key (or the row's field) whose label is the card's title instead of the category (shadcn's `labelKey`)." },
+        formatter: { type: "event", args: "value: unknown, name: string, item: ChartPayloadItem, index: number, payload: ChartPayloadItem[]", description: "Prints a row's value and RETURNS the text (shadcn's signature). Left out, the value as it is." },
+        className: { type: "string", description: "Classes over the card, merged over its own (`chart-tooltip-content`). On the phone, through Uniwind." },
       },
     },
     legend: {
