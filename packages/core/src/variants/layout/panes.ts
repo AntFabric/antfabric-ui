@@ -107,7 +107,7 @@ export const paneSpec = {
     "pane-main": "flex flex-col flex-1 box-border min-w-0 min-h-0",
     "pane-body": "flex-1 min-h-0",
     "pane-footer": "flex flex-col box-border min-w-0 px-gutter-pane py-3 border-t border-border",
-    "pane-aside": "flex flex-col shrink-0 box-border min-w-0 min-h-0 w-pane-aside border-s border-border",
+    "pane-aside": "flex flex-col shrink-0 box-border min-w-0 min-h-0 w-pane-aside mobile:max-w-1/2 border-s border-border",
   },
 } as const satisfies VariantSpec;
 

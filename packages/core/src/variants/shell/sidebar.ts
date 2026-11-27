@@ -60,7 +60,7 @@ export const sidebarSpec = {
     "sidebar-menu-body": "flex flex-col box-border min-w-0 relative flex-1 gap-0.5 mobile:min-w-0",
     "sidebar-menu-line": "flex flex-row items-center box-border min-w-0 relative gap-1.5 mobile:min-w-0",
     "sidebar-menu-spacer": "flex-1",
-    "sidebar-menu-label": "block box-border m-0 min-w-0 wrap-anywhere flex-1 truncate text-body font-normal mobile:grow-0 mobile:basis-auto mobile:shrink mobile:min-w-0 mobile:font-medium mobile:text-foreground-strong",
+    "sidebar-menu-label": "block box-border m-0 min-w-0 wrap-anywhere flex-1 truncate text-body font-normal mobile:flex-initial mobile:min-w-0 mobile:font-medium mobile:text-foreground-strong",
     "sidebar-menu-action": "absolute end-1 top-1/2 -translate-y-1/2 flex flex-row items-center box-border",
     "sidebar-menu-badge": "self-center",
     "sidebar-menu-sub": "flex flex-col box-border min-w-0 relative gap-px ms-4.5 ps-2 py-0.5 border-s border-solid border-border mobile:ms-8 mobile:ps-0 mobile:border-s-0",

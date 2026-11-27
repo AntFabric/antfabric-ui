@@ -38,10 +38,12 @@ export const carouselSpec = {
         "carousel-next": "end-3 top-1/2 -translate-y-1/2",
       },
       vertical: {
+        // The phone's buttons sit in 48pt of room above and below the slides (the root's padding), never over the caption.
+        carousel: "mobile:py-12",
         "carousel-content": "flex-col -mt-4 mobile:mt-0",
         "carousel-item": "pt-4 mobile:pt-0",
-        "carousel-previous": "top-3 start-1/2 -translate-x-1/2",
-        "carousel-next": "bottom-3 start-1/2 -translate-x-1/2",
+        "carousel-previous": "top-3 start-1/2 -translate-x-1/2 mobile:top-1",
+        "carousel-next": "bottom-3 start-1/2 -translate-x-1/2 mobile:bottom-1",
       },
     },
   },

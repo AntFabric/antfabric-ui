@@ -149,12 +149,12 @@ export function ToggleGroup<T extends ToggleGroupType = "single">({ type, value,
             className={nativeClasses(
               phoneClasses(groupClass)
                 .split(" ")
-                .filter((c) => !["flex-row", "items-center", "gap-1.5"].includes(c))
+                .filter((c) => !["flex-row", "items-center", "gap-1.5", "p-1"].includes(c))
                 .join(" "),
               "self-stretch",
               className,
             )}
-            contentContainerClassName={nativeClasses("flex-row items-center gap-1.5", full && "grow")}
+            contentContainerClassName={nativeClasses("flex-row items-center gap-1.5 p-1", full && "grow")}
             style={style}
           >
             {children}

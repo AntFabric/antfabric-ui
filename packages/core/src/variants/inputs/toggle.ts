@@ -13,7 +13,7 @@ import type { VariantSpec } from "../../variants";
 export const toggleSpec = {
   slots: {
     toggle:
-      "inline-flex flex-row box-border min-w-0 relative shrink-0 appearance-none m-0 items-center justify-center whitespace-nowrap gap-1.5 border border-solid border-transparent bg-transparent " +
+      "inline-flex flex-row box-border min-w-0 relative shrink-0 mobile:self-start appearance-none m-0 items-center justify-center whitespace-nowrap gap-1.5 border border-solid border-transparent bg-transparent " +
       "font-sans font-semibold text-foreground-faint cursor-pointer rounded-segment transition-field " +
       "hover:bg-accent hover:text-muted-foreground focus-visible:shadow-focus disabled:opacity-disabled disabled:cursor-not-allowed " +
       "data-[state=on]:bg-accent-active data-[state=on]:text-foreground-strong",
