@@ -471,7 +471,7 @@ const docs: ComponentDocs = {
                           el: "component",
                           use: "tag",
                           props: {
-                            label: "In review",
+                            children: "In review",
                             tone: "brand",
                           },
                         },
@@ -577,7 +577,7 @@ const docs: ComponentDocs = {
                           el: "component",
                           use: "tag",
                           props: {
-                            label: "In review",
+                            children: "In review",
                             tone: "brand",
                           },
                         },
@@ -635,7 +635,7 @@ const docs: ComponentDocs = {
                           el: "component",
                           use: "tag",
                           props: {
-                            label: "Done",
+                            children: "Done",
                             tone: "success",
                           },
                         },
@@ -767,7 +767,7 @@ const docs: ComponentDocs = {
                           el: "component",
                           use: "tag",
                           props: {
-                            label: "Done",
+                            children: "Done",
                             tone: "success",
                           },
                         },
@@ -899,7 +899,7 @@ const docs: ComponentDocs = {
                           el: "component",
                           use: "tag",
                           props: {
-                            label: "Done",
+                            children: "Done",
                             tone: "success",
                           },
                         },

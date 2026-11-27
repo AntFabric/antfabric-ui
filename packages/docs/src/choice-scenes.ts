@@ -65,7 +65,7 @@ export function radioItems(options: ChoiceOption[], appearance: "list" | "pills"
         ...(o.preview ? [part("radio-group.cardPreview", {}, [o.preview])] : []),
         part("radio-group.cardHead", {}, [
           part("radio-group.cardLabel", { children: o.label }),
-          ...(o.tags?.length ? [part("radio-group.cardTags", {}, o.tags.map((g) => part("tag", { label: g.label, ...(g.tone ? { tone: g.tone } : {}), size: "sm" })))] : []),
+          ...(o.tags?.length ? [part("radio-group.cardTags", {}, o.tags.map((g) => part("tag", { children: g.label, ...(g.tone ? { tone: g.tone } : {}), size: "sm" })))] : []),
         ]),
         ...(o.description ? [part("radio-group.cardDescription", { children: o.description })] : []),
       ]),

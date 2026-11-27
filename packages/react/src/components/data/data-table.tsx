@@ -151,8 +151,8 @@ const CELLS: Record<CellType, (v: unknown, c: TableColumn, row: Row, x: CellCont
   percent: (v, c, _row, x) => cellText(c, v, x.words, x.locale, x.currency),
   date: (v, c, _row, x) => cellText(c, v, x.words, x.locale, x.currency),
   delta: (v, c, _row, x) => (typeof v === "number" && Number.isFinite(v) ? <Delta value={v} inverse={c.inverse} format={c.format} size="sm" /> : x.words.unavailable),
-  badge: (v, c, _row, x) => (isBlank(v) ? x.words.unavailable : <Tag label={String(v)} tone={c.tones?.[String(v)] ?? "neutral"} size="sm" />),
-  tag: (v, _c, _row, x) => (isBlank(v) ? x.words.unavailable : <Tag label={String(v)} size="sm" />),
+  badge: (v, c, _row, x) => (isBlank(v) ? x.words.unavailable : <Tag tone={c.tones?.[String(v)] ?? "neutral"} size="sm">{String(v)}</Tag>),
+  tag: (v, _c, _row, x) => (isBlank(v) ? x.words.unavailable : <Tag size="sm">{String(v)}</Tag>),
   avatar: (v, _c, _row, x) => {
     if (isBlank(v)) return x.words.unavailable;
     const { "data-table-person": personClass, "data-table-person-name": nameClass } = x.m;

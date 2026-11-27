@@ -248,7 +248,7 @@ const docs: ComponentDocs = {
                 el: "component",
                 use: "tag",
                 props: {
-                  label: "On track",
+                  children: "On track",
                   tone: "success",
                 },
               },
@@ -438,7 +438,7 @@ const docs: ComponentDocs = {
             children: [
               { el: "component", use: "card.title", props: { children: "Checkout revamp" } },
               { el: "component", use: "card.description", props: { children: "#release-train · 12 open tickets · due Nov 14" } },
-              { el: "component", use: "card.action", children: [{ el: "component", use: "tag", props: { label: "On track", tone: "success" } }] },
+              { el: "component", use: "card.action", children: [{ el: "component", use: "tag", props: { children: "On track", tone: "success" } }] },
             ],
           },
           {
@@ -700,7 +700,7 @@ const docs: ComponentDocs = {
                     el: "component",
                     use: "tag",
                     props: {
-                      label: "On track",
+                      children: "On track",
                       tone: "success",
                     },
                   },
@@ -778,7 +778,7 @@ const docs: ComponentDocs = {
                     el: "component",
                     use: "tag",
                     props: {
-                      label: "On track",
+                      children: "On track",
                       tone: "success",
                     },
                   },
@@ -829,7 +829,7 @@ const docs: ComponentDocs = {
                     el: "component",
                     use: "tag",
                     props: {
-                      label: "On track",
+                      children: "On track",
                       tone: "success",
                     },
                   },

@@ -186,6 +186,15 @@ Values 1.2's Tooltip and HoverCard wrote inline or read as component tokens, whi
 
 Read by DropdownMenu's rows so far (item, checkbox, radio and sub-menu rows are one component); ContextMenu's rows read it when it converts.
 
+## Roles the Chip and Tag batch added
+
+| 2.0 name | Utility | Value | Was |
+|---|---|---|---|
+| `transition-chip` | `transition-chip` | `transition: background var(--duration-base), border-color var(--duration-base), color var(--duration-base), transform var(--duration-fast) var(--ease-out)` | 1.2's Chip wrote it inline on its root |
+| `transition-tag` | `transition-tag` | `transition: background var(--duration-base), color var(--duration-base)` | 1.2's Tag wrote it inline on its root |
+
+Motion utilities with one reader each (as `transition-wash`, `transition-surface` and the others above): each is the exact 1.2 transition, which no other utility spells. No colour, size or radius role was added: the chip's 36 / 34 / 33px height, its 13 / 16px side padding, its 24px remove box and its 240px width are scale classes in the spec.
+
 ## Left out (and why)
 
 Of the semantic leaves the kits read (through recipes or `t`), these have no 2.0 name:

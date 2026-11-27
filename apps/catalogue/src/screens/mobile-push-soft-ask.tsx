@@ -16,10 +16,10 @@ export default function MobilePushSoftAsk() {
         contentContainerStyle={{ gap: t.space.sm, paddingHorizontal: t.space.lg, paddingVertical: t.space.sm }}
         showsHorizontalScrollIndicator={false}
       >
-        <Chip label="All" icon="" selected />
-        <Chip label="Channels" icon="" selected={false} />
-        <Chip label="Project" icon="" selected={false} />
-        <Chip label="DMs" icon="" selected={false} count={2} />
+        <Chip selected>All</Chip>
+        <Chip selected={false}>Channels</Chip>
+        <Chip selected={false}>Project</Chip>
+        <Chip selected={false} count={2}>DMs</Chip>
       </ScrollView>
 
       {/* 96 at the end clears the floating tab bar. */}

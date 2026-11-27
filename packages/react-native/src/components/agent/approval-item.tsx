@@ -142,14 +142,26 @@ export function ApprovalItem({
   return (
     <View {...rootProps(rest)} testID={partId(testID, "approval-item", "root")} accessibilityState={{ busy: deciding }} style={[s.root, r.root.view, style]}>
       <View testID="approval-item.head" style={[s.head, r.head.view]}>
-        {source ? <Tag label={source} size="sm" tone={agent ? "brand" : "neutral"} /> : null}
+        {source ? (
+          <Tag size="sm" tone={agent ? "brand" : "neutral"}>
+            {source}
+          </Tag>
+        ) : null}
         {reference ? (
           <Text testID="approval-item.reference" style={[r.reference.view, r.reference.text]}>
             {reference}
           </Text>
         ) : null}
-        {status === "question" ? <Tag label={str("question")} size="sm" tone="warning" /> : null}
-        {closed ? <Tag label={outcomeLabel} size="sm" tone={status === "approved" ? "success" : status === "expired" ? "neutral" : "danger"} /> : null}
+        {status === "question" ? (
+          <Tag size="sm" tone="warning">
+            {str("question")}
+          </Tag>
+        ) : null}
+        {closed ? (
+          <Tag size="sm" tone={status === "approved" ? "success" : status === "expired" ? "neutral" : "danger"}>
+            {outcomeLabel}
+          </Tag>
+        ) : null}
         <View style={s.spacer} />
         {time ? (
           <Text testID="approval-item.time" numberOfLines={1} style={[r.time.view, r.time.text]}>

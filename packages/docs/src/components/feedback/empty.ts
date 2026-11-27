@@ -982,7 +982,7 @@ const docs: ComponentDocs = {
                           el: "component",
                           use: "tag",
                           props: {
-                            label: "On track",
+                            children: "On track",
                             tone: "success",
                           },
                         },
@@ -1030,7 +1030,7 @@ const docs: ComponentDocs = {
                           el: "component",
                           use: "tag",
                           props: {
-                            label: "At risk",
+                            children: "At risk",
                             tone: "warning",
                           },
                         },

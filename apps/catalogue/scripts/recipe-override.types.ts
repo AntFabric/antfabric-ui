@@ -19,7 +19,6 @@ export const good: ThemeRecipes = {
     },
     icon: { variants: { variant: { ink: { fg: "$color.text.onInverse" } } } }, // any part may take any of the recipe's props
   },
-  chip: { root: { states: { "hover+on": { bg: "$color.background.brand.pressed" } } } },
 };
 export const input: ThemeInput = { name: "Typed", recipes: good };
 
