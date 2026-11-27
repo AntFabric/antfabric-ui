@@ -1,13 +1,19 @@
 import type { ComponentDocs, Scene } from "../../types";
 
 /** A part's scene: `sidebar.menuButton` with props and children. */
-const part = (use: string, props?: Record<string, unknown>, children?: (Scene | string)[], platforms?: Scene["platforms"]): Scene => ({
-  el: "component",
-  use: `sidebar.${use}`,
-  ...(props && Object.keys(props).length ? { props } : {}),
-  ...(children?.length ? { children: children as Scene[] } : {}),
-  ...(platforms ? { platforms } : {}),
-});
+const part = (use: string, props?: Record<string, unknown>, children?: (Scene | string)[], platforms?: Scene["platforms"]): Scene => {
+  // Bare strings are the part's text: they go in `props.children`, since a string in `children` draws as an empty view.
+  const text = children?.filter((c): c is string => typeof c === "string") ?? [];
+  const nodes = children?.filter((c): c is Scene => typeof c !== "string") ?? [];
+  const all = { ...props, ...(text.length ? { children: text.join("") } : {}) };
+  return {
+    el: "component",
+    use: `sidebar.${use}`,
+    ...(Object.keys(all).length ? { props: all } : {}),
+    ...(nodes.length ? { children: nodes } : {}),
+    ...(platforms ? { platforms } : {}),
+  };
+};
 
 interface RowScene {
   name: string;

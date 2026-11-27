@@ -1,11 +1,11 @@
 import { sheetScene } from "../../samples";
 import type { ComponentDocs, Scene } from "../../types";
-import { textFieldAtRest } from "../../field-scenes";
+import { textField } from "../../field-scenes";
 import { itemScene } from "../../item-scenes";
 
 const details: Scene[] = [
-  textFieldAtRest({ label: "Name", value: "Grace Hopper" }),
-  textFieldAtRest({ label: "Email", value: "grace@demo.test", disabled: true }),
+  textField({ label: "Name", value: "Grace Hopper" }),
+  textField({ label: "Email", value: "grace@demo.test", type: "email", disabled: true }),
   { el: "text", text: "Roles decide what Grace can open and change. A change takes effect at once on every device.", style: { opacity: 0.7 } },
 ];
 

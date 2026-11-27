@@ -71,6 +71,7 @@
   },
   "peerDependencies": {
     "expo-glass-effect": ">=0.1.0",
+    "expo-linear-gradient": ">=15.0.0",
     "lucide-react-native": ">=1.42.0",
     "react": ">=19.1.0",
     "react-native": ">=0.81.0",
@@ -79,6 +80,9 @@
   },
   "peerDependenciesMeta": {
     "expo-glass-effect": {
+      "optional": true
+    },
+    "expo-linear-gradient": {
       "optional": true
     }
   },

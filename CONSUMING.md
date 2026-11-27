@@ -11,7 +11,7 @@ For a team starting a product or a surface on AntFabric UI: the web (any React 1
 
 This is 1.0, a generic base: with no theme every component draws `themes.neutral`, and AntFabric's own coral look is `themes.antfabric`. Light or dark is `scheme`; the look is `theme`. **Coming from 0.1?** Follow [`MIGRATION.md`](MIGRATION.md) (the page `/migrate`) instead of this guide: it has every rename.
 
-Each kit also has three subpaths, in the same package: `./data` (charts, KPIs, panels and tables), `./shell` (the app frame and the native surfaces around it) and `./chat` (messages, threads and the composer). They are not part of the root, so an app that never imports one carries none of it: `./data` is the one that brings recharts (web) or react-native-gifted-charts (phone), which are the kit's own dependencies, not yours. There is nothing more to install; `import { BarChart } from "@antfabric/ui-react/data"` works once the kit is.
+Each kit also has three subpaths, in the same package: `./data` (charts, KPIs, panels and tables), `./shell` (the app frame and the native surfaces around it) and `./chat` (messages, threads and the composer). They are not part of the root, so an app that never imports one carries none of it: `./data` is the one that brings recharts (web) or react-native-gifted-charts (phone), which are the kit's own dependencies, not yours. On the web there is nothing more to install; on the phone `./data` needs `expo-linear-gradient` or `react-native-linear-gradient` (named in the install step). `import { BarChart } from "@antfabric/ui-react/data"` works once the kit is.
 
 ## 1. Before you start
 
@@ -32,6 +32,8 @@ npx expo install react-native-svg expo-font expo-glass-effect
 ```
 
 `expo-glass-effect` is optional: without it iOS 26 draws the kit's own glass look instead of the system material.
+
+`@antfabric/ui-react-native/data` also needs a gradient package, `expo-linear-gradient` (`npx expo install expo-linear-gradient`) or `react-native-linear-gradient`: react-native-gifted-charts requires one when the module loads, and Metro does not tree-shake, so importing anything from `./data` (even `Table`) crashes the app without one. An app that never imports `./data` does not need it.
 
 **Check:** `pnpm add` finishes and `pnpm ls @antfabric/ui-core` prints a version.
 

@@ -1,5 +1,5 @@
 import { Children, createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { FlatList, Pressable, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, type ViewStyle } from "react-native";
+import { Pressable, ScrollView, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, type ViewStyle } from "react-native";
 import { carouselSpec, defineVariants, useStrings, type KitStrings } from "@antfabric/ui-core";
 import { announce } from "../../lib/a11y";
 import { Icon } from "../../lib/icon";
@@ -33,7 +33,7 @@ interface CarouselState {
   strings?: Partial<KitStrings["carousel"]>;
   rootId: string | undefined;
   /** What `CarouselContent` registers: the list's handle and what the slides report. */
-  register: (list: FlatList | null, count: number) => void;
+  register: (scrollTo: ((index: number, animated: boolean) => void) | null, count: number) => void;
   settle: (index: number) => void;
   setSize: (size: number) => void;
   start: number;
@@ -62,7 +62,7 @@ export interface CarouselProps extends RootProps {
 }
 
 /**
- * Slides that page one at a time: swipe, or the Previous and Next buttons. A paging horizontal (or vertical) `FlatList`. Each change of slide is
+ * Slides that page one at a time: swipe, or the Previous and Next buttons. A paging horizontal (or vertical) `ScrollView` (not a virtualised list, so a carousel can sit in a scrolling page; carousels hold few slides). Each change of slide is
  * said ("Slide 2 of 5") through VoiceOver and TalkBack.
  */
 export function Carousel({ orientation = "horizontal", opts, onSlideChange, className, style, testID, strings, children, ...rest }: CarouselProps) {
@@ -73,12 +73,12 @@ export function Carousel({ orientation = "horizontal", opts, onSlideChange, clas
   const [index, setIndex] = useState(start);
   const [count, setCount] = useState(0);
   const [size, setSize] = useState(0);
-  const list = useRef<FlatList | null>(null);
+  const list = useRef<((index: number, animated: boolean) => void) | null>(null);
   const shown = useRef(start);
   const countRef = useRef(0);
   countRef.current = count;
 
-  const register = useCallback((l: FlatList | null, n: number) => {
+  const register = useCallback((l: ((index: number, animated: boolean) => void) | null, n: number) => {
     list.current = l;
     setCount(n);
   }, []);
@@ -94,7 +94,7 @@ export function Carousel({ orientation = "horizontal", opts, onSlideChange, clas
   const go = (to: number) => {
     if (!count) return;
     const next = loop ? (to + count) % count : Math.min(count - 1, Math.max(0, to));
-    list.current?.scrollToIndex({ index: next, animated: !reduced });
+    list.current?.(next, !reduced);
     // The list reports a scroll that was not animated by no momentum end: settle at once.
     if (reduced) settle(next);
   };
@@ -121,24 +121,29 @@ export interface CarouselContentProps extends RootProps {
   style?: ViewStyle;
 }
 
-/** The slides, as a paging `FlatList` (one page per slide). */
+/** The slides, as a paging `ScrollView` (one page per slide). */
 export function CarouselContent({ className, style, testID, children, ...rest }: CarouselContentProps) {
   const { orientation, size, rootId, register, settle, setSize, start } = useCarousel("CarouselContent");
   const slides = Children.toArray(children);
   const horizontal = orientation === "horizontal";
-  const ref = useRef<FlatList | null>(null);
+  const ref = useRef<ScrollView | null>(null);
+  const sizeRef = useRef(size);
+  sizeRef.current = size;
   useEffect(() => {
-    register(ref.current, slides.length);
+    register((index, animated) => {
+      const at = index * sizeRef.current;
+      ref.current?.scrollTo(horizontal ? { x: at, animated } : { y: at, animated });
+    }, slides.length);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the count is what the carousel needs to follow
-  }, [slides.length, register]);
+  }, [slides.length, register, horizontal]);
   // Once the list has a length, it opens on its first slide (`opts.startIndex`).
   const opened = useRef(false);
   useEffect(() => {
     if (size > 0 && !opened.current) {
       opened.current = true;
-      if (start > 0 && start < slides.length) ref.current?.scrollToIndex({ index: start, animated: false });
+      if (start > 0 && start < slides.length) ref.current?.scrollTo(horizontal ? { x: start * size, animated: false } : { y: start * size, animated: false });
     }
-  }, [size, start, slides.length]);
+  }, [size, start, slides.length, horizontal]);
   const onLayout = (e: LayoutChangeEvent) => setSize(Math.round(horizontal ? e.nativeEvent.layout.width : e.nativeEvent.layout.height));
   const onEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (size <= 0) return;
@@ -146,7 +151,7 @@ export function CarouselContent({ className, style, testID, children, ...rest }:
     settle(Math.min(slides.length - 1, Math.max(0, Math.round(at / size))));
   };
   return (
-    <FlatList
+    <ScrollView
       ref={ref}
       testID={testID ?? partId(rootId, "carousel", "content")}
       {...slotProps("carousel-content")}
@@ -155,16 +160,17 @@ export function CarouselContent({ className, style, testID, children, ...rest }:
       style={style}
       horizontal={horizontal}
       pagingEnabled
-      data={slides}
-      keyExtractor={(item, i) => (typeof item === "object" && item && "key" in item && item.key != null ? String(item.key) : String(i))}
-      renderItem={({ item }) => <>{item}</>}
-      getItemLayout={(_, i) => ({ length: size || 1, offset: (size || 1) * i, index: i })}
+      snapToInterval={size > 0 ? size : undefined}
+      decelerationRate="fast"
       showsHorizontalScrollIndicator={false}
       showsVerticalScrollIndicator={false}
+      nestedScrollEnabled
+      scrollEventThrottle={16}
       onLayout={onLayout}
       onMomentumScrollEnd={onEnd}
-      initialNumToRender={slides.length}
-    />
+    >
+      {slides}
+    </ScrollView>
   );
 }
 
