@@ -21,11 +21,13 @@ import { switchPhone, switchSpec } from "./inputs/switch";
 import { paneHeaderSpec, paneSpec, scrollAreaBars, scrollAreaSpec, sideColumnSpec, textSpec } from "./layout/panes";
 import { alertDialogSheet, alertDialogSpec } from "./overlays/alert-dialog";
 import { dialogSheet, dialogSpec } from "./overlays/dialog";
+import { drawerSheet, drawerSpec } from "./overlays/drawer";
+import { sheetSpec } from "./overlays/sheet";
 import { hoverCardSpec } from "./overlays/hover-card";
 import { popoverSheet, popoverSpec } from "./overlays/popover";
 import { tooltipSpec } from "./overlays/tooltip";
 
-export { alertDialogSheet, alertDialogSpec, badgeSpec, buttonSpec, cardSpec, checkboxPhone, checkboxSpec, dialogSheet, dialogSpec, fieldSpec, gridSheet, gridSpec, hoverCardSpec, inputGroupSpec, inputSpec, kbdSpec, labelSpec, paneHeaderSpec, paneSpec, popoverSheet, popoverSpec, radioGroupPhone, radioGroupSpec, rowSpec, scrollAreaBars, scrollAreaSpec, selectSheet, selectSpec, separatorSpec, sideColumnSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, switchPhone, switchSpec, textSpec, tooltipSpec };
+export { alertDialogSheet, alertDialogSpec, badgeSpec, buttonSpec, cardSpec, checkboxPhone, checkboxSpec, dialogSheet, dialogSpec, drawerSheet, drawerSpec, fieldSpec, gridSheet, gridSpec, hoverCardSpec, inputGroupSpec, inputSpec, kbdSpec, labelSpec, paneHeaderSpec, paneSpec, popoverSheet, popoverSpec, radioGroupPhone, radioGroupSpec, rowSpec, scrollAreaBars, scrollAreaSpec, selectSheet, selectSpec, separatorSpec, sheetSpec, sideColumnSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, switchPhone, switchSpec, textSpec, tooltipSpec };
 
 export const variantSpecs = {
   button: buttonSpec,
@@ -43,6 +45,8 @@ export const variantSpecs = {
   "radio-group": radioGroupSpec,
   dialog: dialogSpec,
   "alert-dialog": alertDialogSpec,
+  sheet: sheetSpec,
+  drawer: drawerSpec,
   stack: stackSpec,
   row: rowSpec,
   grid: gridSpec,

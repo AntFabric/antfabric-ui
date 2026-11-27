@@ -253,7 +253,7 @@ const docs: ComponentDocs = {
       },
     },
   ],
-  related: ["avatar", "tooltip", "bottom-sheet", "menu"],
+  related: ["avatar", "tooltip", "drawer", "menu"],
   flows: [
     {
       id: "rest-on-a-name",

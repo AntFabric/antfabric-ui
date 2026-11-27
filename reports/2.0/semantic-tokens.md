@@ -485,3 +485,5 @@ The 1.2 values come from `tokenValues`, on the web profile unless a profile is n
 | opacity | `--opacity-disabled` | `opacity-disabled` | `opacity.disabled` | 0.45 |
 | opacity | `--opacity-muted` | `opacity-muted` | `opacity.muted` | 0.6 |
 | opacity | `--opacity-secondary` | `opacity-secondary` | `opacity.secondary` | 0.7 |
+
+- `w-sheet` (width role `sheet`, alias of `sheet.width`, 480): a side Sheet panel's width; one reader so far (Sheet), accepted as the 1.2 `Sheet.width` token default that MISSING_COMPONENTS asks to be a token length.

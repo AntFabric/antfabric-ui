@@ -324,6 +324,7 @@
       "pane": "A pane beside the content.",
       "content": "A reading column.",
       "dialog": "A dialog.",
+      "sheet": "A side sheet's panel.",
       "search": "The search slot in the top bar.",
       "tooltip": "A tooltip's bubble.",
       "hover-card": "A hover card."
@@ -406,9 +407,9 @@
     "sheet": {
       "tier": "component",
       "components": [
-        "bottom-sheet",
         "context-menu",
         "dialog",
+        "drawer",
         "in-app-banner",
         "notification-schedule",
         "permission-prompt",

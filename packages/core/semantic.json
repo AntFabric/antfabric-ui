@@ -2273,6 +2273,18 @@
         }
       }
     },
+    "sheet": {
+      "$type": "dimension",
+      "$value": "{sheet.width}",
+      "$description": "Width of a side sheet (Sheet) on web and desktop, from the window's edge: room for a record's details and a short form; a narrow window draws it full width.",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--width-sheet",
+          "utility": "w-sheet",
+          "source": "sheet.width"
+        }
+      }
+    },
     "tooltip-max": {
       "$type": "dimension",
       "$value": "{tooltip.maxWidth}",

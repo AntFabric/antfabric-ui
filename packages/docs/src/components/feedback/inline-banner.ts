@@ -1,3 +1,4 @@
+import { drawerProps } from "../../samples";
 import type { ComponentDocs } from "../../types";
 
 const docs: ComponentDocs = {
@@ -679,12 +680,12 @@ const docs: ComponentDocs = {
               },
               {
                 el: "component",
-                use: "bottom-sheet",
+                use: "drawer",
                 style: {
                   position: "absolute",
                   inset: 0,
                 },
-                props: {
+                props: drawerProps({
                   title: "Voice recognition",
                   primaryLabel: "Record phrase 1 of 5",
                   children: [
@@ -706,7 +707,7 @@ const docs: ComponentDocs = {
                       },
                     },
                   ],
-                },
+                }),
               },
             ],
           },

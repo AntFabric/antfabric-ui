@@ -334,7 +334,7 @@ const docs: ComponentDocs = {
       handling: "The title wraps to two lines before truncating; on the phone the sheet grows and the body scrolls before the buttons are pushed off. With reduced motion the panel fades in without the rise. In dark mode the scrim is black at 55% and the panel is the raised surface.",
     },
   ],
-  related: ["bottom-sheet", "menu", "toast"],
+  related: ["drawer", "menu", "toast"],
   flows: [
     {
       id: "confirm-a-delete",

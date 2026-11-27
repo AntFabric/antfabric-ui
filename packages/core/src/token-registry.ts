@@ -82,7 +82,7 @@ export const tokenRegistry: Record<string, TokenGroup> = {
   table: component(byKey, ["table"], { section: "data", internal: ["checkWidth", "sparkWidth", "sparkHeight", "loadWidthSm", "loadWidthMd", "loadWidthLg", "loadHeight", "loadCardWidthSm", "loadCardWidthLg", "cardsBreakpoint"] }),
 
   // Components: families several components share
-  sheet: component(byKey, ["bottom-sheet", "context-menu", "dialog", "in-app-banner", "notification-schedule", "permission-prompt", "select", "sheet", "tab-bar", "update-banner", "workspace-switcher"], { internal: ["grabberWidth", "grabberHeight", "contentMinHeight", "titleLineHeight"] }),
+  sheet: component(byKey, ["context-menu", "dialog", "drawer", "in-app-banner", "notification-schedule", "permission-prompt", "select", "sheet", "tab-bar", "update-banner", "workspace-switcher"], { internal: ["grabberWidth", "grabberHeight", "contentMinHeight", "titleLineHeight"] }),
   choice: component(byKey, ["checkbox", "radio-group", "select", "switch"], { internal: ["pillGap", "ringOffsetY"] }),
   checkbox: component(byKey, ["checkbox", "composer", "list-item", "menu"], { internal: ["tickSize"] }),
   textField: component(byKey, ["field", "input-group", "text-area"], { internal: ["tagPaddingX", "trailingOffsetX", "prefixOffsetX"] }),

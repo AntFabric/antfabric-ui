@@ -810,7 +810,8 @@ const HANDOFF_CASES: HandoffCase[] = [
   // Esc from inside a hover card closes it and gives focus back to its trigger: probed on the real parts below (a scene draws the trigger
   // asChild over a wrapper that takes no ref).
   // The sheet's ✕ slides it away: focus goes back to its opener.
-  { id: "bottom-sheet", platform: "web", props: {}, press: "Close" },
+  { id: "drawer", platform: "web", props: {}, press: "Close" },
+  { id: "sheet", platform: "web", props: {}, press: "Close" },
   // A dialog closed from inside (its ✕, an alert dialog's Cancel) gives focus back to the control that had it when it opened.
   { id: "dialog", platform: "web", props: {}, press: "Close" },
   { id: "alert-dialog", platform: "web", props: {}, press: "Cancel" },
@@ -1220,7 +1221,8 @@ if (!only.length || only.includes("toast-region")) {
         { key: "mentions", label: "Mentions and replies" },
         { key: "none", label: "Nothing" },
       ];
-      const m = await mountWeb(createElement(Kit.Sheet, { open: true, showClose: false, title: "Notify me about", children: createElement(Kit.RadioGroup, { "aria-label": "Notify me about", defaultValue: "mentions", children: options.map((o) => createElement(Kit.Field, { key: o.key, orientation: "horizontal", children: [createElement(Kit.RadioGroupItem, { key: "i", value: o.key }), createElement(Kit.FieldContent, { key: "c", children: createElement(Kit.FieldLabel, null, o.label) })] })) }) }));
+      const group = createElement(Kit.RadioGroup, { "aria-label": "Notify me about", defaultValue: "mentions", children: options.map((o) => createElement(Kit.Field, { key: o.key, orientation: "horizontal", children: [createElement(Kit.RadioGroupItem, { key: "i", value: o.key }), createElement(Kit.FieldContent, { key: "c", children: createElement(Kit.FieldLabel, null, o.label) })] })) });
+      const m = await mountWeb(createElement(Kit.Sheet, { open: true }, createElement(Kit.SheetContent, { showCloseButton: false, "aria-label": "Notify me about" }, createElement(Kit.SheetHeader, null, createElement(Kit.SheetTitle, null, "Notify me about")), createElement(Kit.SheetBody, null, group))));
       const modal = m.host.querySelector<HTMLElement>('[aria-modal="true"]');
       const radio = m.host.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]');
       if (!modal || !radio) found.keys.add("sheet/web: no modal RadioGroup drawn in the trap probe");

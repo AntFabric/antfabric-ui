@@ -4104,322 +4104,6 @@
         }
       ]
     },
-    "bottom-sheet": {
-      "id": "bottom-sheet",
-      "name": "Bottom sheet",
-      "category": "overlays",
-      "level": "organism",
-      "status": "beta",
-      "support": { "web": "partial", "desktop": "not-applicable", "mobile": "ready" },
-      "description": "The phone's one modal surface: a panel that slides up from the bottom with 20pt top corners, a grab handle, a title row with a close button, and whatever the screen needs to ask. It answers the keyboard, stops under the screen's header row, and — new in this spec — can be dragged down to dismiss.",
-      "files": {
-        "react": "packages/react/src/components/overlays/bottom-sheet.tsx",
-        "reactNative": "packages/react-native/src/components/overlays/bottom-sheet.tsx",
-        "docs": "packages/docs/src/components/overlays/bottom-sheet.ts",
-        "recipe": "packages/core/src/recipes/overlays/bottom-sheet.ts"
-      },
-      "exports": { "component": "BottomSheet", "props": "BottomSheetProps" },
-      "props": {
-        "title": {
-          "type": "string",
-          "description": "Empty draws no title row — the handle and the content only.",
-          "default": "",
-          "sample": "Add people"
-        },
-        "largeTitle": {
-          "type": "boolean",
-          "description": "The 28pt title for a sheet that is a destination of its own (New message), not a question about the screen under it.",
-          "default": false
-        },
-        "tall": {
-          "type": "boolean",
-          "description": "Full height, up to the header row behind it, so a list can grow and a footer action sits at the foot however short the list is.",
-          "default": false
-        },
-        "showClose": { "type": "boolean", "default": true },
-        "children": { "type": "node", "description": "What the sheet holds. Rows inside bleed to the gutter themselves." },
-        "primaryLabel": {
-          "type": "string",
-          "description": "A full-width action pinned at the foot (Add 2 people). Empty draws none.",
-          "default": ""
-        },
-        "onPrimary": {
-          "type": "event",
-          "description": "The primary button was pressed. The sheet does not close itself: close it from here, or leave it open while the action runs."
-        },
-        "keyboard": {
-          "type": "boolean",
-          "description": "Draws the on-screen keyboard, to show the sheet sitting on it.",
-          "default": false
-        },
-        "dragging": {
-          "type": "boolean",
-          "description": "Mid-drag: the panel follows the finger and the scrim lightens with it.",
-          "default": false
-        },
-        "closed": {
-          "type": "boolean",
-          "description": "Dismissed: the panel has slid back down off the screen and the scrim has cleared. What the close button does in the catalogue; in the app the sheet then unmounts and onClose fires.",
-          "default": false
-        },
-        "onClose": {
-          "type": "event",
-          "description": "The person asked to close: ×, the handle, a press on the backdrop, a drag down, Android's back, the escape gesture (Esc on the web)."
-        },
-        "dismissible": {
-          "type": "boolean",
-          "description": "×, the handle, the backdrop, a drag down, back and the escape gesture close it. Off for a sheet that must be answered from inside: the × is not drawn, the handle is only a picture, and none of the others do anything.",
-          "default": true
-        },
-        "onDismiss": {
-          "type": "event",
-          "description": "The sheet has finished leaving. A screen that opens another sheet next waits for this — iOS drops a modal presented while another is still going."
-        }
-      },
-      "parts": ["root", "panel", "handle", "title", "content", "text", "home", "keyboard", "keyboardLabel"],
-      "recipe": {
-        "parts": ["root", "panel", "handle", "title", "content", "text", "home", "keyboard", "keyboardLabel"],
-        "styles": {
-          "root": {
-            "base": { "bg": "$color.background.scrim.default", "font": "$font.family.sans" },
-            "variants": {
-              "dragging": { "true": { "bg": "$color.background.scrim.light" } },
-              "closed": { "true": { "bg": "transparent" } }
-            }
-          },
-          "panel": {
-            "base": { "bg": "$color.background.card", "paddingX": "$space.gutter.pane", "radiusTop": "$radius.sheet" },
-            "platforms": {
-              "web": { "base": { "zIndex": "$zIndex.modal" } },
-              "desktop": { "base": { "zIndex": "$zIndex.modal" } }
-            }
-          },
-          "handle": {
-            "base": {
-              "width": "$sheet.grabberWidth",
-              "height": "$sheet.grabberHeight",
-              "radius": "$radius.pill",
-              "bg": "$color.border.muted"
-            },
-            "variants": { "dragging": { "true": { "bg": "$color.text.faint" } } },
-            "states": { "focus": { "halo": "$elevation.shadow.focus" } }
-          },
-          "title": {
-            "base": {
-              "size": "$font.size.lead",
-              "line": "$font.lineHeight.lead",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.strong"
-            },
-            "variants": { "largeTitle": { "true": { "size": "$font.size.largeTitle", "line": "$size.control.icon" } } },
-            "platforms": {
-              "mobile": {
-                "base": { "line": "$sheet.titleLineHeight" },
-                "variants": { "largeTitle": { "true": { "size": "$font.size.h1", "line": "$size.control.icon" } } }
-              }
-            }
-          },
-          "content": { "base": { "minHeight": "$sheet.contentMinHeight" } },
-          "text": {
-            "on": ["mobile"],
-            "base": {
-              "size": "$font.size.body",
-              "line": "$font.lineHeight.body",
-              "weight": "$font.weight.normal",
-              "fg": "$color.text.body"
-            }
-          },
-          "home": { "base": { "height": "$size.layout.homeIndicator" } },
-          "keyboard": {
-            "base": {
-              "bg": "$color.background.muted",
-              "borderTopWidth": "$border.width.hairline",
-              "borderTopColor": "$color.border.subtle"
-            }
-          },
-          "keyboardLabel": {
-            "base": { "size": "$font.size.caption", "fg": "$color.text.faint" },
-            "platforms": { "mobile": { "base": { "weight": "$font.weight.normal" } } }
-          }
-        },
-        "reads": ["$sheet.glassRadius", "$size.target.min"],
-        "tokens": [
-          "border.width.hairline",
-          "color.background.card",
-          "color.background.muted",
-          "color.background.scrim.default",
-          "color.background.scrim.light",
-          "color.border.muted",
-          "color.border.subtle",
-          "color.text.body",
-          "color.text.faint",
-          "color.text.strong",
-          "elevation.shadow.focus",
-          "font.family.sans",
-          "font.lineHeight.body",
-          "font.lineHeight.lead",
-          "font.size.body",
-          "font.size.caption",
-          "font.size.h1",
-          "font.size.largeTitle",
-          "font.size.lead",
-          "font.weight.normal",
-          "font.weight.semibold",
-          "radius.pill",
-          "radius.sheet",
-          "sheet.contentMinHeight",
-          "sheet.glassRadius",
-          "sheet.grabberHeight",
-          "sheet.grabberWidth",
-          "sheet.titleLineHeight",
-          "size.control.icon",
-          "size.layout.homeIndicator",
-          "size.target.min",
-          "space.gutter.pane",
-          "zIndex.modal"
-        ]
-      },
-      "a11y": {
-        "role": "dialog",
-        "label": "{title}",
-        "notes": [
-          "Phone: accessibilityViewIsModal keeps VoiceOver inside the sheet; the screen behind is the host's to hide on Android (importantForAccessibility), which the kit cannot reach from inside the sheet.",
-          "Phone: screen-reader focus moves to the title (a header), or to the handle when there is none, when the sheet opens; Android's back button closes it, and so does the escape gesture. The handle's touch area is the profile's 44pt target without drawing more, and the sheet sits above the keyboard on iOS (a KeyboardAvoidingView). The home-indicator inset is a token, not the device's safe area: the host's insets are not read.",
-          "Web: focus moves into the panel when it mounts, Tab stays inside, Esc closes, and focus returns to the opener when it unmounts; the 36 × 5 handle has a transparent box centred on it that reaches the profile's target size. The handle is the labelled \"Dismiss\" button — dragging is never the only way out.",
-          "A sheet without a title still takes an accessible name from its caller (`aria-label`, `accessibilityLabel`)."
-        ]
-      },
-      "examples": [
-        { "name": "Picker", "description": "Add people: a search field and a checklist.", "props": {} },
-        {
-          "name": "Destination with a large title",
-          "props": { "title": "New message", "largeTitle": true },
-          "slots": ["children"]
-        },
-        { "name": "Tall, with a footer action", "props": { "tall": true, "primaryLabel": "Add 2 people" } },
-        { "name": "No title", "props": { "title": "", "children": "Attachment tray: Photos, Camera, Files" } }
-      ],
-      "edgeCases": [
-        {
-          "title": "The keyboard comes up",
-          "platforms": ["web", "mobile"],
-          "handling": "The panel lifts to sit on the keyboard and caps its height to the space above it; the list inside shrinks and scrolls rather than drawing under the keys. Nothing is estimated — no per-screen chrome constants — the sheet measures the inset. Closing dismisses the keyboard."
-        },
-        {
-          "title": "Dragged halfway, then let go",
-          "platforms": ["web", "mobile"],
-          "handling": "Below the 25% threshold and slower than a fling, it springs back to rest; past it, it continues down and calls onClose. The scrim's opacity tracks the drag so the screen behind brightens as the sheet leaves. A drag that starts in the list while the list is scrolled only scrolls."
-        },
-        {
-          "title": "Dismissed with something typed in it",
-          "platforms": ["web", "mobile"],
-          "handling": "A sheet holding an unsent draft or picked people snaps back on drag, backdrop tap or back, and asks \"Discard your changes?\" in a ConfirmSheet. Because iOS silently drops a modal presented while another is still dismissing, the confirm is presented from the first sheet's onDismiss (useSheetHandoff), never straight after onClose."
-        },
-        {
-          "title": "More content than the screen",
-          "platforms": ["web", "mobile"],
-          "handling": "The panel stops under the header row and the body scrolls; a footer action stays pinned at the foot with the home-indicator space under it, so the CTA is always reachable without scrolling."
-        },
-        {
-          "title": "A sheet opened from a menu or another sheet",
-          "platforms": ["mobile"],
-          "handling": "One modal at a time. A menu row that opens a sheet closes the menu and presents the sheet from the menu's onDismiss; a sheet that leads to another replaces itself the same way. Stacked sheets are never drawn."
-        },
-        {
-          "title": "Text at 130%",
-          "platforms": ["mobile"],
-          "handling": "The 20pt title wraps; the 28pt large title stays on one line and truncates. Rows grow with their text. Font scale is capped at 1.3× as everywhere in the app, and the panel scrolls before it ever pushes the footer off screen."
-        },
-        {
-          "title": "Reduced motion",
-          "platforms": ["web", "mobile"],
-          "handling": "The sheet fades in and out instead of sliding. Dragging still moves it — direct manipulation follows the finger — but the release settles without a spring overshoot."
-        },
-        {
-          "title": "Backgrounded or killed",
-          "platforms": ["mobile"],
-          "handling": "Backgrounded, the sheet is exactly where it was on return. Killed, a transient sheet (a picker, a confirm) is not restored; the New message draft is saved as a draft and reappears in the composer, not as a sheet."
-        },
-        {
-          "title": "iPad and large phones in landscape",
-          "platforms": ["mobile"],
-          "handling": "At regular width the sheet becomes a centred form sheet at the app's 540pt modal width with all four corners rounded, the same content and the same drag. Landscape on a phone keeps the bottom sheet but caps it at 90% of the height."
-        },
-        {
-          "title": "Liquid Glass and earlier iOS",
-          "platforms": ["mobile"],
-          "handling": "The glass follows the iPhone's own settings with no work from us, because the kit draws it with the system material (GlassView): Clear or Tinted (Settings → Display & Brightness → Liquid Glass) changes how much shows through, Reduce Transparency makes it frosted and nearly opaque while keeping its shape, and Increase Contrast adds a contrasting edge. The app subscribes to AccessibilityInfo 'reduceTransparencyChanged' only to adjust what it draws around the glass. iOS before 26 keeps the blur look. This happens live in the app as the person changes the setting."
-        }
-      ],
-      "platforms": {
-        "web": {
-          "status": "partial",
-          "base": "A <div role=\"dialog\"> aria-modal on a scrim that fills what it is given, inline styles over `t`; slides up with enter(\"slide-up\"), then a drag or a close moves it with a transform transition. The handle is a Dismiss <button>; ×, the handle, a press on the scrim and Esc set `closed` (useControllable) and call onClose, unless `dismissible` is off; onDismiss fires when the slide down ends",
-          "import": "import { BottomSheet } from \"@antfabric/ui-react\"",
-          "notes": [
-            "Decision: a bottom sheet exists on the web only in a phone-width browser. At 640px and wider the same caller content opens as what it is on desktop: a Dialog for pickers and forms, a Menu for action lists, a HoverCard or side panel for details.",
-            "The kit does not lift the sheet over the on-screen keyboard or read the safe-area inset: the host that mounts it owns both (visualViewport, env(safe-area-inset-bottom)).",
-            "Drag-to-dismiss and the browser's pull-to-refresh are the host's: the kit's sheet follows `dragging` and `closed` and calls onClose from the handle, the ×, a press on the scrim and Esc.",
-            "The sheet fills the box it is given (the host's layer over the page): its scrim covers that box and the panel sits at its foot. The catalogue draws it in a 375px phone frame."
-          ],
-          "keyboard": [
-            { "keys": "Esc", "action": "Closes (a hardware keyboard on a tablet)" },
-            { "keys": "Tab / Shift+Tab", "action": "Trapped inside the sheet" }
-          ],
-          "gestures": [
-            {
-              "gesture": "Drag the handle down",
-              "action": "Dismisses past 25% of the height, otherwise springs back"
-            }
-          ]
-        },
-        "desktop": {
-          "status": "not-applicable",
-          "alternative": "A window with a pointer has no bottom sheet. Each use maps to the desktop's own surface: a picker or form (Add people, New message) is a centred Dialog at the one modal width; a list of actions (message actions) is a Menu or Context menu; a person or channel card is a HoverCard; a detail pane (a task) is the right-hand side drawer — the Scrim's side alignment, as TaskDrawer uses. The window's minimum width keeps it out of phone territory, so there is no narrow breakpoint to fall back to."
-        },
-        "mobile": {
-          "status": "ready",
-          "base": "A scrim View that fills what it is given, with a Pressable backdrop, under <Enter motion=\"slide-up\"> (role dialog, accessibilityViewIsModal) around an Animated.View that the handle and title row drag through PanResponder (past 120pt or a fling dismisses), on GlassSurface (Liquid Glass on iOS 26+); ScrollView body; `closed` through useControllable, onDismiss when the slide down ends",
-          "import": "import { BottomSheet } from \"@antfabric/ui-react-native\"",
-          "notes": [
-            "The surface panel with 20pt top corners, the 36 × 5 handle 12pt from the top, then one 16pt rhythm: handle → title row → first child. The title row is the title on the left and the × in a 40pt box whose box (not glyph) sits on the 12pt gutter.",
-            "Title is 20pt semibold on a 24pt line; largeTitle is 28pt on the 40pt box line, one line.",
-            "The sheet fills what it is given (the screen, a Modal): the scrim covers it and the panel sits at its foot. A tall sheet fills it to the top, so the host gives it the room above, to stop under the screen's header row (status bar + 12 + 40 + 8 — y 119 on an 852pt iPhone) so the dimmed title behind is never cut through. The catalogue draws it in a 375pt phone frame with that room. With the keyboard up the cap is the space above the keys instead.",
-            "Keyboard: on iOS the sheet is inside a KeyboardAvoidingView and lifts above the keys; on Android the window's own adjustResize is relied on (an edge-to-edge Modal window that is not resized needs the host to measure the IME).",
-            "Closing always puts the keyboard away too.",
-            "Today's Sheet is a plain Modal with animationType slide and no drag. The kit's sheet adds drag-to-dismiss: a PanResponder on the handle and title row.",
-            "iOS 26+: Liquid Glass — the surface is drawn through expo-glass-effect's GlassView (gated on its availability check; the material itself follows the device's Clear / Tinted, Reduce Transparency and Increase Contrast settings). iOS 18 and earlier keep today's blur/opaque look. At a partial height the sheet floats 8pt in from the screen edges with fully rounded corners, as iOS 26 sheets do; at full height it meets the edges again.",
-            "In the catalogue the panel slides up on arrival and the × sets `closed`: the panel slides back down and the scrim clears. Replay brings it back."
-          ],
-          "gestures": [
-            {
-              "gesture": "Drag the handle or title row down",
-              "action": "The panel follows the finger 1:1 and the scrim lightens with it; released past 25% of its height or flung faster than 1000 pt/s it dismisses, otherwise it springs back"
-            },
-            {
-              "gesture": "Drag up",
-              "action": "Rubber-bands at 0.2× and springs back — a sheet has no taller detent"
-            },
-            {
-              "gesture": "Drag down inside a scrolled list",
-              "action": "Scrolls the list; only once the list is at its top does the same drag start moving the sheet"
-            },
-            { "gesture": "Tap the backdrop", "action": "Closes (unless `dismissible` is off)" },
-            { "gesture": "Android back", "action": "Dismisses the keyboard first if it is up, then closes" },
-            { "gesture": "Two-finger scrub (VoiceOver escape)", "action": "Closes" }
-          ]
-        }
-      },
-      "related": ["dialog", "context-menu", "hover-card"],
-      "flows": [
-        {
-          "id": "add-people",
-          "title": "Add people to a channel from a sheet",
-          "platforms": ["web", "mobile"]
-        },
-        { "id": "swipe-it-away", "title": "Swipe the sheet away", "platforms": ["web", "mobile"] }
-      ]
-    },
     "breadcrumbs": {
       "id": "breadcrumbs",
       "name": "Breadcrumbs",
@@ -9490,7 +9174,7 @@
           ]
         }
       },
-      "related": ["menu", "bottom-sheet", "reaction-pill"],
+      "related": ["menu", "drawer", "reaction-pill"],
       "flows": [
         {
           "id": "react-from-the-menu",
@@ -10114,7 +9798,7 @@
           ]
         }
       },
-      "related": ["bottom-sheet", "menu", "toast"],
+      "related": ["drawer", "menu", "toast"],
       "flows": [
         {
           "id": "confirm-a-delete",
@@ -10721,6 +10405,299 @@
       "flows": [
         { "id": "focus-a-segment", "title": "Look at #billing", "platforms": ["web", "desktop", "mobile"] },
         { "id": "turn-off-email", "title": "Turn Email off", "platforms": ["web", "desktop", "mobile"] }
+      ]
+    },
+    "drawer": {
+      "id": "drawer",
+      "name": "Drawer",
+      "category": "overlays",
+      "level": "organism",
+      "status": "beta",
+      "support": { "web": "partial", "desktop": "not-applicable", "mobile": "ready" },
+      "description": "The bottom sheet (1.2's BottomSheet), composed from its parts: a panel that slides up from the foot of the screen over a scrim, with a grab handle, a DrawerHeader with a title and a close button, a DrawerBody that scrolls and a DrawerFooter for the one action. It answers the keyboard, stops under the screen's header row when tall, and on the phone is dragged down to dismiss.",
+      "files": {
+        "react": "packages/react/src/components/overlays/drawer.tsx",
+        "reactNative": "packages/react-native/src/components/overlays/drawer.tsx",
+        "docs": "packages/docs/src/components/overlays/drawer.ts",
+        "recipe": null
+      },
+      "exports": { "component": "Drawer", "props": "DrawerProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "drawer",
+          "element": "Fragment",
+          "primitive": "radix-ui#Dialog.Root",
+          "description": "Holds whether the drawer is open; it draws nothing of its own (its parts do). On the phone the parts draw the hosted bottom sheet (the vendored rn-primitives Dialog's state, no View).",
+          "required": true,
+          "props": {
+            "open": {
+              "type": "boolean",
+              "description": "Open, when the app holds it (with onOpenChange). Left out, the drawer holds its own, starting from defaultOpen. 1.2's `closed` is `open: false`.",
+              "sample": true
+            },
+            "defaultOpen": { "type": "boolean", "description": "Where an uncontrolled drawer starts.", "default": false },
+            "onOpenChange": {
+              "type": "event",
+              "description": "Every open and close: the trigger, the ✕, the handle, a DrawerClose, a press on the backdrop, a drag down, Android's back, the escape gesture and Esc on the web (1.2's onClose).",
+              "args": "open: boolean",
+              "changes": "open"
+            },
+            "modal": {
+              "type": "boolean",
+              "description": "The page behind is inert and does not scroll, and focus stays inside. The phone's drawer is always modal.",
+              "default": true,
+              "platforms": ["web", "desktop"]
+            },
+            "children": { "type": "node", "description": "The DrawerTrigger and the DrawerContent.", "required": true }
+          }
+        },
+        "trigger": {
+          "slot": "drawer-trigger",
+          "element": "button",
+          "primitive": "radix-ui#Dialog.Trigger",
+          "description": "The control that opens the drawer; focus comes back to it when the drawer closes. With asChild it is drawn on its one child (a Button).",
+          "props": {
+            "asChild": { "type": "boolean", "default": false },
+            "children": { "type": "node" },
+            "className": { "type": "string" },
+            "onPress": { "type": "event", "platforms": ["mobile"] }
+          }
+        },
+        "content": {
+          "slot": "drawer-content",
+          "element": "div",
+          "primitive": "radix-ui#Dialog.Content",
+          "description": "The panel on its scrim, with the grab handle at the top and the home inset at the foot: it slides up, the scrim above it is the backdrop. Focus moves in when it opens, Tab stays inside, and focus goes back where it was when it closes. On the phone it is hosted and dragged down to dismiss.",
+          "required": true,
+          "props": {
+            "dismissible": {
+              "type": "boolean",
+              "description": "✕, the handle, the backdrop, a drag down, back and the escape gesture close it. Off for a sheet that must be answered from inside: the ✕ is not drawn, the handle is only a picture of one, and none of the others do anything (1.2's dismissible).",
+              "default": true
+            },
+            "showCloseButton": {
+              "type": "boolean",
+              "description": "Draws the ✕ at the end of the DrawerHeader (1.2's showClose). A drawer with no header has no ✕: it has its handle, a drag down and the backdrop.",
+              "default": true
+            },
+            "tall": {
+              "type": "boolean",
+              "description": "Full height, up to the header row behind it, so a list can grow and a footer action sits at the foot however short the list is.",
+              "default": false
+            },
+            "largeTitle": {
+              "type": "boolean",
+              "description": "The 28pt title for a sheet that is a destination of its own (New message), not a question about the screen under it.",
+              "default": false
+            },
+            "keyboard": {
+              "type": "boolean",
+              "description": "Draws the on-screen keyboard, to show the drawer sitting on it.",
+              "default": false
+            },
+            "dragging": {
+              "type": "boolean",
+              "description": "Mid-drag: the panel follows the finger and the scrim lightens with it. A picture: the drag itself is the phone's gesture.",
+              "default": false
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "The panel's accessible name when it has no title (a navigation drawer: \"Menu\").",
+              "platforms": ["web", "desktop"]
+            },
+            "accessibilityLabel": {
+              "type": "string",
+              "description": "The sheet's accessible name; left out, its title's words.",
+              "platforms": ["mobile"]
+            },
+            "children": { "type": "node", "description": "The header, the body and the footer." },
+            "className": { "type": "string", "description": "Classes over the panel, merged over its own." },
+            "style": { "type": "object" }
+          }
+        },
+        "header": {
+          "slot": "drawer-header",
+          "element": "div",
+          "description": "The title row, with the ✕ at its end while the drawer may be dismissed. On the phone, dragging it drags the drawer.",
+          "props": { "children": { "type": "node" }, "className": { "type": "string" } }
+        },
+        "title": {
+          "slot": "drawer-title",
+          "element": "h2",
+          "primitive": "radix-ui#Dialog.Title",
+          "description": "The drawer's name: its accessible name too. The 28pt large title is one line, truncated.",
+          "props": { "children": { "type": "node" }, "className": { "type": "string" } }
+        },
+        "description": {
+          "slot": "drawer-description",
+          "element": "p",
+          "primitive": "radix-ui#Dialog.Description",
+          "description": "A line under the title row; a screen reader reads it after the name.",
+          "props": { "children": { "type": "node" }, "className": { "type": "string" } }
+        },
+        "body": {
+          "slot": "drawer-body",
+          "element": "div",
+          "description": "What the drawer holds; it scrolls when it is taller than the screen allows, and grows when the drawer is tall. Rows inside bleed to the gutter themselves.",
+          "props": { "children": { "type": "node" }, "className": { "type": "string" } }
+        },
+        "footer": {
+          "slot": "drawer-footer",
+          "element": "div",
+          "description": "The action pinned at the foot (Add 2 people): a full-width Button (1.2's primaryLabel and onPrimary). The drawer does not close itself: close it from the action, or leave it open while the action runs.",
+          "props": { "children": { "type": "node" }, "className": { "type": "string" } }
+        },
+        "close": {
+          "slot": "drawer-close",
+          "element": "button",
+          "primitive": "radix-ui#Dialog.Close",
+          "description": "Closes the drawer when pressed (onOpenChange(false)). The header's ✕ carries the same slot.",
+          "props": {
+            "asChild": { "type": "boolean", "default": false },
+            "children": { "type": "node" },
+            "className": { "type": "string" },
+            "onPress": { "type": "event", "platforms": ["mobile"] }
+          }
+        }
+      },
+      "recipe": null,
+      "a11y": {
+        "role": "dialog",
+        "label": "{title}",
+        "notes": [
+          "Phone: accessibilityViewIsModal keeps VoiceOver inside the sheet; the screen behind is the host's to hide on Android (importantForAccessibility), which the kit cannot reach from inside the sheet.",
+          "Phone: screen-reader focus moves to the title (a header), or to the handle when there is none, when the sheet opens; Android's back button closes it, and so does the escape gesture. The handle's touch area is the profile's 44pt target without drawing more, and the sheet sits above the keyboard on iOS (a KeyboardAvoidingView). The home-indicator inset is a token, not the device's safe area: the host's insets are not read.",
+          "Web: focus moves into the panel when it mounts, Tab stays inside, Esc closes, and focus returns to the opener when it unmounts; the 36 × 5 handle has a transparent box centred on it that reaches the profile's target size. The handle is the labelled \"Dismiss\" button — dragging is never the only way out.",
+          "A sheet without a title still takes an accessible name from its caller (`aria-label`, `accessibilityLabel`)."
+        ]
+      },
+      "examples": [
+        { "name": "Picker", "description": "Add people: a search field and a checklist.", "props": {} },
+        { "name": "Destination with a large title", "props": {}, "slots": ["children"] },
+        { "name": "Tall, with a footer action", "props": {}, "slots": ["children"] },
+        { "name": "No title", "props": {}, "slots": ["children"] }
+      ],
+      "edgeCases": [
+        {
+          "title": "The keyboard comes up",
+          "platforms": ["web", "mobile"],
+          "handling": "The panel lifts to sit on the keyboard and caps its height to the space above it; the list inside shrinks and scrolls rather than drawing under the keys. Nothing is estimated — no per-screen chrome constants — the sheet measures the inset. Closing dismisses the keyboard."
+        },
+        {
+          "title": "Dragged halfway, then let go",
+          "platforms": ["web", "mobile"],
+          "handling": "Below the 25% threshold and slower than a fling, it springs back to rest; past it, it continues down and calls onClose. The scrim's opacity tracks the drag so the screen behind brightens as the sheet leaves. A drag that starts in the list while the list is scrolled only scrolls."
+        },
+        {
+          "title": "Dismissed with something typed in it",
+          "platforms": ["web", "mobile"],
+          "handling": "A sheet holding an unsent draft or picked people snaps back on drag, backdrop tap or back, and asks \"Discard your changes?\" in a ConfirmSheet. Because iOS silently drops a modal presented while another is still dismissing, the confirm is presented from the first sheet's onDismiss (useSheetHandoff), never straight after onClose."
+        },
+        {
+          "title": "More content than the screen",
+          "platforms": ["web", "mobile"],
+          "handling": "The panel stops under the header row and the body scrolls; a footer action stays pinned at the foot with the home-indicator space under it, so the CTA is always reachable without scrolling."
+        },
+        {
+          "title": "A sheet opened from a menu or another sheet",
+          "platforms": ["mobile"],
+          "handling": "One modal at a time. A menu row that opens a sheet closes the menu and presents the sheet from the menu's onDismiss; a sheet that leads to another replaces itself the same way. Stacked sheets are never drawn."
+        },
+        {
+          "title": "Text at 130%",
+          "platforms": ["mobile"],
+          "handling": "The 20pt title wraps; the 28pt large title stays on one line and truncates. Rows grow with their text. Font scale is capped at 1.3× as everywhere in the app, and the panel scrolls before it ever pushes the footer off screen."
+        },
+        {
+          "title": "Reduced motion",
+          "platforms": ["web", "mobile"],
+          "handling": "The sheet fades in and out instead of sliding. Dragging still moves it — direct manipulation follows the finger — but the release settles without a spring overshoot."
+        },
+        {
+          "title": "Backgrounded or killed",
+          "platforms": ["mobile"],
+          "handling": "Backgrounded, the sheet is exactly where it was on return. Killed, a transient sheet (a picker, a confirm) is not restored; the New message draft is saved as a draft and reappears in the composer, not as a sheet."
+        },
+        {
+          "title": "iPad and large phones in landscape",
+          "platforms": ["mobile"],
+          "handling": "At regular width the sheet becomes a centred form sheet at the app's 540pt modal width with all four corners rounded, the same content and the same drag. Landscape on a phone keeps the bottom sheet but caps it at 90% of the height."
+        },
+        {
+          "title": "Liquid Glass and earlier iOS",
+          "platforms": ["mobile"],
+          "handling": "The glass follows the iPhone's own settings with no work from us, because the kit draws it with the system material (GlassView): Clear or Tinted (Settings → Display & Brightness → Liquid Glass) changes how much shows through, Reduce Transparency makes it frosted and nearly opaque while keeping its shape, and Increase Contrast adds a contrasting edge. The app subscribes to AccessibilityInfo 'reduceTransparencyChanged' only to adjust what it draws around the glass. iOS before 26 keeps the blur look. This happens live in the app as the person changes the setting."
+        }
+      ],
+      "platforms": {
+        "web": {
+          "status": "partial",
+          "base": "Radix's Dialog anchored to the bottom (radix-ui#Dialog), drawn with Tailwind classes from the shared spec (packages/core/src/variants/overlays/drawer.ts): a <div role=\"dialog\"> on a scrim that fills what it is given, sliding up (animate-af-slide-up), with the 36 × 5 handle (a Dismiss button), the title row, a scrolling body, the pinned footer and the home inset",
+          "import": "import { Drawer, DrawerTrigger, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription, DrawerBody, DrawerFooter, DrawerClose } from \"@antfabric/ui-react\"",
+          "notes": [
+            "Decision: a bottom sheet exists on the web only in a phone-width browser. At 640px and wider the same caller content opens as what it is on desktop: a Dialog for pickers and forms, a Menu for action lists, a HoverCard or side panel for details.",
+            "The kit does not lift the sheet over the on-screen keyboard or read the safe-area inset: the host that mounts it owns both (visualViewport, env(safe-area-inset-bottom)).",
+            "Drag-to-dismiss and the browser's pull-to-refresh are the host's: the web drawer draws `dragging` as a picture and closes from the handle, the ✕, a press on the scrim and Esc.",
+            "The sheet fills the box it is given (the host's layer over the page): its scrim covers that box and the panel sits at its foot. The catalogue draws it in a 375px phone frame."
+          ],
+          "keyboard": [
+            { "keys": "Esc", "action": "Closes (a hardware keyboard on a tablet)" },
+            { "keys": "Tab / Shift+Tab", "action": "Trapped inside the sheet" }
+          ],
+          "gestures": [
+            {
+              "gesture": "Drag the handle down",
+              "action": "Dismisses past 25% of the height, otherwise springs back"
+            }
+          ]
+        },
+        "desktop": {
+          "status": "not-applicable",
+          "alternative": "A window with a pointer has no bottom sheet. Each use maps to the desktop's own surface: a picker or form (Add people, New message) is a centred Dialog at the one modal width; a list of actions (message actions) is a Menu or Context menu; a person or channel card is a HoverCard; a detail pane (a task) is the right-hand side drawer — the Scrim's side alignment, as TaskDrawer uses. The window's minimum width keeps it out of phone territory, so there is no narrow breakpoint to fall back to."
+        },
+        "mobile": {
+          "status": "ready",
+          "base": "The hosted sheet (lib/modal.tsx): a scrim View that fills the portal host (or a phone-sized frame in place), a Pressable backdrop, and the panel under <Enter motion=\"slide-up\"> (role dialog, accessibilityViewIsModal) in an Animated.View that a PanResponder on the handle and the header drags; drawn through Uniwind classes from the drawer's spec",
+          "import": "import { Drawer, DrawerTrigger, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription, DrawerBody, DrawerFooter, DrawerClose } from \"@antfabric/ui-react-native\"",
+          "notes": [
+            "The surface panel with 20pt top corners, the 36 × 5 handle 12pt from the top, then one 16pt rhythm: handle → title row → first child. The title row is the title on the left and the × in a 40pt box whose box (not glyph) sits on the 12pt gutter.",
+            "Title is 20pt semibold on a 24pt line; largeTitle is 28pt on the 40pt box line, one line.",
+            "The sheet fills what it is given (the screen, a Modal): the scrim covers it and the panel sits at its foot. A tall sheet fills it to the top, so the host gives it the room above, to stop under the screen's header row (status bar + 12 + 40 + 8 — y 119 on an 852pt iPhone) so the dimmed title behind is never cut through. The catalogue draws it in a 375pt phone frame with that room. With the keyboard up the cap is the space above the keys instead.",
+            "Keyboard: on iOS the sheet is inside a KeyboardAvoidingView and lifts above the keys; on Android the window's own adjustResize is relied on (an edge-to-edge Modal window that is not resized needs the host to measure the IME).",
+            "Closing always puts the keyboard away too.",
+            "Today's Sheet is a plain Modal with animationType slide and no drag. The kit's sheet adds drag-to-dismiss: a PanResponder on the handle and title row.",
+            "iOS 26+: Liquid Glass — the surface is drawn through expo-glass-effect's GlassView (gated on its availability check; the material itself follows the device's Clear / Tinted, Reduce Transparency and Increase Contrast settings). iOS 18 and earlier keep today's blur/opaque look. At a partial height the sheet floats 8pt in from the screen edges with fully rounded corners, as iOS 26 sheets do; at full height it meets the edges again.",
+            "In the catalogue the panel slides up on arrival; `open: false` is the drawer put away. Replay brings it back. The panel is a plain surface: the iOS 26 Liquid Glass material 1.2 drew through expo-glass-effect is not drawn by the hosted sheet yet, as in Dialog."
+          ],
+          "gestures": [
+            {
+              "gesture": "Drag the handle or title row down",
+              "action": "The panel follows the finger 1:1 and the scrim lightens with it; released past 25% of its height or flung faster than 1000 pt/s it dismisses, otherwise it springs back"
+            },
+            {
+              "gesture": "Drag up",
+              "action": "Rubber-bands at 0.2× and springs back — a sheet has no taller detent"
+            },
+            {
+              "gesture": "Drag down inside a scrolled list",
+              "action": "Scrolls the list; only once the list is at its top does the same drag start moving the sheet"
+            },
+            { "gesture": "Tap the backdrop", "action": "Closes (unless `dismissible` is off)" },
+            { "gesture": "Android back", "action": "Dismisses the keyboard first if it is up, then closes" },
+            { "gesture": "Two-finger scrub (VoiceOver escape)", "action": "Closes" }
+          ]
+        }
+      },
+      "related": ["dialog", "context-menu", "hover-card"],
+      "flows": [
+        {
+          "id": "add-people",
+          "title": "Add people to a channel from a sheet",
+          "platforms": ["web", "mobile"]
+        },
+        { "id": "swipe-it-away", "title": "Swipe the sheet away", "platforms": ["web", "mobile"] }
       ]
     },
     "empty-state": {
@@ -13094,7 +13071,7 @@
           "alternative": "A phone has no hover. Tapping an avatar or a name opens the person's profile sheet (a Bottom sheet): the same photo, name, title, presence, local time and status in the same order, with Message and View profile full width at the foot. Long-press stays free for the message's own actions."
         }
       },
-      "related": ["avatar", "tooltip", "bottom-sheet", "menu"],
+      "related": ["avatar", "tooltip", "drawer", "menu"],
       "flows": [
         {
           "id": "rest-on-a-name",
@@ -23295,7 +23272,7 @@
         {
           "title": "Soft-ask nested inside another sheet",
           "platforms": ["mobile"],
-          "handling": "Never put the card inside a BottomSheet: two surfaces, two sets of corners, and a fixed-width card that overflows the sheet's gutter. Use presentation: \"sheet\", which makes the prompt the sheet — full width, top corners only, its own grab handle — and leaves the home-indicator space to the screen."
+          "handling": "Never put the card inside a Drawer: two surfaces, two sets of corners, and a fixed-width card that overflows the sheet's gutter. Use presentation: \"sheet\", which makes the prompt the sheet — full width, top corners only, its own grab handle — and leaves the home-indicator space to the screen."
         },
         {
           "title": "Liquid Glass and earlier iOS",
@@ -27824,160 +27801,182 @@
       "level": "organism",
       "status": "draft",
       "support": { "web": "ready", "desktop": "ready", "mobile": "partial" },
-      "description": "A panel that slides in from the side of the window over a scrim: a record's details, a short form, a navigation drawer on a narrow window. Always modal: the page behind does not scroll and is out of reach until it closes. Not for a yes-or-no decision (Dialog) or a small panel that hangs from a control (Popover). The phone draws the BottomSheet.",
+      "description": "A panel that slides in from an edge of the window over a scrim, composed from its parts: SheetContent at a side, SheetHeader with the close button, SheetBody, SheetFooter. A record's details, a short form, a navigation drawer on a narrow window. Always modal: the page behind does not scroll and is out of reach until it closes. Not for a yes-or-no decision (Dialog) or a small panel that hangs from a control (Popover). The phone draws the bottom sheet.",
       "files": {
         "react": "packages/react/src/components/overlays/sheet.tsx",
         "reactNative": "packages/react-native/src/components/overlays/sheet.tsx",
         "docs": "packages/docs/src/components/overlays/sheet.ts",
-        "recipe": "packages/core/src/recipes/overlays/sheet.ts"
+        "recipe": null
       },
       "exports": { "component": "Sheet", "props": "SheetProps" },
-      "props": {
-        "open": {
-          "type": "boolean",
-          "description": "The sheet is showing. ✕, Esc and a press on the scrim close it, unless `dismissible` is off.",
-          "default": false,
-          "sample": true
-        },
-        "onOpenChange": { "type": "event", "args": "open: boolean", "changes": "open" },
-        "side": {
-          "type": "enum",
-          "description": "Which edge it slides in from. end (the right in a left-to-right page) for details and forms; start for a navigation drawer.",
-          "default": "end",
-          "options": ["start", "end"]
-        },
-        "width": {
-          "type": "number",
-          "description": "The panel's width; 0 is the sheet.w token (480). A narrower window draws it full width.",
-          "default": 0
-        },
-        "title": {
-          "type": "string",
-          "description": "The header's title. Empty draws none: a drawer names itself with `label`.",
-          "default": "",
-          "sample": "Grace Hopper"
-        },
-        "subtitle": { "type": "string", "default": "", "sample": "grace@demo.test" },
-        "children": {
-          "type": "node",
-          "description": "The body. It scrolls when it is taller than the window; the header and footer stay."
-        },
-        "footer": {
-          "type": "node",
-          "description": "The actions under the body, parted from it by a hairline, at the end of the row. Empty draws no footer."
-        },
-        "showClose": {
-          "type": "boolean",
-          "description": "Draws the ✕ in the header. On the phone the ✕ sits beside the title, so a sheet with no title draws none there: it is put away by its handle, a drag down, a press on the scrim or Android's back.",
-          "default": true
-        },
-        "label": {
-          "type": "string",
-          "description": "The sheet's accessible name when it has no title (a navigation drawer: \"Menu\").",
-          "default": ""
-        },
-        "dismissible": {
-          "type": "boolean",
-          "description": "✕, Esc and a press on the scrim close it. Off while something must be finished first.",
-          "default": true
-        }
-      },
-      "parts": ["root", "panel", "header", "title", "subtitle", "close", "body", "footer"],
-      "recipe": {
-        "parts": ["root", "panel", "header", "title", "subtitle", "close", "body", "footer"],
-        "styles": {
-          "root": {
-            "base": { "font": "$font.family.sans" },
-            "platforms": {
-              "web": { "base": { "bg": "$color.background.scrim.default" } },
-              "desktop": { "base": { "bg": "$color.background.scrim.default" } }
-            }
-          },
-          "panel": {
-            "on": ["web", "desktop"],
-            "base": {
-              "width": "$sheet.width",
-              "bg": "$color.background.card",
-              "shadow": "$elevation.shadow.modal",
-              "fg": "$color.text.body"
-            }
-          },
-          "header": {
-            "on": ["web", "desktop"],
-            "base": {
-              "paddingX": "$space.lg",
-              "paddingY": "$space.md",
-              "borderBottomWidth": "$border.width.hairline",
-              "borderBottomColor": "$color.border.subtle"
-            }
-          },
-          "title": {
-            "on": ["web", "desktop"],
-            "base": {
-              "font": "$font.family.display",
-              "size": "$font.size.lead",
-              "line": "$font.lineHeight.lead",
-              "weight": "$font.weight.bold",
-              "tracking": "$font.letterSpacing.tight",
-              "fg": "$color.text.strong"
-            }
-          },
-          "subtitle": { "base": { "size": "$font.size.caption", "fg": "$color.text.subtle" } },
-          "close": { "on": ["web", "desktop"] },
-          "body": { "on": ["web", "desktop"], "base": { "padding": "$space.lg" } },
-          "footer": {
-            "on": ["web", "desktop"],
-            "base": {
-              "paddingX": "$space.lg",
-              "paddingY": "$space.mdLg",
-              "borderTopWidth": "$border.width.hairline",
-              "borderTopColor": "$color.border.subtle"
-            }
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "sheet",
+          "element": "Fragment",
+          "primitive": "radix-ui#Dialog.Root",
+          "description": "Holds whether the sheet is open; it draws nothing of its own (its parts do).",
+          "required": true,
+          "props": {
+            "open": {
+              "type": "boolean",
+              "description": "Open, when the app holds it (with onOpenChange). Left out, the sheet holds its own, starting from defaultOpen.",
+              "sample": true
+            },
+            "defaultOpen": { "type": "boolean", "description": "Where an uncontrolled sheet starts.", "default": false },
+            "onOpenChange": {
+              "type": "event",
+              "description": "Every open and close: the trigger, the ✕, a SheetClose, Esc and a press on the scrim (the phone: the handle, a drag down and Android's back).",
+              "args": "open: boolean",
+              "changes": "open"
+            },
+            "modal": {
+              "type": "boolean",
+              "description": "The page behind is inert and does not scroll, and focus stays inside. Drawn in place (a catalogue's picture) it is never modal.",
+              "default": true
+            },
+            "children": { "type": "node", "description": "The SheetTrigger and the SheetContent.", "required": true }
           }
         },
-        "reads": ["$zIndex.modal"],
-        "tokens": [
-          "border.width.hairline",
-          "color.background.card",
-          "color.background.scrim.default",
-          "color.border.subtle",
-          "color.text.body",
-          "color.text.strong",
-          "color.text.subtle",
-          "elevation.shadow.modal",
-          "font.family.display",
-          "font.family.sans",
-          "font.letterSpacing.tight",
-          "font.lineHeight.lead",
-          "font.size.caption",
-          "font.size.lead",
-          "font.weight.bold",
-          "sheet.width",
-          "space.lg",
-          "space.md",
-          "space.mdLg",
-          "zIndex.modal"
-        ]
+        "trigger": {
+          "slot": "sheet-trigger",
+          "element": "button",
+          "primitive": "radix-ui#Dialog.Trigger",
+          "description": "The control that opens the sheet; focus comes back to it when the sheet closes. With asChild it is drawn on its one child (a Button).",
+          "props": {
+            "asChild": { "type": "boolean", "default": false },
+            "children": { "type": "node" },
+            "className": { "type": "string" },
+            "onPress": { "type": "event", "platforms": ["mobile"] }
+          }
+        },
+        "portal": {
+          "slot": "sheet-portal",
+          "element": "Fragment",
+          "primitive": "radix-ui#Dialog.Portal",
+          "description": "Moves the overlay to the end of the document; drawn in place under AntFabricRoot portal={false}. SheetContent draws its own.",
+          "props": {
+            "children": { "type": "node" },
+            "container": { "type": "object", "description": "Where the portal mounts (default: the document's body)." }
+          }
+        },
+        "overlay": {
+          "slot": "sheet-overlay",
+          "element": "div",
+          "primitive": "radix-ui#Dialog.Overlay",
+          "description": "The scrim, which puts the panel at its side. SheetContent draws its own; a theme restyles it through [data-slot=\"sheet-overlay\"].",
+          "props": {
+            "children": { "type": "node" },
+            "className": { "type": "string" },
+            "style": { "type": "object" },
+            "side": { "type": "enum", "default": "right", "options": ["top", "right", "bottom", "left"] }
+          }
+        },
+        "content": {
+          "slot": "sheet-content",
+          "element": "div",
+          "primitive": "radix-ui#Dialog.Content",
+          "description": "The panel on its scrim, in the portal. Focus moves in when it opens, Tab stays inside, and focus goes back where it was when it closes. Its width is the semantic w-sheet (480); another through className. A narrower window draws it full width.",
+          "required": true,
+          "props": {
+            "side": {
+              "type": "enum",
+              "description": "The edge it slides in from: right for details and forms, left for a navigation drawer (1.2's end and start), top and bottom for a tray.",
+              "default": "right",
+              "options": ["top", "right", "bottom", "left"],
+              "platforms": ["web", "desktop"]
+            },
+            "showCloseButton": {
+              "type": "boolean",
+              "description": "Draws the ✕ at the end of the SheetHeader (1.2's showClose). On the phone a sheet with no header has no ✕: it has its handle, a drag down, the backdrop and back.",
+              "default": true
+            },
+            "dismissible": {
+              "type": "boolean",
+              "description": "✕, Esc and a press on the scrim close it. Off while something must be finished first.",
+              "default": true
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "The panel's accessible name when it has no title (a navigation drawer: \"Menu\").",
+              "platforms": ["web", "desktop"]
+            },
+            "accessibilityLabel": {
+              "type": "string",
+              "description": "The sheet's accessible name; left out, its title's words.",
+              "platforms": ["mobile"]
+            },
+            "children": { "type": "node", "description": "The header, the body and the footer." },
+            "className": { "type": "string", "description": "Classes over the panel (w-71: a narrower drawer)." },
+            "style": { "type": "object" }
+          }
+        },
+        "header": {
+          "slot": "sheet-header",
+          "element": "div",
+          "description": "The title strip, parted from the body by a hairline, with the ✕ at its end.",
+          "props": { "children": { "type": "node" }, "className": { "type": "string" } }
+        },
+        "title": {
+          "slot": "sheet-title",
+          "element": "h2",
+          "primitive": "radix-ui#Dialog.Title",
+          "description": "The sheet's name, on one line: its accessible name too. A sheet with no title names itself with aria-label (a navigation drawer: \"Menu\").",
+          "props": { "children": { "type": "node" }, "className": { "type": "string" } }
+        },
+        "description": {
+          "slot": "sheet-description",
+          "element": "p",
+          "primitive": "radix-ui#Dialog.Description",
+          "description": "A line under the title (1.2's subtitle); on the phone it sits at the top of the body.",
+          "props": { "children": { "type": "node" }, "className": { "type": "string" } }
+        },
+        "body": {
+          "slot": "sheet-body",
+          "element": "div",
+          "description": "What the sheet is for; it scrolls when it is taller than the window, so the header and the footer stay.",
+          "props": { "children": { "type": "node" }, "className": { "type": "string" } }
+        },
+        "footer": {
+          "slot": "sheet-footer",
+          "element": "div",
+          "description": "The actions under the body, parted by a hairline, at the end of the row (1.2's footer).",
+          "props": { "children": { "type": "node" }, "className": { "type": "string" } }
+        },
+        "close": {
+          "slot": "sheet-close",
+          "element": "button",
+          "primitive": "radix-ui#Dialog.Close",
+          "description": "Closes the sheet when pressed (onOpenChange(false)). The header's ✕ carries the same slot.",
+          "props": {
+            "asChild": { "type": "boolean", "default": false },
+            "children": { "type": "node" },
+            "className": { "type": "string" },
+            "onPress": { "type": "event", "platforms": ["mobile"] }
+          }
+        }
       },
+      "recipe": null,
       "a11y": {
         "role": "dialog",
         "label": "{title}",
         "notes": [
-          "Labelled by its title, else by `label`, else \"Panel\".",
-          "Modal: Tab wraps inside, the rest of the root is inert and hidden from assistive tech while it is open."
+          "Labelled by its SheetTitle, else by aria-label.",
+          "Modal: Tab wraps inside, the rest of the page is inert and hidden from assistive tech while it is open."
         ]
       },
       "examples": [
         {
           "name": "Details with actions",
           "description": "A person's details from a table row, with the footer's actions.",
-          "props": { "title": "Grace Hopper", "subtitle": "grace@demo.test" },
-          "slots": ["children", "footer"]
+          "props": {},
+          "slots": ["children"]
         },
         {
           "name": "Navigation drawer",
-          "description": "From the start edge, no title: it names itself.",
-          "props": { "side": "start", "width": 284, "title": "", "subtitle": "", "showClose": false, "label": "Menu" },
+          "description": "From the left edge, no title: it names itself.",
+          "props": {},
           "slots": ["children"],
           "platforms": ["web", "desktop"]
         }
@@ -28001,16 +28000,16 @@
         {
           "title": "Something must be finished first",
           "platforms": ["web", "desktop", "mobile"],
-          "handling": "With `dismissible` off, Esc and the scrim do nothing and the ✕ is disabled; the footer's actions close it."
+          "handling": "With `dismissible` off on SheetContent, Esc and the scrim do nothing and the ✕ is disabled (the phone draws none); the footer's actions close it."
         }
       ],
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "A role=\"dialog\" aria-modal panel in the overlay layer of its AntFabricRoot, the window's height, sliding in from its side (enter(\"slide-left\") from the end, \"slide-right\" from the start) over a scrim; header (title, subtitle, IconButton ✕), a body that scrolls, a footer. Tab wraps inside, Esc and a press on the scrim close it (the top overlay only), the page's scroll is locked and the rest of the root is inert while it is open; `open` through useControllable(open, onOpenChange)",
-          "import": "import { Sheet } from \"@antfabric/ui-react\"",
+          "base": "Radix's Dialog (radix-ui#Dialog) with a side, drawn with Tailwind classes from the shared spec (packages/core/src/variants/overlays/sheet.ts): a role=\"dialog\" panel the window's height, sliding in from its side over a scrim. Tab wraps inside, Esc and a press on the scrim close it (the top overlay only), the page's scroll is locked while it is open",
+          "import": "import { Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetBody, SheetFooter, SheetClose } from \"@antfabric/ui-react\"",
           "notes": [
-            "On the server, and in the catalogue's pictures, it is drawn in place in a 640 × 420 stage; in the browser it moves into the layer before the first paint.",
+            "On the server, and in the catalogue's pictures, it is drawn in place in a 640 × 420 window.",
             "Focus moves to the first control in the sheet when it opens and back to what opened it when it closes."
           ],
           "keyboard": [
@@ -28021,19 +28020,19 @@
         "desktop": {
           "status": "ready",
           "base": "The same panel as web at desktop density",
-          "import": "import { Sheet } from \"@antfabric/ui-react\""
+          "import": "import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetBody, SheetFooter } from \"@antfabric/ui-react\""
         },
         "mobile": {
           "status": "partial",
-          "base": "The BottomSheet, with the title, the ✕, the subtitle at the top of the body and the footer under it; `side` and `width` are the web's. Drawn where it is mounted, as the BottomSheet is: the app presents it (a Modal or its navigator's sheet)",
+          "base": "The Drawer's hosted bottom sheet with the sheet's parts: the title row with the ✕, the description at the top of the body and the footer under it; `side` is the web's. The sheet is dragged down to dismiss",
           "import": "import { Sheet } from \"@antfabric/ui-react-native\"",
-          "alternative": "BottomSheet",
+          "alternative": "Drawer",
           "notes": [
-            "The ✕ is drawn in the title row, so it needs a `title`: a sheet named only by `label` has its handle (named Dismiss) and the drag down instead."
+            "The ✕ is drawn in the SheetHeader: a sheet with no header has its handle (named Dismiss) and the drag down instead."
           ]
         }
       },
-      "related": ["dialog", "bottom-sheet", "popover"]
+      "related": ["dialog", "drawer", "popover"]
     },
     "side-column": {
       "id": "side-column",
