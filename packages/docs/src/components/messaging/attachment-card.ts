@@ -1,3 +1,4 @@
+import { toastProps } from "../../samples";
 import type { ComponentDocs } from "../../types";
 
 const docs: ComponentDocs = {
@@ -897,11 +898,11 @@ const docs: ComponentDocs = {
                   bottom: 16,
                   alignSelf: "center",
                 },
-                props: {
+                props: toastProps({
                   message: "Saved “Q4-release-checklist.pdf” to Downloads",
                   tone: "success",
                   dismissible: false,
-                },
+                }),
               },
             ],
           },

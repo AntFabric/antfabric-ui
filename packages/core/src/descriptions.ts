@@ -843,6 +843,7 @@ export const descriptions: { readonly [P in TokenPath]: string | TokenNote } = {
   "font.weight.action": "Weight of an action's label: a button's. Semibold in AntFabric's look; a theme sets its own (neutral: medium).",
   "opacity.hint": "Fade of a hint drawn in its control's own ink, such as a button's shortcut. opacity.secondary in AntFabric's look; a theme whose ink would fall under 4.5:1 faded sets it to 1 (neutral, X-06).",
   "color.background.inverseBrandHover": "Fill of an ink control (one on color.background.inverse) under the pointer: the brand in AntFabric's look. A theme whose brand is the ink itself steps it to the brand's hover (neutral).",
+  "color.background.inverseSuccess": "Fill of a success mark laid on color.background.inverse, such as the disc of a toast: the brand in AntFabric's look. A theme whose brand is the ink itself sets the success ink (neutral).",
   "size.control.actionSm": "Height of a small action (a button at size sm): size.control.xs in AntFabric's look. A theme with one height per size name across the controls sets size.control.sm (neutral).",
   "size.control.actionMd": "Height of a medium action (a button at size md): size.control.md.",
   "size.control.actionLg": "Height of a large action (a button at size lg): size.control.xl in AntFabric's look. A theme with one height per size name across the controls sets size.control.input (neutral).",

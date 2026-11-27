@@ -817,6 +817,18 @@
         }
       }
     },
+    "inverse-success": {
+      "$type": "color",
+      "$value": "{color.background.inverseSuccess}",
+      "$description": "Fill of a success mark laid on color.background.inverse, such as the disc of a toast: the brand in AntFabric's look. A theme whose brand is the ink itself sets the success ink (neutral).",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--inverse-success",
+          "utility": "bg-inverse-success",
+          "source": "color.background.inverseSuccess"
+        }
+      }
+    },
     "track": {
       "$type": "color",
       "$value": "{color.background.track}",

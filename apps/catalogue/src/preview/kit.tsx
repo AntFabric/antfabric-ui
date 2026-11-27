@@ -123,12 +123,18 @@ function inlineItem(v: unknown, i: number, platform: Platform): ReactNode {
   return <SceneNode key={i} scene={v} platform={platform} />;
 }
 
+/**
+ * The parts a component tells apart by type (a Toast lays its action and its × beside the words and its title over its description, so it
+ * must see `ToastAction` and `ToastTitle` as such, not a scene wrapper): their scenes are the kit's own elements, as an app writes them.
+ */
+const TELL_PARTS_APART = /^toast\./;
+
 /** Props as the docs write them, with any scene (slot content) drawn by the kit. */
 export function resolveProps(props: Record<string, unknown>, platform: Platform): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(props)) {
     if (isScene(v)) out[k] = <SceneNode scene={v} platform={platform} />;
-    else if (Array.isArray(v) && v.length && v.every(isScene)) out[k] = v.map((s, i) => <SceneNode key={i} scene={s} platform={platform} />);
+    else if (Array.isArray(v) && v.length && v.every(isScene)) out[k] = v.map((s, i) => (TELL_PARTS_APART.test(s.use ?? "") && !s.style && !s.enter ? partElement(s, platform, i) : <SceneNode key={i} scene={s} platform={platform} />));
     // Text and scenes together: content composed inline (a Button's children).
     else if (Array.isArray(v) && v.some(isScene) && v.some((x) => typeof x === "string" || typeof x === "number")) out[k] = v.map((x, i) => inlineItem(x, i, platform));
     // A list of items whose fields hold a scene (a RadioGroup option's `preview`): each such field is drawn, the rest of the item kept as it is.

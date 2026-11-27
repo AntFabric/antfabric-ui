@@ -87,6 +87,7 @@
   --inverse-soft:var(--af-color-background-inverse-wash);
   --inverse-border:var(--af-color-border-inverse);
   --inverse-primary-hover:var(--af-color-background-inverse-brand-hover);
+  --inverse-success:var(--af-color-background-inverse-success);
   --track:var(--af-color-background-track);
   --track-off:var(--af-switch-track-off-color);
   --track-thumb:var(--af-switch-thumb-color);
@@ -376,6 +377,7 @@
   --color-inverse-soft: var(--inverse-soft);
   --color-inverse-border: var(--inverse-border);
   --color-inverse-primary-hover: var(--inverse-primary-hover);
+  --color-inverse-success: var(--inverse-success);
   --color-track: var(--track);
   --color-track-off: var(--track-off);
   --color-track-thumb: var(--track-thumb);
@@ -679,6 +681,9 @@
 }
 @utility transition-dismiss {
   transition: opacity var(--duration-base);
+}
+@utility transition-leave {
+  transition: opacity var(--duration-base), transform var(--duration-base) var(--ease-out);
 }
 @utility animate-indeterminate {
   animation: af-indeterminate 1.4s var(--ease-standard) infinite;

@@ -2674,6 +2674,10 @@
     "source": "proposal",
     "note": "2.0 proposal: a semantic role two themes set differently, replacing a neutral recipe override (reports/2.0/semantic-tokens.md, 'Roles the themes set')"
   },
+  "color.background.inverseSuccess": {
+    "source": "proposal",
+    "note": "2.0 proposal: a semantic role two themes set differently, replacing a neutral recipe override (reports/2.0/semantic-tokens.md, 'Roles the themes set')"
+  },
   "size.control.actionSm": {
     "source": "proposal",
     "note": "2.0 proposal: a semantic role two themes set differently, replacing a neutral recipe override (reports/2.0/semantic-tokens.md, 'Roles the themes set')"

@@ -1,3 +1,4 @@
+import { toastProps } from "../../samples";
 import type { ComponentDocs } from "../../types";
 
 const docs: ComponentDocs = {
@@ -447,11 +448,11 @@ const docs: ComponentDocs = {
                   bottom: 16,
                   alignSelf: "center",
                 },
-                props: {
+                props: toastProps({
                   message: "You're currently offline.",
                   tone: "info",
                   dismissible: false,
-                },
+                }),
               },
             ],
           },

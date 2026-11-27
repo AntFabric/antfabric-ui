@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { isComposing } from "./keys";
 
 /**
- * The overlay layer (Popover, Dialog `modal`, Sheet, ToastRegion): one fixed, full-window box rendered into the nearest AntFabric root,
+ * The overlay layer (Popover, Dialog `modal`, Sheet, Toaster): one fixed, full-window box rendered into the nearest AntFabric root,
  * so the theme's variables (scoped to that root) still apply, and above the page whatever its overflow or stacking. An app's root fills
  * the window; the catalogue gives each preview's root `contain: layout`, so a layer there fills only its preview.
  *
@@ -96,7 +96,7 @@ function onKey(e: KeyboardEvent) {
   top[1]();
 }
 
-/** `target` is outside `entry`'s elements, and not on a toast (ToastRegion), which is not outside the overlay under it. */
+/** `target` is outside `entry`'s elements, and not on a toast (Toaster), which is not outside the overlay under it. */
 function outside(entry: Entry, target: EventTarget | null): boolean {
   const node = target as Node | null;
   if (node && entry.inside().some((el) => el?.contains(node))) return false;

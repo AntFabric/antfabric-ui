@@ -1,100 +1,76 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { recipes, useControllable, useStrings, type KitStrings } from "@antfabric/ui-core";
-import { t } from "../../tokens";
+import { Children, createContext, isValidElement, useContext, useEffect, useRef, useState, type ComponentProps, type CSSProperties, type MouseEvent, type ReactElement, type ReactNode } from "react";
+import { defineVariants, toastSpec, useControllable, useForcedState, useStrings, type InteractionState, type KitStrings } from "@antfabric/ui-core";
 import { focusNear } from "../../lib/focus";
 import { announce } from "../../lib/announce";
 import { Icon } from "../../lib/icon";
-import { useInteraction } from "../../lib/interaction";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
-import { rootProps, type RootProps } from "../../lib/root-props";
-import { box, css, enter, pressable, row, text, truncate } from "../../lib/style";
+import { PartClasses } from "../../lib/part-classes";
+import { cn } from "../../lib/utils";
 
-export type ToastTone = "success" | "error" | "info";
+export type ToastVariant = "success" | "danger" | "info";
 
-export interface ToastProps extends RootProps<HTMLDivElement> {
-  /** Past tense for a confirmation, imperative for a fixable refusal. Never an identifier, a code or a path. */
-  message: string;
-  /** success: a tick on the brand disc. error: an exclamation on the danger disc, announced assertively. info: a neutral mark. */
-  tone?: ToastTone;
-  /** One verb, usually Undo. With an action, Dismiss shrinks to a ×. */
-  actionLabel?: string;
-  /** Gone: the pill fades back down. Dismiss, the × and the action set it; the app unmounts the toast on onDismiss. */
+const toast = defineVariants(toastSpec, { merge: cn });
+
+/** A forced state by the name the variants match (`hover:`, `active:`, `focus-visible:` also match `[data-af-force~=…]`). */
+const FORCE: Record<InteractionState, string> = { hover: "hover", pressed: "active", focus: "focus-visible", disabled: "disabled" };
+
+/** The toast a part is in: its classes (the parts read their own slot's), and what pressing the action or the × does to the toast. */
+interface ToastContext {
+  classes: ReturnType<typeof toast>;
+  dismiss: () => void;
+  act: () => void;
+  dismissLabel: string;
+}
+const Toast_ = createContext<ToastContext | null>(null);
+const useToast = (part: string): ToastContext => {
+  const c = useContext(Toast_);
+  if (!c) throw new Error(`${part} must be inside a Toast`);
+  return c;
+};
+
+export interface ToastProps extends ComponentProps<"div"> {
+  /** A `ToastTitle` (the message), an optional `ToastDescription`, a `ToastAction` and a `ToastClose`. The words are said through `announce()` when the toast appears or they change. */
+  children?: ReactNode;
+  /** success: a tick on the brand disc. danger: an exclamation on the danger disc, announced assertively. info: a neutral mark, for state (offline, refreshing). */
+  variant?: ToastVariant;
+  /** Gone: the pill fades and drops back, inert. Dismiss, the ×, the action and the clock set it; the app unmounts the toast on onDismiss. */
   dismissed?: boolean;
-  /** Draws Dismiss (or the × beside an action). Off for a progress toast. */
+  /** Draws Dismiss (or the × beside an action) when no `ToastClose` is composed. Off for a progress toast. */
   dismissible?: boolean;
   /** How long it stays, in milliseconds, before it dismisses itself. `0` keeps it until it is dismissed. The clock stops while the pointer is on it or focus is inside it. */
   duration?: number;
-  onAction?: () => void;
+  /** The toast went: Dismiss, the ×, its duration running out, or its action. The app unmounts it, which frees its slot. */
   onDismiss?: () => void;
   /** Called with `true` when the pointer or focus enters the toast and `false` when both have left, so an app that keeps its own timer can pause it. */
   onPauseChange?: (paused: boolean) => void;
-  /** Per-part styles over the theme: `{ root: {…}, message: {…} }`. */
-  styles?: PartStyles<"toast">;
+  /** Classes over the root, merged over the toast's own (`max-w-none` lifts the 520px cap). */
+  className?: string;
+  style?: CSSProperties;
   /** This toast's built-in text (Dismiss) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["toast"]>;
-  style?: CSSProperties;
 }
 
-/** A chip mixed from the toast's own ink, so it survives the inverse surface turning light in dark themes. */
-const ink = (pct: number) => `color-mix(in srgb, ${t.color.text.onInverse} ${pct}%, transparent)`;
-const ring = `0 0 0 2px ${t.color.text.onInverse}`;
-
-/** The layout and the motion no token decides; what the tokens decide (fill, ink, type, shadow, insets) is the recipe's. */
-const pill: CSSProperties = {
-  ...row,
-  paddingBlock: 11,
-  borderRadius: 13,
-  transition: `opacity ${t.motion.duration.base}, transform ${t.motion.duration.base} ${t.motion.easing.out}`,
-};
-
-/** The info mark's fill is the pill's ink, mixed: a `color-mix`, which the recipe cannot say. */
-const MARK: Partial<Record<ToastTone, CSSProperties>> = { info: { background: ink(12) } };
-
-const mark: CSSProperties = { ...box, width: 20, height: 20, flexShrink: 0, alignItems: "center", justifyContent: "center" };
-
-const message: CSSProperties = { ...text, ...truncate(2), flexShrink: 1 };
-
-const chip: CSSProperties = { ...pressable, flexShrink: 0, paddingBlock: 5, borderRadius: 8, background: ink(12) };
-const chipText: CSSProperties = { ...text, whiteSpace: "nowrap" };
-
-/** Undo or Dismiss: a word on a chip of the toast's ink. */
-function Chip({ label, onPress, styles }: { label: string; onPress: () => void; styles?: PartStyles<"toast"> }) {
-  const ui = useInteraction();
-  const r = useRecipe(recipes.toast, { styles });
-  return (
-    <button data-af-part="action" type="button" data-af-press onClick={() => onPress()} {...ui.handlers} style={css(chip, partStyle(r, "action", (ui.hovered || ui.pressed) && { background: ink(20) }, ui.focused && { boxShadow: ring }))}>
-      <span data-af-part="actionText" style={css(chipText, r.actionText)}>{label}</span>
-    </button>
-  );
+/** The words of a node: its strings and numbers, through the elements it holds. */
+function textOf(node: ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join("");
+  return isValidElement<{ children?: ReactNode }>(node) ? textOf(node.props.children) : "";
 }
 
-const close: CSSProperties = { ...pressable, flexShrink: 0, alignItems: "center", justifyContent: "center", opacity: 0.8 };
+const is = (child: ReactNode, part: unknown): child is ReactElement<{ children?: ReactNode }> => isValidElement(child) && child.type === part;
 
-/** The × that Dismiss shrinks to beside an action. */
-function Close({ label, onPress, styles }: { label: string; onPress: () => void; styles?: PartStyles<"toast"> }) {
-  const ui = useInteraction();
-  const r = useRecipe(recipes.toast, { styles });
-  return (
-    <button
-      data-af-part="close"
-      type="button"
-      data-af-press
-      aria-label={label}
-      title={label}
-      onClick={() => onPress()}
-      {...ui.handlers}
-      style={css(close, partStyle(r, "close", (ui.hovered || ui.pressed) && { background: ink(12), opacity: 1 }, ui.focused && { boxShadow: ring }))}
-    >
-      <Icon part="closeIcon" name="x" style={r.closeIcon} />
-    </button>
-  );
-}
-
-export function Toast({ message: words, tone = "success", actionLabel = "", dismissed = false, dismissible = true, duration = 0, onAction, onDismiss, onPauseChange, styles, strings, style, ...rest }: ToastProps) {
+/**
+ * A short sentence about something that just happened, on an ink pill that leaves by itself. Compose it from `ToastTitle`, `ToastDescription`,
+ * `ToastAction` and `ToastClose`; put it in a `Toaster`. Its words are said through the page's announcer (a danger at once), never a live region.
+ * Its clock (`duration`) stops while the pointer is on it or focus is inside it (WCAG 2.2.1).
+ *
+ *   <Toast duration={5000} onDismiss={…}><ToastTitle>Moved to Done</ToastTitle><ToastAction onClick={undo}>Undo</ToastAction></Toast>
+ */
+export function Toast({ variant = "success", dismissed = false, dismissible = true, duration = 0, onDismiss, onPauseChange, className, children, strings, style, ...props }: ToastProps) {
   const s = useStrings("toast", strings);
   // The toast leaves by itself once pressed; the app hears about it and unmounts it.
   const [gone, setGone] = useControllable(dismissed);
-  const r = useRecipe(recipes.toast, { variants: { tone }, styles });
+  const classes = toast({ variant, dismissed: gone });
+  const { toast: rootClass, "toast-mark": markClass, "toast-mark-bang": bangClass, "toast-mark-icon": markIconClass, "toast-body": bodyClass } = classes;
   // A dismissal from the keyboard hands focus to the nearest control that stays: the pill goes inert at once, and the app unmounts it.
   const card = useRef<HTMLDivElement>(null);
   const dismiss = () => {
@@ -102,6 +78,11 @@ export function Toast({ message: words, tone = "success", actionLabel = "", dism
     setGone(true);
     onDismiss?.();
   };
+  const list = Children.toArray(children);
+  const actions = list.filter((c) => is(c, ToastAction));
+  const closes = list.filter((c) => is(c, ToastClose));
+  const body = list.filter((c) => !is(c, ToastAction) && !is(c, ToastClose));
+  const words = list.filter((c) => is(c, ToastTitle) || is(c, ToastDescription)).map((c) => textOf((c as ReactElement<{ children?: ReactNode }>).props.children)).filter(Boolean).join(". ");
   // The pointer or focus on the toast stops its clock (WCAG 2.2.1): a keyboard user can reach Undo before it leaves.
   const [hovered, setHovered] = useState(false);
   const [within, setWithin] = useState(false);
@@ -133,45 +114,151 @@ export function Toast({ message: words, tone = "success", actionLabel = "", dism
   }, [paused]); // eslint-disable-line react-hooks/exhaustive-deps
   // A live region that arrives holding its text is not read, so the message goes through the page's announcer.
   useEffect(() => {
-    if (!gone) announce(words, tone === "error" ? "assertive" : "polite");
-  }, [words, tone]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!gone && words) announce(words, variant === "danger" ? "assertive" : "polite");
+  }, [words, variant]); // eslint-disable-line react-hooks/exhaustive-deps
+  const withAction = actions.length > 0;
+  const context: ToastContext = {
+    classes,
+    dismiss,
+    // The action puts the toast away too: it is reported as a dismissal, so the app unmounts it and frees its slot.
+    act: dismiss,
+    dismissLabel: s("dismiss"),
+  };
   return (
-    <div {...rootProps(rest)} style={css(box, { alignSelf: "center", maxWidth: 520 }, style)}>
+    <Toast_.Provider value={context}>
       <div
         ref={card}
-        data-af-part="root"
+        data-slot="toast"
         aria-hidden={gone || undefined}
         inert={gone || undefined}
         onPointerEnter={() => setHovered(true)}
         onPointerLeave={() => setHovered(false)}
         onFocus={() => setWithin(true)}
         onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setWithin(false)}
-        style={css(pill, partStyle(r, "root", gone ? { opacity: 0, transform: "translateY(8px)", pointerEvents: "none" } : enter("rise")))}
+        {...props}
+        className={cn(rootClass, className)}
+        style={style}
       >
-        <span aria-hidden data-af-part="mark" style={css(mark, partStyle(r, "mark", MARK[tone]))}>
-          {tone === "error" ? (
-            <span data-af-part="markBang" style={css(text, { lineHeight: 1 }, r.markBang)}>!</span>
+        <span aria-hidden data-slot="toast-mark" className={markClass}>
+          {variant === "danger" ? (
+            <span data-slot="toast-mark-bang" className={bangClass}>!</span>
           ) : (
-            <Icon part="markIcon" name={tone === "success" ? "check" : "info"} style={partStyle(r, "markIcon", { strokeWidth: 3 })} />
+            <PartClasses.Provider value={{ icon: { slot: "toast-mark-icon", className: markIconClass } }}>
+              <Icon name={variant === "success" ? "check" : "info"} strokeWidth={3} />
+            </PartClasses.Provider>
           )}
         </span>
-        <span data-af-part="message" style={css(message, r.message)}>{words}</span>
-        {actionLabel && (
-          <Chip
-            label={actionLabel}
-            styles={styles}
-            onPress={() => {
-              // The action puts the toast away too: it is reported as a dismissal, so the app unmounts it and frees its slot.
-              focusNear(card.current);
-              setGone(true);
-              onAction?.();
-              onDismiss?.();
-            }}
-          />
-        )}
-        {dismissible && !actionLabel && <Chip label={s("dismiss")} styles={styles} onPress={dismiss} />}
-        {dismissible && actionLabel && <Close label={s("dismiss")} styles={styles} onPress={dismiss} />}
+        <div data-slot="toast-body" className={bodyClass}>
+          {body}
+        </div>
+        {actions}
+        {closes}
+        {dismissible && closes.length === 0 && <ToastClose>{withAction ? undefined : s("dismiss")}</ToastClose>}
       </div>
+    </Toast_.Provider>
+  );
+}
+
+export interface ToastTitleProps extends ComponentProps<"div"> {
+  children?: ReactNode;
+  /** Classes over the title, merged over its own. */
+  className?: string;
+}
+
+/** The message: past tense for a confirmation, imperative for a fixable refusal, "what failed and whether to retry" for a failure. Two lines at most. */
+export function ToastTitle({ className, children, ...props }: ToastTitleProps) {
+  const { classes: { "toast-title": titleClass } } = useToast("ToastTitle");
+  return (
+    <div data-slot="toast-title" {...props} className={cn(titleClass, "line-clamp-2", className)}>
+      {children}
     </div>
+  );
+}
+
+export interface ToastDescriptionProps extends ComponentProps<"div"> {
+  children?: ReactNode;
+  /** Classes over the description, merged over its own. */
+  className?: string;
+}
+
+/** A second line under the message, quieter: what to do next. Two lines at most. */
+export function ToastDescription({ className, children, ...props }: ToastDescriptionProps) {
+  const { classes: { "toast-description": descriptionClass } } = useToast("ToastDescription");
+  return (
+    <div data-slot="toast-description" {...props} className={cn(descriptionClass, "line-clamp-2", className)}>
+      {children}
+    </div>
+  );
+}
+
+export interface ToastActionProps extends ComponentProps<"button"> {
+  /** One verb, usually Undo. */
+  children?: ReactNode;
+  /** Classes over the button, merged over its own. */
+  className?: string;
+  /** The press: a click, Enter or Space. The toast goes too, so onDismiss follows it. */
+  onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
+}
+
+/** The toast's one action, a word on a chip of its ink. Pressing it puts the toast away (the app unmounts it on onDismiss). */
+export function ToastAction({ className, children, onClick, ...props }: ToastActionProps) {
+  const { classes: { "toast-action": actionClass }, act } = useToast("ToastAction");
+  // A forced state (`ForceState`) reaches the first control below it: this one writes it on itself when it is that one.
+  const forced = useForcedState();
+  return (
+    <button
+      data-slot="toast-action"
+      type="button"
+      data-af-press
+      data-af-force={forced ? FORCE[forced] : undefined}
+      {...props}
+      className={cn(actionClass, className)}
+      onClick={(e) => {
+        onClick?.(e);
+        act();
+      }}
+    >
+      {children}
+    </button>
+  );
+}
+
+export interface ToastCloseProps extends ComponentProps<"button"> {
+  /** Words for the chip (Dismiss). Left out, the × beside an action, named "Dismiss". */
+  children?: ReactNode;
+  /** Classes over the button, merged over its own. */
+  className?: string;
+  /** The press: a click, Enter or Space. */
+  onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
+}
+
+/** Dismisses the toast: the × beside an action, or, with words, the chip that says Dismiss (a toast with no action). */
+export function ToastClose({ className, children, onClick, ...props }: ToastCloseProps) {
+  const { classes: { "toast-action": actionClass, "toast-close": closeClass, "toast-close-icon": closeIconClass }, dismiss, dismissLabel } = useToast("ToastClose");
+  const chip = children !== undefined && children !== null;
+  const forced = useForcedState();
+  return (
+    <button
+      data-slot={chip ? "toast-action" : "toast-close"}
+      type="button"
+      data-af-press
+      data-af-force={forced ? FORCE[forced] : undefined}
+      aria-label={chip ? undefined : dismissLabel}
+      title={chip ? undefined : dismissLabel}
+      {...props}
+      className={cn(chip ? actionClass : closeClass, className)}
+      onClick={(e) => {
+        onClick?.(e);
+        dismiss();
+      }}
+    >
+      {chip ? (
+        children
+      ) : (
+        <PartClasses.Provider value={{ icon: { slot: "toast-close-icon", className: closeIconClass } }}>
+          <Icon name="x" />
+        </PartClasses.Provider>
+      )}
+    </button>
   );
 }
