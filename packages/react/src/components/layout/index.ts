@@ -3,3 +3,8 @@ export * from "./row";
 export * from "./grid";
 export * from "./spacer";
 export * from "./surface";
+export * from "./text";
+export * from "./scroll-area";
+export * from "./pane-header";
+export * from "./pane";
+export * from "./side-column";

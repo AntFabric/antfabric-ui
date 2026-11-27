@@ -18,13 +18,14 @@ import { radioGroupPhone, radioGroupSpec } from "./inputs/radio-group";
 import { selectSheet, selectSpec } from "./inputs/select";
 import { gridSheet, gridSpec, rowSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec } from "./layout/layout";
 import { switchPhone, switchSpec } from "./inputs/switch";
+import { paneHeaderSpec, paneSpec, scrollAreaBars, scrollAreaSpec, sideColumnSpec, textSpec } from "./layout/panes";
 import { alertDialogSheet, alertDialogSpec } from "./overlays/alert-dialog";
 import { dialogSheet, dialogSpec } from "./overlays/dialog";
 import { hoverCardSpec } from "./overlays/hover-card";
 import { popoverSheet, popoverSpec } from "./overlays/popover";
 import { tooltipSpec } from "./overlays/tooltip";
 
-export { alertDialogSheet, alertDialogSpec, badgeSpec, buttonSpec, cardSpec, checkboxPhone, checkboxSpec, dialogSheet, dialogSpec, fieldSpec, gridSheet, gridSpec, hoverCardSpec, inputGroupSpec, inputSpec, kbdSpec, labelSpec, popoverSheet, popoverSpec, radioGroupPhone, radioGroupSpec, rowSpec, selectSheet, selectSpec, separatorSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, switchPhone, switchSpec, tooltipSpec };
+export { alertDialogSheet, alertDialogSpec, badgeSpec, buttonSpec, cardSpec, checkboxPhone, checkboxSpec, dialogSheet, dialogSpec, fieldSpec, gridSheet, gridSpec, hoverCardSpec, inputGroupSpec, inputSpec, kbdSpec, labelSpec, paneHeaderSpec, paneSpec, popoverSheet, popoverSpec, radioGroupPhone, radioGroupSpec, rowSpec, scrollAreaBars, scrollAreaSpec, selectSheet, selectSpec, separatorSpec, sideColumnSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, switchPhone, switchSpec, textSpec, tooltipSpec };
 
 export const variantSpecs = {
   button: buttonSpec,
@@ -50,4 +51,9 @@ export const variantSpecs = {
   popover: popoverSpec,
   tooltip: tooltipSpec,
   "hover-card": hoverCardSpec,
+  text: textSpec,
+  "scroll-area": scrollAreaSpec,
+  "pane-header": paneHeaderSpec,
+  pane: paneSpec,
+  "side-column": sideColumnSpec,
 } as const satisfies Record<string, VariantSpec>;
