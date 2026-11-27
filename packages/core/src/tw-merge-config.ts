@@ -54,7 +54,7 @@ export const twMergeConfig = {
       ],
       animate: [
         {
-          animate: ["pop", "indeterminate", "sheen"]
+          animate: ["slide-away", "pop", "indeterminate", "sheen"]
         }
       ]
     },

@@ -31,7 +31,7 @@ export const drawerSpec = {
   variants: {
     dragging: {
       true: { "drawer-overlay": "bg-scrim-soft", "drawer-content": "translate-y-18 transition-none", "drawer-handle": "bg-foreground-faint" },
-      false: { "drawer-content": "animate-af-slide-up" },
+      false: { "drawer-content": "animate-af-slide-up data-[state=closed]:animate-slide-away" },
     },
     tall: {
       true: { "drawer-content": "grow basis-0", "drawer-body": "grow basis-0" },

@@ -99,6 +99,7 @@ const docs: ComponentDocs = {
       description: "A small ghost Button for an addon: Show, Copy, Clear. It takes every prop of a Button.",
       props: {
         children: { type: "node", sample: "Show", required: true, description: "The words, or an <Icon>." },
+        copied: { type: "boolean", default: false, description: "The app's Copy worked: \"Copied\" is announced once and the kit clears the flag after 1.5s, so the button can swap its own glyph and name meanwhile (1.2's TextField `copied`)." },
         "aria-label": { type: "string", description: "The button's name when it differs from its words: Show password says what Show shows." },
         className: { type: "string", description: "Classes over the button, merged over its own." },
       },

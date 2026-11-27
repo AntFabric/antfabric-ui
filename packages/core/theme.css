@@ -624,6 +624,9 @@
 @utility transition-field {
   transition: border-color var(--duration-base), background var(--duration-base), color var(--duration-base);
 }
+@utility animate-slide-away {
+  animation: af-out-slide-down var(--duration-slow) var(--ease-out) both;
+}
 @utility animate-pop {
   animation: af-in-pop 220ms cubic-bezier(.16,1,.3,1) both;
   transform-origin: top center;

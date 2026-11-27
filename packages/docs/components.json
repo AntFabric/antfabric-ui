@@ -8127,6 +8127,15 @@
               "default": false
             },
             "label": { "type": "string", "description": "The Command's accessible name." },
+            "agentName": {
+              "type": "string",
+              "description": "The agent Enter asks when nothing matches. Set, CommandEmpty says \"No matches. Press Enter to ask {name}\" and the announcement does too (1.2's emptyAsk); the app draws the ask row."
+            },
+            "offline": {
+              "type": "boolean",
+              "description": "Only what is on this device can be found: said politely when the Command mounts with it and when it turns on (1.2's offline announcement). The app draws the strip (an Alert).",
+              "default": false
+            },
             "children": {
               "type": "node",
               "description": "The CommandInput, the CommandList and what goes with them.",
@@ -8178,6 +8187,15 @@
             "loop": {
               "type": "boolean",
               "description": "↑ from the first row goes to the last and ↓ from the last to the first.",
+              "default": false
+            },
+            "agentName": {
+              "type": "string",
+              "description": "The agent Enter asks when nothing matches: CommandEmpty and the announcement say so (1.2's emptyAsk)."
+            },
+            "offline": {
+              "type": "boolean",
+              "description": "Only what is on this device can be found: said politely when the palette opens with it and when it turns on (1.2's offline announcement).",
               "default": false
             },
             "modal": {
@@ -15635,6 +15653,11 @@
           "description": "A small ghost Button for an addon: Show, Copy, Clear. It takes every prop of a Button.",
           "props": {
             "children": { "type": "node", "description": "The words, or an <Icon>.", "sample": "Show", "required": true },
+            "copied": {
+              "type": "boolean",
+              "description": "The app's Copy worked: \"Copied\" is announced once and the kit clears the flag after 1.5s, so the button can swap its own glyph and name meanwhile (1.2's TextField `copied`).",
+              "default": false
+            },
             "aria-label": {
               "type": "string",
               "description": "The button's name when it differs from its words: Show password says what Show shows."

@@ -56,6 +56,10 @@ export const inputs = {
     /** Said when typing reaches the limit. */
     limitReached: "Character limit reached",
   },
+  "input-group": {
+    /** What a screen reader hears after an InputGroupButton's `copied` was set: the app's Copy worked. */
+    copied: "Copied",
+  },
   "search-field": {
     /** The accessible name of the ✕ that appears while the field holds text. */
     clearSearch: "Clear search",
