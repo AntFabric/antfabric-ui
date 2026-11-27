@@ -3,7 +3,7 @@ import type { Row, Tip } from "@antfabric/ui-core/chart";
 import { t } from "../tokens";
 import { box, css, row, text } from "../lib/style";
 
-export interface ChartTooltipProps {
+export interface TipCardProps {
   /** What the card lists: `tipRows`' title, its rows (swatch, label, value) and the total of a stack. */
   tip: Tip;
   /** The label of the total's row, for a tip that has one (a stack). The chart passes its own string: the card has no text of its own. */
@@ -33,9 +33,9 @@ const swatch = (color?: string): CSSProperties => ({ width: t.space.smMd, height
 const number: CSSProperties = { fontVariantNumeric: "tabular-nums", fontWeight: t.font.weight.semibold, color: t.chart.tooltipTextColor };
 
 /** The tooltip every chart shows on hover: one card, fed by core's `tipRows`. The phone kit draws the same card in `View`s and `Text`. */
-export function ChartTooltip({ tip, totalLabel, style }: ChartTooltipProps) {
+export function TipCard({ tip, totalLabel, style }: TipCardProps) {
   return (
-    <div role="tooltip" style={css(card, style)}>
+    <div data-slot="chart-tooltip-content" role="tooltip" style={css(card, style)}>
       <span style={css(text, { fontWeight: t.font.weight.semibold, color: t.chart.tooltipTextColor, marginBottom: t.space["3xs"] })}>{tip.title}</span>
       {tip.rows.map((r) => (
         <div key={r.key} style={line}>

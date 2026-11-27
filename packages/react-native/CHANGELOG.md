@@ -4,6 +4,15 @@
 
 In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-primitives (phone), standard component, prop and token names, Tailwind v4 styling. See `MIGRATION-2.0.md` when it lands.
 
+### Added (P4 data: the chart vocabulary)
+
+- **Chart** (new, from `./data`): `Chart` (also `ChartContainer`; `config`, `height` a step of the 4px scale, `label`, `loading`, `empty`, `error`, `interactive`, children as a function of the measured size), `ChartTooltipContent` (for gifted-charts' `renderTooltip` and `pointerLabelComponent`), `ChartLegendContent` and `useChart()` (the config's plain colours for gifted-charts).
+
+### Changed (P4 data)
+
+- **BarChart, LineChart** are drawn from the vocabulary and a Card composition; `height` is a step of the 4px scale (`"60"` is 240pt), not points. New: `bare`, `error`, `classNames`, `className`. `styles` is gone.
+- **Removed from `./data`:** `ChartFrame`, `Legend` and the card `ChartTooltip` (now `ChartContainer`, `ChartLegendContent` and `ChartTooltipContent`).
+
 ### Added (P3 layout and display)
 
 - **Carousel** (new): `Carousel` (`orientation`, `opts` with `startIndex` and `loop`, `onSlideChange`), `CarouselContent` (a paging `FlatList`), `CarouselItem`, `CarouselPrevious` and `CarouselNext`, drawn from the shared spec. Each change of slide is said through VoiceOver and TalkBack; with reduced motion it jumps. Resizable has no phone counterpart (a phone has no pointer to drag with).

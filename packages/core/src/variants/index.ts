@@ -17,6 +17,7 @@ import { itemSpec } from "./display/item";
 import { kbdSpec } from "./display/kbd";
 import { tagSpec } from "./display/tag";
 import { dataTableSheet, dataTableSpec, tableSheet, tableSpec } from "./data/table";
+import { barChartPhone, barChartSpec, CHART_HEIGHT_STEPS, chartChrome, chartChromeSheet, chartSpec, lineChartPhone, lineChartSpec, SCALE_STEP, type ChartHeight } from "./data/chart";
 import { alertSpec } from "./feedback/alert";
 import { emptySpec } from "./feedback/empty";
 import { progressSpec } from "./feedback/progress";
@@ -60,6 +61,7 @@ import { tooltipSpec } from "./overlays/tooltip";
 import { sidebarSpec } from "./shell/sidebar";
 
 export { accordionSpec, alertDialogSheet, alertDialogSpec, alertSpec, aspectRatioSpec, avatarSpec, badgeSpec, breadcrumbSpec, buttonSpec, calendarSheet, calendarSpec, cardSpec, carouselSpec, checkboxBesideWords, checkboxPhone, checkboxSpec, chipSpec, collapsibleSpec, comboboxSheet, comboboxSpec, commandSpec, contextMenuSheet, contextMenuSpec, dataTableSheet, dataTableSpec, datePickerSheet, datePickerSpec, dialogSheet, dialogSpec, drawerSheet, drawerSpec, dropdownMenuSheet, dropdownMenuSpec, emojiPickerSheet, emojiPickerSpec, emptySpec, fieldChoiceSheet, fieldSpec, gridSheet, gridSpec, hoverCardSpec, inputGroupSpec, inputOtpSheet, inputOtpSpec, inputSpec, itemSpec, kbdSpec, labelSpec, menubarSpec, navigationMenuIndicator, navigationMenuSpec, paneHeaderSpec, paneSpec, popoverSheet, popoverSpec, progressSpec, radioGroupPhone, radioGroupSpec, resizableSpec, rowSpec, scrollAreaBars, scrollAreaSpec, selectSheet, selectSpec, separatorSpec, sheetSpec, sidebarSpec, sideColumnSpec, skeletonSpec, sliderSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, switchPhone, switchSpec, tableSheet, tableSpec, tabsPhone, tabsSpec, tagSpec, textareaSpec, textSpec, toasterSpec, toastSpec, toggleGroupPhone, toggleGroupSpec, togglePhone, toggleSpec, tooltipSpec };
+export { barChartPhone, barChartSpec, CHART_HEIGHT_STEPS, chartChrome, chartChromeSheet, chartSpec, lineChartPhone, lineChartSpec, SCALE_STEP, type ChartHeight };
 
 export const variantSpecs = {
   button: buttonSpec,
@@ -67,6 +69,9 @@ export const variantSpecs = {
   resizable: resizableSpec,
   table: tableSpec,
   "data-table": dataTableSpec,
+  chart: chartSpec,
+  "bar-chart": barChartSpec,
+  "line-chart": lineChartSpec,
   separator: separatorSpec,
   avatar: avatarSpec,
   badge: badgeSpec,

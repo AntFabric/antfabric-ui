@@ -1,5 +1,7 @@
 import { useId, type CSSProperties } from "react";
+import { chartSpec, defineVariants } from "@antfabric/ui-core";
 import { markPath, seriesMark, type Series } from "@antfabric/ui-core/chart";
+import { cn } from "../lib/utils";
 import { t } from "../tokens";
 import { useInteraction } from "../lib/interaction";
 import { css, pressable, row } from "../lib/style";
@@ -14,8 +16,12 @@ export interface LegendProps {
   label: string;
   /** The key draws each series' dash and marker beside its colour (`seriesMark`), the same ones the plot draws when it is told to; `"texture"` draws its swatch in its texture, as a bar chart fills its bars. */
   marks?: boolean | "texture";
+  /** Classes over the row, merged over its own. */
+  className?: string;
   style?: CSSProperties;
 }
+
+const { "chart-legend-content": LEGEND } = defineVariants(chartSpec, { merge: cn })();
 
 /** The key's box, in SVG units: a line sample with its marker in the middle. */
 const KEY = { w: 24, h: 12, stroke: 2 } as const;
@@ -72,10 +78,10 @@ function Item({ field, label, on, color, onPress, index, texture = false }: { fi
  * The series colour key, and the way to turn a series off: a toggle button per series, `aria-pressed`, the same state as the phone's.
  * One series needs no key, so it draws nothing. The last series showing cannot be turned off.
  */
-export function Legend({ series, labels = {}, label, marks = false, style }: LegendProps) {
+export function Legend({ series, labels = {}, label, marks = false, className, style }: LegendProps) {
   if (series.fields.length < 2) return null;
   return (
-    <div role="group" aria-label={label} style={css(row, { flexWrap: "wrap", gap: `${t.space["3xs"]} ${t.space.xs}` }, style)}>
+    <div data-slot="chart-legend-content" role="group" aria-label={label} className={cn(LEGEND, className)} style={style}>
       {series.fields.map((f) => (
         <Item key={f} field={f} label={labels[f] ?? f} on={!series.hidden.has(f)} color={series.colorOf(f)} onPress={() => series.toggle(f)} index={marks ? series.fields.indexOf(f) : undefined} texture={marks === "texture"} />
       ))}

@@ -11,7 +11,7 @@ import { ChartCard, type ChartHeadline } from "../../data/chart-card";
 import { ChartFrame } from "../../data/frame";
 import { Legend } from "../../data/legend";
 import { chartFont, giftedAnimated, giftedTheme, useChartTokens, useReducedMotion } from "../../data/theme";
-import { ChartTooltip } from "../../data/tooltip";
+import { TipCard } from "../../data/tooltip";
 
 export interface RadarChartProps extends RootProps {
   /** Rows, one per axis: `[{ area: "Accuracy", q4: 86, q3: 78 }, …]`. The same rows can feed a table and a bar chart. */
@@ -182,7 +182,7 @@ export function RadarChart({ data, x, y, title, subtitle = "", headline, max = 1
               </View>
               {touch ? (
                 <View pointerEvents="none" style={[s.overlay, { left, top, width: theme.tooltip.width }]}>
-                  <ChartTooltip tip={tipRows(rows[touch.axis]!, { fields: series.visible, labels, colorOf: series.colorOf, format, formatWords, locale })} />
+                  <TipCard tip={tipRows(rows[touch.axis]!, { fields: series.visible, labels, colorOf: series.colorOf, format, formatWords, locale })} />
                 </View>
               ) : null}
             </View>

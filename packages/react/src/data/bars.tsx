@@ -1,20 +1,24 @@
 import { useId, useState } from "react";
 import { useLocale } from "@antfabric/ui-core";
-import { Bar, BarChart as RBarChart, Cell, LabelList, ReferenceLine, Tooltip } from "recharts";
+import { Bar, BarChart as RBarChart, Cell, LabelList, ReferenceLine } from "recharts";
 import { DIMMED, bySign, fitLabel, fmt, labelWidth, seriesMark, tipRows, type FormatSpec, type FormatWords, type PreparedRow, type Row, type Scale, type Series } from "@antfabric/ui-core/chart";
 import type { Interaction } from "../lib/interaction";
 import { box, css } from "../lib/style";
 import { cartesianAxes } from "./axes";
 import { rechartsTheme, type ChartTokens } from "./theme";
 import { TexturePattern } from "./texture";
-import { ChartTooltip, hoveredRow, type TipContentArgs } from "./tooltip";
+import { hoveredRow, type TipContentArgs } from "./tooltip";
+import { ChartTooltip, ChartTooltipContent } from "../components/data/chart";
 
 export interface RechartsBarsProps {
   tk: ChartTokens;
   theme: ReturnType<typeof rechartsTheme>;
   /** The plot's keyboard focus: the chart's own `useInteraction`, and the recipe's `plot` style (its focus edge). */
-  ui: Interaction;
-  plot: React.CSSProperties;
+  ui?: Interaction;
+  plot?: React.CSSProperties;
+  /** A 2.0 chart's plot: its slot and classes (the focus edge is `focus-within:`), in place of `ui` and `plot`. */
+  plotSlot?: string;
+  plotClassName?: string;
   /** What a screen reader hears when keyboard focus lands on the plot: the chart's name, then how to read it (the chart's `arrowKeys` string). */
   hint: string;
   /** The data the rows were made from: whether a single series has a loss is read from it. */
@@ -56,7 +60,7 @@ const indexOf = (state: { activeTooltipIndex?: number | string | null }): number
  * back, value labels at the ends of a single horizontal series, a colour by sign for a single series with a loss. A bar's fill eases to a new colour, and
  * the same bars tween to new heights when the rows change under the same data key.
  */
-export function RechartsBars({ tk, theme, ui, plot, hint, data, rows, keys, fields, s, labels, format, formatWords, scale, stacked = false, totalLabel, horizontal = false, easeColor = false, marks = false, width, height }: RechartsBarsProps) {
+export function RechartsBars({ tk, theme, ui, plot, plotSlot, plotClassName, hint, data, rows, keys, fields, s, labels, format, formatWords, scale, stacked = false, totalLabel, horizontal = false, easeColor = false, marks = false, width, height }: RechartsBarsProps) {
   const locale = useLocale();
   const [active, setActive] = useState<number | null>(null);
   // A single series with a loss colours each bar by its sign, so a bar below zero reads as a loss.
@@ -80,8 +84,7 @@ export function RechartsBars({ tk, theme, ui, plot, hint, data, rows, keys, fiel
   const patternOf = (f: string) => `af-chart-${uid}t${s.fields.indexOf(f)}`;
   const fillOf = (f: string) => (easeColor ? "currentColor" : textureOf(f) !== "none" ? `url(#${patternOf(f)})` : s.colorOf(f));
   const shown = horizontal ? rows.map((row) => ({ ...row, __x: fitLabel(row.__x, catWidth - tk.space.md, tk.chart.labelSize), __full: row.__x })) : rows;
-  return (
-    <div data-af-part="plot" data-af-plot onFocus={ui.handlers.onFocus} onBlur={ui.handlers.onBlur} style={css(box, plot)}>
+  const chart = (
       <RBarChart
         aria-label={hint}
         width={width}
@@ -102,14 +105,13 @@ export function RechartsBars({ tk, theme, ui, plot, hint, data, rows, keys, fiel
         ) : null}
         {cartesianAxes({ tk, theme, scale, format, formatWords, locale, horizontal, catWidth, hideValues: endLabels })}
         {scale.min < 0 ? <ReferenceLine {...(horizontal ? { x: 0 } : { y: 0 })} stroke={tk.chart.axis} /> : null}
-        <Tooltip
-          {...theme.tooltip}
+        <ChartTooltip
           cursor={theme.cursor.bar}
           content={(args: TipContentArgs) => {
             const row = hoveredRow(args);
             if (!row) return null;
             const full = (row.__full as string | undefined) ?? (row.__x as string);
-            return <ChartTooltip totalLabel={totalLabel} tip={tipRows({ ...row, __x: full }, { fields: s.visible, labels, colorOf: s.colorOf, format, formatWords, locale, stacked, signColors: signed ? { positive: tk.data.positive, negative: tk.data.negative } : undefined })} />;
+            return <ChartTooltipContent totalLabel={totalLabel} tip={tipRows({ ...row, __x: full }, { fields: s.visible, labels, colorOf: s.colorOf, format, formatWords, locale, stacked, signColors: signed ? { positive: tk.data.positive, negative: tk.data.negative } : undefined })} />;
           }}
         />
         {s.visible.map((f) => (
@@ -137,6 +139,14 @@ export function RechartsBars({ tk, theme, ui, plot, hint, data, rows, keys, fiel
           </Bar>
         ))}
       </RBarChart>
+  );
+  return plotClassName !== undefined ? (
+    <div data-slot={plotSlot} data-af-plot className={plotClassName}>
+      {chart}
+    </div>
+  ) : (
+    <div data-af-part="plot" data-af-plot onFocus={ui?.handlers.onFocus} onBlur={ui?.handlers.onBlur} style={css(box, plot)}>
+      {chart}
     </div>
   );
 }

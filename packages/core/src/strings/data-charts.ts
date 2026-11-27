@@ -67,6 +67,16 @@ const segmentSummary = {
 
 /** Built-in text of the `data` chart and panel components (bar-chart … radar-chart), keyed by component id. See `strings/index.ts`. */
 export const dataCharts = {
+  /** ChartContainer's own words, for a chart a product composes: the ready-made charts pass theirs. */
+  chart: {
+    empty: chart.empty,
+    emptyLine: chart.emptyLine,
+    loadingChart: chart.loadingChart,
+    /** The title of the error state in place of the plot, when the chart is told its data failed and has no words of its own. */
+    error: "This chart could not load",
+    /** The line under the error state's title. */
+    errorLine: "Try again in a moment.",
+  },
   "bar-chart": {
     ...chart,
     ...seriesSummary,

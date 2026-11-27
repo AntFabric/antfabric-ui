@@ -11,7 +11,7 @@ import { ChartCard, type ChartHeadline } from "../../data/chart-card";
 import { ChartFrame } from "../../data/frame";
 import { Legend } from "../../data/legend";
 import { rechartsTheme, useChartTokens, useReducedMotion } from "../../data/theme";
-import { ChartTooltip, hoveredRow, type TipContentArgs } from "../../data/tooltip";
+import { TipCard, hoveredRow, type TipContentArgs } from "../../data/tooltip";
 
 export interface ComboChartProps extends RootProps<HTMLDivElement> {
   /** Rows, one per category, in order. */
@@ -111,7 +111,7 @@ export function ComboChart({ data, x, bars, line, title, subtitle = "", headline
                 cursor={theme.cursor.line}
                 content={(args: TipContentArgs) => {
                   const row = hoveredRow(args);
-                  return row ? <ChartTooltip tip={tipRows(row, { fields: s.visible, labels, colorOf: s.colorOf, format, formatWords, locale })} /> : null;
+                  return row ? <TipCard tip={tipRows(row, { fields: s.visible, labels, colorOf: s.colorOf, format, formatWords, locale })} /> : null;
                 }}
               />
               {s.visible.includes(bars) ? <Bar dataKey={bars} name={labels[bars] ?? bars} fill={s.colorOf(bars)} radius={[theme.bar.radius, theme.bar.radius, 0, 0]} maxBarSize={theme.bar.soloMaxBarSize} {...theme.motion.draw} /> : null}
