@@ -113,6 +113,10 @@ difference is a `mobile:` class. A new semantic role needs **two or more compone
 `w`, `h`, `p`, `py` steps). A one-to-one mapping onto a 1.2 component token (`checkbox.size` → `--checkbox`) is a component tier by another
 name and is refused in review.
 
+**The one exception** (owner decision, 27 November 2026): `track-off`, `track-thumb`, `radius-checkbox` and `shadow-switch-thumb` stay as
+roles with a single reader each. They are a colour, a radius and a shadow, which no scale class spells without an arbitrary value. Slider
+and Toggle reuse `track-off` / `track-thumb` when they land. Add nothing to this list without the owner.
+
 ## 8. Proving the look
 
 - **Before converting**, capture the 1.2 look: `pnpm check --capture-look <id>` writes `<id>/<platform>~look` to `reports/look-1.2.json`.
