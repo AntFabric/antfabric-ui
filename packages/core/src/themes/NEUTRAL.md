@@ -115,7 +115,7 @@ Shape, pill to rounded rectangle:
 - (removed at 1.0 with ProjectMoveCard) `project-move-card` mobile choice row (`radius.pill`) to `$radius.control`.
 - Optional: `icon-button.root.base.radius` is `$radius.circle` (its `shape: circle` variant); shadcn icon buttons are rounded squares, so set the base to `$radius.control` and keep the `square` variant.
 
-Kept pill, because the shape means pill: `text-field.tag`, `chip.root`, `badge`, `reaction-pill`, `message-divider` labels, `switch.track`, `progress-bar`, `meter`, `skeleton` lines, `attachment-card` tracks and voice card, `breadcrumbs.pill`, `delta` badge, `notification-schedule.pill`, `tab-bar` (the phone's floating bar, a platform idiom), `avatar-stack`, `app-badge`, grabbers and the island.
+Kept pill, because the shape means pill: `text-field.tag`, `chip.root`, `badge`, `reaction-pill`, `message-divider` labels, `switch.track`, `progress`, `meter`, `skeleton` lines, `attachment-card` tracks and voice card, `breadcrumbs.pill`, `delta` badge, `notification-schedule.pill`, `tab-bar` (the phone's floating bar, a platform idiom), `avatar-stack`, `app-badge`, grabbers and the island.
 
 Colour that collides under neutral, found by reading the recipes for `$color.background.brand.default` on or beside `$color.background.inverse`:
 

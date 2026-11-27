@@ -796,7 +796,7 @@ const HANDOFF_CASES: HandoffCase[] = [
   // A dismissed toast or banner goes inert, then the app unmounts it: focus moves to the nearest control that stays.
   { id: "toast", platform: "web", props: { dismissible: true, actionLabel: "" }, press: "Dismiss" },
   { id: "toast", platform: "web", props: { dismissible: true, actionLabel: "Undo" }, press: "Undo" },
-  { id: "inline-banner", platform: "web", props: { dismissible: true }, press: "Dismiss" },
+  { id: "alert", platform: "web", props: { dismissible: true }, press: "Dismiss" },
   { id: "in-app-banner", platform: "web", props: {}, press: "Dismiss" },
   // A sole reaction taken back: the pill goes, focus goes to the next control.
   { id: "reaction-pill", platform: "web", props: { mine: true, count: 1 }, events: ["onMineChange"], press: 0, answer: { mine: false, count: 0 } },

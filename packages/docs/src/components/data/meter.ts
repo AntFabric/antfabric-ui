@@ -116,7 +116,7 @@ const docs: ComponentDocs = {
       example: { name: "Long", props: { value: 0.64, label: "Knowledge-base articles Fabric cited, across every channel the workspace has connected" } },
     },
   ],
-  related: ["progress-ring", "progress-bar", "stat-tile"],
+  related: ["progress-ring", "progress", "stat-tile"],
 };
 
 export default docs;

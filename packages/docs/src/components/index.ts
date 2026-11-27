@@ -23,8 +23,8 @@ import surfaceDocs from "./layout/surface";
 import listItemDocs from "./display/list-item";
 import tagDocs from "./display/tag";
 import emptyStateDocs from "./feedback/empty-state";
-import inlineBannerDocs from "./feedback/inline-banner";
-import progressBarDocs from "./feedback/progress-bar";
+import alertDocs from "./feedback/alert";
+import progressDocs from "./feedback/progress";
 import skeletonDocs from "./feedback/skeleton";
 import toastDocs from "./feedback/toast";
 import toastRegionDocs from "./feedback/toast-region";
@@ -128,8 +128,8 @@ export const docs = [
   listItemDocs,
   tagDocs,
   emptyStateDocs,
-  inlineBannerDocs,
-  progressBarDocs,
+  alertDocs,
+  progressDocs,
   skeletonDocs,
   toastDocs,
   toastRegionDocs,

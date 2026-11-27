@@ -585,7 +585,7 @@ const docs: ComponentDocs = {
     {
       title: "Offline or stale",
       platforms: ["desktop", "mobile"],
-      handling: "A card drawn from the desktop's SQLite cache or the phone's snapshot looks exactly like a live one — no greying. Staleness is said once at the pane level (an InlineBanner), not on every card.",
+      handling: "A card drawn from the desktop's SQLite cache or the phone's snapshot looks exactly like a live one — no greying. Staleness is said once at the pane level (an Alert), not on every card.",
     },
     {
       title: "Dark mode",

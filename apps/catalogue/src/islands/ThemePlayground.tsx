@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { View } from "react-native";
 import { defineTheme, themes, type Platform, type ThemeInput } from "@antfabric/ui-core";
 import { textFieldAtRest, type Scene } from "@antfabric/ui-docs";
+import { alertProps } from "@antfabric/ui-docs/samples";
 import { osOf, usePrefs } from "../lib/prefs";
 import { DefaultsProvider, SceneNode, Stage, Thing } from "../preview/kit";
 import { Canvas, CodeBlock } from "../preview/ui";
@@ -97,7 +98,7 @@ function Sample({ platform }: { platform: Platform }) {
       <Thing id="switch" platform={platform} props={{ label: "Notify me about mentions", checked: true }} />
       <Thing id="card" platform={platform} props={{ children: CARD }} />
       <Thing id="tag" platform={platform} props={{ label: "Design review", tone: "brand" }} />
-      <Thing id="inline-banner" platform={platform} props={{ tone: "brand", icon: "sparkles", title: "Fabric drafted a reply", message: "Review it before it goes out.", actionLabel: "Review draft" }} />
+      <Thing id="alert" platform={platform} props={alertProps({ tone: "brand", icon: "sparkles", title: "Fabric drafted a reply", message: "Review it before it goes out.", actionLabel: "Review draft" })} />
     </>
   );
   if (platform === "mobile")

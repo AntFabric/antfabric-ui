@@ -9,6 +9,8 @@ import { avatarSpec } from "./display/avatar";
 import { badgeSpec } from "./display/badge";
 import { cardSpec } from "./display/card";
 import { kbdSpec } from "./display/kbd";
+import { alertSpec } from "./feedback/alert";
+import { progressSpec } from "./feedback/progress";
 import { skeletonSpec } from "./feedback/skeleton";
 import { separatorSpec } from "./display/separator";
 import { checkboxPhone, checkboxSpec } from "./inputs/checkbox";
@@ -29,7 +31,7 @@ import { hoverCardSpec } from "./overlays/hover-card";
 import { popoverSheet, popoverSpec } from "./overlays/popover";
 import { tooltipSpec } from "./overlays/tooltip";
 
-export { alertDialogSheet, alertDialogSpec, avatarSpec, badgeSpec, buttonSpec, cardSpec, checkboxPhone, checkboxSpec, dialogSheet, dialogSpec, drawerSheet, drawerSpec, fieldSpec, gridSheet, gridSpec, hoverCardSpec, inputGroupSpec, inputSpec, kbdSpec, labelSpec, paneHeaderSpec, paneSpec, popoverSheet, popoverSpec, radioGroupPhone, radioGroupSpec, rowSpec, scrollAreaBars, scrollAreaSpec, selectSheet, selectSpec, separatorSpec, sheetSpec, sideColumnSpec, skeletonSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, switchPhone, switchSpec, textSpec, tooltipSpec };
+export { alertDialogSheet, alertDialogSpec, alertSpec, avatarSpec, badgeSpec, buttonSpec, cardSpec, checkboxPhone, checkboxSpec, dialogSheet, dialogSpec, drawerSheet, drawerSpec, fieldSpec, gridSheet, gridSpec, hoverCardSpec, inputGroupSpec, inputSpec, kbdSpec, labelSpec, paneHeaderSpec, paneSpec, popoverSheet, popoverSpec, progressSpec, radioGroupPhone, radioGroupSpec, rowSpec, scrollAreaBars, scrollAreaSpec, selectSheet, selectSpec, separatorSpec, sheetSpec, sideColumnSpec, skeletonSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, switchPhone, switchSpec, textSpec, tooltipSpec };
 
 export const variantSpecs = {
   button: buttonSpec,
@@ -38,6 +40,8 @@ export const variantSpecs = {
   badge: badgeSpec,
   kbd: kbdSpec,
   skeleton: skeletonSpec,
+  progress: progressSpec,
+  alert: alertSpec,
   card: cardSpec,
   label: labelSpec,
   input: inputSpec,

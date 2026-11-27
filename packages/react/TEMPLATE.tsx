@@ -129,7 +129,7 @@ const docs: ComponentDocs = {
   },
   a11y: { role: "status", notes: ["The toggle sets aria-expanded; Dismiss is a labelled IconButton."] },
   examples: [{ name: "Info", props: { message: "Fabric summarised #platform-eng while you were out." } }],
-  related: ["inline-banner"],
+  related: ["alert"],
 };
 
 export default docs;

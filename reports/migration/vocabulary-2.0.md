@@ -15,6 +15,8 @@ The renames `reports/api/conventions.md` §8 decides, waiting for the next major
 | Badge | `tone: "brand" \| "neutral" \| "inverse"` | `variant` (a fill, not a status colour); `asChild` added |
 | Kbd | `tone: "default" \| "inverse" \| "bare"`, `keys` required | `variant`; `keys` optional (children draw one key); `KbdGroup` draws one cap per key |
 | Card | `onPress` (web and desktop) | `onClick(event)`; parts `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, `CardFooter` added |
+| InlineBanner | `InlineBanner` with `tone`, `title`, `message`, `actionLabel`, `actionVariant`, `onAction` | `Alert` with `variant` and the parts `AlertTitle`, `AlertDescription`, `AlertAction` (`onClick` on the web, `onPress` on the phone); `icon`, `dismissible`, `dismissed`, `onDismiss` stay on the root |
+| ProgressBar | `ProgressBar` (`styles`, recipe `progress-bar`) | `Progress` (Radix Progress on the web; the same props); every kit takes `value` 0 to 100 |
 | TextField | `size: "sm" \| "lg"`, default `lg` | `size: "sm" \| "md" \| "lg"`, default `md` |
 | BottomSheet | `closed` | `open` (inverted) / `onOpenChange` |
 | Menu, HoverCard | `placement: "below" \| "above"` / `"down" \| "up"` | `side: "bottom" \| "top"` |

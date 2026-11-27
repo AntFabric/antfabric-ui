@@ -2173,7 +2173,7 @@ const PASS_THROUGH_TARGET: Record<string, { select?: string; kit?: "react" | "re
     { select: `[data-af-part="root"], [data-testid="${id}.root"]`, why: "a ready-made chart sits in the kit's Card: the chart's own root inside it (ChartCard's `root`)" },
   ]),
   ["nav-rail", { select: "nav", why: "the catalogue draws the rail in a window (RailWindow); the rail is its <nav>" }],
-  ["inline-banner", { select: '[data-testid="inline-banner.root"]', kit: "react-native", why: "the phone's root is an entrance wrapper around the banner, which is its own root part" }],
+  ["alert", { select: '[data-testid="alert.root"]', kit: "react-native", why: "the phone's root is an entrance wrapper around the alert, which is its own root part" }],
   // No selector: the root, though a dialog is drawn inside it.
   ["popover", { why: "the root holds the trigger and the panel, which mounts only while open: the pass-through names the popover, not the panel" }],
   ["update-banner", { why: "the confirm it raises is a Dialog of its own: the pass-through names the banner" }],
@@ -4414,8 +4414,9 @@ for (const [id, recipe] of Object.entries(recipeById)) if (!only.length || only.
     // cannot be in a server render: LAZY_SLOTS names it, with the reason.
     const LAZY_SLOTS: Record<string, string[]> = { avatar: ["avatar-image"] };
     const drawnSlots = new Set([...(["web", "desktop", "mobile"] as Platform[]).flatMap((p) => [...(slotsSeen.get(`${id}/${p}`) ?? [])]), ...(LAZY_SLOTS[id] ?? [])]);
-    // A variant is the documented prop of the part that takes it: the root's, or another part's in a compound component (SelectTrigger's `size`).
-    const partProps = doc.parts ? Object.assign({}, ...Object.values(doc.parts).map((p) => p.props)) : ownProps(doc);
+    // A variant is the documented prop of the part that takes it: the root's, or another part's in a compound component (SelectTrigger's `size`). The root's wins a name
+    // two parts share (an Alert's `variant` and its AlertAction's).
+    const partProps = doc.parts ? Object.assign({}, ...Object.entries(doc.parts).sort(([a], [b]) => Number(a === "root") - Number(b === "root")).map(([, p]) => p.props)) : ownProps(doc);
     checkVariantSpec(id, spec, { props: partProps }, slotsSeen.size ? drawnSlots : undefined, kitEngine, err, { shell: doc.category === "shell" });
   }
 }

@@ -137,6 +137,8 @@ Card (P3 display 1) added `@utility transition-surface` (1.2's Card transition: 
 `transition: background-color var(--duration-fast), color var(--duration-fast)`; in tailwind-merge's transition group). It has one reader
 (Card), kept as a utility because the alternative is a component token.
 
+Alert and Progress (P3 display 2b) added `transition-dismiss` (a dismissed notice fades over `duration-base`: `transition: opacity var(--duration-base)`, Alert's one reader), `transition-fill` (the progress fill slides by transform over `duration-slow`) and `animate-indeterminate` (the unknown fill sweeps on the standard curve, 1.4s), each 1.2's own inline motion; all three are in tailwind-merge's transition and animate groups and each has one reader, kept as a utility rather than a component token.
+
 Known limits:
 - `--inverse-primary-hover` is a literal in neutral (a theme cannot alias yet), so a brand laid over `neutral` keeps neutral's ink hover; over
   `antfabric` it follows the brand (it is in `BRAND_PATHS` as a dependent).
