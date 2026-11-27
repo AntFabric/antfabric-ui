@@ -115,7 +115,8 @@ name and is refused in review.
 
 **The one exception** (owner decision, 27 November 2026): `track-off`, `track-thumb`, `radius-checkbox` and `shadow-switch-thumb` stay as
 roles with a single reader each. They are a colour, a radius and a shadow, which no scale class spells without an arbitrary value. Slider
-and Toggle reuse `track-off` / `track-thumb` when they land. Add nothing to this list without the owner.
+and Toggle reuse `track-off` / `track-thumb` when they land. Also `bg-inverse-success` (Toast's success mark: the brand in antfabric,
+the success ink in neutral; owner decision, 27 November 2026). Add nothing to this list without the owner.
 
 ## 8. Proving the look
 
