@@ -21,6 +21,11 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 - `AlertDialogAction`'s `onPress` may return a promise (it spins until it settles, then closes unless it resolved to `false`) or `false` (stays open); a refused promise returns it to idle.
 - Removed: Dialog's `kind`, `title`, `subtitle`, `body`, `icon`, `tone`, `confirmLabel`, `cancelLabel`, `loading`, `error`, `modal`, `onConfirm`, `onCancel`, `styles`, and `DialogKind` / `DialogTone`. The `dialog.confirm` string is gone; `alert-dialog` has its own `keyboard`.
 
+### Changed (overlays: Popover)
+
+- **Popover is parts, on the vendored rn-primitives Popover**: `Popover` (`open` / `defaultOpen` / `onOpenChange`, `modal`), `PopoverTrigger`, `PopoverAnchor`, `PopoverPortal`, `PopoverContent` (`side`, `align`, `sideOffset`, `bare`, `accessibilityLabel`), `PopoverClose`. Events are `onPress`. In the vendored `PortalHost` when `ThemeProvider portalHost` is set (a transparent backdrop button closes it; the panel opens from its trigger's or its `PopoverAnchor`'s measured position), in place under its trigger otherwise. `side` is above or below (left and right fall back to below).
+- Removed: `content`, `label`, `width`, `matchTrigger`, `showTrigger`, `triggerLabel`, `styles`. The vendored popover primitive no longer asks the web for a hardware back button.
+
 ## 1.2.0
 
 ### Changed

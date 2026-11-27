@@ -96,7 +96,6 @@ export const antfabricStrings: StringsOverrides = {
   },
 
   // Overlays: the palette searches AntFabric's people, channels and projects.
-  "hover-card": { messageSelf: "Open your space" },
   "command-palette": {
     placeholder: "Search people, channels, projects, or DM someone…",
     offline: "You're offline. Showing people and channels on this device.",

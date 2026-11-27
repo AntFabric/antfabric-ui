@@ -156,6 +156,18 @@ Tailwind's `animate-*` keys, built from `MOTION` (`animate-af-pop` is `animation
 Known limit: both are read by the two dialogs only so far (two components, one family). The CommandPalette's scrim blurs 5px and keeps its own
 value until it converts.
 
+## Roles the overlays batch added (Popover, Tooltip, HoverCard)
+
+Values 1.2's Tooltip and HoverCard wrote inline or read as component tokens, which a class could not say. All shared (the same in every theme and profile); `proposal` in `tokens.map.json` for the line height, the widths alias existing component tokens.
+
+| 2.0 name | Utility | 1.2 token | Value | Was |
+|---|---|---|---|---|
+| `--leading-snug` | `leading-snug` | `font.lineHeight.snug` | 1.35 (unitless) | `lineHeight: 1.35` on the tooltip's bubble |
+| `--container-tooltip-max` | `max-w-tooltip-max` | `tooltip.maxWidth` | 260px | the bubble's `maxWidth` |
+| `--container-hover-card` | `w-hover-card` | `hoverCard.width` | 260px | the card's `width` |
+
+`tooltip` and `hover-card` are new width roles in `naming.ts` (`tooltip-max` is the role and the qualifier `max`). Each is read by one component: a width the product also wants (a hover card's) is `className`. The tooltip's key cap keeps `tooltip.kbdHeight` and `tooltip.kbdFontSize` as tokens read in the kit (Kbd takes no class).
+
 ## Left out (and why)
 
 Of the semantic leaves the kits read (through recipes or `t`), these have no 2.0 name:

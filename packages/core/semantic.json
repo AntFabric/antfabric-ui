@@ -2069,6 +2069,30 @@
         }
       }
     },
+    "tooltip-max": {
+      "$type": "dimension",
+      "$value": "{tooltip.maxWidth}",
+      "$description": "Widest a tooltip grows before its text wraps.",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--width-tooltip-max",
+          "utility": "w-tooltip-max",
+          "source": "tooltip.maxWidth"
+        }
+      }
+    },
+    "hover-card": {
+      "$type": "dimension",
+      "$value": "{hoverCard.width}",
+      "$description": "Width of the hover card. The tooltip's widest is also 260, a separate role.",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--width-hover-card",
+          "utility": "w-hover-card",
+          "source": "hoverCard.width"
+        }
+      }
+    },
     "search-min": {
       "$type": "dimension",
       "$value": "{size.layout.topBarSearchMin}",
@@ -2537,6 +2561,18 @@
     }
   },
   "leading": {
+    "snug": {
+      "$type": "number",
+      "$value": "{font.lineHeight.snug}",
+      "$description": "A tight, unitless line height for a short label that may wrap to a second line (a tooltip's bubble): 1.35 of its own size.",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--leading-snug",
+          "utility": "leading-snug",
+          "source": "font.lineHeight.snug"
+        }
+      }
+    },
     "relaxed": {
       "$type": "number",
       "$value": "{font.lineHeight.relaxed}",

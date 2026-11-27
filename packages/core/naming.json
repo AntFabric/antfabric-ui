@@ -304,7 +304,9 @@
       "pane": "A pane beside the content.",
       "content": "A reading column.",
       "dialog": "A dialog.",
-      "search": "The search slot in the top bar."
+      "search": "The search slot in the top bar.",
+      "tooltip": "A tooltip's bubble.",
+      "hover-card": "A hover card."
     },
     "widthQualifiers": [
       "list",

@@ -16,6 +16,12 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 - **Esc and the scrim only close** (`onOpenChange(false)`); Cancel is its own button. `dismissible={false}` on the content turns both off.
 - Removed: `kind`, `title`, `subtitle`, `body`, `icon`, `tone`, `confirmLabel`, `cancelLabel`, `loading`, `error`, `onConfirm`, `onCancel`, `stacked`, `behindTitle` (compose the parts; two modal dialogs stack on their own), and the `DialogKind` / `DialogTone` types. The phone's `Dialog` keeps the 1.2 props until its parts land.
 
+### Changed (overlays: Popover, Tooltip, HoverCard)
+
+- **Popover is parts, on Radix Popover**: `Popover` (`open` / `defaultOpen` / `onOpenChange`, `modal`), `PopoverTrigger`, `PopoverAnchor`, `PopoverPortal`, `PopoverContent` (`side`, `align`, `sideOffset`, `bare`), `PopoverClose`. **`PopoverAnchor` closes MISSING_COMPONENTS section 2's "an anchor the caller does not render"**: wrap an element the popover does not draw (a message's actions bar), or pass `virtualRef` (anything with `getBoundingClientRect()`), and open the panel with `open`. Removed: `content` (the `PopoverContent`'s children), `label` (`aria-label` on the content), `width` (`className="w-72"`), `matchTrigger` (`className="w-(--radix-popover-trigger-width)"`), `showTrigger`, `triggerLabel` (your own `PopoverTrigger` and Button).
+- **Tooltip is parts, on Radix Tooltip**, and now a behaviour: it opens on hover (after 320 ms) and keyboard focus, closes on Esc, blur and a press, and the bubble is hoverable. `TooltipProvider` (optional group delay), `Tooltip` (`shortcut`, `delayDuration`), `TooltipTrigger`, `TooltipPortal`, `TooltipContent` (`side`, `sideOffset`), `TooltipShortcut`. Removed: `label` (the content's words), `showTrigger`, `triggerIcon`, `side` on the root.
+- **HoverCard is parts, on Radix HoverCard**: `HoverCard` (`openDelay`, `closeDelay`), `HoverCardTrigger`, `HoverCardPortal`, `HoverCardContent` (`side`, `align`, `sideOffset`). The person card is a composition in the content (the catalogue shows it), as a channel's or a group's would be: removed `name`, `src`, `identity`, `title`, `presence`, `localTime`, `statusEmoji`, `statusText`, `statusUntil`, `agent`, `guest`, `self`, `deleted`, `placement` (`side="top"`), `showTrigger`, `onMessage`, `onViewProfile`, `onClose`, the `HoverCardPresence` and `HoverCardPlacement` types and the `hover-card` strings.
+
 ## 1.2.0
 
 ### Changed

@@ -257,6 +257,8 @@ Size steps: `xxs`, `xs`, `sm`, `md`, `lg`, `xl`, `input`, `icon`, `default`, `mi
 | `content` | A reading column. |
 | `dialog` | A dialog. |
 | `search` | The search slot in the top bar. |
+| `tooltip` | A tooltip's bubble. |
+| `hover-card` | A hover card. |
 
 Width qualifiers: `list`, `aside`, `reading`, `prose`, `sm`, `md`, `auth`, `min`, `max`.
 

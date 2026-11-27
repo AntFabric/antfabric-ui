@@ -191,6 +191,8 @@
   --width-dialog-sm:var(--af-dialog-width);
   --width-dialog-md:var(--af-dialog-width-form);
   --width-dialog-auth:var(--af-size-layout-dialog-auth);
+  --width-tooltip-max:var(--af-tooltip-max-width);
+  --width-hover-card:var(--af-hover-card-width);
   --width-search-min:var(--af-size-layout-top-bar-search-min);
   --width-search-max:var(--af-size-layout-top-bar-search-max);
   --text-micro:var(--af-font-size-micro);
@@ -229,6 +231,7 @@
   --tracking-normal:var(--af-font-letter-spacing-normal);
   --tracking-caps:var(--af-font-letter-spacing-caps);
   --tracking-wide:var(--af-font-letter-spacing-wide);
+  --leading-snug:var(--af-font-line-height-snug);
   --leading-relaxed:var(--af-font-line-height-relaxed);
   --radius-tag:var(--af-radius-tag);
   --radius-row:var(--af-radius-row);
@@ -467,6 +470,8 @@
   --container-dialog-sm: var(--width-dialog-sm);
   --container-dialog-md: var(--width-dialog-md);
   --container-dialog-auth: var(--width-dialog-auth);
+  --container-tooltip-max: var(--width-tooltip-max);
+  --container-hover-card: var(--width-hover-card);
   --container-search-min: var(--width-search-min);
   --container-search-max: var(--width-search-max);
   --text-micro: var(--af-font-size-micro);
@@ -505,6 +510,7 @@
   --tracking-normal: var(--af-font-letter-spacing-normal);
   --tracking-caps: var(--af-font-letter-spacing-caps);
   --tracking-wide: var(--af-font-letter-spacing-wide);
+  --leading-snug: var(--af-font-line-height-snug);
   --leading-relaxed: var(--af-font-line-height-relaxed);
   --radius-tag: var(--af-radius-tag);
   --radius-row: var(--af-radius-row);

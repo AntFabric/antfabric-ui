@@ -13,8 +13,11 @@ import { labelSpec } from "./inputs/label";
 import { selectSheet, selectSpec } from "./inputs/select";
 import { alertDialogSheet, alertDialogSpec } from "./overlays/alert-dialog";
 import { dialogSheet, dialogSpec } from "./overlays/dialog";
+import { hoverCardSpec } from "./overlays/hover-card";
+import { popoverSheet, popoverSpec } from "./overlays/popover";
+import { tooltipSpec } from "./overlays/tooltip";
 
-export { alertDialogSheet, alertDialogSpec, buttonSpec, dialogSheet, dialogSpec, fieldSpec, inputGroupSpec, inputSpec, labelSpec, selectSheet, selectSpec, separatorSpec };
+export { alertDialogSheet, alertDialogSpec, buttonSpec, dialogSheet, dialogSpec, fieldSpec, hoverCardSpec, inputGroupSpec, inputSpec, labelSpec, popoverSheet, popoverSpec, selectSheet, selectSpec, separatorSpec, tooltipSpec };
 
 export const variantSpecs = {
   button: buttonSpec,
@@ -26,4 +29,7 @@ export const variantSpecs = {
   select: selectSpec,
   dialog: dialogSpec,
   "alert-dialog": alertDialogSpec,
+  popover: popoverSpec,
+  tooltip: tooltipSpec,
+  "hover-card": hoverCardSpec,
 } as const satisfies Record<string, VariantSpec>;

@@ -801,8 +801,8 @@ const HANDOFF_CASES: HandoffCase[] = [
   // Install becomes the progress card (expanded) or a busy rail icon (folded).
   { id: "update-banner", platform: "desktop", props: { stage: "available" }, events: ["onStageChange", "onApply"], press: 0, answer: { stage: "downloading" } },
   { id: "update-banner", platform: "desktop", props: { stage: "available", expanded: false }, events: ["onStageChange", "onApply"], press: 0, answer: { stage: "downloading" } },
-  // Esc from inside the card closes it: focus goes back to its trigger.
-  { id: "hover-card", platform: "web", props: { open: true }, press: "Message", key: "Escape" },
+  // Esc from inside a hover card closes it and gives focus back to its trigger: probed on the real parts below (a scene draws the trigger
+  // asChild over a wrapper that takes no ref).
   // The sheet's ✕ slides it away: focus goes back to its opener.
   { id: "bottom-sheet", platform: "web", props: {}, press: "Close" },
   // A dialog closed from inside (its ✕, an alert dialog's Cancel) gives focus back to the control that had it when it opened.
@@ -1307,12 +1307,94 @@ if (!only.length || only.includes("toast-region")) {
       const changes: unknown[] = [];
       const inner = createElement(Kit.Dialog, { open: true },
         createElement(Kit.DialogContent, null, createElement(Kit.DialogHeader, null, createElement(Kit.DialogTitle, null, "Save this filter"), createElement(Kit.DialogDescription, null, "Name it to find it again."))));
-      const m = await mountWeb(createElement(Kit.Popover, { open: true, label: "Filters", onOpenChange: (open: boolean) => void changes.push(open), content: inner, children: createElement("button", { type: "button" }, "Filters") }));
+      const m = await mountWeb(
+        createElement(Kit.Popover, { open: true, onOpenChange: (open: boolean) => void changes.push(open) },
+          createElement(Kit.PopoverTrigger, { asChild: true }, createElement("button", { type: "button" }, "Filters")),
+          createElement(Kit.PopoverContent, { "aria-label": "Filters" }, inner)),
+      );
       const dialog = Array.from(document.querySelectorAll<HTMLElement>('[role="dialog"], [role="alertdialog"]')).find((el) => el.getAttribute("aria-modal") === "true");
       if (!dialog) found.keys.add("popover/web: no inner modal Dialog drawn in the nested-layer probe");
       else {
         await act(async () => dialog.click());
         if (changes.length) found.keys.add(`popover/web: a click inside a Dialog opened from the panel calls onOpenChange(${String(changes[0])})`);
+      }
+      await m.done();
+      // The trigger opens the panel, Esc closes it and focus goes back to the trigger; a panel hung from an anchor (no trigger) opens with `open`.
+      const reports: boolean[] = [];
+      const t = await mountWeb(
+        createElement(Kit.Popover, { onOpenChange: (open: boolean) => void reports.push(open) },
+          createElement(Kit.PopoverTrigger, { asChild: true }, createElement("button", { type: "button" }, "Filters")),
+          createElement(Kit.PopoverContent, { "aria-label": "Filters" }, createElement("button", { type: "button" }, "Apply"))),
+      );
+      const trigger = Array.from(t.host.querySelectorAll<HTMLElement>("button")).find((b) => b.textContent === "Filters");
+      if (!trigger) found.keys.add("popover/web: no trigger drawn in the Esc probe");
+      else {
+        await act(async () => trigger.click());
+        if (!document.querySelector('[data-slot="popover-content"]')) found.keys.add("popover/web: a press on the trigger does not open the panel");
+        else {
+          if (trigger.getAttribute("aria-expanded") !== "true") found.keys.add("popover/web: the open trigger is not aria-expanded");
+          await press("Escape");
+          await act(async () => void (await new Promise((r) => setTimeout(r, 20))));
+          if (document.querySelector('[data-slot="popover-content"]')) found.keys.add("popover/web: Esc does not close the panel");
+          if (document.activeElement !== trigger) found.keys.add("popover/web: Esc leaves focus off the trigger");
+          if (reports.join() !== "true,false") found.keys.add(`popover/web: onOpenChange was called with ${reports.join() || "nothing"}, not true then false`);
+        }
+      }
+      await t.done();
+      const a = await mountWeb(
+        createElement(Kit.Popover, { open: true },
+          createElement(Kit.PopoverAnchor, null, createElement("span", null, "Actions")),
+          createElement(Kit.PopoverContent, null, createElement("span", null, "React with"))),
+      );
+      if (!document.querySelector('[data-slot="popover-anchor"]') || !document.querySelector('[data-slot="popover-content"]')) found.keys.add("popover/web: a panel with an anchor and no trigger does not draw when open");
+      await a.done();
+    }
+    // A tooltip opens on keyboard focus and closes on Esc without moving focus.
+    if (want("tooltip")) {
+      drawn.add("tooltip");
+      const m = await mountWeb(
+        createElement(Kit.Tooltip, null,
+          createElement(Kit.TooltipTrigger, { asChild: true }, createElement("button", { type: "button" }, "Mute")),
+          createElement(Kit.TooltipContent, null, "Mute notifications")),
+      );
+      const trigger = m.host.querySelector<HTMLElement>("button");
+      if (!trigger) found.keys.add("tooltip/web: no trigger drawn in the focus probe");
+      else {
+        await act(async () => trigger.focus());
+        const bubble = () => document.querySelector('[data-slot="tooltip-content"]');
+        if (!bubble()) found.keys.add("tooltip/web: keyboard focus does not open the bubble");
+        else {
+          if (!trigger.getAttribute("aria-describedby")) found.keys.add("tooltip/web: the open trigger is not aria-describedby the bubble");
+          await press("Escape");
+          if (bubble()) found.keys.add("tooltip/web: Esc does not close the bubble");
+          if (document.activeElement !== trigger) found.keys.add("tooltip/web: Esc moves focus off the trigger");
+        }
+        await act(async () => trigger.blur());
+      }
+      await m.done();
+    }
+    // A hover card opens on keyboard focus, and Esc closes it; with focus inside the card, focus goes back to the trigger.
+    if (want("hover-card")) {
+      drawn.add("hover-card");
+      const m = await mountWeb(
+        createElement(Kit.HoverCard, null,
+          createElement(Kit.HoverCardTrigger, { asChild: true }, createElement("a", { href: "#kenji" }, "Kenji Watanabe")),
+          createElement(Kit.HoverCardContent, { "aria-label": "Kenji Watanabe" }, createElement("button", { type: "button" }, "Message"))),
+      );
+      const trigger = m.host.querySelector<HTMLElement>("a");
+      if (!trigger) found.keys.add("hover-card/web: no trigger drawn in the focus probe");
+      else {
+        await act(async () => trigger.focus());
+        const card = () => document.querySelector<HTMLElement>('[data-slot="hover-card-content"]');
+        if (!card()) found.keys.add("hover-card/web: keyboard focus does not open the card");
+        else {
+          const message = card()!.querySelector<HTMLElement>("button");
+          await act(async () => message?.focus());
+          await press("Escape");
+          if (card()) found.keys.add("hover-card/web: Esc does not close the card");
+          await act(async () => void 0);
+          if (document.activeElement !== trigger) found.keys.add("hover-card/web: Esc from inside the card does not give focus back to the trigger");
+        }
       }
       await m.done();
     }

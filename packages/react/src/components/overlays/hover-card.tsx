@@ -1,262 +1,173 @@
-import { useEffect, useId, useRef, type CSSProperties, type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
-import { MOTION, recipes, useControllable, useDirection, useStrings, type KitStrings } from "@antfabric/ui-core";
-import { t } from "../../tokens";
-import { useInteraction } from "../../lib/interaction";
-import { isComposing } from "../../lib/keys";
-import { useLayerStack } from "../../lib/layer";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
-import { box, css, enter, pressable, row, rtl, text, truncate } from "../../lib/style";
-import { rootProps, type RootProps } from "../../lib/root-props";
-import { Button } from "../actions/button";
-import { Avatar, type AvatarIdentity } from "../display/avatar";
+import { createContext, useContext, useRef, type ComponentProps, type FocusEvent, type MutableRefObject, type ReactNode } from "react";
+import { defineVariants, hoverCardSpec, MOTION, useControllable } from "@antfabric/ui-core";
+import { HoverCard as HoverCardPrimitive } from "../../primitives/hover-card";
+import { inlinePortal } from "../../primitives/portal-mode";
+import { usePicture } from "../../lib/picture";
+import { setRef } from "../../lib/root-props";
+import { cn } from "../../lib/utils";
 
-export type HoverCardPresence = "active" | "away" | "offline" | "unknown";
-export type HoverCardPlacement = "down" | "up";
+export type HoverCardSide = "top" | "bottom" | "left" | "right";
+export type HoverCardAlign = "start" | "center" | "end";
 
-export interface HoverCardProps extends RootProps<HTMLDivElement> {
-  name: string;
-  /** Photo URL; initials while it loads or when it fails. */
-  src?: string;
-  identity?: AvatarIdentity;
-  /** Their role, e.g. "Staff Engineer · Platform". */
-  title?: string;
-  /** unknown draws no presence at all (a guest from another workspace). */
-  presence?: HoverCardPresence;
-  /** Their local time, e.g. "4:12 pm local time". Empty draws none. */
-  localTime?: string;
-  statusEmoji?: string;
-  /** Their own status. Empty draws no line at all, not a placeholder. */
-  statusText?: string;
-  statusUntil?: string;
-  /** An AI agent: "Agent" instead of a presence, and no View profile. */
-  agent?: boolean;
-  /** From outside the workspace: a Guest tag after the name. */
-  guest?: boolean;
-  /** Your own card: Message becomes Message yourself. */
-  self?: boolean;
-  /** A deleted account: "Deleted user" in the neutral ink, no presence, status, time or Message. */
-  deleted?: boolean;
-  /** down hangs the card under the trigger; up is for a trigger near the bottom of the window. */
-  placement?: HoverCardPlacement;
-  /** With no `children`: draws the name it hangs from. */
-  showTrigger?: boolean;
-  /** What the card hangs from (a name, an avatar, an @mention). The card floats beside it, opens on its hover (after a short rest) and keyboard focus, closes on Esc, blur and leave, and the trigger is `aria-describedby` it. */
-  children?: ReactNode;
-  /** The card is showing. Hover and focus change it; set it to draw the card open. */
-  open?: boolean;
-  /** The card opened or closed, from hover, focus, Esc or leaving. */
-  onOpenChange?: (open: boolean) => void;
-  onMessage?: () => void;
-  onViewProfile?: () => void;
-  /** Esc closed the card. */
-  onClose?: () => void;
-  /** Per-part styles over the theme: `{ panel: {…}, name: {…}, dot: {…} }`. */
-  styles?: PartStyles<"hover-card">;
-  /** This card's built-in text (the presence words, the buttons) over the tree's and the English defaults. */
-  strings?: Partial<KitStrings["hover-card"]>;
-  style?: CSSProperties;
-}
+const hoverCard = defineVariants(hoverCardSpec, { merge: cn });
 
-/** The layout no token decides; what the tokens decide is the recipe's. */
-const panelLook: CSSProperties = { ...box, textAlign: "left", cursor: "default" };
+/** Radix's portal, drawn in place under `AntFabricRoot portal={false}` (a catalogue, a server render). */
+const Portal = inlinePortal(HoverCardPrimitive.Portal);
 
 /** The rest before hover opens the card: the motion tokens' `drop`, 360 ms, so a tooltip (320 ms) on the same control arrives first. Focus opens it at once. */
 const REST = MOTION.drop.duration;
 
-const TARGET = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"]), [role="button"]';
+/** What the root tells its parts: the trigger (for focus to return to) and whether focus is being given back, so that does not open the card again. */
+interface Shell {
+  trigger: MutableRefObject<HTMLElement | null>;
+  returning: MutableRefObject<boolean>;
+  /** Opens the card at once (keyboard focus), past the hover rest. */
+  show: () => void;
+}
+const ShellContext = createContext<Shell | null>(null);
 
-function Trigger({ name, src, identity, agent, panel, styles, onPress }: { name: string; src: string; identity: AvatarIdentity; agent: boolean; panel?: string; styles?: PartStyles<"hover-card">; onPress: () => void }) {
-  const ui = useInteraction();
-  const r = useRecipe(recipes["hover-card"], { state: { focus: ui.focused }, styles });
+export interface HoverCardProps extends ComponentProps<typeof HoverCardPrimitive.Root> {
+  /** Open, when the app holds it (with `onOpenChange`). Left out, hover and keyboard focus decide. */
+  open?: boolean;
+  /** Where an uncontrolled card starts. */
+  defaultOpen?: boolean;
+  /** Reports every open and close: hover, focus, Esc and leaving. */
+  onOpenChange?: (open: boolean) => void;
+  /** The rest before hover opens the card, in ms. */
+  openDelay?: number;
+  /** How long the card waits to close once the pointer has left the trigger and the card, in ms. */
+  closeDelay?: number;
+  /** The `HoverCardTrigger` and the `HoverCardContent`. */
+  children?: ReactNode;
+}
+
+/**
+ * Who or what something is, without leaving the page: rest the pointer on a name, an avatar or a link, or tab to it, and a card says more.
+ * It closes on Esc, blur and leave, and the card is hoverable (the pointer can move into it). Compose it from its parts, and the card's
+ * content from whatever it says (a person, a channel, a group):
+ *
+ *   <HoverCard>
+ *     <HoverCardTrigger asChild><a href="/people/kenji">Kenji Watanabe</a></HoverCardTrigger>
+ *     <HoverCardContent>…avatar, name, status, buttons…</HoverCardContent>
+ *   </HoverCard>
+ */
+export function HoverCard({ open, defaultOpen, onOpenChange, openDelay = REST, closeDelay = 150, children, ...props }: HoverCardProps) {
+  const trigger = useRef<HTMLElement | null>(null);
+  const returning = useRef(false);
+  // The root holds `open` so keyboard focus can open the card at once (Radix opens on hover and focus alike, after the rest).
+  const [state, setOpen] = useControllable(open, onOpenChange);
   return (
-    <button
-      type="button"
-      data-af-part="trigger"
-      data-af-press
-      aria-label={name}
-      aria-describedby={panel}
-      onClick={() => onPress()}
-      {...ui.handlers}
-      style={css(pressable, row, { gap: t.space.xs, alignSelf: "flex-start" }, r.trigger)}
-    >
-      <Avatar decorative name={name} src={src} identity={identity} size="sm" agent={agent} />
-      <span data-af-part="triggerName" style={css(text, r.triggerName)}>{name}</span>
-    </button>
+    <ShellContext.Provider value={{ trigger, returning, show: () => setOpen(true) }}>
+      <HoverCardPrimitive.Root open={state ?? defaultOpen ?? false} onOpenChange={setOpen} openDelay={openDelay} closeDelay={closeDelay} {...props}>
+        {children}
+      </HoverCardPrimitive.Root>
+    </ShellContext.Provider>
   );
 }
 
-export function HoverCard({
-  name,
-  src = "",
-  identity = "indigo",
-  title = "",
-  presence = "active",
-  localTime = "",
-  statusEmoji = "",
-  statusText = "",
-  statusUntil = "",
-  agent = false,
-  guest = false,
-  self = false,
-  deleted = false,
-  placement = "down",
-  showTrigger = true,
-  children,
-  open,
-  onOpenChange,
-  onMessage,
-  onViewProfile,
-  onClose,
-  styles,
-  strings,
-  style,
-  ref,
-  ...rest
-}: HoverCardProps) {
-  const s = useStrings("hover-card", strings);
-  const dir = useDirection();
-  const panel = useId();
-  const [isOpen = false, setIsOpen] = useControllable(open, onOpenChange);
-  const host = useRef<HTMLDivElement | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const floating = children !== undefined && children !== null && children !== false;
-  const show = (now: boolean) => {
-    clearTimeout(timer.current);
-    if (now) setIsOpen(true);
-    else timer.current = setTimeout(() => setIsOpen(true), REST);
-  };
-  const hide = () => {
-    clearTimeout(timer.current);
-    if (isOpen) setIsOpen(false);
-  };
-  useEffect(() => () => clearTimeout(timer.current), []);
-  // The trigger: yours (`children`), or the kit's name button. Outside the card.
-  const trigger = () => Array.from(host.current?.querySelectorAll<HTMLElement>(TARGET) ?? []).find((n) => !n.closest('[data-af-part="panel"]'));
-  // Your own trigger is described by the card while it is open.
-  useEffect(() => {
-    if (!floating || !isOpen) return;
-    const el = trigger();
-    if (!el) return;
-    const had = el.getAttribute("aria-describedby");
-    el.setAttribute("aria-describedby", [had, panel].filter(Boolean).join(" "));
-    return () => {
-      if (had) el.setAttribute("aria-describedby", had);
-      else el.removeAttribute("aria-describedby");
-    };
-  }, [floating, isOpen, panel]);
-  const r = useRecipe(recipes["hover-card"], { variants: { presence, agent }, styles });
-  const shown = deleted ? s("deletedUser") : name;
-  const ink: AvatarIdentity = deleted ? "ink" : identity;
-  const hasPresence = agent || presence !== "unknown";
-  const status = [statusEmoji, statusText].filter(Boolean).join(" ") + (statusUntil ? ` · ${statusUntil}` : "");
-  // Esc closes an open card and stops there, so the dialog or panel behind stays open: from inside it, and from anywhere while it is the
-  // top layer (one opened by hover). A closed card leaves the key alone.
-  // Closed with focus inside the card (Esc on its Message button), focus goes back to the trigger rather than to the page. Focusing the
-  // trigger from the keyboard would open the card again: `returning` keeps it closed.
-  const returning = useRef(false);
-  const close = () => {
-    const back = host.current?.querySelector('[data-af-part="panel"]')?.contains(document.activeElement) ? trigger() : undefined;
-    hide();
-    onClose?.();
-    if (!back) return;
-    returning.current = true;
-    back.focus({ preventScroll: true });
-    returning.current = false;
-  };
-  useLayerStack(isOpen, () => [host.current], { onEscape: close });
-  const keyboard = (e: KeyboardEvent) => {
-    if (e.key !== "Escape" || !isOpen || e.defaultPrevented || isComposing(e)) return;
+export interface HoverCardTriggerProps extends ComponentProps<typeof HoverCardPrimitive.Trigger> {
+  /** Draws the trigger on its one child (a link, a button) instead of an `<a>` of its own. Pass a real link or button: it takes the keyboard focus that opens the card. */
+  asChild?: boolean;
+  children?: ReactNode;
+  className?: string;
+}
+
+/** What the card hangs from. Described by the card while it is open (`aria-describedby`), not marked `aria-haspopup`: it is a description, not a menu. */
+export function HoverCardTrigger({ ref, onFocus, ...props }: HoverCardTriggerProps) {
+  const shell = useContext(ShellContext);
+  const focused = (e: FocusEvent<HTMLAnchorElement>) => {
+    onFocus?.(e);
+    // Only a keyboard focus opens the card (a click's does not), and none while focus is being given back to the trigger after Esc.
+    let visible = true;
+    try {
+      visible = e.target.matches(":focus-visible");
+    } catch {
+      visible = true;
+    }
+    if (shell?.returning.current || !visible) return e.preventDefault();
+    // Focus opens it at once; Radix's own handler would wait the hover rest.
     e.preventDefault();
-    e.stopPropagation();
-    close();
-  };
-  const enterPointer = (e: PointerEvent) => {
-    // Only where hover exists: a tap on a phone or a tablet never flashes one.
-    if (e.pointerType === "touch" || (typeof matchMedia === "function" && !matchMedia("(hover: hover)").matches)) return;
-    show(false);
-  };
-  const focused = (e: FocusEvent) => {
-    if (!returning.current && (e.target as HTMLElement).matches?.(":focus-visible")) show(true);
-  };
-  const blurred = (e: FocusEvent) => {
-    if (!host.current?.contains(e.relatedTarget as Node | null)) hide();
+    shell?.show();
   };
   return (
-    <div
-      ref={(el) => {
-        host.current = el;
-        if (typeof ref === "function") ref(el);
-        else if (ref) ref.current = el;
+    <HoverCardPrimitive.Trigger
+      data-slot="hover-card-trigger"
+      ref={(el: HTMLAnchorElement | null) => {
+        if (shell) shell.trigger.current = el;
+        setRef(ref, el);
       }}
-      data-af-part="root"
-      {...rootProps(rest)}
-      onKeyDown={keyboard}
-      onPointerEnter={enterPointer}
-      onPointerLeave={hide}
       onFocus={focused}
-      onBlur={blurred}
-      style={css(box, { alignSelf: "flex-start", alignItems: "flex-start", flexDirection: placement === "up" ? "column-reverse" : "column" }, r.root, style)}
-    >
-      {floating ? children : showTrigger && <Trigger name={shown} src={src} identity={ink} agent={agent} panel={isOpen ? panel : undefined} styles={styles} onPress={() => onViewProfile?.()} />}
-      {isOpen && (
-      <div
-        style={css(
-          box,
-          { alignSelf: "stretch" },
-          placement === "up" ? { paddingBottom: t.space.xs } : { paddingTop: t.space.xs },
-          floating && { position: "absolute", zIndex: t.zIndex.popover, width: "max-content", [placement === "up" ? "bottom" : "top"]: "100%", left: 0 },
-        )}
+      {...props}
+    />
+  );
+}
+
+export interface HoverCardPortalProps {
+  children?: ReactNode;
+  /** Where the portal mounts (default: the document's body). Ignored when the root draws overlays in place. */
+  container?: HTMLElement | null;
+}
+
+/** Moves the card to the end of the document, out of any overflow; drawn in place under `AntFabricRoot portal={false}`. `HoverCardContent` draws its own. */
+export function HoverCardPortal({ children, container }: HoverCardPortalProps) {
+  return <Portal container={container ?? undefined}>{children}</Portal>;
+}
+
+export interface HoverCardContentProps extends ComponentProps<typeof HoverCardPrimitive.Content> {
+  /** Which side of the trigger the card hangs on. It flips where there is no room. */
+  side?: HoverCardSide;
+  /** Which edge of the trigger the card lines up with. */
+  align?: HoverCardAlign;
+  /** The gap between the trigger and the card, in px. */
+  sideOffset?: number;
+  /** The card's accessible name (a labelled group). */
+  "aria-label"?: string;
+  /** What the card says. */
+  children?: ReactNode;
+  /** Classes over the card, merged over its own (260 wide, 12 of room). */
+  className?: string;
+}
+
+/**
+ * The card, in the portal. It is a labelled group, not role=tooltip: it may hold buttons, which ARIA does not allow inside a tooltip. Esc
+ * closes it; with focus inside, focus goes back to the trigger.
+ */
+export function HoverCardContent({ side = "bottom", align = "start", sideOffset = 4, className, children, onEscapeKeyDown, ref, ...props }: HoverCardContentProps) {
+  const shell = useContext(ShellContext);
+  const card = useRef<HTMLDivElement | null>(null);
+  const picture = usePicture();
+  const { "hover-card-content": contentClass } = hoverCard();
+  return (
+    <Portal>
+      <HoverCardPrimitive.Content
+        data-slot="hover-card-content"
+        ref={(el: HTMLDivElement | null) => {
+          card.current = el;
+          setRef(ref, el);
+        }}
+        role="group"
+        side={side}
+        align={align}
+        sideOffset={sideOffset}
+        className={cn(contentClass, className)}
+        onEscapeKeyDown={(e) => {
+          onEscapeKeyDown?.(e);
+          if (picture) return e.preventDefault();
+          if (e.defaultPrevented || !shell) return;
+          // Closed with focus inside the card (Esc on its Message button): give it back to the trigger rather than to the page.
+          if (card.current?.contains(document.activeElement) && shell.trigger.current) {
+            const back = shell.trigger.current;
+            shell.returning.current = true;
+            queueMicrotask(() => {
+              back.focus({ preventScroll: true });
+              shell.returning.current = false;
+            });
+          }
+        }}
+        {...props}
       >
-        <div id={panel} role="group" aria-label={shown} data-af-part="panel" style={css(rtl(panelLook, dir), partStyle(r, "panel", enter("pop"), placement === "up" && { transformOrigin: "bottom center" }))}>
-          <div data-af-part="header" style={css(row, r.header)}>
-            <Avatar decorative name={name} src={src} identity={ink} size="lg" agent={agent} style={{ width: t.hoverCard.avatarSize, height: t.hoverCard.avatarSize, fontSize: t.font.size.body, fontWeight: t.font.weight.bold }} />
-            <div style={css(box, { flex: 1 })}>
-              <div style={css(row, { gap: t.space.xs })}>
-                <h3 data-af-part="name" style={css(text, truncate(1), { flexShrink: 1 }, r.name)}>{shown}</h3>
-                {guest && !deleted && (
-                  <span data-af-part="guest" style={css(box, { flexShrink: 0, justifyContent: "center", lineHeight: 1 }, r.guest)}>
-                    {s("guest")}
-                  </span>
-                )}
-              </div>
-              {title && !deleted && (
-                <span data-af-part="title" style={css(text, truncate(1), r.title)}>{title}</span>
-              )}
-            </div>
-          </div>
-          {!deleted && (hasPresence || localTime) && (
-            <div data-af-part="meta" style={css(row, { gap: t.space.xs, marginTop: t.space.smMd }, r.meta)}>
-              {hasPresence && (
-                <span
-                  aria-hidden
-                  data-af-part="dot"
-                  style={css(
-                    { flexShrink: 0, boxSizing: "border-box" },
-                    (presence === "away" || presence === "offline") && { borderWidth: "1.5px", borderStyle: "solid" },
-                    agent && { border: 0 },
-                    r.dot,
-                  )}
-                />
-              )}
-              {hasPresence && <span style={{ whiteSpace: "nowrap" }}>{agent ? s("agent") : presence === "away" ? s("away") : presence === "offline" ? s("offline") : s("active")}</span>}
-              {localTime && !agent && presence !== "unknown" && (
-                <span aria-hidden data-af-part="separator" style={r.separator}>
-                  ·
-                </span>
-              )}
-              {localTime && !agent && <span style={css(text, truncate(1))}>{localTime}</span>}
-            </div>
-          )}
-          {statusText && !deleted && (
-            <span data-af-part="status" style={css(text, truncate(2), { marginTop: t.space.smMd }, r.status)}>{status}</span>
-          )}
-          <div style={css(row, { gap: t.space.sm, marginTop: t.space.md })}>
-            {!deleted && <Button variant="secondary" size="sm" onClick={() => onMessage?.()} style={{ flex: 1, minWidth: 0 }}>{self ? s("messageSelf") : s("message")}</Button>}
-            {!agent && <Button variant="secondary" size="sm" onClick={() => onViewProfile?.()} style={{ flex: 1, minWidth: 0 }}>{s("viewProfile")}</Button>}
-          </div>
-        </div>
-      </div>
-      )}
-    </div>
+        {children}
+      </HoverCardPrimitive.Content>
+    </Portal>
   );
 }
