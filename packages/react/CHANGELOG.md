@@ -4,6 +4,10 @@
 
 In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-primitives (phone), standard component, prop and token names, Tailwind v4 styling. See `MIGRATION-2.0.md` when it lands.
 
+### Added (EmojiPicker)
+
+- **EmojiPicker** (new, web and desktop; owner decision, 27 November 2026): `EmojiPicker` (`onEmojiSelect(emoji)`, `recent`, `skinTone`, `searchable`, `emojis`, `categories`), `EmojiPickerSearch`, `EmojiPickerCategories`, `EmojiPickerList` (the grid: one tab stop, arrow keys, Home and End, Ctrl for the grid's ends; each emoji is a button named by its name) and `EmojiPickerEmpty`. It is the panel an app puts in a `Popover` (`bare`); the kit holds no recents and never closes itself. It replaces the emoji panel 1.2's phone ContextMenu drew and 2.0's dropped; `ContextMenuReactionMore` is where an app opens it.
+
 ### Changed (P3 overlays 3)
 
 - **ContextMenu is parts, on Radix ContextMenu**: `ContextMenu`, `ContextMenuTrigger`, `ContextMenuPortal`, `ContextMenuContent`, `ContextMenuGroup`, `ContextMenuLabel`, `ContextMenuItem`, `ContextMenuItemDescription`, `ContextMenuShortcut`, `ContextMenuCheckboxItem`, `ContextMenuRadioGroup`, `ContextMenuRadioItem`, `ContextMenuSeparator`, `ContextMenuSub`, `ContextMenuSubTrigger`, `ContextMenuSubContent` (DropdownMenu's rows), and the quick reactions: `ContextMenuReactions`, `ContextMenuReaction` (`emoji`, `picked`, `onSelect`) and `ContextMenuReactionMore` (a real `onSelect`). `open` / `defaultOpen` hang the menu from its trigger instead of the pointer. The `items`, `quickReactions`, `picked`, `showTarget`, `author`, `time`, `body`, `onReact`, `onMoreReactions` and `onClose` props, the `ContextMenuItem` type and `MenuRows` are gone. A disabled row is now skipped by the arrow keys (Radix).

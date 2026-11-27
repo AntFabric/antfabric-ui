@@ -121,7 +121,7 @@ const registry = new Map<string, IconComponent>(
     FileVideo,
     Fingerprint,
     Globe,
-    Inbox,
+      Inbox,
     Info,
     Keyboard,
     Lock,

@@ -76,6 +76,7 @@ import hoverCardDocs from "./overlays/hover-card";
 import dropdownMenuDocs from "./overlays/dropdown-menu";
 import menubarDocs from "./overlays/menubar";
 import popoverDocs from "./overlays/popover";
+import emojiPickerDocs from "./overlays/emoji-picker";
 import sheetDocs from "./overlays/sheet";
 import tooltipDocs from "./overlays/tooltip";
 import appMenuBarDocs from "./shell/app-menu-bar";
@@ -192,6 +193,7 @@ export const docs = [
   dropdownMenuDocs,
   menubarDocs,
   popoverDocs,
+  emojiPickerDocs,
   sheetDocs,
   tooltipDocs,
   appMenuBarDocs,

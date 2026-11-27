@@ -138,7 +138,7 @@ const registry = new Map<string, IconComponent>(
     Folder,
     Forward,
     Globe,
-    Inbox,
+      Inbox,
     Info,
     Italic,
     LayoutGrid,

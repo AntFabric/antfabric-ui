@@ -4,6 +4,10 @@
 
 In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-primitives (phone), standard component, prop and token names, Tailwind v4 styling. See `MIGRATION-2.0.md` when it lands.
 
+### Added (EmojiPicker)
+
+- **EmojiPicker** (new; owner decision, 27 November 2026): the same parts and props as the web (`EmojiPicker`, `EmojiPickerSearch`, `EmojiPickerCategories`, `EmojiPickerList`, `EmojiPickerEmpty`) and the panel 1.2's ContextMenu drew under its reactions (a pill search field, sections under their headings, 260pt, a hairline edge), now its own component with a category bar, scrolling, skin tone and the app's own recents and set. With `open` (and `onOpenChange`, `title`) it is a bottom sheet in the overlay host over a scrim (in place without a host): Liquid Glass on iOS 26, Android's back, the grabber and the escape gesture dismiss it, its search rises above the keyboard. The emoji glyph is the h1 role (28pt; 1.2 drew 26) and each emoji is a 44pt button.
+
 ### Changed (P3 overlays 3)
 
 - **ContextMenu is parts**, on the vendored rn-primitives context-menu: a long-press on `ContextMenuTrigger` opens a bottom sheet (`ContextMenuContent`, `title`) drawn into the portal host over a scrim, or in place when there is none. The rows are DropdownMenu's, plus `ContextMenuReactions`, `ContextMenuReaction` and `ContextMenuReactionMore` (`onPress`). The phone's built-in emoji panel (`picking`, the search field and its eight emoji) is gone: the + calls `onPress` and the app opens its own picker. The sheet is a plain card for now (1.2 drew Liquid Glass). The vendored primitive takes `open` / `defaultOpen` and no longer asks the web for a hardware back button.

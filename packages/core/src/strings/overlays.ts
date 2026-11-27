@@ -32,6 +32,25 @@ export const overlays = {
     /** The panel's accessible name, when the caller gives no `aria-label`. */
     actions: "Actions",
   },
+  // The phone sheet's grabber and close button (`dismiss`, `close`) are `common`'s words.
+  "emoji-picker": {
+    /** The picker's accessible name. */
+    label: "Emoji picker",
+    /** The search field's name and placeholder. */
+    searchEmoji: "Search emoji",
+    /** The category bar's accessible name. */
+    categories: "Emoji categories",
+    /** The first section's heading and its bar button's name: the emoji the app lists as its recents. */
+    frequent: "Frequently used",
+    /** The built-in set's first section's heading and its bar button's name. */
+    smileys: "Smileys & people",
+    /** The built-in set's second section's heading and its bar button's name. */
+    symbols: "Symbols",
+    /** What the list says when no emoji matches the search (EmojiPickerEmpty without children), and the announcement. */
+    empty: "No emoji found",
+    /** Said politely when the typing pauses and there are matches: how many (the empty state says its own words). */
+    resultCount: "{count} emoji found",
+  },
   // The phone's backdrop (`close`) is `common`'s word.
   "dropdown-menu": {},
   menubar: {},

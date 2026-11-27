@@ -105,7 +105,7 @@ const docs: ComponentDocs = {
       slot: "context-menu-reaction-more",
       element: "div",
       primitive: "radix-ui#ContextMenu.Item",
-      description: "The + after the quick reactions: it asks the app for more. onSelect (onPress on the phone) is where the app opens its own emoji picker and reacts through it; the kit draws none (1.2's + had no handler on the web, and the phone's panel held eight emoji).",
+      description: "The + after the quick reactions: it asks the app for more. onSelect (onPress on the phone) is where the app opens an EmojiPicker (a Popover around one on the web, the picker's own bottom sheet or the panel in this sheet on the phone) and reacts through its onEmojiSelect.",
       props: {
         onSelect: { type: "event", args: "event: Event", platforms: web, description: "The + was chosen: open the app's emoji picker. event.preventDefault() keeps the menu open." },
         onPress: { type: "event", platforms: phone, description: "The + was pressed; the sheet closes." },
@@ -226,6 +226,26 @@ const docs: ComponentDocs = {
       },
       platforms: phone,
     },
+    {
+      name: "More reactions (the + opened an EmojiPicker)",
+      description: "The + was pressed: the sheet shows an EmojiPicker, under the quick reactions, where the rows were (1.2's phone panel, now its own component). On the web the app opens a Popover holding an EmojiPicker from the + instead.",
+      props: {
+        children: contextMenuScene({
+          label: "Message actions",
+          title: "Message",
+          reactions: { emojis: QUICK_REACTIONS, picked: ["👍"] },
+          rows: [],
+          picker: [
+            {
+              el: "view",
+              style: { paddingHorizontal: "$space.gutter.pane" },
+              children: [{ el: "component", use: "emoji-picker", props: { recent: ["👍", "🎉", "👀"], children: [{ el: "component", use: "emoji-picker.search", props: {} }, { el: "component", use: "emoji-picker.list", props: {} }, { el: "component", use: "emoji-picker.empty", props: {} }] } }],
+            },
+          ],
+        }),
+      },
+      platforms: phone,
+    },
   ],
   states: ["hover", "pressed", "focus"],
   edgeCases: [
@@ -255,7 +275,7 @@ const docs: ComponentDocs = {
     {
       title: "The + (more reactions)",
       platforms: ["web", "desktop", "mobile"],
-      handling: "ContextMenuReactionMore calls onSelect (onPress on the phone) and closes the menu; the app opens its own emoji picker and reacts through it. The kit draws no picker.",
+      handling: "ContextMenuReactionMore calls onSelect (onPress on the phone) and closes the menu; the app opens an EmojiPicker (a Popover holding one on the web; on the phone the panel in place of the rows, or its own sheet) and reacts through onEmojiSelect.",
     },
     {
       title: "A touch screen on a laptop",
@@ -268,7 +288,7 @@ const docs: ComponentDocs = {
       handling: "The panel opens on the pointer's reading side; icons lead and counts, key hints and checks trail on the mirrored side. ← and → across the reactions mirror, and a sub-menu's chevron mirrors.",
     },
   ],
-  related: ["dropdown-menu", "message", "kbd", "dialog"],
+  related: ["dropdown-menu", "message", "kbd", "dialog", "emoji-picker"],
   flows: [],
 };
 

@@ -10,3 +10,4 @@ export * from "./command";
 export * from "./menubar";
 export * from "./popover";
 export * from "./sheet";
+export * from "./emoji-picker";
