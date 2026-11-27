@@ -1,6 +1,7 @@
 import { sheetScene } from "../../samples";
 import type { ComponentDocs, Scene } from "../../types";
 import { textFieldAtRest } from "../../field-scenes";
+import { itemScene } from "../../item-scenes";
 
 const details: Scene[] = [
   textFieldAtRest({ label: "Name", value: "Grace Hopper" }),
@@ -16,9 +17,9 @@ const close = (children: string, variant: "primary" | "secondary"): Scene =>
 const actions: Scene[] = [close("Close", "secondary"), close("Save roles", "primary")];
 
 const nav: Scene[] = [
-  { el: "component", use: "list-item", props: { title: "Home", leading: "icon", icon: "house", selected: true } },
-  { el: "component", use: "list-item", props: { title: "Sales", leading: "icon", icon: "briefcase" } },
-  { el: "component", use: "list-item", props: { title: "Chat", leading: "icon", icon: "hash" } },
+  itemScene({ title: "Home", leading: "icon", icon: "house", selected: true }),
+  itemScene({ title: "Sales", leading: "icon", icon: "briefcase" }),
+  itemScene({ title: "Chat", leading: "icon", icon: "hash" }),
 ];
 
 const docs: ComponentDocs = {

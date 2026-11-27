@@ -1,5 +1,6 @@
 import { textFieldAtRest } from "../field-scenes";
 import type { Scene } from "../types";
+import { itemScene } from "../item-scenes";
 
 /** The app's quick reactions, in order: ContextMenu's `quickReactions`, which also double as "frequently used" at the top of the phone's emoji panel. None is yours yet (`picked` is empty). */
 export const QUICK_REACTIONS: string[] = ["👍", "❤️", "😂", "🎉", "👀", "✅"];
@@ -331,10 +332,7 @@ export const PICKER_BODY: Scene[] = [
       paddingY: "$space.xs",
     },
   },
-  {
-    el: "component",
-    use: "list-item",
-    props: {
+  itemScene({
       leading: "avatar",
       avatar: {
         name: "Amara Okafor",
@@ -344,15 +342,10 @@ export const PICKER_BODY: Scene[] = [
       subtitle: "Product Designer",
       role: "checkbox",
       selected: true,
-    },
-    style: {
+    }, { style: {
       paddingX: 0,
-    },
-  },
-  {
-    el: "component",
-    use: "list-item",
-    props: {
+    } }),
+  itemScene({
       leading: "avatar",
       avatar: {
         name: "Diego Fernández",
@@ -362,15 +355,10 @@ export const PICKER_BODY: Scene[] = [
       subtitle: "Android Engineer",
       role: "checkbox",
       selected: true,
-    },
-    style: {
+    }, { style: {
       paddingX: 0,
-    },
-  },
-  {
-    el: "component",
-    use: "list-item",
-    props: {
+    } }),
+  itemScene({
       leading: "avatar",
       avatar: {
         name: "Mei Lin",
@@ -380,11 +368,9 @@ export const PICKER_BODY: Scene[] = [
       subtitle: "QA Lead",
       role: "checkbox",
       selected: false,
-    },
-    style: {
+    }, { style: {
       paddingX: 0,
-    },
-  },
+    } }),
 ];
 
 /**

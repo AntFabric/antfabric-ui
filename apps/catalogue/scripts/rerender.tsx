@@ -621,10 +621,6 @@ const PENDING_CASES: PendingCase[] = [
   // question-panel: Sending… comes back to Submit when the send settles with nothing changed.
   { id: "question-panel", platforms: ["web", "mobile"], props: { value: "deny", sending: false }, events: ["onSubmit"], steps: [{ press: "Submit", expect: "pending" }, { answer: { sending: true } }, { answer: { sending: false } }] },
   { id: "question-panel", platforms: ["web", "mobile"], props: { value: "deny", sending: false }, events: ["onSubmit"], promise: true, steps: [{ press: "Submit", expect: "pending" }, { settle: true }] },
-  // list-item (H7): only a selection row toggles; a link, button or menu row is never current on its own.
-  { id: "list-item", platforms: ["web", "mobile"], props: { role: "link", selected: false }, events: ["onPress"], steps: [{ press: 0, expect: "unchanged", calls: "onPress" }] },
-  { id: "list-item", platforms: ["web", "mobile"], props: { role: "button", selected: false }, events: ["onPress"], steps: [{ press: 0, expect: "unchanged", calls: "onPress" }] },
-  { id: "list-item", platforms: ["web", "mobile"], props: { role: "menuitem", selected: false }, events: ["onPress"], steps: [{ press: 0, expect: "unchanged", calls: "onPress" }] },
   // thread-summary (M24): opening is not following.
   { id: "thread-summary", platforms: ["web", "mobile"], props: { following: false }, events: ["onPress"], steps: [{ press: 0, expect: "unchanged", calls: "onPress" }] },
   // toast (M27): the action reports the dismissal too, so the app unmounts it.
@@ -1215,6 +1211,47 @@ if (!only.length || only.includes("toast-region")) {
         else if (document.activeElement !== own) found.keys.add("select/web: Escape leaves focus off the trigger");
       }
       await alone.done();
+    }
+    if (want("item")) {
+      drawn.add("item");
+      // A row with controls of its own: the link is on the title, stretched over the row, and the action beside it is its own control.
+      const presses = { row: 0, action: 0 };
+      const nested = await mountWeb(
+        createElement(Kit.Item, {
+          interactive: true,
+          children: [
+            createElement(Kit.ItemContent, { key: "content", children: createElement(Kit.ItemTitle, { asChild: true, children: createElement("a", { href: "#design-crit", onClick: (e: Event) => (e.preventDefault(), void presses.row++) }, "design-crit") }) }),
+            createElement(Kit.ItemActions, { key: "actions", children: createElement(Kit.Button, { variant: "ghost", onClick: () => void presses.action++, children: "Mute" }) }),
+          ],
+        }),
+      );
+      const stretched = nested.host.querySelector<HTMLElement>("a[href]");
+      const mute = nested.host.querySelector<HTMLElement>("button");
+      if (!stretched || !mute) found.keys.add("item/web: a row with a title link and an action did not draw both controls");
+      else {
+        if (stretched.closest("button") || mute.closest("a")) found.keys.add("item/web: a control of the row is nested inside the other (a button inside a link is invalid)");
+        if (stretched.getAttribute("data-slot") !== "item-title") found.keys.add("item/web: ItemTitle asChild does not draw the item-title slot on the link");
+        await act(async () => mute.click());
+        if (presses.action !== 1 || presses.row !== 0) found.keys.add(`item/web: pressing an action in ItemActions ${presses.row ? "also presses the row" : "does not press the action"}`);
+        await act(async () => stretched.click());
+        if (presses.row !== 1 || presses.action !== 1) found.keys.add("item/web: pressing the title link does not press the row only");
+        // Both are in the Tab order, the link first; the focus lands on each.
+        await act(async () => stretched.focus());
+        if (document.activeElement !== stretched) found.keys.add("item/web: the title link of a row cannot take focus");
+        await act(async () => mute.focus());
+        if (document.activeElement !== mute) found.keys.add("item/web: an action in ItemActions cannot take focus");
+        if (stretched.compareDocumentPosition(mute) & Node.DOCUMENT_POSITION_PRECEDING) found.keys.add("item/web: the row's link comes after its action in the Tab order");
+      }
+      await nested.done();
+      // A row that is one link: the link is the row, reached by Tab.
+      const whole = await mountWeb(createElement(Kit.Item, { asChild: true, children: createElement("a", { href: "#release-train" }, createElement(Kit.ItemContent, null, createElement(Kit.ItemTitle, null, "release-train"))) }));
+      const link = whole.host.querySelector<HTMLElement>("a[href]");
+      if (!link || link.getAttribute("data-slot") !== "item") found.keys.add("item/web: Item asChild does not draw the row on its link");
+      else {
+        await act(async () => link.focus());
+        if (document.activeElement !== link) found.keys.add("item/web: a whole-row link cannot take focus");
+      }
+      await whole.done();
     }
     if (want("sheet")) {
       drawn.add("sheet");

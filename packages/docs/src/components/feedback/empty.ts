@@ -1,6 +1,7 @@
 import { drawerProps, dialogScene, emptyProps, emptyScene, EMPTY_SAMPLE } from "../../samples";
 import type { ComponentDocs } from "../../types";
 import { textFieldAtRest } from "../../field-scenes";
+import { itemScene } from "../../item-scenes";
 
 const docs: ComponentDocs = {
   id: "empty",
@@ -347,7 +348,7 @@ const docs: ComponentDocs = {
       handling: "Text is centred so nothing moves; the drawing is mirrored so the conversation bubbles and the unread edge sit on the reading side.",
     },
   ],
-  related: ["skeleton", "alert", "list-item"],
+  related: ["skeleton", "alert", "item"],
   flows: [
     {
       id: "action-opens-form",
@@ -651,10 +652,7 @@ const docs: ComponentDocs = {
                         placeholder: "Search people",
                       },
                     },
-                    {
-                      el: "component",
-                      use: "list-item",
-                      props: {
+                    itemScene({
                         title: "Amara Okafor",
                         subtitle: "Product Designer",
                         leading: "avatar",
@@ -662,12 +660,8 @@ const docs: ComponentDocs = {
                           name: "Amara Okafor",
                           identity: "green",
                         },
-                      },
-                    },
-                    {
-                      el: "component",
-                      use: "list-item",
-                      props: {
+                      }),
+                    itemScene({
                         title: "Kofi Mensah",
                         subtitle: "Platform Engineer",
                         leading: "avatar",
@@ -675,8 +669,7 @@ const docs: ComponentDocs = {
                           name: "Kofi Mensah",
                           identity: "ochre",
                         },
-                      },
-                    },
+                      }),
                   ],
                 }),
               },
@@ -1071,26 +1064,15 @@ const docs: ComponentDocs = {
               gap: 2,
             },
             children: [
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+              itemScene({
                   title: "design-crit",
                   unread: true,
                   count: 2,
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "platform-eng",
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "Aisha Bello",
                   leading: "avatar",
                   avatar: {
@@ -1098,8 +1080,7 @@ const docs: ComponentDocs = {
                     identity: "ochre",
                   },
                   subtitle: "Can you check the rollout plan before 4?",
-                },
-              },
+                }),
             ],
           },
         },

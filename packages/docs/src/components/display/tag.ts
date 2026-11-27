@@ -197,7 +197,7 @@ const docs: ComponentDocs = {
     {
       title: "Text scaled to 130%",
       platforms: ["mobile"],
-      handling: "The tag grows with the type (padding stays 4 × 8). In a ListItem the tags wrap under the title rather than squeezing the title to one truncated word.",
+      handling: "The tag grows with the type (padding stays 4 × 8). In an Item the tags wrap under the title rather than squeezing the title to one truncated word.",
     },
     {
       title: "Right-to-left",
@@ -205,7 +205,7 @@ const docs: ComponentDocs = {
       handling: "The icon leads on the right. Directional glyphs mirror; the lock and the sparkle do not.",
     },
   ],
-  related: ["badge", "chip", "list-item", "status-dot"],
+  related: ["badge", "chip", "item", "status-dot"],
   flows: [
     {
       id: "status-moves-on",

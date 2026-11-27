@@ -419,8 +419,7 @@
       "components": [
         "checkbox",
         "composer",
-        "context-menu",
-        "list-item"
+        "context-menu"
       ]
     },
     "textField": {

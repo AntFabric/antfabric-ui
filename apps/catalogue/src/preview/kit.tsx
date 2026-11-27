@@ -5,7 +5,8 @@
  */
 
 import { Component, createContext, createElement, useContext, type CSSProperties, type ReactNode } from "react";
-import { Text, TextInput, View, type TextStyle, type ViewStyle } from "react-native";
+import { Pressable, Text, TextInput, View, type TextStyle, type ViewStyle } from "react-native";
+import { withUniwind } from "uniwind";
 import * as R from "@antfabric/ui-react";
 import * as N from "@antfabric/ui-react-native";
 import * as RD from "@antfabric/ui-react/data";
@@ -50,7 +51,7 @@ export function kitPart(use: string, platform: Platform): AnyComponent | null {
  */
 const isPartUse = (use = ""): boolean => use.includes(".");
 /** The scene's children as a component's `children` prop (a v2 root drawn by its bare id), or nothing. */
-const composed = (use: string | undefined, kids: ReactNode[] | undefined): Record<string, unknown> => (kids?.length && registry[use ?? ""]?.parts ? { children: kids } : {});
+const composed = (use: string | undefined, kids: ReactNode[] | undefined): Record<string, unknown> => (kids?.length && registry[use ?? ""]?.parts ? { children: kids.length === 1 ? kids[0] : kids } : {});
 
 export interface StageProps {
   platform: Platform;
@@ -128,6 +129,7 @@ export function resolveProps(props: Record<string, unknown>, platform: Platform)
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(props)) {
     if (isScene(v)) out[k] = <SceneNode scene={v} platform={platform} />;
+    else if (Array.isArray(v) && v.length === 1 && k === "children" && isScene(v[0])) out[k] = <SceneNode scene={v[0]} platform={platform} />;
     else if (Array.isArray(v) && v.length && v.every(isScene)) out[k] = v.map((s, i) => <SceneNode key={i} scene={s} platform={platform} />);
     // Text and scenes together: content composed inline (a Button's children).
     else if (Array.isArray(v) && v.some(isScene) && v.some((x) => typeof x === "string" || typeof x === "number")) out[k] = v.map((x, i) => inlineItem(x, i, platform));
@@ -280,8 +282,8 @@ function BareThing({ id, platform, props = {} }: { id: string; platform: Platfor
 }
 const bareInPart = (c: Scene) => c.el === "component" && !!c.use && !isPartUse(c.use) && !c.style && !c.enter;
 
-export function SceneNode({ scene, platform }: { scene: Scene; platform: Platform }) {
-  return platform === "mobile" ? <NativeScene scene={scene} /> : <DomScene scene={scene} platform={platform} />;
+export function SceneNode({ scene, platform, ...slot }: { scene: Scene; platform: Platform } & Record<string, unknown>) {
+  return platform === "mobile" ? <NativeScene scene={scene} {...slot} /> : <DomScene scene={scene} platform={platform} {...slot} />;
 }
 
 const tokenVar = (v: string) => v.replace(/\$([a-z][a-z0-9]*(?:\.[a-z0-9][a-z0-9-]*)*)/gi, (_, path: string) => `var(${cssVarName(path)})`);
@@ -353,7 +355,7 @@ export function domStyle(style: SceneStyle = {}): CSSProperties {
 
 const box: CSSProperties = { display: "flex", flexDirection: "column", boxSizing: "border-box", minWidth: 0, position: "relative" };
 
-function DomScene({ scene: s, platform }: { scene: Scene; platform: Platform }): ReactNode {
+function DomScene({ scene: s, platform, ...slot }: { scene: Scene; platform: Platform } & Record<string, unknown>): ReactNode {
   if (s.platforms && !s.platforms.includes(platform)) return null;
   const style = { ...domStyle(s.style), ...R.enter(s.enter) };
   const inPart = isPartUse(s.use);
@@ -374,14 +376,26 @@ function DomScene({ scene: s, platform }: { scene: Scene; platform: Platform }):
       return <input data-af-input placeholder={String(s.attrs?.placeholder ?? "")} aria-label={String(s.attrs?.label ?? "")} style={{ border: 0, background: "transparent", font: "inherit", color: "inherit", outline: "none", ...style }} />;
     case "textarea":
       return <textarea data-af-input placeholder={String(s.attrs?.placeholder ?? "")} rows={2} style={{ border: 0, background: "transparent", font: "inherit", color: "inherit", outline: "none", resize: "none", ...style }} />;
-    default:
+    default: {
+      // A view that is a control (`attrs.as`): the one `<button>` or `<label>` a row is drawn on with `asChild` (an Item's whole-row press). It takes no box of its own: the part that draws on it brings the classes.
+      const as = s.attrs?.as;
+      if (as === "button" || as === "label") {
+        const { as: _as, label, ...attrs } = s.attrs ?? {};
+        return createElement(as, { ...(as === "button" ? { type: "button", "data-af-press": "" } : {}), ...(label ? { "aria-label": String(label) } : {}), ...attrs, ...slot, style: { ...domStyle(s.style), ...(slot.style as object | undefined) } }, kids);
+      }
       return (
         <div aria-label={s.attrs?.label ? String(s.attrs.label) : undefined} style={{ ...box, ...style }}>
           {kids}
         </div>
       );
+    }
   }
 }
+
+/** The phone's pressable in a scene (`attrs.as` button or label): Uniwind's, so the classes a part gives it apply. */
+const ScenePressable = withUniwind(Pressable);
+/** React Native's role for a control scene's `attrs.role`. */
+const SCENE_ROLE = { menuitem: "menuitem", option: "button" } as const;
 
 /** A token path (`color.background.brand.default`) looked up in the resolved tokens. */
 function lookup(t: NativeTokens, path: string): string | number | undefined {
@@ -500,7 +514,7 @@ export function nativeStyle(t: NativeTokens, style: SceneStyle = {}): ViewStyle 
   return out as ViewStyle & TextStyle;
 }
 
-function NativeScene({ scene: s }: { scene: Scene }): ReactNode {
+function NativeScene({ scene: s, ...slot }: { scene: Scene } & Record<string, unknown>): ReactNode {
   const { t } = N.useTheme();
   if (s.platforms && !s.platforms.includes("mobile")) return null;
   const style = nativeStyle(t, s.style);
@@ -523,16 +537,33 @@ function NativeScene({ scene: s }: { scene: Scene }): ReactNode {
         </Text>
       );
     case "icon":
-      return <N.Icon name={s.icon ?? ""} color={typeof style.color === "string" ? style.color : undefined} />;
+      return <N.Icon name={s.icon ?? ""} color={typeof style.color === "string" ? style.color : undefined} size={typeof style.width === "number" ? style.width : undefined} />;
     case "input":
     case "textarea":
       return <TextInput placeholder={String(s.attrs?.placeholder ?? "")} placeholderTextColor={t.color.text.placeholder} multiline={s.el === "textarea"} style={[{ color: t.color.text.body, fontSize: t.font.size.body }, style]} />;
-    default:
+    default: {
+      const as = s.attrs?.as;
+      if (as === "button" || as === "label") {
+        const role = SCENE_ROLE[s.attrs?.role as keyof typeof SCENE_ROLE];
+        return wrap(
+          <ScenePressable
+            accessibilityRole={as === "button" ? (role ?? "button") : undefined}
+            accessibilityLabel={s.attrs?.label ? String(s.attrs.label) : undefined}
+            accessibilityState={{ disabled: !!s.attrs?.["aria-disabled"], selected: s.attrs?.["aria-selected"] === true ? true : undefined }}
+            onPress={() => {}}
+            {...slot}
+            style={style}
+          >
+            {kids}
+          </ScenePressable>,
+        );
+      }
       return wrap(
         <View accessibilityLabel={s.attrs?.label ? String(s.attrs.label) : undefined} style={style}>
           {kids}
         </View>,
       );
+    }
   }
 }
 

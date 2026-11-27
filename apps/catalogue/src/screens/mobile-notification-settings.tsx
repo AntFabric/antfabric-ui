@@ -1,7 +1,32 @@
 import type { ReactNode } from "react";
-import { ScrollView, Text, View } from "react-native";
-import { Field, FieldContent, FieldDescription, FieldHeader, FieldLabel, Icon, ListItem, RadioGroup, RadioGroupItem, Switch, font, useTheme } from "@antfabric/ui-react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
+import { withUniwind } from "uniwind";
+import { Field, FieldContent, FieldDescription, FieldHeader, FieldLabel, Icon, Item, ItemActions, ItemContent, ItemDetail, ItemMedia, ItemTitle, RadioGroup, RadioGroupItem, Switch, font, useTheme } from "@antfabric/ui-react-native";
 import { MobileHeader } from "@antfabric/ui-react-native/shell";
+
+/** Uniwind's Pressable: the one a row's classes land on (`<Item asChild>`). */
+const Press = withUniwind(Pressable);
+
+/** A settings row: a tile, the name, the value and a chevron, the whole row one press. */
+function SettingsRow({ icon, title, detail }: { icon: string; title: string; detail: string }) {
+  const { t } = useTheme();
+  return (
+    <Item asChild>
+      <Press accessibilityRole="button" onPress={() => {}}>
+        <ItemMedia variant="tile">
+          <Icon name={icon} />
+        </ItemMedia>
+        <ItemContent>
+          <ItemTitle>{title}</ItemTitle>
+        </ItemContent>
+        <ItemActions>
+          <ItemDetail>{detail}</ItemDetail>
+          <Icon name="chevron-right" size={t.size.icon.default} />
+        </ItemActions>
+      </Press>
+    </Item>
+  );
+}
 
 function SectionLabel({ children }: { children: string }) {
   const { t } = useTheme();
@@ -115,8 +140,8 @@ export default function MobileNotificationSettings() {
 
         <SectionLabel>Pause</SectionLabel>
         <Group>
-          <ListItem title="Pause notifications" leading="icon" icon="bell-off" detail="Off" chevron />
-          <ListItem title="Quiet hours" leading="icon" icon="moon" detail="19:00–08:00" chevron />
+          <SettingsRow icon="bell-off" title="Pause notifications" detail="Off" />
+          <SettingsRow icon="moon" title="Quiet hours" detail="19:00–08:00" />
         </Group>
       </ScrollView>
     </View>

@@ -1,5 +1,6 @@
 import { alertProps, drawerProps, OFFLINE_ALERT, alertScene } from "../../samples";
 import type { ComponentDocs } from "../../types";
+import { itemScene } from "../../item-scenes";
 
 const docs: ComponentDocs = {
   id: "alert",
@@ -484,33 +485,21 @@ const docs: ComponentDocs = {
                   color: "$color.text.strong",
                 },
               },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+              itemScene({
                   title: "Write dates as 14 Nov, not 11/14",
                   leading: "none",
                   role: "button",
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "Keep meeting summaries to five bullets",
                   leading: "none",
                   role: "button",
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "Post release notes in #release-train",
                   leading: "none",
                   role: "button",
-                },
-              },
+                }),
             ],
           },
         },

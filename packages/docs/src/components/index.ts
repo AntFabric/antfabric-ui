@@ -23,7 +23,7 @@ import rowDocs from "./layout/row";
 import spacerDocs from "./layout/spacer";
 import stackDocs from "./layout/stack";
 import surfaceDocs from "./layout/surface";
-import listItemDocs from "./display/list-item";
+import itemDocs from "./display/item";
 import tagDocs from "./display/tag";
 import emptyDocs from "./feedback/empty";
 import alertDocs from "./feedback/alert";
@@ -132,7 +132,7 @@ export const docs = [
   paneHeaderDocs,
   paneDocs,
   sideColumnDocs,
-  listItemDocs,
+  itemDocs,
   tagDocs,
   emptyDocs,
   alertDocs,

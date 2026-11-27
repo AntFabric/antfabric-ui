@@ -598,7 +598,7 @@ const docs: ComponentDocs = {
       handling: "The accent rail moves to the leading edge, which is the right in RTL. It is a border-start, never border-left.",
     },
   ],
-  related: ["panel", "tag", "skeleton", "list-item"],
+  related: ["panel", "tag", "skeleton", "item"],
   flows: [
     {
       id: "open-a-card",

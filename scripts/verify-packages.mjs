@@ -153,7 +153,7 @@ readFileSync(new URL(import.meta.resolve("@antfabric/ui-core/fonts/Geist-SemiBol
 
 // The antfabric subpath loads: AntFabric's look (the very preset the root exports) and its copy, keyed by component id.
 if (antfabric !== core.themes.antfabric || antfabric.id !== "") throw new Error("@antfabric/ui-core/antfabric's antfabric is not themes.antfabric, or its id is not empty");
-if (antfabricStrings["session-state"]?.titleLocked !== "AntFabric is locked" || antfabricStrings["list-item"]?.withUnreadCount?.one !== "{label}, {count} mention") throw new Error("@antfabric/ui-core/antfabric's antfabricStrings is not AntFabric's copy");
+if (antfabricStrings["session-state"]?.titleLocked !== "AntFabric is locked") throw new Error("@antfabric/ui-core/antfabric's antfabricStrings is not AntFabric's copy");
 if (Object.keys(core).includes("antfabricStrings")) throw new Error("core's root exports antfabricStrings; it belongs to ./antfabric only");
 const lockedHtml = renderToStaticMarkup(createElement(AntFabricRoot, { platform: "web", scheme: "light", theme: antfabric, strings: antfabricStrings }, createElement("p", null, "ok")));
 if (!lockedHtml.includes("data-af-platform")) throw new Error("AntFabricRoot with antfabric and antfabricStrings does not draw: " + lockedHtml.slice(0, 200));

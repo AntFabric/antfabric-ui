@@ -1,4 +1,5 @@
 import type { ComponentDocs } from "../../types";
+import { itemScene } from "../../item-scenes";
 
 const docs: ComponentDocs = {
   id: "search-field",
@@ -404,33 +405,21 @@ const docs: ComponentDocs = {
               {
                 el: "view",
                 children: [
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                  itemScene({
                       title: "Design crit",
                       subtitle: "Tue 28 Oct · Desktop · Transcribed",
                       icon: "mic",
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "Release train standup",
                       subtitle: "Mon 27 Oct · Mobile · Transcribed",
                       icon: "mic",
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "1:1 with Kwame",
                       subtitle: "Fri 24 Oct · Desktop · Not transcribed",
                       icon: "mic",
-                    },
-                  },
+                    }),
                 ],
               },
             ],
@@ -459,33 +448,21 @@ const docs: ComponentDocs = {
               {
                 el: "view",
                 children: [
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                  itemScene({
                       title: "Design crit",
                       subtitle: "Tue 28 Oct · Desktop · Transcribed",
                       icon: "mic",
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "Release train standup",
                       subtitle: "Mon 27 Oct · Mobile · Transcribed",
                       icon: "mic",
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "1:1 with Kwame",
                       subtitle: "Fri 24 Oct · Desktop · Not transcribed",
                       icon: "mic",
-                    },
-                  },
+                    }),
                 ],
               },
             ],
@@ -516,24 +493,16 @@ const docs: ComponentDocs = {
               {
                 el: "view",
                 children: [
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                  itemScene({
                       title: "Design crit",
                       subtitle: "Tue 28 Oct · Desktop · Transcribed",
                       icon: "mic",
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "1:1 with Kwame",
                       subtitle: "Fri 24 Oct · Desktop · Not transcribed",
                       icon: "mic",
-                    },
-                  },
+                    }),
                 ],
               },
             ],
@@ -565,24 +534,16 @@ const docs: ComponentDocs = {
               {
                 el: "view",
                 children: [
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                  itemScene({
                       title: "Design crit",
                       subtitle: "Tue 28 Oct · Desktop · Transcribed",
                       icon: "mic",
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "1:1 with Kwame",
                       subtitle: "Fri 24 Oct · Desktop · Not transcribed",
                       icon: "mic",
-                    },
-                  },
+                    }),
                 ],
               },
             ],
@@ -612,33 +573,21 @@ const docs: ComponentDocs = {
               {
                 el: "view",
                 children: [
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                  itemScene({
                       title: "Design crit",
                       subtitle: "Tue 28 Oct · Desktop · Transcribed",
                       icon: "mic",
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "Release train standup",
                       subtitle: "Mon 27 Oct · Mobile · Transcribed",
                       icon: "mic",
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "1:1 with Kwame",
                       subtitle: "Fri 24 Oct · Desktop · Not transcribed",
                       icon: "mic",
-                    },
-                  },
+                    }),
                 ],
               },
             ],
@@ -667,35 +616,23 @@ const docs: ComponentDocs = {
               {
                 el: "view",
                 children: [
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                  itemScene({
                       title: "platform-eng",
                       icon: "hash",
                       count: 2,
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "Kwame Mensah",
                       leading: "avatar",
                       avatar: {
                         name: "Kwame Mensah",
                         identity: "green",
                       },
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "design-crit",
                       icon: "hash",
-                    },
-                  },
+                    }),
                 ],
               },
             ],
@@ -725,18 +662,14 @@ const docs: ComponentDocs = {
               {
                 el: "view",
                 children: [
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                  itemScene({
                       title: "Kwame Mensah",
                       leading: "avatar",
                       avatar: {
                         name: "Kwame Mensah",
                         identity: "green",
                       },
-                    },
-                  },
+                    }),
                 ],
               },
             ],
@@ -767,18 +700,14 @@ const docs: ComponentDocs = {
               {
                 el: "view",
                 children: [
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                  itemScene({
                       title: "Kwame Mensah",
                       leading: "avatar",
                       avatar: {
                         name: "Kwame Mensah",
                         identity: "green",
                       },
-                    },
-                  },
+                    }),
                 ],
               },
             ],
@@ -808,35 +737,23 @@ const docs: ComponentDocs = {
               {
                 el: "view",
                 children: [
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                  itemScene({
                       title: "platform-eng",
                       icon: "hash",
                       count: 2,
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "Kwame Mensah",
                       leading: "avatar",
                       avatar: {
                         name: "Kwame Mensah",
                         identity: "green",
                       },
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "design-crit",
                       icon: "hash",
-                    },
-                  },
+                    }),
                 ],
               },
             ],
