@@ -88,6 +88,8 @@
   --inverse-border:var(--af-color-border-inverse);
   --inverse-primary-hover:var(--af-color-background-inverse-brand-hover);
   --track:var(--af-color-background-track);
+  --track-off:var(--af-switch-track-off-color);
+  --track-thumb:var(--af-switch-thumb-color);
   --skeleton:var(--af-color-background-skeleton-fill);
   --skeleton-sheen:var(--af-color-background-skeleton-sheen);
   --glass:var(--af-color-background-glass-default);
@@ -175,6 +177,21 @@
   --target-min:var(--af-size-target-min);
   --dot-sm:var(--af-size-dot-sm);
   --dot-default:var(--af-size-dot-default);
+  --checkbox:var(--af-checkbox-size);
+  --checkbox-tick:var(--af-checkbox-tick-size);
+  --choice-gap:var(--af-choice-gap);
+  --choice-py:var(--af-choice-padding-y);
+  --choice-ring:var(--af-choice-ring-size);
+  --choice-ring-width:var(--af-choice-ring-width);
+  --choice-ring-offset:var(--af-choice-ring-offset-y);
+  --choice-dot:var(--af-choice-dot-size);
+  --choice-pill-gap:var(--af-choice-pill-gap);
+  --choice-card-min:var(--af-radio-group-card-min-width);
+  --switch-track-w:var(--af-switch-track-width);
+  --switch-track-h:var(--af-switch-track-height);
+  --switch-track-p:var(--af-switch-track-padding);
+  --switch-knob:var(--af-switch-thumb-size);
+  --switch-travel:var(--af-switch-thumb-travel);
   --gutter-pane:var(--af-space-gutter-pane);
   --gutter-page:var(--af-space-gutter-page);
   --top-bar:var(--af-size-layout-top-bar);
@@ -242,6 +259,7 @@
   --radius-pill:var(--af-radius-pill);
   --radius-circle:var(--af-radius-circle);
   --radius-action:var(--af-radius-action);
+  --radius-checkbox:var(--af-checkbox-radius);
   --shadow-hairline:var(--af-elevation-shadow-hairline);
   --shadow-card:var(--af-elevation-shadow-card);
   --shadow-raise:var(--af-elevation-shadow-raise);
@@ -253,6 +271,7 @@
   --shadow-focus:var(--af-elevation-shadow-focus);
   --shadow-glass:var(--af-elevation-shadow-glass);
   --shadow-glass-contrast:var(--af-elevation-shadow-glass-contrast);
+  --shadow-switch-thumb:var(--af-switch-thumb-shadow);
   --ease-standard:var(--af-motion-easing-standard);
   --ease-out:var(--af-motion-easing-out);
   --ease-nudge:var(--af-motion-easing-nudge);
@@ -364,6 +383,8 @@
   --color-inverse-border: var(--inverse-border);
   --color-inverse-primary-hover: var(--inverse-primary-hover);
   --color-track: var(--track);
+  --color-track-off: var(--track-off);
+  --color-track-thumb: var(--track-thumb);
   --color-skeleton: var(--skeleton);
   --color-skeleton-sheen: var(--skeleton-sheen);
   --color-glass: var(--glass);
@@ -451,6 +472,21 @@
   --spacing-target-min: var(--target-min);
   --spacing-dot-sm: var(--dot-sm);
   --spacing-dot-default: var(--dot-default);
+  --spacing-checkbox: var(--checkbox);
+  --spacing-checkbox-tick: var(--checkbox-tick);
+  --spacing-choice-gap: var(--choice-gap);
+  --spacing-choice-py: var(--choice-py);
+  --spacing-choice-ring: var(--choice-ring);
+  --spacing-choice-ring-width: var(--choice-ring-width);
+  --spacing-choice-ring-offset: var(--choice-ring-offset);
+  --spacing-choice-dot: var(--choice-dot);
+  --spacing-choice-pill-gap: var(--choice-pill-gap);
+  --spacing-choice-card-min: var(--choice-card-min);
+  --spacing-switch-track-w: var(--switch-track-w);
+  --spacing-switch-track-h: var(--switch-track-h);
+  --spacing-switch-track-p: var(--switch-track-p);
+  --spacing-switch-knob: var(--switch-knob);
+  --spacing-switch-travel: var(--switch-travel);
   --spacing-gutter-pane: var(--gutter-pane);
   --spacing-gutter-page: var(--gutter-page);
   --spacing-top-bar: var(--top-bar);
@@ -518,6 +554,7 @@
   --radius-pill: var(--af-radius-pill);
   --radius-circle: var(--af-radius-circle);
   --radius-action: var(--af-radius-action);
+  --radius-checkbox: var(--af-checkbox-radius);
   --shadow-hairline: var(--af-elevation-shadow-hairline);
   --shadow-card: var(--af-elevation-shadow-card);
   --shadow-raise: var(--af-elevation-shadow-raise);
@@ -529,6 +566,7 @@
   --shadow-focus: var(--af-elevation-shadow-focus);
   --shadow-glass: var(--af-elevation-shadow-glass);
   --shadow-glass-contrast: var(--af-elevation-shadow-glass-contrast);
+  --shadow-switch-thumb: var(--af-switch-thumb-shadow);
   --ease-standard: var(--af-motion-easing-standard);
   --ease-out: var(--af-motion-easing-out);
   --ease-nudge: var(--af-motion-easing-nudge);
@@ -602,6 +640,21 @@
 }
 @utility transition-frame {
   transition: border-color var(--duration-base), background var(--duration-base), box-shadow var(--duration-base);
+}
+@utility border-choice {
+  border-width: var(--choice-ring-width);
+}
+@utility transition-choice {
+  transition: background var(--duration-base), border-color var(--duration-base), transform var(--duration-fast) var(--ease-out);
+}
+@utility transition-thumb {
+  transition: transform var(--duration-quick) var(--ease-out);
+}
+@utility transition-track {
+  transition: background var(--duration-quick) var(--ease-standard);
+}
+@utility grid-cols-choice-cards {
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--choice-card-min), 100%), 1fr));
 }
 @utility enter-fade {
   animation: af-in-fade 220ms var(--ease-out) both;

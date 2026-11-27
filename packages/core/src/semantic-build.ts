@@ -65,6 +65,13 @@ export const MOTION_UTILITIES = {
   "animate-pop": "animation: af-in-pop 220ms cubic-bezier(.16,1,.3,1) both;\n  transform-origin: top center",
   // A text field's edge, fill and ring over `duration-base`, as 1.2 wrote it inline (a Select's trigger moves no ring: `transition-field`).
   "transition-frame": "transition: border-color var(--duration-base), background var(--duration-base), box-shadow var(--duration-base)",
+  // What 1.2 drew inline for a choice: a radio's ring edge (1.5, between hairline and thick), a checkbox's fill and edge fading with a press scale, a
+  // switch thumb sliding, and the radio cards' columns (as many of at least `choice-card-min` as fit, one when the group is narrower).
+  "border-choice": "border-width: var(--choice-ring-width)",
+  "transition-choice": "transition: background var(--duration-base), border-color var(--duration-base), transform var(--duration-fast) var(--ease-out)",
+  "transition-thumb": "transition: transform var(--duration-quick) var(--ease-out)",
+  "transition-track": "transition: background var(--duration-quick) var(--ease-standard)",
+  "grid-cols-choice-cards": "grid-template-columns: repeat(auto-fill, minmax(min(var(--choice-card-min), 100%), 1fr))",
 } as const;
 
 /** An element's arrival, over the kit's `af-in-*` keyframes (`MOTION` in motion.ts: 220ms on the out curve for a fade). */
@@ -238,6 +245,8 @@ export function twMergeConfig(): { extend: { theme: Record<string, string[]>; cl
   classGroups["text-size"] = [{ "text-size": textSizeRoles() }];
   // The motion utilities join Tailwind's transition group, so a product's `transition-none` replaces `transition-control`.
   for (const name of Object.keys(MOTION_UTILITIES).filter((n) => n.startsWith("transition-"))) (classGroups.transition ??= [{ transition: [] }])[0].transition!.push(name.slice("transition-".length));
+  // A radio's ring edge (`border-choice`) joins Tailwind's border-width group, so a product's `border-2` replaces it.
+  (classGroups["border-w"] ??= [{ border: [] }])[0].border!.push("choice");
   // An entrance (`animate-pop`) joins Tailwind's animate group, so a product's `animate-none` replaces it.
   for (const name of Object.keys(MOTION_UTILITIES).filter((n) => n.startsWith("animate-"))) (classGroups.animate ??= [{ animate: [] }])[0].animate!.push(name.slice("animate-".length));
   // The entrances: `cn("animate-af-pop", "animate-none")` keeps the last.

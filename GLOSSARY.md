@@ -228,7 +228,7 @@ The standard names, unprefixed, in kebab case (`packages/core/src/semantic.ts`, 
 | `active` | Held down, or the current one. |
 | `foreground` | The text and icon colour that reads on the role: `primary-foreground` on `primary`. |
 
-Qualifiers: `strong`, `subtle`, `faint`, `muted`, `emphasis`, `selected`, `primary`, `accent`, `ring`, `clear`, `tinted`, `solid`, `sheen`, `neutral`, `brand`, `success`, `warning`, `danger`, `info`, `positive`, `negative`, `away`, `offline`, `dnd`, `ink`, `indigo`, `green`, `ochre`, `red`, `agent`, `1`, `2`, `3`, `4`, `5`, `6`, `7`, `8`.
+Qualifiers: `strong`, `subtle`, `faint`, `muted`, `emphasis`, `selected`, `primary`, `accent`, `ring`, `clear`, `tinted`, `solid`, `sheen`, `neutral`, `brand`, `success`, `warning`, `danger`, `info`, `positive`, `negative`, `away`, `offline`, `dnd`, `ink`, `indigo`, `green`, `ochre`, `red`, `agent`, `off`, `thumb`, `1`, `2`, `3`, `4`, `5`, `6`, `7`, `8`.
 
 | Size role | What it sizes |
 |---|---|
@@ -246,8 +246,11 @@ Qualifiers: `strong`, `subtle`, `faint`, `muted`, `emphasis`, `selected`, `prima
 | `tab-bar` | The phone's tab bar. |
 | `status-bar` | The phone's status bar. |
 | `home-indicator` | The phone's home indicator inset. |
+| `checkbox` | A checkbox's box, and its tick. |
+| `choice` | A radio and the row around a choice: the gap to its words, its padding, its ring and dot. |
+| `switch` | A switch: its track, its knob and how far the knob travels. |
 
-Size steps: `xxs`, `xs`, `sm`, `md`, `lg`, `xl`, `input`, `icon`, `default`, `min`, `pane`, `page`, `tag`, `prefix`, `trailing`.
+Size steps: `xxs`, `xs`, `sm`, `md`, `lg`, `xl`, `input`, `icon`, `default`, `min`, `pane`, `page`, `tag`, `prefix`, `trailing`, `tick`, `gap`, `py`, `ring`, `width`, `offset`, `dot`, `pill`, `card`, `track`, `w`, `h`, `p`, `knob`, `travel`.
 
 | Width role | What it is |
 |---|---|

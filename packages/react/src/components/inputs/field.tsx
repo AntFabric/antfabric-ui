@@ -6,7 +6,12 @@ import { PartClasses } from "../../lib/part-classes";
 import { cn } from "../../lib/utils";
 import { Label as LabelPrimitive } from "../../primitives/label";
 
-/** The spec's classes, one string per part. A field has no variants, so they are the same for every one. */
+const field = defineVariants(fieldSpec, { merge: cn });
+
+/** A horizontal field's label: one step larger on the phone. */
+const { "field-label": HORIZONTAL_LABEL } = field({ orientation: "horizontal" });
+
+/** The spec's classes, one string per part, for a vertical field. A horizontal one changes only its root and its label (`field({ orientation })`). */
 const {
   field: ROOT,
   "field-header": HEADER,
@@ -16,9 +21,10 @@ const {
   "field-error": ERROR,
   "field-error-icon": ERROR_ICON,
   "field-error-text": ERROR_TEXT,
+  "field-content": CONTENT,
   "field-footer": FOOTER,
   "field-counter": COUNTER,
-} = defineVariants(fieldSpec, { merge: cn })();
+} = field();
 
 /** The pill's line height as 1.2 wrote it (a ratio no type role has). */
 const TAG_LINE = "leading-[1.2]";
@@ -28,6 +34,8 @@ const GROW = "grow";
 const SR_ONLY = "sr-only";
 
 type Wired = "description" | "error" | "counter";
+
+export type FieldOrientation = "vertical" | "horizontal";
 
 /** What a control inside a Field reads: the ids to wire up and what the field says about it. */
 export interface FieldContextValue {
@@ -47,6 +55,8 @@ export interface FieldContextValue {
   required: boolean;
   /** The label is faint. The control keeps its own `disabled`. */
   disabled: boolean;
+  /** `horizontal` for a row of a control and its words (a checkbox, a switch, a radio). */
+  orientation: FieldOrientation;
   /** A part tells the field it is drawn (a description, an error, a counter), for a composition the field cannot read from its children. */
   register: (part: Wired) => () => void;
 }
@@ -88,6 +98,8 @@ export interface FieldProps extends ComponentProps<"div"> {
   required?: boolean;
   /** The label goes faint. Disable the control itself too. */
   disabled?: boolean;
+  /** `vertical` is the column of the label, the control, the description and the error. `horizontal` is a row for a control that carries its words beside it (a checkbox, a switch, a radio): the control and a FieldContent of the label and the description; the row is the control's own field, with its own ids, even inside another Field. */
+  orientation?: FieldOrientation;
   /** Classes over the root, merged over the field's own. */
   className?: string;
   /** The built-in text of the field's parts (the word "Required", the counter) over the tree's and the English defaults. */
@@ -104,7 +116,7 @@ export interface FieldProps extends ComponentProps<"div"> {
  *     <FieldDescription>Lower case, no spaces.</FieldDescription>
  *   </Field>
  */
-export function Field({ invalid, required = false, disabled = false, className, children, strings, ...props }: FieldProps) {
+export function Field({ invalid, required = false, disabled = false, orientation = "vertical", className, children, strings, ...props }: FieldProps) {
   const base = useId();
   const parent = useFormField();
   // The parts a composition draws, read from its children (what server rendering can see) and from the parts themselves once mounted (what a
@@ -127,15 +139,17 @@ export function Field({ invalid, required = false, disabled = false, className, 
     invalid: invalid ?? error,
     required,
     disabled,
+    orientation,
     register,
   };
   const root = (
-    <div data-slot="field" className={cn(ROOT, className)} {...props}>
+    <div data-slot="field" className={cn(field({ orientation }).field, className)} {...props}>
       {children}
     </div>
   );
-  // A Field inside a Field is a plain column: what is inside takes the outer field's wiring. Its words reach the parts as the tree's.
-  const wired = parent ? root : <FieldContext.Provider value={value}>{root}</FieldContext.Provider>;
+  // A Field inside a Field is a plain column: what is inside takes the outer field's wiring. A horizontal one is a control's own row: it wires
+  // its own label and description to its own control. Its words reach the parts as the tree's.
+  const wired = parent && orientation === "vertical" ? root : <FieldContext.Provider value={value}>{root}</FieldContext.Provider>;
   return <StringsProvider strings={strings ? { field: strings } : undefined}>{wired}</StringsProvider>;
 }
 
@@ -163,7 +177,7 @@ export interface FieldLabelProps extends ComponentProps<typeof LabelPrimitive.Ro
 /** The field's name: a `<label>` for the control inside the Field, which a press on it focuses (or toggles). Built on Label. */
 export function FieldLabel({ className, ...props }: FieldLabelProps) {
   const f = useFormField();
-  return <LabelPrimitive.Root data-slot="field-label" id={f?.labelId} htmlFor={f?.id} data-disabled={f?.disabled ? "true" : undefined} className={cn(LABEL, className)} {...props} />;
+  return <LabelPrimitive.Root data-slot="field-label" id={f?.labelId} htmlFor={f?.id} data-disabled={f?.disabled ? "true" : undefined} className={cn(f?.orientation === "horizontal" ? HORIZONTAL_LABEL : LABEL, className)} {...props} />;
 }
 
 export interface FieldTagProps extends ComponentProps<"span"> {
@@ -226,6 +240,17 @@ export function FieldError({ children, className, ...props }: FieldErrorProps) {
       </span>
     </div>
   );
+}
+
+export interface FieldContentProps extends ComponentProps<"div"> {
+  /** The FieldLabel and the FieldDescription, one above the other. */
+  children?: ReactNode;
+  className?: string;
+}
+
+/** The column of a horizontal field's label and description, beside its control. */
+export function FieldContent({ className, ...props }: FieldContentProps) {
+  return <div data-slot="field-content" className={cn(CONTENT, className)} {...props} />;
 }
 
 export interface FieldFooterProps extends ComponentProps<"div"> {

@@ -1,4 +1,5 @@
 import type { ComponentDocs } from "../../types";
+import { checkboxField } from "../../choice-scenes";
 
 const docs: ComponentDocs = {
   id: "avatar-stack",
@@ -359,24 +360,8 @@ const docs: ComponentDocs = {
                   gap: "$space.2xs",
                 },
                 children: [
-                  {
-                    el: "component",
-                    use: "checkbox",
-                    props: {
-                      label: "Tomás Ortega",
-                      description: "",
-                      checked: true,
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "checkbox",
-                    props: {
-                      label: "Yuki Tanaka",
-                      description: "",
-                      checked: true,
-                    },
-                  },
+                  checkboxField({ label: "Tomás Ortega" }, { checked: true }),
+                  checkboxField({ label: "Yuki Tanaka" }, { checked: true }),
                 ],
               },
             ],
@@ -432,24 +417,8 @@ const docs: ComponentDocs = {
                   gap: "$space.2xs",
                 },
                 children: [
-                  {
-                    el: "component",
-                    use: "checkbox",
-                    props: {
-                      label: "Tomás Ortega",
-                      description: "",
-                      checked: true,
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "checkbox",
-                    props: {
-                      label: "Yuki Tanaka",
-                      description: "",
-                      checked: true,
-                    },
-                  },
+                  checkboxField({ label: "Tomás Ortega" }, { checked: true }),
+                  checkboxField({ label: "Yuki Tanaka" }, { checked: true }),
                 ],
               },
             ],
@@ -505,24 +474,8 @@ const docs: ComponentDocs = {
                   gap: "$space.2xs",
                 },
                 children: [
-                  {
-                    el: "component",
-                    use: "checkbox",
-                    props: {
-                      label: "Tomás Ortega",
-                      description: "",
-                      checked: true,
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "checkbox",
-                    props: {
-                      label: "Yuki Tanaka",
-                      description: "",
-                      checked: true,
-                    },
-                  },
+                  checkboxField({ label: "Tomás Ortega" }, { checked: true }),
+                  checkboxField({ label: "Yuki Tanaka" }, { checked: true }),
                 ],
               },
             ],
@@ -573,24 +526,8 @@ const docs: ComponentDocs = {
                   gap: "$space.2xs",
                 },
                 children: [
-                  {
-                    el: "component",
-                    use: "checkbox",
-                    props: {
-                      label: "Tomás Ortega",
-                      description: "",
-                      checked: false,
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "checkbox",
-                    props: {
-                      label: "Yuki Tanaka",
-                      description: "",
-                      checked: true,
-                    },
-                  },
+                  checkboxField({ label: "Tomás Ortega" }, { checked: false }),
+                  checkboxField({ label: "Yuki Tanaka" }, { checked: true }),
                 ],
               },
             ],

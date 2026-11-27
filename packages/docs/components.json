@@ -6045,152 +6045,74 @@
       "level": "atom",
       "status": "stable",
       "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
-      "description": "The checkbox: one rounded square, one size, brand-filled when ticked. It means \"several of these can be on\" — a single choice among options is a radio, marked with a dot, never a tick. Ticked, unticked, or mixed for a parent whose children disagree.",
+      "description": "The checkbox: one rounded square, one size, brand-filled when ticked. It means \"several of these can be on\" — a single choice among options is a radio, marked with a dot, never a tick. Ticked, unticked, or mixed for a parent whose children disagree. It is the box alone, on Radix Checkbox: its label and description are a horizontal Field around it, which wires the label to the box and the description to what it says.",
       "files": {
         "react": "packages/react/src/components/inputs/checkbox.tsx",
         "reactNative": "packages/react-native/src/components/inputs/checkbox.tsx",
         "docs": "packages/docs/src/components/inputs/checkbox.ts",
-        "recipe": "packages/core/src/recipes/inputs/checkbox.ts"
+        "recipe": null
       },
       "exports": { "component": "Checkbox", "props": "CheckboxProps" },
-      "props": {
-        "label": {
-          "type": "string",
-          "description": "The accessible name, and the visible text unless hideLabel is set.",
-          "sample": "Private channel",
-          "required": true
-        },
-        "description": {
-          "type": "string",
-          "description": "A second line under the label. Say what ticking it does, or why it cannot be changed.",
-          "default": "",
-          "sample": "Only members can find this channel."
-        },
-        "checked": { "type": "boolean", "default": false, "sample": true },
-        "indeterminate": {
-          "type": "boolean",
-          "description": "Some but not all of the items this box stands for are ticked. Drawn as a dash; aria-checked=\"mixed\". Ticking it ticks them all.",
-          "default": false
-        },
-        "hideLabel": {
-          "type": "boolean",
-          "description": "Draw the box alone — the task table's done toggle. The label is still the accessible name and the tooltip.",
-          "default": false
-        },
-        "disabled": { "type": "boolean", "default": false },
-        "onCheckedChange": { "type": "event", "args": "checked: boolean", "changes": "checked" }
-      },
-      "parts": ["root", "box", "tick", "label", "description"],
-      "recipe": {
-        "parts": ["root", "box", "tick", "label", "description"],
-        "styles": {
-          "root": {
-            "base": { "gap": "$choice.gap", "paddingY": "$choice.paddingY", "font": "$font.family.sans" },
-            "states": { "disabled": { "opacity": "$opacity.disabled" } },
-            "platforms": {
-              "web": { "base": { "minHeight": "$size.target.min", "minWidth": "$size.target.min" } },
-              "desktop": { "base": { "minHeight": "$size.target.min", "minWidth": "$size.target.min" } }
-            }
-          },
-          "box": {
-            "base": {
-              "square": "$checkbox.size",
-              "radius": "$checkbox.radius",
-              "borderWidth": "$border.width.thick",
-              "borderColor": "$color.border.default",
-              "bg": "transparent",
-              "fg": "$color.text.onBrand"
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "checkbox",
+          "element": "button",
+          "primitive": "radix-ui#Checkbox.Root",
+          "description": "The box: a role=checkbox <button> on the web (every prop of Radix's Checkbox.Root passes through), a Pressable on the phone (rn-primitives#checkbox.Root). Name it with a FieldLabel in a horizontal Field, a Label with htmlFor, or aria-label.",
+          "required": true,
+          "props": {
+            "checked": {
+              "type": "boolean",
+              "description": "Ticked or unticked; the string \"indeterminate\" draws a dash (some but not all of the items this box stands for are ticked). Pass it with onCheckedChange to control the box; left out, the box holds its own (start it with defaultChecked)."
             },
-            "states": {
-              "on": { "bg": "$color.background.brand.default", "borderColor": "$color.background.brand.default" },
-              "hover": { "borderColor": "$color.text.faint" },
-              "hover+on": { "bg": "$color.background.brand.hover", "borderColor": "$color.background.brand.hover" },
-              "focus": { "shadow": "$elevation.shadow.focus" }
-            }
-          },
-          "tick": { "base": { "square": "$checkbox.tickSize" } },
-          "label": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.body"
+            "defaultChecked": {
+              "type": "boolean",
+              "description": "The starting state of an uncontrolled box; \"indeterminate\" starts it mixed."
             },
-            "platforms": { "mobile": { "base": { "size": "$font.size.body", "line": "$font.lineHeight.body" } } }
-          },
-          "description": {
-            "base": { "size": "$font.size.caption", "line": "$font.lineHeight.caption", "fg": "$color.text.faint" },
-            "platforms": {
-              "mobile": {
-                "base": {
-                  "size": "$font.size.bodySm",
-                  "line": "$font.lineHeight.bodySm",
-                  "weight": "$font.weight.normal"
-                }
-              }
-            }
+            "disabled": { "type": "boolean", "default": false },
+            "required": {
+              "type": "boolean",
+              "description": "A form refuses to submit while the box is not ticked (the phone reads it after the name).",
+              "default": false
+            },
+            "name": {
+              "type": "string",
+              "description": "The name a form posts the box under: a hidden native checkbox inside a <form> carries it.",
+              "platforms": ["web", "desktop"]
+            },
+            "id": {
+              "type": "string",
+              "description": "The id a Label's htmlFor or a FieldLabel points at. Inside a Field it is the field's.",
+              "platforms": ["web", "desktop"]
+            },
+            "onCheckedChange": {
+              "type": "event",
+              "description": "Called with the value the press moves the box to: true or false. A mixed box becomes ticked, never unticked.",
+              "args": "checked: boolean",
+              "changes": "checked"
+            },
+            "className": { "type": "string", "description": "Classes over the box, merged over its own." }
           }
-        },
-        "reads": ["$size.stroke.tick", "$size.target.min"],
-        "tokens": [
-          "border.width.thick",
-          "checkbox.radius",
-          "checkbox.size",
-          "checkbox.tickSize",
-          "choice.gap",
-          "choice.paddingY",
-          "color.background.brand.default",
-          "color.background.brand.hover",
-          "color.border.default",
-          "color.text.body",
-          "color.text.faint",
-          "color.text.onBrand",
-          "elevation.shadow.focus",
-          "font.family.sans",
-          "font.lineHeight.body",
-          "font.lineHeight.bodySm",
-          "font.lineHeight.caption",
-          "font.size.body",
-          "font.size.bodySm",
-          "font.size.caption",
-          "font.weight.normal",
-          "font.weight.semibold",
-          "opacity.disabled",
-          "size.stroke.tick",
-          "size.target.min"
-        ]
+        }
       },
+      "recipe": null,
       "a11y": {
         "role": "checkbox",
-        "label": "{label}",
+        "label": "{FieldLabel || aria-label}",
         "notes": [
-          "aria-checked is true, false or mixed; the box is aria-hidden so the state is not announced twice.",
+          "aria-checked is true, false or mixed; the box's tick is drawn inside the button, so the state is not announced twice.",
           "The description is the control's aria-describedby (the phone: its accessibilityHint), so \"Private channel, checkbox, checked. Only members can find this channel.\" Inside a Field the field's description and error are read after it, and the control is marked aria-invalid and aria-required.",
-          "A box drawn alone has a target of at least 24px on the web in the neutral theme, and 44pt on the phone (its touch area is grown, not its drawing)."
+          "A box drawn alone has a target of at least 24px on the web in the neutral theme when it sits in a 24px label, and 44pt on the phone (its touch area is grown, not its drawing)."
         ]
       },
       "states": ["hover", "pressed", "focus", "disabled"],
       "examples": [
-        { "name": "Checked with description", "props": {} },
-        { "name": "Unchecked", "props": { "checked": false, "label": "Only show unread", "description": "" } },
-        {
-          "name": "Mixed",
-          "props": {
-            "label": "Everyone in #design-crit",
-            "description": "3 of 7 people selected",
-            "checked": false,
-            "indeterminate": true
-          }
-        },
-        { "name": "Box only", "props": { "label": "Mark AF-1182 done", "hideLabel": true, "checked": false } },
-        {
-          "name": "Disabled, with reason",
-          "props": {
-            "label": "Private channel",
-            "description": "A channel filed under a project stays private.",
-            "disabled": true
-          }
-        }
+        { "name": "Checked", "props": { "defaultChecked": true } },
+        { "name": "Unchecked", "props": { "defaultChecked": false } },
+        { "name": "Mixed", "props": { "defaultChecked": "indeterminate" } },
+        { "name": "Disabled", "props": { "defaultChecked": true, "disabled": true } }
       ],
       "edgeCases": [
         {
@@ -6232,12 +6154,14 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "<button role=\"checkbox\"> holding the box and the label, inline styles over `t`; hover, press and focus from useInteraction; `checked` through useControllable (a press also clears `indeterminate`); the tick pops in with enter(\"pop\")",
-          "import": "import { Checkbox } from \"@antfabric/ui-react\"",
+          "base": "Radix Checkbox (packages/react/src/primitives/checkbox.ts): a <button role=\"checkbox\"> drawn with Tailwind classes from the shared spec (packages/core/src/variants/inputs/checkbox.ts); ticked and mixed are Radix's data-state, hover and focus are CSS states; the tick pops in",
+          "import": "import { Checkbox, Field, FieldContent, FieldLabel, FieldDescription } from \"@antfabric/ui-react\"",
           "notes": [
             "Never the OS checkbox (<input type=\"checkbox\"> with accent-color): it matches nothing in this design and differs per browser.",
             "In forced-colors mode (Windows High Contrast) the box keeps its border in ButtonText and the tick in HighlightText on Highlight, so the state survives with no brand colour.",
-            "Pressing toggles `checked` (through useControllable, so the catalogue preview is interactive): the fill cross-fades and the tick pops in. A mixed box becomes checked and loses its dash."
+            "Compose the row: <Field orientation=\"horizontal\"><Checkbox /><FieldContent><FieldLabel>…</FieldLabel><FieldDescription>…</FieldDescription></FieldContent></Field>. The field wires the label (pressing it ticks the box) and the description (read after the name).",
+            "A box drawn alone (a table's select-row toggle) is 15px: put it in a <label> at least 24px square (`size-target-min`), so a press anywhere in that square ticks it, as the 24px target of 1.2's label-less box did.",
+            "Pressing toggles `checked` (through Radix, so the catalogue preview is interactive): the fill cross-fades and the tick pops in. A mixed box becomes checked and loses its dash."
           ],
           "keyboard": [
             { "keys": "Space", "action": "Toggles" },
@@ -6246,23 +6170,24 @@
         },
         "desktop": {
           "status": "ready",
-          "base": "The same <button role=\"checkbox\"> as web, at desktop density: the 15px box with a 2px ring and a 9px tick at stroke 3.4",
-          "import": "import { Checkbox } from \"@antfabric/ui-react\"",
+          "base": "The same Radix <button role=\"checkbox\"> as web, at desktop density: the 15px box with a 2px ring and a 9px tick at stroke 3.4",
+          "import": "import { Checkbox, Field, FieldContent, FieldLabel } from \"@antfabric/ui-react\"",
           "notes": [
-            "ONE size: 15px, 2px ring, 4px corner, a 9px tick (0.6 of the box, so it fits inside the rings). There is no size prop and its absence is the feature (owner: \"Checkbox sizes are diff. Need the consistency\"). A bigger target grows the row's padding, never the box.",
-            "Two structural uses, one drawing: when the BOX is the control (the task table's done toggle) it is this button with hideLabel; when the ROW is the control (filter menu rows, the ⚙ menu's Notification sound) the row carries role and state and the box is an aria-hidden picture. Never nest one button in another.",
+            "ONE size: 15px, 2px ring, 4px corner, a 9px tick (0.6 of the box, so it fits inside the rings). There is no size prop and its absence is the feature (owner: \"Checkbox sizes are diff. Need the consistency\"). A bigger target grows the row's padding, never the box. A 13px box (MISSING_COMPONENTS §7) is not built: it needs a decision on a second size.",
+            "Two structural uses, one drawing: when the BOX is the control (the task table's done toggle) it is this button; when the ROW is the control (filter menu rows, the ⚙ menu's Notification sound) the row carries role and state and the box is an aria-hidden picture. Never nest one button in another.",
             "Inside a menu the row is role=menuitemcheckbox with the box TRAILING the label, and clicking does not close the menu — the tick changing is the confirmation.",
             "The round/square split is retired (ADR-0527): a round box coming back needs the owner, not a revert.",
-            "Pressing toggles `checked` and clears `indeterminate` (mixed → checked, as Radix does); the coral fill fades in over 150ms and the tick pops."
+            "Pressing toggles `checked` and clears the dash (mixed → checked, as Radix does); the coral fill fades in over 120ms and the tick pops."
           ],
-          "keyboard": [{ "keys": "Space / Enter", "action": "Toggles" }]
+          "keyboard": [{ "keys": "Space", "action": "Toggles" }]
         },
         "mobile": {
           "status": "ready",
-          "base": "Pressable (accessibilityRole checkbox, checked \"mixed\" for the dash) over a StyleSheet from useTheme(); the box scales to 0.92 while pressed and the tick pops in through <Enter motion=\"pop\">; `checked` through useControllable. The tick keeps the kit Icon's stroke; haptics are left to the app",
-          "import": "import { Checkbox } from \"@antfabric/ui-react-native\"",
+          "base": "The vendored rn-primitives Checkbox (packages/react-native/src/primitives/checkbox.tsx), drawn with Uniwind from the same spec: the box scales to 0.92 while pressed and the tick pops in; `checked` is the box's own state unless the app passes it. The tick keeps the kit Icon's stroke; haptics are left to the app",
+          "import": "import { Checkbox, Field, FieldContent, FieldLabel } from \"@antfabric/ui-react-native\"",
           "notes": [
-            "20pt box, 5pt corner, 12pt tick, in a row at least 44pt tall; the whole row is the tap target.",
+            "20pt box, 5pt corner, 12pt tick; its touch area is grown to 44pt with hitSlop, and a horizontal Field around it is at least 44pt tall with the whole row the tap target: pressing the label presses the box.",
+            "The phone has no `for`: the Field gives the box its name (the label's words) and one hint (the description, the error and \"Required\"), which it reads as its accessibility label and hint.",
             "Open decision: V2's Forward and Add participant sheets draw a ticked CIRCLE at the row's end (ADR-9416), while the desktop retired circles for the square (ADR-0527). This spec draws the square everywhere; the owner should confirm which one shape the phone keeps.",
             "Light selection haptic on toggle.",
             "Tapping toggles `checked` (mixed → checked); the box eases back from its 0.92 press scale while the tick pops in."
@@ -6270,7 +6195,7 @@
           "gestures": [{ "gesture": "Tap", "action": "Toggles; the box scales to 0.92 while pressed" }]
         }
       },
-      "related": ["switch", "radio-group", "menu"],
+      "related": ["switch", "radio-group", "field", "label", "menu"],
       "flows": [
         {
           "id": "make-it-private",
@@ -11584,8 +11509,14 @@
             },
             "required": {
               "type": "boolean",
-              "description": "Marks the control aria-required (the pill is a FieldTag, drawn where you put it). A Switch has no required state, so the field does not set one.",
+              "description": "Marks the control aria-required (the pill is a FieldTag, drawn where you put it).",
               "default": false
+            },
+            "orientation": {
+              "type": "enum",
+              "description": "vertical is the column of the label, the control, the description and the error. horizontal is a row for a control that carries its words beside it (a checkbox, a switch, a radio): the control and a FieldContent of the label and the description, at least a target tall. A horizontal field is the control's own row, with its own ids and its own wiring, even inside another Field; on the phone pressing its words presses the control.",
+              "default": "vertical",
+              "options": ["vertical", "horizontal"]
             },
             "disabled": {
               "type": "boolean",
@@ -11665,6 +11596,15 @@
             "className": { "type": "string", "description": "Classes over the row, merged over its own." }
           }
         },
+        "content": {
+          "slot": "field-content",
+          "element": "div",
+          "description": "A horizontal field's column of the label and the description, beside the control: it takes the row's remaining width, the two lines 2px apart.",
+          "props": {
+            "children": { "type": "node", "description": "A FieldLabel, then a FieldDescription.", "required": true },
+            "className": { "type": "string", "description": "Classes over the column, merged over its own." }
+          }
+        },
         "footer": {
           "slot": "field-footer",
           "element": "div",
@@ -11707,7 +11647,7 @@
           "The label is a real <label for> pointing at the control.",
           "The description, the error and the counter are the control's aria-describedby, so they are read after its name when it takes focus. The field itself is not a landmark or a group: the control inside is the one thing a screen reader moves to.",
           "An error is announced once, politely, when it arrives, and the control is marked aria-invalid while it shows. Nothing is announced on each keystroke; near a character limit, the characters left are announced once typing pauses.",
-          "Required is aria-required on the control; the visible pill is hidden from screen readers so it is not read twice. A Switch has no required state, so the field does not set one."
+          "Required is aria-required on the control; the visible pill is hidden from screen readers so it is not read twice. Inside a horizontal field the control takes its own row's wiring, not the outer field's."
         ]
       },
       "states": [],
@@ -11754,6 +11694,18 @@
           "name": "Label hidden",
           "description": "The label is still the control's name; a heading above asks the question.",
           "props": {},
+          "slots": ["children"]
+        },
+        {
+          "name": "Checkbox row",
+          "description": "A horizontal field: the box, then a column of the label and the description. Pressing the label ticks the box.",
+          "props": { "orientation": "horizontal" },
+          "slots": ["children"]
+        },
+        {
+          "name": "Switch row",
+          "description": "The label first and the track at the end, centred on the row.",
+          "props": { "orientation": "horizontal", "className": "items-center" },
           "slots": ["children"]
         }
       ],
@@ -11813,11 +11765,11 @@
         "web": {
           "status": "ready",
           "base": "A <div> with a <label for> (Radix Label) over the control, a description and an error; a context carries the control's id, the ids of the parts that are drawn (for aria-describedby), invalid and required to whichever control is inside; the error is announced through the page's polite live region",
-          "import": "import { Field, FieldHeader, FieldLabel, FieldTag, FieldDescription, FieldError, FieldFooter, FieldCounter } from \"@antfabric/ui-react\"",
+          "import": "import { Field, FieldHeader, FieldLabel, FieldTag, FieldContent, FieldDescription, FieldError, FieldFooter, FieldCounter } from \"@antfabric/ui-react\"",
           "notes": [
             "A control inside reads the field with useFormField(); a product's own control can too, to take the same wiring.",
             "A control that is not a native field (a Select's trigger, a RadioGroup) is named with aria-labelledby pointing at the label; an InputGroupInput and a SearchField are named by the label's for.",
-            "A Checkbox and a Switch keep their own label; the field adds its description and error to what they are described by. aria-invalid is set on every control that supports it, and aria-required on every control that supports it (not a Switch).",
+            "A Checkbox, a Switch and a RadioGroupItem carry no words of their own: a horizontal Field is their row, the label beside the box (the track at the end for a switch), pressing it presses the control. aria-invalid and aria-required are set on every control that supports them.",
             "The field finds the description, the error and the counter it draws in its children, and in the parts themselves once mounted, so a part inside a wrapper component is still wired."
           ],
           "keyboard": [
@@ -11838,7 +11790,7 @@
         "mobile": {
           "status": "ready",
           "base": "Views and Texts drawn with the same spec through Uniwind; a context carries the field's label (the name of a control that has none of its own) and one hint (the description, the error and \"Required\") to the control inside, which reads them as its accessibility label and hint; an error is announced with announceForAccessibility because iOS has no live regions",
-          "import": "import { Field, FieldHeader, FieldLabel, FieldTag, FieldDescription, FieldError, FieldFooter, FieldCounter } from \"@antfabric/ui-react-native\"",
+          "import": "import { Field, FieldHeader, FieldLabel, FieldTag, FieldContent, FieldDescription, FieldError, FieldFooter, FieldCounter } from \"@antfabric/ui-react-native\"",
           "notes": [
             "The phone has no `for`, `aria-invalid` or `aria-required`: the hint is how a screen reader hears the description, the error and \"Required\", after the name.",
             "The label and the messages scale with the person's text size, up to 2x. The error fades in with React Native's Animated, not a class."
@@ -24983,279 +24935,161 @@
       "level": "molecule",
       "status": "stable",
       "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
-      "description": "Choose exactly one of a few, all visible at once. The chosen option is marked with a brand-coloured dot — a dot, not a tick, because a tick is the multi-select vocabulary. On the desktop a short answer row can be drawn as pills, where the chosen pill goes ink so it never competes with the primary button. A choice that needs a picture or a few more words (a layout, a plan) is drawn as cards, the chosen one edged in the strong ink.",
+      "description": "Choose exactly one of a few, all visible at once. The chosen option is marked with a brand-coloured dot — a dot, not a tick, because a tick is the multi-select vocabulary. On the desktop a short answer row can be drawn as pills, where the chosen pill goes ink so it never competes with the primary button. A choice that needs a picture or a few more words (a layout, a plan) is drawn as cards, the chosen one edged in the strong ink. It is the group and its items alone, on Radix RadioGroup: each option's label and description are a horizontal Field around its ring, and the group's own name is a FieldLabel above it.",
       "files": {
         "react": "packages/react/src/components/inputs/radio-group.tsx",
         "reactNative": "packages/react-native/src/components/inputs/radio-group.tsx",
         "docs": "packages/docs/src/components/inputs/radio-group.ts",
-        "recipe": "packages/core/src/recipes/inputs/radio-group.ts"
+        "recipe": null
       },
       "exports": { "component": "RadioGroup", "props": "RadioGroupProps" },
-      "props": {
-        "options": {
-          "type": "array",
-          "description": "[{ key, label, description?, disabled?, preview?, tags? }]. Two to six options; more than that is a Select. `preview` (a node: a small picture of what the option looks like) and `tags` ([{ label, tone? }], the kit's Tag chips after the label: \"In use\", \"Default\") are drawn by `appearance=\"cards\"` only.",
-          "sample": [
-            { "key": "all", "label": "Every message" },
-            { "key": "mentions", "label": "Mentions only" },
-            { "key": "none", "label": "Nothing" }
-          ],
-          "required": true
-        },
-        "value": {
-          "type": "string",
-          "description": "The chosen option's key. Empty is allowed and lights nothing — an unanswered question is genuinely unanswered.",
-          "default": "",
-          "sample": "mentions"
-        },
-        "label": {
-          "type": "string",
-          "description": "The group's name: the question being answered.",
-          "default": "",
-          "sample": "Notify me about"
-        },
-        "hideLabel": {
-          "type": "boolean",
-          "description": "Keep the name for screen readers but do not draw it, when a heading above already asks the question.",
-          "default": false
-        },
-        "appearance": {
-          "type": "enum",
-          "description": "list is a ring and a label per row. pills is the desktop's ChoicePills — a wrapping row of short answers (Yes · No · Maybe); the phone draws them as the list. cards is a card per option, for a choice that needs a picture or a few more words (a layout, a plan): its `preview` on top, its label with its `tags`, its description. The chosen card takes a 2px edge in the strong ink, not the brand, and draws no ring. Web and desktop lay the cards out in as many columns of at least `radioGroup.cardMinWidth` (220) as fit; the phone stacks them one per row.",
-          "default": "list",
-          "options": ["list", "pills", "cards"]
-        },
-        "disabled": {
-          "type": "boolean",
-          "description": "The whole group, for a write in flight or a person who may read but not change it. Say why near it.",
-          "default": false
-        },
-        "onValueChange": { "type": "event", "args": "key: string", "changes": "value" }
-      },
-      "parts": [
-        "root",
-        "legend",
-        "options",
-        "option",
-        "ring",
-        "dot",
-        "label",
-        "description",
-        "pill",
-        "card",
-        "cardPreview",
-        "cardHead",
-        "cardLabel",
-        "cardTags",
-        "cardDescription"
-      ],
-      "recipe": {
-        "parts": [
-          "root",
-          "legend",
-          "options",
-          "option",
-          "ring",
-          "dot",
-          "label",
-          "description",
-          "pill",
-          "card",
-          "cardPreview",
-          "cardHead",
-          "cardLabel",
-          "cardTags",
-          "cardDescription"
-        ],
-        "styles": {
-          "root": {
-            "base": { "gap": "$space.xs", "font": "$font.family.sans" },
-            "platforms": { "mobile": { "base": { "gap": "$space.sm" } } }
-          },
-          "legend": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.body"
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "radio-group",
+          "element": "div",
+          "primitive": "radix-ui#RadioGroup.Root",
+          "description": "The options' container: a role=radiogroup <div> on the web (every prop of Radix's RadioGroup.Root passes through), a View on the phone (rn-primitives#radio-group.Root). It is named by the FieldLabel of the Field around it (aria-labelledby), or by aria-label.",
+          "required": true,
+          "props": {
+            "children": {
+              "type": "node",
+              "description": "The RadioGroupItems: each in its own horizontal Field with its label (a pill or a card is the whole item). Two to six options; more than that is a Select.",
+              "required": true
             },
-            "platforms": { "mobile": { "base": { "size": "$font.size.bodySm", "line": "$font.lineHeight.bodySm" } } }
-          },
-          "options": {
-            "variants": {
-              "appearance": {
-                "list": {},
-                "pills": { "gap": "$choice.pillGap", "minHeight": "$size.control.input" },
-                "cards": { "gap": "$space.sm" }
-              }
-            }
-          },
-          "option": {
-            "base": { "gap": "$choice.gap", "paddingY": "$choice.paddingY" },
-            "states": { "disabled": { "opacity": "$opacity.disabled" } }
-          },
-          "ring": {
-            "base": {
-              "square": "$choice.ringSize",
-              "marginTop": "$choice.ringOffsetY",
-              "radius": "$radius.circle",
-              "borderWidth": "$choice.ringWidth",
-              "borderColor": "$color.border.default"
+            "value": {
+              "type": "string",
+              "description": "The chosen item's value. Empty or left out, nothing is chosen — an unanswered question is genuinely unanswered. Pass it with onValueChange to control the group; left out, the group holds its own (start it with defaultValue).",
+              "sample": "mentions"
             },
-            "states": {
-              "on": { "borderColor": "$color.background.brand.default" },
-              "hover": { "borderColor": "$color.text.faint" },
-              "hover+on": { "borderColor": "$color.background.brand.hover" },
-              "focus": { "shadow": "$elevation.shadow.focus" }
-            }
-          },
-          "dot": {
-            "base": {
-              "square": "$choice.dotSize",
-              "radius": "$radius.circle",
-              "bg": "$color.background.brand.default"
-            }
-          },
-          "label": {
-            "base": {
-              "size": "$font.size.bodySm",
-              "line": "$font.lineHeight.bodySm",
-              "weight": "$font.weight.normal",
-              "fg": "$color.text.body"
+            "defaultValue": { "type": "string", "description": "The starting choice of an uncontrolled group." },
+            "appearance": {
+              "type": "enum",
+              "description": "list is a ring and a label per row. pills is the desktop's ChoicePills — a wrapping row of short answers (Yes · No · Maybe); the phone draws them as the list. cards is a card per option, for a choice that needs a picture or a few more words (a layout, a plan): its RadioGroupCardPreview on top, its label with its tags, its description. The chosen card takes a 2px edge in the strong ink, not the brand, and draws no ring. Web and desktop lay the cards out in as many columns of at least `choice-card-min` (220) as fit; the phone stacks them one per row.",
+              "default": "list",
+              "options": ["list", "pills", "cards"]
             },
-            "states": { "on": { "weight": "$font.weight.semibold", "fg": "$color.text.strong" } },
-            "platforms": { "mobile": { "base": { "size": "$font.size.body", "line": "$font.lineHeight.body" } } }
-          },
-          "description": {
-            "base": { "size": "$font.size.caption", "line": "$font.lineHeight.caption", "fg": "$color.text.faint" },
-            "platforms": {
-              "mobile": {
-                "base": {
-                  "size": "$font.size.bodySm",
-                  "line": "$font.lineHeight.bodySm",
-                  "weight": "$font.weight.normal"
-                }
-              }
-            }
-          },
-          "pill": {
-            "on": ["web", "desktop"],
-            "base": {
-              "height": "$size.control.input",
-              "paddingX": "$space.mdLg",
-              "radius": "$radius.pill",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "bg": "$color.background.card",
-              "fg": "$color.text.muted",
-              "size": "$font.size.caption",
-              "weight": "$font.weight.semibold"
+            "disabled": {
+              "type": "boolean",
+              "description": "The whole group, for a write in flight or a person who may read but not change it. Say why near it.",
+              "default": false
             },
-            "states": {
-              "on": {
-                "borderColor": "$color.border.selected",
-                "bg": "$color.background.inverse",
-                "fg": "$color.text.onInverse"
-              },
-              "hover": { "bg": "$color.background.hover" },
-              "focus": { "shadow": "$elevation.shadow.focus" },
-              "disabled": { "opacity": "$opacity.disabled" }
-            }
-          },
-          "card": {
-            "base": {
-              "gap": "$space.sm",
-              "padding": "$space.md",
-              "radius": "$radius.card",
-              "bg": "$color.background.card",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle"
+            "required": {
+              "type": "boolean",
+              "description": "A form refuses to submit while nothing is chosen.",
+              "default": false,
+              "platforms": ["web", "desktop"]
             },
-            "states": {
-              "hover": { "borderColor": "$color.border.default" },
-              "on": { "borderColor": "$color.text.strong", "ring": "$color.text.strong" },
-              "focus": { "shadow": "$elevation.shadow.focus" },
-              "disabled": { "opacity": "$opacity.disabled" }
-            }
-          },
-          "cardPreview": { "base": { "radius": "$radius.control" } },
-          "cardHead": { "base": { "gap": "$space.xs" } },
-          "cardLabel": {
-            "base": {
-              "size": "$font.size.bodySm",
-              "line": "$font.lineHeight.bodySm",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.strong"
+            "name": {
+              "type": "string",
+              "description": "The name a form posts the chosen value under.",
+              "platforms": ["web", "desktop"]
             },
-            "platforms": { "mobile": { "base": { "size": "$font.size.body", "line": "$font.lineHeight.body" } } }
-          },
-          "cardTags": { "base": { "gap": "$space.2xs" } },
-          "cardDescription": {
-            "base": { "size": "$font.size.caption", "line": "$font.lineHeight.caption", "fg": "$color.text.muted" },
-            "platforms": {
-              "mobile": {
-                "base": {
-                  "size": "$font.size.bodySm",
-                  "line": "$font.lineHeight.bodySm",
-                  "weight": "$font.weight.normal"
-                }
-              }
-            }
+            "id": {
+              "type": "string",
+              "description": "The id a FieldLabel's for would point at. Inside a Field it is the field's.",
+              "platforms": ["web", "desktop"]
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "The group's accessible name when no FieldLabel names it (the phone: its accessibility label)."
+            },
+            "onValueChange": {
+              "type": "event",
+              "description": "Called with the value of the item the press or the arrow key chose.",
+              "args": "value: string",
+              "changes": "value"
+            },
+            "className": { "type": "string", "description": "Classes over the group, merged over its own." }
           }
         },
-        "reads": ["$size.target.min", "$radioGroup.cardMinWidth"],
-        "tokens": [
-          "border.width.hairline",
-          "choice.dotSize",
-          "choice.gap",
-          "choice.paddingY",
-          "choice.pillGap",
-          "choice.ringOffsetY",
-          "choice.ringSize",
-          "choice.ringWidth",
-          "color.background.brand.default",
-          "color.background.brand.hover",
-          "color.background.card",
-          "color.background.hover",
-          "color.background.inverse",
-          "color.border.default",
-          "color.border.selected",
-          "color.border.subtle",
-          "color.text.body",
-          "color.text.faint",
-          "color.text.muted",
-          "color.text.onInverse",
-          "color.text.strong",
-          "elevation.shadow.focus",
-          "font.family.sans",
-          "font.lineHeight.body",
-          "font.lineHeight.bodySm",
-          "font.lineHeight.caption",
-          "font.size.body",
-          "font.size.bodySm",
-          "font.size.caption",
-          "font.weight.normal",
-          "font.weight.semibold",
-          "opacity.disabled",
-          "radioGroup.cardMinWidth",
-          "radius.card",
-          "radius.circle",
-          "radius.control",
-          "radius.pill",
-          "size.control.input",
-          "size.target.min",
-          "space.2xs",
-          "space.md",
-          "space.mdLg",
-          "space.sm",
-          "space.xs"
-        ]
+        "item": {
+          "slot": "radio-group-item",
+          "element": "button",
+          "primitive": "radix-ui#RadioGroup.Item",
+          "description": "One option: a role=radio <button>. In a list it is the ring and its dot (the label beside it is a FieldLabel in a horizontal Field); in pills it is the whole pill, its words the children; in cards it is the whole card, its parts the children. A card is named by its label and its tags and described by its description.",
+          "required": true,
+          "props": {
+            "value": {
+              "type": "string",
+              "description": "The key this item chooses: what the group's value is when this one is chosen. Never empty.",
+              "sample": "mentions",
+              "required": true
+            },
+            "children": {
+              "type": "node",
+              "description": "A pill's words, or a card's RadioGroupCardPreview, RadioGroupCardHead and RadioGroupCardDescription. A ring draws only its dot: leave it out there."
+            },
+            "disabled": {
+              "type": "boolean",
+              "description": "This one option: dimmed, skipped by the arrows, answers nothing. Say why in its description.",
+              "default": false
+            },
+            "id": {
+              "type": "string",
+              "description": "The id a Label's htmlFor or a FieldLabel points at. Inside a Field it is the field's.",
+              "platforms": ["web", "desktop"]
+            },
+            "className": { "type": "string", "description": "Classes over the item, merged over its own." }
+          }
+        },
+        "cardPreview": {
+          "slot": "radio-group-card-preview",
+          "element": "span",
+          "description": "A card's picture, at its top: a small drawing of a layout, a theme's colours. Decorative, hidden from assistive technology: the card's label names the option.",
+          "props": {
+            "children": { "type": "node", "description": "The picture.", "required": true },
+            "className": { "type": "string", "description": "Classes over the picture's box." }
+          }
+        },
+        "cardHead": {
+          "slot": "radio-group-card-head",
+          "element": "span",
+          "description": "The row of a card's label and its tags, wrapping, so a tag moves under a long label whole.",
+          "props": {
+            "children": {
+              "type": "node",
+              "description": "A RadioGroupCardLabel, then its RadioGroupCardTags.",
+              "required": true
+            },
+            "className": { "type": "string", "description": "Classes over the row." }
+          }
+        },
+        "cardLabel": {
+          "slot": "radio-group-card-label",
+          "element": "span",
+          "description": "A card's name: what the card is called, and the first words of its accessible name.",
+          "props": {
+            "children": { "type": "node", "description": "The option's name.", "required": true },
+            "className": { "type": "string", "description": "Classes over the words." }
+          }
+        },
+        "cardTags": {
+          "slot": "radio-group-card-tags",
+          "element": "span",
+          "description": "The chips after a card's label (\"In use\", \"Default\", \"Coming soon\"), read as part of its name (the phone: its hint).",
+          "props": {
+            "children": { "type": "node", "description": "The kit's Tag chips.", "required": true },
+            "className": { "type": "string", "description": "Classes over the chips' row." }
+          }
+        },
+        "cardDescription": {
+          "slot": "radio-group-card-description",
+          "element": "span",
+          "description": "A few words more under the label, muted: the card's description, read after its name.",
+          "props": {
+            "children": { "type": "node", "description": "The words.", "required": true },
+            "className": { "type": "string", "description": "Classes over the words." }
+          }
+        }
       },
+      "recipe": null,
       "a11y": {
         "role": "radiogroup",
-        "label": "{label}",
+        "label": "{FieldLabel || aria-label}",
         "notes": [
-          "Each option is role=radio with aria-checked; the visible legend is aria-hidden on the web because it is already the group's name. On the phone VoiceOver and TalkBack never read a container's name, so the legend is read there, before the options; with hideLabel the heading above asks the question. Inside a Field with no label of its own, the field's label names the group.",
+          "Each option is role=radio with aria-checked; the group is named by the FieldLabel above it (aria-labelledby), or by aria-label. On the phone VoiceOver and TalkBack never read a container's name, so the drawn question is read there, before the options; with the header hidden (FieldHeader hideLabel) the heading above asks the question.",
           "The group is one tab stop (the chosen option, or the first when nothing is chosen). The arrow keys move to the next enabled option and choose it, wrapping; with nothing chosen the first arrow press moves too. Left and right follow the direction of the tree.",
           "An option's description is its aria-describedby (the phone: its accessibilityHint). Inside a Field the group takes the field's description, error, aria-invalid and aria-required.",
           "As cards, the card itself is the radio (aria-checked), so the choice is announced as it is for the list; the card draws no ring, since its edge shows the choice, and its preview is hidden from screen readers. Its name is its label then its tags (\"Sidebar In use\"; the phone says the tags in its hint, before the description). A card that cannot be chosen is disabled, dimmed and skipped by the arrows."
@@ -25264,159 +25098,36 @@
       "states": ["hover", "pressed", "focus", "disabled"],
       "examples": [
         { "name": "Notify me about", "props": {} },
-        {
-          "name": "With descriptions",
-          "props": {
-            "options": [
-              {
-                "key": "all",
-                "label": "Every message",
-                "description": "Every new message in #release-train notifies you."
-              },
-              {
-                "key": "mentions",
-                "label": "Mentions only",
-                "description": "When someone @mentions you or replies in your thread."
-              },
-              {
-                "key": "none",
-                "label": "Nothing",
-                "description": "No notifications. A direct @mention still shows a badge."
-              }
-            ]
-          }
-        },
+        { "name": "With descriptions", "props": {}, "slots": ["children"] },
         {
           "name": "Who can post",
-          "props": {
-            "label": "Who can post",
-            "value": "everyone",
-            "options": [{ "key": "everyone", "label": "Everyone" }, { "key": "admins", "label": "Admins only" }]
-          }
+          "props": { "value": "everyone", "aria-label": "Who can post" },
+          "slots": ["children"]
         },
         {
           "name": "Going?",
-          "props": {
-            "appearance": "pills",
-            "label": "Going?",
-            "value": "accepted",
-            "options": [
-              { "key": "accepted", "label": "Yes" },
-              { "key": "declined", "label": "No" },
-              { "key": "tentative", "label": "Maybe" }
-            ]
-          },
+          "props": { "value": "accepted", "appearance": "pills", "aria-label": "Going?" },
+          "slots": ["children"],
           "platforms": ["web", "desktop"]
         },
         {
           "name": "Filter by kind",
-          "props": {
-            "appearance": "pills",
-            "label": "Filter results by kind",
-            "hideLabel": true,
-            "value": "channels",
-            "options": [
-              { "key": "all", "label": "All" },
-              { "key": "people", "label": "People" },
-              { "key": "channels", "label": "Channels" },
-              { "key": "projects", "label": "Projects" },
-              { "key": "meetings", "label": "Meetings" }
-            ]
-          },
+          "props": { "value": "channels", "appearance": "pills", "aria-label": "Filter results by kind" },
+          "slots": ["children"],
           "platforms": ["web", "desktop"]
         },
         { "name": "Disabled", "props": { "disabled": true } },
         {
           "name": "Layout cards",
           "description": "appearance=\"cards\": each option is a card with a picture, its tags and a line. The chosen card takes the strong ink's 2px edge; the one that is not ready yet is dimmed and cannot be chosen.",
-          "props": {
-            "appearance": "cards",
-            "label": "Workspace layout",
-            "value": "sidebar",
-            "options": [
-              {
-                "key": "sidebar",
-                "label": "Sidebar",
-                "description": "Spaces and channels in a rail on the left.",
-                "preview": {
-                  "el": "view",
-                  "style": {
-                    "height": 64,
-                    "bg": "$color.background.recessed",
-                    "padding": 8,
-                    "gap": 6,
-                    "direction": "row"
-                  },
-                  "children": [
-                    { "el": "view", "style": { "width": 18, "bg": "$color.border.default", "radius": 3 } },
-                    { "el": "view", "style": { "grow": 1, "bg": "$color.background.card", "radius": 3 } }
-                  ]
-                },
-                "tags": [{ "label": "In use", "tone": "success" }]
-              },
-              {
-                "key": "top",
-                "label": "Top bar",
-                "description": "Spaces across the top, more room for the page.",
-                "preview": {
-                  "el": "view",
-                  "style": {
-                    "height": 64,
-                    "bg": "$color.background.recessed",
-                    "padding": 8,
-                    "gap": 6,
-                    "direction": "column"
-                  },
-                  "children": [
-                    { "el": "view", "style": { "height": 10, "bg": "$color.border.default", "radius": 3 } },
-                    { "el": "view", "style": { "grow": 1, "bg": "$color.background.card", "radius": 3 } }
-                  ]
-                },
-                "tags": [{ "label": "Default" }]
-              },
-              {
-                "key": "focus",
-                "label": "Focus",
-                "description": "No navigation until you ask for it.",
-                "preview": {
-                  "el": "view",
-                  "style": {
-                    "height": 64,
-                    "bg": "$color.background.recessed",
-                    "padding": 8,
-                    "gap": 6,
-                    "direction": "row"
-                  },
-                  "children": [{ "el": "view", "style": { "grow": 1, "bg": "$color.background.card", "radius": 3 } }]
-                },
-                "tags": [{ "label": "Coming soon", "tone": "info" }],
-                "disabled": true
-              }
-            ]
-          }
+          "props": { "value": "sidebar", "appearance": "cards", "aria-label": "Workspace layout" },
+          "slots": ["children"]
         },
         {
           "name": "Plan cards",
           "description": "Cards with no picture: a label, a tag and a line each.",
-          "props": {
-            "appearance": "cards",
-            "label": "Plan",
-            "value": "",
-            "options": [
-              {
-                "key": "team",
-                "label": "Team",
-                "description": "Up to 20 people, 90 days of history.",
-                "tags": [{ "label": "Current" }]
-              },
-              {
-                "key": "business",
-                "label": "Business",
-                "description": "Unlimited people and history, SSO and audit.",
-                "tags": [{ "label": "Recommended", "tone": "brand" }]
-              }
-            ]
-          }
+          "props": { "value": "", "appearance": "cards", "aria-label": "Plan" },
+          "slots": ["children"]
         }
       ],
       "edgeCases": [
@@ -25463,17 +25174,18 @@
         {
           "title": "Cards in a narrow column",
           "platforms": ["web", "desktop", "mobile"],
-          "handling": "Cards take as many columns of at least `radioGroup.cardMinWidth` (220) as fit and wrap; narrower than one, a card is the column's full width. A long label wraps and its tags move under it whole. The phone always stacks the cards one per row."
+          "handling": "Cards take as many columns of at least `choice-card-min` (220) as fit and wrap; narrower than one, a card is the column's full width. A long label wraps and its tags move under it whole. The phone always stacks the cards one per row."
         }
       ],
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "role=\"radiogroup\" over <button role=\"radio\"> options (or pills), inline styles over `t`; roving tabindex and arrow keys that move and select, skipping disabled options; hover, press and focus from useInteraction; `value` through useControllable",
-          "import": "import { RadioGroup } from \"@antfabric/ui-react\"",
+          "base": "Radix RadioGroup (packages/react/src/primitives/radio-group.ts): role=\"radiogroup\" over <button role=\"radio\"> items drawn with Tailwind classes from the shared spec (packages/core/src/variants/inputs/radio-group.ts); roving tabindex and arrow keys that move and select, skipping disabled options; the chosen item is Radix's data-state",
+          "import": "import { RadioGroup, RadioGroupItem, RadioGroupCardPreview, RadioGroupCardHead, RadioGroupCardLabel, RadioGroupCardTags, RadioGroupCardDescription, Field, FieldContent, FieldLabel } from \"@antfabric/ui-react\"",
           "notes": [
+            "Compose it: <Field><FieldHeader><FieldLabel>Notify me about</FieldLabel></FieldHeader><RadioGroup value onValueChange>…</RadioGroup></Field>, each option a <Field orientation=\"horizontal\"><RadioGroupItem value /><FieldContent><FieldLabel>…</FieldLabel></FieldContent></Field>. The inner field is the option's own row: pressing its label chooses it, its description is the item's aria-describedby.",
             "Pressing an option sets `value` (an `on.press` action, so the catalogue preview is interactive): the new dot grows from the ring's centre as the old one shrinks away, and a pill's ink fill cross-fades. Disabled options set nothing.",
-            "appearance=\"cards\": each card is the <button role=\"radio\">, in a CSS grid of as many columns of at least `radioGroup.cardMinWidth` as fit. Hover takes the edge to border.default; the chosen card's edge is the strong ink at 2px (a hairline plus an inset ring, so nothing moves), never the brand. The preview is aria-hidden; the card is named by its label and its tags (aria-labelledby), and its description is its aria-describedby."
+            "appearance=\"cards\": each card is the <button role=\"radio\">, in a CSS grid of as many columns of at least `choice-card-min` as fit. Hover takes the edge to border.default; the chosen card's edge is the strong ink at 2px (a hairline plus an inset ring, so nothing moves), never the brand. The preview is aria-hidden; the card is named by its label and its tags (aria-labelledby), and its description is its aria-describedby."
           ],
           "keyboard": [
             {
@@ -25490,7 +25202,7 @@
         "desktop": {
           "status": "ready",
           "base": "The same radiogroup as web; appearance=\"pills\" draws the ChoicePills look (36px ink pills)",
-          "import": "import { RadioGroup } from \"@antfabric/ui-react\"",
+          "import": "import { RadioGroup, RadioGroupItem } from \"@antfabric/ui-react\"",
           "notes": [
             "pills: 36px, 14px padding, caption semibold. The chosen pill goes INK (surface.inverse), the design's one deliberate exception to coral selection — a wizard screen already has a coral primary button, and two corals cannot both mean \"commit\".",
             "Only unchosen pills take the hover fill; hovering the pill you already chose would be feedback for an action that does nothing.",
@@ -25505,8 +25217,8 @@
         },
         "mobile": {
           "status": "ready",
-          "base": "A View (accessibilityRole radiogroup) of Pressable rows (radio), StyleSheet over useTheme(); the dot scales in and out with Animated.timing; `value` through useControllable. Always the list — pills are web and desktop only",
-          "import": "import { RadioGroup } from \"@antfabric/ui-react-native\"",
+          "base": "The vendored rn-primitives RadioGroup (packages/react-native/src/primitives/radio-group.tsx), drawn with Uniwind from the same spec: a View (role radiogroup) of Pressable items (radio); the dot scales in and out with Animated.timing; `value` is the group's own unless the app passes it. The list, and the cards — pills draw as the list on the phone",
+          "import": "import { RadioGroup, RadioGroupItem, Field, FieldContent, FieldLabel } from \"@antfabric/ui-react-native\"",
           "notes": [
             "Each option is a 44pt row: a 20pt ring with a 1.5pt stroke, a 10pt dot when chosen, 12pt gap, a 16pt medium label. The chosen ring is primary; the rest are borderStrong (#DEDEDE).",
             "Radio buttons, not tabs (owner, 2026-10-15: \"Tab isn't a right way to take the input\").",
@@ -30099,131 +29811,64 @@
       "level": "atom",
       "status": "stable",
       "support": { "web": "ready", "desktop": "partial", "mobile": "ready" },
-      "description": "An on/off setting that takes effect the moment it flips — no Save. On is the tenant's brand colour, never green: both states are fine, and a switch reports a choice, not an outcome. On the phone it is the platform's own switch, shaped like iOS on iPhone and like Material on Android.",
+      "description": "An on/off setting that takes effect the moment it flips — no Save. On is the tenant's brand colour, never green: both states are fine, and a switch reports a choice, not an outcome. On the phone it is the platform's own switch, shaped like iOS on iPhone and like Material on Android. It is the track and thumb alone, on Radix Switch: its label, description and glyph are a horizontal Field around it, which wires the label to the switch and the description to what it says.",
       "files": {
         "react": "packages/react/src/components/inputs/switch.tsx",
         "reactNative": "packages/react-native/src/components/inputs/switch.tsx",
         "docs": "packages/docs/src/components/inputs/switch.ts",
-        "recipe": "packages/core/src/recipes/inputs/switch.ts"
+        "recipe": null
       },
       "exports": { "component": "Switch", "props": "SwitchProps" },
-      "props": {
-        "checked": { "type": "boolean", "default": false, "sample": true },
-        "label": { "type": "string", "sample": "Notification sound", "required": true },
-        "description": {
-          "type": "string",
-          "description": "What on means, or why it cannot be turned on right now.",
-          "default": ""
-        },
-        "icon": {
-          "type": "icon",
-          "description": "A leading glyph saying what the setting is about. The switch says whether it is on.",
-          "default": "",
-          "sample": "volume-2"
-        },
-        "hideLabel": {
-          "type": "boolean",
-          "description": "Draw the switch alone, when the row it sits in shows the label. The label stays the accessible name.",
-          "default": false
-        },
-        "disabled": { "type": "boolean", "default": false },
-        "onCheckedChange": { "type": "event", "args": "checked: boolean", "changes": "checked" }
-      },
-      "parts": ["root", "icon", "label", "description", "track", "thumb"],
-      "recipe": {
-        "parts": ["root", "icon", "label", "description", "track", "thumb"],
-        "styles": {
-          "root": {
-            "base": { "gap": "$choice.gap", "minHeight": "$size.target.min", "font": "$font.family.sans" },
-            "states": { "disabled": { "opacity": "$opacity.disabled" } }
-          },
-          "icon": {
-            "base": { "square": "$size.icon.md", "fg": "$color.text.muted" },
-            "platforms": { "mobile": { "base": { "square": "$size.icon.default" } } }
-          },
-          "label": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.body"
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "switch",
+          "element": "button",
+          "primitive": "radix-ui#Switch.Root",
+          "description": "The track: a role=switch <button> on the web (every prop of Radix's Switch.Root passes through), a Pressable on the phone (rn-primitives#switch.Root). Name it with a FieldLabel in a horizontal Field, a Label with htmlFor, or aria-label.",
+          "required": true,
+          "props": {
+            "checked": {
+              "type": "boolean",
+              "description": "On or off. Pass it with onCheckedChange to control the switch; left out, the switch holds its own (start it with defaultChecked)."
             },
-            "platforms": { "mobile": { "base": { "size": "$font.size.body", "line": "$font.lineHeight.body" } } }
-          },
-          "description": {
-            "base": { "size": "$font.size.caption", "line": "$font.lineHeight.caption", "fg": "$color.text.faint" },
-            "platforms": {
-              "mobile": {
-                "base": {
-                  "size": "$font.size.bodySm",
-                  "line": "$font.lineHeight.bodySm",
-                  "weight": "$font.weight.normal"
-                }
-              }
-            }
-          },
-          "track": {
-            "base": {
-              "width": "$switch.trackWidth",
-              "height": "$switch.trackHeight",
-              "padding": "$switch.trackPadding",
-              "radius": "$radius.pill",
-              "bg": "$switch.trackOffColor"
+            "defaultChecked": { "type": "boolean", "description": "The starting state of an uncontrolled switch." },
+            "loading": {
+              "type": "boolean",
+              "description": "The app is saving the last change: the switch keeps its place, is dimmed and says it is busy (aria-busy), and presses do nothing until it clears. Controlled, a press is a request: the switch is busy until the app answers with `checked`, or the handler's promise settles, and never shows the result before then.",
+              "default": false
             },
-            "states": {
-              "on": { "bg": "$color.background.brand.default" },
-              "hover": { "bg": "$color.border.muted" },
-              "hover+on": { "bg": "$color.background.brand.hover" },
-              "focus": { "shadow": "$elevation.shadow.focus" }
-            }
-          },
-          "thumb": {
-            "base": {
-              "square": "$switch.thumbSize",
-              "radius": "$radius.circle",
-              "bg": "$switch.thumbColor",
-              "shadow": "$switch.thumbShadow"
-            }
+            "disabled": { "type": "boolean", "default": false },
+            "required": {
+              "type": "boolean",
+              "description": "A form refuses to submit while the switch is off (the phone reads it after the name).",
+              "default": false
+            },
+            "name": {
+              "type": "string",
+              "description": "The name a form posts the switch under: a hidden native checkbox inside a <form> carries it.",
+              "platforms": ["web", "desktop"]
+            },
+            "id": {
+              "type": "string",
+              "description": "The id a Label's htmlFor or a FieldLabel points at. Inside a Field it is the field's.",
+              "platforms": ["web", "desktop"]
+            },
+            "onCheckedChange": {
+              "type": "event",
+              "description": "Called with the value the press moves the switch to. Given `checked` too, it reports a request, answered by `checked` changing or the returned promise settling.",
+              "args": "checked: boolean",
+              "changes": "checked"
+            },
+            "className": { "type": "string", "description": "Classes over the track, merged over its own." }
           }
-        },
-        "reads": ["$switch.thumbTravel"],
-        "tokens": [
-          "choice.gap",
-          "color.background.brand.default",
-          "color.background.brand.hover",
-          "color.border.muted",
-          "color.text.body",
-          "color.text.faint",
-          "color.text.muted",
-          "elevation.shadow.focus",
-          "font.family.sans",
-          "font.lineHeight.body",
-          "font.lineHeight.bodySm",
-          "font.lineHeight.caption",
-          "font.size.body",
-          "font.size.bodySm",
-          "font.size.caption",
-          "font.weight.normal",
-          "font.weight.semibold",
-          "opacity.disabled",
-          "radius.circle",
-          "radius.pill",
-          "size.icon.default",
-          "size.icon.md",
-          "size.target.min",
-          "switch.thumbColor",
-          "switch.thumbShadow",
-          "switch.thumbSize",
-          "switch.thumbTravel",
-          "switch.trackHeight",
-          "switch.trackOffColor",
-          "switch.trackPadding",
-          "switch.trackWidth"
-        ]
+        }
       },
+      "recipe": null,
       "a11y": {
         "role": "switch",
-        "label": "{label}",
+        "label": "{FieldLabel || aria-label}",
         "notes": [
           "role=switch with aria-checked; announced \"Notification sound, switch, on\". The track is hidden: the state is in aria-checked.",
           "The description is the control's aria-describedby (the phone: its accessibilityHint); inside a Field the field's description and error follow it, and on the web and desktop the switch takes its aria-invalid and aria-required.",
@@ -30232,30 +29877,14 @@
       },
       "states": ["hover", "pressed", "focus", "disabled"],
       "examples": [
-        { "name": "Notification sound", "props": {} },
+        { "name": "On", "props": { "defaultChecked": true } },
+        { "name": "Off", "props": { "defaultChecked": false } },
         {
-          "name": "Show Notifications, off",
-          "props": { "label": "Show Notifications", "icon": "bell", "checked": false }
+          "name": "Saving",
+          "description": "The app is persisting the last change: the switch keeps its place, is dimmed and aria-busy, and takes no presses until it clears.",
+          "props": { "defaultChecked": true, "loading": true }
         },
-        {
-          "name": "Push notifications",
-          "props": {
-            "label": "Push notifications",
-            "icon": "",
-            "description": "Mentions, DMs and replies in threads you follow."
-          },
-          "platforms": ["mobile"]
-        },
-        { "name": "Switch alone", "props": { "hideLabel": true, "label": "Bluetooth proximity" } },
-        {
-          "name": "Locked on",
-          "props": {
-            "label": "Private channel",
-            "icon": "lock",
-            "description": "A channel filed under a project stays private.",
-            "disabled": true
-          }
-        }
+        { "name": "Locked on", "props": { "defaultChecked": true, "disabled": true } }
       ],
       "edgeCases": [
         {
@@ -30297,12 +29926,14 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "<button role=\"switch\"> with aria-checked, inline styles over `t`; the thumb slides by a CSS transform transition; hover and focus from useInteraction; `checked` through useControllable",
-          "import": "import { Switch } from \"@antfabric/ui-react\"",
+          "base": "Radix Switch (packages/react/src/primitives/switch.ts): a <button role=\"switch\"> drawn with Tailwind classes from the shared spec (packages/core/src/variants/inputs/switch.ts); on is Radix's data-state, the thumb slides by a transform transition, hover and focus are CSS states",
+          "import": "import { Switch, Field, FieldContent, FieldLabel, FieldDescription } from \"@antfabric/ui-react\"",
           "notes": [
             "Use a switch only where the change applies immediately. In a form with a Save button, the same setting is a checkbox.",
             "Browser notifications: turning \"Show Notifications\" on is the moment to call Notification.requestPermission() — from the click, never on page load. If the browser says denied, the switch returns to off and the description says \"Your browser is blocking notifications for this site.\"",
-            "Pressing toggles `checked` (an `on.press` action, so the catalogue preview is interactive): the thumb slides by transform (track width − padding − thumb) over 180ms and the track colour fades with it."
+            "Compose the row: <Field orientation=\"horizontal\" className=\"items-center\"><FieldContent><FieldLabel>…</FieldLabel><FieldDescription>…</FieldDescription></FieldContent><Switch /></Field>; a leading glyph is an <Icon> before the content. The field wires the label (pressing it flips the switch) and the description.",
+            "A persisted toggle (a ritual on or off) passes `loading` while it saves, or returns the save's promise from onCheckedChange: the switch stays where it was and is busy until the server answers. MISSING_COMPONENTS §7 (Switch loading).",
+            "Pressing toggles `checked` (through Radix, so the catalogue preview is interactive): the thumb slides by transform (track width − padding − thumb) over 180ms and the track colour fades with it."
           ],
           "keyboard": [
             { "keys": "Space", "action": "Toggles" },
@@ -30312,7 +29943,7 @@
         "desktop": {
           "status": "partial",
           "base": "The same <button role=\"switch\"> as web: a 30×18 track with a 14px thumb that slides 12px",
-          "import": "import { Switch } from \"@antfabric/ui-react\"",
+          "import": "import { Switch, Field, FieldContent, FieldLabel, FieldDescription } from \"@antfabric/ui-react\"",
           "notes": [
             "Desktop has no switch today. The notification rail's ⚙ menu holds its two settings, Notification sound and Show Notifications, as menuitemcheckbox rows with the square check, and that stays: ARIA has no menu-item switch, and inside a menu the tick IS the control.",
             "This switch is for settings screens and rows outside menus (Preferences → Notifications), where the same two settings appear with the same labels.",
@@ -30324,8 +29955,8 @@
         },
         "mobile": {
           "status": "ready",
-          "base": "Pressable (accessibilityRole switch) drawing each OS's own shape — UISwitch's 51×31 on iOS, Material's 36×14 track under a 20dp thumb on Android — not RN's Switch, so the catalogue and the app match; the thumb slides with Animated.timing; `checked` through useControllable",
-          "import": "import { Switch } from \"@antfabric/ui-react-native\"",
+          "base": "The vendored rn-primitives Switch (packages/react-native/src/primitives/switch.tsx) drawn with Uniwind from the same spec, each OS's own shape — UISwitch's 51×31 on iOS, Material's 36×14 track under a 20dp thumb on Android — not RN's Switch, so the catalogue and the app match; the thumb slides with Animated.timing; `checked` is the switch's own state unless the app passes it",
+          "import": "import { Switch, Field, FieldContent, FieldLabel, FieldDescription } from \"@antfabric/ui-react-native\"",
           "notes": [
             "On track is colors.primary — the tenant's primary — never a literal, so a white-labelled build keeps its own brand.",
             "Off track is switchTrackOff and the thumb is switchThumb (white in both themes), the nearest roles to UISwitch's own; surfaceSunken vanished on a dark card.",
@@ -30339,7 +29970,7 @@
           ]
         }
       },
-      "related": ["checkbox", "menu", "settings-row"],
+      "related": ["checkbox", "radio-group", "field", "label", "menu", "settings-row"],
       "flows": [
         { "id": "push-notifications", "title": "Turn on push notifications", "platforms": ["mobile"] },
         {
@@ -31177,6 +30808,7 @@
         },
         "reads": [
           "$elevation.shadow.focus",
+          "$size.target.min",
           "$radius.row",
           "$table.headRadius",
           "$table.sparkWidth",
@@ -31211,6 +30843,7 @@
           "radius.row",
           "size.control.xxs",
           "size.icon.sm",
+          "size.target.min",
           "space.2xs",
           "space.lg",
           "space.md",

@@ -1,4 +1,10 @@
 import type { ComponentDocs } from "../../types";
+import { checkboxField } from "../../choice-scenes";
+
+/** The row 1.2's Checkbox drew: the box, a label and a description, in a horizontal Field. */
+const row = (label: string, description: string | undefined, box: Record<string, unknown> = {}) => checkboxField({ label, description }, box);
+
+const web = ["web", "desktop"] as ("web" | "desktop")[];
 
 const docs: ComponentDocs = {
   id: "checkbox",
@@ -6,159 +12,105 @@ const docs: ComponentDocs = {
   category: "inputs",
   level: "atom",
   status: "stable",
-  description: "The checkbox: one rounded square, one size, brand-filled when ticked. It means \"several of these can be on\" — a single choice among options is a radio, marked with a dot, never a tick. Ticked, unticked, or mixed for a parent whose children disagree.",
-  props: {
-    label: {
-      type: "string",
-      sample: "Private channel",
+  kind: "primitive",
+  description:
+    "The checkbox: one rounded square, one size, brand-filled when ticked. It means \"several of these can be on\" — a single choice among options is a radio, marked with a dot, never a tick. Ticked, unticked, or mixed for a parent whose children disagree. It is the box alone, on Radix Checkbox: its label and description are a horizontal Field around it, which wires the label to the box and the description to what it says.",
+  props: {},
+  parts: {
+    root: {
+      slot: "checkbox",
+      element: "button",
+      primitive: "radix-ui#Checkbox.Root",
       required: true,
-      description: "The accessible name, and the visible text unless hideLabel is set.",
-    },
-    description: {
-      type: "string",
-      default: "",
-      sample: "Only members can find this channel.",
-      description: "A second line under the label. Say what ticking it does, or why it cannot be changed.",
-    },
-    checked: {
-      type: "boolean",
-      default: false,
-      sample: true,
-    },
-    indeterminate: {
-      type: "boolean",
-      default: false,
-      description: "Some but not all of the items this box stands for are ticked. Drawn as a dash; aria-checked=\"mixed\". Ticking it ticks them all.",
-    },
-    hideLabel: {
-      type: "boolean",
-      default: false,
-      description: "Draw the box alone — the task table's done toggle. The label is still the accessible name and the tooltip.",
-    },
-    disabled: {
-      type: "boolean",
-      default: false,
-    },
-    onCheckedChange: {
-      type: "event",
-      args: "checked: boolean",
-      changes: "checked",
+      description:
+        "The box: a role=checkbox <button> on the web (every prop of Radix's Checkbox.Root passes through), a Pressable on the phone (rn-primitives#checkbox.Root). Name it with a FieldLabel in a horizontal Field, a Label with htmlFor, or aria-label.",
+      props: {
+        checked: {
+          type: "boolean",
+          description: "Ticked or unticked; the string \"indeterminate\" draws a dash (some but not all of the items this box stands for are ticked). Pass it with onCheckedChange to control the box; left out, the box holds its own (start it with defaultChecked).",
+        },
+        defaultChecked: { type: "boolean", description: "The starting state of an uncontrolled box; \"indeterminate\" starts it mixed." },
+        disabled: { type: "boolean", default: false },
+        required: { type: "boolean", default: false, description: "A form refuses to submit while the box is not ticked (the phone reads it after the name)." },
+        name: { type: "string", platforms: web, description: "The name a form posts the box under: a hidden native checkbox inside a <form> carries it." },
+        id: { type: "string", platforms: web, description: "The id a Label's htmlFor or a FieldLabel points at. Inside a Field it is the field's." },
+        onCheckedChange: {
+          type: "event",
+          args: "checked: boolean",
+          changes: "checked",
+          description: "Called with the value the press moves the box to: true or false. A mixed box becomes ticked, never unticked.",
+        },
+        className: { type: "string", description: "Classes over the box, merged over its own." },
+      },
     },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "<button role=\"checkbox\"> holding the box and the label, inline styles over `t`; hover, press and focus from useInteraction; `checked` through useControllable (a press also clears `indeterminate`); the tick pops in with enter(\"pop\")",
-      import: "import { Checkbox } from \"@antfabric/ui-react\"",
+      base: "Radix Checkbox (packages/react/src/primitives/checkbox.ts): a <button role=\"checkbox\"> drawn with Tailwind classes from the shared spec (packages/core/src/variants/inputs/checkbox.ts); ticked and mixed are Radix's data-state, hover and focus are CSS states; the tick pops in",
+      import: "import { Checkbox, Field, FieldContent, FieldLabel, FieldDescription } from \"@antfabric/ui-react\"",
       notes: [
         "Never the OS checkbox (<input type=\"checkbox\"> with accent-color): it matches nothing in this design and differs per browser.",
         "In forced-colors mode (Windows High Contrast) the box keeps its border in ButtonText and the tick in HighlightText on Highlight, so the state survives with no brand colour.",
-        "Pressing toggles `checked` (through useControllable, so the catalogue preview is interactive): the fill cross-fades and the tick pops in. A mixed box becomes checked and loses its dash.",
+        "Compose the row: <Field orientation=\"horizontal\"><Checkbox /><FieldContent><FieldLabel>…</FieldLabel><FieldDescription>…</FieldDescription></FieldContent></Field>. The field wires the label (pressing it ticks the box) and the description (read after the name).",
+        "A box drawn alone (a table's select-row toggle) is 15px: put it in a <label> at least 24px square (`size-target-min`), so a press anywhere in that square ticks it, as the 24px target of 1.2's label-less box did.",
+        "Pressing toggles `checked` (through Radix, so the catalogue preview is interactive): the fill cross-fades and the tick pops in. A mixed box becomes checked and loses its dash.",
       ],
       keyboard: [
-        {
-          keys: "Space",
-          action: "Toggles",
-        },
-        {
-          keys: "Tab",
-          action: "Moves to the next control; a list of checkboxes is a tab stop each",
-        },
+        { keys: "Space", action: "Toggles" },
+        { keys: "Tab", action: "Moves to the next control; a list of checkboxes is a tab stop each" },
       ],
     },
     desktop: {
       status: "ready",
-      base: "The same <button role=\"checkbox\"> as web, at desktop density: the 15px box with a 2px ring and a 9px tick at stroke 3.4",
-      import: "import { Checkbox } from \"@antfabric/ui-react\"",
+      base: "The same Radix <button role=\"checkbox\"> as web, at desktop density: the 15px box with a 2px ring and a 9px tick at stroke 3.4",
+      import: "import { Checkbox, Field, FieldContent, FieldLabel } from \"@antfabric/ui-react\"",
       notes: [
-        "ONE size: 15px, 2px ring, 4px corner, a 9px tick (0.6 of the box, so it fits inside the rings). There is no size prop and its absence is the feature (owner: \"Checkbox sizes are diff. Need the consistency\"). A bigger target grows the row's padding, never the box.",
-        "Two structural uses, one drawing: when the BOX is the control (the task table's done toggle) it is this button with hideLabel; when the ROW is the control (filter menu rows, the ⚙ menu's Notification sound) the row carries role and state and the box is an aria-hidden picture. Never nest one button in another.",
+        "ONE size: 15px, 2px ring, 4px corner, a 9px tick (0.6 of the box, so it fits inside the rings). There is no size prop and its absence is the feature (owner: \"Checkbox sizes are diff. Need the consistency\"). A bigger target grows the row's padding, never the box. A 13px box (MISSING_COMPONENTS §7) is not built: it needs a decision on a second size.",
+        "Two structural uses, one drawing: when the BOX is the control (the task table's done toggle) it is this button; when the ROW is the control (filter menu rows, the ⚙ menu's Notification sound) the row carries role and state and the box is an aria-hidden picture. Never nest one button in another.",
         "Inside a menu the row is role=menuitemcheckbox with the box TRAILING the label, and clicking does not close the menu — the tick changing is the confirmation.",
         "The round/square split is retired (ADR-0527): a round box coming back needs the owner, not a revert.",
-        "Pressing toggles `checked` and clears `indeterminate` (mixed → checked, as Radix does); the coral fill fades in over 150ms and the tick pops.",
+        "Pressing toggles `checked` and clears the dash (mixed → checked, as Radix does); the coral fill fades in over 120ms and the tick pops.",
       ],
-      keyboard: [
-        {
-          keys: "Space / Enter",
-          action: "Toggles",
-        },
-      ],
+      keyboard: [{ keys: "Space", action: "Toggles" }],
     },
     mobile: {
       status: "ready",
-      base: "Pressable (accessibilityRole checkbox, checked \"mixed\" for the dash) over a StyleSheet from useTheme(); the box scales to 0.92 while pressed and the tick pops in through <Enter motion=\"pop\">; `checked` through useControllable. The tick keeps the kit Icon's stroke; haptics are left to the app",
-      import: "import { Checkbox } from \"@antfabric/ui-react-native\"",
+      base: "The vendored rn-primitives Checkbox (packages/react-native/src/primitives/checkbox.tsx), drawn with Uniwind from the same spec: the box scales to 0.92 while pressed and the tick pops in; `checked` is the box's own state unless the app passes it. The tick keeps the kit Icon's stroke; haptics are left to the app",
+      import: "import { Checkbox, Field, FieldContent, FieldLabel } from \"@antfabric/ui-react-native\"",
       notes: [
-        "20pt box, 5pt corner, 12pt tick, in a row at least 44pt tall; the whole row is the tap target.",
+        "20pt box, 5pt corner, 12pt tick; its touch area is grown to 44pt with hitSlop, and a horizontal Field around it is at least 44pt tall with the whole row the tap target: pressing the label presses the box.",
+        "The phone has no `for`: the Field gives the box its name (the label's words) and one hint (the description, the error and \"Required\"), which it reads as its accessibility label and hint.",
         "Open decision: V2's Forward and Add participant sheets draw a ticked CIRCLE at the row's end (ADR-9416), while the desktop retired circles for the square (ADR-0527). This spec draws the square everywhere; the owner should confirm which one shape the phone keeps.",
         "Light selection haptic on toggle.",
         "Tapping toggles `checked` (mixed → checked); the box eases back from its 0.92 press scale while the tick pops in.",
       ],
-      gestures: [
-        {
-          gesture: "Tap",
-          action: "Toggles; the box scales to 0.92 while pressed",
-        },
-      ],
+      gestures: [{ gesture: "Tap", action: "Toggles; the box scales to 0.92 while pressed" }],
     },
   },
   a11y: {
     role: "checkbox",
-    label: "{label}",
+    label: "{FieldLabel || aria-label}",
     notes: [
-      "aria-checked is true, false or mixed; the box is aria-hidden so the state is not announced twice.",
+      "aria-checked is true, false or mixed; the box's tick is drawn inside the button, so the state is not announced twice.",
       "The description is the control's aria-describedby (the phone: its accessibilityHint), so \"Private channel, checkbox, checked. Only members can find this channel.\" Inside a Field the field's description and error are read after it, and the control is marked aria-invalid and aria-required.",
-      "A box drawn alone has a target of at least 24px on the web in the neutral theme, and 44pt on the phone (its touch area is grown, not its drawing).",
+      "A box drawn alone has a target of at least 24px on the web in the neutral theme when it sits in a 24px label, and 44pt on the phone (its touch area is grown, not its drawing).",
     ],
   },
   examples: [
-    {
-      name: "Checked with description",
-      props: {},
-      width: 320,
-    },
-    {
-      name: "Unchecked",
-      props: {
-        checked: false,
-        label: "Only show unread",
-        description: "",
-      },
-    },
-    {
-      name: "Mixed",
-      props: {
-        label: "Everyone in #design-crit",
-        description: "3 of 7 people selected",
-        checked: false,
-        indeterminate: true,
-      },
-      width: 320,
-    },
-    {
-      name: "Box only",
-      props: {
-        label: "Mark AF-1182 done",
-        hideLabel: true,
-        checked: false,
-      },
-    },
-    {
-      name: "Disabled, with reason",
-      props: {
-        label: "Private channel",
-        description: "A channel filed under a project stays private.",
-        disabled: true,
-      },
-      width: 320,
-    },
+    { name: "Checked", props: { defaultChecked: true } },
+    { name: "Unchecked", props: { defaultChecked: false } },
+    { name: "Mixed", props: { defaultChecked: "indeterminate" } },
+    { name: "Disabled", props: { defaultChecked: true, disabled: true } },
   ],
   matrix: [
     {
       prop: "checked",
-    },
-    {
-      prop: "indeterminate",
+      cases: [
+        { name: "true", props: { defaultChecked: true } },
+        { name: "false", props: { defaultChecked: false } },
+        { name: "indeterminate", props: { defaultChecked: "indeterminate" } },
+      ],
     },
   ],
   states: ["hover", "pressed", "focus", "disabled"],
@@ -167,30 +119,11 @@ const docs: ComponentDocs = {
       title: "A parent over a partial selection",
       platforms: ["web", "desktop", "mobile"],
       handling: "Select-all over 3 of 7 people shows the dash and aria-checked=\"mixed\". Pressing it ticks all seven — never clears them, because the person reaching for it nearly always means \"all\". Pressing again clears all. The description says the count.",
-      example: {
-        name: "3 of 7",
-        props: {
-          label: "Share with everyone in this meeting",
-          description: "3 of 7 people selected",
-          checked: false,
-          indeterminate: true,
-        },
-        width: 320,
-      },
     },
     {
       title: "A long label",
       platforms: ["web", "desktop", "mobile"],
       handling: "The label wraps; it is never truncated, because the end of a consent or a setting is often the part that matters. The box stays aligned with the first line.",
-      example: {
-        name: "Wrapping",
-        props: {
-          label: "Also send the meeting notes and every action item to people who were invited but did not join",
-          description: "",
-          checked: true,
-        },
-        width: 260,
-      },
     },
     {
       title: "A save in flight, or refused",
@@ -218,7 +151,7 @@ const docs: ComponentDocs = {
       handling: "An account-level setting ticked on the phone arrives as an event and the box updates in place without stealing focus. A device-level one (Notification sound) does not sync — it is about this machine.",
     },
   ],
-  related: ["switch", "radio-group", "menu"],
+  related: ["switch", "radio-group", "field", "label", "menu"],
   flows: [
     {
       id: "make-it-private",
@@ -231,7 +164,7 @@ const docs: ComponentDocs = {
           kind: "data",
           title: "The dialog's form lives in the store",
           detail: "New channel edits one store object, chForm. A channel filed under a project is private by rule, so there the row is aria-disabled and its second line says why: Only private channels can be in a project.",
-          code: "const f = s.chForm  // aria-checked={f.private}  aria-disabled={inProject}",
+          code: "const f = s.chForm  // checked={f.private}  disabled={inProject}",
           platforms: ["desktop"],
         },
         {
@@ -244,13 +177,13 @@ const docs: ComponentDocs = {
         {
           kind: "trigger",
           title: "The row is pressed",
-          detail: "The whole card is the control, not just the box: a click anywhere on it, or Space with it focused.",
+          detail: "The whole row is the control, not just the box: a click on the label, or Space with the box focused.",
         },
         {
           kind: "event",
           title: "onCheckedChange(true) fires",
           detail: "It carries the value the box is moving to, so the caller never has to read the old one back.",
-          code: "onCheckedChange?.(!checked)  // true",
+          code: "onCheckedChange?.(true)",
         },
         {
           kind: "state",
@@ -267,7 +200,7 @@ const docs: ComponentDocs = {
         {
           kind: "motion",
           title: "The box fills and the tick pops",
-          detail: "The coral fill and the card's soft tint fade in over the fast duration while the tick pops. Unticking fades them back with no exit motion.",
+          detail: "The coral fill fades in over the base duration while the tick pops. Unticking fades it back with no exit motion.",
           enter: "pop",
         },
         {
@@ -286,40 +219,24 @@ const docs: ComponentDocs = {
           step: 0,
           hold: 1300,
           platforms: ["desktop"],
-          props: {
-            label: "Make it private",
-            description: "Invite only. It will not appear for anyone who is not a member.",
-            checked: false,
-          },
+          scene: row("Make it private", "Invite only. It will not appear for anyone who is not a member.", { checked: false }),
         },
         {
           step: 1,
           hold: 1300,
           platforms: ["web"],
-          props: {
-            label: "Make it private",
-            description: "Invite only. It will not appear for anyone who is not a member.",
-            checked: false,
-          },
+          scene: row("Make it private", "Invite only. It will not appear for anyone who is not a member.", { checked: false }),
         },
         {
           step: 2,
           press: 0,
           hold: 900,
-          props: {
-            label: "Make it private",
-            description: "Invite only. It will not appear for anyone who is not a member.",
-            checked: false,
-          },
+          scene: row("Make it private", "Invite only. It will not appear for anyone who is not a member.", { checked: false }),
         },
         {
           step: 6,
           hold: 1800,
-          props: {
-            label: "Make it private",
-            description: "Invite only. It will not appear for anyone who is not a member.",
-            checked: true,
-          },
+          scene: row("Make it private", "Invite only. It will not appear for anyone who is not a member.", { checked: true }),
         },
       ],
     },
@@ -343,7 +260,7 @@ const docs: ComponentDocs = {
         {
           kind: "event",
           title: "onCheckedChange(true) fires for that row",
-          code: "onCheckedChange?.(!checked)  // onPress={() => toggle(r.kind, r.id)}",
+          code: "onCheckedChange?.(true)  // toggle(r.kind, r.id)",
         },
         {
           kind: "state",
@@ -361,159 +278,29 @@ const docs: ComponentDocs = {
           kind: "result",
           title: "The CTA counts the picks",
           detail: "Forward stays disabled at zero and reads Forward to 1 once one is ticked.",
-          code: "title={busy ? 'Forwarding…' : total === 0 ? 'Forward' : `Forward to ${String(total)}`}",
+          code: "<Button disabled={total === 0}>{busy ? 'Forwarding…' : total === 0 ? 'Forward' : `Forward to ${String(total)}`}</Button>",
         },
       ],
-      replay: [
-        {
-          step: 0,
-          hold: 1300,
-          scene: {
-            el: "view",
-            style: {
-              width: 375,
-              paddingX: "$space.gutter.pane",
-              gap: "$space.xs",
+      replay: [0, 1, 4].map((step, i) => ({
+        step,
+        ...(step === 1 ? { press: 1 } : {}),
+        hold: step === 0 ? 1300 : step === 1 ? 900 : 1800,
+        scene: {
+          el: "view" as const,
+          style: { width: 375, paddingX: "$space.gutter.pane", gap: "$space.xs" },
+          children: [
+            row("#platform-eng", undefined, { checked: false }),
+            row("#design-crit", undefined, { checked: i === 2 }),
+            row("Priya Raman", "priya.raman@example.com", { checked: false }),
+            {
+              el: "component" as const,
+              use: "button",
+              style: { marginTop: "$space.md" },
+              props: { children: i === 2 ? "Forward to 1" : "Forward", size: "lg", ...(i === 2 ? {} : { disabled: true }), className: "self-stretch w-full", style: { alignSelf: "stretch", width: "100%" } },
             },
-            children: [
-              {
-                el: "component",
-                use: "checkbox",
-                props: {
-                  label: "#platform-eng",
-                  description: "",
-                  checked: false,
-                },
-              },
-              {
-                el: "component",
-                use: "checkbox",
-                props: {
-                  label: "#design-crit",
-                  description: "",
-                  checked: false,
-                },
-              },
-              {
-                el: "component",
-                use: "checkbox",
-                props: {
-                  label: "Priya Raman",
-                  description: "priya.raman@example.com",
-                  checked: false,
-                },
-              },
-              {
-                el: "component",
-                use: "button",
-                style: {
-                  marginTop: "$space.md",
-                },
-                props: { children: "Forward", size: "lg", disabled: true, className: "self-stretch w-full", style: { alignSelf: "stretch", width: "100%" } },
-              },
-            ],
-          },
+          ],
         },
-        {
-          step: 1,
-          press: 1,
-          hold: 900,
-          scene: {
-            el: "view",
-            style: {
-              width: 375,
-              paddingX: "$space.gutter.pane",
-              gap: "$space.xs",
-            },
-            children: [
-              {
-                el: "component",
-                use: "checkbox",
-                props: {
-                  label: "#platform-eng",
-                  description: "",
-                  checked: false,
-                },
-              },
-              {
-                el: "component",
-                use: "checkbox",
-                props: {
-                  label: "#design-crit",
-                  description: "",
-                  checked: false,
-                },
-              },
-              {
-                el: "component",
-                use: "checkbox",
-                props: {
-                  label: "Priya Raman",
-                  description: "priya.raman@example.com",
-                  checked: false,
-                },
-              },
-              {
-                el: "component",
-                use: "button",
-                style: {
-                  marginTop: "$space.md",
-                },
-                props: { children: "Forward", size: "lg", disabled: true, className: "self-stretch w-full", style: { alignSelf: "stretch", width: "100%" } },
-              },
-            ],
-          },
-        },
-        {
-          step: 4,
-          hold: 1800,
-          scene: {
-            el: "view",
-            style: {
-              width: 375,
-              paddingX: "$space.gutter.pane",
-              gap: "$space.xs",
-            },
-            children: [
-              {
-                el: "component",
-                use: "checkbox",
-                props: {
-                  label: "#platform-eng",
-                  description: "",
-                  checked: false,
-                },
-              },
-              {
-                el: "component",
-                use: "checkbox",
-                props: {
-                  label: "#design-crit",
-                  description: "",
-                  checked: true,
-                },
-              },
-              {
-                el: "component",
-                use: "checkbox",
-                props: {
-                  label: "Priya Raman",
-                  description: "priya.raman@example.com",
-                  checked: false,
-                },
-              },
-              {
-                el: "component",
-                use: "button",
-                style: {
-                  marginTop: "$space.md",
-                },
-                props: { children: "Forward to 1", size: "lg", className: "self-stretch w-full", style: { alignSelf: "stretch", width: "100%" } },
-              },
-            ],
-          },
-        },
-      ],
+      })),
     },
   ],
 };

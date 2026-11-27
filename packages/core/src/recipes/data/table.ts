@@ -93,5 +93,5 @@ export const table = defineRecipe({
     },
     cardValue: { base: { size: "$font.size.bodySm", weight: "$font.weight.regular", fg: "$color.text.body" } },
   },
-  reads: ["$elevation.shadow.focus", "$radius.row", "$table.headRadius","$table.sparkWidth", "$table.sparkHeight", "$table.loadWidthSm", "$table.loadWidthMd", "$table.loadWidthLg", "$table.loadHeight", "$table.loadCardWidthSm", "$table.loadCardWidthLg", "$table.cardsBreakpoint"],
+  reads: ["$elevation.shadow.focus", "$size.target.min", "$radius.row", "$table.headRadius","$table.sparkWidth", "$table.sparkHeight", "$table.loadWidthSm", "$table.loadWidthMd", "$table.loadWidthLg", "$table.loadHeight", "$table.loadCardWidthSm", "$table.loadCardWidthLg", "$table.cardsBreakpoint"],
 });

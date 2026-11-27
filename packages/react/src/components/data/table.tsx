@@ -221,6 +221,15 @@ interface BodyRowProps {
 }
 
 /** A click that lands on a control inside the row (a box, a button, a link) is that control's, not the row's. */
+/** A lone checkbox in a target: the label around it makes the whole box a press on the checkbox, as 1.2's label-less checkbox was a 24px target. */
+function Tick({ name, checked, onToggle }: { name: string; checked: boolean | "indeterminate"; onToggle: () => void }) {
+  return (
+    <label style={css(box, { alignItems: "center", justifyContent: "center", flexShrink: 0, minWidth: t.size.target.min, minHeight: t.size.target.min, cursor: "pointer" })}>
+      <Checkbox aria-label={name} checked={checked} onCheckedChange={() => onToggle()} />
+    </label>
+  );
+}
+
 const INSIDE = "button, a, input, label, select, textarea, [role='checkbox']";
 
 /** Memoised: a row draws again only when its own props change, so a table of hundreds of rows does not redraw them all for a parent's update. */
@@ -240,7 +249,7 @@ const BodyRow = memo(function BodyRow({ row: data, id, columns, dense, selectabl
     <tr onClick={click} onPointerEnter={ui.handlers.onPointerEnter} onPointerLeave={ui.handlers.onPointerLeave} style={press ? { cursor: "pointer" } : undefined}>
       {selectable ? (
         <td data-af-part="checkCell" style={css(cellBox, partStyle(r, "checkCell", edge))}>
-          <Checkbox label={s("selectRow", { name })} hideLabel checked={on} onCheckedChange={() => onToggle(id)} />
+          <Tick name={s("selectRow", { name })} checked={on} onToggle={() => onToggle(id)} />
         </td>
       ) : null}
       {columns.map((c, i) => {
@@ -306,7 +315,7 @@ const Card = memo(function Card({ row: data, id, layout, lines, selectable, on, 
   return (
     <div role="listitem" data-af-part="card" onClick={click} onPointerEnter={ui.handlers.onPointerEnter} onPointerLeave={ui.handlers.onPointerLeave} style={css(box, partStyle(r, "card", press && { cursor: "pointer" }))}>
       <div data-af-part="cardHead" style={css(row, r.cardHead)}>
-        {selectable ? <Checkbox label={s("selectRow", { name })} hideLabel checked={on} onCheckedChange={() => onToggle(id)} /> : null}
+        {selectable ? <Tick name={s("selectRow", { name })} checked={on} onToggle={() => onToggle(id)} /> : null}
         <div data-af-part="cardTitle" style={css(row, { flexGrow: 1, flexShrink: 1 }, r.cardTitle)}>
           {press ? <RowLink onPress={press}>{title}</RowLink> : title}
         </div>
@@ -429,7 +438,7 @@ export function Table({ columns, rows, rowKey = "key", sort, onSortChange, selec
     const bar =
       sortable.length > 0 || selectable ? (
         <div data-af-part="bar" style={css(row, r.bar)}>
-          {selectable ? <Checkbox label={s("selectAll")} hideLabel checked={all} indeterminate={some} onCheckedChange={() => setTicked(togglePage(ids, picked))} /> : null}
+          {selectable ? <Tick name={s("selectAll")} checked={some ? "indeterminate" : all} onToggle={() => setTicked(togglePage(ids, picked))} /> : null}
           {sortable.length > 0 ? (
             <div data-af-part="barSort" style={css(box, { flexGrow: 1, flexShrink: 1 }, r.barSort)}>
               <Select
@@ -543,7 +552,7 @@ export function Table({ columns, rows, rowKey = "key", sort, onSortChange, selec
             <tr>
               {selectable ? (
                 <th data-af-part="checkHead" style={css(cellBox, { position: "sticky", top: 0, zIndex: 1 }, ends(0), r.headCell, r.checkHead)}>
-                  <Checkbox label={s("selectAll")} hideLabel checked={all} indeterminate={some} onCheckedChange={() => setTicked(togglePage(ids, picked))} />
+                  <Tick name={s("selectAll")} checked={some ? "indeterminate" : all} onToggle={() => setTicked(togglePage(ids, picked))} />
                 </th>
               ) : null}
               {columns.map((c, i) => (

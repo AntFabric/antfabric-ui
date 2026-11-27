@@ -1,5 +1,5 @@
-import { Children, createContext, isValidElement, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { Text, View, type TextStyle, type ViewStyle } from "react-native";
+import { Children, createContext, isValidElement, useCallback, useContext, useEffect, useRef, useState, type MutableRefObject, type ReactNode } from "react";
+import { Pressable, Text, View, type TextStyle, type ViewStyle } from "react-native";
 import { defineVariants, fieldSpec, StringsProvider, useStrings, type KitStrings } from "@antfabric/ui-core";
 import { createStyles, useTheme } from "../../theme";
 import { announce } from "../../lib/a11y";
@@ -10,7 +10,12 @@ import { partId, rootProps, type RootProps } from "../../lib/root-props";
 import { fontScale } from "../../lib/type";
 import { nativeClasses, splitType } from "../../lib/utils";
 
-/** The web's spec, as the phone applies it (`nativeClasses`: what a view already is left out). A field has no variants. */
+const field = defineVariants(fieldSpec, { merge: nativeClasses });
+
+/** A horizontal field's label: one step larger on the phone. */
+const { "field-label": HORIZONTAL_LABEL } = field({ orientation: "horizontal" });
+
+/** The web's spec, as the phone applies it (`nativeClasses`: what a view already is left out), for a vertical field. A horizontal one changes only its root and its label. */
 const {
   field: ROOT,
   "field-header": HEADER,
@@ -20,9 +25,10 @@ const {
   "field-error": ERROR,
   "field-error-icon": ERROR_ICON,
   "field-error-text": ERROR_TEXT,
+  "field-content": CONTENT,
   "field-footer": FOOTER,
   "field-counter": COUNTER,
-} = defineVariants(fieldSpec, { merge: nativeClasses })();
+} = field();
 
 /** The pill's line height as 1.2 wrote it (a ratio no type role has). */
 const TAG_LINE = "leading-[1.2]";
@@ -30,6 +36,8 @@ const TAG_LINE = "leading-[1.2]";
 const GROW = "grow shrink";
 
 type Wired = "label" | "description" | "error" | "counter";
+
+export type FieldOrientation = "vertical" | "horizontal";
 
 /** What a control inside a Field reads: its name, what to read after it, and what the field says about it. */
 export interface FieldContextValue {
@@ -43,6 +51,10 @@ export interface FieldContextValue {
   required: boolean;
   /** The label is faint; the box takes the muted fill. */
   disabled: boolean;
+  /** `horizontal` for a row of a control and its words (a checkbox, a switch, a radio). */
+  orientation: FieldOrientation;
+  /** What a press on the row's words does: the control in the row puts its own toggle here (a horizontal field's row is its tap target). */
+  toggle: MutableRefObject<(() => void) | null>;
   /** A part tells the field its words (the label, the description, the error), for a composition the field cannot read from its children. */
   register: (part: Wired, text: string) => () => void;
 }
@@ -76,6 +88,8 @@ export interface FieldProps extends RootProps {
   required?: boolean;
   /** The label goes faint, and an InputGroup takes the muted fill. Disable the control itself too. */
   disabled?: boolean;
+  /** `vertical` is the column of the label, the control, the description and the error. `horizontal` is a row for a control that carries its words beside it (a checkbox, a switch, a radio): the control and a FieldContent of the label and the description. The row is the control's own field, and pressing its words presses the control. */
+  orientation?: FieldOrientation;
   /** Classes over the root, merged over the field's own. */
   className?: string;
   /** The built-in text of the field's parts (the word "Required", the counter) over the tree's and the English defaults. */
@@ -88,7 +102,7 @@ export interface FieldProps extends RootProps {
  * control its name (the label's words, when it has none of its own) and one hint (the description, the error and "Required", read after the
  * name), which the control reads as its accessibility label and hint.
  */
-export function Field({ invalid, required = false, disabled = false, className, children, strings, style, testID, ...rest }: FieldProps) {
+export function Field({ invalid, required = false, disabled = false, orientation = "vertical", className, children, strings, style, testID, ...rest }: FieldProps) {
   const str = useStrings("field", strings);
   // The words the parts hold, read from the children (what a server render sees) and from the parts themselves once mounted (what a wrapper
   // component hides from the children).
@@ -102,13 +116,22 @@ export function Field({ invalid, required = false, disabled = false, className, 
   const description = wordsOf(children, FieldDescription) ?? told.description ?? "";
   const error = wordsOf(children, FieldError) ?? told.error ?? "";
   const hint = [description, error, required ? str("required") : ""].filter(Boolean).join(". ");
-  const value: FieldContextValue = { label, hint: hint || undefined, invalid: invalid ?? !!error, required, disabled, register };
-  const root = (
-    <View testID={partId(testID, "field", "root")} {...slotProps("field")} {...rootProps(rest)} className={nativeClasses(splitType(ROOT).view, className)} style={style}>
+  const toggle = useRef<(() => void) | null>(null);
+  const value: FieldContextValue = { label, hint: hint || undefined, invalid: invalid ?? !!error, required, disabled, orientation, toggle, register };
+  const horizontal = orientation === "horizontal";
+  const classes = nativeClasses(splitType(field({ orientation }).field).view, className);
+  const root = horizontal ? (
+    // The row is the tap target, as 1.2's was: a press on its words presses the control, which is its own accessible element.
+    <Pressable testID={partId(testID, "field", "root")} {...slotProps("field")} accessible={false} onPress={() => (disabled ? undefined : toggle.current?.())} {...rootProps(rest)} className={classes} style={style}>
+      {children}
+    </Pressable>
+  ) : (
+    <View testID={partId(testID, "field", "root")} {...slotProps("field")} {...rootProps(rest)} className={classes} style={style}>
       {children}
     </View>
   );
-  const wired = parent ? root : <FieldContext.Provider value={value}>{root}</FieldContext.Provider>;
+  // A horizontal field is a control's own row: it wires its own label and description to its own control, even inside another Field.
+  const wired = parent && !horizontal ? root : <FieldContext.Provider value={value}>{root}</FieldContext.Provider>;
   return <StringsProvider strings={strings ? { field: strings } : undefined}>{wired}</StringsProvider>;
 }
 
@@ -144,7 +167,7 @@ export function FieldLabel({ className, children, style, testID }: FieldLabelPro
   const words = typeof children === "string" ? children : "";
   useEffect(() => (words ? register?.("label", words) : undefined), [register, words]);
   return (
-    <Text testID={partId(testID, "field", "label")} {...slotProps("field-label")} maxFontSizeMultiplier={fontScale.content} className={nativeClasses(LABEL, className)} data-af-force={f?.disabled ? "disabled" : undefined} style={style}>
+    <Text testID={partId(testID, "field", "label")} {...slotProps("field-label")} maxFontSizeMultiplier={fontScale.content} className={nativeClasses(f?.orientation === "horizontal" ? HORIZONTAL_LABEL : LABEL, className)} data-af-force={f?.disabled ? "disabled" : undefined} style={style}>
       {children}
     </Text>
   );
@@ -225,6 +248,21 @@ export function FieldError({ children, testID }: FieldErrorProps) {
         {children}
       </Text>
     </Enter>
+  );
+}
+
+export interface FieldContentProps extends RootProps {
+  /** The FieldLabel and the FieldDescription, one above the other. */
+  children?: ReactNode;
+  className?: string;
+}
+
+/** The column of a horizontal field's label and description, beside its control. */
+export function FieldContent({ className, children, testID }: FieldContentProps) {
+  return (
+    <View testID={partId(testID, "field", "content")} {...slotProps("field-content")} className={nativeClasses(CONTENT, className)}>
+      {children}
+    </View>
   );
 }
 
