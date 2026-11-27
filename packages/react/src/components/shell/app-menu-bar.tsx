@@ -170,7 +170,7 @@ function Entries({ desk, items, highlight, onChoose, styles, tabFirst = false }:
             <>
               <Icon part="entryIcon" name="check" size={r.entryIcon.width} style={partStyle(r, "entryIcon", { opacity: item.checked ? 1 : 0 })} />
               <span style={rtl(itemLabel, dir)}>{item.label}</span>
-              {item.shortcut ? <Kbd keys={item.shortcut} tone="bare" style={css({ alignSelf: "center" }, mac && on && { color: t.os.onFill })} /> : null}
+              {item.shortcut ? <Kbd keys={item.shortcut} variant="bare" style={css({ alignSelf: "center" }, mac && on && { color: t.os.onFill })} /> : null}
               {item.submenu && <Icon part="entryIcon" name={dir === "rtl" ? "chevron-left" : "chevron-right"} size={r.entryIcon.width} style={partStyle(r, "entryIcon", { opacity: 0.7 })} />}
             </>
           )}
@@ -600,7 +600,7 @@ function WebRow({ item, lit, tab, onPress, styles }: { item: AppMenuBarWebItem; 
     >
       {item.icon ? <Icon part="webIcon" name={item.icon} size={r.webIcon.width} style={r.webIcon} /> : null}
       <span style={rtl(itemLabel, dir)}>{item.label}</span>
-      {keys ? <Kbd keys={keys} tone="bare" style={{ alignSelf: "center" }} /> : null}
+      {keys ? <Kbd keys={keys} variant="bare" style={{ alignSelf: "center" }} /> : null}
       {item.trailingIcon ? <Icon part="webTrailing" name={item.trailingIcon} size={r.webTrailing.width} style={r.webTrailing} /> : null}
     </button>
   );

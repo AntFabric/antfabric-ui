@@ -68,6 +68,9 @@ function uniwindColours(html: string): string {
   box.innerHTML = html;
   for (const el of box.querySelectorAll("[data-slot][style], [data-slot] [style]")) {
     if (/\bcss-text-/.test(el.getAttribute("class") ?? "")) continue;
+    // A container part (a Card's surface and its header, body, footer) holds what the product put there: a 1.2 view inside keeps its own spelling.
+    const host = el.closest("[data-slot]");
+    if (host && host !== el && /^card(?:-(?:content|header|footer|action))?$/.test(host.getAttribute("data-slot") ?? "")) continue;
     const style = el.getAttribute("style")!;
     const compact = style.replace(/rgba\((\d+), (\d+), (\d+), ([\d.]+)\)/g, "rgba($1,$2,$3,$4)");
     if (compact !== style) el.setAttribute("style", compact);

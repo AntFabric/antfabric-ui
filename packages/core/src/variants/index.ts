@@ -5,6 +5,9 @@
  */
 import type { VariantSpec } from "../variants";
 import { buttonSpec } from "./actions/button";
+import { badgeSpec } from "./display/badge";
+import { cardSpec } from "./display/card";
+import { kbdSpec } from "./display/kbd";
 import { separatorSpec } from "./display/separator";
 import { fieldSpec } from "./inputs/field";
 import { inputSpec } from "./inputs/input";
@@ -18,11 +21,14 @@ import { hoverCardSpec } from "./overlays/hover-card";
 import { popoverSheet, popoverSpec } from "./overlays/popover";
 import { tooltipSpec } from "./overlays/tooltip";
 
-export { alertDialogSheet, alertDialogSpec, buttonSpec, dialogSheet, dialogSpec, fieldSpec, gridSheet, gridSpec, hoverCardSpec, inputGroupSpec, inputSpec, labelSpec, popoverSheet, popoverSpec, rowSpec, selectSheet, selectSpec, separatorSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, tooltipSpec };
+export { alertDialogSheet, alertDialogSpec, badgeSpec, buttonSpec, cardSpec, dialogSheet, dialogSpec, fieldSpec, gridSheet, gridSpec, hoverCardSpec, inputGroupSpec, inputSpec, kbdSpec, labelSpec, popoverSheet, popoverSpec, rowSpec, selectSheet, selectSpec, separatorSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, tooltipSpec };
 
 export const variantSpecs = {
   button: buttonSpec,
   separator: separatorSpec,
+  badge: badgeSpec,
+  kbd: kbdSpec,
+  card: cardSpec,
   label: labelSpec,
   input: inputSpec,
   "input-group": inputGroupSpec,

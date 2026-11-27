@@ -192,7 +192,7 @@ export function ListItem({
       </span>
       {detail && <span data-af-part="detail" style={css(detailText, r.detail)}>{detail}</span>}
       {count > 0 && <Badge count={count} style={{ alignSelf: "center" }} />}
-      {shortcut && <Kbd keys={shortcut} tone="bare" style={{ alignSelf: "center" }} />}
+      {shortcut && <Kbd keys={shortcut} variant="bare" style={{ alignSelf: "center" }} />}
       {role === "checkbox" && (
         <span aria-hidden data-af-part="check" style={css(check, r.check)}>
           {on && <Icon part="tick" name="check" size={r.tick.width} style={partStyle(r, "tick", { strokeWidth: t.size.stroke.tick }, enter("pop"))} />}

@@ -28,7 +28,7 @@ export type SlotClasses = { readonly [slot: string]: string };
 export type VariantDefs<S extends SlotClasses = SlotClasses> = { readonly [variant: string]: { readonly [value: string]: { readonly [P in keyof S]?: string } } };
 
 /** A variant's value as a prop: `true` / `false` keys are a boolean. */
-type ValueOf<K> = K extends "true" | "false" ? boolean : K;
+type ValueOf<K> = string extends K ? string | boolean : K extends "true" | "false" ? boolean : K;
 type ValueFor<V, K extends keyof V> = ValueOf<keyof V[K] & string>;
 
 export type VariantSelection<V> = { readonly [K in keyof V]?: ValueFor<V, K> | undefined };

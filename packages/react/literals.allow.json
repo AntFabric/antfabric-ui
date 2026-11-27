@@ -1,9 +1,6 @@
 {
   "packages/react/src/components/display/avatar-stack.tsx": { "colours": 0, "dimensions": 2, "text": 0 },
   "packages/react/src/components/display/avatar.tsx": { "colours": 1, "dimensions": 10, "text": 0 },
-  "packages/react/src/components/display/badge.tsx": { "colours": 0, "dimensions": 2, "text": 0 },
-  "packages/react/src/components/display/card.tsx": { "colours": 0, "dimensions": 1, "text": 0 },
-  "packages/react/src/components/display/kbd.tsx": { "colours": 0, "dimensions": 1, "text": 0 },
   "packages/react/src/components/display/list-item.tsx": { "colours": 0, "dimensions": 2, "text": 0 },
   "packages/react/src/components/feedback/empty-state.tsx": { "colours": 0, "dimensions": 3, "text": 0 },
   "packages/react/src/components/feedback/inline-banner.tsx": { "colours": 0, "dimensions": 3, "text": 0 },
