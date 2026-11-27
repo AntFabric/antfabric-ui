@@ -8,7 +8,8 @@ import type { VariantSpec } from "../../variants";
  *   touch taller (20, not 18) and its count one step up (caption, not micro): its own idiom, written under `mobile:`. The entrance (`animate-pop`)
  *   plays once, when the badge mounts; the phone's entrance is `Enter` (React Native's Animated), so the class is left out there.
  *
- * The digits are a plain span the kit draws inside (tabular figures, one line: it names no part).
+ * - `badge-count`: the digits, tabular figures on one line (the phone's on a 12pt line, written under `mobile:`).
+ *
  * `asChild` draws the pill's classes on the one child, which brings its own content.
  */
 export const badgeSpec = {
@@ -16,6 +17,7 @@ export const badgeSpec = {
     badge:
       "flex flex-row items-center justify-center self-start shrink-0 box-border h-4.5 min-w-4.5 mobile:h-5 mobile:min-w-5 px-1.5 rounded-pill " +
       "font-sans font-bold text-size-micro mobile:text-size-caption animate-pop",
+    "badge-count": "block box-border m-0 min-w-0 wrap-anywhere leading-none mobile:leading-3 tabular-nums",
   },
   variants: {
     variant: {

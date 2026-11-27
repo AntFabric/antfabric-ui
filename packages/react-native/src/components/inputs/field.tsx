@@ -1,8 +1,9 @@
 import { Children, createContext, isValidElement, useCallback, useContext, useEffect, useRef, useState, type MutableRefObject, type ReactNode } from "react";
 import { Pressable, Text, View, type TextStyle, type ViewStyle } from "react-native";
-import { defineVariants, fieldSpec, StringsProvider, useStrings, type KitStrings } from "@antfabric/ui-core";
+import { defineVariants, fieldChoiceSheet, fieldSpec, StringsProvider, useStrings, type KitStrings } from "@antfabric/ui-core";
 import { createStyles, useTheme } from "../../theme";
 import { announce } from "../../lib/a11y";
+import { phoneClasses } from "../../lib/choice";
 import { Icon } from "../../lib/icon";
 import { Enter } from "../../lib/motion";
 import { PartClasses, slotProps } from "../../lib/part-classes";
@@ -11,9 +12,16 @@ import { fontScale } from "../../lib/type";
 import { nativeClasses, splitType } from "../../lib/utils";
 
 const field = defineVariants(fieldSpec, { merge: nativeClasses });
+const { "choice-checkbox": CHECKBOX_ROW, "choice-radio": RADIO_ROW, "choice-radio-label": RADIO_LABEL, "choice-radio-chosen": RADIO_CHOSEN } = defineVariants(fieldChoiceSheet, { merge: nativeClasses })();
 
 /** A horizontal field's label: one step larger on the phone. */
 const { "field-label": HORIZONTAL_LABEL } = field({ orientation: "horizontal" });
+
+/** The control a horizontal row is for: a Field reads it from its children (`fieldChoice` on Checkbox, Switch and RadioGroupItem). */
+export type FieldChoice = "checkbox" | "switch" | "radio";
+
+/** The value of the chosen item of the radio group around a Field: what tells a radio's label it is chosen (the phone has no `data-state`). */
+export const ChosenContext = createContext<string | undefined>(undefined);
 
 /** The web's spec, as the phone applies it (`nativeClasses`: what a view already is left out), for a vertical field. A horizontal one changes only its root and its label. */
 const {
@@ -53,6 +61,10 @@ export interface FieldContextValue {
   disabled: boolean;
   /** `horizontal` for a row of a control and its words (a checkbox, a switch, a radio). */
   orientation: FieldOrientation;
+  /** The control a horizontal row is for, when the Field can tell. */
+  choice: FieldChoice | undefined;
+  /** The row is a radio's and it is the chosen one. */
+  chosen: boolean;
   /** What a press on the row's words does: the control in the row puts its own toggle here (a horizontal field's row is its tap target). */
   toggle: MutableRefObject<(() => void) | null>;
   /** A part tells the field its words (the label, the description, the error), for a composition the field cannot read from its children. */
@@ -75,6 +87,18 @@ function wordsOf(children: ReactNode, type: unknown): string | undefined {
     const kids = (child.props as { children?: ReactNode }).children;
     if (child.type === type) found = typeof kids === "string" ? kids : "";
     else found = wordsOf(kids, type);
+  });
+  return found;
+}
+
+/** The control a row is for (the first descendant whose type names itself with `fieldChoice`) and, for a radio, its `value`. */
+function choiceOf(children: ReactNode): { choice: FieldChoice; value?: string } | undefined {
+  let found: { choice: FieldChoice; value?: string } | undefined;
+  Children.forEach(children, (child) => {
+    if (found || !isValidElement(child)) return;
+    const own = (child.type as { fieldChoice?: FieldChoice }).fieldChoice;
+    const props = child.props as { children?: ReactNode; value?: string };
+    found = own ? { choice: own, value: props.value } : choiceOf(props.children);
   });
   return found;
 }
@@ -117,9 +141,12 @@ export function Field({ invalid, required = false, disabled = false, orientation
   const error = wordsOf(children, FieldError) ?? told.error ?? "";
   const hint = [description, error, required ? str("required") : ""].filter(Boolean).join(". ");
   const toggle = useRef<(() => void) | null>(null);
-  const value: FieldContextValue = { label, hint: hint || undefined, invalid: invalid ?? !!error, required, disabled, orientation, toggle, register };
+  const group = useContext(ChosenContext);
   const horizontal = orientation === "horizontal";
-  const classes = nativeClasses(splitType(field({ orientation }).field).view, className);
+  const row = horizontal ? choiceOf(children) : undefined;
+  const chosen = row?.choice === "radio" && row.value !== undefined && row.value === group;
+  const value: FieldContextValue = { label, hint: hint || undefined, invalid: invalid ?? !!error, required, disabled, orientation, choice: row?.choice, chosen, toggle, register };
+  const classes = nativeClasses(splitType(phoneClasses(field({ orientation }).field)).view, row?.choice === "checkbox" && CHECKBOX_ROW, row?.choice === "radio" && phoneClasses(RADIO_ROW), className);
   const root = horizontal ? (
     // The row is the tap target, as 1.2's was: a press on its words presses the control, which is its own accessible element.
     <Pressable testID={partId(testID, "field", "root")} {...slotProps("field")} accessible={false} onPress={() => (disabled ? undefined : toggle.current?.())} {...rootProps(rest)} className={classes} style={style}>
@@ -167,7 +194,7 @@ export function FieldLabel({ className, children, style, testID }: FieldLabelPro
   const words = typeof children === "string" ? children : "";
   useEffect(() => (words ? register?.("label", words) : undefined), [register, words]);
   return (
-    <Text testID={partId(testID, "field", "label")} {...slotProps("field-label")} maxFontSizeMultiplier={fontScale.content} className={nativeClasses(f?.orientation === "horizontal" ? HORIZONTAL_LABEL : LABEL, className)} data-af-force={f?.disabled ? "disabled" : undefined} style={style}>
+    <Text testID={partId(testID, "field", "label")} {...slotProps("field-label")} maxFontSizeMultiplier={fontScale.content} className={nativeClasses(f?.orientation === "horizontal" ? nativeClasses(phoneClasses(HORIZONTAL_LABEL), f.choice === "radio" && RADIO_LABEL, f.chosen && RADIO_CHOSEN) : LABEL, className)} data-af-force={f?.disabled ? "disabled" : undefined} style={style}>
       {children}
     </Text>
   );

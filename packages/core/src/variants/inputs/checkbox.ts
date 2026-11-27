@@ -14,15 +14,18 @@ import type { VariantSpec } from "../../variants";
 export const checkboxSpec = {
   slots: {
     checkbox:
-      "flex flex-row box-border min-w-0 relative shrink-0 appearance-none m-0 p-0 items-center justify-center size-checkbox border-2 border-solid border-border-emphasis rounded-checkbox bg-transparent text-primary-foreground cursor-pointer transition-choice " +
+      "flex flex-row box-border min-w-0 relative shrink-0 appearance-none m-0 p-0 items-center justify-center size-3.75 mobile:size-5 border-2 border-solid border-border-emphasis rounded-checkbox bg-transparent text-primary-foreground cursor-pointer transition-choice " +
       "hover:border-foreground-faint " +
       "data-[state=checked]:bg-primary data-[state=checked]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:border-primary " +
       "data-[state=checked]:hover:bg-primary-hover data-[state=checked]:hover:border-primary-hover data-[state=indeterminate]:hover:bg-primary-hover data-[state=indeterminate]:hover:border-primary-hover " +
       "focus-visible:shadow-focus disabled:opacity-disabled disabled:cursor-not-allowed mobile:active:scale-92",
     "checkbox-indicator": "flex flex-row box-border min-w-0 items-center justify-center",
-    "checkbox-icon": "block shrink-0 size-checkbox-tick animate-pop",
+    "checkbox-icon": "block shrink-0 size-2.25 mobile:size-3 animate-pop",
   },
 } as const satisfies VariantSpec;
+
+/** The box beside its words sits half a pixel (a whole point on the phone) lower than their first line, as 1.2's did; alone it does not. */
+export const checkboxBesideWords = { slots: { "checkbox-beside-words": "mt-choice-nudge mobile:mt-px" } } as const satisfies VariantSpec;
 
 /** The box as the phone draws it when it is ticked or mixed (the phone has no `data-state`), added to `checkboxSpec`'s `checkbox` slot. */
 export const checkboxPhone = { filled: "bg-primary border-primary" } as const;

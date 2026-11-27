@@ -68,12 +68,15 @@ export const MOTION_UTILITIES = {
   // A surface's fill and ink over `duration-fast`, as 1.2's Card wrote it inline: an interactive card fills on hover and nothing else moves.
   "transition-surface": "transition: background-color var(--duration-fast), color var(--duration-fast)",
   // What 1.2 drew inline for a choice: a radio's ring edge (1.5, between hairline and thick), a checkbox's fill and edge fading with a press scale, a
-  // switch thumb sliding, and the radio cards' columns (as many of at least `choice-card-min` as fit, one when the group is narrower).
-  "border-choice": "border-width: var(--choice-ring-width)",
+  // switch thumb sliding, and the radio cards' columns (as many of at least 55 steps of the scale, 220, as fit; one when the group is narrower).
+  // The small key cap's type (a tooltip's): 2.5 steps of the scale, 10px, which no type role is.
+  "text-size-cap-sm": "font-size: calc(var(--spacing) * 2.5)",
+  "mt-choice-nudge": "margin-top: calc(var(--spacing) * 0.125)",
+  "border-choice": "border-width: calc(var(--spacing) * 0.375)",
   "transition-choice": "transition: background var(--duration-base), border-color var(--duration-base), transform var(--duration-fast) var(--ease-out)",
   "transition-thumb": "transition: transform var(--duration-quick) var(--ease-out)",
   "transition-track": "transition: background var(--duration-quick) var(--ease-standard)",
-  "grid-cols-choice-cards": "grid-template-columns: repeat(auto-fill, minmax(min(var(--choice-card-min), 100%), 1fr))",
+  "grid-cols-choice-cards": "grid-template-columns: repeat(auto-fill, minmax(min(calc(var(--spacing) * 55), 100%), 1fr))",
 } as const;
 
 /** An element's arrival, over the kit's `af-in-*` keyframes (`MOTION` in motion.ts: 220ms on the out curve for a fade). */
@@ -244,7 +247,7 @@ export function twMergeConfig(): { extend: { theme: Record<string, string[]>; cl
   }
   // `text-size-*` is a size alone: `cn("text-size-caption", "text-size-body")` keeps the last.
   // A group of its own, not `font-size`: tailwind-merge drops a `leading-*` before a font size (`text-sm` sets both), and `text-size-*` does not.
-  classGroups["text-size"] = [{ "text-size": textSizeRoles() }];
+  classGroups["text-size"] = [{ "text-size": [...textSizeRoles(), "cap-sm"] }];
   // The motion utilities join Tailwind's transition group, so a product's `transition-none` replaces `transition-control`.
   for (const name of Object.keys(MOTION_UTILITIES).filter((n) => n.startsWith("transition-"))) (classGroups.transition ??= [{ transition: [] }])[0].transition!.push(name.slice("transition-".length));
   // A radio's ring edge (`border-choice`) joins Tailwind's border-width group, so a product's `border-2` replaces it.

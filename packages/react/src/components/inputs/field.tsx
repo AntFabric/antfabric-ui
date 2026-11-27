@@ -1,5 +1,5 @@
 import { Children, createContext, isValidElement, useCallback, useContext, useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
-import { defineVariants, fieldSpec, StringsProvider, useStrings, type KitStrings } from "@antfabric/ui-core";
+import { defineVariants, fieldChoiceSheet, fieldSpec, StringsProvider, useStrings, type KitStrings } from "@antfabric/ui-core";
 import { announce } from "../../lib/announce";
 import { Icon } from "../../lib/icon";
 import { PartClasses } from "../../lib/part-classes";
@@ -7,9 +7,17 @@ import { cn } from "../../lib/utils";
 import { Label as LabelPrimitive } from "../../primitives/label";
 
 const field = defineVariants(fieldSpec, { merge: cn });
+const { "choice-checkbox": CHECKBOX_ROW, "choice-radio": RADIO_ROW, "choice-radio-label": RADIO_LABEL } = defineVariants(fieldChoiceSheet, { merge: cn })();
+
+/** What a horizontal row adds, and its label, for the control the row is for (`fieldChoiceSheet`). */
+const ROW: Record<FieldChoice, string | undefined> = { checkbox: CHECKBOX_ROW, switch: undefined, radio: RADIO_ROW };
+const LABEL_FOR: Record<FieldChoice, string | undefined> = { checkbox: undefined, switch: undefined, radio: RADIO_LABEL };
 
 /** A horizontal field's label: one step larger on the phone. */
 const { "field-label": HORIZONTAL_LABEL } = field({ orientation: "horizontal" });
+
+/** The control a horizontal row is for: a Field reads it from its children (`fieldChoice` on Checkbox, Switch and RadioGroupItem). */
+export type FieldChoice = "checkbox" | "switch" | "radio";
 
 /** The spec's classes, one string per part, for a vertical field. A horizontal one changes only its root and its label (`field({ orientation })`). */
 const {
@@ -57,6 +65,8 @@ export interface FieldContextValue {
   disabled: boolean;
   /** `horizontal` for a row of a control and its words (a checkbox, a switch, a radio). */
   orientation: FieldOrientation;
+  /** The control a horizontal row is for, when the Field can tell. */
+  choice: FieldChoice | undefined;
   /** A part tells the field it is drawn (a description, an error, a counter), for a composition the field cannot read from its children. */
   register: (part: Wired) => () => void;
 }
@@ -85,6 +95,17 @@ function drawn(children: ReactNode, type: unknown): boolean {
     if (found || !isValidElement(child)) return;
     if (child.type === type) found = true;
     else found = drawn((child.props as { children?: ReactNode }).children, type);
+  });
+  return found;
+}
+
+/** The control a row is for: the first descendant whose type names itself (`fieldChoice`). */
+function choiceOf(children: ReactNode): FieldChoice | undefined {
+  let found: FieldChoice | undefined;
+  Children.forEach(children, (child) => {
+    if (found || !isValidElement(child)) return;
+    const own = (child.type as { fieldChoice?: FieldChoice }).fieldChoice;
+    found = own ?? choiceOf((child.props as { children?: ReactNode }).children);
   });
   return found;
 }
@@ -129,6 +150,7 @@ export function Field({ invalid, required = false, disabled = false, orientation
   const description = drawn(children, FieldDescription) || told.has("description");
   const error = drawn(children, FieldError) || told.has("error");
   const counter = drawn(children, FieldCounter) || told.has("counter");
+  const row = orientation === "horizontal" ? choiceOf(children) : undefined;
   const value: FieldContextValue = {
     id: `${base}-control`,
     labelId: `${base}-label`,
@@ -140,10 +162,11 @@ export function Field({ invalid, required = false, disabled = false, orientation
     required,
     disabled,
     orientation,
+    choice: row,
     register,
   };
   const root = (
-    <div data-slot="field" className={cn(field({ orientation }).field, className)} {...props}>
+    <div data-slot="field" className={cn(field({ orientation }).field, row && ROW[row], className)} {...props}>
       {children}
     </div>
   );
@@ -177,7 +200,7 @@ export interface FieldLabelProps extends ComponentProps<typeof LabelPrimitive.Ro
 /** The field's name: a `<label>` for the control inside the Field, which a press on it focuses (or toggles). Built on Label. */
 export function FieldLabel({ className, ...props }: FieldLabelProps) {
   const f = useFormField();
-  return <LabelPrimitive.Root data-slot="field-label" id={f?.labelId} htmlFor={f?.id} data-disabled={f?.disabled ? "true" : undefined} className={cn(f?.orientation === "horizontal" ? HORIZONTAL_LABEL : LABEL, className)} {...props} />;
+  return <LabelPrimitive.Root data-slot="field-label" id={f?.labelId} htmlFor={f?.id} data-disabled={f?.disabled ? "true" : undefined} className={cn(f?.orientation === "horizontal" ? cn(HORIZONTAL_LABEL, f.choice && LABEL_FOR[f.choice]) : LABEL, className)} {...props} />;
 }
 
 export interface FieldTagProps extends ComponentProps<"span"> {

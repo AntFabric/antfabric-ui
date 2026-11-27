@@ -11,7 +11,7 @@ import { PartClasses, slotProps } from "../../lib/part-classes";
 import { usePress } from "../../lib/press";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
 import { fontScale } from "../../lib/type";
-import { cn, nativeClasses, splitType } from "../../lib/utils";
+import { cn, nativeClasses, shadowStyle, splitType } from "../../lib/utils";
 import * as SelectPrimitive from "../../primitives/select";
 import { IconButton } from "../actions/icon-button";
 import { useFormField } from "./field";
@@ -27,10 +27,9 @@ const select = defineVariants(selectSpec, { merge: nativeClasses });
  * Classes of the web's trigger the phone does not draw: a fixed height (the phone's is a floor, `mobile:min-h-control-input`, so Dynamic Type
  * can grow it), the restated zero padding and start alignment, the inset ring (the phone's focus is the edge), one-line truncation (a `Text`'s
  * `numberOfLines`) and the states a phone has no way to match (hover, the trigger's ARIA and Radix data attributes, `enabled:`). The shadow
- * is the token's, as a style: Uniwind 1.14's box-shadow parser appends `px` to every number, the ones inside `rgba()` too, which a device
- * cannot draw (`parsers/boxShadow.ts`).
+ * is `shadowStyle`'s (`nativeClasses` leaves every `shadow-*` out).
  */
-const WEB_UTILITY = /^(?:h-|py-0$|text-start$|truncate$|inset-ring|shadow-)/;
+const WEB_UTILITY = /^(?:h-|py-0$|text-start$|truncate$|inset-ring)/;
 const WEB_VARIANT = /(?:^|:)(?:hover|enabled|aria-[^:]+|in-[^:]+|not-[^:]+|data-[^:]+):/;
 const phone = (classes: string) =>
   classes
@@ -161,7 +160,7 @@ export function SelectTrigger({
       accessibilityHint={[title, form?.hint, rest.accessibilityHint].filter(Boolean).join(". ") || undefined}
       className={nativeClasses(root.view, bad && "border-destructive-text focus-visible:border-destructive-text", className)}
       data-af-force={force}
-      style={[{ boxShadow: t.elevation.shadow.hairline }, style]}
+      style={[shadowStyle(t, "hairline"), style]}
     >
       <PartClasses.Provider
         value={{
@@ -279,8 +278,7 @@ export function SelectContent({
       onAccessibilityEscape={() => onOpenChange(false)}
       {...rootProps(rest)}
       className={cn(selectSheet.content, className)}
-      // The token's shadow as a style (see `WEB_UTILITY`: Uniwind's parser cannot draw an rgba() shadow).
-      style={[{ boxShadow: t.elevation.shadow.modal }, anim, style]}
+      style={[shadowStyle(t, "modal"), anim, style]}
     >
       <View testID={partId(testID, "select", "grabber")} {...slotProps("select-grabber")} className={selectSheet.grabber} />
       {/* The way out that is not a choice: a screen reader that opened the sheet by mistake can close it. */}

@@ -74,7 +74,7 @@ export function KpiCard({ label, value, format = { type: "currency" }, delta, de
   const formatWords: FormatWords = { unavailable: str("unavailable"), points: ({ value }) => str("formatPoints", { value }), duration: ({ minutes, seconds }) => str("formatDuration", { minutes, seconds }) };
   if (loading) {
     const lines = [{ width: `${t.kpi.loadWidthMd}px`, height: `${t.kpi.loadLineHeight}px` }, { width: `${t.kpi.loadWidthLg}px`, height: `${t.kpi.loadValueHeight}px` }, { width: `${t.kpi.loadWidthXl}px`, height: `${t.kpi.loadLineHeight}px` }];
-    return <Card pad="none" elevate="card" style={StyleSheet.flatten([s.card, style])} children={<View testID={id("root")} accessible accessibilityLabel={str("loading", { label })} accessibilityState={{ busy: true }} {...rootProps(rest)} style={r.root.view}><LoadingLines lines={lines} label={str("loadingLines", { label })} /></View>} />;
+    return <Card pad="none" shadow="card" style={StyleSheet.flatten([s.card, style])} children={<View testID={id("root")} accessible accessibilityLabel={str("loading", { label })} accessibilityState={{ busy: true }} {...rootProps(rest)} style={r.root.view}><LoadingLines lines={lines} label={str("loadingLines", { label })} /></View>} />;
   }
   // The sentence about the change: core says which way it went and by how much, the words are the card's.
   const known = delta !== undefined && Number.isFinite(delta);
@@ -88,7 +88,7 @@ export function KpiCard({ label, value, format = { type: "currency" }, delta, de
   return (
     <Card
       pad="none"
-      elevate="card"
+      shadow="card"
       style={StyleSheet.flatten([s.card, style])}
       children={
         <>

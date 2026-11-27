@@ -246,11 +246,9 @@ Qualifiers: `strong`, `subtle`, `faint`, `muted`, `emphasis`, `selected`, `prima
 | `tab-bar` | The phone's tab bar. |
 | `status-bar` | The phone's status bar. |
 | `home-indicator` | The phone's home indicator inset. |
-| `checkbox` | A checkbox's box, and its tick. |
-| `choice` | A radio and the row around a choice: the gap to its words, its padding, its ring and dot. |
-| `switch` | A switch: its track, its knob and how far the knob travels. |
+| `choice` | The row around a choice (a checkbox, a radio, a switch): the gap between its control and its words, and its padding. |
 
-Size steps: `xxs`, `xs`, `sm`, `md`, `lg`, `xl`, `input`, `icon`, `default`, `min`, `pane`, `page`, `tag`, `prefix`, `trailing`, `tick`, `gap`, `py`, `ring`, `width`, `offset`, `dot`, `pill`, `card`, `track`, `w`, `h`, `p`, `knob`, `travel`.
+Size steps: `xxs`, `xs`, `sm`, `md`, `lg`, `xl`, `input`, `icon`, `default`, `min`, `pane`, `page`, `tag`, `prefix`, `trailing`, `gap`, `padding`.
 
 | Width role | What it is |
 |---|---|

@@ -144,6 +144,9 @@ export function RadioGroupItem({ className, id, children, ...props }: RadioGroup
   return card ? <CardContext.Provider value={ids}>{item}</CardContext.Provider> : item;
 }
 
+/** What a horizontal Field reads to lay out its row for this control. */
+RadioGroupItem.fieldChoice = "radio" as const;
+
 export interface RadioGroupCardPreviewProps extends ComponentProps<"span"> {
   /** The picture: a small drawing of a layout, a theme's colours. Decorative: the card's label names the option. */
   children?: ReactNode;

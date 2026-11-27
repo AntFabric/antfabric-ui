@@ -1,7 +1,6 @@
 import { createContext, useContext, type ComponentProps, type ReactNode } from "react";
 import { defineVariants, MOTION, tooltipSpec } from "@antfabric/ui-core";
 import { usePlatform } from "../../platform";
-import { t } from "../../tokens";
 import { Tooltip as TooltipPrimitive } from "../../primitives/tooltip";
 import { inlinePortal } from "../../primitives/portal-mode";
 import { usePicture } from "../../lib/picture";
@@ -148,5 +147,5 @@ export function TooltipShortcut({ keys, className }: TooltipShortcutProps) {
   const shortcut = useContext(ShortcutContext);
   const written = keys ?? shortcut;
   if (!written) return null;
-  return <Kbd data-slot="tooltip-shortcut" className={className} keys={written} variant="inverse" style={{ height: t.tooltip.kbdHeight, paddingInline: t.space["2xs"], fontSize: t.tooltip.kbdFontSize, flexShrink: 0 }} />;
+  return <Kbd data-slot="tooltip-shortcut" className={className} keys={written} variant="inverse" size="sm" />;
 }

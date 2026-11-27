@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ViewStyle } from "react-native";
-import { checkboxPhone, checkboxSpec, defineVariants } from "@antfabric/ui-core";
+import { checkboxBesideWords, checkboxPhone, checkboxSpec, defineVariants } from "@antfabric/ui-core";
 import { useTheme } from "../../theme";
 import { hitSlopTo } from "../../lib/a11y";
 import { phoneClasses } from "../../lib/choice";
@@ -14,6 +14,7 @@ import { useFormField } from "./field";
 
 /** The web's spec, as the phone applies it (`nativeClasses`: what a view already is left out). */
 const checkbox = defineVariants(checkboxSpec, { merge: nativeClasses });
+const { "checkbox-beside-words": BESIDE_WORDS } = defineVariants(checkboxBesideWords, { merge: nativeClasses })();
 
 /** What the box is: ticked, unticked, or mixed for a parent whose children disagree. */
 export type CheckboxState = boolean | "indeterminate";
@@ -61,7 +62,7 @@ export function Checkbox({ checked, defaultChecked, onCheckedChange, disabled = 
     };
   });
   const { checkbox: boxClass, "checkbox-indicator": indicatorClass, "checkbox-icon": iconClass } = checkbox();
-  const root = splitType(nativeClasses(phoneClasses(boxClass), filled && checkboxPhone.filled));
+  const root = splitType(nativeClasses(phoneClasses(boxClass), form?.orientation === "horizontal" && BESIDE_WORDS, filled && checkboxPhone.filled));
   const force = press.pressed ? "active" : press.focused ? "focus-visible" : undefined;
   return (
     <CheckboxPrimitive.Root
@@ -91,3 +92,6 @@ export function Checkbox({ checked, defaultChecked, onCheckedChange, disabled = 
     </CheckboxPrimitive.Root>
   );
 }
+
+/** What a horizontal Field reads to lay out its row for this control. */
+Checkbox.fieldChoice = "checkbox" as const;

@@ -34,6 +34,12 @@ const docs: ComponentDocs = {
             options: ["default", "inverse", "bare"],
             default: "default",
           },
+          size: {
+            type: "enum",
+            options: ["sm", "md"],
+            default: "md",
+            description: "md is the standalone cap (20 tall); sm is the smaller cap a tooltip draws (16 tall).",
+          },
         },
     },
     group: {

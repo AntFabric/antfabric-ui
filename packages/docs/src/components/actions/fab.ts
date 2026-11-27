@@ -328,7 +328,7 @@ const docs: ComponentDocs = {
                       width: 360,
                     },
                     props: {
-                      elevate: "float",
+                      shadow: "float",
                       children: [
                         {
                           el: "text",

@@ -1,5 +1,5 @@
 import { useState, type ComponentProps } from "react";
-import { checkboxSpec, defineVariants, useForcedState, type InteractionState } from "@antfabric/ui-core";
+import { checkboxBesideWords, checkboxSpec, defineVariants, useForcedState, type InteractionState } from "@antfabric/ui-core";
 import { t } from "../../tokens";
 import { Icon } from "../../lib/icon";
 import { PartClasses } from "../../lib/part-classes";
@@ -8,6 +8,7 @@ import { Checkbox as CheckboxPrimitive } from "../../primitives/checkbox";
 import { joinIds, useFormField } from "./field";
 
 const checkbox = defineVariants(checkboxSpec, { merge: cn });
+const { "checkbox-beside-words": BESIDE_WORDS } = defineVariants(checkboxBesideWords, { merge: cn })();
 
 /** A forced state by the name the variants match (`hover:`, `focus-visible:`, `disabled:` also match `[data-af-force~=…]`). */
 const FORCE: Record<InteractionState, string> = { hover: "hover", pressed: "active", focus: "focus-visible", disabled: "disabled" };
@@ -69,7 +70,7 @@ export function Checkbox({ checked, defaultChecked, onCheckedChange, className, 
       }}
       aria-invalid={form?.invalid || undefined}
       aria-required={form?.required || undefined}
-      className={cn(boxClass, className)}
+      className={cn(boxClass, form?.orientation === "horizontal" && BESIDE_WORDS, className)}
       {...props}
       aria-describedby={joinIds(form?.describedBy, props["aria-describedby"])}
     >
@@ -81,3 +82,6 @@ export function Checkbox({ checked, defaultChecked, onCheckedChange, className, 
     </CheckboxPrimitive.Root>
   );
 }
+
+/** What a horizontal Field reads to lay out its row for this control. */
+Checkbox.fieldChoice = "checkbox" as const;

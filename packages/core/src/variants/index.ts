@@ -9,8 +9,8 @@ import { badgeSpec } from "./display/badge";
 import { cardSpec } from "./display/card";
 import { kbdSpec } from "./display/kbd";
 import { separatorSpec } from "./display/separator";
-import { checkboxPhone, checkboxSpec } from "./inputs/checkbox";
-import { fieldSpec } from "./inputs/field";
+import { checkboxBesideWords, checkboxPhone, checkboxSpec } from "./inputs/checkbox";
+import { fieldChoiceSheet, fieldSpec } from "./inputs/field";
 import { inputSpec } from "./inputs/input";
 import { inputGroupSpec } from "./inputs/input-group";
 import { labelSpec } from "./inputs/label";
@@ -25,7 +25,7 @@ import { hoverCardSpec } from "./overlays/hover-card";
 import { popoverSheet, popoverSpec } from "./overlays/popover";
 import { tooltipSpec } from "./overlays/tooltip";
 
-export { alertDialogSheet, alertDialogSpec, badgeSpec, buttonSpec, cardSpec, checkboxPhone, checkboxSpec, dialogSheet, dialogSpec, fieldSpec, gridSheet, gridSpec, hoverCardSpec, inputGroupSpec, inputSpec, kbdSpec, labelSpec, paneHeaderSpec, paneSpec, popoverSheet, popoverSpec, radioGroupPhone, radioGroupSpec, rowSpec, scrollAreaBars, scrollAreaSpec, selectSheet, selectSpec, separatorSpec, sideColumnSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, switchPhone, switchSpec, textSpec, tooltipSpec };
+export { alertDialogSheet, alertDialogSpec, badgeSpec, buttonSpec, cardSpec, checkboxBesideWords, checkboxPhone, checkboxSpec, dialogSheet, dialogSpec, fieldChoiceSheet, fieldSpec, gridSheet, gridSpec, hoverCardSpec, inputGroupSpec, inputSpec, kbdSpec, labelSpec, paneHeaderSpec, paneSpec, popoverSheet, popoverSpec, radioGroupPhone, radioGroupSpec, rowSpec, scrollAreaBars, scrollAreaSpec, selectSheet, selectSpec, separatorSpec, sideColumnSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, switchPhone, switchSpec, textSpec, tooltipSpec };
 
 export const variantSpecs = {
   button: buttonSpec,

@@ -177,21 +177,8 @@
   --target-min:var(--af-size-target-min);
   --dot-sm:var(--af-size-dot-sm);
   --dot-default:var(--af-size-dot-default);
-  --checkbox:var(--af-checkbox-size);
-  --checkbox-tick:var(--af-checkbox-tick-size);
   --choice-gap:var(--af-choice-gap);
-  --choice-py:var(--af-choice-padding-y);
-  --choice-ring:var(--af-choice-ring-size);
-  --choice-ring-width:var(--af-choice-ring-width);
-  --choice-ring-offset:var(--af-choice-ring-offset-y);
-  --choice-dot:var(--af-choice-dot-size);
-  --choice-pill-gap:var(--af-choice-pill-gap);
-  --choice-card-min:var(--af-radio-group-card-min-width);
-  --switch-track-w:var(--af-switch-track-width);
-  --switch-track-h:var(--af-switch-track-height);
-  --switch-track-p:var(--af-switch-track-padding);
-  --switch-knob:var(--af-switch-thumb-size);
-  --switch-travel:var(--af-switch-thumb-travel);
+  --choice-padding:var(--af-choice-padding-y);
   --gutter-pane:var(--af-space-gutter-pane);
   --gutter-page:var(--af-space-gutter-page);
   --top-bar:var(--af-size-layout-top-bar);
@@ -475,21 +462,8 @@
   --spacing-target-min: var(--target-min);
   --spacing-dot-sm: var(--dot-sm);
   --spacing-dot-default: var(--dot-default);
-  --spacing-checkbox: var(--checkbox);
-  --spacing-checkbox-tick: var(--checkbox-tick);
   --spacing-choice-gap: var(--choice-gap);
-  --spacing-choice-py: var(--choice-py);
-  --spacing-choice-ring: var(--choice-ring);
-  --spacing-choice-ring-width: var(--choice-ring-width);
-  --spacing-choice-ring-offset: var(--choice-ring-offset);
-  --spacing-choice-dot: var(--choice-dot);
-  --spacing-choice-pill-gap: var(--choice-pill-gap);
-  --spacing-choice-card-min: var(--choice-card-min);
-  --spacing-switch-track-w: var(--switch-track-w);
-  --spacing-switch-track-h: var(--switch-track-h);
-  --spacing-switch-track-p: var(--switch-track-p);
-  --spacing-switch-knob: var(--switch-knob);
-  --spacing-switch-travel: var(--switch-travel);
+  --spacing-choice-padding: var(--choice-padding);
   --spacing-gutter-pane: var(--gutter-pane);
   --spacing-gutter-page: var(--gutter-page);
   --spacing-top-bar: var(--top-bar);
@@ -650,8 +624,14 @@
 @utility transition-surface {
   transition: background-color var(--duration-fast), color var(--duration-fast);
 }
+@utility text-size-cap-sm {
+  font-size: calc(var(--spacing) * 2.5);
+}
+@utility mt-choice-nudge {
+  margin-top: calc(var(--spacing) * 0.125);
+}
 @utility border-choice {
-  border-width: var(--choice-ring-width);
+  border-width: calc(var(--spacing) * 0.375);
 }
 @utility transition-choice {
   transition: background var(--duration-base), border-color var(--duration-base), transform var(--duration-fast) var(--ease-out);
@@ -663,7 +643,7 @@
   transition: background var(--duration-quick) var(--ease-standard);
 }
 @utility grid-cols-choice-cards {
-  grid-template-columns: repeat(auto-fill, minmax(min(var(--choice-card-min), 100%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(calc(var(--spacing) * 55), 100%), 1fr));
 }
 @utility enter-fade {
   animation: af-in-fade 220ms var(--ease-out) both;

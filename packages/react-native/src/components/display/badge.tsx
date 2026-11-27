@@ -16,9 +16,7 @@ const Enter = withUniwind(Entering);
 
 /** The web's spec, as the phone applies it (`nativeClasses`: what a view already is left out). */
 const badge = defineVariants(badgeSpec, { merge: nativeClasses });
-
-/** The digits: tabular figures on a 12pt line (the web's is the font's size). They name no part. */
-const COUNT = "leading-none mobile:leading-3 tabular-nums";
+const { "badge-count": COUNT } = badge();
 
 export interface BadgeProps extends RootProps {
   /** The number the badge shows. Zero (or none) draws nothing, never an empty pill. */
@@ -82,7 +80,7 @@ export function Badge({ count = 0, max = 99, dot = false, variant = "brand", lab
       style={style}
     >
       {dot ? null : (
-        <Text className={nativeClasses(root.text, COUNT)}>
+        <Text {...slotProps("badge-count")} className={nativeClasses(root.text, COUNT)}>
           {cap(count, max)}
         </Text>
       )}

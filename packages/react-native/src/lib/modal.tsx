@@ -11,7 +11,7 @@
  */
 import { Children, cloneElement, createContext, isValidElement, useContext, useEffect, useRef, type ReactElement, type ReactNode } from "react";
 import { AccessibilityInfo, KeyboardAvoidingView, Platform, Pressable, Text, View, findNodeHandle, StyleSheet, type ViewStyle } from "react-native";
-import { alertDialogSheet, dialogSheet } from "@antfabric/ui-core";
+import { alertDialogSheet, defineVariants, dialogSheet } from "@antfabric/ui-core";
 import { PortalHostContext, useTheme } from "../theme";
 import { Portal, useRootContext } from "../primitives/dialog";
 import { announce, useBackHandler } from "./a11y";
@@ -24,7 +24,7 @@ const Enter = withUniwind(Entering);
 import { PartClasses, slotProps } from "./part-classes";
 import { partId } from "./root-props";
 import { stretch } from "./layout";
-import { cn } from "./utils";
+import { cn, nativeClasses } from "./utils";
 import { IconButton } from "../components/actions/icon-button";
 
 export interface SheetWords {
@@ -67,7 +67,8 @@ function titleOf(children: ReactNode): string | undefined {
 }
 
 /** The sheet's classes, by the component the parts belong to. */
-const sheetOf = (id: "dialog" | "alert-dialog") => (id === "dialog" ? dialogSheet : alertDialogSheet);
+const sheets = { dialog: defineVariants(dialogSheet, { merge: nativeClasses })(), "alert-dialog": defineVariants(alertDialogSheet, { merge: nativeClasses })() };
+const sheetOf = (id: "dialog" | "alert-dialog") => sheets[id];
 
 /** What no class says: the picture's frame, a hosted sheet's screen and the keyboard stand-in's height. */
 const frame = StyleSheet.create({
@@ -95,8 +96,8 @@ export interface SheetContentOptions {
  */
 export function HostedScrim({ testID, onBackdropPress, children }: { testID?: string; onBackdropPress: () => void; children?: ReactNode }) {
   return (
-    <Enter testID={partId(testID, "dialog", "root")} motion="fade" className={dialogSheet.root} style={[frame.scrim, frame.screen]}>
-      <Pressable testID={partId(testID, "dialog", "backdrop")} accessible={false} className={dialogSheet.backdrop} onPress={onBackdropPress} />
+    <Enter testID={partId(testID, "dialog", "root")} motion="fade" className={sheets.dialog.root} style={[frame.scrim, frame.screen]}>
+      <Pressable testID={partId(testID, "dialog", "backdrop")} accessible={false} className={sheets.dialog.backdrop} onPress={onBackdropPress} />
       {children}
     </Enter>
   );

@@ -393,7 +393,7 @@ const docs: ComponentDocs = {
                   width: 340,
                 },
                 props: {
-                  level: "inner",
+                  radius: "card",
                   children: [
                     {
                       el: "view",
@@ -499,7 +499,7 @@ const docs: ComponentDocs = {
                   width: 340,
                 },
                 props: {
-                  level: "inner",
+                  radius: "card",
                   children: [
                     {
                       el: "view",
@@ -557,7 +557,7 @@ const docs: ComponentDocs = {
                   width: 340,
                 },
                 props: {
-                  level: "inner",
+                  radius: "card",
                   children: [
                     {
                       el: "view",
@@ -689,7 +689,7 @@ const docs: ComponentDocs = {
                   width: 340,
                 },
                 props: {
-                  level: "inner",
+                  radius: "card",
                   children: [
                     {
                       el: "view",
@@ -821,7 +821,7 @@ const docs: ComponentDocs = {
                   width: 340,
                 },
                 props: {
-                  level: "inner",
+                  radius: "card",
                   children: [
                     {
                       el: "view",

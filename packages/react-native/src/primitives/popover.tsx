@@ -41,6 +41,7 @@ interface IRootContext {
   contentLayout: LayoutRectangle | null;
   setContentLayout: (contentLayout: LayoutRectangle | null) => void;
   nativeID: string;
+  modal: boolean;
 }
 
 const RootContext = React.createContext<IRootContext | null>(null);
@@ -51,6 +52,7 @@ const Root = ({
   open: openProp,
   defaultOpen = false,
   onOpenChange: onOpenChangeProp,
+  modal = false,
   ref,
   ...viewProps
 }: RootComponentProps) => {
@@ -74,6 +76,7 @@ const Root = ({
         onOpenChange,
         contentLayout,
         nativeID,
+        modal,
         setContentLayout,
         setTriggerPosition,
         triggerPosition,
@@ -233,6 +236,7 @@ const Content = ({
     setContentLayout,
     setTriggerPosition,
     triggerPosition,
+    modal,
   } = useRootContext();
   const accessibilityFocusRef = useAccessibilityFocus<ContentRef>(open);
   const composedRef = useComposedRefs(ref, accessibilityFocusRef);
@@ -283,7 +287,7 @@ const Content = ({
     <Component
       ref={composedRef}
       role='dialog'
-      aria-modal={true}
+      aria-modal={modal}
       onAccessibilityEscape={() => {
         setTriggerPosition(null);
         setContentLayout(null);

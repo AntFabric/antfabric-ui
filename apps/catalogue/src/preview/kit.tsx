@@ -240,6 +240,14 @@ function PartScene({ scene: s, platform }: { scene: Scene; platform: Platform })
   return <Boundary id={id} platform={platform}>{partElement(s, platform)}</Boundary>;
 }
 
+/** A part's props for this platform: the ones the docs declare for another platform only (`accessibilityLabel` is the phone's) are left out, as an app writes one kit's props. */
+function partProps(use: string, props: Record<string, unknown>, platform: Platform): Record<string, unknown> {
+  const [id = "", part = "root"] = use.split(".");
+  const declared = (registry[id]?.parts as Record<string, { props?: Record<string, { platforms?: Platform[] }> }> | undefined)?.[part]?.props;
+  if (!declared) return props;
+  return Object.fromEntries(Object.entries(props).filter(([name]) => !declared[name]?.platforms || declared[name]!.platforms!.includes(platform)));
+}
+
 function partElement(s: Scene, platform: Platform, key?: number): ReactNode {
   const C = kitPart(s.use ?? "", platform);
   if (!C) return <Missing key={key} id={(s.use ?? "").replace(".", "-")} platform={platform} />;
@@ -253,7 +261,7 @@ function partElement(s: Scene, platform: Platform, key?: number): ReactNode {
           : <DomScene key={i} scene={c} platform={platform} />,
   );
   const only = kids && kids.length === 1 ? kids[0] : kids;
-  return createElement(C as unknown as (props: Record<string, unknown>) => ReactNode, { key, ...resolveProps(s.props ?? {}, platform), ...(only === undefined ? {} : { children: only }) });
+  return createElement(C as unknown as (props: Record<string, unknown>) => ReactNode, { key, ...resolveProps(partProps(s.use ?? "", s.props ?? {}, platform), platform), ...(only === undefined ? {} : { children: only }) });
 }
 
 /**

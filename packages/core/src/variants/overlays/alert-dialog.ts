@@ -36,4 +36,4 @@ export const alertDialogSpec = {
 } as const satisfies VariantSpec;
 
 /** The phone's sheet for the AlertDialog: the Dialog's, part for part (`dialogSheet` says what each is), but its body has no form to part from the buttons. */
-export const alertDialogSheet = { ...dialogSheet, content: "gap-3" } as const;
+export const alertDialogSheet = { slots: { ...dialogSheet.slots, content: "gap-3" } } as const satisfies VariantSpec;

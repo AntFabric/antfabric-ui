@@ -1899,30 +1899,6 @@
         }
       }
     },
-    "checkbox": {
-      "$type": "dimension",
-      "$value": "{checkbox.size}",
-      "$description": "Side of a checkbox's box, also the box a checkable list item, a menu item and the composer's option draw: 15 on web and desktop. A bigger target grows the row, never the box.",
-      "$extensions": {
-        "com.antfabric": {
-          "cssVar": "--checkbox",
-          "utility": "h-checkbox",
-          "source": "checkbox.size"
-        }
-      }
-    },
-    "checkbox-tick": {
-      "$type": "dimension",
-      "$value": "{checkbox.tickSize}",
-      "$description": "Size of the tick or dash drawn inside a checked or mixed checkbox: 9 on web and desktop.",
-      "$extensions": {
-        "com.antfabric": {
-          "cssVar": "--checkbox-tick",
-          "utility": "h-checkbox-tick",
-          "source": "checkbox.tickSize"
-        }
-      }
-    },
     "choice-gap": {
       "$type": "dimension",
       "$value": "{choice.gap}",
@@ -1935,147 +1911,15 @@
         }
       }
     },
-    "choice-py": {
+    "choice-padding": {
       "$type": "dimension",
       "$value": "{choice.paddingY}",
       "$description": "Vertical padding of a checkbox or radio row, so the row reaches a comfortable target without growing the box: 4 on web and desktop.",
       "$extensions": {
         "com.antfabric": {
-          "cssVar": "--choice-py",
-          "utility": "h-choice-py",
+          "cssVar": "--choice-padding",
+          "utility": "h-choice-padding",
           "source": "choice.paddingY"
-        }
-      }
-    },
-    "choice-ring": {
-      "$type": "dimension",
-      "$value": "{choice.ringSize}",
-      "$description": "Outer diameter of a radio's ring: 16 on web and desktop.",
-      "$extensions": {
-        "com.antfabric": {
-          "cssVar": "--choice-ring",
-          "utility": "h-choice-ring",
-          "source": "choice.ringSize"
-        }
-      }
-    },
-    "choice-ring-width": {
-      "$type": "dimension",
-      "$value": "{choice.ringWidth}",
-      "$description": "Stroke of a radio's ring, between border.width.hairline and border.width.thick so the ring reads thinner than a checkbox's box.",
-      "$extensions": {
-        "com.antfabric": {
-          "cssVar": "--choice-ring-width",
-          "utility": "h-choice-ring-width",
-          "source": "choice.ringWidth"
-        }
-      }
-    },
-    "choice-ring-offset": {
-      "$type": "dimension",
-      "$value": "{choice.ringOffsetY}",
-      "$description": "The optical push that drops a radio's ring onto the first line of its label.",
-      "$extensions": {
-        "com.antfabric": {
-          "cssVar": "--choice-ring-offset",
-          "utility": "h-choice-ring-offset",
-          "source": "choice.ringOffsetY"
-        }
-      }
-    },
-    "choice-dot": {
-      "$type": "dimension",
-      "$value": "{choice.dotSize}",
-      "$description": "Diameter of the filled dot inside a chosen radio and beside the chosen option of a select: 8 on web and desktop.",
-      "$extensions": {
-        "com.antfabric": {
-          "cssVar": "--choice-dot",
-          "utility": "h-choice-dot",
-          "source": "choice.dotSize"
-        }
-      }
-    },
-    "choice-pill-gap": {
-      "$type": "dimension",
-      "$value": "{choice.pillGap}",
-      "$description": "Gap between the pills of a radio group drawn as pills.",
-      "$extensions": {
-        "com.antfabric": {
-          "cssVar": "--choice-pill-gap",
-          "utility": "h-choice-pill-gap",
-          "source": "choice.pillGap"
-        }
-      }
-    },
-    "choice-card-min": {
-      "$type": "dimension",
-      "$value": "{radioGroup.cardMinWidth}",
-      "$description": "The least width of an option in a radio group drawn as cards (appearance cards) on web and desktop: the cards fill the row in as many columns of at least this width as fit, and wrap. The phone stacks them one per row.",
-      "$extensions": {
-        "com.antfabric": {
-          "cssVar": "--choice-card-min",
-          "utility": "h-choice-card-min",
-          "source": "radioGroup.cardMinWidth"
-        }
-      }
-    },
-    "switch-track-w": {
-      "$type": "dimension",
-      "$value": "{switch.trackWidth}",
-      "$description": "Width of a switch's track.",
-      "$extensions": {
-        "com.antfabric": {
-          "cssVar": "--switch-track-w",
-          "utility": "h-switch-track-w",
-          "source": "switch.trackWidth"
-        }
-      }
-    },
-    "switch-track-h": {
-      "$type": "dimension",
-      "$value": "{switch.trackHeight}",
-      "$description": "Height of a switch's track.",
-      "$extensions": {
-        "com.antfabric": {
-          "cssVar": "--switch-track-h",
-          "utility": "h-switch-track-h",
-          "source": "switch.trackHeight"
-        }
-      }
-    },
-    "switch-track-p": {
-      "$type": "dimension",
-      "$value": "{switch.trackPadding}",
-      "$description": "Space between the track's edge and the thumb. The thumb's travel is the track width minus twice this minus the thumb.",
-      "$extensions": {
-        "com.antfabric": {
-          "cssVar": "--switch-track-p",
-          "utility": "h-switch-track-p",
-          "source": "switch.trackPadding"
-        }
-      }
-    },
-    "switch-knob": {
-      "$type": "dimension",
-      "$value": "{switch.thumbSize}",
-      "$description": "Diameter of a switch's thumb.",
-      "$extensions": {
-        "com.antfabric": {
-          "cssVar": "--switch-knob",
-          "utility": "h-switch-knob",
-          "source": "switch.thumbSize"
-        }
-      }
-    },
-    "switch-travel": {
-      "$type": "dimension",
-      "$value": "{switch.thumbTravel}",
-      "$description": "How far the thumb slides between off and on: track width, minus padding on both sides, minus thumb.",
-      "$extensions": {
-        "com.antfabric": {
-          "cssVar": "--switch-travel",
-          "utility": "h-switch-travel",
-          "source": "switch.thumbTravel"
         }
       }
     },
