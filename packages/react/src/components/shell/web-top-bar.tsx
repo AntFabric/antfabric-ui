@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
-import { formatShortcut, recipes, useControllable, useDirection, useStrings, type IconActionItem, type KitStrings } from "@antfabric/ui-core";
+import { formatShortcut, buttonBadgeClass, recipes, useControllable, useDirection, useStrings, type IconActionItem, type KitStrings } from "@antfabric/ui-core";
 import { usePlatform } from "../../platform";
 import { t } from "../../tokens";
 import { Icon } from "../../lib/icon";
@@ -246,7 +246,7 @@ export function WebTopBar({
           ) : (
             <Button size="icon-sm" variant="ghost" aria-label={a.badge ? s("labelWithUnread", { label: a.label, count: a.badge }) : a.label} onClick={() => onAction?.(a)} key={a.key} disabled={a.disabled}>
               <Icon name={a.icon} />
-              <Badge count={a.badge} max={9} className="absolute -top-0.5 -right-1" />
+              <Badge count={a.badge} max={9} className={buttonBadgeClass} />
             </Button>
           ),
         )}

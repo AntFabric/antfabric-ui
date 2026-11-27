@@ -9,7 +9,7 @@ import { PartClasses, slotProps } from "../../lib/part-classes";
 import { usePress } from "../../lib/press";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
 import { fontScale } from "../../lib/type";
-import { nativeClasses, splitType } from "../../lib/utils";
+import { nativeClasses, shadowStyle, splitType } from "../../lib/utils";
 
 export type ChipVariant = "filter" | "suggestion" | "object";
 export type ChipColor = "ink" | "indigo" | "green" | "ochre" | "red" | "agent";
@@ -117,11 +117,7 @@ export function Chip({
   const shown = count !== undefined && (count > 0 || (showZero && count === 0));
   // Focus draws the ring on the root, whichever target has it; a suggestion keeps its hairline under it (the recipe's `halo`, then the ring).
   const ring = press.focused || x.focused;
-  const shadow: ViewStyle | undefined = ring
-    ? { boxShadow: variant === "suggestion" ? `${t.elevation.shadow.hairline}, ${t.elevation.shadow.focus}` : t.elevation.shadow.focus }
-    : variant === "suggestion"
-      ? { boxShadow: t.elevation.shadow.hairline }
-      : undefined;
+  const shadow: ViewStyle | undefined = shadowStyle(t, ring ? (variant === "suggestion" ? ["hairline", "focus"] : "focus") : variant === "suggestion" ? "hairline" : undefined);
   const drawn = t.chip.height;
   const mainSlop = hitSlopTo(t.size.target.min, drawn);
   const removeSlop = removable ? hitSlopTo(t.size.target.min, t.chip.removeSize, t.chip.removeSize) : undefined;
@@ -189,7 +185,7 @@ export function Chip({
           {...x.handlers}
           className={bare(removeSpec, ["shrink-0"])}
           data-af-force={x.focused ? "focus-visible" : undefined}
-          style={x.focused ? { boxShadow: t.elevation.shadow.focus } : undefined}
+          style={x.focused ? shadowStyle(t, "focus") : undefined}
         >
           <PartClasses.Provider value={{ icon: { slot: "chip-remove-icon", className: removeIconClass, colorClassName: rootClass.text, force: inkForce, testID: partId(testID, "chip", "removeIcon") } }}>
             <Icon name="x" />

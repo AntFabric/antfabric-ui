@@ -47,7 +47,7 @@ export function alertDialogScene(w: DialogWords): Scene[] {
       ...(w.error ? [part("alert-dialog.error", { children: w.error })] : []),
       part("alert-dialog.footer", {}, [
         part("alert-dialog.cancel", { children: cancelLabel }),
-        part("alert-dialog.action", { variant: tone, children: w.confirmLabel, ...(w.loading ? { loading: true } : {}) }),
+        part("alert-dialog.action", { variant: tone === "danger" ? "destructive" : tone, children: w.confirmLabel, ...(w.loading ? { loading: true } : {}) }),
       ]),
     ]),
   ];
@@ -63,7 +63,7 @@ export function dialogScene(w: DialogWords): Scene[] {
       ...(w.error ? [part("dialog.error", { children: w.error })] : []),
       part("dialog.footer", {}, [
         part("dialog.close", { asChild: true }, [{ el: "component", use: "button", props: { variant: "secondary", size: "lg", children: cancelLabel } }]),
-        { el: "component", use: "button", props: { variant: tone, size: "lg", ...(w.loading ? { loading: true } : {}), children: w.shortcut ? [w.confirmLabel, { el: "component", use: "kbd", props: { keys: "Mod+Enter" } }] : w.confirmLabel } },
+        { el: "component", use: "button", props: { variant: tone === "danger" ? "destructive" : tone, size: "lg", ...(w.loading ? { loading: true } : {}), children: w.shortcut ? [w.confirmLabel, { el: "component", use: "kbd", props: { keys: "Mod+Enter" } }] : w.confirmLabel } },
       ]),
     ]),
   ];

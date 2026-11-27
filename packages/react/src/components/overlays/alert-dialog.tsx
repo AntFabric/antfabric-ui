@@ -44,7 +44,7 @@ export interface AlertDialogProps extends DialogNaming {
  *     <AlertDialogContent>
  *       <AlertDialogHeader><AlertDialogMedia><Icon name="trash-2" /></AlertDialogMedia><AlertDialogTitle>Delete this task?</AlertDialogTitle></AlertDialogHeader>
  *       <AlertDialogBody><AlertDialogDescription>It goes with its subtasks and comments.</AlertDialogDescription></AlertDialogBody>
- *       <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction variant="danger" onClick={remove}>Delete task</AlertDialogAction></AlertDialogFooter>
+ *       <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction variant="destructive" onClick={remove}>Delete task</AlertDialogAction></AlertDialogFooter>
  *     </AlertDialogContent>
  *   </AlertDialog>
  *
@@ -275,7 +275,7 @@ const isThenable = (v: unknown): v is PromiseLike<unknown> => !!v && typeof (v a
 export interface AlertDialogActionProps extends Omit<ComponentProps<typeof Button>, "onClick"> {
   /** A verb plus the object, never OK or Yes. */
   children?: ReactNode;
-  /** danger for anything that destroys; primary (the brand fill) for one that ends or disconnects but destroys nothing. */
+  /** destructive for anything that destroys; primary (the brand fill) for one that ends or disconnects but destroys nothing. */
   variant?: ButtonVariant;
   size?: ButtonSize;
   /** The request is in flight: the button spins and cannot be pressed again. Cancel, Esc and the scrim still close. */

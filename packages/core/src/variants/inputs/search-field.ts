@@ -22,7 +22,7 @@ import type { VariantSpec } from "../../variants";
 export const searchFieldSpec = {
   slots: {
     "search-field":
-      "flex flex-row items-center box-border min-w-0 relative w-full gap-2 h-field-md pl-3 pr-2 rounded-control bg-accent border border-solid border-input shadow-hairline font-sans cursor-text transition-search " +
+      "flex flex-row items-center box-border min-w-0 relative w-full gap-2 h-field-md pl-3 pr-2 rounded-control bg-accent border border-solid border-input shadow-hairline font-sans cursor-text transition-edge-fill " +
       "hover:bg-raised mobile:gap-3 mobile:h-control-md mobile:min-h-control-md mobile:pr-1 mobile:rounded-input",
     "search-field-icon": "block shrink-0 size-icon-default text-foreground-subtle",
     "search-field-spinner": "inline-flex shrink-0 size-icon-default text-primary",
@@ -30,7 +30,7 @@ export const searchFieldSpec = {
       "self-stretch grow mobile:shrink appearance-none bg-transparent border-0 border-transparent border-solid box-border m-0 p-0 mobile:p-0 min-w-0 resize-none " +
       "[font-family:inherit] text-size-body-sm font-medium text-foreground [font-style:inherit] leading-[inherit] mobile:text-size-body",
     "search-field-clear": "shrink-0",
-    "search-field-shortcut": "shrink-0 transition-hint",
+    "search-field-shortcut": "shrink-0 transition-fade",
     "search-field-launcher-label": "block box-border m-0 min-w-0 wrap-anywhere truncate grow text-size-body-sm font-medium text-foreground-faint",
     "search-field-launcher": "flex flex-col box-border min-w-0 relative appearance-none border-solid border-0 border-transparent bg-transparent m-0 p-0 [font-family:inherit] [font-size:inherit] [font-weight:inherit] [font-style:inherit] [color:inherit] [text-align:inherit] leading-[inherit] no-underline absolute inset-0 rounded-[inherit] z-1 cursor-pointer disabled:cursor-not-allowed",
   },

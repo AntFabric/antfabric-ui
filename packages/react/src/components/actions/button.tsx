@@ -6,7 +6,7 @@ import { Icon, Spinner } from "../../lib/icon";
 import { PartClasses } from "../../lib/part-classes";
 import { cn } from "../../lib/utils";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "soft" | "ink" | "danger";
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "soft" | "ink" | "destructive";
 export type ButtonSize = "sm" | "md" | "lg" | "icon" | "icon-sm" | "icon-lg";
 
 const button = defineVariants(buttonSpec, { merge: cn });
@@ -21,7 +21,7 @@ const LABEL = "block box-border m-0 min-w-0 wrap-anywhere truncate leading-[1.2]
 export interface ButtonProps extends ComponentProps<"button"> {
   /** The content, in order: an `<Icon>` before the words, the words, an `<Icon>` after them, a `<Kbd>` for the shortcut. An icon size holds one `<Icon>`, or a person's `<Avatar>`, and a `<Badge>` for a count. */
   children?: ReactNode;
-  /** primary is the brand fill: one per view. danger is for an action that cannot be undone. */
+  /** primary is the brand fill: one per view. destructive is for an action that cannot be undone. */
   variant?: ButtonVariant;
   /** sm, md and lg are heights for words. icon and icon-sm are a square with one glyph (an icon button's md and sm), icon-lg a larger one: name it with `aria-label`, which is also its tooltip. */
   size?: ButtonSize;
@@ -50,7 +50,7 @@ export interface ButtonProps extends ComponentProps<"button"> {
  * The one way to start an action. Its children are its content, in order: an `<Icon>` before the words, the words, an `<Icon>` after them, a
  * `<Kbd>` for the shortcut. The button styles each (`button-icon`, `button-shortcut`) and wraps text in its one-line label.
  *
- *   <Button variant="danger" onClick={remove}><Icon name="trash-2" />Delete channel</Button>
+ *   <Button variant="destructive" onClick={remove}><Icon name="trash-2" />Delete channel</Button>
  */
 export function Button({ variant = "primary", size = "md", asChild = false, loading = false, disabled = false, type = "button", className, children, onClick, strings, ...props }: ButtonProps) {
   // An icon button has no words, so its name is its tooltip too (1.2's icon Button drew `title={label}`).

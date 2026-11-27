@@ -16,7 +16,7 @@ export const tagSpec = {
   slots: {
     tag:
       "flex flex-row items-center self-start box-border min-w-0 max-w-full py-0.5 px-2 gap-1 whitespace-nowrap [user-select:none] outline outline-transparent -outline-offset-1 " +
-      "rounded-tag font-sans text-caption font-semibold transition-tag",
+      "rounded-tag font-sans text-caption font-semibold transition-tint",
     "tag-icon": "block shrink-0 size-icon-sm",
     "tag-dot": "block shrink-0 size-dot-sm rounded-circle",
   },

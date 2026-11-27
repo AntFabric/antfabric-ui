@@ -1,3 +1,4 @@
+import { buttonBadgeClass } from "@antfabric/ui-core";
 import type { Scene } from "../types";
 
 /**
@@ -31,7 +32,7 @@ export function iconButtonProps(w: IconButtonWords): Record<string, unknown> {
   const face: Scene = w.avatar
     ? { el: "component", use: "avatar", props: { ...w.avatar, size: w.size === "sm" ? "sm" : "md", shape: w.shape ?? "circle", decorative: true, className: "size-full" } }
     : { el: "icon", icon: w.icon };
-  const badge: Scene[] = w.badge || w.dot ? [{ el: "component", use: "badge", props: { count: w.badge ?? 0, dot: !!w.dot, max: 9, className: "absolute -top-0.5 -right-1" } }] : [];
+  const badge: Scene[] = w.badge || w.dot ? [{ el: "component", use: "badge", props: { count: w.badge ?? 0, dot: !!w.dot, max: 9, className: buttonBadgeClass } }] : [];
   return {
     size: w.size === "sm" ? "icon-sm" : "icon",
     variant: w.variant === "solid" ? "primary" : w.variant === "outline" ? "secondary" : "ghost",

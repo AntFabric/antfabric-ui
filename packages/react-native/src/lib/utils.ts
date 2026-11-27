@@ -81,11 +81,17 @@ export function splitType(classes: string): { view: string; text: string } {
 /** The names of the theme's shadows: the `shadow-*` roles of the web's vocabulary. */
 export type ShadowRole = keyof NativeTokens["elevation"]["shadow"];
 
+/** One layer of a stack: a theme shadow by name, or the hairline ring (`inset 0 0 0 <hairline> <colour>`) a focused field draws over its edge. */
+export type ShadowLayer = ShadowRole | { ring: string };
+
 /**
  * The phone's one way to draw a shadow: the token's, as a style. Uniwind 1.14 writes a shadow class's `px` inside `rgba()`, so a device draws
  * none from `shadow-*` (and `nativeClasses` leaves every one out); `shadowStyle(t, "menu")` passes the resolved value through
- * React Native's `boxShadow`. `"none"` or no role is no style.
+ * React Native's `boxShadow`. A list is a stack, first layer on top (`["hairline", "focus"]`, `[{ ring: t.color.border.selected }, "hairline"]`).
+ * `"none"`, an empty list or no role is no style.
  */
-export function shadowStyle(t: Pick<NativeTokens, "elevation">, role: ShadowRole | "none" | undefined): ViewStyle | undefined {
-  return role && role !== "none" ? { boxShadow: t.elevation.shadow[role] } : undefined;
+export function shadowStyle(t: Pick<NativeTokens, "elevation" | "border">, role: ShadowLayer | readonly ShadowLayer[] | "none" | undefined): ViewStyle | undefined {
+  const layers = (role === undefined || role === "none" ? [] : Array.isArray(role) ? role : [role]) as readonly ShadowLayer[];
+  const drawn = layers.filter((l) => l !== "none").map((l) => (typeof l === "string" ? t.elevation.shadow[l] : `inset 0 0 0 ${t.border.width.hairline}px ${l.ring}`));
+  return drawn.length ? { boxShadow: drawn.join(", ") } : undefined;
 }

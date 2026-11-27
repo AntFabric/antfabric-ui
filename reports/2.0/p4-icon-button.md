@@ -30,10 +30,10 @@
 - The avatar face (hidden from AT, fills the box, takes the shape): an `Avatar` child.
 - The badge (capped at 9+, dot, the count joins the name): a `Badge` child and the owner's name.
 - Pointer-coarse box: `pointer-coarse:size-10` / `size-8` (the phone's sizes), in the spec: no `matchMedia` call, so it no longer throws under jsdom (audit L8) and the literal is gone (audit S1-22).
-- The phone's 44pt hit slop (`hitSlopTo(target.min, drawn)`) and 0.92 press scale: in the phone Button, from the icon size.
+- The phone's 44pt hit slop (`hitSlopTo(target.min, drawn, drawn)` for the icon sizes: the width too, as 1.2's IconButton passed `(target.min, side, side)`) and 0.92 press scale: in the phone Button, from the icon size.
 - Pressed and toggled states (`aria-pressed` / `accessibilityState.selected`, the coral wash, hover and pressed over it): the spec's `aria-pressed:` classes, and `buttonPhone` on the phone.
-- Danger tone, soft, solid, outline, ghost: composition, above.
-- Disabled (opacity, `not-allowed`), focus ring, transition (`transition-icon`: the fill and ink over `duration-fast`, the press scale on the out curve), `data-af-press`, `type="button"`, `flexShrink: 0`, the column box and the inherited type: Button's own, held to 1.2's.
+- Destructive tone (`variant="destructive"`; 1.2's `danger`), soft, solid, outline, ghost: composition, above.
+- Disabled (opacity, `not-allowed`), focus ring, transition (`transition-press`: the fill and ink over `duration-fast`, the press scale on the out curve), `data-af-press`, `type="button"`, `flexShrink: 0`, the column box and the inherited type: Button's own, held to 1.2's.
 - `self-start`: an icon size does not set it (1.2's IconButton never did), so a row's `items-center` centres it.
 
 ### The proof

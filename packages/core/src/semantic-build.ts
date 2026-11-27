@@ -59,11 +59,14 @@ export const VARIANTS = {
  */
 export const MOTION_UTILITIES = {
   "transition-control": "transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast), transform var(--duration-fast)",
-  // An icon button's fill and ink over `duration-fast` on the browser's default curve, its press scale on the out curve: what 1.2's IconButton wrote inline.
-  "transition-icon": "transition: background var(--duration-fast), color var(--duration-fast), transform var(--duration-fast) var(--ease-out)",
-  // A search box's edge and fill over `duration-base`, and its key hint fading over `duration-fast`: what 1.2's SearchField wrote inline.
-  "transition-search": "transition: border-color var(--duration-base), background var(--duration-base)",
-  "transition-hint": "transition: opacity var(--duration-fast)",
+  // A pressable's fill and ink over `duration-fast` on the browser's default curve, its press scale on the out curve (`transition-control`'s sibling, which eases
+  // the fill on the standard curve and the scale on the default): what 1.2's IconButton wrote inline. Read by Button's icon sizes.
+  "transition-press": "transition: background var(--duration-fast), color var(--duration-fast), transform var(--duration-fast) var(--ease-out)",
+  // A box's edge and fill over `duration-base` (`transition-field` without the ink): what 1.2's SearchField wrote inline. Read by SearchField.
+  // A hint fading over `duration-fast`: read by SearchField's key hint. Stock `transition-opacity ease-initial` writes longhands where 1.2 wrote this shorthand
+  // (a hash moves), and `transition-dismiss` is the same fade over `duration-base`: a merge by `duration-*` moves one too.
+  "transition-fade": "transition: opacity var(--duration-fast)",
+  "transition-edge-fill": "transition: border-color var(--duration-base), background var(--duration-base)",
   // A field's edge, fill and ink over `duration-base` on the browser's default curve: what 1.2's Select trigger wrote inline.
   "transition-field": "transition: border-color var(--duration-base), background var(--duration-base), color var(--duration-base)",
   // An overlay that pops in from its top edge (1.2's `enter("pop")`: `MOTION.pop` over the af-in-pop keyframes in kitCss), as a Select's list does.
@@ -116,10 +119,11 @@ export const MOTION_UTILITIES = {
   // A tab's ink over `duration-base` on the standard curve, and its bar scaling in and fading over `duration-base` on the out curve, as 1.2's Tabs wrote them inline.
   "transition-tab": "transition: color var(--duration-base) var(--ease-standard)",
   "transition-indicator": "transition: transform var(--duration-base) var(--ease-out), opacity var(--duration-base)",
-  // A chip's fill, edge and ink over `duration-base` and its press scale over `duration-fast` on the out curve, as 1.2's Chip wrote them inline; a tag's fill and
-  // ink over `duration-base`, as 1.2's Tag did (each has one reader, kept as a utility rather than a component token).
-  "transition-chip": "transition: background var(--duration-base), border-color var(--duration-base), color var(--duration-base), transform var(--duration-fast) var(--ease-out)",
-  "transition-tag": "transition: background var(--duration-base), color var(--duration-base)",
+  // A pill's fill, edge and ink over `duration-base` and its press scale over `duration-fast` on the out curve (`transition-choice` with the ink), as 1.2's Chip
+  // wrote them inline: read by Chip. A tag's fill and ink over `duration-base`, as 1.2's Tag did: read by Tag. No stock class spells either without an
+  // arbitrary value, and each differs from its neighbours in the properties it moves, not in a duration or a curve.
+  "transition-edge-press": "transition: background var(--duration-base), border-color var(--duration-base), color var(--duration-base), transform var(--duration-fast) var(--ease-out)",
+  "transition-tint": "transition: background var(--duration-base), color var(--duration-base)",
   // A strip's hairline drawn inside its box (an inset shadow on one edge, which takes no room): under a horizontal strip, and at the end of a vertical one (right to left flips it).
   "inset-rule-b": "box-shadow: inset 0 -1px 0 var(--border)",
   "inset-rule-e": "box-shadow: inset -1px 0 0 var(--border);\n  &:where([dir=\"rtl\"], [dir=\"rtl\"] *) {\n    box-shadow: inset 1px 0 0 var(--border);\n  }",

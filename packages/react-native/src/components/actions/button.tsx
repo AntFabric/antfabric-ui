@@ -11,7 +11,7 @@ import { fontScale } from "../../lib/type";
 import { nativeClasses, shadowStyle, splitType } from "../../lib/utils";
 import { Slot } from "../../primitives/slot";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "soft" | "ink" | "danger";
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "soft" | "ink" | "destructive";
 export type ButtonSize = "sm" | "md" | "lg" | "icon" | "icon-sm" | "icon-lg";
 
 /** The web's spec, as the phone applies it (`nativeClasses`: what a view already is left out). */
@@ -25,7 +25,7 @@ const LABEL = "leading-[1.2]";
 export interface ButtonProps extends RootProps {
   /** The content, in order: an `<Icon>` before the words, the words, an `<Icon>` after them. Text is drawn in the button's label. An icon size holds one `<Icon>`, or a person's `<Avatar>`, and a `<Badge>` for a count. */
   children?: ReactNode;
-  /** primary is the brand fill: one per view. danger is for an action that cannot be undone. */
+  /** primary is the brand fill: one per view. destructive is for an action that cannot be undone. */
   variant?: ButtonVariant;
   /** sm, md and lg are heights for words. icon and icon-sm are a square with one glyph (an icon button's md and sm), icon-lg a larger one: name it with `accessibilityLabel`. */
   size?: ButtonSize;
@@ -79,6 +79,8 @@ export function Button({ children, variant = "primary", size = "md", asChild = f
   }, [loading, loadingSaid]);
   // The touch area reaches 44pt from the drawn height (`h-action-*`) without drawing more.
   const drawn = { sm: t.size.control.actionSm, md: t.size.control.actionMd, lg: t.size.control.actionLg, icon: t.size.control.icon, "icon-sm": t.size.control.iconSm, "icon-lg": t.size.control.actionLg }[size];
+  // An icon size is a square: the slop reaches 44pt across too, as 1.2's IconButton passed `(target.min, side, side)`. A labelled one is as wide as its label.
+  const round = size === "icon" || size === "icon-sm" || size === "icon-lg";
   const Root = asChild ? (Slot as typeof Pressable) : Pressable;
   const list = Children.toArray(children);
   const leadingIcon = isValidElement(list[0]) && list[0].type === Icon;
@@ -89,7 +91,7 @@ export function Button({ children, variant = "primary", size = "md", asChild = f
       accessibilityRole="button"
       accessibilityLabel={wordsOf(children) || undefined}
       accessibilityState={{ disabled: press.disabled, busy: loading, selected: pressed }}
-      hitSlop={hitSlopTo(t.size.target.min, drawn)}
+      hitSlop={hitSlopTo(t.size.target.min, drawn, round ? drawn : undefined)}
       disabled={press.disabled}
       onPress={() => onPress?.()}
       {...press.handlers}

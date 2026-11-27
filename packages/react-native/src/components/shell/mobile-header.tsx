@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Platform, Pressable, Text, View, type TextStyle, type ViewStyle } from "react-native";
-import { recipes, useStrings, type IconActionItem, type KitStrings } from "@antfabric/ui-core";
+import { buttonBadgeClass, recipes, useStrings, type IconActionItem, type KitStrings } from "@antfabric/ui-core";
 import { createStyles, useTheme } from "../../theme";
 import { Icon, Spinner, type IconName } from "../../lib/icon";
 import { usePress } from "../../lib/press";
@@ -146,7 +146,7 @@ export function MobileHeader({
 
   const buttons = actions.map((a) => <Button size="icon" variant="ghost" accessibilityLabel={a.badge ? str("labelWithUnread", { label: a.label, count: a.badge }) : a.label} onPress={() => onAction?.(a)} key={a.key} disabled={a.disabled}>
     <Icon name={a.icon} />
-    <Badge count={a.badge} max={9} className="absolute -top-0.5 -right-1" />
+    <Badge count={a.badge} max={9} className={buttonBadgeClass} />
   </Button>);
 
   return (
