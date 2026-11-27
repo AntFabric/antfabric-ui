@@ -79,7 +79,7 @@ export const tokenRegistry: Record<string, TokenGroup> = {
 
   // Data: the charts' own palette and geometry, and the table
   chart: component(byKey, CHARTS, { section: "data", internal: ["gridDash", "referenceDash", "seriesDash", "endLabelWidth", "activeRingWidth", "stackGap", "signedRadius", "edgeInset", "plotMinWidth", "barMinWidth", "labelBandHeight", "tipWidth", "tipBaseHeight", "tipRowHeight", "sliceGap", "sliceRadius", "sliceInset", "gaugeCapRadius", "tickWidth", "tickOverhang", "listMinWidth", "splitHeight", "splitGap", "splitMinWidth", "tabMinWidth", "ruleHeight", "sideWidth", "keyWidth", "partMinWidth", "sparkWidth", "barMaxWidth", "previousWidth"] }),
-  table: component(byKey, ["table"], { section: "data", internal: ["checkWidth", "sparkWidth", "sparkHeight", "loadWidthSm", "loadWidthMd", "loadWidthLg", "loadHeight", "loadCardWidthSm", "loadCardWidthLg", "cardsBreakpoint"] }),
+  table: component(byKey, ["data-table", "table"], { section: "data", internal: ["checkWidth", "sparkWidth", "sparkHeight", "loadWidthSm", "loadWidthMd", "loadWidthLg", "loadHeight", "loadCardWidthSm", "loadCardWidthLg", "cardsBreakpoint"] }),
 
   // Components: families several components share
   sheet: component(byKey, ["context-menu", "dialog", "drawer", "in-app-banner", "notification-schedule", "permission-prompt", "select", "sheet", "tab-bar", "update-banner", "workspace-switcher"], { internal: ["grabberWidth", "grabberHeight", "contentMinHeight", "titleLineHeight"] }),

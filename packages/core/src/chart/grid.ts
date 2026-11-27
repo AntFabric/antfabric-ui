@@ -255,3 +255,20 @@ export function identityOf(name: string): (typeof IDENTITIES)[number] {
   for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return IDENTITIES[h % IDENTITIES.length]!;
 }
+
+/**
+ * Rows under their group: the rows that share a value of `field`, in the order each value first appears (the rows keep their own order inside
+ * a group). `at` holds each row's index in `rows`, so a caller can find its key. A blank value (null, undefined, "") is the group "".
+ */
+export function groupRows<T extends Row>(rows: readonly T[], field: string): { value: string; rows: T[]; at: number[] }[] {
+  const groups = new Map<string, { value: string; rows: T[]; at: number[] }>();
+  rows.forEach((row, i) => {
+    const v = row[field];
+    const value = v === null || v === undefined ? "" : String(v);
+    const group = groups.get(value) ?? { value, rows: [], at: [] };
+    groups.set(value, group);
+    group.rows.push(row);
+    group.at.push(i);
+  });
+  return [...groups.values()];
+}

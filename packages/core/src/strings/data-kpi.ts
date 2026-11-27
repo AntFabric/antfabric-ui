@@ -87,7 +87,7 @@ export const dataKpi = {
     /** The jump-to-page choice's name. */
     goToPage: "Go to page",
   },
-  table: {
+  "data-table": {
     /** What a cell with no value says. */
     unavailable: "–",
     /** The title of the empty state when the table has no rows and no `empty` of its own. */
@@ -130,11 +130,13 @@ export const dataKpi = {
     hideDetails: "Hide details for {name}",
     /** A card's label and value line as one spoken line. */
     cardLine: "{label}: {value}",
+    /** The count of rows after a group's name in its heading, when the rows are grouped (`groupBy`). */
+    groupCount: { one: "{count} row", other: "{count} rows" },
   },
 } as const satisfies StringGroups;
 
 /** Keys only one kit has a use for: the web's pager is a navigation landmark, the web's grid names its actions column, and only the phone's cards open their hidden columns and speak each line as one (the web's narrow cards show every column, as a description list). */
 export const dataKpiOnly = {
   pagination: { pages: ["web"] },
-  table: { actions: ["web"], showDetails: ["mobile"], hideDetails: ["mobile"], cardLine: ["mobile"] },
+  "data-table": { actions: ["web"], showDetails: ["mobile"], hideDetails: ["mobile"], cardLine: ["mobile"] },
 } as const satisfies OnlyOn<typeof dataKpi>;

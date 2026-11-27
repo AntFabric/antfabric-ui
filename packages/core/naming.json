@@ -387,6 +387,7 @@
     "table": {
       "tier": "component",
       "components": [
+        "data-table",
         "table"
       ]
     },
