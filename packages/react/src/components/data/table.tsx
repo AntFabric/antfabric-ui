@@ -39,7 +39,7 @@ import { useChartTokens, type ChartTokens } from "../../data/theme";
 import { IconButton } from "../actions/icon-button";
 import { Avatar } from "../display/avatar";
 import { Tag } from "../display/tag";
-import { EmptyState } from "../feedback/empty-state";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "../feedback/empty";
 import { Skeleton } from "../feedback/skeleton";
 import { Checkbox } from "../inputs/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../inputs/select";
@@ -494,7 +494,7 @@ export function Table({ columns, rows, rowKey = "key", sort, onSortChange, selec
     } else if (shown.length === 0 || !layout) {
       body = (
         <div data-af-part="empty" style={css(box, { textAlign: "center" }, r.empty)}>
-          <EmptyState art="none" icon="inbox" compact title={empty ?? s("empty")} line={emptyLine} />
+          <Empty compact><EmptyHeader><EmptyMedia variant="icon"><Icon name="inbox" /></EmptyMedia><EmptyTitle>{empty ?? s("empty")}</EmptyTitle>{emptyLine ? <EmptyDescription>{emptyLine}</EmptyDescription> : null}</EmptyHeader></Empty>
         </div>
       );
     } else {
@@ -588,7 +588,7 @@ export function Table({ columns, rows, rowKey = "key", sort, onSortChange, selec
                 ? (
                     <tr>
                       <td colSpan={wide} data-af-part="empty" style={css({ textAlign: "center" }, r.empty)}>
-                        <EmptyState art="none" icon="inbox" compact title={empty ?? s("empty")} line={emptyLine} />
+                        <Empty compact><EmptyHeader><EmptyMedia variant="icon"><Icon name="inbox" /></EmptyMedia><EmptyTitle>{empty ?? s("empty")}</EmptyTitle>{emptyLine ? <EmptyDescription>{emptyLine}</EmptyDescription> : null}</EmptyHeader></Empty>
                       </td>
                     </tr>
                   )

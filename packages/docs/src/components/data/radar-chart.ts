@@ -153,7 +153,7 @@ const docs: ComponentDocs = {
       example: { name: "Loading", props: { ...quality, loading: true, height: 220 }, width: 480 },
     },
   ],
-  related: ["bar-chart", "line-chart", "donut-chart", "gauge-chart", "table", "metric-value", "delta", "card", "button", "skeleton", "empty-state"],
+  related: ["bar-chart", "line-chart", "donut-chart", "gauge-chart", "table", "metric-value", "delta", "card", "button", "skeleton", "empty"],
   flows: [
     {
       id: "read-an-axis",

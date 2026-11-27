@@ -171,7 +171,7 @@ const docs: ComponentDocs = {
       example: { name: "Loading", props: frame({ loading: true }), width: 480 },
     },
   ],
-  related: ["gauge-chart", "radar-chart", "bar-chart", "progress-ring", "metric-value", "table", "delta", "card", "button", "skeleton", "empty-state"],
+  related: ["gauge-chart", "radar-chart", "bar-chart", "progress-ring", "metric-value", "table", "delta", "card", "button", "skeleton", "empty"],
   flows: [
     {
       id: "focus-a-segment",

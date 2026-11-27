@@ -134,7 +134,7 @@ const docs: ComponentDocs = {
       example: { name: "Loading", props: { ...revenue, loading: true, height: 180 }, width: 480 },
     },
   ],
-  related: ["line-chart", "bar-chart", "table", "sparkline", "metric-value", "delta", "card", "button", "skeleton", "empty-state"],
+  related: ["line-chart", "bar-chart", "table", "sparkline", "metric-value", "delta", "card", "button", "skeleton", "empty"],
 };
 
 export default docs;

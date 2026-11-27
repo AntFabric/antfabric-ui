@@ -122,7 +122,7 @@ const docs: ComponentDocs = {
       example: { name: "Loading", props: { ...week, loading: true }, width: 760 },
     },
   ],
-  related: ["line-chart", "metric-tabs", "kpi-card", "stat-tile", "metric-value", "delta", "table", "card", "button", "skeleton", "empty-state"],
+  related: ["line-chart", "metric-tabs", "kpi-card", "stat-tile", "metric-value", "delta", "table", "card", "button", "skeleton", "empty"],
   flows: [
     {
       id: "compare-the-week",

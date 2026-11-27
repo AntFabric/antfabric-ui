@@ -249,7 +249,7 @@ const docs: ComponentDocs = {
       handling: "The icon leads on the right; the action and the dismiss button sit at the left end.",
     },
   ],
-  related: ["toast", "empty-state", "connection-alert", "card"],
+  related: ["toast", "empty", "connection-alert", "card"],
   flows: [
     {
       id: "try-again-from-alert",

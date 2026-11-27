@@ -151,7 +151,7 @@ const docs: ComponentDocs = {
       example: { name: "Loading", props: { ...goals, loading: true }, width: 560 },
     },
   ],
-  related: ["donut-chart", "gauge-chart", "progress-ring", "meter", "metric-value", "table", "card", "button", "skeleton", "empty-state"],
+  related: ["donut-chart", "gauge-chart", "progress-ring", "meter", "metric-value", "table", "card", "button", "skeleton", "empty"],
   flows: [
     {
       id: "look-at-a-goal",

@@ -186,7 +186,7 @@ const docs: ComponentDocs = {
       example: { name: "Loading", props: { ...opened, loading: true, height: 180 }, width: 480 },
     },
   ],
-  related: ["bar-chart", "combo-chart", "sparkline", "table", "metric-value", "delta", "card", "button", "skeleton", "empty-state"],
+  related: ["bar-chart", "combo-chart", "sparkline", "table", "metric-value", "delta", "card", "button", "skeleton", "empty"],
   flows: [
     {
       id: "read-a-point",

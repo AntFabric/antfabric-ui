@@ -61,6 +61,157 @@
     }
   ],
   "components": {
+    "accordion": {
+      "id": "accordion",
+      "name": "Accordion",
+      "category": "display",
+      "level": "molecule",
+      "status": "draft",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
+      "description": "A stack of headings that each open their own region: help questions, settings groups, a long form in sections. `type` single keeps one item open; multiple lets several stay open. For one region with one trigger, use Collapsible.",
+      "files": {
+        "react": "packages/react/src/components/display/accordion.tsx",
+        "reactNative": "packages/react-native/src/components/display/accordion.tsx",
+        "docs": "packages/docs/src/components/display/accordion.ts",
+        "recipe": null
+      },
+      "exports": { "component": "Accordion", "props": "AccordionProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "accordion",
+          "element": "div",
+          "primitive": "radix-ui#Accordion.Root",
+          "description": "Holds which items are open. The phone's is a View (rn-primitives#accordion.Root).",
+          "required": true,
+          "props": {
+            "children": { "type": "node", "description": "The AccordionItems." },
+            "type": {
+              "type": "enum",
+              "description": "single keeps one item open; multiple lets several stay open.",
+              "default": "single",
+              "options": ["single", "multiple"]
+            },
+            "value": {
+              "type": "string",
+              "description": "The open item's value (single) or the open items' values, a list (multiple). Left out, the accordion holds its own (start it with defaultValue)."
+            },
+            "defaultValue": {
+              "type": "string",
+              "description": "The starting open item or items of an accordion that holds its own."
+            },
+            "collapsible": {
+              "type": "boolean",
+              "description": "Single only: whether the open item can be closed by pressing it again.",
+              "default": true
+            },
+            "disabled": { "type": "boolean", "description": "No item opens or closes.", "default": false },
+            "onValueChange": {
+              "type": "event",
+              "description": "Called with the open item's value (single, an empty string when none is open) or the open items' values (multiple).",
+              "args": "value: string | string[]",
+              "changes": "value"
+            },
+            "className": { "type": "string", "description": "Classes over the root, merged over its own." }
+          }
+        },
+        "item": {
+          "slot": "accordion-item",
+          "element": "div",
+          "primitive": "radix-ui#Accordion.Item",
+          "description": "One item, a heading over its region, parted from the next by a hairline.",
+          "required": true,
+          "props": {
+            "value": {
+              "type": "string",
+              "description": "The item's key: what the accordion's value holds when it is open.",
+              "sample": "invite",
+              "required": true
+            },
+            "children": { "type": "node", "description": "An AccordionTrigger and its AccordionContent." },
+            "disabled": {
+              "type": "boolean",
+              "description": "This item does not open or close; it is drawn dimmed.",
+              "default": false
+            },
+            "className": { "type": "string", "description": "Classes over the item, merged over its own." }
+          }
+        },
+        "trigger": {
+          "slot": "accordion-trigger",
+          "element": "button",
+          "primitive": "radix-ui#Accordion.Trigger",
+          "description": "The item's heading as a button inside an h3 heading (slot accordion-header; aria-expanded, aria-controls): its words at the start and a chevron at the end that turns while the item is open (slot accordion-icon).",
+          "required": true,
+          "props": {
+            "children": {
+              "type": "node",
+              "description": "The heading's words.",
+              "sample": "How do I invite someone to a channel?"
+            },
+            "className": { "type": "string", "description": "Classes over the trigger, merged over its own." }
+          }
+        },
+        "content": {
+          "slot": "accordion-content",
+          "element": "div",
+          "primitive": "radix-ui#Accordion.Content",
+          "description": "The region an item opens: muted words under the trigger, drawn only while the item is open.",
+          "required": true,
+          "props": {
+            "children": { "type": "node", "sample": "Open the channel, choose Add people, and type a name or an email." },
+            "forceMount": { "type": "boolean", "description": "Keeps the region drawn (hidden) while its item is closed." },
+            "className": { "type": "string", "description": "Classes over the region, merged over its own." }
+          }
+        }
+      },
+      "recipe": null,
+      "a11y": {
+        "role": "button",
+        "label": "{heading}",
+        "notes": [
+          "Each trigger sits in a heading and carries aria-expanded; the region is labelled by its trigger and drawn only while open."
+        ]
+      },
+      "examples": [
+        { "name": "Closed", "props": {} },
+        { "name": "One open", "props": { "value": "invite" } },
+        { "name": "Several open", "props": { "type": "multiple", "value": ["invite", "mute"] } },
+        { "name": "A disabled item", "props": {}, "slots": ["children"] }
+      ],
+      "edgeCases": [
+        {
+          "title": "A long heading",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "The heading wraps onto more lines and the chevron stays at the end, centred on the first line's row."
+        }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "Radix Accordion: an <h3> with a <button aria-expanded> per item, Tailwind classes over the shared spec (packages/core/src/variants/display/accordion.ts)",
+          "import": "import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from \"@antfabric/ui-react\"",
+          "keyboard": [
+            { "keys": "Enter / Space", "action": "Opens or closes the item" },
+            { "keys": "ArrowDown / ArrowUp", "action": "Moves to the next / previous trigger" },
+            { "keys": "Home / End", "action": "Moves to the first / last trigger" }
+          ]
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same Radix Accordion at desktop density",
+          "import": "import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from \"@antfabric/ui-react\""
+        },
+        "mobile": {
+          "status": "ready",
+          "base": "The vendored rn-primitives accordion: Views and Pressables drawn from the same spec, the chevron swapped up and down",
+          "import": "import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from \"@antfabric/ui-react-native\"",
+          "gestures": [{ "gesture": "Tap", "action": "Opens or closes the item" }]
+        }
+      },
+      "related": ["collapsible", "tabs"]
+    },
     "agent-steps": {
       "id": "agent-steps",
       "name": "Agent steps",
@@ -499,7 +650,7 @@
           "gestures": [{ "gesture": "Tap the action", "action": "Runs it; the alert itself is not a button" }]
         }
       },
-      "related": ["toast", "empty-state", "connection-alert", "card"],
+      "related": ["toast", "empty", "connection-alert", "card"],
       "flows": [
         {
           "id": "try-again-from-alert",
@@ -2469,6 +2620,67 @@
         }
       ]
     },
+    "aspect-ratio": {
+      "id": "aspect-ratio",
+      "name": "Aspect ratio",
+      "category": "display",
+      "level": "atom",
+      "status": "draft",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
+      "description": "A box that keeps a width-to-height ratio and fills the width it is given, so an image, a video or a map does not jump when it loads. What it holds fills it.",
+      "files": {
+        "react": "packages/react/src/components/display/aspect-ratio.tsx",
+        "reactNative": "packages/react-native/src/components/display/aspect-ratio.tsx",
+        "docs": "packages/docs/src/components/display/aspect-ratio.ts",
+        "recipe": null
+      },
+      "exports": { "component": "AspectRatio", "props": "AspectRatioProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "aspect-ratio",
+          "element": "div",
+          "primitive": "radix-ui#AspectRatio.Root",
+          "description": "The box. The web's is Radix's wrapper that holds the ratio with a box inside it that takes the props; the phone's is a View with an aspectRatio style.",
+          "required": true,
+          "props": {
+            "children": { "type": "node", "description": "What fills the box: an image, a video, a map." },
+            "ratio": {
+              "type": "number",
+              "description": "Width over height: 16 / 9 is 1.778, 4 / 3 is 1.333, 1 a square.",
+              "default": 1
+            },
+            "className": { "type": "string", "description": "Classes over the box, merged over its own." }
+          }
+        }
+      },
+      "recipe": null,
+      "a11y": { "notes": ["It draws no role and says nothing: what it holds (an image's alt) names itself."] },
+      "examples": [
+        { "name": "Square", "props": {} },
+        { "name": "Widescreen", "props": { "ratio": 1.778 } },
+        { "name": "Portrait", "props": { "ratio": 0.75 } }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "Radix AspectRatio: a wrapper holding the ratio and a box inside it",
+          "import": "import { AspectRatio } from \"@antfabric/ui-react\""
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same Radix AspectRatio",
+          "import": "import { AspectRatio } from \"@antfabric/ui-react\""
+        },
+        "mobile": {
+          "status": "ready",
+          "base": "A View with an aspectRatio style",
+          "import": "import { AspectRatio } from \"@antfabric/ui-react-native\""
+        }
+      },
+      "related": ["card", "avatar"]
+    },
     "attachment-card": {
       "id": "attachment-card",
       "name": "Attachment card",
@@ -4318,7 +4530,7 @@
         "card",
         "button",
         "skeleton",
-        "empty-state"
+        "empty"
       ],
       "flows": [
         {
@@ -5134,7 +5346,7 @@
         "card",
         "button",
         "skeleton",
-        "empty-state"
+        "empty"
       ],
       "flows": [{ "id": "look-at-a-channel", "title": "Look at #billing", "platforms": ["web", "desktop", "mobile"] }]
     },
@@ -6323,6 +6535,120 @@
         }
       ]
     },
+    "collapsible": {
+      "id": "collapsible",
+      "name": "Collapsible",
+      "category": "display",
+      "level": "atom",
+      "status": "draft",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
+      "description": "One region that a trigger opens and closes: show more, advanced options, a thread's earlier replies. It draws only layout; the trigger (usually a Button) and what it hides are the product's. For a stack of headings that each open their own region, use Accordion. It is a disclosure, so its state is `expanded`; `open` is for overlays.",
+      "files": {
+        "react": "packages/react/src/components/display/collapsible.tsx",
+        "reactNative": "packages/react-native/src/components/display/collapsible.tsx",
+        "docs": "packages/docs/src/components/display/collapsible.ts",
+        "recipe": null
+      },
+      "exports": { "component": "Collapsible", "props": "CollapsibleProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "collapsible",
+          "element": "div",
+          "primitive": "radix-ui#Collapsible.Root",
+          "description": "Holds whether the region is open. The phone's is a View (rn-primitives#collapsible.Root).",
+          "required": true,
+          "props": {
+            "children": { "type": "node", "description": "The CollapsibleTrigger and the CollapsibleContent it opens." },
+            "expanded": {
+              "type": "boolean",
+              "description": "Whether the region is open. Left out, the collapsible holds its own (start it with defaultExpanded)."
+            },
+            "defaultExpanded": { "type": "boolean", "description": "The starting state of a collapsible that holds its own." },
+            "disabled": { "type": "boolean", "description": "No press opens or closes it.", "default": false },
+            "onExpandedChange": {
+              "type": "event",
+              "description": "Called with whether the region is open, as a press leaves it.",
+              "args": "expanded: boolean",
+              "changes": "expanded"
+            },
+            "className": { "type": "string", "description": "Classes over the root, merged over its own." }
+          }
+        },
+        "trigger": {
+          "slot": "collapsible-trigger",
+          "element": "button",
+          "primitive": "radix-ui#Collapsible.Trigger",
+          "description": "The control that opens and closes the region (aria-expanded, aria-controls). Bare, it is an unstyled button in the page's type; with asChild it is drawn on its one child, normally a Button.",
+          "required": true,
+          "props": {
+            "asChild": {
+              "type": "boolean",
+              "description": "Draws the trigger on its one child (a Button) instead of a button of its own.",
+              "default": false
+            },
+            "children": { "type": "node", "sample": "Show details" },
+            "disabled": { "type": "boolean", "default": false },
+            "className": { "type": "string", "description": "Classes over the trigger, merged over its own." }
+          }
+        },
+        "content": {
+          "slot": "collapsible-content",
+          "element": "div",
+          "primitive": "radix-ui#Collapsible.Content",
+          "description": "The region the trigger opens, drawn only while open.",
+          "required": true,
+          "props": {
+            "children": { "type": "node" },
+            "forceMount": { "type": "boolean", "description": "Keeps the region drawn (hidden) while it is closed." },
+            "className": { "type": "string", "description": "Classes over the region, merged over its own." }
+          }
+        }
+      },
+      "recipe": null,
+      "a11y": {
+        "role": "button",
+        "label": "{trigger words}",
+        "notes": [
+          "The trigger carries aria-expanded and names the region it controls; the region is drawn only while open."
+        ]
+      },
+      "states": [],
+      "examples": [
+        { "name": "Closed", "props": {} },
+        { "name": "Open", "props": { "expanded": true } },
+        { "name": "Disabled", "props": { "disabled": true } },
+        { "name": "A bare trigger", "props": {}, "slots": ["children"] }
+      ],
+      "edgeCases": [
+        {
+          "title": "Content that should stay in the page",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "forceMount on the content keeps it drawn and hidden while closed, so a form inside keeps its typed text and a find-in-page still reaches it."
+        }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "Radix Collapsible: a <div> with a <button aria-expanded> and a region, Tailwind classes over the shared spec (packages/core/src/variants/display/collapsible.ts)",
+          "import": "import { Collapsible, CollapsibleTrigger, CollapsibleContent } from \"@antfabric/ui-react\"",
+          "keyboard": [{ "keys": "Enter / Space", "action": "Opens or closes the region" }]
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same Radix Collapsible at desktop density",
+          "import": "import { Collapsible, CollapsibleTrigger, CollapsibleContent } from \"@antfabric/ui-react\""
+        },
+        "mobile": {
+          "status": "ready",
+          "base": "The vendored rn-primitives collapsible: a View, a Pressable trigger and a region View",
+          "import": "import { Collapsible, CollapsibleTrigger, CollapsibleContent } from \"@antfabric/ui-react-native\"",
+          "gestures": [{ "gesture": "Tap", "action": "Opens or closes the region" }]
+        }
+      },
+      "related": ["accordion", "card"]
+    },
     "combo-chart": {
       "id": "combo-chart",
       "name": "ComboChart",
@@ -7094,7 +7420,7 @@
         "card",
         "button",
         "skeleton",
-        "empty-state"
+        "empty"
       ]
     },
     "command-palette": {
@@ -10486,7 +10812,7 @@
         "card",
         "button",
         "skeleton",
-        "empty-state"
+        "empty"
       ],
       "flows": [
         { "id": "focus-a-segment", "title": "Look at #billing", "platforms": ["web", "desktop", "mobile"] },
@@ -10786,232 +11112,118 @@
         { "id": "swipe-it-away", "title": "Swipe the sheet away", "platforms": ["web", "mobile"] }
       ]
     },
-    "empty-state": {
-      "id": "empty-state",
-      "name": "Empty state",
+    "empty": {
+      "id": "empty",
+      "name": "Empty",
       "category": "feedback",
       "level": "molecule",
       "status": "stable",
       "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
-      "description": "What a surface shows when there is nothing in it, or nothing it can show you: a drawing of what will be here (or a glyph for an error or a refusal), a short title, one line on what happens next, and at most one offered action.",
+      "description": "What a surface shows when there is nothing in it, or nothing it can show you: a drawing of what will be here (or a glyph for an error or a refusal), a short title, one line on what happens next, and at most one offered action. It was EmptyState in 1.2.",
       "files": {
-        "react": "packages/react/src/components/feedback/empty-state.tsx",
-        "reactNative": "packages/react-native/src/components/feedback/empty-state.tsx",
-        "docs": "packages/docs/src/components/feedback/empty-state.ts",
-        "recipe": "packages/core/src/recipes/feedback/empty-state.ts"
+        "react": "packages/react/src/components/feedback/empty.tsx",
+        "reactNative": "packages/react-native/src/components/feedback/empty.tsx",
+        "docs": "packages/docs/src/components/feedback/empty.ts",
+        "recipe": null
       },
-      "exports": { "component": "EmptyState", "props": "EmptyStateProps" },
-      "props": {
-        "art": {
-          "type": "enum",
-          "description": "The drawing for a data surface: the shape you will see once there IS something here, never a mascot. none for an error or a refusal, which takes an icon instead.",
-          "default": "none",
-          "sample": "messages",
-          "options": ["none", "messages", "tasks", "notifications", "mail", "files", "projects"]
+      "exports": { "component": "Empty", "props": "EmptyProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "empty",
+          "element": "div",
+          "description": "The column that centres its parts in the room it is given and fades in. It holds an EmptyHeader and, where the thing is made here, an EmptyContent.",
+          "required": true,
+          "props": {
+            "children": {
+              "type": "node",
+              "description": "An EmptyHeader (the media, the title and the description) and an EmptyContent for the action."
+            },
+            "compact": {
+              "type": "boolean",
+              "description": "The ~248px assistant rails and the sidebar: less padding and a narrower measure. Same drawing, same type ramp.",
+              "default": false,
+              "platforms": ["web", "desktop"]
+            },
+            "className": { "type": "string", "description": "Classes over the root, merged over its own." }
+          }
         },
-        "icon": {
-          "type": "icon",
-          "description": "A glyph in a disc, for the states that are not a data surface — a failure, a lock, sign-in, search. Ignored when art is set.",
-          "default": ""
+        "header": {
+          "slot": "empty-header",
+          "element": "div",
+          "description": "The media over the title over the description. The phone spaces them by 12.",
+          "props": {
+            "children": { "type": "node", "description": "An EmptyMedia, an EmptyTitle and an EmptyDescription." },
+            "className": { "type": "string", "description": "Classes over the header, merged over its own." }
+          }
+        },
+        "media": {
+          "slot": "empty-media",
+          "element": "div",
+          "description": "The picture, hidden from assistive technology: one of the drawings (`art`), the app's own picture, or (`variant` icon) a glyph in a 64 disc for the states that are not a data surface: a failure, a lock, sign-in, search.",
+          "props": {
+            "variant": {
+              "type": "enum",
+              "description": "default is the 160 by 116 canvas a drawing (or the app's own picture) sits on; icon is a disc holding one Icon. Ignored when art is set.",
+              "default": "default",
+              "options": ["default", "icon"]
+            },
+            "art": {
+              "type": "enum",
+              "description": "The drawing for a data surface: the shape you will see once there IS something here, never a mascot. Leave it out for an error or a refusal, which takes an icon in a disc instead.",
+              "sample": "messages",
+              "options": ["messages", "tasks", "notifications", "mail", "files", "projects"]
+            },
+            "children": {
+              "type": "node",
+              "description": "The disc's Icon, or the app's own picture on the canvas. Ignored when art is set."
+            },
+            "className": { "type": "string", "description": "Classes over the media, merged over its own." }
+          }
         },
         "title": {
-          "type": "string",
-          "description": "What is not here. A noun phrase, not a sentence.",
-          "sample": "No conversations yet",
-          "required": true
+          "slot": "empty-title",
+          "element": "h2",
+          "description": "What is not here: a noun phrase, not a sentence, as a heading. The phone's is a header for VoiceOver and TalkBack.",
+          "required": true,
+          "props": {
+            "children": { "type": "node", "description": "What is not here.", "sample": "No conversations yet" },
+            "headingLevel": {
+              "type": "number",
+              "description": "The title's heading level, 1 to 6, so it keeps the page's heading order: an empty pane under the page's h1 is an h2, an empty section inside an h2 an h3. The phone has one kind of header.",
+              "default": 2,
+              "platforms": ["web", "desktop"]
+            },
+            "className": { "type": "string", "description": "Classes over the title, merged over its own." }
+          }
         },
-        "line": {
-          "type": "string",
+        "description": {
+          "slot": "empty-description",
+          "element": "p",
           "description": "What will be here and how it gets here. One sentence; never narrates a button that is already visible (ADR-0675).",
-          "default": "",
-          "sample": "Public channels in your organisation and the direct messages you start will appear here."
-        },
-        "actionLabel": {
-          "type": "string",
-          "description": "The offered next step — only on surfaces where the thing is actually made. Empty hides the button.",
-          "default": ""
-        },
-        "actionIcon": {
-          "type": "icon",
-          "description": "Almost always empty: a labelled button carries no glyph (ADR-0381), except where it repeats a header CTA that has one.",
-          "default": ""
-        },
-        "compact": {
-          "type": "boolean",
-          "description": "The ~248px assistant rails and the sidebar: less padding and a narrower measure. Same drawing, same type ramp.",
-          "default": false,
-          "platforms": ["web", "desktop"]
-        },
-        "headingLevel": {
-          "type": "number",
-          "description": "The title's heading level, 1 to 6, so it keeps the page's heading order: an empty pane under the page's h1 is an h2, an empty section inside an h2 an h3. The phone has one kind of header.",
-          "default": 2,
-          "platforms": ["web", "desktop"]
-        },
-        "onAction": { "type": "event" }
-      },
-      "parts": [
-        "root",
-        "disc",
-        "discIcon",
-        "title",
-        "line",
-        "frame",
-        "card",
-        "inset",
-        "dot",
-        "bar",
-        "barStrong",
-        "barOnAccent",
-        "face",
-        "bubble",
-        "tick",
-        "box",
-        "accentDot",
-        "lineDot",
-        "rule",
-        "edge",
-        "fold",
-        "tag"
-      ],
-      "recipe": {
-        "parts": [
-          "root",
-          "disc",
-          "discIcon",
-          "title",
-          "line",
-          "frame",
-          "card",
-          "inset",
-          "dot",
-          "bar",
-          "barStrong",
-          "barOnAccent",
-          "face",
-          "bubble",
-          "tick",
-          "box",
-          "accentDot",
-          "lineDot",
-          "rule",
-          "edge",
-          "fold",
-          "tag"
-        ],
-        "styles": {
-          "root": {
-            "base": { "font": "$font.family.sans" },
-            "variants": { "compact": { "false": { "paddingX": "$space.2xl" } } },
-            "platforms": {
-              "mobile": { "base": { "gap": "$space.md", "paddingX": "$space.lg", "paddingY": "$space.5xl" } }
-            }
-          },
-          "disc": {
-            "base": { "radius": "$radius.circle", "bg": "$color.background.muted", "fg": "$color.text.faint" }
-          },
-          "discIcon": { "base": { "square": "$size.icon.lg" } },
-          "title": {
-            "base": {
-              "weight": "$font.weight.bold",
-              "tracking": "$font.letterSpacing.tight",
-              "fg": "$color.text.strong"
+          "props": {
+            "children": {
+              "type": "node",
+              "sample": "Public channels in your organisation and the direct messages you start will appear here."
             },
-            "variants": {
-              "compact": {
-                "true": { "size": "$font.size.bodySm", "line": "$font.lineHeight.bodySm" },
-                "false": { "size": "$font.size.body", "line": "$font.lineHeight.body" }
-              }
-            },
-            "platforms": { "mobile": { "base": { "size": "$font.size.lead", "line": "$font.lineHeight.lead" } } }
-          },
-          "line": {
-            "base": { "size": "$font.size.caption", "fg": "$color.text.muted" },
-            "platforms": {
-              "mobile": {
-                "base": {
-                  "size": "$font.size.bodySm",
-                  "line": "$font.lineHeight.bodySm",
-                  "weight": "$font.weight.normal"
-                }
-              }
-            }
-          },
-          "frame": {
-            "base": {
-              "bg": "$color.background.card",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "shadow": "$elevation.shadow.card"
-            }
-          },
-          "card": {
-            "base": {
-              "bg": "$color.background.card",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "shadow": "$elevation.shadow.card"
-            }
-          },
-          "inset": { "base": { "bg": "$color.background.recessed" } },
-          "dot": { "base": { "radius": "$radius.circle", "bg": "$color.border.muted" } },
-          "bar": { "base": { "bg": "$color.border.subtle" } },
-          "barStrong": { "base": { "bg": "$color.border.muted" } },
-          "barOnAccent": { "base": { "bg": "$color.background.card" } },
-          "face": {
-            "base": {
-              "radius": "$radius.circle",
-              "bg": "$color.background.recessed",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle"
-            }
-          },
-          "bubble": { "base": { "bg": "$color.text.faint", "shadow": "$elevation.shadow.card" } },
-          "tick": { "base": { "bg": "$color.text.faint" } },
-          "box": {
-            "base": {
-              "bg": "$color.background.card",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.muted"
-            }
-          },
-          "accentDot": { "base": { "radius": "$radius.circle", "bg": "$color.text.faint" } },
-          "lineDot": { "base": { "radius": "$radius.circle", "bg": "$color.border.muted" } },
-          "rule": { "base": { "bg": "$color.border.subtle" } },
-          "edge": { "base": { "bg": "$color.text.faint" } },
-          "fold": { "base": { "bg": "$color.text.faint" } },
-          "tag": { "base": { "bg": "$color.text.faint" } }
+            "className": { "type": "string", "description": "Classes over the description, merged over its own." }
+          }
         },
-        "tokens": [
-          "border.width.hairline",
-          "color.background.card",
-          "color.background.muted",
-          "color.background.recessed",
-          "color.border.muted",
-          "color.border.subtle",
-          "color.text.faint",
-          "color.text.muted",
-          "color.text.strong",
-          "elevation.shadow.card",
-          "font.family.sans",
-          "font.letterSpacing.tight",
-          "font.lineHeight.body",
-          "font.lineHeight.bodySm",
-          "font.lineHeight.lead",
-          "font.size.body",
-          "font.size.bodySm",
-          "font.size.caption",
-          "font.size.lead",
-          "font.weight.bold",
-          "font.weight.normal",
-          "radius.circle",
-          "size.icon.lg",
-          "space.2xl",
-          "space.5xl",
-          "space.lg",
-          "space.md"
-        ]
+        "content": {
+          "slot": "empty-content",
+          "element": "div",
+          "description": "The offered next step: a Button, only on surfaces where the thing is actually made. Leave the part out to hide it.",
+          "props": {
+            "children": {
+              "type": "node",
+              "description": "A Button, secondary and size lg on the web and desktop, md on the phone. A labelled button carries no glyph (ADR-0381), except where it repeats a header CTA that has one."
+            },
+            "className": { "type": "string", "description": "Classes over the content, merged over its own." }
+          }
+        }
       },
+      "recipe": null,
       "a11y": {
         "notes": [
           "The drawing and the disc are aria-hidden; the title and the line carry the meaning.",
@@ -11019,115 +11231,53 @@
         ]
       },
       "examples": [
-        { "name": "No conversations yet", "props": {} },
+        { "name": "No conversations yet", "props": {}, "slots": ["children"] },
         {
           "name": "No conversations yet (phone)",
-          "props": {
-            "line": "Start a direct message with the pen button. Public channels in your organisation appear here too.",
-            "actionLabel": "New message"
-          },
+          "props": {},
+          "slots": ["children"],
           "platforms": ["mobile"]
         },
-        {
-          "name": "Couldn't load conversations",
-          "props": {
-            "art": "none",
-            "icon": "circle-alert",
-            "title": "Couldn't load conversations",
-            "line": "The request failed. Check your connection and try again.",
-            "actionLabel": "Try again"
-          }
-        },
+        { "name": "Couldn't load conversations", "props": {}, "slots": ["children"] },
         {
           "name": "You're not in this channel (phone)",
-          "props": {
-            "art": "none",
-            "icon": "lock",
-            "title": "You're not in this channel",
-            "line": "It is private, so there is nothing to join — ask an owner or an admin to add you.",
-            "actionLabel": "Back to channels"
-          },
+          "props": {},
+          "slots": ["children"],
           "platforms": ["mobile"]
         },
         {
           "name": "You're not in this channel",
-          "props": {
-            "art": "none",
-            "icon": "lock",
-            "title": "You're not in this channel",
-            "line": "It is private, so there is nothing to join. Ask an owner or an admin to add you."
-          },
+          "props": {},
+          "slots": ["children"],
           "platforms": ["web", "desktop"]
         },
         {
           "name": "Sign in to see your messages",
-          "props": {
-            "art": "none",
-            "icon": "circle-user",
-            "title": "Sign in to see your messages",
-            "line": "Channels and direct messages are the ones you belong to on the desktop.",
-            "actionLabel": "Sign in"
-          },
+          "props": {},
+          "slots": ["children"],
           "platforms": ["mobile"]
         },
-        {
-          "name": "Search — no matches (phone)",
-          "props": {
-            "art": "none",
-            "icon": "search",
-            "title": "No matches",
-            "line": "No conversation matches “desgin-crit”."
-          },
-          "platforms": ["mobile"]
-        },
+        { "name": "Search — no matches (phone)", "props": {}, "slots": ["children"], "platforms": ["mobile"] },
         {
           "name": "Sidebar search — offer to create",
-          "props": {
-            "art": "none",
-            "icon": "search",
-            "title": "No matches",
-            "line": "No channels or people match “release-qa”.",
-            "actionLabel": "Create #release-qa",
-            "actionIcon": "plus",
-            "compact": true
-          },
+          "props": { "compact": true },
+          "slots": ["children"],
           "platforms": ["web", "desktop"]
         },
         {
           "name": "Nothing matches in this conversation",
-          "props": {
-            "title": "Nothing matches",
-            "line": "No message or file in this conversation mentions “rollback”."
-          },
+          "props": {},
+          "slots": ["children"],
           "platforms": ["web", "desktop"]
         },
         {
           "name": "My Tasks rail (compact)",
-          "props": {
-            "art": "tasks",
-            "title": "Nothing on your list",
-            "line": "Tasks assigned to you, and the ones Fabric pulls from meetings, land here.",
-            "actionLabel": "New task",
-            "compact": true
-          },
+          "props": { "compact": true },
+          "slots": ["children"],
           "platforms": ["web", "desktop"]
         },
-        {
-          "name": "Notifications",
-          "props": {
-            "art": "notifications",
-            "title": "You're all caught up",
-            "line": "Mentions, replies and reactions to your messages will show up here."
-          }
-        },
-        {
-          "name": "Files",
-          "props": {
-            "art": "files",
-            "title": "No files yet",
-            "line": "Files shared in #design-crit appear here, newest first."
-          }
-        }
+        { "name": "Notifications", "props": {}, "slots": ["children"] },
+        { "name": "Files", "props": {}, "slots": ["children"] }
       ],
       "edgeCases": [
         {
@@ -11190,7 +11340,7 @@
         "web": {
           "status": "ready",
           "base": "A centred flex column with enter(\"fade\"): the 160 × 116 drawing as absolutely placed boxes over `t`, or a glyph in a disc; an <h2> title (`headingLevel` picks h1 to h6); the kit's Button (secondary, lg)",
-          "import": "import { EmptyState } from \"@antfabric/ui-react\"",
+          "import": "import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription, EmptyContent } from \"@antfabric/ui-react\"",
           "notes": [
             "Search empties are announced through the search field's own live region (\"No matches\"), not by this component.",
             "The title is a heading inside the pane's landmark (h2 unless `headingLevel` says otherwise), so a screen-reader user can jump to it."
@@ -11199,7 +11349,7 @@
         "desktop": {
           "status": "ready",
           "base": "The same column as web, at desktop density",
-          "import": "import { EmptyState } from \"@antfabric/ui-react\"",
+          "import": "import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription, EmptyContent } from \"@antfabric/ui-react\"",
           "notes": [
             "One empty state for every data surface (ADR-0298). No container: no fill and no dotted outline (owner, 2026-08-31) — a drawing and words centred on whatever it sits on.",
             "Eight drawings, one system: near-white objects with a hairline edge and a soft shadow, layered, real UI chrome, exactly one --fg-faint accent. Every colour is an --art-* role so the set retints per theme; this catalogue approximates them with surface/border tokens because tokens.json has no art.* roles yet.",
@@ -11211,7 +11361,7 @@
         "mobile": {
           "status": "ready",
           "base": "A View with <Enter motion=\"fade\">: the drawing as absolutely placed Views (the page fold is a border triangle), or a glyph in a 64pt disc; a header Text; the kit's Button (secondary, md)",
-          "import": "import { EmptyState } from \"@antfabric/ui-react-native\"",
+          "import": "import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription, EmptyContent } from \"@antfabric/ui-react-native\"",
           "notes": [
             "V2 (2026-10-15): a 20pt SemiBold title over a 14pt faint line as wide as the gutter allows; 56pt above and below.",
             "The action is centred (alignSelf: center) — Button defaults to flex-start, which left every empty-state action at the left edge.",
@@ -12301,7 +12451,7 @@
         "card",
         "button",
         "skeleton",
-        "empty-state"
+        "empty"
       ]
     },
     "goal-rings": {
@@ -12805,7 +12955,7 @@
         "card",
         "button",
         "skeleton",
-        "empty-state"
+        "empty"
       ],
       "flows": [
         {
@@ -15597,7 +15747,7 @@
         "card",
         "button",
         "skeleton",
-        "empty-state"
+        "empty"
       ],
       "flows": [
         { "id": "read-a-point", "title": "Read October's numbers", "platforms": ["web", "desktop", "mobile"] },
@@ -18536,7 +18686,7 @@
         "card",
         "button",
         "skeleton",
-        "empty-state"
+        "empty"
       ],
       "flows": [
         {
@@ -22903,7 +23053,7 @@
         "card",
         "button",
         "skeleton",
-        "empty-state"
+        "empty"
       ],
       "flows": [
         {
@@ -25080,7 +25230,7 @@
         "card",
         "button",
         "skeleton",
-        "empty-state"
+        "empty"
       ],
       "flows": [
         { "id": "read-an-axis", "title": "Read Citations", "platforms": ["web", "desktop", "mobile"] },
@@ -29196,7 +29346,7 @@
           ]
         }
       },
-      "related": ["list-item", "card", "empty-state", "progress"],
+      "related": ["list-item", "card", "empty", "progress"],
       "flows": [
         {
           "id": "slow-first-read",
@@ -32726,7 +32876,7 @@
         "sparkline",
         "meter",
         "select",
-        "empty-state",
+        "empty",
         "skeleton"
       ],
       "flows": [

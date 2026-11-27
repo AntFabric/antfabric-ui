@@ -6,10 +6,14 @@
 import type { VariantSpec } from "../variants";
 import { buttonSpec } from "./actions/button";
 import { avatarSpec } from "./display/avatar";
+import { accordionSpec } from "./display/accordion";
+import { aspectRatioSpec } from "./display/aspect-ratio";
 import { badgeSpec } from "./display/badge";
+import { collapsibleSpec } from "./display/collapsible";
 import { cardSpec } from "./display/card";
 import { kbdSpec } from "./display/kbd";
 import { alertSpec } from "./feedback/alert";
+import { emptySpec } from "./feedback/empty";
 import { progressSpec } from "./feedback/progress";
 import { skeletonSpec } from "./feedback/skeleton";
 import { separatorSpec } from "./display/separator";
@@ -34,7 +38,7 @@ import { hoverCardSpec } from "./overlays/hover-card";
 import { popoverSheet, popoverSpec } from "./overlays/popover";
 import { tooltipSpec } from "./overlays/tooltip";
 
-export { alertDialogSheet, alertDialogSpec, alertSpec, avatarSpec, badgeSpec, breadcrumbSpec, buttonSpec, cardSpec, checkboxBesideWords, checkboxPhone, checkboxSpec, dialogSheet, dialogSpec, drawerSheet, drawerSpec, fieldChoiceSheet, fieldSpec, gridSheet, gridSpec, hoverCardSpec, inputGroupSpec, inputSpec, kbdSpec, labelSpec, navigationMenuIndicator, navigationMenuSpec, paneHeaderSpec, paneSpec, popoverSheet, popoverSpec, progressSpec, radioGroupPhone, radioGroupSpec, rowSpec, scrollAreaBars, scrollAreaSpec, selectSheet, selectSpec, separatorSpec, sheetSpec, sideColumnSpec, skeletonSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, switchPhone, switchSpec, tabsPhone, tabsSpec, textSpec, tooltipSpec };
+export { accordionSpec, alertDialogSheet, alertDialogSpec, alertSpec, aspectRatioSpec, avatarSpec, badgeSpec, breadcrumbSpec, buttonSpec, cardSpec, checkboxBesideWords, checkboxPhone, checkboxSpec, collapsibleSpec, dialogSheet, dialogSpec, drawerSheet, drawerSpec, emptySpec, fieldChoiceSheet, fieldSpec, gridSheet, gridSpec, hoverCardSpec, inputGroupSpec, inputSpec, kbdSpec, labelSpec, navigationMenuIndicator, navigationMenuSpec, paneHeaderSpec, paneSpec, popoverSheet, popoverSpec, progressSpec, radioGroupPhone, radioGroupSpec, rowSpec, scrollAreaBars, scrollAreaSpec, selectSheet, selectSpec, separatorSpec, sheetSpec, sideColumnSpec, skeletonSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, switchPhone, switchSpec, tabsPhone, tabsSpec, textSpec, tooltipSpec };
 
 export const variantSpecs = {
   button: buttonSpec,
@@ -74,4 +78,8 @@ export const variantSpecs = {
   tabs: tabsSpec,
   breadcrumb: breadcrumbSpec,
   "navigation-menu": navigationMenuSpec,
+  collapsible: collapsibleSpec,
+  empty: emptySpec,
+  accordion: accordionSpec,
+  "aspect-ratio": aspectRatioSpec,
 } as const satisfies Record<string, VariantSpec>;

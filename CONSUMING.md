@@ -252,7 +252,7 @@ the desktop app and the phone unless a prop is marked for some platforms.
 import { Button, IconButton, Fab, SegmentedControl } from "@antfabric/ui-react";                                  // actions
 import { Checkbox, Switch, RadioGroup, Chip, TextField, SearchField, Select } from "@antfabric/ui-react";        // inputs
 import { Avatar, AvatarStack, Badge, Card, ListItem, Kbd, Tag } from "@antfabric/ui-react";                      // display
-import { Skeleton, Toast, EmptyState, InlineBanner, ProgressBar } from "@antfabric/ui-react";                    // feedback
+import { Skeleton, Toast, Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription, EmptyContent, Alert, Progress } from "@antfabric/ui-react";                    // feedback
 import { Menu, ContextMenu, Dialog, BottomSheet, Tooltip, HoverCard, CommandPalette } from "@antfabric/ui-react"; // overlays
 import { Tabs, TabsList, TabsTrigger, TabsContent, Breadcrumb, BreadcrumbList, NavigationMenu } from "@antfabric/ui-react"; // navigation (each is its parts)
 import { AttachmentCard } from "@antfabric/ui-react";                                                          // messaging (the rest is ./chat)
