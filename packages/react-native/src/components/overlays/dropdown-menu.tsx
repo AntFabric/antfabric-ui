@@ -109,18 +109,20 @@ export interface DropdownMenuContentProps {
 
 /**
  * The panel, in the host over the screen (a transparent backdrop closes it) or, with no host, in place under its trigger. A hosted panel opens
- * from its trigger (a press measures it), not from `open` alone.
+ * under its trigger (a press measures it), or centred when `open` alone opens it.
  */
 export function DropdownMenuContent({ side = "bottom", align = "start", sideOffset = 6, accessibilityLabel, onOpenAutoFocus: _focus, className, style, testID, children }: DropdownMenuContentProps) {
   const { t } = useTheme();
   const hosted = useContext(PortalHostContext);
-  const { onOpenChange, open } = Primitive.useRootContext();
+  const { onOpenChange, open, triggerPosition } = Primitive.useRootContext();
+  // Opened by `open` alone, nothing was measured: the panel is centred in the host instead of waiting for a trigger.
+  const unplaced = hosted && !triggerPosition;
   const strings = useContext(StringsContext);
   const str = useStrings("dropdown-menu", strings);
   const radio = useContext(RadioValue);
   if (!open) return null;
   const panel = (
-    <Primitive.Content asChild side={side === "top" ? "top" : "bottom"} align={align} sideOffset={sideOffset} disablePositioningStyle={!hosted}>
+    <Primitive.Content asChild side={side === "top" ? "top" : "bottom"} align={align} sideOffset={sideOffset} disablePositioningStyle={!hosted || unplaced}>
       <Enter
         testID={partId(testID, "dropdown-menu", "panel")}
         {...slotProps("dropdown-menu-content")}
@@ -138,7 +140,7 @@ export function DropdownMenuContent({ side = "bottom", align = "start", sideOffs
   return (
     <Primitive.Portal>
       <StringsContext.Provider value={strings}>
-        <Primitive.Overlay accessibilityRole="button" accessibilityLabel={str("close")} accessible style={StyleSheet.absoluteFill} testID={partId(testID, "dropdown-menu", "backdrop")} onPress={() => onOpenChange(false)}>
+        <Primitive.Overlay accessibilityRole="button" accessibilityLabel={str("close")} accessible style={unplaced ? [StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center" }] : StyleSheet.absoluteFill} testID={partId(testID, "dropdown-menu", "backdrop")} onPress={() => onOpenChange(false)}>
           {panel}
         </Primitive.Overlay>
       </StringsContext.Provider>

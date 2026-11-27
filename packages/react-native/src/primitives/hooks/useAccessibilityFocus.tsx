@@ -1,6 +1,6 @@
 // Vendored from roninoss/rn-primitives (MIT) at 1bebe66: native source only. See NOTICE.
 import * as React from 'react';
-import { AccessibilityInfo, findNodeHandle } from 'react-native';
+import { AccessibilityInfo, findNodeHandle, Platform } from 'react-native';
 
 /**
  * Moves screen reader (VoiceOver/TalkBack) focus to the attached element when `enabled`
@@ -16,7 +16,8 @@ export function useAccessibilityFocus<T>(enabled: boolean = true) {
   const ref = React.useRef<T>(null);
 
   React.useEffect(() => {
-    if (!enabled) {
+    // This repository's change: no native node to focus on the web (React Native Web throws from findNodeHandle).
+    if (!enabled || Platform.OS === 'web') {
       return;
     }
     // Small delay so the view is mounted and mounting animations have started;

@@ -783,6 +783,48 @@ const PENDING_CASES: PendingCase[] = [
 }
 
 /*
+ * Phone overlays opened by `open` alone (device bug, 2.0 P3 phone check): each phone overlay is mounted under `ThemeProvider portalHost`
+ * with `open` and no press, so nothing was long-pressed or measured, and its content must be in the host. The vendored primitives used to
+ * wait for a pressed or measured position, and a menu the app opened from its own button drew nothing.
+ */
+{
+  const N = await import("@antfabric/ui-react-native");
+  const h = createElement;
+  const cases: [string, ReactElement][] = [
+    ["context-menu", h(N.ContextMenu, { open: true }, h(N.ContextMenuTrigger, null, h(N.Text ?? "span", null, "Hold")), h(N.ContextMenuContent, { title: "Actions" }, h(N.ContextMenuItem, null, "Reply")))],
+    ["popover", h(N.Popover, { open: true }, h(N.PopoverTrigger, null, h(N.Text ?? "span", null, "Open")), h(N.PopoverContent, null, h(N.Text ?? "span", null, "Details")))],
+    ["dropdown-menu", h(N.DropdownMenu, { open: true }, h(N.DropdownMenuTrigger, null, h(N.Text ?? "span", null, "Open")), h(N.DropdownMenuContent, null, h(N.DropdownMenuItem, null, "Rename")))],
+    ["select", h(N.Select, { open: true }, h(N.SelectTrigger, null, h(N.SelectValue, { placeholder: "Pick" })), h(N.SelectContent, { title: "Pick one" }, h(N.SelectItem, { value: "a" }, "Alpha")))],
+  ];
+  const words: Record<string, string> = { "context-menu": "Reply", popover: "Details", "dropdown-menu": "Rename", select: "Alpha" };
+  let missing = 0;
+  for (const [id, tree] of cases) {
+    if (only.length && !only.includes(id)) continue;
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    const quiet = logged.length;
+    try {
+      await act(async () => root.render(h(N.ThemeProvider, { scheme: "light", os: "ios", portalHost: true, children: tree } as never)));
+      if (!(host.textContent ?? "").includes(words[id]!)) {
+        missing++;
+        errors++;
+        keep.error(`  ✗ ${id}/mobile: opened by \`open\` alone under a portalHost, its content is not drawn`);
+      }
+    } catch (e) {
+      missing++;
+      errors++;
+      keep.error(`  ✗ ${id}/mobile: opened by \`open\` alone threw: ${(e as Error).message}`);
+    } finally {
+      await act(async () => root.unmount());
+      host.remove();
+      logged.length = quiet;
+    }
+  }
+  console.log(`phone overlays opened by open alone: ${cases.length} mounted, ${missing} not drawn`);
+}
+
+/*
  * Focus hand-off (AUTHORING.md, "Keyboard and focus"): a control pressed from the keyboard that unmounts, disables or goes inert, or whose part
  * goes away with it, hands focus on: to what replaces it, the row or list it was in, the trigger, or the nearest control that stays. Each case
  * draws the component on a page between two buttons (Before, After), focuses Before (an overlay's opener), mounts the component, focuses the

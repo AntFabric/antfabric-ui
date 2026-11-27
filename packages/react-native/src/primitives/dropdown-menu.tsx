@@ -185,10 +185,7 @@ Trigger.displayName = 'TriggerNativeDropdownMenu';
 function Portal({ forceMount, hostName, children }: PortalProps) {
   const value = useRootContext();
 
-  if (!value.triggerPosition) {
-    return null;
-  }
-
+  // Opened by `open` alone nothing has been measured or pressed, so there is no position to wait for: the kit's sheet and scrim need none.
   if (!forceMount) {
     if (!value.open) {
       return null;

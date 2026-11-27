@@ -112,8 +112,7 @@ export interface ContextMenuContentProps {
 
 /**
  * The sheet: a card at the foot of the screen with its grabber, an optional title with a close button, and the rows out to its edges. Hosted, it is
- * drawn over a scrim a press closes; with no host it is drawn in place, under its trigger. A hosted sheet opens from a long-press on the trigger, not
- * from `open` alone.
+ * drawn over a scrim a press closes; with no host it is drawn in place, under its trigger. A hosted sheet opens from a long-press on the trigger or from `open` alone.
  */
 export function ContextMenuContent({ title = "", accessibilityLabel, side: _side, align: _align, sideOffset: _offset, alignOffset: _alignOffset, onOpenAutoFocus: _focus, className, style, testID, children }: ContextMenuContentProps) {
   const { t, glass } = useTheme();
