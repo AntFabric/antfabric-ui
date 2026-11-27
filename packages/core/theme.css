@@ -147,6 +147,7 @@
   --identity-ochre:var(--af-color-background-identity-ochre);
   --identity-red:var(--af-color-background-identity-red);
   --identity-agent:var(--af-color-background-identity-agent);
+  --identity-foreground:var(--af-color-text-on-danger);
   --control-xxs:var(--af-size-control-xxs);
   --control-xs:var(--af-size-control-xs);
   --control-sm:var(--af-size-control-sm);
@@ -195,6 +196,7 @@
   --width-dialog-sm:var(--af-dialog-width);
   --width-dialog-md:var(--af-dialog-width-form);
   --width-dialog-auth:var(--af-size-layout-dialog-auth);
+  --width-sheet:var(--af-sheet-width);
   --width-tooltip-max:var(--af-tooltip-max-width);
   --width-hover-card:var(--af-hover-card-width);
   --width-search-min:var(--af-size-layout-top-bar-search-min);
@@ -432,6 +434,7 @@
   --color-identity-ochre: var(--identity-ochre);
   --color-identity-red: var(--identity-red);
   --color-identity-agent: var(--identity-agent);
+  --color-identity-foreground: var(--identity-foreground);
   --spacing-control-xxs: var(--control-xxs);
   --spacing-control-xs: var(--control-xs);
   --spacing-control-sm: var(--control-sm);
@@ -480,6 +483,7 @@
   --container-dialog-sm: var(--width-dialog-sm);
   --container-dialog-md: var(--width-dialog-md);
   --container-dialog-auth: var(--width-dialog-auth);
+  --container-sheet: var(--width-sheet);
   --container-tooltip-max: var(--width-tooltip-max);
   --container-hover-card: var(--width-hover-card);
   --container-search-min: var(--width-search-min);
@@ -644,6 +648,40 @@
 }
 @utility grid-cols-choice-cards {
   grid-template-columns: repeat(auto-fill, minmax(min(calc(var(--spacing) * 55), 100%), 1fr));
+}
+@utility transition-reveal {
+  transition: opacity 160ms ease-out;
+}
+@utility opacity-clear {
+  opacity: 0;
+}
+@utility transition-instant {
+  transition: none;
+}
+@utility animate-sheen {
+  background-image: linear-gradient(90deg, transparent, var(--skeleton-sheen), transparent);
+  background-size: 120px 100%;
+  background-repeat: no-repeat;
+  background-position: 48px 0;
+  animation: af-sheen 1.4s linear infinite;
+}
+@utility transition-tab {
+  transition: color var(--duration-base) var(--ease-standard);
+}
+@utility transition-indicator {
+  transition: transform var(--duration-base) var(--ease-out), opacity var(--duration-base);
+}
+@utility inset-rule-b {
+  box-shadow: inset 0 -1px 0 var(--border);
+}
+@utility inset-rule-e {
+  box-shadow: inset -1px 0 0 var(--border);
+  &:where([dir="rtl"], [dir="rtl"] *) {
+    box-shadow: inset 1px 0 0 var(--border);
+  };
+}
+@utility scrollbar-none {
+  scrollbar-width: none;
 }
 @utility enter-fade {
   animation: af-in-fade 220ms var(--ease-out) both;

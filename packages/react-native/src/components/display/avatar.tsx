@@ -1,21 +1,35 @@
-import { useState } from "react";
-import { Image, StyleSheet, Text, View, type ImageStyle, type ViewStyle } from "react-native";
-import { initials, recipes, useStrings, type AvatarIdentity, type AvatarPresence, type KitStrings } from "@antfabric/ui-core";
-import { createStyles } from "../../theme";
+import { createContext, useContext, type ReactNode } from "react";
+import { Text, View, type ImageSourcePropType, type ViewStyle } from "react-native";
+import { avatarSpec, defineVariants, initials, useStrings, type AvatarIdentity, type AvatarPresence, type KitStrings } from "@antfabric/ui-core";
+import { useTheme } from "../../theme";
 import { Icon } from "../../lib/icon";
-import { Enter } from "../../lib/motion";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
+import { slotProps } from "../../lib/part-classes";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
+import { nativeClasses, shadowStyle, splitType } from "../../lib/utils";
+import * as Primitive from "../../primitives/avatar";
+import type { ImageProps } from "../../primitives/avatar.types";
 
 export type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl";
 export type AvatarShape = "circle" | "square";
 // Shared with the conversation components (`packages/core/src/chat-items.ts`); still exported from here.
 export type { AvatarIdentity, AvatarPresence };
 
+/** The web's spec, as the phone applies it (`nativeClasses`: what a view already is left out). */
+const avatar = defineVariants(avatarSpec, { merge: nativeClasses });
+
+/** What the parts share: the name (the initials' source), the image's classes, the disc's type and its test id prefix. */
+const AvatarContext = createContext<{ name: string; image: string; text: string; fontSize: number; small?: number; testID?: string }>({ name: "", image: "", text: "", fontSize: 12 });
+
+/** 9 and 10pt for the two smallest: no scale step is that small. */
+const SMALL: Partial<Record<AvatarSize, number>> = { xs: 9, sm: 10 };
+
 export interface AvatarProps extends RootProps {
+  /** Who it is: the accessible name and the initials. */
   name: string;
-  /** Photo URL. A broken or slow image falls back to initials — never an empty circle. */
+  /** Photo URL, drawn as an `AvatarImage` over the initials' `AvatarFallback`. A broken or slow image falls back to initials: never an empty circle. Leave it out to compose the parts yourself as children. */
   src?: string;
+  /** The parts, to compose yourself (an `AvatarImage`, an `AvatarFallback`). Left out, the avatar draws its `src` and the initials of its `name`. */
+  children?: ReactNode;
   size?: AvatarSize;
   /** square is for channels, projects and bots; people are circles. */
   shape?: AvatarShape;
@@ -25,78 +39,99 @@ export interface AvatarProps extends RootProps {
   agent?: boolean;
   /** Beside the person's name drawn as text: the face is hidden from VoiceOver and TalkBack, so the name is not read twice. */
   decorative?: boolean;
-  /** Per-part styles over the theme: `{ root: {…}, photo: {…} }`. */
-  styles?: PartStyles<"avatar">;
+  /** Classes over the disc, merged over the avatar's own (through Uniwind). */
+  className?: string;
   /** Built-in text (the presence words) for this instance. */
   strings?: Partial<KitStrings["avatar"]>;
   style?: ViewStyle;
 }
 
-/** Layout no token decides; what the tokens decide (size, colour, edge) is the recipe's. */
-const useStyles = createStyles(() => ({
-  root: { alignItems: "center", justifyContent: "center" },
-  photo: { width: "100%", height: "100%" },
-  // 10pt at the least, so the dot survives Dynamic Type and the small sizes.
-  presence: { position: "absolute", right: -1, bottom: -1, width: "34%", height: "34%", minWidth: 10, minHeight: 10 },
-  agent: { position: "absolute", right: -3, bottom: -3, alignItems: "center", justifyContent: "center" },
-}));
+/** What the web's classes say that a view does not need: `rounded-[inherit]` (the phone's image names its radius under `mobile:`), a view's `shrink-0`, the badge's web-only floor and its shadow (a style, below). */
+const WEB_ONLY = new Set(["rounded-[inherit]", "shrink-0", "min-w-3", "min-h-3"]);
+const phone = (classes: string) => classes.split(" ").filter((c) => !WEB_ONLY.has(c)).join(" ");
 
-/** Photos that failed this session: a 404 keeps the initials and is not asked for again. */
-const failed = new Set<string>();
-
-export function Avatar({ name, src = "", size = "md", shape = "circle", identity = "indigo", presence = "none", agent = false, decorative = false, styles, strings, style, testID, ...rest }: AvatarProps) {
-  const s = useStyles();
+/**
+ * The phone's Avatar: the same props and parts as the web's, from the same spec through Uniwind. The disc's type classes go on the initials'
+ * `Text` (`splitType`). With no children it draws the `src` over the initials of `name`.
+ */
+export function Avatar({ name, src = "", children, size = "md", shape = "circle", identity = "indigo", presence = "none", agent = false, decorative = false, className, strings, style, testID, ...rest }: AvatarProps) {
+  const { t } = useTheme();
   const str = useStrings("avatar", strings);
-  const [broken, setBroken] = useState<string | null>(null);
-  const r = useRecipe(recipes.avatar, { variants: { size, shape, identity, presence }, styles });
+  const classes = avatar({ size, shape, identity, presence });
+  const { "avatar-agent": avatarAgentClass, "avatar-image": avatarImageClass, "avatar-presence": avatarPresenceClass } = classes;
+  const root = splitType(classes.avatar);
   // Presence is announced in words, never by colour alone.
   const said = presence === "active" ? str("presenceActive") : presence === "away" ? str("presenceAway") : presence === "dnd" ? str("presenceDnd") : str("presenceOffline");
-  const side = r.root.view.width as number;
-  // 9 and 10pt for the two smallest: no token is that small.
-  const fontSize = (r.root.text.fontSize as number | undefined) ?? { xs: 9, sm: 10 }[size as "xs" | "sm"];
-  const radius = r.root.view.borderRadius as number;
+  const side = t.size.avatar[size];
   const badge = Math.max(12, side * 0.44);
-  const showPhoto = src !== "" && src !== broken && !failed.has(src);
-  // A name with no letters (an emoji, a phone number) gets the person glyph, not an empty disc.
-  const letters = /\p{L}/u.test(name);
+  const small = SMALL[size];
+  const fontSize = small ?? { md: t.font.size.caption, lg: t.font.size.bodySm, xl: t.font.size.h3 }[size as "md" | "lg" | "xl"];
   return (
-    <View
-      testID={partId(testID, "avatar", "root")}
-      accessible={!decorative}
-      accessibilityRole={decorative ? undefined : "image"}
-      accessibilityLabel={decorative ? undefined : agent ? str("labelAgent", { name }) : presence === "none" ? name : str("labelWithPresence", { name, presence: said })}
-      importantForAccessibility={decorative ? "no-hide-descendants" : undefined}
-      accessibilityElementsHidden={decorative || undefined}
-      {...rootProps(rest)}
-      style={[s.root, r.root.view, style]}
-    >
-      {/* The initials are always drawn; the photo lands over them, so a slow one never leaves an empty circle. */}
-      {letters ? (
-        <Text testID={partId(testID, "avatar", "initials")} style={[{ color: "#ffffff" }, r.root.text, { fontSize, lineHeight: fontSize, letterSpacing: fontSize * 0.01 }, r.initials.view, r.initials.text]}>
-          {initials(name)}
-        </Text>
-      ) : (
-        <Icon name="user" size={Math.round(side * 0.55)} color="#ffffff" />
-      )}
-      {showPhoto ? (
-        <Enter key={src} motion="fade" style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: "hidden" }]}>
-          <Image
-            testID={partId(testID, "avatar", "photo")}
-            source={{ uri: src }}
-            style={[s.photo, r.photo.view as ImageStyle]}
-            onError={() => {
-              failed.add(src);
-              setBroken(src);
-            }}
-          />
-        </Enter>
-      ) : null}
-      {presence !== "none" && !agent ? <View testID={partId(testID, "avatar", "presence")} style={[s.presence, r.presence.view]} /> : null}
-      {agent ? (
-        <View testID={partId(testID, "avatar", "agent")} style={[s.agent, partStyle(r, "agent", { view: { width: badge, height: badge } }).view]}>
-          <Icon name="sparkles" size={Math.round(badge * 0.7)} color={r.agent.text.color} />
-        </View>
-      ) : null}
-    </View>
+    <AvatarContext.Provider value={{ name, image: phone(avatarImageClass), text: root.text, fontSize, small, testID }}>
+      <Primitive.Root
+        alt=""
+        testID={partId(testID, "avatar", "root")}
+        {...slotProps("avatar")}
+        accessible={!decorative}
+        accessibilityRole={decorative ? undefined : "image"}
+        accessibilityLabel={decorative ? undefined : agent ? str("labelAgent", { name }) : presence === "none" ? name : str("labelWithPresence", { name, presence: said })}
+        importantForAccessibility={decorative ? "no-hide-descendants" : undefined}
+        accessibilityElementsHidden={decorative || undefined}
+        {...rootProps(rest)}
+        className={nativeClasses(phone(root.view), className)}
+        style={style}
+      >
+        {children ?? (
+          <>
+            {/* A name with no letters (an emoji, a phone number) gets the person glyph, not an empty disc. */}
+            {/\p{L}/u.test(name) ? <AvatarFallback /> : <Icon name="user" size={Math.round(side * 0.55)} color={t.color.text.onDanger} />}
+            {src !== "" ? <AvatarImage src={src} /> : null}
+          </>
+        )}
+        {presence !== "none" && !agent ? <View testID={partId(testID, "avatar", "presence")} {...slotProps("avatar-presence")} className={avatarPresenceClass} style={{ width: "34%", height: "34%" }} /> : null}
+        {agent ? (
+          <View testID={partId(testID, "avatar", "agent")} {...slotProps("avatar-agent")} className={phone(splitType(avatarAgentClass).view)} style={{ width: badge, height: badge, ...shadowStyle(t, "hairline") }}>
+            <Icon name="sparkles" size={Math.round(badge * 0.7)} color={t.color.background.brand.default} />
+          </View>
+        ) : null}
+      </Primitive.Root>
+    </AvatarContext.Provider>
   );
 }
+
+export interface AvatarImageProps extends Omit<ImageProps, "source" | "alt"> {
+  /** The photo. It is drawn only once it has loaded, so a slow or broken one leaves the fallback. */
+  src?: string;
+  className?: string;
+}
+
+/** The photo, over the initials. The avatar's name is on the disc, so the image itself is decorative. */
+export function AvatarImage({ src, className, ...props }: AvatarImageProps) {
+  const { image, testID } = useContext(AvatarContext);
+  const source: ImageSourcePropType | undefined = src ? { uri: src } : undefined;
+  return <Primitive.Image testID={partId(testID, "avatar", "image")} {...slotProps("avatar-image")} source={source as ImageSourcePropType} {...props} className={nativeClasses(image, className)} />;
+}
+
+export interface AvatarFallbackProps {
+  /** What shows while there is no photo. Left out: the initials of the avatar's `name`. */
+  children?: ReactNode;
+  className?: string;
+}
+
+/** What shows until the photo has loaded, or when there is none: the initials. */
+export function AvatarFallback({ className, children }: AvatarFallbackProps) {
+  const { name, text, fontSize, small, testID } = useContext(AvatarContext);
+  return (
+    <Primitive.Fallback asChild role={undefined} aria-label={undefined}>
+      <Text
+        testID={partId(testID, "avatar", "fallback")}
+        {...slotProps("avatar-fallback")}
+        className={nativeClasses(text, className)}
+        style={{ ...(small ? { fontSize: small } : null), lineHeight: fontSize, letterSpacing: fontSize * 0.01 }}
+      >
+        {children ?? initials(name)}
+      </Text>
+    </Primitive.Fallback>
+  );
+}
+

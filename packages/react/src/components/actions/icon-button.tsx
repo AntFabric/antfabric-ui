@@ -128,7 +128,7 @@ export function IconButton({
             presence={avatar.presence ?? "none"}
             size={size === "sm" ? "sm" : "md"}
             shape={shape}
-            styles={{ root: avatarFill }}
+            style={avatarFill}
           />
         </span>
       ) : (

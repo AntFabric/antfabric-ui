@@ -180,9 +180,6 @@ const HOSTS: Record<string, (p: { platform: Platform; rail: Record<string, unkno
  */
 const PHONE_FRAME = { alignSelf: "flex-start", flexGrow: 0, width: 375, maxWidth: "100%" } as const;
 const FRAMES: Record<string, (props: Record<string, unknown>, platform: Platform) => Record<string, unknown> | null> = {
-  "bottom-sheet": (p) => ({ ...PHONE_FRAME, ...(p.tall ? { height: 740, paddingTop: 119 } : { paddingTop: 96 }) }),
-  // The phone's Sheet is a BottomSheet, which fills the Sheet.
-  sheet: (_, platform) => (platform === "mobile" ? PHONE_FRAME : null),
 };
 
 /** One component with its documented defaults under the given props, or a note while the kit does not have it yet. */

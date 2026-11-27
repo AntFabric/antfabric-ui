@@ -9,9 +9,9 @@
  * - Android's back, the screen reader's escape gesture, the handle and the backdrop close it (`onOpenChange(false)`), unless it must be
  *   answered (`dismissible={false}`). The footer draws the action first and Cancel under it, where the thumb rests, each full width.
  */
-import { Children, cloneElement, createContext, isValidElement, useContext, useEffect, useRef, type ReactElement, type ReactNode } from "react";
-import { AccessibilityInfo, KeyboardAvoidingView, Platform, Pressable, Text, View, findNodeHandle, StyleSheet, type ViewStyle } from "react-native";
-import { alertDialogSheet, defineVariants, dialogSheet } from "@antfabric/ui-core";
+import { Children, cloneElement, createContext, isValidElement, useContext, useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { AccessibilityInfo, Animated, Easing, KeyboardAvoidingView, PanResponder, Platform, Pressable, ScrollView, Text, View, findNodeHandle, StyleSheet, type GestureResponderHandlers, type ViewStyle } from "react-native";
+import { alertDialogSheet, defineVariants, dialogSheet, drawerSheet } from "@antfabric/ui-core";
 import { PortalHostContext, useTheme } from "../theme";
 import { Portal, useRootContext } from "../primitives/dialog";
 import { announce, useBackHandler } from "./a11y";
@@ -41,8 +41,13 @@ export interface SheetNaming {
 }
 export const SheetNamingContext = createContext<SheetNaming>({});
 
-/** The component the parts belong to (`dialog`, `alert-dialog`): their testIDs and slots. */
-export const SheetIdContext = createContext<"dialog" | "alert-dialog">("dialog");
+/** The component the parts belong to (`dialog`, `alert-dialog`, `sheet`, `drawer`): their testIDs and slots. */
+export type SheetId = "dialog" | "alert-dialog" | "sheet" | "drawer";
+export const SheetIdContext = createContext<SheetId>("dialog");
+/** What a drawer's content tells its parts: the 28pt title, the body's growth and the drag a header and the handle share. */
+export const DrawerFlagsContext = createContext<{ largeTitle: boolean; tall: boolean; pan?: GestureResponderHandlers }>({ largeTitle: false, tall: false });
+/** A drawer or a sheet is dragged down to dismiss, and has its own title row and footer. */
+const isDrawer = (id: SheetId) => id === "drawer" || id === "sheet";
 /** Inside a header: a dialog's description there is the web's subtitle, which the phone's sheet title stands without. */
 export const InHeaderContext = createContext(false);
 /** Whether the content may be dismissed, for the parts that close it. */
@@ -67,14 +72,22 @@ function titleOf(children: ReactNode): string | undefined {
 }
 
 /** The sheet's classes, by the component the parts belong to. */
-const sheets = { dialog: defineVariants(dialogSheet, { merge: nativeClasses })(), "alert-dialog": defineVariants(alertDialogSheet, { merge: nativeClasses })() };
-const sheetOf = (id: "dialog" | "alert-dialog") => sheets[id];
+const sheets = { dialog: defineVariants(dialogSheet, { merge: nativeClasses })(), "alert-dialog": defineVariants(alertDialogSheet, { merge: nativeClasses })(), drawer: defineVariants(drawerSheet, { merge: nativeClasses })() };
+const sheetOf = (id: SheetId) => sheets[id === "sheet" ? "drawer" : id];
+
+/** How far a drag must go, or how fast, before letting go dismisses instead of springing back; and the scrim's mid-drag picture. */
+const DISMISS_AT = 120;
+const FLING = 1;
+const DRAG_PREVIEW = 72;
 
 /** What no class says: the picture's frame, a hosted sheet's screen and the keyboard stand-in's height. */
 const frame = StyleSheet.create({
   scrim: { alignSelf: "flex-start", width: 375, maxWidth: "100%", justifyContent: "flex-end", paddingTop: 160 }, /* structural: stage: a 375pt phone frame and room above the dialog */
   screen: { alignSelf: "stretch", width: "100%", flex: 1, paddingTop: 0 },
   keyboard: { height: 291 }, /* structural: stage: the height of the iPhone keyboard the demo stands in for */
+  drawer: { alignSelf: "flex-start", width: 375, maxWidth: "100%", justifyContent: "flex-end", paddingTop: 96 }, /* structural: stage: a 375pt phone frame and room above the drawer */
+  drawerTall: { height: 740, paddingTop: 119 }, /* structural: stage: a tall drawer stops under the screen's header row (y 119 on an 852pt iPhone) */
+  fill: { flex: 1 },
 });
 
 export interface SheetContentOptions {
@@ -83,6 +96,12 @@ export interface SheetContentOptions {
   lift: boolean;
   dismissible: boolean;
   keyboard: boolean;
+  /** A drawer: full height up to the screen's header row. */
+  tall?: boolean;
+  /** A drawer: mid-drag, the panel low and the scrim light (a picture). */
+  dragging?: boolean;
+  /** A drawer: the 28pt title. */
+  largeTitle?: boolean;
   accessibilityLabel?: string;
   testID?: string;
   style?: ViewStyle;
@@ -104,39 +123,88 @@ export function HostedScrim({ testID, onBackdropPress, children }: { testID?: st
 }
 
 /** The sheet: scrim, lift, sheet, handle, the parts, the home inset; in the host when there is one, else in place. */
-export function SheetContent({ role, lift, dismissible, keyboard, accessibilityLabel, testID, style, className, children }: SheetContentOptions) {
+export function SheetContent({ role, lift, dismissible, keyboard, tall = false, dragging = false, largeTitle = false, accessibilityLabel, testID, style, className, children }: SheetContentOptions) {
   const id = useContext(SheetIdContext);
   const words = useContext(SheetWordsContext);
   const naming = useContext(SheetNamingContext);
   const hosted = useContext(PortalHostContext);
-  const { open, onOpenChange, nativeID } = useRootContext();
+  const { t } = useTheme();
+  const { open, onOpenChange } = useRootContext();
   const c = sheetOf(id);
+  const d = isDrawer(id);
   const close = () => onOpenChange(false);
   // Android's back closes it, while it may be dismissed.
   useBackHandler(open && dismissible ? close : undefined);
+
+  // A drawer's panel travels below its resting place; a drag on its handle and header sets it from the finger, and letting go far or fast
+  // enough dismisses. JS-driven, because the finger sets it.
+  const drop = useRef(new Animated.Value(dragging ? DRAG_PREVIEW : 0)).current;
+  const [held, setHeld] = useState(false);
+  const closeRef = useRef(close);
+  closeRef.current = close;
+  const dismissibleRef = useRef(dismissible);
+  dismissibleRef.current = dismissible;
+  const spring = () => Animated.spring(drop, { toValue: 0, useNativeDriver: false, bounciness: 0 }).start();
+  const pan = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, g) => dismissibleRef.current && g.dy > 4 && Math.abs(g.dy) > Math.abs(g.dx),
+      onPanResponderGrant: () => setHeld(true),
+      onPanResponderMove: (_, g) => drop.setValue(Math.max(0, g.dy)),
+      onPanResponderRelease: (_, g) => {
+        setHeld(false);
+        if (g.dy > DISMISS_AT || g.vy > FLING) closeRef.current();
+        else spring();
+      },
+      onPanResponderTerminate: () => {
+        setHeld(false);
+        spring();
+      },
+    }),
+  ).current;
+  const moved = useRef(false);
+  useEffect(() => {
+    if (!moved.current) {
+      moved.current = true;
+      return;
+    }
+    Animated.timing(drop, { toValue: dragging ? DRAG_PREVIEW : 0, duration: t.motion.duration.slow, easing: Easing.bezier(0.16, 1, 0.3, 1), useNativeDriver: false }).start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dragging]);
+
   if (!open) return null;
   const Lift = lift ? KeyboardAvoidingView : View;
+  const lifted = d && (dragging || held);
+  const sheetClass = cn(c.sheet, d && tall && sheets.drawer.sheetTall, className);
+  const handleClass = cn(c.handle, lifted && sheets.drawer.handleDragging);
+  const handle = (
+    <Pressable testID={partId(testID, id, "handle")} accessibilityRole="button" accessibilityLabel={words.dismiss} accessible={dismissible} disabled={!dismissible} hitSlop={12} onPress={() => dismissible && close()} className={handleClass} />
+  );
+  const sheet = (
+    <Enter
+      testID={partId(testID, id, "sheet")}
+      {...slotProps(`${id}-content`)}
+      motion={lifted ? null : "slide-up"}
+      role={role}
+      aria-modal
+      accessibilityViewIsModal
+      nativeID={naming.nativeID}
+      accessibilityLabel={naming.accessibilityLabel ?? accessibilityLabel ?? titleOf(children)}
+      onAccessibilityEscape={() => dismissible && close()}
+      className={sheetClass}
+      style={style}
+    >
+      {d ? <View {...pan.panHandlers}>{handle}</View> : handle}
+      <DismissContext.Provider value={dismissible}>
+        <DrawerFlagsContext.Provider value={{ largeTitle, tall, pan: d ? pan.panHandlers : undefined }}>{children}</DrawerFlagsContext.Provider>
+      </DismissContext.Provider>
+      {keyboard ? null : <View testID={partId(testID, id, "home")} className={c.home} />}
+    </Enter>
+  );
   const drawn = (
-    <Enter testID={partId(testID, id, "root")} {...slotProps(`${id}-overlay`)} motion="fade" className={c.root} style={[frame.scrim, hosted && frame.screen]}>
+    <Enter testID={partId(testID, id, "root")} {...slotProps(`${id}-overlay`)} motion="fade" className={cn(c.root, lifted && sheets.drawer.rootDragging)} style={[d ? [frame.drawer, tall && frame.drawerTall] : frame.scrim, hosted && frame.screen]}>
       {hosted ? <Pressable testID={partId(testID, id, "backdrop")} accessible={false} className={c.backdrop} onPress={() => dismissible && close()} /> : null}
-      <Lift {...(lift ? { behavior: Platform.OS === "ios" ? ("padding" as const) : undefined } : null)}>
-        <Enter
-          testID={partId(testID, id, "sheet")}
-          {...slotProps(`${id}-content`)}
-          motion="slide-up"
-          role={role}
-          aria-modal
-          accessibilityViewIsModal
-          nativeID={naming.nativeID}
-          accessibilityLabel={naming.accessibilityLabel ?? accessibilityLabel ?? titleOf(children)}
-          onAccessibilityEscape={() => dismissible && close()}
-          className={cn(c.sheet, className)}
-          style={style}
-        >
-          <Pressable testID={partId(testID, id, "handle")} accessibilityRole="button" accessibilityLabel={words.dismiss} hitSlop={12} onPress={() => dismissible && close()} className={c.handle} />
-          <DismissContext.Provider value={dismissible}>{children}</DismissContext.Provider>
-          {keyboard ? null : <View testID={partId(testID, id, "home")} className={c.home} />}
-        </Enter>
+      <Lift {...(lift ? { behavior: Platform.OS === "ios" ? ("padding" as const) : undefined } : null)} style={d && tall ? frame.fill : undefined}>
+        {d ? <Animated.View style={[tall && frame.fill, { transform: [{ translateY: drop }] }]}>{sheet}</Animated.View> : sheet}
       </Lift>
       {keyboard ? (
         <View testID={partId(testID, id, "keyboard")} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" className={c.keyboard} style={frame.keyboard}>
@@ -152,11 +220,14 @@ export function SheetContent({ role, lift, dismissible, keyboard, accessibilityL
 export function SheetHeader({ children, testID }: { children?: ReactNode; testID?: string }) {
   const id = useContext(SheetIdContext);
   const words = useContext(SheetWordsContext);
+  const dismissible = useContext(DismissContext);
+  const { pan } = useContext(DrawerFlagsContext);
   const { onOpenChange } = useRootContext();
+  const drawer = isDrawer(id);
   return (
-    <View {...slotProps(`${id}-header`)} testID={testID} className={sheetOf(id).header}>
-      <InHeaderContext.Provider value>{children}</InHeaderContext.Provider>
-      <IconButton icon="x" label={words.close} onPress={() => onOpenChange(false)} />
+    <View {...slotProps(`${id}-header`)} testID={testID} className={sheetOf(id).header} {...pan}>
+      {drawer ? children : <InHeaderContext.Provider value>{children}</InHeaderContext.Provider>}
+      {drawer && !dismissible ? null : <IconButton icon="x" label={words.close} onPress={() => onOpenChange(false)} />}
     </View>
   );
 }
@@ -164,6 +235,7 @@ export function SheetHeader({ children, testID }: { children?: ReactNode; testID
 /** The title: two lines, then truncated; a screen reader starts here when the sheet opens. */
 export function SheetTitle({ children, testID }: { children?: ReactNode; testID?: string }) {
   const id = useContext(SheetIdContext);
+  const { largeTitle } = useContext(DrawerFlagsContext);
   const { t } = useTheme();
   const heading = useRef<Text>(null);
   useEffect(() => {
@@ -171,7 +243,15 @@ export function SheetTitle({ children, testID }: { children?: ReactNode; testID?
     if (node) AccessibilityInfo.setAccessibilityFocus(node);
   }, []);
   return (
-    <Text ref={heading} testID={partId(testID, id, "title")} {...slotProps(`${id}-title`)} accessibilityRole="header" numberOfLines={2} className={sheetOf(id).title} style={{ letterSpacing: t.font.size.lead * parseFloat(t.font.letterSpacing.tight) }}>
+    <Text
+      ref={heading}
+      testID={partId(testID, id, "title")}
+      {...slotProps(`${id}-title`)}
+      accessibilityRole="header"
+      numberOfLines={isDrawer(id) ? (largeTitle ? 1 : undefined) : 2}
+      className={cn(sheetOf(id).title, largeTitle && sheets.drawer.titleLarge)}
+      style={isDrawer(id) ? undefined : { letterSpacing: t.font.size.lead * parseFloat(t.font.letterSpacing.tight) }}
+    >
       {children}
     </Text>
   );
@@ -192,6 +272,17 @@ export function SheetDescription({ children, testID }: { children?: ReactNode; t
 /** Between the title and the buttons: the description as it is, then the rest (fields) in one column. */
 export function SheetBody({ children, testID }: { children?: ReactNode; testID?: string }) {
   const id = useContext(SheetIdContext);
+  const { tall } = useContext(DrawerFlagsContext);
+  // A drawer's body scrolls, the words it is given are drawn as body text (React Native has no bare text in a View), and a tall one grows.
+  if (isDrawer(id)) {
+    return (
+      <ScrollView className="shrink" style={tall ? frame.fill : undefined} contentContainerClassName="gap-0.5" keyboardShouldPersistTaps="handled">
+        <View testID={testID} {...slotProps(`${id}-body`)} className={sheetOf(id).content}>
+          {children}
+        </View>
+      </ScrollView>
+    );
+  }
   const list = Children.toArray(children);
   const said = list.filter((c) => isPart(c, IS_DESCRIPTION));
   const rest = list.filter((c) => !isPart(c, IS_DESCRIPTION));
@@ -231,6 +322,14 @@ export function SheetError({ children, testID }: { children?: ReactNode; testID?
 /** The buttons: the action first and Cancel under it (the order the app writes them is the web's), each full width. */
 export function SheetFooter({ children, testID }: { children?: ReactNode; testID?: string }) {
   const id = useContext(SheetIdContext);
+  // A drawer's footer is the action pinned at the foot, as the app wrote it; a dialog's draws the action first and Cancel under it.
+  if (isDrawer(id)) {
+    return (
+      <View testID={testID} {...slotProps(`${id}-footer`)} className={sheetOf(id).actions}>
+        {children}
+      </View>
+    );
+  }
   const list = Children.toArray(children).reverse();
   return (
     <View testID={testID} {...slotProps(`${id}-footer`)} className={sheetOf(id).actions}>

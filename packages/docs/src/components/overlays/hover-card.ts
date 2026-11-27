@@ -1,4 +1,4 @@
-import { COLLEAGUE, profileCardScene } from "../../samples";
+import { breadcrumbScene, COLLEAGUE, profileCardScene } from "../../samples";
 import type { ComponentDocs } from "../../types";
 
 const docs: ComponentDocs = {
@@ -253,7 +253,7 @@ const docs: ComponentDocs = {
       },
     },
   ],
-  related: ["avatar", "tooltip", "bottom-sheet", "menu"],
+  related: ["avatar", "tooltip", "drawer", "menu"],
   flows: [
     {
       id: "rest-on-a-name",
@@ -336,19 +336,8 @@ const docs: ComponentDocs = {
             children: [
               {
                 el: "component",
-                use: "breadcrumbs",
-                props: {
-                  items: [
-                    {
-                      key: "channels",
-                      label: "Channels",
-                    },
-                    {
-                      key: "release-train",
-                      label: "#release-train",
-                    },
-                  ],
-                },
+                use: "breadcrumb",
+                props: { children: breadcrumbScene([{ label: "Channels" }, { label: "#release-train" }]) },
               },
               {
                 el: "component",
@@ -378,19 +367,8 @@ const docs: ComponentDocs = {
             children: [
               {
                 el: "component",
-                use: "breadcrumbs",
-                props: {
-                  items: [
-                    {
-                      key: "channels",
-                      label: "Channels",
-                    },
-                    {
-                      key: "release-train",
-                      label: "#release-train",
-                    },
-                  ],
-                },
+                use: "breadcrumb",
+                props: { children: breadcrumbScene([{ label: "Channels" }, { label: "#release-train" }]) },
               },
               {
                 el: "component",
@@ -431,19 +409,8 @@ const docs: ComponentDocs = {
             children: [
               {
                 el: "component",
-                use: "breadcrumbs",
-                props: {
-                  items: [
-                    {
-                      key: "channels",
-                      label: "Channels",
-                    },
-                    {
-                      key: "release-train",
-                      label: "#release-train",
-                    },
-                  ],
-                },
+                use: "breadcrumb",
+                props: { children: breadcrumbScene([{ label: "Channels" }, { label: "#release-train" }]) },
               },
               {
                 el: "component",
@@ -483,23 +450,8 @@ const docs: ComponentDocs = {
             children: [
               {
                 el: "component",
-                use: "breadcrumbs",
-                props: {
-                  items: [
-                    {
-                      key: "channels",
-                      label: "Channels",
-                    },
-                    {
-                      key: "direct-messages",
-                      label: "Direct messages",
-                    },
-                    {
-                      key: "kenji-watanabe",
-                      label: "Kenji Watanabe",
-                    },
-                  ],
-                },
+                use: "breadcrumb",
+                props: { children: breadcrumbScene([{ label: "Channels" }, { label: "Direct messages" }, { label: "Kenji Watanabe" }]) },
               },
             ],
           },

@@ -254,7 +254,7 @@ import { Checkbox, Switch, RadioGroup, Chip, TextField, SearchField, Select } fr
 import { Avatar, AvatarStack, Badge, Card, ListItem, Kbd, Tag } from "@antfabric/ui-react";                      // display
 import { Skeleton, Toast, EmptyState, InlineBanner, ProgressBar } from "@antfabric/ui-react";                    // feedback
 import { Menu, ContextMenu, Dialog, BottomSheet, Tooltip, HoverCard, CommandPalette } from "@antfabric/ui-react"; // overlays
-import { Tabs, Breadcrumbs } from "@antfabric/ui-react";                                                         // navigation
+import { Tabs, TabsList, TabsTrigger, TabsContent, Breadcrumb, BreadcrumbList, NavigationMenu } from "@antfabric/ui-react"; // navigation (each is its parts)
 import { AttachmentCard } from "@antfabric/ui-react";                                                          // messaging (the rest is ./chat)
 import { NotificationItem, InAppBanner } from "@antfabric/ui-react";                                             // notifications (the rest is ./shell)
 import { ConnectionBanner, SessionState, UpdateBanner } from "@antfabric/ui-react";                              // system
@@ -268,7 +268,7 @@ import { BarChart, LineChart, KpiCard, Table } from "@antfabric/ui-react/data"; 
 `./shell` and `./chat` leave the kit's root, so a product that is not an app frame or a chat does not carry them; `./data` also brings the chart library. The phone has the same three names under `@antfabric/ui-react-native` (`MobileHeader` and `TabBar` are in its `./shell`, `SwipeRow` stays in the root). Each component's page in the catalogue, and `platforms.<p>.import` in `/components.json`, give its exact import line.
 
 The phone is the same names from `@antfabric/ui-react-native`, minus what a phone has no use for
-(`Kbd`, `Tooltip`, `HoverCard`, `CommandPalette`, `Breadcrumbs`, `NavRail`, `TitleBar`, `WebTopBar`,
+(`Kbd`, `Tooltip`, `HoverCard`, `CommandPalette`, `Breadcrumb`, `NavigationMenu`, `NavRail`, `TitleBar`, `WebTopBar`,
 `AppMenuBar`, `TrayMenu`, `MessageActions`) and plus `SwipeRow`, `TabBar` and `MobileHeader`.
 
 Six things to know:

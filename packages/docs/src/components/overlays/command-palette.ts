@@ -1,3 +1,4 @@
+import { breadcrumbScene } from "../../samples";
 import type { ComponentDocs } from "../../types";
 
 const docs: ComponentDocs = {
@@ -636,19 +637,8 @@ const docs: ComponentDocs = {
             children: [
               {
                 el: "component",
-                use: "breadcrumbs",
-                props: {
-                  items: [
-                    {
-                      key: "channels",
-                      label: "Channels",
-                    },
-                    {
-                      key: "release-train",
-                      label: "#release-train",
-                    },
-                  ],
-                },
+                use: "breadcrumb",
+                props: { children: breadcrumbScene([{ label: "Channels" }, { label: "#release-train" }]) },
               },
               {
                 el: "component",
@@ -680,19 +670,8 @@ const docs: ComponentDocs = {
             children: [
               {
                 el: "component",
-                use: "breadcrumbs",
-                props: {
-                  items: [
-                    {
-                      key: "channels",
-                      label: "Channels",
-                    },
-                    {
-                      key: "release-train",
-                      label: "#release-train",
-                    },
-                  ],
-                },
+                use: "breadcrumb",
+                props: { children: breadcrumbScene([{ label: "Channels" }, { label: "#release-train" }]) },
               },
               {
                 el: "component",
@@ -734,19 +713,8 @@ const docs: ComponentDocs = {
             children: [
               {
                 el: "component",
-                use: "breadcrumbs",
-                props: {
-                  items: [
-                    {
-                      key: "channels",
-                      label: "Channels",
-                    },
-                    {
-                      key: "release-train",
-                      label: "#release-train",
-                    },
-                  ],
-                },
+                use: "breadcrumb",
+                props: { children: breadcrumbScene([{ label: "Channels" }, { label: "#release-train" }]) },
               },
               {
                 el: "component",
@@ -822,19 +790,8 @@ const docs: ComponentDocs = {
             children: [
               {
                 el: "component",
-                use: "breadcrumbs",
-                props: {
-                  items: [
-                    {
-                      key: "channels",
-                      label: "Channels",
-                    },
-                    {
-                      key: "release-train",
-                      label: "#release-train",
-                    },
-                  ],
-                },
+                use: "breadcrumb",
+                props: { children: breadcrumbScene([{ label: "Channels" }, { label: "#release-train" }]) },
               },
               {
                 el: "component",
@@ -909,19 +866,8 @@ const docs: ComponentDocs = {
             children: [
               {
                 el: "component",
-                use: "breadcrumbs",
-                props: {
-                  items: [
-                    {
-                      key: "channels",
-                      label: "Channels",
-                    },
-                    {
-                      key: "platform-eng",
-                      label: "#platform-eng",
-                    },
-                  ],
-                },
+                use: "breadcrumb",
+                props: { children: breadcrumbScene([{ label: "Channels" }, { label: "#platform-eng" }]) },
               },
               {
                 el: "component",

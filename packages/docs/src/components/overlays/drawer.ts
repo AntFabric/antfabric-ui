@@ -1,156 +1,111 @@
+import { drawerProps, drawerScene, PICKER_BODY } from "../../samples";
 import type { ComponentDocs } from "../../types";
 
 const docs: ComponentDocs = {
-  id: "bottom-sheet",
-  name: "Bottom sheet",
+  id: "drawer",
+  name: "Drawer",
   category: "overlays",
   level: "organism",
   status: "beta",
-  description: "The phone's one modal surface: a panel that slides up from the bottom with 20pt top corners, a grab handle, a title row with a close button, and whatever the screen needs to ask. It answers the keyboard, stops under the screen's header row, and — new in this spec — can be dragged down to dismiss.",
-  props: {
+  description: "The bottom sheet (1.2's BottomSheet), composed from its parts: a panel that slides up from the foot of the screen over a scrim, with a grab handle, a DrawerHeader with a title and a close button, a DrawerBody that scrolls and a DrawerFooter for the one action. It answers the keyboard, stops under the screen's header row when tall, and on the phone is dragged down to dismiss.",
+  kind: "primitive",
+  props: {},
+  parts: {
+    root: {
+      slot: "drawer",
+      element: "Fragment",
+      primitive: "radix-ui#Dialog.Root",
+      required: true,
+      description: "Holds whether the drawer is open; it draws nothing of its own (its parts do). On the phone the parts draw the hosted bottom sheet (the vendored rn-primitives Dialog's state, no View).",
+      props: {
+        open: { type: "boolean", sample: true, description: "Open, when the app holds it (with onOpenChange). Left out, the drawer holds its own, starting from defaultOpen. 1.2's `closed` is `open: false`." },
+        defaultOpen: { type: "boolean", default: false, description: "Where an uncontrolled drawer starts." },
+        onOpenChange: {
+          type: "event",
+          args: "open: boolean",
+          changes: "open",
+          description: "Every open and close: the trigger, the ✕, the handle, a DrawerClose, a press on the backdrop, a drag down, Android's back, the escape gesture and Esc on the web (1.2's onClose).",
+        },
+        modal: { type: "boolean", default: true, platforms: ["web", "desktop"], description: "The page behind is inert and does not scroll, and focus stays inside. The phone's drawer is always modal." },
+        children: { type: "node", required: true, sample: drawerScene({ title: "Add people", body: PICKER_BODY, tall: false }), description: "The DrawerTrigger and the DrawerContent." },
+      },
+    },
+    trigger: {
+      slot: "drawer-trigger",
+      element: "button",
+      primitive: "radix-ui#Dialog.Trigger",
+      description: "The control that opens the drawer; focus comes back to it when the drawer closes. With asChild it is drawn on its one child (a Button).",
+      props: { asChild: { type: "boolean", default: false }, children: { type: "node" }, className: { type: "string" }, onPress: { type: "event", platforms: ["mobile"] } },
+    },
+    content: {
+      slot: "drawer-content",
+      element: "div",
+      primitive: "radix-ui#Dialog.Content",
+      required: true,
+      description: "The panel on its scrim, with the grab handle at the top and the home inset at the foot: it slides up, the scrim above it is the backdrop. Focus moves in when it opens, Tab stays inside, and focus goes back where it was when it closes. On the phone it is hosted and dragged down to dismiss.",
+      props: {
+        dismissible: { type: "boolean", default: true, description: "✕, the handle, the backdrop, a drag down, back and the escape gesture close it. Off for a sheet that must be answered from inside: the ✕ is not drawn, the handle is only a picture of one, and none of the others do anything (1.2's dismissible)." },
+        showCloseButton: { type: "boolean", default: true, description: "Draws the ✕ at the end of the DrawerHeader (1.2's showClose). A drawer with no header has no ✕: it has its handle, a drag down and the backdrop." },
+        tall: { type: "boolean", default: false, description: "Full height, up to the header row behind it, so a list can grow and a footer action sits at the foot however short the list is." },
+        largeTitle: { type: "boolean", default: false, description: "The 28pt title for a sheet that is a destination of its own (New message), not a question about the screen under it." },
+        keyboard: { type: "boolean", default: false, description: "Draws the on-screen keyboard, to show the drawer sitting on it." },
+        dragging: { type: "boolean", default: false, description: "Mid-drag: the panel follows the finger and the scrim lightens with it. A picture: the drag itself is the phone's gesture." },
+        "aria-label": { type: "string", platforms: ["web", "desktop"], description: "The panel's accessible name when it has no title (a navigation drawer: \"Menu\")." },
+        accessibilityLabel: { type: "string", platforms: ["mobile"], description: "The sheet's accessible name; left out, its title's words." },
+        children: { type: "node", description: "The header, the body and the footer." },
+        className: { type: "string", description: "Classes over the panel, merged over its own." },
+        style: { type: "object" },
+      },
+    },
+    header: {
+      slot: "drawer-header",
+      element: "div",
+      description: "The title row, with the ✕ at its end while the drawer may be dismissed. On the phone, dragging it drags the drawer.",
+      props: { children: { type: "node" }, className: { type: "string" } },
+    },
     title: {
-      type: "string",
-      default: "",
-      sample: "Add people",
-      description: "Empty draws no title row — the handle and the content only.",
+      slot: "drawer-title",
+      element: "h2",
+      primitive: "radix-ui#Dialog.Title",
+      description: "The drawer's name: its accessible name too. The 28pt large title is one line, truncated.",
+      props: { children: { type: "node" }, className: { type: "string" } },
     },
-    largeTitle: {
-      type: "boolean",
-      default: false,
-      description: "The 28pt title for a sheet that is a destination of its own (New message), not a question about the screen under it.",
+    description: {
+      slot: "drawer-description",
+      element: "p",
+      primitive: "radix-ui#Dialog.Description",
+      description: "A line under the title row; a screen reader reads it after the name.",
+      props: { children: { type: "node" }, className: { type: "string" } },
     },
-    tall: {
-      type: "boolean",
-      default: false,
-      description: "Full height, up to the header row behind it, so a list can grow and a footer action sits at the foot however short the list is.",
+    body: {
+      slot: "drawer-body",
+      element: "div",
+      description: "What the drawer holds; it scrolls when it is taller than the screen allows, and grows when the drawer is tall. Rows inside bleed to the gutter themselves.",
+      props: { children: { type: "node" }, className: { type: "string" } },
     },
-    showClose: {
-      type: "boolean",
-      default: true,
+    footer: {
+      slot: "drawer-footer",
+      element: "div",
+      description: "The action pinned at the foot (Add 2 people): a full-width Button (1.2's primaryLabel and onPrimary). The drawer does not close itself: close it from the action, or leave it open while the action runs.",
+      props: { children: { type: "node" }, className: { type: "string" } },
     },
-    children: {
-      type: "node",
-      description: "What the sheet holds. Rows inside bleed to the gutter themselves.",
-      sample: [
-        {
-          // The kit's own search field, so the sample's field draws focus like any other (it was a bare input).
-          el: "component",
-          use: "search-field",
-          props: { placeholder: "Search people" },
-        },
-        {
-          el: "text",
-          text: "Not in #release-train yet",
-          style: {
-            fontSize: "$font.size.caption",
-            fontWeight: "$font.weight.semibold",
-            color: "$color.text.faint",
-            paddingY: "$space.xs",
-          },
-        },
-        {
-          el: "component",
-          use: "list-item",
-          props: {
-            leading: "avatar",
-            avatar: {
-              name: "Amara Okafor",
-              identity: "green",
-            },
-            title: "Amara Okafor",
-            subtitle: "Product Designer",
-            role: "checkbox",
-            selected: true,
-          },
-          style: {
-            paddingX: 0,
-          },
-        },
-        {
-          el: "component",
-          use: "list-item",
-          props: {
-            leading: "avatar",
-            avatar: {
-              name: "Diego Fernández",
-              identity: "ochre",
-            },
-            title: "Diego Fernández",
-            subtitle: "Android Engineer",
-            role: "checkbox",
-            selected: true,
-          },
-          style: {
-            paddingX: 0,
-          },
-        },
-        {
-          el: "component",
-          use: "list-item",
-          props: {
-            leading: "avatar",
-            avatar: {
-              name: "Mei Lin",
-              identity: "red",
-            },
-            title: "Mei Lin",
-            subtitle: "QA Lead",
-            role: "checkbox",
-            selected: false,
-          },
-          style: {
-            paddingX: 0,
-          },
-        },
-      ],
-    },
-    primaryLabel: {
-      type: "string",
-      default: "",
-      description: "A full-width action pinned at the foot (Add 2 people). Empty draws none.",
-    },
-    onPrimary: {
-      type: "event",
-      description: "The primary button was pressed. The sheet does not close itself: close it from here, or leave it open while the action runs.",
-    },
-    keyboard: {
-      type: "boolean",
-      default: false,
-      description: "Draws the on-screen keyboard, to show the sheet sitting on it.",
-    },
-    dragging: {
-      type: "boolean",
-      default: false,
-      description: "Mid-drag: the panel follows the finger and the scrim lightens with it.",
-    },
-    closed: {
-      type: "boolean",
-      default: false,
-      description: "Dismissed: the panel has slid back down off the screen and the scrim has cleared. What the close button does in the catalogue; in the app the sheet then unmounts and onClose fires.",
-    },
-    onClose: {
-      type: "event",
-      description: "The person asked to close: ×, the handle, a press on the backdrop, a drag down, Android's back, the escape gesture (Esc on the web).",
-    },
-    dismissible: {
-      type: "boolean",
-      default: true,
-      description: "×, the handle, the backdrop, a drag down, back and the escape gesture close it. Off for a sheet that must be answered from inside: the × is not drawn, the handle is only a picture, and none of the others do anything.",
-    },
-    onDismiss: {
-      type: "event",
-      description: "The sheet has finished leaving. A screen that opens another sheet next waits for this — iOS drops a modal presented while another is still going.",
+    close: {
+      slot: "drawer-close",
+      element: "button",
+      primitive: "radix-ui#Dialog.Close",
+      description: "Closes the drawer when pressed (onOpenChange(false)). The header's ✕ carries the same slot.",
+      props: { asChild: { type: "boolean", default: false }, children: { type: "node" }, className: { type: "string" }, onPress: { type: "event", platforms: ["mobile"] } },
     },
   },
   platforms: {
     web: {
       status: "partial",
-      base: "A <div role=\"dialog\"> aria-modal on a scrim that fills what it is given, inline styles over `t`; slides up with enter(\"slide-up\"), then a drag or a close moves it with a transform transition. The handle is a Dismiss <button>; ×, the handle, a press on the scrim and Esc set `closed` (useControllable) and call onClose, unless `dismissible` is off; onDismiss fires when the slide down ends",
-      import: "import { BottomSheet } from \"@antfabric/ui-react\"",
+      base: "Radix's Dialog anchored to the bottom (radix-ui#Dialog), drawn with Tailwind classes from the shared spec (packages/core/src/variants/overlays/drawer.ts): a <div role=\"dialog\"> on a scrim that fills what it is given, sliding up (animate-af-slide-up), with the 36 × 5 handle (a Dismiss button), the title row, a scrolling body, the pinned footer and the home inset",
+      import: "import { Drawer, DrawerTrigger, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription, DrawerBody, DrawerFooter, DrawerClose } from \"@antfabric/ui-react\"",
       notes: [
         "Decision: a bottom sheet exists on the web only in a phone-width browser. At 640px and wider the same caller content opens as what it is on desktop: a Dialog for pickers and forms, a Menu for action lists, a HoverCard or side panel for details.",
         "The kit does not lift the sheet over the on-screen keyboard or read the safe-area inset: the host that mounts it owns both (visualViewport, env(safe-area-inset-bottom)).",
-        "Drag-to-dismiss and the browser's pull-to-refresh are the host's: the kit's sheet follows `dragging` and `closed` and calls onClose from the handle, the ×, a press on the scrim and Esc.",
+        "Drag-to-dismiss and the browser's pull-to-refresh are the host's: the web drawer draws `dragging` as a picture and closes from the handle, the ✕, a press on the scrim and Esc.",
         "The sheet fills the box it is given (the host's layer over the page): its scrim covers that box and the panel sits at its foot. The catalogue draws it in a 375px phone frame.",
       ],
       keyboard: [
@@ -176,8 +131,8 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "ready",
-      base: "A scrim View that fills what it is given, with a Pressable backdrop, under <Enter motion=\"slide-up\"> (role dialog, accessibilityViewIsModal) around an Animated.View that the handle and title row drag through PanResponder (past 120pt or a fling dismisses), on GlassSurface (Liquid Glass on iOS 26+); ScrollView body; `closed` through useControllable, onDismiss when the slide down ends",
-      import: "import { BottomSheet } from \"@antfabric/ui-react-native\"",
+      base: "The hosted sheet (lib/modal.tsx): a scrim View that fills the portal host (or a phone-sized frame in place), a Pressable backdrop, and the panel under <Enter motion=\"slide-up\"> (role dialog, accessibilityViewIsModal) in an Animated.View that a PanResponder on the handle and the header drags; drawn through Uniwind classes from the drawer's spec",
+      import: "import { Drawer, DrawerTrigger, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription, DrawerBody, DrawerFooter, DrawerClose } from \"@antfabric/ui-react-native\"",
       notes: [
         "The surface panel with 20pt top corners, the 36 × 5 handle 12pt from the top, then one 16pt rhythm: handle → title row → first child. The title row is the title on the left and the × in a 40pt box whose box (not glyph) sits on the 12pt gutter.",
         "Title is 20pt semibold on a 24pt line; largeTitle is 28pt on the 40pt box line, one line.",
@@ -186,7 +141,7 @@ const docs: ComponentDocs = {
         "Closing always puts the keyboard away too.",
         "Today's Sheet is a plain Modal with animationType slide and no drag. The kit's sheet adds drag-to-dismiss: a PanResponder on the handle and title row.",
         "iOS 26+: Liquid Glass — the surface is drawn through expo-glass-effect's GlassView (gated on its availability check; the material itself follows the device's Clear / Tinted, Reduce Transparency and Increase Contrast settings). iOS 18 and earlier keep today's blur/opaque look. At a partial height the sheet floats 8pt in from the screen edges with fully rounded corners, as iOS 26 sheets do; at full height it meets the edges again.",
-        "In the catalogue the panel slides up on arrival and the × sets `closed`: the panel slides back down and the scrim clears. Replay brings it back.",
+        "In the catalogue the panel slides up on arrival; `open: false` is the drawer put away. Replay brings it back. The panel is a plain surface: the iOS 26 Liquid Glass material 1.2 drew through expo-glass-effect is not drawn by the hosted sheet yet, as in Dialog.",
       ],
       gestures: [
         {
@@ -233,7 +188,7 @@ const docs: ComponentDocs = {
     },
     {
       name: "Destination with a large title",
-      props: {
+      props: drawerProps({
         title: "New message",
         largeTitle: true,
         children: [
@@ -340,29 +295,31 @@ const docs: ComponentDocs = {
             ],
           },
         ],
-      },
+      }),
     },
     {
       name: "Tall, with a footer action",
-      props: {
+      props: drawerProps({
         tall: true,
         primaryLabel: "Add 2 people",
-      },
+      }),
     },
     {
       name: "No title",
-      props: {
+      props: drawerProps({
         title: "",
         children: "Attachment tray: Photos, Camera, Files",
-      },
+      }),
     },
   ],
   matrix: [
     {
-      prop: "largeTitle",
-    },
-    {
-      prop: "tall",
+      prop: "children",
+      cases: [
+        { name: "title", props: drawerProps({ description: "Choose who joins #release-train" }) },
+        { name: "largeTitle", props: drawerProps({ title: "New message", largeTitle: true }) },
+        { name: "tall", props: drawerProps({ tall: true, primaryLabel: "Add 2 people" }) },
+      ],
     },
   ],
   edgeCases: [
@@ -372,9 +329,9 @@ const docs: ComponentDocs = {
       handling: "The panel lifts to sit on the keyboard and caps its height to the space above it; the list inside shrinks and scrolls rather than drawing under the keys. Nothing is estimated — no per-screen chrome constants — the sheet measures the inset. Closing dismisses the keyboard.",
       example: {
         name: "On the keyboard",
-        props: {
+        props: drawerProps({
           keyboard: true,
-        },
+        }),
       },
     },
     {
@@ -383,9 +340,9 @@ const docs: ComponentDocs = {
       handling: "Below the 25% threshold and slower than a fling, it springs back to rest; past it, it continues down and calls onClose. The scrim's opacity tracks the drag so the screen behind brightens as the sheet leaves. A drag that starts in the list while the list is scrolled only scrolls.",
       example: {
         name: "Mid-drag",
-        props: {
+        props: drawerProps({
           dragging: true,
-        },
+        }),
       },
     },
     {
@@ -534,16 +491,16 @@ const docs: ComponentDocs = {
               },
               {
                 el: "component",
-                use: "bottom-sheet",
+                use: "drawer",
                 style: {
                   position: "absolute",
                   inset: 0,
                   alignSelf: "stretch",
                 },
-                props: {
+                props: drawerProps({
                   tall: true,
                   primaryLabel: "Add 2 people",
-                },
+                }),
               },
             ],
           },
@@ -569,16 +526,16 @@ const docs: ComponentDocs = {
               },
               {
                 el: "component",
-                use: "bottom-sheet",
+                use: "drawer",
                 style: {
                   position: "absolute",
                   inset: 0,
                   alignSelf: "stretch",
                 },
-                props: {
+                props: drawerProps({
                   tall: true,
                   primaryLabel: "Add 2 people",
-                },
+                }),
               },
             ],
           },
@@ -670,28 +627,28 @@ const docs: ComponentDocs = {
         {
           step: 0,
           hold: 1200,
-          props: {
+          props: drawerProps({
             tall: true,
             primaryLabel: "Add 2 people",
-          },
+          }),
         },
         {
           step: 1,
           hold: 1400,
-          props: {
+          props: drawerProps({
             tall: true,
             primaryLabel: "Add 2 people",
             dragging: true,
-          },
+          }),
         },
         {
           step: 4,
           hold: 1600,
-          props: {
+          props: drawerProps({
             tall: true,
             primaryLabel: "Add 2 people",
             closed: true,
-          },
+          }),
         },
       ],
     },

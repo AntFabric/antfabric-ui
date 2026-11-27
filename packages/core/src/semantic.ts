@@ -195,6 +195,8 @@ export const semantic = {
     "identity-ochre": "color.background.identity.ochre",
     "identity-red": "color.background.identity.red",
     "identity-agent": "color.background.identity.agent",
+    // The ink on any identity colour (an avatar's initials): white in every theme and scheme, which is what each identity colour is tested against
+    "identity-foreground": "color.text.onDanger",
   },
   size: {
     "control-xxs": "size.control.xxs",
@@ -253,6 +255,8 @@ export const semantic = {
     "dialog-sm": "dialog.width",
     "dialog-md": "dialog.widthForm",
     "dialog-auth": "size.layout.dialogAuth",
+    // A side sheet's panel (480); any other width is the product's own class
+    sheet: "sheet.width",
     // A tooltip bubble's widest, and a hover card's width
     "tooltip-max": "tooltip.maxWidth",
     "hover-card": "hoverCard.width",

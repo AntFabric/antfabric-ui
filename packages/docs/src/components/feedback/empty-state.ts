@@ -1,4 +1,4 @@
-import { dialogScene } from "../../samples";
+import { drawerProps, dialogScene } from "../../samples";
 import type { ComponentDocs } from "../../types";
 import { textFieldAtRest } from "../../field-scenes";
 
@@ -621,12 +621,12 @@ const docs: ComponentDocs = {
               },
               {
                 el: "component",
-                use: "bottom-sheet",
+                use: "drawer",
                 style: {
                   position: "absolute",
                   inset: 0,
                 },
-                props: {
+                props: drawerProps({
                   title: "New message",
                   largeTitle: true,
                   children: [
@@ -664,7 +664,7 @@ const docs: ComponentDocs = {
                       },
                     },
                   ],
-                },
+                }),
               },
             ],
           },

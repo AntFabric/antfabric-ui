@@ -48,7 +48,8 @@ import reactionPillDocs from "./messaging/reaction-pill";
 import swipeRowDocs from "./messaging/swipe-row";
 import threadSummaryDocs from "./messaging/thread-summary";
 import typingIndicatorDocs from "./messaging/typing-indicator";
-import breadcrumbsDocs from "./navigation/breadcrumbs";
+import breadcrumbDocs from "./navigation/breadcrumb";
+import navigationMenuDocs from "./navigation/navigation-menu";
 import tabsDocs from "./navigation/tabs";
 import appBadgeDocs from "./notifications/app-badge";
 import inAppBannerDocs from "./notifications/in-app-banner";
@@ -57,7 +58,7 @@ import notificationScheduleDocs from "./notifications/notification-schedule";
 import osNotificationDocs from "./notifications/os-notification";
 import permissionPromptDocs from "./notifications/permission-prompt";
 import trayMenuDocs from "./notifications/tray-menu";
-import bottomSheetDocs from "./overlays/bottom-sheet";
+import drawerDocs from "./overlays/drawer";
 import commandPaletteDocs from "./overlays/command-palette";
 import alertDialogDocs from "./overlays/alert-dialog";
 import contextMenuDocs from "./overlays/context-menu";
@@ -153,7 +154,8 @@ export const docs = [
   swipeRowDocs,
   threadSummaryDocs,
   typingIndicatorDocs,
-  breadcrumbsDocs,
+  breadcrumbDocs,
+  navigationMenuDocs,
   tabsDocs,
   appBadgeDocs,
   inAppBannerDocs,
@@ -162,7 +164,7 @@ export const docs = [
   osNotificationDocs,
   permissionPromptDocs,
   trayMenuDocs,
-  bottomSheetDocs,
+  drawerDocs,
   commandPaletteDocs,
   contextMenuDocs,
   dialogDocs,

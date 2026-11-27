@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from "react";
-import { Icon, IconButton, NotificationItem, NotificationSchedule, Tabs, t } from "@antfabric/ui-react";
+import { Icon, IconButton, NotificationItem, NotificationSchedule, Tabs, TabsCount, TabsList, TabsTrigger, t } from "@antfabric/ui-react";
 import { Composer, Message, MessageDivider, TypingIndicator } from "@antfabric/ui-react/chat";
 import { NavRail, SidebarSection, TitleBar } from "@antfabric/ui-react/shell";
 import { composerTools, messageBar, NAV_RAIL_SAMPLE, NOTIFICATION_SCHEDULE_NOTE, NOTIFICATION_SCHEDULE_OPTIONS, TITLE_BAR_SAMPLE } from "@antfabric/ui-docs/samples";
@@ -165,15 +165,19 @@ export default function DesktopNotificationRail() {
             <IconButton icon="x" label="Close notifications" size="sm" />
           </div>
           <div style={{ ...col, paddingInline: t.space.lg, paddingTop: t.space.xs }}>
-            <Tabs
-              label="Notifications filter"
-              value="all"
-              items={[
-                { key: "all", label: "All" },
-                { key: "dms", label: "DMs", badge: 1 },
-                { key: "mentions", label: "Mentions", badge: 2 },
-              ]}
-            />
+            <Tabs defaultValue="all">
+              <TabsList aria-label="Notifications filter">
+                <TabsTrigger value="all">All</TabsTrigger>
+                <TabsTrigger value="dms">
+                  DMs
+                  <TabsCount count={1} />
+                </TabsTrigger>
+                <TabsTrigger value="mentions">
+                  Mentions
+                  <TabsCount count={2} />
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
           </div>
           <div style={{ ...col, flex: 1, minHeight: 0, gap: t.space["3xs"], paddingBlock: t.space.md, overflow: "hidden" }}>
             <NotificationItem

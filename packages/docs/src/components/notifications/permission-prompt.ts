@@ -273,7 +273,7 @@ const docs: ComponentDocs = {
     {
       title: "Soft-ask nested inside another sheet",
       platforms: ["mobile"],
-      handling: "Never put the card inside a BottomSheet: two surfaces, two sets of corners, and a fixed-width card that overflows the sheet's gutter. Use presentation: \"sheet\", which makes the prompt the sheet — full width, top corners only, its own grab handle — and leaves the home-indicator space to the screen.",
+      handling: "Never put the card inside a Drawer: two surfaces, two sets of corners, and a fixed-width card that overflows the sheet's gutter. Use presentation: \"sheet\", which makes the prompt the sheet — full width, top corners only, its own grab handle — and leaves the home-indicator space to the screen.",
       example: {
         name: "As the sheet",
         props: {

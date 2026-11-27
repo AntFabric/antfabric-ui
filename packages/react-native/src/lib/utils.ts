@@ -30,7 +30,7 @@ export type { ClassValue };
  * restate one on the phone says it under `mobile:` (`mobile:flex-col`), which is not dropped.
  */
 const DOM_ONLY = new Set(["flex", "flex-col", "box-border", "min-w-0", "relative", "appearance-none", "border-solid", "m-0", "p-0", "[font-style:inherit]", "leading-[inherit]", "[text-align:inherit]", "no-underline", "block", "wrap-anywhere", "border-0", "isolate", "[box-shadow:none]"]);
-const DOM_ONLY_FAMILY = /^(?:cursor-|select-|transition|duration-|ease-|enter-|animate-|shadow-)/;
+const DOM_ONLY_FAMILY = /^(?:cursor-|select-|transition|duration-|ease-|enter-|animate-|shadow-|scrollbar-|inset-rule-)/;
 
 /** A class list as the phone applies it: `cn()`, then the classes in `DOM_ONLY` left out. */
 export function nativeClasses(...inputs: ClassValue[]): string {

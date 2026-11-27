@@ -142,11 +142,13 @@ const classStyled = (el: HTMLElement, engine = kitEngine) => [el, ...Array.from(
 function ringOf(el: HTMLElement, focused: boolean, engine = kitEngine): string {
   const host = ringHost(el);
   if (!classStyled(host, engine)) return host.outerHTML;
+  // A 1.2 control inside a host that also holds a class-styled part (an Avatar in a notification) still draws its ring through state: its markup counts too.
+  const plain = host.outerHTML;
   if (focused) el.setAttribute("data-af-focused", "");
   const html = host.outerHTML;
   el.removeAttribute("data-af-focused");
   const first = /^<[a-zA-Z][\w-]*\s[^<>]*>|^<[a-zA-Z][\w-]*>/.exec(engine.apply(html, { focusMark: true, reducedMotion: true }))?.[0] ?? "";
-  return / style="([^"]*)"/.exec(first)?.[1] ?? "";
+  return `${plain}\u0000${/ style="([^"]*)"/.exec(first)?.[1] ?? ""}`;
 }
 const controlKey = (el: HTMLElement) => [el.tagName, el.getAttribute("role") ?? "", el.getAttribute("aria-label") ?? "", (el.textContent ?? "").trim().slice(0, 40), el.getAttribute("data-af-part") ?? ""].join("|");
 /** Each control a keyboard reaches, by a readable key (one entry per distinct key: a list of like rows is named once). */
@@ -810,7 +812,8 @@ const HANDOFF_CASES: HandoffCase[] = [
   // Esc from inside a hover card closes it and gives focus back to its trigger: probed on the real parts below (a scene draws the trigger
   // asChild over a wrapper that takes no ref).
   // The sheet's ✕ slides it away: focus goes back to its opener.
-  { id: "bottom-sheet", platform: "web", props: {}, press: "Close" },
+  { id: "drawer", platform: "web", props: {}, press: "Close" },
+  { id: "sheet", platform: "web", props: {}, press: "Close" },
   // A dialog closed from inside (its ✕, an alert dialog's Cancel) gives focus back to the control that had it when it opened.
   { id: "dialog", platform: "web", props: {}, press: "Close" },
   { id: "alert-dialog", platform: "web", props: {}, press: "Cancel" },
@@ -1220,7 +1223,8 @@ if (!only.length || only.includes("toast-region")) {
         { key: "mentions", label: "Mentions and replies" },
         { key: "none", label: "Nothing" },
       ];
-      const m = await mountWeb(createElement(Kit.Sheet, { open: true, showClose: false, title: "Notify me about", children: createElement(Kit.RadioGroup, { "aria-label": "Notify me about", defaultValue: "mentions", children: options.map((o) => createElement(Kit.Field, { key: o.key, orientation: "horizontal", children: [createElement(Kit.RadioGroupItem, { key: "i", value: o.key }), createElement(Kit.FieldContent, { key: "c", children: createElement(Kit.FieldLabel, null, o.label) })] })) }) }));
+      const group = createElement(Kit.RadioGroup, { "aria-label": "Notify me about", defaultValue: "mentions", children: options.map((o) => createElement(Kit.Field, { key: o.key, orientation: "horizontal", children: [createElement(Kit.RadioGroupItem, { key: "i", value: o.key }), createElement(Kit.FieldContent, { key: "c", children: createElement(Kit.FieldLabel, null, o.label) })] })) });
+      const m = await mountWeb(createElement(Kit.Sheet, { open: true }, createElement(Kit.SheetContent, { showCloseButton: false, "aria-label": "Notify me about" }, createElement(Kit.SheetHeader, null, createElement(Kit.SheetTitle, null, "Notify me about")), createElement(Kit.SheetBody, null, group))));
       const modal = m.host.querySelector<HTMLElement>('[aria-modal="true"]');
       const radio = m.host.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]');
       if (!modal || !radio) found.keys.add("sheet/web: no modal RadioGroup drawn in the trap probe");
@@ -1447,18 +1451,57 @@ if (!only.length || only.includes("toast-region")) {
             createElement(Kit.AlertDialogHeader, null, createElement(Kit.AlertDialogTitle, null, "Delete this task?")),
             createElement(Kit.AlertDialogFooter, null, createElement(Kit.AlertDialogCancel, null, "Cancel"), createElement(Kit.AlertDialogAction, { variant: "danger" }, "Delete task")))),
       );
-    // A value no tab has chooses none, and the first enabled tab is the strip's tab stop.
+    // A value no tab has chooses none, and Tab still reaches the strip (Radix's roving group is one tab stop).
     if (want("tabs")) {
       drawn.add("tabs");
-      const items = [
-        { key: "messages", label: "Messages", disabled: true },
-        { key: "pinned", label: "Pinned" },
-      ];
-      const m = await mountWeb(createElement(Kit.Tabs, { items, value: "thread" }));
+      const m = await mountWeb(
+        createElement(Kit.Tabs, { value: "thread" },
+          createElement(Kit.TabsList, { "aria-label": "Shelf" },
+            createElement(Kit.TabsTrigger, { value: "messages", disabled: true }, "Messages"),
+            createElement(Kit.TabsTrigger, { value: "pinned" }, "Pinned"))),
+      );
       const tabs = Array.from(m.host.querySelectorAll<HTMLElement>('[role="tab"]'));
       if (tabs.some((el) => el.getAttribute("aria-selected") === "true")) found.keys.add("tabs/web: a value no tab has selects a tab");
-      const stops = tabs.filter((el) => el.tabIndex === 0);
-      if (stops.length !== 1 || stops[0] !== tabs[1]) found.keys.add("tabs/web: with none chosen, the first enabled tab is not the one tab stop");
+      const list = m.host.querySelector<HTMLElement>('[role="tablist"]')!;
+      const stops = [list, ...tabs].filter((el) => el.tabIndex === 0);
+      if (stops.length !== 1) found.keys.add("tabs/web: with none chosen, the strip is not one tab stop");
+      await m.done();
+    }
+    // A navigation menu: ArrowRight moves along the row, ArrowDown on an open trigger moves into its panel, and Esc closes the panel.
+    if (want("navigation-menu")) {
+      drawn.add("navigation-menu");
+      const changes: string[] = [];
+      const m = await mountWeb(
+        createElement(Kit.NavigationMenu, { value: "chat", viewport: false, onValueChange: (v: string) => void changes.push(v) },
+          createElement(Kit.NavigationMenuList, null,
+            createElement(Kit.NavigationMenuItem, { value: "chat" },
+              createElement(Kit.NavigationMenuTrigger, null, "Chat"),
+              createElement(Kit.NavigationMenuContent, null, createElement(Kit.NavigationMenuLink, { href: "#channels" }, "Channels"))),
+            createElement(Kit.NavigationMenuItem, { value: "projects" },
+              createElement(Kit.NavigationMenuTrigger, null, "Projects"),
+              createElement(Kit.NavigationMenuContent, null, createElement(Kit.NavigationMenuLink, { href: "#board" }, "Board"))),
+            createElement(Kit.NavigationMenuItem, null, createElement(Kit.NavigationMenuLink, { href: "#inbox" }, "Inbox")))),
+      );
+      const triggers = Array.from(m.host.querySelectorAll<HTMLElement>('[data-slot="navigation-menu-trigger"]'));
+      if (triggers.length !== 2) found.keys.add("navigation-menu/web: the triggers are not drawn in the keys probe");
+      else {
+        // Radix moves focus along the row in a timeout (so the key does not also act on the next entry): wait one task after each key.
+        const settle = () => act(async () => void (await new Promise((done) => setTimeout(done, 0))));
+        await act(async () => triggers[0]!.focus());
+        await press("ArrowRight");
+        await settle();
+        if (document.activeElement !== triggers[1]) found.keys.add("navigation-menu/web: ArrowRight does not move to the next entry");
+        await press("ArrowLeft");
+        await settle();
+        if (document.activeElement !== triggers[0]) found.keys.add("navigation-menu/web: ArrowLeft does not move to the previous entry");
+        if (triggers[0]!.getAttribute("aria-expanded") !== "true") found.keys.add("navigation-menu/web: the open trigger is not aria-expanded");
+        await press("ArrowDown");
+        await settle();
+        const inPanel = document.activeElement?.closest('[data-slot="navigation-menu-content"]');
+        if (!inPanel) found.keys.add("navigation-menu/web: ArrowDown on an open trigger does not move into its panel");
+        await press("Escape");
+        if (changes[changes.length - 1] !== "") found.keys.add("navigation-menu/web: Esc does not close the open panel");
+      }
       await m.done();
     }
   } catch (e) {
