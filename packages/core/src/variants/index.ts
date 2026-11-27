@@ -4,7 +4,7 @@
  * spec is added here in the same change as its kit files; the recipes in `../recipes` keep serving the components not converted yet.
  */
 import type { VariantSpec } from "../variants";
-import { buttonPhone, buttonSpec } from "./actions/button";
+import { buttonBadgeClass, buttonPhone, buttonSpec } from "./actions/button";
 import { avatarSpec } from "./display/avatar";
 import { accordionSpec } from "./display/accordion";
 import { aspectRatioSpec } from "./display/aspect-ratio";
@@ -61,7 +61,7 @@ import { tooltipSpec } from "./overlays/tooltip";
 import { sidebarSpec } from "./shell/sidebar";
 import { searchFieldSpec } from "./inputs/search-field";
 
-export { accordionSpec, alertDialogSheet, alertDialogSpec, alertSpec, aspectRatioSpec, avatarSpec, badgeSpec, breadcrumbSpec, buttonPhone, buttonSpec, calendarSheet, calendarSpec, cardSpec, carouselSpec, checkboxBesideWords, checkboxPhone, checkboxSpec, chipSpec, collapsibleSpec, comboboxSheet, comboboxSpec, commandSpec, contextMenuSheet, contextMenuSpec, dataTableSheet, dataTableSpec, datePickerSheet, datePickerSpec, dialogSheet, dialogSpec, drawerSheet, drawerSpec, dropdownMenuSheet, dropdownMenuSpec, emojiPickerSheet, emojiPickerSpec, emptySpec, fieldChoiceSheet, fieldSpec, gridSheet, gridSpec, hoverCardSpec, inputGroupSpec, inputOtpSheet, inputOtpSpec, inputSpec, itemSpec, kbdSpec, labelSpec, menubarSpec, navigationMenuIndicator, navigationMenuSpec, paneHeaderSpec, paneSpec, popoverSheet, popoverSpec, progressSpec, radioGroupPhone, radioGroupSpec, resizableSpec, rowSpec, scrollAreaBars, scrollAreaSpec, searchFieldSpec, selectSheet, selectSpec, separatorSpec, sheetSpec, sidebarSpec, sideColumnSpec, skeletonSpec, sliderSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, switchPhone, switchSpec, tableSheet, tableSpec, tabsPhone, tabsSpec, tagSpec, textareaSpec, textSpec, toasterSpec, toastSpec, toggleGroupPhone, toggleGroupSpec, togglePhone, toggleSpec, tooltipSpec };
+export { accordionSpec, alertDialogSheet, alertDialogSpec, alertSpec, aspectRatioSpec, avatarSpec, badgeSpec, breadcrumbSpec, buttonBadgeClass, buttonPhone, buttonSpec, calendarSheet, calendarSpec, cardSpec, carouselSpec, checkboxBesideWords, checkboxPhone, checkboxSpec, chipSpec, collapsibleSpec, comboboxSheet, comboboxSpec, commandSpec, contextMenuSheet, contextMenuSpec, dataTableSheet, dataTableSpec, datePickerSheet, datePickerSpec, dialogSheet, dialogSpec, drawerSheet, drawerSpec, dropdownMenuSheet, dropdownMenuSpec, emojiPickerSheet, emojiPickerSpec, emptySpec, fieldChoiceSheet, fieldSpec, gridSheet, gridSpec, hoverCardSpec, inputGroupSpec, inputOtpSheet, inputOtpSpec, inputSpec, itemSpec, kbdSpec, labelSpec, menubarSpec, navigationMenuIndicator, navigationMenuSpec, paneHeaderSpec, paneSpec, popoverSheet, popoverSpec, progressSpec, radioGroupPhone, radioGroupSpec, resizableSpec, rowSpec, scrollAreaBars, scrollAreaSpec, searchFieldSpec, selectSheet, selectSpec, separatorSpec, sheetSpec, sidebarSpec, sideColumnSpec, skeletonSpec, sliderSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, switchPhone, switchSpec, tableSheet, tableSpec, tabsPhone, tabsSpec, tagSpec, textareaSpec, textSpec, toasterSpec, toastSpec, toggleGroupPhone, toggleGroupSpec, togglePhone, toggleSpec, tooltipSpec };
 export { barChartPhone, barChartSpec, CHART_HEIGHT_STEPS, chartChrome, chartChromeSheet, type ChartHeight, chartSpec, donutChartKeys, donutChartPhone, donutChartSpec, lineChartPhone, lineChartSpec, SCALE_STEP };
 
 export const variantSpecs = {

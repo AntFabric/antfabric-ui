@@ -147,9 +147,9 @@ const docs: ComponentDocs = {
         children: { type: "node", description: "A verb plus the object, never OK or Yes." },
         variant: {
           type: "enum",
-          options: ["primary", "secondary", "ghost", "soft", "ink", "danger"],
+          options: ["primary", "secondary", "ghost", "soft", "ink", "destructive"],
           default: "primary",
-          description: "danger for anything that destroys; primary (the brand fill) for one that ends or disconnects but destroys nothing: Log out, Disconnect Gmail.",
+          description: "destructive for anything that destroys; primary (the brand fill) for one that ends or disconnects but destroys nothing: Log out, Disconnect Gmail.",
         },
         size: { type: "enum", options: ["sm", "md", "lg"], default: "lg" },
         loading: { type: "boolean", default: false, description: "The request is in flight: the button spins and cannot be pressed again. Cancel, Esc and the scrim still close, so the app can abandon it." },

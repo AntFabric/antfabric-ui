@@ -621,14 +621,14 @@
 @utility transition-control {
   transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast), transform var(--duration-fast);
 }
-@utility transition-icon {
+@utility transition-press {
   transition: background var(--duration-fast), color var(--duration-fast), transform var(--duration-fast) var(--ease-out);
 }
-@utility transition-search {
-  transition: border-color var(--duration-base), background var(--duration-base);
-}
-@utility transition-hint {
+@utility transition-fade {
   transition: opacity var(--duration-fast);
+}
+@utility transition-edge-fill {
+  transition: border-color var(--duration-base), background var(--duration-base);
 }
 @utility transition-field {
   transition: border-color var(--duration-base), background var(--duration-base), color var(--duration-base);
@@ -723,10 +723,10 @@
 @utility transition-indicator {
   transition: transform var(--duration-base) var(--ease-out), opacity var(--duration-base);
 }
-@utility transition-chip {
+@utility transition-edge-press {
   transition: background var(--duration-base), border-color var(--duration-base), color var(--duration-base), transform var(--duration-fast) var(--ease-out);
 }
-@utility transition-tag {
+@utility transition-tint {
   transition: background var(--duration-base), color var(--duration-base);
 }
 @utility inset-rule-b {

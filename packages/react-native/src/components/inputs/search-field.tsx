@@ -72,17 +72,17 @@ export function SearchField({
   const [query = "", setQuery] = useControllable(value, onValueChange);
   const [hasFocus, setFocus] = useState(false);
   const isFocused = focused || hasFocus;
-  const { "search-field": boxClass, "search-field-icon": iconClass, "search-field-spinner": spinnerClass, "search-field-input": inputClass, "search-field-clear": clearClass } = searchField({ accent: accent && !!query, disabled });
+  const { "search-field": boxClass, "search-field-icon": iconClass, "search-field-spinner": spinnerClass, "search-field-input": inputClass, "search-field-clear": clearClass } = searchField({ accent: (accent && !!query) || isFocused, disabled });
   const { "search-field-icon": iconExtra, "search-field-spinner": spinnerExtra, "search-field-input": inputExtra, "search-field-clear": clearExtra } = classNames ?? {};
-  // The phone has no `focus-within:`: the box is drawn focused from here (the edge, and the inner ring over the hairline shadow it keeps).
+  // The phone has no `focus-within:`: the box is drawn focused from here (the accent's edge, `accent: true`, and the inner ring over the hairline shadow it keeps).
   const force = isFocused ? "focus-visible" : undefined;
-  const ring = isFocused ? { boxShadow: `inset 0 0 0 1px ${t.color.border.selected}, ${t.elevation.shadow.hairline}` } : shadowStyle(t, "hairline");
+  const ring = shadowStyle(t, isFocused ? [{ ring: t.color.border.selected }, "hairline"] : "hairline");
   return (
     <View
       testID={partId(testID, "search-field", "root")}
       {...slotProps("search-field")}
       data-af-force={force}
-      className={splitType(nativeClasses(boxClass, isFocused ? "border-border-selected" : "", className)).view}
+      className={splitType(nativeClasses(boxClass, className)).view}
       style={[ring, style]}
     >
       <PartClasses.Provider

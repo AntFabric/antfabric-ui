@@ -14,13 +14,13 @@ import { partStyle, useRecipe, type PartStyles } from "../../../../packages/reac
 import { rootProps, type RootProps } from "../../../../packages/react/src/lib/root-props";
 import { css, pressable, rtl, text, truncate } from "../../../../packages/react/src/lib/style";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "soft" | "ink" | "danger";
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "soft" | "ink" | "destructive";
 export type ButtonSize = "sm" | "md" | "lg";
 export type ButtonType = "button" | "submit" | "reset";
 
 export interface Button12Props extends RootProps<HTMLButtonElement> {
   label: string;
-  /** primary is the brand fill — one per view. danger is for an action that cannot be undone. */
+  /** primary is the brand fill — one per view. destructive is for an action that cannot be undone. */
   variant?: ButtonVariant;
   size?: ButtonSize;
   iconLeading?: IconName;
@@ -117,7 +117,7 @@ export function Button12({
 export const BUTTON_12_DOCS = {
   props: {
     label: { type: "string" },
-    variant: { type: "enum", options: ["primary", "secondary", "ghost", "soft", "ink", "danger"] },
+    variant: { type: "enum", options: ["primary", "secondary", "ghost", "soft", "ink", "destructive"] },
     size: { type: "enum", options: ["sm", "md", "lg"] },
     iconLeading: { type: "icon" },
     iconTrailing: { type: "icon" },

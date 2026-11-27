@@ -1,5 +1,5 @@
 import type { CSSProperties, MutableRefObject } from "react";
-import { recipes, useControllable, useStrings, type IconActionItem, type KitStrings } from "@antfabric/ui-core";
+import { buttonBadgeClass, recipes, useControllable, useStrings, type IconActionItem, type KitStrings } from "@antfabric/ui-core";
 import { t } from "../../tokens";
 import { useInteraction } from "../../lib/interaction";
 import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
@@ -129,7 +129,7 @@ export function MessageActions({
           disabled={a.disabled}
         >
           <Icon name={a.icon} />
-          <Badge count={a.badge} max={9} className="absolute -top-0.5 -right-1" />
+          <Badge count={a.badge} max={9} className={buttonBadgeClass} />
         </Button>
       ))}
       {more && (

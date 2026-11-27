@@ -32,9 +32,9 @@ const docs: ComponentDocs = {
         },
         variant: {
           type: "enum",
-          options: ["primary", "secondary", "ghost", "soft", "ink", "danger"],
+          options: ["primary", "secondary", "ghost", "soft", "ink", "destructive"],
           default: "primary",
-          description: "primary is the brand fill — one per view. danger is for an action that cannot be undone.",
+          description: "primary is the brand fill — one per view. destructive is for an action that cannot be undone.",
         },
         size: {
           type: "enum",
@@ -195,7 +195,7 @@ const docs: ComponentDocs = {
       name: "Danger",
       props: {
         children: [icon("trash-2"), "Delete channel"],
-        variant: "danger",
+        variant: "destructive",
       },
     },
     {
@@ -506,7 +506,7 @@ const docs: ComponentDocs = {
                 },
                 props: {
                   children: [icon("trash-2"), "Delete task"],
-                  variant: "danger",
+                  variant: "destructive",
                 },
               },
             ],
@@ -535,7 +535,7 @@ const docs: ComponentDocs = {
                 },
                 props: {
                   children: [icon("trash-2"), "Delete task"],
-                  variant: "danger",
+                  variant: "destructive",
                 },
               },
             ],
@@ -563,7 +563,7 @@ const docs: ComponentDocs = {
                 },
                 props: {
                   children: [icon("trash-2"), "Delete task"],
-                  variant: "danger",
+                  variant: "destructive",
                 },
               },
               {
@@ -602,7 +602,7 @@ const docs: ComponentDocs = {
                 },
                 props: {
                   children: [icon("trash-2"), "Delete task"],
-                  variant: "danger",
+                  variant: "destructive",
                 },
               },
               {
@@ -640,7 +640,7 @@ const docs: ComponentDocs = {
                 },
                 props: {
                   children: [icon("trash-2"), "Delete task"],
-                  variant: "danger",
+                  variant: "destructive",
                 },
               },
               {

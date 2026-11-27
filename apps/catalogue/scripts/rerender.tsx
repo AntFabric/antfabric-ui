@@ -582,7 +582,7 @@ const confirmDelete = (props: Record<string, unknown>, spies: Record<string, (..
       createElement(AlertKit.AlertDialogBody, null, createElement(AlertKit.AlertDialogDescription, null, "It goes with its subtasks and comments.")),
       createElement(AlertKit.AlertDialogFooter, null,
         createElement(AlertKit.AlertDialogCancel, null, "Cancel"),
-        createElement(AlertKit.AlertDialogAction, { variant: "danger", onClick: spies.onClick as (() => void | boolean | Promise<unknown>) | undefined }, "Delete task"))));
+        createElement(AlertKit.AlertDialogAction, { variant: "destructive", onClick: spies.onClick as (() => void | boolean | Promise<unknown>) | undefined }, "Delete task"))));
 const NativeAlertKit = await import("@antfabric/ui-react-native");
 const confirmDeleteNative = (props: Record<string, unknown>, spies: Record<string, (...args: unknown[]) => unknown>) =>
   createElement(NativeAlertKit.AlertDialog, { ...props, onOpenChange: spies.onOpenChange as ((open: boolean) => void) | undefined },
@@ -591,7 +591,7 @@ const confirmDeleteNative = (props: Record<string, unknown>, spies: Record<strin
       createElement(NativeAlertKit.AlertDialogBody, null, createElement(NativeAlertKit.AlertDialogDescription, null, "It goes with its subtasks and comments.")),
       createElement(NativeAlertKit.AlertDialogFooter, null,
         createElement(NativeAlertKit.AlertDialogCancel, null, "Cancel"),
-        createElement(NativeAlertKit.AlertDialogAction, { variant: "danger", onPress: spies.onPress as (() => void | boolean | Promise<unknown>) | undefined }, "Delete task"))));
+        createElement(NativeAlertKit.AlertDialogAction, { variant: "destructive", onPress: spies.onPress as (() => void | boolean | Promise<unknown>) | undefined }, "Delete task"))));
 const PENDING_CASES: PendingCase[] = [
   // alert-dialog: the action spins until its promise settles and Cancel stays live; a done request asks to close (the app's `open` decides), a
   // refused one or `false` leaves it ready to retry, never latched (MISSING_COMPONENTS §4 item 1).
@@ -2393,7 +2393,7 @@ if (!only.length || only.includes("toaster")) {
         createElement(Kit.AlertDialog, { open: true, onOpenChange },
           createElement(Kit.AlertDialogContent, { dismissible },
             createElement(Kit.AlertDialogHeader, null, createElement(Kit.AlertDialogTitle, null, "Delete this task?")),
-            createElement(Kit.AlertDialogFooter, null, createElement(Kit.AlertDialogCancel, null, "Cancel"), createElement(Kit.AlertDialogAction, { variant: "danger" }, "Delete task")))),
+            createElement(Kit.AlertDialogFooter, null, createElement(Kit.AlertDialogCancel, null, "Cancel"), createElement(Kit.AlertDialogAction, { variant: "destructive" }, "Delete task")))),
       );
     // A value no tab has chooses none, and Tab still reaches the strip (Radix's roving group is one tab stop).
     if (want("tabs")) {

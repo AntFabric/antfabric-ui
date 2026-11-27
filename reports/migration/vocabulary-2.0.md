@@ -12,6 +12,7 @@ The renames `reports/api/conventions.md` §8 decides, waiting for the next major
 | ProgressRing, Sparkline, SparkBars | `tone: "negative"` | `tone: "danger"` |
 | TrayMenu | `tone` (idle, live, paused, busy) | `status` |
 | IconButton | `IconButton`, `tone: "danger"` | removed: `<Button size="icon" aria-label>` (the red tone is `className`; `reports/2.0/p4-icon-button.md`) |
+| Button, AlertDialogAction | `variant: "danger"` | `variant: "destructive"` (the standard name; the look and the `bg-destructive` role are unchanged) |
 | Badge | `tone: "brand" \| "neutral" \| "inverse"` | `variant` (a fill, not a status colour); `asChild` added |
 | Kbd | `tone: "default" \| "inverse" \| "bare"`, `keys` required | `variant`; `keys` optional (children draw one key); `KbdGroup` draws one cap per key |
 | Card | `onPress` (web and desktop) | `onClick(event)`; parts `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, `CardFooter` added |

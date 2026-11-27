@@ -85,8 +85,14 @@ const docs: ComponentDocs = {
           changes: "selected",
           description: "A filter chip: called with `selected` as the press leaves it, flipped. A suggestion or object chip never changes `selected` itself; its highlight is the app's.",
         },
+        onClick: {
+          type: "event",
+          platforms: ["web", "desktop"],
+          description: "The chip was clicked. A filter's `selected` changes through `onSelectedChange`.",
+        },
         onPress: {
           type: "event",
+          platforms: ["mobile"],
           description: "The chip was pressed. A filter's `selected` changes through `onSelectedChange`.",
         },
         onRemove: {
@@ -104,7 +110,7 @@ const docs: ComponentDocs = {
       notes: [
         "A single-choice filter row is a ToggleGroup (or tablist when it switches a list in place); a multi-choice row is independent Toggles with aria-pressed.",
         "The ✕ is its own button, never inside the chip's button — nested buttons are invalid HTML and the parser splits them.",
-        "Pressing a filter chip toggles `selected` and the ink fill fades in; a suggestion or object chip only reports onPress. Pressing the ✕ reports onRemove, and the chip goes when the app drops it.",
+        "Pressing a filter chip toggles `selected` and the ink fill fades in; a suggestion or object chip only reports onClick (onPress on the phone). Pressing the ✕ reports onRemove, and the chip goes when the app drops it.",
       ],
       keyboard: [
         {
@@ -835,8 +841,8 @@ const docs: ComponentDocs = {
         },
         {
           kind: "event",
-          title: "onPress fires",
-          code: "onPress?.()  // onClick={() => a.submitText(label)}",
+          title: "onClick fires",
+          code: "onClick?.(event)  // onClick={() => a.submitText(label)}",
         },
         {
           kind: "state",

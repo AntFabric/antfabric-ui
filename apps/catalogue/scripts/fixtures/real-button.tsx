@@ -26,7 +26,7 @@ export const realButtonVariants = defineVariants({
       ghost: { root: "bg-transparent text-foreground hover:bg-accent active:bg-accent-active" },
       soft: { root: "bg-primary-soft text-primary-soft-foreground hover:bg-primary-soft-hover active:bg-primary-soft-hover" },
       ink: { root: "bg-inverse text-inverse-foreground hover:bg-primary hover:text-primary-foreground active:bg-primary-active" },
-      danger: { root: "bg-destructive text-destructive-foreground hover:bg-destructive-hover active:bg-destructive-hover" },
+      destructive: { root: "bg-destructive text-destructive-foreground hover:bg-destructive-hover active:bg-destructive-hover" },
     },
     size: {
       sm: { root: "h-control-xs px-3" },
@@ -42,7 +42,7 @@ type Glyph = ComponentType<{ "aria-hidden"?: boolean; "data-slot"?: string; clas
 
 export interface RealButtonProps {
   label: string;
-  variant?: "primary" | "secondary" | "ghost" | "soft" | "ink" | "danger";
+  variant?: "primary" | "secondary" | "ghost" | "soft" | "ink" | "destructive";
   size?: "sm" | "md" | "lg";
   full?: boolean;
   iconLeading?: IconName;

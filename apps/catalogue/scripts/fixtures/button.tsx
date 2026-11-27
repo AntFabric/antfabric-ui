@@ -18,7 +18,7 @@ import { iconFor } from "../../../../packages/react/src/lib/icons";
 import { cn, join } from "./cn";
 import { defineVariants } from "../../../../packages/core/src/variants";
 
-type Variant = "primary" | "secondary" | "ghost" | "soft" | "ink" | "danger";
+type Variant = "primary" | "secondary" | "ghost" | "soft" | "ink" | "destructive";
 type Size = "sm" | "md" | "lg";
 export type ButtonSlot = "root" | "icon" | "shortcut";
 
@@ -40,7 +40,7 @@ export const buttonVariants = defineVariants({
       ghost: { root: "border-0 border-transparent bg-transparent text-body hover:bg-hover active:bg-selected" },
       soft: { root: "border-0 border-transparent bg-brand-soft text-on-brand-soft hover:bg-brand-soft-hover active:bg-brand-soft-hover" },
       ink: { root: "border-0 border-transparent bg-inverse text-on-inverse hover:bg-brand hover:text-on-brand active:bg-brand-pressed active:text-on-brand" },
-      danger: { root: "border-0 border-transparent bg-danger text-on-danger hover:bg-danger-hover active:bg-danger-hover" },
+      destructive: { root: "border-0 border-transparent bg-danger text-on-danger hover:bg-danger-hover active:bg-danger-hover" },
     },
     size: {
       sm: { root: "h-control-xs px-md text-btn-sm leading-[inherit] gap-2xs", icon: "size-btn-icon-sm" },
@@ -102,7 +102,7 @@ const VARIANT_EXACT: Record<Variant, string> = {
   ghost: "border-0 border-transparent [background:transparent] text-body hover:[background:var(--af-color-background-hover)] active:[background:var(--af-color-background-selected)]",
   soft: "border-0 border-transparent [background:var(--af-color-background-brand-soft)] text-on-brand-soft hover:[background:var(--af-color-background-brand-soft-hover)] active:[background:var(--af-color-background-brand-soft-hover)]",
   ink: "border-0 border-transparent [background:var(--af-color-background-inverse)] text-on-inverse hover:[background:var(--af-color-background-brand-default)] hover:text-on-brand active:[background:var(--af-color-background-brand-pressed)] active:text-on-brand",
-  danger: "border-0 border-transparent [background:var(--af-color-background-danger-default)] text-on-danger hover:[background:var(--af-color-background-danger-hover)] active:[background:var(--af-color-background-danger-hover)]",
+  destructive: "border-0 border-transparent [background:var(--af-color-background-danger-default)] text-on-danger hover:[background:var(--af-color-background-danger-hover)] active:[background:var(--af-color-background-danger-hover)]",
 };
 const SIZE_EXACT: Record<Size, string> = {
   sm: "h-control-xs px-md text-btn-sm gap-2xs",

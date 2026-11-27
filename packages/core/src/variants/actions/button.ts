@@ -5,8 +5,15 @@ import type { VariantSpec } from "../../variants";
  * type is the inherited one (what 1.2's reset wrote), and a words size, not the base, carries the font. `mobile:scale-100` is the phone's resting
  * scale, which the press eases to 92%.
  */
-const iconBox = "flex-col shrink-0 rounded-circle transition-icon [font-family:inherit] [font-size:inherit] [font-weight:inherit] mobile:scale-100 mobile:active:scale-92";
+const iconBox = "flex-col shrink-0 rounded-circle transition-press [font-family:inherit] [font-size:inherit] [font-weight:inherit] mobile:scale-100 mobile:active:scale-92";
 const WORDS = "self-start font-sans font-action";
+
+/**
+ * The corner an icon button's `<Badge>` child sits in (a count or a dot over the button's top end), the one place that offset is written: the
+ * Badge is the button's child, so its position is a class the parent hands it (`<Badge className={buttonBadgeClass} />`), as a
+ * `button-badge` slot would be. Composer, MessageActions, MobileHeader, TitleBar, WebTopBar and the docs' icon-button scene read it.
+ */
+export const buttonBadgeClass = "absolute -top-0.5 -right-1";
 
 /**
  * Button: the one spec both kits read (`defineVariants(buttonSpec, { merge: cn })`). A slot is named by the `data-slot` it draws.
@@ -45,7 +52,7 @@ export const buttonSpec = {
       soft: { button: "border-0 border-transparent bg-primary-soft text-primary-soft-foreground hover:bg-primary-soft-hover active:bg-primary-soft-hover" },
       // Ink turns to the brand on hover and one step deeper while pressed (owner decision, 2026-11-03).
       ink: { button: "border-0 border-transparent bg-inverse text-inverse-foreground hover:bg-inverse-primary-hover hover:text-primary-foreground active:bg-primary-active active:text-primary-foreground" },
-      danger: { button: "border-0 border-transparent bg-destructive text-destructive-foreground hover:bg-destructive-hover active:bg-destructive-hover" },
+      destructive: { button: "border-0 border-transparent bg-destructive text-destructive-foreground hover:bg-destructive-hover active:bg-destructive-hover" },
     },
     size: {
       sm: { button: `${WORDS} h-action-sm mobile:min-h-action-sm px-3 gap-1 text-size-caption mobile:text-size-body`, "button-icon": "size-icon-sm mobile:size-icon-default" },
@@ -81,7 +88,7 @@ export const buttonSpec = {
 export const buttonPhone = {
   slots: { button: "" },
   variants: {
-    variant: { primary: {}, secondary: {}, ghost: {}, soft: {}, ink: {}, danger: {} },
+    variant: { primary: {}, secondary: {}, ghost: {}, soft: {}, ink: {}, destructive: {} },
     on: {
       true: { button: "bg-primary-soft text-primary active:bg-primary-soft" },
       false: {},

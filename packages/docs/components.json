@@ -837,9 +837,9 @@
             "children": { "type": "node", "description": "A verb plus the object, never OK or Yes." },
             "variant": {
               "type": "enum",
-              "description": "danger for anything that destroys; primary (the brand fill) for one that ends or disconnects but destroys nothing: Log out, Disconnect Gmail.",
+              "description": "destructive for anything that destroys; primary (the brand fill) for one that ends or disconnects but destroys nothing: Log out, Disconnect Gmail.",
               "default": "primary",
-              "options": ["primary", "secondary", "ghost", "soft", "ink", "danger"]
+              "options": ["primary", "secondary", "ghost", "soft", "ink", "destructive"]
             },
             "size": { "type": "enum", "default": "lg", "options": ["sm", "md", "lg"] },
             "loading": {
@@ -5246,9 +5246,9 @@
             },
             "variant": {
               "type": "enum",
-              "description": "primary is the brand fill — one per view. danger is for an action that cannot be undone.",
+              "description": "primary is the brand fill — one per view. destructive is for an action that cannot be undone.",
               "default": "primary",
-              "options": ["primary", "secondary", "ghost", "soft", "ink", "danger"]
+              "options": ["primary", "secondary", "ghost", "soft", "ink", "destructive"]
             },
             "size": {
               "type": "enum",
@@ -5384,7 +5384,7 @@
                     "pressed": { "bg": "$color.background.brand.pressed", "fg": "$color.text.onBrand" }
                   }
                 },
-                "danger": {
+                "destructive": {
                   "bg": "$color.background.danger.default",
                   "fg": "$color.text.onDanger",
                   "states": {
@@ -5488,7 +5488,7 @@
       "examples": [
         { "name": "Primary", "props": {}, "slots": ["children"] },
         { "name": "Secondary", "props": { "children": "Cancel", "variant": "secondary" } },
-        { "name": "Danger", "props": { "variant": "danger" }, "slots": ["children"] },
+        { "name": "Danger", "props": { "variant": "destructive" }, "slots": ["children"] },
         { "name": "Loading", "props": { "children": "Saving", "loading": true } },
         {
           "name": "With shortcut",
@@ -6915,9 +6915,15 @@
               "args": "selected: boolean",
               "changes": "selected"
             },
+            "onClick": {
+              "type": "event",
+              "description": "The chip was clicked. A filter's `selected` changes through `onSelectedChange`.",
+              "platforms": ["web", "desktop"]
+            },
             "onPress": {
               "type": "event",
-              "description": "The chip was pressed. A filter's `selected` changes through `onSelectedChange`."
+              "description": "The chip was pressed. A filter's `selected` changes through `onSelectedChange`.",
+              "platforms": ["mobile"]
             },
             "onRemove": {
               "type": "event",
@@ -7013,7 +7019,7 @@
           "notes": [
             "A single-choice filter row is a ToggleGroup (or tablist when it switches a list in place); a multi-choice row is independent Toggles with aria-pressed.",
             "The ✕ is its own button, never inside the chip's button — nested buttons are invalid HTML and the parser splits them.",
-            "Pressing a filter chip toggles `selected` and the ink fill fades in; a suggestion or object chip only reports onPress. Pressing the ✕ reports onRemove, and the chip goes when the app drops it."
+            "Pressing a filter chip toggles `selected` and the ink fill fades in; a suggestion or object chip only reports onClick (onPress on the phone). Pressing the ✕ reports onRemove, and the chip goes when the app drops it."
           ],
           "keyboard": [
             { "keys": "Enter / Space", "action": "Activates the chip" },

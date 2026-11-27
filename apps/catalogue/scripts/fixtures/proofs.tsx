@@ -39,7 +39,7 @@ import type { AnySpec } from "../class-checks";
 
 type Report = { err: (at: string, msg: string) => void; warn: (at: string, msg: string) => void };
 type State = InteractionState | undefined;
-const VARIANTS = ["primary", "secondary", "ghost", "soft", "ink", "danger"] as const;
+const VARIANTS = ["primary", "secondary", "ghost", "soft", "ink", "destructive"] as const;
 const SIZES = ["sm", "md", "lg"] as const;
 const STATES: State[] = [undefined, "hover", "pressed", "focus", "disabled"];
 const WHERE: { platform: Platform; os: OS }[] = [{ platform: "web", os: "browser" }, { platform: "desktop", os: "mac" }];
@@ -162,11 +162,11 @@ export async function runClassProofs({ err, warn }: Report): Promise<string[]> {
   const broken: AnySpec = {
     ...buttonVariants.spec,
     slots: { ...buttonVariants.spec.slots, label: "block" },
-    variants: { ...buttonVariants.spec.variants, variant: { ...buttonVariants.spec.variants!.variant, brand: { root: "bg-brand" }, danger: undefined as never }, size: { ...buttonVariants.spec.variants!.size, md: { root: "h-[13px]" } } },
+    variants: { ...buttonVariants.spec.variants, variant: { ...buttonVariants.spec.variants!.variant, brand: { root: "bg-brand" }, destructive: undefined as never }, size: { ...buttonVariants.spec.variants!.size, md: { root: "h-[13px]" } } },
   };
-  delete (broken.variants!.variant as Record<string, unknown>).danger;
+  delete (broken.variants!.variant as Record<string, unknown>).destructive;
   const variantFails = collect((fail) => checkVariantSpec("fixture-button", broken, doc, drawnSlots, engine, fail)).join("\n");
-  for (const what of ['"variant=brand" is not one of the documented options', '"variant=danger" has no variant', 'slot "label" is in no render', '"h-[13px]" is an arbitrary value']) expectFail("variants", variantFails.includes(what) ? [what] : [], `${what} was not reported`);
+  for (const what of ['"variant=brand" is not one of the documented options', '"variant=destructive" has no variant', 'slot "label" is in no render', '"h-[13px]" is an arbitrary value']) expectFail("variants", variantFails.includes(what) ? [what] : [], `${what} was not reported`);
   lines.push(`variants: the fixture spec matches the Button's docs and draws ${drawnSlots.size} slots; 4 kinds of drift caught`);
 
   // className

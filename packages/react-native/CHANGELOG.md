@@ -4,6 +4,8 @@
 
 In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-primitives (phone), standard component, prop and token names, Tailwind v4 styling. See `MIGRATION-2.0.md` when it lands.
 
+- `Button` and `AlertDialogAction` `variant="danger"` is `"destructive"`; an icon `Button`'s hit slop reaches 44pt across as well as down, as 1.2's IconButton did.
+
 ### Added (P4 data: the chart vocabulary)
 
 - **Chart** (new, from `./data`): `Chart` (also `ChartContainer`; `config`, `height` a step of the 4px scale, `label`, `loading`, `empty`, `error`, `interactive`, children as a function of the measured size), `ChartTooltipContent` (for gifted-charts' `renderTooltip` and `pointerLabelComponent`), `ChartLegendContent` and `useChart()` (the config's plain colours for gifted-charts).

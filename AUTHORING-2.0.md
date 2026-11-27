@@ -30,7 +30,9 @@ export const buttonSpec = {
 - A slot's key is the `data-slot` it draws. The root's is the component id (`button`); every other is `<id>-<part>` (`button-icon`).
 - Variant names and values equal the root part's documented `enum` / `boolean` props exactly (`pnpm check recipes` holds it).
 - **Semantic utilities and the 4px scale only.** No arbitrary value (`h-[13px]`, `[background:var(--x)]`); the only brackets allowed hold a
-  CSS-wide keyword (`leading-[inherit]`, `[font-style:inherit]`). If no utility says it, the vocabulary is missing a role: see section 7.
+  CSS-wide keyword (`leading-[inherit]`, `[font-style:inherit]`) or one of `none`, `auto` and `transparent` (`[background:none]`,
+  `[outline:none]`: the reset a native `<button>` or `<input>` needs, which keeps 1.2's declaration exact; `KEYWORD` in `class-checks.ts` is
+  the rule). If no utility says it, the vocabulary is missing a role: see section 7.
 - Platform and OS differences are variants, never code: `desktop:` `mobile:` `mac:` `windows:` `linux:` `ios:` `android:`, and `dark:`.
 - States are CSS variants: `hover:` `active:` `focus-visible:` `disabled:` (each also matches `[data-af-force~=<state>]`, which `Stage`
   writes to force a state), plus Tailwind's attribute ones (`aria-busy:`, `data-[state=open]:`).
@@ -106,6 +108,10 @@ never a component token:
 
 Roles so far: `rounded-action`, `font-action`, `h-action-sm|md|lg`, `opacity-hint`, `bg-inverse-primary-hover`, `tracking-wide`. If a look
 cannot be kept without a component token, stop and ask.
+
+**A structural `@utility`** (`theme.css`, registered in `semantic-build.ts`) is allowed only when no stock or scale class spells the declaration
+without an arbitrary value. It reads only `--spacing`, existing variables and motion tokens, and is named by behaviour, never by component. Before
+adding one, merge into an existing utility that differs only in duration or curve. Its comment names its readers.
 
 **Fixed geometry is a scale class in the spec, not a role** (wave-1 review). A size, width, offset or radius that one component draws is
 written in the spec with the 4px scale, fractions allowed (`size-3.75`, `w-7.5 h-4.5 p-0.5`, `translate-x-3`, `min-w-55`); a platform

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { KeyboardAvoidingView, PixelRatio, Platform, Pressable, StyleSheet, Text, TextInput, View, type ViewStyle } from "react-native";
-import { recipes, useControllable, useStrings, type IconActionItem, type Attachment, type KitStrings } from "@antfabric/ui-core";
+import { buttonBadgeClass, recipes, useControllable, useStrings, type IconActionItem, type Attachment, type KitStrings } from "@antfabric/ui-core";
 import { createStyles } from "../../theme";
 import { Icon } from "../../lib/icon";
 import { Enter } from "../../lib/motion";
@@ -380,7 +380,7 @@ export function Composer({
                 style={s.bar}
               >
                 <Icon name={a.icon} />
-                <Badge count={a.badge} max={9} className="absolute -top-0.5 -right-1" />
+                <Badge count={a.badge} max={9} className={buttonBadgeClass} />
               </Button>
             ))}
             <View style={s.spacer} />

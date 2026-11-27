@@ -1,4 +1,4 @@
-import { Children, useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { Children, useEffect, useRef, type CSSProperties, type MouseEventHandler, type ReactNode } from "react";
 import { cap, chipSpec, defineVariants, textOf, useControllable, useForcedState, useStrings, type InteractionState, type KitStrings } from "@antfabric/ui-core";
 import { focusDropped } from "../../lib/focus";
 import { Icon } from "../../lib/icon";
@@ -47,8 +47,8 @@ export interface ChipProps extends RootProps<HTMLButtonElement> {
   classNames?: Partial<Record<ChipSlot, string>>;
   /** filter: called with `selected` as the press leaves it, flipped. A suggestion or object chip never changes `selected` itself. */
   onSelectedChange?: (selected: boolean) => void;
-  /** The chip was pressed. Its `selected` changes through `onSelectedChange`. */
-  onPress?: () => void;
+  /** The chip was clicked. Its `selected` changes through `onSelectedChange`. */
+  onClick?: MouseEventHandler<HTMLButtonElement>;
   onRemove?: () => void;
   /** This chip's built-in text (the ✕'s label, the count in its name) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["chip"]>;
@@ -75,7 +75,7 @@ export function Chip({
   className,
   classNames,
   onSelectedChange,
-  onPress,
+  onClick,
   onRemove,
   strings,
   style,
@@ -142,10 +142,10 @@ export function Chip({
         aria-label={name ? (shown ? s("labelWithCount", { label: name, count: count as number }) : name) : undefined}
         title={name || undefined}
         disabled={off}
-        onClick={() => {
+        onClick={(e) => {
           // Only a filter toggles: a suggestion's or an object's `selected` is the app's highlight, never left on by a press.
           if (variant === "filter") setOn(!on);
-          onPress?.();
+          onClick?.(e);
         }}
         onKeyDown={(e) => {
           if (removable && (e.key === "Backspace" || e.key === "Delete")) {

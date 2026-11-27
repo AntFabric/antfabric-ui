@@ -26,7 +26,7 @@ export const chipSpec = {
   slots: {
     chip:
       "flex flex-row items-center self-start box-border min-w-0 relative max-w-60 h-control-md mobile:h-8.25 mobile:min-h-8.25 rounded-pill border border-solid border-border " +
-      "bg-card text-foreground-faint font-sans text-size-caption font-medium mobile:text-size-body-sm transition-chip mobile:active:scale-96 focus-visible:shadow-focus has-focus-visible:shadow-focus",
+      "bg-card text-foreground-faint font-sans text-size-caption font-medium mobile:text-size-body-sm transition-edge-press mobile:active:scale-96 focus-visible:shadow-focus has-focus-visible:shadow-focus",
     "chip-main":
       "flex flex-row box-border min-w-0 mobile:min-w-0 relative shrink appearance-none border-0 border-solid border-transparent [background:none] m-0 p-0 self-stretch items-center justify-center " +
       "gap-2 pl-3.25 pr-3.25 mobile:pl-4 mobile:pr-4 rounded-[inherit] text-inherit [font-family:inherit] text-[length:inherit] [font-weight:inherit] [font-style:inherit] " +
