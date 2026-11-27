@@ -603,6 +603,9 @@
 @utility transition-frame {
   transition: border-color var(--duration-base), background var(--duration-base), box-shadow var(--duration-base);
 }
+@utility transition-surface {
+  transition: background-color var(--duration-fast), color var(--duration-fast);
+}
 @utility enter-fade {
   animation: af-in-fade 220ms var(--ease-out) both;
 }

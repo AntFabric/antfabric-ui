@@ -307,7 +307,7 @@ export function CommandPalette({
                       <span data-af-part="label" style={css(text, truncate(1), { flexShrink: 0, maxWidth: "100%" }, r.label)}>{item.label}</span>
                       {item.status && <span data-af-part="status" style={css(text, truncate(1), { flex: 1 }, r.status)}>{item.status}</span>}
                     </span>
-                    {keys && <Kbd keys={keys} tone="bare" />}
+                    {keys && <Kbd keys={keys} variant="bare" />}
                     {item.hint && <span data-af-part="hint" style={css(text, { whiteSpace: "nowrap" }, r.hint)}>{item.hint}</span>}
                   </Option>
                 );
@@ -337,7 +337,7 @@ export function CommandPalette({
                       {askAfter}
                     </span>
                   </span>
-                  <Kbd keys="Enter" tone="bare" />
+                  <Kbd keys="Enter" variant="bare" />
                 </Option>
               )}
             </div>

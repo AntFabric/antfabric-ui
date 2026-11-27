@@ -170,7 +170,7 @@ function MenuRow({ item, checked, coarse, tabbable, styles, onPress }: { item: M
           {item.count}
         </span>
       )}
-      {keys && <Kbd keys={keys} tone="bare" style={rtl({ marginLeft: t.space.sm }, dir)} />}
+      {keys && <Kbd keys={keys} variant="bare" style={rtl({ marginLeft: t.space.sm }, dir)} />}
       {toggle && (
         <span aria-hidden data-af-part="tick" style={css(tickBox, r.tick)}>
           {checked && <Icon part="tickIcon" name="check" style={partStyle(r, "tickIcon", { strokeWidth: t.size.stroke.tick, ...enter("pop"), transformOrigin: "center" })} />}

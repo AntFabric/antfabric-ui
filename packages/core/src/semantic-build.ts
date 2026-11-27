@@ -65,6 +65,8 @@ export const MOTION_UTILITIES = {
   "animate-pop": "animation: af-in-pop 220ms cubic-bezier(.16,1,.3,1) both;\n  transform-origin: top center",
   // A text field's edge, fill and ring over `duration-base`, as 1.2 wrote it inline (a Select's trigger moves no ring: `transition-field`).
   "transition-frame": "transition: border-color var(--duration-base), background var(--duration-base), box-shadow var(--duration-base)",
+  // A surface's fill and ink over `duration-fast`, as 1.2's Card wrote it inline: an interactive card fills on hover and nothing else moves.
+  "transition-surface": "transition: background-color var(--duration-fast), color var(--duration-fast)",
 } as const;
 
 /** An element's arrival, over the kit's `af-in-*` keyframes (`MOTION` in motion.ts: 220ms on the out curve for a fade). */

@@ -25,11 +25,11 @@ export type { ClassValue };
  * Classes a spec writes for the DOM that a React Native view or text already is, or that only a browser draws. The phone drops them, so a
  * part draws what it drew in 1.2 and nothing a view would restate: a `<button>`'s reset (`flex box-border min-w-0 relative appearance-none
  * border-solid m-0 p-0`, the inherited type), a text's (`block wrap-anywhere`), a fill's empty edge (`border-0`, and `border-transparent`
- * beside it), and the pointer and motion only a browser has (`cursor-*`, `select-*`, `transition-*`, `duration-*`, `ease-*`). A part that must
+ * beside it), and the pointer and motion only a browser has (`cursor-*`, `select-*`, `transition-*`, `duration-*`, `ease-*`, `animate-*`: the phone's entrance is `Enter`). A part that must
  * restate one on the phone says it under `mobile:` (`mobile:flex-col`), which is not dropped.
  */
 const DOM_ONLY = new Set(["flex", "flex-col", "box-border", "min-w-0", "relative", "appearance-none", "border-solid", "m-0", "p-0", "[font-style:inherit]", "leading-[inherit]", "[text-align:inherit]", "no-underline", "block", "wrap-anywhere", "border-0"]);
-const DOM_ONLY_FAMILY = /^(?:cursor-|select-|transition|duration-|ease-|enter-)/;
+const DOM_ONLY_FAMILY = /^(?:cursor-|select-|transition|duration-|ease-|enter-|animate-)/;
 
 /** A class list as the phone applies it: `cn()`, then the classes in `DOM_ONLY` left out. */
 export function nativeClasses(...inputs: ClassValue[]): string {

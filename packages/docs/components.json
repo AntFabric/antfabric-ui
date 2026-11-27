@@ -3349,77 +3349,62 @@
         "react": "packages/react/src/components/display/badge.tsx",
         "reactNative": "packages/react-native/src/components/display/badge.tsx",
         "docs": "packages/docs/src/components/display/badge.ts",
-        "recipe": "packages/core/src/recipes/display/badge.ts"
+        "recipe": null
       },
       "exports": { "component": "Badge", "props": "BadgeProps" },
-      "props": {
-        "count": { "type": "number", "default": 0, "sample": 3 },
-        "max": {
-          "type": "number",
-          "description": "Above this the badge reads max+. The desktop rail uses 9 to keep its 64px column.",
-          "default": 99
-        },
-        "dot": {
-          "type": "boolean",
-          "description": "A dot instead of a number — activity without a mention.",
-          "default": false
-        },
-        "tone": { "type": "enum", "default": "brand", "options": ["brand", "neutral", "inverse"] },
-        "label": {
-          "type": "string",
-          "description": "What the number counts, for the accessible name.",
-          "sample": "unread mentions"
-        },
-        "unread": {
-          "type": "boolean",
-          "description": "The count is of unread things: with no `label`, the name says \"3 unread\". Off, a bare count is named by its number alone.",
-          "default": false
-        },
-        "live": {
-          "type": "boolean",
-          "description": "A change of the count is announced politely. Off by default: a sidebar of badges should not each speak.",
-          "default": false
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "badge",
+          "element": "span",
+          "description": "The pill: a <span role=img> named by its count and what it counts, or with asChild its one child. The phone's is an Animated View.",
+          "required": true,
+          "props": {
+            "count": { "type": "number", "default": 0, "sample": 3 },
+            "max": {
+              "type": "number",
+              "description": "Above this the badge reads max+. The desktop rail uses 9 to keep its 64px column.",
+              "default": 99
+            },
+            "dot": {
+              "type": "boolean",
+              "description": "A dot instead of a number — activity without a mention.",
+              "default": false
+            },
+            "variant": { "type": "enum", "default": "brand", "options": ["brand", "neutral", "inverse"] },
+            "label": {
+              "type": "string",
+              "description": "What the number counts, for the accessible name.",
+              "sample": "unread mentions"
+            },
+            "unread": {
+              "type": "boolean",
+              "description": "The count is of unread things: with no `label`, the name says \"3 unread\". Off, a bare count is named by its number alone.",
+              "default": false
+            },
+            "live": {
+              "type": "boolean",
+              "description": "A change of the count is announced politely. Off by default: a sidebar of badges should not each speak.",
+              "default": false
+            },
+            "asChild": {
+              "type": "boolean",
+              "description": "Draws the badge's look on its one child, which brings its own content: a link or a router Link that looks like a badge.",
+              "default": false
+            },
+            "children": {
+              "type": "node",
+              "description": "The content of an asChild badge: its one child. A plain badge draws its count."
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the pill, merged over the badge's own. On the phone, through Uniwind."
+            }
+          }
         }
       },
-      "parts": ["root"],
-      "recipe": {
-        "parts": ["root"],
-        "styles": {
-          "root": {
-            "base": {
-              "paddingX": "$space.xs",
-              "radius": "$radius.pill",
-              "font": "$font.family.sans",
-              "weight": "$font.weight.bold",
-              "size": "$font.size.micro"
-            },
-            "variants": {
-              "tone": {
-                "brand": { "bg": "$color.background.brand.default", "fg": "$color.text.onBrand" },
-                "neutral": { "bg": "$color.background.muted", "fg": "$color.text.muted" },
-                "inverse": { "bg": "$color.background.inverse", "fg": "$color.text.onInverse" }
-              },
-              "dot": { "true": { "square": "$size.dot.default" } }
-            },
-            "platforms": { "mobile": { "base": { "size": "$font.size.caption" } } }
-          }
-        },
-        "tokens": [
-          "color.background.brand.default",
-          "color.background.inverse",
-          "color.background.muted",
-          "color.text.muted",
-          "color.text.onBrand",
-          "color.text.onInverse",
-          "font.family.sans",
-          "font.size.caption",
-          "font.size.micro",
-          "font.weight.bold",
-          "radius.pill",
-          "size.dot.default",
-          "space.xs"
-        ]
-      },
+      "recipe": null,
       "a11y": {
         "role": "img",
         "notes": [
@@ -3432,7 +3417,7 @@
         { "name": "Over the cap", "props": { "count": 142 } },
         { "name": "Rail cap 9+", "props": { "count": 12, "max": 9 } },
         { "name": "Activity dot", "props": { "dot": true } },
-        { "name": "Neutral total", "props": { "count": 24, "tone": "neutral", "label": "messages" } }
+        { "name": "Neutral total", "props": { "count": 24, "variant": "neutral", "label": "messages" } }
       ],
       "edgeCases": [
         {
@@ -3454,7 +3439,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "<span role=\"img\"> named by the count and what it counts, inline styles over `t`; pops in with enter(\"pop\")",
+          "base": "<span role=\"img\"> (or its one child, with asChild) named by the count and what it counts, drawn with Tailwind classes from the shared spec (packages/core/src/variants/display/badge.ts); pops in with animate-pop",
           "import": "import { Badge } from \"@antfabric/ui-react\"",
           "notes": [
             "The same total also drives the tab title, \"(3) AntFabric\", and the favicon dot — see Tab badge.",
@@ -3463,7 +3448,7 @@
         },
         "desktop": {
           "status": "ready",
-          "base": "The same <span role=\"img\"> as web, inline styles over `t`; pops in with enter(\"pop\")",
+          "base": "The same <span role=\"img\"> as web, at desktop density; pops in with animate-pop",
           "import": "import { Badge } from \"@antfabric/ui-react\"",
           "notes": [
             "The app-wide total also goes to the Dock (macOS) or taskbar overlay (Windows) — see App icon badge.",
@@ -3472,7 +3457,7 @@
         },
         "mobile": {
           "status": "ready",
-          "base": "<Enter motion=\"pop\"> (an Animated.View; `live` announces a change of its count), StyleSheet over useTheme()",
+          "base": "<Enter motion=\"pop\"> (an Animated.View; `live` announces a change of its count) drawn with Uniwind classes from the same spec",
           "import": "import { Badge } from \"@antfabric/ui-react-native\"",
           "notes": [
             "The same total is the home-screen icon badge, set with expo-notifications setBadgeCountAsync and kept in step by the server's push payload.",
@@ -5733,163 +5718,145 @@
         "react": "packages/react/src/components/display/card.tsx",
         "reactNative": "packages/react-native/src/components/display/card.tsx",
         "docs": "packages/docs/src/components/display/card.ts",
-        "recipe": "packages/core/src/recipes/display/card.ts"
+        "recipe": null
       },
       "exports": { "component": "Card", "props": "CardProps" },
-      "props": {
-        "children": {
-          "type": "node",
-          "description": "Whatever the card holds. The card adds the frame and an 8px gap between direct children; it never styles the content.",
-          "sample": "Card content"
-        },
-        "level": {
-          "type": "enum",
-          "description": "The nesting level, named instead of the radius so a 16px card inside a 16px pane cannot be written by accident. Mobile cards are always 16.",
-          "default": "pane",
-          "options": ["pane", "rail", "inner"]
-        },
-        "elevate": {
-          "type": "enum",
-          "description": "Pick by the ground: card on the cream page, hairline on a tinted surface, none for a card inside a panel. Mobile cards are flat; the hairline border separates them.",
-          "default": "hairline",
-          "options": ["none", "hairline", "card", "raise", "float"]
-        },
-        "tint": {
-          "type": "enum",
-          "description": "brand is a coral-tinted note — \"Fabric wrote this\" — never decoration. recessed is a box on white (an inset inside a panel).",
-          "default": "default",
-          "options": ["default", "brand", "recessed"]
-        },
-        "interactive": {
-          "type": "boolean",
-          "description": "The whole card opens something. Hover fills it with the hover surface; the border and the shadow hold still.",
-          "default": false
-        },
-        "label": {
-          "type": "string",
-          "description": "Accessible name of the card's press target when interactive, e.g. \"Open Checkout revamp\". Left out, the web target is named by the card's first heading, else by its text; the phone's by what the card holds.",
-          "default": ""
-        },
-        "href": {
-          "type": "string",
-          "description": "A card that navigates: the stretched target is an <a href>, so ⌘-click and middle-click open it in a new tab. A plain click calls onPress (and stays on the page) when there is one.",
-          "default": "",
-          "platforms": ["web", "desktop"]
-        },
-        "pad": {
-          "type": "enum",
-          "description": "default is 16 on web and desktop, 12 on mobile (the app-wide row inset). none is for a card that is a scroll container or holds full-bleed rows.",
-          "default": "default",
-          "options": ["default", "none"]
-        },
-        "accent": {
-          "type": "enum",
-          "description": "A 3pt leading colour rail. Mobile only, and used sparingly — the desktop has rejected coloured card edges; it signals state with a Tag inside.",
-          "default": "none",
-          "options": ["none", "brand", "success", "warning", "danger", "info"],
-          "platforms": ["mobile"]
-        },
-        "onPress": { "type": "event" },
-        "onLongPress": { "type": "event", "platforms": ["mobile"] }
-      },
-      "parts": ["root", "placeholder", "accent"],
-      "recipe": {
-        "parts": ["root", "placeholder", "accent"],
-        "styles": {
-          "root": {
-            "base": {
-              "gap": "$space.sm",
-              "bg": "$color.background.card",
-              "fg": "$color.text.body",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "font": "$font.family.sans"
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "card",
+          "element": "div",
+          "description": "The surface: a <div> (a Pressable on the phone, when interactive) that holds the card's parts or any content. An interactive card draws a stretched <button> or <a> under its content as its one press target. A bare string child is drawn as a placeholder box (slot card-placeholder); the phone draws a 3pt leading rail for accent (card-accent).",
+          "required": true,
+          "props": {
+            "children": {
+              "type": "node",
+              "description": "Whatever the card holds. The card adds the frame and an 8px gap between direct children; it never styles the content.",
+              "sample": "Card content"
             },
-            "variants": {
-              "level": {
-                "pane": { "radius": "$radius.panel" },
-                "rail": { "radius": "$radius.rail" },
-                "inner": { "radius": "$radius.card" }
-              },
-              "elevate": {
-                "none": { "shadow": "$elevation.shadow.none" },
-                "hairline": { "shadow": "$elevation.shadow.hairline" },
-                "card": { "shadow": "$elevation.shadow.card" },
-                "raise": { "shadow": "$elevation.shadow.raise" },
-                "float": { "shadow": "$elevation.shadow.float" }
-              },
-              "tint": {
-                "default": { "states": { "hover": { "bg": "$color.background.hover" } } },
-                "brand": {
-                  "bg": "$color.background.brand.soft",
-                  "borderColor": "$color.background.brand.softHover",
-                  "fg": "$color.text.onBrandSoft",
-                  "states": { "hover": { "bg": "$color.background.brand.softHover" } }
-                },
-                "recessed": {
-                  "bg": "$color.background.recessed",
-                  "states": { "hover": { "bg": "$color.background.hover" } }
-                }
-              },
-              "pad": { "default": { "padding": "$space.lg" } }
+            "level": {
+              "type": "enum",
+              "description": "The nesting level, named instead of the radius so a 16px card inside a 16px pane cannot be written by accident. Mobile cards are always 16.",
+              "default": "pane",
+              "options": ["pane", "rail", "inner"]
             },
-            "states": { "focus": { "shadow": "$elevation.shadow.focus" } },
-            "platforms": { "mobile": { "base": { "radius": "$radius.panel", "shadow": "none", "padding": "none" } } }
-          },
-          "placeholder": {
-            "base": { "size": "$font.size.bodySm", "line": "$font.lineHeight.bodySm" },
-            "platforms": {
-              "mobile": {
-                "base": { "fg": "$color.text.body", "weight": "$font.weight.normal" },
-                "variants": { "tint": { "brand": { "fg": "$color.text.onBrandSoft" } } }
-              }
-            }
-          },
-          "accent": {
-            "on": ["mobile"],
-            "variants": {
-              "accent": {
-                "brand": { "bg": "$color.background.brand.default" },
-                "success": { "bg": "$color.text.success" },
-                "warning": { "bg": "$color.text.warning" },
-                "danger": { "bg": "$color.text.danger" },
-                "info": { "bg": "$color.text.info" }
-              }
+            "elevate": {
+              "type": "enum",
+              "description": "Pick by the ground: card on the cream page, hairline on a tinted surface, none for a card inside a panel. Mobile cards are flat; the hairline border separates them.",
+              "default": "hairline",
+              "options": ["none", "hairline", "card", "raise", "float"]
+            },
+            "tint": {
+              "type": "enum",
+              "description": "brand is a coral-tinted note — \"Fabric wrote this\" — never decoration. recessed is a box on white (an inset inside a panel).",
+              "default": "default",
+              "options": ["default", "brand", "recessed"]
+            },
+            "interactive": {
+              "type": "boolean",
+              "description": "The whole card opens something. Hover fills it with the hover surface; the border and the shadow hold still.",
+              "default": false
+            },
+            "label": {
+              "type": "string",
+              "description": "Accessible name of the card's press target when interactive, e.g. \"Open Checkout revamp\". Left out, the web target is named by the card's first heading, else by its text; the phone's by what the card holds.",
+              "default": ""
+            },
+            "href": {
+              "type": "string",
+              "description": "A card that navigates: the stretched target is an <a href>, so ⌘-click and middle-click open it in a new tab. A plain click calls onClick (and stays on the page) when there is one.",
+              "default": "",
+              "platforms": ["web", "desktop"]
+            },
+            "pad": {
+              "type": "enum",
+              "description": "default is 16 on web and desktop, 12 on mobile (the app-wide row inset). none is for a card that is a scroll container or holds full-bleed rows.",
+              "default": "default",
+              "options": ["default", "none"]
+            },
+            "accent": {
+              "type": "enum",
+              "description": "A 3pt leading colour rail. Mobile only, and used sparingly — the desktop has rejected coloured card edges; it signals state with a Tag inside.",
+              "default": "none",
+              "options": ["none", "brand", "success", "warning", "danger", "info"],
+              "platforms": ["mobile"]
+            },
+            "onClick": {
+              "type": "event",
+              "description": "The press, when interactive: a click on the card, Enter or Space on its target.",
+              "platforms": ["web", "desktop"],
+              "args": "event: MouseEvent<HTMLElement>"
+            },
+            "onPress": { "type": "event", "description": "The tap, when interactive.", "platforms": ["mobile"] },
+            "onLongPress": { "type": "event", "platforms": ["mobile"] },
+            "className": {
+              "type": "string",
+              "description": "Classes over the surface, merged over the card's own. On the phone, through Uniwind."
             }
           }
         },
-        "tokens": [
-          "border.width.hairline",
-          "color.background.brand.default",
-          "color.background.brand.soft",
-          "color.background.brand.softHover",
-          "color.background.card",
-          "color.background.hover",
-          "color.background.recessed",
-          "color.border.subtle",
-          "color.text.body",
-          "color.text.danger",
-          "color.text.info",
-          "color.text.onBrandSoft",
-          "color.text.success",
-          "color.text.warning",
-          "elevation.shadow.card",
-          "elevation.shadow.float",
-          "elevation.shadow.focus",
-          "elevation.shadow.hairline",
-          "elevation.shadow.none",
-          "elevation.shadow.raise",
-          "font.family.sans",
-          "font.lineHeight.bodySm",
-          "font.size.bodySm",
-          "font.weight.normal",
-          "radius.card",
-          "radius.panel",
-          "radius.rail",
-          "space.lg",
-          "space.sm"
-        ]
+        "header": {
+          "slot": "card-header",
+          "element": "div",
+          "description": "The top of the card: a title over a description, with a CardAction at the trailing edge (the header lays them out in a row when it holds one). It adds no inset of its own: the card has it.",
+          "props": {
+            "children": { "type": "node", "description": "A CardTitle, a CardDescription and a CardAction." },
+            "className": { "type": "string", "description": "Classes over the header, merged over its own." }
+          }
+        },
+        "title": {
+          "slot": "card-title",
+          "element": "h3",
+          "description": "The card's name: a title-size semibold heading (an h3; asChild draws it on the heading level the page needs). It also names an interactive card that has no label.",
+          "props": {
+            "asChild": {
+              "type": "boolean",
+              "description": "Draws the title's look on its one child, to pick the heading level that fits the page.",
+              "default": false
+            },
+            "children": { "type": "node", "sample": "Checkout revamp" },
+            "className": { "type": "string", "description": "Classes over the title, merged over its own." }
+          }
+        },
+        "description": {
+          "slot": "card-description",
+          "element": "p",
+          "description": "What the card holds, in a muted caption under its title.",
+          "props": {
+            "children": { "type": "node", "sample": "#release-train · 12 open tickets · due Nov 14" },
+            "className": { "type": "string", "description": "Classes over the description, merged over its own." }
+          }
+        },
+        "action": {
+          "slot": "card-action",
+          "element": "div",
+          "description": "A control or a tag at the header's trailing edge, beside the title and the description.",
+          "props": {
+            "children": { "type": "node" },
+            "className": { "type": "string", "description": "Classes over the action, merged over its own." }
+          }
+        },
+        "content": {
+          "slot": "card-content",
+          "element": "div",
+          "description": "The body of the card; its children keep the card's 8px gap.",
+          "props": {
+            "children": { "type": "node" },
+            "className": { "type": "string", "description": "Classes over the content, merged over its own." }
+          }
+        },
+        "footer": {
+          "slot": "card-footer",
+          "element": "div",
+          "description": "The bottom of the card: a row for its actions or its meta line.",
+          "props": {
+            "children": { "type": "node" },
+            "className": { "type": "string", "description": "Classes over the footer, merged over its own." }
+          }
+        }
       },
+      "recipe": null,
       "a11y": {
         "notes": [
           "A non-interactive card has no role; its heading carries the structure.",
@@ -5931,6 +5898,12 @@
           },
           "slots": ["children"],
           "platforms": ["mobile"]
+        },
+        {
+          "name": "Composed from parts",
+          "description": "The same card as Project card, from the standard parts: a header with its title, description and action, a body and a footer. The parts add no inset of their own, so it looks as the card holding raw content.",
+          "props": { "level": "inner", "elevate": "none" },
+          "slots": ["children"]
         }
       ],
       "edgeCases": [
@@ -5983,7 +5956,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "A <div> with a stretched <button> under the content as its one press target (the content, nested controls and text, sits above it); hover from useInteraction fills it, keyboard focus rings the whole card; inline styles over `t`",
+          "base": "A <div> with a stretched <button> under the content as its one press target (the content, nested controls and text, sits above it); hover fills it and keyboard focus rings the whole card (CSS states over the shared spec, packages/core/src/variants/display/card.ts); the parts are plain elements with Tailwind classes",
           "import": "import { Card } from \"@antfabric/ui-react\"",
           "notes": [
             "An interactive card is a stretched link: one <a href> (with `href`) or <button> fills the card, drawn under its content (z-index -1 inside the card, which isolates its own stacking context), so whatever the product nests, a plain <a>, a <button>, a field, stays its own control and the card's text can be selected. A press on the card's padding is the target's; a press on its text opens the card too (through the link with `href`, so ⌘-click still opens a tab), unless it ended a text selection. A <button> wrapping the whole card would make every nested button invalid HTML.",
@@ -6000,7 +5973,7 @@
         },
         "desktop": {
           "status": "ready",
-          "base": "The same <div> as web: level / elevate / tint over `t` at desktop density",
+          "base": "The same <div> as web: level / elevate / tint at desktop density, from the same spec",
           "import": "import { Card } from \"@antfabric/ui-react\"",
           "notes": [
             "The house treatment inside a panel is level=\"inner\" elevate=\"none\" interactive: white on white, the hairline as the whole separation, and a hover that fills to the hover surface while NOTHING moves (owner, 2026-08-28; ADR-0322). The border does not change colour on hover.",
@@ -6012,7 +5985,7 @@
         },
         "mobile": {
           "status": "ready",
-          "base": "A View, or a Pressable when interactive (role, label and a \"Select\" accessibility action for long-press on it), scaling to 0.99 while pressed; StyleSheet over useTheme()",
+          "base": "A View, or a Pressable when interactive (role, label and a \"Select\" accessibility action for long-press on it), scaling to 0.99 while pressed; Uniwind classes from the same spec",
           "import": "import { Card } from \"@antfabric/ui-react-native\"",
           "notes": [
             "Radius 16, 12pt inner padding (owner, 2026-09-10: 12 is the app-wide inset) — not the 16pt screen gutter, which is a different measurement.",
@@ -14672,63 +14645,54 @@
         "react": "packages/react/src/components/display/kbd.tsx",
         "reactNative": null,
         "docs": "packages/docs/src/components/display/kbd.ts",
-        "recipe": "packages/core/src/recipes/display/kbd.ts"
+        "recipe": null
       },
       "exports": { "component": "Kbd", "props": "KbdProps" },
-      "props": {
-        "keys": { "type": "string", "sample": "Mod+K", "required": true },
-        "tone": { "type": "enum", "default": "default", "options": ["default", "inverse", "bare"] }
-      },
-      "parts": ["root"],
-      "recipe": {
-        "parts": ["root"],
-        "styles": {
-          "root": {
-            "on": ["web", "desktop"],
-            "base": {
-              "paddingX": "$space.xs",
-              "radius": "$radius.tag",
-              "bg": "$color.background.card",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.muted",
-              "fg": "$color.text.muted",
-              "font": "$font.family.sans",
-              "size": "$font.size.micro",
-              "weight": "$font.weight.semibold"
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "kbd",
+          "element": "kbd",
+          "description": "A key cap: a <kbd> that holds a shortcut (keys) in the OS's glyphs, or one key as its children. Web and desktop only.",
+          "required": true,
+          "props": {
+            "keys": {
+              "type": "string",
+              "description": "A shortcut written once, Mod+Shift+K: one cap holding it in the OS's glyphs (⌘⇧K, Ctrl+Shift+K), named in words for a screen reader. Or give children.",
+              "sample": "Mod+K"
             },
-            "variants": {
-              "tone": {
-                "default": { "borderBottomWidth": "$border.width.thick" },
-                "inverse": {
-                  "bg": "$color.background.inverseWash",
-                  "borderColor": "$color.border.inverse",
-                  "borderBottomWidth": "$border.width.thick",
-                  "fg": "$color.text.onInverse"
-                },
-                "bare": { "bg": "transparent", "fg": "$color.text.faint" }
-              }
+            "children": {
+              "type": "node",
+              "description": "What the cap holds when it is one key (⌘) or the words of a hint. Left out, the cap holds keys."
             },
-            "platforms": { "mac": { "base": { "tracking": "$font.letterSpacing.caps" } } }
+            "className": { "type": "string", "description": "Classes over the cap, merged over its own." },
+            "variant": { "type": "enum", "default": "default", "options": ["default", "inverse", "bare"] }
           }
         },
-        "tokens": [
-          "border.width.hairline",
-          "border.width.thick",
-          "color.background.card",
-          "color.background.inverseWash",
-          "color.border.inverse",
-          "color.border.muted",
-          "color.text.faint",
-          "color.text.muted",
-          "color.text.onInverse",
-          "font.family.sans",
-          "font.letterSpacing.caps",
-          "font.size.micro",
-          "font.weight.semibold",
-          "radius.tag",
-          "space.xs"
-        ]
+        "group": {
+          "slot": "kbd-group",
+          "element": "kbd",
+          "description": "The row of caps for several keys: `keys` draws one cap per key (⌘, ⇧, K), or it holds `<Kbd>` children of its own.",
+          "platforms": ["web", "desktop"],
+          "props": {
+            "keys": {
+              "type": "string",
+              "description": "A shortcut written once, Mod+Shift+K: one cap per key, in the OS's glyphs.",
+              "sample": "Mod+Shift+K"
+            },
+            "variant": {
+              "type": "enum",
+              "description": "The variant of each cap drawn from `keys`.",
+              "default": "default",
+              "options": ["default", "inverse", "bare"]
+            },
+            "children": { "type": "node", "description": "The caps (<Kbd>) of a group that is not given `keys`." },
+            "className": { "type": "string", "description": "Classes over the group, merged over its own." }
+          }
+        }
       },
+      "recipe": null,
       "a11y": {
         "notes": [
           "The glyphs are hidden from assistive tech and the shortcut is read in words (\"Command K\") from a visually hidden span: a <kbd> has no role to carry an aria-label.",
@@ -14739,7 +14703,7 @@
         { "name": "Search", "props": { "keys": "Mod+K" } },
         { "name": "Three keys", "props": { "keys": "Mod+Shift+K" } },
         { "name": "History back", "props": { "keys": "Mod+[" } },
-        { "name": "On a dark tooltip", "props": { "keys": "Mod+Enter", "tone": "inverse" } }
+        { "name": "On a dark tooltip", "props": { "keys": "Mod+Enter", "variant": "inverse" } }
       ],
       "edgeCases": [
         {
@@ -14756,12 +14720,17 @@
           "title": "Non-US keyboard layouts",
           "platforms": ["web", "desktop"],
           "handling": "Shortcuts bind to KeyboardEvent.code for letters, so ⌘K works on AZERTY; punctuation shortcuts ([ ] /) bind to key, and Settings lets a person rebind them."
+        },
+        {
+          "title": "One cap per key",
+          "platforms": ["web", "desktop"],
+          "handling": "A hint that reads as separate keys (a Settings row, a keyboard cheat sheet) is a KbdGroup: given Mod+Shift+K it draws ⌘, ⇧ and K on a Mac, and Ctrl, Shift and K elsewhere, each in a cap of its own. The example wraps the group in a bare Kbd, which draws nothing of its own."
         }
       ],
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "<kbd>, inline styles over `t`; glyphs from formatShortcut for the OS in usePlatform(), accessible name in words",
+          "base": "<kbd> drawn with Tailwind classes from the shared spec (packages/core/src/variants/display/kbd.ts); glyphs from formatShortcut for the OS in usePlatform(), accessible name in words",
           "import": "import { Kbd } from \"@antfabric/ui-react\"",
           "notes": [
             "OS comes from navigator.userAgentData.platform (fallback navigator.platform). iPadOS reports as Mac — correct, its keyboards have ⌘."
@@ -14769,7 +14738,7 @@
         },
         "desktop": {
           "status": "ready",
-          "base": "The same <kbd> as web; ⌘⇧K glyphs with caps tracking on macOS, Ctrl+Shift+K on Windows and Linux",
+          "base": "The same <kbd> as web (KbdGroup too); ⌘⇧K glyphs with caps tracking on macOS, Ctrl+Shift+K on Windows and Linux",
           "import": "import { Kbd } from \"@antfabric/ui-react\"",
           "notes": ["OS comes from Tauri's @tauri-apps/plugin-os platform(), not the user agent."]
         },

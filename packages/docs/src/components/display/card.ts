@@ -7,71 +7,148 @@ const docs: ComponentDocs = {
   level: "atom",
   status: "stable",
   description: "A white surface for one thing — a project, a task, a meeting, a note from Fabric. The radius steps down as cards nest (pane 16 → rail 14 → inner 12), and a clickable card answers the pointer with a grey fill while nothing moves.",
-  props: {
-    children: {
-      type: "node",
-      sample: "Card content",
-      description: "Whatever the card holds. The card adds the frame and an 8px gap between direct children; it never styles the content.",
+  kind: "primitive",
+  props: {},
+  parts: {
+    root: {
+      slot: "card",
+      element: "div",
+      description: "The surface: a <div> (a Pressable on the phone, when interactive) that holds the card's parts or any content. An interactive card draws a stretched <button> or <a> under its content as its one press target. A bare string child is drawn as a placeholder box (slot card-placeholder); the phone draws a 3pt leading rail for accent (card-accent).",
+      required: true,
+      props: {
+          children: {
+            type: "node",
+            sample: "Card content",
+            description: "Whatever the card holds. The card adds the frame and an 8px gap between direct children; it never styles the content.",
+          },
+          level: {
+            type: "enum",
+            options: ["pane", "rail", "inner"],
+            default: "pane",
+            description: "The nesting level, named instead of the radius so a 16px card inside a 16px pane cannot be written by accident. Mobile cards are always 16.",
+          },
+          elevate: {
+            type: "enum",
+            options: ["none", "hairline", "card", "raise", "float"],
+            default: "hairline",
+            description: "Pick by the ground: card on the cream page, hairline on a tinted surface, none for a card inside a panel. Mobile cards are flat; the hairline border separates them.",
+          },
+          tint: {
+            type: "enum",
+            options: ["default", "brand", "recessed"],
+            default: "default",
+            description: "brand is a coral-tinted note — \"Fabric wrote this\" — never decoration. recessed is a box on white (an inset inside a panel).",
+          },
+          interactive: {
+            type: "boolean",
+            default: false,
+            description: "The whole card opens something. Hover fills it with the hover surface; the border and the shadow hold still.",
+          },
+          label: {
+            type: "string",
+            default: "",
+            description: "Accessible name of the card's press target when interactive, e.g. \"Open Checkout revamp\". Left out, the web target is named by the card's first heading, else by its text; the phone's by what the card holds.",
+          },
+          href: {
+            type: "string",
+            default: "",
+            platforms: ["web", "desktop"],
+            description: "A card that navigates: the stretched target is an <a href>, so ⌘-click and middle-click open it in a new tab. A plain click calls onClick (and stays on the page) when there is one.",
+          },
+          pad: {
+            type: "enum",
+            options: ["default", "none"],
+            default: "default",
+            description: "default is 16 on web and desktop, 12 on mobile (the app-wide row inset). none is for a card that is a scroll container or holds full-bleed rows.",
+          },
+          accent: {
+            type: "enum",
+            options: ["none", "brand", "success", "warning", "danger", "info"],
+            default: "none",
+            platforms: ["mobile"],
+            description: "A 3pt leading colour rail. Mobile only, and used sparingly — the desktop has rejected coloured card edges; it signals state with a Tag inside.",
+          },
+          onClick: {
+            type: "event",
+            args: "event: MouseEvent<HTMLElement>",
+            platforms: ["web", "desktop"],
+            description: "The press, when interactive: a click on the card, Enter or Space on its target.",
+          },
+          onPress: {
+            type: "event",
+            platforms: ["mobile"],
+            description: "The tap, when interactive.",
+          },
+          onLongPress: {
+            type: "event",
+            platforms: ["mobile"],
+          },
+          className: {
+            type: "string",
+            description: "Classes over the surface, merged over the card's own. On the phone, through Uniwind.",
+          },
+        },
     },
-    level: {
-      type: "enum",
-      options: ["pane", "rail", "inner"],
-      default: "pane",
-      description: "The nesting level, named instead of the radius so a 16px card inside a 16px pane cannot be written by accident. Mobile cards are always 16.",
+    header: {
+      slot: "card-header",
+      element: "div",
+      description: "The top of the card: a title over a description, with a CardAction at the trailing edge (the header lays them out in a row when it holds one). It adds no inset of its own: the card has it.",
+      props: {
+        children: { type: "node", description: "A CardTitle, a CardDescription and a CardAction." },
+        className: { type: "string", description: "Classes over the header, merged over its own." },
+      },
     },
-    elevate: {
-      type: "enum",
-      options: ["none", "hairline", "card", "raise", "float"],
-      default: "hairline",
-      description: "Pick by the ground: card on the cream page, hairline on a tinted surface, none for a card inside a panel. Mobile cards are flat; the hairline border separates them.",
+    title: {
+      slot: "card-title",
+      element: "h3",
+      description: "The card's name: a title-size semibold heading (an h3; asChild draws it on the heading level the page needs). It also names an interactive card that has no label.",
+      props: {
+        asChild: { type: "boolean", default: false, description: "Draws the title's look on its one child, to pick the heading level that fits the page." },
+        children: { type: "node", sample: "Checkout revamp" },
+        className: { type: "string", description: "Classes over the title, merged over its own." },
+      },
     },
-    tint: {
-      type: "enum",
-      options: ["default", "brand", "recessed"],
-      default: "default",
-      description: "brand is a coral-tinted note — \"Fabric wrote this\" — never decoration. recessed is a box on white (an inset inside a panel).",
+    description: {
+      slot: "card-description",
+      element: "p",
+      description: "What the card holds, in a muted caption under its title.",
+      props: {
+        children: { type: "node", sample: "#release-train · 12 open tickets · due Nov 14" },
+        className: { type: "string", description: "Classes over the description, merged over its own." },
+      },
     },
-    interactive: {
-      type: "boolean",
-      default: false,
-      description: "The whole card opens something. Hover fills it with the hover surface; the border and the shadow hold still.",
+    action: {
+      slot: "card-action",
+      element: "div",
+      description: "A control or a tag at the header's trailing edge, beside the title and the description.",
+      props: {
+        children: { type: "node" },
+        className: { type: "string", description: "Classes over the action, merged over its own." },
+      },
     },
-    label: {
-      type: "string",
-      default: "",
-      description: "Accessible name of the card's press target when interactive, e.g. \"Open Checkout revamp\". Left out, the web target is named by the card's first heading, else by its text; the phone's by what the card holds.",
+    content: {
+      slot: "card-content",
+      element: "div",
+      description: "The body of the card; its children keep the card's 8px gap.",
+      props: {
+        children: { type: "node" },
+        className: { type: "string", description: "Classes over the content, merged over its own." },
+      },
     },
-    href: {
-      type: "string",
-      default: "",
-      platforms: ["web", "desktop"],
-      description: "A card that navigates: the stretched target is an <a href>, so ⌘-click and middle-click open it in a new tab. A plain click calls onPress (and stays on the page) when there is one.",
-    },
-    pad: {
-      type: "enum",
-      options: ["default", "none"],
-      default: "default",
-      description: "default is 16 on web and desktop, 12 on mobile (the app-wide row inset). none is for a card that is a scroll container or holds full-bleed rows.",
-    },
-    accent: {
-      type: "enum",
-      options: ["none", "brand", "success", "warning", "danger", "info"],
-      default: "none",
-      platforms: ["mobile"],
-      description: "A 3pt leading colour rail. Mobile only, and used sparingly — the desktop has rejected coloured card edges; it signals state with a Tag inside.",
-    },
-    onPress: {
-      type: "event",
-    },
-    onLongPress: {
-      type: "event",
-      platforms: ["mobile"],
+    footer: {
+      slot: "card-footer",
+      element: "div",
+      description: "The bottom of the card: a row for its actions or its meta line.",
+      props: {
+        children: { type: "node" },
+        className: { type: "string", description: "Classes over the footer, merged over its own." },
+      },
     },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "A <div> with a stretched <button> under the content as its one press target (the content, nested controls and text, sits above it); hover from useInteraction fills it, keyboard focus rings the whole card; inline styles over `t`",
+      base: "A <div> with a stretched <button> under the content as its one press target (the content, nested controls and text, sits above it); hover fills it and keyboard focus rings the whole card (CSS states over the shared spec, packages/core/src/variants/display/card.ts); the parts are plain elements with Tailwind classes",
       import: "import { Card } from \"@antfabric/ui-react\"",
       notes: [
         "An interactive card is a stretched link: one <a href> (with `href`) or <button> fills the card, drawn under its content (z-index -1 inside the card, which isolates its own stacking context), so whatever the product nests, a plain <a>, a <button>, a field, stays its own control and the card's text can be selected. A press on the card's padding is the target's; a press on its text opens the card too (through the link with `href`, so ⌘-click still opens a tab), unless it ended a text selection. A <button> wrapping the whole card would make every nested button invalid HTML.",
@@ -91,7 +168,7 @@ const docs: ComponentDocs = {
     },
     desktop: {
       status: "ready",
-      base: "The same <div> as web: level / elevate / tint over `t` at desktop density",
+      base: "The same <div> as web: level / elevate / tint at desktop density, from the same spec",
       import: "import { Card } from \"@antfabric/ui-react\"",
       notes: [
         "The house treatment inside a panel is level=\"inner\" elevate=\"none\" interactive: white on white, the hairline as the whole separation, and a hover that fills to the hover surface while NOTHING moves (owner, 2026-08-28; ADR-0322). The border does not change colour on hover.",
@@ -108,7 +185,7 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "ready",
-      base: "A View, or a Pressable when interactive (role, label and a \"Select\" accessibility action for long-press on it), scaling to 0.99 while pressed; StyleSheet over useTheme()",
+      base: "A View, or a Pressable when interactive (role, label and a \"Select\" accessibility action for long-press on it), scaling to 0.99 while pressed; Uniwind classes from the same spec",
       import: "import { Card } from \"@antfabric/ui-react-native\"",
       notes: [
         "Radius 16, 12pt inner padding (owner, 2026-09-10: 12 is the app-wide inset) — not the 16pt screen gutter, which is a different measurement.",
@@ -348,6 +425,36 @@ const docs: ComponentDocs = {
       platforms: ["mobile"],
       width: 343,
     },
+    {
+      name: "Composed from parts",
+      description: "The same card as Project card, from the standard parts: a header with its title, description and action, a body and a footer. The parts add no inset of their own, so it looks as the card holding raw content.",
+      props: {
+        level: "inner",
+        elevate: "none",
+        children: [
+          {
+            el: "component",
+            use: "card.header",
+            children: [
+              { el: "component", use: "card.title", props: { children: "Checkout revamp" } },
+              { el: "component", use: "card.description", props: { children: "#release-train · 12 open tickets · due Nov 14" } },
+              { el: "component", use: "card.action", children: [{ el: "component", use: "tag", props: { label: "On track", tone: "success" } }] },
+            ],
+          },
+          {
+            el: "component",
+            use: "card.content",
+            children: [{ el: "text", text: "Lena owns the rollout; the flag goes on Monday.", style: { fontSize: "$font.size.caption", color: "$color.text.muted" } }],
+          },
+          {
+            el: "component",
+            use: "card.footer",
+            children: [{ el: "component", use: "button", props: { children: "Open checkout", variant: "secondary", size: "sm" } }],
+          },
+        ],
+      },
+      width: 320,
+    },
   ],
   matrix: [
     {
@@ -496,7 +603,7 @@ const docs: ComponentDocs = {
     {
       id: "open-a-card",
       title: "Press a card to open what it holds",
-      description: "A clickable card is one press target. It fills on hover without moving, fires onPress, and leaves what to open to the screen that drew it.",
+      description: "A clickable card is one press target. It fills on hover without moving, fires onClick (onPress on the phone), and leaves what to open to the screen that drew it.",
       platforms: ["web", "desktop", "mobile"],
       width: 320,
       steps: [

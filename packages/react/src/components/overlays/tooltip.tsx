@@ -135,7 +135,7 @@ export function Tooltip({ label, shortcut = "", side = "bottom", showTrigger = t
       style={css(bubble, { pointerEvents: floating ? "auto" : "none" }, r.bubble)}
     >
       <span aria-hidden={same || undefined} style={css(text, { whiteSpace: "normal", overflowWrap: "normal" })}>{label}</span>
-      {shortcut && <Kbd keys={shortcut} tone="inverse" style={{ height: t.tooltip.kbdHeight, paddingInline: t.space["2xs"], fontSize: t.tooltip.kbdFontSize, flexShrink: 0 }} />}
+      {shortcut && <Kbd keys={shortcut} variant="inverse" style={{ height: t.tooltip.kbdHeight, paddingInline: t.space["2xs"], fontSize: t.tooltip.kbdFontSize, flexShrink: 0 }} />}
     </div>
   );
 

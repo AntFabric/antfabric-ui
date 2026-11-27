@@ -133,6 +133,10 @@ default), `@utility text-size-<role>` (a type role's size without its line heigh
 `disabled:` variant. The state variants match `[data-af-force~=<state>]` on the control itself too: a control writes it when it is the one a
 `ForceState` is for (`useForcedState`), so a forced state lights only the first control, as 1.2's did.
 
+Card (P3 display 1) added `@utility transition-surface` (1.2's Card transition: fill and ink over `duration-fast`,
+`transition: background-color var(--duration-fast), color var(--duration-fast)`; in tailwind-merge's transition group). It has one reader
+(Card), kept as a utility because the alternative is a component token.
+
 Known limits:
 - `--inverse-primary-hover` is a literal in neutral (a theme cannot alias yet), so a brand laid over `neutral` keeps neutral's ink hover; over
   `antfabric` it follows the brand (it is in `BRAND_PATHS` as a dependent).

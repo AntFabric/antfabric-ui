@@ -96,7 +96,7 @@ function Row({ ws, on, onPress, styles, strings, testID }: Shared & { testID?: s
         </Text>
       </View>
       {mentions && !on ? <Badge count={mentions} label={str("mentionsBadge")} style={{ alignSelf: "center" }} /> : null}
-      {activity ? <Badge dot tone="neutral" style={{ alignSelf: "center" }} /> : null}
+      {activity ? <Badge dot variant="neutral" style={{ alignSelf: "center" }} /> : null}
       {on ? (
         <Enter motion="pop">
           <Icon testID={partId(testID, "workspace-switcher", "check")} name="check" {...glyphOf(r.check)} />

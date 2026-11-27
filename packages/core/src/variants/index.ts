@@ -5,6 +5,9 @@
  */
 import type { VariantSpec } from "../variants";
 import { buttonSpec } from "./actions/button";
+import { badgeSpec } from "./display/badge";
+import { cardSpec } from "./display/card";
+import { kbdSpec } from "./display/kbd";
 import { separatorSpec } from "./display/separator";
 import { fieldSpec } from "./inputs/field";
 import { inputSpec } from "./inputs/input";
@@ -14,11 +17,14 @@ import { selectSheet, selectSpec } from "./inputs/select";
 import { alertDialogSheet, alertDialogSpec } from "./overlays/alert-dialog";
 import { dialogSheet, dialogSpec } from "./overlays/dialog";
 
-export { alertDialogSheet, alertDialogSpec, buttonSpec, dialogSheet, dialogSpec, fieldSpec, inputGroupSpec, inputSpec, labelSpec, selectSheet, selectSpec, separatorSpec };
+export { alertDialogSheet, alertDialogSpec, badgeSpec, buttonSpec, cardSpec, kbdSpec, dialogSheet, dialogSpec, fieldSpec, inputGroupSpec, inputSpec, labelSpec, selectSheet, selectSpec, separatorSpec };
 
 export const variantSpecs = {
   button: buttonSpec,
   separator: separatorSpec,
+  badge: badgeSpec,
+  kbd: kbdSpec,
+  card: cardSpec,
   label: labelSpec,
   input: inputSpec,
   "input-group": inputGroupSpec,
