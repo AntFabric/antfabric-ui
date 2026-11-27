@@ -382,7 +382,8 @@ export function spell12(decls: string[], dir: "ltr" | "rtl" = "ltr"): string[] {
     const v = d.slice(i + 1).trim();
     let m: RegExpExecArray | null;
     if (k === "background-color" && !keys.some((o) => o !== k && (o === "background" || o.startsWith("background-")))) out.push(`background:${v}`);
-    else if (k === "text-decoration-line" && v === "none" && !keys.some((o) => o !== k && o.startsWith("text-decoration"))) out.push("text-decoration:none");
+    // A decoration alone (`no-underline`, `line-through`) is the shorthand 1.2 wrote inline: the colour and the style stay their initial values either way.
+    else if (k === "text-decoration-line" && (v === "none" || v === "line-through") && !keys.some((o) => o !== k && o.startsWith("text-decoration"))) out.push(`text-decoration:${v}`);
     else if (k === "box-shadow") {
       const layers = splitTop(v, ",").filter((l) => !ZERO_LAYER.test(l.trim()));
       if (layers.length) out.push(`box-shadow:${layers.join(", ")}`);

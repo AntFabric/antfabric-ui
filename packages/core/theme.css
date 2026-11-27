@@ -670,6 +670,16 @@
 @utility grid-cols-choice-cards {
   grid-template-columns: repeat(auto-fill, minmax(min(calc(var(--spacing) * 55), 100%), 1fr));
 }
+@utility grid-cols-chart-key {
+  grid-template-columns: calc(var(--spacing) * 2.5) 1fr;
+}
+@utility grid-cols-chart-keys {
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--spacing) * 37.5), 1fr));
+}
+@utility inset-chart-key-toggle {
+  top: calc(calc(var(--spacing) * 1.5) + (var(--text-caption--line-height) - var(--target-min)) / 2);
+  left: calc(calc(var(--spacing) * 2) + (calc(var(--spacing) * 2.5) - var(--target-min)) / 2);
+}
 @utility transition-reveal {
   transition: opacity 160ms ease-out;
 }

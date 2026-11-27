@@ -10,7 +10,7 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 
 ### Changed (P4 data)
 
-- **BarChart, LineChart** are drawn from the vocabulary and a Card composition; `height` is a step of the 4px scale (`"60"` is 240pt), not points. New: `bare`, `error`, `classNames`, `className`. `styles` is gone.
+- **BarChart, LineChart, DonutChart** are drawn from the vocabulary and a Card composition (DonutChart's `size` a step of the 4px scale, `"50"` is 200pt); `height` is a step of the 4px scale (`"60"` is 240pt), not points. New: `bare`, `error`, `classNames`, `className`. `styles` is gone.
 - **Removed from `./data`:** `ChartFrame`, `Legend` and the card `ChartTooltip` (now `ChartContainer`, `ChartLegendContent` and `ChartTooltipContent`).
 
 ### Added (P3 layout and display)

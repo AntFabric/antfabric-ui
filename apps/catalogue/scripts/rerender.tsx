@@ -74,7 +74,7 @@ function uniwindColours(html: string): string {
     if (host && host !== el && /^card(?:-(?:content|header|footer|action))?$/.test(host.getAttribute("data-slot") ?? "")) continue;
     // So does a chart's: its root and the vocabulary's frame, body, state box, key and tooltip card hold what a chart library (gifted-charts) and the
     // shared 1.2 chart pieces draw.
-    if (host && host !== el && /^(?:chart(?:-(?:body|state|legend-content|tooltip-content))?|[a-z]+-chart(?:-(?:header|actions|headline|meta))?)$/.test(host.getAttribute("data-slot") ?? "")) continue;
+    if (host && host !== el && /^(?:chart(?:-(?:body|state|legend-content|tooltip-content))?|[a-z]+-chart(?:-(?:header|actions|headline|meta|plot|list|center|ring))?)$/.test(host.getAttribute("data-slot") ?? "")) continue;
     const style = el.getAttribute("style")!;
     const compact = style.replace(/rgba\((\d+), (\d+), (\d+), ([\d.]+)\)/g, "rgba($1,$2,$3,$4)");
     if (compact !== style) el.setAttribute("style", compact);

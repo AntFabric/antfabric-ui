@@ -87,6 +87,12 @@ export const MOTION_UTILITIES = {
   "transition-thumb": "transition: transform var(--duration-quick) var(--ease-out)",
   "transition-track": "transition: background var(--duration-quick) var(--ease-standard)",
   "grid-cols-choice-cards": "grid-template-columns: repeat(auto-fill, minmax(min(calc(var(--spacing) * 55), 100%), 1fr))",
+  // What 1.2's DonutChart drew inline for its key: an entry's two columns (the 2.5-step swatch, 10px, then the words), the list's columns (as many of
+  // at least 37.5 steps of the scale, 150, `chart.partMinWidth`, as fit), and the swatch's own 24px toggle centred on the swatch over the entry's
+  // inset (2 steps across, 1.5 down) and its first line (the caption's line height).
+  "grid-cols-chart-key": "grid-template-columns: calc(var(--spacing) * 2.5) 1fr",
+  "grid-cols-chart-keys": "grid-template-columns: repeat(auto-fill, minmax(calc(var(--spacing) * 37.5), 1fr))",
+  "inset-chart-key-toggle": "top: calc(calc(var(--spacing) * 1.5) + (var(--text-caption--line-height) - var(--target-min)) / 2);\n  left: calc(calc(var(--spacing) * 2) + (calc(var(--spacing) * 2.5) - var(--target-min)) / 2)",
   // A placeholder's arrival: its opacity over 160ms, as 1.2's Skeleton wrote inline (the fade-in once the wait is over).
   "transition-reveal": "transition: opacity 160ms ease-out",
   // A placeholder before it is revealed: laid out and invisible, with no transition (1.2 wrote `opacity: 0; transition: none` inline): `opacity-clear` and `transition-instant`.

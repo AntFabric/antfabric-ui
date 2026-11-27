@@ -110,6 +110,10 @@ export const dataCharts = {
   "donut-chart": {
     ...chart,
     ...segmentSummary,
+    /** The title of the error state in place of the ring, when the chart is told its data failed (`error`) and given no words. */
+    error: "This chart could not load",
+    /** The line under the error state's title. */
+    errorLine: "Try again in a moment.",
     /** The value column's name in "View as table", when the chart has no `valueLabel`. */
     valueLabel: "Value",
     /** What the hole says above the total, when the chart has no `centerLabel`. */

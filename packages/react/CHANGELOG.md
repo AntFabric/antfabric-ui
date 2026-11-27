@@ -10,7 +10,7 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 
 ### Changed (P4 data)
 
-- **BarChart, LineChart** are drawn from the vocabulary and a Card composition, from specs (`bar-chart-*`, `line-chart-*` slots). `height` is a step of the 4px scale (`"60"` is 240; MISSING_COMPONENTS: sizes as token lengths), not px. New: `bare` (no Card frame, a smaller title: a chart in a message), `error` (the error state in place of the plot), `classNames` and `className`. `styles` is gone.
+- **BarChart, LineChart, DonutChart** are drawn from the vocabulary and a Card composition, from specs (`bar-chart-*`, `line-chart-*`, `donut-chart-*` slots). DonutChart's `size` is a step of the 4px scale (`"50"` is 200), not px. `height` is a step of the 4px scale (`"60"` is 240; MISSING_COMPONENTS: sizes as token lengths), not px. New: `bare` (no Card frame, a smaller title: a chart in a message), `error` (the error state in place of the plot), `classNames` and `className`. `styles` is gone.
 - **Removed from `./data`:** `ChartFrame`, `Legend` and the card `ChartTooltip` (now `ChartContainer`, `ChartLegendContent` and `ChartTooltipContent`; `ChartTooltip` is the recharts Tooltip).
 
 ### Added (P3 layout and display)
