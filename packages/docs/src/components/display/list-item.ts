@@ -440,7 +440,7 @@ const docs: ComponentDocs = {
       handling: "Leading and trailing swap; the chevron mirrors to point left; the shortcut stays in its OS order.",
     },
   ],
-  related: ["menu", "sidebar", "swipe-row", "skeleton", "tag"],
+  related: ["dropdown-menu", "sidebar", "swipe-row", "skeleton", "tag"],
   flows: [
     {
       id: "open-a-conversation",

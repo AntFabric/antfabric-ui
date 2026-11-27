@@ -174,6 +174,14 @@ Values 1.2's Tooltip and HoverCard wrote inline or read as component tokens, whi
 
 `tooltip` and `hover-card` are new width roles in `naming.ts` (`tooltip-max` is the role and the qualifier `max`). Each is read by one component: a width the product also wants (a hover card's) is `className`. The tooltip's key cap keeps `tooltip.kbdHeight` and `tooltip.kbdFontSize` as tokens read in the kit (Kbd takes no class).
 
+## Roles the menu batch added (DropdownMenu)
+
+| 2.0 name | Utility | Value | Was |
+|---|---|---|---|
+| `transition-wash` | `transition-wash` | `transition: background var(--duration-fast)` | 1.2's Menu row wrote `transition: background 120ms` inline |
+
+Read by DropdownMenu's rows so far (item, checkbox, radio and sub-menu rows are one component); ContextMenu's rows read it when it converts.
+
 ## Left out (and why)
 
 Of the semantic leaves the kits read (through recipes or `t`), these have no 2.0 name:

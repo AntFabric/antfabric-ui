@@ -172,7 +172,7 @@ const docs: ComponentDocs = {
       handling: "The label and description wrap; the switch stays the platform size and is centred on the row. The whole row stays the tap target.",
     },
   ],
-  related: ["checkbox", "radio-group", "field", "label", "menu", "settings-row"],
+  related: ["checkbox", "radio-group", "field", "label", "dropdown-menu", "settings-row"],
   flows: [
     {
       id: "push-notifications",

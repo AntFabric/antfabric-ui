@@ -4571,7 +4571,15 @@
           "alternative": "A phone has no width for a path. A pushed screen's Mobile header carries a back control and the screen's own title, which is the current page; the navigation stack is the trail. Back, the iOS edge swipe and Android back walk up it, and a long-press on the iOS back button lists every screen behind, which is the phone's version of the folded … . The recording time is on the recorder screen itself."
         }
       },
-      "related": ["tabs", "navigation-menu", "title-bar", "web-top-bar", "mobile-header", "menu", "recording-indicator"],
+      "related": [
+        "tabs",
+        "navigation-menu",
+        "title-bar",
+        "web-top-bar",
+        "mobile-header",
+        "dropdown-menu",
+        "recording-indicator"
+      ],
       "flows": [
         { "id": "go-up-the-trail", "title": "Go back up to the project", "platforms": ["web", "desktop"] },
         { "id": "open-recordings", "title": "The recording pill opens Recordings", "platforms": ["desktop"] }
@@ -5943,7 +5951,7 @@
           "gestures": [{ "gesture": "Tap", "action": "Toggles; the box scales to 0.92 while pressed" }]
         }
       },
-      "related": ["switch", "radio-group", "field", "label", "menu"],
+      "related": ["switch", "radio-group", "field", "label", "dropdown-menu"],
       "flows": [
         {
           "id": "make-it-private",
@@ -8844,7 +8852,19 @@
         "input",
         "heading",
         "grid",
-        "home"
+        "home",
+        "rows",
+        "rowsSeparator",
+        "rowsSection",
+        "row",
+        "rowDanger",
+        "rowIcon",
+        "rowText",
+        "rowLabel",
+        "rowSublabel",
+        "rowCount",
+        "rowTick",
+        "rowTickIcon"
       ],
       "recipe": {
         "parts": [
@@ -8868,7 +8888,19 @@
           "input",
           "heading",
           "grid",
-          "home"
+          "home",
+          "rows",
+          "rowsSeparator",
+          "rowsSection",
+          "row",
+          "rowDanger",
+          "rowIcon",
+          "rowText",
+          "rowLabel",
+          "rowSublabel",
+          "rowCount",
+          "rowTick",
+          "rowTickIcon"
         ],
         "styles": {
           "root": {
@@ -9017,23 +9049,134 @@
               "fg": "$color.text.strong"
             }
           },
-          "home": { "on": ["mobile"], "base": { "height": "$size.layout.homeIndicator" } }
+          "home": { "on": ["mobile"], "base": { "height": "$size.layout.homeIndicator" } },
+          "rows": {
+            "base": {
+              "bg": "transparent",
+              "zIndex": "$zIndex.popover",
+              "shadow": "none",
+              "font": "$font.family.sans"
+            },
+            "platforms": { "mobile": { "base": { "borderColor": "$color.border.subtle" } } }
+          },
+          "rowsSeparator": { "base": { "height": "$border.width.hairline", "bg": "$color.border.subtle" } },
+          "rowsSection": {
+            "base": { "size": "$font.size.micro", "weight": "$font.weight.bold", "fg": "$color.text.faint" },
+            "platforms": { "mobile": { "base": { "size": "$font.size.caption" } } }
+          },
+          "row": {
+            "base": {
+              "minHeight": "$size.row.default",
+              "radius": "$radius.row",
+              "font": "$font.family.sans",
+              "size": "$font.size.caption",
+              "weight": "$font.weight.semibold",
+              "fg": "$color.text.body"
+            },
+            "states": {
+              "hover": { "bg": "$color.background.hover" },
+              "focus": { "bg": "$color.background.hover" },
+              "pressed": { "bg": "$color.background.selected" },
+              "disabled": { "opacity": "$opacity.disabled" }
+            },
+            "platforms": { "mobile": { "base": { "minHeight": "$size.control.md" } } }
+          },
+          "rowDanger": {
+            "base": {
+              "minHeight": "$size.row.default",
+              "radius": "$radius.row",
+              "font": "$font.family.sans",
+              "size": "$font.size.caption",
+              "weight": "$font.weight.semibold",
+              "fg": "$color.text.danger"
+            },
+            "states": {
+              "hover": { "bg": "$color.background.danger.soft" },
+              "focus": { "bg": "$color.background.hover" },
+              "pressed": { "bg": "$color.background.selected" },
+              "disabled": { "opacity": "$opacity.disabled" }
+            },
+            "platforms": { "mobile": { "base": { "minHeight": "$size.control.md" } } }
+          },
+          "rowIcon": {
+            "base": { "square": "$size.icon.md" },
+            "platforms": { "mobile": { "base": { "square": "$size.icon.default" } } }
+          },
+          "rowText": { "base": { "gap": "$space.rowText" } },
+          "rowLabel": {
+            "base": { "line": "$font.lineHeight.caption" },
+            "platforms": {
+              "mobile": {
+                "base": {
+                  "size": "$font.size.body",
+                  "line": "$font.lineHeight.body",
+                  "weight": "$font.weight.semibold"
+                }
+              }
+            }
+          },
+          "rowSublabel": {
+            "base": {
+              "size": "$font.size.micro",
+              "weight": "$font.weight.normal",
+              "fg": "$color.text.muted",
+              "line": "$font.lineHeight.caption"
+            },
+            "platforms": { "mobile": { "base": { "size": "$font.size.caption" } } }
+          },
+          "rowCount": {
+            "base": { "weight": "$font.weight.normal", "fg": "$color.text.muted" },
+            "platforms": { "mobile": { "base": { "size": "$font.size.body", "line": "$font.lineHeight.body" } } }
+          },
+          "rowTick": {
+            "base": {
+              "square": "$checkbox.size",
+              "radius": "$checkbox.radius",
+              "borderWidth": "$border.width.thick",
+              "borderColor": "$color.border.default",
+              "fg": "$color.text.onBrand"
+            },
+            "states": {
+              "on": { "bg": "$color.background.brand.default", "borderColor": "$color.background.brand.default" }
+            },
+            "platforms": {
+              "mobile": {
+                "base": { "bg": "transparent" },
+                "states": { "on": { "bg": "$color.background.brand.default" } }
+              }
+            }
+          },
+          "rowTickIcon": { "base": { "square": "$checkbox.tickSize" } }
         },
-        "reads": ["$sheet.glassRadius", "$space.gutter.pane", "$size.target.min"],
+        "reads": [
+          "$sheet.glassRadius",
+          "$space.gutter.pane",
+          "$size.target.min",
+          "$menu.rowHeightCoarse",
+          "$size.stroke.tick"
+        ],
         "tokens": [
           "border.width.hairline",
+          "border.width.thick",
+          "checkbox.radius",
+          "checkbox.size",
+          "checkbox.tickSize",
           "color.background.brand.default",
           "color.background.brand.soft",
           "color.background.card",
+          "color.background.danger.soft",
           "color.background.hover",
           "color.background.muted",
           "color.background.scrim.default",
           "color.background.selected",
+          "color.border.default",
           "color.border.muted",
           "color.border.subtle",
           "color.text.body",
+          "color.text.danger",
           "color.text.faint",
           "color.text.muted",
+          "color.text.onBrand",
           "color.text.placeholder",
           "color.text.strong",
           "contextMenu.emojiFontSize",
@@ -9049,10 +9192,13 @@
           "font.size.bodySm",
           "font.size.caption",
           "font.size.lead",
+          "font.size.micro",
           "font.weight.bold",
           "font.weight.normal",
           "font.weight.semibold",
+          "menu.rowHeightCoarse",
           "menu.widthContext",
+          "opacity.disabled",
           "radius.control",
           "radius.input",
           "radius.pill",
@@ -9069,9 +9215,12 @@
           "size.icon.default",
           "size.icon.md",
           "size.layout.homeIndicator",
+          "size.row.default",
+          "size.stroke.tick",
           "size.target.min",
           "space.2xs",
           "space.gutter.pane",
+          "space.rowText",
           "zIndex.popover"
         ]
       },
@@ -9125,6 +9274,11 @@
         { "name": "Full emoji panel", "props": { "picking": true }, "platforms": ["mobile"] }
       ],
       "edgeCases": [
+        {
+          "title": "Headings, counts and toggles among the rows",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "The rows under the reactions take what a menu row takes: a heading (type \"label\"), a trailing count or word, and a check for a setting (checked true or false), which the caller flips on onSelect."
+        },
         {
           "title": "Right-click in a text field or on selected text",
           "platforms": ["web", "desktop"],
@@ -9260,7 +9414,7 @@
           ]
         }
       },
-      "related": ["menu", "drawer", "reaction-pill"],
+      "related": ["dropdown-menu", "drawer", "reaction-pill"],
       "flows": [
         {
           "id": "react-from-the-menu",
@@ -9884,7 +10038,7 @@
           ]
         }
       },
-      "related": ["drawer", "menu", "toast"],
+      "related": ["drawer", "dropdown-menu", "toast"],
       "flows": [
         {
           "id": "confirm-a-delete",
@@ -10784,6 +10938,526 @@
           "platforms": ["web", "mobile"]
         },
         { "id": "swipe-it-away", "title": "Swipe the sheet away", "platforms": ["web", "mobile"] }
+      ]
+    },
+    "dropdown-menu": {
+      "id": "dropdown-menu",
+      "name": "DropdownMenu",
+      "category": "overlays",
+      "level": "molecule",
+      "status": "beta",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
+      "description": "The panel a ⋮ or a ▾ opens (1.2's Menu): a floating card of rows, each with an optional icon or avatar, a second line saying what it will do, a trailing count or key hint, a check for toggles, a one-of-many choice, and sub-menus. Composed from DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem and the rest. Destructive rows are danger-coloured text, never a pill.",
+      "files": {
+        "react": "packages/react/src/components/overlays/dropdown-menu.tsx",
+        "reactNative": "packages/react-native/src/components/overlays/dropdown-menu.tsx",
+        "docs": "packages/docs/src/components/overlays/dropdown-menu.ts",
+        "recipe": null
+      },
+      "exports": { "component": "DropdownMenu", "props": "DropdownMenuProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "dropdown-menu",
+          "element": "Fragment",
+          "primitive": "radix-ui#DropdownMenu.Root",
+          "description": "Holds whether the menu is open; on the web it draws nothing of its own (its parts do). On the phone it is the view the trigger and, with no overlay host, the panel sit in.",
+          "required": true,
+          "props": {
+            "open": {
+              "type": "boolean",
+              "description": "Open, when the app holds it (with onOpenChange). Left out, the menu holds its own, starting from defaultOpen. A press on the trigger toggles it; choosing a row, Esc and a press outside close it.",
+              "default": false,
+              "sample": true
+            },
+            "defaultOpen": { "type": "boolean", "description": "Where an uncontrolled menu starts.", "default": false },
+            "onOpenChange": {
+              "type": "event",
+              "description": "Every open and close: the trigger, a choice, Esc, a press outside, the phone's backdrop and Android's back (1.2's onClose).",
+              "args": "open: boolean",
+              "changes": "open"
+            },
+            "modal": {
+              "type": "boolean",
+              "description": "While it is open the rest of the page is out of reach: no presses, hidden from a screen reader. Turn it off for a menu that sits beside live content. A catalogue's pictures are never modal. On the phone a menu is always modal to a screen reader.",
+              "default": true
+            },
+            "children": {
+              "type": "node",
+              "description": "The DropdownMenuTrigger and the DropdownMenuContent.",
+              "required": true
+            }
+          }
+        },
+        "trigger": {
+          "slot": "dropdown-menu-trigger",
+          "element": "button",
+          "primitive": "radix-ui#DropdownMenu.Trigger",
+          "description": "The control that opens the menu: with asChild it is drawn on its one child (an IconButton for the ⋮, a Button for a ▾), the menu button. It is told it opens a menu (aria-haspopup), whether it is open (aria-expanded) and which panel (aria-controls). Enter, Space and ↓ open it from the keyboard.",
+          "props": {
+            "asChild": {
+              "type": "boolean",
+              "description": "Draws the trigger on its one child instead of a button of its own: the menu button.",
+              "default": false
+            },
+            "children": { "type": "node" },
+            "className": { "type": "string" },
+            "disabled": { "type": "boolean", "default": false },
+            "onPress": { "type": "event", "platforms": ["mobile"] }
+          }
+        },
+        "portal": {
+          "slot": "dropdown-menu-portal",
+          "element": "Fragment",
+          "primitive": "radix-ui#DropdownMenu.Portal",
+          "description": "Moves the panel to the end of the document, out of any overflow; drawn in place under AntFabricRoot portal={false} (a catalogue, a server render). On the phone it moves into the overlay host when a ThemeProvider portalHost is above. DropdownMenuContent draws its own.",
+          "props": {
+            "children": { "type": "node" },
+            "container": { "type": "object", "description": "Where the portal mounts (default: the document's body)." }
+          }
+        },
+        "content": {
+          "slot": "dropdown-menu-content",
+          "element": "div",
+          "primitive": "radix-ui#DropdownMenu.Content",
+          "description": "The panel: the card, 240 wide unless the app says otherwise (className=\"w-48\"; the phone's is 256pt), popping in from the trigger. It is placed from the trigger, flipped where there is no room, and scrolls inside the room there is. Focus moves in when it opens and back to the trigger when it closes.",
+          "required": true,
+          "props": {
+            "side": {
+              "type": "enum",
+              "description": "Which side of the trigger the panel hangs on. Where that side has no room and the other has more, it flips (1.2's placement above is `side=\"top\"`). The phone places it above or below.",
+              "default": "bottom",
+              "options": ["top", "bottom", "left", "right"]
+            },
+            "align": {
+              "type": "enum",
+              "description": "Which edge of the trigger the panel lines up with along that side (start is the reading start). end suits a ⋮ at the window's right edge.",
+              "default": "start",
+              "options": ["start", "center", "end"]
+            },
+            "sideOffset": {
+              "type": "number",
+              "description": "The gap between the trigger and the panel, in px (points on the phone).",
+              "default": 6
+            },
+            "loop": {
+              "type": "boolean",
+              "description": "↑ from the first row goes to the last and ↓ from the last to the first, as 1.2's menu did. Off, the keys stop at the ends.",
+              "default": true,
+              "platforms": ["web", "desktop"]
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "The panel's accessible name (1.2's label). Left out, the trigger names it.",
+              "platforms": ["web", "desktop"]
+            },
+            "accessibilityLabel": {
+              "type": "string",
+              "description": "The panel's accessible name on the phone.",
+              "platforms": ["mobile"]
+            },
+            "onOpenAutoFocus": {
+              "type": "event",
+              "description": "Called as focus is about to move into the panel when it opens. event.preventDefault() leaves focus where it is: a menu a pointer opened, or rows beside a field that keeps the caret (1.2's autoFocus={false}).",
+              "platforms": ["web", "desktop"],
+              "args": "event: Event"
+            },
+            "children": { "type": "node", "description": "The rows: items, groups, separators, sub-menus." },
+            "className": {
+              "type": "string",
+              "description": "Classes over the panel, merged over its own: a width (w-48; the default is w-60)."
+            }
+          }
+        },
+        "group": {
+          "slot": "dropdown-menu-group",
+          "element": "div",
+          "primitive": "radix-ui#DropdownMenu.Group",
+          "description": "A group of rows under one heading.",
+          "props": {
+            "children": { "type": "node", "description": "A DropdownMenuLabel, then the group's rows." },
+            "className": { "type": "string" }
+          }
+        },
+        "label": {
+          "slot": "dropdown-menu-label",
+          "element": "div",
+          "primitive": "radix-ui#DropdownMenu.Label",
+          "description": "A group's heading (1.2's section label): small, bold and faint. Not a row: the keys skip it.",
+          "props": {
+            "children": { "type": "node", "description": "The heading." },
+            "inset": {
+              "type": "boolean",
+              "description": "Lines the heading up with rows that have an icon.",
+              "default": false
+            },
+            "className": { "type": "string" }
+          }
+        },
+        "item": {
+          "slot": "dropdown-menu-item",
+          "element": "div",
+          "primitive": "radix-ui#DropdownMenu.Item",
+          "description": "A row: its icon or avatar, its words (one line, truncated), a second line (DropdownMenuItemDescription) and a trailing count or key hint (DropdownMenuShortcut). Choosing it runs onSelect and closes the menu. 32px tall on web and desktop, 44pt on the phone.",
+          "required": true,
+          "props": {
+            "variant": {
+              "type": "enum",
+              "description": "destructive is danger-coloured text over a danger wash: Delete, Leave, Block (1.2's tone danger). Never a pill.",
+              "default": "default",
+              "options": ["default", "destructive"]
+            },
+            "inset": {
+              "type": "boolean",
+              "description": "Lines the words up with rows that have an icon.",
+              "default": false
+            },
+            "disabled": {
+              "type": "boolean",
+              "description": "Faded; the keys and type-ahead skip it and a press does nothing. Say why in its description, or in the shortcut's word (\"None\"): an option that vanishes teaches nothing.",
+              "default": false
+            },
+            "onSelect": {
+              "type": "event",
+              "description": "The row was chosen: a press, Enter or Space. event.preventDefault() keeps the menu open.",
+              "platforms": ["web", "desktop"],
+              "args": "event: Event"
+            },
+            "onPress": {
+              "type": "event",
+              "description": "The row was pressed; the menu closes.",
+              "platforms": ["mobile"]
+            },
+            "textValue": {
+              "type": "string",
+              "description": "The text type-ahead matches, when the words are not plain text. Default: the row's words.",
+              "platforms": ["web", "desktop"]
+            },
+            "title": {
+              "type": "string",
+              "description": "The row's tooltip. Default: its words, so a truncated label can still be read.",
+              "platforms": ["web", "desktop"]
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "The row's accessible name when it is more than its words: \"Files, None\".",
+              "platforms": ["web", "desktop"]
+            },
+            "accessibilityLabel": {
+              "type": "string",
+              "description": "The row's accessible name when it is more than its words.",
+              "platforms": ["mobile"]
+            },
+            "children": {
+              "type": "node",
+              "description": "In order: an <Icon> or an <Avatar>, the words, a DropdownMenuItemDescription, a DropdownMenuShortcut.",
+              "sample": ["Copy link"]
+            },
+            "className": { "type": "string" }
+          }
+        },
+        "itemDescription": {
+          "slot": "dropdown-menu-item-description",
+          "element": "span",
+          "description": "A row's second line (1.2's sublabel), muted, under its words: what the row will do, or why it is disabled.",
+          "props": { "children": { "type": "node" }, "className": { "type": "string" } }
+        },
+        "checkboxItem": {
+          "slot": "dropdown-menu-checkbox-item",
+          "element": "div",
+          "primitive": "radix-ui#DropdownMenu.CheckboxItem",
+          "description": "A toggle row (role menuitemcheckbox): the words and a trailing check, a box that fills with the brand while the row is on. The state is the app's: pass checked and onCheckedChange.",
+          "props": {
+            "checked": { "type": "boolean", "description": "On or off.", "default": false },
+            "onCheckedChange": {
+              "type": "event",
+              "description": "The row was chosen: called with the value it moves to.",
+              "args": "checked: boolean",
+              "changes": "checked"
+            },
+            "inset": { "type": "boolean", "default": false },
+            "disabled": { "type": "boolean", "default": false },
+            "onSelect": {
+              "type": "event",
+              "description": "Called when the row is chosen. event.preventDefault() keeps the menu open, as a filter that takes several toggles wants.",
+              "platforms": ["web", "desktop"],
+              "args": "event: Event"
+            },
+            "onPress": { "type": "event", "platforms": ["mobile"] },
+            "textValue": { "type": "string", "platforms": ["web", "desktop"] },
+            "aria-label": { "type": "string", "platforms": ["web", "desktop"] },
+            "accessibilityLabel": { "type": "string", "platforms": ["mobile"] },
+            "children": {
+              "type": "node",
+              "description": "In order: an <Icon>, the words, a DropdownMenuItemDescription, a DropdownMenuShortcut. The check trails them."
+            },
+            "className": { "type": "string" }
+          }
+        },
+        "radioGroup": {
+          "slot": "dropdown-menu-radio-group",
+          "element": "div",
+          "primitive": "radix-ui#DropdownMenu.RadioGroup",
+          "description": "A one-of-many group: its rows are radio items and the one whose value matches is on.",
+          "props": {
+            "value": { "type": "string", "description": "The chosen row's value." },
+            "onValueChange": {
+              "type": "event",
+              "description": "The chosen row's value.",
+              "args": "value: string",
+              "changes": "value"
+            },
+            "children": { "type": "node", "description": "A DropdownMenuLabel, then the DropdownMenuRadioItems." },
+            "className": { "type": "string" }
+          }
+        },
+        "radioItem": {
+          "slot": "dropdown-menu-radio-item",
+          "element": "div",
+          "primitive": "radix-ui#DropdownMenu.RadioItem",
+          "description": "A row of a DropdownMenuRadioGroup (role menuitemradio): the words and a trailing check that is filled while it is the chosen one.",
+          "props": {
+            "value": {
+              "type": "string",
+              "description": "What choosing the row sets the group's value to.",
+              "sample": "newest",
+              "required": true
+            },
+            "inset": { "type": "boolean", "default": false },
+            "disabled": { "type": "boolean", "default": false },
+            "onSelect": { "type": "event", "platforms": ["web", "desktop"], "args": "event: Event" },
+            "onPress": { "type": "event", "platforms": ["mobile"] },
+            "textValue": { "type": "string", "platforms": ["web", "desktop"] },
+            "accessibilityLabel": { "type": "string", "platforms": ["mobile"] },
+            "children": { "type": "node", "sample": ["Newest first"] },
+            "className": { "type": "string" }
+          }
+        },
+        "separator": {
+          "slot": "dropdown-menu-separator",
+          "element": "div",
+          "primitive": "radix-ui#DropdownMenu.Separator",
+          "description": "The hairline between two groups.",
+          "props": { "className": { "type": "string" } }
+        },
+        "shortcut": {
+          "slot": "dropdown-menu-shortcut",
+          "element": "span",
+          "description": "What trails a row's words (1.2's count and shortcut), muted, on the same line: a count (3), a word (Mentions), or a <Kbd variant=\"bare\"> key hint. It is for eyes: a row that owns a shortcut sets aria-keyshortcuts itself. The phone has no key hints.",
+          "props": { "children": { "type": "node" }, "className": { "type": "string" } }
+        },
+        "sub": {
+          "slot": "dropdown-menu-sub",
+          "element": "Fragment",
+          "primitive": "radix-ui#DropdownMenu.Sub",
+          "description": "A sub-menu: a row that opens another panel beside it (under it on the phone).",
+          "props": {
+            "open": { "type": "boolean", "description": "Open, when the app holds it.", "default": false },
+            "defaultOpen": { "type": "boolean", "default": false },
+            "onOpenChange": {
+              "type": "event",
+              "description": "→ and Enter on the trigger, ← and Esc inside, the pointer resting on it.",
+              "args": "open: boolean",
+              "changes": "open"
+            },
+            "children": { "type": "node", "description": "The DropdownMenuSubTrigger and the DropdownMenuSubContent." }
+          }
+        },
+        "subTrigger": {
+          "slot": "dropdown-menu-sub-trigger",
+          "element": "div",
+          "primitive": "radix-ui#DropdownMenu.SubTrigger",
+          "description": "The row that opens a sub-menu: its words and a chevron. → and Enter open it, ← closes it.",
+          "props": {
+            "inset": { "type": "boolean", "default": false },
+            "disabled": { "type": "boolean", "default": false },
+            "textValue": { "type": "string", "platforms": ["web", "desktop"] },
+            "accessibilityLabel": { "type": "string", "platforms": ["mobile"] },
+            "children": { "type": "node", "description": "In order: an <Icon>, the words. The chevron trails them." },
+            "className": { "type": "string" }
+          }
+        },
+        "subContent": {
+          "slot": "dropdown-menu-sub-content",
+          "element": "div",
+          "primitive": "radix-ui#DropdownMenu.SubContent",
+          "description": "The sub-menu's panel: the same card, as wide as its rows.",
+          "props": { "children": { "type": "node" }, "className": { "type": "string" } }
+        }
+      },
+      "recipe": null,
+      "a11y": {
+        "role": "menu",
+        "label": "{aria-label || the trigger's name}",
+        "notes": [
+          "The trigger is aria-haspopup=\"menu\" with aria-expanded; the panel is role=menu named by aria-label, or by its trigger. Rows are menuitem; a toggle is menuitemcheckbox and a choice menuitemradio, each with aria-checked.",
+          "A row's accessible name is its text: the words, then its description and shortcut. Give a row an aria-label when that reads badly (\"Files, None\").",
+          "A group's label names the group. Section headings are not focusable.",
+          "Web: ↑ ↓ Home End and type-ahead move between rows, → and ← open and close a sub-menu, Esc closes (and stops there), and focus returns to the trigger.",
+          "Phone: the panel is modal to the screen reader; a press on the backdrop, the screen reader's escape gesture and Android's back close it."
+        ]
+      },
+      "states": ["hover", "pressed", "focus"],
+      "examples": [
+        {
+          "name": "Channel menu",
+          "description": "The ⋮ on a channel header: shortcut, trailing word, two-line row, a disabled row that says why, and a destructive row last.",
+          "props": {},
+          "slots": ["children"]
+        },
+        { "name": "Hanging from its trigger", "props": {}, "slots": ["children"] },
+        {
+          "name": "Toggles with sections",
+          "description": "The task filter popover: checked rows are CheckboxItems; onSelect with preventDefault keeps the menu open so several can be chosen at once.",
+          "props": {},
+          "slots": ["children"]
+        },
+        {
+          "name": "Message actions",
+          "description": "The kebab on a message row, 168 wide on desktop.",
+          "props": {},
+          "slots": ["children"]
+        },
+        {
+          "name": "Conversation menu (phone)",
+          "description": "Mobile / Menu with a two-line row: the icon sits level with the first line.",
+          "props": {},
+          "slots": ["children"],
+          "platforms": ["mobile"]
+        }
+      ],
+      "edgeCases": [
+        {
+          "title": "Trigger near the bottom of the window or screen",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "Radix measures the space beside the trigger against the panel's height and flips the panel above it when that side does not fit and the other has more room (side=\"top\" starts it there); it also keeps the panel inside the window as the page scrolls. On the phone the same rule uses the 12pt gutter as the edge."
+        },
+        {
+          "title": "A row that has nothing behind it",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "Disabled, not hidden, and it says why: \"None\" in the shortcut, or the reason as the description. A delete past the 12-hour window is a disabled Delete reading \"Messages can only be deleted within 12 hours of sending.\" An option that vanishes teaches nothing."
+        },
+        {
+          "title": "Label longer than the panel",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "One line with an ellipsis; the panel never widens past its width. The full label stays the accessible name and, on web and desktop, the tooltip."
+        },
+        {
+          "title": "A row that navigates",
+          "platforms": ["web", "desktop"],
+          "handling": "A DropdownMenuItem with asChild around an <a href>: ⌘-click and middle-click open a new tab, a plain click, Enter and Space follow it and close the menu."
+        },
+        {
+          "title": "A person in a row",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "An <Avatar> is the row's first child, before the words (MISSING_COMPONENTS, Menu: rows with an avatar). The row keeps its height; the avatar draws its own size."
+        },
+        {
+          "title": "A choice among several, and sub-menus",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "Radio items in a DropdownMenuRadioGroup mark the chosen row with the same trailing check as a toggle (MISSING_COMPONENTS, Menu: a trailing check). A DropdownMenuSub opens a second panel beside its row (under it on the phone); → opens it and ← closes it."
+        },
+        {
+          "title": "More rows than the window has room for",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "The panel caps at the room Radix measured between the trigger and the window edge and scrolls inside, keeping its shadow and corners. On a phone, a list longer than about eight rows is a sheet (Drawer), not a dropdown."
+        },
+        {
+          "title": "Keyboard only",
+          "platforms": ["web", "desktop"],
+          "handling": "Opening from the keyboard focuses the first row; ↑/↓ wrap, Home/End jump, a letter type-aheads. Esc closes only this menu and gives focus back to the trigger. Focus is never left on <body>."
+        },
+        {
+          "title": "Window scrolls or resizes while open",
+          "platforms": ["web", "desktop"],
+          "handling": "The panel follows its trigger, re-placed on every scroll of any box and on resize. The menu is modal, so the page behind does not scroll under it."
+        },
+        {
+          "title": "The action is refused by the server",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "Rows are gated by what the client knows, but the server stays the control: a permission changed on another device makes the write fail, the menu has already closed, and a toast says what happened in the server's own words. Rows are never re-gated optimistically."
+        },
+        {
+          "title": "Touch screen on a laptop",
+          "platforms": ["web", "desktop"],
+          "handling": "With pointer: coarse rows grow to 40px and the panel to the phone's 6px padding, so a finger can hit them."
+        },
+        {
+          "title": "Right-to-left languages",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "The panel anchors to the trigger's end edge in the reading direction; icons lead and counts, key hints and checks trail on the mirrored side. A sub-menu's chevron mirrors."
+        }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "Radix's DropdownMenu (radix-ui#DropdownMenu), drawn with Tailwind classes from the shared spec (packages/core/src/variants/overlays/dropdown-menu.ts): the panel is a <div role=\"menu\"> in a portal, placed by Radix's popper from the trigger, flipped and kept inside the window, re-placed on scroll and resize; rows are <div role=\"menuitem\"> (menuitemcheckbox, menuitemradio)",
+          "import": "import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from \"@antfabric/ui-react\"",
+          "notes": [
+            "Radix owns the behaviour: ↑ ↓ Home End and type-ahead between rows, → into a sub-menu and ← out, Enter and Space choose, Esc closes and stops there (a dialog under it keeps its own), Tab closes, and focus goes back to the trigger.",
+            "A disabled row is skipped by the arrow keys (Radix's choice). 1.2 kept it reachable so a screen reader could hear why: say why in the row's description, which is read with its words.",
+            "Opening with a pointer focuses the panel; opening from the keyboard focuses its first row. onOpenAutoFocus={(e) => e.preventDefault()} leaves focus where it was (1.2's autoFocus={false}).",
+            "1.2's items array is the rows as parts: an entry is a DropdownMenuItem, { checked } a DropdownMenuCheckboxItem, { radio } a DropdownMenuRadioItem in a DropdownMenuRadioGroup, { type: 'separator' } a DropdownMenuSeparator, { type: 'label' } a DropdownMenuLabel, { tone: 'danger' } variant=\"destructive\", count and shortcut a DropdownMenuShortcut, sublabel a DropdownMenuItemDescription. bare is gone: rows on another surface are that surface's.",
+            "A row that navigates is a DropdownMenuItem with asChild around an <a href>. The menu button (1.2's showTrigger and placement) is the trigger with asChild on an IconButton, and side=\"top\".",
+            "On the server, and in the catalogue's pictures, the panel is drawn in place (AntFabricRoot portal={false}); in an app it moves into the portal."
+          ],
+          "keyboard": [
+            { "keys": "Enter / Space / ↓", "action": "On the trigger: opens it and focuses the first row" },
+            { "keys": "↑", "action": "On the trigger: opens it and focuses the last row" },
+            {
+              "keys": "↑ / ↓",
+              "action": "Moves between rows, wrapping at either end; disabled rows are skipped"
+            },
+            { "keys": "Home / End", "action": "First / last row" },
+            { "keys": "A–Z", "action": "Type-ahead to the next row starting with that letter" },
+            { "keys": "→ / Enter", "action": "On a sub-menu's row: opens it" },
+            { "keys": "←", "action": "In a sub-menu: closes it and goes back to its row" },
+            {
+              "keys": "Enter / Space",
+              "action": "Runs the row and closes; preventDefault in onSelect keeps it open"
+            },
+            { "keys": "Esc", "action": "Closes and returns focus to the trigger" }
+          ]
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same parts as web at desktop density (32px rows)",
+          "import": "import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from \"@antfabric/ui-react\"",
+          "notes": [
+            "Key hints are drawn on the desktop; the web leaves out the ones the browser owns (⌘W, ⌘T, ⌘N, ⌘L)."
+          ]
+        },
+        "mobile": {
+          "status": "ready",
+          "base": "The vendored rn-primitives DropdownMenu (rn-primitives#dropdown-menu): the root is a view round the trigger; the panel is drawn into the overlay host (ThemeProvider portalHost) over a transparent backdrop button, placed from the trigger's measureInWindow and flipped where there is no room; Android's back and a press on the backdrop close it. With no host it is drawn in place under its trigger (the catalogue, the check)",
+          "import": "import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from \"@antfabric/ui-react-native\"",
+          "notes": [
+            "A dropdown, not a sheet: 256pt wide, 6pt padding, 44pt rows (more with a second line), the icon level with the first line.",
+            "A hosted panel opens from its trigger (a press measures it), not from open alone. The backdrop is a button named Close, so a screen reader can put the panel away.",
+            "Rows are pressed (onPress), and a press closes the menu. A row that opens a sheet waits for the menu's close on iOS before presenting.",
+            "There are no key hints on the phone. A sub-menu opens under its row.",
+            "A row with nothing behind it is disabled at 45% and says why in its shortcut (\"None\") or its description: the menu explains itself rather than changing shape."
+          ],
+          "gestures": [
+            { "gesture": "Tap a row", "action": "Runs it and closes the menu" },
+            { "gesture": "Tap outside", "action": "Closes without running anything" },
+            { "gesture": "Android back", "action": "Closes the menu" }
+          ]
+        }
+      },
+      "related": ["context-menu", "icon-button", "kbd", "dialog"],
+      "flows": [
+        {
+          "id": "pick-a-row",
+          "title": "Open the ⋮ menu and pick a row",
+          "platforms": ["web", "desktop", "mobile"]
+        },
+        {
+          "id": "toggle-a-row",
+          "title": "Turn a setting on or off from the menu",
+          "platforms": ["web", "desktop", "mobile"]
+        }
       ]
     },
     "empty-state": {
@@ -13157,7 +13831,7 @@
           "alternative": "A phone has no hover. Tapping an avatar or a name opens the person's profile sheet (a Bottom sheet): the same photo, name, title, presence, local time and status in the same order, with Message and View profile full width at the foot. Long-press stays free for the message's own actions."
         }
       },
-      "related": ["avatar", "tooltip", "drawer", "menu"],
+      "related": ["avatar", "tooltip", "drawer", "dropdown-menu"],
       "flows": [
         {
           "id": "rest-on-a-name",
@@ -16079,7 +16753,7 @@
           ]
         }
       },
-      "related": ["menu", "sidebar", "swipe-row", "skeleton", "tag"],
+      "related": ["dropdown-menu", "sidebar", "swipe-row", "skeleton", "tag"],
       "flows": [
         {
           "id": "open-a-conversation",
@@ -16089,485 +16763,6 @@
         {
           "id": "tick-to-forward",
           "title": "Tick people and channels to forward to",
-          "platforms": ["web", "desktop", "mobile"]
-        }
-      ]
-    },
-    "menu": {
-      "id": "menu",
-      "name": "Menu",
-      "category": "overlays",
-      "level": "molecule",
-      "status": "beta",
-      "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
-      "description": "The dropdown a ⋮ or a ▾ opens: a floating card of rows with an optional icon, a trailing count or word, a second line saying what the row will do, a shortcut on web and desktop, and a check for toggles. Destructive rows are danger-coloured text, never a pill.",
-      "files": {
-        "react": "packages/react/src/components/overlays/menu.tsx",
-        "reactNative": "packages/react-native/src/components/overlays/menu.tsx",
-        "docs": "packages/docs/src/components/overlays/menu.ts",
-        "recipe": "packages/core/src/recipes/overlays/menu.ts"
-      },
-      "exports": { "component": "Menu", "props": "MenuProps" },
-      "props": {
-        "label": {
-          "type": "string",
-          "description": "The menu's accessible name.",
-          "sample": "Actions for #release-train"
-        },
-        "items": {
-          "type": "array",
-          "description": "Rows in order. An entry is a row by default; { type: 'separator' } draws a hairline and { type: 'label', label } a section heading. A row takes label, icon, sublabel (second line), count (trailing number or word), shortcut (Mod+F; web and desktop only), webShortcut (what the web draws instead when the browser owns the desktop shortcut; '' draws nothing), checked (true / false makes it a toggle; leave it out for an ordinary row), radio (with checked: a one-of-many row, role menuitemradio; web and desktop), href (the row navigates: an <a href role=menuitem>; web and desktop), tone ('danger'), disabled. A row's submenu is read by AppMenuBar and TrayMenu; Menu does not open one.",
-          "default": [],
-          "sample": [
-            { "label": "Search in channel", "icon": "search", "shortcut": "Mod+F", "webShortcut": "" },
-            { "label": "Notifications", "icon": "bell", "count": "Mentions" },
-            {
-              "label": "Mute channel",
-              "icon": "bell-off",
-              "sublabel": "No badges unless someone @mentions you"
-            },
-            { "type": "separator" },
-            { "label": "Pinned messages", "icon": "pin", "count": 3 },
-            { "label": "Files", "icon": "folder", "count": "None", "disabled": true },
-            { "label": "Copy link", "icon": "link" },
-            { "type": "separator" },
-            { "label": "Leave channel", "icon": "log-out", "tone": "danger" }
-          ]
-        },
-        "width": {
-          "type": "number",
-          "description": "Panel width on web and desktop. The phone's menu is always 256pt (Figma Mobile / Menu), narrower only when the screen is.",
-          "default": 240,
-          "platforms": ["web", "desktop"]
-        },
-        "showTrigger": {
-          "type": "boolean",
-          "description": "Draws the ⋮ that opened the menu, so the catalogue shows where the panel hangs from.",
-          "default": false
-        },
-        "triggerIcon": { "type": "icon", "default": "ellipsis-vertical" },
-        "triggerLabel": {
-          "type": "string",
-          "description": "The ⋮ trigger's accessible name. Left out, it reads the `moreActions` string.",
-          "default": "More actions",
-          "sample": "More actions for #release-train"
-        },
-        "placement": {
-          "type": "enum",
-          "description": "below is the normal case. above is what the menu does by itself when there is no room under the trigger — the ⋮ on the last row of a list.",
-          "default": "below",
-          "options": ["below", "above"]
-        },
-        "bare": {
-          "type": "boolean",
-          "description": "Rows only, no card — for a sheet or another surface that lists the same rows (the long-press message sheet uses the menu's own rows this way).",
-          "default": false
-        },
-        "toggled": {
-          "type": "string",
-          "description": "The key (else the label) of the checkable row just pressed: its check is drawn flipped from what items says, and pressing it again flips it back. Preview state for the catalogue (one row at a time); in the kits the caller owns checked and hears onSelect.",
-          "default": ""
-        },
-        "onSelect": {
-          "type": "event",
-          "description": "A row was chosen. The caller acts on it; for a toggle row it also flips the row's checked.",
-          "args": "item: MenuItem"
-        },
-        "autoFocus": {
-          "type": "boolean",
-          "description": "Focus moves to the first enabled row when the menu mounts (from a click as well as from the keyboard) and back to what had it when it unmounts. Turn it off for rows listed on a surface that already took focus. A tree under autoFocus={false} never moves focus in.",
-          "default": true,
-          "platforms": ["web", "desktop"]
-        },
-        "onClose": { "type": "event" }
-      },
-      "parts": [
-        "panel",
-        "separator",
-        "section",
-        "row",
-        "rowDanger",
-        "icon",
-        "text",
-        "label",
-        "sublabel",
-        "count",
-        "tick",
-        "tickIcon"
-      ],
-      "recipe": {
-        "parts": [
-          "panel",
-          "separator",
-          "section",
-          "row",
-          "rowDanger",
-          "icon",
-          "text",
-          "label",
-          "sublabel",
-          "count",
-          "tick",
-          "tickIcon"
-        ],
-        "styles": {
-          "panel": {
-            "base": {
-              "bg": "$color.background.card",
-              "zIndex": "$zIndex.popover",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "radius": "$radius.rail",
-              "shadow": "$elevation.shadow.menu",
-              "font": "$font.family.sans"
-            },
-            "variants": { "bare": { "true": { "bg": "transparent", "shadow": "none" } } },
-            "platforms": {
-              "web": {
-                "variants": { "bare": { "true": { "borderWidth": "none", "borderColor": "none", "radius": "none" } } }
-              },
-              "desktop": {
-                "variants": { "bare": { "true": { "borderWidth": "none", "borderColor": "none", "radius": "none" } } }
-              },
-              "mobile": { "base": { "width": "$menu.width" } }
-            }
-          },
-          "separator": { "base": { "height": "$border.width.hairline", "bg": "$color.border.subtle" } },
-          "section": {
-            "base": { "size": "$font.size.micro", "weight": "$font.weight.bold", "fg": "$color.text.faint" },
-            "platforms": { "mobile": { "base": { "size": "$font.size.caption" } } }
-          },
-          "row": {
-            "base": {
-              "minHeight": "$size.row.default",
-              "radius": "$radius.row",
-              "font": "$font.family.sans",
-              "size": "$font.size.caption",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.body"
-            },
-            "states": {
-              "hover": { "bg": "$color.background.hover" },
-              "focus": { "bg": "$color.background.hover" },
-              "pressed": { "bg": "$color.background.selected" },
-              "disabled": { "opacity": "$opacity.disabled" }
-            },
-            "platforms": { "mobile": { "base": { "minHeight": "$size.control.md" } } }
-          },
-          "rowDanger": {
-            "base": {
-              "minHeight": "$size.row.default",
-              "radius": "$radius.row",
-              "font": "$font.family.sans",
-              "size": "$font.size.caption",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.danger"
-            },
-            "states": {
-              "hover": { "bg": "$color.background.danger.soft" },
-              "focus": { "bg": "$color.background.hover" },
-              "pressed": { "bg": "$color.background.selected" },
-              "disabled": { "opacity": "$opacity.disabled" }
-            },
-            "platforms": { "mobile": { "base": { "minHeight": "$size.control.md" } } }
-          },
-          "icon": {
-            "base": { "square": "$size.icon.md" },
-            "platforms": { "mobile": { "base": { "square": "$size.icon.default" } } }
-          },
-          "text": { "base": { "gap": "$space.rowText" } },
-          "label": {
-            "base": { "line": "$font.lineHeight.caption" },
-            "platforms": {
-              "mobile": {
-                "base": {
-                  "size": "$font.size.body",
-                  "line": "$font.lineHeight.body",
-                  "weight": "$font.weight.semibold"
-                }
-              }
-            }
-          },
-          "sublabel": {
-            "base": {
-              "size": "$font.size.micro",
-              "weight": "$font.weight.normal",
-              "fg": "$color.text.muted",
-              "line": "$font.lineHeight.caption"
-            },
-            "platforms": { "mobile": { "base": { "size": "$font.size.caption" } } }
-          },
-          "count": {
-            "base": { "weight": "$font.weight.normal", "fg": "$color.text.muted" },
-            "platforms": { "mobile": { "base": { "size": "$font.size.body", "line": "$font.lineHeight.body" } } }
-          },
-          "tick": {
-            "base": {
-              "square": "$checkbox.size",
-              "radius": "$checkbox.radius",
-              "borderWidth": "$border.width.thick",
-              "borderColor": "$color.border.default",
-              "fg": "$color.text.onBrand"
-            },
-            "states": {
-              "on": { "bg": "$color.background.brand.default", "borderColor": "$color.background.brand.default" }
-            },
-            "platforms": {
-              "mobile": {
-                "base": { "bg": "transparent" },
-                "states": { "on": { "bg": "$color.background.brand.default" } }
-              }
-            }
-          },
-          "tickIcon": { "base": { "square": "$checkbox.tickSize" } }
-        },
-        "reads": ["$menu.rowHeightCoarse", "$size.stroke.tick"],
-        "tokens": [
-          "border.width.hairline",
-          "border.width.thick",
-          "checkbox.radius",
-          "checkbox.size",
-          "checkbox.tickSize",
-          "color.background.brand.default",
-          "color.background.card",
-          "color.background.danger.soft",
-          "color.background.hover",
-          "color.background.selected",
-          "color.border.default",
-          "color.border.subtle",
-          "color.text.body",
-          "color.text.danger",
-          "color.text.faint",
-          "color.text.muted",
-          "color.text.onBrand",
-          "elevation.shadow.menu",
-          "font.family.sans",
-          "font.lineHeight.body",
-          "font.lineHeight.caption",
-          "font.size.body",
-          "font.size.caption",
-          "font.size.micro",
-          "font.weight.bold",
-          "font.weight.normal",
-          "font.weight.semibold",
-          "menu.rowHeightCoarse",
-          "menu.width",
-          "opacity.disabled",
-          "radius.rail",
-          "radius.row",
-          "size.control.md",
-          "size.icon.default",
-          "size.icon.md",
-          "size.row.default",
-          "size.stroke.tick",
-          "space.rowText",
-          "zIndex.popover"
-        ]
-      },
-      "a11y": {
-        "role": "menu",
-        "label": "{label}",
-        "notes": [
-          "Rows are menuitem; a toggle is menuitemcheckbox (menuitemradio with `radio`) with aria-checked. Disabled rows stay focusable by arrow keys on web and desktop (aria-disabled) so a screen reader can hear why. A row that draws a shortcut sets aria-keyshortcuts.",
-          "A row's accessible name joins label, count and sublabel: \"Files, None\", \"Mute channel, No badges unless someone @mentions you\".",
-          "Section labels are not focusable and are role=presentation: they are drawn headings, not a named group.",
-          "Web: focus moves to the first enabled row whenever the menu mounts, ↑ ↓ Home End and type-ahead move between rows, Esc closes (and stops there), and focus returns to what had it when the menu unmounts.",
-          "The ⋮ trigger the catalogue draws is an icon button with a label and a pressed look; the kit does not set aria-haspopup or aria-expanded on it: the product's own trigger does."
-        ]
-      },
-      "states": ["hover", "pressed", "focus"],
-      "examples": [
-        {
-          "name": "Channel menu",
-          "description": "The ⋮ on a channel header: shortcut, trailing word, two-line row, a disabled row that says why, and a destructive row last.",
-          "props": {}
-        },
-        { "name": "Hanging from its trigger", "props": { "showTrigger": true } },
-        {
-          "name": "Toggles with sections",
-          "description": "The task filter popover: checked rows stay open on press so several can be chosen at once.",
-          "props": {
-            "label": "Filter tasks",
-            "width": 220,
-            "items": [
-              { "type": "label", "label": "Status" },
-              { "label": "To do", "checked": true },
-              { "label": "In progress", "checked": true },
-              { "label": "In review", "checked": false },
-              { "label": "Done", "checked": false },
-              { "type": "separator" },
-              { "type": "label", "label": "Assignee" },
-              { "label": "Assigned to me", "icon": "user", "checked": false },
-              { "label": "Fabric's tasks", "icon": "sparkles", "checked": true }
-            ]
-          }
-        },
-        {
-          "name": "Message actions",
-          "description": "The kebab on a message row, 168 wide on desktop.",
-          "props": {
-            "label": "Message actions",
-            "width": 168,
-            "items": [
-              { "label": "Edit message", "icon": "pencil" },
-              { "label": "Forward", "icon": "arrow-up-right" },
-              { "label": "Pin to channel", "icon": "pin" },
-              { "type": "separator" },
-              { "label": "Delete message", "icon": "trash-2", "tone": "danger" }
-            ]
-          }
-        },
-        {
-          "name": "Conversation menu (phone)",
-          "description": "Mobile / Menu with a two-line row: the icon sits level with the first line.",
-          "props": {
-            "label": "Actions for Kenji Watanabe",
-            "items": [
-              { "label": "View profile", "icon": "user" },
-              { "label": "Pinned messages", "icon": "pin", "count": 2 },
-              { "label": "Mark as unread", "icon": "mail-check" },
-              {
-                "label": "Close conversation",
-                "icon": "archive",
-                "sublabel": "Reopens with the next message"
-              },
-              { "label": "Block Kenji", "icon": "circle-alert", "tone": "danger" }
-            ]
-          }
-        }
-      ],
-      "edgeCases": [
-        {
-          "title": "Trigger near the bottom of the window or screen",
-          "platforms": ["web", "desktop", "mobile"],
-          "handling": "The panel measures itself before it is shown (visibility hidden for the first frame, never a jump from 0,0) and flips above the trigger when the space below is smaller than its height and smaller than the space above. On the phone the same rule uses the 12pt gutter as the edge."
-        },
-        {
-          "title": "A row that has nothing behind it",
-          "platforms": ["web", "desktop", "mobile"],
-          "handling": "Disabled, not hidden, and it says why: \"None\" in the count, or the reason as the sublabel. A delete past the 12-hour window is a disabled Delete reading \"Messages can only be deleted within 12 hours of sending.\" An option that vanishes teaches nothing."
-        },
-        {
-          "title": "Label longer than the panel",
-          "platforms": ["web", "desktop", "mobile"],
-          "handling": "One line with an ellipsis; the panel never widens past its set width. The full label stays the accessible name and, on web and desktop, the tooltip."
-        },
-        {
-          "title": "A row that navigates",
-          "platforms": ["web", "desktop"],
-          "handling": "A row with `href` is an <a href role=\"menuitem\">: ⌘-click and middle-click open a new tab, a plain click calls onSelect. A link takes Enter by itself; the row also takes Space, as every other row does, and keeps it from scrolling the page."
-        },
-        {
-          "title": "More rows than the window has room for",
-          "platforms": ["web", "desktop", "mobile"],
-          "handling": "The panel caps at the space between the trigger and the window edge minus 8px and scrolls inside, keeping its shadow and corners. On a phone, a list longer than about eight rows is a sheet, not a dropdown."
-        },
-        {
-          "title": "Keyboard only",
-          "platforms": ["web", "desktop"],
-          "handling": "Opening from the keyboard focuses the first enabled row (focusFirstItem); ↑/↓ wrap, Home/End jump, a letter type-aheads. Esc closes only this menu and gives focus back to the trigger. Focus is never left on <body>."
-        },
-        {
-          "title": "Window scrolls or resizes while open",
-          "platforms": ["web", "desktop"],
-          "handling": "The panel re-places on every scroll (capture phase, so an inner scroller counts) and resize. If the trigger scrolls out of view the menu closes rather than floating over unrelated content."
-        },
-        {
-          "title": "The action is refused by the server",
-          "platforms": ["web", "desktop", "mobile"],
-          "handling": "Rows are gated by what the client knows (abilitiesFor), but the server stays the control: a permission changed on another device makes the write fail, the menu has already closed, and a toast says what happened in the server's own words. Rows are never re-gated optimistically."
-        },
-        {
-          "title": "Touch screen on a laptop",
-          "platforms": ["web", "desktop"],
-          "handling": "With pointer: coarse rows grow to 40px and the panel to the phone's 6px padding, so a finger can hit them; the hover wash does not stick after a tap."
-        },
-        {
-          "title": "Right-to-left languages",
-          "platforms": ["web", "desktop", "mobile"],
-          "handling": "The panel anchors to the trigger's end edge in the reading direction; icons lead and counts, shortcuts and checks trail on the mirrored side. Directional icons (arrow-up-right) mirror."
-        }
-      ],
-      "platforms": {
-        "web": {
-          "status": "ready",
-          "base": "A <div role=\"menu\"> of <button role=\"menuitem\"> / \"menuitemcheckbox\" rows (aria-disabled rows stay reachable), inline styles over `t`; hover, press and focus from useInteraction; ↑ ↓ Home End and type-ahead through the shared roving keys, Esc and Tab handled in the panel; the panel scrolls past 80vh; Kbd for the shortcut column; pops in with enter(\"pop\"). Placing and portalling the panel are the app's",
-          "import": "import { Menu } from \"@antfabric/ui-react\"",
-          "notes": [
-            "Portalling and placing the panel are the app's (it takes a `placement` of below or above and does not flip at the viewport's edge); the panel scrolls inside 80vh when it has many rows.",
-            "A row with `href` is a link item (<a href role=\"menuitem\">), so ⌘-click and middle-click open a new tab; a plain click, Enter and Space call onSelect.",
-            "Shortcut hints are drawn only for shortcuts the page actually owns; a browser-reserved one (⌘W, ⌘T, ⌘N, ⌘L) is replaced by the web alternative, never shown as a promise the browser will break.",
-            "Right-click is not this component — see Context menu.",
-            "In the catalogue the panel pops in, and pressing a checkable row flips its check (one row at a time, through `toggled`); the menu stays open, as a checkbox row does."
-          ],
-          "keyboard": [
-            {
-              "keys": "Enter / Space / ↓",
-              "action": "On the trigger: opens and focuses the first enabled row"
-            },
-            { "keys": "↑", "action": "On the trigger: opens and focuses the last enabled row" },
-            {
-              "keys": "↑ / ↓",
-              "action": "Moves between enabled rows, wrapping at either end; disabled rows are skipped"
-            },
-            { "keys": "Home / End", "action": "First / last row" },
-            { "keys": "A–Z", "action": "Type-ahead to the next row starting with that letter" },
-            {
-              "keys": "Enter / Space",
-              "action": "Runs the row and closes; a checkbox row toggles and stays open"
-            },
-            { "keys": "Esc", "action": "Closes and returns focus to the trigger" },
-            { "keys": "Tab", "action": "Closes and moves focus on from the trigger" }
-          ]
-        },
-        "desktop": {
-          "status": "ready",
-          "base": "The same <div role=\"menu\"> as web at desktop density (30px rows), drawing the desktop shortcut rather than webShortcut. The scrim and the z layers stay the app's",
-          "import": "import { Menu } from \"@antfabric/ui-react\"",
-          "notes": [
-            "The transparent scrim belongs to the menu, not the caller: every menu that forgot one stayed open after a click elsewhere. A click on the scrim dismisses and stops there — nothing behind it hears the click.",
-            "A row of sibling triggers sharing one open state (the task filter bar) raises them to z 62, so clicking the next filter opens it in one click instead of first closing this one.",
-            "Today's MenuRow has icon, danger, disabled and checked only, opens with focusFirstItem, and handles ↑/↓ in each caller. This spec adds section labels, sublabels, trailing counts, the shortcut column, type-ahead, Home/End and wrap-around in the component itself.",
-            "Desktop rows are 12px semibold at 30px; the panel radius is 13 today and moves to the 14 rail radius here.",
-            "Danger rows hover to a subtle danger wash — never grey, never the brand colour."
-          ],
-          "keyboard": [
-            { "keys": "↑ / ↓", "action": "Moves between enabled rows, wrapping" },
-            { "keys": "Enter / Space", "action": "Runs the row" },
-            {
-              "keys": "Esc",
-              "action": "Closes this menu only (the Escape ladder peels one layer) and returns focus to the trigger"
-            }
-          ]
-        },
-        "mobile": {
-          "status": "ready",
-          "base": "<Enter motion=\"pop\"> (accessibilityRole menu) of Pressable rows (menuitem, or checkbox for a toggle row), StyleSheet over useTheme(). Anchoring with measureInWindow and the Modal stay the app's",
-          "import": "import { Menu } from \"@antfabric/ui-react-native\"",
-          "notes": [
-            "A dropdown, not a sheet, and no scrim: right edge on the 12pt gutter, 4pt under the ⋮ that opened it, 256pt wide, 6pt padding, 44pt rows and 60pt for a row with a sublabel.",
-            "It flips above the ⋮ when it would run off the bottom of the screen.",
-            "A row with nothing behind it is disabled at 45% and says why in its count (\"None\") — the menu explains itself rather than changing shape.",
-            "No shortcut column on a phone. Hover rules are not emitted here; pressed is the only feedback, with a selection haptic on press-in.",
-            "A row that opens a sheet waits for the menu's onDismiss on iOS before presenting, because iOS drops a modal presented while another is still going (hooks/useSheetHandoff)."
-          ],
-          "gestures": [
-            { "gesture": "Tap a row", "action": "Runs it and closes the menu" },
-            { "gesture": "Tap outside", "action": "Closes without running anything" },
-            { "gesture": "Android back", "action": "Closes the menu" }
-          ]
-        }
-      },
-      "related": ["context-menu", "icon-button", "kbd", "dialog"],
-      "flows": [
-        {
-          "id": "pick-a-row",
-          "title": "Open the ⋮ menu and pick a row",
-          "platforms": ["web", "desktop", "mobile"]
-        },
-        {
-          "id": "toggle-a-row",
-          "title": "Turn a setting on or off from the menu",
           "platforms": ["web", "desktop", "mobile"]
         }
       ]
@@ -17765,7 +17960,7 @@
           ]
         }
       },
-      "related": ["message", "typing-indicator", "menu"],
+      "related": ["message", "typing-indicator", "dropdown-menu"],
       "flows": [
         {
           "id": "open-at-first-unread",
@@ -20958,7 +21153,7 @@
           "gestures": [{ "gesture": "Swipe the sheet down", "action": "Closes without changing anything" }]
         }
       },
-      "related": ["tray-menu", "app-badge", "os-notification", "menu"],
+      "related": ["tray-menu", "app-badge", "os-notification", "dropdown-menu"],
       "flows": [
         {
           "id": "pause-for-an-hour",
@@ -23451,12 +23646,12 @@
             },
             "bare": {
               "type": "boolean",
-              "description": "No card: no fill, edge, corner, shadow or padding. For content that is already a card, such as a Menu.",
+              "description": "No card: no fill, edge, corner, shadow or padding. For content that is already a card, such as a DropdownMenu's panel.",
               "default": false
             },
             "aria-label": {
               "type": "string",
-              "description": "The panel's accessible name, when its content does not name itself (a Menu names itself).",
+              "description": "The panel's accessible name, when its content does not name itself (a DropdownMenu names itself).",
               "platforms": ["web", "desktop"]
             },
             "accessibilityLabel": {
@@ -23466,7 +23661,7 @@
             },
             "children": {
               "type": "node",
-              "description": "What the panel holds: a list, a form, a Menu (with bare), a card of anything."
+              "description": "What the panel holds: a list, a form, a DropdownMenu panel (with bare), a card of anything."
             },
             "className": {
               "type": "string",
@@ -23491,7 +23686,7 @@
       "a11y": {
         "role": "dialog",
         "notes": [
-          "The trigger gets aria-haspopup (\"dialog\"), aria-expanded and, while open, aria-controls. A panel of a Menu (bare) drops the dialog role: the Menu names itself.",
+          "The trigger gets aria-haspopup (\"dialog\"), aria-expanded and, while open, aria-controls. A panel of a DropdownMenu (bare) drops the dialog role: the menu names itself.",
           "Name the panel with aria-label unless its content names itself.",
           "Focus moves into the panel when it opens and back to the trigger when it closes, unless the person moved it elsewhere."
         ]
@@ -23505,7 +23700,7 @@
         },
         {
           "name": "A menu (bare)",
-          "description": "A Menu is already a card, so the popover draws none round it. end lines it up with a trigger at the window's right edge.",
+          "description": "A DropdownMenu's panel is already a card, so the popover draws none round it. end lines it up with a trigger at the window's right edge.",
           "props": {},
           "slots": ["children"]
         },
@@ -23591,7 +23786,7 @@
           ]
         }
       },
-      "related": ["menu", "dialog", "hover-card", "tooltip"]
+      "related": ["dropdown-menu", "dialog", "hover-card", "tooltip"]
     },
     "progress": {
       "id": "progress",
@@ -25389,7 +25584,7 @@
           "gestures": [{ "gesture": "Tap a row", "action": "Chooses it; tapping the chosen row does nothing" }]
         }
       },
-      "related": ["segmented-control", "select", "checkbox", "menu"],
+      "related": ["segmented-control", "select", "checkbox", "dropdown-menu"],
       "flows": [
         { "id": "answer-going", "title": "Answer Going? on a meeting", "platforms": ["web", "desktop"] },
         { "id": "who-can-post", "title": "Choose who can post, then Save", "platforms": ["mobile"] }
@@ -27350,7 +27545,7 @@
           ]
         }
       },
-      "related": ["radio-group", "menu", "input", "combobox", "label"],
+      "related": ["radio-group", "dropdown-menu", "input", "combobox", "label"],
       "flows": [
         {
           "id": "move-a-ticket",
@@ -30703,7 +30898,7 @@
           ]
         }
       },
-      "related": ["checkbox", "radio-group", "field", "label", "menu", "settings-row"],
+      "related": ["checkbox", "radio-group", "field", "label", "dropdown-menu", "settings-row"],
       "flows": [
         { "id": "push-notifications", "title": "Turn on push notifications", "platforms": ["mobile"] },
         {

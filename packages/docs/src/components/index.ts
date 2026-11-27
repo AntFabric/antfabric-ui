@@ -64,7 +64,7 @@ import alertDialogDocs from "./overlays/alert-dialog";
 import contextMenuDocs from "./overlays/context-menu";
 import dialogDocs from "./overlays/dialog";
 import hoverCardDocs from "./overlays/hover-card";
-import menuDocs from "./overlays/menu";
+import dropdownMenuDocs from "./overlays/dropdown-menu";
 import popoverDocs from "./overlays/popover";
 import sheetDocs from "./overlays/sheet";
 import tooltipDocs from "./overlays/tooltip";
@@ -170,7 +170,7 @@ export const docs = [
   dialogDocs,
   alertDialogDocs,
   hoverCardDocs,
-  menuDocs,
+  dropdownMenuDocs,
   popoverDocs,
   sheetDocs,
   tooltipDocs,

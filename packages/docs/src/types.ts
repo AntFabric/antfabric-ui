@@ -79,6 +79,8 @@ export interface Scene {
   icon?: string;
   attrs?: Record<string, string | number | boolean>;
   enter?: EnterMotion;
+  /** Drawn only on these platforms (a key hint the phone has no Kbd for). Left out, on every platform. */
+  platforms?: Platform[];
   children?: Scene[];
 }
 

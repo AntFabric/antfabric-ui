@@ -398,3 +398,127 @@ export function drawerProps(p: { title?: string; description?: string; largeTitl
     children: drawerScene({ title: p.title ?? "Add people", description: p.description, largeTitle: p.largeTitle, tall: p.tall, keyboard: p.keyboard, dragging: p.dragging, dismissible: p.dismissible, primaryLabel: p.primaryLabel, body }),
   };
 }
+
+/* ---------- DropdownMenu, as part scenes ---------- */
+
+/**
+ * A row as 1.2's Menu `items` took it: the samples and examples of DropdownMenu are written in this shape and built into parts by
+ * `dropdownMenuScene`. An entry is a row by default; `separator` and `label` draw the hairline and a group's heading.
+ */
+export interface MenuRow {
+  type?: "separator" | "label";
+  label?: string;
+  icon?: string;
+  /** The row's second line (DropdownMenuItemDescription). */
+  sublabel?: string;
+  /** A trailing number or word (DropdownMenuShortcut). */
+  count?: string | number;
+  /** `Mod+F`: a key hint after the words, on web and desktop. */
+  shortcut?: string;
+  /** What the web draws instead of `shortcut` when the browser owns it; "" draws nothing there. */
+  webShortcut?: string;
+  /** true or false makes it a toggle (DropdownMenuCheckboxItem); left out, an ordinary row. */
+  checked?: boolean;
+  tone?: "danger";
+  disabled?: boolean;
+  /** A person's avatar before the words (an item's children). */
+  avatar?: { identity: string };
+  /** The row opens more: its rows. */
+  submenu?: MenuRow[];
+}
+
+export interface DropdownMenuWords {
+  /** The panel's accessible name. */
+  label?: string;
+  /** A width in px (a multiple of 4: the scale's class); the default panel is 240. */
+  width?: number;
+  rows: MenuRow[];
+  /** The ⋮ the menu hangs from (an IconButton, drawn pressed while the menu is open); left out, the panel alone. */
+  trigger?: { label: string; icon?: string };
+  side?: "top" | "bottom" | "left" | "right";
+  align?: "start" | "center" | "end";
+}
+
+const dm = (name: string, props: Record<string, unknown> = {}, children?: Scene[], platforms?: Scene["platforms"]): Scene => ({
+  el: "component",
+  use: `dropdown-menu.${name}`,
+  props,
+  ...(children ? { children } : {}),
+  ...(platforms ? { platforms } : {}),
+});
+
+/** "Files, None" · "Mute channel, No badges unless someone @mentions you": what a row's accessible name was, joined. */
+const spoken = (r: MenuRow) => `${r.label ?? ""}${r.count != null ? `, ${r.count}` : ""}${r.sublabel ? `, ${r.sublabel}` : ""}`;
+
+/** One row, as the part an app writes. */
+function menuRow(r: MenuRow): Scene {
+  if (r.type === "separator") return dm("separator");
+  if (r.type === "label") return dm("label", { children: r.label });
+  const words: unknown[] = [
+    ...(r.avatar ? [{ el: "component", use: "avatar", props: { name: r.label, size: "sm", identity: r.avatar.identity } } as Scene] : []),
+    ...(r.icon ? [{ el: "icon", icon: r.icon } as Scene] : []),
+    r.label,
+    ...(r.sublabel ? [dm("itemDescription", { children: r.sublabel })] : []),
+    ...(r.count != null ? [dm("shortcut", { children: String(r.count) })] : []),
+    // The web draws `webShortcut` where the browser owns the shortcut ("" draws nothing); the desktop draws the shortcut itself; the phone has no keys.
+    ...(r.shortcut && r.webShortcut !== ""
+      ? [dm("shortcut", {}, [{ el: "component", use: "kbd", props: { keys: r.shortcut, variant: "bare", className: "ms-2" } } as Scene], ["web", "desktop"])]
+      : r.shortcut
+        ? [dm("shortcut", {}, [{ el: "component", use: "kbd", props: { keys: r.shortcut, variant: "bare", className: "ms-2" } } as Scene], ["desktop"])]
+        : []),
+  ];
+  const name = spoken(r);
+  const common = { children: words, ...(r.disabled ? { disabled: true } : {}), ...(name !== r.label ? { "aria-label": name, accessibilityLabel: name } : {}) };
+  if (r.submenu) return dm("sub", { open: true }, [dm("subTrigger", common), dm("subContent", {}, menuRows(r.submenu))]);
+  if (typeof r.checked === "boolean") return dm("checkboxItem", { ...common, checked: r.checked });
+  return dm("item", { ...common, ...(r.tone === "danger" ? { variant: "destructive" } : {}) });
+}
+
+/** A label's rows, grouped: each heading and the rows under it, up to the next separator or heading, are one DropdownMenuGroup. */
+function menuRows(rows: MenuRow[]): Scene[] {
+  const out: Scene[] = [];
+  let group: Scene[] | null = null;
+  const close = () => {
+    if (group) out.push(dm("group", {}, group));
+    group = null;
+  };
+  for (const r of rows) {
+    if (r.type === "label") {
+      close();
+      group = [menuRow(r)];
+    } else if (r.type === "separator") {
+      close();
+      out.push(menuRow(r));
+    } else (group ?? out).push(menuRow(r));
+  }
+  close();
+  return out;
+}
+
+/** DropdownMenu parts: the root's `children`. The ⋮ (the app's IconButton), then the panel with its rows. */
+export function dropdownMenuScene(w: DropdownMenuWords): Scene[] {
+  return [
+    ...(w.trigger ? [dm("trigger", { asChild: true }, [{ el: "component", use: "icon-button", props: { icon: w.trigger.icon ?? "ellipsis-vertical", label: w.trigger.label, active: true } } as Scene])] : []),
+    dm(
+      "content",
+      { ...(w.label ? { "aria-label": w.label, accessibilityLabel: w.label } : {}), ...(w.side ? { side: w.side } : {}), ...(w.align ? { align: w.align } : {}), ...(w.width ? { className: `w-${w.width / 4}` } : {}) },
+      menuRows(w.rows),
+    ),
+  ];
+}
+
+/** The channel header's ⋮ menu, which the sample and the first example draw. */
+export const CHANNEL_MENU_ROWS: MenuRow[] = [
+  { label: "Search in channel", icon: "search", shortcut: "Mod+F", webShortcut: "" },
+  { label: "Notifications", icon: "bell", count: "Mentions" },
+  { label: "Mute channel", icon: "bell-off", sublabel: "No badges unless someone @mentions you" },
+  { type: "separator" },
+  { label: "Pinned messages", icon: "pin", count: 3 },
+  { label: "Files", icon: "folder", count: "None", disabled: true },
+  { label: "Copy link", icon: "link" },
+  { type: "separator" },
+  { label: "Leave channel", icon: "log-out", tone: "danger" },
+];
+
+/** The channel menu, open in place: the root's `children` for the sample and for any frame that shows it. */
+export const channelMenu = (over: Partial<DropdownMenuWords> = {}): Scene[] => dropdownMenuScene({ label: "Actions for #release-train", rows: CHANNEL_MENU_ROWS, ...over });

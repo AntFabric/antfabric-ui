@@ -118,6 +118,8 @@ function inlineItem(v: unknown, i: number, platform: Platform): ReactNode {
   // Its `props.className` too on the web (a Select row's icon in its status colour, `text-info`).
   if (v.el === "icon") return platform === "mobile" ? <N.Icon key={i} name={v.icon ?? ""} /> : <R.Icon key={i} name={v.icon ?? ""} className={v.props?.className as string | undefined} />;
   if (v.el === "component" && v.use && !isPartUse(v.use)) return <Thing key={i} id={v.use} platform={platform} props={v.props} />;
+  // A part among the words is the kit's own element (a row's description, its shortcut), so the row can tell it from its words.
+  if (v.el === "component" && isPartUse(v.use) && !v.style && !v.enter) return partElement(v, platform, i);
   return <SceneNode key={i} scene={v} platform={platform} />;
 }
 
@@ -245,10 +247,14 @@ function partProps(use: string, props: Record<string, unknown>, platform: Platfo
   return Object.fromEntries(Object.entries(props).filter(([name]) => !declared[name]?.platforms || declared[name]!.platforms!.includes(platform)));
 }
 
+/** A scene's children on this platform: a child that names its `platforms` is drawn only on them. */
+const onPlatform = (list: Scene[] | undefined, platform: Platform): Scene[] | undefined => list?.filter((c) => !c.platforms || c.platforms.includes(platform));
+
 function partElement(s: Scene, platform: Platform, key?: number): ReactNode {
+  if (s.platforms && !s.platforms.includes(platform)) return null;
   const C = kitPart(s.use ?? "", platform);
   if (!C) return <Missing key={key} id={(s.use ?? "").replace(".", "-")} platform={platform} />;
-  const kids = s.children?.map((c, i) =>
+  const kids = onPlatform(s.children, platform)?.map((c, i) =>
     c.el === "component" && isPartUse(c.use) && !c.style && !c.enter
       ? partElement(c, platform, i)
       : bareInPart(c)
@@ -348,9 +354,10 @@ export function domStyle(style: SceneStyle = {}): CSSProperties {
 const box: CSSProperties = { display: "flex", flexDirection: "column", boxSizing: "border-box", minWidth: 0, position: "relative" };
 
 function DomScene({ scene: s, platform }: { scene: Scene; platform: Platform }): ReactNode {
+  if (s.platforms && !s.platforms.includes(platform)) return null;
   const style = { ...domStyle(s.style), ...R.enter(s.enter) };
   const inPart = isPartUse(s.use);
-  const kids = s.children?.map((c, i) => (inPart && bareInPart(c) ? <BareThing key={i} id={c.use!} platform={platform} props={c.props} /> : <DomScene key={i} scene={c} platform={platform} />));
+  const kids = onPlatform(s.children, platform)?.map((c, i) => (inPart && bareInPart(c) ? <BareThing key={i} id={c.use!} platform={platform} props={c.props} /> : <DomScene key={i} scene={c} platform={platform} />));
   switch (s.el) {
     case "component":
       if (isPartUse(s.use)) return <PartScene scene={s} platform={platform} />;
@@ -495,9 +502,10 @@ export function nativeStyle(t: NativeTokens, style: SceneStyle = {}): ViewStyle 
 
 function NativeScene({ scene: s }: { scene: Scene }): ReactNode {
   const { t } = N.useTheme();
+  if (s.platforms && !s.platforms.includes("mobile")) return null;
   const style = nativeStyle(t, s.style);
   // Inside a part, a component is drawn bare (as an app writes it), as on the web (`DomScene`).
-  const kids = s.children?.map((c, i) => (isPartUse(s.use) && bareInPart(c) ? <BareThing key={i} id={c.use!} platform="mobile" props={c.props} /> : <NativeScene key={i} scene={c} />));
+  const kids = onPlatform(s.children, "mobile")?.map((c, i) => (isPartUse(s.use) && bareInPart(c) ? <BareThing key={i} id={c.use!} platform="mobile" props={c.props} /> : <NativeScene key={i} scene={c} />));
   const wrap = (node: ReactNode) => (s.enter ? <N.Enter motion={s.enter}>{node}</N.Enter> : node);
   switch (s.el) {
     case "component":

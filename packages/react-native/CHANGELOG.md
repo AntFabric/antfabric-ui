@@ -26,6 +26,12 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 - **Popover is parts, on the vendored rn-primitives Popover**: `Popover` (`open` / `defaultOpen` / `onOpenChange`, `modal`), `PopoverTrigger`, `PopoverAnchor`, `PopoverPortal`, `PopoverContent` (`side`, `align`, `sideOffset`, `bare`, `accessibilityLabel`), `PopoverClose`. Events are `onPress`. In the vendored `PortalHost` when `ThemeProvider portalHost` is set (a transparent backdrop button closes it; the panel opens from its trigger's or its `PopoverAnchor`'s measured position), in place under its trigger otherwise. `side` is above or below (left and right fall back to below).
 - Removed: `content`, `label`, `width`, `matchTrigger`, `showTrigger`, `triggerLabel`, `styles`. The vendored popover primitive no longer asks the web for a hardware back button.
 
+### Changed (overlays: DropdownMenu, Drawer)
+
+- **Menu is `DropdownMenu`, parts on the vendored rn-primitives dropdown-menu**, with the web's names and `onPress` for rows: `DropdownMenu`, `DropdownMenuTrigger`, `DropdownMenuPortal`, `DropdownMenuContent`, `DropdownMenuGroup`, `DropdownMenuLabel`, `DropdownMenuItem`, `DropdownMenuItemDescription`, `DropdownMenuShortcut`, `DropdownMenuCheckboxItem`, `DropdownMenuRadioGroup`, `DropdownMenuRadioItem`, `DropdownMenuSeparator`, `DropdownMenuSub`, `DropdownMenuSubTrigger`, `DropdownMenuSubContent`. With a `ThemeProvider portalHost` the panel renders into the host over a backdrop that closes it (placed from the trigger, flipped above where there is no room); without one it is drawn in place under its trigger. Rows are 44pt, 256pt panel, as 1.2.
+- Removed: `Menu` and its props (see the web changelog).
+- **Drawer keeps its Liquid Glass**: on iOS 26 (with expo-glass-effect, else the fallback material) the panel is a `GlassSurface` again, floated off the edges with the sheet's glass radius, as 1.2's BottomSheet drew it. The 2.0 Drawer had drawn a plain card.
+
 ## 1.2.0
 
 ### Changed

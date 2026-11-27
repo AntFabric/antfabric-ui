@@ -1260,24 +1260,123 @@ if (!only.length || only.includes("toast-region")) {
       }
       await m.done();
     }
-    // A link row takes Space, as every other row does.
-    if (want("menu")) {
-      drawn.add("menu");
-      const chosen: unknown[] = [];
-      const items = [
-        { label: "Open in a new window", href: "/channels/platform-eng" },
-        { label: "Copy link" },
-      ];
-      const m = await mountWeb(createElement(Kit.Menu, { label: "Message actions", items, onSelect: (item: unknown) => void chosen.push(item) }));
-      const link = m.host.querySelector<HTMLElement>('a[role="menuitem"]');
-      if (!link) found.keys.add("menu/web: no link row drawn in the Space probe");
+    // A DropdownMenu opens from its trigger's keys, the arrows and type-ahead move between rows (a disabled one is skipped), a link row takes Space as
+    // every other row does, a sub-menu opens with → and closes with ←, Esc closes and gives focus back to the trigger, and a toggle reports its value.
+    if (want("dropdown-menu")) {
+      drawn.add("dropdown-menu");
+      const E = createElement;
+      const chosen: string[] = [];
+      const opens: boolean[] = [];
+      const toggles: boolean[] = [];
+      const tree = E(
+        Kit.DropdownMenu,
+        { onOpenChange: (open: boolean) => void opens.push(open) },
+        E(Kit.DropdownMenuTrigger, { asChild: true }, E("button", { type: "button" }, "More actions")),
+        E(
+          Kit.DropdownMenuContent,
+          { "aria-label": "Message actions" },
+          E(Kit.DropdownMenuItem, { onSelect: () => void chosen.push("Edit") }, "Edit message"),
+          E(Kit.DropdownMenuItem, { disabled: true }, "Forward"),
+          E(Kit.DropdownMenuItem, { onSelect: () => void chosen.push("Copy") }, "Copy link"),
+          E(Kit.DropdownMenuItem, { asChild: true, onSelect: () => void chosen.push("Link") }, E("a", { href: "/channels/platform-eng" }, "Open in a new window")),
+          E(Kit.DropdownMenuCheckboxItem, { checked: false, onCheckedChange: (on: boolean) => void toggles.push(on) }, "Show previews"),
+          E(
+            Kit.DropdownMenuSub,
+            null,
+            E(Kit.DropdownMenuSubTrigger, null, "Move to project"),
+            E(Kit.DropdownMenuSubContent, null, E(Kit.DropdownMenuItem, null, "Atlas onboarding")),
+          ),
+        ),
+      );
+      const m = await mountWeb(tree);
+      const settle = () => act(async () => void (await new Promise((r) => setTimeout(r, 30))));
+      const trigger = m.host.querySelector<HTMLElement>("button");
+      const rows = () => Array.from(document.querySelectorAll<HTMLElement>('[role^="menuitem"]'));
+      const label = (el: Element | null) => el?.textContent ?? "nothing";
+      if (!trigger) found.keys.add("dropdown-menu/web: no trigger drawn in the keys probe");
       else {
-        await act(async () => link.focus());
-        const ev = await press(" ");
-        if (chosen.length !== 1) found.keys.add("menu/web: Space on a link row does not choose it");
-        else if (!ev.defaultPrevented) found.keys.add("menu/web: Space on a link row is left to scroll the page");
+        await act(async () => trigger.focus());
+        await press("ArrowDown");
+        await settle();
+        if (!document.querySelector('[data-slot="dropdown-menu-content"]')) found.keys.add("dropdown-menu/web: ↓ on the trigger does not open the menu");
+        else {
+          if (trigger.getAttribute("aria-expanded") !== "true") found.keys.add("dropdown-menu/web: the open trigger is not aria-expanded");
+          if (rows().length < 5) found.keys.add(`dropdown-menu/web: ${rows().length} rows drawn in the keys probe, not 5`);
+          if (!document.activeElement || label(document.activeElement) !== "Edit message") found.keys.add(`dropdown-menu/web: opening from the keyboard focuses ${label(document.activeElement)}, not the first row`);
+          // Space on a link row, before anything is typed (a letter typed ahead keeps Space for the search a second): it clicks the link, as Enter does.
+          const anchor = rows().map((r) => (r.tagName === "A" ? r : r.querySelector("a"))).find(Boolean) as HTMLElement | undefined;
+          if (!anchor) found.keys.add("dropdown-menu/web: no link row drawn in the Space probe");
+          else {
+            let clicks = 0;
+            anchor.addEventListener("click", (e) => {
+              e.preventDefault();
+              clicks++;
+            });
+            await act(async () => anchor.focus());
+            await press(" ");
+            await settle();
+            if (clicks !== 1) found.keys.add(`dropdown-menu/web: Space on a link row clicks it ${clicks} times, not once`);
+          }
+          // Radix moves focus a tick after the key (a timer), so each key is let settle.
+          const go = async (key: string) => {
+            await press(key);
+            await settle();
+          };
+          await act(async () => rows()[0]!.focus());
+          await go("ArrowDown");
+          if (label(document.activeElement) !== "Copy link") found.keys.add(`dropdown-menu/web: ↓ from the first row reaches ${label(document.activeElement)}, not Copy link (the disabled row is skipped)`);
+          await go("ArrowUp");
+          await go("ArrowUp");
+          if (label(document.activeElement) !== "Move to project") found.keys.add(`dropdown-menu/web: ↑ from the first row reaches ${label(document.activeElement)}, not the last row`);
+          await go("Home");
+          await go("c");
+          if (label(document.activeElement) !== "Copy link") found.keys.add(`dropdown-menu/web: typing c reaches ${label(document.activeElement)}, not Copy link`);
+        }
       }
       await m.done();
+      // → opens a sub-menu and ← closes it; Esc closes the menu and focus goes back to the trigger; a toggle reports the value it moves to.
+      const t = await mountWeb(tree);
+      const trigger2 = t.host.querySelector<HTMLElement>("button");
+      if (trigger2) {
+        await act(async () => trigger2.focus());
+        await press("Enter");
+        await settle();
+        const sub = Array.from(document.querySelectorAll<HTMLElement>('[role="menuitem"]')).find((r) => r.textContent === "Move to project");
+        if (!sub) found.keys.add("dropdown-menu/web: no sub-menu row drawn in the submenu probe");
+        else {
+          await act(async () => sub.focus());
+          await press("ArrowRight");
+          await settle();
+          if (!document.querySelector('[data-slot="dropdown-menu-sub-content"]')) found.keys.add("dropdown-menu/web: → on a sub-menu row does not open it");
+          else {
+            await press("ArrowLeft");
+            await settle();
+            if (document.querySelector('[data-slot="dropdown-menu-sub-content"]')) found.keys.add("dropdown-menu/web: ← inside a sub-menu does not close it");
+            if (document.activeElement !== sub) found.keys.add(`dropdown-menu/web: ← leaves focus on ${label(document.activeElement)}, not the sub-menu's row`);
+          }
+        }
+        const check = Array.from(document.querySelectorAll<HTMLElement>('[role="menuitemcheckbox"]'))[0];
+        if (!check) found.keys.add("dropdown-menu/web: no toggle row drawn in the toggle probe");
+        else {
+          await act(async () => check.focus());
+          await press("Enter");
+          await settle();
+          if (toggles.join() !== "true") found.keys.add(`dropdown-menu/web: choosing a toggle called onCheckedChange(${toggles.join() || "nothing"}), not (true)`);
+        }
+        await act(async () => trigger2.click());
+        await settle();
+        if (!document.querySelector('[data-slot="dropdown-menu-content"]')) {
+          await act(async () => trigger2.focus());
+          await press("Enter");
+          await settle();
+        }
+        await press("Escape");
+        await settle();
+        if (document.querySelector('[data-slot="dropdown-menu-content"]')) found.keys.add("dropdown-menu/web: Esc does not close the menu");
+        if (document.activeElement !== trigger2) found.keys.add(`dropdown-menu/web: Esc leaves focus on ${label(document.activeElement)}, not the trigger`);
+        if (opens[0] !== true || opens.at(-1) !== false) found.keys.add(`dropdown-menu/web: onOpenChange was called with ${opens.join() || "nothing"}, not true first and false last`);
+      }
+      await t.done();
     }
     // The quick reactions are a stop of the menu's arrows: ↑ from the first row, ← → across, ↓ back; Tab closes; + reports itself.
     if (want("context-menu")) {

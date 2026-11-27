@@ -625,6 +625,9 @@
 @utility transition-frame {
   transition: border-color var(--duration-base), background var(--duration-base), box-shadow var(--duration-base);
 }
+@utility transition-wash {
+  transition: background var(--duration-fast);
+}
 @utility transition-surface {
   transition: background-color var(--duration-fast), color var(--duration-fast);
 }
