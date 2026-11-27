@@ -75,7 +75,7 @@ export const textSpec = {
 export const scrollAreaSpec = {
   slots: {
     "scroll-area": "flex flex-col box-border min-w-0 min-h-0 relative overflow-hidden",
-    "scroll-area-viewport": "size-full min-h-0 rounded-[inherit] focus-visible:outline-none focus-visible:inset-ring focus-visible:inset-ring-ring",
+    "scroll-area-viewport": "size-full mobile:h-auto min-h-0 rounded-[inherit] focus-visible:outline-none focus-visible:inset-ring focus-visible:inset-ring-ring",
   },
 } as const satisfies VariantSpec;
 
@@ -103,7 +103,7 @@ export const paneHeaderSpec = {
 
 export const paneSpec = {
   slots: {
-    pane: "flex flex-row box-border min-w-0 min-h-0 h-full bg-background",
+    pane: "flex flex-row box-border min-w-0 min-h-0 h-full mobile:h-auto bg-background",
     "pane-main": "flex flex-col flex-1 box-border min-w-0 min-h-0",
     "pane-body": "flex-1 min-h-0",
     "pane-footer": "flex flex-col box-border min-w-0 px-gutter-pane py-3 border-t border-border",

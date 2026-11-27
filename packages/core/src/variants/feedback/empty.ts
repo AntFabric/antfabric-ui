@@ -22,7 +22,7 @@ import type { VariantSpec } from "../../variants";
  */
 export const emptySpec = {
   slots: {
-    empty: "flex flex-col items-center justify-center self-stretch flex-1 box-border min-w-0 relative px-6 py-12 text-center font-sans enter-fade mobile:gap-3 mobile:px-4 mobile:py-14",
+    empty: "flex flex-col items-center justify-center self-stretch flex-1 mobile:shrink-0 box-border min-w-0 relative px-6 py-12 text-center font-sans enter-fade mobile:gap-3 mobile:px-4 mobile:py-14",
     "empty-header": "flex flex-col items-center box-border min-w-0 mobile:gap-3",
     "empty-media": "flex flex-col box-border min-w-0 relative shrink-0",
     "empty-media-icon": "block shrink-0 size-icon-lg",

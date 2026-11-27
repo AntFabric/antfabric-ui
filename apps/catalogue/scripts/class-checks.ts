@@ -61,6 +61,22 @@ export interface VariantDocs {
   props: Record<string, { type: string; options?: readonly (string | number)[] }>;
 }
 
+/**
+ * A percentage height (`h-full`, `size-full`, `min-h-full`) on the phone: Yoga takes it of the parent even when the parent's height is auto, so
+ * inside a page ScrollView the box grows to the viewport or more (the web resolves a percentage of an auto height as auto). A slot that has one
+ * must give the phone its own height (`mobile:h-auto`, `mobile:h-40`, ...), or be listed here with why its parent is bounded: `<id>/<where>`.
+ */
+const PERCENT_HEIGHT = /^(?:size-full|h-full|min-h-full)$/;
+const PERCENT_HEIGHT_BOUNDED: Record<string, string> = {
+  "resizable/slots.resizable-panel-group": "web and desktop only; the group fills a parent the app sizes",
+  "avatar/slots.avatar-image": "fills the avatar, whose size is fixed",
+  "progress/slots.progress-indicator": "fills the track, whose height is fixed",
+  "combobox/slots.combobox-input": "fills the field, whose height is the control size",
+  "slider/slots.slider-range": "fills the track, whose height is fixed",
+  "sheet/variants.side.right.sheet-content": "the overlay is a full-screen modal, so its height is the screen's",
+  "sheet/variants.side.left.sheet-content": "the overlay is a full-screen modal, so its height is the screen's",
+};
+
 export function checkVariantSpec(id: string, spec: VariantSpec, doc: VariantDocs, drawnSlots: Set<string> | undefined, engine: Engine, fail: Fail, opts: { shell?: boolean } = {}) {
   const at = `variants ${id}`;
   // Variant names and values equal the docs' options, both ways.
@@ -81,6 +97,9 @@ export function checkVariantSpec(id: string, spec: VariantSpec, doc: VariantDocs
   if (drawnSlots) for (const slot of Object.keys(spec.slots)) if (!drawnSlots.has(slot)) fail(at, `slot "${slot}" is in no render (data-slot="${slot}"): draw it, or add an example that shows it`);
   // Only semantic utilities and the scale, each compiling.
   for (const { at: where, classes } of specClasses(spec)) {
+    const percent = classes.filter((c) => { const u = utilityOf(c); return PERCENT_HEIGHT.test(u.utility) && u.variants.every((v) => v === "mobile"); });
+    const phoneHeight = classes.some((c) => { const u = utilityOf(c); return u.variants.includes("mobile") && /^(?:h-|size-)/.test(u.utility) && !PERCENT_HEIGHT.test(u.utility); });
+    if (percent.length && !phoneHeight && !PERCENT_HEIGHT_BOUNDED[`${id}/${where}`]) fail(at, `${where}: "${percent.join(" ")}" is a percentage height on the phone (it grows past a ScrollView's viewport): add a mobile: height (mobile:h-auto), or list it in PERCENT_HEIGHT_BOUNDED with why its parent is bounded`);
     for (const cls of classes) {
       const { utility } = utilityOf(cls);
       const arbitrary = /\[([^\]]*)\]|\(([^)]*)\)/.exec(utility);

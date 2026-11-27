@@ -27,14 +27,14 @@ export interface ScrollAreaProps extends RootProps {
 export function ScrollArea({ axis = "y", className, style, testID, children, ...rest }: ScrollAreaProps) {
   const { "scroll-area": rootClass, "scroll-area-viewport": viewportClass } = scrollArea();
   const vertical = (
-    <ScrollView testID={partId(testID, "scroll-area", "viewport")} {...slotProps("scroll-area-viewport")} className={viewportClass} horizontal={axis === "x"} showsVerticalScrollIndicator showsHorizontalScrollIndicator>
+    <ScrollView testID={partId(testID, "scroll-area", "viewport")} {...slotProps("scroll-area-viewport")} className={viewportClass} horizontal={axis === "x"} nestedScrollEnabled bounces={false} showsVerticalScrollIndicator showsHorizontalScrollIndicator>
       {children}
     </ScrollView>
   );
   return (
     <View testID={partId(testID, "scroll-area", "root")} {...slotProps("scroll-area")} {...rootProps(rest)} className={nativeClasses(rootClass, className)} style={style}>
       {axis === "both" ? (
-        <ScrollView horizontal className={viewportClass}>
+        <ScrollView horizontal nestedScrollEnabled bounces={false} className={viewportClass}>
           {vertical}
         </ScrollView>
       ) : (
