@@ -15789,6 +15789,11 @@
               "description": "A hairline under the row, for card-less lists. The last row passes false.",
               "default": false
             },
+            "onLongPress": {
+              "type": "event",
+              "description": "A long press on the row, for its menu. It is also the screen reader's \"More actions\" action (accessibilityActions with the name longpress). Only a row that is asChild over a Pressable has one; a row with controls of its own puts it on the ItemTitle.",
+              "platforms": ["mobile"]
+            },
             "className": {
               "type": "string",
               "description": "Classes over the row, merged over its own. On the phone, through Uniwind."
@@ -15850,6 +15855,11 @@
               "options": [1, 2, 3]
             },
             "children": { "type": "node", "sample": "platform-eng" },
+            "onLongPress": {
+              "type": "event",
+              "description": "A long press on the title's Pressable, for the row's menu in a row with controls of its own; also the screen reader's \"More actions\" action. Only with asChild.",
+              "platforms": ["mobile"]
+            },
             "className": { "type": "string", "description": "Classes over the title, merged over its own." }
           }
         },

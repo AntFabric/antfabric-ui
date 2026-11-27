@@ -1,8 +1,9 @@
-import { Children, cloneElement, createContext, isValidElement, useContext, type ReactElement, type ReactNode } from "react";
+import { Children, cloneElement, createContext, isValidElement, useContext, useRef, type ReactElement, type ReactNode } from "react";
 import { Text, View, type ViewStyle } from "react-native";
-import { defineVariants, itemSpec, useForcedState, type InteractionState } from "@antfabric/ui-core";
+import { defineVariants, itemSpec, useForcedState, useStrings, type InteractionState, type KitStrings } from "@antfabric/ui-core";
 import { PartClasses, slotProps } from "../../lib/part-classes";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
+import { RowToggle } from "../../lib/row-toggle";
 import { fontScale } from "../../lib/type";
 import { nativeClasses, splitType } from "../../lib/utils";
 import { Slot } from "../../primitives/slot";
@@ -28,6 +29,19 @@ interface RowState {
 }
 const ItemContext = createContext<RowState>({ size: "default", selected: false, interactive: false, unread: false, destructive: false, divider: false });
 
+/** The row's toggle (a Checkbox in it puts its own there), which a press on the row's one Pressable calls. */
+type RowToggleRef = { current: (() => void) | null };
+
+/** A long press and the screen reader's action for it, for the row's one Pressable: what 1.2's ListItem gave a row with a menu. */
+function longPressProps(onLongPress: (() => void) | undefined, label: string) {
+  if (!onLongPress) return {};
+  return {
+    onLongPress: () => onLongPress(),
+    accessibilityActions: [{ name: "longpress", label }],
+    onAccessibilityAction: (e: { nativeEvent: { actionName: string } }) => e.nativeEvent.actionName === "longpress" && onLongPress(),
+  };
+}
+
 
 export interface ItemProps extends RootProps {
   /** The row's parts: `ItemMedia`, `ItemContent` (an `ItemTitle` and an `ItemDescription`) and `ItemActions`. With `asChild`, the one Pressable that holds them. */
@@ -46,6 +60,10 @@ export interface ItemProps extends RootProps {
   destructive?: boolean;
   /** A hairline under the row, for card-less lists. The last row passes false. */
   divider?: boolean;
+  /** Called by a long press on the row (and by the screen reader's "More actions" action), for a row's menu. Only a row that is `asChild` over a Pressable has one; a row with controls puts it on `ItemTitle`. */
+  onLongPress?: () => void;
+  /** The built-in text of the row (the long-press action's label) over the tree's and the English defaults. */
+  strings?: Partial<KitStrings["item"]>;
   /** Classes over the row, merged over its own (through Uniwind). */
   className?: string;
   style?: ViewStyle;
@@ -56,8 +74,11 @@ export interface ItemProps extends RootProps {
  * `ItemMedia`, `ItemContent` and `ItemActions`. A row that is one press is `asChild` over a Pressable; a row that holds other controls makes its
  * title the Pressable, and its actions are their own.
  */
-export function Item({ asChild = false, size = "default", selected = false, interactive, unread = false, destructive = false, divider = false, className, children, style, testID, ...rest }: ItemProps) {
+export function Item({ asChild = false, size = "default", selected = false, interactive, unread = false, destructive = false, divider = false, onLongPress, strings, className, children, style, testID, ...rest }: ItemProps) {
   const forced = useForcedState();
+  const s = useStrings("item", strings);
+  // A Checkbox in the row: a press on the row toggles it.
+  const toggle = useRef<(() => void) | null>(null);
   const live = interactive ?? asChild;
   const state: RowState = { size, selected, interactive: live, unread, destructive, divider };
   const classes = item(state);
@@ -66,18 +87,21 @@ export function Item({ asChild = false, size = "default", selected = false, inte
   const Comp = asChild ? Slot : View;
   return (
     <ItemContext.Provider value={state}>
-      <PartClasses.Provider value={{ icon: { slot: "item-icon", className: iconClass, colorClassName: iconClass, testID: partId(testID, "item", "icon") } }}>
-        <Comp
-          testID={partId(testID, "item", "root")}
-          {...slotProps("item")}
-          {...rootProps(rest)}
-          data-af-force={forced ? FORCE[forced] : undefined}
-          className={nativeClasses(root, className)}
-          style={style}
-        >
-          {children}
-        </Comp>
-      </PartClasses.Provider>
+      <RowToggle.Provider value={toggle}>
+        <PartClasses.Provider value={{ icon: { slot: "item-icon", className: iconClass, colorClassName: iconClass, testID: partId(testID, "item", "icon") } }}>
+          <Comp
+            testID={partId(testID, "item", "root")}
+            {...slotProps("item")}
+            {...(asChild ? { onPress: () => toggle.current?.(), ...longPressProps(onLongPress, s("longPress")) } : {})}
+            {...rootProps(rest)}
+            data-af-force={forced ? FORCE[forced] : undefined}
+            className={nativeClasses(root, className)}
+            style={style}
+          >
+            {children}
+          </Comp>
+        </PartClasses.Provider>
+      </RowToggle.Provider>
     </ItemContext.Provider>
   );
 }
@@ -164,21 +188,35 @@ export interface ItemTitleProps extends RootProps {
   asChild?: boolean;
   /** How many lines the title may take before it ends in an ellipsis. Left out: two. */
   lines?: ItemLines;
+  /** Called by a long press on the title's Pressable (and by the screen reader's "More actions" action): the row's menu, in a row with controls. Only with `asChild`. */
+  onLongPress?: () => void;
+  /** The built-in text of the title (the long-press action's label) over the tree's and the English defaults. */
+  strings?: Partial<KitStrings["item"]>;
   /** Classes over the title, merged over its own (through Uniwind). */
   className?: string;
 }
 
 /** The row's name: body, medium; bold and strong when the row is `unread`. */
-export function ItemTitle({ asChild = false, lines = 2, className, children, testID, ...rest }: ItemTitleProps) {
+export function ItemTitle({ asChild = false, lines = 2, onLongPress, strings, className, children, testID, ...rest }: ItemTitleProps) {
+  const s = useStrings("item", strings);
+  const toggle = useContext(RowToggle);
   const classes = item({ ...useContext(ItemContext), asChild });
   const { "item-title": titleClass } = classes;
   const type = splitType(titleClass);
   if (asChild && isValidElement(children)) {
     // The Pressable is the press and the dim; the words inside it carry the title's type, which a view does not inherit.
-    const child = Children.only(children) as ReactElement<{ children?: ReactNode; className?: string }>;
+    const child = Children.only(children) as ReactElement<{ children?: ReactNode; className?: string; onPress?: (...args: unknown[]) => void }>;
     return cloneElement(
       child,
-      { testID: partId(testID, "item", "title"), ...slotProps("item-title"), ...rootProps(rest), className: nativeClasses(type.view, child.props.className) } as object,
+      {
+        testID: partId(testID, "item", "title"),
+        ...slotProps("item-title"),
+        ...longPressProps(onLongPress, s("longPress")),
+        ...rootProps(rest),
+        // The app's press first, then the row's box (a Checkbox in the row) toggles.
+        onPress: (...args: unknown[]) => (child.props.onPress?.(...args), toggle?.current?.()),
+        className: nativeClasses(type.view, child.props.className),
+      } as object,
       <Text maxFontSizeMultiplier={fontScale.content} numberOfLines={lines} className={type.text}>
         {child.props.children}
       </Text>,

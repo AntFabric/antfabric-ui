@@ -3,6 +3,7 @@ import { checkboxBesideWords, checkboxSpec, defineVariants, useForcedState, type
 import { t } from "../../tokens";
 import { Icon } from "../../lib/icon";
 import { PartClasses } from "../../lib/part-classes";
+import { useRowBox } from "../../lib/row-toggle";
 import { cn } from "../../lib/utils";
 import { Checkbox as CheckboxPrimitive } from "../../primitives/checkbox";
 import { joinIds, useFormField } from "./field";
@@ -47,8 +48,10 @@ export interface CheckboxProps extends Omit<ComponentProps<typeof CheckboxPrimit
  *     </FieldContent>
  *   </Field>
  */
-export function Checkbox({ checked, defaultChecked, onCheckedChange, className, id, ...props }: CheckboxProps) {
+export function Checkbox({ checked, defaultChecked, onCheckedChange, className, id, ref, ...props }: CheckboxProps) {
   const form = useFormField();
+  // In an Item, a press on the row presses this box: the row holds its element.
+  const row = useRowBox();
   // A catalogue or a check forcing a state (`ForceState`) forces it on the first control below it only.
   const forced = useForcedState();
   // The tick or the dash: which one is drawn follows the box's state, which Radix holds when the app does not.
@@ -58,6 +61,11 @@ export function Checkbox({ checked, defaultChecked, onCheckedChange, className, 
   const { checkbox: boxClass, "checkbox-indicator": indicatorClass, "checkbox-icon": iconClass } = checkbox();
   return (
     <CheckboxPrimitive.Root
+      ref={(node: HTMLButtonElement | null) => {
+        if (row) row.current = node;
+        if (typeof ref === "function") ref(node);
+        else if (ref) ref.current = node;
+      }}
       data-slot="checkbox"
       data-af-press
       data-af-force={forced ? FORCE[forced] : undefined}

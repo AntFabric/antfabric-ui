@@ -1,6 +1,7 @@
-import { createContext, useContext, type ComponentProps, type CSSProperties, type ReactNode } from "react";
+import { createContext, useContext, useRef, type ComponentProps, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { defineVariants, itemSpec, useForcedState, type InteractionState } from "@antfabric/ui-core";
 import { PartClasses } from "../../lib/part-classes";
+import { pressRowBox, RowBox } from "../../lib/row-toggle";
 import { cn } from "../../lib/utils";
 import { Slot } from "../../primitives/slot";
 
@@ -61,13 +62,24 @@ export function Item({ asChild = false, size = "default", selected = false, inte
   const classes = item(state);
   const { "item-icon": iconClass } = classes;
   const Comp = asChild ? Slot.Root : "div";
+  // The row's box (a Checkbox in it): a press on the row's one control toggles it.
+  const box = useRef<HTMLElement | null>(null);
   return (
     <ItemContext.Provider value={state}>
-      <PartClasses.Provider value={{ icon: { slot: "item-icon", className: iconClass } }}>
-        <Comp ref={ref} data-slot="item" data-af-force={forced ? FORCE[forced] : undefined} {...props} className={cn(classes.item, className)}>
-          {children}
-        </Comp>
-      </PartClasses.Provider>
+      <RowBox.Provider value={box}>
+        <PartClasses.Provider value={{ icon: { slot: "item-icon", className: iconClass } }}>
+          <Comp
+            ref={ref}
+            data-slot="item"
+            data-af-force={forced ? FORCE[forced] : undefined}
+            {...props}
+            onClick={asChild ? (event: MouseEvent<HTMLDivElement>) => (props.onClick?.(event), pressRowBox(event, box.current)) : props.onClick}
+            className={cn(classes.item, className)}
+          >
+            {children}
+          </Comp>
+        </PartClasses.Provider>
+      </RowBox.Provider>
     </ItemContext.Provider>
   );
 }
@@ -153,8 +165,9 @@ export function ItemTitle({ asChild = false, lines = 1, className, children, ...
   const classes = item({ ...useContext(ItemContext), asChild, lines: linesName(lines) });
   const { "item-title": titleClass } = classes;
   const Comp = asChild ? Slot.Root : "div";
+  const box = useContext(RowBox);
   return (
-    <Comp data-slot="item-title" {...props} className={cn(titleClass, className)}>
+    <Comp data-slot="item-title" {...props} onClick={asChild ? (event: MouseEvent<HTMLDivElement>) => (props.onClick?.(event), pressRowBox(event, box?.current ?? null)) : props.onClick} className={cn(titleClass, className)}>
       {children}
     </Comp>
   );

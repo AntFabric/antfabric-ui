@@ -427,8 +427,7 @@
       "tier": "component",
       "components": [
         "field",
-        "input-group",
-        "text-area"
+        "input-group"
       ]
     },
     "menu": {

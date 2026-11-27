@@ -61,6 +61,11 @@ const docs: ComponentDocs = {
           default: false,
           description: "A hairline under the row, for card-less lists. The last row passes false.",
         },
+        onLongPress: {
+          type: "event",
+          platforms: ["mobile"],
+          description: "A long press on the row, for its menu. It is also the screen reader's \"More actions\" action (accessibilityActions with the name longpress). Only a row that is asChild over a Pressable has one; a row with controls of its own puts it on the ItemTitle.",
+        },
         className: { type: "string", description: "Classes over the row, merged over its own. On the phone, through Uniwind." },
       },
     },
@@ -113,6 +118,11 @@ const docs: ComponentDocs = {
         asChild: { type: "boolean", default: false, description: "Draws the title on its one child (a link or a button) and stretches it over the row. The controls in ItemActions sit above it. Set interactive on the Item. On the phone the title is the Pressable and dims under the finger." },
         lines: { type: "enum", options: [1, 2, 3], description: "How many lines the title may take before it ends in an ellipsis. Left out, the title takes one line on web and desktop and two on mobile, which is how each platform draws a row; a number sets the same limit everywhere." },
         children: { type: "node", sample: "platform-eng" },
+        onLongPress: {
+          type: "event",
+          platforms: ["mobile"],
+          description: "A long press on the title's Pressable, for the row's menu in a row with controls of its own; also the screen reader's \"More actions\" action. Only with asChild.",
+        },
         className: { type: "string", description: "Classes over the title, merged over its own." },
       },
     },

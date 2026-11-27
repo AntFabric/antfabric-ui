@@ -1264,6 +1264,104 @@ if (!only.length || only.includes("toast-region")) {
         if (document.activeElement !== link) found.keys.add("item/web: a whole-row link cannot take focus");
       }
       await whole.done();
+      // A selection row: a press on the row toggles its Checkbox (the way a horizontal Field's row presses its control), and a press on another
+      // control of the row, or on the box itself, does not also toggle it. The Checkbox stays the control with the role.
+      const checks: boolean[] = [];
+      const rowOf = (extra: Record<string, unknown>, inner: ReturnType<typeof createElement>) =>
+        createElement(Kit.Item, { interactive: true, ...extra },
+          createElement(Kit.ItemMedia, { key: "media" }, createElement(Kit.Checkbox, { "aria-label": "Amara Okafor", onCheckedChange: (on: boolean) => void checks.push(on) })),
+          inner);
+      const words = createElement(Kit.ItemContent, { key: "words" }, createElement(Kit.ItemTitle, null, "Amara Okafor"));
+      for (const [name, row] of [
+        ["a button row", () => createElement(Kit.Item, { asChild: true }, createElement("button", { type: "button" }, createElement(Kit.ItemMedia, null, createElement(Kit.Checkbox, { "aria-label": "Amara Okafor", onCheckedChange: (on: boolean) => void checks.push(on) })), words))],
+        ["a label row", () => createElement(Kit.Item, { asChild: true }, createElement("label", null, createElement(Kit.ItemMedia, null, createElement(Kit.Checkbox, { "aria-label": "Amara Okafor", onCheckedChange: (on: boolean) => void checks.push(on) })), words))],
+        ["a row with a stretched title", () => rowOf({}, createElement(Kit.ItemContent, { key: "words" }, createElement(Kit.ItemTitle, { asChild: true }, createElement("button", { type: "button" }, "Amara Okafor"))))],
+      ] as const) {
+        checks.length = 0;
+        const picked = await mountWeb(row());
+        const box = picked.host.querySelector<HTMLElement>('[role="checkbox"]');
+        const target = picked.host.querySelector<HTMLElement>('[data-slot="item-title"]');
+        if (!box || !target) found.keys.add(`item/web: ${name} did not draw a Checkbox and its words`);
+        else {
+          await act(async () => target.click());
+          if (checks.length !== 1 || checks[0] !== true || box.getAttribute("aria-checked") !== "true") found.keys.add(`item/web: pressing the words of ${name} does not toggle its Checkbox once (${checks.join(",") || "no event"})`);
+          await act(async () => box.click());
+          if (checks.length !== 2 || checks[1] !== false || box.getAttribute("aria-checked") !== "false") found.keys.add(`item/web: pressing the Checkbox in ${name} does not toggle it once (${checks.join(",") || "no event"})`);
+        }
+        await picked.done();
+      }
+      // A selection row that also has an action: the action presses itself, not the box.
+      checks.length = 0;
+      const withAction = await mountWeb(
+        createElement(Kit.Item, { interactive: true },
+          createElement(Kit.ItemMedia, null, createElement(Kit.Checkbox, { "aria-label": "Amara Okafor", onCheckedChange: (on: boolean) => void checks.push(on) })),
+          createElement(Kit.ItemContent, null, createElement(Kit.ItemTitle, { asChild: true }, createElement("button", { type: "button" }, "Amara Okafor"))),
+          createElement(Kit.ItemActions, null, createElement(Kit.Button, { variant: "ghost", children: "Mute" }))),
+      );
+      const rowMute = Array.from(withAction.host.querySelectorAll<HTMLElement>("button")).find((el) => el.textContent === "Mute");
+      if (rowMute) {
+        await act(async () => rowMute.click());
+        if (checks.length) found.keys.add("item/web: pressing an action in ItemActions also toggles the row's Checkbox");
+      }
+      await withAction.done();
+      // The phone: the row's one Pressable toggles the Checkbox; a long press on it, and the screen reader's action for it, call onLongPress.
+      const Native = await import("@antfabric/ui-react-native");
+      const RN = await import("react-native");
+      const mountPhone = async (children: ReturnType<typeof createElement>) => {
+        const host = document.createElement("div");
+        document.body.appendChild(host);
+        const root = createRoot(host);
+        await act(async () => root.render(createElement(Stage, { platform: "mobile", os: "ios", osVersion: 26, scheme: "light", theme: antfabric, children })));
+        return { host, done: async () => { await act(async () => root.unmount()); host.remove(); } };
+      };
+      const phoneBox = (extra: Record<string, unknown> = {}) => createElement(Native.Checkbox as (props: Record<string, unknown>) => ReactNode, { accessibilityLabel: "Amara Okafor", onCheckedChange: (on: boolean) => void checks.push(on), ...extra });
+      for (const [name, row] of [
+        ["a Pressable row", () => createElement(Native.Item, { asChild: true }, createElement(RN.Pressable, null, createElement(Native.ItemMedia, null, phoneBox()), createElement(Native.ItemContent, null, createElement(Native.ItemTitle, null, "Amara Okafor"))))],
+        ["a row with a title Pressable", () => createElement(Native.Item, { interactive: true }, createElement(Native.ItemMedia, null, phoneBox()), createElement(Native.ItemContent, null, createElement(Native.ItemTitle, { asChild: true }, createElement(RN.Pressable, null, "Amara Okafor"))))],
+      ] as const) {
+        checks.length = 0;
+        const picked = await mountPhone(row());
+        const box = picked.host.querySelector<HTMLElement>('[role="checkbox"]');
+        const target = picked.host.querySelector<HTMLElement>('[data-slot="item"], [data-slot="item-title"]');
+        if (!box || !target) found.keys.add(`item/mobile: ${name} did not draw a Checkbox and its row`);
+        else {
+          const pressed = (name === "a Pressable row" ? target : picked.host.querySelector<HTMLElement>('[data-slot="item-title"]')) ?? target;
+          await act(async () => pressed.click());
+          if (checks.length !== 1 || checks[0] !== true) found.keys.add(`item/mobile: pressing the words of ${name} does not toggle its Checkbox once (${checks.join(",") || "no event"})`);
+        }
+        await picked.done();
+      }
+      checks.length = 0;
+      const phoneAction = await mountPhone(
+        createElement(Native.Item, { interactive: true },
+          createElement(Native.ItemMedia, null, phoneBox()),
+          createElement(Native.ItemContent, null, createElement(Native.ItemTitle, { asChild: true }, createElement(RN.Pressable, null, "Amara Okafor"))),
+          createElement(Native.ItemActions, null, createElement(Native.Button, { variant: "ghost", children: "Mute" }))),
+      );
+      const phoneMute = Array.from(phoneAction.host.querySelectorAll<HTMLElement>('[role="button"], button')).find((el) => (el.textContent ?? "").includes("Mute"));
+      if (phoneMute) {
+        await act(async () => phoneMute.click());
+        if (checks.length) found.keys.add("item/mobile: pressing an action in ItemActions also toggles the row's Checkbox");
+      } else found.keys.add("item/mobile: the row's action did not draw a pressable Mute");
+      await phoneAction.done();
+      // The long press: the props the row's Pressable receives (a probe in its place records them).
+      let seen: Record<string, unknown> = {};
+      const Probe = (props: Record<string, unknown>) => ((seen = props), null);
+      let longs = 0;
+      const lone = await mountPhone(createElement(Native.Item, { asChild: true, onLongPress: () => void longs++ }, createElement(Probe as never)));
+      const actions = seen.accessibilityActions as { name: string; label: string }[] | undefined;
+      if (typeof seen.onLongPress !== "function") found.keys.add("item/mobile: an Item with onLongPress gives its Pressable no onLongPress");
+      else (seen.onLongPress as () => void)(), longs !== 1 && found.keys.add("item/mobile: the row's onLongPress does not call the app's");
+      if (!actions || actions[0]?.name !== "longpress" || !actions[0]?.label) found.keys.add("item/mobile: an Item with onLongPress gives its Pressable no named longpress accessibility action");
+      else {
+        (seen.onAccessibilityAction as (e: unknown) => void)({ nativeEvent: { actionName: "longpress" } });
+        if (longs !== 2) found.keys.add("item/mobile: the longpress accessibility action does not call onLongPress");
+      }
+      await lone.done();
+      seen = {};
+      const titled = await mountPhone(createElement(Native.Item, { interactive: true }, createElement(Native.ItemContent, null, createElement(Native.ItemTitle, { asChild: true, onLongPress: () => void longs++ }, createElement(Probe as never)))));
+      if (typeof seen.onLongPress !== "function" || (seen.accessibilityActions as { name: string }[] | undefined)?.[0]?.name !== "longpress") found.keys.add("item/mobile: ItemTitle asChild with onLongPress gives its Pressable no long press and accessibility action");
+      await titled.done();
     }
     if (want("combobox")) {
       drawn.add("combobox");

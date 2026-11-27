@@ -275,7 +275,7 @@ A component token's group is the camelCase of its component's docs id. These gro
 | `sheet` | context-menu, dialog, drawer, in-app-banner, notification-schedule, permission-prompt, select, sheet, tab-bar, update-banner, workspace-switcher |
 | `choice` | checkbox, radio-group, select, switch |
 | `checkbox` | checkbox, composer, context-menu |
-| `textField` | field, input-group, text-area |
+| `textField` | field, input-group |
 | `kpi` | kpi-card, meter, metric-tabs, period-compare, progress-ring, spark-bars, stat-tile |
 | `navRail` | nav-rail, workspace-switcher |
 | `sidebarSection` | sidebar-item, sidebar-section |

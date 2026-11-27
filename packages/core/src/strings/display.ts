@@ -70,7 +70,11 @@ export const display = {
     /** How a screen reader says the right arrow key. */
     right: "Right Arrow",
   },
+  item: {
+    /** The label of the row's long-press action in the screen reader's actions menu (phone, when the row has `onLongPress`). */
+    longPress: "More actions",
+  },
 } as const satisfies StringGroups;
 
 /** Keys one kit alone reads (`pnpm check strings`): the phone's long-press actions have no web counterpart. */
-export const displayOnly = { card: { select: ["mobile"] } } as const satisfies OnlyOn<typeof display>;
+export const displayOnly = { card: { select: ["mobile"] }, item: { longPress: ["mobile"] } } as const satisfies OnlyOn<typeof display>;
