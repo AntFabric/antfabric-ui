@@ -66,6 +66,8 @@ export const MOTION_UTILITIES = {
   // A text field's edge, fill and ring over `duration-base`, as 1.2 wrote it inline (a Select's trigger moves no ring: `transition-field`).
   "transition-frame": "transition: border-color var(--duration-base), background var(--duration-base), box-shadow var(--duration-base)",
   // A surface's fill and ink over `duration-fast`, as 1.2's Card wrote it inline: an interactive card fills on hover and nothing else moves.
+  // A menu row's wash over `duration-fast` on the browser's default curve, as 1.2's Menu wrote it inline (background and nothing else moves).
+  "transition-wash": "transition: background var(--duration-fast)",
   "transition-surface": "transition: background-color var(--duration-fast), color var(--duration-fast)",
   // What 1.2 drew inline for a choice: a radio's ring edge (1.5, between hairline and thick), a checkbox's fill and edge fading with a press scale, a
   // switch thumb sliding, and the radio cards' columns (as many of at least `choice-card-min` as fit, one when the group is narrower).

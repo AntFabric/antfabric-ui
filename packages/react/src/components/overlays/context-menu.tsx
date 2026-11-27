@@ -9,9 +9,9 @@ import { box, css, enter, neg, pressable, row, text } from "../../lib/style";
 import { rootProps, type RootProps } from "../../lib/root-props";
 import { useRovingKeys } from "../../lib/roving";
 import { Avatar, type AvatarIdentity } from "../display/avatar";
-import { Menu, type MenuRowItem } from "./menu";
+import { MenuRows, type MenuRowItem } from "./context-menu-rows";
 
-/** A row of the menu under the reactions, in Menu's own shape. */
+/** A row of the menu under the reactions: core's `MenuItem` plus a link and a one-of-many choice. */
 export type ContextMenuItem = MenuRowItem;
 
 export interface ContextMenuProps extends RootProps<HTMLDivElement> {
@@ -176,7 +176,7 @@ export function ContextMenu({
           </div>
         )}
         {quickReactions.length > 0 && <div data-af-part="divider" style={css({ flexShrink: 0, marginBlock: t.space["2xs"] }, r.divider)} />}
-        <Menu ref={rows} items={items} label={label ?? s("actions")} bare onSelect={(item) => onSelect?.(item)} onClose={() => onClose?.()} />
+        <MenuRows ref={rows} items={items} label={label ?? s("actions")} styles={styles} onSelect={(item) => onSelect?.(item)} onClose={() => onClose?.()} />
       </div>
     </div>
   );

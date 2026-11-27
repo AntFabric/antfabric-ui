@@ -363,7 +363,7 @@ const docs: ComponentDocs = {
       handling: "The trail runs right to left with the root at the right edge and the recording pill at the left. The backslash is mirrored so it still leans toward the next crumb. On a Mac set to Arabic or Hebrew the traffic lights move to the right, and the inset follows them.",
     },
   ],
-  related: ["tabs", "title-bar", "web-top-bar", "mobile-header", "menu", "recording-indicator"],
+  related: ["tabs", "title-bar", "web-top-bar", "mobile-header", "dropdown-menu", "recording-indicator"],
   flows: [
     {
       id: "go-up-the-trail",

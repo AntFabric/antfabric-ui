@@ -11,7 +11,8 @@ import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
 import { IconButton } from "../actions/icon-button";
 import type { AvatarIdentity } from "../display/avatar";
-import { Menu, type MenuItem } from "./menu";
+import { MenuRows } from "./context-menu-rows";
+import type { MenuItem } from "@antfabric/ui-core";
 
 /** A row of the sheet under the reactions, in Menu's own shape. */
 export type ContextMenuItem = MenuItem;
@@ -200,7 +201,7 @@ export function ContextMenu({ quickReactions = [], picked = [], items = [], labe
               {smileys.length ? <Text testID={partId(testID, "context-menu", "grid")} style={[s.grid, r.grid.view, r.grid.text]}>{cells(smileys)}</Text> : null}
             </Enter>
           ) : (
-            <Menu items={items} label={label ?? str("actions")} bare onSelect={(item) => onSelect?.(item)} onClose={() => onClose?.()} style={s.rows} />
+            <MenuRows items={items} label={label ?? str("actions")} styles={styles} onSelect={(item) => onSelect?.(item)} onClose={() => onClose?.()} style={s.rows} />
           )}
           <View testID={partId(testID, "context-menu", "home")} style={r.home.view} />
         </GlassSurface>

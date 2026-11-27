@@ -263,7 +263,7 @@ const docs: ComponentDocs = {
       handling: "Independent, and both apply: macOS/iOS Focus, Windows Do not disturb and Android DND hold what we send; our pause means we do not send. The pill only ever describes ours — we cannot read the OS's Focus state reliably, so we never claim it.",
     },
   ],
-  related: ["tray-menu", "app-badge", "os-notification", "menu"],
+  related: ["tray-menu", "app-badge", "os-notification", "dropdown-menu"],
   flows: [
     {
       id: "pause-for-an-hour",

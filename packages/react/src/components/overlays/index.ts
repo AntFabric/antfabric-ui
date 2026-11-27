@@ -1,5 +1,5 @@
 export {};
-export * from "./menu";
+export * from "./dropdown-menu";
 export * from "./context-menu";
 export * from "./dialog";
 export * from "./alert-dialog";

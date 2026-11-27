@@ -434,8 +434,8 @@
       "components": [
         "checkbox",
         "composer",
-        "list-item",
-        "menu"
+        "context-menu",
+        "list-item"
       ]
     },
     "textField": {
@@ -449,8 +449,7 @@
     "menu": {
       "tier": "component",
       "components": [
-        "context-menu",
-        "menu"
+        "context-menu"
       ]
     },
     "kpi": {

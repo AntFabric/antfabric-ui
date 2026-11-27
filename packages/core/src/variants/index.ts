@@ -24,12 +24,13 @@ import { paneHeaderSpec, paneSpec, scrollAreaBars, scrollAreaSpec, sideColumnSpe
 import { alertDialogSheet, alertDialogSpec } from "./overlays/alert-dialog";
 import { dialogSheet, dialogSpec } from "./overlays/dialog";
 import { drawerSheet, drawerSpec } from "./overlays/drawer";
+import { dropdownMenuSheet, dropdownMenuSpec } from "./overlays/dropdown-menu";
 import { sheetSpec } from "./overlays/sheet";
 import { hoverCardSpec } from "./overlays/hover-card";
 import { popoverSheet, popoverSpec } from "./overlays/popover";
 import { tooltipSpec } from "./overlays/tooltip";
 
-export { alertDialogSheet, alertDialogSpec, avatarSpec, badgeSpec, buttonSpec, cardSpec, checkboxPhone, checkboxSpec, dialogSheet, dialogSpec, drawerSheet, drawerSpec, fieldSpec, gridSheet, gridSpec, hoverCardSpec, inputGroupSpec, inputSpec, kbdSpec, labelSpec, paneHeaderSpec, paneSpec, popoverSheet, popoverSpec, radioGroupPhone, radioGroupSpec, rowSpec, scrollAreaBars, scrollAreaSpec, selectSheet, selectSpec, separatorSpec, sheetSpec, sideColumnSpec, skeletonSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, switchPhone, switchSpec, textSpec, tooltipSpec };
+export { alertDialogSheet, alertDialogSpec, avatarSpec, badgeSpec, buttonSpec, cardSpec, checkboxPhone, checkboxSpec, dialogSheet, dialogSpec, drawerSheet, drawerSpec, dropdownMenuSheet, dropdownMenuSpec, fieldSpec, gridSheet, gridSpec, hoverCardSpec, inputGroupSpec, inputSpec, kbdSpec, labelSpec, paneHeaderSpec, paneSpec, popoverSheet, popoverSpec, radioGroupPhone, radioGroupSpec, rowSpec, scrollAreaBars, scrollAreaSpec, selectSheet, selectSpec, separatorSpec, sheetSpec, sideColumnSpec, skeletonSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, switchPhone, switchSpec, textSpec, tooltipSpec };
 
 export const variantSpecs = {
   button: buttonSpec,
@@ -51,6 +52,7 @@ export const variantSpecs = {
   "alert-dialog": alertDialogSpec,
   sheet: sheetSpec,
   drawer: drawerSpec,
+  "dropdown-menu": dropdownMenuSpec,
   stack: stackSpec,
   row: rowSpec,
   grid: gridSpec,

@@ -151,7 +151,7 @@ const docs: ComponentDocs = {
       handling: "An account-level setting ticked on the phone arrives as an event and the box updates in place without stealing focus. A device-level one (Notification sound) does not sync — it is about this machine.",
     },
   ],
-  related: ["switch", "radio-group", "field", "label", "menu"],
+  related: ["switch", "radio-group", "field", "label", "dropdown-menu"],
   flows: [
     {
       id: "make-it-private",

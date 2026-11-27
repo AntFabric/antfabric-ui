@@ -11,7 +11,7 @@
  */
 import { Children, cloneElement, createContext, isValidElement, useContext, useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { AccessibilityInfo, Animated, Easing, KeyboardAvoidingView, PanResponder, Platform, Pressable, ScrollView, Text, View, findNodeHandle, StyleSheet, type GestureResponderHandlers, type ViewStyle } from "react-native";
-import { alertDialogSheet, dialogSheet, drawerSheet } from "@antfabric/ui-core";
+import { alertDialogSheet, dialogSheet, drawerSheet, type NativeTokens } from "@antfabric/ui-core";
 import { PortalHostContext, useTheme } from "../theme";
 import { Portal, useRootContext } from "../primitives/dialog";
 import { announce, useBackHandler } from "./a11y";
@@ -24,6 +24,7 @@ const Enter = withUniwind(Entering);
 import { PartClasses, slotProps } from "./part-classes";
 import { partId } from "./root-props";
 import { stretch } from "./layout";
+import { GlassSurface } from "./glass";
 import { cn } from "./utils";
 import { IconButton } from "../components/actions/icon-button";
 
@@ -89,6 +90,19 @@ const frame = StyleSheet.create({
   fill: { flex: 1 },
 });
 
+/**
+ * The glass panel's own layout, as 1.2's BottomSheet drew it: its padding and top corners (the sheet radius, which the glass radius's
+ * shorthand does not override: 1.2's top corners stayed 20 over glass), and the margins and radius that float it off the screen's edges.
+ */
+const glassPanel = (t: NativeTokens): ViewStyle => ({
+  paddingHorizontal: t.space.gutter.pane,
+  paddingTop: t.space.md,
+  paddingBottom: t.space.xl,
+  borderTopLeftRadius: t.radius.sheet,
+  borderTopRightRadius: t.radius.sheet,
+});
+const glassFloat = (t: NativeTokens): ViewStyle => ({ marginHorizontal: t.space.sm, marginBottom: t.space.sm, borderRadius: t.sheet.glassRadius });
+
 export interface SheetContentOptions {
   role: "dialog" | "alertdialog";
   /** A form's sheet rises above the keyboard (KeyboardAvoidingView). */
@@ -127,7 +141,7 @@ export function SheetContent({ role, lift, dismissible, keyboard, tall = false, 
   const words = useContext(SheetWordsContext);
   const naming = useContext(SheetNamingContext);
   const hosted = useContext(PortalHostContext);
-  const { t } = useTheme();
+  const { t, glass } = useTheme();
   const { open, onOpenChange } = useRootContext();
   const c = sheetOf(id);
   const d = isDrawer(id);
@@ -173,15 +187,27 @@ export function SheetContent({ role, lift, dismissible, keyboard, tall = false, 
   if (!open) return null;
   const Lift = lift ? KeyboardAvoidingView : View;
   const lifted = d && (dragging || held);
-  const sheetClass = cn(c.sheet, d && tall && drawerSheet.sheetTall, className);
+  // iOS 26's Liquid Glass (1.2's BottomSheet): the drawer's panel floats in from the edges as a glass surface with all four corners rounded.
+  // The Enter keeps the slide, the naming and the dismiss gesture; the panel is the GlassSurface inside it, so the spec's fill and corners go.
+  const glassed = glass && id === "drawer";
+  const sheetClass = glassed ? cn(tall && drawerSheet.sheetTall, className) : cn(c.sheet, d && tall && drawerSheet.sheetTall, className);
   const handleClass = cn(c.handle, lifted && drawerSheet.handleDragging);
   const handle = (
-    <Pressable testID={partId(testID, id, "handle")} accessibilityRole="button" accessibilityLabel={words.dismiss} accessible={dismissible} disabled={!dismissible} hitSlop={12} onPress={() => dismissible && close()} className={handleClass} />
+    <Pressable testID={partId(testID, id, "handle")} {...slotProps(`${id}-handle`)} accessibilityRole="button" accessibilityLabel={words.dismiss} accessible={dismissible} disabled={!dismissible} hitSlop={12} onPress={() => dismissible && close()} className={handleClass} />
+  );
+  const inside = (
+    <>
+      {d ? <View {...pan.panHandlers}>{handle}</View> : handle}
+      <DismissContext.Provider value={dismissible}>
+        <DrawerFlagsContext.Provider value={{ largeTitle, tall, pan: d ? pan.panHandlers : undefined }}>{children}</DrawerFlagsContext.Provider>
+      </DismissContext.Provider>
+      {keyboard ? null : <View testID={partId(testID, id, "home")} {...slotProps(`${id}-home`)} className={c.home} />}
+    </>
   );
   const sheet = (
     <Enter
       testID={partId(testID, id, "sheet")}
-      {...slotProps(`${id}-content`)}
+      {...(glassed ? null : slotProps(`${id}-content`))}
       motion={lifted ? null : "slide-up"}
       role={role}
       aria-modal
@@ -192,11 +218,13 @@ export function SheetContent({ role, lift, dismissible, keyboard, tall = false, 
       className={sheetClass}
       style={style}
     >
-      {d ? <View {...pan.panHandlers}>{handle}</View> : handle}
-      <DismissContext.Provider value={dismissible}>
-        <DrawerFlagsContext.Provider value={{ largeTitle, tall, pan: d ? pan.panHandlers : undefined }}>{children}</DrawerFlagsContext.Provider>
-      </DismissContext.Provider>
-      {keyboard ? null : <View testID={partId(testID, id, "home")} className={c.home} />}
+      {glassed ? (
+        <GlassSurface testID={partId(testID, id, "panel")} slot={`${id}-content`} style={[glassPanel(t), tall && frame.fill]} glassStyle={glassFloat(t)}>
+          {inside}
+        </GlassSurface>
+      ) : (
+        inside
+      )}
     </Enter>
   );
   const drawn = (
@@ -206,8 +234,8 @@ export function SheetContent({ role, lift, dismissible, keyboard, tall = false, 
         {d ? <Animated.View style={[tall && frame.fill, { transform: [{ translateY: drop }] }]}>{sheet}</Animated.View> : sheet}
       </Lift>
       {keyboard ? (
-        <View testID={partId(testID, id, "keyboard")} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" className={c.keyboard} style={frame.keyboard}>
-          <Text testID={partId(testID, id, "keyboardLabel")} className={c.keyboardLabel}>{words.keyboard}</Text>
+        <View testID={partId(testID, id, "keyboard")} {...slotProps(`${id}-keyboard`)} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" className={c.keyboard} style={frame.keyboard}>
+          <Text testID={partId(testID, id, "keyboardLabel")} {...slotProps(`${id}-keyboard-label`)} className={c.keyboardLabel}>{words.keyboard}</Text>
         </View>
       ) : null}
     </Enter>
