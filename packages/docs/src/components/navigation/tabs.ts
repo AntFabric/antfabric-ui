@@ -360,7 +360,7 @@ const docs: ComponentDocs = {
       handling: "Only the chosen tab is in the tab order; the arrows move and select (automatic activation, because every panel here is already loaded or shows its own skeleton). The focus ring is drawn around the label. VoiceOver and TalkBack read \"Mentions, 3, tab, 3 of 3\"; selecting announces through the selected state only, with no live region.",
     },
   ],
-  related: ["segmented-control", "chip", "breadcrumb", "navigation-menu"],
+  related: ["toggle-group", "chip", "breadcrumb", "navigation-menu"],
   flows: [
     {
       id: "switch-the-shelf",

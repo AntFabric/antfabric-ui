@@ -1,5 +1,5 @@
 import { ScrollView, View } from "react-native";
-import { InAppBanner, NotificationItem, SegmentedControl, SwipeRow, useTheme } from "@antfabric/ui-react-native";
+import { InAppBanner, NotificationItem, SwipeRow, ToggleGroup, ToggleGroupCount, ToggleGroupItem, useTheme } from "@antfabric/ui-react-native";
 import { MobileHeader } from "@antfabric/ui-react-native/shell";
 import { swipeRowActions } from "@antfabric/ui-docs/samples";
 
@@ -11,16 +11,17 @@ export default function MobileNotifications() {
       <MobileHeader variant="pushed" title="Notifications" statusBar={false} actions={[{ key: "mark-read", icon: "check-check", label: "Mark all as read" }]} />
 
       <View style={{ paddingHorizontal: t.space.lg, paddingVertical: t.space.sm }}>
-        <SegmentedControl
-          full
-          label="Notifications"
-          value="all"
-          items={[
-            { key: "all", label: "All" },
-            { key: "dms", label: "DMs", count: 2 },
-            { key: "mentions", label: "Mentions", count: 3 },
-          ]}
-        />
+        <ToggleGroup full aria-label="Notifications" value="all">
+          <ToggleGroupItem value="all">All</ToggleGroupItem>
+          <ToggleGroupItem value="dms">
+            DMs
+            <ToggleGroupCount count={2} />
+          </ToggleGroupItem>
+          <ToggleGroupItem value="mentions">
+            Mentions
+            <ToggleGroupCount count={3} />
+          </ToggleGroupItem>
+        </ToggleGroup>
       </View>
 
       <ScrollView style={{ flex: 1, minHeight: 0 }} showsVerticalScrollIndicator={false}>

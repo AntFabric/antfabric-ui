@@ -22,3 +22,4 @@ export * from "./shell";
 
 /** AntFabric's copy for every component that has some: core's `antfabricStrings`, which the catalogue sets at its root. */
 export const ANTFABRIC_STRINGS: StringsOverrides = antfabricStrings;
+export * from "./toggle-group";

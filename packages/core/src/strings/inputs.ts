@@ -36,15 +36,13 @@ export const inputs = {
     /** The accessible name of the phone sheet's close button. */
     close: "Close",
   },
-  "text-area": {
-    /** The tag beside a required field's label. */
-    required: "Required",
-    /** The counter under a field with a `maxLength`. */
-    characterCount: "{current}/{max}",
-    /** Said once typing pauses near the limit of a field with a `maxLength`. */
-    charactersLeft: { one: "{count} character left", other: "{count} characters left" },
-    /** Said when typing reaches the limit of a field with a `maxLength`. */
-    limitReached: "Character limit reached",
+  "toggle-group": {
+    /** A segment's accessible name when it shows a count chip: its label, then the count. */
+    labelWithCount: "{label}, {count}",
+    /** A count that is a floor (a capped read) as it is said: "Assets, more than 100". */
+    labelWithCountMore: "{label}, more than {count}",
+    /** A count that is a floor as it is drawn: `100+`. */
+    countMore: "{count}+",
   },
 } as const satisfies StringGroups;
 

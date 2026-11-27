@@ -62,6 +62,7 @@ export const tokenSource = {
       pill: "{primitives.radius.pill}",
       circle: "{primitives.radius.circle}",
       action: ref.number("radius.pill"),
+      segment: ref.number("radius.pill"),
     },
     border: {
       width: {

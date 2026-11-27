@@ -219,6 +219,18 @@ async function arrowsIn(host: HTMLElement): Promise<string[]> {
       await act(async () => (document.activeElement as HTMLElement | null)?.blur?.());
     }
   }
+  // A slider's thumb: an arrow key moves its value (the other way at the end of the track).
+  for (const thumb of host.querySelectorAll<HTMLElement>('[role="slider"]')) {
+    if (thumb.closest('[aria-hidden="true"], [hidden]') || thumb.hasAttribute("data-disabled") || thumb.getAttribute("aria-disabled") === "true") continue;
+    const was = thumb.getAttribute("aria-valuenow");
+    const key = was === thumb.getAttribute("aria-valuemax") ? "ArrowLeft" : "ArrowRight";
+    await act(async () => thumb.focus());
+    await act(async () => {
+      thumb.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+    });
+    if (thumb.getAttribute("aria-valuenow") === was) stuck.push(`slider${thumb.getAttribute("aria-label") ? ` "${thumb.getAttribute("aria-label")}"` : ""}: ${key} does not move`);
+    await act(async () => thumb.blur());
+  }
   return stuck;
 }
 

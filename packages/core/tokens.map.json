@@ -2654,6 +2654,10 @@
     "source": "unmapped",
     "note": "ours (24 November 2026): the brand's colour as text, split from color.background.brand.pressed, which the nav rail and a notification's action read as text; the pressed fill then lightened so the ink on it passes 4.5:1"
   },
+  "radius.segment": {
+    "source": "proposal",
+    "note": "2.0 proposal: a semantic role two themes set differently, replacing a neutral recipe override (segmented-control tab and card radius; reports/2.0/semantic-tokens.md, 'Roles the themes set')"
+  },
   "radius.action": {
     "source": "proposal",
     "note": "2.0 proposal: a semantic role two themes set differently, replacing a neutral recipe override (reports/2.0/semantic-tokens.md, 'Roles the themes set')"

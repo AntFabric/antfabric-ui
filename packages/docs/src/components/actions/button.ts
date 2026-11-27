@@ -258,7 +258,7 @@ const docs: ComponentDocs = {
       handling: "Leading and trailing icons swap sides; directional icons (arrow-right, send) mirror. Styles use start/end, never left/right.",
     },
   ],
-  related: ["icon-button", "segmented-control"],
+  related: ["icon-button", "toggle-group"],
   flows: [
     {
       id: "cta-opens-confirm",

@@ -55,6 +55,8 @@ export const neutralInput: ThemeInput = {
         tray: 12,
         // A button and the other actions are rounded rectangles, not pills (it was the Button recipe's radius).
         action: 6,
+        // A segment of a toggle group, and a toggle: nested inside the track's `action` corner by its padding (it was the segmented-control recipe's tab and card radius: `radius.tag`).
+        segment: 4,
       },
       // A shortcut hint inside a control is drawn at full ink: at 0.7 it fell under 4.5:1 on the danger fill (X-06; it was the recipe's opacity: none).
       opacity: { hint: 1 },
@@ -376,7 +378,7 @@ export const neutralInput: ThemeInput = {
     // Text that faded to 0.7 or 0.6 over its own ink fell under 4.5:1 (X-06): a chip's count (2.89:1), the shortcut on a danger button
     // (2.98:1) and a sending message's time (2.38:1). Neutral draws them at full ink; the status line still says "Sending…".
     message: { root: { variants: { status: { sending: { opacity: "none" } } } } },
-    "segmented-control": { track: { base: { radius: "$radius.control" } }, card: { base: { radius: "$radius.tag" } }, tab: { base: { radius: "$radius.tag" } } },
+    // (The segmented strip's corners are the `radius.action` and `radius.segment` roles now: ToggleGroup, 2.0.)
     // The "Main menu" chip (`pill`) and the destination rows (`row`).
     "nav-rail": { pill: { base: { radius: "$radius.control" } }, row: { base: { radius: "$radius.control" } } },
     "app-menu-bar": { segment: { base: { radius: "$radius.control" } }, themeTrack: { base: { radius: "$radius.control" } } },
