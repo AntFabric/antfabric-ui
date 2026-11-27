@@ -36,6 +36,8 @@ import inputGroupDocs from "./inputs/input-group";
 import radioGroupDocs from "./inputs/radio-group";
 import searchFieldDocs from "./inputs/search-field";
 import selectDocs from "./inputs/select";
+import comboboxDocs from "./inputs/combobox";
+import inputOtpDocs from "./inputs/input-otp";
 import switchDocs from "./inputs/switch";
 import textAreaDocs from "./inputs/text-area";
 import labelDocs from "./inputs/label";
@@ -142,6 +144,8 @@ export const docs = [
   radioGroupDocs,
   searchFieldDocs,
   selectDocs,
+  comboboxDocs,
+  inputOtpDocs,
   switchDocs,
   textAreaDocs,
   labelDocs,

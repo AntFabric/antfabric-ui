@@ -8,6 +8,12 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 
 - `clsx` 2.1.1 and `tailwind-merge` 3.7.0 as dependencies, for `cn()` in `src/lib/utils.ts` (tailwind-merge extended with core's `twMergeConfig`). Internal for now: no component uses it and it is not exported.
 
+### Added (P3 forms 3a: Combobox and InputOtp)
+
+- **Combobox** (new, parts): `Combobox` (`value` / `onValueChange`, `open` / `onOpenChange`, `inputValue` / `onInputValueChange`, `multiple`, `shouldFilter`, `name`, `disabled`), `ComboboxTrigger`, `ComboboxValue`, `ComboboxContent`, `ComboboxInput`, `ComboboxList`, `ComboboxEmpty`, `ComboboxGroup`, `ComboboxSeparator`, `ComboboxItem`, `ComboboxItemDescription`. A Popover around `cmdk`'s command list (`cmdk` 1.1.1, behind `src/primitives/command.ts`): the search box keeps focus while the arrow keys move the highlight. `multiple` takes `value: string[]`, toggles rows and stays open; chips in the field with free-typed tokens are not part of this version. Brings back the search the 2.0 Select lost.
+- **InputOtp** (new, parts): `InputOtp` (`maxLength`, `value` / `onValueChange`, `onComplete`, `pattern`, `inputMode`, `invalid`), `InputOtpGroup`, `InputOtpSlot`, `InputOtpSeparator`, on the `input-otp` library (1.4.2, behind `src/primitives/input-otp.ts`): one real input holds the code.
+- **Pagination**: a `jump` past twelve pages is a Combobox, so a page number can be typed.
+
 ### Changed (pilot: Dialog and AlertDialog, web and desktop)
 
 - **Dialog is parts, on Radix Dialog**: `Dialog` (`open` / `defaultOpen` / `onOpenChange`, `modal`), `DialogTrigger`, `DialogPortal`, `DialogOverlay`, `DialogContent` (`size: "sm" | "md"` on the semantic dialog widths, `showCloseButton`, `dismissible`), `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogBody`, `DialogError`, `DialogFooter`, `DialogClose`. Every part draws `data-slot` and takes `className`; the root's `id` and `aria-*` name the panel.

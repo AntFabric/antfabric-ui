@@ -8,5 +8,7 @@ export * from "./input-group";
 export * from "./text-area";
 export * from "./search-field";
 export * from "./select";
+export * from "./combobox";
+export * from "./input-otp";
 export * from "./field";
 export * from "./label";

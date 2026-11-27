@@ -7097,6 +7097,433 @@
         "empty-state"
       ]
     },
+    "combobox": {
+      "id": "combobox",
+      "name": "Combobox",
+      "category": "inputs",
+      "level": "molecule",
+      "status": "beta",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
+      "description": "Pick a value from a list you can search: the assignee of a task out of a team, a parent ticket out of hundreds. A trigger shows the chosen value and opens a panel with a search box over the rows; the rows narrow as you type, the arrow keys move the highlight while focus stays in the search box, Enter chooses and Escape closes. On web and desktop it is a Popover around cmdk's command list, the trigger's width; on the phone it is Select's bottom sheet with a search field at the top. With multiple it holds a list of values, and the list stays open between choices. A few options to point at are a Select, not a Combobox.",
+      "files": {
+        "react": "packages/react/src/components/inputs/combobox.tsx",
+        "reactNative": "packages/react-native/src/components/inputs/combobox.tsx",
+        "docs": "packages/docs/src/components/inputs/combobox.ts",
+        "recipe": null
+      },
+      "exports": { "component": "Combobox", "props": "ComboboxProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "combobox",
+          "element": "Fragment",
+          "primitive": "radix-ui#Popover.Root",
+          "description": "Holds the chosen value, the open state and the search text. On the web it draws nothing of its own (its parts do), on the phone it is a view the label, the trigger and, in place, the sheet sit in.",
+          "required": true,
+          "props": {
+            "children": {
+              "type": "node",
+              "description": "The parts: a ComboboxTrigger (holding a ComboboxValue) and a ComboboxContent (holding a ComboboxInput and a ComboboxList), and, for a field, the Label that names the trigger.",
+              "required": true
+            },
+            "multiple": {
+              "type": "boolean",
+              "description": "Many choices instead of one: value is a list of values, a press toggles a row, and the list stays open (the phone's sheet closes with Done). A chosen row shows a tick instead of the dot.",
+              "default": false
+            },
+            "value": {
+              "type": "string",
+              "description": "The chosen row's value, or, with multiple, the list of them (string[]). Left out, the combobox holds its own.",
+              "sample": "tomas"
+            },
+            "open": {
+              "type": "boolean",
+              "description": "The list (the phone: the sheet) is open. On in the catalogue so it is visible; left out, the combobox opens and closes itself: the trigger toggles it, choosing a row (one choice), Escape or a press outside closes it.",
+              "default": false,
+              "sample": true
+            },
+            "inputValue": {
+              "type": "string",
+              "description": "What is typed in the search box. Left out, the combobox holds its own and clears it as the list closes. Pass it to read the search (a server query) or to set it.",
+              "default": ""
+            },
+            "shouldFilter": {
+              "type": "boolean",
+              "description": "The list narrows itself to the rows that match what is typed, in the row's words and keywords: loosely and best match first on the web (cmdk's own scoring), every word as a part of a word on the phone. Off, the app filters (rows that come from a server) and the list shows what it is given.",
+              "default": true
+            },
+            "name": {
+              "type": "string",
+              "description": "The name a form posts the chosen value under: a hidden input with it for each chosen value.",
+              "platforms": ["web", "desktop"]
+            },
+            "disabled": { "type": "boolean", "default": false },
+            "onValueChange": {
+              "type": "event",
+              "description": "A row was chosen: the new value, or with multiple the new list.",
+              "args": "value: string | string[]",
+              "changes": "value"
+            },
+            "onOpenChange": {
+              "type": "event",
+              "description": "The list (the phone: the sheet) opened or closed: by the trigger, a choice, Escape, a press outside, the sheet's close button, Done or Android's back button.",
+              "args": "open: boolean",
+              "changes": "open"
+            },
+            "onInputValueChange": {
+              "type": "event",
+              "description": "The search text changed: typing, or the list closing (which clears it).",
+              "args": "inputValue: string",
+              "changes": "inputValue"
+            }
+          }
+        },
+        "trigger": {
+          "slot": "combobox-trigger",
+          "element": "button",
+          "primitive": "radix-ui#Popover.Trigger",
+          "description": "The field: the chosen value and a caret. On the web a role=combobox <button> every prop of which passes through, aria-label and the id a Label points at landing on it; on the phone a button (the text field's 48pt box) named by aria-label or the Field and valued by the chosen words.",
+          "required": true,
+          "props": {
+            "children": {
+              "type": "node",
+              "description": "A ComboboxValue, after an <Icon> when the chosen row has one (14px, in the subtle ink unless it is given a colour). The trigger draws the caret itself.",
+              "required": true
+            },
+            "size": {
+              "type": "enum",
+              "description": "sm 32px toolbar · md 36px · lg 44px dialog field. The phone has one trigger, the text field's box.",
+              "default": "md",
+              "options": ["sm", "md", "lg"],
+              "platforms": ["web", "desktop"]
+            },
+            "invalid": {
+              "type": "boolean",
+              "description": "The danger edge, and aria-invalid. Inside a Field with an error it is on already.",
+              "default": false
+            },
+            "id": {
+              "type": "string",
+              "description": "The id a <Label htmlFor> points at. Inside a Field it is the field's.",
+              "platforms": ["web", "desktop"]
+            },
+            "aria-label": { "type": "string", "description": "The accessible name when no Label names the trigger." },
+            "title": {
+              "type": "string",
+              "description": "Why a disabled combobox is disabled: the one case a native tooltip is the right control (the phone: its accessibility hint)."
+            },
+            "className": { "type": "string", "description": "Classes over the trigger, merged over its own." }
+          }
+        },
+        "value": {
+          "slot": "combobox-value",
+          "element": "span",
+          "description": "The chosen value inside the trigger, on one line and truncated, or the placeholder in the faint ink. With multiple and more than one choice, and no children, it says how many (\"3 selected\").",
+          "props": {
+            "placeholder": { "type": "string", "description": "Shown while nothing is chosen." },
+            "children": {
+              "type": "node",
+              "description": "The chosen row as the trigger shows it (its words, a ComboboxItemDescription). Pass it: the list is not drawn while closed, so a server render cannot read the rows."
+            },
+            "className": { "type": "string" }
+          }
+        },
+        "content": {
+          "slot": "combobox-content",
+          "element": "div",
+          "primitive": "cmdk#Command",
+          "description": "The open panel. On the web, a Popover's content in a portal (in place under AntFabricRoot portal={false}), the trigger's width and at least 220px, holding the search box and the list; focus moves to the search box. On the phone, the hosted sheet: a grabber, a close button, the label as its title, then the same parts (a multiple list adds Done).",
+          "required": true,
+          "props": {
+            "children": { "type": "node", "description": "A ComboboxInput, then a ComboboxList.", "required": true },
+            "label": {
+              "type": "string",
+              "description": "The list's accessible name (the field's), which names the search box too; the phone's sheet title. Inside a Field on the phone it is the field's label."
+            },
+            "side": {
+              "type": "enum",
+              "description": "Where the panel opens. It flips to the other side when it would not fit there.",
+              "default": "bottom",
+              "options": ["bottom", "top"],
+              "platforms": ["web", "desktop"]
+            },
+            "align": {
+              "type": "enum",
+              "default": "start",
+              "options": ["start", "center", "end"],
+              "platforms": ["web", "desktop"]
+            },
+            "sideOffset": {
+              "type": "number",
+              "description": "The gap between the trigger and the panel, in px.",
+              "default": 6,
+              "platforms": ["web", "desktop"]
+            },
+            "className": { "type": "string", "description": "Classes over the panel, merged over its own." }
+          }
+        },
+        "input": {
+          "slot": "combobox-input",
+          "element": "input",
+          "primitive": "cmdk#Command.Input",
+          "description": "The search box at the top of the panel: a glass and a bare input. Focus stays here while the arrow keys move the highlight through the rows (aria-activedescendant); on the phone it takes focus when the sheet is opened by a tap, never when it is drawn open.",
+          "props": {
+            "placeholder": {
+              "type": "string",
+              "description": "What the empty box says. Default: the built-in \"Search\". Say what is searched: \"Search people\"."
+            },
+            "aria-label": { "type": "string", "description": "The accessible name when the content has no label." },
+            "className": { "type": "string" }
+          }
+        },
+        "list": {
+          "slot": "combobox-list",
+          "element": "div",
+          "primitive": "cmdk#Command.List",
+          "description": "The scrolling list of rows (role=listbox), up to 288px tall on the web and 60% of the screen on the phone.",
+          "props": {
+            "children": { "type": "node", "description": "A ComboboxEmpty, then the rows, or groups of them." },
+            "className": { "type": "string" }
+          }
+        },
+        "empty": {
+          "slot": "combobox-empty",
+          "element": "div",
+          "primitive": "cmdk#Command.Empty",
+          "description": "The line shown when no row matches: \"Nothing matches “zzz”.\", or \"Nothing to choose from.\" when nothing is typed. Said once to a screen reader as it appears.",
+          "props": {
+            "children": { "type": "node", "description": "Words of the app's own, over the built-in ones." },
+            "className": { "type": "string" }
+          }
+        },
+        "group": {
+          "slot": "combobox-group",
+          "element": "div",
+          "primitive": "cmdk#Command.Group",
+          "description": "Rows under one heading. A group none of whose rows match the search is left out.",
+          "props": {
+            "heading": { "type": "string", "description": "The group's heading, which names the group." },
+            "children": { "type": "node", "description": "The group's rows." },
+            "className": { "type": "string" }
+          }
+        },
+        "separator": {
+          "slot": "combobox-separator",
+          "element": "div",
+          "primitive": "cmdk#Command.Separator",
+          "description": "The hairline between two groups; hidden while a search narrows the list.",
+          "props": { "className": { "type": "string" } }
+        },
+        "item": {
+          "slot": "combobox-item",
+          "element": "div",
+          "primitive": "cmdk#Command.Item",
+          "description": "One row (role=option): its icon or avatar, its words on one line, truncated, and, when it is chosen, the brand dot (one choice) or a tick (multiple). The row under the keyboard or the pointer carries the wash, never two at once.",
+          "required": true,
+          "props": {
+            "value": {
+              "type": "string",
+              "description": "What choosing the row sets the combobox's value to, or with multiple adds to it. Never empty.",
+              "required": true
+            },
+            "children": {
+              "type": "node",
+              "description": "In order: an <Icon> (16px, in the subtle ink unless given a colour) or an <Avatar>, the words, a ComboboxItemDescription.",
+              "required": true
+            },
+            "disabled": {
+              "type": "boolean",
+              "description": "Faded; the keys skip it and a press does nothing.",
+              "default": false
+            },
+            "textValue": { "type": "string", "description": "What a search matches, when the words are not plain text." },
+            "keywords": {
+              "type": "array",
+              "description": "More words a search matches (a handle, an email), beside the row's own."
+            },
+            "onSelect": {
+              "type": "event",
+              "description": "The row was chosen, after the combobox's own onValueChange.",
+              "args": ""
+            },
+            "title": {
+              "type": "string",
+              "description": "The row's tooltip. Default: its words, so a truncated label can still be read.",
+              "platforms": ["web", "desktop"]
+            },
+            "className": { "type": "string" }
+          }
+        },
+        "itemDescription": {
+          "slot": "combobox-item-description",
+          "element": "span",
+          "description": "Supporting text after a row's words (web) or on a second line (phone): a handle, a count, a status. Not drawn in the phone's trigger, which is one line.",
+          "props": {
+            "children": { "type": "node", "description": "A handle, a count, a status." },
+            "className": { "type": "string" }
+          }
+        }
+      },
+      "recipe": null,
+      "a11y": {
+        "role": "combobox",
+        "label": "{Label htmlFor || aria-label || Field label}",
+        "notes": [
+          "Web and desktop: the trigger is role=combobox with aria-expanded and aria-controls (the panel, a dialog). In the panel the search box is a role=combobox with aria-controls on the role=listbox and aria-activedescendant on the highlighted row: focus never leaves the search box. Rows are role=option, the chosen one aria-checked, a multiple list aria-multiselectable.",
+          "A search that matches nothing is said once (\"Nothing matches “zzz”.\") when the line appears.",
+          "Phone: the trigger is a button that opens a modal sheet (accessibilityViewIsModal), closed by its close button, the screen reader's escape gesture, Android's back button and a choice. Rows are radios (checkboxes with multiple).",
+          "Inside a Field with no name of its own, the field's label names the trigger, and it takes the field's description, error, aria-invalid and aria-required."
+        ]
+      },
+      "states": ["hover", "pressed", "focus", "disabled"],
+      "examples": [
+        { "name": "Assignee", "props": {} },
+        { "name": "Closed", "props": { "open": false } },
+        { "name": "Nothing chosen", "props": { "value": "", "open": false }, "slots": ["children"] },
+        {
+          "name": "Several people",
+          "description": "With multiple the rows toggle and the list stays open; the trigger says how many are chosen.",
+          "props": { "multiple": true, "value": ["priya", "tomas"] },
+          "slots": ["children"]
+        },
+        {
+          "name": "Parent ticket",
+          "description": "A long list to search: the rows narrow as you type, by their words and their ticket number.",
+          "props": { "value": "" },
+          "slots": ["children"]
+        },
+        { "name": "Grouped", "props": { "value": "billing" }, "slots": ["children"] },
+        {
+          "name": "Opens above",
+          "description": "Near the bottom of the window the panel opens above the trigger (and flips there by itself when it would not fit below).",
+          "props": {},
+          "slots": ["children"],
+          "platforms": ["web", "desktop"]
+        },
+        { "name": "Invalid", "props": { "value": "", "open": false }, "slots": ["children"] },
+        {
+          "name": "Disabled, with reason",
+          "props": { "open": false, "disabled": true, "value": "priya" },
+          "slots": ["children"]
+        }
+      ],
+      "edgeCases": [
+        {
+          "title": "Near the bottom of the window",
+          "platforms": ["web", "desktop"],
+          "handling": "The panel is placed beside the trigger and flips to the other side when it does not fit there and there is more room on the other (collision handling); it also keeps inside the window as the page scrolls."
+        },
+        {
+          "title": "Nothing matches",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "The list says \"Nothing matches “zzz”.\" once, as it appears, and the search box keeps focus so the person can fix the typo. A list with no rows at all says \"Nothing to choose from.\""
+        },
+        {
+          "title": "Many options",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "The list caps at 288px and scrolls, and the highlight scrolls into view with the arrow keys. Group long lists under headings (ComboboxGroup); a search leaves out a group with no match. Past a few thousand rows, filter on the server (shouldFilter off)."
+        },
+        {
+          "title": "Rows from a server",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "Pass shouldFilter={false} and read inputValue: the list shows the rows the query returned and the app says it is loading. The search text is cleared when the list closes, so the next open starts whole."
+        },
+        {
+          "title": "The chosen value is gone",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "A value that matches no row (a person removed from the project on another device) shows the placeholder when the app passes no words for it, rather than a stale label, and the form's save is refused with a reason until a new one is chosen."
+        },
+        {
+          "title": "IME composition",
+          "platforms": ["web", "desktop"],
+          "handling": "While a composition is open (Japanese, Chinese, Korean input) cmdk does not take Enter as a choice, so the candidate is confirmed first and the row second."
+        },
+        {
+          "title": "Screen reader and text scaled to 130%",
+          "platforms": ["mobile"],
+          "handling": "The sheet is modal: focus moves to its title, the screen behind is hidden from VoiceOver and TalkBack, and choosing returns focus to the trigger. Rows grow past 52pt with the text and labels wrap to two lines before truncating."
+        }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "Popover (2.0) around cmdk's command list (packages/react/src/primitives/command.ts is the one seam over cmdk), drawn with Tailwind classes from the shared spec (packages/core/src/variants/inputs/combobox.ts): a <button role=\"combobox\"> trigger, and a panel holding a search input and a role=\"listbox\"",
+          "import": "import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxItemDescription, ComboboxList, ComboboxTrigger, ComboboxValue, Label } from \"@antfabric/ui-react\"",
+          "notes": [
+            "Compose it: <Combobox value onValueChange> holds a <ComboboxTrigger> (with a <ComboboxValue>) and a <ComboboxContent> of a <ComboboxInput> and a <ComboboxList> of <ComboboxItem>s. Name the trigger with a <Label htmlFor> pointing at its id, or aria-label: either lands on the button.",
+            "Pass the chosen value's words as ComboboxValue's children: the panel is not drawn while it is closed, so a server render has nothing else to show in the trigger.",
+            "A press on the trigger opens the panel and moves focus to the search box. The list narrows as you type, matching loosely over the row's words and keywords, best match first; the first row takes the highlight.",
+            "Choosing a row sets the value and closes the panel, giving focus back to the trigger. With multiple the row toggles and the panel stays open, so a person can pick several without reopening it.",
+            "The panel is portalled and positioned beside the trigger, the trigger's width, and flips to the other side when it would not fit: a combobox inside a clipping container is not cut off.",
+            "Rows that come from a server: set shouldFilter={false}, read inputValue / onInputValueChange, and pass the rows the query returned. The list shows what it is given.",
+            "Chips in the field with free-typed tokens (a recipient input, a people picker that shows its choices as chips) are not part of this version: multiple shows a count in the trigger and ticks in the list."
+          ],
+          "keyboard": [
+            {
+              "keys": "Enter / Space / ArrowDown",
+              "action": "On the trigger: opens the panel and focuses the search box"
+            },
+            { "keys": "A–Z", "action": "In the search box: narrows the list" },
+            {
+              "keys": "ArrowDown / ArrowUp",
+              "action": "Moves the highlight to the next row, skipping disabled rows (focus stays in the search box)"
+            },
+            { "keys": "Home / End", "action": "Highlights the first / last row" },
+            { "keys": "Enter", "action": "Chooses the highlighted row" },
+            { "keys": "Escape", "action": "Closes and returns focus to the trigger" },
+            { "keys": "Tab", "action": "Moves on; the panel is a popover, not a modal" }
+          ]
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same parts as the web — the kit's own list, never a native <select> or <datalist>; Escape closes the panel only, not the pane behind",
+          "import": "import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxItemDescription, ComboboxList, ComboboxTrigger, ComboboxValue, Label } from \"@antfabric/ui-react\"",
+          "notes": [
+            "The panel is exactly the trigger's width, left-aligned to it, and at least 220px, as a Select's list. Long rows ellipsize.",
+            "The chosen row has a coral dot, as a Select's (one of many); with multiple the chosen rows have a tick (many of many).",
+            "The row under the keyboard carries the wash, and the pointer moves the same highlight, so two rows are never lit at once."
+          ],
+          "keyboard": [
+            { "keys": "ArrowDown / ArrowUp", "action": "Moves the highlight, skipping disabled rows" },
+            { "keys": "Enter", "action": "Chooses the highlighted row" },
+            {
+              "keys": "Escape",
+              "action": "Closes and returns focus to the trigger — only the panel, not the pane behind"
+            }
+          ]
+        },
+        "mobile": {
+          "status": "ready",
+          "base": "The same parts on Select's hosted bottom sheet (packages/react-native/src/primitives/select.tsx), drawn with Uniwind from the shared spec (the trigger) and `comboboxSheet` (the sheet, both in packages/core/src/variants/inputs/combobox.ts): a button trigger, and a modal sheet with a search field and 52pt rows",
+          "import": "import { Combobox } from \"@antfabric/ui-react-native\"",
+          "notes": [
+            "A 48pt trigger (the text field's box) opens a bottom sheet: a grabber, the label as its title, a search field, then 52pt rows with the leading icon or avatar, the label, supporting text as a second line and the same coral dot on the chosen row.",
+            "The search field takes focus, and the keyboard comes up, when the sheet is opened by a tap. The rows narrow as you type; the parts written directly under the list (and in its groups) are filtered, a part of the app's own around rows is not.",
+            "A single choice closes the sheet at once and returns VoiceOver / TalkBack focus to the trigger. With multiple the rows toggle (checkboxes) and Done closes the sheet.",
+            "A filter that matches nothing says so in the sheet, once, to the screen reader; the search field keeps focus so the person can fix the typo.",
+            "For two to five options that should stay visible, use RadioGroup on the screen instead of a sheet."
+          ],
+          "gestures": [
+            { "gesture": "Tap the trigger", "action": "Opens the sheet with the search focused" },
+            { "gesture": "Tap a row", "action": "Chooses it and closes (many: toggles it)" },
+            {
+              "gesture": "Tap the backdrop / Done / the close button",
+              "action": "Closes without changing the value"
+            },
+            { "gesture": "Android back", "action": "Closes the sheet, not the screen" }
+          ]
+        }
+      },
+      "related": ["select", "popover", "input", "label", "avatar"],
+      "flows": [
+        {
+          "id": "assign-a-task",
+          "title": "Assign a task to someone on the project",
+          "platforms": ["web", "desktop", "mobile"]
+        }
+      ]
+    },
     "command-palette": {
       "id": "command-palette",
       "name": "Command palette",
@@ -14228,6 +14655,248 @@
         }
       },
       "related": ["input", "field", "button", "icon-button"]
+    },
+    "input-otp": {
+      "id": "input-otp",
+      "name": "Input OTP",
+      "category": "inputs",
+      "level": "molecule",
+      "status": "beta",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
+      "description": "A code typed one character a cell: the six digits a sign-in sends to a phone, a recovery code. One real input holds the code, so typing, paste, a password manager's or the SMS suggestion's fill and a screen reader all work as on any field; the cells are drawn from it, the next one to type has the selected edge and a caret, and a pattern refuses a character that does not belong. Composed from InputOtpGroup, InputOtpSlot and InputOtpSeparator. On the web it is the input-otp library; on the phone a hidden TextInput over the cells.",
+      "files": {
+        "react": "packages/react/src/components/inputs/input-otp.tsx",
+        "reactNative": "packages/react-native/src/components/inputs/input-otp.tsx",
+        "docs": "packages/docs/src/components/inputs/input-otp.ts",
+        "recipe": null
+      },
+      "exports": { "component": "InputOtp", "props": "InputOtpProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "input-otp",
+          "element": "div",
+          "primitive": "input-otp#OTPInput",
+          "description": "The code: it holds the one hidden input and draws its parts around it. Every prop of an <input> passes through to it (on the web); the id a Label points at and the accessible name land on it.",
+          "required": true,
+          "props": {
+            "children": {
+              "type": "node",
+              "description": "The cells: InputOtpGroups of InputOtpSlots, with an InputOtpSeparator between groups.",
+              "required": true
+            },
+            "maxLength": {
+              "type": "number",
+              "description": "How many characters the code has: the number of InputOtpSlots drawn.",
+              "sample": 6,
+              "required": true
+            },
+            "value": {
+              "type": "string",
+              "description": "The code typed so far. Left out, the field holds its own.",
+              "default": "",
+              "sample": "428"
+            },
+            "pattern": {
+              "type": "string",
+              "description": "A regular expression the typed or pasted code must match as a whole: \"^\\\\d+$\" for digits only. A character it refuses is dropped, and a paste that does not match is ignored.",
+              "sample": "^\\d+$"
+            },
+            "inputMode": {
+              "type": "enum",
+              "description": "Which keyboard a touch screen shows. A code with letters is \"text\".",
+              "default": "numeric",
+              "options": ["numeric", "text", "tel", "decimal", "email", "search", "url", "none"]
+            },
+            "autoComplete": {
+              "type": "string",
+              "description": "What a password manager or the phone's SMS suggestion fills in.",
+              "default": "one-time-code"
+            },
+            "autoFocus": {
+              "type": "boolean",
+              "description": "Takes focus when it first appears. Use it on a screen whose only job is the code.",
+              "default": false
+            },
+            "disabled": { "type": "boolean", "default": false },
+            "invalid": {
+              "type": "boolean",
+              "description": "The danger edge on every cell, and aria-invalid. Inside a Field with an error it is on already.",
+              "default": false
+            },
+            "name": {
+              "type": "string",
+              "description": "The name a form posts the code under.",
+              "platforms": ["web", "desktop"]
+            },
+            "id": {
+              "type": "string",
+              "description": "The id a <Label htmlFor> points at. Inside a Field it is the field's.",
+              "platforms": ["web", "desktop"]
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "The accessible name when no Label names the code.",
+              "sample": "Sign-in code"
+            },
+            "className": { "type": "string", "description": "Classes over the row of cells, merged over its own." },
+            "onValueChange": {
+              "type": "event",
+              "description": "A character was typed, deleted or pasted: the code as it is now.",
+              "args": "value: string",
+              "changes": "value"
+            },
+            "onComplete": {
+              "type": "event",
+              "description": "The last cell was filled: the whole code. Verify it here; the field does not.",
+              "args": "value: string"
+            }
+          }
+        },
+        "group": {
+          "slot": "input-otp-group",
+          "element": "div",
+          "description": "Cells side by side: a code of six is two groups of three, or one of six.",
+          "props": {
+            "children": { "type": "node", "description": "The group's InputOtpSlots." },
+            "className": { "type": "string" }
+          }
+        },
+        "slot": {
+          "slot": "input-otp-slot",
+          "element": "div",
+          "description": "One cell, 44pt tall and 40 wide, in an Input's box: the character centred. The next cell to be typed has the selected edge and, while empty, a caret; a filled code marks its last cell. Every cell of an invalid code has the danger edge.",
+          "required": true,
+          "props": {
+            "index": {
+              "type": "number",
+              "description": "Which character of the code this cell shows, from 0.",
+              "required": true
+            },
+            "className": { "type": "string" }
+          }
+        },
+        "separator": {
+          "slot": "input-otp-separator",
+          "element": "div",
+          "description": "The dash between two groups. Decorative: a screen reader reads the code, not the dash.",
+          "props": { "className": { "type": "string" } }
+        }
+      },
+      "recipe": null,
+      "a11y": {
+        "role": "textbox",
+        "label": "{Label htmlFor || aria-label || Field label}",
+        "notes": [
+          "One field, not six: the hidden input is the textbox, named by the Label or aria-label and read with the code typed so far. The cells are drawn text a screen reader does not visit, and the separator is hidden from it.",
+          "autoComplete is one-time-code and the keyboard is numeric by default, so the code can be filled from a message or an authenticator without typing.",
+          "Inside a Field, the field's label, description, error, aria-invalid and aria-required land on the input.",
+          "Selecting the cells with a pointer moves the caret in the one input, as WCAG 2.5.3 (label in name) and 3.3.7 (redundant entry, a code can be pasted) want."
+        ]
+      },
+      "states": ["focus", "disabled"],
+      "examples": [
+        { "name": "Sign-in code", "props": {} },
+        { "name": "Empty", "props": { "value": "" }, "slots": ["children"] },
+        { "name": "Complete", "props": { "value": "428193" }, "slots": ["children"] },
+        {
+          "name": "One group of four",
+          "description": "A short code, as a card's four-digit PIN: one group, no dash.",
+          "props": { "maxLength": 4, "value": "42" },
+          "slots": ["children"]
+        },
+        { "name": "Invalid", "props": { "value": "428193", "invalid": true }, "slots": ["children"] },
+        {
+          "name": "Disabled while it verifies",
+          "props": { "value": "428193", "disabled": true },
+          "slots": ["children"]
+        }
+      ],
+      "edgeCases": [
+        {
+          "title": "A code pasted whole",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "A paste fills every cell it has a character for, after the pattern is applied; a paste longer than the code is cut to maxLength, and one the pattern refuses is ignored. onComplete fires when it filled the last cell."
+        },
+        {
+          "title": "The code fills in from a text message or an authenticator",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "autoComplete is one-time-code (the phone: textContentType oneTimeCode too), so the browser or the keyboard offers the code and fills the one field at once. onValueChange and onComplete fire as they would for a paste."
+        },
+        {
+          "title": "A wrong code",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "The app marks the code invalid and says why in the Field's error (\"That code has expired. Send a new one.\"). The cells keep the code so a person can fix a digit instead of retyping it; typing replaces from the cursor."
+        },
+        {
+          "title": "Letters and digits",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "A recovery code of letters and digits sets inputMode to text and a pattern of ^[a-zA-Z0-9]+$ (or none). The cells show the characters as typed; the library never changes their case."
+        },
+        {
+          "title": "Screen reader and text scaled to 130%",
+          "platforms": ["mobile"],
+          "handling": "The cells' type scales to the control's cap, so a six-digit code still fits a 320pt screen; the one field is read with its label and the typed code, and the separator is hidden."
+        }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "The input-otp library (packages/react/src/primitives/input-otp.ts is the one seam over it) drawn with Tailwind classes from the shared spec (packages/core/src/variants/inputs/input-otp.ts): one hidden <input> that holds the code, and cells drawn from its state",
+          "import": "import { InputOtp, InputOtpGroup, InputOtpSeparator, InputOtpSlot, Label } from \"@antfabric/ui-react\"",
+          "notes": [
+            "Compose it: <InputOtp maxLength={6} value onValueChange onComplete> holds <InputOtpGroup>s of <InputOtpSlot index>es, with an <InputOtpSeparator> between. Name it with a <Label htmlFor> pointing at its id, or aria-label: either lands on the hidden input.",
+            "Typing fills the cells in order, Backspace empties the last, the arrow keys and a click move the caret, and a paste fills as many cells as it has characters (after the pattern is applied).",
+            "onComplete fires once, when the last cell is filled. It is the app's cue to verify the code: while it does, disable the field or show a Spinner beside it.",
+            "autoComplete is one-time-code, so a browser or a password manager offers the code from a text message or an authenticator; the field does not move focus away when that fills it.",
+            "The cells are drawn, not inputs: a screen reader reads one field holding the code. A code of digits only sets pattern and the numeric keyboard (inputMode, the default)."
+          ],
+          "keyboard": [
+            { "keys": "0–9 / A–Z", "action": "Fills the next cell (what the pattern allows)" },
+            { "keys": "Backspace", "action": "Empties the last filled cell" },
+            { "keys": "ArrowLeft / ArrowRight", "action": "Moves the caret between cells" },
+            { "keys": "Ctrl/Cmd + V", "action": "Pastes a code across the cells" },
+            { "keys": "Tab", "action": "Moves on to the next control" }
+          ]
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same parts as the web",
+          "import": "import { InputOtp, InputOtpGroup, InputOtpSeparator, InputOtpSlot, Label } from \"@antfabric/ui-react\"",
+          "notes": [
+            "A code from an authenticator app is pasted: paste fills every cell at once and fires onComplete.",
+            "The hidden input covers the cells, so a click anywhere on them focuses the field."
+          ],
+          "keyboard": [
+            { "keys": "Backspace", "action": "Empties the last filled cell" },
+            { "keys": "Ctrl/Cmd + V", "action": "Pastes a code across the cells" }
+          ]
+        },
+        "mobile": {
+          "status": "ready",
+          "base": "An accessible build of its own (packages/react-native/src/components/inputs/input-otp.tsx): one hidden TextInput over the cells, drawn with Uniwind from the shared spec and `inputOtpSheet` (packages/core/src/variants/inputs/input-otp.ts)",
+          "import": "import { InputOtp, InputOtpGroup, InputOtpSeparator, InputOtpSlot } from \"@antfabric/ui-react-native\"",
+          "notes": [
+            "One TextInput holds the code, laid over the cells, so a tap anywhere on them opens the keyboard, and the screen reader finds one field with the accessibilityLabel (aria-label, or the Field's label) and the typed code as its value.",
+            "The keyboard is the number pad by default (inputMode), and on iOS and Android the text message's code is offered above it (textContentType oneTimeCode, autoComplete one-time-code).",
+            "The cells are not focusable: the field is. The cell the next character goes in has the selected edge and a caret while the field has focus.",
+            "A pattern refuses a character that does not belong, the code stays as it was; a paste of a whole code fills every cell and fires onComplete."
+          ],
+          "gestures": [
+            { "gesture": "Tap the cells", "action": "Focuses the field and opens the keyboard" },
+            { "gesture": "Long-press, Paste", "action": "Pastes a code across the cells" }
+          ]
+        }
+      },
+      "related": ["input", "field", "label", "button"],
+      "flows": [
+        {
+          "id": "verify-a-sign-in",
+          "title": "Confirm a sign-in with the code sent by text",
+          "platforms": ["web", "desktop", "mobile"]
+        }
+      ]
     },
     "kbd": {
       "id": "kbd",
@@ -21995,7 +22664,7 @@
         },
         "jump": {
           "type": "boolean",
-          "description": "A labelled \"Go to page\" Select of every page, to go straight to one. Meant for up to a few hundred pages; past twelve it is searchable.",
+          "description": "A labelled \"Go to page\" Select of every page, to go straight to one. Past twelve pages, on the web and the desktop, it is a Combobox: the page number is typed to narrow the list.",
           "default": false
         },
         "onPageSizeChange": {
@@ -22051,7 +22720,7 @@
         "notes": [
           "The summary is announced politely when it changes, so paging says \"Showing 6–10 of 48\" without moving focus; it is plain text, not a live region.",
           "On the first page previous is disabled, on the last next is. When the button a keyboard user pressed becomes disabled, focus moves to the current page button (or, in a compact pager, to the other arrow) so they keep their place.",
-          "`pageSizes` and `jump` are labelled Selects (\"Rows per page\", \"Go to page\").",
+          "`pageSizes` and `jump` are labelled Selects (\"Rows per page\", \"Go to page\"); a jump past twelve pages is a Combobox on the web and the desktop, so a page number can be typed.",
           "The gap between page numbers is hidden from screen readers."
         ]
       },
@@ -22069,6 +22738,12 @@
           "props": { "page": 3, "pageCount": 7 }
         },
         { "name": "The last page", "props": { "page": 10, "total": 48, "pageSize": 5 } },
+        {
+          "name": "Many pages to jump to",
+          "description": "Past twelve pages the jump is searchable: a Combobox on the web and the desktop.",
+          "props": { "page": 120, "total": 2400, "pageSize": 10, "jump": true },
+          "platforms": ["web", "desktop"]
+        },
         {
           "name": "Page size and jump",
           "description": "Rows per page and a Select to go straight to a page.",
