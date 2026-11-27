@@ -98,6 +98,8 @@ export const neutralInput: ThemeInput = {
             hover: "#f4f4f5",
             // Ink's hover was the brand (coral); here the brand is the ink itself, so an ink control steps to the brand's hover (it was the Button recipe's).
             inverseBrandHover: "#27272a",
+            // The success mark was a brand disc; on the toast the brand is the ink itself, so the disc would vanish: it is the success ink (it was the Toast recipe's).
+            inverseSuccess: "#16694a",
             brand: {
               default: "#18181b",
               hover: "#27272a",
@@ -223,6 +225,7 @@ export const neutralInput: ThemeInput = {
             overlay: "rgba(9,9,11,.88)",
             hover: "#27272a",
             inverseBrandHover: "#e4e4e7",
+            inverseSuccess: "#85d3af",
             brand: {
               default: "#fafafa",
               hover: "#e4e4e7",
@@ -388,7 +391,5 @@ export const neutralInput: ThemeInput = {
     "update-banner": { banner: { base: { radius: "$radius.card" } } },
     "connection-banner": { retry: { base: { radius: "$radius.control", height: "$size.target.min" } } },
     "notification-schedule": { resume: { base: { radius: "$radius.control" } }, resumeBordered: { base: { radius: "$radius.control" } } },
-    // The success mark was a brand disc; on the light toast the brand is the toast's own ink, so the disc would vanish.
-    toast: { mark: { variants: { tone: { success: { bg: "$color.text.success" } } } } },
   },
 };

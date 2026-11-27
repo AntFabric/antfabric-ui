@@ -1,4 +1,4 @@
-import { drawerProps, drawerScene, PICKER_BODY } from "../../samples";
+import { drawerProps, drawerScene, PICKER_BODY, toastProps } from "../../samples";
 import type { ComponentDocs } from "../../types";
 
 const docs: ComponentDocs = {
@@ -566,11 +566,11 @@ const docs: ComponentDocs = {
                   bottom: 24,
                   alignSelf: "center",
                 },
-                props: {
+                props: toastProps({
                   message: "2 people were added",
                   tone: "success",
                   dismissible: false,
-                },
+                }),
               },
             ],
           },

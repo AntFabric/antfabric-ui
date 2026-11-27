@@ -129,6 +129,8 @@ export const semantic = {
     "inverse-border": "color.border.inverse",
     // An ink control's fill under the pointer: the brand in AntFabric's look, the brand's hover in neutral (whose brand is the ink)
     "inverse-primary-hover": "color.background.inverseBrandHover",
+    // A success mark on the ink (a toast's disc): the brand in AntFabric's look, the success ink in neutral (whose brand is the ink)
+    "inverse-success": "color.background.inverseSuccess",
     track: "color.background.track",
     // A switch's track while it is off, and its thumb
     "track-off": "switch.trackOffColor",

@@ -71,6 +71,8 @@ export const BRAND_PATHS = [
   "color.background.unread",
   // An alias of color.background.brand.default (an ink control's hover): a brand moves it through its target and never writes it.
   "color.background.inverseBrandHover",
+  // Likewise a toast's success disc: an alias of the brand fill in AntFabric's look.
+  "color.background.inverseSuccess",
 ] as const;
 
 /** The font tokens a brand's `fonts` changes. The `file*` ones are the phone's own (the mobile profile's) and are set only where it is drawn. */

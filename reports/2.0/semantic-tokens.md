@@ -114,6 +114,7 @@ Button recipe override named beside it, and is `proposal` in `tokens.map.json`.
 | `--action-sm` / `-md` / `-lg` | `h-action-sm` … | `size.control.actionSm/Md/Lg` | `size.control.xs` / `md` / `xl` | `size.control.sm` / `md` / `input` (per profile) | `button.root.variants.size` heights ("one height per size name") |
 | `--opacity-hint` | `opacity-hint` | `opacity.hint` | `opacity.secondary` (0.7) | 1 | `button.shortcut.base.opacity: none` (X-06) |
 | `--inverse-primary-hover` | `bg-inverse-primary-hover` | `color.background.inverseBrandHover` | `color.background.brand.default` | its brand hover (#27272a light, #e4e4e7 dark) | `button.root.variants.variant.ink.states.hover.bg` |
+| `--inverse-success` | `bg-inverse-success` | `color.background.inverseSuccess` (new) | `color.background.brand.default` | the success ink (#16694a light, #85d3af dark) | `toast.mark.variants.tone.success.bg` (Toast, P3 display 3b) |
 | `--tracking-wide` | `tracking-wide` | `font.letterSpacing.wide` | 0.02em | 0.02em | the 0.02em Button's shortcut, AttachmentCard and MessageDivider wrote inline |
 | `--field-md` | `h-field-md` | `size.control.fieldMd` | `size.control.lg` | `size.control.md` (per profile: 36 web, 34 desktop, 44 phone) | `select.trigger.base.height` (Select, pilot) |
 | `--input` | `border-input` | `color.border.input` (new; `--input` was `color.border.subtle`) | `color.border.subtle` | `color.border.default` (#8f8f98 light, #71717a dark) | `select.trigger.base.borderColor` (Select, pilot); the same override TextField, SearchField and Dialog's field carry can move here |
@@ -144,6 +145,7 @@ Alert and Progress (P3 display 2b) added `transition-dismiss` (a dismissed notic
 Known limits:
 - `--inverse-primary-hover` is a literal in neutral (a theme cannot alias yet), so a brand laid over `neutral` keeps neutral's ink hover; over
   `antfabric` it follows the brand (it is in `BRAND_PATHS` as a dependent).
+- `--inverse-success` has one reader (Toast's success disc) and is the same kind of exception as `--inverse-primary-hover`: a colour two themes set apart, where the alternative was a component token. Owner to confirm it stays. Like it, it is a literal in neutral and an alias of the brand fill in AntFabric's look (`BRAND_PATHS` lists it as a dependent).
 - `--inverse-primary-hover` has one reader (Button's ink variant) so far; the rule is two. It stays a role because the alternative was a
   component token.
 - Neutral's `opacity-hint` writes `opacity: 1` where 1.2's override wrote nothing: the same pixels, a different hash, accepted (X-06).

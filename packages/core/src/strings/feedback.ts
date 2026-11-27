@@ -17,7 +17,7 @@ export const feedback = {
     loading: "Loading",
   },
   toast: {},
-  "toast-region": {
+  toaster: {
     /** The region's accessible name, as a landmark a screen reader can jump to. */
     label: "Notifications",
   },

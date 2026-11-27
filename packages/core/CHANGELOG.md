@@ -7,6 +7,7 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 - Geist is the only typeface (sans, display, accent; Geist Mono for mono); Figtree's files are no longer shipped.
 - Popover, Tooltip and HoverCard are 2.0 parts: `popoverSpec`, `popoverSheet` (the phone's panel), `tooltipSpec` and `hoverCardSpec`; their 1.2 recipes and the `hover-card` strings (and AntFabric's `hover-card` copy) are gone. New roles: `leading-snug` (`font.lineHeight.snug`, 1.35), `max-w-tooltip-max` and `w-hover-card` (`tooltip.maxWidth`, `hoverCard.width`).
 - Combobox and InputOTP are 2.0 parts: `comboboxSpec`, `comboboxSheet` (the phone's sheet), `inputOtpSpec` and `inputOtpSheet` (the phone's hidden input), and the `combobox` strings (`searchPlaceholder`, `emptyFiltered`, `empty`, `selectedCount`, `close`, `done`).
+- Toast and Toaster are 2.0 parts: `toastSpec` and `toasterSpec`, a `toaster` string group (1.2's `toast-region`), the `transition-leave` utility and a new role `bg-inverse-success` (`color.background.inverseSuccess`: the brand in AntFabric's look, the success ink in neutral, so the mark no longer needs a recipe override). The 1.2 `toast` and `toast-region` recipes are gone.
 
 ### Added (P1, token layer)
 

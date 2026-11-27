@@ -29,7 +29,7 @@ import alertDocs from "./feedback/alert";
 import progressDocs from "./feedback/progress";
 import skeletonDocs from "./feedback/skeleton";
 import toastDocs from "./feedback/toast";
-import toastRegionDocs from "./feedback/toast-region";
+import toasterDocs from "./feedback/toaster";
 import checkboxDocs from "./inputs/checkbox";
 import chipDocs from "./inputs/chip";
 import fieldDocs from "./inputs/field";
@@ -142,7 +142,7 @@ export const docs = [
   progressDocs,
   skeletonDocs,
   toastDocs,
-  toastRegionDocs,
+  toasterDocs,
   checkboxDocs,
   chipDocs,
   fieldDocs,

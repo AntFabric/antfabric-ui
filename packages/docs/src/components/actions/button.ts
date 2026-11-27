@@ -1,4 +1,4 @@
-import { alertDialogScene, DELETE_TASK } from "../../samples";
+import { alertDialogScene, DELETE_TASK, toastProps } from "../../samples";
 import type { ComponentDocs, Scene } from "../../types";
 
 /** An icon child, as a scene: `<Icon name="send" />` inside the Button. */
@@ -527,11 +527,11 @@ const docs: ComponentDocs = {
                   position: "absolute",
                   bottom: 16,
                 },
-                props: {
+                props: toastProps({
                   message: "Ticket deleted",
                   tone: "success",
                   dismissible: false,
-                },
+                }),
               },
             ],
           },
@@ -722,11 +722,11 @@ const docs: ComponentDocs = {
                   bottom: 16,
                   alignSelf: "center",
                 },
-                props: {
+                props: toastProps({
                   message: "You left #release-train",
                   tone: "success",
                   dismissible: false,
-                },
+                }),
               },
             ],
           },

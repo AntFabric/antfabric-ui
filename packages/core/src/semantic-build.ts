@@ -96,6 +96,8 @@ export const MOTION_UTILITIES = {
   // sweeps a third of the track across it every 1.4s on the standard curve (`af-indeterminate`, in the root's sheet). A dismissed notice fades over `duration-base`.
   "transition-fill": "transition: transform var(--duration-slow) ease",
   "transition-dismiss": "transition: opacity var(--duration-base)",
+  // A toast leaving (1.2's pill): it fades and drops back over `duration-base`, the drop on the out curve.
+  "transition-leave": "transition: opacity var(--duration-base), transform var(--duration-base) var(--ease-out)",
   "animate-indeterminate": "animation: af-indeterminate 1.4s var(--ease-standard) infinite",
   "animate-sheen": "background-image: linear-gradient(90deg, transparent, var(--skeleton-sheen), transparent);\n  background-size: 120px 100%;\n  background-repeat: no-repeat;\n  background-position: 48px 0;\n  animation: af-sheen 1.4s linear infinite",
   // A tab's ink over `duration-base` on the standard curve, and its bar scaling in and fading over `duration-base` on the out curve, as 1.2's Tabs wrote them inline.

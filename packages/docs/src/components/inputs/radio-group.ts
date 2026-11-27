@@ -1,3 +1,4 @@
+import { toastProps } from "../../samples";
 import type { ComponentDocs, Example, FlowFrame, Scene } from "../../types";
 import { radioGroupProps, radioItems, type ChoiceOption } from "../../choice-scenes";
 
@@ -902,11 +903,11 @@ const docs: ComponentDocs = {
                 style: {
                   alignSelf: "center",
                 },
-                props: {
+                props: toastProps({
                   message: "Channel updated",
                   tone: "success",
                   dismissible: false,
-                },
+                }),
               },
             ],
           },

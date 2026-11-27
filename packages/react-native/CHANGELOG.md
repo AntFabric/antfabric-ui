@@ -8,6 +8,10 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 
 - `clsx` 2.1.1 and `tailwind-merge` 3.7.0 as dependencies, for `cn()` in `src/lib/utils.ts` (tailwind-merge extended with core's `twMergeConfig`, which Uniwind needs because it orders conflicting classes by the stylesheet, not the string). Internal for now: no component uses it and it is not exported.
 
+### Changed (P3 display 3b: Toast and Toaster)
+
+- **Toast is parts**, the web's names: `Toast` (`variant`: `success | danger | info`, `dismissed`, `duration`, `onDismiss`), `ToastTitle`, `ToastDescription` (new), `ToastAction` (`onPress`). The whole toast is still the dismiss target, Undo its own tap and an accessibility action, and the pill's chip colour parsing is gone (the chips are the inverse wash). **`ToastRegion` is `Toaster`.**
+
 ### Added (P3 forms 3a: Combobox and InputOTP)
 
 - **Combobox** (new, parts), the web's names: `Combobox` (`value`, `open`, `inputValue`, `multiple`, `shouldFilter`), `ComboboxTrigger`, `ComboboxValue`, `ComboboxContent`, `ComboboxInput`, `ComboboxList`, `ComboboxEmpty`, `ComboboxGroup`, `ComboboxSeparator`, `ComboboxItem`, `ComboboxItemDescription`. The hosted bottom sheet of Select with a search field at the top; the rows narrow as you type. `multiple` toggles rows and closes with Done.

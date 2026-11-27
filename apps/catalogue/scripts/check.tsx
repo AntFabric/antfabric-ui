@@ -3423,7 +3423,7 @@ function checkBrand() {
     const vars = tokenValues("web", scheme, undefined, withBrand(brand));
     const changed = Object.keys(vars).filter((n) => vars[n] !== known[n]).sort();
     // …and the aliases of what it moves (an ink control's hover follows the brand fill).
-    const follows = values["color.background.brand.default"] !== undefined ? ["color.background.inverseBrandHover"] : [];
+    const follows = values["color.background.brand.default"] !== undefined ? ["color.background.inverseBrandHover", "color.background.inverseSuccess"] : [];
     same(changed, [...Object.keys(values), ...follows].map(cssVarName).sort(), `the web's variables under a brand theme (${scheme})`);
     for (const [path, v] of Object.entries(values)) {
       const name = cssVarName(path);
@@ -3646,6 +3646,7 @@ function checkThemes() {
     out["font.family.mono"] = stack ? `"JetBrains Mono", ${tokens.shared.font.family.mono}` : "JetBrains Mono";
     // Aliases follow their target: an ink control's hover is the brand, a medium action is a medium control.
     if (out["color.background.brand.default"] !== undefined) out["color.background.inverseBrandHover"] = out["color.background.brand.default"]!;
+    if (out["color.background.brand.default"] !== undefined) out["color.background.inverseSuccess"] = out["color.background.brand.default"]!;
     if (c.platform === "mobile") {
       Object.assign(out, files);
       out["size.control.md"] = { px: 48 };

@@ -1,5 +1,2 @@
-// Recipes for the feedback components: one file per component, listed here.
-import { toast } from "./toast";
-import { toastRegion } from "./toast-region";
-
-export const feedback = { toast, "toast-region": toastRegion } as const;
+// Recipes for the feedback components: one file per component, listed here. (Every feedback component is a 2.0 spec now: `../../variants/feedback`.)
+export const feedback = {} as const;

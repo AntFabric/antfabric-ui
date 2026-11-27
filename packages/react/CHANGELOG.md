@@ -8,6 +8,11 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 
 - `clsx` 2.1.1 and `tailwind-merge` 3.7.0 as dependencies, for `cn()` in `src/lib/utils.ts` (tailwind-merge extended with core's `twMergeConfig`). Internal for now: no component uses it and it is not exported.
 
+### Changed (P3 display 3b: Toast and Toaster)
+
+- **Toast is parts, built in-house on `announce()`** (Radix's Toast draws a live region of its own, which the live-region rule forbids): `Toast` (`variant`: `success | danger | info`, where 1.2's `tone` was `success | error | info`; `dismissed`, `dismissible`, `duration`, `onDismiss`, `onPauseChange`), `ToastTitle` (1.2's `message`), `ToastDescription` (new), `ToastAction` (`onClick`; 1.2's `actionLabel` and `onAction`), `ToastClose`. The stack, the clock that stops on hover and focus, the focus hand-off and the announcement are kept. The pill is 12px for 13px and capped at 520px by a class (`max-w-none` lifts it).
+- **`ToastRegion` is `Toaster`** (`side`, `align`, `max`); its landmark name is the `toaster` string.
+
 ### Added (P3 forms 3a: Combobox and InputOTP)
 
 - **Combobox** (new, parts): `Combobox` (`value` / `onValueChange`, `open` / `onOpenChange`, `inputValue` / `onInputValueChange`, `multiple`, `shouldFilter`, `name`, `disabled`), `ComboboxTrigger`, `ComboboxValue`, `ComboboxContent`, `ComboboxInput`, `ComboboxList`, `ComboboxEmpty`, `ComboboxGroup`, `ComboboxSeparator`, `ComboboxItem`, `ComboboxItemDescription`. A Popover around `cmdk`'s command list (`cmdk` 1.1.1, behind `src/primitives/command.ts`): the search box keeps focus while the arrow keys move the highlight. `multiple` takes `value: string[]`, toggles rows and stays open; chips in the field with free-typed tokens are not part of this version. Brings back the search the 2.0 Select lost.
