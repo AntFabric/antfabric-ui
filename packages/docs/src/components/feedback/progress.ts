@@ -1,62 +1,77 @@
 import type { ComponentDocs } from "../../types";
 
 const docs: ComponentDocs = {
-  id: "progress-bar",
-  name: "Progress bar",
+  id: "progress",
+  name: "Progress",
   category: "feedback",
   level: "atom",
   status: "stable",
-  description: "A thin brand-coloured fill for work with a known size — a file upload, a project's completion — or an indeterminate segment when the size is not known yet. With a title it becomes an upload row: the file, how much has moved, and Cancel.",
-  props: {
-    value: {
-      type: "number",
-      sample: 40,
-      description: "0–100, clamped. Left out (or NaN), the bar is indeterminate: no percent is drawn or announced until there is one. The desktop kit calls it pct; the mobile kit takes 0–1 and the adapter multiplies by 100, so one prop means one thing everywhere.",
-    },
-    indeterminate: {
-      type: "boolean",
-      default: false,
-      description: "The size is not known yet (preparing an export, waiting for the server to accept a file). No value is announced.",
-    },
-    label: {
-      type: "string",
-      sample: "Uploading Q4 roadmap.pdf",
-      description: "Accessible name of the bar. Left out, the bar says its built-in \"Progress\" (strings.progress-bar.label); the catalogue's sample names an upload.",
-    },
-    tone: {
-      type: "enum",
-      options: ["brand", "neutral", "success", "danger"],
-      default: "brand",
-      description: "brand while it moves; success when done; danger when it stopped and needs you; neutral for a quiet measure (storage used).",
-    },
-    title: {
-      type: "string",
-      default: "",
-      description: "Turns the bar into an upload row: the file or job name, one line.",
-    },
-    detail: {
-      type: "string",
-      default: "",
-      description: "How much has moved, in units a person reads: \"2.1 of 5.3 MB\", \"Waiting for a connection\", \"Upload failed\".",
-    },
-    action: {
-      type: "enum",
-      options: ["none", "cancel", "retry"],
-      default: "none",
-      description: "The row's one control: Cancel while it moves, Retry once it has failed.",
-    },
-    onCancel: {
-      type: "event",
-    },
-    onRetry: {
-      type: "event",
+  description: "Replaces 1.2's ProgressBar. A thin brand-coloured fill for work with a known size — a file upload, a project's completion — or an indeterminate segment when the size is not known yet. With a title it becomes an upload row: the file, how much has moved, and Cancel.",
+  kind: "primitive",
+  props: {},
+  parts: {
+    root: {
+      slot: "progress",
+      element: "div",
+      primitive: "radix-ui#Progress.Root",
+      required: true,
+      description: "The bar and, with a title, its upload row: a <div> holding the header (slots progress-header, progress-title, progress-detail, and the kit's IconButton for Cancel or Retry) over the track (slot progress-track), which is Radix's Progress.Root with role=\"progressbar\", its value and max, and holds the fill (progress-indicator, Radix's Progress.Indicator). The phone's is a View over the vendored progress primitive.",
+      props: {
+        value: {
+          type: "number",
+          sample: 40,
+          description: "0–100, clamped. Left out (or NaN), the bar is indeterminate: no percent is drawn or announced until there is one. Every kit takes 0–100; an app that holds a fraction multiplies by 100.",
+        },
+        indeterminate: {
+          type: "boolean",
+          default: false,
+          description: "The size is not known yet (preparing an export, waiting for the server to accept a file). No value is announced.",
+        },
+        label: {
+          type: "string",
+          sample: "Uploading Q4 roadmap.pdf",
+          description: "Accessible name of the bar. Left out, the bar says its built-in \"Progress\" (strings.progress.label); the catalogue's sample names an upload.",
+        },
+        tone: {
+          type: "enum",
+          options: ["brand", "neutral", "success", "danger"],
+          default: "brand",
+          description: "brand while it moves; success when done; danger when it stopped and needs you; neutral for a quiet measure (storage used).",
+        },
+        title: {
+          type: "string",
+          default: "",
+          description: "Turns the bar into an upload row: the file or job name, one line.",
+        },
+        detail: {
+          type: "string",
+          default: "",
+          description: "How much has moved, in units a person reads: \"2.1 of 5.3 MB\", \"Waiting for a connection\", \"Upload failed\".",
+        },
+        action: {
+          type: "enum",
+          options: ["none", "cancel", "retry"],
+          default: "none",
+          description: "The row's one control: Cancel while it moves, Retry once it has failed.",
+        },
+        onCancel: {
+          type: "event",
+        },
+        onRetry: {
+          type: "event",
+        },
+        className: {
+          type: "string",
+          description: "Classes over the root, merged over the progress's own. On the phone, through Uniwind.",
+        },
+      },
     },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "A role=\"progressbar\" <div> track (aria-valuenow, aria-busy) whose fill eases its width over duration.slow, or slides with the af-indeterminate keyframes; the upload row's Cancel / Retry is the kit's IconButton; inline styles over `t`",
-      import: "import { ProgressBar } from \"@antfabric/ui-react\"",
+      base: "Radix's Progress (a role=\"progressbar\" <div> track with aria-valuenow, aria-busy) whose fill slides by transform over duration.slow (transition-fill), or sweeps with the af-indeterminate keyframes (animate-indeterminate); the upload row's Cancel / Retry is the kit's IconButton; Tailwind classes from the shared spec (packages/core/src/variants/feedback/progress.ts)",
+      import: "import { Progress } from \"@antfabric/ui-react\"",
       notes: [
         "While an upload is in flight, closing or reloading the tab asks first (beforeunload); the tab title gains nothing — the composer row is where progress lives.",
         "The indeterminate segment slides with a 1.4 s CSS animation and stops under prefers-reduced-motion.",
@@ -64,8 +79,8 @@ const docs: ComponentDocs = {
     },
     desktop: {
       status: "ready",
-      base: "The same as web: the fill moves by width, as the catalogue drew it",
-      import: "import { ProgressBar } from \"@antfabric/ui-react\"",
+      base: "The same as web: the fill moves by transform on a full-width bar",
+      import: "import { Progress } from \"@antfabric/ui-react\"",
       notes: [
         "The fill moves by translateX on a full-width bar, not by width and not by scaleX: width re-lays out every frame, and scaleX squashes the pill cap (at 10% the end would be visibly flatter than at 90%). The catalogue draws it with width.",
         "Uploads keep running when the window is hidden in the tray; the Dock icon (macOS) and the taskbar button (Windows) show the total with Tauri's setProgressBar, and clear it when done.",
@@ -74,8 +89,8 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "ready",
-      base: "A View (accessibilityRole progressbar, accessibilityValue) with an Animated fill: the width eases on Animated.timing, the indeterminate segment loops on Animated.loop and parks mid-track under Reduce Motion; the kit's IconButton for Cancel / Retry",
-      import: "import { ProgressBar } from \"@antfabric/ui-react-native\"",
+      base: "A View over the vendored Progress primitive (role progressbar, accessibilityValue) with an Animated fill, drawn with Uniwind classes from the same spec: the width eases on Animated.timing, the indeterminate segment loops on Animated.loop and parks mid-track under Reduce Motion; the kit's IconButton for Cancel / Retry",
+      import: "import { Progress } from \"@antfabric/ui-react-native\"",
       notes: [
         "6pt track on surface.muted. Today's API is value 0–1; the kit keeps accepting that and maps it.",
         "Uploads run in a background URLSession (iOS) / WorkManager job (Android) so locking the phone does not stop them.",
@@ -338,7 +353,7 @@ const docs: ComponentDocs = {
             children: [
               {
                 el: "component",
-                use: "progress-bar",
+                use: "progress",
                 props: {
                   title: "Q4 roadmap.pdf",
                   detail: "0.5 of 5.3 MB",
@@ -349,7 +364,7 @@ const docs: ComponentDocs = {
               },
               {
                 el: "component",
-                use: "progress-bar",
+                use: "progress",
                 props: {
                   title: "design-crit-board.fig",
                   detail: "3.0 of 12.4 MB",
@@ -374,7 +389,7 @@ const docs: ComponentDocs = {
             children: [
               {
                 el: "component",
-                use: "progress-bar",
+                use: "progress",
                 props: {
                   title: "Q4 roadmap.pdf",
                   detail: "0.5 of 5.3 MB",
@@ -385,7 +400,7 @@ const docs: ComponentDocs = {
               },
               {
                 el: "component",
-                use: "progress-bar",
+                use: "progress",
                 props: {
                   title: "design-crit-board.fig",
                   detail: "3.0 of 12.4 MB",
@@ -409,7 +424,7 @@ const docs: ComponentDocs = {
             children: [
               {
                 el: "component",
-                use: "progress-bar",
+                use: "progress",
                 props: {
                   title: "Q4 roadmap.pdf",
                   detail: "2.1 of 5.3 MB",
@@ -420,7 +435,7 @@ const docs: ComponentDocs = {
               },
               {
                 el: "component",
-                use: "progress-bar",
+                use: "progress",
                 props: {
                   title: "design-crit-board.fig",
                   detail: "4.6 of 12.4 MB",
@@ -445,7 +460,7 @@ const docs: ComponentDocs = {
             children: [
               {
                 el: "component",
-                use: "progress-bar",
+                use: "progress",
                 props: {
                   title: "Q4 roadmap.pdf",
                   detail: "2.8 of 5.3 MB",
@@ -456,7 +471,7 @@ const docs: ComponentDocs = {
               },
               {
                 el: "component",
-                use: "progress-bar",
+                use: "progress",
                 props: {
                   title: "design-crit-board.fig",
                   detail: "5.1 of 12.4 MB",
@@ -480,7 +495,7 @@ const docs: ComponentDocs = {
             children: [
               {
                 el: "component",
-                use: "progress-bar",
+                use: "progress",
                 props: {
                   title: "design-crit-board.fig",
                   detail: "5.6 of 12.4 MB",
@@ -505,7 +520,7 @@ const docs: ComponentDocs = {
           kind: "data",
           title: "A finished recording waits in the capture queue",
           detail: "It is saved on the phone first. Its card shows the stage and, while it uploads, this bar.",
-          code: "{item.state === 'uploading' && <ProgressBar value={item.progress ?? 0} />}",
+          code: "{item.state === 'uploading' && <Progress value={(item.progress ?? 0) * 100} />}",
         },
         {
           kind: "trigger",

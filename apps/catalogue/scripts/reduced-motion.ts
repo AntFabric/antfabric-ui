@@ -2,7 +2,7 @@
  * The phone's reduced-motion answer, set by the run instead of by the clock. Imported first by check.tsx, before either kit.
  *
  * The React Native kit asks `AccessibilityInfo.isReduceMotionEnabled()` once, when a module loads (lib/motion.tsx's entrances, Skeleton,
- * ProgressBar, TabBar), and keeps the answer in a module variable. In Node, React Native Web has no `matchMedia` and answers `true`, but
+ * Progress, TabBar), and keeps the answer in a module variable. In Node, React Native Web has no `matchMedia` and answers `true`, but
  * through a promise: the answer only landed at the run's first `await`, the `import()` of the first screen. Every phone render before
  * it drew an entrance at its first frame (`opacity: 0`), every one after it drew it finished (`opacity: 1`). So a key's hash depended on
  * whether a screen happened to be drawn earlier in the run: `pnpm check button` drew `button/mobile#neutral` before any screen and a full

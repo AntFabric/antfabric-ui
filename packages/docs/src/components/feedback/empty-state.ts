@@ -239,7 +239,7 @@ const docs: ComponentDocs = {
     {
       title: "A failed read is not an empty list",
       platforms: ["web", "desktop", "mobile"],
-      handling: "The error state (\"Couldn't load conversations\" + Try again) appears only when nothing is on the device. With a cached list, the list stays and an InlineBanner says the refresh failed. The line never prints an HTTP status, a path or a service name — only what to do.",
+      handling: "The error state (\"Couldn't load conversations\" + Try again) appears only when nothing is on the device. With a cached list, the list stays and an Alert says the refresh failed. The line never prints an HTTP status, a path or a service name — only what to do.",
       example: {
         name: "Failed, nothing cached",
         props: {
@@ -333,7 +333,7 @@ const docs: ComponentDocs = {
       handling: "Text is centred so nothing moves; the drawing is mirrored so the conversation bubbles and the unread edge sit on the reading side.",
     },
   ],
-  related: ["skeleton", "inline-banner", "list-item"],
+  related: ["skeleton", "alert", "list-item"],
   flows: [
     {
       id: "action-opens-form",

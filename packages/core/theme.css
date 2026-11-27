@@ -676,6 +676,15 @@
 @utility transition-instant {
   transition: none;
 }
+@utility transition-fill {
+  transition: transform var(--duration-slow) ease;
+}
+@utility transition-dismiss {
+  transition: opacity var(--duration-base);
+}
+@utility animate-indeterminate {
+  animation: af-indeterminate 1.4s var(--ease-standard) infinite;
+}
 @utility animate-sheen {
   background-image: linear-gradient(90deg, transparent, var(--skeleton-sheen), transparent);
   background-size: 120px 100%;

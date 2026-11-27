@@ -114,7 +114,7 @@ const docs: ComponentDocs = {
       example: { name: "Long subject", props: { subject: "Approve the Kestrel Labs pilot extension through the end of the quarter at the discounted seat price", context: "Kestrel asked for six more weeks to finish their security review before signing the annual contract." }, width: 360 },
     },
   ],
-  related: ["question-panel", "notification-item", "inline-banner"],
+  related: ["question-panel", "notification-item", "alert"],
   flows: [
     {
       id: "approve-with-biometric",

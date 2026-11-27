@@ -298,7 +298,7 @@ const docs: ComponentDocs = {
       handling: "No slide: the toast fades in and out (150 ms). Timers are unchanged.",
     },
   ],
-  related: ["inline-banner", "os-notification", "connection-banner"],
+  related: ["alert", "os-notification", "connection-banner"],
   flows: [
     {
       id: "confirm-with-toast",

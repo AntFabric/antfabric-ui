@@ -81,6 +81,11 @@ export const MOTION_UTILITIES = {
   "transition-instant": "transition: none",
   // A skeleton's sheen (1.2's `sheen()`): a 120px band of the sheen colour crossing the shape every 1.4s, linear, over the `af-sheen` keyframes
   // the root's sheet declares. Reduced motion is the sheet's (`kitCss`): the band is parked off the shape. The fill (`bg-skeleton`) is separate.
+  // A progress bar's fill: it slides out from under the track's clip over `duration-slow` (1.2's `transition: transform slow ease`), and an unknown one
+  // sweeps a third of the track across it every 1.4s on the standard curve (`af-indeterminate`, in the root's sheet). A dismissed notice fades over `duration-base`.
+  "transition-fill": "transition: transform var(--duration-slow) ease",
+  "transition-dismiss": "transition: opacity var(--duration-base)",
+  "animate-indeterminate": "animation: af-indeterminate 1.4s var(--ease-standard) infinite",
   "animate-sheen": "background-image: linear-gradient(90deg, transparent, var(--skeleton-sheen), transparent);\n  background-size: 120px 100%;\n  background-repeat: no-repeat;\n  background-position: 48px 0;\n  animation: af-sheen 1.4s linear infinite",
   // A tab's ink over `duration-base` on the standard curve, and its bar scaling in and fading over `duration-base` on the out curve, as 1.2's Tabs wrote them inline.
   "transition-tab": "transition: color var(--duration-base) var(--ease-standard)",

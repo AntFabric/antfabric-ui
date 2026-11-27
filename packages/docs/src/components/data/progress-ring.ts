@@ -111,7 +111,7 @@ const docs: ComponentDocs = {
       example: { name: "Tight", props: { value: 0.58, size: 40, center: "58%" } },
     },
   ],
-  related: ["meter", "progress-bar", "stat-tile"],
+  related: ["meter", "progress", "stat-tile"],
 };
 
 export default docs;

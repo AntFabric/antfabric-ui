@@ -257,6 +257,262 @@
         }
       ]
     },
+    "alert": {
+      "id": "alert",
+      "name": "Alert",
+      "category": "feedback",
+      "level": "molecule",
+      "status": "stable",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
+      "description": "A notice that sits inside a pane, above the thing it is about, and stays as long as it is true: you are offline, you are previewing a channel, notifications are off, Fabric left you a note. The variant says who it is from — neutral is the state you are in, brand is Fabric. Replaces 1.2's InlineBanner: its title, message and action are the parts AlertTitle, AlertDescription and AlertAction.",
+      "files": {
+        "react": "packages/react/src/components/feedback/alert.tsx",
+        "reactNative": "packages/react-native/src/components/feedback/alert.tsx",
+        "docs": "packages/docs/src/components/feedback/alert.ts",
+        "recipe": null
+      },
+      "exports": { "component": "Alert", "props": "AlertProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "alert",
+          "element": "div",
+          "description": "The notice: a <div> (an Animated View on the phone) with the icon, a body (slot alert-body) that holds the title and the description, the action and, when dismissible, the dismiss ×. It fades in where it appears and, dismissed, out and inert. It is not a live region: its words are said through announce() when it appears or they change. The dismiss × is the kit's IconButton, named \"Dismiss\".",
+          "required": true,
+          "props": {
+            "children": {
+              "type": "node",
+              "description": "An AlertTitle, an AlertDescription and an AlertAction. The action sits at the trailing edge on the web and under the words on the phone; at most one, a second belongs on the screen the action opens.",
+              "required": true
+            },
+            "variant": {
+              "type": "enum",
+              "description": "neutral: the state you are in. brand: the product's assistant did this — never use it for an outage, or the outage reads as the agent's. warning: something will go wrong if left (notifications off, storage nearly full). danger: something already failed and needs you.",
+              "default": "neutral",
+              "options": ["neutral", "brand", "warning", "danger"]
+            },
+            "icon": {
+              "type": "icon",
+              "description": "The glyph before the words. Left out, the variant's own: info for neutral and brand, triangle-alert for warning, circle-alert for danger; an empty string draws none.",
+              "sample": "wifi-off"
+            },
+            "dismissible": {
+              "type": "boolean",
+              "description": "Tips and announcements can be dismissed; an alert that states a fact (offline, archived, not a member) cannot, because it is true until it is not.",
+              "default": false
+            },
+            "dismissed": {
+              "type": "boolean",
+              "description": "Dismissed: the alert fades out and goes inert. What the × does in the catalogue; in the app the alert unmounts, the pane closes the gap and onDismiss fires.",
+              "default": false
+            },
+            "onDismiss": { "type": "event", "description": "The × was pressed." },
+            "className": {
+              "type": "string",
+              "description": "Classes over the root, merged over the alert's own. On the phone, through Uniwind."
+            }
+          }
+        },
+        "title": {
+          "slot": "alert-title",
+          "element": "div",
+          "description": "The bold first line, in the variant's ink. Footnote alerts on the phone leave it out — a heading turns a footnote into a section.",
+          "props": {
+            "children": { "type": "node", "sample": "You're offline" },
+            "className": { "type": "string", "description": "Classes over the title, merged over its own." }
+          }
+        },
+        "description": {
+          "slot": "alert-description",
+          "element": "div",
+          "description": "The words: what is true and what to do about it. It wraps; it is never truncated, because the whole point is to be read.",
+          "props": {
+            "children": {
+              "type": "node",
+              "sample": "Showing what's on this device. New messages arrive when you reconnect."
+            },
+            "className": { "type": "string", "description": "Classes over the description, merged over its own." }
+          }
+        },
+        "action": {
+          "slot": "alert-action",
+          "element": "button",
+          "description": "The one action: the kit's small Button, secondary unless the alert holds the view's one primary action (Join channel).",
+          "props": {
+            "variant": {
+              "type": "enum",
+              "description": "primary only when the alert holds the view's one primary action (Join channel).",
+              "default": "secondary",
+              "options": ["secondary", "primary"]
+            },
+            "children": { "type": "node", "sample": "Try again" },
+            "onClick": {
+              "type": "event",
+              "description": "The press: a click, Enter or Space.",
+              "platforms": ["web", "desktop"],
+              "args": "event: MouseEvent<HTMLButtonElement>"
+            },
+            "onPress": { "type": "event", "description": "The tap.", "platforms": ["mobile"] },
+            "className": { "type": "string", "description": "Classes over the button, merged over its own." }
+          }
+        }
+      },
+      "recipe": null,
+      "a11y": {
+        "notes": [
+          "The title and description are spoken when the alert appears or its words change. On the web that goes through the page's own announcer (polite, assertive for danger): the alert is not a live region itself, because one that arrives holding its text is not read. On the phone the screen reader's announcement call speaks it (iOS has no live regions).",
+          "Something that failed (danger) is announced at once; the other variants wait for a pause.",
+          "Variant is never the only signal — the icon and the words carry it. The dismiss button is named \"Dismiss\", not \"×\". Once dismissed the alert is inert on the web (its buttons leave the tab order) and hidden from the accessibility tree on both.",
+          "The announcement is read from the AlertTitle and AlertDescription that are direct children of the alert."
+        ]
+      },
+      "examples": [
+        { "name": "Offline", "props": {} },
+        {
+          "name": "Note from Fabric",
+          "props": { "variant": "brand", "icon": "sparkles" },
+          "slots": ["children"]
+        },
+        {
+          "name": "Not in this channel",
+          "props": { "icon": "" },
+          "slots": ["children"],
+          "platforms": ["web", "desktop"]
+        },
+        {
+          "name": "Notifications off (macOS)",
+          "props": { "variant": "warning", "icon": "bell-off" },
+          "slots": ["children"],
+          "platforms": ["desktop"],
+          "os": "mac"
+        },
+        {
+          "name": "Notifications blocked (browser)",
+          "props": { "variant": "warning", "icon": "bell-off" },
+          "slots": ["children"],
+          "platforms": ["web"]
+        },
+        {
+          "name": "Refresh failed",
+          "props": { "variant": "danger", "icon": "circle-alert" },
+          "slots": ["children"]
+        },
+        {
+          "name": "Tip, dismissible",
+          "props": { "variant": "brand", "icon": "sparkles", "dismissible": true },
+          "slots": ["children"]
+        },
+        { "name": "Archived", "props": { "icon": "archive" }, "slots": ["children"] },
+        {
+          "name": "Phone footnote",
+          "props": { "icon": "info" },
+          "slots": ["children"],
+          "platforms": ["mobile"]
+        },
+        {
+          "name": "Phone, notifications off",
+          "props": { "variant": "warning", "icon": "bell-off" },
+          "slots": ["children"],
+          "platforms": ["mobile"]
+        }
+      ],
+      "edgeCases": [
+        {
+          "title": "Long message in a narrow pane",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "The message wraps — it is never truncated, because the whole point is to be read. On the web and desktop the action sits beside the text; the phone always puts it below."
+        },
+        {
+          "title": "More than one alert wants the pane",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "One alert per pane. The most urgent wins (danger, then warning, then neutral state, then brand); the rest wait. Offline outranks a Fabric tip; a tip never sits on top of an outage."
+        },
+        {
+          "title": "Dismissed on one device",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "A dismissed tip stays dismissed for that person on every device (stored with their preferences, not only in localStorage). State alerts cannot be dismissed, so there is nothing to sync for them."
+        },
+        {
+          "title": "Back online",
+          "platforms": ["desktop", "mobile"],
+          "handling": "The offline alert leaves quietly once the resync lands — no \"You're back online\" toast. If messages were queued, one toast says what happened: \"3 messages sent\"."
+        },
+        {
+          "title": "Notifications denied",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "Desktop and mobile deep-link to the OS settings page (macOS System Settings, Windows ms-settings:notifications, iOS/Android app settings via Linking.openSettings). A browser that has denied permission will never prompt again, so the web alert explains the one manual step instead of offering a button that cannot work."
+        },
+        {
+          "title": "Brand is not a severity",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "brand means Fabric did this. A brand-coloured alert about a network outage attributes the outage to the agent, so outages, failures and permission problems are neutral, warning or danger — never brand."
+        },
+        {
+          "title": "Screen reader",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "Announced once when it appears (polite), never again on re-render. An alert whose action is the view's primary action (Join channel) is also reachable as the first control after the pane heading."
+        },
+        {
+          "title": "Dark mode",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "Each tone uses its theme's soft fill (brand #382525, warning #372e1c, danger #362124) and the rim is mixed from the tone's own ink, so it reads as a layer on charcoal without a bright outline."
+        },
+        {
+          "title": "Right-to-left",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "The icon leads on the right; the action and the dismiss button sit at the left end."
+        }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "A <div> (no role: its words go through announce()) that fades in with enter-fade, with the kit's Button (sm) for AlertAction and IconButton for Dismiss; the × keeps `dismissed` inside and fades it out; Tailwind classes from the shared spec (packages/core/src/variants/feedback/alert.ts)",
+          "import": "import { Alert, AlertTitle, AlertDescription, AlertAction } from \"@antfabric/ui-react\"",
+          "notes": [
+            "A warning's and a danger's rim is their ink at 24%, a color-mix no class can say, so the kit writes it as the border colour.",
+            "Browser-permission alerts deep-link nowhere — a browser cannot open its own site settings — so they say where to click: \"Click the lock in the address bar, then Notifications.\""
+          ]
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same <div> as web, at desktop density",
+          "import": "import { Alert, AlertTitle, AlertDescription, AlertAction } from \"@antfabric/ui-react\"",
+          "notes": [
+            "Neutral is the WHITE card surface, not recessed (owner, 2026-09-03): on the warm page a cool recessed grey reads as a dirty patch, not a layer.",
+            "Its rim is border.subtle, the same as Card's — a heavier rim on the one box that is a notice reads as emphasis nobody asked for.",
+            "warning and danger are new in this spec; the desktop has neutral and brand today.",
+            "Permission alerts open the OS page directly: x-apple.systempreferences:com.apple.Notifications-Settings on macOS, ms-settings:notifications on Windows.",
+            "It fades in where it appears, and the × of a dismissible alert sets `dismissed`, which fades it out."
+          ]
+        },
+        "mobile": {
+          "status": "ready",
+          "base": "A View with <Enter motion=\"fade\"> (its words announced with the screen reader's call, no live region); Uniwind classes from the same spec; the action under the words as the kit's Button (sm) and the kit's IconButton for Dismiss; dismissing fades it with Animated.timing",
+          "import": "import { Alert, AlertTitle, AlertDescription, AlertAction } from \"@antfabric/ui-react-native\"",
+          "notes": [
+            "Today's InfoBanner: a sunken strip (surface.muted), 12 × 8 padding, radius 8, a 16pt faint icon nudged 2pt down against the first line, one sentence and no heading. It has no bottom margin — the next SectionHeader owns the gap.",
+            "A title line is allowed for state alerts (ConnectivityBanner has one); footnote alerts leave it out.",
+            "The action sits under the description, aligned with the text; a phone is too narrow for text and a button side by side.",
+            "It fades in where it appears, and the × of a dismissible alert sets `dismissed`, which fades it out."
+          ],
+          "gestures": [{ "gesture": "Tap the action", "action": "Runs it; the alert itself is not a button" }]
+        }
+      },
+      "related": ["toast", "empty-state", "connection-alert", "card"],
+      "flows": [
+        {
+          "id": "try-again-from-alert",
+          "title": "A failed read says so, and Try again reads again",
+          "platforms": ["web", "desktop"]
+        },
+        {
+          "id": "enroll-from-alert",
+          "title": "The alert's action opens what fixes it",
+          "platforms": ["mobile"]
+        }
+      ]
+    },
     "alert-dialog": {
       "id": "alert-dialog",
       "name": "Alert dialog",
@@ -2204,7 +2460,7 @@
           ]
         }
       },
-      "related": ["question-panel", "notification-item", "inline-banner"],
+      "related": ["question-panel", "notification-item", "alert"],
       "flows": [
         {
           "id": "approve-with-biometric",
@@ -5459,7 +5715,7 @@
         {
           "title": "Offline or stale",
           "platforms": ["desktop", "mobile"],
-          "handling": "A card drawn from the desktop's SQLite cache or the phone's snapshot looks exactly like a live one — no greying. Staleness is said once at the pane level (an InlineBanner), not on every card."
+          "handling": "A card drawn from the desktop's SQLite cache or the phone's snapshot looks exactly like a live one — no greying. Staleness is said once at the pane level (an Alert), not on every card."
         },
         {
           "title": "Dark mode",
@@ -10882,7 +11138,7 @@
         {
           "title": "A failed read is not an empty list",
           "platforms": ["web", "desktop", "mobile"],
-          "handling": "The error state (\"Couldn't load conversations\" + Try again) appears only when nothing is on the device. With a cached list, the list stays and an InlineBanner says the refresh failed. The line never prints an HTTP status, a path or a service name — only what to do."
+          "handling": "The error state (\"Couldn't load conversations\" + Try again) appears only when nothing is on the device. With a cached list, the list stays and an Alert says the refresh failed. The line never prints an HTTP status, a path or a service name — only what to do."
         },
         {
           "title": "Offline on first launch",
@@ -10963,7 +11219,7 @@
           ]
         }
       },
-      "related": ["skeleton", "inline-banner", "list-item"],
+      "related": ["skeleton", "alert", "list-item"],
       "flows": [
         {
           "id": "action-opens-form",
@@ -13663,373 +13919,6 @@
           "id": "reply-inline",
           "title": "Reply from the banner without leaving what you're doing",
           "platforms": ["web", "desktop"]
-        }
-      ]
-    },
-    "inline-banner": {
-      "id": "inline-banner",
-      "name": "Inline banner",
-      "category": "feedback",
-      "level": "molecule",
-      "status": "stable",
-      "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
-      "description": "A notice that sits inside a pane, above the thing it is about, and stays as long as it is true: you are offline, you are previewing a channel, notifications are off, Fabric left you a note. Tone says who it is from — neutral is the state you are in, brand is Fabric.",
-      "files": {
-        "react": "packages/react/src/components/feedback/inline-banner.tsx",
-        "reactNative": "packages/react-native/src/components/feedback/inline-banner.tsx",
-        "docs": "packages/docs/src/components/feedback/inline-banner.ts",
-        "recipe": "packages/core/src/recipes/feedback/inline-banner.ts"
-      },
-      "exports": { "component": "InlineBanner", "props": "InlineBannerProps" },
-      "props": {
-        "tone": {
-          "type": "enum",
-          "description": "neutral: the state you are in. brand: the product's assistant did this — never use it for an outage, or the outage reads as the agent's. warning: something will go wrong if left (notifications off, storage nearly full). danger: something already failed and needs you.",
-          "default": "neutral",
-          "options": ["neutral", "brand", "warning", "danger"]
-        },
-        "icon": {
-          "type": "icon",
-          "description": "The glyph before the message. Left out, the tone's own: info for neutral and brand, triangle-alert for warning, circle-alert for danger; an empty string draws none.",
-          "sample": "wifi-off"
-        },
-        "title": {
-          "type": "string",
-          "description": "Optional bold first line. Mobile footnote banners leave it out — a heading turns a footnote into a section.",
-          "default": "",
-          "sample": "You're offline"
-        },
-        "message": {
-          "type": "string",
-          "sample": "Showing what's on this device. New messages arrive when you reconnect.",
-          "required": true
-        },
-        "actionLabel": {
-          "type": "string",
-          "description": "At most one action; a second belongs on the screen the action opens.",
-          "default": ""
-        },
-        "actionVariant": {
-          "type": "enum",
-          "description": "primary only when the banner holds the view's one primary action (Join channel).",
-          "default": "secondary",
-          "options": ["secondary", "primary"]
-        },
-        "dismissible": {
-          "type": "boolean",
-          "description": "Tips and announcements can be dismissed; a banner that states a fact (offline, archived, not a member) cannot, because it is true until it is not.",
-          "default": false
-        },
-        "dismissed": {
-          "type": "boolean",
-          "description": "Dismissed: the banner fades out. What the × does in the catalogue; in the app the banner unmounts, the pane closes the gap and onDismiss fires.",
-          "default": false
-        },
-        "onAction": { "type": "event" },
-        "onDismiss": { "type": "event" }
-      },
-      "parts": ["root", "icon", "title", "message"],
-      "recipe": {
-        "parts": ["root", "icon", "title", "message"],
-        "styles": {
-          "root": {
-            "base": {
-              "gap": "$space.md",
-              "radius": "$radius.card",
-              "borderWidth": "$border.width.hairline",
-              "font": "$font.family.sans"
-            },
-            "variants": {
-              "tone": {
-                "neutral": { "bg": "$color.background.card", "borderColor": "$color.border.subtle" },
-                "brand": { "bg": "$color.background.brand.soft", "borderColor": "$color.background.brand.softHover" },
-                "warning": { "bg": "$color.background.warning.soft" },
-                "danger": { "bg": "$color.background.danger.soft" }
-              }
-            },
-            "platforms": {
-              "mobile": {
-                "base": {
-                  "gap": "$space.sm",
-                  "paddingX": "$space.md",
-                  "paddingY": "$space.sm",
-                  "borderWidth": "none",
-                  "borderColor": "none",
-                  "radius": "none"
-                },
-                "variants": { "tone": { "neutral": { "bg": "$color.background.muted" } } }
-              }
-            }
-          },
-          "icon": {
-            "base": { "square": "$size.icon.default" },
-            "variants": {
-              "tone": {
-                "neutral": { "fg": "$color.text.faint" },
-                "brand": { "fg": "$color.background.brand.default" },
-                "warning": { "fg": "$color.text.warning" },
-                "danger": { "fg": "$color.text.danger" }
-              }
-            },
-            "platforms": { "mobile": { "base": { "square": "$size.icon.md" } } }
-          },
-          "title": {
-            "base": { "size": "$font.size.bodySm", "line": "$font.lineHeight.bodySm", "weight": "$font.weight.bold" },
-            "variants": {
-              "tone": {
-                "neutral": { "fg": "$color.text.strong" },
-                "brand": { "fg": "$color.text.onBrandSoft" },
-                "warning": { "fg": "$color.text.warning" },
-                "danger": { "fg": "$color.text.danger" }
-              }
-            }
-          },
-          "message": {
-            "base": { "size": "$font.size.caption" },
-            "variants": {
-              "tone": {
-                "neutral": { "fg": "$color.text.muted" },
-                "brand": { "fg": "$color.text.onBrandSoft" },
-                "warning": { "fg": "$color.text.body" },
-                "danger": { "fg": "$color.text.body" }
-              }
-            },
-            "platforms": {
-              "mobile": {
-                "base": {
-                  "size": "$font.size.bodySm",
-                  "line": "$font.lineHeight.bodySm",
-                  "weight": "$font.weight.normal"
-                }
-              }
-            }
-          }
-        },
-        "tokens": [
-          "border.width.hairline",
-          "color.background.brand.default",
-          "color.background.brand.soft",
-          "color.background.brand.softHover",
-          "color.background.card",
-          "color.background.danger.soft",
-          "color.background.muted",
-          "color.background.warning.soft",
-          "color.border.subtle",
-          "color.text.body",
-          "color.text.danger",
-          "color.text.faint",
-          "color.text.muted",
-          "color.text.onBrandSoft",
-          "color.text.strong",
-          "color.text.warning",
-          "font.family.sans",
-          "font.lineHeight.bodySm",
-          "font.size.bodySm",
-          "font.size.caption",
-          "font.weight.bold",
-          "font.weight.normal",
-          "radius.card",
-          "size.icon.default",
-          "size.icon.md",
-          "space.md",
-          "space.sm"
-        ]
-      },
-      "a11y": {
-        "role": "status (alert for danger on the phone)",
-        "notes": [
-          "The title and message are spoken when the banner appears or its text changes. On the web that goes through the page's own announcer (polite, assertive for danger): the banner is not a live region itself, because one that arrives holding its text is not read. On the phone the screen reader's announcement call speaks it (iOS has no live regions) and the view carries role=status, or alert for danger.",
-          "Something that failed (danger) is announced at once; the other tones wait for a pause.",
-          "Tone is never the only signal — the icon and the words carry it. The dismiss button is named \"Dismiss\", not \"×\". Once dismissed the banner is inert on the web (its buttons leave the tab order) and hidden from the accessibility tree on both."
-        ]
-      },
-      "examples": [
-        { "name": "Offline", "props": {} },
-        {
-          "name": "Note from Fabric",
-          "props": {
-            "tone": "brand",
-            "icon": "sparkles",
-            "title": "Fabric drafted a reply",
-            "message": "Review it before it goes to #platform-eng.",
-            "actionLabel": "Review draft"
-          }
-        },
-        {
-          "name": "Not in this channel",
-          "props": {
-            "icon": "",
-            "title": "You're not in this channel",
-            "message": "Join it to post and to keep reading.",
-            "actionLabel": "Join channel",
-            "actionVariant": "primary"
-          },
-          "platforms": ["web", "desktop"]
-        },
-        {
-          "name": "Notifications off (macOS)",
-          "props": {
-            "tone": "warning",
-            "icon": "bell-off",
-            "title": "Notifications are off for AntFabric",
-            "message": "You won't hear about mentions while the window is closed or hidden.",
-            "actionLabel": "Open System Settings"
-          },
-          "platforms": ["desktop"],
-          "os": "mac"
-        },
-        {
-          "name": "Notifications blocked (browser)",
-          "props": {
-            "tone": "warning",
-            "icon": "bell-off",
-            "title": "This browser is blocking notifications",
-            "message": "Click the lock in the address bar, then allow Notifications to hear about mentions in a background tab."
-          },
-          "platforms": ["web"]
-        },
-        {
-          "name": "Refresh failed",
-          "props": {
-            "tone": "danger",
-            "icon": "circle-alert",
-            "title": "Couldn't refresh conversations",
-            "message": "Showing what was on this device at 10:42. Trying again in 30 seconds.",
-            "actionLabel": "Try again"
-          }
-        },
-        {
-          "name": "Tip, dismissible",
-          "props": {
-            "tone": "brand",
-            "icon": "sparkles",
-            "title": "",
-            "message": "Ask Fabric to summarise any thread — type /summarise.",
-            "dismissible": true
-          }
-        },
-        {
-          "name": "Archived",
-          "props": {
-            "icon": "archive",
-            "title": "This channel has been archived",
-            "message": "You can still read and search it."
-          }
-        },
-        {
-          "name": "Phone footnote",
-          "props": {
-            "icon": "info",
-            "title": "",
-            "message": "Recordings stay on this phone until they finish uploading."
-          },
-          "platforms": ["mobile"]
-        },
-        {
-          "name": "Phone, notifications off",
-          "props": {
-            "tone": "warning",
-            "icon": "bell-off",
-            "title": "Notifications are off",
-            "message": "Turn them on to hear about mentions and DMs.",
-            "actionLabel": "Open Settings"
-          },
-          "platforms": ["mobile"]
-        }
-      ],
-      "edgeCases": [
-        {
-          "title": "Long message in a narrow pane",
-          "platforms": ["web", "desktop", "mobile"],
-          "handling": "The message wraps — it is never truncated, because the whole point is to be read. Under 420px of container width the web and desktop kits move the action below the text (a container query the static catalogue cannot draw); the phone always puts it below."
-        },
-        {
-          "title": "More than one banner wants the pane",
-          "platforms": ["web", "desktop", "mobile"],
-          "handling": "One banner per pane. The most urgent wins (danger, then warning, then neutral state, then brand); the rest wait. Offline outranks a Fabric tip; a tip never sits on top of an outage."
-        },
-        {
-          "title": "Dismissed on one device",
-          "platforms": ["web", "desktop", "mobile"],
-          "handling": "A dismissed tip stays dismissed for that person on every device (stored with their preferences, not only in localStorage). State banners cannot be dismissed, so there is nothing to sync for them."
-        },
-        {
-          "title": "Back online",
-          "platforms": ["desktop", "mobile"],
-          "handling": "The offline banner leaves quietly once the resync lands — no \"You're back online\" toast. If messages were queued, one toast says what happened: \"3 messages sent\"."
-        },
-        {
-          "title": "Notifications denied",
-          "platforms": ["web", "desktop", "mobile"],
-          "handling": "Desktop and mobile deep-link to the OS settings page (macOS System Settings, Windows ms-settings:notifications, iOS/Android app settings via Linking.openSettings). A browser that has denied permission will never prompt again, so the web banner explains the one manual step instead of offering a button that cannot work."
-        },
-        {
-          "title": "Brand is not a severity",
-          "platforms": ["web", "desktop", "mobile"],
-          "handling": "brand means Fabric did this. A brand-coloured banner about a network outage attributes the outage to the agent, so outages, failures and permission problems are neutral, warning or danger — never brand."
-        },
-        {
-          "title": "Screen reader",
-          "platforms": ["web", "desktop", "mobile"],
-          "handling": "Announced once when it appears (polite), never again on re-render. A banner whose action is the view's primary action (Join channel) is also reachable as the first control after the pane heading."
-        },
-        {
-          "title": "Dark mode",
-          "platforms": ["web", "desktop", "mobile"],
-          "handling": "Each tone uses its theme's soft fill (brand #382525, warning #372e1c, danger #362124) and the rim is mixed from the tone's own ink, so it reads as a layer on charcoal without a bright outline."
-        },
-        {
-          "title": "Right-to-left",
-          "platforms": ["web", "desktop", "mobile"],
-          "handling": "The icon leads on the right; the action and the dismiss button sit at the left end."
-        }
-      ],
-      "platforms": {
-        "web": {
-          "status": "ready",
-          "base": "A role=\"status\" <div> that fades in with enter(\"fade\"), with the kit's Button (sm) and IconButton (Dismiss); the × keeps `dismissed` inside and fades it out; inline styles over `t`",
-          "import": "import { InlineBanner } from \"@antfabric/ui-react\"",
-          "notes": [
-            "Below 420px of container width (a container query, not the viewport) the action wraps under the text.",
-            "Browser-permission banners deep-link nowhere — a browser cannot open its own site settings — so they say where to click: \"Click the lock in the address bar, then Notifications.\""
-          ]
-        },
-        "desktop": {
-          "status": "ready",
-          "base": "The same <div> as web, at desktop density",
-          "import": "import { InlineBanner } from \"@antfabric/ui-react\"",
-          "notes": [
-            "Neutral is the WHITE card surface, not recessed (owner, 2026-09-03): on the warm page a cool recessed grey reads as a dirty patch, not a layer.",
-            "Its rim is border.subtle, the same as Card's — a heavier rim on the one box that is a notice reads as emphasis nobody asked for.",
-            "warning and danger are new in this spec; the desktop has neutral and brand today.",
-            "Permission banners open the OS page directly: x-apple.systempreferences:com.apple.Notifications-Settings on macOS, ms-settings:notifications on Windows.",
-            "It fades in where it appears, and the × of a dismissible banner sets `dismissed`, which fades it out."
-          ]
-        },
-        "mobile": {
-          "status": "ready",
-          "base": "A View (its words announced, no live region) with <Enter motion=\"fade\">, the action under the message as the kit's Button (sm) and the kit's IconButton for Dismiss; dismissing fades it with Animated.timing",
-          "import": "import { InlineBanner } from \"@antfabric/ui-react-native\"",
-          "notes": [
-            "Today's InfoBanner: a sunken strip (surface.muted), 12 × 8 padding, radius 8, a 16pt faint icon nudged 2pt down against the first line, one sentence and no heading. It has no bottom margin — the next SectionHeader owns the gap.",
-            "A title line is allowed for state banners (ConnectivityBanner has one); footnote banners leave it out.",
-            "The action sits under the message, aligned with the text; a phone is too narrow for text and a button side by side.",
-            "It fades in where it appears, and the × of a dismissible banner sets `dismissed`, which fades it out."
-          ],
-          "gestures": [{ "gesture": "Tap the action", "action": "Runs it; the banner itself is not a button" }]
-        }
-      },
-      "related": ["toast", "empty-state", "connection-banner", "card"],
-      "flows": [
-        {
-          "id": "try-again-from-banner",
-          "title": "A failed read says so, and Try again reads again",
-          "platforms": ["web", "desktop"]
-        },
-        {
-          "id": "enroll-from-banner",
-          "title": "The banner's action opens what fixes it",
-          "platforms": ["mobile"]
         }
       ]
     },
@@ -18093,7 +17982,7 @@
           ]
         }
       },
-      "related": ["progress-ring", "progress-bar", "stat-tile"]
+      "related": ["progress-ring", "progress", "stat-tile"]
     },
     "metric-tabs": {
       "id": "metric-tabs",
@@ -23698,112 +23587,78 @@
       },
       "related": ["menu", "dialog", "hover-card", "tooltip"]
     },
-    "progress-bar": {
-      "id": "progress-bar",
-      "name": "Progress bar",
+    "progress": {
+      "id": "progress",
+      "name": "Progress",
       "category": "feedback",
       "level": "atom",
       "status": "stable",
       "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
-      "description": "A thin brand-coloured fill for work with a known size — a file upload, a project's completion — or an indeterminate segment when the size is not known yet. With a title it becomes an upload row: the file, how much has moved, and Cancel.",
+      "description": "Replaces 1.2's ProgressBar. A thin brand-coloured fill for work with a known size — a file upload, a project's completion — or an indeterminate segment when the size is not known yet. With a title it becomes an upload row: the file, how much has moved, and Cancel.",
       "files": {
-        "react": "packages/react/src/components/feedback/progress-bar.tsx",
-        "reactNative": "packages/react-native/src/components/feedback/progress-bar.tsx",
-        "docs": "packages/docs/src/components/feedback/progress-bar.ts",
-        "recipe": "packages/core/src/recipes/feedback/progress-bar.ts"
+        "react": "packages/react/src/components/feedback/progress.tsx",
+        "reactNative": "packages/react-native/src/components/feedback/progress.tsx",
+        "docs": "packages/docs/src/components/feedback/progress.ts",
+        "recipe": null
       },
-      "exports": { "component": "ProgressBar", "props": "ProgressBarProps" },
-      "props": {
-        "value": {
-          "type": "number",
-          "description": "0–100, clamped. Left out (or NaN), the bar is indeterminate: no percent is drawn or announced until there is one. The desktop kit calls it pct; the mobile kit takes 0–1 and the adapter multiplies by 100, so one prop means one thing everywhere.",
-          "sample": 40
-        },
-        "indeterminate": {
-          "type": "boolean",
-          "description": "The size is not known yet (preparing an export, waiting for the server to accept a file). No value is announced.",
-          "default": false
-        },
-        "label": {
-          "type": "string",
-          "description": "Accessible name of the bar. Left out, the bar says its built-in \"Progress\" (strings.progress-bar.label); the catalogue's sample names an upload.",
-          "sample": "Uploading Q4 roadmap.pdf"
-        },
-        "tone": {
-          "type": "enum",
-          "description": "brand while it moves; success when done; danger when it stopped and needs you; neutral for a quiet measure (storage used).",
-          "default": "brand",
-          "options": ["brand", "neutral", "success", "danger"]
-        },
-        "title": {
-          "type": "string",
-          "description": "Turns the bar into an upload row: the file or job name, one line.",
-          "default": ""
-        },
-        "detail": {
-          "type": "string",
-          "description": "How much has moved, in units a person reads: \"2.1 of 5.3 MB\", \"Waiting for a connection\", \"Upload failed\".",
-          "default": ""
-        },
-        "action": {
-          "type": "enum",
-          "description": "The row's one control: Cancel while it moves, Retry once it has failed.",
-          "default": "none",
-          "options": ["none", "cancel", "retry"]
-        },
-        "onCancel": { "type": "event" },
-        "onRetry": { "type": "event" }
-      },
-      "parts": ["root", "header", "title", "detail", "track", "fill"],
-      "recipe": {
-        "parts": ["root", "header", "title", "detail", "track", "fill"],
-        "styles": {
-          "root": { "base": { "gap": "$space.xs", "font": "$font.family.sans" } },
-          "header": { "base": { "gap": "$space.sm", "minHeight": "$size.control.iconSm" } },
-          "title": {
-            "base": { "size": "$font.size.bodySm", "weight": "$font.weight.medium", "fg": "$color.text.strong" }
-          },
-          "detail": {
-            "base": { "size": "$font.size.caption", "fg": "$color.text.faint" },
-            "variants": { "tone": { "danger": { "fg": "$color.text.danger", "weight": "$font.weight.medium" } } },
-            "platforms": {
-              "mobile": {
-                "base": { "weight": "$font.weight.normal" },
-                "variants": { "tone": { "danger": { "weight": "$font.weight.medium" } } }
-              }
-            }
-          },
-          "track": { "base": { "radius": "$radius.pill", "bg": "$color.background.muted" } },
-          "fill": {
-            "base": { "radius": "$radius.pill" },
-            "variants": {
-              "tone": {
-                "brand": { "bg": "$color.background.brand.default" },
-                "neutral": { "bg": "$color.text.faint" },
-                "success": { "bg": "$color.text.success" },
-                "danger": { "bg": "$color.text.danger" }
-              }
+      "exports": { "component": "Progress", "props": "ProgressProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "progress",
+          "element": "div",
+          "primitive": "radix-ui#Progress.Root",
+          "description": "The bar and, with a title, its upload row: a <div> holding the header (slots progress-header, progress-title, progress-detail, and the kit's IconButton for Cancel or Retry) over the track (slot progress-track), which is Radix's Progress.Root with role=\"progressbar\", its value and max, and holds the fill (progress-indicator, Radix's Progress.Indicator). The phone's is a View over the vendored progress primitive.",
+          "required": true,
+          "props": {
+            "value": {
+              "type": "number",
+              "description": "0–100, clamped. Left out (or NaN), the bar is indeterminate: no percent is drawn or announced until there is one. Every kit takes 0–100; an app that holds a fraction multiplies by 100.",
+              "sample": 40
+            },
+            "indeterminate": {
+              "type": "boolean",
+              "description": "The size is not known yet (preparing an export, waiting for the server to accept a file). No value is announced.",
+              "default": false
+            },
+            "label": {
+              "type": "string",
+              "description": "Accessible name of the bar. Left out, the bar says its built-in \"Progress\" (strings.progress.label); the catalogue's sample names an upload.",
+              "sample": "Uploading Q4 roadmap.pdf"
+            },
+            "tone": {
+              "type": "enum",
+              "description": "brand while it moves; success when done; danger when it stopped and needs you; neutral for a quiet measure (storage used).",
+              "default": "brand",
+              "options": ["brand", "neutral", "success", "danger"]
+            },
+            "title": {
+              "type": "string",
+              "description": "Turns the bar into an upload row: the file or job name, one line.",
+              "default": ""
+            },
+            "detail": {
+              "type": "string",
+              "description": "How much has moved, in units a person reads: \"2.1 of 5.3 MB\", \"Waiting for a connection\", \"Upload failed\".",
+              "default": ""
+            },
+            "action": {
+              "type": "enum",
+              "description": "The row's one control: Cancel while it moves, Retry once it has failed.",
+              "default": "none",
+              "options": ["none", "cancel", "retry"]
+            },
+            "onCancel": { "type": "event" },
+            "onRetry": { "type": "event" },
+            "className": {
+              "type": "string",
+              "description": "Classes over the root, merged over the progress's own. On the phone, through Uniwind."
             }
           }
-        },
-        "tokens": [
-          "color.background.brand.default",
-          "color.background.muted",
-          "color.text.danger",
-          "color.text.faint",
-          "color.text.strong",
-          "color.text.success",
-          "font.family.sans",
-          "font.size.bodySm",
-          "font.size.caption",
-          "font.weight.medium",
-          "font.weight.normal",
-          "radius.pill",
-          "size.control.iconSm",
-          "space.sm",
-          "space.xs"
-        ]
+        }
       },
+      "recipe": null,
       "a11y": {
         "role": "progressbar",
         "label": "{label}, else the title, else \"Progress\"",
@@ -23916,8 +23771,8 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "A role=\"progressbar\" <div> track (aria-valuenow, aria-busy) whose fill eases its width over duration.slow, or slides with the af-indeterminate keyframes; the upload row's Cancel / Retry is the kit's IconButton; inline styles over `t`",
-          "import": "import { ProgressBar } from \"@antfabric/ui-react\"",
+          "base": "Radix's Progress (a role=\"progressbar\" <div> track with aria-valuenow, aria-busy) whose fill slides by transform over duration.slow (transition-fill), or sweeps with the af-indeterminate keyframes (animate-indeterminate); the upload row's Cancel / Retry is the kit's IconButton; Tailwind classes from the shared spec (packages/core/src/variants/feedback/progress.ts)",
+          "import": "import { Progress } from \"@antfabric/ui-react\"",
           "notes": [
             "While an upload is in flight, closing or reloading the tab asks first (beforeunload); the tab title gains nothing — the composer row is where progress lives.",
             "The indeterminate segment slides with a 1.4 s CSS animation and stops under prefers-reduced-motion."
@@ -23925,8 +23780,8 @@
         },
         "desktop": {
           "status": "ready",
-          "base": "The same as web: the fill moves by width, as the catalogue drew it",
-          "import": "import { ProgressBar } from \"@antfabric/ui-react\"",
+          "base": "The same as web: the fill moves by transform on a full-width bar",
+          "import": "import { Progress } from \"@antfabric/ui-react\"",
           "notes": [
             "The fill moves by translateX on a full-width bar, not by width and not by scaleX: width re-lays out every frame, and scaleX squashes the pill cap (at 10% the end would be visibly flatter than at 90%). The catalogue draws it with width.",
             "Uploads keep running when the window is hidden in the tray; the Dock icon (macOS) and the taskbar button (Windows) show the total with Tauri's setProgressBar, and clear it when done.",
@@ -23935,8 +23790,8 @@
         },
         "mobile": {
           "status": "ready",
-          "base": "A View (accessibilityRole progressbar, accessibilityValue) with an Animated fill: the width eases on Animated.timing, the indeterminate segment loops on Animated.loop and parks mid-track under Reduce Motion; the kit's IconButton for Cancel / Retry",
-          "import": "import { ProgressBar } from \"@antfabric/ui-react-native\"",
+          "base": "A View over the vendored Progress primitive (role progressbar, accessibilityValue) with an Animated fill, drawn with Uniwind classes from the same spec: the width eases on Animated.timing, the indeterminate segment loops on Animated.loop and parks mid-track under Reduce Motion; the kit's IconButton for Cancel / Retry",
+          "import": "import { Progress } from \"@antfabric/ui-react-native\"",
           "notes": [
             "6pt track on surface.muted. Today's API is value 0–1; the kit keeps accepting that and maps it.",
             "Uploads run in a background URLSession (iOS) / WorkManager job (Android) so locking the phone does not stop them."
@@ -24133,7 +23988,7 @@
           ]
         }
       },
-      "related": ["meter", "progress-bar", "stat-tile"]
+      "related": ["meter", "progress", "stat-tile"]
     },
     "question-panel": {
       "id": "question-panel",
@@ -29335,7 +29190,7 @@
           ]
         }
       },
-      "related": ["list-item", "card", "empty-state", "progress-bar"],
+      "related": ["list-item", "card", "empty-state", "progress"],
       "flows": [
         {
           "id": "slow-first-read",
@@ -35143,7 +34998,7 @@
           ]
         }
       },
-      "related": ["inline-banner", "os-notification", "connection-banner"],
+      "related": ["alert", "os-notification", "connection-banner"],
       "flows": [
         {
           "id": "confirm-with-toast",
@@ -35250,7 +35105,7 @@
           "import": "import { ToastRegion } from \"@antfabric/ui-react-native\""
         }
       },
-      "related": ["toast", "inline-banner"]
+      "related": ["toast", "alert"]
     },
     "tooltip": {
       "id": "tooltip",

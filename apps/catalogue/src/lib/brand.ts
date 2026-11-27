@@ -17,5 +17,5 @@ export const BRAND_SAMPLE: { id: string; props?: Record<string, unknown> }[] = [
   { id: "tabs" },
   { id: "chip" },
   { id: "badge", props: { count: 3 } },
-  { id: "progress-bar", props: { value: 64 } },
+  { id: "progress", props: { value: 64 } },
 ];

@@ -88,7 +88,7 @@ const docs: ComponentDocs = {
       handling: "The region is above the dialog's layer, and a press on a toast does not cancel the dialog.",
     },
   ],
-  related: ["toast", "inline-banner"],
+  related: ["toast", "alert"],
 };
 
 export default docs;

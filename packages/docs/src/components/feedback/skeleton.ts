@@ -308,7 +308,7 @@ const docs: ComponentDocs = {
       handling: "The fill is one step above the card in each theme (#2c2c2f on #222124) and the sheen one step above that, so the shape reads without glowing.",
     },
   ],
-  related: ["list-item", "card", "empty-state", "progress-bar"],
+  related: ["list-item", "card", "empty-state", "progress"],
   flows: [
     {
       id: "slow-first-read",
