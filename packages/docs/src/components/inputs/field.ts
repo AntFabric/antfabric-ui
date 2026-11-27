@@ -1,11 +1,16 @@
 import type { ComponentDocs, Example, Scene } from "../../types";
 import { checkboxField, radioGroupProps, switchField } from "../../choice-scenes";
-import { TEXT_FIELD_REST as REST, formFieldProps, textFieldProps, type FormFieldScene, type TextFieldScene } from "../../field-scenes";
+import { TEXT_FIELD_REST as REST, formFieldProps, inputGroupScenes, textFieldProps, type FormFieldScene, type TextFieldScene } from "../../field-scenes";
 
 /** A text field's composition over what 1.2's text field drew at rest (`TEXT_FIELD_REST`): an example, a matrix row and a flow frame are written over it. */
 const text = (p: TextFieldScene = {}): Record<string, unknown> => textFieldProps({ ...REST, ...p });
-/** A text field as a control inside a Field around it: the same box, in a Field of its own, as 1.2 drew a TextField inside a FormField. */
-const control = (p: TextFieldScene = {}): TextFieldScene => ({ ...REST, ...p });
+/** A text field's box as the control inside a Field around it: the input group alone (no Field of its own, no channel prefix or helper), so the Field's label, description and wiring are the only ones. */
+const control = (p: TextFieldScene = {}): Scene => ({
+  el: "component",
+  use: "input-group.root",
+  ...(p.invalid ? { props: { invalid: true } } : {}),
+  children: inputGroupScenes(p),
+});
 
 /** What 1.2's FormField showed before an example said anything: its label and description, and an email field. */
 const FORM: FormFieldScene = {
