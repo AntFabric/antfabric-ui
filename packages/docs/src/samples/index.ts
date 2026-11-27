@@ -14,6 +14,7 @@ import type { StringsOverrides } from "@antfabric/ui-core";
 import { antfabricStrings } from "@antfabric/ui-core/antfabric";
 
 export * from "./messaging";
+export * from "./navigation";
 export * from "./notifications";
 export * from "./overlays";
 export * from "./shell";

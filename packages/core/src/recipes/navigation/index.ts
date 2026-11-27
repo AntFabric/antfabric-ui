@@ -1,5 +1,3 @@
-// Recipes for the navigation components: one file per component, listed here.
-import { breadcrumbs } from "./breadcrumbs";
-import { tabs } from "./tabs";
+// Recipes for the navigation components: one file per component, listed here. (Tabs, Breadcrumb and NavigationMenu are 2.0 specs now.)
 
-export const navigation = { breadcrumbs, tabs } as const;
+export const navigation = {} as const;

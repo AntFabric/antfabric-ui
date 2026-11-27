@@ -665,6 +665,24 @@
 @utility grid-cols-choice-cards {
   grid-template-columns: repeat(auto-fill, minmax(min(var(--choice-card-min), 100%), 1fr));
 }
+@utility transition-tab {
+  transition: color var(--duration-base) var(--ease-standard);
+}
+@utility transition-indicator {
+  transition: transform var(--duration-base) var(--ease-out), opacity var(--duration-base);
+}
+@utility inset-rule-b {
+  box-shadow: inset 0 -1px 0 var(--border);
+}
+@utility inset-rule-e {
+  box-shadow: inset -1px 0 0 var(--border);
+  &:where([dir="rtl"], [dir="rtl"] *) {
+    box-shadow: inset 1px 0 0 var(--border);
+  };
+}
+@utility scrollbar-none {
+  scrollbar-width: none;
+}
 @utility enter-fade {
   animation: af-in-fade 220ms var(--ease-out) both;
 }

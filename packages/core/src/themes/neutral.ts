@@ -376,8 +376,6 @@ export const neutralInput: ThemeInput = {
     // Text that faded to 0.7 or 0.6 over its own ink fell under 4.5:1 (X-06): a chip's count (2.89:1), the shortcut on a danger button
     // (2.98:1) and a sending message's time (2.38:1). Neutral draws them at full ink; the status line still says "Sending…".
     message: { root: { variants: { status: { sending: { opacity: "none" } } } } },
-    // The tab strip scrolls and clips an outer ring: the focused tab draws its ring inside (S2-13).
-    tabs: { tab: { states: { focus: { shadow: "none", ring: "$color.border.strong" } } } },
     "segmented-control": { track: { base: { radius: "$radius.control" } }, card: { base: { radius: "$radius.tag" } }, tab: { base: { radius: "$radius.tag" } } },
     // The "Main menu" chip (`pill`) and the destination rows (`row`).
     "nav-rail": { pill: { base: { radius: "$radius.control" } }, row: { base: { radius: "$radius.control" } } },
