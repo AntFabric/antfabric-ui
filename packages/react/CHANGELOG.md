@@ -8,6 +8,11 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 
 - `clsx` 2.1.1 and `tailwind-merge` 3.7.0 as dependencies, for `cn()` in `src/lib/utils.ts` (tailwind-merge extended with core's `twMergeConfig`). Internal for now: no component uses it and it is not exported.
 
+### Added (P3 forms 3b: Calendar and DatePicker)
+
+- **Calendar** (new): `mode` (`single` | `range`), `selected` / `onSelectedChange` (ISO date strings, or `{ from, to }`), `month` / `onMonthChange`, `min`, `max`, `disabled` (a list of days or a function), `weekStartsOn` (from the locale by default), `modifiers` (`marked` draws a dot; any other name adds `modifiersClassNames[name]`). `react-day-picker` 9.14.0 behind `src/primitives/calendar.ts`: its grid, roving focus and keys (arrows, Home and End, Page Up and Page Down); the month, weekday names and day labels come from `Intl` in the tree's locale, so no locale data is bundled; the month buttons and chevrons mirror in right-to-left.
+- **DatePicker** (new, parts): `DatePicker` (`value` / `onValueChange` as an ISO date, `open` / `onOpenChange`, `min`, `max`, `clearable`, `name`, `disabled`), `DatePickerTrigger`, `DatePickerContent` and `DatePickerPresets` (`{ key, label, value }`). A Popover around a Calendar; focus opens on the picked day and returns to the trigger. `mode="datetime"` is not part of this version.
+
 ### Added (P3 forms 3a: Combobox and InputOTP)
 
 - **Combobox** (new, parts): `Combobox` (`value` / `onValueChange`, `open` / `onOpenChange`, `inputValue` / `onInputValueChange`, `multiple`, `shouldFilter`, `name`, `disabled`), `ComboboxTrigger`, `ComboboxValue`, `ComboboxContent`, `ComboboxInput`, `ComboboxList`, `ComboboxEmpty`, `ComboboxGroup`, `ComboboxSeparator`, `ComboboxItem`, `ComboboxItemDescription`. A Popover around `cmdk`'s command list (`cmdk` 1.1.1, behind `src/primitives/command.ts`): the search box keeps focus while the arrow keys move the highlight. `multiple` takes `value: string[]`, toggles rows and stays open; chips in the field with free-typed tokens are not part of this version. Brings back the search the 2.0 Select lost.

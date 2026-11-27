@@ -5701,6 +5701,223 @@
         }
       ]
     },
+    "calendar": {
+      "id": "calendar",
+      "name": "Calendar",
+      "category": "inputs",
+      "level": "molecule",
+      "status": "beta",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
+      "description": "A month of days to pick one, or a range, from: a task's due date, the days of a meeting series, the month grid under a chat's day pill. Days are ISO date strings at the API (\"2026-11-27\"), never Date objects, so a day means the same in every time zone and an app stores it as text. The month name, the weekday names and each day's full spoken date are in the tree's locale, the week starts where the locale's does, and the grid mirrors in right-to-left. min, max and disabled rule days out; modifiers marks the days that have something in them with a dot. On web and desktop it is react-day-picker's grid and keyboard model drawn from the kit's spec; on the phone it is the kit's own month grid with 44pt days and a button each way to change month.",
+      "files": {
+        "react": "packages/react/src/components/inputs/calendar.tsx",
+        "reactNative": "packages/react-native/src/components/inputs/calendar.tsx",
+        "docs": "packages/docs/src/components/inputs/calendar.ts",
+        "recipe": null
+      },
+      "exports": { "component": "Calendar", "props": "CalendarProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "calendar",
+          "element": "div",
+          "primitive": "react-day-picker#DayPicker",
+          "description": "The calendar: the month buttons, the month's name and its grid of days. Every prop of a <div> passes through on the web (id, aria-label, data-*); the phone's takes testID, nativeID and the accessibility label and hint.",
+          "required": true,
+          "props": {
+            "mode": {
+              "type": "enum",
+              "description": "Pick one day, or a range of days: the first tap starts it, the second ends it (the earlier of the two is its start), a third starts a new one.",
+              "default": "single",
+              "options": ["single", "range"]
+            },
+            "selected": {
+              "type": "string",
+              "description": "The picked day as an ISO date, or with mode=\"range\" an object { from, to } of them (to is left out until the second day is picked). Left out, the calendar holds its own.",
+              "sample": "2026-12-04"
+            },
+            "month": {
+              "type": "string",
+              "description": "The month on show, as an ISO date or a month (\"2026-11\"). Left out, the calendar holds its own, starting at the picked day's month (else today's).",
+              "sample": "2026-11"
+            },
+            "min": {
+              "type": "string",
+              "description": "The earliest day that can be picked, as an ISO date. Earlier days are drawn disabled and the month buttons stop at its month."
+            },
+            "max": { "type": "string", "description": "The latest day that can be picked, as an ISO date." },
+            "disabled": {
+              "type": "array",
+              "description": "Days that cannot be picked: a list of ISO dates, or in code a function asked about each day (day: string) => boolean, for a rule such as weekends. A disabled day is faded and skipped by the keys; a press does nothing."
+            },
+            "weekStartsOn": {
+              "type": "number",
+              "description": "The first day of the week, 0 (Sunday) to 6. Default: the locale's (Sunday for en-US, Monday for en-GB, Saturday for ar-EG).",
+              "options": [0, 1, 2, 3, 4, 5, 6]
+            },
+            "modifiers": {
+              "type": "object",
+              "description": "Named sets of days, each a list of ISO dates or a function. marked draws a dot under the day's number and says so in its name (\"…, has messages\", from strings); any other name adds modifiersClassNames[name] to the day."
+            },
+            "modifiersClassNames": { "type": "object", "description": "Classes added to a day while it is in the named modifier." },
+            "strings": {
+              "type": "object",
+              "description": "This calendar's built-in text (Previous month, Next month, the words added to a day's name: today, selected, marked) over the tree's and the English defaults."
+            },
+            "className": { "type": "string", "description": "Classes over the root, merged over its own." },
+            "onSelectedChange": {
+              "type": "event",
+              "description": "A day was picked: its ISO date, or with mode=\"range\" the range as it is now (one end only after the first tap).",
+              "args": "selected: string | { from?: string; to?: string }",
+              "changes": "selected"
+            },
+            "onMonthChange": {
+              "type": "event",
+              "description": "The month on show changed (a month button, Page Up or Page Down): the first day of it, as an ISO date.",
+              "args": "month: string",
+              "changes": "month"
+            }
+          }
+        }
+      },
+      "recipe": null,
+      "a11y": {
+        "role": "grid",
+        "label": "{month name and year}",
+        "notes": [
+          "The grid is named by its month; each day is a button named by its full date, with \"Today, \" and \", selected\" added from strings. A marked day adds the strings' own words (\"has messages\"): a dot is never the only signal.",
+          "Roving tab stop: one day is in the tab order, the arrow keys move it, and the focus ring is the inset edge Select uses. Disabled days are skipped by the keys.",
+          "The month buttons are named \"Previous month\" / \"Next month\"; at the limit they stay in the focus order with aria-disabled.",
+          "The picked day is not told by colour alone: it is also aria-selected and named \"selected\". Days of the months either side are faint but readable (4.5:1 on the card)."
+        ]
+      },
+      "examples": [
+        {
+          "name": "Task due date",
+          "description": "A task is due on 4 December: today (27 November) is outlined in the brand ink, and the picked day has the brand fill.",
+          "props": {}
+        },
+        { "name": "Nothing picked", "props": { "selected": "" } },
+        {
+          "name": "Not before today",
+          "description": "min is today: earlier days are faded and the previous-month button is disabled.",
+          "props": { "selected": "2026-12-02", "min": "2026-11-27", "month": "2026-11" }
+        },
+        {
+          "name": "Date range",
+          "description": "A sprint from 30 November to 11 December: the ends are the brand fill, the days between the soft brand.",
+          "props": { "mode": "range", "selected": { "from": "2026-11-30", "to": "2026-12-11" }, "month": "2026-12" }
+        },
+        {
+          "name": "Days with messages",
+          "description": "The chat's day-jump grid: the days that have messages carry a dot, and a screen reader hears what the dot means.",
+          "props": {
+            "selected": "2026-11-24",
+            "modifiers": {
+              "marked": [
+                "2026-11-03",
+                "2026-11-05",
+                "2026-11-12",
+                "2026-11-13",
+                "2026-11-19",
+                "2026-11-24",
+                "2026-11-26"
+              ]
+            },
+            "strings": { "marked": "{date}, has messages" }
+          }
+        },
+        { "name": "Week starts on Monday", "props": { "weekStartsOn": 1, "selected": "2026-11-30" } },
+        {
+          "name": "Some days not available",
+          "description": "A meeting room is booked on 1 and 2 December: those days are disabled, the rest of the month can be picked.",
+          "props": { "selected": "2026-12-03", "month": "2026-12", "disabled": ["2026-12-01", "2026-12-02"] }
+        }
+      ],
+      "edgeCases": [
+        {
+          "title": "A month with six weeks",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "The grid has as many rows as the month needs (four to six): the calendar grows by a row and shifts nothing else on the web. A popover holding it sizes to the tallest month, so give it a fixed height only if the page below must not move."
+        },
+        {
+          "title": "A range with one end",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "After the first tap the range is { from } only: that day has the brand fill and nothing is between. The second tap ends it, and if it is the earlier day the two swap so from is never after to."
+        },
+        {
+          "title": "Right-to-left",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "Under AntFabricRoot dir=\"rtl\" the week runs right to left, the month buttons swap sides and their chevrons turn, and ArrowLeft moves to the next day. The digits and month names come from the locale (ar-EG draws Arabic-Indic digits)."
+        },
+        {
+          "title": "min and max in different months",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "The month buttons stop at the months min and max fall in (aria-disabled, so a screen reader finds why); a controlled month outside them is shown as given, with every day disabled."
+        },
+        {
+          "title": "An invalid or missing ISO date",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "A selected, min or max that is not a real ISO day (\"2026-02-31\", \"tomorrow\") picks nothing, limits nothing and is not an error; the calendar opens on today's month. Pass a day the app has validated."
+        },
+        {
+          "title": "Today changes while it is open",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "Today is read when the calendar draws, so a calendar left open past midnight moves its outline on the next draw. The catalogue pins it (27 November 2026) so a picture does not move with the clock."
+        }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "react-day-picker 9 (packages/react/src/primitives/calendar.ts is the one seam over it) drawn with Tailwind classes from the shared spec (packages/core/src/variants/inputs/calendar.ts): a table role=grid of day buttons",
+          "import": "import { Calendar } from \"@antfabric/ui-react\"",
+          "notes": [
+            "Days are ISO date strings: <Calendar selected={due} onSelectedChange={setDue} />. The calendar never hands you a Date, and never reads the machine's time zone for anything but today.",
+            "The month, the weekday names and the day labels come from Intl in the tree's locale (AntFabricRoot locale), so no locale data is bundled. The first day of the week comes from Intl's week data, with a region table where an engine has none; weekStartsOn overrides it.",
+            "react-day-picker's keyboard model runs the grid (below). One day is in the tab order (the picked day, else today, else the first of the month); Tab leaves the grid.",
+            "A month change by a month button or Page Up / Page Down is said once to screen readers; the month's name is not a live region, so a calendar that mounts already open says nothing.",
+            "Mark the days that have content with modifiers={{ marked: days }} (the chat's day-jump grid: the days that have messages) and put what the mark means in strings.marked (\"{date}, has messages\")."
+          ],
+          "keyboard": [
+            {
+              "keys": "ArrowLeft / ArrowRight",
+              "action": "Moves to the previous / next day (the other way in right-to-left), into the next month when it leaves this one"
+            },
+            { "keys": "ArrowUp / ArrowDown", "action": "Moves a week back / forward" },
+            { "keys": "Home / End", "action": "The first / last day of the week" },
+            { "keys": "PageUp / PageDown", "action": "The same day in the previous / next month" },
+            { "keys": "Shift+PageUp / Shift+PageDown", "action": "The same day in the previous / next year" },
+            { "keys": "Enter / Space", "action": "Picks the focused day" }
+          ]
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same grid as the web, with the desktop profile's type; the pointer and keyboard are the primary inputs",
+          "import": "import { Calendar } from \"@antfabric/ui-react\"",
+          "notes": ["A day is 36px; the arrow keys, Page Up and Page Down and Home and End work as on the web."],
+          "keyboard": [
+            { "keys": "ArrowLeft / ArrowRight / ArrowUp / ArrowDown", "action": "Moves the focused day" },
+            { "keys": "Enter / Space", "action": "Picks the focused day" }
+          ]
+        },
+        "mobile": {
+          "status": "ready",
+          "base": "The kit's own month grid of Pressables, drawn with Uniwind from `calendarSheet` (packages/core/src/variants/inputs/calendar.ts): no calendar library, nothing native to link",
+          "import": "import { Calendar } from \"@antfabric/ui-react-native\"",
+          "notes": [
+            "The grid fills its container's width, and each day is a 44pt tall button: tap it to pick.",
+            "Each day is a button named by its full date, with selected and disabled in its accessibility state; VoiceOver and TalkBack read \"Friday, November 27, 2026, selected\". The weekday row is hidden from them (each day says its weekday).",
+            "The two month buttons are the way to move on: there are no arrow keys on a touch screen. A month change is said once (iOS has no live regions)."
+          ],
+          "gestures": [
+            { "gesture": "Tap a day", "action": "Picks it (a range: starts, then ends it)" },
+            { "gesture": "Tap a month button", "action": "Shows the month before or after" }
+          ]
+        }
+      },
+      "related": ["date-picker", "popover", "toggle-group", "select"]
+    },
     "card": {
       "id": "card",
       "name": "Card",
@@ -10177,6 +10394,329 @@
         {
           "id": "delete-hands-off",
           "title": "Delete from the menu hands off to a confirm",
+          "platforms": ["web", "desktop", "mobile"]
+        }
+      ]
+    },
+    "date-picker": {
+      "id": "date-picker",
+      "name": "DatePicker",
+      "category": "inputs",
+      "level": "molecule",
+      "status": "beta",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
+      "description": "Pick a day: a task's due date, a meeting's date, the day a snoozed message comes back. A field shows the picked day in the locale's words and opens a Calendar; a pick sets the value, closes the panel and gives focus back to the field. The value is an ISO date string (\"2026-12-04\"), \"\" while none is picked; min and max limit it, clearable adds a ✕, and presets (Tomorrow, Next Monday) are a row of buttons above the calendar. On web and desktop it is a Popover around the Calendar; on the phone it is Select's bottom sheet with the Calendar in it. A day and a time (the snooze's custom time) is not part of this version: pair it with a time field.",
+      "files": {
+        "react": "packages/react/src/components/inputs/date-picker.tsx",
+        "reactNative": "packages/react-native/src/components/inputs/date-picker.tsx",
+        "docs": "packages/docs/src/components/inputs/date-picker.ts",
+        "recipe": null
+      },
+      "exports": { "component": "DatePicker", "props": "DatePickerProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "date-picker",
+          "element": "Fragment",
+          "primitive": "radix-ui#Popover.Root",
+          "description": "Holds the picked day and the open state. On the web it draws nothing of its own (its parts do); on the phone it is a view the label, the trigger and, in place, the sheet sit in.",
+          "required": true,
+          "props": {
+            "children": {
+              "type": "node",
+              "description": "The parts: a DatePickerTrigger and a DatePickerContent (holding DatePickerPresets, when there are some), and, for a field, the Label that names the trigger.",
+              "required": true
+            },
+            "value": {
+              "type": "string",
+              "description": "The picked day as an ISO date (\"2026-12-04\"), or \"\" while none is. Left out, the picker holds its own.",
+              "sample": "2026-12-04"
+            },
+            "open": {
+              "type": "boolean",
+              "description": "The calendar (the phone: the sheet) is open. On in the catalogue so it is visible; left out, the picker opens and closes itself: the trigger toggles it, a pick, Escape or a press outside closes it.",
+              "default": false,
+              "sample": true
+            },
+            "min": {
+              "type": "string",
+              "description": "The earliest day that can be picked, as an ISO date. Earlier days in the calendar, and presets before it, are disabled."
+            },
+            "max": { "type": "string", "description": "The latest day that can be picked, as an ISO date." },
+            "clearable": {
+              "type": "boolean",
+              "description": "Draws a ✕ over the trigger's end while a day is picked; it sets the value to \"\" (and is named \"Clear date\", from strings).",
+              "default": false
+            },
+            "name": {
+              "type": "string",
+              "description": "The name a form posts the picked day under: a hidden input holding the ISO date (empty while none is picked).",
+              "platforms": ["web", "desktop"]
+            },
+            "disabled": { "type": "boolean", "default": false },
+            "strings": {
+              "type": "object",
+              "description": "This picker's built-in text (the placeholder, the clear button's name, the phone sheet's close button) over the tree's and the English defaults."
+            },
+            "onValueChange": {
+              "type": "event",
+              "description": "A day was picked, a preset pressed, or the day cleared (\"\"): the new ISO date. Not called when the picked day is picked again.",
+              "args": "value: string",
+              "changes": "value"
+            },
+            "onOpenChange": {
+              "type": "event",
+              "description": "The calendar (the phone: the sheet) opened or closed: by the trigger, a pick, Escape, a press outside, the sheet's close button or Android's back button.",
+              "args": "open: boolean",
+              "changes": "open"
+            }
+          }
+        },
+        "trigger": {
+          "slot": "date-picker-trigger",
+          "element": "button",
+          "primitive": "radix-ui#Popover.Trigger",
+          "description": "The field: a calendar glyph and the picked day (\"27 Nov 2026\", in the locale), or the placeholder in the faint ink. On the web a <button> every prop of which passes through, aria-label and the id a Label points at landing on it; on the phone a button (the text field's 48pt box). The picked day is read after its name.",
+          "required": true,
+          "props": {
+            "placeholder": {
+              "type": "string",
+              "description": "What the field says while no day is picked. Default: the built-in \"Pick a date\". Say what the date is: \"No due date\"."
+            },
+            "size": {
+              "type": "enum",
+              "description": "sm 32px toolbar · md 36px · lg 44px dialog field. The phone has one trigger, the text field's box.",
+              "default": "md",
+              "options": ["sm", "md", "lg"],
+              "platforms": ["web", "desktop"]
+            },
+            "invalid": {
+              "type": "boolean",
+              "description": "The danger edge, and aria-invalid. Inside a Field with an error it is on already.",
+              "default": false
+            },
+            "id": {
+              "type": "string",
+              "description": "The id a <Label htmlFor> points at. Inside a Field it is the field's.",
+              "platforms": ["web", "desktop"]
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "The accessible name when no Label names the trigger; the picked day is added to it (\"Due date, 27 Nov 2026\")."
+            },
+            "title": {
+              "type": "string",
+              "description": "Why a disabled picker is disabled: the one case a native tooltip is the right control (the phone: its accessibility hint)."
+            },
+            "className": { "type": "string", "description": "Classes over the trigger, merged over its own." }
+          }
+        },
+        "content": {
+          "slot": "date-picker-content",
+          "element": "div",
+          "primitive": "radix-ui#Popover.Content",
+          "description": "The open panel: its presets, then the Calendar on the picked day's month (else today's). On the web, a Popover's content in a portal (in place under AntFabricRoot portal={false}); focus moves into the calendar, onto the picked day. On the phone, the hosted sheet: a grabber, a close button, the label as its title, then the same.",
+          "required": true,
+          "props": {
+            "children": { "type": "node", "description": "Anything above the calendar: a DatePickerPresets." },
+            "label": {
+              "type": "string",
+              "description": "The panel's accessible name (the field's); the phone's sheet title. Inside a Field on the phone it is the field's label."
+            },
+            "side": {
+              "type": "enum",
+              "description": "Where the panel opens. It flips to the other side when it would not fit there.",
+              "default": "bottom",
+              "options": ["bottom", "top"],
+              "platforms": ["web", "desktop"]
+            },
+            "align": {
+              "type": "enum",
+              "default": "start",
+              "options": ["start", "center", "end"],
+              "platforms": ["web", "desktop"]
+            },
+            "sideOffset": {
+              "type": "number",
+              "description": "The gap between the trigger and the panel, in px.",
+              "default": 6,
+              "platforms": ["web", "desktop"]
+            },
+            "weekStartsOn": {
+              "type": "number",
+              "description": "The calendar's first day of the week, 0 (Sunday) to 6. Default: the locale's.",
+              "options": [0, 1, 2, 3, 4, 5, 6]
+            },
+            "disabled": {
+              "type": "array",
+              "description": "Days that cannot be picked beyond min and max: a list of ISO dates, or in code a function asked about each day."
+            },
+            "modifiers": {
+              "type": "object",
+              "description": "Days to mark in the calendar: named sets of ISO dates (or functions). marked draws a dot."
+            },
+            "className": { "type": "string", "description": "Classes over the panel, merged over its own." }
+          }
+        },
+        "presets": {
+          "slot": "date-picker-presets",
+          "element": "div",
+          "description": "The row of preset buttons above the calendar: the days an app knows are common (Tomorrow, Next Monday). A press picks the day and closes the panel; a preset outside min and max is disabled.",
+          "props": {
+            "presets": {
+              "type": "array",
+              "description": "The buttons, in order: { key, label, value } with value an ISO date the app computes (\"tomorrow\" is a day the app knows, in its user's time zone).",
+              "sample": [
+                { "key": "tomorrow", "label": "Tomorrow", "value": "2026-11-28" },
+                { "key": "monday", "label": "Next Monday", "value": "2026-11-30" },
+                { "key": "month", "label": "In a month", "value": "2026-12-27" }
+              ],
+              "required": true
+            },
+            "className": { "type": "string" }
+          }
+        }
+      },
+      "recipe": null,
+      "a11y": {
+        "role": "button",
+        "label": "{Label htmlFor || aria-label || Field label}, {picked day}",
+        "notes": [
+          "Web and desktop: the trigger is a button with aria-haspopup=dialog, aria-expanded and aria-controls (the panel, a dialog named by label). Its name is the label then the picked day (\"Due date, 27 Nov 2026\"), or the placeholder.",
+          "In the panel the calendar is a grid of day buttons named by their full dates (see Calendar); focus lands on the picked day, and returns to the trigger on a pick or Escape.",
+          "The ✕ is its own button named \"Clear date\", a sibling of the trigger (never inside it) and in the tab order after it.",
+          "Phone: the trigger is a button that opens a modal sheet (accessibilityViewIsModal), valued by the picked day; the sheet closes by its close button, the screen reader's escape gesture, Android's back and a pick.",
+          "Inside a Field with no name of its own, the field's label names the trigger, and it takes the field's description, error, aria-invalid and aria-required."
+        ]
+      },
+      "states": ["hover", "pressed", "focus", "disabled"],
+      "examples": [
+        { "name": "Task due date", "props": {} },
+        { "name": "Closed", "props": { "open": false } },
+        { "name": "Nothing picked", "props": { "value": "", "open": false } },
+        {
+          "name": "Meeting date",
+          "description": "A meeting cannot be set in the past: min is today, so earlier days are disabled.",
+          "props": { "value": "2026-12-02", "min": "2026-11-27" },
+          "slots": ["children"]
+        },
+        {
+          "name": "Snooze with presets",
+          "description": "The inbox's snooze: the common days are one press, any other day is in the calendar below them.",
+          "props": { "value": "", "min": "2026-11-27" },
+          "slots": ["children"]
+        },
+        {
+          "name": "Clearable",
+          "description": "A task's due date can be taken off again: the ✕ clears the day.",
+          "props": { "clearable": true, "open": false }
+        },
+        { "name": "Invalid", "props": { "value": "", "open": false }, "slots": ["children"] },
+        {
+          "name": "Disabled, with reason",
+          "props": { "open": false, "disabled": true },
+          "slots": ["children"]
+        }
+      ],
+      "edgeCases": [
+        {
+          "title": "Near the bottom of the window",
+          "platforms": ["web", "desktop"],
+          "handling": "The panel is placed beside the trigger and flips to the other side when it does not fit there and there is more room on the other (collision handling); it also keeps inside the window as the page scrolls."
+        },
+        {
+          "title": "The picked day is outside min and max",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "A value an app set (a due date from before min was raised) is shown as it is, and its day in the calendar is disabled: the picker does not change a value on its own. The app validates it and says why; a new day can be picked, or the day cleared."
+        },
+        {
+          "title": "Not a real date",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "A value that is not an ISO day (\"tomorrow\", \"2026-02-31\") shows the placeholder rather than a wrong date, and the calendar opens on today's month."
+        },
+        {
+          "title": "A preset the app computed for another time zone",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "Presets carry days, never times, and the picker never reads the machine's zone except for today's outline. Compute \"tomorrow\" in the person's zone where the app knows it, and pass the ISO date."
+        },
+        {
+          "title": "Screen reader and text scaled to 130%",
+          "platforms": ["mobile"],
+          "handling": "The sheet is modal: focus moves to its title, the screen behind is hidden from VoiceOver and TalkBack, and a pick returns focus to the trigger. The trigger grows past 48pt with the text, and the presets wrap onto more rows."
+        }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "Popover (2.0) around the kit's Calendar, drawn with Tailwind classes from the shared spec (packages/core/src/variants/inputs/date-picker.ts): a <button> trigger that says it opens a dialog, and a panel holding the calendar",
+          "import": "import { DatePicker, DatePickerContent, DatePickerPresets, DatePickerTrigger, Label } from \"@antfabric/ui-react\"",
+          "notes": [
+            "Compose it: <DatePicker value onValueChange> holds a <DatePickerTrigger> and a <DatePickerContent> (with a <DatePickerPresets presets> in it for presets). Name the trigger with a <Label htmlFor> pointing at its id, or aria-label: either lands on the button, and the picked day is read after the name.",
+            "A press on the trigger opens the panel and moves focus into the calendar, onto the picked day (else today). A pick sets the value, closes the panel and gives focus back to the trigger; Escape closes without a change.",
+            "The value and every limit are ISO date strings; the trigger's words come from Intl in the tree's locale. Presets are days the app computes: the picker never decides what \"tomorrow\" is.",
+            "The panel is portalled and positioned beside the trigger, flipping to the other side when it would not fit: a picker in a clipping container is not cut off.",
+            "Typing a date into the field is not part of this version: the trigger is a button, so a person picks. A form that must accept typed dates keeps an Input beside it."
+          ],
+          "keyboard": [
+            {
+              "keys": "Enter / Space / ArrowDown",
+              "action": "On the trigger: opens the panel and focuses the calendar's day"
+            },
+            {
+              "keys": "Arrow keys, Home / End, PageUp / PageDown",
+              "action": "In the calendar: move the focused day (see Calendar)"
+            },
+            {
+              "keys": "Enter / Space",
+              "action": "Picks the focused day (or presses the focused preset) and closes"
+            },
+            { "keys": "Escape", "action": "Closes and returns focus to the trigger" },
+            {
+              "keys": "Tab",
+              "action": "Moves from the presets to the calendar; the panel is a popover, not a modal"
+            }
+          ]
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same parts as the web — the kit's own calendar, never a native <input type=\"date\">; Escape closes the panel only, not the pane behind",
+          "import": "import { DatePicker, DatePickerContent, DatePickerPresets, DatePickerTrigger, Label } from \"@antfabric/ui-react\"",
+          "notes": ["The trigger is the same 36px field as a Select; the panel hangs from it, left-aligned."],
+          "keyboard": [
+            { "keys": "Arrow keys", "action": "Move the focused day in the calendar" },
+            { "keys": "Enter", "action": "Picks the focused day" },
+            {
+              "keys": "Escape",
+              "action": "Closes and returns focus to the trigger — only the panel, not the pane behind"
+            }
+          ]
+        },
+        "mobile": {
+          "status": "ready",
+          "base": "The same parts on Select's hosted bottom sheet (packages/react-native/src/primitives/select.tsx), drawn with Uniwind from the shared spec (the trigger) and `datePickerSheet` (the sheet, both in packages/core/src/variants/inputs/date-picker.ts): a button trigger, and a modal sheet with the presets and the Calendar",
+          "import": "import { DatePicker } from \"@antfabric/ui-react-native\"",
+          "notes": [
+            "A 48pt trigger (the text field's box) opens a bottom sheet: a grabber, the label as its title, the presets, then the month grid with 44pt days. A tap on a day sets it and closes the sheet.",
+            "With clearable and a day picked, a ✕ sits over the trigger's end (named \"Clear date\", with a larger touch area than its glyph).",
+            "The sheet is modal to the screen reader: focus moves to its title, the screen behind is hidden, and a pick returns focus to the trigger."
+          ],
+          "gestures": [
+            { "gesture": "Tap the trigger", "action": "Opens the sheet" },
+            { "gesture": "Tap a day or a preset", "action": "Picks it and closes the sheet" },
+            {
+              "gesture": "Tap the backdrop / the close button",
+              "action": "Closes without changing the value"
+            },
+            { "gesture": "Android back", "action": "Closes the sheet, not the screen" }
+          ]
+        }
+      },
+      "related": ["calendar", "select", "combobox", "popover", "input", "label"],
+      "flows": [
+        {
+          "id": "snooze-a-message",
+          "title": "Snooze a message until a day",
           "platforms": ["web", "desktop", "mobile"]
         }
       ]

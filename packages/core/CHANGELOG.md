@@ -4,6 +4,7 @@
 
 In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-primitives (phone), standard component, prop and token names, Tailwind v4 styling. See `MIGRATION-2.0.md` when it lands.
 
+- `date.ts`: days as ISO strings (`parseDay`, `addDays`, `addMonths`, `monthWeeks`, `weekStartOf`, `dayLabel`, `selectDay`, …) and `TodayProvider` / `useToday` (pins the day a tree draws as today). `calendarSpec`, `calendarSheet`, `datePickerSpec`, `datePickerSheet` and the `calendar` and `date-picker` strings.
 - Geist is the only typeface (sans, display, accent; Geist Mono for mono); Figtree's files are no longer shipped.
 - Popover, Tooltip and HoverCard are 2.0 parts: `popoverSpec`, `popoverSheet` (the phone's panel), `tooltipSpec` and `hoverCardSpec`; their 1.2 recipes and the `hover-card` strings (and AntFabric's `hover-card` copy) are gone. New roles: `leading-snug` (`font.lineHeight.snug`, 1.35), `max-w-tooltip-max` and `w-hover-card` (`tooltip.maxWidth`, `hoverCard.width`).
 - Combobox and InputOTP are 2.0 parts: `comboboxSpec`, `comboboxSheet` (the phone's sheet), `inputOtpSpec` and `inputOtpSheet` (the phone's hidden input), and the `combobox` strings (`searchPlaceholder`, `emptyFiltered`, `empty`, `selectedCount`, `close`, `done`).

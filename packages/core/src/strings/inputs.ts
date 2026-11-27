@@ -10,6 +10,28 @@ export const inputs = {
     /** The tooltip on a removable chip's ✕ (web and desktop; the phone has no tooltip). */
     removeTitle: "Remove",
   },
+  calendar: {
+    /** The accessible name of the button that shows the month before. */
+    previousMonth: "Previous month",
+    /** The accessible name of the button that shows the month after. */
+    nextMonth: "Next month",
+    /** A day button's name for the current day: the full date after it. */
+    today: "Today, {date}",
+    /** A day button's name for a picked day (an end of a range included): the full date, then this. */
+    selected: "{date}, selected",
+    /** A day button's name for a day the app marked (`modifiers.marked`): the full date, then this. Say what the mark means ("{date}, has messages"). */
+    marked: "{date}, marked",
+    /** Said once when the month on show changes: the month and year. */
+    monthShown: "{month}",
+  },
+  "date-picker": {
+    /** What the trigger says while no day is picked, when it has no `placeholder` of its own. */
+    placeholder: "Pick a date",
+    /** The accessible name of the ✕ that clears a picked day. */
+    clear: "Clear date",
+    /** The accessible name of the phone sheet's close button. */
+    close: "Close",
+  },
   combobox: {
     /** What the search box at the top of the open list says while it is empty, when the content has no `placeholder` of its own. */
     searchPlaceholder: "Search",
@@ -61,4 +83,4 @@ export const inputs = {
 } as const satisfies StringGroups;
 
 /** Keys one kit alone reads (`pnpm check strings`): the web's tooltip on a chip's ✕ has no phone counterpart (the ✕'s name is its label there), the phone sheet's close button has no web counterpart (the list closes on Escape and a press outside), and the filter and its empty messages are the phone sheet's (a web list to type into is a Combobox). */
-export const inputsOnly = { chip: { removeTitle: ["web"] }, combobox: { close: ["mobile"], done: ["mobile"] }, select: { searchPlaceholder: ["mobile"], emptyFiltered: ["mobile"], empty: ["mobile"], close: ["mobile"] } } as const satisfies OnlyOn<typeof inputs>;
+export const inputsOnly = { "date-picker": { close: ["mobile"] }, chip: { removeTitle: ["web"] }, combobox: { close: ["mobile"], done: ["mobile"] }, select: { searchPlaceholder: ["mobile"], emptyFiltered: ["mobile"], empty: ["mobile"], close: ["mobile"] } } as const satisfies OnlyOn<typeof inputs>;
