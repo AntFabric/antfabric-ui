@@ -10,9 +10,14 @@ import type { VariantSpec } from "../../variants";
  * - `field-tag`: the pill beside the label: "Required", "Optional", "Beta".
  * - `field-description`: the helper line, in the faint ink.
  * - `field-error`, `field-error-icon`, `field-error-text`: what is wrong, in the danger ink, with its icon.
+ * - `field-content`: a horizontal field's column of the label and the description, beside the control (a checkbox, a switch, a radio).
  * - `field-footer`: the row under a control that holds the description or the error and, at the end, the counter.
  * - `field-counter`: the characters typed against the limit, with tabular figures.
  * `mobile:` is the phone's one step larger type and gaps.
+ *
+ * `orientation` is how a field lays out its parts: `vertical` is the column above; `horizontal` is a row for a control that carries its words
+ * beside it (a checkbox, a switch, a radio): the control, then a `FieldContent` of the label and the description (or the other way for a switch,
+ * whose track is at the end). Its row is at least a target tall and a choice's gap apart, and its label is one step larger on the phone.
  */
 export const fieldSpec = {
   slots: {
@@ -25,7 +30,18 @@ export const fieldSpec = {
     "field-error": "flex flex-row items-start box-border min-w-0 relative gap-1 text-destructive-text enter-fade",
     "field-error-icon": "block shrink-0 size-icon-sm mobile:size-icon-md mt-0.5",
     "field-error-text": "block box-border m-0 min-w-0 wrap-anywhere text-caption mobile:text-body-sm font-medium mobile:text-destructive-text",
+    "field-content": "flex flex-col box-border min-w-0 relative grow shrink gap-0.5",
     "field-footer": "flex flex-row items-start box-border min-w-0 relative gap-2",
     "field-counter": "block box-border m-0 min-w-0 wrap-anywhere shrink-0 text-caption mobile:font-normal text-foreground-faint tabular-nums ms-auto",
   },
+  variants: {
+    orientation: {
+      vertical: {},
+      horizontal: {
+        field: "flex-row items-start gap-choice-gap mobile:gap-choice-gap py-choice-py min-h-target-min",
+        "field-label": "mobile:text-body",
+      },
+    },
+  },
+  defaultVariants: { orientation: "vertical" },
 } as const satisfies VariantSpec;

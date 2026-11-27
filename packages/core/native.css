@@ -127,3 +127,6 @@
 @utility shadow-glass-contrast {
   box-shadow: var(--af-elevation-shadow-glass-contrast) !important;
 }
+@utility shadow-switch-thumb {
+  box-shadow: var(--af-switch-thumb-shadow) !important;
+}

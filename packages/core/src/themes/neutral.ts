@@ -379,10 +379,6 @@ export const neutralInput: ThemeInput = {
     // The tab strip scrolls and clips an outer ring: the focused tab draws its ring inside (S2-13).
     tabs: { tab: { states: { focus: { shadow: "none", ring: "$color.border.strong" } } } },
     "segmented-control": { track: { base: { radius: "$radius.control" } }, card: { base: { radius: "$radius.tag" } }, tab: { base: { radius: "$radius.tag" } } },
-    "radio-group": {
-      pill: { base: { radius: "$radius.input", borderColor: "$color.border.default" } },
-      option: { platforms: { web: { base: { minHeight: "$size.target.min" } }, desktop: { base: { minHeight: "$size.target.min" } } } },
-    },
     // The "Main menu" chip (`pill`) and the destination rows (`row`).
     "nav-rail": { pill: { base: { radius: "$radius.control" } }, row: { base: { radius: "$radius.control" } } },
     "app-menu-bar": { segment: { base: { radius: "$radius.control" } }, themeTrack: { base: { radius: "$radius.control" } } },

@@ -130,6 +130,9 @@ export const semantic = {
     // An ink control's fill under the pointer: the brand in AntFabric's look, the brand's hover in neutral (whose brand is the ink)
     "inverse-primary-hover": "color.background.inverseBrandHover",
     track: "color.background.track",
+    // A switch's track while it is off, and its thumb
+    "track-off": "switch.trackOffColor",
+    "track-thumb": "switch.thumbColor",
     skeleton: "color.background.skeleton.fill",
     "skeleton-sheen": "color.background.skeleton.sheen",
     // Liquid Glass
@@ -227,6 +230,22 @@ export const semantic = {
     "target-min": "size.target.min",
     "dot-sm": "size.dot.sm",
     "dot-default": "size.dot.default",
+    // A checkbox, a radio and a switch: the box, its tick, the gap to the label and the row's padding, the ring and its dot, the track and the thumb
+    checkbox: "checkbox.size",
+    "checkbox-tick": "checkbox.tickSize",
+    "choice-gap": "choice.gap",
+    "choice-py": "choice.paddingY",
+    "choice-ring": "choice.ringSize",
+    "choice-ring-width": "choice.ringWidth",
+    "choice-ring-offset": "choice.ringOffsetY",
+    "choice-dot": "choice.dotSize",
+    "choice-pill-gap": "choice.pillGap",
+    "choice-card-min": "radioGroup.cardMinWidth",
+    "switch-track-w": "switch.trackWidth",
+    "switch-track-h": "switch.trackHeight",
+    "switch-track-p": "switch.trackPadding",
+    "switch-knob": "switch.thumbSize",
+    "switch-travel": "switch.thumbTravel",
     "gutter-pane": "space.gutter.pane",
     "gutter-page": "space.gutter.page",
     "top-bar": "size.layout.topBar",
@@ -310,6 +329,8 @@ export const semantic = {
     circle: "radius.circle",
     // An action's corners, which the themes set apart (a pill in AntFabric's look, radius-control in neutral)
     action: "radius.action",
+    // A checkbox's corner, which the phone sets one point larger
+    checkbox: "checkbox.radius",
   },
   shadow: {
     hairline: "elevation.shadow.hairline",
@@ -323,6 +344,8 @@ export const semantic = {
     focus: "elevation.shadow.focus",
     glass: "elevation.shadow.glass",
     "glass-contrast": "elevation.shadow.glassContrast",
+    // A switch's thumb
+    "switch-thumb": "switch.thumbShadow",
   },
   ease: {
     standard: "motion.easing.standard",

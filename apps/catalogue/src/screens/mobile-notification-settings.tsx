@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { ScrollView, Text, View } from "react-native";
-import { ListItem, RadioGroup, Switch, font, useTheme } from "@antfabric/ui-react-native";
+import { Field, FieldContent, FieldDescription, FieldHeader, FieldLabel, Icon, ListItem, RadioGroup, RadioGroupItem, Switch, font, useTheme } from "@antfabric/ui-react-native";
 import { MobileHeader } from "@antfabric/ui-react-native/shell";
 
 function SectionLabel({ children }: { children: string }) {
@@ -36,6 +36,42 @@ function Group({ children }: { children: ReactNode }) {
   );
 }
 
+/** One setting: a glyph, its words and the switch at the end, in a horizontal Field that names the switch. */
+function SettingSwitch({ label, description, icon }: { label: string; description?: string; icon: string }) {
+  const { t } = useTheme();
+  return (
+    <Field orientation="horizontal" className="items-center">
+      <Icon name={icon} size={t.size.icon.default} color={t.color.text.muted} />
+      <FieldContent>
+        <FieldLabel>{label}</FieldLabel>
+        {description ? <FieldDescription>{description}</FieldDescription> : null}
+      </FieldContent>
+      <Switch defaultChecked />
+    </Field>
+  );
+}
+
+/** A question and its answers, as a RadioGroup of rings with a FieldLabel for each. The question above is the section's heading, so the group is named without drawing it. */
+function Choice({ label, value, options }: { label: string; value: string; options: { key: string; label: string }[] }) {
+  return (
+    <Field>
+      <FieldHeader hideLabel>
+        <FieldLabel>{label}</FieldLabel>
+      </FieldHeader>
+      <RadioGroup defaultValue={value}>
+        {options.map((o) => (
+          <Field key={o.key} orientation="horizontal">
+            <RadioGroupItem value={o.key} />
+            <FieldContent>
+              <FieldLabel>{o.label}</FieldLabel>
+            </FieldContent>
+          </Field>
+        ))}
+      </RadioGroup>
+    </Field>
+  );
+}
+
 /** Profile → Notifications: push on this phone, the default level, the desktop hold, and pausing. */
 export default function MobileNotificationSettings() {
   const { t } = useTheme();
@@ -46,16 +82,15 @@ export default function MobileNotificationSettings() {
       <ScrollView style={{ flex: 1, minHeight: 0 }} contentContainerStyle={{ gap: t.space.xs, paddingHorizontal: t.space.lg, paddingBottom: t.space.xl }} showsVerticalScrollIndicator={false}>
         <SectionLabel>On this phone</SectionLabel>
         <Group>
-          <Switch label="Push notifications" description="Allowed in iOS Settings" icon="bell" checked />
-          <Switch label="Show previews" description="Message text on the lock screen" icon="eye" checked />
-          <Switch label="Sound" icon="volume-2" checked />
+          <SettingSwitch label="Push notifications" description="Allowed in iOS Settings" icon="bell" />
+          <SettingSwitch label="Show previews" description="Message text on the lock screen" icon="eye" />
+          <SettingSwitch label="Sound" icon="volume-2" />
         </Group>
 
         <SectionLabel>Notify me about</SectionLabel>
         <Group>
-          <RadioGroup
+          <Choice
             label="Notify me about"
-            hideLabel
             value="mentions"
             options={[
               { key: "all", label: "Every message" },
@@ -67,9 +102,8 @@ export default function MobileNotificationSettings() {
 
         <SectionLabel>When I'm active on desktop</SectionLabel>
         <Group>
-          <RadioGroup
+          <Choice
             label="When I'm active on desktop"
-            hideLabel
             value="2"
             options={[
               { key: "0", label: "Send to this phone right away" },

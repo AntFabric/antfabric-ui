@@ -1,177 +1,313 @@
-import { useEffect, useRef, type ReactNode } from "react";
-import { Animated, Platform, Pressable, Text, View, type ViewStyle } from "react-native";
-import { recipes, useControllable } from "@antfabric/ui-core";
-import { createStyles, useTheme } from "../../theme";
-import { usePress } from "../../lib/press";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
+import { Children, createContext, isValidElement, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { Animated, Platform, Text, View, type ViewStyle } from "react-native";
+import { withUniwind } from "uniwind";
+import { defineVariants, radioGroupPhone, radioGroupSpec } from "@antfabric/ui-core";
+import { useTheme } from "../../theme";
 import { hitSlopTo } from "../../lib/a11y";
+import { phoneClasses } from "../../lib/choice";
+import { bezier } from "../../lib/motion";
+import { slotProps } from "../../lib/part-classes";
+import { usePress } from "../../lib/press";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
 import { fontScale } from "../../lib/type";
+import { nativeClasses } from "../../lib/utils";
+import * as RadioGroupPrimitive from "../../primitives/radio-group";
 import { useFormField } from "./field";
-import { bezier } from "../../lib/motion";
-import { Tag, type TagTone } from "../display/tag";
 
 export type RadioGroupAppearance = "list" | "pills" | "cards";
 
-/** A chip after a card's label: "In use", "Default", "Coming soon". */
-export interface RadioGroupOptionTag {
-  label: string;
-  tone?: TagTone;
-}
+/** The web's spec, as the phone applies it (`nativeClasses`: what a view already is left out). */
+const radio = defineVariants(radioGroupSpec, { merge: nativeClasses });
 
-export interface RadioGroupOption {
-  key: string;
-  label: string;
-  description?: string;
-  disabled?: boolean;
-  /** `cards` only: a picture at the top of the card (a small drawing of a layout, a theme's colours). Decorative: the label names the option. */
-  preview?: ReactNode;
-  /** `cards` only: the kit's Tag chips after the label. */
-  tags?: RadioGroupOptionTag[];
-}
+/** The dot grows from the ring's centre as the old one shrinks away; Uniwind styles the Animated view from its classes. */
+const AnimatedView = withUniwind(Animated.View);
+
+/** What the items read from their group: how they are drawn, which one is chosen, and how to choose one. */
+/** A card's parts draw the same classes whatever the group says, so they are read once. */
+const {
+  "radio-group-card-preview": CARD_PREVIEW,
+  "radio-group-card-head": CARD_HEAD,
+  "radio-group-card-label": CARD_LABEL,
+  "radio-group-card-tags": CARD_TAGS,
+  "radio-group-card-description": CARD_DESCRIPTION,
+} = radio({ appearance: "cards" });
+
+const GroupContext = createContext<{ appearance: RadioGroupAppearance; value: string; choose: (value: string) => void; testID?: string }>({ appearance: "list", value: "", choose: () => {} });
+
+/** What a card's parts read from their card: its test id prefix. */
+const CardContext = createContext<{ testID?: string }>({});
 
 export interface RadioGroupProps extends RootProps {
-  /** Two to six options; more than that is a Select. */
-  options: RadioGroupOption[];
-  /** The chosen option's key. Empty is allowed and lights nothing — an unanswered question is genuinely unanswered. */
+  /** The `RadioGroupItem`s, each in its own horizontal Field with its label (a card is the whole item). */
+  children?: ReactNode;
+  /** The chosen item's `value`. Empty or left out, nothing is chosen. Left out and uncontrolled, the group holds its own (start it with `defaultValue`). */
   value?: string;
-  /** The group's name: the question being answered. */
-  label?: string;
-  /** Keep the name for screen readers but do not draw it, when a heading above already asks the question. */
-  hideLabel?: boolean;
+  /** The starting choice of an uncontrolled group. */
+  defaultValue?: string;
+  /** Called with the `value` of the item the tap chose. */
+  onValueChange?: (value: string) => void;
   /** list is a ring and a label per row. pills is drawn as the list on the phone. cards is a card per option, stacked one per row. */
   appearance?: RadioGroupAppearance;
   /** The whole group, for a write in flight or a person who may read but not change it. Say why near it. */
   disabled?: boolean;
-  onValueChange?: (key: string) => void;
-  /** Per-part styles over the theme: `{ root: {…}, option: {…} }`. */
-  styles?: PartStyles<"radio-group">;
+  /** The group's accessible name when no FieldLabel names it. */
+  "aria-label"?: string;
+  /** Classes over the group, merged over its own. */
+  className?: string;
   style?: ViewStyle;
 }
 
-/** Layout no token decides; what the tokens decide (sizes, colours, type) is the recipe's. */
-const useStyles = createStyles((t) => ({
-  root: { alignSelf: "stretch" },
-  option: { flexDirection: "row", alignItems: "flex-start" },
-  ring: { alignItems: "center", justifyContent: "center" },
-  text: { flexShrink: 1, minWidth: 0, gap: t.space["3xs"] },
-  card: { alignSelf: "stretch" },
-  cardPreview: { overflow: "hidden" },
-  wrapRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center" },
-}));
-
-/** A card: the preview, the label and its tags, the description. The card is the radio and its edge says it is chosen, so it draws no ring. */
-function Card({ option, chosen, disabled, pick, styles, testID }: { option: RadioGroupOption; chosen: boolean; disabled: boolean; pick: () => void; styles?: PartStyles<"radio-group">; testID?: string }) {
-  const s = useStyles();
-  const press = usePress({ disabled });
-  const r = useRecipe(recipes["radio-group"], { state: { on: chosen, focus: press.focused, disabled: press.disabled }, styles });
-  const preview = partStyle(r, "cardPreview", { view: s.cardPreview });
+/**
+ * The phone's RadioGroup: the same parts and names as the web's, on the vendored rn-primitives RadioGroup. The group's name is the label of
+ * the Field around it, which the group reads as its accessibility label (iOS and Android never read a group's own name, so there the drawn
+ * question is read before the options).
+ */
+export function RadioGroup({ children, value, defaultValue, onValueChange, appearance = "list", disabled = false, className, style, testID, "aria-label": ariaLabel, ...rest }: RadioGroupProps) {
+  const form = useFormField();
+  const [own, setOwn] = useState(defaultValue ?? "");
+  const current = value ?? own;
+  const choose = (next: string) => {
+    setOwn(next);
+    onValueChange?.(next);
+  };
+  const { "radio-group": groupClass } = radio({ appearance: appearance === "pills" ? "list" : appearance });
   return (
-    <Pressable
-      testID={partId(testID, "radio-group", "card")}
-      accessibilityRole="radio"
-      accessibilityLabel={option.label}
-      // The tags, then the description, are said after the name: "In use. Spaces and channels in a rail on the left."
-      accessibilityHint={[...(option.tags ?? []).map((g) => g.label), option.description].filter(Boolean).join(". ") || undefined}
-      accessibilityState={{ checked: chosen, disabled: press.disabled }}
-      disabled={press.disabled}
-      onPress={pick}
-      {...press.handlers}
-      style={partStyle(r, "card", { view: s.card }).view}
-    >
-      {option.preview ? (
-        <View testID={partId(testID, "radio-group", "cardPreview")} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={preview.view}>
-          {option.preview}
-        </View>
-      ) : null}
-      <View testID={partId(testID, "radio-group", "cardHead")} style={partStyle(r, "cardHead", { view: s.wrapRow }).view}>
-        <Text testID={partId(testID, "radio-group", "cardLabel")} maxFontSizeMultiplier={fontScale.content} style={[r.cardLabel.view, r.cardLabel.text]}>
-          {option.label}
-        </Text>
-        {option.tags?.length ? (
-          <View testID={partId(testID, "radio-group", "cardTags")} style={partStyle(r, "cardTags", { view: s.wrapRow }).view}>
-            {option.tags.map((g) => (
-              <Tag key={g.label} label={g.label} tone={g.tone} size="sm" />
-            ))}
-          </View>
-        ) : null}
-      </View>
-      {option.description ? (
-        <Text testID={partId(testID, "radio-group", "cardDescription")} maxFontSizeMultiplier={fontScale.content} style={[r.cardDescription.view, r.cardDescription.text]}>
-          {option.description}
-        </Text>
-      ) : null}
-    </Pressable>
+    <GroupContext.Provider value={{ appearance, value: current, choose, testID }}>
+      <RadioGroupPrimitive.Root
+        testID={partId(testID, "radio-group", "root")}
+        {...slotProps("radio-group")}
+        value={current}
+        onValueChange={choose}
+        disabled={disabled}
+        accessibilityLabel={ariaLabel ?? (form?.label || undefined)}
+        accessibilityHint={form?.hint}
+        accessibilityState={{ disabled }}
+        {...rootProps(rest)}
+        className={nativeClasses(phoneClasses(groupClass), className)}
+        style={style}
+      >
+        {children}
+      </RadioGroupPrimitive.Root>
+    </GroupContext.Provider>
   );
 }
 
-function Option({ option, chosen, disabled, pick, styles, testID }: { option: RadioGroupOption; chosen: boolean; disabled: boolean; pick: () => void; styles?: PartStyles<"radio-group">; testID?: string }) {
+/** The words of the first part of this type in the children (its string child), `undefined` when there is none. */
+function wordsOf(children: ReactNode, type: unknown): string | undefined {
+  let found: string | undefined;
+  Children.forEach(children, (child) => {
+    if (found !== undefined || !isValidElement(child)) return;
+    const kids = (child.props as { children?: ReactNode }).children;
+    if (child.type === type) found = typeof kids === "string" ? kids : "";
+    else found = wordsOf(kids, type);
+  });
+  return found;
+}
+
+/** The labels of the tag chips in a card's `RadioGroupCardTags` (each chip's `label` or its string child). */
+function tagWords(children: ReactNode): string[] {
+  const out: string[] = [];
+  const walk = (nodes: ReactNode, inTags: boolean) =>
+    Children.forEach(nodes, (child) => {
+      if (!isValidElement(child)) return;
+      const props = child.props as { children?: ReactNode; label?: unknown };
+      const tags = inTags || child.type === RadioGroupCardTags;
+      if (inTags && typeof props.label === "string") out.push(props.label);
+      else if (inTags && typeof props.children === "string") out.push(props.children);
+      else walk(props.children, tags);
+    });
+  walk(children, false);
+  return out;
+}
+
+export interface RadioGroupItemProps extends RootProps {
+  /** What a card holds: its `RadioGroupCardPreview`, `RadioGroupCardHead` and `RadioGroupCardDescription`; on a pills group, the words. A ring draws only its dot, so leave it out there. */
+  children?: ReactNode;
+  /** The key this item chooses: what the group's `value` is when this one is chosen. */
+  value: string;
+  /** This one option, for a choice the person may not make. Say why in its description. */
+  disabled?: boolean;
+  /** Classes over the item, merged over its own. */
+  className?: string;
+  style?: ViewStyle;
+}
+
+/**
+ * One option. In a `list` group it is the ring and its dot, its label the FieldLabel of the horizontal Field around it. In a `cards` group it
+ * is the whole card (the card is the radio, so its edge says it is chosen). On a pills group the phone draws the ring, with the words beside it.
+ */
+export function RadioGroupItem({ children, value, disabled = false, className, style, testID: own, ...rest }: RadioGroupItemProps) {
   const { t } = useTheme();
-  const s = useStyles();
+  const form = useFormField();
+  const group = useContext(GroupContext);
   const press = usePress({ disabled });
-  const r = useRecipe(recipes["radio-group"], { state: { on: chosen, focus: press.focused, disabled: press.disabled }, styles });
-  // The dot grows from the ring's centre as the old one shrinks away.
+  const chosen = group.value === value;
+  const card = group.appearance === "cards";
+  const listed = !card;
+  const testID = own ?? group.testID;
+  const { "radio-group-item": itemClass, "radio-group-indicator": dotClass } = radio({ appearance: card ? "cards" : "list" });
+  // The row's words press the item: the field calls this.
+  const register = form?.toggle;
+  useEffect(() => {
+    if (!register || !listed) return;
+    register.current = press.disabled ? null : () => group.choose(value);
+    return () => {
+      register.current = null;
+    };
+  });
   const grow = useRef(new Animated.Value(chosen ? 1 : 0)).current;
   useEffect(() => {
     const run = Animated.timing(grow, { toValue: chosen ? 1 : 0, duration: t.motion.duration.quick, easing: bezier(t.motion.easing.out), useNativeDriver: Platform.OS !== "web" });
     run.start();
     return () => run.stop();
-  }, [chosen, grow, t.duration, t.ease]);
-  return (
-    <Pressable
+  }, [chosen, grow, t.motion.duration.quick, t.motion.easing.out]);
+  const force = press.pressed ? "active" : press.focused ? "focus-visible" : undefined;
+  const ring = press.focused ? { boxShadow: t.elevation.shadow.focus } : undefined;
+  if (card) {
+    const label = wordsOf(children, RadioGroupCardLabel);
+    const description = wordsOf(children, RadioGroupCardDescription);
+    // The tags, then the description, are said after the name: "In use. Spaces and channels in a rail on the left."
+    const hint = [...tagWords(children), description].filter(Boolean).join(". ");
+    return (
+      <CardContext.Provider value={{ testID }}>
+        <RadioGroupPrimitive.Item
+          testID={partId(testID, "radio-group", "card")}
+          {...slotProps("radio-group-item")}
+          value={value}
+          disabled={disabled}
+          accessibilityLabel={label || undefined}
+          accessibilityHint={hint || undefined}
+          {...press.handlers}
+          {...rootProps(rest)}
+          className={nativeClasses(phoneClasses(itemClass), chosen && radioGroupPhone.card, disabled && "opacity-disabled", className)}
+          data-af-force={force}
+          style={[chosen ? { boxShadow: `inset 0 0 0 ${t.border.width.hairline}px ${t.color.text.strong}` } : press.focused ? { boxShadow: t.elevation.shadow.focus } : undefined, style]}
+        >
+          {children}
+        </RadioGroupPrimitive.Item>
+      </CardContext.Provider>
+    );
+  }
+  const item = (
+    <RadioGroupPrimitive.Item
       testID={partId(testID, "radio-group", "option")}
-      accessibilityRole="radio"
-      accessibilityLabel={option.label}
-      accessibilityHint={option.description}
-      hitSlop={hitSlopTo(t.size.target.min, t.choice.ringSize + 2 * t.choice.paddingY, t.size.target.min)}
-      accessibilityState={{ checked: chosen, disabled: press.disabled }}
-      disabled={press.disabled}
-      onPress={pick}
+      {...slotProps("radio-group-item")}
+      value={value}
+      disabled={disabled}
+      accessibilityLabel={form?.label || undefined}
+      accessibilityHint={form?.hint}
+      hitSlop={hitSlopTo(t.size.target.min, t.choice.ringSize)}
       {...press.handlers}
-      style={[s.option, r.option.view]}
+      {...rootProps(rest)}
+      className={nativeClasses(phoneClasses(itemClass), chosen && radioGroupPhone.ring, disabled && "opacity-disabled", className)}
+      data-af-force={force}
+      style={[ring, style]}
     >
-      <View testID={partId(testID, "radio-group", "ring")} style={[s.ring, partStyle(r, "ring", { view: press.pressed && { transform: [{ scale: 0.9 }] } }).view]}>
-        <Animated.View testID={partId(testID, "radio-group", "dot")} style={[r.dot.view, { opacity: grow, transform: [{ scale: grow }] }]} />
-      </View>
-      <View style={s.text}>
-        <Text testID={partId(testID, "radio-group", "label")} maxFontSizeMultiplier={fontScale.content} style={[r.label.view, r.label.text]}>
-          {option.label}
+      <RadioGroupPrimitive.Indicator forceMount asChild>
+        <AnimatedView
+          testID={partId(testID, "radio-group", "dot")}
+          {...slotProps("radio-group-indicator")}
+          className={nativeClasses(phoneClasses(dotClass))}
+          style={{ opacity: grow, transform: [{ scale: grow }] }}
+        />
+      </RadioGroupPrimitive.Indicator>
+    </RadioGroupPrimitive.Item>
+  );
+  // A pills group is drawn as the list on the phone: the ring, then the words.
+  if (group.appearance === "pills" && children)
+    return (
+      <View className="flex-row items-start gap-choice-gap py-choice-py">
+        {item}
+        <Text maxFontSizeMultiplier={fontScale.content} className="text-body font-sans text-foreground">
+          {children}
         </Text>
-        {option.description ? (
-          <Text testID={partId(testID, "radio-group", "description")} maxFontSizeMultiplier={fontScale.content} style={[r.description.view, r.description.text]}>
-            {option.description}
-          </Text>
-        ) : null}
       </View>
-    </Pressable>
+    );
+  return item;
+}
+
+interface CardPartProps extends RootProps {
+  children?: ReactNode;
+  className?: string;
+}
+
+export interface RadioGroupCardPreviewProps extends CardPartProps {
+  /** The picture: a small drawing of a layout, a theme's colours. Decorative: the card's label names the option. */
+  children?: ReactNode;
+  /** Classes over this part, merged over its own. */
+  className?: string;
+}
+export interface RadioGroupCardHeadProps extends CardPartProps {
+  /** The `RadioGroupCardLabel` and its `RadioGroupCardTags`, on one wrapping row. */
+  children?: ReactNode;
+  /** Classes over this part, merged over its own. */
+  className?: string;
+}
+export interface RadioGroupCardLabelProps extends CardPartProps {
+  /** The option's name. */
+  children?: ReactNode;
+  /** Classes over this part, merged over its own. */
+  className?: string;
+}
+export interface RadioGroupCardTagsProps extends CardPartProps {
+  /** Tag chips ("In use", "Default", "Coming soon"). */
+  children?: ReactNode;
+  /** Classes over this part, merged over its own. */
+  className?: string;
+}
+export interface RadioGroupCardDescriptionProps extends CardPartProps {
+  /** A few words more. */
+  children?: ReactNode;
+  /** Classes over this part, merged over its own. */
+  className?: string;
+}
+
+/** A card's picture, at its top. Hidden from assistive technology. */
+export function RadioGroupCardPreview({ children, className, testID }: RadioGroupCardPreviewProps) {
+  const card = useContext(CardContext);
+  return (
+    <View testID={partId(testID ?? card.testID, "radio-group", "cardPreview")} {...slotProps("radio-group-card-preview")} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" className={nativeClasses(CARD_PREVIEW, className)}>
+      {children}
+    </View>
   );
 }
 
-/** The phone draws the list for `pills` (they are the desktop's ChoicePills), and `cards` stacked one per row. */
-export function RadioGroup({ options, value, label = "", hideLabel = false, appearance = "list", disabled = false, onValueChange, styles, style, testID, ...rest }: RadioGroupProps) {
-  const s = useStyles();
-  const form = useFormField();
-  const card = appearance === "cards";
-  const r = useRecipe(recipes["radio-group"], { variants: { appearance: card ? "cards" : "list" }, styles });
-  const [current = "", setCurrent] = useControllable(value, onValueChange);
+/** The row of a card's label and its tags. */
+export function RadioGroupCardHead({ children, className, testID }: RadioGroupCardHeadProps) {
+  const card = useContext(CardContext);
   return (
-    <View testID={partId(testID, "radio-group", "root")} accessibilityRole="radiogroup" accessibilityLabel={label || form?.label || undefined} accessibilityHint={form?.hint} accessibilityState={{ disabled }} {...rootProps(rest)} style={[s.root, r.root.view, style]}>
-      {label && !hideLabel ? (
-        // iOS and Android never read the group's own name, so there the drawn question is read before the options. The web reads the
-        // radiogroup's name, and hides the legend so it is not said twice.
-        <Text testID={partId(testID, "radio-group", "legend")} aria-hidden={Platform.OS === "web"} style={[r.legend.view, r.legend.text]}>
-          {label}
-        </Text>
-      ) : null}
-      <View testID={partId(testID, "radio-group", "options")} style={r.options.view}>
-        {options.map((o) =>
-          card ? (
-            <Card key={o.key} testID={testID} option={o} chosen={o.key === current} disabled={disabled || !!o.disabled} pick={() => setCurrent(o.key)} styles={styles} />
-          ) : (
-            <Option key={o.key} testID={testID} option={o} chosen={o.key === current} disabled={disabled || !!o.disabled} pick={() => setCurrent(o.key)} styles={styles} />
-          ),
-        )}
-      </View>
+    <View testID={partId(testID ?? card.testID, "radio-group", "cardHead")} {...slotProps("radio-group-card-head")} className={nativeClasses(CARD_HEAD, className)}>
+      {children}
     </View>
+  );
+}
+
+/** A card's name: what the card is called. */
+export function RadioGroupCardLabel({ children, className, testID }: RadioGroupCardLabelProps) {
+  const card = useContext(CardContext);
+  return (
+    <Text testID={partId(testID ?? card.testID, "radio-group", "cardLabel")} {...slotProps("radio-group-card-label")} maxFontSizeMultiplier={fontScale.content} className={nativeClasses(CARD_LABEL, className)}>
+      {children}
+    </Text>
+  );
+}
+
+/** The chips after a card's label. They are read as part of its hint. */
+export function RadioGroupCardTags({ children, className, testID }: RadioGroupCardTagsProps) {
+  const card = useContext(CardContext);
+  return (
+    <View testID={partId(testID ?? card.testID, "radio-group", "cardTags")} {...slotProps("radio-group-card-tags")} className={nativeClasses(CARD_TAGS, className)}>
+      {children}
+    </View>
+  );
+}
+
+/** A card's description, read after its name. */
+export function RadioGroupCardDescription({ children, className, testID }: RadioGroupCardDescriptionProps) {
+  const card = useContext(CardContext);
+  return (
+    <Text testID={partId(testID ?? card.testID, "radio-group", "cardDescription")} {...slotProps("radio-group-card-description")} maxFontSizeMultiplier={fontScale.content} className={nativeClasses(CARD_DESCRIPTION, className)}>
+      {children}
+    </Text>
   );
 }

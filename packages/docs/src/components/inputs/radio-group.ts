@@ -1,4 +1,35 @@
-import type { ComponentDocs, Scene } from "../../types";
+import type { ComponentDocs, Example, FlowFrame, Scene } from "../../types";
+import { radioGroupProps, radioItems, type ChoiceOption } from "../../choice-scenes";
+
+const web = ["web", "desktop"] as ("web" | "desktop")[];
+
+/**
+ * 1.2's flat props (`options`, `label`, `hideLabel`) as the parts they are now: the options become the group's items, the label its accessible
+ * name. A group in an example is drawn on its own, so the question a FieldLabel asks above it is in Field's examples, not here.
+ */
+interface Legacy {
+  options?: ChoiceOption[];
+  value?: string;
+  label?: string;
+  hideLabel?: boolean;
+  appearance?: "list" | "pills" | "cards";
+  disabled?: boolean;
+  [key: string]: unknown;
+}
+const parts = (props?: Record<string, unknown>): Record<string, unknown> | undefined => {
+  const p = props as Legacy | undefined;
+  if (!p?.options) return props;
+  const { options, value, label, hideLabel: _hide, appearance, disabled, ...rest } = p;
+  return { ...radioGroupProps({ options, value, label, appearance, disabled }), ...rest };
+};
+const fixExample = <E extends Example>(e: E): E => (e.props ? { ...e, props: parts(e.props) } : e);
+const fixScene = (sc: Scene): Scene => ({
+  ...sc,
+  ...(sc.use === "radio-group" && sc.props?.options ? { props: parts(sc.props) } : {}),
+  ...(sc.children ? { children: sc.children.map(fixScene) } : {}),
+});
+const fixFrame = (f: FlowFrame): FlowFrame => ({ ...f, ...(f.props ? { props: parts(f.props) } : {}), ...(f.scene ? { scene: fixScene(f.scene) } : {}) });
+
 
 /** A small picture of a page layout, for a card's `preview`: a ground with a bar on the side named and the page beside it. */
 const layout = (side: "left" | "top" | "none"): Scene => ({
@@ -23,69 +54,113 @@ const docs: ComponentDocs = {
   category: "inputs",
   level: "molecule",
   status: "stable",
-  description: "Choose exactly one of a few, all visible at once. The chosen option is marked with a brand-coloured dot — a dot, not a tick, because a tick is the multi-select vocabulary. On the desktop a short answer row can be drawn as pills, where the chosen pill goes ink so it never competes with the primary button. A choice that needs a picture or a few more words (a layout, a plan) is drawn as cards, the chosen one edged in the strong ink.",
-  props: {
-    options: {
-      type: "array",
+  kind: "primitive",
+  description: "Choose exactly one of a few, all visible at once. The chosen option is marked with a brand-coloured dot — a dot, not a tick, because a tick is the multi-select vocabulary. On the desktop a short answer row can be drawn as pills, where the chosen pill goes ink so it never competes with the primary button. A choice that needs a picture or a few more words (a layout, a plan) is drawn as cards, the chosen one edged in the strong ink. It is the group and its items alone, on Radix RadioGroup: each option's label and description are a horizontal Field around its ring, and the group's own name is a FieldLabel above it.",
+  props: {},
+  parts: {
+    root: {
+      slot: "radio-group",
+      element: "div",
+      primitive: "radix-ui#RadioGroup.Root",
       required: true,
-      description: "[{ key, label, description?, disabled?, preview?, tags? }]. Two to six options; more than that is a Select. `preview` (a node: a small picture of what the option looks like) and `tags` ([{ label, tone? }], the kit's Tag chips after the label: \"In use\", \"Default\") are drawn by `appearance=\"cards\"` only.",
-      sample: [
-        {
-          key: "all",
-          label: "Every message",
+      description:
+        "The options' container: a role=radiogroup <div> on the web (every prop of Radix's RadioGroup.Root passes through), a View on the phone (rn-primitives#radio-group.Root). It is named by the FieldLabel of the Field around it (aria-labelledby), or by aria-label.",
+      props: {
+        children: {
+          type: "node",
+          required: true,
+          sample: radioItems([
+            { key: "all", label: "Every message" },
+            { key: "mentions", label: "Mentions only" },
+            { key: "none", label: "Nothing" },
+          ]),
+          description: "The RadioGroupItems: each in its own horizontal Field with its label (a pill or a card is the whole item). Two to six options; more than that is a Select.",
         },
-        {
-          key: "mentions",
-          label: "Mentions only",
+        value: {
+          type: "string",
+          sample: "mentions",
+          description: "The chosen item's value. Empty or left out, nothing is chosen — an unanswered question is genuinely unanswered. Pass it with onValueChange to control the group; left out, the group holds its own (start it with defaultValue).",
         },
-        {
-          key: "none",
-          label: "Nothing",
+        defaultValue: { type: "string", description: "The starting choice of an uncontrolled group." },
+        appearance: {
+          type: "enum",
+          options: ["list", "pills", "cards"],
+          default: "list",
+          description: "list is a ring and a label per row. pills is the desktop's ChoicePills — a wrapping row of short answers (Yes · No · Maybe); the phone draws them as the list. cards is a card per option, for a choice that needs a picture or a few more words (a layout, a plan): its RadioGroupCardPreview on top, its label with its tags, its description. The chosen card takes a 2px edge in the strong ink, not the brand, and draws no ring. Web and desktop lay the cards out in as many columns of at least `choice-card-min` (220) as fit; the phone stacks them one per row.",
         },
-      ],
+        disabled: {
+          type: "boolean",
+          default: false,
+          description: "The whole group, for a write in flight or a person who may read but not change it. Say why near it.",
+        },
+        required: { type: "boolean", default: false, platforms: web, description: "A form refuses to submit while nothing is chosen." },
+        name: { type: "string", platforms: web, description: "The name a form posts the chosen value under." },
+        id: { type: "string", platforms: web, description: "The id a FieldLabel's for would point at. Inside a Field it is the field's." },
+        "aria-label": { type: "string", description: "The group's accessible name when no FieldLabel names it (the phone: its accessibility label)." },
+        onValueChange: {
+          type: "event",
+          args: "value: string",
+          changes: "value",
+          description: "Called with the value of the item the press or the arrow key chose.",
+        },
+        className: { type: "string", description: "Classes over the group, merged over its own." },
+      },
     },
-    value: {
-      type: "string",
-      default: "",
-      sample: "mentions",
-      description: "The chosen option's key. Empty is allowed and lights nothing — an unanswered question is genuinely unanswered.",
+    item: {
+      slot: "radio-group-item",
+      element: "button",
+      primitive: "radix-ui#RadioGroup.Item",
+      required: true,
+      description:
+        "One option: a role=radio <button>. In a list it is the ring and its dot (the label beside it is a FieldLabel in a horizontal Field); in pills it is the whole pill, its words the children; in cards it is the whole card, its parts the children. A card is named by its label and its tags and described by its description.",
+      props: {
+        value: { type: "string", required: true, sample: "mentions", description: "The key this item chooses: what the group's value is when this one is chosen. Never empty." },
+        children: { type: "node", description: "A pill's words, or a card's RadioGroupCardPreview, RadioGroupCardHead and RadioGroupCardDescription. A ring draws only its dot: leave it out there." },
+        disabled: { type: "boolean", default: false, description: "This one option: dimmed, skipped by the arrows, answers nothing. Say why in its description." },
+        id: { type: "string", platforms: web, description: "The id a Label's htmlFor or a FieldLabel points at. Inside a Field it is the field's." },
+        className: { type: "string", description: "Classes over the item, merged over its own." },
+      },
     },
-    label: {
-      type: "string",
-      default: "",
-      sample: "Notify me about",
-      description: "The group's name: the question being answered.",
+    cardPreview: {
+      slot: "radio-group-card-preview",
+      element: "span",
+      description: "A card's picture, at its top: a small drawing of a layout, a theme's colours. Decorative, hidden from assistive technology: the card's label names the option.",
+      props: { children: { type: "node", required: true, description: "The picture." }, className: { type: "string", description: "Classes over the picture's box." } },
     },
-    hideLabel: {
-      type: "boolean",
-      default: false,
-      description: "Keep the name for screen readers but do not draw it, when a heading above already asks the question.",
+    cardHead: {
+      slot: "radio-group-card-head",
+      element: "span",
+      description: "The row of a card's label and its tags, wrapping, so a tag moves under a long label whole.",
+      props: { children: { type: "node", required: true, description: "A RadioGroupCardLabel, then its RadioGroupCardTags." }, className: { type: "string", description: "Classes over the row." } },
     },
-    appearance: {
-      type: "enum",
-      options: ["list", "pills", "cards"],
-      default: "list",
-      description: "list is a ring and a label per row. pills is the desktop's ChoicePills — a wrapping row of short answers (Yes · No · Maybe); the phone draws them as the list. cards is a card per option, for a choice that needs a picture or a few more words (a layout, a plan): its `preview` on top, its label with its `tags`, its description. The chosen card takes a 2px edge in the strong ink, not the brand, and draws no ring. Web and desktop lay the cards out in as many columns of at least `radioGroup.cardMinWidth` (220) as fit; the phone stacks them one per row.",
+    cardLabel: {
+      slot: "radio-group-card-label",
+      element: "span",
+      description: "A card's name: what the card is called, and the first words of its accessible name.",
+      props: { children: { type: "node", required: true, description: "The option's name." }, className: { type: "string", description: "Classes over the words." } },
     },
-    disabled: {
-      type: "boolean",
-      default: false,
-      description: "The whole group, for a write in flight or a person who may read but not change it. Say why near it.",
+    cardTags: {
+      slot: "radio-group-card-tags",
+      element: "span",
+      description: "The chips after a card's label (\"In use\", \"Default\", \"Coming soon\"), read as part of its name (the phone: its hint).",
+      props: { children: { type: "node", required: true, description: "The kit's Tag chips." }, className: { type: "string", description: "Classes over the chips' row." } },
     },
-    onValueChange: {
-      type: "event",
-      args: "key: string",
-      changes: "value",
+    cardDescription: {
+      slot: "radio-group-card-description",
+      element: "span",
+      description: "A few words more under the label, muted: the card's description, read after its name.",
+      props: { children: { type: "node", required: true, description: "The words." }, className: { type: "string", description: "Classes over the words." } },
     },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "role=\"radiogroup\" over <button role=\"radio\"> options (or pills), inline styles over `t`; roving tabindex and arrow keys that move and select, skipping disabled options; hover, press and focus from useInteraction; `value` through useControllable",
-      import: "import { RadioGroup } from \"@antfabric/ui-react\"",
+      base: "Radix RadioGroup (packages/react/src/primitives/radio-group.ts): role=\"radiogroup\" over <button role=\"radio\"> items drawn with Tailwind classes from the shared spec (packages/core/src/variants/inputs/radio-group.ts); roving tabindex and arrow keys that move and select, skipping disabled options; the chosen item is Radix's data-state",
+      import: "import { RadioGroup, RadioGroupItem, RadioGroupCardPreview, RadioGroupCardHead, RadioGroupCardLabel, RadioGroupCardTags, RadioGroupCardDescription, Field, FieldContent, FieldLabel } from \"@antfabric/ui-react\"",
       notes: [
+        "Compose it: <Field><FieldHeader><FieldLabel>Notify me about</FieldLabel></FieldHeader><RadioGroup value onValueChange>…</RadioGroup></Field>, each option a <Field orientation=\"horizontal\"><RadioGroupItem value /><FieldContent><FieldLabel>…</FieldLabel></FieldContent></Field>. The inner field is the option's own row: pressing its label chooses it, its description is the item's aria-describedby.",
         "Pressing an option sets `value` (an `on.press` action, so the catalogue preview is interactive): the new dot grows from the ring's centre as the old one shrinks away, and a pill's ink fill cross-fades. Disabled options set nothing.",
-        "appearance=\"cards\": each card is the <button role=\"radio\">, in a CSS grid of as many columns of at least `radioGroup.cardMinWidth` as fit. Hover takes the edge to border.default; the chosen card's edge is the strong ink at 2px (a hairline plus an inset ring, so nothing moves), never the brand. The preview is aria-hidden; the card is named by its label and its tags (aria-labelledby), and its description is its aria-describedby.",
+        "appearance=\"cards\": each card is the <button role=\"radio\">, in a CSS grid of as many columns of at least `choice-card-min` as fit. Hover takes the edge to border.default; the chosen card's edge is the strong ink at 2px (a hairline plus an inset ring, so nothing moves), never the brand. The preview is aria-hidden; the card is named by its label and its tags (aria-labelledby), and its description is its aria-describedby.",
       ],
       keyboard: [
         {
@@ -105,7 +180,7 @@ const docs: ComponentDocs = {
     desktop: {
       status: "ready",
       base: "The same radiogroup as web; appearance=\"pills\" draws the ChoicePills look (36px ink pills)",
-      import: "import { RadioGroup } from \"@antfabric/ui-react\"",
+      import: "import { RadioGroup, RadioGroupItem } from \"@antfabric/ui-react\"",
       notes: [
         "pills: 36px, 14px padding, caption semibold. The chosen pill goes INK (surface.inverse), the design's one deliberate exception to coral selection — a wizard screen already has a coral primary button, and two corals cannot both mean \"commit\".",
         "Only unchosen pills take the hover fill; hovering the pill you already chose would be feedback for an action that does nothing.",
@@ -126,8 +201,8 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "ready",
-      base: "A View (accessibilityRole radiogroup) of Pressable rows (radio), StyleSheet over useTheme(); the dot scales in and out with Animated.timing; `value` through useControllable. Always the list — pills are web and desktop only",
-      import: "import { RadioGroup } from \"@antfabric/ui-react-native\"",
+      base: "The vendored rn-primitives RadioGroup (packages/react-native/src/primitives/radio-group.tsx), drawn with Uniwind from the same spec: a View (role radiogroup) of Pressable items (radio); the dot scales in and out with Animated.timing; `value` is the group's own unless the app passes it. The list, and the cards — pills draw as the list on the phone",
+      import: "import { RadioGroup, RadioGroupItem, Field, FieldContent, FieldLabel } from \"@antfabric/ui-react-native\"",
       notes: [
         "Each option is a 44pt row: a 20pt ring with a 1.5pt stroke, a 10pt dot when chosen, 12pt gap, a 16pt medium label. The chosen ring is primary; the rest are borderStrong (#DEDEDE).",
         "Radio buttons, not tabs (owner, 2026-10-15: \"Tab isn't a right way to take the input\").",
@@ -146,9 +221,9 @@ const docs: ComponentDocs = {
   },
   a11y: {
     role: "radiogroup",
-    label: "{label}",
+    label: "{FieldLabel || aria-label}",
     notes: [
-      "Each option is role=radio with aria-checked; the visible legend is aria-hidden on the web because it is already the group's name. On the phone VoiceOver and TalkBack never read a container's name, so the legend is read there, before the options; with hideLabel the heading above asks the question. Inside a Field with no label of its own, the field's label names the group.",
+      "Each option is role=radio with aria-checked; the group is named by the FieldLabel above it (aria-labelledby), or by aria-label. On the phone VoiceOver and TalkBack never read a container's name, so the drawn question is read there, before the options; with the header hidden (FieldHeader hideLabel) the heading above asks the question.",
       "The group is one tab stop (the chosen option, or the first when nothing is chosen). The arrow keys move to the next enabled option and choose it, wrapping; with nothing chosen the first arrow press moves too. Left and right follow the direction of the tree.",
       "An option's description is its aria-describedby (the phone: its accessibilityHint). Inside a Field the group takes the field's description, error, aria-invalid and aria-required.",
       "As cards, the card itself is the radio (aria-checked), so the choice is announced as it is for the list; the card draws no ring, since its edge shows the choice, and its preview is hidden from screen readers. Its name is its label then its tags (\"Sidebar In use\"; the phone says the tags in its hint, before the description). A card that cannot be chosen is disabled, dimmed and skipped by the arrows.",
@@ -293,6 +368,11 @@ const docs: ComponentDocs = {
   matrix: [
     {
       prop: "appearance",
+      cases: [
+        { name: "list", props: {} },
+        { name: "pills", props: { appearance: "pills", options: [{ key: "accepted", label: "Yes" }, { key: "declined", label: "No" }, { key: "tentative", label: "Maybe" }], value: "accepted" } },
+        { name: "cards", props: { appearance: "cards", options: layouts, value: "sidebar" } },
+      ],
     },
   ],
   states: ["hover", "pressed", "focus", "disabled"],
@@ -414,7 +494,7 @@ const docs: ComponentDocs = {
     {
       title: "Cards in a narrow column",
       platforms: ["web", "desktop", "mobile"],
-      handling: "Cards take as many columns of at least `radioGroup.cardMinWidth` (220) as fit and wrap; narrower than one, a card is the column's full width. A long label wraps and its tags move under it whole. The phone always stacks the cards one per row.",
+      handling: "Cards take as many columns of at least `choice-card-min` (220) as fit and wrap; narrower than one, a card is the column's full width. A long label wraps and its tags move under it whole. The phone always stacks the cards one per row.",
       example: {
         name: "Narrow cards",
         props: {
@@ -836,4 +916,10 @@ const docs: ComponentDocs = {
   ],
 };
 
-export default docs;
+export default {
+  ...docs,
+  examples: docs.examples?.map(fixExample),
+  matrix: docs.matrix?.map((m) => (m.cases ? { ...m, cases: m.cases.map((c) => ({ ...c, props: parts(c.props) ?? {} })) } : m)),
+  edgeCases: docs.edgeCases?.map((e) => (e.example ? { ...e, example: fixExample(e.example) } : e)),
+  flows: docs.flows?.map((f) => ({ ...f, replay: f.replay?.map(fixFrame) })),
+} satisfies ComponentDocs;

@@ -220,7 +220,7 @@ export function Table({ columns, rows, rowKey = "key", sort, onSortChange, selec
   // The bar holds the select-all box and the sort: with neither (no column sorts, rows that are not picked), there is no bar.
   const bar = !selectable && sortable.length === 0 ? null : (
     <View testID={id("bar")} style={[s.bar, r.bar.view]}>
-      {selectable ? <Checkbox label={str("selectAll")} hideLabel checked={all} indeterminate={some} onCheckedChange={() => setTicked(togglePage(ids, picked))} /> : null}
+      {selectable ? <Checkbox accessibilityLabel={str("selectAll")} checked={some ? "indeterminate" : all} onCheckedChange={() => setTicked(togglePage(ids, picked))} /> : null}
       {sortable.length === 0 ? null : (
         <>
           <View testID={id("barSort")} style={[s.barSort, r.barSort.view]}>
@@ -305,7 +305,7 @@ export function Table({ columns, rows, rowKey = "key", sort, onSortChange, selec
           const inner = (
             <>
               <View testID={id("cardHead")} style={[s.head, p.cardHead.view]}>
-                {selectable ? <Checkbox label={str("selectRow", { name })} hideLabel checked={ticks} onCheckedChange={() => setTicked(toggleRow(key, picked))} /> : null}
+                {selectable ? <Checkbox accessibilityLabel={str("selectRow", { name })} checked={ticks} onCheckedChange={() => setTicked(toggleRow(key, picked))} /> : null}
                 {onRowPress ? (
                   <Pressable accessibilityRole="button" accessibilityLabel={name} onPress={() => onRowPress(key, x)} style={s.title}>
                     {title}

@@ -5,9 +5,13 @@ import { isComposing } from "./keys";
 /** The candidates for Tab inside a panel: enabled controls, links, and anything with a `tabindex`. `focusables` keeps the ones Tab reaches. */
 export const FOCUSABLE = 'button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
 
-/** Tab reaches it: in the tab order (not a roving group's other items at `tabIndex -1`), not a hidden input, not hidden, inert or undrawn. */
+/**
+ * Tab reaches it: in the tab order (not a roving group's other items at `tabIndex -1`), not a hidden input, not hidden, inert or undrawn. A radio
+ * group is not a stop of its own: Radix gives it a tabindex only to hand focus to its chosen item, which is the stop.
+ */
 const tabbable = (el: HTMLElement) =>
   el.tabIndex >= 0 &&
+  !el.matches('[role="radiogroup"]') &&
   !(el instanceof HTMLInputElement && el.type === "hidden") &&
   !el.closest("[hidden], [inert]") &&
   el.getAttribute("aria-hidden") !== "true" &&

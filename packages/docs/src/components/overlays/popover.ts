@@ -1,5 +1,6 @@
 import { popoverScene } from "../../samples";
 import type { ComponentDocs, Scene } from "../../types";
+import { checkboxField } from "../../choice-scenes";
 
 const profileMenu: Scene = {
   el: "component",
@@ -22,9 +23,9 @@ const filters: Scene = {
   style: { gap: 8, width: 240 },
   children: [
     { el: "text", text: "Show", style: { fontWeight: 600 } },
-    { el: "component", use: "checkbox", props: { label: "Unread only", checked: true } },
-    { el: "component", use: "checkbox", props: { label: "Mentions", checked: false } },
-    { el: "component", use: "checkbox", props: { label: "From people I follow", checked: false } },
+    checkboxField({ label: "Unread only" }, { checked: true }),
+    checkboxField({ label: "Mentions" }, { checked: false }),
+    checkboxField({ label: "From people I follow" }, { checked: false }),
   ],
 };
 

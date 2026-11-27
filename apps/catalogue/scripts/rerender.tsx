@@ -605,6 +605,9 @@ const PENDING_CASES: PendingCase[] = [
   // reaction-pill, controlled: busy until the app answers; a rejected reaction stays as it was.
   { id: "reaction-pill", platforms: ["web", "mobile"], props: { mine: false, count: 2 }, events: ["onMineChange"], steps: [{ press: 0, expect: "pending", result: { mine: true, count: 3 } }, { answer: { mine: true, count: 3 } }] },
   { id: "reaction-pill", platforms: ["web", "mobile"], props: { mine: false, count: 2 }, events: ["onMineChange"], promise: true, steps: [{ press: 0, expect: "pending", result: { mine: true, count: 3 } }, { settle: true }] },
+  // switch, controlled: busy until the app answers with `checked`, and a rejected save leaves it where it was.
+  { id: "switch", platforms: ["web", "mobile"], props: { checked: false }, events: ["onCheckedChange"], steps: [{ press: 0, expect: "pending", result: { checked: true } }, { answer: { checked: true } }] },
+  { id: "switch", platforms: ["web", "mobile"], props: { checked: false }, events: ["onCheckedChange"], promise: true, steps: [{ press: 0, expect: "pending", result: { checked: true } }, { settle: true }] },
   // ...and in a message, whose pills are the server's reactions: a rejected reaction stays as it was.
   { id: "message", platforms: ["web", "mobile"], props: {}, events: ["onReact"], promise: true, steps: [{ press: "🎉", expect: "pending" }, { settle: true }] },
   // in-app-banner: one dismissal puts away one notification, not the next.
@@ -1217,7 +1220,7 @@ if (!only.length || only.includes("toast-region")) {
         { key: "mentions", label: "Mentions and replies" },
         { key: "none", label: "Nothing" },
       ];
-      const m = await mountWeb(createElement(Kit.Sheet, { open: true, showClose: false, title: "Notify me about", children: createElement(Kit.RadioGroup, { label: "Notify me about", hideLabel: true, options, value: "mentions" }) }));
+      const m = await mountWeb(createElement(Kit.Sheet, { open: true, showClose: false, title: "Notify me about", children: createElement(Kit.RadioGroup, { "aria-label": "Notify me about", defaultValue: "mentions", children: options.map((o) => createElement(Kit.Field, { key: o.key, orientation: "horizontal", children: [createElement(Kit.RadioGroupItem, { key: "i", value: o.key }), createElement(Kit.FieldContent, { key: "c", children: createElement(Kit.FieldLabel, null, o.label) })] })) }) }));
       const modal = m.host.querySelector<HTMLElement>('[aria-modal="true"]');
       const radio = m.host.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]');
       if (!modal || !radio) found.keys.add("sheet/web: no modal RadioGroup drawn in the trap probe");

@@ -1,88 +1,93 @@
-import { Pressable, Text, View, type ViewStyle } from "react-native";
-import { recipes, useControllable } from "@antfabric/ui-core";
-import { createStyles, useTheme } from "../../theme";
-import { Icon } from "../../lib/icon";
-import { Enter } from "../../lib/motion";
-import { usePress } from "../../lib/press";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
+import { useEffect, useState } from "react";
+import type { ViewStyle } from "react-native";
+import { checkboxPhone, checkboxSpec, defineVariants } from "@antfabric/ui-core";
+import { useTheme } from "../../theme";
 import { hitSlopTo } from "../../lib/a11y";
+import { phoneClasses } from "../../lib/choice";
+import { Icon } from "../../lib/icon";
+import { PartClasses, slotProps } from "../../lib/part-classes";
+import { usePress } from "../../lib/press";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
-import { fontScale } from "../../lib/type";
+import { nativeClasses, splitType } from "../../lib/utils";
+import * as CheckboxPrimitive from "../../primitives/checkbox";
 import { useFormField } from "./field";
 
+/** The web's spec, as the phone applies it (`nativeClasses`: what a view already is left out). */
+const checkbox = defineVariants(checkboxSpec, { merge: nativeClasses });
+
+/** What the box is: ticked, unticked, or mixed for a parent whose children disagree. */
+export type CheckboxState = boolean | "indeterminate";
+
 export interface CheckboxProps extends RootProps {
-  /** The accessible name, and the visible text unless hideLabel is set. */
-  label: string;
-  /** A second line under the label. Say what ticking it does, or why it cannot be changed. */
-  description?: string;
-  checked?: boolean;
-  /** Some but not all of the items this box stands for are ticked. Drawn as a dash; accessibilityState.checked "mixed". Ticking it ticks them all. */
-  indeterminate?: boolean;
-  /** Draw the box alone. The label is still the accessible name. */
-  hideLabel?: boolean;
-  disabled?: boolean;
+  /** Ticked, unticked, or `"indeterminate"` (a dash: some but not all of the items this box stands for are ticked). Left out, the box holds its own (start it with `defaultChecked`). */
+  checked?: CheckboxState;
+  /** The starting state of an uncontrolled box. */
+  defaultChecked?: CheckboxState;
+  /** Called with the value the tap moves the box to: `true` or `false`. A mixed box becomes ticked, never unticked. */
   onCheckedChange?: (checked: boolean) => void;
-  /** Per-part styles over the theme: `{ root: {…}, box: {…} }`. */
-  styles?: PartStyles<"checkbox">;
+  disabled?: boolean;
+  /** Read after the box's name: the box must be ticked. */
+  required?: boolean;
+  /** Classes over the box, merged over its own. */
+  className?: string;
   style?: ViewStyle;
 }
 
-/** Layout no token decides; what the tokens decide (sizes, colours, type) is the recipe's. */
-const useStyles = createStyles((t) => ({
-  root: { flexDirection: "row", alignItems: "flex-start", alignSelf: "flex-start" },
-  box: { alignItems: "center", justifyContent: "center" },
-  text: { gap: t.space["3xs"], flexShrink: 1, minWidth: 0 },
-}));
-
-export function Checkbox({ label, description = "", checked, indeterminate = false, hideLabel = false, disabled = false, onCheckedChange, styles, style, testID, ...rest }: CheckboxProps) {
+/**
+ * The phone's Checkbox: the same box as the web's, drawn from the same spec through Uniwind, on the vendored rn-primitives Checkbox. Its name
+ * is the label of the horizontal Field it sits in (the field gives the box its words and its hint), or the `accessibilityLabel` you pass; a
+ * tap on the row's words toggles it.
+ */
+export function Checkbox({ checked, defaultChecked, onCheckedChange, disabled = false, required = false, className, style, testID, ...rest }: CheckboxProps) {
   const { t } = useTheme();
   const form = useFormField();
-  const s = useStyles();
   const press = usePress({ disabled });
-  const [isChecked = false, setChecked] = useControllable(checked, onCheckedChange);
-  const [innerMixed, setMixed] = useControllable(indeterminate);
-  // While the app owns `checked` (the value and its handler) it owns the dash too: it clears it when it takes the change.
-  const mixed = checked !== undefined && onCheckedChange ? indeterminate : innerMixed;
-  const filled = isChecked || mixed;
-  const r = useRecipe(recipes.checkbox, { state: { on: filled, focus: press.focused, disabled: press.disabled }, styles });
-  // The tick's size is its width and height (`size`); what else `styles.tick` sets goes on the glyph.
-  const { width: tickSize, height: _h, ...tickRest } = r.tick.view;
+  const [own, setOwn] = useState<CheckboxState>(defaultChecked ?? false);
+  const state = checked ?? own;
+  const mixed = state === "indeterminate";
+  const filled = state !== false;
+  const toggle = () => {
+    const next = mixed ? true : !state;
+    setOwn(next);
+    onCheckedChange?.(next);
+  };
+  // The row's words press the box: the field calls this.
+  const register = form?.toggle;
+  useEffect(() => {
+    if (!register) return;
+    register.current = press.disabled ? null : toggle;
+    return () => {
+      register.current = null;
+    };
+  });
+  const { checkbox: boxClass, "checkbox-indicator": indicatorClass, "checkbox-icon": iconClass } = checkbox();
+  const root = splitType(nativeClasses(phoneClasses(boxClass), filled && checkboxPhone.filled));
+  const force = press.pressed ? "active" : press.focused ? "focus-visible" : undefined;
   return (
-    <Pressable
+    <CheckboxPrimitive.Root
       testID={partId(testID, "checkbox", "root")}
-      accessibilityRole="checkbox"
-      accessibilityLabel={label}
-      accessibilityHint={[description, form?.hint].filter(Boolean).join(". ") || undefined}
-      hitSlop={hitSlopTo(t.size.target.min, t.checkbox.size + 2 * t.choice.paddingY, hideLabel ? t.checkbox.size : t.size.target.min)}
-      accessibilityState={{ checked: mixed ? "mixed" : isChecked, disabled: press.disabled }}
+      {...slotProps("checkbox")}
+      checked={state === true}
+      onCheckedChange={() => toggle()}
       disabled={press.disabled}
-      onPress={() => {
-        setMixed(false);
-        setChecked(mixed || !isChecked);
-      }}
+      aria-checked={mixed ? "mixed" : state}
+      accessibilityState={{ checked: mixed ? "mixed" : state, disabled: press.disabled }}
+      accessibilityLabel={form?.label || undefined}
+      accessibilityHint={[form?.hint, required && !form?.required ? "Required" : ""].filter(Boolean).join(". ") || undefined}
+      hitSlop={hitSlopTo(t.size.target.min, t.checkbox.size)}
       {...press.handlers}
       {...rootProps(rest)}
-      style={[s.root, r.root.view, style]}
+      className={nativeClasses(root.view, className)}
+      data-af-force={force}
+      style={[press.focused ? { boxShadow: t.elevation.shadow.focus } : undefined, style]}
     >
-      <View testID={partId(testID, "checkbox", "box")} style={[s.box, partStyle(r, "box", { view: [{ marginTop: hideLabel ? 0 : 1 }, press.pressed && { transform: [{ scale: 0.92 }] }] }).view]}>
-        {filled ? (
-          <Enter key={mixed ? "minus" : "check"} motion="pop">
-            <Icon testID={partId(testID, "checkbox", "tick")} name={mixed ? "minus" : "check"} size={tickSize as number} strokeWidth={t.size.stroke.tick} color={r.tick.text.color ?? r.box.text.color} style={Object.keys(tickRest).length ? tickRest : undefined} />
-          </Enter>
-        ) : null}
-      </View>
-      {hideLabel ? null : (
-        <View style={s.text}>
-          <Text testID={partId(testID, "checkbox", "label")} maxFontSizeMultiplier={fontScale.content} style={[r.label.view, r.label.text]}>
-            {label}
-          </Text>
-          {description ? (
-            <Text testID={partId(testID, "checkbox", "description")} maxFontSizeMultiplier={fontScale.content} style={[r.description.view, r.description.text]}>
-              {description}
-            </Text>
-          ) : null}
-        </View>
-      )}
-    </Pressable>
+      {filled ? (
+        <CheckboxPrimitive.Indicator forceMount {...slotProps("checkbox-indicator")} className={phoneClasses(indicatorClass)}>
+          <PartClasses.Provider value={{ icon: { slot: "checkbox-icon", className: phoneClasses(iconClass), colorClassName: root.text, force, testID: partId(testID, "checkbox", "tick") } }}>
+            <Icon key={mixed ? "minus" : "check"} name={mixed ? "minus" : "check"} strokeWidth={t.size.stroke.tick} />
+          </PartClasses.Provider>
+        </CheckboxPrimitive.Indicator>
+      ) : null}
+    </CheckboxPrimitive.Root>
   );
 }

@@ -1,4 +1,5 @@
 import type { ComponentDocs, Example, Scene } from "../../types";
+import { checkboxField, radioGroupProps, switchField } from "../../choice-scenes";
 import { TEXT_FIELD_REST as REST, formFieldProps, textFieldProps, type FormFieldScene, type TextFieldScene } from "../../field-scenes";
 
 /** A text field's composition over what 1.2's text field drew at rest (`TEXT_FIELD_REST`): an example, a matrix row and a flow frame are written over it. */
@@ -40,7 +41,6 @@ const textExamples: Example[] = [
   { name: "Toolbar size", props: text({ label: "Section name", prefix: "", placeholder: "Rename section", helper: "", size: "sm" }), platforms: ["web", "desktop"], width: 240 },
 ];
 
-const switchControl = (label: string, checked: boolean): Scene => scene("switch", { label, checked });
 
 const formExamples: Example[] = [
   { name: "Text field", props: form(), width: 360 },
@@ -85,22 +85,25 @@ const formExamples: Example[] = [
     name: "Radio group",
     props: form({
       label: "Notify me about",
-      control: scene("radio-group", {
-        options: [
-          { key: "all", label: "All messages" },
-          { key: "mentions", label: "Mentions only" },
-          { key: "none", label: "Nothing" },
-        ],
-        value: "mentions",
-      }),
+      control: scene(
+        "radio-group",
+        radioGroupProps({
+          options: [
+            { key: "all", label: "All messages" },
+            { key: "mentions", label: "Mentions only" },
+            { key: "none", label: "Nothing" },
+          ],
+          value: "mentions",
+        }),
+      ),
     }),
     width: 360,
   },
-  { name: "Switch", props: form({ label: "Sound", description: "Plays when a message in a channel you follow arrives.", hideLabel: true, control: switchControl("Notification sound", true) }), width: 360 },
+  { name: "Switch", props: form({ label: "Sound", description: "Plays when a message in a channel you follow arrives.", hideLabel: true, control: switchField({ label: "Notification sound" }, { checked: true }) }), width: 360 },
   {
     name: "Switch, required and refused",
     description: "The switch takes the field's aria-required and aria-invalid, and the error follows its name.",
-    props: form({ label: "Recordings", required: true, error: "Turn this on to share #platform-eng's recordings with Fabric.", hideLabel: true, control: switchControl("Share recordings with Fabric", false) }),
+    props: form({ label: "Share recordings with Fabric", required: true, error: "Turn this on to share #platform-eng's recordings with Fabric.", control: scene("switch", { checked: false }) }),
     width: 360,
   },
   {
@@ -109,6 +112,13 @@ const formExamples: Example[] = [
     props: form({ hideLabel: true, description: "", control: scene("search-field", { placeholder: "Search people", value: "" }) }),
     width: 360,
   },
+];
+
+/** A control that carries its words beside it: a horizontal field of the control, then the label and the description (or the other way, for a switch). */
+const asProps = (s: Scene): Record<string, unknown> => ({ ...s.props, children: s.children });
+const rowExamples: Example[] = [
+  { name: "Checkbox row", description: "A horizontal field: the box, then a column of the label and the description. Pressing the label ticks the box.", props: asProps(checkboxField({ label: "Private channel", description: "Only members can find this channel." }, { defaultChecked: true })), width: 320 },
+  { name: "Switch row", description: "The label first and the track at the end, centred on the row.", props: asProps(switchField({ label: "Notification sound", description: "Plays when a message in a channel you follow arrives." }, { defaultChecked: true })), width: 320 },
 ];
 
 const FLOW_FRAME = { label: "Name", required: true, value: "", placeholder: "launch-plan", prefix: "#", helper: "Lower case, no spaces. We will tidy it for you." } satisfies TextFieldScene;
@@ -142,7 +152,13 @@ const docs: ComponentDocs = {
         required: {
           type: "boolean",
           default: false,
-          description: "Marks the control aria-required (the pill is a FieldTag, drawn where you put it). A Switch has no required state, so the field does not set one.",
+          description: "Marks the control aria-required (the pill is a FieldTag, drawn where you put it).",
+        },
+        orientation: {
+          type: "enum",
+          options: ["vertical", "horizontal"],
+          default: "vertical",
+          description: "vertical is the column of the label, the control, the description and the error. horizontal is a row for a control that carries its words beside it (a checkbox, a switch, a radio): the control and a FieldContent of the label and the description, at least a target tall. A horizontal field is the control's own row, with its own ids and its own wiring, even inside another Field; on the phone pressing its words presses the control.",
         },
         disabled: {
           type: "boolean",
@@ -204,6 +220,15 @@ const docs: ComponentDocs = {
         className: { type: "string", description: "Classes over the row, merged over its own." },
       },
     },
+    content: {
+      slot: "field-content",
+      element: "div",
+      description: "A horizontal field's column of the label and the description, beside the control: it takes the row's remaining width, the two lines 2px apart.",
+      props: {
+        children: { type: "node", required: true, description: "A FieldLabel, then a FieldDescription." },
+        className: { type: "string", description: "Classes over the column, merged over its own." },
+      },
+    },
     footer: {
       slot: "field-footer",
       element: "div",
@@ -228,11 +253,11 @@ const docs: ComponentDocs = {
     web: {
       status: "ready",
       base: "A <div> with a <label for> (Radix Label) over the control, a description and an error; a context carries the control's id, the ids of the parts that are drawn (for aria-describedby), invalid and required to whichever control is inside; the error is announced through the page's polite live region",
-      import: "import { Field, FieldHeader, FieldLabel, FieldTag, FieldDescription, FieldError, FieldFooter, FieldCounter } from \"@antfabric/ui-react\"",
+      import: "import { Field, FieldHeader, FieldLabel, FieldTag, FieldContent, FieldDescription, FieldError, FieldFooter, FieldCounter } from \"@antfabric/ui-react\"",
       notes: [
         "A control inside reads the field with useFormField(); a product's own control can too, to take the same wiring.",
         "A control that is not a native field (a Select's trigger, a RadioGroup) is named with aria-labelledby pointing at the label; an InputGroupInput and a SearchField are named by the label's for.",
-        "A Checkbox and a Switch keep their own label; the field adds its description and error to what they are described by. aria-invalid is set on every control that supports it, and aria-required on every control that supports it (not a Switch).",
+        "A Checkbox, a Switch and a RadioGroupItem carry no words of their own: a horizontal Field is their row, the label beside the box (the track at the end for a switch), pressing it presses the control. aria-invalid and aria-required are set on every control that supports them.",
         "The field finds the description, the error and the counter it draws in its children, and in the parts themselves once mounted, so a part inside a wrapper component is still wired.",
       ],
       keyboard: [{ keys: "Tab", action: "Moves into the control; the label, the description and the error are not tab stops" }],
@@ -246,7 +271,7 @@ const docs: ComponentDocs = {
     mobile: {
       status: "ready",
       base: "Views and Texts drawn with the same spec through Uniwind; a context carries the field's label (the name of a control that has none of its own) and one hint (the description, the error and \"Required\") to the control inside, which reads them as its accessibility label and hint; an error is announced with announceForAccessibility because iOS has no live regions",
-      import: "import { Field, FieldHeader, FieldLabel, FieldTag, FieldDescription, FieldError, FieldFooter, FieldCounter } from \"@antfabric/ui-react-native\"",
+      import: "import { Field, FieldHeader, FieldLabel, FieldTag, FieldContent, FieldDescription, FieldError, FieldFooter, FieldCounter } from \"@antfabric/ui-react-native\"",
       notes: [
         "The phone has no `for`, `aria-invalid` or `aria-required`: the hint is how a screen reader hears the description, the error and \"Required\", after the name.",
         "The label and the messages scale with the person's text size, up to 2x. The error fades in with React Native's Animated, not a class.",
@@ -260,10 +285,10 @@ const docs: ComponentDocs = {
       "The label is a real <label for> pointing at the control.",
       "The description, the error and the counter are the control's aria-describedby, so they are read after its name when it takes focus. The field itself is not a landmark or a group: the control inside is the one thing a screen reader moves to.",
       "An error is announced once, politely, when it arrives, and the control is marked aria-invalid while it shows. Nothing is announced on each keystroke; near a character limit, the characters left are announced once typing pauses.",
-      "Required is aria-required on the control; the visible pill is hidden from screen readers so it is not read twice. A Switch has no required state, so the field does not set one.",
+      "Required is aria-required on the control; the visible pill is hidden from screen readers so it is not read twice. Inside a horizontal field the control takes its own row's wiring, not the outer field's.",
     ],
   },
-  examples: [...textExamples, ...formExamples],
+  examples: [...textExamples, ...formExamples, ...rowExamples],
   states: [],
   matrix: [
     {
