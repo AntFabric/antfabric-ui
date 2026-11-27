@@ -1887,6 +1887,26 @@ function propSets(doc: ComponentDocs, platform: Platform): { name: string; props
 // its first render, with its reason (none today). What fails is `liveTodo` in reports/generic.json (`"<id>/<platform>: <region>"`), which only shrinks.
 const LIVE = '[aria-live]:not([aria-live="off"]), [role="status"], [role="alert"], [role="log"]';
 const LIVE_EXCEPTIONS: Record<string, string> = {};
+/** A description placed inside a header is drawn on the phone, under the title (it was once dropped: AlertDialog's words vanished). */
+function checkHeaderDescription() {
+  const N = NativeKit as unknown as Record<string, any>;
+  const words = "Header description words";
+  const cases: [string, ReactNode][] = [
+    [
+      "alert-dialog",
+      createElement(N.AlertDialog, { open: true }, createElement(N.AlertDialogContent, null, createElement(N.AlertDialogHeader, null, createElement(N.AlertDialogTitle, null, "Title"), createElement(N.AlertDialogDescription, null, words)))),
+    ],
+    [
+      "dialog",
+      createElement(N.Dialog, { open: true }, createElement(N.DialogContent, null, createElement(N.DialogHeader, null, createElement(N.DialogTitle, null, "Title"), createElement(N.DialogDescription, null, words)))),
+    ],
+  ];
+  for (const [id, node] of cases) {
+    const html = renderToString(createElement(Stage, { platform: "mobile", os: "ios", scheme: "light", theme: antfabric, children: node }));
+    if (!html.includes(words)) err(`header description: ${id}/mobile`, "a description inside a header is not drawn");
+  }
+}
+
 function checkLiveRegions() {
   const at = "live regions";
   setReducedMotion(true);
@@ -4370,6 +4390,7 @@ if (!only.length || only.includes("code") || only.includes("generic")) {
   timed("styles probe", checkStylesProbe);
   timed("pass-through", checkPassThrough);
   timed("live regions", checkLiveRegions);
+  checkHeaderDescription();
 }
 if (!only.length || only.includes("strings")) timed("strings", checkStrings);
 if (!only.length || only.includes("defaults")) timed("defaults", checkDefaults);
