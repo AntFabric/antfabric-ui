@@ -9,6 +9,9 @@ import avatarDocs from "./display/avatar";
 import badgeDocs from "./display/badge";
 import cardDocs from "./display/card";
 import separatorDocs from "./display/separator";
+import accordionDocs from "./display/accordion";
+import aspectRatioDocs from "./display/aspect-ratio";
+import collapsibleDocs from "./display/collapsible";
 import kbdDocs from "./display/kbd";
 import paneHeaderDocs from "./layout/pane-header";
 import paneDocs from "./layout/pane";
@@ -22,7 +25,7 @@ import stackDocs from "./layout/stack";
 import surfaceDocs from "./layout/surface";
 import listItemDocs from "./display/list-item";
 import tagDocs from "./display/tag";
-import emptyStateDocs from "./feedback/empty-state";
+import emptyDocs from "./feedback/empty";
 import alertDocs from "./feedback/alert";
 import progressDocs from "./feedback/progress";
 import skeletonDocs from "./feedback/skeleton";
@@ -115,6 +118,9 @@ export const docs = [
   badgeDocs,
   cardDocs,
   separatorDocs,
+  accordionDocs,
+  aspectRatioDocs,
+  collapsibleDocs,
   kbdDocs,
   stackDocs,
   rowDocs,
@@ -128,7 +134,7 @@ export const docs = [
   sideColumnDocs,
   listItemDocs,
   tagDocs,
-  emptyStateDocs,
+  emptyDocs,
   alertDocs,
   progressDocs,
   skeletonDocs,

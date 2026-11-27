@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { t } from "../tokens";
 import { box, css } from "../lib/style";
-import { EmptyState } from "../components/feedback/empty-state";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "../components/feedback/empty";
+import { Icon } from "../lib/icon";
 import { LoadingBars } from "./loading";
 
 /* structural: the width a chart has on the server and until it is measured, so its first render is the same everywhere */
@@ -62,7 +63,7 @@ export function ChartFrame({ height, grow = false, label, loading = false, empty
   const [width, ref] = useWidth();
   let body: ReactNode;
   if (loading) body = <LoadingBars width={width} height={height} label={loadingLabel} />;
-  else if (empty) body = <div style={{ height, display: "flex", alignItems: "center", justifyContent: "center" }}><EmptyState art="none" icon="chart-column" compact title={emptyTitle} line={emptyLine} /></div>;
+  else if (empty) body = <div style={{ height, display: "flex", alignItems: "center", justifyContent: "center" }}><Empty compact><EmptyHeader><EmptyMedia variant="icon"><Icon name="chart-column" /></EmptyMedia><EmptyTitle>{emptyTitle}</EmptyTitle>{emptyLine ? <EmptyDescription>{emptyLine}</EmptyDescription> : null}</EmptyHeader></Empty></div>;
   else body = <div style={css(box, grow ? { minHeight: height } : { height })}>{width > 0 ? children(width) : null}</div>;
   return (
     <div ref={ref} role="figure" aria-label={label} aria-busy={loading} style={css(box, style)}>

@@ -6,3 +6,6 @@ export * from "./avatar-stack";
 export * from "./card";
 export * from "./list-item";
 export * from "./separator";
+export * from "./accordion";
+export * from "./aspect-ratio";
+export * from "./collapsible";

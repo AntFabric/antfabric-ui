@@ -23,3 +23,5 @@ The renames `reports/api/conventions.md` §8 decides, waiting for the next major
 | Tooltip | `side` | `side` (kept) with `align` |
 | InlineBanner, UpdateBanner, ConnectionBanner, Toast | `onDismiss()` | `onDismiss(reason?)` |
 | ThreadSummary | `onFollowingChange` (deprecated in 1.1, never called) | removed: opening a thread is not following it |
+| EmptyState | `art`, `icon`, `title`, `line`, `actionLabel`, `actionIcon`, `compact`, `headingLevel`, `onAction` | `Empty` (`compact`) with the parts `EmptyHeader`, `EmptyMedia` (`art`, or `variant="icon"` over an `<Icon>`; open to any children), `EmptyTitle` (`headingLevel`), `EmptyDescription`, `EmptyContent` (a `<Button>`: the action is the app's) |
+| (new) | none | `Collapsible` (`expanded` / `onExpandedChange`: a disclosure is `expanded`, `open` is for overlays), `CollapsibleTrigger`, `CollapsibleContent`; `Accordion` (`type`, `value` / `onValueChange`, `collapsible`), `AccordionItem`, `AccordionTrigger`, `AccordionContent`; `AspectRatio` (`ratio`) |

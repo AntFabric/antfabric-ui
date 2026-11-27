@@ -151,7 +151,7 @@ const docs: ComponentDocs = {
       example: { name: "Loading", props: { ...channels, loading: true }, width: 520 },
     },
   ],
-  related: ["donut-chart", "bar-chart", "goal-rings", "stat-tile", "metric-value", "delta", "table", "card", "button", "skeleton", "empty-state"],
+  related: ["donut-chart", "bar-chart", "goal-rings", "stat-tile", "metric-value", "delta", "table", "card", "button", "skeleton", "empty"],
   flows: [
     {
       id: "look-at-a-channel",

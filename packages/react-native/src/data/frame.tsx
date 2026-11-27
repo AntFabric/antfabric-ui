@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from "react";
 import { View, type LayoutChangeEvent, type ViewStyle } from "react-native";
 import { createStyles } from "../theme";
-import { EmptyState } from "../components/feedback/empty-state";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "../components/feedback/empty";
+import { Icon } from "../lib/icon";
 import { LoadingBars } from "./loading";
 
 /* structural: the width a chart has on the server and until it is measured, so its first render is the same everywhere */
@@ -54,7 +55,7 @@ export function ChartFrame({ height, grow = false, interactive = false, label, l
   const [width, measure] = useWidth();
   let body: ReactNode;
   if (loading) body = <LoadingBars width={width} height={height} label={loadingLabel} />;
-  else if (empty) body = <View style={[s.empty, { height }]}><EmptyState art="none" icon="chart-column" title={emptyTitle} line={emptyLine} /></View>;
+  else if (empty) body = <View style={[s.empty, { height }]}><Empty><EmptyHeader><EmptyMedia variant="icon"><Icon name="chart-column" /></EmptyMedia><EmptyTitle>{emptyTitle}</EmptyTitle>{emptyLine ? <EmptyDescription>{emptyLine}</EmptyDescription> : null}</EmptyHeader></Empty></View>;
   // The plot is one image, named by the sentence: a chart is not a thing a screen reader can walk through bar by bar.
   else if (interactive) body = <View testID="chart-plot" style={grow ? { minHeight: height } : { height }}>{width > 0 ? children(width) : null}</View>;
   else body = <View testID="chart-plot" accessible accessibilityRole="image" accessibilityLabel={label} style={grow ? { minHeight: height } : { height }}>{width > 0 ? children(width) : null}</View>;

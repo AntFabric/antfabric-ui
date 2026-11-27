@@ -362,7 +362,7 @@ const docs: ComponentDocs = {
       example: { name: "No priorities", props: { columns: lean.map(({ priority: _p, ...c }) => c), rows: accounts.slice(0, 3), label: "Accounts" } },
     },
   ],
-  related: ["pagination", "checkbox", "tag", "avatar", "delta", "sparkline", "meter", "select", "empty-state", "skeleton"],
+  related: ["pagination", "checkbox", "tag", "avatar", "delta", "sparkline", "meter", "select", "empty", "skeleton"],
   flows: [
     {
       id: "sort-by-arr",

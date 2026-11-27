@@ -179,7 +179,7 @@ const docs: ComponentDocs = {
       example: { name: "Loading", props: { data: TEAMS, x: "team", y: "fabric", title: "Loading", subtitle: "While the data is on its way", loading: true, height: 160 }, width: 480 },
     },
   ],
-  related: ["line-chart", "combo-chart", "table", "sparkline", "spark-bars", "metric-value", "delta", "card", "button", "skeleton", "empty-state"],
+  related: ["line-chart", "combo-chart", "table", "sparkline", "spark-bars", "metric-value", "delta", "card", "button", "skeleton", "empty"],
   flows: [
     {
       id: "hover-a-team",

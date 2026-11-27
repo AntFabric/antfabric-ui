@@ -1,70 +1,83 @@
-import { drawerProps, dialogScene } from "../../samples";
+import { drawerProps, dialogScene, emptyProps, emptyScene, EMPTY_SAMPLE } from "../../samples";
 import type { ComponentDocs } from "../../types";
 import { textFieldAtRest } from "../../field-scenes";
 
 const docs: ComponentDocs = {
-  id: "empty-state",
-  name: "Empty state",
+  id: "empty",
+  name: "Empty",
   category: "feedback",
   level: "molecule",
   status: "stable",
-  description: "What a surface shows when there is nothing in it, or nothing it can show you: a drawing of what will be here (or a glyph for an error or a refusal), a short title, one line on what happens next, and at most one offered action.",
-  props: {
-    art: {
-      type: "enum",
-      options: ["none", "messages", "tasks", "notifications", "mail", "files", "projects"],
-      default: "none",
-      sample: "messages",
-      description: "The drawing for a data surface: the shape you will see once there IS something here, never a mascot. none for an error or a refusal, which takes an icon instead.",
+  kind: "primitive",
+  description: "What a surface shows when there is nothing in it, or nothing it can show you: a drawing of what will be here (or a glyph for an error or a refusal), a short title, one line on what happens next, and at most one offered action. It was EmptyState in 1.2.",
+  props: {},
+  parts: {
+    root: {
+      slot: "empty",
+      element: "div",
+      required: true,
+      description: "The column that centres its parts in the room it is given and fades in. It holds an EmptyHeader and, where the thing is made here, an EmptyContent.",
+      props: {
+        children: { type: "node", sample: emptyScene(EMPTY_SAMPLE), description: "An EmptyHeader (the media, the title and the description) and an EmptyContent for the action." },
+        compact: { type: "boolean", default: false, platforms: ["web", "desktop"], description: "The ~248px assistant rails and the sidebar: less padding and a narrower measure. Same drawing, same type ramp." },
+        className: { type: "string", description: "Classes over the root, merged over its own." },
+      },
     },
-    icon: {
-      type: "icon",
-      default: "",
-      description: "A glyph in a disc, for the states that are not a data surface — a failure, a lock, sign-in, search. Ignored when art is set.",
+    header: {
+      slot: "empty-header",
+      element: "div",
+      description: "The media over the title over the description. The phone spaces them by 12.",
+      props: {
+        children: { type: "node", description: "An EmptyMedia, an EmptyTitle and an EmptyDescription." },
+        className: { type: "string", description: "Classes over the header, merged over its own." },
+      },
+    },
+    media: {
+      slot: "empty-media",
+      element: "div",
+      description: "The picture, hidden from assistive technology: one of the drawings (`art`), the app's own picture, or (`variant` icon) a glyph in a 64 disc for the states that are not a data surface: a failure, a lock, sign-in, search.",
+      props: {
+        variant: { type: "enum", options: ["default", "icon"], default: "default", description: "default is the 160 by 116 canvas a drawing (or the app's own picture) sits on; icon is a disc holding one Icon. Ignored when art is set." },
+        art: { type: "enum", options: ["messages", "tasks", "notifications", "mail", "files", "projects"], sample: "messages", description: "The drawing for a data surface: the shape you will see once there IS something here, never a mascot. Leave it out for an error or a refusal, which takes an icon in a disc instead." },
+        children: { type: "node", description: "The disc's Icon, or the app's own picture on the canvas. Ignored when art is set." },
+        className: { type: "string", description: "Classes over the media, merged over its own." },
+      },
     },
     title: {
-      type: "string",
-      sample: "No conversations yet",
+      slot: "empty-title",
+      element: "h2",
       required: true,
-      description: "What is not here. A noun phrase, not a sentence.",
+      description: "What is not here: a noun phrase, not a sentence, as a heading. The phone's is a header for VoiceOver and TalkBack.",
+      props: {
+        children: { type: "node", sample: "No conversations yet", description: "What is not here." },
+        headingLevel: { type: "number", default: 2, platforms: ["web", "desktop"], description: "The title's heading level, 1 to 6, so it keeps the page's heading order: an empty pane under the page's h1 is an h2, an empty section inside an h2 an h3. The phone has one kind of header." },
+        className: { type: "string", description: "Classes over the title, merged over its own." },
+      },
     },
-    line: {
-      type: "string",
-      default: "",
-      sample: "Public channels in your organisation and the direct messages you start will appear here.",
+    description: {
+      slot: "empty-description",
+      element: "p",
       description: "What will be here and how it gets here. One sentence; never narrates a button that is already visible (ADR-0675).",
+      props: {
+        children: { type: "node", sample: "Public channels in your organisation and the direct messages you start will appear here." },
+        className: { type: "string", description: "Classes over the description, merged over its own." },
+      },
     },
-    actionLabel: {
-      type: "string",
-      default: "",
-      description: "The offered next step — only on surfaces where the thing is actually made. Empty hides the button.",
-    },
-    actionIcon: {
-      type: "icon",
-      default: "",
-      description: "Almost always empty: a labelled button carries no glyph (ADR-0381), except where it repeats a header CTA that has one.",
-    },
-    compact: {
-      type: "boolean",
-      default: false,
-      platforms: ["web", "desktop"],
-      description: "The ~248px assistant rails and the sidebar: less padding and a narrower measure. Same drawing, same type ramp.",
-    },
-    headingLevel: {
-      type: "number",
-      default: 2,
-      platforms: ["web", "desktop"],
-      description: "The title's heading level, 1 to 6, so it keeps the page's heading order: an empty pane under the page's h1 is an h2, an empty section inside an h2 an h3. The phone has one kind of header.",
-    },
-    onAction: {
-      type: "event",
+    content: {
+      slot: "empty-content",
+      element: "div",
+      description: "The offered next step: a Button, only on surfaces where the thing is actually made. Leave the part out to hide it.",
+      props: {
+        children: { type: "node", description: "A Button, secondary and size lg on the web and desktop, md on the phone. A labelled button carries no glyph (ADR-0381), except where it repeats a header CTA that has one." },
+        className: { type: "string", description: "Classes over the content, merged over its own." },
+      },
     },
   },
   platforms: {
     web: {
       status: "ready",
       base: "A centred flex column with enter(\"fade\"): the 160 × 116 drawing as absolutely placed boxes over `t`, or a glyph in a disc; an <h2> title (`headingLevel` picks h1 to h6); the kit's Button (secondary, lg)",
-      import: "import { EmptyState } from \"@antfabric/ui-react\"",
+      import: "import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription, EmptyContent } from \"@antfabric/ui-react\"",
       notes: [
         "Search empties are announced through the search field's own live region (\"No matches\"), not by this component.",
         "The title is a heading inside the pane's landmark (h2 unless `headingLevel` says otherwise), so a screen-reader user can jump to it.",
@@ -73,7 +86,7 @@ const docs: ComponentDocs = {
     desktop: {
       status: "ready",
       base: "The same column as web, at desktop density",
-      import: "import { EmptyState } from \"@antfabric/ui-react\"",
+      import: "import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription, EmptyContent } from \"@antfabric/ui-react\"",
       notes: [
         "One empty state for every data surface (ADR-0298). No container: no fill and no dotted outline (owner, 2026-08-31) — a drawing and words centred on whatever it sits on.",
         "Eight drawings, one system: near-white objects with a hairline edge and a soft shadow, layered, real UI chrome, exactly one --fg-faint accent. Every colour is an --art-* role so the set retints per theme; this catalogue approximates them with surface/border tokens because tokens.json has no art.* roles yet.",
@@ -85,7 +98,7 @@ const docs: ComponentDocs = {
     mobile: {
       status: "ready",
       base: "A View with <Enter motion=\"fade\">: the drawing as absolutely placed Views (the page fold is a border triangle), or a glyph in a 64pt disc; a header Text; the kit's Button (secondary, md)",
-      import: "import { EmptyState } from \"@antfabric/ui-react-native\"",
+      import: "import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription, EmptyContent } from \"@antfabric/ui-react-native\"",
       notes: [
         "V2 (2026-10-15): a 20pt SemiBold title over a 14pt faint line as wide as the gutter allows; 56pt above and below.",
         "The action is centred (alignSelf: center) — Button defaults to flex-start, which left every empty-state action at the left edge.",
@@ -102,78 +115,78 @@ const docs: ComponentDocs = {
   examples: [
     {
       name: "No conversations yet",
-      props: {},
+      props: emptyProps({}),
       width: 420,
     },
     {
       name: "No conversations yet (phone)",
-      props: {
+      props: emptyProps({
         line: "Start a direct message with the pen button. Public channels in your organisation appear here too.",
         actionLabel: "New message",
-      },
+      }, true),
       platforms: ["mobile"],
       width: 375,
     },
     {
       name: "Couldn't load conversations",
-      props: {
+      props: emptyProps({
         art: "none",
         icon: "circle-alert",
         title: "Couldn't load conversations",
         line: "The request failed. Check your connection and try again.",
         actionLabel: "Try again",
-      },
+      }),
       width: 420,
     },
     {
       name: "You're not in this channel (phone)",
-      props: {
+      props: emptyProps({
         art: "none",
         icon: "lock",
         title: "You're not in this channel",
         line: "It is private, so there is nothing to join — ask an owner or an admin to add you.",
         actionLabel: "Back to channels",
-      },
+      }, true),
       platforms: ["mobile"],
       width: 375,
     },
     {
       name: "You're not in this channel",
-      props: {
+      props: emptyProps({
         art: "none",
         icon: "lock",
         title: "You're not in this channel",
         line: "It is private, so there is nothing to join. Ask an owner or an admin to add you.",
-      },
+      }),
       platforms: ["web", "desktop"],
       width: 420,
     },
     {
       name: "Sign in to see your messages",
-      props: {
+      props: emptyProps({
         art: "none",
         icon: "circle-user",
         title: "Sign in to see your messages",
         line: "Channels and direct messages are the ones you belong to on the desktop.",
         actionLabel: "Sign in",
-      },
+      }, true),
       platforms: ["mobile"],
       width: 375,
     },
     {
       name: "Search — no matches (phone)",
-      props: {
+      props: emptyProps({
         art: "none",
         icon: "search",
         title: "No matches",
         line: "No conversation matches “desgin-crit”.",
-      },
+      }, true),
       platforms: ["mobile"],
       width: 375,
     },
     {
       name: "Sidebar search — offer to create",
-      props: {
+      props: emptyProps({
         art: "none",
         icon: "search",
         title: "No matches",
@@ -181,53 +194,54 @@ const docs: ComponentDocs = {
         actionLabel: "Create #release-qa",
         actionIcon: "plus",
         compact: true,
-      },
+      }),
       platforms: ["web", "desktop"],
       width: 248,
     },
     {
       name: "Nothing matches in this conversation",
-      props: {
+      props: emptyProps({
         title: "Nothing matches",
         line: "No message or file in this conversation mentions “rollback”.",
-      },
+      }),
       platforms: ["web", "desktop"],
       width: 420,
     },
     {
       name: "My Tasks rail (compact)",
-      props: {
+      props: emptyProps({
         art: "tasks",
         title: "Nothing on your list",
         line: "Tasks assigned to you, and the ones Fabric pulls from meetings, land here.",
         actionLabel: "New task",
         compact: true,
-      },
+      }),
       platforms: ["web", "desktop"],
       width: 248,
     },
     {
       name: "Notifications",
-      props: {
+      props: emptyProps({
         art: "notifications",
         title: "You're all caught up",
         line: "Mentions, replies and reactions to your messages will show up here.",
-      },
+      }),
       width: 375,
     },
     {
       name: "Files",
-      props: {
+      props: emptyProps({
         art: "files",
         title: "No files yet",
         line: "Files shared in #design-crit appear here, newest first.",
-      },
+      }),
       width: 375,
     },
   ],
   matrix: [
     {
       prop: "art",
+      cases: ["none", "messages", "tasks", "notifications", "mail", "files", "projects"].map((art) => ({ name: art, props: emptyProps({ art: art as "none" }) })),
     },
   ],
   edgeCases: [
@@ -242,13 +256,13 @@ const docs: ComponentDocs = {
       handling: "The error state (\"Couldn't load conversations\" + Try again) appears only when nothing is on the device. With a cached list, the list stays and an Alert says the refresh failed. The line never prints an HTTP status, a path or a service name — only what to do.",
       example: {
         name: "Failed, nothing cached",
-        props: {
+        props: emptyProps({
           art: "none",
           icon: "circle-alert",
           title: "Couldn't load conversations",
           line: "The request failed. Check your connection and try again.",
           actionLabel: "Try again",
-        },
+        }),
         width: 375,
       },
     },
@@ -258,12 +272,12 @@ const docs: ComponentDocs = {
       handling: "With no cache there is nothing to show and nothing to retry by hand: no button, and the surface loads by itself the moment the connection returns.",
       example: {
         name: "Offline, no cache",
-        props: {
+        props: emptyProps({
           art: "none",
           icon: "wifi-off",
           title: "You're offline",
           line: "Your conversations will load when you reconnect.",
-        },
+        }),
         width: 375,
       },
     },
@@ -273,13 +287,13 @@ const docs: ComponentDocs = {
       handling: "The same words as the toast (\"Your session expired. Sign in again.\"), with Sign in as the action. Retrying cannot revive a session, so there is no Try again here.",
       example: {
         name: "Session expired",
-        props: {
+        props: emptyProps({
           art: "none",
           icon: "key-round",
           title: "Your session expired",
           line: "Sign in again to see your messages. Nothing on this device was lost.",
           actionLabel: "Sign in",
-        },
+        }),
         width: 375,
       },
     },
@@ -289,12 +303,12 @@ const docs: ComponentDocs = {
       handling: "The quoted query is cut at 40 characters on a word boundary with an ellipsis; the full query stays in the search field. The line wraps (text-wrap: pretty) rather than truncating the sentence.",
       example: {
         name: "Long query",
-        props: {
+        props: emptyProps({
           art: "none",
           icon: "search",
           title: "No matches",
           line: "No conversation matches “quarterly business review deck for the…”.",
-        },
+        }),
         width: 320,
       },
     },
@@ -304,7 +318,7 @@ const docs: ComponentDocs = {
       handling: "Pass `headingLevel` one below the section's heading (3 under an h2), so the outline a screen reader walks stays in order; the title looks the same at every level.",
       example: {
         name: "Under an h2",
-        props: { title: "No tasks due today", headingLevel: 3, art: "tasks" },
+        props: emptyProps({ title: "No tasks due today", headingLevel: 3, art: "tasks" }),
       },
     },
     {
@@ -434,13 +448,13 @@ const docs: ComponentDocs = {
             children: [
               {
                 el: "component",
-                use: "empty-state",
-                props: {
+                use: "empty",
+                props: emptyProps({
                   art: "projects",
                   title: "No projects yet",
                   line: "Projects hold your channels, boards and meetings in one place.",
                   actionLabel: "New project",
-                },
+                }),
               },
             ],
           },
@@ -460,12 +474,12 @@ const docs: ComponentDocs = {
             children: [
               {
                 el: "component",
-                use: "empty-state",
-                props: {
+                use: "empty",
+                props: emptyProps({
                   title: "No conversations yet",
                   line: "Start a direct message with the pen button. Public channels in your organisation appear here too.",
                   actionLabel: "New message",
-                },
+                }),
               },
             ],
           },
@@ -485,13 +499,13 @@ const docs: ComponentDocs = {
             children: [
               {
                 el: "component",
-                use: "empty-state",
-                props: {
+                use: "empty",
+                props: emptyProps({
                   art: "projects",
                   title: "No projects yet",
                   line: "Projects hold your channels, boards and meetings in one place.",
                   actionLabel: "New project",
-                },
+                }),
               },
             ],
           },
@@ -512,13 +526,13 @@ const docs: ComponentDocs = {
             children: [
               {
                 el: "component",
-                use: "empty-state",
-                props: {
+                use: "empty",
+                props: emptyProps({
                   art: "projects",
                   title: "No projects yet",
                   line: "Projects hold your channels, boards and meetings in one place.",
                   actionLabel: "New project",
-                },
+                }),
               },
             ],
           },
@@ -539,12 +553,12 @@ const docs: ComponentDocs = {
             children: [
               {
                 el: "component",
-                use: "empty-state",
-                props: {
+                use: "empty",
+                props: emptyProps({
                   title: "No conversations yet",
                   line: "Start a direct message with the pen button. Public channels in your organisation appear here too.",
                   actionLabel: "New message",
-                },
+                }),
               },
             ],
           },
@@ -564,13 +578,13 @@ const docs: ComponentDocs = {
             children: [
               {
                 el: "component",
-                use: "empty-state",
-                props: {
+                use: "empty",
+                props: emptyProps({
                   art: "projects",
                   title: "No projects yet",
                   line: "Projects hold your channels, boards and meetings in one place.",
                   actionLabel: "New project",
-                },
+                }),
               },
               {
                 el: "component",
@@ -612,12 +626,12 @@ const docs: ComponentDocs = {
             children: [
               {
                 el: "component",
-                use: "empty-state",
-                props: {
+                use: "empty",
+                props: emptyProps({
                   title: "No conversations yet",
                   line: "Start a direct message with the pen button. Public channels in your organisation appear here too.",
                   actionLabel: "New message",
-                },
+                }),
               },
               {
                 el: "component",
@@ -742,14 +756,14 @@ const docs: ComponentDocs = {
             children: [
               {
                 el: "component",
-                use: "empty-state",
-                props: {
+                use: "empty",
+                props: emptyProps({
                   art: "none",
                   icon: "circle-alert",
                   title: "Your projects could not be loaded",
                   line: "The workspace did not finish loading. This is not an empty account. Nothing has been lost.",
                   actionLabel: "Try again",
-                },
+                }),
               },
             ],
           },
@@ -770,14 +784,14 @@ const docs: ComponentDocs = {
             children: [
               {
                 el: "component",
-                use: "empty-state",
-                props: {
+                use: "empty",
+                props: emptyProps({
                   art: "none",
                   icon: "circle-alert",
                   title: "Couldn't load conversations",
                   line: "The request failed. Check your connection and try again.",
                   actionLabel: "Try again",
-                },
+                }),
               },
             ],
           },
@@ -798,14 +812,14 @@ const docs: ComponentDocs = {
             children: [
               {
                 el: "component",
-                use: "empty-state",
-                props: {
+                use: "empty",
+                props: emptyProps({
                   art: "none",
                   icon: "circle-alert",
                   title: "Your projects could not be loaded",
                   line: "The workspace did not finish loading. This is not an empty account. Nothing has been lost.",
                   actionLabel: "Try again",
-                },
+                }),
               },
             ],
           },
@@ -827,14 +841,14 @@ const docs: ComponentDocs = {
             children: [
               {
                 el: "component",
-                use: "empty-state",
-                props: {
+                use: "empty",
+                props: emptyProps({
                   art: "none",
                   icon: "circle-alert",
                   title: "Your projects could not be loaded",
                   line: "The workspace did not finish loading. This is not an empty account. Nothing has been lost.",
                   actionLabel: "Try again",
-                },
+                }),
               },
             ],
           },
@@ -856,14 +870,14 @@ const docs: ComponentDocs = {
             children: [
               {
                 el: "component",
-                use: "empty-state",
-                props: {
+                use: "empty",
+                props: emptyProps({
                   art: "none",
                   icon: "circle-alert",
                   title: "Couldn't load conversations",
                   line: "The request failed. Check your connection and try again.",
                   actionLabel: "Try again",
-                },
+                }),
               },
             ],
           },
