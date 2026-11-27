@@ -391,6 +391,8 @@ export function spell12(decls: string[], dir: "ltr" | "rtl" = "ltr"): string[] {
     else if ((m = /^inset-inline-(start|end)$/.exec(k))) out.push(`${side[m[1] as "start" | "end"]}:${v}`);
     else if ((m = /^border-inline-(start|end)-(width|style|color)$/.exec(k))) out.push(`border-${side[m[1] as "start" | "end"]}-${m[2]}:${v}`);
     else if ((m = /^border-(start|end)-(start|end)-radius$/.exec(k))) out.push(`border-${m[1] === "start" ? "top" : "bottom"}-${m[2] === "start" ? side.start : side.end}-radius:${v}`);
+    // A fraction of the container (`max-w-9/20` is `calc(9 / 20 * 100%)`) is the percentage 1.2 wrote (`45%`).
+    else if ((m = /^calc\((\d+(?:\.\d+)?) \/ (\d+(?:\.\d+)?) \* 100%\)$/.exec(v))) out.push(`${k}:${Math.round((Number(m[1]) / Number(m[2])) * 1e6) / 1e4}%`);
     else out.push(d);
   }
   return out;

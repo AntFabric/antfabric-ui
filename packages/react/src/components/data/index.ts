@@ -1,6 +1,7 @@
 export * from "./bar-chart";
 export * from "./breakdown";
 export * from "./combo-chart";
+export * from "./data-table";
 export * from "./delta";
 export * from "./donut-chart";
 export * from "./gauge-chart";

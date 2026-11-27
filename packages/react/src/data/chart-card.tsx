@@ -8,7 +8,7 @@ import { Icon } from "../lib/icon";
 import { Card } from "../components/display/card";
 import { Delta } from "../components/data/delta";
 import { MetricValue } from "../components/data/metric-value";
-import { Table } from "../components/data/table";
+import { DataTable } from "../components/data/data-table";
 
 /** The number a chart's card leads with: a MetricValue, a Delta badge and what the change is against. */
 export interface ChartHeadline {
@@ -89,7 +89,7 @@ export function ChartCard({ r, title, subtitle = "", headline, table, legend, ch
               ) : null}
             </div>
           ) : null}
-          {showing ? <Table columns={rows.columns} rows={rows.rows as Row[]} rowKey={rows.rowKey} dense label={title} /> : children}
+          {showing ? <DataTable columns={rows.columns} rows={rows.rows as Row[]} rowKey={rows.rowKey} dense label={title} /> : children}
         </div>
       }
     />

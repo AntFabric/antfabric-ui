@@ -114,6 +114,7 @@ import sparkBarsDocs from "./data/spark-bars";
 import sparklineDocs from "./data/sparkline";
 import statTileDocs from "./data/stat-tile";
 import tableDocs from "./data/table";
+import dataTableDocs from "./data/data-table";
 
 export const docs = [
   buttonDocs,
@@ -230,4 +231,5 @@ export const docs = [
   sparklineDocs,
   statTileDocs,
   tableDocs,
+  dataTableDocs,
 ];
