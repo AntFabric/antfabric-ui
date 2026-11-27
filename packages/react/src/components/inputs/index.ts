@@ -11,5 +11,7 @@ export * from "./toggle";
 export * from "./toggle-group";
 export * from "./search-field";
 export * from "./select";
+export * from "./combobox";
+export * from "./input-otp";
 export * from "./field";
 export * from "./label";

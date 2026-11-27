@@ -1228,6 +1228,94 @@ if (!only.length || only.includes("toast-region")) {
       }
       await alone.done();
     }
+    if (want("combobox")) {
+      drawn.add("combobox");
+      // On its own: a press opens the panel with focus in the search box, typing narrows the rows, the arrow keys move the highlight while focus stays
+      // in the box, Enter chooses (the event, the panel closed, focus back on the trigger) and Escape closes without a change.
+      const tick = () => new Promise((done) => setTimeout(done, 0));
+      const chosen: string[] = [];
+      const people = [
+        { key: "priya", label: "Priya Raman" },
+        { key: "tomas", label: "Tomás Herrera" },
+        { key: "aiyana", label: "Aiyana Whitehorse" },
+      ];
+      const combo = (extra: Record<string, unknown> = {}) =>
+        createElement(Kit.Combobox as (props: Record<string, unknown>) => ReactNode, { onValueChange: (value: string) => void chosen.push(value), ...extra }, [
+          createElement(Kit.ComboboxTrigger, { key: "trigger", "aria-label": "Assignee" }, createElement(Kit.ComboboxValue, { placeholder: "Assign to…" })),
+          createElement(Kit.ComboboxContent, { key: "content", label: "Assignee" },
+            createElement(Kit.ComboboxInput, { placeholder: "Search people" }),
+            createElement(Kit.ComboboxList, null,
+              createElement(Kit.ComboboxEmpty),
+              ...people.map((p) => createElement(Kit.ComboboxItem, { key: p.key, value: p.key }, p.label)))),
+        ]);
+      const type = async (field: HTMLInputElement, text: string) => {
+        await act(async () => {
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, text);
+          field.dispatchEvent(new Event("input", { bubbles: true }));
+          await tick();
+        });
+      };
+      const alone = await mountWeb(combo());
+      const trigger = alone.host.querySelector<HTMLElement>('button[role="combobox"]');
+      if (!trigger) found.keys.add("combobox/web: no trigger drawn");
+      else {
+        await act(async () => trigger.focus());
+        await act(async () => {
+          trigger.click();
+          await tick();
+        });
+        const field = () => document.querySelector<HTMLInputElement>('[data-slot="combobox-input"]');
+        if (trigger.getAttribute("aria-expanded") !== "true" || !field()) found.keys.add("combobox/web: a press on the trigger does not open the panel");
+        else {
+          if (document.activeElement !== field()) found.keys.add("combobox/web: opening the panel does not focus the search box");
+          const rows = () => Array.from(document.querySelectorAll<HTMLElement>('[role="option"]'));
+          if (rows().length !== 3) found.keys.add("combobox/web: the panel does not list every row before anything is typed");
+          const before = field()!.getAttribute("aria-activedescendant");
+          await press("ArrowDown");
+          await act(async () => tick());
+          if (field()!.getAttribute("aria-activedescendant") === before || document.activeElement !== field()) found.keys.add("combobox/web: ArrowDown does not move the highlight while focus stays in the search box");
+          // cmdk matches loosely and ranks the best first: the row that holds the text comes first and the rest may follow.
+          await type(field()!, "aiy");
+          if (rows().length < 1 || rows()[0]!.textContent !== "Aiyana Whitehorse" || rows().length === 3) found.keys.add("combobox/web: typing in the search box does not narrow the rows to the ones that match");
+          await press("Enter");
+          await act(async () => tick());
+          await act(async () => tick());
+          if (chosen.length !== 1) found.keys.add("combobox/web: Enter does not choose the highlighted row");
+          else if (trigger.getAttribute("aria-expanded") !== "false") found.keys.add("combobox/web: choosing a row does not close the panel");
+          else if (document.activeElement !== trigger) found.keys.add("combobox/web: choosing a row leaves focus off the trigger");
+          // Reopened, Escape closes with no choice and focus on the trigger.
+          await act(async () => {
+            trigger.click();
+            await tick();
+          });
+          await press("Escape");
+          await act(async () => tick());
+          await act(async () => tick());
+          if (trigger.getAttribute("aria-expanded") !== "false") found.keys.add("combobox/web: Escape does not close the panel");
+          else if (document.activeElement !== trigger) found.keys.add("combobox/web: Escape leaves focus off the trigger");
+          else if (chosen.length !== 1) found.keys.add("combobox/web: Escape chose a row");
+        }
+      }
+      await alone.done();
+      // With `multiple`, a choice toggles a row and the panel stays open.
+      const picked: string[][] = [];
+      const many = await mountWeb(combo({ multiple: true, onValueChange: (value: string[]) => void picked.push(value) }));
+      const open = many.host.querySelector<HTMLElement>('button[role="combobox"]');
+      if (open) {
+        await act(async () => {
+          open.click();
+          await tick();
+        });
+        const row = Array.from(document.querySelectorAll<HTMLElement>('[role="option"]'))[0];
+        await act(async () => {
+          row?.click();
+          await tick();
+        });
+        if (picked.length !== 1 || picked[0]!.join() !== "priya") found.keys.add("combobox/web: a press on a row of a multiple list does not add it to the value");
+        else if (open.getAttribute("aria-expanded") !== "true") found.keys.add("combobox/web: a multiple list closes after a choice");
+      }
+      await many.done();
+    }
     if (want("sheet")) {
       drawn.add("sheet");
       const options = [

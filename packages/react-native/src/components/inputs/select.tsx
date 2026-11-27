@@ -11,7 +11,7 @@ import { PartClasses, slotProps } from "../../lib/part-classes";
 import { usePress } from "../../lib/press";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
 import { fontScale } from "../../lib/type";
-import { cn, nativeClasses, shadowStyle, splitType } from "../../lib/utils";
+import { cn, nativeClasses, phoneField as phone, shadowStyle, splitType } from "../../lib/utils";
 import * as SelectPrimitive from "../../primitives/select";
 import { IconButton } from "../actions/icon-button";
 import { useFormField } from "./field";
@@ -22,20 +22,6 @@ export type SelectVariant = "field" | "chip" | "link";
 
 /** The web's spec, as the phone applies it (`nativeClasses`: what a view already is left out). */
 const select = defineVariants(selectSpec, { merge: nativeClasses });
-
-/**
- * Classes of the web's trigger the phone does not draw: a fixed height (the phone's is a floor, `mobile:min-h-control-input`, so Dynamic Type
- * can grow it), the restated zero padding and start alignment, the inset ring (the phone's focus is the edge), one-line truncation (a `Text`'s
- * `numberOfLines`) and the states a phone has no way to match (hover, the trigger's ARIA and Radix data attributes, `enabled:`). The shadow
- * is `shadowStyle`'s (`nativeClasses` leaves every `shadow-*` out).
- */
-const WEB_UTILITY = /^(?:h-|py-0$|text-start$|truncate$|inset-ring)/;
-const WEB_VARIANT = /(?:^|:)(?:hover|enabled|aria-[^:]+|in-[^:]+|not-[^:]+|data-[^:]+):/;
-const phone = (classes: string) =>
-  classes
-    .split(" ")
-    .filter((c) => c && !WEB_UTILITY.test(c.slice(c.lastIndexOf(":") + 1)) && !WEB_VARIANT.test(c))
-    .join(" ");
 
 /** The sheet animates in (`slide-up`); Uniwind styles the Animated view from its classes. */
 const SheetView = withUniwind(Animated.View);
