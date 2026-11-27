@@ -1,6 +1,4 @@
 // Recipes for the overlays components: one file per component, listed here.
-import { commandPalette } from "./command-palette";
-import { contextMenu } from "./context-menu";
 import { dialog } from "./dialog";
 
-export const overlays = { "command-palette": commandPalette, "context-menu": contextMenu, dialog } as const;
+export const overlays = { dialog } as const;

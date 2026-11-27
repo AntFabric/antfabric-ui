@@ -1,8 +1,8 @@
 import { StyleSheet, View } from "react-native";
-import { ContextMenu, useTheme } from "@antfabric/ui-react-native";
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuReaction, ContextMenuReactionMore, ContextMenuReactions, ContextMenuSeparator, ContextMenuTrigger, Icon, useTheme } from "@antfabric/ui-react-native";
 import { Message, MessageDivider } from "@antfabric/ui-react-native/chat";
 import { MobileHeader } from "@antfabric/ui-react-native/shell";
-import { CONTEXT_MENU_SAMPLE, messageBar } from "@antfabric/ui-docs/samples";
+import { messageBar, QUICK_REACTIONS } from "@antfabric/ui-docs/samples";
 
 /** Long-press on Marcus's message: the channel dims and the actions sheet rises over it. */
 export default function MobileMessageActions() {
@@ -25,23 +25,27 @@ export default function MobileMessageActions() {
         <Message {...messageBar} author="You" identity="red" time="10:44 AM" body="Great — I'll take the flag off at 3 if the canary holds." status="failed" reactions={[]} />
       </View>
 
-      {/* The sheet draws its own scrim on the phone, so it fills the screen rather than sitting on a second one. */}
-      <View style={[StyleSheet.absoluteFill, { zIndex: t.zIndex.modal }]}>
-        <ContextMenu
-          {...CONTEXT_MENU_SAMPLE}
-          author="Marcus Chen"
-          identity="green"
-          time="6:12 PM"
-          body="Rollout plan for 2.4 is in the doc — canary at 5%, then 25% after an hour."
-          items={[
-            { label: "Reply in thread", icon: "message-square-reply" },
-            { label: "Copy text", icon: "copy" },
-            { label: "Forward", icon: "arrow-up-right" },
-            { label: "Pin to channel", icon: "pin" },
-            { label: "Mark as unread", icon: "mail-check" },
-          ]}
-          style={{ flex: 1, width: "100%", maxWidth: "100%" }}
-        />
+      {/* The sheet is drawn in place here (no overlay host in the catalogue), so a scrim of the screen's own sits under it. */}
+      <View style={[StyleSheet.absoluteFill, { zIndex: t.zIndex.modal, justifyContent: "flex-end", backgroundColor: t.color.background.scrim.default }]}>
+        <ContextMenu open style={{ width: "100%", maxWidth: "100%" }}>
+          <ContextMenuTrigger>
+            <View />
+          </ContextMenuTrigger>
+          <ContextMenuContent title="Message">
+            <ContextMenuReactions>
+              {QUICK_REACTIONS.map((emoji) => (
+                <ContextMenuReaction key={emoji} emoji={emoji} picked={emoji === "👍"} />
+              ))}
+              <ContextMenuReactionMore />
+            </ContextMenuReactions>
+            <ContextMenuSeparator />
+            <ContextMenuItem><Icon name="message-square-reply" />Reply in thread</ContextMenuItem>
+            <ContextMenuItem><Icon name="copy" />Copy text</ContextMenuItem>
+            <ContextMenuItem><Icon name="arrow-up-right" />Forward</ContextMenuItem>
+            <ContextMenuItem><Icon name="pin" />Pin to channel</ContextMenuItem>
+            <ContextMenuItem><Icon name="mail-check" />Mark as unread</ContextMenuItem>
+          </ContextMenuContent>
+        </ContextMenu>
       </View>
     </View>
   );

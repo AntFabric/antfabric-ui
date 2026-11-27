@@ -592,7 +592,7 @@ const docs: ComponentDocs = {
     "web-top-bar",
     "tab-bar",
     "update-notice",
-    "command-palette",
+    "command",
     "profile-menu",
   ],
   flows: [

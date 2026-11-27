@@ -21,25 +21,25 @@ import type { VariantSpec } from "../../variants";
  *   Checkbox's own box (15px, 20 on the phone); `dropdown-menu-item-indicator-icon` is the tick inside it.
  * - `dropdown-menu-separator`: the hairline between groups.
  */
-const row =
+export const menuRow =
   "flex flex-row box-border min-w-0 relative appearance-none border-0 border-solid border-transparent m-0 [font-style:inherit] leading-[inherit] no-underline cursor-pointer " +
   "items-center gap-2 py-1.5 px-2 min-h-row-default rounded-row bg-transparent font-sans text-size-caption font-semibold text-foreground transition-wash " +
   "hover:bg-accent focus-visible:bg-accent data-highlighted:bg-accent active:bg-accent-active disabled:opacity-disabled data-disabled:opacity-disabled data-disabled:cursor-default data-description:items-start " +
   "pointer-coarse:min-h-10 mobile:gap-3 mobile:py-2.5 mobile:px-3 mobile:min-h-control-md";
 
-const panel =
+export const menuPanel =
   "flex flex-col box-border min-w-0 relative p-1 overflow-y-auto z-popover bg-card border border-border rounded-rail shadow-menu font-sans [outline:none] animate-pop pointer-coarse:p-1.5";
 
 export const dropdownMenuSpec = {
   slots: {
-    "dropdown-menu-content": `${panel} w-60`,
-    "dropdown-menu-sub-content": `${panel} w-max min-w-40`,
+    "dropdown-menu-content": `${menuPanel} w-60`,
+    "dropdown-menu-sub-content": `${menuPanel} w-max min-w-40`,
     "dropdown-menu-group": "flex flex-col",
     "dropdown-menu-label": "block box-border m-0 min-w-0 wrap-anywhere px-2 pt-1.5 pb-1 text-size-micro font-bold text-foreground-faint mobile:font-sans mobile:text-size-caption mobile:px-3",
-    "dropdown-menu-item": row,
-    "dropdown-menu-checkbox-item": row,
-    "dropdown-menu-radio-item": row,
-    "dropdown-menu-sub-trigger": row + " data-[state=open]:bg-accent",
+    "dropdown-menu-item": menuRow,
+    "dropdown-menu-checkbox-item": menuRow,
+    "dropdown-menu-radio-item": menuRow,
+    "dropdown-menu-sub-trigger": menuRow + " data-[state=open]:bg-accent",
     "dropdown-menu-item-label": "block box-border m-0 min-w-0 wrap-anywhere truncate leading-4 mobile:text-size-body mobile:leading-5.5",
     "dropdown-menu-item-text": "flex flex-col box-border min-w-0 relative flex-1 gap-px mobile:min-w-0",
     "dropdown-menu-item-description": "block box-border m-0 min-w-0 wrap-anywhere truncate text-size-micro font-normal text-muted-foreground leading-4 mobile:text-size-caption mobile:leading-4.25",

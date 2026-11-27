@@ -364,6 +364,7 @@ console.log(`  server: every react and react-native dist file starts with "use c
 const allowed = {
   core: ["react"],
   react: ["react", "react-dom", "@antfabric/ui-core", "lucide-react", "recharts", "radix-ui", "clsx", "tailwind-merge", "cmdk", "input-otp"],
+  react: ["react", "react-dom", "@antfabric/ui-core", "lucide-react", "recharts", "radix-ui", "clsx", "cmdk", "tailwind-merge"],
   "react-native": ["react", "react-native", "react-native-svg", "expo-glass-effect", "@antfabric/ui-core", "lucide-react-native", "react-native-gifted-charts", "gifted-charts-core", "clsx", "tailwind-merge", "uniwind"],
 };
 for (const name of NAMES) {

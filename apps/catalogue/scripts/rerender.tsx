@@ -9,7 +9,7 @@
 
 import { appendFileSync } from "node:fs";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 GlobalRegistrator.register({ url: "http://localhost/" });
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -198,7 +198,7 @@ async function arrowsIn(host: HTMLElement): Promise<string[]> {
   for (const c of COMPOSITES) {
     for (const group of host.querySelectorAll<HTMLElement>(`[role="${c.role}"]`)) {
       if (group.closest('[aria-hidden="true"], [hidden]')) continue;
-      const items = Array.from(group.querySelectorAll<HTMLElement>(c.items)).filter((el) => el.closest(`[role="${c.role}"]`) === group && el.getAttribute("aria-disabled") !== "true" && !(el as HTMLButtonElement).disabled);
+      const items = Array.from(group.querySelectorAll<HTMLElement>(c.items)).filter((el) => el.closest(`[role="${c.role}"]`) === group && !(c.role === "menubar" && el.closest(`[role="menu"]`)) && el.getAttribute("aria-disabled") !== "true" && !(el as HTMLButtonElement).disabled);
       if (items.length < 2) continue;
       const vertical = group.getAttribute("aria-orientation") === "vertical";
       const key = c.role === "toolbar" || c.role === "tablist" || c.role === "radiogroup" ? (vertical ? "ArrowDown" : c.keys[0]!) : c.keys[0]!;
@@ -1333,13 +1333,66 @@ if (!only.length || only.includes("toaster")) {
       else for (const leak of await trapLeaks(modal, radio)) found.keys.add(`sheet/web: holding only a RadioGroup, ${leak}`);
       await m.done();
     }
-    if (want("command-palette")) {
-      drawn.add("command-palette");
-      const m = await mountWeb(createElement(Thing, { id: "command-palette", platform: "web" }), "command-palette");
-      const modal = m.host.querySelector<HTMLElement>('[aria-modal="true"]');
-      const field = modal?.querySelector<HTMLElement>("input");
-      if (!modal || !field) found.keys.add("command-palette/web: no field drawn in the trap probe");
-      else for (const leak of await trapLeaks(modal, field)) found.keys.add(`command-palette/web: ${leak}`);
+    // A CommandDialog is a modal: focus goes to the field, Tab stays inside. The first result is highlighted, the arrows move the highlight while focus
+    // stays in the field, Enter chooses it (and the app closes the palette: focus returns to the opener), Esc clears the field and then closes.
+    if (want("command")) {
+      drawn.add("command");
+      const E = createElement;
+      const chosen: string[] = [];
+      const opens: boolean[] = [];
+      const Host = () => {
+        const [open, setOpen] = useState(false);
+        return E(
+          "div",
+          null,
+          E("button", { type: "button", "data-probe": "opener", onClick: () => setOpen(true) }, "Open palette"),
+          E(
+            Kit.CommandDialog,
+            { open, onOpenChange: (next: boolean) => (opens.push(next), setOpen(next)), shouldFilter: false },
+            E(Kit.CommandInput, { placeholder: "Search" }),
+            E(
+              Kit.CommandList,
+              null,
+              E(Kit.CommandGroup, { heading: "Channels" }, E(Kit.CommandItem, { value: "a", onSelect: (v: string) => (chosen.push(v), setOpen(false)) }, "release-train"), E(Kit.CommandItem, { value: "b", onSelect: (v: string) => chosen.push(v) }, "platform-eng")),
+            ),
+          ),
+        );
+      };
+      const m = await mountWeb(E(Host));
+      const settle = () => act(async () => void (await new Promise((r) => setTimeout(r, 30))));
+      await act(async () => m.host.querySelector<HTMLElement>('[data-probe="opener"]')?.focus());
+      await act(async () => m.host.querySelector<HTMLElement>('[data-probe="opener"]')?.click());
+      await settle();
+      const modal = document.querySelector<HTMLElement>('[aria-modal="true"]');
+      const field = modal?.querySelector<HTMLInputElement>("input");
+      const items = () => Array.from(document.querySelectorAll<HTMLElement>('[role="option"]'));
+      const on = () => items().findIndex((el) => el.getAttribute("data-selected") === "true");
+      if (!modal || !field || items().length !== 2) found.keys.add("command/web: no palette drawn in the keys probe");
+      else {
+        if (on() !== 0) found.keys.add(`command/web: the first result is not highlighted (${on()})`);
+        for (const leak of await trapLeaks(modal, field)) found.keys.add(`command/web: ${leak}`);
+        await act(async () => field.focus());
+        await press("ArrowDown");
+        if (on() !== 1) found.keys.add("command/web: ↓ does not move the highlight to the second result");
+        if (document.activeElement !== field) found.keys.add("command/web: the arrows take focus off the field");
+        await press("ArrowUp");
+        if (on() !== 0) found.keys.add("command/web: ↑ does not move the highlight back");
+        if (!/ESC/.test(modal.textContent ?? "")) found.keys.add("command/web: the field's key cap does not read ESC");
+        await act(async () => {
+          const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+          set.call(field, "rel");
+          field.dispatchEvent(new Event("input", { bubbles: true }));
+        });
+        await press("Escape");
+        await settle();
+        if (field.value !== "" || opens.length) found.keys.add("command/web: Esc with text does not clear the field first");
+        await press("Enter");
+        await settle();
+        if (chosen.join() !== "a") found.keys.add(`command/web: Enter chose ${chosen.join() || "nothing"}, not the highlighted row`);
+        const opener = m.host.querySelector<HTMLElement>('[data-probe="opener"]');
+        if (document.querySelector('[data-slot="command-dialog-content"]')) found.keys.add("command/web: the palette stays after the app closed it");
+        else if (document.activeElement !== opener) found.keys.add(`command/web: closing the palette leaves focus on ${document.activeElement?.tagName.toLowerCase() ?? "nothing"}, not the opener`);
+      }
       await m.done();
     }
     // Enter while an IME composes commits the candidate; plain Enter after it submits (the probe's control).
@@ -1480,35 +1533,113 @@ if (!only.length || only.includes("toaster")) {
       }
       await t.done();
     }
-    // The quick reactions are a stop of the menu's arrows: ↑ from the first row, ← → across, ↓ back; Tab closes; + reports itself.
+    // A ContextMenu opens at a right-click, the arrows move between the quick reactions and the rows (a disabled row is skipped, as Radix does), ← →
+    // move across the reactions, Esc closes and gives focus back, and the + reports itself with a real onSelect.
     if (want("context-menu")) {
       drawn.add("context-menu");
-      const closed: unknown[] = [];
-      const more: unknown[] = [];
-      const items = [{ label: "Reply in thread" }, { label: "Copy text" }];
-      const m = await mountWeb(createElement(Kit.ContextMenu, { quickReactions: ["👍", "🎉"], items, onClose: () => closed.push(1), onMoreReactions: () => more.push(1) }));
-      const group = m.host.querySelector<HTMLElement>('[role="group"]');
-      const rows = Array.from(m.host.querySelectorAll<HTMLElement>('[role="menuitem"]'));
-      const reactions = Array.from(group?.querySelectorAll<HTMLElement>("button") ?? []);
-      if (!group || rows.length !== 2 || reactions.length !== 3) found.keys.add("context-menu/web: no quick reactions and rows drawn in the arrows probe");
-      else {
-        await act(async () => rows[0]!.focus());
-        await press("ArrowUp");
-        if (document.activeElement !== reactions[0]) found.keys.add("context-menu/web: ↑ from the first row does not reach the quick reactions");
-        else {
-          await press("ArrowRight");
-          if (document.activeElement !== reactions[1]) found.keys.add("context-menu/web: → does not move across the quick reactions");
-          await press("ArrowDown");
-          if (document.activeElement !== rows[0]) found.keys.add("context-menu/web: ↓ from the quick reactions does not go back to the first row");
+      const E = createElement;
+      const chosen: string[] = [];
+      const opens: boolean[] = [];
+      const menu = (props: Record<string, unknown>) =>
+        E(
+          Kit.ContextMenu,
+          { onOpenChange: (open: boolean) => void opens.push(open), ...props },
+          E(Kit.ContextMenuTrigger, { asChild: true }, E("button", { type: "button" }, "Message")),
+          E(
+            Kit.ContextMenuContent,
+            { "aria-label": "Message actions" },
+            E(
+              Kit.ContextMenuReactions,
+              null,
+              E(Kit.ContextMenuReaction, { emoji: "👍", picked: true, onSelect: () => void chosen.push("👍") }),
+              E(Kit.ContextMenuReaction, { emoji: "🎉", onSelect: () => void chosen.push("🎉") }),
+              E(Kit.ContextMenuReactionMore, { onSelect: () => void chosen.push("more") }),
+            ),
+            E(Kit.ContextMenuSeparator),
+            E(Kit.ContextMenuItem, { onSelect: () => void chosen.push("Reply") }, "Reply in thread"),
+            E(Kit.ContextMenuItem, { disabled: true }, "Edit message"),
+            E(Kit.ContextMenuItem, { onSelect: () => void chosen.push("Copy") }, "Copy text"),
+          ),
+        );
+      const settle = () => act(async () => void (await new Promise((r) => setTimeout(r, 30))));
+      const rows = () => Array.from(document.querySelectorAll<HTMLElement>('[role^="menuitem"]'));
+      const label = (el: Element | null) => el?.getAttribute("aria-label") ?? el?.textContent ?? "nothing";
+      for (const mode of ["pointer", "held open"]) {
+        chosen.length = 0;
+        opens.length = 0;
+        const m = await mountWeb(menu(mode === "held open" ? { defaultOpen: true } : {}));
+        const trigger = m.host.querySelector<HTMLElement>("button, [data-slot='context-menu-trigger']");
+        const at = `context-menu/web (${mode})`;
+        if (mode === "pointer" && trigger) {
+          await act(async () => void trigger.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: 20, clientY: 20, button: 2 })));
+          await settle();
         }
-        await act(async () => rows[1]!.focus());
+        const all = rows();
+        if (all.length !== 6) found.keys.add(`${at}: ${all.length} items drawn, not 6 (the reactions, the + and three rows)`);
+        else {
+          const [one, two, more, reply, , copy] = all;
+          if (!document.querySelector('[role="group"][aria-label="Quick reactions"]')) found.keys.add(`${at}: no group of quick reactions`);
+          if (one!.getAttribute("aria-checked") !== "true" || two!.getAttribute("aria-checked") !== "false") found.keys.add(`${at}: the reactions do not say which is the person's own`);
+          await act(async () => one!.focus());
+          await press("ArrowRight");
+          if (document.activeElement !== two) found.keys.add(`${at}: → does not move across the quick reactions (on ${label(document.activeElement)})`);
+          await press("ArrowLeft");
+          if (document.activeElement !== one) found.keys.add(`${at}: ← does not move back across the quick reactions`);
+          await act(async () => reply!.focus());
+          await press("ArrowUp");
+          await settle();
+          if (document.activeElement !== more) found.keys.add(`${at}: ↑ from the first row does not reach the quick reactions (on ${label(document.activeElement)})`);
+          await act(async () => reply!.focus());
+          await press("ArrowDown");
+          await settle();
+          if (document.activeElement !== copy) found.keys.add(`${at}: ↓ does not skip the disabled row (on ${label(document.activeElement)})`);
+          await act(async () => more!.click());
+          await settle();
+          if (chosen.join() !== "more") found.keys.add(`${at}: + does not call onSelect (${chosen.join() || "nothing"})`);
+          if (opens.at(-1) !== false && mode === "pointer") found.keys.add(`${at}: choosing the + does not close the menu`);
+        }
+        await m.done();
+      }
+    }
+    // A Menubar: ← → move across the triggers, ↓ opens a menu and focuses its first row, → in a menu opens the next one, Esc closes and gives focus back.
+    if (want("menubar")) {
+      drawn.add("menubar");
+      const E = createElement;
+      const values: string[] = [];
+      const m = await mountWeb(
+        E(
+          Kit.Menubar,
+          { "aria-label": "Application", onValueChange: (v: string) => void values.push(v) },
+          E(Kit.MenubarMenu, { value: "file" }, E(Kit.MenubarTrigger, null, "File"), E(Kit.MenubarContent, null, E(Kit.MenubarItem, null, "New channel"), E(Kit.MenubarItem, null, "Quit"))),
+          E(Kit.MenubarMenu, { value: "edit" }, E(Kit.MenubarTrigger, null, "Edit"), E(Kit.MenubarContent, null, E(Kit.MenubarItem, null, "Undo"), E(Kit.MenubarItem, null, "Redo"))),
+        ),
+      );
+      const settle = () => act(async () => void (await new Promise((r) => setTimeout(r, 30))));
+      const triggers = Array.from(m.host.querySelectorAll<HTMLElement>('[role="menuitem"][aria-haspopup="menu"]'));
+      const rows = () => Array.from(document.querySelectorAll<HTMLElement>('[data-slot="menubar-item"]'));
+      if (triggers.length !== 2 || !m.host.querySelector('[role="menubar"]')) found.keys.add("menubar/web: no bar of two triggers drawn in the keys probe");
+      else {
+        await act(async () => triggers[0]!.focus());
+        await press("ArrowRight");
+        await settle();
+        if (document.activeElement !== triggers[1]) found.keys.add("menubar/web: → does not move to the next trigger");
+        await press("ArrowLeft");
+        await settle();
+        if (document.activeElement !== triggers[0]) found.keys.add("menubar/web: ← does not move back to the first trigger");
         await press("ArrowDown");
-        if (document.activeElement !== reactions[0]) found.keys.add("context-menu/web: ↓ from the last row does not reach the quick reactions");
-        await act(async () => reactions[2]!.click());
-        if (more.length !== 1) found.keys.add("context-menu/web: + does not call onMoreReactions");
-        await act(async () => reactions[0]!.focus());
-        await press("Tab");
-        if (closed.length !== 1) found.keys.add("context-menu/web: Tab from the quick reactions does not close the menu");
+        await settle();
+        if (!document.querySelector('[data-slot="menubar-content"]')) found.keys.add("menubar/web: ↓ on a trigger does not open its menu");
+        else {
+          if (triggers[0]!.getAttribute("aria-expanded") !== "true") found.keys.add("menubar/web: the open trigger is not aria-expanded");
+          if (document.activeElement !== rows()[0]) found.keys.add(`menubar/web: opening focuses ${document.activeElement?.textContent ?? "nothing"}, not the first row`);
+          await press("ArrowRight");
+          await settle();
+          if (values.at(-1) !== "edit") found.keys.add(`menubar/web: → in a menu does not open the next one (${values.join() || "nothing"})`);
+          await press("Escape");
+          await settle();
+          if (document.querySelector('[data-slot="menubar-content"]')) found.keys.add("menubar/web: Esc does not close the menu");
+          if (!document.activeElement || !triggers.includes(document.activeElement as HTMLElement)) found.keys.add("menubar/web: Esc leaves focus off the triggers");
+        }
       }
       await m.done();
     }

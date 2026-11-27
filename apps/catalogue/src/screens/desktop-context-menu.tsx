@@ -1,8 +1,8 @@
 import { useState, type CSSProperties } from "react";
-import { ContextMenu, Icon, IconButton, t } from "@antfabric/ui-react";
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuReaction, ContextMenuReactionMore, ContextMenuReactions, ContextMenuSeparator, ContextMenuTrigger, Icon, IconButton, t } from "@antfabric/ui-react";
 import { Composer, Message, MessageDivider, TypingIndicator } from "@antfabric/ui-react/chat";
 import { NavRail, SidebarSection, TitleBar } from "@antfabric/ui-react/shell";
-import { composerTools, CONTEXT_MENU_SAMPLE, messageBar, NAV_RAIL_SAMPLE, TITLE_BAR_SAMPLE } from "@antfabric/ui-docs/samples";
+import { composerTools, messageBar, NAV_RAIL_SAMPLE, QUICK_REACTIONS, TITLE_BAR_SAMPLE } from "@antfabric/ui-docs/samples";
 
 const root: CSSProperties = {
   display: "flex",
@@ -159,23 +159,25 @@ export default function DesktopContextMenu() {
       </div>
       {/* Opened at the pointer, over Marcus's message. */}
       <div style={{ position: "absolute", top: 300, left: 720, zIndex: t.zIndex.menu }}>
-        <ContextMenu
-          author="Marcus Chen"
-          identity="green"
-          time="6:12 PM"
-          body={ROLLOUT}
-          showTarget={false}
-          label={CONTEXT_MENU_SAMPLE.label}
-          quickReactions={["👍", "❤️", "😂", "🎉", "👀", "✅"]}
-          picked={["👍"]}
-          items={[
-            { label: "Reply in thread", icon: "message-square-reply" },
-            { label: "Copy text", icon: "copy" },
-            { label: "Forward", icon: "arrow-up-right" },
-            { label: "Pin to channel", icon: "pin" },
-            { label: "Mark as unread", icon: "mail-check" },
-          ]}
-        />
+        <ContextMenu open>
+          <ContextMenuTrigger asChild>
+            <span />
+          </ContextMenuTrigger>
+          <ContextMenuContent aria-label="Message actions" side="bottom" sideOffset={0}>
+            <ContextMenuReactions>
+              {QUICK_REACTIONS.map((emoji) => (
+                <ContextMenuReaction key={emoji} emoji={emoji} picked={emoji === "👍"} />
+              ))}
+              <ContextMenuReactionMore />
+            </ContextMenuReactions>
+            <ContextMenuSeparator />
+            <ContextMenuItem><Icon name="message-square-reply" />Reply in thread</ContextMenuItem>
+            <ContextMenuItem><Icon name="copy" />Copy text</ContextMenuItem>
+            <ContextMenuItem><Icon name="arrow-up-right" />Forward</ContextMenuItem>
+            <ContextMenuItem><Icon name="pin" />Pin to channel</ContextMenuItem>
+            <ContextMenuItem><Icon name="mail-check" />Mark as unread</ContextMenuItem>
+          </ContextMenuContent>
+        </ContextMenu>
       </div>
     </div>
   );

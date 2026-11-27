@@ -569,7 +569,7 @@
     "commandPalette": {
       "tier": "component",
       "components": [
-        "command-palette"
+        "command"
       ]
     },
     "contextMenu": {

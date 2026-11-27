@@ -286,7 +286,7 @@ const docs: ComponentDocs = {
       handling: "pointer: coarse raises every icon button to 40px and the bar to 52px. Keyboard users get the skip link first and a visible focus ring on every control; F6 is the browser's (address bar) and is never bound by the page.",
     },
   ],
-  related: ["title-bar", "app-menu-bar", "nav-rail", "command-palette", "tab-badge", "mobile-header"],
+  related: ["title-bar", "app-menu-bar", "nav-rail", "command", "tab-badge", "mobile-header"],
   flows: [
     {
       id: "back-through-history",

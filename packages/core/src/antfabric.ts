@@ -96,11 +96,8 @@ export const antfabricStrings: StringsOverrides = {
   },
 
   // Overlays: the palette searches AntFabric's people, channels and projects.
-  "command-palette": {
+  command: {
     placeholder: "Search people, channels, projects, or DM someone…",
-    offline: "You're offline. Showing people and channels on this device.",
-    loadingText: "Searching people…",
-    prompt: "Type a name, a #channel or a project",
   },
 
   // Messaging: a channel is AntFabric's idea.

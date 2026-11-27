@@ -13,6 +13,7 @@ import { Slot } from './slot';
 import * as React from 'react';
 import {
   BackHandler,
+  Platform,
   Pressable,
   Text,
   View,
@@ -71,6 +72,8 @@ type RootComponentProps = RootProps & React.RefAttributes<RootRef>;
 const Root = ({
   asChild,
   relativeTo = 'longPress',
+  open: openProp,
+  defaultOpen = false,
   onOpenChange: onOpenChangeProp,
   ref,
   ...viewProps
@@ -78,10 +81,12 @@ const Root = ({
   const nativeID = React.useId();
   const [pressPosition, setPressPosition] = React.useState<LayoutPosition | null>(null);
   const [contentLayout, setContentLayout] = React.useState<LayoutRectangle | null>(null);
-  const [open, setOpen] = React.useState(false);
+  // Controlled `open` / `defaultOpen` are this repository's addition to upstream.
+  const [openState, setOpen] = React.useState(defaultOpen);
+  const open = openProp ?? openState;
 
   function onOpenChange(value: boolean) {
-    setOpen(value);
+    if (openProp === undefined) setOpen(value);
     onOpenChangeProp?.(value);
   }
 
@@ -290,16 +295,20 @@ const Content = ({
   const composedRef = useComposedRefs(ref, accessibilityFocusRef);
 
   React.useEffect(() => {
-    const backHandler = BackHandler.addEventListener('hardwareBackPress', () => {
-      setPressPosition(null);
-      setContentLayout(null);
-      onOpenChange(false);
-      return true;
-    });
+    // This repository's change: no hardware back button on the web (React Native Web warns when one is asked for).
+    const backHandler =
+      Platform.OS === 'web'
+        ? null
+        : BackHandler.addEventListener('hardwareBackPress', () => {
+            setPressPosition(null);
+            setContentLayout(null);
+            onOpenChange(false);
+            return true;
+          });
 
     return () => {
       setContentLayout(null);
-      backHandler.remove();
+      backHandler?.remove();
     };
   }, []);
 

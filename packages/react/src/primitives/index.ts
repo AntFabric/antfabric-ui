@@ -29,3 +29,4 @@ export * from "./avatar";
 export * from "./progress";
 export * from "./navigation-menu";
 export * from "./aspect-ratio";
+export * from "./command";
