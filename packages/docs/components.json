@@ -15421,6 +15421,16 @@
               "description": "An example of the answer, never the instructions: placeholders vanish the moment someone types.",
               "sample": "launch-plan"
             },
+            "autoComplete": {
+              "type": "string",
+              "description": "What the system may fill in: email, username, current-password, new-password, one-time-code, tel, off. A new password gets the keyboard's strong-password offer.",
+              "platforms": ["mobile"]
+            },
+            "maxLength": {
+              "type": "number",
+              "description": "Caps typing at this many characters. Pair it with a FieldCounter.",
+              "platforms": ["mobile"]
+            },
             "defaultValue": {
               "type": "string",
               "description": "The starting value of an uncontrolled field. Pass value and onChange (the native ones) to control it."

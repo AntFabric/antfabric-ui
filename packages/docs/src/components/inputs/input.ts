@@ -27,6 +27,16 @@ const docs: ComponentDocs = {
           sample: "launch-plan",
           description: "An example of the answer, never the instructions: placeholders vanish the moment someone types.",
         },
+        autoComplete: {
+          type: "string",
+          platforms: ["mobile"],
+          description: "What the system may fill in: email, username, current-password, new-password, one-time-code, tel, off. A new password gets the keyboard's strong-password offer.",
+        },
+        maxLength: {
+          type: "number",
+          platforms: ["mobile"],
+          description: "Caps typing at this many characters. Pair it with a FieldCounter.",
+        },
         defaultValue: {
           type: "string",
           description: "The starting value of an uncontrolled field. Pass value and onChange (the native ones) to control it.",

@@ -10,14 +10,14 @@
  *   answered (`dismissible={false}`). The footer draws the action first and Cancel under it, where the thumb rests, each full width.
  */
 import { Children, cloneElement, createContext, isValidElement, useContext, useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
-import { AccessibilityInfo, Animated, Easing, KeyboardAvoidingView, PanResponder, Platform, Pressable, ScrollView, Text, View, findNodeHandle, StyleSheet, type GestureResponderHandlers, type ViewStyle } from "react-native";
+import { AccessibilityInfo, Animated, Dimensions, Easing, KeyboardAvoidingView, PanResponder, Platform, Pressable, ScrollView, Text, View, findNodeHandle, StyleSheet, type GestureResponderHandlers, type ViewStyle } from "react-native";
 import { alertDialogSheet, defineVariants, dialogSheet, drawerSheet, type NativeTokens } from "@antfabric/ui-core";
 import { PortalHostContext, useTheme } from "../theme";
 import { Portal, useRootContext } from "../primitives/dialog";
 import { announce, useBackHandler } from "./a11y";
 import { Icon } from "./icon";
 import { withUniwind } from "uniwind";
-import { Enter as Entering } from "./motion";
+import { Enter as Entering, reducedMotion } from "./motion";
 
 /** The entrance, with Uniwind reading its `className` (the scrim and the sheet are Animated views). */
 const Enter = withUniwind(Entering);
@@ -53,6 +53,8 @@ const isDrawer = (id: SheetId) => id === "drawer" || id === "sheet";
 export const InHeaderContext = createContext(false);
 /** Whether the content may be dismissed, for the parts that close it. */
 const DismissContext = createContext(true);
+/** What closes the content from inside (a drawer slides off-screen first, as 1.2's sheet did); the parts that close it call this. */
+const CloseContext = createContext<(() => void) | undefined>(undefined);
 
 const IS_TITLE = Symbol.for("antfabric.sheet.title");
 const IS_DESCRIPTION = Symbol.for("antfabric.sheet.description");
@@ -146,13 +148,32 @@ export function SheetContent({ role, lift, dismissible, keyboard, tall = false, 
   const { open, onOpenChange } = useRootContext();
   const c = sheetOf(id);
   const d = isDrawer(id);
-  const close = () => onOpenChange(false);
-  // Android's back closes it, while it may be dismissed.
-  useBackHandler(open && dismissible ? close : undefined);
-
   // A drawer's panel travels below its resting place; a drag on its handle and header sets it from the finger, and letting go far or fast
   // enough dismisses. JS-driven, because the finger sets it.
   const drop = useRef(new Animated.Value(dragging ? DRAG_PREVIEW : 0)).current;
+  const leaving = useRef(false);
+  const openRef = useRef(open);
+  openRef.current = open;
+  // Drag, the close button, the handle and Back slide the panel off-screen, then dismiss (1.2's BottomSheet); reduced motion just closes.
+  const close = () => {
+    if (!d || reducedMotion() || leaving.current) {
+      onOpenChange(false);
+      return;
+    }
+    leaving.current = true;
+    drop.stopAnimation();
+    Animated.timing(drop, { toValue: Dimensions.get("window").height + 16, duration: t.motion.duration.slow, easing: Easing.bezier(0.16, 1, 0.3, 1), useNativeDriver: false }).start(() => {
+      leaving.current = false;
+      onOpenChange(false);
+      // An app that kept it open (a controlled `open` it did not change) gets the panel back.
+      requestAnimationFrame(() => {
+        if (openRef.current) spring();
+      });
+    });
+  };
+  // Android's back closes it, while it may be dismissed.
+  useBackHandler(open && dismissible ? close : undefined);
+
   const [held, setHeld] = useState(false);
   const closeRef = useRef(close);
   closeRef.current = close;
@@ -185,6 +206,13 @@ export function SheetContent({ role, lift, dismissible, keyboard, tall = false, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dragging]);
 
+  // Opened again after sliding away, the panel starts at its resting place.
+  const wasOpen = useRef(open);
+  useEffect(() => {
+    if (open && !wasOpen.current) drop.setValue(dragging ? DRAG_PREVIEW : 0);
+    wasOpen.current = open;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
   if (!open) return null;
   const Lift = lift ? KeyboardAvoidingView : View;
   const lifted = d && (dragging || held);
@@ -200,7 +228,9 @@ export function SheetContent({ role, lift, dismissible, keyboard, tall = false, 
     <>
       {d ? <View {...pan.panHandlers}>{handle}</View> : handle}
       <DismissContext.Provider value={dismissible}>
-        <DrawerFlagsContext.Provider value={{ largeTitle, tall, pan: d ? pan.panHandlers : undefined }}>{children}</DrawerFlagsContext.Provider>
+        <CloseContext.Provider value={close}>
+          <DrawerFlagsContext.Provider value={{ largeTitle, tall, pan: d ? pan.panHandlers : undefined }}>{children}</DrawerFlagsContext.Provider>
+        </CloseContext.Provider>
       </DismissContext.Provider>
       {keyboard ? null : <View testID={partId(testID, id, "home")} {...slotProps(`${id}-home`)} className={c.home} />}
     </>
@@ -250,12 +280,12 @@ export function SheetHeader({ children, testID }: { children?: ReactNode; testID
   const words = useContext(SheetWordsContext);
   const dismissible = useContext(DismissContext);
   const { pan } = useContext(DrawerFlagsContext);
-  const { onOpenChange } = useRootContext();
+  const close = useSheetClose();
   const drawer = isDrawer(id);
   return (
     <View {...slotProps(`${id}-header`)} testID={testID} className={sheetOf(id).header} {...pan}>
       {drawer ? children : <InHeaderContext.Provider value>{children}</InHeaderContext.Provider>}
-      {drawer && !dismissible ? null : <IconButton icon="x" label={words.close} onPress={() => onOpenChange(false)} />}
+      {drawer && !dismissible ? null : <IconButton icon="x" label={words.close} onPress={close} />}
     </View>
   );
 }
@@ -369,7 +399,8 @@ export function SheetFooter({ children, testID }: { children?: ReactNode; testID
 /** Closes the sheet, unless it must be answered (a part that closes it from inside: Cancel, the action once done). */
 export function useSheetClose(): () => void {
   const { onOpenChange } = useRootContext();
-  return () => onOpenChange(false);
+  const close = useContext(CloseContext);
+  return close ?? (() => onOpenChange(false));
 }
 export function useSheetDismissible(): boolean {
   return useContext(DismissContext);

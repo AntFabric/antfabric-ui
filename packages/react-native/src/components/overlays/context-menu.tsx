@@ -5,6 +5,8 @@ import { withUniwind } from "uniwind";
 import { PortalHostContext, useTheme } from "../../theme";
 import * as Primitive from "../../primitives/context-menu";
 import { Icon } from "../../lib/icon";
+import { hitSlopTo } from "../../lib/a11y";
+import { GlassSurface } from "../../lib/glass";
 import { Enter as Entering } from "../../lib/motion";
 import { PartClasses, slotProps } from "../../lib/part-classes";
 import { usePress } from "../../lib/press";
@@ -114,25 +116,16 @@ export interface ContextMenuContentProps {
  * from `open` alone.
  */
 export function ContextMenuContent({ title = "", accessibilityLabel, side: _side, align: _align, sideOffset: _offset, alignOffset: _alignOffset, onOpenAutoFocus: _focus, className, style, testID, children }: ContextMenuContentProps) {
-  const { t } = useTheme();
+  const { t, glass } = useTheme();
   const hosted = useContext(PortalHostContext);
   const { onOpenChange, open } = Primitive.useRootContext();
   const strings = useContext(StringsContext);
   const str = useStrings("context-menu", strings);
   const radio = useContext(RadioValue);
   if (!open) return null;
-  const sheet = (
-    <Primitive.Content asChild disablePositioningStyle>
-      <Enter
-        testID={partId(testID, "context-menu", "sheet")}
-        {...slotProps("context-menu-content")}
-        motion="slide-up"
-        accessibilityLabel={title || (accessibilityLabel ?? str("actions"))}
-        className={cn(contextMenuSheet.sheet, className)}
-        style={style}
-      >
-        <>
-          <Pressable testID={partId(testID, "context-menu", "handle")} accessibilityRole="button" accessibilityLabel={str("dismiss")} onPress={() => onOpenChange(false)} className={contextMenuSheet.handle} />
+  const inside = (
+    <>
+      <Pressable testID={partId(testID, "context-menu", "handle")} accessibilityRole="button" accessibilityLabel={str("dismiss")} hitSlop={hitSlopTo(t.size.target.min, t.sheet.grabberHeight, t.sheet.grabberWidth)} onPress={() => onOpenChange(false)} className={contextMenuSheet.handle} />
           {title ? (
             <View className={contextMenuSheet.header}>
               <Text testID={partId(testID, "context-menu", "title")} accessibilityRole="header" numberOfLines={1} maxFontSizeMultiplier={fontScale.content} className={contextMenuSheet.title}>
@@ -144,7 +137,31 @@ export function ContextMenuContent({ title = "", accessibilityLabel, side: _side
             <RadioValue.Provider value={radio}>{children}</RadioValue.Provider>
           </View>
           <View testID={partId(testID, "context-menu", "home")} className={contextMenuSheet.home} />
-        </>
+    </>
+  );
+  const sheet = (
+    <Primitive.Content asChild disablePositioningStyle>
+      <Enter
+        testID={partId(testID, "context-menu", "sheet")}
+        {...(glass ? null : slotProps("context-menu-content"))}
+        motion="slide-up"
+        accessibilityLabel={title || (accessibilityLabel ?? str("actions"))}
+        className={glass ? cn("self-stretch", className) : cn(contextMenuSheet.sheet, className)}
+        style={style}
+      >
+        {glass ? (
+          // iOS 26's Liquid Glass (1.2's sheet): the panel floats in from the edges as a glass surface; the Enter keeps the slide and the naming.
+          <GlassSurface
+            testID={partId(testID, "context-menu", "panel")}
+            slot="context-menu-content"
+            style={{ paddingHorizontal: t.space.gutter.pane, paddingTop: t.space.md, gap: t.space.xs }}
+            glassStyle={{ marginHorizontal: t.space.sm, marginBottom: t.space.sm, borderRadius: t.sheet.glassRadius, borderTopLeftRadius: t.radius.sheet, borderTopRightRadius: t.radius.sheet }}
+          >
+            {inside}
+          </GlassSurface>
+        ) : (
+          inside
+        )}
       </Enter>
     </Primitive.Content>
   );

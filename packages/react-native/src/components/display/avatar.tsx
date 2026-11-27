@@ -1,8 +1,9 @@
 import { createContext, useContext, type ReactNode } from "react";
-import { Text, View, type ImageSourcePropType, type ViewStyle } from "react-native";
+import { StyleSheet, Text, View, type ImageSourcePropType, type ViewStyle } from "react-native";
 import { avatarSpec, defineVariants, initials, useStrings, type AvatarIdentity, type AvatarPresence, type KitStrings } from "@antfabric/ui-core";
 import { useTheme } from "../../theme";
 import { Icon } from "../../lib/icon";
+import { Enter } from "../../lib/motion";
 import { slotProps } from "../../lib/part-classes";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
 import { nativeClasses, shadowStyle, splitType } from "../../lib/utils";
@@ -109,7 +110,12 @@ export interface AvatarImageProps extends Omit<ImageProps, "source" | "alt"> {
 export function AvatarImage({ src, className, ...props }: AvatarImageProps) {
   const { image, testID } = useContext(AvatarContext);
   const source: ImageSourcePropType | undefined = src ? { uri: src } : undefined;
-  return <Primitive.Image testID={partId(testID, "avatar", "image")} {...slotProps("avatar-image")} source={source as ImageSourcePropType} {...props} className={nativeClasses(image, className)} />;
+  // 1.2 faded the photo in as it landed over the initials (`enter-fade` is the web's class; the phone plays it through Enter).
+  return (
+    <Enter key={src} motion="fade" pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <Primitive.Image testID={partId(testID, "avatar", "image")} {...slotProps("avatar-image")} source={source as ImageSourcePropType} {...props} className={nativeClasses(image, className)} />
+    </Enter>
+  );
 }
 
 export interface AvatarFallbackProps {

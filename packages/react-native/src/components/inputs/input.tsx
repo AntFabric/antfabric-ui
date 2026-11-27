@@ -17,6 +17,10 @@ export type InputType = InputGroupType;
 export interface InputProps extends RootProps<TextInput> {
   /** What the field holds: it picks the keyboard, turns off capitals and autocorrect for an address, and, for `password`, hides the characters. */
   type?: InputType;
+  /** What the system may fill in: email, username, current-password, new-password, one-time-code, tel, off. A new password gets the keyboard's strong-password offer. */
+  autoComplete?: string;
+  /** Caps typing at this many characters. Pair it with a FieldCounter. */
+  maxLength?: number;
   /** An example of the answer, never the instructions. */
   placeholder?: string;
   /** The starting value of an uncontrolled field. Pass `value` and `onChangeText` to control it. */
@@ -37,7 +41,7 @@ export interface InputProps extends RootProps<TextInput> {
 }
 
 /** The bare text field: one `TextInput` drawn as a box. To put an icon, a prefix or a button inside the box, use an InputGroup. */
-export function Input({ type = "text", placeholder = "", defaultValue, value, disabled = false, readOnly = false, "aria-invalid": invalid, onChangeText, onSubmitEditing, onFocus, onBlur, className, testID, ...rest }: InputProps) {
+export function Input({ type = "text", placeholder = "", autoComplete, maxLength, defaultValue, value, disabled = false, readOnly = false, "aria-invalid": invalid, onChangeText, onSubmitEditing, onFocus, onBlur, className, testID, ...rest }: InputProps) {
   const { t } = useTheme();
   const f = useFormField();
   const [hasFocus, setFocus] = useState(false);
@@ -54,7 +58,8 @@ export function Input({ type = "text", placeholder = "", defaultValue, value, di
       accessibilityLabel={f?.label || placeholder || undefined}
       accessibilityState={{ disabled }}
       editable={!disabled && !readOnly}
-      {...(entry(type) as TextInputProps)}
+      maxLength={maxLength && maxLength > 0 ? maxLength : undefined}
+      {...(entry(type, autoComplete) as TextInputProps)}
       returnKeyType={type === "search" ? "search" : onSubmitEditing ? "done" : undefined}
       onSubmitEditing={() => onSubmitEditing?.()}
       maxFontSizeMultiplier={fontScale.content}
