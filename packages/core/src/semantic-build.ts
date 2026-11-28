@@ -36,6 +36,7 @@ const RESET = [
 
 /** The variants a component and an app write: platform and OS from the root's attributes, the scheme, and the states `Stage` can force. */
 export const VARIANTS = {
+  web: `([data-af-platform="web"] &, &[data-af-platform="web"])`,
   desktop: `([data-af-platform="desktop"] &, &[data-af-platform="desktop"])`,
   mobile: `([data-af-platform="mobile"] &, &[data-af-platform="mobile"])`,
   mac: `([data-af-os="mac"] &, &[data-af-os="mac"])`,
@@ -93,6 +94,9 @@ export const MOTION_UTILITIES = {
   // switch thumb sliding, and the radio cards' columns (as many of at least 55 steps of the scale, 220, as fit; one when the group is narrower).
   // The small key cap's type (a tooltip's): 2.5 steps of the scale, 10px, which no type role is.
   "text-size-cap-sm": "font-size: calc(var(--spacing) * 2.5)",
+  // A round dot or button, half of its box (1.2 wrote `border-radius: 50%` inline: the Dock's running dot, the tab's favicon dot, the notification's send button). The
+  // pill and circle radii are 999 and 9999 pixels, which a hash reads as another value. Read by AppBadge and OsNotification.
+  "rounded-half": "border-radius: 50%",
   // A pressable's size taken from its parent (1.2's `pressable` reset wrote `font-size: inherit`). No stock class spells it, and an arbitrary `[font-size:inherit]`
   // is never merged away by tailwind-merge, so a product's own `text-*` class would lose to it: it stays a utility in the `text-size` group.
   "text-size-inherit": "font-size: inherit",
@@ -201,7 +205,7 @@ const HEADER = `/*
  * 3. \`@utility\` for the roles Tailwind has no theme key for: durations, layers (z-index) and opacities; \`transition-control\`, a
  *    pressable's motion as 1.2 drew it (the fill on the standard curve, ink and scale on the default); and \`text-size-<role>\`, a type
  *    role's size without its line height.
- * 4. Variants: \`desktop:\` \`mobile:\` (data-af-platform), \`mac:\` \`windows:\` \`linux:\` \`ios:\` \`android:\` (data-af-os), \`dark:\` (data-af-theme),
+ * 4. Variants: \`web:\` \`desktop:\` \`mobile:\` (data-af-platform), \`mac:\` \`windows:\` \`linux:\` \`ios:\` \`android:\` (data-af-os), \`dark:\` (data-af-theme),
  *    and \`hover:\` \`active:\` \`focus-visible:\` \`disabled:\`, each also matching \`[data-af-force~="<state>"]\` on the control or above it, so a static
  *    render can force it: a control writes the attribute on itself when it is the one a forced state is for (\`useForcedState\`).
  */`;
@@ -241,12 +245,13 @@ export function themeCssText(): string {
 
 /**
  * The same variants for Uniwind (React Native), which reads platform, OS, scheme and state from the runtime, not from attributes:
- * `mobile:` is every phone (`@media native`), `desktop:` and the desktop OSes never are (`@media print`, which Uniwind folds to false),
+ * `mobile:` is every phone (`@media native`), `web:`, `desktop:` and the desktop OSes never are (`@media print`, which Uniwind folds to false),
  * `ios:` / `android:` are Uniwind's own, `dark:` the scheme (`ScopedTheme`), and the states are Uniwind's (`:active` a Pressable's press,
  * `:focus` its focus, `:disabled` its `disabled` prop) or `data-af-force="<state>"` on the element: how a part learns its control's state
  * (Uniwind's free version has no `group-active:`), and how `ForceState` reaches a class-styled phone part. `hover:` never applies on a phone.
  */
 export const NATIVE_VARIANTS = {
+  web: "(@media print)",
   desktop: "(@media print)",
   mobile: "(@media native)",
   mac: "(@media print)",
@@ -350,6 +355,8 @@ export function twMergeConfig(): { extend: { theme: Record<string, string[]>; cl
   ((classGroups["max-w"] ??= [{ "max-w": [] }])[0] as Record<string, string[]>)["max-w"]!.push("fluid-reading");
   // A radio's ring edge (`border-choice`) joins Tailwind's border-width group, so a product's `border-2` replaces it.
   ((classGroups["border-w"] ??= [{ border: [] }])[0] as Record<string, string[]>).border!.push("choice");
+  // A round dot (`rounded-half`) joins Tailwind's radius group, so a product's `rounded-lg` replaces it.
+  ((classGroups.rounded ??= [{ rounded: [] }])[0] as Record<string, string[]>).rounded!.push("half");
   // An entrance (`animate-pop`) joins Tailwind's animate group, so a product's `animate-none` replaces it.
   for (const name of Object.keys(MOTION_UTILITIES).filter((n) => n.startsWith("animate-"))) ((classGroups.animate ??= [{ animate: [] }])[0] as Record<string, string[]>).animate!.push(name.slice("animate-".length));
   // The entrances: `cn("animate-af-pop", "animate-none")` keeps the last.

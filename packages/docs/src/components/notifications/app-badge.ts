@@ -8,46 +8,69 @@ const docs: ComponentDocs = {
   level: "atom",
   status: "beta",
   description: "The unread count outside the app: the macOS Dock badge, the Windows taskbar overlay, the Linux launcher count, the browser tab title and favicon dot, and the iPhone and Android home-screen badge. One server-owned total, drawn the way each OS draws it.",
-  props: {
-    appName: {
-      type: "string",
+  props: {},
+  kind: "pattern",
+  parts: {
+    root: {
+      slot: "app-badge",
+      element: "div",
+      description: "The picture of the app's unread count outside the app, drawn by the OS that shows it: the Dock, the taskbar, the launcher, the tab strip or the home screen. The OS decides the look, so each part carries its values under the OS that draws it (mac, windows, linux, web, ios, android); the parts are its own data-slots (app-badge-container, -app-icon, -mark, -badge, -digits, -run-dot, -glyph-button, -task-button, -task-bar, -tab, -active-tab, -tab-icon, -tab-title, -favicon, -label).",
       required: true,
-      sample: "AntFabric",
-      description: "The app's name: the tab's title and what the OS reads the icon as. Its first letter is the icon's mark when there is no `mark`.",
-    },
-    mark: {
-      type: "object",
-      sample: ANTFABRIC_MARK,
-      description: "The app icon's vector mark (`{ viewBox, paths }`), drawn at the icon's size in the colour the OS draws it in. Left out, the first letter of `appName`.",
-    },
-    otherTab: {
-      type: "string",
-      default: "",
-      sample: "Release checklist · Docs",
-      platforms: ["web"],
-      description: "The neighbouring browser tab in the web picture. \"\" draws none.",
-    },
-    count: {
-      type: "number",
-      default: 0,
-      sample: 3,
-      description: "Unread mentions and DMs — the person's whole total, never one window's. 0 clears the badge.",
-    },
-    dot: {
-      type: "boolean",
-      default: false,
-      description: "Activity without a mention (new messages in channels you follow). Drawn where the OS has a dot; ignored where it only has numbers.",
-    },
-    mutedAll: {
-      type: "boolean",
-      default: false,
-      description: "Notifications are paused. Counts still show — they are facts, not interruptions — but the activity dot is dropped and, where we draw the badge ourselves, it turns grey.",
+      props: {
+        os: {
+          type: "enum",
+          options: ["browser", "mac", "windows", "linux", "ios", "android"],
+          description: "The OS whose picture is drawn: the browser's tab strip, the macOS Dock, the Windows taskbar, a Linux launcher, the iPhone home screen or the Android launcher. Left out, the platform's own. The picture is a variant of its spec, so a product's `className` for a part wins over the OS's values.",
+        },
+        appName: {
+          type: "string",
+          required: true,
+          sample: "AntFabric",
+          description: "The app's name: the tab's title and what the OS reads the icon as. Its first letter is the icon's mark when there is no `mark`.",
+        },
+        mark: {
+          type: "object",
+          sample: ANTFABRIC_MARK,
+          description: "The app icon's vector mark (`{ viewBox, paths }`), drawn at the icon's size in the colour the OS draws it in. Left out, the first letter of `appName`.",
+        },
+        otherTab: {
+          type: "string",
+          default: "",
+          sample: "Release checklist · Docs",
+          platforms: ["web"],
+          description: "The neighbouring browser tab in the web picture. \"\" draws none.",
+        },
+        count: {
+          type: "number",
+          default: 0,
+          sample: 3,
+          description: "Unread mentions and DMs — the person's whole total, never one window's. 0 clears the badge.",
+        },
+        dot: {
+          type: "boolean",
+          default: false,
+          description: "Activity without a mention (new messages in channels you follow). Drawn where the OS has a dot; ignored where it only has numbers.",
+        },
+        mutedAll: {
+          type: "boolean",
+          default: false,
+          description: "Notifications are paused. Counts still show — they are facts, not interruptions — but the activity dot is dropped and, where we draw the badge ourselves, it turns grey.",
+        },
+        className: {
+          type: "string",
+          description: "Classes over the root, merged over its own. On the phone, through Uniwind.",
+        },
+        classNames: {
+          type: "object",
+          description: "Classes per part, by data-slot, merged over each part's own: { app-badge-container, app-badge-app-icon, app-badge-mark, app-badge-badge, app-badge-digits, app-badge-run-dot, app-badge-glyph-button, app-badge-task-button, app-badge-task-bar, app-badge-tab, app-badge-active-tab, app-badge-tab-icon, app-badge-tab-title, app-badge-favicon, app-badge-label }.",
+        },
+      },
     },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "A drawing of the browser's tab strip: `<div role=\"img\">`, inline styles over `t`, the favicon dot pops in with enter(\"pop\"). What the app sets is document.title (\"(3) AntFabric\") and a canvas-drawn favicon on <link rel=\"icon\">, plus navigator.setAppBadge(n) when installed as an app (Chrome, Edge, Safari web apps).",
+      base: "A drawing of the browser's tab strip: `<div role=\"img\">`, drawn from its spec (packages/core/src/variants/notifications/app-badge.ts), the favicon dot pops in with `animate-pop`. What the app sets is document.title (\"(3) AntFabric\") and a canvas-drawn favicon on <link rel=\"icon\">, plus navigator.setAppBadge(n) when installed as an app (Chrome, Edge, Safari web apps).",
       import: "import { AppBadge } from \"@antfabric/ui-react/shell\"",
       notes: [
         "The title count is mentions and DMs; the favicon dot is drawn for any unread. Both update in a background tab — that is when they matter.",
@@ -57,7 +80,7 @@ const docs: ComponentDocs = {
     },
     desktop: {
       status: "partial",
-      base: "A drawing of the macOS Dock, the Windows taskbar or a Linux launcher, picked by usePlatform().os: `<div role=\"img\">`, inline styles over `t`, the badge pops in with enter(\"pop\"). What the app calls is Tauri getCurrentWindow().setBadgeCount() (macOS Dock, Linux launcher), setBadgeLabel() on macOS for \"99+\" and \"•\", setOverlayIcon() on Windows.",
+      base: "A drawing of the macOS Dock, the Windows taskbar or a Linux launcher, picked by usePlatform().os: `<div role=\"img\">`, drawn from its spec (packages/core/src/variants/notifications/app-badge.ts), the badge pops in with `animate-pop`. What the app calls is Tauri getCurrentWindow().setBadgeCount() (macOS Dock, Linux launcher), setBadgeLabel() on macOS for \"99+\" and \"•\", setOverlayIcon() on Windows.",
       import: "import { AppBadge } from \"@antfabric/ui-react/shell\"",
       notes: [
         "0 clears the badge with setBadgeCount(undefined) — never setBadgeCount(0), which can leave an empty red dot on macOS (ADR-0354: a badge nobody can clear is never raised).",
@@ -69,7 +92,7 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "ready",
-      base: "A drawing of the home-screen icon: a View with accessibilityRole \"image\", StyleSheet over useTheme() tokens, the wallpaper gradient through experimental_backgroundImage, the badge or dot popping in with <Enter motion=\"pop\">. What the app calls is expo-notifications setBadgeCountAsync; APNs aps.badge set by notification-service keeps the number right while the app is killed.",
+      base: "A drawing of the home-screen icon: a View with accessibilityRole \"image\", the web spec through Uniwind (`ios:` and `android:` classes), the wallpaper gradient through experimental_backgroundImage, the badge or dot popping in with <Enter motion=\"pop\">. What the app calls is expo-notifications setBadgeCountAsync; APNs aps.badge set by notification-service keeps the number right while the app is killed.",
       import: "import { AppBadge } from \"@antfabric/ui-react-native/shell\"",
       notes: [
         "iOS draws a number only (no dot); Android launchers draw a dot from the notifications in the tray (Samsung One UI draws the number), and long-press shows \"3 notifications\".",

@@ -4444,6 +4444,8 @@ for (const s of screens) {
   }
 }
 for (const [id, recipe] of Object.entries(recipeById)) if (!only.length || only.includes(id) || only.includes("recipes")) checkRecipes(id, recipe);
+// The pictures of native surfaces ship from each kit's `./shell` entry but live in the notifications category: they may read the shell's private `--af-os-*` variables.
+const SHELL_PICTURES = new Set(["app-badge", "os-notification", "tray-menu"]);
 // The variants check, for every component whose spec core exports (`variantSpecs`, `{ [id]: defineVariants(…) }`, none yet: the fixtures prove
 // it in `pnpm check classes`). checkRecipes above keeps running for the 1.2 components. TODO(P1 variants): read core's export by its final name.
 {
@@ -4465,7 +4467,7 @@ for (const [id, recipe] of Object.entries(recipeById)) if (!only.length || only.
     // A variant is the documented prop of the part that takes it: the root's, or another part's in a compound component (SelectTrigger's `size`). The root's wins a name
     // two parts share (an Alert's `variant` and its AlertAction's).
     const partProps = doc.parts ? Object.assign({}, ...Object.entries(doc.parts).sort(([a], [b]) => Number(a === "root") - Number(b === "root")).map(([, p]) => p.props)) : ownProps(doc);
-    checkVariantSpec(id, spec, { props: partProps }, slotsSeen.size ? drawnSlots : undefined, kitEngine, err, { shell: doc.category === "shell" });
+    checkVariantSpec(id, spec, { props: partProps }, slotsSeen.size ? drawnSlots : undefined, kitEngine, err, { shell: doc.category === "shell" || SHELL_PICTURES.has(id) });
   }
 }
 // The className probe, for every component a web or desktop render drew with `data-slot` (none yet: the fixtures prove it in `pnpm check classes`).

@@ -13,7 +13,7 @@
  * 3. `@utility` for the roles Tailwind has no theme key for: durations, layers (z-index) and opacities; `transition-control`, a
  *    pressable's motion as 1.2 drew it (the fill on the standard curve, ink and scale on the default); and `text-size-<role>`, a type
  *    role's size without its line height.
- * 4. Variants: `desktop:` `mobile:` (data-af-platform), `mac:` `windows:` `linux:` `ios:` `android:` (data-af-os), `dark:` (data-af-theme),
+ * 4. Variants: `web:` `desktop:` `mobile:` (data-af-platform), `mac:` `windows:` `linux:` `ios:` `android:` (data-af-os), `dark:` (data-af-theme),
  *    and `hover:` `active:` `focus-visible:` `disabled:`, each also matching `[data-af-force~="<state>"]` on the control or above it, so a static
  *    render can force it: a control writes the attribute on itself when it is the one a forced state is for (`useForcedState`).
  */
@@ -673,6 +673,9 @@
 @utility text-size-cap-sm {
   font-size: calc(var(--spacing) * 2.5);
 }
+@utility rounded-half {
+  border-radius: 50%;
+}
 @utility text-size-inherit {
   font-size: inherit;
 }
@@ -849,6 +852,7 @@
   font-size: var(--text-large-title);
 }
 
+@custom-variant web ([data-af-platform="web"] &, &[data-af-platform="web"]);
 @custom-variant desktop ([data-af-platform="desktop"] &, &[data-af-platform="desktop"]);
 @custom-variant mobile ([data-af-platform="mobile"] &, &[data-af-platform="mobile"]);
 @custom-variant mac ([data-af-os="mac"] &, &[data-af-os="mac"]);

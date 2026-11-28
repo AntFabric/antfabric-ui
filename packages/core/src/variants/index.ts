@@ -68,6 +68,7 @@ import { popoverSheet, popoverSpec } from "./overlays/popover";
 import { sheetSpec } from "./overlays/sheet";
 import { tooltipSpec } from "./overlays/tooltip";
 import { sidebarSpec } from "./shell/sidebar";
+import { appBadgeSpec } from "./notifications";
 
 export { attachmentCardPhone, attachmentCardSpec, swipeRowSpec, threadSummaryPhone, threadSummarySpec, typingIndicatorSpec };
 
@@ -169,4 +170,5 @@ export const variantSpecs = {
   "reaction-pill": reactionPillSpec,
   "message-actions": messageActionsSpec,
   message: messageSpec,
+  "app-badge": appBadgeSpec,
 } as const satisfies Record<string, VariantSpec>;
