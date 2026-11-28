@@ -1,16 +1,17 @@
 import { useId } from "react";
-import { View, type ViewStyle } from "react-native";
+import { View, type LayoutChangeEvent, type ViewStyle } from "react-native";
 import { LinearGradient, Stop } from "react-native-svg";
 import { LineChart } from "react-native-gifted-charts";
-import { defineVariants, SCALE_STEP, SPARK_STEPS, sparklineSpec, useLocale, useStrings, type KitStrings, type SparkStep } from "@antfabric/ui-core";
+import { defineVariants, SCALE_STEP, SPARK_STEPS, sparklineSpec, useLocale, useStrings, type KitStrings, type SparkStep, type SparkWidth } from "@antfabric/ui-core";
 import { FLAT_FILL, fmt, valueDomain, type FormatSpec, type FormatWords, type Row } from "@antfabric/ui-core/chart";
 import { slotProps } from "../../lib/part-classes";
 import { type RootProps, partId, rootProps } from "../../lib/root-props";
 import { nativeClasses } from "../../lib/utils";
+import { useWidth } from "../../data/frame";
 import { giftedAnimated, useChartTokens, useReducedMotion } from "../../data/theme";
 
 export type SparklineTone = "default" | "positive" | "negative";
-export type SparklineWidth = SparkStep;
+export type SparklineWidth = SparkWidth;
 export type SparklineHeight = SparkStep;
 
 /** The web's spec, as the phone applies it (`nativeClasses`: what a view already is left out). */
@@ -21,8 +22,8 @@ export interface SparklineProps extends RootProps {
   data: Row[];
   /** The field of each row that is the value. A value that is not a number is left out. */
   y: string;
-  /** The width, a step of the 4px scale: "30" is `w-30`, 120 points. */
-  width?: SparkStep;
+  /** The width, a step of the 4px scale: "30" is `w-30`, 120 points. `full` is the box it sits in, measured: a trend bled to a card's edges. */
+  width?: SparkWidth;
   /** The height, a step of the 4px scale: "8" is `h-8`, 32 points. */
   height?: SparkStep;
   /** A flat fill under the line: the line's colour at one opacity, never a gradient. */
@@ -55,7 +56,7 @@ const DEFAULT_FORMAT: FormatSpec = { type: "decimal", digits: 2 };
 /** The drawing, in a frame of `width` by `height` points (the library takes numbers); the frame's own size is its classes or its style. */
 type Drawn = Omit<SparklineProps, "width" | "height"> & { width: number; height: number };
 
-function Drawing({ data, y, width, height, area = false, marker = false, flush = false, animate = false, tone = "default", format = DEFAULT_FORMAT, label, strings, testID, className, style, ...rest }: Drawn) {
+function Drawing({ data, y, width, height, area = false, marker = false, flush = false, animate = false, tone = "default", format = DEFAULT_FORMAT, label, strings, testID, className, style, onLayout, ...rest }: Drawn & { onLayout?: (e: LayoutChangeEvent) => void }) {
   const t = useChartTokens();
   const str = useStrings("sparkline", strings);
   // The words a format writes (points, a duration, the dash) are the kit's, so the default label is said in the product's language.
@@ -65,7 +66,7 @@ function Drawing({ data, y, width, height, area = false, marker = false, flush =
   // gifted-charts names its area gradient `Gradient-line-0` in every chart, and an SVG id is the page's: two sparklines of different tones would share the first one's fill. This one's is its own.
   const gradient = `af-chart-${useId().replace(/\W/g, "")}`;
   const values = data.map((row) => row[y]).filter((v): v is number => typeof v === "number" && Number.isFinite(v));
-  const frame = { testID: partId(testID, "sparkline", "root"), ...slotProps("sparkline"), className, style };
+  const frame = { testID: partId(testID, "sparkline", "root"), ...slotProps("sparkline"), className, style, onLayout };
   if (!values.length) return <View {...frame} {...rootProps(rest)} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />;
   const color = tone === "positive" ? t.color.background.data.positive : tone === "negative" ? t.color.background.data.negative : t.chart.series1Color;
   const [lo, hi] = valueDomain(values.map((v) => ({ v })), ["v"], { zero: false });
@@ -117,19 +118,19 @@ function Drawing({ data, y, width, height, area = false, marker = false, flush =
   );
 }
 
+/** A Sparkline as wide as the box it sits in: it measures its own width for the library, which takes numbers, and the frame is `w-full`. */
+function Fitted(props: Omit<Drawn, "width">) {
+  const [width, onLayout] = useWidth();
+  return <Drawing {...props} width={width} onLayout={onLayout} />;
+}
+
 /**
  * A trend with no axes: a line, an optional flat fill and a dot on the last point, small enough to sit beside a number. The phone's Sparkline is the
  * web's, from the same spec through Uniwind, drawn by gifted-charts. One image with a label; an empty one is hidden from screen readers.
  */
 export function Sparkline({ width = "30", height = "8", flush = false, className, ...props }: SparklineProps) {
   const classes = sparkline({ width, height, flush });
-  return <Drawing {...props} flush={flush} width={SPARK_STEPS[width] * SCALE_STEP} height={SPARK_STEPS[height] * SCALE_STEP} className={nativeClasses(classes.sparkline, className)} />;
-}
-
-/**
- * A Sparkline the size of a measured box (not in the `./data` entry): what a card that bleeds a trend to its edges (its width is the card's) or a table
- * that sizes it from its own tokens hands over, in points. A product sizes a Sparkline with `width` and `height`, steps of the scale.
- */
-export function SparklineAt({ width, height, flush = false, className, style, ...props }: Omit<SparklineProps, "width" | "height"> & { width: number; height: number }) {
-  return <Drawing {...props} flush={flush} width={width} height={height} className={nativeClasses(sparklineSpec.slots.sparkline, className)} style={{ width, height, ...style }} />;
+  const merged = nativeClasses(classes.sparkline, className);
+  if (width === "full") return <Fitted {...props} flush={flush} height={SPARK_STEPS[height] * SCALE_STEP} className={merged} />;
+  return <Drawing {...props} flush={flush} width={SPARK_STEPS[width] * SCALE_STEP} height={SPARK_STEPS[height] * SCALE_STEP} className={merged} />;
 }

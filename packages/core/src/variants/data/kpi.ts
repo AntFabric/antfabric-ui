@@ -80,21 +80,28 @@ export const deltaTone = {
 } as const satisfies VariantSpec;
 
 /** A Sparkline's width or height, a step of the 4px scale (MISSING_COMPONENTS, sizes as token lengths): "30" is `w-30`, 120px (points on the phone). */
-export const SPARK_STEPS = { "6": 6, "8": 8, "9": 9, "10": 10, "12": 12, "14": 14, "16": 16, "20": 20, "24": 24, "30": 30, "32": 32, "40": 40, "48": 48, "56": 56, "60": 60, "70": 70, "80": 80 } as const;
+export const SPARK_STEPS = { "6": 6, "6.5": 6.5, "8": 8, "8.5": 8.5, "9": 9, "9.5": 9.5, "10": 10, "12": 12, "14": 14, "16": 16, "20": 20, "21": 21, "23": 23, "24": 24, "30": 30, "32": 32, "40": 40, "48": 48, "56": 56, "60": 60, "70": 70, "80": 80 } as const;
 export type SparkStep = keyof typeof SPARK_STEPS;
+/** A Sparkline's width: a step, or `full` (the box it sits in: a trend bled to a card's edges, which the Sparkline measures for its drawing). */
+export type SparkWidth = SparkStep | "full";
 
 export const sparklineSpec = {
   slots: { sparkline: "inline-block shrink-0 mobile:overflow-hidden" },
   variants: {
     width: {
       "6": { "sparkline": "w-6" },
+      "6.5": { "sparkline": "w-6.5" },
       "8": { "sparkline": "w-8" },
+      "8.5": { "sparkline": "w-8.5" },
       "9": { "sparkline": "w-9" },
+      "9.5": { "sparkline": "w-9.5" },
       "10": { "sparkline": "w-10" },
       "12": { "sparkline": "w-12" },
       "14": { "sparkline": "w-14" },
       "16": { "sparkline": "w-16" },
       "20": { "sparkline": "w-20" },
+      "21": { "sparkline": "w-21" },
+      "23": { "sparkline": "w-23" },
       "24": { "sparkline": "w-24" },
       "30": { "sparkline": "w-30" },
       "32": { "sparkline": "w-32" },
@@ -104,16 +111,22 @@ export const sparklineSpec = {
       "60": { "sparkline": "w-60" },
       "70": { "sparkline": "w-70" },
       "80": { "sparkline": "w-80" },
+      full: { "sparkline": "w-full" },
     },
     height: {
       "6": { "sparkline": "h-6" },
+      "6.5": { "sparkline": "h-6.5" },
       "8": { "sparkline": "h-8" },
+      "8.5": { "sparkline": "h-8.5" },
       "9": { "sparkline": "h-9" },
+      "9.5": { "sparkline": "h-9.5" },
       "10": { "sparkline": "h-10" },
       "12": { "sparkline": "h-12" },
       "14": { "sparkline": "h-14" },
       "16": { "sparkline": "h-16" },
       "20": { "sparkline": "h-20" },
+      "21": { "sparkline": "h-21" },
+      "23": { "sparkline": "h-23" },
       "24": { "sparkline": "h-24" },
       "30": { "sparkline": "h-30" },
       "32": { "sparkline": "h-32" },
@@ -134,13 +147,18 @@ export const sparkBarsSpec = {
   variants: {
     width: {
       "6": { "spark-bars": "w-6" },
+      "6.5": { "spark-bars": "w-6.5" },
       "8": { "spark-bars": "w-8" },
+      "8.5": { "spark-bars": "w-8.5" },
       "9": { "spark-bars": "w-9" },
+      "9.5": { "spark-bars": "w-9.5" },
       "10": { "spark-bars": "w-10" },
       "12": { "spark-bars": "w-12" },
       "14": { "spark-bars": "w-14" },
       "16": { "spark-bars": "w-16" },
       "20": { "spark-bars": "w-20" },
+      "21": { "spark-bars": "w-21" },
+      "23": { "spark-bars": "w-23" },
       "24": { "spark-bars": "w-24" },
       "30": { "spark-bars": "w-30" },
       "32": { "spark-bars": "w-32" },
@@ -150,16 +168,22 @@ export const sparkBarsSpec = {
       "60": { "spark-bars": "w-60" },
       "70": { "spark-bars": "w-70" },
       "80": { "spark-bars": "w-80" },
+      full: { "spark-bars": "w-full" },
     },
     height: {
       "6": { "spark-bars": "h-6" },
+      "6.5": { "spark-bars": "h-6.5" },
       "8": { "spark-bars": "h-8" },
+      "8.5": { "spark-bars": "h-8.5" },
       "9": { "spark-bars": "h-9" },
+      "9.5": { "spark-bars": "h-9.5" },
       "10": { "spark-bars": "h-10" },
       "12": { "spark-bars": "h-12" },
       "14": { "spark-bars": "h-14" },
       "16": { "spark-bars": "h-16" },
       "20": { "spark-bars": "h-20" },
+      "21": { "spark-bars": "h-21" },
+      "23": { "spark-bars": "h-23" },
       "24": { "spark-bars": "h-24" },
       "30": { "spark-bars": "h-30" },
       "32": { "spark-bars": "h-32" },
@@ -244,4 +268,113 @@ export const progressRingSpec = {
 /** ProgressRing on the phone: the middle text's box is a centred view (the web's is a grid), the ring's own is the spec's. */
 export const progressRingPhone = {
   slots: { "progress-ring-center": "absolute inset-0 items-center justify-center" },
+} as const satisfies VariantSpec;
+
+/**
+ * KpiCard (P4): the headline KPI of a dashboard, a Card composition. `kpi-card` is the Card frame (`pad="none"`, so the trend runs to its edges; clipped
+ * to its corners), `kpi-card-body` the inset (one step in on the phone), with its parts as 1.2 drew them: the label and a Delta badge on `-top`, the
+ * number's box (`-figure`, which the web measures so a figure too long for the card is written short), the foot (`-foot`: the sentence about
+ * the change, `-moved`, with its trending arrow `-moved-icon`, and a `-note`), and the trend bled into the foot of the card (`-trend`, a flush
+ * Sparkline as wide as the card). With a trend the body pulls back 6px over it (`kpiCardTrend`), so the foot sits a step closer to the line.
+ */
+export const kpiCardSpec = {
+  slots: {
+    "kpi-card": "overflow-hidden gap-0",
+    "kpi-card-body": "flex flex-col box-border min-w-0 relative p-4 gap-2.5 font-sans text-foreground mobile:p-3",
+    "kpi-card-top": "flex flex-row items-center box-border min-w-0 relative justify-between gap-2",
+    "kpi-card-label": "block box-border m-0 min-w-0 wrap-anywhere flex-1 text-size-body-sm font-medium text-muted-foreground",
+    "kpi-card-figure": "flex flex-col box-border min-w-0 relative",
+    "kpi-card-foot": "flex flex-col box-border min-w-0 relative gap-0.5",
+    "kpi-card-moved": "flex flex-row items-center box-border min-w-0 relative gap-1.5 text-size-caption font-semibold text-foreground",
+    "kpi-card-moved-icon": "block shrink-0 size-icon-md text-foreground",
+    "kpi-card-note": "block box-border m-0 min-w-0 wrap-anywhere text-size-caption text-foreground-faint",
+    "kpi-card-trend": "flex flex-col box-border min-w-0 relative h-14 leading-0",
+  },
+} as const satisfies VariantSpec;
+
+/** KpiCard with a trend: the body pulls back 6px over it, so the foot sits a step closer to the line. A sheet the kit reads beside the spec: the state is the rows, not a prop. */
+export const kpiCardTrend = {
+  slots: { "kpi-card-body": "" },
+  variants: { trend: { true: { "kpi-card-body": "-mb-1.5" }, false: {} } },
+  defaultVariants: { trend: false },
+} as const satisfies VariantSpec;
+
+/**
+ * KpiCard on the phone (1.2's views and texts): no wrapper round the number, the trend stretched to the card, and, with a trend, 6pt under the
+ * body instead of pulling it back. A sheet the kit reads for its own parts; the type is on each `Text`.
+ */
+export const kpiCardPhone = {
+  slots: {
+    "kpi-card": "min-w-0 gap-0",
+    "kpi-card-body": "p-3 gap-2.5",
+    "kpi-card-top": "flex-row items-center justify-between gap-2",
+    "kpi-card-label": "flex-1 text-size-body-sm font-medium text-muted-foreground",
+    "kpi-card-foot": "gap-0.5",
+    "kpi-card-moved": "flex-row items-center gap-1.5 text-size-caption font-semibold text-foreground",
+    "kpi-card-moved-icon": "size-icon-md text-foreground",
+    "kpi-card-note": "text-size-caption text-foreground-faint",
+    "kpi-card-trend": "self-stretch h-14",
+  },
+  variants: { trend: { true: { "kpi-card-body": "pb-1.5" }, false: {} } },
+  defaultVariants: { trend: false },
+} as const satisfies VariantSpec;
+
+/**
+ * StatTile (P4): the compact KPI for a grid, a Card composition. `stat-tile` is the Card frame (`pad="none"`, clipped), `stat-tile-body` the inset,
+ * `-top` the row of the icon chip (`-chip`, the data accent's soft fill, with its `-icon`), the label (one line, cut) and an `-aside`; `-row` the
+ * value's row: `-main` (the figure, and its `-foot` of a Delta and the `-period`) beside the visual at the end (a Sparkline or SparkBars; `-visual`
+ * holds it on the phone, which stretches it under the figure), or, with `progress`, a ProgressRing at the start in place of a trend.
+ */
+export const statTileSpec = {
+  slots: {
+    "stat-tile": "overflow-hidden",
+    "stat-tile-body": "flex flex-col box-border min-w-0 relative p-4 gap-2.5 font-sans text-foreground mobile:p-3",
+    "stat-tile-top": "flex flex-row items-center box-border min-w-0 relative gap-2",
+    "stat-tile-chip": "flex flex-row items-center justify-center box-border min-w-0 relative shrink-0 size-7 rounded-control bg-data-accent-soft text-data-accent-soft-foreground",
+    "stat-tile-icon": "block shrink-0 size-icon-default text-data-accent-soft-foreground",
+    "stat-tile-label": "block box-border m-0 min-w-0 wrap-anywhere flex-1 truncate text-size-caption font-medium text-muted-foreground",
+    "stat-tile-aside": "block box-border m-0 min-w-0 wrap-anywhere whitespace-nowrap tabular-nums text-size-caption text-foreground-faint",
+    "stat-tile-row": "flex flex-row box-border min-w-0 relative gap-2.5",
+    "stat-tile-main": "flex flex-col box-border min-w-0 relative gap-1.5",
+    "stat-tile-foot": "flex flex-row items-center box-border min-w-0 relative flex-wrap gap-1.5",
+    "stat-tile-period": "block box-border m-0 min-w-0 wrap-anywhere text-size-caption text-foreground-faint",
+    "stat-tile-visual": "flex flex-col box-border min-w-0 relative",
+  },
+} as const satisfies VariantSpec;
+
+/** StatTile's value row: a visual at the end sits at the foot of the figure, a ring at the start is centred beside it. A sheet the kit reads beside the spec: the state is `progress` being given, not a boolean prop. */
+export const statTileRow = {
+  slots: { "stat-tile-row": "" },
+  variants: {
+    progress: {
+      true: { "stat-tile-row": "items-center justify-start gap-3.5" },
+      false: { "stat-tile-row": "items-end justify-between" },
+    },
+  },
+  defaultVariants: { progress: false },
+} as const satisfies VariantSpec;
+
+/** StatTile on the phone: the value's row is a column with the visual stretched under the figure (a ring stays beside it), the label is cut by `numberOfLines`. */
+export const statTilePhone = {
+  slots: {
+    "stat-tile": "min-w-0",
+    "stat-tile-body": "p-3 gap-2.5",
+    "stat-tile-top": "flex-row items-center gap-2",
+    "stat-tile-chip": "items-center justify-center shrink-0 size-7 rounded-control bg-data-accent-soft",
+    "stat-tile-icon": "size-icon-default text-data-accent-soft-foreground",
+    "stat-tile-label": "flex-1 text-size-caption font-medium text-muted-foreground",
+    "stat-tile-aside": "text-size-caption text-foreground-faint",
+    "stat-tile-row": "gap-2.5",
+    "stat-tile-main": "mobile:min-w-0 gap-1.5",
+    "stat-tile-foot": "flex-row items-center flex-wrap gap-1.5",
+    "stat-tile-period": "text-size-caption text-foreground-faint",
+    "stat-tile-visual": "self-stretch",
+  },
+  variants: {
+    progress: {
+      true: { "stat-tile-row": "flex-row items-center gap-3.5" },
+      false: { "stat-tile-row": "items-stretch" },
+    },
+  },
+  defaultVariants: { progress: false },
 } as const satisfies VariantSpec;

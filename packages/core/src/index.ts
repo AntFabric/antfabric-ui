@@ -24,7 +24,7 @@ export { accordionSpec, alertDialogSheet, alertDialogSpec, alertSpec, aspectRati
 export { messagePhone, messageSpec, messageActionsSpec, messageDividerPhone, messageDividerSpec, reactionPillPhone, reactionPillSpec } from "./variants/index";
 export { paginationPhone, paginationSpec } from "./variants/index";
 export { barChartPhone, barChartSpec, breakdownParts, breakdownPhone, breakdownSpec, CHART_HEIGHT_STEPS, chartChrome, chartChromeSheet, type ChartHeight, chartSpec, comboChartPhone, comboChartSpec, donutChartKeys, donutChartPhone, donutChartSpec, lineChartPhone, lineChartSpec, radarChartPhone, radarChartSpec, SCALE_STEP } from "./variants/index";
-export { deltaSpec, deltaTone, meterPhone, meterSpec, meterTone, metricValueSpec, progressRingPhone, progressRingSpec, RING_STEPS, SPARK_STEPS, sparkBarsSpec, sparklineSpec, type RingStep, type SparkStep } from "./variants/index";
+export { deltaSpec, deltaTone, kpiCardPhone, kpiCardSpec, kpiCardTrend, meterPhone, meterSpec, meterTone, metricValueSpec, progressRingPhone, progressRingSpec, RING_STEPS, SPARK_STEPS, sparkBarsSpec, sparklineSpec, statTilePhone, statTileRow, statTileSpec, type RingStep, type SparkStep, type SparkWidth } from "./variants/index";
 export { attachmentCardPhone, attachmentCardSpec, swipeRowSpec, threadSummaryPhone, threadSummarySpec, typingIndicatorSpec } from "./variants/index";
 export { descriptions, type TokenNote, type TokenPath } from "./descriptions";
 export { glossaryMd, naming, namingJson, semanticNameProblems, tokenNameProblems } from "./naming";

@@ -1,8 +1,9 @@
-import type { ComponentProps, CSSProperties } from "react";
+import type { ComponentProps } from "react";
 import { Bar, BarChart, Cell, YAxis } from "recharts";
-import { defineVariants, SCALE_STEP, SPARK_STEPS, sparkBarsSpec, useLocale, useStrings, type KitStrings, type SparkStep } from "@antfabric/ui-core";
+import { defineVariants, SCALE_STEP, SPARK_STEPS, sparkBarsSpec, useLocale, useStrings, type KitStrings, type SparkStep, type SparkWidth } from "@antfabric/ui-core";
 import { EARLIER_BARS, barLayout, fmt, valueDomain, type FormatSpec, type FormatWords, type Row } from "@antfabric/ui-core/chart";
 import { cn } from "../../lib/utils";
+import { useWidth } from "../../data/frame";
 import { rechartsMotion, useChartTokens, useReducedMotion } from "../../data/theme";
 
 export type SparkBarsTone = "default" | "positive" | "negative";
@@ -15,7 +16,7 @@ export interface SparkBarsProps extends Omit<ComponentProps<"span">, "children">
   /** The field of each row that is the value. A value that is not a number is left out. */
   y: string;
   /** The width, a step of the 4px scale: "24" is `w-24`, 96px (points on the phone). The bars share it, so more periods are thinner bars. */
-  width?: SparkStep;
+  width?: SparkWidth;
   /** The height, a step of the 4px scale: "9" is `h-9`, 36px (points on the phone). */
   height?: SparkStep;
   /** Draws in once when it mounts. Off by default: a page holds many, and a table of them would all move at once. */
@@ -67,6 +68,12 @@ function Drawing({ data, y, width, height, animate = false, tone = "default", fo
   );
 }
 
+/** SparkBars as wide as the box they sit in: they measure their own width for the library, which takes numbers, and the frame is `w-full`. */
+function Fitted(props: Omit<Drawn, "width">) {
+  const [width, ref] = useWidth();
+  return <Drawing {...props} width={width} ref={ref as never} />;
+}
+
 /**
  * A few bars with no axes, small enough to sit beside a number. The latest period is in full colour and the ones before it are quieter. One image with
  * a label (how many periods and the latest value by default); an empty one is hidden from screen readers.
@@ -75,14 +82,7 @@ function Drawing({ data, y, width, height, animate = false, tone = "default", fo
  */
 export function SparkBars({ width = "24", height = "9", className, ...props }: SparkBarsProps) {
   const classes = sparkBars({ width, height });
-  return <Drawing {...props} width={SPARK_STEPS[width] * SCALE_STEP} height={SPARK_STEPS[height] * SCALE_STEP} className={cn(classes["spark-bars"], className)} />;
-}
-
-/**
- * SparkBars the size of a measured box (not in the `./data` entry): what a tile that sizes its bars from its own tokens hands over, in pixels. A
- * product sizes SparkBars with `width` and `height`, steps of the scale.
- */
-export function SparkBarsAt({ width, height, className, style, ...props }: Omit<SparkBarsProps, "width" | "height"> & { width: number; height: number }) {
-  const size: CSSProperties = { width, height, ...style };
-  return <Drawing {...props} width={width} height={height} className={cn(sparkBarsSpec.slots["spark-bars"], className)} style={size} />;
+  const merged = cn(classes["spark-bars"], className);
+  if (width === "full") return <Fitted {...props} height={SPARK_STEPS[height] * SCALE_STEP} className={merged} />;
+  return <Drawing {...props} width={SPARK_STEPS[width] * SCALE_STEP} height={SPARK_STEPS[height] * SCALE_STEP} className={merged} />;
 }

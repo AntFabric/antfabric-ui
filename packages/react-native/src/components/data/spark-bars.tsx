@@ -1,11 +1,12 @@
-import { View, type ViewStyle } from "react-native";
+import { View, type LayoutChangeEvent, type ViewStyle } from "react-native";
 import { BarChart } from "react-native-gifted-charts";
-import { defineVariants, SCALE_STEP, SPARK_STEPS, sparkBarsSpec, useLocale, useStrings, type KitStrings, type SparkStep } from "@antfabric/ui-core";
+import { defineVariants, SCALE_STEP, SPARK_STEPS, sparkBarsSpec, useLocale, useStrings, type KitStrings, type SparkStep, type SparkWidth } from "@antfabric/ui-core";
 import { EARLIER_BARS, barLayout, fmt, valueDomain, withAlpha, type FormatSpec, type FormatWords, type Row } from "@antfabric/ui-core/chart";
 import { slotProps } from "../../lib/part-classes";
 import { type RootProps, partId, rootProps } from "../../lib/root-props";
 import { nativeClasses } from "../../lib/utils";
 import { createStyles } from "../../theme";
+import { useWidth } from "../../data/frame";
 import { giftedAnimated, useChartTokens, useReducedMotion } from "../../data/theme";
 
 export type SparkBarsTone = "default" | "positive" | "negative";
@@ -19,7 +20,7 @@ export interface SparkBarsProps extends RootProps {
   /** The field of each row that is the value. A value that is not a number is left out. */
   y: string;
   /** The width, a step of the 4px scale: "24" is `w-24`, 96 points. The bars share it, so more periods are thinner bars. */
-  width?: SparkStep;
+  width?: SparkWidth;
   /** The height, a step of the 4px scale: "9" is `h-9`, 36 points. */
   height?: SparkStep;
   /** Draws in once when it mounts, unless the person reduces motion. Off by default: a page holds many, and a list of them would all move at once. */
@@ -48,7 +49,7 @@ const DEFAULT_FORMAT: FormatSpec = { type: "decimal", digits: 2 };
 /** The drawing, in a frame of `width` by `height` points (the library takes numbers); the frame's own size is its classes or its style. */
 type Drawn = Omit<SparkBarsProps, "width" | "height"> & { width: number; height: number };
 
-function Drawing({ data, y, width, height, animate = false, tone = "default", format = DEFAULT_FORMAT, label, strings, testID, className, style, ...rest }: Drawn) {
+function Drawing({ data, y, width, height, animate = false, tone = "default", format = DEFAULT_FORMAT, label, strings, testID, className, style, onLayout, ...rest }: Drawn & { onLayout?: (e: LayoutChangeEvent) => void }) {
   const s = useStyles();
   const t = useChartTokens();
   const str = useStrings("spark-bars", strings);
@@ -57,7 +58,7 @@ function Drawing({ data, y, width, height, animate = false, tone = "default", fo
   const locale = useLocale();
   const reduced = useReducedMotion();
   const values = data.map((row) => row[y]).filter((v): v is number => typeof v === "number" && Number.isFinite(v));
-  const frame = { testID: partId(testID, "spark-bars", "root"), ...slotProps("spark-bars"), className };
+  const frame = { testID: partId(testID, "spark-bars", "root"), ...slotProps("spark-bars"), className, onLayout };
   if (!values.length) return <View {...frame} {...rootProps(rest)} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={style} />;
   const color = tone === "positive" ? t.color.background.data.positive : tone === "negative" ? t.color.background.data.negative : t.chart.series1Color;
   const [lo, hi] = valueDomain(values.map((v) => ({ v })), ["v"]);
@@ -106,19 +107,19 @@ function Drawing({ data, y, width, height, animate = false, tone = "default", fo
   );
 }
 
+/** SparkBars as wide as the box they sit in: they measure their own width for the library, which takes numbers, and the frame is `w-full`. */
+function Fitted(props: Omit<Drawn, "width">) {
+  const [width, onLayout] = useWidth();
+  return <Drawing {...props} width={width} onLayout={onLayout} />;
+}
+
 /**
  * A few bars with no axes, small enough to sit beside a number. The phone's SparkBars is the web's, from the same spec through Uniwind, drawn by
  * gifted-charts. One image with a label; an empty one is hidden from screen readers.
  */
 export function SparkBars({ width = "24", height = "9", className, ...props }: SparkBarsProps) {
   const classes = sparkBars({ width, height });
-  return <Drawing {...props} width={SPARK_STEPS[width] * SCALE_STEP} height={SPARK_STEPS[height] * SCALE_STEP} className={nativeClasses(classes["spark-bars"], className)} />;
-}
-
-/**
- * SparkBars the size of a measured box (not in the `./data` entry): what a tile that sizes its bars from its own tokens hands over, in points. A
- * product sizes SparkBars with `width` and `height`, steps of the scale.
- */
-export function SparkBarsAt({ width, height, className, style, ...props }: Omit<SparkBarsProps, "width" | "height"> & { width: number; height: number }) {
-  return <Drawing {...props} width={width} height={height} className={nativeClasses(sparkBarsSpec.slots["spark-bars"], className)} style={{ width, height, ...style }} />;
+  const merged = nativeClasses(classes["spark-bars"], className);
+  if (width === "full") return <Fitted {...props} height={SPARK_STEPS[height] * SCALE_STEP} className={merged} />;
+  return <Drawing {...props} width={SPARK_STEPS[width] * SCALE_STEP} height={SPARK_STEPS[height] * SCALE_STEP} className={merged} />;
 }

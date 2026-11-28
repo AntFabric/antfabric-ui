@@ -1,12 +1,13 @@
-import type { ComponentProps, CSSProperties } from "react";
+import type { ComponentProps } from "react";
 import { Area, AreaChart, YAxis } from "recharts";
-import { defineVariants, SCALE_STEP, SPARK_STEPS, sparklineSpec, useLocale, useStrings, type KitStrings, type SparkStep } from "@antfabric/ui-core";
+import { defineVariants, SCALE_STEP, SPARK_STEPS, sparklineSpec, useLocale, useStrings, type KitStrings, type SparkStep, type SparkWidth } from "@antfabric/ui-core";
 import { FLAT_FILL, fmt, valueDomain, type FormatSpec, type FormatWords, type Row } from "@antfabric/ui-core/chart";
 import { cn } from "../../lib/utils";
+import { useWidth } from "../../data/frame";
 import { rechartsMotion, useChartTokens, useReducedMotion } from "../../data/theme";
 
 export type SparklineTone = "default" | "positive" | "negative";
-export type SparklineWidth = SparkStep;
+export type SparklineWidth = SparkWidth;
 export type SparklineHeight = SparkStep;
 
 const sparkline = defineVariants(sparklineSpec, { merge: cn });
@@ -16,8 +17,8 @@ export interface SparklineProps extends Omit<ComponentProps<"span">, "children">
   data: Row[];
   /** The field of each row that is the value. A value that is not a number is left out. */
   y: string;
-  /** The width, a step of the 4px scale: "30" is `w-30`, 120px (points on the phone). */
-  width?: SparkStep;
+  /** The width, a step of the 4px scale: "30" is `w-30`, 120px (points on the phone). `full` is the box it sits in, measured: a trend bled to a card's edges. */
+  width?: SparkWidth;
   /** The height, a step of the 4px scale: "8" is `h-8`, 32px (points on the phone). */
   height?: SparkStep;
   /** A flat fill under the line: the line's colour at one opacity, never a gradient. */
@@ -77,6 +78,12 @@ function Drawing({ data, y, width, height, area = false, marker = false, flush =
   );
 }
 
+/** A Sparkline as wide as the box it sits in: it measures its own width for the library, which takes numbers, and the frame is `w-full`. */
+function Fitted(props: Omit<Drawn, "width">) {
+  const [width, ref] = useWidth();
+  return <Drawing {...props} width={width} ref={ref as never} />;
+}
+
 /**
  * A trend with no axes: a line, an optional flat fill and a dot on the last point, small enough to sit beside a number. It says which way something
  * is heading, not what each point was. One image with a label (the first and last value by default); an empty one is hidden from screen readers.
@@ -85,14 +92,7 @@ function Drawing({ data, y, width, height, area = false, marker = false, flush =
  */
 export function Sparkline({ width = "30", height = "8", flush = false, className, ...props }: SparklineProps) {
   const classes = sparkline({ width, height, flush });
-  return <Drawing {...props} flush={flush} width={SPARK_STEPS[width] * SCALE_STEP} height={SPARK_STEPS[height] * SCALE_STEP} className={cn(classes.sparkline, className)} />;
-}
-
-/**
- * A Sparkline the size of a measured box (not in the `./data` entry): what a card that bleeds a trend to its edges (its width is the card's) or a table
- * that sizes it from its own tokens hands over, in pixels. A product sizes a Sparkline with `width` and `height`, steps of the scale.
- */
-export function SparklineAt({ width, height, flush = false, className, style, ...props }: Omit<SparklineProps, "width" | "height"> & { width: number; height: number }) {
-  const size: CSSProperties = { width, height, ...style };
-  return <Drawing {...props} flush={flush} width={width} height={height} className={cn(sparklineSpec.slots.sparkline, flush && "block", className)} style={size} />;
+  const merged = cn(classes.sparkline, className);
+  if (width === "full") return <Fitted {...props} flush={flush} height={SPARK_STEPS[height] * SCALE_STEP} className={merged} />;
+  return <Drawing {...props} flush={flush} width={SPARK_STEPS[width] * SCALE_STEP} height={SPARK_STEPS[height] * SCALE_STEP} className={merged} />;
 }

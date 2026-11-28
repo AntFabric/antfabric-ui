@@ -44,7 +44,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import { Delta } from "./delta";
 import { Meter } from "./meter";
 import { Pagination } from "./pagination";
-import { SparklineAt } from "./sparkline";
+import { Sparkline } from "./sparkline";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "./table";
 
 export type { CellTone, CellType, TableColumn, TableSort };
@@ -167,7 +167,7 @@ const CELLS: Record<CellType, (v: unknown, c: TableColumn, row: Row, x: CellCont
   },
   // A trend is a list of numbers; its colour says which way it went (the loss colour when the last point is below the first).
   sparkline: (v, c, _row, x) =>
-    Array.isArray(v) && v.length ? <SparklineAt data={sparkRows(v)} y="v" width={x.tk.table.sparkW} height={x.tk.table.sparkH} area tone={trendTone(v)} label={x.trendLabel(c.label, v.join(", "))} /> : x.words.unavailable,
+    Array.isArray(v) && v.length ? <Sparkline data={sparkRows(v)} y="v" width="21" height="6.5" area tone={trendTone(v)} label={x.trendLabel(c.label, v.join(", "))} /> : x.words.unavailable,
   progress: (v, c, _row, x) => <Meter value={typeof v === "number" ? v : NaN} kind={c.kind ?? "score"} compact label={x.progressLabel(c.label)} />,
 };
 

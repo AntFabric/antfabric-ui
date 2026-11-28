@@ -19,8 +19,8 @@ import { kbdSpec } from "./display/kbd";
 import { separatorSpec } from "./display/separator";
 import { tagSpec } from "./display/tag";
 import { paginationPhone, paginationSpec } from "./data/pagination";
-import { deltaSpec, deltaTone, meterPhone, meterSpec, meterTone, metricValueSpec, progressRingPhone, progressRingSpec, RING_STEPS, SPARK_STEPS, sparkBarsSpec, sparklineSpec, type RingStep, type SparkStep } from "./data/kpi";
-export { deltaSpec, deltaTone, meterPhone, meterSpec, meterTone, metricValueSpec, progressRingPhone, progressRingSpec, RING_STEPS, SPARK_STEPS, sparkBarsSpec, sparklineSpec, type RingStep, type SparkStep };
+import { deltaSpec, deltaTone, kpiCardPhone, kpiCardSpec, kpiCardTrend, meterPhone, meterSpec, meterTone, metricValueSpec, progressRingPhone, progressRingSpec, RING_STEPS, SPARK_STEPS, sparkBarsSpec, sparklineSpec, statTilePhone, statTileRow, statTileSpec, type RingStep, type SparkStep, type SparkWidth } from "./data/kpi";
+export { deltaSpec, deltaTone, kpiCardPhone, kpiCardSpec, kpiCardTrend, meterPhone, meterSpec, meterTone, metricValueSpec, progressRingPhone, progressRingSpec, RING_STEPS, SPARK_STEPS, sparkBarsSpec, sparklineSpec, statTilePhone, statTileRow, statTileSpec, type RingStep, type SparkStep, type SparkWidth };
 import { alertSpec } from "./feedback/alert";
 import { emptySpec } from "./feedback/empty";
 import { progressSpec } from "./feedback/progress";
@@ -105,6 +105,8 @@ export const variantSpecs = {
   sparkline: sparklineSpec,
   "spark-bars": sparkBarsSpec,
   meter: meterSpec,
+  "kpi-card": kpiCardSpec,
+  "stat-tile": statTileSpec,
   "progress-ring": progressRingSpec,
   separator: separatorSpec,
   avatar: avatarSpec,
