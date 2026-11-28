@@ -235,6 +235,7 @@ export const descriptions: { readonly [P in TokenPath]: string | TokenNote } = {
   "radius.rail": "Rail cards and menu surfaces: the middle step between a pane and the card inside it.",
   "radius.row": "Rows inside menus, sidebars and lists: the hover and selected fill of one row.",
   "radius.sheet": "Bottom sheets, dialogs and peek popovers: surfaces that rise over the content with large corners.",
+  "radius.tile": "A small self-contained surface that holds controls or a file: the bar of message actions, a staged attachment chip. Between a control and an input.",
   "radius.tag": "Metadata tags, chips and key caps: the squarest corner in use. Actions are pills.",
   "radius.tray": "The roundest card corner, for the composer tray. Read by no component yet.",
 

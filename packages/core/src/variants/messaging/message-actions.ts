@@ -16,7 +16,7 @@ const reset =
 
 export const messageActionsSpec = {
   slots: {
-    "message-actions": "flex flex-row items-center box-border min-w-0 relative self-start gap-0.5 p-0.5 z-2 animate-af-fade border border-solid border-border bg-raised shadow-raise",
+    "message-actions": "flex flex-row items-center box-border min-w-0 relative self-start gap-0.5 p-0.5 z-2 animate-af-fade border border-solid border-border rounded-tile bg-raised shadow-raise",
     "message-actions-quick": `${reset} flex flex-col box-border min-w-0 relative items-center justify-center shrink-0 transition-lift size-control-icon rounded-control hover:bg-accent hover:scale-lift active:bg-accent-active active:scale-dip focus-visible:shadow-focus`,
     "message-actions-emoji": "block box-border m-0 min-w-0 wrap-anywhere text-size-lead leading-none",
     "message-actions-rule": "shrink-0 h-4.5 mx-0.5 w-px bg-border",

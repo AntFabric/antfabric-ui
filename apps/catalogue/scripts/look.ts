@@ -103,9 +103,6 @@ export function lenient(style: string, dir: "ltr" | "rtl" = "ltr"): string {
   // 3. empty shadow layers
   const sh = m.get("box-shadow");
   if (sh) { const layers = sh.split(/,(?![^(]*\))/).map((x) => x.trim()).filter((x) => !/^0(?:px)? 0(?:px)?(?: 0(?:px)?)*(?: 0(?:px)?)? (?:#0000|transparent|rgba\(0,0,0,0\))$/.test(x)); m.set("box-shadow", layers.length ? layers.join(",") : "none"); }
-  // 6. opacity as a fraction (`opacity-50` is `50%`, 1.2 wrote `0.5`)
-  const op = /^(\d+(?:\.\d+)?)%$/.exec(m.get("opacity") ?? "");
-  if (op) m.set("opacity", String(Number(op[1]) / 100));
   // 5. transition as longhands
   const tr = m.get("transition");
   if (tr) {

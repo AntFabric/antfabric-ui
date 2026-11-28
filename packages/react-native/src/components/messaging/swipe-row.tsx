@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Animated, Dimensions, Easing, I18nManager, PanResponder, Platform, Pressable, Text, View, type ViewStyle } from "react-native";
+import { Animated, Dimensions, Easing, I18nManager, PanResponder, Platform, Pressable, StyleSheet, Text, View, type TextStyle, type ViewStyle } from "react-native";
 import { defineVariants, formatString, swipeRowSpec, useControllable, useStrings, type ActionItem, type KitStrings } from "@antfabric/ui-core";
-import { withUniwind } from "uniwind";
+import { useResolveClassNames, withUniwind } from "uniwind";
 import { useTheme } from "../../theme";
 import { Icon, type IconName } from "../../lib/icon";
 import { reducedMotion } from "../../lib/motion";
@@ -69,7 +69,7 @@ const FRICTION = 2;
 /** Android's system back gesture owns this strip at the screen edge. */
 const EDGE = 24;
 
-/** A button's corner (no radius step is 12 on the phone: the card's is 16 there) and its words' line, 1.2 times their size. */
+/** A button's corner (no radius step is 12 on the phone: the card's is 16 there) (read from the label's resolved size, so a `classNames` size override scales it). */
 const ACTION_RADIUS: ViewStyle = { borderRadius: 12 };
 const LABEL_LINE = 1.2;
 
@@ -79,6 +79,7 @@ function Action({ label, name, destructive, onPress, fontSize, classNames }: Pic
   const c = mergeSlots(swipeRow(), classNames, "swipe-row");
   const part = destructive ? "dangerAction" : "action";
   const labelPart = destructive ? "dangerLabel" : "actionLabel";
+  const labelSize = (StyleSheet.flatten(useResolveClassNames((destructive ? c.dangerLabel : c.actionLabel) ?? "")) as TextStyle).fontSize;
   const force = press.pressed ? "active" : press.focused ? "focus-visible" : undefined;
   return (
     <Pressable
@@ -100,7 +101,7 @@ function Action({ label, name, destructive, onPress, fontSize, classNames }: Pic
         adjustsFontSizeToFit
         maxFontSizeMultiplier={1.3}
         className={destructive ? c.dangerLabel : c.actionLabel}
-        style={{ lineHeight: fontSize * LABEL_LINE }}
+        style={{ lineHeight: (labelSize ?? fontSize) * LABEL_LINE }}
       >
         {label}
       </Text>

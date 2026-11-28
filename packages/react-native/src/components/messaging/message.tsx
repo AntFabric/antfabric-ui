@@ -300,7 +300,7 @@ export function Message({
               )}
               {agent ? (
                 <View testID={partId(testID, "message", "aiTag")} {...slotProps("message-ai-tag")} accessibilityLabel={str("aiTagLabel")} className={c["message-ai-tag"]}>
-                  <Text testID={partId(testID, "message", "aiText")} {...slotProps("message-ai-text")} className={c["message-ai-text"]} style={{ letterSpacing: 0.6 }}>
+                  <Text testID={partId(testID, "message", "aiText")} {...slotProps("message-ai-text")} className={c["message-ai-text"]} style={{ letterSpacing: 0.8 /* the caps role, 0.08em of the 10pt cap */ }}>
                     {str("aiTag")}
                   </Text>
                 </View>

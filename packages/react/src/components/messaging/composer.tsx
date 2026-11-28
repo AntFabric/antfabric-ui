@@ -132,11 +132,6 @@ export interface ComposerProps extends ComponentProps<"div"> {
   onAction?: (action: IconActionItem) => void;
   /** A staged attachment's card was pressed (the preview). */
   onAttachmentOpen?: (attachment: Attachment) => void;
-  /**
-   * Never called: a staged file is the sender's own, so its chip has no download (a ready chip's body calls `onAttachmentOpen`).
-   * @deprecated Kept so 1.x code compiles; removed in 2.0.
-   */
-  onAttachmentDownload?: (attachment: Attachment) => void;
   /** A staged attachment's remove or cancel was pressed: take it out of `attachments`. */
   onAttachmentCancel?: (attachment: Attachment) => void;
   /** A failed attachment's Retry was pressed: start its upload again. */
@@ -218,6 +213,8 @@ function AlsoSend({
 }) {
   const s = useStrings("composer", strings);
   const p = parts(classes, extra);
+  // Not a Checkbox: the whole row is one button (box, tick and words), as 1.2 drew it; Checkbox is the box alone, with a Label beside it, so the markup and
+  // the pressed and focus declarations of the row would move.
   return (
     <button
       type="button"
@@ -281,7 +278,6 @@ export function Composer({
   onFormat,
   onAction,
   onAttachmentOpen,
-  onAttachmentDownload,
   onAttachmentCancel,
   onAttachmentRetry,
   className,
@@ -559,7 +555,6 @@ export function Composer({
                   url={a.url}
                   duration={a.duration}
                   onOpen={() => onAttachmentOpen?.(a)}
-                  onDownload={() => onAttachmentDownload?.(a)}
                   onCancel={() => onAttachmentCancel?.(a)}
                   onRetry={onAttachmentRetry ? () => onAttachmentRetry(a) : undefined}
                   // The attachment's own `status` is the truth: the card does not move to uploading before the app says so.

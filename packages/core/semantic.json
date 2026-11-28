@@ -2707,6 +2707,18 @@
         }
       }
     },
+    "tile": {
+      "$type": "dimension",
+      "$value": "{radius.tile}",
+      "$description": "A small self-contained surface that holds controls or a file: the bar of message actions, a staged attachment chip. Between a control and an input.",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--radius-tile",
+          "utility": "rounded-tile",
+          "source": "radius.tile"
+        }
+      }
+    },
     "control": {
       "$type": "dimension",
       "$value": "{radius.control}",

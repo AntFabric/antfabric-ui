@@ -15,7 +15,7 @@ export const twMergeConfig = {
       "font-weight": ["normal", "regular", "medium", "semibold", "bold", "black", "control", "action"],
       tracking: ["tight", "normal", "caps", "wide"],
       leading: ["snug", "relaxed"],
-      radius: ["tag", "row", "control", "input", "card", "rail", "panel", "sheet", "tray", "pill", "circle", "action", "segment", "checkbox"],
+      radius: ["tag", "row", "tile", "control", "input", "card", "rail", "panel", "sheet", "tray", "pill", "circle", "action", "segment", "checkbox"],
       shadow: ["hairline", "card", "raise", "float", "pill", "menu", "modal", "tooltip", "focus", "glass", "glass-contrast", "switch-thumb"],
       ease: ["standard", "out", "nudge"],
       blur: ["glass", "scrim"],

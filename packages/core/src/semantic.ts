@@ -314,6 +314,8 @@ export const semantic = {
   radius: {
     tag: "radius.tag",
     row: "radius.row",
+    // A small surface holding controls or a file, 10: MessageActions' bar and AttachmentCard's chip (two readers; no theme sets it apart)
+    tile: "radius.tile",
     control: "radius.control",
     input: "radius.input",
     card: "radius.card",

@@ -127,11 +127,10 @@ export function ReactionPill({
   // The states the pill's classes match (`hover:`, `active:`, `focus-visible:`, `disabled:` also match `data-af-force`), as the interaction holds them: a forced state
   // (the catalogue's) and a real one alike.
   const force = ([ui.hovered && "hover", ui.pressed && "active", ui.focused && "focus-visible", ui.disabled && "disabled"] as const).filter(Boolean).join(" ") || undefined;
-  // The card's line: 1.45 of its size, which no role in the vocabulary says.
-  const cardLine: CSSProperties = { lineHeight: 1.45 };
-
+  // Not a HoverCard: its content is role=group, 260 wide, Popper-placed and portalled, and opens at 360ms; this card is role=tooltip, hugs its text,
+  // sits in place above the pill (also drawn open by `showReactors`) and opens at 500ms. Moving onto it would change the look, the role and the timers.
   const reactorCard = (
-    <div role="tooltip" id={cardId} data-slot="reaction-pill-card" onPointerEnter={() => setOverCard(true)} onPointerLeave={() => setOverCard(false)} className={c["reaction-pill-card"]} style={cardLine}>
+    <div role="tooltip" id={cardId} data-slot="reaction-pill-card" onPointerEnter={() => setOverCard(true)} onPointerLeave={() => setOverCard(false)} className={c["reaction-pill-card"]}>
       <span aria-hidden data-slot="reaction-pill-card-emoji" className={c["reaction-pill-card-emoji"]} style={{ fontSize: 26, lineHeight: 1 }}>
         {emoji}
       </span>

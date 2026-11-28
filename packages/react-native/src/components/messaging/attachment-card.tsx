@@ -100,8 +100,6 @@ const GLYPH: Record<AttachmentCardFileType, IconName> = {
   other: "file",
 };
 
-/** The corners 1.2 drew on the staged chip, its thumbnail and its badge: no radius step is 10 or 8. */
-const CHIP_RADIUS: ViewStyle = { borderRadius: 10 };
 const CHIP_FACE_RADIUS: ImageStyle = { borderRadius: 8 };
 
 /** What a `Text` takes of a web part's classes: not the one-line clamps (its `numberOfLines`) or the row a name's two halves are laid in. */
@@ -396,7 +394,7 @@ function Chip(p: Card) {
     </>
   );
   return (
-    <View testID="attachment-card.chip" {...slotProps("attachment-card-chip")} className={c.chip} style={CHIP_RADIUS}>
+    <View testID="attachment-card.chip" {...slotProps("attachment-card-chip")} className={c.chip}>
       {p.status === "ready" ? (
         // A staged file that has arrived opens its preview, as it will once sent.
         <Pressable

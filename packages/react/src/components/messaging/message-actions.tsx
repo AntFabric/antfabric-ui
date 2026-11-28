@@ -68,13 +68,6 @@ export interface MessageActionsProps extends ComponentProps<"div"> {
   style?: CSSProperties;
 }
 
-/**
- * The bar's corner: 10px, which no radius role says (flagged for the owner). It is written inline, so a product's own `rounded-*` class (on the bar or in
- * `classNames`) takes it away and wins, as a class beats the kit's.
- */
-const CORNER: CSSProperties = { borderRadius: 10 /* structural: no radius role is 10px */ };
-const ROUNDED = /(?:^|\s)(?:[\w-]+:)*rounded(?:-|\s|$)/;
-
 function QuickReaction({ emoji, onPress, strings, classes }: Pick<MessageActionsProps, "strings"> & { emoji: string; onPress: () => void; classes: Record<MessageActionsSlot, string> }) {
   const s = useStrings("message-actions", strings);
   const ui = useInteraction();
@@ -214,7 +207,7 @@ export function MessageActions({
         keys.onKeyDown(e);
       }}
       className={cn(c["message-actions"], className)}
-      style={ROUNDED.test(`${className ?? ""} ${classNames?.["message-actions"] ?? ""}`) ? style : { ...CORNER, ...style }}
+      style={style}
     >
       {quickReactions.map((emoji) => (
         <QuickReaction key={emoji} emoji={emoji} onPress={() => onReact?.(emoji)} strings={strings} classes={c} />

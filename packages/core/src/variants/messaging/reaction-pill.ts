@@ -13,13 +13,13 @@ import type { VariantSpec } from "../../variants";
  * - `reaction-pill-card` and `reaction-pill-card-emoji`: the who-reacted card, an ink bubble with the emoji big over the sentence. `showReactors` draws
  *   it open in flow, above the pill; otherwise it is the hover card, floating over the row above the pill, on the tooltip layer.
  *
- * The card's line (1.45 of its size) has no role in the vocabulary: it is the one inline `line-height` of the file. The phone has no card (its long
+ * The card's line is `leading-readable` (1.45 of its size, a structural utility only this card reads). The phone has no card (its long
  * press opens a Reactions sheet) and draws its own pill (`reactionPillPhone`): a 32pt floor, a full pill, one step larger type.
  */
 export const reactionPillSpec = {
   slots: {
     "reaction-pill": "flex flex-col box-border min-w-0 relative self-start items-start gap-1.5",
-    "reaction-pill-card": "flex flex-col box-border min-w-0 relative w-60 items-center gap-1.5 pt-2.5 pb-2.5 pl-3.5 pr-3.5 text-center rounded-card bg-inverse text-inverse-foreground shadow-tooltip font-sans text-size-caption font-semibold animate-af-fade",
+    "reaction-pill-card": "flex flex-col box-border min-w-0 relative w-60 items-center gap-1.5 pt-2.5 pb-2.5 pl-3.5 pr-3.5 text-center rounded-card bg-inverse text-inverse-foreground shadow-tooltip font-sans text-size-caption leading-readable font-semibold animate-af-fade",
     "reaction-pill-card-emoji": "block box-border m-0 min-w-0 wrap-anywhere",
     "reaction-pill-pill":
       "appearance-none m-0 p-0 [font-style:inherit] [text-align:inherit] no-underline cursor-pointer flex flex-row items-center box-border min-w-0 relative gap-1 h-control-xxs px-1.75 leading-none " +

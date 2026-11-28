@@ -52,6 +52,7 @@ export const tokenSource = {
       none: 0,
       tag: "{primitives.raw.5}",
       row: "{primitives.raw.7}",
+      tile: "{primitives.raw.10}",
       control: "{primitives.raw.9}",
       input: "{primitives.raw.11}",
       card: "{primitives.raw.12}",

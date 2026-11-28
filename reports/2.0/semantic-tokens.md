@@ -108,6 +108,7 @@ Button recipe override named beside it, and is `proposal` in `tokens.map.json`.
 | 2.0 name | Utility | 1.2 token | antfabric | neutral | Replaces |
 |---|---|---|---|---|---|
 | `--radius-action` | `rounded-action` | `radius.action` | `radius.pill` (999px) | 6 (`radius.control`) | `button.root.base.radius`; also serves segmented, nav-rail pill, retry, resume |
+| `--radius-tile` | `rounded-tile` | `radius.tile` | `raw.10` (10px) | 10 (no theme sets it apart) | MessageActions' bar and AttachmentCard's chip, which drew 10px inline (owner decision, 28 November 2026; two readers) |
 | `--radius-segment` | `rounded-segment` | `radius.segment` | `radius.pill` (999px) | 4 (`radius.tag`'s) | the segmented-control recipe override for `tab` and `card` radius (ToggleGroup items, and Toggle) |
 | `--segment` | `h-segment` | `segmentedControl.height` | 32 web and desktop, 36 phone | 26 web, 24 desktop, 34 phone | the segmented strip's tab height (ToggleGroup items and a medium Toggle) |
 | `--font-weight-action` | `font-action` | `font.weight.action` | `font.weight.semibold` | 500 | `button.root.base.weight` |

@@ -1843,6 +1843,10 @@
     "source": "unmapped",
     "note": "ours, confirmed by design on 24 November 2026: 220, a card wide enough for a small preview picture and a label with a tag"
   },
+  "radius.tile": {
+    "source": "proposal",
+    "note": "2.0 proposal (owner decision, 28 November 2026): the 10px corner MessageActions' bar and AttachmentCard's chip drew inline in 1.2, read by both; no theme sets it apart (reports/2.0/semantic-tokens.md)"
+  },
   "radius.card": {
     "source": "--radius-card",
     "mobile": "mobile:radii.xl",
