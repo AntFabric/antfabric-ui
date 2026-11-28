@@ -22,7 +22,7 @@ export const kbdSpec = {
   variants: {
     // sm is the cap inside a tooltip, a size down from the standalone cap: 16 tall in 4px of room and 10px type (2.5 steps of the scale).
     size: {
-      sm: { kbd: "h-4 px-1 text-size-cap-sm" },
+      sm: { kbd: "h-4 px-1 text-size-step-2.5" },
       md: { kbd: "h-5 px-1.5 text-size-micro" },
     },
     variant: {

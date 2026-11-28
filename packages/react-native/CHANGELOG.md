@@ -4,6 +4,11 @@
 
 In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-primitives (phone), standard component, prop and token names, Tailwind v4 styling. See `MIGRATION-2.0.md` when it lands.
 
+### Changed (wave 3: AvatarStack, ThinkingIndicator, AgentSteps)
+
+- **AvatarStack takes `onPress()`**: the stack becomes one button (a 44pt target, dimmed while pressed) named by the count. Left out, it is a plain group. Fab's `onPress()` is unchanged (the web's is `onClick`).
+- **ThinkingIndicator takes `state="done"` and `elapsed`**; **AgentSteps takes `summary`** (with `expanded` / `onExpandedChange`), as on the web.
+
 ### Changed (P4 notifications: OsNotification)
 
 - **OsNotification** (from `./shell`) is drawn from the phone's sheet (`osNotificationSheet`) through Uniwind and `data-slot`: `styles` is `classNames` (by slot), `className` is the root; it takes `os` (`"ios" | "android"`; left out, the phone's own). Its look is unchanged.

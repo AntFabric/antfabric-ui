@@ -20,7 +20,7 @@ import type { VariantSpec } from "../../variants";
  *
  * Chosen from existing tokens, nothing new. A value only a picture has (the Dock's 18 radius, Windows' 9 label, a button's 4 radius) is the shell's
  * private `--af-os-badge-*` variable, which the variants check lets a shell picture read (the phone's Uniwind has no such variable: its kit writes
- * the OS colours as styles, and its classes are scale steps). `rounded-half` (a round dot, half of its box, as 1.2 drew it) is shared with OsNotification, and `border-choice` (an edge of one and a half pixels) with the radio.
+ * the OS colours as styles, and its classes are scale steps). `rounded-circle` (a round dot, half of its box, as 1.2 drew it) is shared with OsNotification, and `border-choice` (an edge of one and a half pixels) with the radio.
  */
 export const appBadgeSpec = {
   slots: {
@@ -32,7 +32,7 @@ export const appBadgeSpec = {
     "app-badge-initial": "",
     "app-badge-badge": "absolute",
     "app-badge-digits": "block box-border m-0 min-w-0 wrap-anywhere",
-    "app-badge-run-dot": "absolute bottom-px left-1/2 -ml-0.5 size-1 rounded-half bg-muted-foreground",
+    "app-badge-run-dot": "absolute bottom-px left-1/2 -ml-0.5 size-1 rounded-circle bg-muted-foreground",
     "app-badge-glyph-icon": "block shrink-0 size-5",
     "app-badge-glyph-button": "flex flex-col box-border min-w-0 relative items-center justify-center shrink-0 size-10 rounded-(--af-os-badge-win-button-radius) text-muted-foreground",
     "app-badge-task-button": "flex flex-col box-border min-w-0 relative items-center justify-center shrink-0 size-10 rounded-(--af-os-badge-win-button-radius) bg-accent",
@@ -49,7 +49,7 @@ export const appBadgeSpec = {
   variants: {
     os: {
       mac: {
-        "app-badge-container": "backdrop-blur-bar flex-row items-end pt-2 pb-1 gap-2.5 px-2.5 bg-(--af-os-notification-bg) rounded-(--af-os-badge-mac-dock-radius) border border-solid border-border shadow-raise",
+        "app-badge-container": "backdrop-blur-step-7.5 flex-row items-end pt-2 pb-1 gap-2.5 px-2.5 bg-(--af-os-notification-bg) rounded-(--af-os-badge-mac-dock-radius) border border-solid border-border shadow-raise",
         "app-badge-app-icon": "shrink-0 size-14",
         "app-badge-mark": "shrink-0 text-primary",
         "app-badge-initial": "text-size-step-12 leading-none font-bold",
@@ -65,7 +65,7 @@ export const appBadgeSpec = {
         "app-badge-digits": "tabular-nums font-bold text-primary-foreground text-(length:--af-os-badge-win-label) leading-none",
       },
       linux: {
-        "app-badge-container": "backdrop-blur-bar flex-row items-end pt-2 pb-1 gap-2.5 px-2 bg-chrome rounded-(--af-os-badge-linux-dock-radius) border border-solid border-border shadow-raise",
+        "app-badge-container": "backdrop-blur-step-7.5 flex-row items-end pt-2 pb-1 gap-2.5 px-2 bg-chrome rounded-(--af-os-badge-linux-dock-radius) border border-solid border-border shadow-raise",
         "app-badge-app-icon": "shrink-0 size-12",
         "app-badge-mark": "shrink-0 text-primary",
         "app-badge-initial": "text-size-step-10 leading-none font-bold",
@@ -76,7 +76,7 @@ export const appBadgeSpec = {
         "app-badge-mark": "shrink-0 text-primary",
         "app-badge-initial": "text-size-step-3.75 leading-none font-bold",
         "app-badge-container": "flex-row items-end pt-2 gap-0.5 w-115 px-2 bg-(--af-os-browser-chrome) rounded-(--af-os-badge-browser-strip-radius)",
-        "app-badge-badge": "box-border -top-0.75 -right-0.75 size-dot-default rounded-half bg-primary border-(color:--af-os-browser-chrome) border-choice border-solid animate-pop",
+        "app-badge-badge": "box-border -top-0.75 -right-0.75 size-dot-default rounded-circle bg-primary border-(color:--af-os-browser-chrome) border-choice border-solid animate-pop",
       },
       ios: {
         "app-badge-container": "items-center gap-1.5 px-7 py-5.5",

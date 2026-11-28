@@ -4,9 +4,16 @@
 
 In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-primitives (phone), standard component, prop and token names, Tailwind v4 styling. See `MIGRATION-2.0.md` when it lands.
 
+### Changed (wave-3 utilities)
+
+- **Structural utilities merged into the scale** (no declaration moves): `text-size-cap-xs` and `-cap-sm` are `text-size-step-2.25` and `-2.5`; `rounded-badge` is `rounded-step-1.5`; `rounded-half` is `rounded-circle`; `rounded-bl-elbow` is the new functional `rounded-bl-step-<n>` (`rounded-bl-step-1.5`); `backdrop-blur-bar` and `-menu` are `backdrop-blur-step-7.5` and `-10`; `ps-stack-<xs|sm|md>` and `ms-stack-<xs|sm|md>` are two functional utilities over the avatar sizes (same names, no longer six static entries).
+- **Renamed for what they do**: `grid-cols-title-bar` is `grid-cols-flanked` (three columns, a bounded centre), and `animate-pulse` is `animate-breathe` (it is not Tailwind's stock `animate-pulse`).
+- **`w-full-minus-<n>`** sits in `@supports selector(div > div)` (a browser applies it; Uniwind skips it, where it logged "Invalid calc" for a percentage less a length on a phone that has no NavRail), and joins tailwind-merge's width group (`FULL_MINUS_STEPS`), so a product's `w-full` replaces it.
+- **Removed**: the `web:` variant (nothing read it). `font-heavy` and `ps-avatar-text-<n>` stay as structural utilities: no stock or scale class spells an 800 weight or the avatar's width plus its gap.
+
 ### Changed (notifications review)
 
-- **Structural utilities** `ps-avatar-text-<n>` (the start padding that clears a medium avatar and its 12px gap, plus n steps), `backdrop-blur-step-<n>` (a blur of n steps; `-bar` and `-menu` are its 7.5 and 10) and `font-heavy` (800, the app mark in a picture of an OS); `text-size-step-*` and `rounded-step-*` know the steps the notifications use. New exports `trayMenuMaterial`, `trayMenuGlass`, `osNotificationMaterial` and `osNotificationGlass` (the Mac's blur and Liquid Glass as classes); the specs gain the slots for the boxes that were inline layout.
+- **Structural utilities** `ps-avatar-text-<n>` (the start padding that clears a medium avatar and its 12px gap, plus n steps), `backdrop-blur-step-<n>` (a blur of n steps; the macOS bar's 30px and menu's 40px are its 7.5 and 10, where 2.0's earlier `backdrop-blur-bar` and `-menu` were) and `font-heavy` (800, the app mark in a picture of an OS); `text-size-step-*` and `rounded-step-*` know the steps the notifications use. New exports `trayMenuMaterial`, `trayMenuGlass`, `osNotificationMaterial` and `osNotificationGlass` (the Mac's blur and Liquid Glass as classes); the specs gain the slots for the boxes that were inline layout.
 
 ### Changed (P4 notifications: OsNotification)
 
@@ -15,12 +22,11 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 ### Changed (P4 notifications: AppBadge, PermissionPrompt, NotificationSchedule)
 
 - **New specs**: `appBadgeSpec`, `permissionPromptSpec` / `permissionPromptSheet` and `notificationScheduleSpec` / `notificationScheduleSheet`; their recipes are removed (so is neutral's `notification-schedule` recipe override: Resume's corner is the `radius.action` role).
-- **New vocabulary**: the `web:` variant (`data-af-platform="web"`, never on the phone) and the `rounded-half` utility (a round dot, `border-radius: 50%`).
 
 ### Changed (P4 notifications: InAppBanner, NotificationItem, TrayMenu)
 
 - **New specs**: `inAppBannerSpec` / `inAppBannerPhone`, `notificationItemSpec` / `notificationItemSheet` and `trayMenuSpec` (with `trayMenuGlyphFilled` and `trayMenuGlyphRecord`); their recipes are gone (so is neutral's `in-app-banner` field override: the reply field draws antfabric's pill and muted edge in neutral until the owner decides a role for it).
-- **New utilities**: `rounded-nub` (a 6px corner, 1.5 steps of the scale) and `float-center-y` (a bar centred on its row's height, `top: 50%` with `translateY(-50%)`).
+- **New utilities**: `rounded-nub` (a 1.5px corner, 0.375 of a step of the scale) and `float-center-y` (a bar centred on its row's height, `top: 50%` with `translateY(-50%)`).
 
 - Button's `danger` variant is `destructive` (the standard name; the same look), `AlertDialogAction` with it; Chip's web event is `onClick` (the phone's stays `onPress`); `buttonBadgeClass` (the corner an icon button's Badge child sits in); the phone's `shadowStyle` takes a stack of layers. Wave-1 review follow-ups.
 

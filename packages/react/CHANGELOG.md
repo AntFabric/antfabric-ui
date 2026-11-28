@@ -6,18 +6,27 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 
 - `Button` and `AlertDialogAction` `variant="danger"` is `"destructive"`; `Chip` takes `onClick(event)` where it took `onPress()`.
 
-### Changed (P4 KPI composites)
+### Changed (wave 3: Fab, AvatarStack, NavRail, ThinkingIndicator, AgentSteps)
+
+- **Fab's event is `onClick(event)`** on the web and desktop (1.2: `onPress()`), as every web press is; the phone's stays `onPress()`.
+- **AvatarStack takes `onClick(event)`** (the phone: `onPress()`): the stack becomes one button named by the count. Left out, it is a plain group.
+- **NavRail takes `onExpandedChange(expanded)`** (the rail draws its own chevron while it is passed) and **`bareLogo`** (the mark without its brand tile).
+- **ThinkingIndicator takes `state="done"` and `elapsed`**: a finished turn rests the lattice, says "Used N tools", holds the time it took and starts folded. **AgentSteps takes `summary`**: the list folds behind "Used N tools" (`expanded` / `onExpandedChange`).
+- The `web:` variant is removed (nothing read it). Utility renames, all hash-neutral, are in core's CHANGELOG. `reports/2.0/p4-wave3-api.md` is the ledger for MIGRATION-2.0.
+
 ### Changed (P4 notifications: OsNotification)
 
 - **OsNotification** (from `./shell`) is a pattern drawn from its spec through `data-slot` (`os-notification-*`): `styles` is `classNames` (by slot), `className` is the root. Its look is unchanged.
 - **OsNotification takes `os`** (`"mac" | "windows" | "linux" | "browser"`; left out, the platform's own; an iOS or Android platform draws the browser's): the OS's banner is a variant of the spec, so a product's `className` for a part wins over the OS's values.
 
-### Changed (P4 notifications: AppBadge, PermissionPrompt, NotificationSchedule)
+### Changed (P4 KPI composites)
 
 - **KpiCard, StatTile, GaugeChart, GoalRings, MetricTabs and PeriodCompare** are 2.0 patterns on specs (`variants/data`): `styles` is `classNames` (by slot, e.g. `kpi-card-trend`, `gauge-chart-ring`), `className` and native props are on the root, which is the Card (KpiCard and StatTile are the labelled group; a passed `id` and `aria-label` name it). The four charts are `ChartChrome` compositions (`bare`, `error`, `headingLevel`); MetricTabs' tabs are Radix Tabs.
 - **Sizes are steps of the scale** (MISSING_COMPONENTS row 127): GaugeChart `size` ("70" is 280), GoalRings `size` (new, "47" is 188), PeriodCompare and MetricTabs `height` ("50" is 200, "55" is 220). Sparkline and SparkBars take `width="full"` (the box they sit in, measured) and the steps 6.5, 8.5, 9.5, 21 and 23.
 - **`SparklineAt` and `SparkBarsAt` are gone**: KpiCard and StatTile draw their trends with the leaves, and DataTable's trend cell is a `Sparkline` (`width="21" height="6.5"`).
+
 ### Changed (P4 notifications: AppBadge, PermissionPrompt, NotificationSchedule)
+
 - **AppBadge** (from `./shell`), **PermissionPrompt** and **NotificationSchedule** are patterns drawn from specs through `data-slot` (`app-badge-*`, `permission-prompt-*`, `notification-schedule-*`): `styles` is `classNames` (by slot), `className` is the root. Their look is unchanged.
 - **AppBadge takes `os`** (`"mac" | "windows" | "linux" | "browser"`; left out, the platform's own): the OS's picture is a variant of the spec, so a product's `className` for a part wins over the OS's values.
 - **Notifications (review)**: AppBadge, InAppBanner, NotificationItem, NotificationSchedule, OsNotification, PermissionPrompt and TrayMenu take the root element's native props (`...rest` on the root; `RootProps` is gone) and draw every box as a slot `classNames` reaches (the wrappers that were inline layout: `in-app-banner-content`, `-head`, `-actions`, `-reply`; `notification-item-face`, `-approval`; `os-notification-header`, `-face`, `-content`, `-reply`, `-status`, `-stack`; `tray-menu-group`, `-glyph-box`, `-item-label`; and so on). AppBadge's vector mark takes its colour from the part (`fill="currentColor"`, `text-primary` on `app-badge-mark`), so a product's colour on that slot recolours it. TrayMenu and OsNotification apply Liquid Glass to a Mac picture only (an `os="windows"` picture on a glass Mac stays flat). PermissionPrompt keeps reading the browser chrome's `--af-os-browser-*` for the blocked-tab picture only (three slots, named in the checks), not as a shell picture as a whole. The classes `ps-avatar-text-*`, `backdrop-blur-step-*` and `font-heavy` are new structural utilities (core).

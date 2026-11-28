@@ -49,7 +49,7 @@ const docs: ComponentDocs = {
     },
   },
   platforms: {
-    web: { status: "ready", base: "A role=list of rows drawn from its spec (packages/core/src/variants/agent/agent-steps.ts); the running dot on the kit's af-step-pulse (animate-pulse), rows rise in (animate-af-rise); a summary folds the list in a Collapsible", import: 'import { AgentSteps } from "@antfabric/ui-react"' },
+    web: { status: "ready", base: "A role=list of rows drawn from its spec (packages/core/src/variants/agent/agent-steps.ts); the running dot on the kit's af-step-pulse (animate-breathe), rows rise in (animate-af-rise); a summary folds the list in a Collapsible", import: 'import { AgentSteps } from "@antfabric/ui-react"' },
     desktop: {
       status: "ready",
       base: "The same list, inside the thinking indicator's fold",
