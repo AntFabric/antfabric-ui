@@ -1487,414 +1487,141 @@
         "react": "packages/react/src/components/shell/app-menu-bar.tsx",
         "reactNative": null,
         "docs": "packages/docs/src/components/shell/app-menu-bar.ts",
-        "recipe": "packages/core/src/recipes/shell/app-menu-bar.ts"
+        "recipe": null
       },
       "exports": { "component": "AppMenuBar", "props": "AppMenuBarProps" },
-      "props": {
-        "menus": {
-          "type": "array",
-          "description": "{ key, label, items? } for each menu, left to right. The first is the app menu on macOS and names the bar; Windows and Linux skip it and carry About and Quit under Help and File instead. Each menu's `items` are MenuItem rows (`shortcut`, `type: \"separator\"`, `checked`, `disabled`, a `submenu` drawn only as its chevron) plus `os`.",
-          "default": [],
-          "sample": [
-            { "key": "app", "label": "AntFabric" },
-            { "key": "file", "label": "File" },
-            { "key": "edit", "label": "Edit" },
-            {
-              "key": "view",
-              "label": "View",
-              "items": [
-                { "label": "Reload", "shortcut": "Mod+R" },
-                { "label": "Force Reload", "shortcut": "Mod+Shift+R" },
-                { "type": "separator" },
-                { "label": "Actual Size", "shortcut": "Mod+0" },
-                { "label": "Zoom In", "shortcut": "Mod+=" },
-                { "label": "Zoom Out", "shortcut": "Mod+-" },
-                { "type": "separator" },
-                { "label": "Enter Full Screen", "shortcut": "Ctrl+Mod+F", "os": "mac" },
-                { "label": "Toggle Full Screen", "shortcut": "F11", "os": "other" }
-              ]
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "app-menu-bar",
+          "element": "div",
+          "description": "The application menu as the OS draws it: macOS's menu bar (a Menubar, so its keys, panel and focus are Radix's), Windows' ☰ panel with its flyout, GNOME's popover with its sliding submenu, and the browser's ⋯ menu. Drawn from its own data-slots (app-menu-bar-screen, -bar, -sys-icon, -menu, -title, -app-title, -dropdown, -spacer, -status, -clock, -desk, -strip, -panel, -cascade, -slide, -row, -row-label, -row-shortcut, -entry-icon, -back-icon, -back-label, -separator, -web, -web-menu, -header, -header-text, -workspace-name, -host, -web-item, -web-icon, -web-trailing, -theme-row, -theme-track, -segment, -segment-icon).",
+          "required": true,
+          "props": {
+            "menus": {
+              "type": "array",
+              "description": "{ key, label, items? } for each menu, left to right. The first is the app menu on macOS and names the bar; Windows and Linux skip it and carry About and Quit under Help and File instead. Each menu's `items` are MenuItem rows (`shortcut`, `type: \"separator\"`, `checked`, `disabled`, a `submenu` drawn only as its chevron) plus `os`.",
+              "default": [],
+              "sample": [
+                { "key": "app", "label": "AntFabric" },
+                { "key": "file", "label": "File" },
+                { "key": "edit", "label": "Edit" },
+                {
+                  "key": "view",
+                  "label": "View",
+                  "items": [
+                    { "label": "Reload", "shortcut": "Mod+R" },
+                    { "label": "Force Reload", "shortcut": "Mod+Shift+R" },
+                    { "type": "separator" },
+                    { "label": "Actual Size", "shortcut": "Mod+0" },
+                    { "label": "Zoom In", "shortcut": "Mod+=" },
+                    { "label": "Zoom Out", "shortcut": "Mod+-" },
+                    { "type": "separator" },
+                    { "label": "Enter Full Screen", "shortcut": "Ctrl+Mod+F", "os": "mac" },
+                    { "label": "Toggle Full Screen", "shortcut": "F11", "os": "other" }
+                  ]
+                },
+                { "key": "history", "label": "History" },
+                { "key": "window", "label": "Window" },
+                { "key": "help", "label": "Help" }
+              ],
+              "platforms": ["desktop"]
             },
-            { "key": "history", "label": "History" },
-            { "key": "window", "label": "Window" },
-            { "key": "help", "label": "Help" }
-          ],
-          "platforms": ["desktop"]
-        },
-        "openMenu": {
-          "type": "string",
-          "description": "The key of the menu drawn open. Empty closes it on macOS and Windows; on Linux it shows the popover's main list of menus.",
-          "default": "",
-          "sample": "view",
-          "platforms": ["desktop"]
-        },
-        "highlight": {
-          "type": "string",
-          "description": "The key (else the label) of the entry under the pointer or keyboard focus, for a static snapshot.",
-          "default": ""
-        },
-        "workspace": {
-          "type": "string",
-          "description": "Names the web menu and its ⋯ trigger. Empty draws no header row.",
-          "default": "",
-          "sample": "GeekyAnts",
-          "platforms": ["web"]
-        },
-        "host": {
-          "type": "string",
-          "description": "Under the workspace name in the header.",
-          "default": "",
-          "sample": "geekyants.antfabric.ai",
-          "platforms": ["web"]
-        },
-        "workspaceIdentity": {
-          "type": "enum",
-          "description": "The workspace tile's colour in the header.",
-          "default": "ink",
-          "sample": "red",
-          "options": ["ink", "indigo", "green", "ochre", "red", "agent"],
-          "platforms": ["web"]
-        },
-        "webItems": {
-          "type": "array",
-          "description": "The web menu: MenuItem rows ({ icon, label, shortcut?, webShortcut?, disabled? }) with `trailingIcon?`, { type: \"scheme\" } for the Light / Dark / System row, or { type: \"separator\" }.",
-          "default": [],
-          "sample": [
-            { "icon": "settings", "label": "Preferences", "shortcut": "Mod+," },
-            { "icon": "keyboard", "label": "Keyboard shortcuts", "shortcut": "Mod+/" },
-            { "type": "scheme" },
-            { "type": "separator" },
-            { "icon": "square-arrow-out-up-right", "label": "Open in desktop app" },
-            { "icon": "monitor-down", "label": "Download the desktop app" },
-            { "type": "separator" },
-            { "icon": "life-buoy", "label": "Help", "trailingIcon": "external-link" },
-            { "icon": "bug", "label": "Report a problem…" },
-            { "type": "separator" },
-            { "icon": "log-out", "label": "Sign out of GeekyAnts" }
-          ],
-          "platforms": ["web"]
-        },
-        "colorScheme": { "type": "enum", "default": "system", "options": ["light", "dark", "system"], "platforms": ["web"] },
-        "clock": {
-          "type": "string",
-          "description": "The macOS picture's clock, at the right of the bar. Empty draws none.",
-          "default": "",
-          "sample": "Thu 29 Oct 9:41",
-          "platforms": ["desktop"]
-        },
-        "onSelect": {
-          "type": "event",
-          "description": "A desktop entry (which also closes the menu) or a web ⋯ entry was chosen. Disabled entries never fire it.",
-          "args": "item: AppMenuBarItem | AppMenuBarWebItem"
-        },
-        "onOpenMenuChange": {
-          "type": "event",
-          "description": "A menu title (macOS bar, Windows ☰ row, Linux main list) or the Linux back row was pressed, or an entry was chosen: the menu now open, or empty.",
-          "platforms": ["desktop"],
-          "args": "openMenu: string",
-          "changes": "openMenu"
-        },
-        "onColorSchemeChange": {
-          "type": "event",
-          "description": "Light, Dark or System was pressed in the Theme row. The menu stays open.",
-          "platforms": ["web"],
-          "args": "colorScheme: AppMenuBarColorScheme",
-          "changes": "colorScheme"
+            "openMenu": {
+              "type": "string",
+              "description": "The key of the menu drawn open. Empty closes it on macOS and Windows; on Linux it shows the popover's main list of menus.",
+              "default": "",
+              "sample": "view",
+              "platforms": ["desktop"]
+            },
+            "highlight": {
+              "type": "string",
+              "description": "The key (else the label) of the entry under the pointer or keyboard focus, for a static snapshot.",
+              "default": ""
+            },
+            "workspace": {
+              "type": "string",
+              "description": "Names the web menu and its ⋯ trigger. Empty draws no header row.",
+              "default": "",
+              "sample": "GeekyAnts",
+              "platforms": ["web"]
+            },
+            "host": {
+              "type": "string",
+              "description": "Under the workspace name in the header.",
+              "default": "",
+              "sample": "geekyants.antfabric.ai",
+              "platforms": ["web"]
+            },
+            "workspaceIdentity": {
+              "type": "enum",
+              "description": "The workspace tile's colour in the header.",
+              "default": "ink",
+              "sample": "red",
+              "options": ["ink", "indigo", "green", "ochre", "red", "agent"],
+              "platforms": ["web"]
+            },
+            "webItems": {
+              "type": "array",
+              "description": "The web menu: MenuItem rows ({ icon, label, shortcut?, webShortcut?, disabled? }) with `trailingIcon?`, { type: \"scheme\" } for the Light / Dark / System row, or { type: \"separator\" }.",
+              "default": [],
+              "sample": [
+                { "icon": "settings", "label": "Preferences", "shortcut": "Mod+," },
+                { "icon": "keyboard", "label": "Keyboard shortcuts", "shortcut": "Mod+/" },
+                { "type": "scheme" },
+                { "type": "separator" },
+                { "icon": "square-arrow-out-up-right", "label": "Open in desktop app" },
+                { "icon": "monitor-down", "label": "Download the desktop app" },
+                { "type": "separator" },
+                { "icon": "life-buoy", "label": "Help", "trailingIcon": "external-link" },
+                { "icon": "bug", "label": "Report a problem…" },
+                { "type": "separator" },
+                { "icon": "log-out", "label": "Sign out of GeekyAnts" }
+              ],
+              "platforms": ["web"]
+            },
+            "colorScheme": {
+              "type": "enum",
+              "default": "system",
+              "options": ["light", "dark", "system"],
+              "platforms": ["web"]
+            },
+            "clock": {
+              "type": "string",
+              "description": "The macOS picture's clock, at the right of the bar. Empty draws none.",
+              "default": "",
+              "sample": "Thu 29 Oct 9:41",
+              "platforms": ["desktop"]
+            },
+            "onSelect": {
+              "type": "event",
+              "description": "A desktop entry (which also closes the menu) or a web ⋯ entry was chosen. Disabled entries never fire it.",
+              "args": "item: AppMenuBarItem | AppMenuBarWebItem"
+            },
+            "onOpenMenuChange": {
+              "type": "event",
+              "description": "A menu title (macOS bar, Windows ☰ row, Linux main list) or the Linux back row was pressed, or an entry was chosen: the menu now open, or empty.",
+              "platforms": ["desktop"],
+              "args": "openMenu: string",
+              "changes": "openMenu"
+            },
+            "onColorSchemeChange": {
+              "type": "event",
+              "description": "Light, Dark or System was pressed in the Theme row. The menu stays open.",
+              "platforms": ["web"],
+              "args": "colorScheme: AppMenuBarColorScheme",
+              "changes": "colorScheme"
+            },
+            "className": { "type": "string", "description": "Classes over the root, merged over its own." },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, by data-slot, merged over each part's own."
+            }
+          }
         }
       },
-      "parts": [
-        "root",
-        "screen",
-        "bar",
-        "title",
-        "appTitle",
-        "dropdown",
-        "sysIcon",
-        "strip",
-        "panel",
-        "cascade",
-        "row",
-        "entryIcon",
-        "backIcon",
-        "backLabel",
-        "separator",
-        "webMenu",
-        "workspaceName",
-        "host",
-        "webItem",
-        "webIcon",
-        "webTrailing",
-        "themeRow",
-        "themeTrack",
-        "segment",
-        "segmentIcon"
-      ],
-      "recipe": {
-        "parts": [
-          "root",
-          "screen",
-          "bar",
-          "title",
-          "appTitle",
-          "dropdown",
-          "sysIcon",
-          "strip",
-          "panel",
-          "cascade",
-          "row",
-          "entryIcon",
-          "backIcon",
-          "backLabel",
-          "separator",
-          "webMenu",
-          "workspaceName",
-          "host",
-          "webItem",
-          "webIcon",
-          "webTrailing",
-          "themeRow",
-          "themeTrack",
-          "segment",
-          "segmentIcon"
-        ],
-        "styles": {
-          "root": { "base": { "font": "$font.family.sans", "fg": "$color.text.body" } },
-          "screen": { "on": ["desktop"], "base": { "bg": "$os.wallpaper", "radius": "$radius.control" } },
-          "bar": {
-            "on": ["desktop"],
-            "base": {
-              "height": "$osMenu.macBarH",
-              "bg": "$os.notificationBg",
-              "fg": "$os.notificationFg",
-              "size": "$font.size.bodySm",
-              "radius": "$radius.control"
-            }
-          },
-          "title": {
-            "on": ["desktop"],
-            "base": {
-              "height": "$osMenu.macTitleH",
-              "paddingX": "$osMenu.macTitlePadX",
-              "radius": "$radius.tag",
-              "weight": "$font.weight.normal"
-            },
-            "states": {
-              "on": { "bg": "$color.background.scrim.light" },
-              "focus": { "shadow": "$elevation.shadow.focus" }
-            }
-          },
-          "appTitle": {
-            "on": ["desktop"],
-            "base": {
-              "height": "$osMenu.macTitleH",
-              "paddingX": "$osMenu.macTitlePadX",
-              "radius": "$radius.tag",
-              "weight": "$font.weight.bold"
-            },
-            "states": {
-              "on": { "bg": "$color.background.scrim.light" },
-              "focus": { "shadow": "$elevation.shadow.focus" }
-            }
-          },
-          "dropdown": {
-            "on": ["desktop"],
-            "base": {
-              "width": "$osMenu.macDropW",
-              "padding": "$osMenu.macDropPad",
-              "radius": "$osMenu.macDropRadius",
-              "top": "$osMenu.macDropTop",
-              "zIndex": "$zIndex.menu",
-              "bg": "$color.background.overlay",
-              "shadow": "$elevation.shadow.menu",
-              "fg": "$os.notificationFg"
-            }
-          },
-          "sysIcon": { "on": ["desktop"], "base": { "square": "$size.icon.md" } },
-          "strip": {
-            "on": ["desktop"],
-            "base": {
-              "height": "$size.layout.topBar",
-              "bg": "$color.background.chrome",
-              "borderBottomWidth": "$border.width.hairline",
-              "borderBottomColor": "$color.border.subtle"
-            }
-          },
-          "panel": {
-            "on": ["desktop"],
-            "base": {
-              "padding": "$space.2xs",
-              "zIndex": "$zIndex.menu",
-              "bg": "$color.background.raised",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "shadow": "$elevation.shadow.menu"
-            },
-            "platforms": {
-              "windows": { "base": { "width": "$osMenu.winDropW", "radius": "$osMenu.winRadius" } },
-              "linux": { "base": { "width": "$osMenu.linuxDropW", "radius": "$radius.card", "padding": "$space.xs" } }
-            }
-          },
-          "cascade": {
-            "on": ["desktop"],
-            "base": {
-              "top": "$osMenu.winFlyoutTop",
-              "left": "$osMenu.winFlyoutLeft",
-              "zIndex": "$zIndex.popover",
-              "width": "$osMenu.winFlyoutW",
-              "padding": "$space.2xs",
-              "radius": "$osMenu.winRadius",
-              "bg": "$color.background.raised",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "shadow": "$elevation.shadow.menu"
-            }
-          },
-          "row": {
-            "on": ["desktop"],
-            "base": { "size": "$font.size.bodySm" },
-            "states": {
-              "disabled": { "opacity": "$opacity.disabled" },
-              "focus": { "shadow": "$elevation.shadow.focus" }
-            },
-            "platforms": {
-              "mac": {
-                "base": { "height": "$osMenu.macItemH", "radius": "$radius.tag" },
-                "states": { "on": { "bg": "$os.macAccent", "fg": "$os.onFill" } }
-              },
-              "windows": {
-                "base": { "height": "$size.control.sm", "radius": "$radius.tag" },
-                "states": {
-                  "on": { "bg": "$color.background.hover" },
-                  "pressed": { "bg": "$color.background.selected" }
-                }
-              },
-              "linux": {
-                "base": { "height": "$osMenu.linuxItemH", "radius": "$radius.control" },
-                "states": {
-                  "on": { "bg": "$color.background.hover" },
-                  "pressed": { "bg": "$color.background.selected" }
-                }
-              }
-            }
-          },
-          "entryIcon": { "on": ["desktop"], "base": { "square": "$size.icon.sm" } },
-          "backIcon": { "on": ["desktop"], "base": { "square": "$size.icon.md" } },
-          "backLabel": { "on": ["desktop"], "base": { "weight": "$font.weight.bold" } },
-          "separator": { "base": { "height": "$border.width.hairline", "bg": "$color.border.subtle" } },
-          "webMenu": {
-            "on": ["web"],
-            "base": {
-              "width": "$osMenu.browserMenuW",
-              "zIndex": "$zIndex.menu",
-              "padding": "$space.xs",
-              "radius": "$radius.card",
-              "bg": "$color.background.raised",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "shadow": "$elevation.shadow.menu"
-            }
-          },
-          "workspaceName": { "on": ["web"], "base": { "weight": "$font.weight.semibold", "fg": "$color.text.strong" } },
-          "host": { "on": ["web"], "base": { "size": "$font.size.caption", "fg": "$color.text.faint" } },
-          "webItem": {
-            "on": ["web"],
-            "base": {
-              "size": "$font.size.bodySm",
-              "minHeight": "$size.control.xs",
-              "radius": "$radius.row",
-              "fg": "$color.text.body"
-            },
-            "states": {
-              "on": { "bg": "$color.background.hover" },
-              "pressed": { "bg": "$color.background.selected" },
-              "disabled": { "opacity": "$opacity.disabled" },
-              "focus": { "shadow": "$elevation.shadow.focus" }
-            }
-          },
-          "webIcon": { "on": ["web"], "base": { "square": "$size.icon.md", "fg": "$color.text.subtle" } },
-          "webTrailing": { "on": ["web"], "base": { "square": "$size.icon.sm", "fg": "$color.text.faint" } },
-          "themeRow": { "on": ["web"], "base": { "minHeight": "$size.control.xs", "size": "$font.size.bodySm" } },
-          "themeTrack": { "on": ["web"], "base": { "radius": "$radius.pill", "bg": "$color.background.track" } },
-          "segment": {
-            "on": ["web"],
-            "base": { "square": "$size.control.iconSm", "radius": "$radius.pill", "fg": "$color.text.faint" },
-            "states": {
-              "hover": { "fg": "$color.text.strong" },
-              "on": {
-                "bg": "$color.background.card",
-                "shadow": "$elevation.shadow.hairline",
-                "fg": "$color.text.strong"
-              },
-              "focus": { "shadow": "$elevation.shadow.focus" }
-            }
-          },
-          "segmentIcon": { "on": ["web"], "base": { "square": "$size.icon.sm" } }
-        },
-        "reads": ["$osMenu.macGlassRadius", "$color.border.default"],
-        "tokens": [
-          "border.width.hairline",
-          "color.background.card",
-          "color.background.chrome",
-          "color.background.hover",
-          "color.background.overlay",
-          "color.background.raised",
-          "color.background.scrim.light",
-          "color.background.selected",
-          "color.background.track",
-          "color.border.default",
-          "color.border.subtle",
-          "color.text.body",
-          "color.text.faint",
-          "color.text.strong",
-          "color.text.subtle",
-          "elevation.shadow.focus",
-          "elevation.shadow.hairline",
-          "elevation.shadow.menu",
-          "font.family.sans",
-          "font.size.bodySm",
-          "font.size.caption",
-          "font.weight.bold",
-          "font.weight.normal",
-          "font.weight.semibold",
-          "opacity.disabled",
-          "os.macAccent",
-          "os.notificationBg",
-          "os.notificationFg",
-          "os.onFill",
-          "os.wallpaper",
-          "osMenu.browserMenuW",
-          "osMenu.linuxDropW",
-          "osMenu.linuxItemH",
-          "osMenu.macBarH",
-          "osMenu.macDropPad",
-          "osMenu.macDropRadius",
-          "osMenu.macDropTop",
-          "osMenu.macDropW",
-          "osMenu.macGlassRadius",
-          "osMenu.macItemH",
-          "osMenu.macTitleH",
-          "osMenu.macTitlePadX",
-          "osMenu.winDropW",
-          "osMenu.winFlyoutLeft",
-          "osMenu.winFlyoutTop",
-          "osMenu.winFlyoutW",
-          "osMenu.winRadius",
-          "radius.card",
-          "radius.control",
-          "radius.pill",
-          "radius.row",
-          "radius.tag",
-          "size.control.iconSm",
-          "size.control.sm",
-          "size.control.xs",
-          "size.icon.md",
-          "size.icon.sm",
-          "size.layout.topBar",
-          "space.2xs",
-          "space.xs",
-          "zIndex.menu",
-          "zIndex.popover"
-        ]
-      },
+      "recipe": null,
       "a11y": {
         "role": "menu",
         "notes": [
@@ -2126,7 +1853,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "The ⋯ icon Button over a <div role=\"menu\"> that pops in (enter(\"pop\")): an Avatar header, <button role=\"menuitem\"> rows with Kbd hints, and a role=\"radiogroup\" Theme row of <button role=\"radio\"> segments; inline styles over `t`, hover / press / focus from useInteraction, `colorScheme` through useControllable. The kit draws the menu open; opening it from the top bar, Esc and arrow-key movement belong to the menu primitive the app wraps it in.",
+          "base": "The ⋯ icon Button over a <div role=\"menu\"> that pops in (enter(\"pop\")): an Avatar header, <button role=\"menuitem\"> rows with Kbd hints, and a role=\"radiogroup\" Theme row of <button role=\"radio\"> segments; classes from the `app-menu-bar` spec on every part (`data-slot`), `colorScheme` through useControllable. The kit draws the menu open; opening it from the top bar, Esc and arrow-key movement belong to the menu primitive the app wraps it in.",
           "import": "import { AppMenuBar } from \"@antfabric/ui-react/shell\"",
           "notes": [
             "Deliberately NOT here: Reload, Force Reload, Zoom, Full Screen, Close Window, Quit. The browser owns every one of them and its own shortcuts (⌘R, ⌘+, ⌘W, ⌘Q) reach the browser before the page. Offering them twice teaches people a command that sometimes does something different.",
@@ -2152,7 +1879,7 @@
         },
         "desktop": {
           "status": "partial",
-          "base": "macOS: a picture of the system menu bar over the wallpaper (role=\"menubar\", <button role=\"menuitem\"> titles, a dropdown that fades in; glass() on macOS 26) — in the app the real bar is Tauri's native Menu. Windows: the ☰ icon Button over a panel that pops in, each menu a row whose cascade fades in beside it. Linux: the same panel as a GNOME popover, the submenu sliding in place (enter(\"slide-left\")) with a ‹ back row. Rows are <button role=\"menuitem\"> with Kbd hints; inline styles over `t`, hover / press / focus from useInteraction, `openMenu` through useControllable.",
+          "base": "macOS: a picture of the system menu bar over the wallpaper, a Radix Menubar (role=\"menubar\", <button role=\"menuitem\"> titles, a dropdown that fades in; Liquid Glass classes on macOS 26) — in the app the real bar is Tauri's native Menu. Windows: the ☰ icon Button over a panel that pops in, each menu a row whose cascade fades in beside it. Linux: the same panel as a GNOME popover, the submenu sliding in place (enter(\"slide-left\")) with a ‹ back row. Rows are <button role=\"menuitem\"> with Kbd hints; classes from the `app-menu-bar` spec on every part (`data-slot`), `openMenu` through useControllable.",
           "import": "import { AppMenuBar } from \"@antfabric/ui-react/shell\"",
           "notes": [
             "Today: Tauri's Menu::default (AntFabric, File, Edit, View, Window, Help) with five items prepended into View (view_menu.rs) and Report a Problem… appended to Help (help_menu.rs). On Windows and Linux that default renders as a native menu strip under the native title bar.",
@@ -18903,7 +18630,7 @@
           "notes": [
             "Radix owns the behaviour, with DropdownMenu's keys inside each panel. Between menus: ← and → move across the triggers (and, with a menu open, open the neighbour's), ↓ ↑ Enter and Space open one, and once one is open the pointer moving over another trigger opens that.",
             "A disabled row is skipped by the arrow keys (Radix's choice): say why in its description.",
-            "A bar that sits at the top of a window is the app's frame. The shell's AppMenuBar is the picture of the desktop's own native menu bar (a macOS menu bar the app does not draw), kept as it is; a web or Tauri app that draws its own bar composes Menubar."
+            "A bar that sits at the top of a window is the app's frame. The shell's AppMenuBar is the picture of the desktop's own native menu bar (a macOS menu bar the app does not draw), drawn with Menubar's behaviour and its own look; a web or Tauri app that draws its own bar composes Menubar."
           ],
           "keyboard": [
             {

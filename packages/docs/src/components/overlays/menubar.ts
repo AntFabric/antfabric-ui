@@ -4,7 +4,7 @@ import { menuRowParts } from "./menu-parts";
 
 /*
  * New in 2.0: a row of menus (File, Edit, View) whose triggers share one set of keys, on Radix Menubar. Web and desktop only: a phone has no menu bar.
- * Its rows are DropdownMenu's. The shell's AppMenuBar is a picture of the desktop's native menu bar and stays as it is (see its docs).
+ * Its rows are DropdownMenu's. The shell's AppMenuBar draws the macOS menu bar with these Radix parts and its own per-OS look (see its docs).
  */
 const web = ["web", "desktop"] as Platform[];
 
@@ -93,7 +93,7 @@ const docs: ComponentDocs = {
       notes: [
         "Radix owns the behaviour, with DropdownMenu's keys inside each panel. Between menus: ← and → move across the triggers (and, with a menu open, open the neighbour's), ↓ ↑ Enter and Space open one, and once one is open the pointer moving over another trigger opens that.",
         "A disabled row is skipped by the arrow keys (Radix's choice): say why in its description.",
-        "A bar that sits at the top of a window is the app's frame. The shell's AppMenuBar is the picture of the desktop's own native menu bar (a macOS menu bar the app does not draw), kept as it is; a web or Tauri app that draws its own bar composes Menubar.",
+        "A bar that sits at the top of a window is the app's frame. The shell's AppMenuBar is the picture of the desktop's own native menu bar (a macOS menu bar the app does not draw), drawn with Menubar's behaviour and its own look; a web or Tauri app that draws its own bar composes Menubar.",
       ],
       keyboard: [
         { keys: "← / →", action: "Across the triggers; with a menu open, opens the neighbour's, wrapping at either end" },

@@ -694,6 +694,21 @@
 @utility border-fine {
   border-width: calc(var(--spacing) * 0.125);
 }
+@utility border-b-fine {
+  border-bottom-style: solid;
+  border-bottom-width: calc(var(--spacing) * 0.125);
+}
+@utility backdrop-blur-bar {
+  backdrop-filter: blur(calc(var(--spacing) * 7.5));
+  -webkit-backdrop-filter: blur(calc(var(--spacing) * 7.5));
+}
+@utility backdrop-blur-menu {
+  backdrop-filter: blur(calc(var(--spacing) * 10));
+  -webkit-backdrop-filter: blur(calc(var(--spacing) * 10));
+}
+@utility bg-os-wallpaper {
+  background: var(--af-os-wallpaper);
+}
 @utility transition-choice {
   transition: background var(--duration-base), border-color var(--duration-base), transform var(--duration-fast) var(--ease-out);
 }
@@ -775,6 +790,9 @@
 }
 @utility transition-wash-ink {
   transition: background var(--duration-fast), color var(--duration-fast);
+}
+@utility transition-wash-ink-ring {
+  transition: background var(--duration-fast), color var(--duration-fast), box-shadow var(--duration-fast);
 }
 @utility backdrop-glass {
   backdrop-filter: blur(var(--af-effect-glass-blur)) saturate(var(--af-effect-glass-saturate));

@@ -67,6 +67,7 @@ import { menubarSpec } from "./overlays/menubar";
 import { popoverSheet, popoverSpec } from "./overlays/popover";
 import { sheetSpec } from "./overlays/sheet";
 import { tooltipSpec } from "./overlays/tooltip";
+import { appMenuBarGlass, appMenuBarOs, appMenuBarSpec, appMenuBarVibrancy } from "./shell/app-menu-bar";
 import { mobileHeaderSpec } from "./shell/mobile-header";
 import { navRailSpec } from "./shell/nav-rail";
 import { titleBarGlass, titleBarSpec } from "./shell/title-bar";
@@ -75,7 +76,7 @@ import { webTopBarSpec } from "./shell/web-top-bar";
 
 export { attachmentCardPhone, attachmentCardSpec, swipeRowSpec, threadSummaryPhone, threadSummarySpec, typingIndicatorSpec };
 
-export { accordionSpec, alertDialogSheet, alertDialogSpec, alertSpec, aspectRatioSpec, avatarSpec, badgeSpec, breadcrumbSpec, buttonBadgeClass, buttonPhone, buttonSpec, calendarSheet, calendarSpec, cardSpec, carouselSpec, checkboxBesideWords, checkboxPhone, checkboxSpec, chipSpec, collapsibleSpec, comboboxSheet, comboboxSpec, commandSpec, composerSheet, composerSpec, contextMenuSheet, contextMenuSpec, dataTableSheet, dataTableSpec, datePickerSheet, datePickerSpec, dialogSheet, dialogSpec, drawerSheet, drawerSpec, dropdownMenuSheet, dropdownMenuSpec, emojiPickerSheet, emojiPickerSpec, emptySpec, fieldChoiceSheet, fieldSpec, gridSheet, gridSpec, hoverCardSpec, inputGroupSpec, inputOtpSheet, inputOtpSpec, inputSpec, itemSpec, kbdSpec, labelSpec, menubarSpec, navigationMenuIndicator, navigationMenuSpec, paneHeaderSpec, paneSpec, popoverSheet, popoverSpec, progressSpec, radioGroupPhone, radioGroupSpec, resizableSpec, rowSpec, scrollAreaBars, scrollAreaSpec, searchFieldSpec, selectSheet, selectSpec, separatorSpec, sheetSpec, mobileHeaderSpec, navRailSpec, titleBarSpec, titleBarGlass, sidebarSpec, sideColumnSpec, webTopBarSpec, skeletonSpec, sliderSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, switchPhone, switchSpec, tableSheet, tableSpec, tabsPhone, tabsSpec, tagSpec, textareaSpec, textSpec, toasterSpec, toastSpec, toggleGroupPhone, toggleGroupSpec, togglePhone, toggleSpec, tooltipSpec };
+export { accordionSpec, alertDialogSheet, alertDialogSpec, alertSpec, aspectRatioSpec, avatarSpec, badgeSpec, breadcrumbSpec, buttonBadgeClass, buttonPhone, buttonSpec, calendarSheet, calendarSpec, cardSpec, carouselSpec, checkboxBesideWords, checkboxPhone, checkboxSpec, chipSpec, collapsibleSpec, comboboxSheet, comboboxSpec, commandSpec, composerSheet, composerSpec, contextMenuSheet, contextMenuSpec, dataTableSheet, dataTableSpec, datePickerSheet, datePickerSpec, dialogSheet, dialogSpec, drawerSheet, drawerSpec, dropdownMenuSheet, dropdownMenuSpec, emojiPickerSheet, emojiPickerSpec, emptySpec, fieldChoiceSheet, fieldSpec, gridSheet, gridSpec, hoverCardSpec, inputGroupSpec, inputOtpSheet, inputOtpSpec, inputSpec, itemSpec, kbdSpec, labelSpec, menubarSpec, navigationMenuIndicator, navigationMenuSpec, paneHeaderSpec, paneSpec, popoverSheet, popoverSpec, progressSpec, radioGroupPhone, radioGroupSpec, resizableSpec, rowSpec, scrollAreaBars, scrollAreaSpec, searchFieldSpec, selectSheet, selectSpec, separatorSpec, sheetSpec, appMenuBarGlass, appMenuBarOs, appMenuBarSpec, appMenuBarVibrancy, mobileHeaderSpec, navRailSpec, titleBarSpec, titleBarGlass, sidebarSpec, sideColumnSpec, webTopBarSpec, skeletonSpec, sliderSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, switchPhone, switchSpec, tableSheet, tableSpec, tabsPhone, tabsSpec, tagSpec, textareaSpec, textSpec, toasterSpec, toastSpec, toggleGroupPhone, toggleGroupSpec, togglePhone, toggleSpec, tooltipSpec };
 import { messagePhone, messageSpec } from "./messaging/message";
 import { messageActionsSpec } from "./messaging/message-actions";
 import { messageDividerPhone, messageDividerSpec } from "./messaging/message-divider";
@@ -171,6 +172,7 @@ export const variantSpecs = {
   sidebar: sidebarSpec,
   "web-top-bar": webTopBarSpec,
   "title-bar": titleBarSpec,
+  "app-menu-bar": appMenuBarSpec,
   "nav-rail": navRailSpec,
   "mobile-header": mobileHeaderSpec,
   "message-divider": messageDividerSpec,

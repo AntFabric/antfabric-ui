@@ -107,7 +107,7 @@ Shape, pill to rounded rectangle:
 - (2.0) The segmented strip is ToggleGroup: its track radius is `radius.action` (6) and a segment's `radius.segment` (4, `radius.tag`'s, nested inside the track by its padding), roles each theme sets, no recipe override.
 - `radio-group.pill.base.radius` (the pill-shaped choice, field height): to `$radius.input`, so it matches a field.
 - `nav-rail.chip.base.radius` and `nav-rail.item.base.radius` to `$radius.control`. `nav-rail.profile` is an avatar and stays round.
-- `app-menu-bar.segment.base.radius` (the web theme switch's segments) to `$radius.control`, and `.themeTrack.base.radius` to `$radius.control` with it.
+- (2.0) AppMenuBar's web theme switch (its track and segments) reads `rounded-action`, which is `radius.control` in neutral, no recipe override.
 - (Command has no filter pills now: they are the app's buttons.)
 - `in-app-banner.field.base.radius` (reply field, web and desktop) to `$radius.input`. (ContextMenu's phone emoji search is gone.)
 - `update-banner.banner.base.radius` (web inverse pill) to `$radius.card`; `connection-banner.retry.base.radius` to `$radius.control`.

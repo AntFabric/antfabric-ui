@@ -380,7 +380,6 @@ export const neutralInput: ThemeInput = {
     // Text that faded to 0.7 or 0.6 over its own ink fell under 4.5:1 (X-06): a chip's count (2.89:1, now the `opacity-hint` role), the shortcut on a danger button
     // (2.98:1) and a sending message's time (2.38:1). Neutral draws them at full ink; the status line still says "Sending…".
     // (The segmented strip's corners are the `radius.action` and `radius.segment` roles now: ToggleGroup, 2.0.)
-    "app-menu-bar": { segment: { base: { radius: "$radius.control" } }, themeTrack: { base: { radius: "$radius.control" } } },
     "in-app-banner": { field: { base: { radius: "$radius.input", borderColor: "$color.border.default" } } },
     "update-banner": { banner: { base: { radius: "$radius.card" } } },
     "connection-banner": { retry: { base: { radius: "$radius.control", height: "$size.target.min" } } },
