@@ -116,8 +116,14 @@ lists what still needs a hand check: doubled assignments, and one utility name w
 - **Android** and **Tauri on Windows and Linux** are not run.
 - **On the device:** QuestionPanel's confirm-field focus ring is not seen (the keyboard covers it in the gallery). Liquid Glass and Dynamic
   Type were checked only in parts.
-- **The bundle:** the whole react root is +85% gzip over 1.2 (64 more components: Radix, day-picker, carousel, resizable panels), while Button
-  alone is −51%. The token descriptions (81 KB minified in every root) move out of core's root; numbers are in `pilot-gate.md`.
+- **The bundle:** measured per component, as decided.
+  - The token descriptions and naming tools left core's root for `@antfabric/ui-core/descriptions` and `/naming`.
+  - What an app imports is now smaller than 1.2.0. A typical screen's set (Button, Input, Dialog, Select, Card, Avatar, Badge,
+    DropdownMenu) is 103.2 KB against 109.1 KB on the web (−5%), and 87.2 KB against 98.8 KB on the phone (−12%). Button alone is about
+    half of 1.2's.
+  - `verify:packages` fails above 1.2.0 + 15% for both.
+  - Whole roots, reported not failed: react 250.8 KB, react-native 168.5 KB gzip, larger than 1.2 because 2.0 has 64 more components
+    (Radix, day-picker, carousel, resizable panels). Details in `pilot-gate.md`.
 - **P5–P7:** the component docs as they land, the release (`MIGRATION-2.0.md` from the ledgers in `reports/2.0/` and `reports/migration/`,
   version 2.0.0, `api:lock`, re-basing parity), then the catalogue, docs and install rewrite and removing the migrate tab (last, in a new
   session).

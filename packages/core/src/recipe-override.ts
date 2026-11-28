@@ -14,7 +14,7 @@
  * precedence for states and variant props, and the theme id hashes the overrides key-sorted, so the result must not depend on it.
  */
 
-import { descriptions } from "./descriptions";
+import { tokens } from "./tokens";
 import { canonicalPath } from "./deprecated";
 import { STATE_KEYS, STYLE_KEYS, type Recipe, type StateKey } from "./recipe";
 import { recipes } from "./recipes";
@@ -97,6 +97,24 @@ const isCombo = (s: string) => {
 };
 const describe = (v: unknown) => (v === null ? "null" : Array.isArray(v) ? "an array" : typeof v === "string" ? JSON.stringify(v) : typeof v === "object" ? "an object" : `${typeof v} ${String(v)}`);
 
+let leafPaths: Set<string> | undefined;
+/** Every leaf path of any mode (what `descriptions` is keyed by, without its 80 KB of prose, which docs and tools read from `@antfabric/ui-core/descriptions`). */
+function tokenPaths(): Set<string> {
+  if (leafPaths) return leafPaths;
+  const out = new Set<string>();
+  const walk = (node: unknown, at: string) => {
+    for (const [k, v] of Object.entries(node as Record<string, unknown>)) {
+      if (k.startsWith("$")) continue;
+      const path = at ? `${at}.${k}` : k;
+      if (typeof v === "object" && v !== null && !Array.isArray(v)) walk(v, path);
+      else out.add(path);
+    }
+  };
+  walk(tokens.shared, "");
+  for (const set of [...Object.values(tokens.themes), ...Object.values(tokens.profiles)]) walk(set, "");
+  return (leafPaths = out);
+}
+
 /**
  * Checks a theme's recipe overrides against the recipes, the style vocabulary, the states, the platforms and the tokens. `bad` is
  * called (and must throw) with where (`button.root.variants.variant.primary.bg`) and what is wrong: an unknown recipe id, part,
@@ -120,7 +138,7 @@ export function checkOverrides(overrides: unknown, bad: (where: string, message:
         if (v === undefined) continue;
         if (k === "states" && states) stateStyles(v, `${where}.states`);
         else if (!(STYLE_KEYS as readonly string[]).includes(k)) bad(`${where}.${k}`, `"${k}" is not a style key`);
-        else if (!(v === "transparent" || v === "none" || (typeof v === "string" && v.startsWith("$") && has(descriptions, canonicalPath(v.slice(1))))))
+        else if (!(v === "transparent" || v === "none" || (typeof v === "string" && v.startsWith("$") && tokenPaths().has(canonicalPath(v.slice(1))))))
           bad(`${where}.${k}`, `${describe(v)} is not a $token the tokens have, "transparent" or "none"`);
       }
     };

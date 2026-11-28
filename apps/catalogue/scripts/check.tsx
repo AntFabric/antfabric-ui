@@ -152,6 +152,7 @@ import { parseHTML } from "linkedom";
 import { icons as lucide } from "lucide";
 import { BRAND_FONT_PATHS, BRAND_PATHS, OS_VERSIONS, defaultStrings, formatParts, formatString, mergeStrings, stringsFor, stringsKey, PLATFORM_OS, PLATFORMS, STYLE_KEYS, antfabric, themes, brandValues, cssVarName, defineTheme, resolveTokens, tokens, tokensCss, themeCss, pascal, isReference, isTokenReference, tokenReferencePath, resolveAliases, primitiveAt, primitiveMeta, primitiveValue, primitiveVar, primitives, primitivesFrom, platformOf, recipeEntries, recipeFor, recipeLayers, mergeLayers, recipes, referencedPrimitives, referencePath, tokenMeta, tokenOf, tokenRegistry, tokenSource, tokenValues, type InteractionState, type OS, type Platform, type Recipe, type RecipeContext, type Scheme, type StateKey, type StyleKey, type StyleValue, type Theme, type ThemeInput } from "@antfabric/ui-core";
 import * as Core from "@antfabric/ui-core";
+import * as Naming from "@antfabric/ui-core/naming";
 import { LegacyFab } from "./fixtures/legacy-fab";
 import { LegacyFabNative } from "./fixtures/legacy-fab-native";
 import * as ReactKit from "@antfabric/ui-react";
@@ -539,8 +540,8 @@ function checkNames() {
   const at = "names";
   const file = "reports/names.allow.json";
   const allowed = JSON.parse(readFileSync(join(repoRoot(), file), "utf8")) as Record<string, string[]>;
-  if (readFileSync(join(repoRoot(), "packages/core/naming.json"), "utf8") !== Core.namingJson()) err("packages/core/naming.json", "is stale: run `pnpm tokens:build`");
-  if (readFileSync(join(repoRoot(), "GLOSSARY.md"), "utf8") !== Core.glossaryMd()) err("GLOSSARY.md", "is stale: run `pnpm tokens:build`");
+  if (readFileSync(join(repoRoot(), "packages/core/naming.json"), "utf8") !== Naming.namingJson()) err("packages/core/naming.json", "is stale: run `pnpm tokens:build`");
+  if (readFileSync(join(repoRoot(), "GLOSSARY.md"), "utf8") !== Naming.glossaryMd()) err("GLOSSARY.md", "is stale: run `pnpm tokens:build`");
   // tokens.json against tokens.schema.json: every token's extension holds only what the schema declares, of the kind it declares.
   const schema = JSON.parse(readFileSync(join(repoRoot(), "packages/core/tokens.schema.json"), "utf8")) as { required: string[]; properties: Record<string, { enum?: unknown[]; const?: unknown; type?: string; pattern?: string }> };
   const visit = (node: Record<string, unknown>, path: string) => {
@@ -562,10 +563,10 @@ function checkNames() {
   };
   visit(JSON.parse(readFileSync(join(repoRoot(), "packages/core/tokens.json"), "utf8")) as Record<string, unknown>, "");
   // The 2.0 vocabulary (semantic.ts) against its grammar (`naming.vocabulary`): no exceptions.
-  for (const [kind, names] of Object.entries(Core.semantic)) for (const name of Object.keys(names)) for (const p of Core.semanticNameProblems(kind, name)) err("packages/core/src/semantic.ts", `${kind} "${name}": ${p}`);
+  for (const [kind, names] of Object.entries(Core.semantic)) for (const name of Object.keys(names)) for (const p of Naming.semanticNameProblems(kind, name)) err("packages/core/src/semantic.ts", `${kind} "${name}": ${p}`);
   const found: Record<string, string[]> = {};
   for (const path of tokenPaths()) {
-    const problems = Core.tokenNameProblems(path);
+    const problems = Naming.tokenNameProblems(path);
     if (problems.length) found[path] = problems;
   }
   if (process.env.AF_TODO_WRITE === "1") return void writeFileSync(join(repoRoot(), file), `${JSON.stringify(found, null, 2)}\n`);

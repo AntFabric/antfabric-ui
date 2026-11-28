@@ -15,7 +15,7 @@
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { nativeCssText, semanticJsonText, themeCssText, tokensJson, twMergeConfigText } from "@antfabric/ui-core/dtcg";
-import { glossaryMd, namingJson } from "@antfabric/ui-core";
+import { glossaryMd, namingJson } from "@antfabric/ui-core/naming";
 import { componentsJson, llmsTxt } from "./agent-surface";
 import { DEPRECATED_GEN, deprecatedGen } from "./deprecated-gen";
 

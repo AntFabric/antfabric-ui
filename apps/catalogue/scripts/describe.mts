@@ -15,7 +15,9 @@
 import { existsSync } from "node:fs";
 import { relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { canonicalPath, cssVarName, descriptions, isReference, naming, recipeEntries, recipes, renames, tokenMeta, tokenSource, tokens, type Recipe, type RecipeEntry, type TokenNote } from "@antfabric/ui-core";
+import { canonicalPath, cssVarName, isReference, recipeEntries, recipes, renames, tokenMeta, tokenSource, tokens, type Recipe, type RecipeEntry } from "@antfabric/ui-core";
+import { descriptions, type TokenNote } from "@antfabric/ui-core/descriptions";
+import { naming } from "@antfabric/ui-core/naming";
 import { categories, components, registry } from "@antfabric/ui-docs";
 import type { ComponentDocs, PropDoc } from "@antfabric/ui-docs";
 import { sourceFile } from "./sources";

@@ -1343,7 +1343,6 @@
       "deltaSpec",
       "deltaTone",
       "deprecatedCss",
-      "descriptions",
       "dialogSheet",
       "dialogSpec",
       "donutChartKeys",
@@ -1369,7 +1368,6 @@
       "formatString",
       "gaugeChartPhone",
       "gaugeChartSpec",
-      "glossaryMd",
       "goalRingsPhone",
       "goalRingsSpec",
       "goalRingsState",
@@ -1422,8 +1420,6 @@
       "monthLabel",
       "monthStart",
       "monthWeeks",
-      "naming",
-      "namingJson",
       "navRailSpec",
       "navigationMenuIndicator",
       "navigationMenuSpec",
@@ -1492,7 +1488,6 @@
       "semantic",
       "semanticCss",
       "semanticEntries",
-      "semanticNameProblems",
       "semanticVars",
       "separatorSpec",
       "sessionStatePhone",
@@ -1543,7 +1538,6 @@
       "togglePhone",
       "toggleSpec",
       "tokenMeta",
-      "tokenNameProblems",
       "tokenOf",
       "tokenReferencePath",
       "tokenRegistry",
@@ -1752,6 +1746,18 @@
     "@antfabric/ui-core/antfabric": [
       "antfabric",
       "antfabricStrings"
+    ],
+    "@antfabric/ui-core/descriptions": [
+      "TokenNote",
+      "TokenPath",
+      "descriptions"
+    ],
+    "@antfabric/ui-core/naming": [
+      "glossaryMd",
+      "naming",
+      "namingJson",
+      "semanticNameProblems",
+      "tokenNameProblems"
     ],
     "@antfabric/ui-react": [
       "Accordion",
