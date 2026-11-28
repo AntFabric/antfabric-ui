@@ -4275,7 +4275,7 @@ async function checkSemantic() {
     if (block && (out.split(`.${cls.replace(/[:]/g, "\\:")} {`).length - 1) > 1) err(at, `${cls} is also a utility Tailwind has of its own, which wins: rename it`);
   }
   for (const cls of absent) if (blockOf(cls)) err(at, `${cls} compiles: Tailwind's defaults are not all reset`);
-  const attr: Record<string, string> = { desktop: 'data-af-platform="desktop"', mobile: 'data-af-platform="mobile"', dark: 'data-af-theme="dark"', hover: 'data-af-force~="hover"', active: 'data-af-force~="active"', "focus-visible": 'data-af-force~="focus-visible"', disabled: 'data-af-force~="disabled"', "focus-within": 'data-af-force~="focus-visible"' };
+  const attr: Record<string, string> = { web: 'data-af-platform="web"', desktop: 'data-af-platform="desktop"', mobile: 'data-af-platform="mobile"', dark: 'data-af-theme="dark"', hover: 'data-af-force~="hover"', active: 'data-af-force~="active"', "focus-visible": 'data-af-force~="focus-visible"', disabled: 'data-af-force~="disabled"', "focus-within": 'data-af-force~="focus-visible"' };
   for (const v of Object.keys(Dtcg.VARIANTS)) {
     const block = blockOf(`${v}:bg-primary`);
     const needs = attr[v] ?? `data-af-os="${v}"`;

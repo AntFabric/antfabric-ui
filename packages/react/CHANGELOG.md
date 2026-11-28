@@ -6,6 +6,12 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 
 - `Button` and `AlertDialogAction` `variant="danger"` is `"destructive"`; `Chip` takes `onClick(event)` where it took `onPress()`.
 
+### Changed (P4 notifications: AppBadge, PermissionPrompt, NotificationSchedule)
+
+- **AppBadge** (from `./shell`), **PermissionPrompt** and **NotificationSchedule** are patterns drawn from specs through `data-slot` (`app-badge-*`, `permission-prompt-*`, `notification-schedule-*`): `styles` is `classNames` (by slot), `className` is the root. Their look is unchanged.
+- **AppBadge takes `os`** (`"mac" | "windows" | "linux" | "browser"`; left out, the platform's own): the OS's picture is a variant of the spec, so a product's `className` for a part wins over the OS's values.
+- **NotificationSchedule `onPause(key, custom?)`**: the Custom picker's Pause passes `{ date, time }`, what its two fields held, so the app need not track them through `onCustomDateChange` and `onCustomTimeChange`. The other choices call it with the key alone, as before.
+
 ### Changed (P4 ComboChart, RadarChart, Breakdown, Pagination)
 
 - **ComboChart, RadarChart and Breakdown** are Card compositions on the chart vocabulary (`ChartChrome` around a `Chart`), as BarChart and LineChart are: `styles` is `classNames` (by slot, e.g. `combo-chart-plot`), `className` is the Card; `height` is a step of the 4px scale (`"65"`, not `260`; a new `"75"` step), and `bare`, `error` and `config` (not Breakdown) are new. Breakdown's list is a key like DonutChart's (`breakdown-part`, `-swatch`, `-label`, `-value`, `-share`).

@@ -4,6 +4,11 @@
 
 In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-primitives (phone), standard component, prop and token names, Tailwind v4 styling. See `MIGRATION-2.0.md` when it lands.
 
+### Changed (P4 notifications: AppBadge, PermissionPrompt, NotificationSchedule)
+
+- **New specs**: `appBadgeSpec`, `permissionPromptSpec` / `permissionPromptSheet` and `notificationScheduleSpec` / `notificationScheduleSheet`; their recipes are removed (so is neutral's `notification-schedule` recipe override: Resume's corner is the `radius.action` role).
+- **New vocabulary**: the `web:` variant (`data-af-platform="web"`, never on the phone) and the `rounded-half` utility (a round dot, `border-radius: 50%`).
+
 - Button's `danger` variant is `destructive` (the standard name; the same look), `AlertDialogAction` with it; Chip's web event is `onClick` (the phone's stays `onPress`); `buttonBadgeClass` (the corner an icon button's Badge child sits in); the phone's `shadowStyle` takes a stack of layers. Wave-1 review follow-ups.
 
 - Chart vocabulary (P4): `chartSpec`, `chartChrome(id)`, `chartChromeSheet(id)`, `barChartSpec`, `barChartPhone`, `lineChartSpec`, `lineChartPhone`, `CHART_HEIGHT_STEPS`, `SCALE_STEP` and the `ChartHeight` type; `chart/config.ts` (`ChartConfig`, `chartColors`, `chartLabels`, `chartVars`, `payloadTip`); a `chart` strings group (`empty`, `emptyLine`, `loadingChart`, `error`, `errorLine`). The `bar-chart` and `line-chart` recipes are gone.
