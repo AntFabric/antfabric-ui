@@ -70,8 +70,8 @@ export type ChartHeight = keyof typeof CHART_HEIGHT_STEPS;
 /** The scale's step, in px (Tailwind's `--spacing` in `theme.css`): a library takes the length a class draws as a number. */
 export const SCALE_STEP = 4;
 
-/** The slots of a ready-made chart's chrome, named for the chart (`bar-chart`, `bar-chart-header`, …). */
-type Chrome<Id extends string> = { readonly [K in Id | `${Id}-${"body" | "header" | "titles" | "title" | "description" | "actions" | "headline" | "meta" | "period"}`]: string };
+/** The slots of a ready-made chart's chrome, named for the chart (`bar-chart`, `bar-chart-header`, …); `Headline` false is a chart with no headline (no `-headline`, `-meta`, `-period`). */
+type Chrome<Id extends string, Headline extends boolean = true> = { readonly [K in Id | `${Id}-${"body" | "header" | "titles" | "title" | "description" | "actions"}` | (Headline extends true ? `${Id}-${"headline" | "meta" | "period"}` : never)]: string };
 
 /**
  * The chrome a ready-made chart draws, part for part what 1.2's shared chart card drew (`chart-card.ts` in the recipes), named for the chart:
@@ -84,8 +84,10 @@ type Chrome<Id extends string> = { readonly [K in Id | `${Id}-${"body" | "header
  *   do not reach it. `<id>-description`: the muted caption under it.
  * - `<id>-headline`: the value on a line of its own, and under it (`-meta`) its Delta and what the change is against (`-period`, the faint caption).
  */
-export function chartChrome<Id extends string>(id: Id): Chrome<Id> {
-  return {
+export function chartChrome<Id extends string>(id: Id): Chrome<Id>;
+export function chartChrome<Id extends string>(id: Id, options: { headline: false }): Chrome<Id, false>;
+export function chartChrome<Id extends string>(id: Id, options: { headline?: boolean } = {}): Chrome<Id, boolean> {
+  const all = {
     [id]: "overflow-hidden",
     [`${id}-body`]: "flex flex-col box-border min-w-0 relative p-4 gap-2.5 font-sans text-foreground mobile:p-3",
     [`${id}-header`]: "flex flex-row box-border min-w-0 relative items-start justify-between flex-wrap gap-2.5",
@@ -97,6 +99,8 @@ export function chartChrome<Id extends string>(id: Id): Chrome<Id> {
     [`${id}-meta`]: "flex flex-row box-border min-w-0 relative items-center flex-wrap gap-2",
     [`${id}-period`]: "block box-border m-0 min-w-0 wrap-anywhere text-caption font-regular text-foreground-faint",
   } as Chrome<Id>;
+  if (options.headline === false) for (const part of ["headline", "meta", "period"]) delete (all as Record<string, string>)[`${id}-${part}`];
+  return all;
 }
 
 /** `bare` (MISSING_COMPONENTS, charts in a message): no Card frame and no inset, and a smaller title. */
@@ -142,8 +146,16 @@ export const radarChartSpec = {
  * The phone's chrome: what 1.2's chart card drew in views and texts (no wrap on the header, the type on each `Text`). A sheet in the spec's shape,
  * read through `defineVariants`; a part's slot is the web's.
  */
-export function chartChromeSheet<Id extends string>(id: Id) {
-  return {
+type ChromeSheetSlots<Id extends string, Headline extends boolean> = { readonly [K in Id | `${Id}-${"body" | "header" | "titles" | "title" | "description"}` | (Headline extends true ? `${Id}-${"headline" | "period"}` : never)]: string };
+type ChromeSheet<Id extends string, Headline extends boolean> = {
+  readonly slots: ChromeSheetSlots<Id, Headline>;
+  readonly variants: { readonly bare: { readonly true: { readonly [K in `${Id}-body` | `${Id}-title`]: string }; readonly false: {} } };
+  readonly defaultVariants: { readonly bare: false };
+};
+export function chartChromeSheet<Id extends string>(id: Id): ChromeSheet<Id, true>;
+export function chartChromeSheet<Id extends string>(id: Id, options: { headline: false }): ChromeSheet<Id, false>;
+export function chartChromeSheet<Id extends string>(id: Id, options: { headline?: boolean } = {}): ChromeSheet<Id, boolean> {
+  const sheet = {
     slots: {
       [id]: "",
       [`${id}-body`]: "p-3 gap-2.5",
@@ -153,10 +165,12 @@ export function chartChromeSheet<Id extends string>(id: Id) {
       [`${id}-description`]: "font-sans text-caption font-regular text-muted-foreground",
       [`${id}-headline`]: "items-start gap-1.5",
       [`${id}-period`]: "font-sans text-caption font-regular text-foreground-faint",
-    } as { readonly [K in Id | `${Id}-${"body" | "header" | "titles" | "title" | "description" | "headline" | "period"}`]: string },
-    variants: { bare: { true: { [`${id}-body`]: "p-0", [`${id}-title`]: "text-body-sm" } as { readonly [K in `${Id}-body` | `${Id}-title`]: string }, false: {} } },
+    },
+    variants: { bare: { true: { [`${id}-body`]: "p-0", [`${id}-title`]: "text-body-sm" }, false: {} } },
     defaultVariants: { bare: false },
-  } as const;
+  } as unknown as ChromeSheet<Id, true>;
+  if (options.headline === false) for (const part of ["headline", "period"]) delete (sheet.slots as Record<string, string>)[`${id}-${part}`];
+  return sheet;
 }
 
 /**
@@ -363,7 +377,6 @@ export const gaugeChartPhone = {
   slots: {
     ...gaugeChrome.slots,
     "gauge-chart-plot": "items-center justify-center flex-1",
-    "gauge-chart-ring": "",
     "gauge-chart-center": "absolute left-0 right-0 top-0 items-center justify-end pb-0.5",
     "gauge-chart-value": "flex-row items-center gap-1",
     "gauge-chart-center-label": "max-w-7/10 font-sans text-caption font-normal text-muted-foreground",
@@ -379,7 +392,7 @@ export const gaugeChartPhone = {
  */
 export const goalRingsSpec = {
   slots: {
-    ...chartChrome("goal-rings"),
+    ...chartChrome("goal-rings", { headline: false }),
     "goal-rings-plot": PLOT,
     "goal-rings-rings": "flex box-border min-w-0 relative gap-6",
     "goal-rings-ring": "flex flex-col box-border min-w-0 relative shrink-0",
@@ -414,29 +427,35 @@ export const goalRingsSpec = {
 export const RING_SIZE_STEPS = { "40": 40, "44": 44, "47": 47, "50": 50, "55": 55, "60": 60 } as const;
 export type GoalRingsStep = keyof typeof RING_SIZE_STEPS;
 
-/** GoalRings' layout: the rings beside the list, or the list under them when the card is too narrow for both. A sheet the kit reads beside the spec: the state is the measured width. */
-export const goalRingsLayout = {
-  slots: { "goal-rings-rings": "", "goal-rings-ring": "" },
+/**
+ * GoalRings' state, which a prop does not name: the rings beside the list, or the list under them when the card is too narrow for both (the measured width), and a
+ * goal's row stepped back while another is lit (`dim`: the kit's ratio, 38%, which no role names). A sheet the kit reads beside the spec.
+ */
+export const goalRingsState = {
+  slots: { "goal-rings-rings": "", "goal-rings-ring": "", "goal-rings-goal": "" },
   variants: {
     stacked: {
       true: { "goal-rings-rings": "flex-col items-stretch", "goal-rings-ring": "self-center" },
       false: { "goal-rings-rings": "flex-row items-center", "goal-rings-ring": "self-auto" },
     },
+    dim: {
+      true: { "goal-rings-goal": "opacity-38" },
+      false: { "goal-rings-goal": "opacity-100" },
+    },
   },
-  defaultVariants: { stacked: false },
+  defaultVariants: { stacked: false, dim: false },
 } as const satisfies VariantSpec;
 
 /**
  * GoalRings on the phone (1.2's views and texts): the chrome, the rings stacked over the list, the ring centred (its size is a style), the middle, the list
  * and a goal's parts: each `Text` takes the type of its slot (the sizes and line heights are the phone's), and the row's figures wrap.
  */
-const ringsChrome = chartChromeSheet("goal-rings");
+const ringsChrome = chartChromeSheet("goal-rings", { headline: false });
 export const goalRingsPhone = {
   ...ringsChrome,
   slots: {
     ...ringsChrome.slots,
     "goal-rings-rings": "items-stretch gap-4",
-    "goal-rings-ring": "items-center self-center justify-center",
     "goal-rings-center": "absolute inset-0 items-center justify-center",
     "goal-rings-center-label": "max-w-full font-sans text-caption font-normal text-muted-foreground",
     "goal-rings-list": "self-stretch gap-3",
@@ -449,4 +468,6 @@ export const goalRingsPhone = {
     "goal-rings-done": "font-sans font-semibold text-title text-foreground-strong",
     "goal-rings-left": "font-sans text-caption font-normal text-foreground-faint",
   },
+  variants: { ...ringsChrome.variants, dim: { true: { "goal-rings-goal": "opacity-38" }, false: { "goal-rings-goal": "opacity-100" } } },
+  defaultVariants: { bare: false, dim: false },
 } as const;
