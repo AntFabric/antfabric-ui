@@ -68,6 +68,26 @@ import { popoverSheet, popoverSpec } from "./overlays/popover";
 import { sheetSpec } from "./overlays/sheet";
 import { tooltipSpec } from "./overlays/tooltip";
 import { sidebarSpec } from "./shell/sidebar";
+import { agentStepsPhone, agentStepsSpec } from "./agent/agent-steps";
+import { thinkingIndicatorPhone, thinkingIndicatorSpec } from "./agent/thinking-indicator";
+
+import { approvalItemPhone, approvalItemSpec } from "./agent/approval-item";
+
+import { questionPanelPhone, questionPanelSpec } from "./agent/question-panel";
+
+import { connectionBannerPhone, connectionBannerSpec } from "./system/connection-banner";
+
+import { sessionStatePhone, sessionStateSpec } from "./system/session-state";
+
+import { updateBannerPhone, updateBannerSpec } from "./system/update-banner";
+
+export { agentStepsPhone, agentStepsSpec };
+export { updateBannerPhone, updateBannerSpec };
+export { sessionStatePhone, sessionStateSpec };
+export { connectionBannerPhone, connectionBannerSpec };
+export { questionPanelPhone, questionPanelSpec };
+export { approvalItemPhone, approvalItemSpec };
+export { thinkingIndicatorPhone, thinkingIndicatorSpec };
 
 export { attachmentCardPhone, attachmentCardSpec, swipeRowSpec, threadSummaryPhone, threadSummarySpec, typingIndicatorSpec };
 
@@ -82,6 +102,13 @@ export { barChartPhone, barChartSpec, CHART_HEIGHT_STEPS, chartChrome, chartChro
 
 export const variantSpecs = {
   button: buttonSpec,
+  "agent-steps": agentStepsSpec,
+  "update-banner": updateBannerSpec,
+  "session-state": sessionStateSpec,
+  "connection-banner": connectionBannerSpec,
+  "question-panel": questionPanelSpec,
+  "approval-item": approvalItemSpec,
+  "thinking-indicator": thinkingIndicatorSpec,
   "search-field": searchFieldSpec,
   composer: composerSpec,
   "attachment-card": attachmentCardSpec,

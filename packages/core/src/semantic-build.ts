@@ -138,6 +138,27 @@ export const MOTION_UTILITIES = {
   // A typing indicator's dot (1.2's inline `animation`): `af-bounce` over 1.2s on the nudge curve, forever, after the delay the kit hands it in
   // `--typing-delay` (160ms apart: the dot's place in the row, not a role). Reduced motion is the sheet's (`kitCss`). Read by TypingIndicator.
   "animate-typing": "animation: af-bounce 1.2s var(--ease-nudge) var(--typing-delay, 0ms) infinite",
+  // A running step's dot breathing between 55% and full opacity (1.2's inline `af-step-pulse`, 1.6s on the standard curve, forever), and a lattice cell
+  // rippling out from the centre (`af-lattice`, 648ms on the standard curve, after the delay the kit hands each cell in `--ripple-delay`: its ring, 135ms
+  // apiece). Reduced motion is the kit's (the parts leave the class off). Read by AgentSteps and ThinkingIndicator.
+  "animate-pulse": "animation: af-step-pulse 1.6s var(--ease-standard) infinite",
+  // A caret turning over as its region opens (1.2's inline `transform` over `duration-base`, out curve). Read by ThinkingIndicator and AgentSteps' summary.
+  "transition-turn": "transition: transform var(--duration-base) var(--ease-out)",
+  // The thinking indicator's lattice: three columns of one cell each (6, the cell's own size), the drawing's own 3 by 3. Read by ThinkingIndicator.
+  "grid-cols-lattice": "grid-template-columns: repeat(3, calc(var(--spacing) * 1.5))",
+  // A corner barely rounded (1.5, 1.2's `thinkingIndicator.cellRadius`) and a caret turned over (1.2's inline `transform: rotate(180deg)`; Tailwind's `rotate-180`
+  // writes the `rotate` property, a different declaration). Read by ThinkingIndicator and AgentSteps.
+  "rounded-nub": "border-radius: calc(var(--spacing) * 0.375)",
+  "transform-flipped": "transform: rotate(180deg)",
+  // QuestionPanel's tool-call arguments: a name column as wide as its longest name and a value column that takes the rest (1.2's inline grid), and the
+  // elbow's rounded inside corner (6, `questionPanel.elbowRadius`: no radius role is that, and a hairline hangs off it).
+  "grid-cols-args": "grid-template-columns: max-content minmax(0, 1fr)",
+  "rounded-bl-elbow": "border-bottom-left-radius: calc(var(--spacing) * 1.5)",
+  // A short note's line: 1.4 of its size (1.2's connection banner wrote it inline on its strip and its degraded note). Read by ConnectionBanner.
+  "leading-compact": "line-height: 1.4",
+  // The desktop update card's wash: its fill over `duration-base` (1.2 wrote `transition: background base` inline; `transition-wash` is `duration-fast`). Read by UpdateBanner.
+  "transition-wash-base": "transition: background var(--duration-base)",
+  "animate-ripple": "animation: af-lattice 648ms var(--ease-standard) var(--ripple-delay, 0ms) infinite",
   // A meter's fill growing to its value (1.2's upload bar, inline): its width over `duration-fast` (120ms), linear. Read by AttachmentCard.
   "transition-meter": "transition: width var(--duration-fast) linear",
   // A row's fill and edge over `duration-fast`, as 1.2's ThreadSummary wrote them inline (a transparent edge that shows on hover and a fill while pressed).
@@ -346,6 +367,12 @@ export function twMergeConfig(): { extend: { theme: Record<string, string[]>; cl
   ((classGroups.mx ??= [{ mx: [] }])[0] as Record<string, string[]>).mx!.push("affix");
   // The motion utilities join Tailwind's transition group, so a product's `transition-none` replaces `transition-control`.
   for (const name of Object.keys(MOTION_UTILITIES).filter((n) => n.startsWith("transition-"))) ((classGroups.transition ??= [{ transition: [] }])[0] as Record<string, string[]>).transition!.push(name.slice("transition-".length));
+  // The compact line joins Tailwind's leading group, so a product's `leading-tight` replaces it.
+  ((classGroups.leading ??= [{ leading: [] }])[0] as Record<string, string[]>).leading!.push("compact");
+  // The lattice's barely rounded corner joins Tailwind's radius group, so a product's `rounded-full` replaces it.
+  ((classGroups.rounded ??= [{ rounded: [] }])[0] as Record<string, string[]>).rounded!.push("nub");
+  // The elbow's corner joins Tailwind's bottom-left radius group, so a product's `rounded-bl-none` replaces it.
+  ((classGroups["rounded-bl"] ??= [{ "rounded-bl": [] }])[0] as Record<string, string[]>)["rounded-bl"]!.push("elbow");
   // The fluid reading column joins Tailwind's max-width group, so a product's `max-w-none` or `max-w-full` replaces it.
   ((classGroups["max-w"] ??= [{ "max-w": [] }])[0] as Record<string, string[]>)["max-w"]!.push("fluid-reading");
   // A radio's ring edge (`border-choice`) joins Tailwind's border-width group, so a product's `border-2` replaces it.

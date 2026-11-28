@@ -246,6 +246,7 @@
       "agent",
       "off",
       "thumb",
+      "entry",
       "1",
       "2",
       "3",
@@ -302,7 +303,8 @@
       "prefix",
       "trailing",
       "gap",
-      "padding"
+      "padding",
+      "inline"
     ],
     "widthRoles": {
       "sidebar": "The navigation column.",

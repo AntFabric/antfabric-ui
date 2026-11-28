@@ -17,17 +17,39 @@ const docs: ComponentDocs = {
   status: "draft",
   description:
     "The tools an agent has run this turn, newest last: a pulsing dot while one runs, a tick when it is done, a cross when it failed, each with where it ran. Past the cap the oldest are counted, never dropped silently.",
-  props: {
-    steps: {
-      type: "array",
-      default: [],
-      sample: working,
-      description: "Every step this turn has taken, oldest first: a key, the label a person reads (\"Recent messages\", not recent_messages), where it ran when there is somewhere worth naming (an MCP server, a plugin), and running, done or failed.",
+  props: {},
+  kind: "pattern",
+  parts: {
+    root: {
+      slot: "agent-steps",
+      element: "div",
+      description: 'The list of steps: a role=list of rows, each a state marker (a pulsing dot, a tick or a cross), the label and where it ran; past the cap a first "+N earlier" item. With `summary` a finished turn folds behind one line, "Used 3 tools". Drawn from its own data-slots (agent-steps-more, -row, -marker, -dot, -done, -failed, -label, -source, -summary, -chevron).',
+      required: true,
+      props: {
+          steps: {
+            type: "array",
+            default: [],
+            sample: working,
+            description: "Every step this turn has taken, oldest first: a key, the label a person reads (\"Recent messages\", not recent_messages), where it ran when there is somewhere worth naming (an MCP server, a plugin), and running, done or failed.",
+          },
+          max: { type: "number", default: 0, description: "How many of the newest steps to draw; the rest become \"+N earlier\". 0 is the platform's own: 5 on web and desktop, 3 on the phone." },
+        summary: {
+          type: "boolean",
+          default: false,
+          description: "A finished turn: the list folds behind one line, \"Used 3 tools\", that opens to the steps (MISSING_COMPONENTS: a finished-turn summary). Closed until the caret is pressed or `expanded` says otherwise.",
+        },
+        expanded: { type: "boolean", default: false, description: "The summary's steps are unfolded. Only read with `summary`." },
+        onExpandedChange: { type: "event", args: "expanded: boolean", changes: "expanded" },
+        classNames: {
+          type: "object",
+          description: "Classes per part, by data-slot, merged over each part's own: { agent-steps-row, agent-steps-label, agent-steps-source, … }. `className` is the list.",
+        },
+        className: { type: "string", description: "Classes over the list, merged over its own. On the phone, through Uniwind." },
+      },
     },
-    max: { type: "number", default: 0, description: "How many of the newest steps to draw; the rest become \"+N earlier\". 0 is the platform's own: 5 on web and desktop, 3 on the phone." },
   },
   platforms: {
-    web: { status: "ready", base: "A role=list of rows drawn from its recipe; the running dot on the kit's af-step-pulse, rows rise in", import: 'import { AgentSteps } from "@antfabric/ui-react"' },
+    web: { status: "ready", base: "A role=list of rows drawn from its spec (packages/core/src/variants/agent/agent-steps.ts); the running dot on the kit's af-step-pulse (animate-pulse), rows rise in (animate-af-rise); a summary folds the list in a Collapsible", import: 'import { AgentSteps } from "@antfabric/ui-react"' },
     desktop: {
       status: "ready",
       base: "The same list, inside the thinking indicator's fold",
@@ -36,7 +58,7 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "ready",
-      base: "Views and Texts drawn from the same recipe; the dot pulses with Animated on the native driver and holds still under Reduce Motion; rows fade in",
+      base: "Views and Texts drawn from the same spec through Uniwind; the dot pulses with Animated on the native driver and holds still under Reduce Motion; rows fade in",
       import: 'import { AgentSteps } from "@antfabric/ui-react-native"',
       notes: ["The phone keeps three rows, the desktop five: a phone has less height to give a turn in flight.", "Rows sit 4pt apart against the desktop's 6."],
     },
@@ -74,6 +96,7 @@ const docs: ComponentDocs = {
       width: 420,
     },
     { name: "More than fit", description: "Thirteen steps: the newest are drawn, the rest counted.", props: { steps: run(13) }, width: 420 },
+    { name: "Finished turn", description: "A finished turn folds behind one line; the caret opens the steps.", props: { summary: true, expanded: true, steps: run(3) }, width: 420 },
   ],
   edgeCases: [
     {

@@ -8,74 +8,89 @@ const docs: ComponentDocs = {
   level: "molecule",
   status: "stable",
   description: "How each platform says a new version is ready, without interrupting: the desktop rail card that walks from Update available to Restart to update, the web's Reload line that never fires mid-typing, and the phone's over-the-air update card with its restart sheet — plus the case where only a store update will do.",
-  props: {
-    stage: {
-      type: "enum",
-      options: [
-        "available",
-        "downloading",
-        "installing",
-        "ready",
-        "failed",
-        "checking",
-        "latest",
-        "store-required",
-      ],
-      default: "available",
-      description: "Desktop uses available → downloading → installing → ready (or failed). The phone adds checking, latest and store-required. The web only knows available and failed.",
-    },
-    version: {
-      type: "string",
-      sample: "0.43.0",
+  props: {},
+  kind: "pattern",
+  parts: {
+    root: {
+      slot: "update-banner",
+      element: "div",
+      description: "The root. Web: an inverse pill with a glyph, a sentence and a Reload Button. Desktop: a card (a window glyph with an arrow badge, a title and a detail) that collapses to a rail icon with a dot. Phone: a card with the version row, the failure or the note and the buttons, and the Restart to apply? sheet. Composed from the kit's Button; drawn from its own data-slots (update-banner-banner, -banner-icon, -banner-text, -card, -card-holder, -card-text, -card-title, -card-detail, -card-icon, -rail-icon, -rail-glyph, -rail-dot; on the phone -version-row, -version-tile, -version-icon, -version-text, -error, -note, -sheet, -grabber, -sheet-title, -sheet-body).",
       required: true,
-    },
-    progress: {
-      type: "number",
-      default: -1,
-      sample: 42,
-      platforms: ["desktop"],
-      description: "Download percent; -1 when the server sent no length.",
-    },
-    error: {
-      type: "string",
-      description: "The updater's own sentence, verbatim. Left out, the card says the `errorDefault` string (\"The update could not be installed.\").",
-    },
-    expanded: {
-      type: "boolean",
-      default: true,
-      platforms: ["desktop"],
-      description: "The notice is the card. Left (false) is the nav rail collapsed to 64 px: an icon with a dot.",
-    },
-    appVersion: {
-      type: "string",
-      sample: "1.4.2",
-      required: true,
-      platforms: ["mobile"],
-      description: "The running bundle's version (expoConfig.version).",
-    },
-    confirm: {
-      type: "boolean",
-      default: false,
-      platforms: ["mobile"],
-      description: "The Restart to apply? sheet is open.",
-    },
-    onStageChange: {
-      type: "event",
-      args: "stage: UpdateBannerStage",
-      description: "Reports the request a press makes: downloading after Install or Retry (desktop), checking after Check again (phone). The notice never moves `stage` itself: the pressed control spins until the app answers with a new `stage` or `error` (or the promise onApply or onCheck returns settles), so a check or retry that fails the same way again comes back to where it was.",
-    },
-    onApply: {
-      type: "event",
-      description: "Desktop: install the waiting release, or retry a failed one; the card spins until the app answers with `stage` or `error`, or the promise the handler returns settles. Phone: open the store for a store-required version.",
-    },
-    onRestart: {
-      type: "event",
-      description: "Desktop: Restart to update relaunches onto the installed release. Web: Reload. Phone: Restart now in the sheet.",
-    },
-    onCheck: {
-      type: "event",
-      platforms: ["mobile"],
-      description: "Check again: reports the request; the button spins until the app answers with `stage` (checking, latest, failed) or `error`, or the promise the handler returns settles.",
+      props: {
+        stage: {
+          type: "enum",
+          options: [
+            "available",
+            "downloading",
+            "installing",
+            "ready",
+            "failed",
+            "checking",
+            "latest",
+            "store-required",
+          ],
+          default: "available",
+          description: "Desktop uses available → downloading → installing → ready (or failed). The phone adds checking, latest and store-required. The web only knows available and failed.",
+        },
+        version: {
+          type: "string",
+          sample: "0.43.0",
+          required: true,
+        },
+        progress: {
+          type: "number",
+          default: -1,
+          sample: 42,
+          platforms: ["desktop"],
+          description: "Download percent; -1 when the server sent no length.",
+        },
+        error: {
+          type: "string",
+          description: "The updater's own sentence, verbatim. Left out, the card says the `errorDefault` string (\"The update could not be installed.\").",
+        },
+        expanded: {
+          type: "boolean",
+          default: true,
+          platforms: ["desktop"],
+          description: "The notice is the card. Left (false) is the nav rail collapsed to 64 px: an icon with a dot.",
+        },
+        appVersion: {
+          type: "string",
+          sample: "1.4.2",
+          required: true,
+          platforms: ["mobile"],
+          description: "The running bundle's version (expoConfig.version).",
+        },
+        confirm: {
+          type: "boolean",
+          default: false,
+          platforms: ["mobile"],
+          description: "The Restart to apply? sheet is open.",
+        },
+        onStageChange: {
+          type: "event",
+          args: "stage: UpdateBannerStage",
+          description: "Reports the request a press makes: downloading after Install or Retry (desktop), checking after Check again (phone). The notice never moves `stage` itself: the pressed control spins until the app answers with a new `stage` or `error` (or the promise onApply or onCheck returns settles), so a check or retry that fails the same way again comes back to where it was.",
+        },
+        onApply: {
+          type: "event",
+          description: "Desktop: install the waiting release, or retry a failed one; the card spins until the app answers with `stage` or `error`, or the promise the handler returns settles. Phone: open the store for a store-required version.",
+        },
+        onRestart: {
+          type: "event",
+          description: "Desktop: Restart to update relaunches onto the installed release. Web: Reload. Phone: Restart now in the sheet.",
+        },
+        onCheck: {
+          type: "event",
+          platforms: ["mobile"],
+          description: "Check again: reports the request; the button spins until the app answers with `stage` (checking, latest, failed) or `error`, or the promise the handler returns settles.",
+        },
+        classNames: {
+          type: "object",
+          description: "Classes per part, by data-slot, merged over each part's own: { update-banner-banner, update-banner-card, update-banner-sheet, … }. `className` is the root.",
+        },
+        className: { type: "string", description: "Classes over the root, merged over its own. On the phone, through Uniwind." },
+      },
     },
   },
   platforms: {

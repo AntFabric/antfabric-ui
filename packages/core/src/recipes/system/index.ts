@@ -1,6 +1,3 @@
-// Recipes for the system components: one file per component, listed here.
-import { connectionBanner } from "./connection-banner";
-import { sessionState } from "./session-state";
-import { updateBanner } from "./update-banner";
+// Recipes for the system components: none left (ConnectionBanner, SessionState and UpdateBanner are specs in `variants/system/`).
 
-export const system = { "connection-banner": connectionBanner, "session-state": sessionState, "update-banner": updateBanner } as const;
+export const system = {} as const;

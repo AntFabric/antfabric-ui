@@ -224,90 +224,56 @@
         "react": "packages/react/src/components/agent/agent-steps.tsx",
         "reactNative": "packages/react-native/src/components/agent/agent-steps.tsx",
         "docs": "packages/docs/src/components/agent/agent-steps.ts",
-        "recipe": "packages/core/src/recipes/agent/agent-steps.ts"
+        "recipe": null
       },
       "exports": { "component": "AgentSteps", "props": "AgentStepsProps" },
-      "props": {
-        "steps": {
-          "type": "array",
-          "description": "Every step this turn has taken, oldest first: a key, the label a person reads (\"Recent messages\", not recent_messages), where it ran when there is somewhere worth naming (an MCP server, a plugin), and running, done or failed.",
-          "default": [],
-          "sample": [
-            { "key": "c1", "label": "Recent messages", "source": "Channels & messages", "state": "done" },
-            { "key": "c2", "label": "Search people", "source": "Directory", "state": "done" },
-            { "key": "c3", "label": "Draft email", "state": "running" }
-          ]
-        },
-        "max": {
-          "type": "number",
-          "description": "How many of the newest steps to draw; the rest become \"+N earlier\". 0 is the platform's own: 5 on web and desktop, 3 on the phone.",
-          "default": 0
-        }
-      },
-      "parts": ["root", "more", "row", "marker", "dot", "done", "failed", "label", "source"],
-      "recipe": {
-        "parts": ["root", "more", "row", "marker", "dot", "done", "failed", "label", "source"],
-        "styles": {
-          "root": {
-            "base": {
-              "gap": "$space.xs",
-              "font": "$font.family.sans",
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption"
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "agent-steps",
+          "element": "div",
+          "description": "The list of steps: a role=list of rows, each a state marker (a pulsing dot, a tick or a cross), the label and where it ran; past the cap a first \"+N earlier\" item. With `summary` a finished turn folds behind one line, \"Used 3 tools\". Drawn from its own data-slots (agent-steps-more, -row, -marker, -dot, -done, -failed, -label, -source, -summary, -chevron).",
+          "required": true,
+          "props": {
+            "steps": {
+              "type": "array",
+              "description": "Every step this turn has taken, oldest first: a key, the label a person reads (\"Recent messages\", not recent_messages), where it ran when there is somewhere worth naming (an MCP server, a plugin), and running, done or failed.",
+              "default": [],
+              "sample": [
+                { "key": "c1", "label": "Recent messages", "source": "Channels & messages", "state": "done" },
+                { "key": "c2", "label": "Search people", "source": "Directory", "state": "done" },
+                { "key": "c3", "label": "Draft email", "state": "running" }
+              ]
             },
-            "platforms": { "mobile": { "base": { "gap": "$space.2xs" } } }
-          },
-          "more": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "fg": "$color.text.faint",
-              "weight": "$font.weight.normal"
-            }
-          },
-          "row": { "base": { "gap": "$space.sm" } },
-          "marker": { "base": { "square": "$agentSteps.markerSize" } },
-          "dot": {
-            "base": { "square": "$size.dot.sm", "radius": "$radius.circle", "bg": "$color.background.brand.default" }
-          },
-          "done": { "base": { "square": "$agentSteps.iconSize", "fg": "$color.text.faint" } },
-          "failed": { "base": { "square": "$agentSteps.iconSize", "fg": "$color.text.muted" } },
-          "label": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "fg": "$color.text.muted",
-              "weight": "$font.weight.normal"
+            "max": {
+              "type": "number",
+              "description": "How many of the newest steps to draw; the rest become \"+N earlier\". 0 is the platform's own: 5 on web and desktop, 3 on the phone.",
+              "default": 0
             },
-            "states": { "on": { "fg": "$color.text.body" } }
-          },
-          "source": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "fg": "$color.text.faint",
-              "weight": "$font.weight.normal"
+            "summary": {
+              "type": "boolean",
+              "description": "A finished turn: the list folds behind one line, \"Used 3 tools\", that opens to the steps (MISSING_COMPONENTS: a finished-turn summary). Closed until the caret is pressed or `expanded` says otherwise.",
+              "default": false
+            },
+            "expanded": {
+              "type": "boolean",
+              "description": "The summary's steps are unfolded. Only read with `summary`.",
+              "default": false
+            },
+            "onExpandedChange": { "type": "event", "args": "expanded: boolean", "changes": "expanded" },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, by data-slot, merged over each part's own: { agent-steps-row, agent-steps-label, agent-steps-source, … }. `className` is the list."
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the list, merged over its own. On the phone, through Uniwind."
             }
           }
-        },
-        "tokens": [
-          "agentSteps.iconSize",
-          "agentSteps.markerSize",
-          "color.background.brand.default",
-          "color.text.body",
-          "color.text.faint",
-          "color.text.muted",
-          "font.family.sans",
-          "font.lineHeight.caption",
-          "font.size.caption",
-          "font.weight.normal",
-          "radius.circle",
-          "size.dot.sm",
-          "space.2xs",
-          "space.sm",
-          "space.xs"
-        ]
+        }
       },
+      "recipe": null,
       "a11y": {
         "role": "list",
         "notes": [
@@ -358,6 +324,19 @@
               { "key": "c13", "label": "Recent messages", "source": "Channels & messages", "state": "done" }
             ]
           }
+        },
+        {
+          "name": "Finished turn",
+          "description": "A finished turn folds behind one line; the caret opens the steps.",
+          "props": {
+            "summary": true,
+            "expanded": true,
+            "steps": [
+              { "key": "c1", "label": "Recent messages", "source": "Channels & messages", "state": "done" },
+              { "key": "c2", "label": "Recent messages", "source": "Channels & messages", "state": "done" },
+              { "key": "c3", "label": "Recent messages", "source": "Channels & messages", "state": "done" }
+            ]
+          }
         }
       ],
       "edgeCases": [
@@ -380,7 +359,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "A role=list of rows drawn from its recipe; the running dot on the kit's af-step-pulse, rows rise in",
+          "base": "A role=list of rows drawn from its spec (packages/core/src/variants/agent/agent-steps.ts); the running dot on the kit's af-step-pulse (animate-pulse), rows rise in (animate-af-rise); a summary folds the list in a Collapsible",
           "import": "import { AgentSteps } from \"@antfabric/ui-react\""
         },
         "desktop": {
@@ -391,7 +370,7 @@
         },
         "mobile": {
           "status": "ready",
-          "base": "Views and Texts drawn from the same recipe; the dot pulses with Animated on the native driver and holds still under Reduce Motion; rows fade in",
+          "base": "Views and Texts drawn from the same spec through Uniwind; the dot pulses with Animated on the native driver and holds still under Reduce Motion; rows fade in",
           "import": "import { AgentSteps } from \"@antfabric/ui-react-native\"",
           "notes": [
             "The phone keeps three rows, the desktop five: a phone has less height to give a turn in flight.",
@@ -2211,255 +2190,115 @@
         "react": "packages/react/src/components/agent/approval-item.tsx",
         "reactNative": "packages/react-native/src/components/agent/approval-item.tsx",
         "docs": "packages/docs/src/components/agent/approval-item.ts",
-        "recipe": "packages/core/src/recipes/agent/approval-item.ts"
+        "recipe": null
       },
       "exports": { "component": "ApprovalItem", "props": "ApprovalItemProps" },
-      "props": {
-        "source": {
-          "type": "string",
-          "description": "The tag's words: where the decision came from (\"Agent\", \"Purchase orders\", \"Jira\"). A plugin passes its own display name. Empty draws no tag.",
-          "default": "",
-          "sample": "Agent"
-        },
-        "agent": {
-          "type": "boolean",
-          "description": "An agent proposed it: the tag takes the brand tone. The kit never decides who counts as an agent; the product sets it.",
-          "default": false,
-          "sample": true
-        },
-        "reference": {
-          "type": "string",
-          "description": "The source's own id, drawn beside the tag whenever it is given: PO-4821, DESK-4821, PROJ-217.",
-          "default": ""
-        },
-        "subject": {
-          "type": "string",
-          "description": "What is being asked, in a line. It names the card.",
-          "sample": "Send renewal proposal to Acme Corp",
-          "required": true
-        },
-        "context": {
-          "type": "string",
-          "description": "Why it is asked. Two lines at most here; the rest is on the approval itself.",
-          "default": "",
-          "sample": "The sales agent drafted a renewal at this year's seat count with a 6% uplift."
-        },
-        "amount": {
-          "type": "string",
-          "description": "What is at stake, written as the source writes it.",
-          "default": "",
-          "sample": "$48,000 / yr"
-        },
-        "requestedBy": {
-          "type": "string",
-          "description": "Who asked: the agent's name, or the person who raised the ticket.",
-          "default": "",
-          "sample": "Sales Agent"
-        },
-        "time": {
-          "type": "string",
-          "description": "When it was asked, already formatted for the person.",
-          "default": "",
-          "sample": "10:42 AM"
-        },
-        "status": {
-          "type": "enum",
-          "description": "pending and question need the person (the coral dot). approved and rejected are settled and lose their actions. expired is a request nobody decided in time; failed is a decision that could not be committed, and offers Retry.",
-          "default": "pending",
-          "options": ["pending", "question", "approved", "rejected", "expired", "failed"]
-        },
-        "decidedBy": {
-          "type": "string",
-          "description": "Who decided, once it is decided: \"You\" for the person reading.",
-          "default": ""
-        },
-        "verify": {
-          "type": "boolean",
-          "description": "Pending: approving asks the person to confirm it is them first (a passkey, a second factor, a fingerprint). Decided: the decision was confirmed that way.",
-          "default": false,
-          "sample": true
-        },
-        "deciding": {
-          "type": "boolean",
-          "description": "A decision is on its way (the identity check, then the write-back): Approve spins and Reject waits.",
-          "default": false
-        },
-        "expanded": {
-          "type": "boolean",
-          "description": "The context is shown in full instead of clamped to two lines. A button under a long context (over about two lines) flips it.",
-          "default": false
-        },
-        "onExpandedChange": { "type": "event", "args": "expanded: boolean", "changes": "expanded" },
-        "onRetry": {
-          "type": "event",
-          "description": "Retry was pressed on a failed decision: the app commits it again."
-        },
-        "onApprove": {
-          "type": "event",
-          "description": "The app runs the identity check when verify is on, commits the decision and writes it back to the source (a ticket, a plugin) as the person."
-        },
-        "onReject": { "type": "event" },
-        "onAnswer": { "type": "event", "description": "An agent's question: the app opens it to be answered." }
-      },
-      "parts": [
-        "root",
-        "head",
-        "reference",
-        "time",
-        "dot",
-        "subject",
-        "context",
-        "meta",
-        "amount",
-        "from",
-        "note",
-        "actions",
-        "outcome",
-        "more"
-      ],
-      "recipe": {
-        "parts": [
-          "root",
-          "head",
-          "reference",
-          "time",
-          "dot",
-          "subject",
-          "context",
-          "meta",
-          "amount",
-          "from",
-          "note",
-          "actions",
-          "outcome",
-          "more"
-        ],
-        "styles": {
-          "root": {
-            "base": {
-              "gap": "$space.sm",
-              "padding": "$space.md",
-              "radius": "$radius.card",
-              "bg": "$color.background.card",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "font": "$font.family.sans"
-            }
-          },
-          "head": { "base": { "gap": "$space.xs" } },
-          "reference": {
-            "base": {
-              "font": "$font.family.mono",
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "fg": "$color.text.muted",
-              "weight": "$font.weight.normal"
-            }
-          },
-          "time": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "fg": "$color.text.faint",
-              "weight": "$font.weight.normal"
-            }
-          },
-          "dot": {
-            "base": {
-              "square": "$size.dot.default",
-              "radius": "$radius.circle",
-              "bg": "$color.background.brand.default"
-            }
-          },
-          "subject": {
-            "base": {
-              "size": "$font.size.body",
-              "line": "$font.lineHeight.body",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.strong"
-            }
-          },
-          "context": {
-            "base": {
-              "size": "$font.size.bodySm",
-              "line": "$font.lineHeight.bodySm",
-              "fg": "$color.text.muted",
-              "weight": "$font.weight.normal"
-            }
-          },
-          "meta": { "base": { "gap": "$space.xs" } },
-          "amount": {
-            "base": {
-              "size": "$font.size.bodySm",
-              "line": "$font.lineHeight.bodySm",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.strong"
-            }
-          },
-          "from": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "fg": "$color.text.subtle",
-              "weight": "$font.weight.normal"
-            }
-          },
-          "note": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "fg": "$color.text.muted",
-              "weight": "$font.weight.normal"
-            }
-          },
-          "actions": { "base": { "gap": "$space.sm", "paddingTop": "$space.2xs" } },
-          "more": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "fg": "$color.text.muted",
-              "weight": "$font.weight.normal"
-            }
-          },
-          "outcome": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "fg": "$color.text.muted",
-              "weight": "$font.weight.normal"
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "approval-item",
+          "element": "article",
+          "description": "The card: the source's Tag, the reference, the time and the coral dot, then what is asked (subject, context, the amount at stake, who asked), then Reject and Approve (or Answer, or Retry), or the outcome once decided. Composed from the kit's Tag and Button; drawn from its own data-slots (approval-item-head, -reference, -spacer, -time, -dot, -subject, -context, -more, -meta, -amount, -from, -note, -actions, -outcome).",
+          "required": true,
+          "props": {
+            "source": {
+              "type": "string",
+              "description": "The tag's words: where the decision came from (\"Agent\", \"Purchase orders\", \"Jira\"). A plugin passes its own display name. Empty draws no tag.",
+              "default": "",
+              "sample": "Agent"
+            },
+            "agent": {
+              "type": "boolean",
+              "description": "An agent proposed it: the tag takes the brand tone. The kit never decides who counts as an agent; the product sets it.",
+              "default": false,
+              "sample": true
+            },
+            "reference": {
+              "type": "string",
+              "description": "The source's own id, drawn beside the tag whenever it is given: PO-4821, DESK-4821, PROJ-217.",
+              "default": ""
+            },
+            "subject": {
+              "type": "string",
+              "description": "What is being asked, in a line. It names the card.",
+              "sample": "Send renewal proposal to Acme Corp",
+              "required": true
+            },
+            "context": {
+              "type": "string",
+              "description": "Why it is asked. Two lines at most here; the rest is on the approval itself.",
+              "default": "",
+              "sample": "The sales agent drafted a renewal at this year's seat count with a 6% uplift."
+            },
+            "amount": {
+              "type": "string",
+              "description": "What is at stake, written as the source writes it.",
+              "default": "",
+              "sample": "$48,000 / yr"
+            },
+            "requestedBy": {
+              "type": "string",
+              "description": "Who asked: the agent's name, or the person who raised the ticket.",
+              "default": "",
+              "sample": "Sales Agent"
+            },
+            "time": {
+              "type": "string",
+              "description": "When it was asked, already formatted for the person.",
+              "default": "",
+              "sample": "10:42 AM"
+            },
+            "status": {
+              "type": "enum",
+              "description": "pending and question need the person (the coral dot). approved and rejected are settled and lose their actions. expired is a request nobody decided in time; failed is a decision that could not be committed, and offers Retry.",
+              "default": "pending",
+              "options": ["pending", "question", "approved", "rejected", "expired", "failed"]
+            },
+            "decidedBy": {
+              "type": "string",
+              "description": "Who decided, once it is decided: \"You\" for the person reading.",
+              "default": ""
+            },
+            "verify": {
+              "type": "boolean",
+              "description": "Pending: approving asks the person to confirm it is them first (a passkey, a second factor, a fingerprint). Decided: the decision was confirmed that way.",
+              "default": false,
+              "sample": true
+            },
+            "deciding": {
+              "type": "boolean",
+              "description": "A decision is on its way (the identity check, then the write-back): Approve spins and Reject waits.",
+              "default": false
+            },
+            "expanded": {
+              "type": "boolean",
+              "description": "The context is shown in full instead of clamped to two lines. A button under a long context (over about two lines) flips it.",
+              "default": false
+            },
+            "onExpandedChange": { "type": "event", "args": "expanded: boolean", "changes": "expanded" },
+            "onRetry": {
+              "type": "event",
+              "description": "Retry was pressed on a failed decision: the app commits it again."
+            },
+            "onApprove": {
+              "type": "event",
+              "description": "The app runs the identity check when verify is on, commits the decision and writes it back to the source (a ticket, a plugin) as the person."
+            },
+            "onReject": { "type": "event" },
+            "onAnswer": { "type": "event", "description": "An agent's question: the app opens it to be answered." },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, by data-slot, merged over each part's own: { approval-item-head, approval-item-subject, approval-item-actions, … }. `className` is the card."
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the card, merged over its own. On the phone, through Uniwind."
             }
           }
-        },
-        "reads": ["$size.target.min"],
-        "tokens": [
-          "border.width.hairline",
-          "color.background.brand.default",
-          "color.background.card",
-          "color.border.subtle",
-          "color.text.faint",
-          "color.text.muted",
-          "color.text.strong",
-          "color.text.subtle",
-          "font.family.mono",
-          "font.family.sans",
-          "font.lineHeight.body",
-          "font.lineHeight.bodySm",
-          "font.lineHeight.caption",
-          "font.size.body",
-          "font.size.bodySm",
-          "font.size.caption",
-          "font.weight.normal",
-          "font.weight.semibold",
-          "radius.card",
-          "radius.circle",
-          "size.dot.default",
-          "size.target.min",
-          "space.2xs",
-          "space.md",
-          "space.sm",
-          "space.xs"
-        ]
+        }
       },
+      "recipe": null,
       "a11y": {
         "role": "article",
         "notes": [
@@ -8748,206 +8587,59 @@
         "react": "packages/react/src/components/system/connection-banner.tsx",
         "reactNative": "packages/react-native/src/components/system/connection-banner.tsx",
         "docs": "packages/docs/src/components/system/connection-banner.ts",
-        "recipe": "packages/core/src/recipes/system/connection-banner.ts"
+        "recipe": null
       },
       "exports": { "component": "ConnectionBanner", "props": "ConnectionBannerProps" },
-      "props": {
-        "state": {
-          "type": "enum",
-          "description": "offline: this device has no network. reconnecting: the network is there but AntFabric is not answering. degraded: connected, but one service (the directory) is failing.",
-          "default": "offline",
-          "options": ["offline", "reconnecting", "back-online", "syncing", "degraded"]
-        },
-        "surface": {
-          "type": "enum",
-          "description": "pill is the phone header's Online / Offline indicator; it is read-only.",
-          "default": "banner",
-          "options": ["banner", "pill"]
-        },
-        "attempt": {
-          "type": "number",
-          "description": "Reconnect attempt number. Shown from the second attempt.",
-          "default": 1,
-          "sample": 3
-        },
-        "pending": {
-          "type": "number",
-          "description": "Things waiting to sync (AntFabric: recordings waiting to upload). Changes what offline and back-online say.",
-          "default": 0,
-          "platforms": ["mobile"]
-        },
-        "onRetry": {
-          "type": "event",
-          "description": "Try now was pressed: reconnect at once and reset the backoff. The phone has no Retry; its queue drains on the reconnect edge.",
-          "platforms": ["web", "desktop"]
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "connection-banner",
+          "element": "div",
+          "description": "The root: on the web and desktop the amber strip (a spinner while it works, the message, Try now) or a degraded-service note; on the phone a card (an icon, a title over a message); on every platform the read-only Online / Offline pill. Drawn from its own data-slots (connection-banner-strip, -spinner, -text, -retry, -degraded, -degraded-text, -pill, -dot, -pill-text; on the phone -card, -card-icon, -card-body, -card-title, -card-message).",
+          "required": true,
+          "props": {
+            "state": {
+              "type": "enum",
+              "description": "offline: this device has no network. reconnecting: the network is there but AntFabric is not answering. degraded: connected, but one service (the directory) is failing.",
+              "default": "offline",
+              "options": ["offline", "reconnecting", "back-online", "syncing", "degraded"]
+            },
+            "surface": {
+              "type": "enum",
+              "description": "pill is the phone header's Online / Offline indicator; it is read-only.",
+              "default": "banner",
+              "options": ["banner", "pill"]
+            },
+            "attempt": {
+              "type": "number",
+              "description": "Reconnect attempt number. Shown from the second attempt.",
+              "default": 1,
+              "sample": 3
+            },
+            "pending": {
+              "type": "number",
+              "description": "Things waiting to sync (AntFabric: recordings waiting to upload). Changes what offline and back-online say.",
+              "default": 0,
+              "platforms": ["mobile"]
+            },
+            "onRetry": {
+              "type": "event",
+              "description": "Try now was pressed: reconnect at once and reset the backoff. The phone has no Retry; its queue drains on the reconnect edge.",
+              "platforms": ["web", "desktop"]
+            },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, by data-slot, merged over each part's own: { connection-banner-strip, connection-banner-retry, connection-banner-pill, … }. `className` is the root."
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the root, merged over its own. On the phone, through Uniwind."
+            }
+          }
         }
       },
-      "parts": [
-        "root",
-        "strip",
-        "retry",
-        "degraded",
-        "degradedText",
-        "card",
-        "cardIcon",
-        "cardTitle",
-        "cardMessage",
-        "pill",
-        "dot",
-        "pillText"
-      ],
-      "recipe": {
-        "parts": [
-          "root",
-          "strip",
-          "retry",
-          "degraded",
-          "degradedText",
-          "card",
-          "cardIcon",
-          "cardTitle",
-          "cardMessage",
-          "pill",
-          "dot",
-          "pillText"
-        ],
-        "styles": {
-          "root": { "base": { "font": "$font.family.sans" } },
-          "strip": {
-            "on": ["web", "desktop"],
-            "base": {
-              "gap": "$space.sm",
-              "paddingY": "$connectionBanner.paddingY",
-              "bg": "$color.background.warning.soft",
-              "fg": "$color.text.warning",
-              "size": "$font.size.caption",
-              "weight": "$font.weight.medium",
-              "borderBottomWidth": "$border.width.hairline",
-              "borderBottomColor": "$color.border.warning"
-            },
-            "variants": { "state": { "syncing": { "bg": "$color.background.recessed", "fg": "$color.text.muted" } } }
-          },
-          "retry": {
-            "on": ["web", "desktop"],
-            "base": {
-              "height": "$connectionBanner.actionHeight",
-              "paddingX": "$space.sm",
-              "radius": "$radius.pill",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.warning"
-            },
-            "states": { "focus": { "shadow": "$elevation.shadow.focus" } }
-          },
-          "degraded": {
-            "on": ["web", "desktop"],
-            "base": {
-              "radius": "$radius.card",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "bg": "$color.background.recessed"
-            }
-          },
-          "degradedText": { "on": ["web", "desktop"], "base": { "size": "$font.size.caption", "fg": "$color.text.muted" } },
-          "card": {
-            "on": ["mobile"],
-            "base": {
-              "gap": "$space.sm",
-              "paddingX": "$space.md",
-              "paddingY": "$space.sm",
-              "radius": "$radius.card",
-              "bg": "$color.background.recessed",
-              "fg": "$color.text.muted"
-            },
-            "variants": {
-              "state": {
-                "back-online": { "bg": "$color.background.success.soft", "fg": "$color.text.success" },
-                "syncing": { "bg": "$color.background.info.soft", "fg": "$color.text.info" }
-              }
-            }
-          },
-          "cardIcon": { "on": ["mobile"], "base": { "square": "$size.icon.default" } },
-          "cardTitle": {
-            "on": ["mobile"],
-            "base": {
-              "size": "$font.size.bodySm",
-              "line": "$font.lineHeight.bodySm",
-              "weight": "$font.weight.semibold"
-            }
-          },
-          "cardMessage": {
-            "on": ["mobile"],
-            "base": {
-              "size": "$font.size.bodySm",
-              "line": "$font.lineHeight.bodySm",
-              "fg": "$color.text.muted",
-              "weight": "$font.weight.normal"
-            }
-          },
-          "pill": {
-            "base": {
-              "gap": "$space.sm",
-              "radius": "$radius.pill",
-              "bg": "$color.background.success.soft",
-              "fg": "$color.text.success"
-            },
-            "variants": {
-              "state": {
-                "offline": { "bg": "$color.background.muted", "fg": "$color.text.muted" },
-                "reconnecting": { "bg": "$color.background.muted", "fg": "$color.text.muted" }
-              }
-            },
-            "platforms": { "mobile": { "base": { "paddingX": "$space.md", "paddingY": "$space.sm" } } }
-          },
-          "dot": {
-            "base": {
-              "square": "$size.dot.default",
-              "radius": "$radius.circle",
-              "bg": "$color.background.presence.active"
-            },
-            "variants": {
-              "state": {
-                "offline": { "bg": "$color.background.presence.offline" },
-                "reconnecting": { "bg": "$color.background.presence.away" }
-              }
-            }
-          },
-          "pillText": { "base": { "size": "$font.size.bodySm", "weight": "$font.weight.semibold" } }
-        },
-        "tokens": [
-          "border.width.hairline",
-          "color.background.info.soft",
-          "color.background.muted",
-          "color.background.presence.active",
-          "color.background.presence.away",
-          "color.background.presence.offline",
-          "color.background.recessed",
-          "color.background.success.soft",
-          "color.background.warning.soft",
-          "color.border.subtle",
-          "color.border.warning",
-          "color.text.info",
-          "color.text.muted",
-          "color.text.success",
-          "color.text.warning",
-          "connectionBanner.actionHeight",
-          "connectionBanner.paddingY",
-          "elevation.shadow.focus",
-          "font.family.sans",
-          "font.lineHeight.bodySm",
-          "font.size.bodySm",
-          "font.size.caption",
-          "font.weight.medium",
-          "font.weight.normal",
-          "font.weight.semibold",
-          "radius.card",
-          "radius.circle",
-          "radius.pill",
-          "size.dot.default",
-          "size.icon.default",
-          "space.md",
-          "space.sm"
-        ]
-      },
+      "recipe": null,
       "a11y": {
         "role": "status",
         "notes": [
@@ -26101,437 +25793,144 @@
         "react": "packages/react/src/components/agent/question-panel.tsx",
         "reactNative": "packages/react-native/src/components/agent/question-panel.tsx",
         "docs": "packages/docs/src/components/agent/question-panel.ts",
-        "recipe": "packages/core/src/recipes/agent/question-panel.ts"
+        "recipe": null
       },
       "exports": { "component": "QuestionPanel", "props": "QuestionPanelProps" },
-      "props": {
-        "title": {
-          "type": "string",
-          "description": "\"Approve this action?\" for a tool call or a consent, \"Choose one\", \"Type your answer\".",
-          "sample": "Approve this action?",
-          "required": true
-        },
-        "agentName": {
-          "type": "string",
-          "description": "The agent's display name, for the waiting bar and the paused line (\"Fabric is paused until you answer.\"). Empty names none: \"Waiting for your approval\", \"Paused until you answer.\"",
-          "default": "",
-          "sample": "Fabric"
-        },
-        "waitingLabel": {
-          "type": "string",
-          "description": "The collapsed bar's words. Empty reads the strings' own: \"Waiting for your approval\", or \"Fabric is waiting for your approval\" with an agentName. \"Fabric is waiting for your answer\" for a choice or a typed answer.",
-          "default": ""
-        },
-        "regionLabel": {
-          "type": "string",
-          "description": "The region's accessible name: \"Question for you\", or the strings' \"Approval needed\" when empty. It stays when the panel is collapsed.",
-          "default": ""
-        },
-        "toolName": {
-          "type": "string",
-          "description": "The tool's own name, printed as it is in a mono chip. Only a gated tool call has one; empty hides the chip.",
-          "default": "",
-          "sample": "send_mail"
-        },
-        "details": {
-          "type": "string",
-          "description": "What the agent says it will do (a consent's intent). Plain text, never Markdown: it can carry words a model read in someone's email.",
-          "default": ""
-        },
-        "args": {
-          "type": "array",
-          "description": "The tool call's arguments as name and value, printed whole as plain text. A long list scrolls; values are never cut.",
-          "default": [],
-          "sample": [
-            { "name": "to", "value": "priya.raman@example.com, marcus.lee@example.com" },
-            { "name": "subject", "value": "Release train: the cut moves to 4pm" },
-            {
-              "name": "body",
-              "value": "Hi both, staging is green. I'll cut the release branch at 4pm and post the checklist in #release-train."
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "question-panel",
+          "element": "div",
+          "description": "The region: a title with a caret, an optional tool chip, what will happen (or the tool call's arguments), then answer rows or a typed field, and a footer that says the agent is paused beside Submit. Folded it is a bar that says the agent is waiting and names the tool. Composed from the kit's Button; drawn from its own data-slots (question-panel-bar-label, -header, -title, -body, -tool, -details, -args, -arg-name, -arg-value, -rows, -row, -row-text, -row-label, -row-detail, -key, -field, -confirm, -elbow, -confirm-body, -confirm-caption, -confirm-field, -hint, -footer, -status).",
+          "required": true,
+          "props": {
+            "title": {
+              "type": "string",
+              "description": "\"Approve this action?\" for a tool call or a consent, \"Choose one\", \"Type your answer\".",
+              "sample": "Approve this action?",
+              "required": true
+            },
+            "agentName": {
+              "type": "string",
+              "description": "The agent's display name, for the waiting bar and the paused line (\"Fabric is paused until you answer.\"). Empty names none: \"Waiting for your approval\", \"Paused until you answer.\"",
+              "default": "",
+              "sample": "Fabric"
+            },
+            "waitingLabel": {
+              "type": "string",
+              "description": "The collapsed bar's words. Empty reads the strings' own: \"Waiting for your approval\", or \"Fabric is waiting for your approval\" with an agentName. \"Fabric is waiting for your answer\" for a choice or a typed answer.",
+              "default": ""
+            },
+            "regionLabel": {
+              "type": "string",
+              "description": "The region's accessible name: \"Question for you\", or the strings' \"Approval needed\" when empty. It stays when the panel is collapsed.",
+              "default": ""
+            },
+            "toolName": {
+              "type": "string",
+              "description": "The tool's own name, printed as it is in a mono chip. Only a gated tool call has one; empty hides the chip.",
+              "default": "",
+              "sample": "send_mail"
+            },
+            "details": {
+              "type": "string",
+              "description": "What the agent says it will do (a consent's intent). Plain text, never Markdown: it can carry words a model read in someone's email.",
+              "default": ""
+            },
+            "args": {
+              "type": "array",
+              "description": "The tool call's arguments as name and value, printed whole as plain text. A long list scrolls; values are never cut.",
+              "default": [],
+              "sample": [
+                { "name": "to", "value": "priya.raman@example.com, marcus.lee@example.com" },
+                { "name": "subject", "value": "Release train: the cut moves to 4pm" },
+                {
+                  "name": "body",
+                  "value": "Hi both, staging is green. I'll cut the release branch at 4pm and post the checklist in #release-train."
+                }
+              ]
+            },
+            "options": {
+              "type": "array",
+              "description": "The answer rows, each with a key, a label and an optional detail line. List refusal first. Nothing is chosen until the person chooses.",
+              "default": [],
+              "sample": [
+                { "key": "deny", "label": "Don't", "detail": "Fabric won't send the email." },
+                { "key": "approve", "label": "Approve", "detail": "Send this email to 2 people now." }
+              ]
+            },
+            "field": {
+              "type": "boolean",
+              "description": "A typed answer instead of rows (ask_user's input kind). Enter submits.",
+              "default": false
+            },
+            "placeholder": {
+              "type": "string",
+              "description": "The typed answer's example. Empty reads the strings' \"Your answer\".",
+              "default": ""
+            },
+            "confirmText": {
+              "type": "string",
+              "description": "Type-to-confirm: choosing the guarded row opens a field, and Submit waits until this is typed exactly (the tool's full name). Empty turns it off.",
+              "default": ""
+            },
+            "confirmOption": {
+              "type": "string",
+              "description": "The key of the row type-to-confirm guards. Refusing is never guarded. Empty guards none.",
+              "default": "",
+              "sample": "approve"
+            },
+            "value": {
+              "type": "string",
+              "description": "The chosen row's key. Empty: nothing chosen, so Enter or a stray press answers nothing.",
+              "default": ""
+            },
+            "typed": {
+              "type": "string",
+              "description": "What has been typed: the answer in the field, or the confirm text.",
+              "default": ""
+            },
+            "expanded": {
+              "type": "boolean",
+              "description": "The question is shown. False shrinks it to a bar with waitingLabel (the root, folded). The question is still open: answering is the only way out.",
+              "default": true
+            },
+            "autoFocus": {
+              "type": "boolean",
+              "description": "Moves focus to the question (its title; the phone's screen reader focus) when it appears or expands: for a question that blocks the turn. Either way the question is announced.",
+              "default": false
+            },
+            "offline": {
+              "type": "boolean",
+              "description": "Submit waits and the footer says why. Rows and typing still work.",
+              "default": false
+            },
+            "sending": {
+              "type": "boolean",
+              "description": "The answer is on its way: Submit reads Sending… and everything locks, so a second press cannot send a second answer. A press on Submit shows the same until the app answers; the app removes the panel.",
+              "default": false
+            },
+            "onValueChange": { "type": "event", "args": "value: string", "changes": "value" },
+            "onTypedChange": { "type": "event", "args": "typed: string", "changes": "typed" },
+            "onExpandedChange": { "type": "event", "args": "expanded: boolean", "changes": "expanded" },
+            "onSubmit": {
+              "type": "event",
+              "description": "The chosen row's key, or the typed answer trimmed. A gated tool reads approve or deny; a choice sends the option's key; a consent sends the sentence the app maps it to. Reports the request: the panel reads Sending… until the app answers with `sending` or `offline` (or the promise the handler returns settles), so a send that fails comes back to Submit with the answer still chosen.",
+              "args": "answer: string"
+            },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, by data-slot, merged over each part's own: { question-panel-title, question-panel-row, question-panel-footer, … }. `className` is the card (or the folded bar)."
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the card (or the folded bar), merged over its own. On the phone, through Uniwind."
             }
-          ]
-        },
-        "options": {
-          "type": "array",
-          "description": "The answer rows, each with a key, a label and an optional detail line. List refusal first. Nothing is chosen until the person chooses.",
-          "default": [],
-          "sample": [
-            { "key": "deny", "label": "Don't", "detail": "Fabric won't send the email." },
-            { "key": "approve", "label": "Approve", "detail": "Send this email to 2 people now." }
-          ]
-        },
-        "field": {
-          "type": "boolean",
-          "description": "A typed answer instead of rows (ask_user's input kind). Enter submits.",
-          "default": false
-        },
-        "placeholder": {
-          "type": "string",
-          "description": "The typed answer's example. Empty reads the strings' \"Your answer\".",
-          "default": ""
-        },
-        "confirmText": {
-          "type": "string",
-          "description": "Type-to-confirm: choosing the guarded row opens a field, and Submit waits until this is typed exactly (the tool's full name). Empty turns it off.",
-          "default": ""
-        },
-        "confirmOption": {
-          "type": "string",
-          "description": "The key of the row type-to-confirm guards. Refusing is never guarded. Empty guards none.",
-          "default": "",
-          "sample": "approve"
-        },
-        "value": {
-          "type": "string",
-          "description": "The chosen row's key. Empty: nothing chosen, so Enter or a stray press answers nothing.",
-          "default": ""
-        },
-        "typed": {
-          "type": "string",
-          "description": "What has been typed: the answer in the field, or the confirm text.",
-          "default": ""
-        },
-        "expanded": {
-          "type": "boolean",
-          "description": "The question is shown. False shrinks it to a bar with waitingLabel (the root, folded). The question is still open: answering is the only way out.",
-          "default": true
-        },
-        "autoFocus": {
-          "type": "boolean",
-          "description": "Moves focus to the question (its title; the phone's screen reader focus) when it appears or expands: for a question that blocks the turn. Either way the question is announced.",
-          "default": false
-        },
-        "offline": {
-          "type": "boolean",
-          "description": "Submit waits and the footer says why. Rows and typing still work.",
-          "default": false
-        },
-        "sending": {
-          "type": "boolean",
-          "description": "The answer is on its way: Submit reads Sending… and everything locks, so a second press cannot send a second answer. A press on Submit shows the same until the app answers; the app removes the panel.",
-          "default": false
-        },
-        "onValueChange": { "type": "event", "args": "value: string", "changes": "value" },
-        "onTypedChange": { "type": "event", "args": "typed: string", "changes": "typed" },
-        "onExpandedChange": { "type": "event", "args": "expanded: boolean", "changes": "expanded" },
-        "onSubmit": {
-          "type": "event",
-          "description": "The chosen row's key, or the typed answer trimmed. A gated tool reads approve or deny; a choice sends the option's key; a consent sends the sentence the app maps it to. Reports the request: the panel reads Sending… until the app answers with `sending` or `offline` (or the promise the handler returns settles), so a send that fails comes back to Submit with the answer still chosen.",
-          "args": "answer: string"
+          }
         }
       },
-      "parts": [
-        "root",
-        "barLabel",
-        "header",
-        "title",
-        "tool",
-        "details",
-        "args",
-        "argName",
-        "argValue",
-        "rows",
-        "row",
-        "rowLabel",
-        "rowDetail",
-        "key",
-        "field",
-        "confirm",
-        "elbow",
-        "confirmCaption",
-        "confirmField",
-        "hint",
-        "footer",
-        "status"
-      ],
-      "recipe": {
-        "parts": [
-          "root",
-          "barLabel",
-          "header",
-          "title",
-          "tool",
-          "details",
-          "args",
-          "argName",
-          "argValue",
-          "rows",
-          "row",
-          "rowLabel",
-          "rowDetail",
-          "key",
-          "field",
-          "confirm",
-          "elbow",
-          "confirmCaption",
-          "confirmField",
-          "hint",
-          "footer",
-          "status"
-        ],
-        "styles": {
-          "root": {
-            "base": {
-              "maxWidth": "$questionPanel.maxWidth",
-              "gap": "$space.md",
-              "padding": "$space.lg",
-              "bg": "$color.background.card",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "radius": "$radius.card",
-              "shadow": "$elevation.shadow.raise",
-              "font": "$font.family.sans"
-            },
-            "variants": {
-              "expanded": {
-                "false": {
-                  "gap": "$space.sm",
-                  "padding": "none",
-                  "paddingY": "$space.smMd",
-                  "paddingRight": "$space.smMd",
-                  "paddingLeft": "$space.lg"
-                }
-              }
-            }
-          },
-          "barLabel": {
-            "base": {
-              "size": "$font.size.bodySm",
-              "line": "$font.lineHeight.bodySm",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.strong"
-            }
-          },
-          "header": { "base": { "gap": "$space.2xs" } },
-          "title": {
-            "base": {
-              "size": "$font.size.body",
-              "line": "$font.lineHeight.body",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.strong"
-            }
-          },
-          "tool": {
-            "base": {
-              "paddingX": "$space.xs",
-              "paddingY": "$space.3xs",
-              "radius": "$radius.tag",
-              "bg": "$color.background.muted",
-              "font": "$font.family.mono",
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "fg": "$color.text.body",
-              "weight": "$font.weight.normal"
-            }
-          },
-          "details": {
-            "base": {
-              "maxHeight": "$questionPanel.detailsMaxHeight",
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "fg": "$color.text.body",
-              "weight": "$font.weight.normal"
-            }
-          },
-          "args": { "base": { "maxHeight": "$questionPanel.argsMaxHeight" } },
-          "argName": {
-            "base": {
-              "minWidth": "$questionPanel.argKeyMinWidth",
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "fg": "$color.text.muted",
-              "weight": "$font.weight.normal"
-            }
-          },
-          "argValue": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "fg": "$color.text.body",
-              "weight": "$font.weight.normal"
-            }
-          },
-          "rows": { "base": { "gap": "$space.xs" } },
-          "row": {
-            "base": {
-              "gap": "$space.md",
-              "paddingX": "$space.md",
-              "paddingY": "$space.sm",
-              "radius": "$radius.control",
-              "bg": "$color.background.muted",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "transparent"
-            },
-            "states": {
-              "on": { "bg": "$color.background.brand.soft", "borderColor": "$color.border.brand" },
-              "focus": { "shadow": "$elevation.shadow.focus" }
-            },
-            "platforms": { "mobile": { "base": { "minHeight": "$size.control.md" } } }
-          },
-          "rowLabel": {
-            "base": {
-              "size": "$font.size.bodySm",
-              "line": "$font.lineHeight.bodySm",
-              "weight": "$font.weight.medium",
-              "fg": "$color.text.strong"
-            }
-          },
-          "rowDetail": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "fg": "$color.text.muted",
-              "weight": "$font.weight.normal"
-            }
-          },
-          "key": {
-            "on": ["web", "desktop"],
-            "base": {
-              "minWidth": "$questionPanel.keySize",
-              "height": "$questionPanel.keySize",
-              "paddingX": "$space.2xs",
-              "radius": "$radius.tag",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.default",
-              "size": "$font.size.caption",
-              "weight": "$font.weight.medium",
-              "fg": "$color.text.muted"
-            },
-            "states": { "on": { "borderColor": "$color.border.brand", "fg": "$color.text.onBrandSoft" } }
-          },
-          "field": {
-            "base": {
-              "height": "$size.control.md",
-              "paddingX": "$space.md",
-              "radius": "$radius.input",
-              "bg": "$color.background.card",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.muted",
-              "size": "$font.size.bodySm",
-              "fg": "$color.text.strong",
-              "placeholder": "$color.text.faint",
-              "weight": "$font.weight.normal"
-            },
-            "states": {
-              "focus": { "shadow": "$elevation.shadow.focus" },
-              "disabled": { "bg": "$color.background.muted" }
-            },
-            "platforms": { "mobile": { "base": { "height": "$size.control.input", "size": "$font.size.body" } } }
-          },
-          "confirm": { "base": { "gap": "$space.sm", "paddingLeft": "$questionPanel.confirmInset" } },
-          "elbow": {
-            "base": {
-              "width": "$questionPanel.elbowWidth",
-              "height": "$questionPanel.elbowHeight",
-              "borderLeftWidth": "$border.width.hairline",
-              "borderLeftColor": "$color.border.brand",
-              "borderBottomWidth": "$border.width.hairline",
-              "borderBottomColor": "$color.border.brand",
-              "radiusBottomLeft": "$questionPanel.elbowRadius"
-            }
-          },
-          "confirmCaption": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "fg": "$color.text.muted",
-              "weight": "$font.weight.normal"
-            }
-          },
-          "confirmField": {
-            "base": {
-              "height": "$size.control.sm",
-              "paddingX": "$space.smMd",
-              "radius": "$radius.input",
-              "bg": "$color.background.card",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.muted",
-              "font": "$font.family.mono",
-              "size": "$font.size.caption",
-              "fg": "$color.text.strong",
-              "placeholder": "$color.text.faint",
-              "weight": "$font.weight.normal"
-            },
-            "states": {
-              "focus": { "shadow": "$elevation.shadow.focus" },
-              "disabled": { "bg": "$color.background.muted" }
-            },
-            "platforms": { "mobile": { "base": { "height": "$size.control.md", "size": "$font.size.bodySm" } } }
-          },
-          "hint": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "fg": "$color.text.subtle",
-              "weight": "$font.weight.normal"
-            }
-          },
-          "footer": { "base": { "gap": "$space.sm" } },
-          "status": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "fg": "$color.text.faint",
-              "weight": "$font.weight.normal"
-            },
-            "states": { "on": { "fg": "$color.text.muted" } }
-          }
-        },
-        "reads": ["$color.border.focus"],
-        "tokens": [
-          "border.width.hairline",
-          "color.background.brand.soft",
-          "color.background.card",
-          "color.background.muted",
-          "color.border.brand",
-          "color.border.default",
-          "color.border.focus",
-          "color.border.muted",
-          "color.border.subtle",
-          "color.text.body",
-          "color.text.faint",
-          "color.text.muted",
-          "color.text.onBrandSoft",
-          "color.text.strong",
-          "color.text.subtle",
-          "elevation.shadow.focus",
-          "elevation.shadow.raise",
-          "font.family.mono",
-          "font.family.sans",
-          "font.lineHeight.body",
-          "font.lineHeight.bodySm",
-          "font.lineHeight.caption",
-          "font.size.body",
-          "font.size.bodySm",
-          "font.size.caption",
-          "font.weight.medium",
-          "font.weight.normal",
-          "font.weight.semibold",
-          "questionPanel.argKeyMinWidth",
-          "questionPanel.argsMaxHeight",
-          "questionPanel.confirmInset",
-          "questionPanel.detailsMaxHeight",
-          "questionPanel.elbowHeight",
-          "questionPanel.elbowRadius",
-          "questionPanel.elbowWidth",
-          "questionPanel.keySize",
-          "questionPanel.maxWidth",
-          "radius.card",
-          "radius.control",
-          "radius.input",
-          "radius.tag",
-          "size.control.input",
-          "size.control.md",
-          "size.control.sm",
-          "space.2xs",
-          "space.3xs",
-          "space.lg",
-          "space.md",
-          "space.sm",
-          "space.smMd",
-          "space.xs"
-        ]
-      },
+      "recipe": null,
       "a11y": {
         "role": "region",
         "notes": [
@@ -26647,7 +26046,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "A labelled region drawn from its recipe; the rows are a radiogroup of <button role=radio> with a roving tab stop, focus from useInteraction; inputs are plain <input> parts; Submit and the carets are Button and icon Button",
+          "base": "A labelled region drawn from its spec (packages/core/src/variants/agent/question-panel.ts); the rows are a radiogroup of <button role=radio> with a roving tab stop and the focus ring a class; inputs are plain <input> parts; Submit and the carets are Button and icon Button",
           "import": "import { QuestionPanel } from \"@antfabric/ui-react\"",
           "notes": ["There is no web app yet; this is the desktop's panel at web density."],
           "keyboard": [
@@ -26679,7 +26078,7 @@
         },
         "mobile": {
           "status": "ready",
-          "base": "A View drawn from the same recipe; rows are Pressables with the radio role, fields are TextInputs, Submit and the carets are Button and icon Button. No number keys",
+          "base": "A View drawn from the phone's sheet of the same spec (questionPanelPhone) through Uniwind; rows are Pressables with the radio role, fields are TextInputs, Submit and the carets are Button and icon Button. No number keys",
           "import": "import { QuestionPanel } from \"@antfabric/ui-react-native\"",
           "notes": [
             "Today's phone draws two cards instead: ApprovalCard (\"Allow send mail?\", Decline and Allow side by side, the arguments in a 220pt box) and DirectiveCard (pills for a choice, No and Yes for a consent, Send for a typed answer). This kit draws the desktop's one panel on the phone; which is right is still an open question.",
@@ -29104,181 +28503,77 @@
         "react": "packages/react/src/components/system/session-state.tsx",
         "reactNative": "packages/react-native/src/components/system/session-state.tsx",
         "docs": "packages/docs/src/components/system/session-state.ts",
-        "recipe": "packages/core/src/recipes/system/session-state.ts"
+        "recipe": null
       },
       "exports": { "component": "SessionState", "props": "SessionStateProps" },
-      "props": {
-        "state": {
-          "type": "enum",
-          "description": "waiting = the SSO hand-off is in the browser. locked = the phone's app lock.",
-          "default": "expired",
-          "options": ["expired", "waiting", "locked", "suspended", "signed-out"]
-        },
-        "returnTo": {
-          "type": "string",
-          "description": "Where the web sends the person after sign-in — the URL they were on.",
-          "default": "",
-          "sample": "#platform-eng",
-          "platforms": ["web"]
-        },
-        "biometric": {
-          "type": "string",
-          "description": "\"Face ID\", \"Touch ID\", \"Fingerprint\" or \"Face unlock\" — the OS's own name.",
-          "default": "Face ID",
-          "platforms": ["mobile"]
-        },
-        "biometricAvailable": { "type": "boolean", "default": true, "platforms": ["mobile"] },
-        "unlocked": {
-          "type": "boolean",
-          "description": "The lock was just passed: the tile turns to an open lock in success green, the buttons go, and the app comes forward. The app's answer to onUnlock: the button spins until the app passes it (or a new `error`), then the lock screen leaves.",
-          "default": false,
-          "platforms": ["mobile"]
-        },
-        "error": {
-          "type": "string",
-          "description": "Why the last attempt did not sign anyone in — the platform layer's sentence, verbatim.",
-          "default": ""
-        },
-        "offline": {
-          "type": "boolean",
-          "description": "No backend answering: Sign in would do nothing, so the card says so.",
-          "default": false
-        },
-        "onSignIn": {
-          "type": "event",
-          "description": "Reports the request; Sign in spins until the app answers with `state` (waiting), `error` or `offline`, or settles the promise the handler returns. The card never turns to waiting on its own."
-        },
-        "onCancel": { "type": "event" },
-        "onUnlock": {
-          "type": "event",
-          "description": "Reports the request; Unlock spins until the app answers with `unlocked` or `error`, or settles the promise the handler returns. The lock never opens on its own.",
-          "platforms": ["mobile"]
-        },
-        "onSignOut": { "type": "event" }
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "session-state",
+          "element": "div",
+          "description": "The card: a tile with the state's glyph, a title, a line of prose, the status while the browser has the person (a spinner and its words), a note when the last attempt failed or the backend is not answering, and the sign-in actions. Composed from the kit's Button; drawn from its own data-slots (session-state-tile, -tile-icon, -title, -body, -wait, -spinner, -wait-text, -note, -actions).",
+          "required": true,
+          "props": {
+            "state": {
+              "type": "enum",
+              "description": "waiting = the SSO hand-off is in the browser. locked = the phone's app lock.",
+              "default": "expired",
+              "options": ["expired", "waiting", "locked", "suspended", "signed-out"]
+            },
+            "returnTo": {
+              "type": "string",
+              "description": "Where the web sends the person after sign-in — the URL they were on.",
+              "default": "",
+              "sample": "#platform-eng",
+              "platforms": ["web"]
+            },
+            "biometric": {
+              "type": "string",
+              "description": "\"Face ID\", \"Touch ID\", \"Fingerprint\" or \"Face unlock\" — the OS's own name.",
+              "default": "Face ID",
+              "platforms": ["mobile"]
+            },
+            "biometricAvailable": { "type": "boolean", "default": true, "platforms": ["mobile"] },
+            "unlocked": {
+              "type": "boolean",
+              "description": "The lock was just passed: the tile turns to an open lock in success green, the buttons go, and the app comes forward. The app's answer to onUnlock: the button spins until the app passes it (or a new `error`), then the lock screen leaves.",
+              "default": false,
+              "platforms": ["mobile"]
+            },
+            "error": {
+              "type": "string",
+              "description": "Why the last attempt did not sign anyone in — the platform layer's sentence, verbatim.",
+              "default": ""
+            },
+            "offline": {
+              "type": "boolean",
+              "description": "No backend answering: Sign in would do nothing, so the card says so.",
+              "default": false
+            },
+            "onSignIn": {
+              "type": "event",
+              "description": "Reports the request; Sign in spins until the app answers with `state` (waiting), `error` or `offline`, or settles the promise the handler returns. The card never turns to waiting on its own."
+            },
+            "onCancel": { "type": "event" },
+            "onUnlock": {
+              "type": "event",
+              "description": "Reports the request; Unlock spins until the app answers with `unlocked` or `error`, or settles the promise the handler returns. The lock never opens on its own.",
+              "platforms": ["mobile"]
+            },
+            "onSignOut": { "type": "event" },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, by data-slot, merged over each part's own: { session-state-tile, session-state-title, session-state-actions, … }. `className` is the card."
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the card, merged over its own. On the phone, through Uniwind."
+            }
+          }
+        }
       },
-      "parts": ["root", "tile", "tileIcon", "title", "body", "wait", "spinner", "waitText", "note", "actions"],
-      "recipe": {
-        "parts": ["root", "tile", "tileIcon", "title", "body", "wait", "spinner", "waitText", "note", "actions"],
-        "styles": {
-          "root": {
-            "base": {
-              "width": "$sessionState.width",
-              "gap": "$space.sm",
-              "paddingX": "$space.2xl",
-              "radius": "$radius.panel",
-              "bg": "$color.background.raised",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "shadow": "$elevation.shadow.card",
-              "font": "$font.family.sans"
-            },
-            "platforms": { "mobile": { "base": { "paddingX": "$space.xl", "radius": "$radius.sheet" } } }
-          },
-          "tile": {
-            "base": {
-              "square": "$sessionState.tileSize",
-              "radius": "$radius.circle",
-              "bg": "$color.background.brand.soft",
-              "fg": "$color.background.brand.default"
-            },
-            "variants": {
-              "state": {
-                "suspended": { "bg": "$color.background.muted", "fg": "$color.text.muted" },
-                "expired": { "bg": "$color.background.warning.soft", "fg": "$color.text.warning" }
-              },
-              "unlocked": { "true": { "bg": "$color.background.success.soft", "fg": "$color.text.success" } }
-            }
-          },
-          "tileIcon": { "on": ["web", "desktop"], "base": { "square": "$size.icon.lg" } },
-          "title": {
-            "base": {
-              "size": "$font.size.h3",
-              "line": "$font.lineHeight.h3",
-              "weight": "$font.weight.semibold",
-              "tracking": "$font.letterSpacing.tight",
-              "fg": "$color.text.strong"
-            },
-            "platforms": {
-              "mobile": { "base": { "size": "$font.size.h2", "line": "$font.lineHeight.h2", "tracking": "none" } }
-            }
-          },
-          "body": {
-            "base": {
-              "maxWidth": "$sessionState.proseMaxWidth",
-              "size": "$font.size.bodySm",
-              "line": "$font.lineHeight.bodySm",
-              "fg": "$color.text.muted"
-            },
-            "platforms": {
-              "mobile": {
-                "base": {
-                  "size": "$font.size.body",
-                  "line": "$font.lineHeight.body",
-                  "weight": "$font.weight.normal"
-                }
-              }
-            }
-          },
-          "wait": { "base": { "gap": "$space.xs", "fg": "$color.text.faint" } },
-          "spinner": { "base": { "square": "$size.icon.md" } },
-          "waitText": {
-            "base": { "size": "$font.size.caption" },
-            "platforms": { "mobile": { "base": { "line": "$font.lineHeight.caption", "weight": "$font.weight.normal" } } }
-          },
-          "note": {
-            "base": {
-              "maxWidth": "$sessionState.proseMaxWidth",
-              "size": "$font.size.bodySm",
-              "line": "$font.lineHeight.bodySm",
-              "fg": "$color.text.muted"
-            },
-            "platforms": { "mobile": { "base": { "weight": "$font.weight.normal" } } }
-          },
-          "actions": { "base": { "gap": "$space.xs" } }
-        },
-        "tokens": [
-          "border.width.hairline",
-          "color.background.brand.default",
-          "color.background.brand.soft",
-          "color.background.muted",
-          "color.background.raised",
-          "color.background.success.soft",
-          "color.background.warning.soft",
-          "color.border.subtle",
-          "color.text.faint",
-          "color.text.muted",
-          "color.text.strong",
-          "color.text.success",
-          "color.text.warning",
-          "elevation.shadow.card",
-          "font.family.sans",
-          "font.letterSpacing.tight",
-          "font.lineHeight.body",
-          "font.lineHeight.bodySm",
-          "font.lineHeight.caption",
-          "font.lineHeight.h2",
-          "font.lineHeight.h3",
-          "font.size.body",
-          "font.size.bodySm",
-          "font.size.caption",
-          "font.size.h2",
-          "font.size.h3",
-          "font.weight.normal",
-          "font.weight.semibold",
-          "radius.circle",
-          "radius.panel",
-          "radius.sheet",
-          "sessionState.proseMaxWidth",
-          "sessionState.tileSize",
-          "sessionState.width",
-          "size.icon.lg",
-          "size.icon.md",
-          "space.2xl",
-          "space.sm",
-          "space.xl",
-          "space.xs"
-        ]
-      },
+      "recipe": null,
       "a11y": {
         "role": "region",
         "notes": [
@@ -34280,111 +33575,77 @@
         "react": "packages/react/src/components/agent/thinking-indicator.tsx",
         "reactNative": "packages/react-native/src/components/agent/thinking-indicator.tsx",
         "docs": "packages/docs/src/components/agent/thinking-indicator.ts",
-        "recipe": "packages/core/src/recipes/agent/thinking-indicator.ts"
+        "recipe": null
       },
       "exports": { "component": "ThinkingIndicator", "props": "ThinkingIndicatorProps" },
-      "props": {
-        "steps": {
-          "type": "array",
-          "description": "Every tool call this turn, oldest first, as AgentSteps draws them. Empty while the agent is only thinking: no caret, no fold.",
-          "default": []
-        },
-        "agentName": {
-          "type": "string",
-          "description": "The agent's display name, for what a screen reader hears (\"Fabric is running Draft email\"). Empty names none: \"Thinking\", \"Running Draft email\".",
-          "default": "",
-          "sample": "Fabric"
-        },
-        "words": {
-          "type": "array",
-          "description": "The word beside the lattice, rotating through these every few seconds. Empty shows the strings' word (\"Thinking\") and keeps it still.",
-          "default": [],
-          "sample": [
-            "Thinking",
-            "Reasoning",
-            "Working it out",
-            "Joining the dots",
-            "Piecing it together",
-            "Mulling it over",
-            "Making sense of it"
-          ]
-        },
-        "since": {
-          "type": "number",
-          "description": "When this stretch began (epoch ms), from the app's state, so leaving the screen and coming back does not restart the clock. 0 counts from when it mounts.",
-          "default": 0
-        },
-        "expanded": {
-          "type": "boolean",
-          "description": "The steps are unfolded. The caret folds them; only drawn once there is a step.",
-          "default": true
-        },
-        "onExpandedChange": { "type": "event", "args": "expanded: boolean", "changes": "expanded" }
-      },
-      "parts": ["root", "head", "mark", "cell", "word", "clock", "toggle", "chevron", "trace"],
-      "recipe": {
-        "parts": ["root", "head", "mark", "cell", "word", "clock", "toggle", "chevron", "trace"],
-        "styles": {
-          "root": { "base": { "maxWidth": "$thinkingIndicator.maxWidth", "font": "$font.family.sans" } },
-          "head": { "base": { "gap": "$space.sm" } },
-          "mark": { "base": { "width": "$thinkingIndicator.markWidth" } },
-          "cell": {
-            "base": {
-              "square": "$thinkingIndicator.cellSize",
-              "radius": "$thinkingIndicator.cellRadius",
-              "bg": "$color.background.brand.default"
-            }
-          },
-          "word": {
-            "base": {
-              "size": "$font.size.bodySm",
-              "line": "$font.lineHeight.bodySm",
-              "weight": "$font.weight.medium",
-              "fg": "$color.text.body"
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "thinking-indicator",
+          "element": "div",
+          "description": "The column: the head (the lattice, the word and the clock, a button once there is a step to fold) over the steps. Drawn from its own data-slots (thinking-indicator-head, -toggle, -mark, -lattice, -cell, -word, -clock, -chevron, -trace).",
+          "required": true,
+          "props": {
+            "steps": {
+              "type": "array",
+              "description": "Every tool call this turn, oldest first, as AgentSteps draws them. Empty while the agent is only thinking: no caret, no fold.",
+              "default": []
             },
-            "states": { "on": { "fg": "$color.text.muted" } }
-          },
-          "clock": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "fg": "$color.text.faint",
-              "weight": "$font.weight.normal"
+            "agentName": {
+              "type": "string",
+              "description": "The agent's display name, for what a screen reader hears (\"Fabric is running Draft email\"). Empty names none: \"Thinking\", \"Running Draft email\".",
+              "default": "",
+              "sample": "Fabric"
+            },
+            "words": {
+              "type": "array",
+              "description": "The word beside the lattice, rotating through these every few seconds. Empty shows the strings' word (\"Thinking\") and keeps it still.",
+              "default": [],
+              "sample": [
+                "Thinking",
+                "Reasoning",
+                "Working it out",
+                "Joining the dots",
+                "Piecing it together",
+                "Mulling it over",
+                "Making sense of it"
+              ]
+            },
+            "since": {
+              "type": "number",
+              "description": "When this stretch began (epoch ms), from the app's state, so leaving the screen and coming back does not restart the clock. 0 counts from when it mounts.",
+              "default": 0
+            },
+            "expanded": {
+              "type": "boolean",
+              "description": "The steps are unfolded. The caret folds them; only drawn once there is a step. A finished turn (`state` done) starts folded.",
+              "default": true
+            },
+            "onExpandedChange": { "type": "event", "args": "expanded: boolean", "changes": "expanded" },
+            "state": {
+              "type": "enum",
+              "description": "thinking: the turn is in flight (the lattice ripples, the word rotates, the clock runs). done: it finished; the lattice rests, the word says \"Used 3 tools\", the clock holds how long it took and the steps are folded (MISSING_COMPONENTS: a finished-turn summary).",
+              "default": "thinking",
+              "options": ["thinking", "done"]
+            },
+            "elapsed": {
+              "type": "number",
+              "description": "How long a finished turn took, in ms, from the app's state. Only read when `state` is done; 0 draws no clock.",
+              "default": 0
+            },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, by data-slot, merged over each part's own: { thinking-indicator-head, thinking-indicator-word, thinking-indicator-clock, … }. `className` is the root."
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the root, merged over its own. On the phone, through Uniwind."
             }
-          },
-          "toggle": {
-            "base": { "radius": "$radius.row" },
-            "states": { "focus": { "shadow": "$elevation.shadow.focus" } }
-          },
-          "chevron": {
-            "base": { "square": "$size.icon.default", "fg": "$color.text.faint" },
-            "platforms": { "mobile": { "base": { "square": "$size.icon.md" } } }
-          },
-          "trace": { "base": { "paddingTop": "$space.sm" } }
-        },
-        "tokens": [
-          "color.background.brand.default",
-          "color.text.body",
-          "color.text.faint",
-          "color.text.muted",
-          "elevation.shadow.focus",
-          "font.family.sans",
-          "font.lineHeight.bodySm",
-          "font.lineHeight.caption",
-          "font.size.bodySm",
-          "font.size.caption",
-          "font.weight.medium",
-          "font.weight.normal",
-          "radius.row",
-          "size.icon.default",
-          "size.icon.md",
-          "space.sm",
-          "thinkingIndicator.cellRadius",
-          "thinkingIndicator.cellSize",
-          "thinkingIndicator.markWidth",
-          "thinkingIndicator.maxWidth"
-        ]
+          }
+        }
       },
+      "recipe": null,
       "a11y": {
         "notes": [
           "What the agent is doing now (\"Fabric is running Draft email via …\") is announced through the page's live region as it changes, not the rotating word, which is hidden with the mark and the clock.",
@@ -34413,6 +33674,19 @@
               { "key": "c3", "label": "Draft email", "state": "running" }
             ],
             "expanded": false
+          }
+        },
+        {
+          "name": "Finished turn",
+          "description": "The turn is over: the lattice rests, the word says how many tools it used, the clock holds the time it took.",
+          "props": {
+            "state": "done",
+            "steps": [
+              { "key": "c1", "label": "Recent messages", "source": "Channels & messages", "state": "done" },
+              { "key": "c2", "label": "Search people", "source": "Directory", "state": "done" },
+              { "key": "c3", "label": "Draft email", "state": "done" }
+            ],
+            "elapsed": 18400
           }
         },
         {
@@ -34450,7 +33724,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "A role=status row drawn from its recipe: the lattice on the kit's af-lattice (648 ms, each ring 135 ms later), the word clipped to an af-shimmer gradient, a clock painted every 100 ms without re-rendering; the fold is a grid-rows transition",
+          "base": "A column drawn from its spec (packages/core/src/variants/agent/thinking-indicator.ts): the lattice on the kit's af-lattice (648 ms, each ring 135 ms later), the word clipped to an af-shimmer gradient, a clock painted every 100 ms without re-rendering; the fold is a grid-rows transition",
           "import": "import { ThinkingIndicator } from \"@antfabric/ui-react\""
         },
         "desktop": {
@@ -34464,7 +33738,7 @@
         },
         "mobile": {
           "status": "partial",
-          "base": "Views on Animated's native driver: each cell's ripple, the word breathing between 45% and full, the clock re-rendered every 100 ms; the steps unfold without an animation",
+          "base": "Views drawn from the phone's sheet of the same spec (thinkingIndicatorPhone) on Animated's native driver: each cell's ripple, the word breathing between 45% and full, the clock re-rendered every 100 ms; the steps unfold without an animation",
           "import": "import { ThinkingIndicator } from \"@antfabric/ui-react-native\"",
           "notes": [
             "Today's phone sweeps a gradient band across the word through an SVG mask (react-native-svg and Reanimated). This kit breathes the word instead, as it uses neither; the owner may want the sweep.",
@@ -36975,373 +36249,94 @@
         "react": "packages/react/src/components/system/update-banner.tsx",
         "reactNative": "packages/react-native/src/components/system/update-banner.tsx",
         "docs": "packages/docs/src/components/system/update-banner.ts",
-        "recipe": "packages/core/src/recipes/system/update-banner.ts"
+        "recipe": null
       },
       "exports": { "component": "UpdateBanner", "props": "UpdateBannerProps" },
-      "props": {
-        "stage": {
-          "type": "enum",
-          "description": "Desktop uses available → downloading → installing → ready (or failed). The phone adds checking, latest and store-required. The web only knows available and failed.",
-          "default": "available",
-          "options": [
-            "available",
-            "downloading",
-            "installing",
-            "ready",
-            "failed",
-            "checking",
-            "latest",
-            "store-required"
-          ]
-        },
-        "version": { "type": "string", "sample": "0.43.0", "required": true },
-        "progress": {
-          "type": "number",
-          "description": "Download percent; -1 when the server sent no length.",
-          "default": -1,
-          "sample": 42,
-          "platforms": ["desktop"]
-        },
-        "error": {
-          "type": "string",
-          "description": "The updater's own sentence, verbatim. Left out, the card says the `errorDefault` string (\"The update could not be installed.\")."
-        },
-        "expanded": {
-          "type": "boolean",
-          "description": "The notice is the card. Left (false) is the nav rail collapsed to 64 px: an icon with a dot.",
-          "default": true,
-          "platforms": ["desktop"]
-        },
-        "appVersion": {
-          "type": "string",
-          "description": "The running bundle's version (expoConfig.version).",
-          "sample": "1.4.2",
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "update-banner",
+          "element": "div",
+          "description": "The root. Web: an inverse pill with a glyph, a sentence and a Reload Button. Desktop: a card (a window glyph with an arrow badge, a title and a detail) that collapses to a rail icon with a dot. Phone: a card with the version row, the failure or the note and the buttons, and the Restart to apply? sheet. Composed from the kit's Button; drawn from its own data-slots (update-banner-banner, -banner-icon, -banner-text, -card, -card-holder, -card-text, -card-title, -card-detail, -card-icon, -rail-icon, -rail-glyph, -rail-dot; on the phone -version-row, -version-tile, -version-icon, -version-text, -error, -note, -sheet, -grabber, -sheet-title, -sheet-body).",
           "required": true,
-          "platforms": ["mobile"]
-        },
-        "confirm": {
-          "type": "boolean",
-          "description": "The Restart to apply? sheet is open.",
-          "default": false,
-          "platforms": ["mobile"]
-        },
-        "onStageChange": {
-          "type": "event",
-          "description": "Reports the request a press makes: downloading after Install or Retry (desktop), checking after Check again (phone). The notice never moves `stage` itself: the pressed control spins until the app answers with a new `stage` or `error` (or the promise onApply or onCheck returns settles), so a check or retry that fails the same way again comes back to where it was.",
-          "args": "stage: UpdateBannerStage"
-        },
-        "onApply": {
-          "type": "event",
-          "description": "Desktop: install the waiting release, or retry a failed one; the card spins until the app answers with `stage` or `error`, or the promise the handler returns settles. Phone: open the store for a store-required version."
-        },
-        "onRestart": {
-          "type": "event",
-          "description": "Desktop: Restart to update relaunches onto the installed release. Web: Reload. Phone: Restart now in the sheet."
-        },
-        "onCheck": {
-          "type": "event",
-          "description": "Check again: reports the request; the button spins until the app answers with `stage` (checking, latest, failed) or `error`, or the promise the handler returns settles.",
-          "platforms": ["mobile"]
-        }
-      },
-      "parts": [
-        "root",
-        "banner",
-        "bannerIcon",
-        "bannerText",
-        "card",
-        "artWindow",
-        "artBarLong",
-        "artBarShort",
-        "artBadge",
-        "cardText",
-        "cardTitle",
-        "cardDetail",
-        "cardIcon",
-        "railIcon",
-        "railGlyph",
-        "railDot",
-        "versionRow",
-        "versionTile",
-        "versionIcon",
-        "versionText",
-        "error",
-        "note",
-        "sheet",
-        "grabber",
-        "sheetTitle",
-        "sheetBody"
-      ],
-      "recipe": {
-        "parts": [
-          "root",
-          "banner",
-          "bannerIcon",
-          "bannerText",
-          "card",
-          "artWindow",
-          "artBarLong",
-          "artBarShort",
-          "artBadge",
-          "cardText",
-          "cardTitle",
-          "cardDetail",
-          "cardIcon",
-          "railIcon",
-          "railGlyph",
-          "railDot",
-          "versionRow",
-          "versionTile",
-          "versionIcon",
-          "versionText",
-          "error",
-          "note",
-          "sheet",
-          "grabber",
-          "sheetTitle",
-          "sheetBody"
-        ],
-        "styles": {
-          "root": {
-            "base": { "gap": "$space.md", "font": "$font.family.sans" },
-            "platforms": {
-              "web": { "base": { "width": "$updateBanner.bannerWidth" } },
-              "desktop": { "base": { "width": "$updateBanner.cardWidth" } },
-              "mobile": { "base": { "width": "$size.layout.phoneCard" } }
-            }
-          },
-          "banner": {
-            "on": ["web"],
-            "base": {
-              "gap": "$space.sm",
-              "radius": "$radius.pill",
-              "bg": "$color.background.inverse",
-              "fg": "$color.text.onInverse",
-              "shadow": "$elevation.shadow.pill"
-            }
-          },
-          "bannerIcon": { "on": ["web"], "base": { "square": "$size.icon.md" } },
-          "bannerText": { "on": ["web"], "base": { "size": "$font.size.bodySm", "weight": "$font.weight.medium" } },
-          "card": {
-            "on": ["desktop", "mobile"],
-            "base": { "radius": "$radius.card", "bg": "$color.background.raised" },
-            "platforms": {
-              "desktop": {
-                "base": {
-                  "gap": "$space.smMd",
-                  "paddingY": "$updateBanner.cardPaddingY",
-                  "shadow": "$elevation.shadow.card",
-                  "borderWidth": "$border.width.hairline",
-                  "borderColor": "$color.border.subtle"
-                },
-                "states": {
-                  "hover": { "bg": "$color.background.hover" },
-                  "focus": { "shadow": "$elevation.shadow.focus" }
-                }
-              },
-              "mobile": {
-                "base": {
-                  "gap": "$space.md",
-                  "paddingX": "$space.gutter.pane",
-                  "paddingY": "$space.lg",
-                  "borderWidth": "$border.width.hairline",
-                  "borderColor": "$color.border.subtle"
-                }
-              }
-            }
-          },
-          "artWindow": {
-            "on": ["desktop"],
-            "base": {
-              "bg": "$color.background.card",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.muted",
-              "shadow": "$elevation.shadow.hairline"
-            }
-          },
-          "artBarLong": { "on": ["desktop"], "base": { "bg": "$color.text.faint" } },
-          "artBarShort": { "on": ["desktop"], "base": { "bg": "$color.border.muted" } },
-          "artBadge": {
-            "on": ["desktop"],
-            "base": {
-              "bg": "$color.text.faint",
-              "borderWidth": "$border.width.thick",
-              "borderColor": "$color.background.raised",
-              "fg": "$color.background.raised"
-            }
-          },
-          "cardText": { "on": ["desktop"], "base": { "gap": "$space.rowText" } },
-          "cardTitle": {
-            "on": ["desktop"],
-            "base": {
-              "size": "$font.size.bodySm",
-              "weight": "$font.weight.semibold",
-              "tracking": "$font.letterSpacing.tight",
-              "fg": "$color.text.strong"
-            }
-          },
-          "cardDetail": {
-            "on": ["desktop"],
-            "base": { "size": "$font.size.micro", "fg": "$color.text.faint" },
-            "variants": { "stage": { "failed": { "fg": "$color.text.danger" } } }
-          },
-          "cardIcon": { "on": ["desktop"], "base": { "square": "$size.icon.md", "fg": "$color.text.subtle" } },
-          "railIcon": {
-            "on": ["desktop"],
-            "base": { "square": "$updateBanner.buttonSize", "radius": "$radius.circle", "fg": "$color.text.body" },
-            "states": { "hover": { "bg": "$color.background.hover" }, "focus": { "shadow": "$elevation.shadow.focus" } }
-          },
-          "railGlyph": { "on": ["desktop"], "base": { "square": "$size.icon.default" } },
-          "railDot": {
-            "on": ["desktop"],
-            "base": {
-              "top": "$updateBanner.dotInset",
-              "right": "$updateBanner.dotInset",
-              "square": "$size.dot.default",
-              "radius": "$radius.circle",
-              "bg": "$color.background.brand.default"
+          "props": {
+            "stage": {
+              "type": "enum",
+              "description": "Desktop uses available → downloading → installing → ready (or failed). The phone adds checking, latest and store-required. The web only knows available and failed.",
+              "default": "available",
+              "options": [
+                "available",
+                "downloading",
+                "installing",
+                "ready",
+                "failed",
+                "checking",
+                "latest",
+                "store-required"
+              ]
             },
-            "variants": { "stage": { "failed": { "bg": "$color.text.danger" } } }
-          },
-          "versionRow": { "on": ["mobile"], "base": { "gap": "$space.md" } },
-          "versionTile": {
-            "on": ["mobile"],
-            "base": {
-              "square": "$updateBanner.versionTileSize",
-              "radius": "$radius.control",
-              "bg": "$color.background.muted"
-            }
-          },
-          "versionIcon": { "on": ["mobile"], "base": { "square": "$size.icon.default", "fg": "$color.text.muted" } },
-          "versionText": {
-            "on": ["mobile"],
-            "base": {
-              "size": "$font.size.body",
-              "line": "$font.lineHeight.body",
-              "fg": "$color.text.strong",
-              "weight": "$font.weight.normal"
-            }
-          },
-          "error": {
-            "on": ["mobile"],
-            "base": {
-              "size": "$font.size.bodySm",
-              "line": "$font.lineHeight.bodySm",
-              "fg": "$color.text.danger",
-              "weight": "$font.weight.normal"
-            }
-          },
-          "note": {
-            "on": ["mobile"],
-            "base": {
-              "size": "$font.size.bodySm",
-              "line": "$font.lineHeight.bodySm",
-              "fg": "$color.text.muted",
-              "weight": "$font.weight.normal"
-            }
-          },
-          "sheet": {
-            "on": ["mobile"],
-            "base": {
-              "gap": "$space.sm",
-              "paddingX": "$space.xl",
-              "radius": "$radius.sheet",
-              "bg": "$color.background.raised",
-              "shadow": "$elevation.shadow.modal"
-            }
-          },
-          "grabber": {
-            "on": ["mobile"],
-            "base": {
-              "width": "$sheet.grabberWidth",
-              "height": "$sheet.grabberHeight",
-              "radius": "$radius.pill",
-              "bg": "$color.border.muted"
-            }
-          },
-          "sheetTitle": {
-            "on": ["mobile"],
-            "base": {
-              "size": "$font.size.h3",
-              "line": "$font.lineHeight.h3",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.strong"
-            }
-          },
-          "sheetBody": {
-            "on": ["mobile"],
-            "base": {
-              "size": "$font.size.bodySm",
-              "line": "$font.lineHeight.bodySm",
-              "fg": "$color.text.muted",
-              "weight": "$font.weight.normal"
+            "version": { "type": "string", "sample": "0.43.0", "required": true },
+            "progress": {
+              "type": "number",
+              "description": "Download percent; -1 when the server sent no length.",
+              "default": -1,
+              "sample": 42,
+              "platforms": ["desktop"]
+            },
+            "error": {
+              "type": "string",
+              "description": "The updater's own sentence, verbatim. Left out, the card says the `errorDefault` string (\"The update could not be installed.\")."
+            },
+            "expanded": {
+              "type": "boolean",
+              "description": "The notice is the card. Left (false) is the nav rail collapsed to 64 px: an icon with a dot.",
+              "default": true,
+              "platforms": ["desktop"]
+            },
+            "appVersion": {
+              "type": "string",
+              "description": "The running bundle's version (expoConfig.version).",
+              "sample": "1.4.2",
+              "required": true,
+              "platforms": ["mobile"]
+            },
+            "confirm": {
+              "type": "boolean",
+              "description": "The Restart to apply? sheet is open.",
+              "default": false,
+              "platforms": ["mobile"]
+            },
+            "onStageChange": {
+              "type": "event",
+              "description": "Reports the request a press makes: downloading after Install or Retry (desktop), checking after Check again (phone). The notice never moves `stage` itself: the pressed control spins until the app answers with a new `stage` or `error` (or the promise onApply or onCheck returns settles), so a check or retry that fails the same way again comes back to where it was.",
+              "args": "stage: UpdateBannerStage"
+            },
+            "onApply": {
+              "type": "event",
+              "description": "Desktop: install the waiting release, or retry a failed one; the card spins until the app answers with `stage` or `error`, or the promise the handler returns settles. Phone: open the store for a store-required version."
+            },
+            "onRestart": {
+              "type": "event",
+              "description": "Desktop: Restart to update relaunches onto the installed release. Web: Reload. Phone: Restart now in the sheet."
+            },
+            "onCheck": {
+              "type": "event",
+              "description": "Check again: reports the request; the button spins until the app answers with `stage` (checking, latest, failed) or `error`, or the promise the handler returns settles.",
+              "platforms": ["mobile"]
+            },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, by data-slot, merged over each part's own: { update-banner-banner, update-banner-card, update-banner-sheet, … }. `className` is the root."
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the root, merged over its own. On the phone, through Uniwind."
             }
           }
-        },
-        "reads": ["$updateBanner.cardPaddingX", "$color.background.chrome"],
-        "tokens": [
-          "border.width.hairline",
-          "border.width.thick",
-          "color.background.brand.default",
-          "color.background.card",
-          "color.background.chrome",
-          "color.background.hover",
-          "color.background.inverse",
-          "color.background.muted",
-          "color.background.raised",
-          "color.border.muted",
-          "color.border.subtle",
-          "color.text.body",
-          "color.text.danger",
-          "color.text.faint",
-          "color.text.muted",
-          "color.text.onInverse",
-          "color.text.strong",
-          "color.text.subtle",
-          "elevation.shadow.card",
-          "elevation.shadow.focus",
-          "elevation.shadow.hairline",
-          "elevation.shadow.modal",
-          "elevation.shadow.pill",
-          "font.family.sans",
-          "font.letterSpacing.tight",
-          "font.lineHeight.body",
-          "font.lineHeight.bodySm",
-          "font.lineHeight.h3",
-          "font.size.body",
-          "font.size.bodySm",
-          "font.size.h3",
-          "font.size.micro",
-          "font.weight.medium",
-          "font.weight.normal",
-          "font.weight.semibold",
-          "radius.card",
-          "radius.circle",
-          "radius.control",
-          "radius.pill",
-          "radius.sheet",
-          "sheet.grabberHeight",
-          "sheet.grabberWidth",
-          "size.dot.default",
-          "size.icon.default",
-          "size.icon.md",
-          "size.layout.phoneCard",
-          "space.gutter.pane",
-          "space.lg",
-          "space.md",
-          "space.rowText",
-          "space.sm",
-          "space.smMd",
-          "space.xl",
-          "updateBanner.bannerWidth",
-          "updateBanner.buttonSize",
-          "updateBanner.cardPaddingX",
-          "updateBanner.cardPaddingY",
-          "updateBanner.cardWidth",
-          "updateBanner.dotInset",
-          "updateBanner.versionTileSize"
-        ]
+        }
       },
+      "recipe": null,
       "a11y": {
         "notes": [
           "A change of stage is spoken when it happens, through the page's own announcer on the web and desktop (a failure assertively, with the updater's reason read out after the title) and through the screen reader's announcement call on the phone for a failure, the latest-version note and the store notice. Progress is not read out percent by percent. The card is not a live region itself: one that arrives holding its text is not read.",

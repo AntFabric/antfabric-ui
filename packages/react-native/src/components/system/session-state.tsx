@@ -1,17 +1,29 @@
 import { useEffect, useRef } from "react";
 import { Text, View, type ViewStyle } from "react-native";
-import { recipes, usePending, useStrings, type KitStrings } from "@antfabric/ui-core";
-import { createStyles } from "../../theme";
+import { defineVariants, sessionStatePhone, usePending, useStrings, type KitStrings } from "@antfabric/ui-core";
+import { withUniwind } from "uniwind";
+import { useTheme } from "../../theme";
 import { announce } from "../../lib/a11y";
 import { Icon, Spinner } from "../../lib/icon";
-import { Enter } from "../../lib/motion";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
+import { Enter as Entering } from "../../lib/motion";
+import { PartClasses, slotProps } from "../../lib/part-classes";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
+import { mergeSlots } from "../../lib/slots";
 import { fontScale } from "../../lib/type";
+import { nativeClasses, shadowStyle } from "../../lib/utils";
 import { Button } from "../actions/button";
 import { stretch } from "../../lib/layout";
 
+/** The phone's own geometry (`sessionStatePhone`), over the web's slots, through Uniwind. */
+const sessionState = defineVariants(sessionStatePhone, { merge: nativeClasses });
+
+/** The card's entrance, with Uniwind reading its `className`. */
+const Enter = withUniwind(Entering);
+
 export type SessionStateState = "expired" | "waiting" | "locked" | "suspended" | "signed-out";
+
+/** The parts a product styles through `classNames`, by the `data-slot` each draws. */
+export type SessionStateSlot = Exclude<keyof typeof sessionStatePhone.slots, "session-state">;
 
 export interface SessionStateProps extends RootProps {
   /** waiting = the sign-in sheet has them. locked = the phone's app lock. */
@@ -31,30 +43,19 @@ export interface SessionStateProps extends RootProps {
   /** Reports the request; Unlock spins until the app answers with `unlocked` (or `error`), or the returned promise settles. */
   onUnlock?: () => void | Promise<unknown>;
   onSignOut?: () => void;
-  /** Per-part styles over the theme: `{ root: {…}, tile: {…}, title: {…}, actions: {…} }`. */
-  styles?: PartStyles<"session-state">;
+  /** Classes over the card, merged over its own (through Uniwind). */
+  className?: string;
+  /** Classes per part, by `data-slot`, merged over each part's own (through Uniwind). */
+  classNames?: Partial<Record<SessionStateSlot, string>>;
   /** This card's built-in text (the titles, the prose, the buttons) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["session-state"]>;
   style?: ViewStyle;
 }
 
-/** Layout no token decides; what the tokens decide (fill, ink, type, the card, the tile) is the recipe's. The prose's measure is `proseMaxW` (see the recipe). */
-const useStyles = createStyles((t) => ({
-  root: { maxWidth: "100%", alignItems: "center", paddingTop: t.space["2xl"], paddingBottom: t.space.xl },
-  tile: { alignItems: "center", justifyContent: "center", marginBottom: t.space.xs },
-  title: { textAlign: "center" },
-  body: { textAlign: "center" },
-  wait: { flexDirection: "row", alignItems: "center", marginTop: t.space["2xs"] },
-  note: { textAlign: "center" },
-  actions: { alignSelf: "stretch", marginTop: t.space.md },
-}));
-
-/** An icon's size is its width and height (`size`); what else a part's style sets goes on the glyph. */
-const glyphBox = (view: ViewStyle) => {
-  const { width, height: _h, ...rest } = view;
-  return { size: width as number, rest: Object.keys(rest).length ? rest : undefined };
-};
-
+/**
+ * A card that says where a session stands, with the sign-in actions under it: Sign in again (expired), the sign-in sheet has them (waiting), the app lock
+ * (locked: Unlock with the OS's biometric name, then a lock that opens), suspended. `sessionStatePhone` draws it through Uniwind, composed with the kit's Button.
+ */
 export function SessionState({
   state = "expired",
   biometric = "Face ID",
@@ -66,13 +67,14 @@ export function SessionState({
   onCancel,
   onUnlock,
   onSignOut,
-  styles,
+  classNames,
+  className,
   strings,
   style,
   testID,
   ...rest
 }: SessionStateProps) {
-  const s = useStyles();
+  const { t } = useTheme();
   const str = useStrings("session-state", strings);
   // Sign in and Unlock report the request and spin until the app answers with a new `state`, `unlocked`, `error` or `offline` (or the
   // promise settles): the card never shows waiting, or the open lock, before the app says so.
@@ -99,10 +101,7 @@ export function SessionState({
     suspended: "user-x",
     "signed-out": "log-in",
   }[state];
-  const r = useRecipe(recipes["session-state"], { variants: { state, unlocked: open }, styles });
-  const titleStyle = partStyle(r, "title", { text: { letterSpacing: (r.title.text.fontSize as number) * -0.02 } });
-  const waitText = partStyle(r, "waitText", { text: { color: r.wait.text.color } });
-  const spinner = glyphBox(r.spinner.view);
+  const c = mergeSlots(sessionState({ state, unlocked: open }), classNames, "session-state");
   const signIn = () => run(onSignIn);
   // iOS has no live regions: a change of state is spoken (the new title), and the reason or error as it arrives.
   const was = useRef(state);
@@ -116,32 +115,45 @@ export function SessionState({
     if (note) announce(note);
   }, [note]);
   return (
-    <Enter testID={partId(testID, "session-state", "root")} motion="pop" role="region" accessibilityLabel={title} {...rootProps(rest)} style={[s.root, r.root.view, style]}>
-      <View testID={partId(testID, "session-state", "tile")} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={[s.tile, r.tile.view]}>
-        <Icon name={icon} size={40} color={r.tile.text.color} />
+    <Enter
+      testID={partId(testID, "session-state", "root")}
+      {...slotProps("session-state")}
+      motion="pop"
+      role="region"
+      accessibilityLabel={title}
+      {...rootProps(rest)}
+      className={nativeClasses(c.root, className)}
+      style={[shadowStyle(t, "card"), style]}
+    >
+      <View testID={partId(testID, "session-state", "tile")} {...slotProps("session-state-tile")} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden className={c.tile}>
+        <PartClasses.Provider value={{ icon: { slot: "session-state-tile-icon", className: c.tileIcon, colorClassName: c.tileIcon } }}>
+          <Icon name={icon} />
+        </PartClasses.Provider>
       </View>
-      <Text testID={partId(testID, "session-state", "title")} accessibilityRole="header" maxFontSizeMultiplier={fontScale.content} style={[s.title, titleStyle.view, titleStyle.text]}>
+      <Text testID={partId(testID, "session-state", "title")} {...slotProps("session-state-title")} accessibilityRole="header" maxFontSizeMultiplier={fontScale.content} className={c.title} style={{ letterSpacing: t.font.size.h2 * -0.02 }}>
         {title}
       </Text>
       {open ? null : (
-        <Text testID={partId(testID, "session-state", "body")} maxFontSizeMultiplier={fontScale.content} style={[s.body, r.body.view, r.body.text]}>
+        <Text testID={partId(testID, "session-state", "body")} {...slotProps("session-state-body")} maxFontSizeMultiplier={fontScale.content} className={c.body}>
           {body}
         </Text>
       )}
       {state === "waiting" ? (
-        <View testID={partId(testID, "session-state", "wait")} accessibilityState={{ busy: true }} style={[s.wait, r.wait.view]}>
-          <Spinner testID={partId(testID, "session-state", "spinner")} decorative size={spinner.size} color={r.wait.text.color} style={spinner.rest} />
-          <Text testID={partId(testID, "session-state", "waitText")} maxFontSizeMultiplier={fontScale.content} style={[waitText.view, waitText.text]}>
+        <View testID={partId(testID, "session-state", "wait")} {...slotProps("session-state-wait")} accessibilityState={{ busy: true }} className={c.wait}>
+          <PartClasses.Provider value={{ spinner: { slot: "session-state-spinner", className: c.spinner, colorClassName: c.spinner, testID: partId(testID, "session-state", "spinner") } }}>
+            <Spinner decorative />
+          </PartClasses.Provider>
+          <Text testID={partId(testID, "session-state", "waitText")} {...slotProps("session-state-wait-text")} maxFontSizeMultiplier={fontScale.content} className={c.waitText}>
             {str("waitingBrowser")}
           </Text>
         </View>
       ) : null}
       {offline || (error && !open) ? (
-        <Text testID={partId(testID, "session-state", "note")} maxFontSizeMultiplier={fontScale.content} style={[s.note, r.note.view, r.note.text]}>
+        <Text testID={partId(testID, "session-state", "note")} {...slotProps("session-state-note")} maxFontSizeMultiplier={fontScale.content} className={c.note}>
           {offline ? str("offline") : error}
         </Text>
       ) : null}
-      <View testID={partId(testID, "session-state", "actions")} style={[s.actions, r.actions.view]}>
+      <View testID={partId(testID, "session-state", "actions")} {...slotProps("session-state-actions")} className={c.actions}>
         {state === "expired" || state === "signed-out" ? <Button size="lg" disabled={offline} loading={pending} onPress={signIn} style={stretch}>{str("signIn")}</Button> : null}
         {state === "waiting" ? <Button variant="ghost" size="lg" onPress={() => onCancel?.()} style={stretch}>{str("cancel")}</Button> : null}
         {state === "locked" && !unlocked ? (

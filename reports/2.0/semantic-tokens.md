@@ -120,6 +120,11 @@ Button recipe override named beside it, and is `proposal` in `tokens.map.json`.
 | `--field-md` | `h-field-md` | `size.control.fieldMd` | `size.control.lg` | `size.control.md` (per profile: 36 web, 34 desktop, 44 phone) | `select.trigger.base.height` (Select, pilot) |
 | `--input` | `border-input` | `color.border.input` (new; `--input` was `color.border.subtle`) | `color.border.subtle` | `color.border.default` (#8f8f98 light, #71717a dark) | `select.trigger.base.borderColor` (Select, pilot); the same override TextField, SearchField and Dialog's field carry can move here |
 
+| `--border-entry` | `border-border-entry` | `color.border.entry` (new) | `color.border.muted` | `color.border.default` (#8f8f98 light, #71717a dark) | the neutral `question-panel` recipe override's `field.borderColor` (QuestionPanel, P4; InAppBanner's field carries the same override and can move here) |
+
+| `--action-inline` | `h-action-inline` | `size.control.actionInline` (new) | `raw.22` | 24 on the web and desktop (`size.target.min`) | the neutral `connection-banner` recipe override's `retry.height` (ConnectionBanner, P4; `rounded-action` already served its radius) |
+| `--radius-banner` | `rounded-banner` | `radius.banner` (new) | `radius.pill` | 10 (`radius.card`'s) | the neutral `update-banner` recipe override's `banner.radius` (UpdateBanner, P4: one reader so far, against the rule of two: the owner decides whether it stays) |
+
 Select (pilot) also added `@utility transition-frame` (1.2's field transition: the edge, fill and ink over `duration-base` on the default
 curve) and `@utility animate-pop` (1.2's `enter("pop")`: the af-in-pop keyframes, 220ms, from the top edge; in tailwind-merge's animate group).
 The neutral recipe override for Select stays while the phone Select still reads its recipe.

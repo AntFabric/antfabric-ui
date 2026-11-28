@@ -228,7 +228,7 @@ The standard names, unprefixed, in kebab case (`packages/core/src/semantic.ts`, 
 | `active` | Held down, or the current one. |
 | `foreground` | The text and icon colour that reads on the role: `primary-foreground` on `primary`. |
 
-Qualifiers: `strong`, `subtle`, `faint`, `muted`, `emphasis`, `selected`, `primary`, `accent`, `ring`, `clear`, `tinted`, `solid`, `sheen`, `neutral`, `brand`, `success`, `warning`, `danger`, `info`, `positive`, `negative`, `away`, `offline`, `dnd`, `ink`, `indigo`, `green`, `ochre`, `red`, `agent`, `off`, `thumb`, `1`, `2`, `3`, `4`, `5`, `6`, `7`, `8`.
+Qualifiers: `strong`, `subtle`, `faint`, `muted`, `emphasis`, `selected`, `primary`, `accent`, `ring`, `clear`, `tinted`, `solid`, `sheen`, `neutral`, `brand`, `success`, `warning`, `danger`, `info`, `positive`, `negative`, `away`, `offline`, `dnd`, `ink`, `indigo`, `green`, `ochre`, `red`, `agent`, `off`, `thumb`, `entry`, `1`, `2`, `3`, `4`, `5`, `6`, `7`, `8`.
 
 | Size role | What it sizes |
 |---|---|
@@ -249,7 +249,7 @@ Qualifiers: `strong`, `subtle`, `faint`, `muted`, `emphasis`, `selected`, `prima
 | `segment` | A segment's height (a toggle group's, and a medium toggle's), which a theme may set apart from control's. |
 | `choice` | The row around a choice (a checkbox, a radio, a switch): the gap between its control and its words, and its padding. |
 
-Size steps: `xxs`, `xs`, `sm`, `md`, `lg`, `xl`, `input`, `icon`, `default`, `min`, `pane`, `page`, `tag`, `prefix`, `trailing`, `gap`, `padding`.
+Size steps: `xxs`, `xs`, `sm`, `md`, `lg`, `xl`, `input`, `icon`, `default`, `min`, `pane`, `page`, `tag`, `prefix`, `trailing`, `gap`, `padding`, `inline`.
 
 | Width role | What it is |
 |---|---|

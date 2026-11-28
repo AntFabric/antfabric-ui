@@ -9,35 +9,50 @@ const docs: ComponentDocs = {
   level: "molecule",
   status: "stable",
   description: "Says what the connection is doing, quietly, for as long as it is true: the desktop's amber offline strip, the phone's offline / back-online / syncing card and Online pill, a reconnecting line with the attempt count, and the degraded-service note when names cannot be resolved.",
-  props: {
-    state: {
-      type: "enum",
-      options: ["offline", "reconnecting", "back-online", "syncing", "degraded"],
-      default: "offline",
-      description: "offline: this device has no network. reconnecting: the network is there but AntFabric is not answering. degraded: connected, but one service (the directory) is failing.",
-    },
-    surface: {
-      type: "enum",
-      options: ["banner", "pill"],
-      default: "banner",
-      description: "pill is the phone header's Online / Offline indicator; it is read-only.",
-    },
-    attempt: {
-      type: "number",
-      default: 1,
-      sample: 3,
-      description: "Reconnect attempt number. Shown from the second attempt.",
-    },
-    pending: {
-      type: "number",
-      default: 0,
-      platforms: ["mobile"],
-      description: "Things waiting to sync (AntFabric: recordings waiting to upload). Changes what offline and back-online say.",
-    },
-    onRetry: {
-      type: "event",
-      platforms: ["web", "desktop"],
-      description: "Try now was pressed: reconnect at once and reset the backoff. The phone has no Retry; its queue drains on the reconnect edge.",
+  props: {},
+  kind: "pattern",
+  parts: {
+    root: {
+      slot: "connection-banner",
+      element: "div",
+      description: 'The root: on the web and desktop the amber strip (a spinner while it works, the message, Try now) or a degraded-service note; on the phone a card (an icon, a title over a message); on every platform the read-only Online / Offline pill. Drawn from its own data-slots (connection-banner-strip, -spinner, -text, -retry, -degraded, -degraded-text, -pill, -dot, -pill-text; on the phone -card, -card-icon, -card-body, -card-title, -card-message).',
+      required: true,
+      props: {
+        state: {
+          type: "enum",
+          options: ["offline", "reconnecting", "back-online", "syncing", "degraded"],
+          default: "offline",
+          description: "offline: this device has no network. reconnecting: the network is there but AntFabric is not answering. degraded: connected, but one service (the directory) is failing.",
+        },
+        surface: {
+          type: "enum",
+          options: ["banner", "pill"],
+          default: "banner",
+          description: "pill is the phone header's Online / Offline indicator; it is read-only.",
+        },
+        attempt: {
+          type: "number",
+          default: 1,
+          sample: 3,
+          description: "Reconnect attempt number. Shown from the second attempt.",
+        },
+        pending: {
+          type: "number",
+          default: 0,
+          platforms: ["mobile"],
+          description: "Things waiting to sync (AntFabric: recordings waiting to upload). Changes what offline and back-online say.",
+        },
+        onRetry: {
+          type: "event",
+          platforms: ["web", "desktop"],
+          description: "Try now was pressed: reconnect at once and reset the backoff. The phone has no Retry; its queue drains on the reconnect edge.",
+        },
+        classNames: {
+          type: "object",
+          description: "Classes per part, by data-slot, merged over each part's own: { connection-banner-strip, connection-banner-retry, connection-banner-pill, … }. `className` is the root.",
+        },
+        className: { type: "string", description: "Classes over the root, merged over its own. On the phone, through Uniwind." },
+      },
     },
   },
   platforms: {

@@ -57,6 +57,8 @@ export const neutralInput: ThemeInput = {
         action: 6,
         // A segment of a toggle group, and a toggle: nested inside the track's `action` corner by its padding (it was the segmented-control recipe's tab and card radius: `radius.tag`).
         segment: 4,
+        // The update notice's inverse pill is a card-cornered banner here (it was the update-banner recipe's banner radius).
+        banner: 10,
       },
       // A shortcut hint inside a control is drawn at full ink: at 0.7 it fell under 4.5:1 on the danger fill (X-06; it was the recipe's opacity: none).
       // A message still sending is drawn at full ink: at 0.6 its time fell under 4.5:1 (X-06; it was the message recipe's opacity: none).
@@ -164,6 +166,8 @@ export const neutralInput: ThemeInput = {
             glass: "rgba(9,9,11,.42)",
             // A field's edge (a Select's trigger) is `color.border.default`, 3:1 against the page: it replaces the select recipe's borderColor override.
             input: "#8f8f98",
+            // A typed entry inside a panel (QuestionPanel's fields) is `color.border.default` as well: it replaces the question-panel recipe's borderColor override.
+            entry: "#8f8f98",
           },
         },
         switch: {
@@ -282,6 +286,7 @@ export const neutralInput: ThemeInput = {
             brand: "#3f3f46",
             focus: "#a1a1aa",
             input: "#71717a",
+            entry: "#71717a",
           },
         },
         switch: {
@@ -332,6 +337,8 @@ export const neutralInput: ThemeInput = {
             actionSm: 32,
             actionLg: 44,
             fieldMd: 36,
+            // An inline text action (the connection banner's Try now) is 24, `size.target.min` (WCAG 2.2 2.5.8): it replaces the connection-banner recipe's height override.
+            actionInline: 24,
           },
         },
         segmentedControl: {
@@ -349,6 +356,7 @@ export const neutralInput: ThemeInput = {
             actionSm: 32,
             actionLg: 44,
             fieldMd: 34,
+            actionInline: 24,
           },
         },
         segmentedControl: {
@@ -374,7 +382,6 @@ export const neutralInput: ThemeInput = {
       },
     },
     select: { trigger: { base: { height: "$size.control.md", borderColor: "$color.border.default" } } },
-    "question-panel": { field: { base: { borderColor: "$color.border.default" } } },
     // 24px targets on the web and the desktop (WCAG 2.2 2.5.8, X-05): a radio row and the connection banner's retry were under 24px. The
     // phone reaches 44pt by hitSlop and is left as it is. (A label-less checkbox, a chip's ✕ and a notification row's actions are 24 in the schema since B10.)
     // Text that faded to 0.7 or 0.6 over its own ink fell under 4.5:1 (X-06): a chip's count (2.89:1, now the `opacity-hint` role), the shortcut on a danger button
@@ -384,8 +391,6 @@ export const neutralInput: ThemeInput = {
     "nav-rail": { pill: { base: { radius: "$radius.control" } }, row: { base: { radius: "$radius.control" } } },
     "app-menu-bar": { segment: { base: { radius: "$radius.control" } }, themeTrack: { base: { radius: "$radius.control" } } },
     "in-app-banner": { field: { base: { radius: "$radius.input", borderColor: "$color.border.default" } } },
-    "update-banner": { banner: { base: { radius: "$radius.card" } } },
-    "connection-banner": { retry: { base: { radius: "$radius.control", height: "$size.target.min" } } },
     "notification-schedule": { resume: { base: { radius: "$radius.control" } }, resumeBordered: { base: { radius: "$radius.control" } } },
   },
 };
