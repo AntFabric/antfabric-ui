@@ -1,13 +1,21 @@
-import { Platform, Text, View, type ViewStyle } from "react-native";
-import { recipes, useStrings, type KitStrings } from "@antfabric/ui-core";
-import { createStyles } from "../../theme";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
-import { rootProps, partId, type RootProps } from "../../lib/root-props";
+import { Platform, Text, View, type ViewProps, type ViewStyle } from "react-native";
+import { defineVariants, messageDividerPhone, useStrings, type KitStrings } from "@antfabric/ui-core";
+import { slotProps } from "../../lib/part-classes";
+import { partId, rootProps, type RootProps } from "../../lib/root-props";
 import { fontScale } from "../../lib/type";
+import { nativeClasses, shadowStyle } from "../../lib/utils";
+import { withClassNames } from "../../lib/class-names";
+import { useTheme } from "../../theme";
 
 export type MessageDividerKind = "date" | "new";
 
-export interface MessageDividerProps extends RootProps {
+/** The part names a `classNames` entry is keyed by. */
+export type MessageDividerSlot = keyof typeof messageDividerPhone.slots;
+
+/** The web's spec, as the phone applies it (`nativeClasses`: what a view already is left out), and the phone's own classes. */
+const phone = defineVariants(messageDividerPhone, { merge: nativeClasses });
+
+export interface MessageDividerProps extends RootProps, Pick<ViewProps, "children"> {
   /** date marks a day boundary; new marks the first message you have not read. */
   kind?: MessageDividerKind;
   /** "Today", "Yesterday", "Monday", "Monday, 27 October" — in the reader's locale and time zone. Ignored for new. Empty reads strings `today`. */
@@ -16,38 +24,27 @@ export interface MessageDividerProps extends RootProps {
   sticky?: boolean;
   /** This divider's built-in text ("Today", "New messages", the pill's name) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["message-divider"]>;
-  /** Per-part styles over the theme: `{ root: {…}, rule: {…}, label: {…} }`. */
-  styles?: PartStyles<"message-divider">;
+  /** Classes per part (`message-divider-rule`, `message-divider-label`, …), merged over each part's own (through Uniwind). */
+  classNames?: Partial<Record<MessageDividerSlot, string>>;
+  /** Classes over the row, merged over its own (through Uniwind). */
+  className?: string;
   style?: ViewStyle;
 }
 
-/** Layout no token decides; the colours, sizes and type are the recipe's (`messageDivider`). */
-const useStyles = createStyles(() => ({
-  root: { flexDirection: "row", alignItems: "center", width: "100%" },
-  rootSticky: { justifyContent: "center" },
-  rule: { flex: 1 },
-  pill: {
-    flexDirection: "row",
-    alignItems: "center",
-    height: 28,
-    // React Native has no backdrop blur of its own; the overlay colour is nearly opaque on a phone.
-    ...(Platform.OS === "web" ? ({ backdropFilter: "blur(12px)" } as ViewStyle) : null),
-  },
-  label: { flexShrink: 0 },
-}));
+/** React Native has no backdrop blur of its own; the overlay colour is nearly opaque on a phone. React Native Web has the filter. */
+const blur: ViewStyle | undefined = Platform.OS === "web" ? ({ backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)" } as ViewStyle) : undefined;
 
-export function MessageDivider({ kind = "date", label = "", sticky = false, strings, styles, style, testID, ...rest }: MessageDividerProps) {
-  const s = useStyles();
+/** The web's MessageDivider, drawn from the same spec through Uniwind: a day or the coral "New messages" line, or the translucent day pill over the list. */
+export function MessageDivider({ kind = "date", label = "", sticky = false, strings, classNames, className, style, testID, ...rest }: MessageDividerProps) {
+  const { t } = useTheme();
   const str = useStrings("message-divider", strings);
-  const r = useRecipe(recipes["message-divider"], { variants: { kind, sticky }, styles });
+  const own = withClassNames(phone({ kind, sticky }), classNames);
   const date = kind === "date";
   const isNew = kind === "new";
   const shown = label || str("today");
-  const root = partStyle(r, "root", { view: sticky ? s.rootSticky : undefined });
-  const newLabel = partStyle(r, "newLabel", { text: { letterSpacing: (r.newLabel.text.fontSize as number) * 0.02 } });
-  const rule = <View testID={partId(testID, "message-divider", "rule")} style={[s.rule, r.rule.view]} />;
+  const rule = <View testID={partId(testID, "message-divider", "rule")} {...slotProps("message-divider-rule")} className={own["message-divider-rule"]} />;
   const text = (
-    <Text testID={partId(testID, "message-divider", "label")} maxFontSizeMultiplier={fontScale.chrome} numberOfLines={1} style={[s.label, r.label.view, r.label.text]}>
+    <Text testID={partId(testID, "message-divider", "label")} {...slotProps("message-divider-label")} maxFontSizeMultiplier={fontScale.chrome} numberOfLines={1} className={own["message-divider-label"]}>
       {shown}
     </Text>
   );
@@ -59,15 +56,26 @@ export function MessageDivider({ kind = "date", label = "", sticky = false, stri
       accessibilityLabel={isNew ? str("newMessages") : sticky ? str("showing", { label: shown }) : shown}
       {...rootProps(rest)}
       testID={partId(testID, "message-divider", "root")}
-      style={[s.root, root.view, style]}
+      {...slotProps("message-divider")}
+      className={nativeClasses(own["message-divider"], className)}
+      style={style}
     >
       {!sticky ? rule : null}
       {date && !sticky ? text : null}
-      {date && sticky ? <View testID={partId(testID, "message-divider", "stickyPill")} style={[s.pill, r.stickyPill.view]}>
+      {date && sticky ? (
+        <View testID={partId(testID, "message-divider", "stickyPill")} {...slotProps("message-divider-sticky-pill")} className={own["message-divider-sticky-pill"]} style={[shadowStyle(t, "card"), blur]}>
           {text}
-        </View> : null}
+        </View>
+      ) : null}
       {isNew ? (
-        <Text testID={partId(testID, "message-divider", "newLabel")} maxFontSizeMultiplier={fontScale.chrome} numberOfLines={1} style={[s.label, newLabel.view, newLabel.text]}>
+        <Text
+          testID={partId(testID, "message-divider", "newLabel")}
+          {...slotProps("message-divider-new-label")}
+          maxFontSizeMultiplier={fontScale.chrome}
+          numberOfLines={1}
+          className={own["message-divider-new-label"]}
+          style={{ letterSpacing: t.font.size.caption * 0.02 }}
+        >
           {str("newMessages")}
         </Text>
       ) : null}

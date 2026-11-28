@@ -3246,6 +3246,18 @@
           "source": "opacity.hint"
         }
       }
+    },
+    "pending": {
+      "$type": "number",
+      "$value": "{opacity.pending}",
+      "$description": "Fade of a row that is still being sent (a message with no server id yet). opacity.muted in AntFabric's look; a theme whose ink would fall under 4.5:1 faded sets it to 1 (neutral, X-06).",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--opacity-pending",
+          "utility": "opacity-pending",
+          "source": "opacity.pending"
+        }
+      }
     }
   }
 }

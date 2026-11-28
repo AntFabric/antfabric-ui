@@ -1,16 +1,20 @@
-import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
-import { cap, recipes, useControllable, usePending, useStrings, type KitStrings } from "@antfabric/ui-core";
-import { t } from "../../tokens";
+import { useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties, type MouseEvent } from "react";
+import { cap, defineVariants, reactionPillSpec, useControllable, usePending, useStrings, type KitStrings } from "@antfabric/ui-core";
 import { focusNear } from "../../lib/focus";
 import { Icon } from "../../lib/icon";
 import { useInteraction } from "../../lib/interaction";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
-import { box, css, enter, pressable, text } from "../../lib/style";
-import { rootProps, type RootProps } from "../../lib/root-props";
+import { withClassNames } from "../../lib/class-names";
+import { PartClasses } from "../../lib/part-classes";
+import { cn } from "../../lib/utils";
 
 export type ReactionPillVariant = "reaction" | "add";
 
-export interface ReactionPillProps extends RootProps<HTMLDivElement> {
+/** The part names a `classNames` entry is keyed by. */
+export type ReactionPillSlot = keyof typeof reactionPillSpec.slots;
+
+const pillClasses = defineVariants(reactionPillSpec, { merge: cn });
+
+export interface ReactionPillProps extends Omit<ComponentProps<"div">, "children" | "onClick"> {
   emoji: string;
   /** How many people reacted. Server-owned; a pill at 0 is removed, never drawn. */
   count?: number;
@@ -29,12 +33,14 @@ export interface ReactionPillProps extends RootProps<HTMLDivElement> {
    * the app passes the new `mine` or `count` (or the returned promise settles), and never shows the reaction before then.
    */
   onMineChange?: (mine: boolean) => void | Promise<unknown>;
-  /** The pill was pressed: a reaction flips `mine`, add opens the emoji picker. */
-  onPress?: () => void;
+  /** The pill was pressed: a reaction flips `mine` (through `onMineChange`), add opens the emoji picker. Called with the click, so `currentTarget` is the pill to anchor the picker to. */
+  onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
   /** This pill's built-in text (its accessible name, the add pill's label) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["reaction-pill"]>;
-  /** Per-part styles over the theme: `{ root: {…}, pill: {…}, emoji: {…}, count: {…}, card: {…} }`. */
-  styles?: PartStyles<"reaction-pill">;
+  /** Classes per part (`reaction-pill-pill`, `reaction-pill-card`, …), merged over each part's own. */
+  classNames?: Partial<Record<ReactionPillSlot, string>>;
+  /** Classes over the root, merged over its own. */
+  className?: string;
   style?: CSSProperties;
 }
 
@@ -44,23 +50,10 @@ const HOVER_DELAY = 500;
 /** How long the card stays once the pointer has left the pill, to be reached. */
 const CLOSE_DELAY = 150;
 
-/** Layout and motion no token decides; the colours, sizes and type are the recipe's (`reactionPill`). */
-const root: CSSProperties = { ...box, alignSelf: "flex-start", alignItems: "flex-start" };
-
-const card: CSSProperties = { ...box, width: 240, alignItems: "center", padding: "10px 14px", lineHeight: 1.45, textAlign: "center", ...enter("fade") };
-
-/** Opened by hover or focus rather than the prop, the card floats over the row instead of pushing it down. */
-const floating: CSSProperties = { position: "absolute", bottom: `calc(100% + ${t.space.xs})`, left: "50%", transform: "translateX(-50%)", };
-
-const pill: CSSProperties = {
-  ...pressable,
-  flexDirection: "row",
-  alignItems: "center",
-  paddingInline: 7,
-  lineHeight: 1,
-  transition: `background ${t.motion.duration.fast} ${t.motion.easing.standard}, border-color ${t.motion.duration.fast}`,
-};
-
+/**
+ * One emoji reaction under a message and how many people chose it; yours wears the soft coral fill and edge, and pressing it toggles yours. The add
+ * variant opens the emoji picker. A resting pointer or focus opens the who-reacted card (hoverable, Esc dismisses it).
+ */
 export function ReactionPill({
   emoji,
   count = 1,
@@ -70,11 +63,12 @@ export function ReactionPill({
   showReactors = false,
   disabled = false,
   onMineChange,
-  onPress,
+  onClick,
   strings,
-  styles,
+  classNames,
+  className,
   style,
-  ...rest
+  ...props
 }: ReactionPillProps) {
   const s = useStrings("reaction-pill", strings);
   const ui = useInteraction({ disabled });
@@ -84,15 +78,15 @@ export function ReactionPill({
   // the count with `mine` on its own.
   const controlled = mineProp !== undefined && onMineChange !== undefined;
   const { pending, run } = usePending([mineProp, count]);
-  const toggle = () => {
+  const toggle = (event: MouseEvent<HTMLButtonElement>) => {
     if (!controlled) {
       setOn(!on);
-      onPress?.();
+      onClick?.(event);
       return;
     }
     run(() => {
       const out = onMineChange?.(!on);
-      onPress?.();
+      onClick?.(event);
       return out;
     });
   };
@@ -129,41 +123,44 @@ export function ReactionPill({
   // Hover and focus open the who-reacted card only when there is someone to name.
   const peek = !add && reactors !== "" && !showReactors && !dismissed && (rested || ui.focused);
 
-  const r = useRecipe(recipes["reaction-pill"], {
-    variants: { variant, showReactors },
-    state: { on: on && !add, hover: ui.hovered, pressed: ui.pressed, focus: ui.focused, disabled: ui.disabled },
-    styles,
-  });
-  const look = css(pill, partStyle(r, "pill", ui.disabled && { cursor: "not-allowed" }));
+  const c = withClassNames(pillClasses({ variant, mine: on && !add, showReactors }), classNames);
+  // The states the pill's classes match (`hover:`, `active:`, `focus-visible:`, `disabled:` also match `data-af-force`), as the interaction holds them: a forced state
+  // (the catalogue's) and a real one alike.
+  const force = ([ui.hovered && "hover", ui.pressed && "active", ui.focused && "focus-visible", ui.disabled && "disabled"] as const).filter(Boolean).join(" ") || undefined;
+  // The card's line: 1.45 of its size, which no role in the vocabulary says.
+  const cardLine: CSSProperties = { lineHeight: 1.45 };
 
   const reactorCard = (
-    <div role="tooltip" id={cardId} data-af-part="card" onPointerEnter={() => setOverCard(true)} onPointerLeave={() => setOverCard(false)} style={css(card, partStyle(r, "card", peek && floating))}>
-      <span aria-hidden data-af-part="cardEmoji" style={css(text, partStyle(r, "cardEmoji", { fontSize: 26, lineHeight: 1 }))}>
+    <div role="tooltip" id={cardId} data-slot="reaction-pill-card" onPointerEnter={() => setOverCard(true)} onPointerLeave={() => setOverCard(false)} className={c["reaction-pill-card"]} style={cardLine}>
+      <span aria-hidden data-slot="reaction-pill-card-emoji" className={c["reaction-pill-card-emoji"]} style={{ fontSize: 26, lineHeight: 1 }}>
         {emoji}
       </span>
-      <span style={css(text, { overflowWrap: "anywhere" })}>{reactors}</span>
+      <span className="block box-border m-0 min-w-0 wrap-anywhere">{reactors}</span>
     </div>
   );
 
   return (
     <div
-      data-af-part="root"
-      {...rootProps(rest)}
+      data-slot="reaction-pill"
+      {...props}
       onKeyDown={(e) => {
+        props.onKeyDown?.(e);
         if (e.key === "Escape" && peek) {
           e.stopPropagation();
           setDismissed(true);
           setRested(false);
         }
       }}
-      style={css(root, r.root, style)}
+      className={cn(c["reaction-pill"], className)}
+      style={style}
     >
       {!add && (showReactors || peek) && reactorCard}
       {!add && n > 0 && (
         <button
           type="button"
-          data-af-part="pill"
+          data-slot="reaction-pill-pill"
           data-af-press
+          data-af-force={force}
           aria-label={s("label", { emoji, count: cap(n, 999), reactors: reactors ? s("reactorsSuffix", { reactors }) : "" }).trim()}
           aria-describedby={peek || showReactors ? cardId : undefined}
           aria-pressed={on}
@@ -173,14 +170,14 @@ export function ReactionPill({
           ref={(el) => {
             if (el) stays.current = el.parentElement;
           }}
-          onClick={() => toggle()}
+          onClick={(e) => toggle(e)}
           {...ui.handlers}
-          style={css(look, enter("pop"))}
+          className={cn(c["reaction-pill-pill"], "animate-pop")}
         >
-          <span aria-hidden data-af-part="emoji" style={css(text, partStyle(r, "emoji", { lineHeight: 1 }))}>
+          <span aria-hidden data-slot="reaction-pill-emoji" className={c["reaction-pill-emoji"]}>
             {emoji}
           </span>
-          <span aria-hidden data-af-part="count" style={css(text, partStyle(r, "count", { fontVariantNumeric: "tabular-nums", lineHeight: 1 }))}>
+          <span aria-hidden data-slot="reaction-pill-count" className={c["reaction-pill-count"]}>
             {cap(n, 999)}
           </span>
         </button>
@@ -188,16 +185,19 @@ export function ReactionPill({
       {add && (
         <button
           type="button"
-          data-af-part="pill"
+          data-slot="reaction-pill-pill"
           data-af-press
+          data-af-force={force}
           aria-label={s("add")}
           title={s("add")}
           disabled={ui.disabled}
-          onClick={() => onPress?.()}
+          onClick={(e) => onClick?.(e)}
           {...ui.handlers}
-          style={look}
+          className={c["reaction-pill-pill"]}
         >
-          <Icon part="icon" name="smile-plus" size={r.icon.width} style={r.icon} />
+          <PartClasses.Provider value={{ icon: { slot: "reaction-pill-icon", className: c["reaction-pill-icon"] } }}>
+            <Icon name="smile-plus" />
+          </PartClasses.Provider>
         </button>
       )}
     </div>

@@ -89,11 +89,16 @@ export const MOTION_UTILITIES = {
   // switch thumb sliding, and the radio cards' columns (as many of at least 55 steps of the scale, 220, as fit; one when the group is narrower).
   // The small key cap's type (a tooltip's): 2.5 steps of the scale, 10px, which no type role is.
   "text-size-cap-sm": "font-size: calc(var(--spacing) * 2.5)",
+  // A pressable's size taken from its parent (1.2's `pressable` reset wrote `font-size: inherit`): a size a product's own `text-*` class replaces.
+  "text-size-inherit": "font-size: inherit",
   "mt-choice-nudge": "margin-top: calc(var(--spacing) * 0.125)",
   "border-choice": "border-width: calc(var(--spacing) * 0.375)",
   "transition-choice": "transition: background var(--duration-base), border-color var(--duration-base), transform var(--duration-fast) var(--ease-out)",
   "transition-thumb": "transition: transform var(--duration-quick) var(--ease-out)",
   "transition-track": "transition: background var(--duration-quick) var(--ease-standard)",
+  // A bubble centred above its anchor, one step (`space.xs`) clear of it: 1.2's reactor card wrote `bottom: calc(100% + space.xs); left: 50%;
+  // transform: translateX(-50%)` inline. Stock `bottom-full mb-*` and `-translate-x-1/2` say the same pixels in other declarations (`translate`).
+  "float-above-center": "bottom: calc(100% + var(--af-space-xs));\n  left: 50%;\n  transform: translateX(-50%)",
   "grid-cols-choice-cards": "grid-template-columns: repeat(auto-fill, minmax(min(calc(var(--spacing) * 55), 100%), 1fr))",
   // What 1.2's DonutChart drew inline for its key: an entry's two columns (the 2.5-step swatch, 10px, then the words), the list's columns (as many of
   // at least 37.5 steps of the scale, 150, `chart.partMinWidth`, as fit), and the swatch's own 24px toggle centred on the swatch over the entry's
@@ -124,8 +129,22 @@ export const MOTION_UTILITIES = {
   // arbitrary value, and each differs from its neighbours in the properties it moves, not in a duration or a curve.
   "transition-edge-press": "transition: background var(--duration-base), border-color var(--duration-base), color var(--duration-base), transform var(--duration-fast) var(--ease-out)",
   "transition-tint": "transition: background var(--duration-base), color var(--duration-base)",
+  // A row's fill easing in over `duration-base` on the standard curve (1.2's Message row wrote it inline); a pressable's fill and its hover scale over
+  // `duration-fast` (MessageActions' quick reactions); a pill's fill over `duration-fast` on the standard curve with its edge on the default
+  // (ReactionPill). No stock class spells any without an arbitrary value, and each differs from its neighbours in the properties it moves.
+  "transition-row-wash": "transition: background var(--duration-base) var(--ease-standard)",
+  "transition-lift": "transition: background var(--duration-fast), transform var(--duration-fast)",
+  "transition-edge-wash": "transition: background var(--duration-fast) var(--ease-standard), border-color var(--duration-fast)",
+  // A control rising a step under the pointer (112%) and dipping while pressed (96%), as 1.2's quick reactions wrote `transform: scale()` inline. Stock
+  // `scale-*` writes the `scale` property instead, so the declaration (and the hash) moves.
+  "scale-lift": "transform: scale(1.12)",
+  "scale-dip": "transform: scale(.96)",
   // A strip's hairline drawn inside its box (an inset shadow on one edge, which takes no room): under a horizontal strip, and at the end of a vertical one (right to left flips it).
   "inset-rule-b": "box-shadow: inset 0 -1px 0 var(--border)",
+  // The coral bar down a message row's leading edge (1.2 wrote it as an inset shadow): 3px in the brand for the row you were brought to, 2px in the brand's
+  // edge for one that mentions you. Right to left flips it to the right edge.
+  "inset-edge-bar": "box-shadow: inset 3px 0 0 0 var(--primary);\n  &:where([dir=\"rtl\"], [dir=\"rtl\"] *) {\n    box-shadow: inset -3px 0 0 0 var(--primary);\n  }",
+  "inset-edge-mention": "box-shadow: inset 2px 0 0 0 var(--primary-border);\n  &:where([dir=\"rtl\"], [dir=\"rtl\"] *) {\n    box-shadow: inset -2px 0 0 0 var(--primary-border);\n  }",
   "inset-rule-e": "box-shadow: inset -1px 0 0 var(--border);\n  &:where([dir=\"rtl\"], [dir=\"rtl\"] *) {\n    box-shadow: inset 1px 0 0 var(--border);\n  }",
   // A strip that scrolls sideways draws no scrollbar (1.2's `scrollbarWidth: none`).
   "scrollbar-none": "scrollbar-width: none",
@@ -299,7 +318,7 @@ export function twMergeConfig(): { extend: { theme: Record<string, string[]>; cl
   }
   // `text-size-*` is a size alone: `cn("text-size-caption", "text-size-body")` keeps the last.
   // A group of its own, not `font-size`: tailwind-merge drops a `leading-*` before a font size (`text-sm` sets both), and `text-size-*` does not.
-  classGroups["text-size"] = [{ "text-size": [...textSizeRoles(), "cap-sm"] }];
+  classGroups["text-size"] = [{ "text-size": [...textSizeRoles(), "cap-sm", "inherit"] }];
   // The motion utilities join Tailwind's transition group, so a product's `transition-none` replaces `transition-control`.
   for (const name of Object.keys(MOTION_UTILITIES).filter((n) => n.startsWith("transition-"))) (classGroups.transition ??= [{ transition: [] }])[0].transition!.push(name.slice("transition-".length));
   // A radio's ring edge (`border-choice`) joins Tailwind's border-width group, so a product's `border-2` replaces it.

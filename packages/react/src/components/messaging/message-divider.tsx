@@ -1,15 +1,21 @@
-import type { CSSProperties } from "react";
-import { recipes, useStrings, type KitStrings } from "@antfabric/ui-core";
-import { t } from "../../tokens";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
+import type { ComponentProps, CSSProperties } from "react";
+import { defineVariants, messageDividerSpec, useForcedState, useStrings, type InteractionState, type KitStrings } from "@antfabric/ui-core";
 import { Icon } from "../../lib/icon";
-import { useInteraction } from "../../lib/interaction";
-import { css, pressable, row, text } from "../../lib/style";
-import { rootProps, type RootProps } from "../../lib/root-props";
+import { PartClasses } from "../../lib/part-classes";
+import { withClassNames } from "../../lib/class-names";
+import { cn } from "../../lib/utils";
 
 export type MessageDividerKind = "date" | "new";
 
-export interface MessageDividerProps extends RootProps<HTMLDivElement> {
+/** The part names a `classNames` entry is keyed by. */
+export type MessageDividerSlot = keyof typeof messageDividerSpec.slots;
+
+const divider = defineVariants(messageDividerSpec, { merge: cn });
+
+/** A forced state by the name the variants match (`hover:`, `active:` and `focus-visible:` also match `[data-af-force~=…]`). */
+const FORCE: Record<InteractionState, string> = { hover: "hover", pressed: "active", focus: "focus-visible", disabled: "disabled" };
+
+export interface MessageDividerProps extends ComponentProps<"div"> {
   /** date marks a day boundary; new marks the first message you have not read. */
   kind?: MessageDividerKind;
   /** "Today", "Yesterday", "Monday", "Monday, 27 October" — in the reader's locale and time zone. Ignored for new. Empty reads strings `today`. */
@@ -24,80 +30,65 @@ export interface MessageDividerProps extends RootProps<HTMLDivElement> {
   onJump?: () => void;
   /** This divider's built-in text ("Today", "New messages", the pill's name) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["message-divider"]>;
-  /** Per-part styles over the theme: `{ root: {…}, rule: {…}, pill: {…}, label: {…} }`. */
-  styles?: PartStyles<"message-divider">;
+  /** Classes per part (`message-divider-rule`, `message-divider-pill`, …), merged over each part's own. */
+  classNames?: Partial<Record<MessageDividerSlot, string>>;
+  /** Classes over the row, merged over its own. */
+  className?: string;
   style?: CSSProperties;
 }
 
-/** Layout no token decides; the colours, sizes and type are the recipe's (`messageDivider`). */
-const chipText: CSSProperties = { ...text, whiteSpace: "nowrap" };
-
-function StickyPill({ label, expanded, onJump, strings, styles }: { label: string; expanded?: boolean; onJump?: () => void; strings?: MessageDividerProps["strings"]; styles?: MessageDividerProps["styles"] }) {
-  const ui = useInteraction();
+/**
+ * A rule across the timeline: a day in a pill between two rules, or the coral "New messages" line. Its sticky form is the day riding at the top of the
+ * scroller, a button that opens the jump-to-day menu. A day is a heading (`level`), the New line a separator.
+ */
+export function MessageDivider({ kind = "date", label = "", sticky = false, expanded, level = 3, onJump, strings, classNames, className, style, ...props }: MessageDividerProps) {
   const s = useStrings("message-divider", strings);
-  const r = useRecipe(recipes["message-divider"], { state: { hover: ui.hovered, pressed: ui.pressed, focus: ui.focused }, styles });
-  return (
-    <button
-      type="button"
-      data-af-part="stickyPill"
-      data-af-press
-      aria-label={s("jump", { label })}
-      aria-haspopup="menu"
-      aria-expanded={expanded}
-      onClick={() => onJump?.()}
-      {...ui.handlers}
-      style={css(
-        pressable,
-        partStyle(r, "stickyPill", { flexDirection: "row", alignItems: "center", gap: 5, height: 26, pointerEvents: "auto", transition: `background ${t.motion.duration.fast}` }),
-      )}
-    >
-      <span data-af-part="label" style={css(chipText, r.label)}>
-        {label}
-      </span>
-      <Icon part="icon" name="chevron-down" size={r.icon.width} style={r.icon} />
-    </button>
-  );
-}
-
-export function MessageDivider({ kind = "date", label = "", sticky = false, expanded, level = 3, onJump, strings, styles, style, ...rest }: MessageDividerProps) {
-  const s = useStrings("message-divider", strings);
+  const forced = useForcedState();
   const date = kind === "date";
   const isNew = kind === "new";
-  const r = useRecipe(recipes["message-divider"], { variants: { kind, sticky }, styles });
+  const classes = withClassNames(divider({ kind, sticky }), classNames);
   const shown = label || s("today");
-  // The coral line runs at half strength on web and desktop, with its label at the inline end.
-  const rule = <div data-af-part="rule" style={partStyle(r, "rule", { flex: 1, minWidth: 0, opacity: isNew ? 0.5 : 1 })} />;
+  const rule = <div data-slot="message-divider-rule" className={classes["message-divider-rule"]} />;
   return (
     <div
-      data-af-part="root"
+      data-slot="message-divider"
       role={sticky ? undefined : date ? "heading" : "separator"}
       aria-level={date && !sticky ? level : undefined}
       aria-label={sticky ? undefined : isNew ? s("newMessages") : shown}
-      {...rootProps(rest)}
-      style={css(
-        row,
-        partStyle(
-          r,
-          "root",
-          { width: "100%", paddingTop: t.space.smMd, paddingBottom: t.space.xs },
-          isNew && { paddingBlock: t.space["3xs"] },
-          // Only the pill takes pointer events: the messages scroll under the band.
-          sticky && { justifyContent: "center", paddingBlock: t.space["2xs"], position: "sticky", top: 0, pointerEvents: "none" },
-        ),
-        style,
-      )}
+      {...props}
+      className={cn(classes["message-divider"], className)}
+      style={style}
     >
       {!sticky && rule}
       {date && !sticky && (
-        <div data-af-part="pill" style={partStyle(r, "pill", { paddingBlock: 3 })}>
-          <span data-af-part="label" style={css(chipText, r.label)}>
+        <div data-slot="message-divider-pill" className={classes["message-divider-pill"]}>
+          <span data-slot="message-divider-label" className={classes["message-divider-label"]}>
             {shown}
           </span>
         </div>
       )}
-      {date && sticky && <StickyPill label={shown} expanded={expanded} onJump={onJump} strings={strings} styles={styles} />}
+      {date && sticky && (
+        <button
+          type="button"
+          data-slot="message-divider-sticky-pill"
+          data-af-press
+          data-af-force={forced ? FORCE[forced] : undefined}
+          aria-label={s("jump", { label: shown })}
+          aria-haspopup="menu"
+          aria-expanded={expanded}
+          onClick={() => onJump?.()}
+          className={classes["message-divider-sticky-pill"]}
+        >
+          <span data-slot="message-divider-label" className={classes["message-divider-label"]}>
+            {shown}
+          </span>
+          <PartClasses.Provider value={{ icon: { slot: "message-divider-icon", className: classes["message-divider-icon"] } }}>
+            <Icon name="chevron-down" />
+          </PartClasses.Provider>
+        </button>
+      )}
       {isNew && (
-        <span data-af-part="newLabel" style={css(text, partStyle(r, "newLabel", { whiteSpace: "nowrap", letterSpacing: "0.02em" }))}>
+        <span data-slot="message-divider-new-label" className={classes["message-divider-new-label"]}>
           {s("newMessages")}
         </span>
       )}

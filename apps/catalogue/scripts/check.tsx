@@ -3063,7 +3063,9 @@ function record(key: string, html: string | null, platform: Platform, scheme: "l
     if (ownLook && !key.includes("#") && !key.startsWith("screen/")) {
       const id = key.slice(0, key.indexOf("/"));
       // Its own slots: `<id>` or `<id>-…` (a Button drawn inside is the Button's, as a 1.2 component's own recipe parts are its own).
-      const ownSlot = (slot: string) => slot === id || slot.startsWith(`${id}-`);
+      // A slot of another component whose id starts with this one's (`message-actions` inside a Message) is that component's.
+      const other = Object.keys(registry).filter((o) => o !== id && o.startsWith(`${id}-`));
+      const ownSlot = (slot: string) => (slot === id || slot.startsWith(`${id}-`)) && !other.some((o) => slot === o || slot.startsWith(`${o}-`));
       const hasSlots = registry[id]?.kind !== undefined && [...html.matchAll(/ data-slot="([^"]+)"/g)].some((m) => ownSlot(m[1]!));
       if (hasSlots) {
         const slots = slotsSeen.get(key) ?? new Set<string>();
@@ -4455,7 +4457,9 @@ for (const [id, recipe] of Object.entries(recipeById)) if (!only.length || only.
     // Every kit draws the spec's classes: web and desktop with Tailwind, the phone with Uniwind (its `data-slot` is React Native Web's `dataSet`).
     // A slot that only exists once something has loaded (Avatar's photo: Radix draws `Avatar.Image` after the image loads, never on the server)
     // cannot be in a server render: LAZY_SLOTS names it, with the reason (an Item's group and separator are drawn by the list frames of its flows, which a render leaves out of the component's own slots; a DataTable's row button and actions box need the app's `onRowPress` and `renderActions`, which the docs cannot pass, and its wrapped text needs a column with `wrap`, which would change the 1.2 cells' white-space).
-    const LAZY_SLOTS: Record<string, string[]> = { avatar: ["avatar-image"], item: ["item-group", "item-separator"], "data-table": ["data-table-link", "data-table-actions", "data-table-wrap"] };
+    // A Message's author and avatar buttons, forwarded line, links, streaming caret and rich body are drawn only for props the docs' examples do not set
+    // (`onAuthorPress`, `authorCard`, `forwardedFrom`, `links`, `streaming`, `children`): a new example would move the held keys.
+    const LAZY_SLOTS: Record<string, string[]> = { avatar: ["avatar-image"], message: ["message-author-press", "message-avatar-press", "message-forwarded", "message-forwarded-icon", "message-link", "message-caret", "message-content"], item: ["item-group", "item-separator"], "data-table": ["data-table-link", "data-table-actions", "data-table-wrap"] };
     const drawnSlots = new Set([...(["web", "desktop", "mobile"] as Platform[]).flatMap((p) => [...(slotsSeen.get(`${id}/${p}`) ?? [])]), ...(LAZY_SLOTS[id] ?? [])]);
     // A variant is the documented prop of the part that takes it: the root's, or another part's in a compound component (SelectTrigger's `size`). The root's wins a name
     // two parts share (an Alert's `variant` and its AlertAction's).

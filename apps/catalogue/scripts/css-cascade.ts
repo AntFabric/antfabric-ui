@@ -383,7 +383,9 @@ export function spell12(decls: string[], dir: "ltr" | "rtl" = "ltr"): string[] {
     let m: RegExpExecArray | null;
     if (k === "background-color" && !keys.some((o) => o !== k && (o === "background" || o.startsWith("background-")))) out.push(`background:${v}`);
     // A decoration alone (`no-underline`, `line-through`) is the shorthand 1.2 wrote inline: the colour and the style stay their initial values either way.
-    else if (k === "text-decoration-line" && (v === "none" || v === "line-through") && !keys.some((o) => o !== k && o.startsWith("text-decoration"))) out.push(`text-decoration:${v}`);
+    else if (k === "text-decoration-line" && (v === "none" || v === "line-through" || v === "underline") && !keys.some((o) => o !== k && o.startsWith("text-decoration"))) out.push(`text-decoration:${v}`);
+    // `select-none` writes the prefixed property beside the standard one; 1.2's inline style wrote only the standard.
+    else if (k === "-webkit-user-select" && keys.includes("user-select")) continue;
     else if (k === "box-shadow") {
       const layers = splitTop(v, ",").filter((l) => !ZERO_LAYER.test(l.trim()));
       if (layers.length) out.push(`box-shadow:${layers.join(", ")}`);
@@ -392,6 +394,8 @@ export function spell12(decls: string[], dir: "ltr" | "rtl" = "ltr"): string[] {
     else if ((m = /^inset-inline-(start|end)$/.exec(k))) out.push(`${side[m[1] as "start" | "end"]}:${v}`);
     else if ((m = /^border-inline-(start|end)-(width|style|color)$/.exec(k))) out.push(`border-${side[m[1] as "start" | "end"]}-${m[2]}:${v}`);
     else if ((m = /^border-(start|end)-(start|end)-radius$/.exec(k))) out.push(`border-${m[1] === "start" ? "top" : "bottom"}-${m[2] === "start" ? side.start : side.end}-radius:${v}`);
+    // An opacity as a fraction (`opacity-50` is `50%`; 1.2 wrote `0.5`).
+    else if (k === "opacity" && (m = /^(\d+(?:\.\d+)?)%$/.exec(v))) out.push(`opacity:${Number(m[1]) / 100}`);
     // A fraction of the container (`max-w-9/20` is `calc(9 / 20 * 100%)`) is the percentage 1.2 wrote (`45%`).
     else if ((m = /^calc\((\d+(?:\.\d+)?) \/ (\d+(?:\.\d+)?) \* 100%\)$/.exec(v))) out.push(`${k}:${Math.round((Number(m[1]) / Number(m[2])) * 1e6) / 1e4}%`);
     else out.push(d);

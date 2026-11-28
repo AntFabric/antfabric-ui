@@ -839,6 +839,7 @@ export const descriptions: { readonly [P in TokenPath]: string | TokenNote } = {
   "radius.segment": "Corners of a segment of a toggle group, and of a toggle: nested inside the track's action corner by its padding. A pill in AntFabric's look (radius.pill); a theme sets it to a smaller rounded rectangle (neutral: 4, radius.tag's).",
   "radius.action": "Corners of an action: a button, and the controls that act like one. A pill in AntFabric's look (radius.pill); a theme sets it to a rounded rectangle (neutral: radius.control).",
   "font.weight.action": "Weight of an action's label: a button's. Semibold in AntFabric's look; a theme sets its own (neutral: medium).",
+  "opacity.pending": "Fade of a row that is still being sent (a message with no server id yet). opacity.muted in AntFabric's look; a theme whose ink would fall under 4.5:1 faded sets it to 1 (neutral, X-06).",
   "opacity.hint": "Fade of a hint drawn in its control's own ink, such as a button's shortcut. opacity.secondary in AntFabric's look; a theme whose ink would fall under 4.5:1 faded sets it to 1 (neutral, X-06).",
   "color.background.inverseBrandHover": "Fill of an ink control (one on color.background.inverse) under the pointer: the brand in AntFabric's look. A theme whose brand is the ink itself steps it to the brand's hover (neutral).",
   "color.background.inverseSuccess": "Fill of a success mark laid on color.background.inverse, such as the disc of a toast: the brand in AntFabric's look. A theme whose brand is the ink itself sets the success ink (neutral).",

@@ -91,10 +91,19 @@ export function lenient(style: string, dir: "ltr" | "rtl" = "ltr"): string {
   const bg = m.get("background");
   if (bg !== undefined && !/url\(|gradient\(|\s/.test(bg.replace(/\([^)]*\)/g, "()"))) { m.delete("background"); m.set("background-color", bg === "none" ? "transparent" : bg); }
   // 2. text-decoration: none
-  if (m.get("text-decoration") === "none") { m.delete("text-decoration"); m.set("text-decoration-line", "none"); }
+  const deco = m.get("text-decoration");
+  if (deco === "none") { m.delete("text-decoration"); m.set("text-decoration-line", deco); }
+  // 2a. an underline alone is the shorthand 1.2 wrote (`underline` is `text-decoration-line` as a class); React Native Web writes the line prefixed too
+  m.delete("-webkit-text-decoration-line");
+  if (m.get("text-decoration-line") === "underline" && ![...m.keys()].some((k) => k !== "text-decoration-line" && k.startsWith("text-decoration"))) { m.delete("text-decoration-line"); m.set("text-decoration", "underline"); }
+  // 2b. `select-none` also writes the prefixed property; 1.2's inline style wrote only the standard one
+  if (m.has("user-select")) m.delete("-webkit-user-select");
   // 3. empty shadow layers
   const sh = m.get("box-shadow");
   if (sh) { const layers = sh.split(/,(?![^(]*\))/).map((x) => x.trim()).filter((x) => !/^0(?:px)? 0(?:px)?(?: 0(?:px)?)*(?: 0(?:px)?)? (?:#0000|transparent|rgba\(0,0,0,0\))$/.test(x)); m.set("box-shadow", layers.length ? layers.join(",") : "none"); }
+  // 6. opacity as a fraction (`opacity-50` is `50%`, 1.2 wrote `0.5`)
+  const op = /^(\d+(?:\.\d+)?)%$/.exec(m.get("opacity") ?? "");
+  if (op) m.set("opacity", String(Number(op[1]) / 100));
   // 5. transition as longhands
   const tr = m.get("transition");
   if (tr) {

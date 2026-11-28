@@ -203,6 +203,7 @@ export const tokenSource = {
       muted: 0.6,
       secondary: 0.7,
       hint: ref.number("opacity.secondary"),
+      pending: ref.number("opacity.muted"),
     },
     effect: {
       glass: {

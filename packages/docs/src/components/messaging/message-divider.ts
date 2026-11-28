@@ -8,39 +8,51 @@ const docs: ComponentDocs = {
   level: "atom",
   status: "beta",
   description: "A rule across the timeline: the day a run of messages was sent (\"Today\", \"Yesterday\", \"Monday\", \"Monday, 27 October\") or the coral \"New messages\" line where your unread starts. While scrolling, the current day rides at the top as a sticky pill.",
-  props: {
-    kind: {
-      type: "enum",
-      options: ["date", "new"],
-      default: "date",
-      description: "date marks a day boundary; new marks the first message you have not read.",
-    },
-    label: {
-      type: "string",
-      default: "",
-      sample: "Today",
-      description: "For date: \"Today\", \"Yesterday\", a weekday within the last 6 days (\"Monday\"), else \"Monday, 27 October\" — with the year only when it is not this year (\"Friday, 13 December 2024\"). Formatted in the reader's locale and time zone. Ignored for new.",
-    },
-    sticky: {
-      type: "boolean",
-      default: false,
-      description: "The floating day pill pinned to the top of the scroller. On web and desktop it is a button that opens the jump-to-day menu (Today, Yesterday, Last week, a calendar).",
-    },
-    onJump: {
-      type: "event",
-      platforms: ["web", "desktop"],
-      description: "The sticky pill was pressed: open the jump-to-day menu.",
-    },
-    expanded: {
-      type: "boolean",
-      platforms: ["web", "desktop"],
-      description: "The jump-to-day menu the sticky pill opens is open: the pill reports it through aria-expanded. Left out, the pill says nothing about the menu's state.",
-    },
-    level: {
-      type: "number",
-      default: 3,
-      platforms: ["web", "desktop"],
-      description: "The heading level of a day divider, so a timeline fits the page's outline.",
+  kind: "pattern",
+  props: {},
+  parts: {
+    root: {
+      slot: "message-divider",
+      element: "div",
+      description: "The rule itself: a row that holds the day's pill or the New messages label between two hairlines.",
+      required: true,
+      props: {
+        className: { type: "string", description: "Classes over the row, merged over its own. On the phone, through Uniwind." },
+        classNames: { type: "object", description: "Classes per part, merged over each part's own: an object keyed by the part's slot (message-divider-rule, message-divider-pill, message-divider-label, message-divider-new-label, message-divider-sticky-pill, message-divider-icon)." },
+        kind: {
+          type: "enum",
+          options: ["date", "new"],
+          default: "date",
+          description: "date marks a day boundary; new marks the first message you have not read.",
+        },
+        label: {
+          type: "string",
+          default: "",
+          sample: "Today",
+          description: "For date: \"Today\", \"Yesterday\", a weekday within the last 6 days (\"Monday\"), else \"Monday, 27 October\" — with the year only when it is not this year (\"Friday, 13 December 2024\"). Formatted in the reader's locale and time zone. Ignored for new.",
+        },
+        sticky: {
+          type: "boolean",
+          default: false,
+          description: "The floating day pill pinned to the top of the scroller. On web and desktop it is a button that opens the jump-to-day menu (Today, Yesterday, Last week, a calendar).",
+        },
+        onJump: {
+          type: "event",
+          platforms: ["web", "desktop"],
+          description: "The sticky pill was pressed: open the jump-to-day menu.",
+        },
+        expanded: {
+          type: "boolean",
+          platforms: ["web", "desktop"],
+          description: "The jump-to-day menu the sticky pill opens is open: the pill reports it through aria-expanded. Left out, the pill says nothing about the menu's state.",
+        },
+        level: {
+          type: "number",
+          default: 3,
+          platforms: ["web", "desktop"],
+          description: "The heading level of a day divider, so a timeline fits the page's outline.",
+        },
+      },
     },
   },
   platforms: {
