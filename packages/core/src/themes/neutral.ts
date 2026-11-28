@@ -59,7 +59,8 @@ export const neutralInput: ThemeInput = {
         segment: 4,
       },
       // A shortcut hint inside a control is drawn at full ink: at 0.7 it fell under 4.5:1 on the danger fill (X-06; it was the recipe's opacity: none).
-      opacity: { hint: 1 },
+      // A message still sending is drawn at full ink: at 0.6 its time fell under 4.5:1 (X-06; it was the message recipe's opacity: none).
+      opacity: { hint: 1, pending: 1 },
       osMenu: {
         // The desktop's macOS menu bar rows and titles were 22px: 24, WCAG 2.2's minimum target (X-05).
         macItemH: 24,
@@ -378,7 +379,6 @@ export const neutralInput: ThemeInput = {
     // phone reaches 44pt by hitSlop and is left as it is. (A label-less checkbox, a chip's ✕ and a notification row's actions are 24 in the schema since B10.)
     // Text that faded to 0.7 or 0.6 over its own ink fell under 4.5:1 (X-06): a chip's count (2.89:1, now the `opacity-hint` role), the shortcut on a danger button
     // (2.98:1) and a sending message's time (2.38:1). Neutral draws them at full ink; the status line still says "Sending…".
-    message: { root: { variants: { status: { sending: { opacity: "none" } } } } },
     // (The segmented strip's corners are the `radius.action` and `radius.segment` roles now: ToggleGroup, 2.0.)
     // The "Main menu" chip (`pill`) and the destination rows (`row`).
     "nav-rail": { pill: { base: { radius: "$radius.control" } }, row: { base: { radius: "$radius.control" } } },

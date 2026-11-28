@@ -376,6 +376,8 @@ export const semantic = {
     secondary: "opacity.secondary",
     // A hint in its control's ink (a button's shortcut): opacity-secondary in AntFabric's look, 1 in neutral (X-06)
     hint: "opacity.hint",
+    // A row still being sent (a message awaiting its server id): opacity-muted in AntFabric's look, 1 in neutral (X-06)
+    pending: "opacity.pending",
   },
 } as const satisfies SemanticTable;
 

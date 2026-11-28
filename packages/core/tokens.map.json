@@ -2658,6 +2658,10 @@
     "source": "proposal",
     "note": "2.0 proposal: a semantic role two themes set differently, replacing a neutral recipe override (reports/2.0/semantic-tokens.md, 'Roles the themes set')"
   },
+  "opacity.pending": {
+    "source": "proposal",
+    "note": "2.0 proposal: a semantic role two themes set differently, replacing a neutral recipe override (reports/2.0/semantic-tokens.md, 'Roles the themes set')"
+  },
   "opacity.hint": {
     "source": "proposal",
     "note": "2.0 proposal: a semantic role two themes set differently, replacing a neutral recipe override (reports/2.0/semantic-tokens.md, 'Roles the themes set')"

@@ -456,7 +456,8 @@ export function classStrings(raw: string): Literal[] {
     if (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) {
       let root: ts.Expression = node;
       while (ts.isPropertyAccessExpression(root) || ts.isElementAccessExpression(root)) {
-        if (ts.isElementAccessExpression(root)) strings(root.argumentExpression);
+        // A literal key (`classes["message-author"]`) names a slot, not a class.
+        if (ts.isElementAccessExpression(root) && !ts.isStringLiteral(root.argumentExpression)) strings(root.argumentExpression);
         root = root.expression;
       }
       if (ts.isIdentifier(root)) read.add(root.text);

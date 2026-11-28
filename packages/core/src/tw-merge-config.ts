@@ -34,17 +34,17 @@ export const twMergeConfig = {
       ],
       opacity: [
         {
-          opacity: ["disabled", "muted", "secondary", "hint"]
+          opacity: ["disabled", "muted", "secondary", "hint", "pending"]
         }
       ],
       "text-size": [
         {
-          "text-size": ["micro", "caption", "body-sm", "body", "title", "lead", "h3", "h2", "h1", "display", "large-title", "cap-sm"]
+          "text-size": ["micro", "caption", "body-sm", "body", "title", "lead", "h3", "h2", "h1", "display", "large-title", "cap-sm", "inherit"]
         }
       ],
       transition: [
         {
-          transition: ["control", "press", "fade", "edge-fill", "edge", "field", "frame", "wash", "segment", "slide", "surface", "choice", "thumb", "track", "reveal", "instant", "fill", "dismiss", "leave", "meter", "edge-wash", "tab", "indicator", "edge-press", "tint"]
+          transition: ["control", "press", "fade", "edge-fill", "edge", "field", "frame", "wash", "segment", "slide", "surface", "choice", "thumb", "track", "reveal", "instant", "fill", "dismiss", "leave", "meter", "edge-wash", "tab", "indicator", "edge-press", "tint", "row-wash", "lift", "edge-wash-eased"]
         }
       ],
       "max-w": [

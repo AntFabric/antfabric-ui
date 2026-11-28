@@ -7,69 +7,97 @@ const docs: ComponentDocs = {
   level: "molecule",
   status: "beta",
   description: "The small toolbar that appears at the top-right of a message on hover or keyboard focus: three quick reactions, add a reaction, reply in thread, forward, and ⋯ for the rest. It floats over the row, so appearing never moves the text.",
-  props: {
-    quickReactions: {
-      type: "array",
-      default: [],
-      sample: ["👍", "✅", "👀"],
-      description: "One-press reactions, as emoji: your three most-used, falling back to 👍 ✅ 👀. Empty draws none, and no rule after them (a narrow pane, or an archived channel).",
-    },
-    addReaction: {
-      type: "boolean",
-      default: false,
-      sample: true,
-      description: "The smile-plus that opens the emoji picker. Off in an archived channel.",
-    },
-    replyInThread: {
-      type: "boolean",
-      default: false,
-      sample: true,
-      description: "Off on a reply (a reply cannot have a thread) and on the thread root inside its own thread panel — opening it again would wipe the half-typed reply below. Absent, not disabled.",
-    },
-    forward: {
-      type: "boolean",
-      default: false,
-      sample: true,
-    },
-    actions: {
-      type: "array",
-      default: [],
-      description: "The product's own actions: IconActionItem { key, label, icon, badge?, disabled? }, drawn as square icon buttons after Forward and before ⋯. The icon is required: a product's action cannot draw a blank button.",
-    },
-    more: {
-      type: "boolean",
-      default: false,
-      sample: true,
-      description: "Whether the ⋯ menu has anything in it (Edit, Copy text, Copy link, Pin to channel, Mark unread, Delete…). A menu with no rows is never drawn.",
-    },
-    menuOpen: {
-      type: "boolean",
-      default: false,
-      description: "The ⋯ menu is open; the bar stays visible while it is, even after the pointer leaves the row.",
-    },
-    onReact: {
-      type: "event",
-      args: "emoji: string",
-    },
-    onAddReaction: {
-      type: "event",
-    },
-    onReplyInThread: {
-      type: "event",
-    },
-    onForward: {
-      type: "event",
-    },
-    onAction: {
-      type: "event",
-      args: "action: IconActionItem",
-      description: "A product action was pressed. Called with the whole item, so the product switches on `action.key`.",
-    },
-    onMenuOpenChange: {
-      type: "event",
-      args: "menuOpen: boolean",
-      changes: "menuOpen",
-      description: "Called with `menuOpen` as the press on ⋯ leaves it: the caller opens or closes the menu.",
+  kind: "pattern",
+  props: {},
+  parts: {
+    root: {
+      slot: "message-actions",
+      element: "div",
+      description: "The toolbar itself: a raised, hairline-edged bar that floats over a message and holds its buttons.",
+      required: true,
+      props: {
+        quickReactions: {
+          type: "array",
+          default: [],
+          sample: ["👍", "✅", "👀"],
+          description: "One-press reactions, as emoji: your three most-used, falling back to 👍 ✅ 👀. Empty draws none, and no rule after them (a narrow pane, or an archived channel).",
+        },
+        addReaction: {
+          type: "boolean",
+          default: false,
+          sample: true,
+          description: "The smile-plus that opens the emoji picker. Off in an archived channel.",
+        },
+        replyInThread: {
+          type: "boolean",
+          default: false,
+          sample: true,
+          description: "Off on a reply (a reply cannot have a thread) and on the thread root inside its own thread panel — opening it again would wipe the half-typed reply below. Absent, not disabled.",
+        },
+        forward: {
+          type: "boolean",
+          default: false,
+          sample: true,
+        },
+        actions: {
+          type: "array",
+          default: [],
+          description: "The product's own actions: IconActionItem { key, label, icon, badge?, disabled? }, drawn as square icon buttons after Forward and before ⋯. The icon is required: a product's action cannot draw a blank button.",
+        },
+        more: {
+          type: "boolean",
+          default: false,
+          sample: true,
+          description: "Whether the ⋯ menu has anything in it (Edit, Copy text, Copy link, Pin to channel, Mark unread, Delete…). A menu with no rows is never drawn.",
+        },
+        menuItems: {
+          type: "array",
+          default: [],
+          description: "The rows of the ⋯ menu, as MenuItem { key, type, label, icon, sublabel, count, shortcut, checked, tone, disabled, submenu }: the bar draws them as a DropdownMenu hung from the ⋯ button, so the product needs no popover and no invisible anchor. Left out, ⋯ only reports the press (`onMenuOpenChange`, with its button as `anchor`) and the app draws its own menu. Used with `more`.",
+        },
+        menuOpen: {
+          type: "boolean",
+          default: false,
+          description: "The ⋯ menu is open; the bar stays visible while it is, even after the pointer leaves the row.",
+        },
+        onReact: {
+          type: "event",
+          args: "emoji: string",
+        },
+        onAddReaction: {
+          type: "event",
+          args: "anchor: HTMLElement",
+          description: "The add-reaction button was pressed: open the emoji picker at `anchor`, the button (the app's popover hangs from it, with no invisible trigger of its own).",
+        },
+        onReplyInThread: {
+          type: "event",
+          args: "anchor: HTMLElement",
+          description: "Reply in thread was pressed; `anchor` is its button.",
+        },
+        onForward: {
+          type: "event",
+          args: "anchor: HTMLElement",
+          description: "Forward was pressed; `anchor` is its button.",
+        },
+        onAction: {
+          type: "event",
+          args: "action: IconActionItem, anchor: HTMLElement",
+          description: "A product action was pressed. Called with the whole item, so the product switches on `action.key`, and with `anchor`, its button.",
+        },
+        onMenuSelect: {
+          type: "event",
+          args: "item: MenuItem",
+          description: "A row of the ⋯ menu was chosen (`menuItems`). Called with the whole row, so the product switches on `item.key`. The menu closes.",
+        },
+        onMenuOpenChange: {
+          type: "event",
+          args: "menuOpen: boolean, anchor?: HTMLElement",
+          changes: "menuOpen",
+          description: "Called with `menuOpen` as the press on ⋯ leaves it, and with `anchor`, the ⋯ button, for an app that draws its own menu: the caller opens or closes it.",
+        },
+        className: { type: "string", description: "Classes over the bar, merged over its own." },
+        classNames: { type: "object", description: "Classes per part, merged over each part's own: an object keyed by the part's slot (message-actions-quick, message-actions-emoji, message-actions-rule)." },
+      },
     },
   },
   platforms: {

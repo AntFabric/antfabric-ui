@@ -7,60 +7,79 @@ const docs: ComponentDocs = {
   level: "atom",
   status: "beta",
   description: "One emoji reaction under a message: the emoji and how many people chose it. Yours wears the soft coral fill and edge, and pressing the pill toggles yours. The add variant opens the emoji picker.",
-  props: {
-    emoji: {
-      type: "string",
-      sample: "👍",
+  kind: "pattern",
+  props: {},
+  parts: {
+    root: {
+      slot: "reaction-pill",
+      element: "div",
+      description: "The box that holds the reaction pill and, above it, the who-reacted card.",
       required: true,
-    },
-    count: {
-      type: "number",
-      default: 1,
-      sample: 3,
-      description: "How many people reacted with this emoji. Server-owned; a pill at 0 is removed, never drawn.",
-    },
-    mine: {
-      type: "boolean",
-      default: false,
-      description: "You are one of the reactors. Soft coral fill and edge; sets aria-pressed.",
-    },
-    reactors: {
-      type: "string",
-      default: "",
-      sample: "Priya Raman, Marcus Chen and Aisha Bello reacted",
-      description: "Who reacted, as one sentence: up to 50 names, then \"and N others\". You are \"You\". It is the hover card on web and desktop and part of the accessible name everywhere.",
-    },
-    variant: {
-      type: "enum",
-      options: ["reaction", "add"],
-      default: "reaction",
-      description: "add is the smile-plus pill at the end of a reaction row that opens the emoji picker.",
-    },
-    showReactors: {
-      type: "boolean",
-      default: false,
-      platforms: ["web", "desktop"],
-      description: "Draws the who-reacted hover card open, above the pill. The catalogue cannot hover, so this is how the card is shown.",
-    },
-    disabled: {
-      type: "boolean",
-      default: false,
-      description: "The message is still sending or failed, so it has no server id to react to.",
-    },
-    onMineChange: {
-      type: "event",
-      args: "mine: boolean",
-      changes: "mine",
-      description: "Called with `mine` as the press leaves it: flipped, for a reaction (the add pill never calls it). Given `mine` too, the pill is controlled and this reports the request: it is busy (aria-busy) and shows the caller's `mine` and `count` until the app passes new ones (or the promise the handler returns settles), so a rejected reaction stays as it was. On its own it flips itself and moves its count by one.",
-    },
-    onPress: {
-      type: "event",
-      description: "The pill was pressed: a reaction toggles your reaction (through `onMineChange`), add opens the emoji picker.",
-    },
-    onLongPress: {
-      type: "event",
-      platforms: ["mobile"],
-      description: "Opens the Reactions sheet: who reacted, per emoji.",
+      props: {
+        emoji: {
+          type: "string",
+          sample: "👍",
+          required: true,
+        },
+        count: {
+          type: "number",
+          default: 1,
+          sample: 3,
+          description: "How many people reacted with this emoji. Server-owned; a pill at 0 is removed, never drawn.",
+        },
+        mine: {
+          type: "boolean",
+          default: false,
+          description: "You are one of the reactors. Soft coral fill and edge; sets aria-pressed.",
+        },
+        reactors: {
+          type: "string",
+          default: "",
+          sample: "Priya Raman, Marcus Chen and Aisha Bello reacted",
+          description: "Who reacted, as one sentence: up to 50 names, then \"and N others\". You are \"You\". It is the hover card on web and desktop and part of the accessible name everywhere.",
+        },
+        variant: {
+          type: "enum",
+          options: ["reaction", "add"],
+          default: "reaction",
+          description: "add is the smile-plus pill at the end of a reaction row that opens the emoji picker.",
+        },
+        showReactors: {
+          type: "boolean",
+          default: false,
+          platforms: ["web", "desktop"],
+          description: "Draws the who-reacted hover card open, above the pill. The catalogue cannot hover, so this is how the card is shown.",
+        },
+        disabled: {
+          type: "boolean",
+          default: false,
+          description: "The message is still sending or failed, so it has no server id to react to.",
+        },
+        onMineChange: {
+          type: "event",
+          args: "mine: boolean",
+          changes: "mine",
+          description: "Called with `mine` as the press leaves it: flipped, for a reaction (the add pill never calls it). Given `mine` too, the pill is controlled and this reports the request: it is busy (aria-busy) and shows the caller's `mine` and `count` until the app passes new ones (or the promise the handler returns settles), so a rejected reaction stays as it was. On its own it flips itself and moves its count by one.",
+        },
+        onClick: {
+          type: "event",
+          args: "event: MouseEvent<HTMLButtonElement>",
+          platforms: ["web", "desktop"],
+          description: "The pill was pressed: a reaction toggles your reaction (through `onMineChange`), add opens the emoji picker. Called with the click, so `event.currentTarget` is the pill the picker anchors to.",
+        },
+        onPress: {
+          type: "event",
+          platforms: ["mobile"],
+          description: "The pill was tapped: a reaction toggles your reaction (through `onMineChange`), add opens the emoji picker.",
+        },
+        className: { type: "string", description: "Classes over the root, merged over its own. On the phone, through Uniwind." },
+        classNames: { type: "object", description: "Classes per part, merged over each part's own: an object keyed by the part's slot (reaction-pill-pill, reaction-pill-emoji, reaction-pill-count, reaction-pill-icon, reaction-pill-card, reaction-pill-card-emoji)." },
+        onLongPress: {
+          type: "event",
+          platforms: ["mobile"],
+          description: "Opens the Reactions sheet: who reacted, per emoji.",
+        },
+      },
     },
   },
   platforms: {

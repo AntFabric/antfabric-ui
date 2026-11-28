@@ -31,7 +31,7 @@ export const messaging = {
   },
   message: {
     /** The row's accessible name: who, whether an agent, when, then the state and flags. One template, so a locale can reorder it. */
-    label: "{author}{ai}, {time}{state}{mention}{unread}{pinned}",
+    label: "{author}{ai}, {time}{state}{mention}{unread}{pinned}{forwarded}{streaming}",
     /** The pieces of `label`, each with its leading comma. */
     ai: ", AI",
     saidSending: ", sending",
@@ -40,6 +40,11 @@ export const messaging = {
     mentionsYou: ", mentions you",
     unread: ", unread",
     pinned: ", pinned",
+    /** A forwarded message's header line, and its piece of `label`. */
+    forwarded: "Forwarded from {from}",
+    saidForwarded: ", forwarded from {from}",
+    /** A reply still arriving: its piece of `label`. */
+    saidStreaming: ", reply in progress",
     /** The phone's row label, after the words: an edited message. */
     saidEdited: ", edited",
     /** The phone's row label: how many files and which. */
