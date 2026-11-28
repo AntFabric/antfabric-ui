@@ -6,6 +6,11 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 
 - `Button` and `AlertDialogAction` `variant="danger"` is `"destructive"`; `Chip` takes `onClick(event)` where it took `onPress()`.
 
+### Changed (P4 notifications: OsNotification)
+
+- **OsNotification** (from `./shell`) is a pattern drawn from its spec through `data-slot` (`os-notification-*`): `styles` is `classNames` (by slot), `className` is the root. Its look is unchanged.
+- **OsNotification takes `os`** (`"mac" | "windows" | "linux" | "browser" | "ios" | "android"`; left out, the platform's own; one that is not mac, windows or linux draws the browser's): the OS's banner is a variant of the spec, so a product's `className` for a part wins over the OS's values.
+
 ### Changed (P4 notifications: AppBadge, PermissionPrompt, NotificationSchedule)
 
 - **AppBadge** (from `./shell`), **PermissionPrompt** and **NotificationSchedule** are patterns drawn from specs through `data-slot` (`app-badge-*`, `permission-prompt-*`, `notification-schedule-*`): `styles` is `classNames` (by slot), `className` is the root. Their look is unchanged.

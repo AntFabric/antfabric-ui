@@ -31,7 +31,7 @@ export const osNotificationSpec = {
     "os-notification-card": "flex flex-col box-border min-w-0 relative z-1",
     "os-notification-small-icon": "flex flex-col box-border min-w-0 relative shrink-0 items-center justify-center size-4 rounded-(--af-os-notification-control-radius) bg-primary",
     "os-notification-source": `${TEXT} truncate text-size-caption text-muted-foreground`,
-    "os-notification-close-button": `${PRESS} [background:none] items-center justify-center shrink-0 size-6 rounded-(--af-os-notification-control-radius) text-muted-foreground hover:bg-accent hover:text-foreground-strong focus-visible:shadow-focus`,
+    "os-notification-close-button": `${PRESS} items-center justify-center shrink-0 size-6 rounded-(--af-os-notification-control-radius) text-muted-foreground hover:bg-accent hover:text-foreground-strong focus-visible:shadow-focus`,
     "os-notification-hit": `${PRESS} [background:none] flex-row items-start w-full text-left focus-visible:shadow-focus`,
     "os-notification-badge":
       "flex flex-col box-border min-w-0 absolute items-center justify-center size-4.25 -right-1 -bottom-1 rounded-(--af-os-notification-badge-radius) bg-primary border-choice border-solid border-raised",
@@ -47,7 +47,7 @@ export const osNotificationSpec = {
     "os-notification-context": `${TEXT} mt-1 text-size-caption text-foreground-faint`,
     "os-notification-actions": "flex flex-row items-stretch box-border min-w-0 relative",
     "os-notification-action": `${PRESS_ACTION} items-center justify-center flex-1 text-foreground-strong focus-visible:shadow-focus disabled:opacity-disabled disabled:cursor-default`,
-    "os-notification-reply-field": `${FIELD} flex-1 px-2.5 py-0 h-7.5 border border-solid border-border-muted bg-card text-foreground-strong text-size-body-sm focus-visible:border-border-strong disabled:opacity-muted`,
+    "os-notification-reply-field": `${FIELD} flex-1 p-0 px-2.5 h-7.5 border border-solid border-border-muted bg-card text-foreground-strong text-size-body-sm focus-visible:border-border-strong disabled:opacity-muted`,
     "os-notification-send-button": `${PRESS} items-center justify-center shrink-0 size-7.5 rounded-half bg-primary text-primary-foreground hover:bg-primary-hover focus-visible:shadow-focus disabled:opacity-disabled`,
     "os-notification-status-icon": "block shrink-0 size-3.5 text-destructive-text",
     "os-notification-status-text": `${TEXT} text-size-caption text-muted-foreground`,
@@ -59,9 +59,9 @@ export const osNotificationSpec = {
       mac: {
         "os-notification": "w-86",
         "os-notification-card":
-          "gap-2 px-3 py-2.5 rounded-(--af-os-notification-mac-radius) bg-(--af-os-notification-bg) text-(color:--af-os-notification-fg) border border-solid border-border shadow-float animate-af-slide-left",
+          "gap-2 pl-3 pr-3 pt-2.5 pb-2.5 rounded-(--af-os-notification-mac-radius) bg-(--af-os-notification-bg) text-(color:--af-os-notification-fg) border border-solid border-border shadow-float animate-af-slide-left",
         "os-notification-close-button":
-          "absolute z-2 size-5 -top-1.75 -left-1.75 rounded-half border-border-muted bg-(--af-os-notification-bg) shadow-hairline animate-af-fade",
+          "absolute z-2 size-5 -top-1.75 -start-1.75 rounded-half border-border-muted bg-(--af-os-notification-bg) shadow-hairline animate-af-fade",
         "os-notification-hit": "gap-2.5",
         "os-notification-app-icon": "size-9",
         "os-notification-title": "text-size-body-sm font-bold leading-4.25",
@@ -79,11 +79,11 @@ export const osNotificationSpec = {
       windows: {
         "os-notification": "w-91",
         "os-notification-card": "bg-raised text-foreground-strong rounded-(--af-os-notification-win-radius) shadow-modal border border-solid border-border-muted animate-af-slide-left",
-        "os-notification-close-button": "size-7",
-        "os-notification-hit": "gap-3 px-4 pb-3",
+        "os-notification-close-button": "[background:none] size-7",
+        "os-notification-hit": "gap-3 pl-4 pr-4 pb-3",
         "os-notification-title": "text-size-body font-semibold leading-5",
         "os-notification-body": "text-size-body leading-5 text-muted-foreground",
-        "os-notification-actions": "gap-2 px-4 pt-0 pb-4",
+        "os-notification-actions": "gap-2 pl-4 pr-4 pt-0 pb-4",
         "os-notification-action":
           "px-2.5 h-control-sm rounded-(--af-os-notification-control-radius) bg-muted text-size-body font-normal border border-solid border-border hover:bg-accent-active",
         "os-notification-reply-field": "h-control-sm rounded-(--af-os-notification-control-radius) text-size-body border-b-2 border-b-border-emphasis focus-visible:border-b-primary",
@@ -91,6 +91,7 @@ export const osNotificationSpec = {
       },
       linux: {
         "os-notification": "w-95",
+        "os-notification-close-button": "[background:none]",
         "os-notification-card": "gap-2 p-3 bg-raised text-foreground-strong rounded-(--af-os-notification-linux-radius) shadow-menu border border-solid border-border animate-af-slide-left",
         "os-notification-hit": "gap-2.5",
         "os-notification-source": "flex-1",
@@ -104,8 +105,9 @@ export const osNotificationSpec = {
       },
       browser: {
         "os-notification": "w-90",
+        "os-notification-close-button": "[background:none]",
         "os-notification-card": "bg-raised text-foreground-strong rounded-(--af-os-notification-browser-radius) shadow-modal border border-solid border-border animate-af-rise",
-        "os-notification-hit": "gap-3 pt-1 px-3 pb-3",
+        "os-notification-hit": "gap-3 pt-1 pl-3 pr-3 pb-3",
         "os-notification-source": "flex-1",
         "os-notification-title": "text-size-body font-semibold leading-4.5",
         "os-notification-subtitle": "text-size-body-sm font-medium leading-4.25",
@@ -171,7 +173,7 @@ export const osNotificationSheet = {
       ios: {
         "os-notification-card": "px-3.5 py-3 gap-2.5",
         "os-notification-hit": "flex-row items-start gap-2.5",
-        "os-notification-reply-field": "h-9 px-4 bg-card border border-border-muted",
+        "os-notification-reply-field": "h-9 px-3.5 bg-card border border-border-muted",
         "os-notification-send-button": "size-9 bg-primary",
       },
       android: {
