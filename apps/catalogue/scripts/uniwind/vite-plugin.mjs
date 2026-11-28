@@ -8,11 +8,13 @@
  *   pre-alias step sends a bare `react-native` to the pre-bundled react-native-web before any `resolveId` sees it, and excluding it from the
  *   optimiser serves react-native-web unbundled, whose CommonJS dependencies then fail in the browser. Everyone else keeps react-native-web.
  * - The kit's two stylesheets are `virtual:uniwind-native/ios` and `/android`, compiled here, and handed to `src/preview/uniwind.ts` (the
- *   registration is appended to it), which `Stage` asks for the visitor's OS.
+ *   registration is appended to it), which `Stage` asks for the visitor's OS. They name the classes the docs build at run time
+ *   (`docs-classes.ts`, loaded with tsx's `tsImport`: it reads the docs' TypeScript), as the check's runner does.
  */
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { uniwindResolve } from "./hooks.mjs";
+import { tsImport } from "tsx/esm/api";
 import { kitEntry, nativeModule } from "./compile.mjs";
 
 const VIRTUAL = "virtual:uniwind-native/";
@@ -39,7 +41,8 @@ export function uniwindNative() {
     },
     async load(id) {
       if (!id.startsWith("\0" + VIRTUAL)) return null;
-      return nativeModule("kit", kitEntry(), id.slice(VIRTUAL.length + 1));
+      const { docsClasses } = await tsImport("./docs-classes.ts", import.meta.url);
+      return nativeModule("kit", kitEntry(docsClasses()), id.slice(VIRTUAL.length + 1));
     },
   };
 }

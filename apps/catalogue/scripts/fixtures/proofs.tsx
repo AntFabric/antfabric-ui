@@ -18,6 +18,9 @@
  *   uniwind   the phone fixture, drawn through Uniwind's native runtime on React Native Web on iOS and Android, light and dark, resolves to the
  *             token values (fills, heights, OS radius, OS weight, dark tracking rounded, disabled and loading opacity, `active:` while pressed), and
  *             hashes the same twice; drawn with the wrong fill, it does not resolve to the tokens
+ *   phone classes  a class only a docs scene builds (DropdownMenu's `w-${width / 4}`, which no scanner sees) is in `docsClasses()`, has a rule
+ *             in the kit's phone stylesheet and draws its width, and the probe finds nothing unruled (the variants the phone never matches and
+ *             the other OS's left out); a class nothing compiled is named by the probe
  * The focus check's proof is in `rerender.tsx` (it needs a DOM that focuses).
  */
 import { readFileSync } from "node:fs";
@@ -30,7 +33,11 @@ import { engineFor, fixtureEntry, kitEntry, type Engine } from "../css-cascade";
 import { LookRecorder, compareLooks, lookEntries, type LookFile } from "../look";
 import { classStrings, classLiteral } from "../../src/lib/scan";
 import { checkVariantSpec, classNameProbe, classRuleErrors } from "../class-checks";
-import { phoneEngineEntry, roundFloats, uniwindRuntime } from "../uniwind/runner";
+import { View } from "react-native";
+import { withUniwind } from "uniwind";
+import { registry } from "@antfabric/ui-docs";
+import { phoneEngineEntry, roundFloats, takeUnruled, uniwindRuntime } from "../uniwind/runner";
+import { classesIn, docsClasses } from "../uniwind/docs-classes";
 import { ClassButton, ExactButton, buttonVariants } from "./button";
 import { BUTTON_12_DOCS, Button12 as Button } from "./button-1.2";
 import { PhoneButton } from "./phone/button";
@@ -271,6 +278,24 @@ export async function runClassProofs({ err, warn }: Report): Promise<string[]> {
   }
   const wrong = await resolveAll(true);
   expectFail("uniwind", wrong.findings, "the wrong fill resolved to the brand token");
+
+  // phone classes: the docs' run-time classes reach the kit's stylesheet, and the probe names a class that reaches the phone with no rule.
+  await u.useOS("ios");
+  const Box = withUniwind(View);
+  const built = classesIn(registry["dropdown-menu"]?.examples?.find((e) => e.name === "Message actions"));
+  const findings: string[] = [];
+  if (!built.includes("w-42")) findings.push(`the "Message actions" example builds no w-42 (it has ${built.join(" ") || "no class"})`);
+  if (!docsClasses().includes("w-42")) findings.push("docsClasses() misses w-42, which the DropdownMenu scene builds");
+  takeUnruled();
+  const ruled = u.draw(createElement(Box, { className: "w-42 mobile:font-sans hover:bg-accent android:w-9" }), "light");
+  findings.push(...takeUnruled().map((c) => `${c} has no rule`));
+  if (!/width:\s*168px/.test(ruled)) findings.push(`w-42 does not draw 168px wide: ${ruled.slice(0, 160)}`);
+  expectPass("phone classes", findings);
+  u.draw(createElement(Box, { className: "w-42 pt-97" }), "light");
+  const caught = takeUnruled();
+  expectFail("phone classes", caught.join() === "pt-97" ? caught : [], `a class nothing compiled was not named alone (${caught.join(" ") || "nothing"})`);
+  lines.push(`phone classes: the docs' run-time class w-42 is compiled into the phone stylesheet (${docsClasses().length} docs classes inline) and draws 168px; an uncompiled class is named`);
+
   lines.push(`uniwind: ${first.hashes.length} phone renders (iOS and Android, light and dark) resolve to the tokens and hash the same twice; a wrong fill is caught (stylesheets compiled in ${u.compileMs().toFixed(0)} ms)`);
   return lines;
 }

@@ -50,8 +50,16 @@ export function guard() {
 /** The repository's files an entry in `workDir` names, relative to it. */
 const fromWork = (path) => relative(workDir, fileURLToPath(new URL(`../../../../${path}`, import.meta.url)));
 
-/** The phone kit's entry: what an app's Uniwind entry holds, with the specs and the kit's source as the class sources. */
-export function kitEntry() {
+/** A class `@source inline()` can carry as it is: no quote, backslash or brace (a brace is Tailwind's expansion). */
+const INLINE_SAFE = /^[^\s"'\\{}]+$/;
+
+/**
+ * The phone kit's entry: what an app's Uniwind entry holds, with the specs and the kit's source as the class sources. The catalogue also
+ * draws the docs' scenes and its screens with the kit, so those are sources too, and `inline` names the classes the docs build at run time
+ * (`docsClasses()` in `docs-classes.ts`), which no scanner sees: an app's entry has its own source in their place.
+ */
+export function kitEntry(inline = []) {
+  const named = inline.filter((c) => INLINE_SAFE.test(c));
   return [
     `@import "tailwindcss" source(none);`,
     `@import "uniwind";`,
@@ -59,6 +67,9 @@ export function kitEntry() {
     `@import "${fromWork("packages/core/native.css")}";`,
     `@source "${fromWork("packages/core/src/variants")}";`,
     `@source "${fromWork("packages/react-native/src")}";`,
+    `@source "${fromWork("packages/docs/src")}";`,
+    `@source "${fromWork("apps/catalogue/src/screens")}";`,
+    ...(named.length ? [`@source inline("${named.join(" ")}");`] : []),
     "",
   ].join("\n");
 }

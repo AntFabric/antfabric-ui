@@ -33,6 +33,9 @@ export function setUniwindSheets(uniwind: unknown, sheets: Record<PhoneOS, Uniwi
   active = null;
 }
 
+/** The stylesheet Uniwind holds now (`kit/ios`, `fixture/android`), or null before any. */
+export const activeUniwindSheet = (): string | null => active;
+
 /** Makes the kit's stylesheet the one for `os`; a no-op before the stylesheets are set, or when it already is. */
 export function applyUniwindOS(os: PhoneOS): void {
   if (kit) applyUniwindSheet(`kit/${os}`, kit.uniwind, kit.sheets[os], os);

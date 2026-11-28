@@ -183,7 +183,7 @@ import { PART_MARKS, canonical, normalise, unknownVars, type DrawnIn } from "./s
 import { engineFor, kitEntry } from "./css-cascade";
 import { LookRecorder, compareLooks, lookEntries, lookScope, readLookFile, writeLookFile } from "./look";
 import { checkVariantSpec, classNameProbe, classRuleErrors } from "./class-checks";
-import { kitPhoneEngineEntry, prepareUniwind } from "./uniwind/runner";
+import { kitPhoneEngineEntry, prepareUniwind, takeUnruled } from "./uniwind/runner";
 import { applyUniwindOS } from "../src/preview/uniwind";
 import { runClassProofs } from "./fixtures/proofs";
 import type { AnySpec as VariantSpec } from "./class-checks";
@@ -2691,6 +2691,8 @@ const osVariants = (platform: Platform): { os: OS; osVersion?: number }[] =>
     return v ? [{ os, osVersion: v.glass }, { os, osVersion: v.before }] : [{ os }];
   });
 
+/** The phone classes with no rule already reported, by `<id> <platform> <class>`. */
+const unruledSeen = new Set<string>();
 /** Draws one tree on the server and returns its HTML, failing on any warning React or React Native Web prints. */
 function draw(at: string, node: ReactNode): string | null {
   const logged: string[] = [];
@@ -2699,6 +2701,7 @@ function draw(at: string, node: ReactNode): string | null {
   console.warn = (...a: unknown[]) => logged.push(a.map(String).join(" "));
   let html: string | null = null;
   let thrown: Error | null = null;
+  takeUnruled();
   try {
     renders++;
     html = renderToString(node);
@@ -2713,6 +2716,14 @@ function draw(at: string, node: ReactNode): string | null {
   // An icon name neither lucide package can draw leaves an empty box; name it.
   for (const m of new Set((html ?? "").match(/data-af-missing-icon="[^"]+"|data-testid="missing-icon:[^"]+"/g) ?? [])) err(at, `no icon ${m.replace(/^.*?="(missing-icon:)?/, "").replace(/"$/, "")}`);
   for (const l of new Set(logged)) err(at, l.split("\n")[0]!.slice(0, 220));
+  // A class the phone was given that its Uniwind stylesheet has no rule for draws nothing there (the web compiles whatever a render holds):
+  // named once per component, platform and class (scripts/uniwind/runner.ts, `takeUnruled`; `UNRULED_OK` holds the classes meant to be absent).
+  const where = at.split(" ").slice(0, 2).join(" ").replace(/\/(ios|android).*$/, "");
+  for (const c of takeUnruled()) {
+    if (unruledSeen.has(`${where} ${c}`)) continue;
+    unruledSeen.add(`${where} ${c}`);
+    err(at, `class "${c}" reaches the phone with no rule in its Uniwind stylesheet, so it draws nothing there (compile it: a docs class goes in through \`docsClasses()\`, scripts/uniwind/docs-classes.ts)`);
+  }
   return html;
 }
 

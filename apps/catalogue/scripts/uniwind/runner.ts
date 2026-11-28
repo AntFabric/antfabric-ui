@@ -16,8 +16,9 @@ import { fileURLToPath } from "node:url";
 import { createElement, type ReactNode } from "react";
 import { renderToString } from "react-dom/server";
 import { resolveTokens } from "@antfabric/ui-core";
-import { applyUniwindSheet, setUniwindSheets, type UniwindSheet } from "../../src/preview/uniwind";
+import { activeUniwindSheet, applyUniwindSheet, setUniwindSheets, type UniwindSheet } from "../../src/preview/uniwind";
 import { catalogue, compileNative, guard, kitEntry, UNIWIND_VERSION, workDir } from "./compile.mjs";
+import { docsClasses } from "./docs-classes";
 
 export { UNIWIND_VERSION, guard };
 type OS = "ios" | "android";
@@ -102,7 +103,7 @@ async function compileFor(sheet: Sheet, os: OS): Promise<UniwindSheet> {
   const done = compiled.get(key);
   if (done) return done;
   const t0 = performance.now();
-  const body = await compileNative(sheet, sheet === "kit" ? kitEntry() : fixtureEntry(), os);
+  const body = await compileNative(sheet, sheet === "kit" ? kitEntry(docsClasses()) : fixtureEntry(), os);
   const reinit = new Function("Uniwind", body) as UniwindSheet;
   compiled.set(key, reinit);
   compileMs += performance.now() - t0;
@@ -119,6 +120,53 @@ export interface UniwindRuntime {
   compileMs(): number;
 }
 
+/**
+ * The phone's class probe. Every class word a className wrapper (or `withUniwind`) asks Uniwind's store for is noted, with the stylesheet it was
+ * asked against; `takeUnruled()` hands back the ones that stylesheet has no rule for and forgets them all. The web compiles the classes a render
+ * holds; Uniwind compiles only what its sources name, so a class reaching the phone by any other road (a scene that builds it, a product's
+ * className) silently draws nothing there. The check fails on each (`draw()` in check.tsx), but for `UNRULED_OK`.
+ */
+type Store = { getStyles: (...a: never[]) => unknown; stylesheet?: Record<string, unknown> };
+const asked = new Map<string, { sheet: Store["stylesheet"]; os: "ios" | "android" }>();
+let listening: Store | null = null;
+function listenForClasses(store: unknown) {
+  const s = store as Store;
+  if (listening === s) return;
+  if (typeof s.getStyles !== "function") throw new Error("UniwindStore.getStyles is gone; re-verify apps/catalogue/scripts/uniwind/runner.ts");
+  const getStyles = s.getStyles.bind(s) as (className: string | undefined, ...rest: unknown[]) => unknown;
+  (s as { getStyles: unknown }).getStyles = (className: string | undefined, ...rest: unknown[]) => {
+    // `stylesheet` is the store's own (private in its types): what `resolveStyles` looks each word up in.
+    if (className) for (const w of className.split(/\s+/)) if (w && !asked.has(w)) asked.set(w, { sheet: s.stylesheet, os: activeUniwindSheet()?.endsWith("android") ? "android" : "ios" });
+    return getStyles(className, ...rest);
+  };
+  listening = s;
+}
+
+/**
+ * Classes the phone may ask for and find no rule, each with why. Matched against the class's variants (`ios:`, `hover:`) or the whole class.
+ * `native.css` declares the web-only variants as `@media print`, which Uniwind leaves out of a phone stylesheet, and folds `ios:` / `android:`
+ * per platform, so the other OS's are absent by design.
+ */
+export const UNRULED_OK: { test: (cls: string, os: "ios" | "android") => boolean; why: string }[] = [
+  { test: (c, os) => new RegExp(`(?:^|:)${os === "ios" ? "android" : "ios"}:`).test(c), why: "the other OS's variant: Uniwind folds `ios:` / `android:` into each OS's stylesheet" },
+  { test: (c) => /(?:^|:)(?:web|desktop|mac|windows|linux):/.test(c), why: "a variant `native.css` makes never match on the phone (`@media print`)" },
+  {
+    test: (c) => /(?:^|:)(?:hover|enabled|read-only|aria-[^:]+|in-[^:]+|not-[^:]+|has-[^:]+|group-[^:]+|peer-[^:]+):/.test(c),
+    why: "a state the phone never matches (AUTHORING-2.0.md §11: hover, ARIA, group, peer, in-, not-, read-only): a shared spec's web class, which Uniwind leaves out",
+  },
+  { test: (c) => /^(?:group|peer)(?:\/[\w-]+)?$/.test(c), why: "a marker for the web's group-* / peer-* variants, with no style of its own" },
+  { test: (c) => c === "[background:none]", why: "a web button's reset of the browser's background; a React Native view has none to reset (Uniwind writes no rule for the shorthand)" },
+  { test: (c) => /^(?:min-|max-)?[wh]-fit$/.test(c), why: "fit-content, which Yoga has no value for (Uniwind 1.14 writes no rule): a phone view hugs its content unless its parent stretches it" },
+];
+
+/** The class words asked for since the last call that the stylesheet they were asked against has no rule for (minus `UNRULED_OK`). */
+export function takeUnruled(): string[] {
+  const out: string[] = [];
+  for (const [w, { sheet, os }] of asked) if (sheet && !(w in sheet) && !UNRULED_OK.some((e) => e.test(w, os))) out.push(w);
+  asked.clear();
+  return out.sort();
+}
+
 let runtime: Promise<UniwindRuntime> | null = null;
 /** Uniwind's runtime for the check, loaded once: the kit's two stylesheets compiled and handed to `Stage`, the fixture's when first asked for. */
 export function uniwindRuntime(): Promise<UniwindRuntime> {
@@ -132,6 +180,7 @@ export function uniwindRuntime(): Promise<UniwindRuntime> {
     if (typeof (Uniwind as { __reinit?: unknown }).__reinit !== "function") throw new Error("Uniwind.__reinit is gone; re-verify apps/catalogue/scripts/uniwind/runner.ts");
     if (!ScopedTheme || !ScopedVariables) throw new Error("uniwind no longer exports ScopedTheme / ScopedVariables");
     if (typeof storeModule.UniwindStore?.getStyles !== "function") throw new Error("UniwindStore.getStyles is gone; re-verify apps/catalogue/scripts/uniwind/runner.ts");
+    listenForClasses(storeModule.UniwindStore);
     setUniwindSheets(Uniwind, { ios: await compileFor("kit", "ios"), android: await compileFor("kit", "android") });
     return {
       async useOS(os, sheet = "kit") {
