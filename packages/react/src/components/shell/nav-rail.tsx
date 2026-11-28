@@ -9,6 +9,7 @@ import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
 import { box, css, enter, pressable, rtl, text, truncate } from "../../lib/style";
 import { Avatar, type AvatarIdentity, type AvatarPresence } from "../display/avatar";
 import { Badge } from "../display/badge";
+import { Button } from "../actions/button";
 import { Kbd } from "../display/kbd";
 import { rootProps, type RootProps } from "../../lib/root-props";
 
@@ -23,6 +24,10 @@ export interface NavRailProps extends RootProps<HTMLElement> {
   variant?: NavRailVariant;
   /** 248px with labels, or 64px of icons. The sidebar button in the title bar or the web top bar sets it; remembered per device. */
   expanded?: boolean;
+  /** The rail was opened or closed by its own chevron (shown only while this is passed): the width it leaves with. */
+  onExpandedChange?: (expanded: boolean) => void;
+  /** The logo without its brand tile: the mark alone. */
+  bareLogo?: boolean;
   /** The mark in the lockup tile. A string is drawn as the tile's glyph; an element is drawn bare in the tile. Leave it out for no tile. */
   logo?: ReactNode;
   /** The wordmark beside the tile while expanded. With no `logo` and no `title`, the lockup is not drawn at the menu level. */
@@ -87,7 +92,7 @@ const rowExpanded: CSSProperties = { width: "100%", justifyContent: "flex-start"
 const rowLabel: CSSProperties = { ...text, ...truncate(1), flex: 1, textAlign: "left" };
 
 /** The destination list and the workspace column scroll when they do not fit, so the utilities and the profile stay in view. */
-const scrolling: CSSProperties = { minHeight: 0, flexShrink: 1, overflowY: "auto" };
+const scrolling: CSSProperties = { minHeight: 0, flexShrink: 1, overflowY: "auto", overflowX: "hidden" };
 const cornerBadge: CSSProperties = { position: "absolute", top: t.navRail.badgeOffsetY, left: t.navRail.badgeOffsetX, whiteSpace: "nowrap" };
 const centred: CSSProperties = { flexShrink: 0, alignItems: "center", justifyContent: "center" };
 const chip: CSSProperties = {
@@ -148,8 +153,9 @@ function Separator({ expanded, styles }: { expanded: boolean; styles?: PartStyle
 
 export function NavRail({
   variant = "flat",
-  expanded = false,
+  expanded,
   logo,
+  bareLogo = false,
   title = "",
   home = "",
   workspace = "",
@@ -166,6 +172,7 @@ export function NavRail({
   identity = "ink",
   presence = "active",
   notice,
+  onExpandedChange,
   onActiveChange,
   onLevelChange,
   onSectionChange,
@@ -184,7 +191,8 @@ export function NavRail({
   const s = useStrings("nav-rail", strings);
   const { shortcutOs } = usePlatform();
   const dir = useDirection();
-  const open = expanded;
+  // Controlled when the app passes both: its chevron asks, the app answers with `expanded`.
+  const [open = false, setOpen] = useControllable(expanded, onExpandedChange);
   const [current = "", setCurrent] = useControllable(active, onActiveChange);
   const [depth = "sections", setDepth] = useControllable(level, onLevelChange);
   const [picked = "", setPicked] = useControllable(section, onSectionChange);
@@ -204,7 +212,8 @@ export function NavRail({
   const rPill = useRecipe(recipes["nav-rail"], { state: { hover: pill.hovered, focus: pill.focused }, styles });
   const rSearch = useRecipe(recipes["nav-rail"], { state: { focus: search.focused }, styles });
   const rProfile = useRecipe(recipes["nav-rail"], { state: { hover: profile.hovered, focus: profile.focused }, styles });
-  const searchTitle = s("searchHint", { keys: formatShortcut(searchKeys, shortcutOs) });
+  // No shortcut, no keycap: an empty `searchKeys` would parse as the plus key.
+  const searchTitle = searchKeys ? s("searchHint", { keys: formatShortcut(searchKeys, shortcutOs) }) : s("search");
   const fade = enter("fade");
 
   const drills = variant === "drill-in";
@@ -304,7 +313,7 @@ export function NavRail({
     >
       <div style={css(box, { alignItems: open ? "stretch" : "center", gap: open ? t.space["2xs"] : 14 })}>
         {/* Collapsed, a `title` alone has nothing to draw (the wordmark shows only expanded), so no empty button is drawn for it. */}
-        {inside || logo || (open && title) ? (
+        {inside || logo || onExpandedChange || (open && title) ? (
           <div style={css(box, { alignItems: "center", gap: open ? t.space["2xs"] : 14 }, open && { flexDirection: "row" })}>
             {inside ? (
               // drill-in: the destination's icon takes the logo's place, and pressing it goes back to the destinations.
@@ -347,7 +356,7 @@ export function NavRail({
                 style={css(lockupBox, lockupLook(rLockup))}
               >
                 {logo ? (
-                  <span data-af-part="logo" style={css(box, centred, partStyle(r, "logo", moved === "out" && enter("pop")))}>
+                  <span data-af-part="logo" style={css(box, centred, partStyle(r, "logo", moved === "out" && enter("pop"), bareLogo && { backgroundColor: "transparent" }))}>
                     {typeof logo === "string" ? (
                       <span aria-hidden data-af-part="logoGlyph" style={css(text, { lineHeight: 1 }, r.logoGlyph)}>
                         {logo}
@@ -360,6 +369,12 @@ export function NavRail({
                 {open && title ? <span data-af-part="wordmark" style={css(text, partStyle(r, "wordmark", fade))}>{title}</span> : null}
               </button>
             )}
+            {/* MISSING_COMPONENTS section 5: the rail's own expand control, a chevron under the logo (collapsed) and beside the wordmark (expanded). */}
+            {onExpandedChange ? (
+              <Button size="icon-sm" variant="ghost" aria-label={open ? s("collapseRail") : s("expandRail")} aria-expanded={open} className={open ? "ms-auto" : undefined} onClick={() => setOpen(!open)}>
+                <Icon name={open !== (dir === "rtl") ? "chevron-left" : "chevron-right"} />
+              </Button>
+            ) : null}
           </div>
         ) : null}
         {open && inside && (
@@ -424,7 +439,7 @@ export function NavRail({
           >
             <Icon part="searchIcon" name="search" size={r.searchIcon.width} style={r.searchIcon} />
             <span style={rtl(css(text, { flex: 1, textAlign: "left" }), dir)}>{s("search")}</span>
-            <Kbd keys={searchKeys} style={{ alignSelf: "center" }} />
+            {searchKeys ? <Kbd keys={searchKeys} style={{ alignSelf: "center" }} /> : null}
           </button>
         ) : (
           <RailRow expanded={false} label={s("search")} title={searchTitle} haspopup="dialog" onPress={() => onSearch?.()} styles={styles}>
@@ -437,7 +452,7 @@ export function NavRail({
         ref={listRef}
         key={inside ? `sections-${current}` : "menu"}
         aria-label={inside ? s("sections", { label: here!.label }) : s("mode")}
-        style={css(box, { alignItems: open ? "stretch" : "center", gap: t.space["2xs"] }, scrolling, moved === "in" && enter("slide-left"), moved === "out" && enter("slide-right"))}
+        style={css(box, { alignItems: open ? "stretch" : "center", alignSelf: "stretch", gap: t.space["2xs"] }, scrolling, moved === "in" && enter("slide-left"), moved === "out" && enter("slide-right"))}
       >
         {inside
           ? sections.map((x) => entry(x, x.key === sectionKey, () => pick(x.key)))

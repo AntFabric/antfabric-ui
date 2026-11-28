@@ -18,7 +18,12 @@ const docs: ComponentDocs = {
     expanded: {
       type: "boolean",
       default: false,
-      description: "248px with labels, or 64px of icons. The rail has no toggle of its own: the sidebar button in the title bar (title-bar) or the web top bar (web-top-bar) sets it. Remembered per device.",
+      description: "248px with labels, or 64px of icons. The sidebar button in the title bar (title-bar) or the web top bar (web-top-bar) sets it; pass `onExpandedChange` and the rail draws its own chevron too. Remembered per device.",
+    },
+    bareLogo: {
+      type: "boolean",
+      default: false,
+      description: "The logo without its brand tile: the mark alone, with the tile's size and none of its fill (MISSING_COMPONENTS section 5). Left off, an element or a glyph sits on the brand tile.",
     },
     logo: {
       type: "node",
@@ -108,11 +113,18 @@ const docs: ComponentDocs = {
     searchKeys: {
       type: "string",
       default: "Mod+K",
+      description: "The palette shortcut shown on the expanded search field and in its tooltip. Empty draws no keycap (MISSING_COMPONENTS section 5).",
     },
     notice: {
       type: "node",
       default: "",
       description: "A card above the bottom rows, such as the over-the-air update card (UpdateNotice). Draws nothing when empty.",
+    },
+    onExpandedChange: {
+      type: "event",
+      args: "expanded: boolean",
+      changes: "expanded",
+      description: "The rail's own chevron was pressed, with `expanded` as it leaves it. The chevron is drawn only while this is passed: under the logo collapsed, beside the wordmark expanded (MISSING_COMPONENTS section 5).",
     },
     onActiveChange: {
       type: "event",

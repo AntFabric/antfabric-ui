@@ -21079,7 +21079,12 @@
         },
         "expanded": {
           "type": "boolean",
-          "description": "248px with labels, or 64px of icons. The rail has no toggle of its own: the sidebar button in the title bar (title-bar) or the web top bar (web-top-bar) sets it. Remembered per device.",
+          "description": "248px with labels, or 64px of icons. The sidebar button in the title bar (title-bar) or the web top bar (web-top-bar) sets it; pass `onExpandedChange` and the rail draws its own chevron too. Remembered per device.",
+          "default": false
+        },
+        "bareLogo": {
+          "type": "boolean",
+          "description": "The logo without its brand tile: the mark alone, with the tile's size and none of its fill (MISSING_COMPONENTS section 5). Left off, an element or a glyph sits on the brand tile.",
           "default": false
         },
         "logo": {
@@ -21256,11 +21261,21 @@
           "options": ["indigo", "red", "ochre", "green", "ink", "agent"]
         },
         "presence": { "type": "enum", "default": "active", "options": ["none", "active", "away", "dnd", "offline"] },
-        "searchKeys": { "type": "string", "default": "Mod+K" },
+        "searchKeys": {
+          "type": "string",
+          "description": "The palette shortcut shown on the expanded search field and in its tooltip. Empty draws no keycap (MISSING_COMPONENTS section 5).",
+          "default": "Mod+K"
+        },
         "notice": {
           "type": "node",
           "description": "A card above the bottom rows, such as the over-the-air update card (UpdateNotice). Draws nothing when empty.",
           "default": ""
+        },
+        "onExpandedChange": {
+          "type": "event",
+          "description": "The rail's own chevron was pressed, with `expanded` as it leaves it. The chevron is drawn only while this is passed: under the logo collapsed, beside the wordmark expanded (MISSING_COMPONENTS section 5).",
+          "args": "expanded: boolean",
+          "changes": "expanded"
         },
         "onActiveChange": { "type": "event", "args": "active: string", "changes": "active" },
         "onLevelChange": {
@@ -37357,148 +37372,116 @@
         "react": "packages/react/src/components/shell/web-top-bar.tsx",
         "reactNative": null,
         "docs": "packages/docs/src/components/shell/web-top-bar.ts",
-        "recipe": "packages/core/src/recipes/shell/web-top-bar.ts"
+        "recipe": null
       },
       "exports": { "component": "WebTopBar", "props": "WebTopBarProps" },
-      "props": {
-        "canGoBack": {
-          "type": "boolean",
-          "description": "False at the first in-app entry of this tab, even when the browser could go further back (to a sign-in page, say).",
-          "default": true
-        },
-        "canGoForward": { "type": "boolean", "default": false },
-        "history": {
-          "type": "boolean",
-          "description": "Draws the Recent history button after Back and Forward.",
-          "default": false,
-          "sample": true
-        },
-        "search": {
-          "type": "boolean",
-          "description": "Draws the search field in the middle (its magnifier alone while `compact`).",
-          "default": false,
-          "sample": true
-        },
-        "searchPlaceholder": {
-          "type": "string",
-          "description": "The field's text, and its accessible name (and the compact magnifier's), so what the field shows is what it is called. Empty uses the `searchPlaceholder` string (\"Search\") on the field and the `searchLabel` string as its name; a product says what it searches.",
-          "default": ""
-        },
-        "searchKeys": {
-          "type": "string",
-          "description": "The palette shortcut shown in the field. '/' is the fallback where the browser keeps Ctrl+K.",
-          "default": "Mod+K"
-        },
-        "compact": {
-          "type": "boolean",
-          "description": "Search collapses to its magnifier, a labelled action to its icon and Recent history leaves the bar. The bar does this itself below 768px wide, so it fits a phone-width window; `compact` forces it at any width.",
-          "default": false
-        },
-        "actions": {
-          "type": "array",
-          "description": "WebTopBarAction: IconActionItem and `showLabel`: { key, label, icon, badge?, disabled?, showLabel? }. Buttons before the ⋯ menu: an icon button, or a ghost button with its label while the bar is not `compact` when `showLabel` is on.",
-          "default": [],
-          "sample": [
-            {
-              "key": "desktop",
-              "icon": "square-arrow-out-up-right",
-              "label": "Open in desktop app",
-              "showLabel": true
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "web-top-bar",
+          "element": "header",
+          "description": "The strip across the top of the app in a browser tab: history on the start side, a search launcher in the middle, the actions and the menu on the end side. Drawn from its own data-slots (web-top-bar-start, -end, -history, -search-slot, -search, -search-icon, -search-text, -menu, -menu-panel).",
+          "required": true,
+          "props": {
+            "canGoBack": {
+              "type": "boolean",
+              "description": "False at the first in-app entry of this tab, even when the browser could go further back (to a sign-in page, say).",
+              "default": true
             },
-            { "key": "help", "icon": "circle-help", "label": "Help" }
-          ]
-        },
-        "workspace": {
-          "type": "string",
-          "description": "Names the banner and the ⋯ menu (\"GeekyAnts menu\"). Empty names the menu \"Menu\".",
-          "default": "",
-          "sample": "GeekyAnts"
-        },
-        "menuOpen": { "type": "boolean", "description": "The ⋯ app menu is open (see app-menu-bar).", "default": false },
-        "sidebarExpanded": {
-          "type": "boolean",
-          "description": "The nav rail is open (248px with labels). The sidebar button before Back draws panel-left-close then, panel-left-open otherwise, and its name says which way it goes.",
-          "default": false
-        },
-        "menu": {
-          "type": "node",
-          "description": "What the ⋯ button opens, drawn under it while `menuOpen`. Leave it out when the app draws its own popover."
-        },
-        "trailing": { "type": "node", "description": "Transient status at the end of the bar, before the actions." },
-        "onSidebarExpandedChange": {
-          "type": "event",
-          "description": "The sidebar button was pressed, with the width it leaves the rail: pass it to NavRail as `expanded`.",
-          "args": "sidebarExpanded: boolean",
-          "changes": "sidebarExpanded"
-        },
-        "onBack": { "type": "event" },
-        "onForward": { "type": "event" },
-        "onHistory": { "type": "event" },
-        "onSearch": { "type": "event" },
-        "onAction": { "type": "event", "description": "An action button was pressed.", "args": "action: WebTopBarAction" },
-        "onMenuOpenChange": {
-          "type": "event",
-          "description": "⋯ was pressed, with `menuOpen` as it leaves it.",
-          "args": "menuOpen: boolean",
-          "changes": "menuOpen"
+            "canGoForward": { "type": "boolean", "default": false },
+            "history": {
+              "type": "boolean",
+              "description": "Draws the Recent history button after Back and Forward.",
+              "default": false,
+              "sample": true
+            },
+            "search": {
+              "type": "boolean",
+              "description": "Draws the search field in the middle (its magnifier alone while `compact`).",
+              "default": false,
+              "sample": true
+            },
+            "searchPlaceholder": {
+              "type": "string",
+              "description": "The field's text, and its accessible name (and the compact magnifier's), so what the field shows is what it is called. Empty uses the `searchPlaceholder` string (\"Search\") on the field and the `searchLabel` string as its name; a product says what it searches.",
+              "default": ""
+            },
+            "searchKeys": {
+              "type": "string",
+              "description": "The palette shortcut shown in the field. '/' is the fallback where the browser keeps Ctrl+K.",
+              "default": "Mod+K"
+            },
+            "compact": {
+              "type": "boolean",
+              "description": "Search collapses to its magnifier, a labelled action to its icon and Recent history leaves the bar. The bar does this itself below 768px wide, so it fits a phone-width window; `compact` forces it at any width.",
+              "default": false
+            },
+            "actions": {
+              "type": "array",
+              "description": "WebTopBarAction: IconActionItem and `showLabel`: { key, label, icon, badge?, disabled?, showLabel? }. Buttons before the ⋯ menu: an icon button, or a ghost button with its label while the bar is not `compact` when `showLabel` is on.",
+              "default": [],
+              "sample": [
+                {
+                  "key": "desktop",
+                  "icon": "square-arrow-out-up-right",
+                  "label": "Open in desktop app",
+                  "showLabel": true
+                },
+                { "key": "help", "icon": "circle-help", "label": "Help" }
+              ]
+            },
+            "workspace": {
+              "type": "string",
+              "description": "Names the banner and the ⋯ menu (\"GeekyAnts menu\"). Empty names the menu \"Menu\".",
+              "default": "",
+              "sample": "GeekyAnts"
+            },
+            "menuOpen": {
+              "type": "boolean",
+              "description": "The ⋯ app menu is open (see app-menu-bar).",
+              "default": false
+            },
+            "sidebarExpanded": {
+              "type": "boolean",
+              "description": "The nav rail is open (248px with labels). The sidebar button before Back draws panel-left-close then, panel-left-open otherwise, and its name says which way it goes.",
+              "default": false
+            },
+            "menu": {
+              "type": "node",
+              "description": "What the ⋯ button opens, drawn under it while `menuOpen`. Leave it out when the app draws its own popover."
+            },
+            "trailing": { "type": "node", "description": "Transient status at the end of the bar, before the actions." },
+            "onSidebarExpandedChange": {
+              "type": "event",
+              "description": "The sidebar button was pressed, with the width it leaves the rail: pass it to NavRail as `expanded`.",
+              "args": "sidebarExpanded: boolean",
+              "changes": "sidebarExpanded"
+            },
+            "onBack": { "type": "event" },
+            "onForward": { "type": "event" },
+            "onHistory": { "type": "event" },
+            "onSearch": { "type": "event" },
+            "onAction": {
+              "type": "event",
+              "description": "An action button was pressed.",
+              "args": "action: WebTopBarAction"
+            },
+            "onMenuOpenChange": {
+              "type": "event",
+              "description": "⋯ was pressed, with `menuOpen` as it leaves it.",
+              "args": "menuOpen: boolean",
+              "changes": "menuOpen"
+            },
+            "className": { "type": "string", "description": "Classes over the banner, merged over its own." },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, by data-slot, merged over each part's own."
+            }
+          }
         }
       },
-      "parts": ["root", "searchSlot", "search", "searchIcon"],
-      "recipe": {
-        "parts": ["root", "searchSlot", "search", "searchIcon"],
-        "styles": {
-          "root": {
-            "base": {
-              "height": "$size.layout.topBar",
-              "bg": "$color.background.chrome",
-              "borderBottomWidth": "$border.width.hairline",
-              "borderBottomColor": "$color.border.subtle",
-              "font": "$font.family.sans",
-              "fg": "$color.text.body"
-            }
-          },
-          "searchSlot": { "base": { "minWidth": "$size.layout.topBarSearchMin" } },
-          "search": {
-            "base": {
-              "height": "$size.control.xs",
-              "maxWidth": "$size.layout.topBarSearchMax",
-              "radius": "$radius.control",
-              "bg": "$color.background.card",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "shadow": "$elevation.shadow.hairline",
-              "fg": "$color.text.faint",
-              "size": "$font.size.bodySm"
-            },
-            "states": {
-              "hover": { "borderColor": "$color.border.muted", "bg": "$color.background.recessed" },
-              "focus": { "shadow": "$elevation.shadow.focus" }
-            }
-          },
-          "searchIcon": { "base": { "square": "$size.icon.md", "fg": "$color.text.subtle" } }
-        },
-        "tokens": [
-          "border.width.hairline",
-          "color.background.card",
-          "color.background.chrome",
-          "color.background.recessed",
-          "color.border.muted",
-          "color.border.subtle",
-          "color.text.body",
-          "color.text.faint",
-          "color.text.subtle",
-          "elevation.shadow.focus",
-          "elevation.shadow.hairline",
-          "font.family.sans",
-          "font.size.bodySm",
-          "radius.control",
-          "size.control.xs",
-          "size.icon.md",
-          "size.layout.topBar",
-          "size.layout.topBarSearchMax",
-          "size.layout.topBarSearchMin"
-        ]
-      },
+      "recipe": null,
       "a11y": {
         "role": "banner",
         "notes": [
@@ -37582,7 +37565,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "A <header role=\"banner\">: icon Button for the sidebar button, Back / Forward / History, Help and ⋯; the search field is a <button> with a Kbd hint (an icon Button when compact); Button (ghost, sm) or icon Button for the desktop app. Inline styles over `t`, hover / press / focus from useInteraction, `menuOpen` and `sidebarExpanded` through useControllable. The app wires onBack / onForward to TanStack Router (router.history.back / forward, useCanGoBack).",
+          "base": "A <header role=\"banner\">: icon Button for the sidebar button, Back / Forward / History, Help and ⋯; the search field is a <button> with a Kbd hint (an icon Button when compact); Button (ghost, sm) or icon Button for the desktop app. Classes from its spec (data-slot per part), `menuOpen` and `sidebarExpanded` through useControllable. The app wires onBack / onForward to TanStack Router (router.history.back / forward, useCanGoBack).",
           "import": "import { WebTopBar } from \"@antfabric/ui-react/shell\"",
           "notes": [
             "Back and Forward ARE the browser's history — every in-app navigation is a router push, so the buttons, the browser's own arrows, a mouse's side buttons and a trackpad swipe all walk one stack and can never disagree.",

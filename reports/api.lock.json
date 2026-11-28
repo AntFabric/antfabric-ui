@@ -1501,6 +1501,7 @@
       "useStrings",
       "useToday",
       "variantSpecs",
+      "webTopBarSpec",
       "weekStartOf",
       "weekdayNames",
       "weekdayOf"
@@ -2655,6 +2656,7 @@
       "WebTopBar",
       "WebTopBarAction",
       "WebTopBarProps",
+      "WebTopBarSlot",
       "WorkspaceSwitcher",
       "WorkspaceSwitcherProps",
       "WorkspaceSwitcherWorkspace"

@@ -143,6 +143,8 @@ export const MOTION_UTILITIES = {
   // A row's fill and edge over `duration-fast`, as 1.2's ThreadSummary wrote them inline (a transparent edge that shows on hover and a fill while pressed).
   // `transition-edge-fill` is the same two properties over `duration-base`, and `transition-wash` the fill alone: neither is this. Read by ThreadSummary.
   "transition-edge-wash": "transition: background var(--duration-fast), border-color var(--duration-fast)",
+  // A launcher's edge and fill over `duration-fast`, edge first, as 1.2's top bar search wrote them inline (`transition-edge-wash` orders them the other way, and the order is in the declaration). Read by WebTopBar and TitleBar.
+  "transition-edge-hover": "transition: border-color var(--duration-fast), background var(--duration-fast)",
   // A tab's ink over `duration-base` on the standard curve, and its bar scaling in and fading over `duration-base` on the out curve, as 1.2's Tabs wrote them inline.
   "transition-tab": "transition: color var(--duration-base) var(--ease-standard)",
   "transition-indicator": "transition: transform var(--duration-base) var(--ease-out), opacity var(--duration-base)",

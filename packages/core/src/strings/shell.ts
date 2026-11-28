@@ -101,6 +101,10 @@ export const shell = {
   "nav-rail": {
     /** The rail's accessible name. */
     main: "Main",
+    /** The rail's own chevron while the rail is collapsed: what pressing it does. */
+    expandRail: "Expand navigation",
+    /** The rail's own chevron while the rail is open. */
+    collapseRail: "Collapse navigation",
     /** The destinations list's accessible name. */
     mode: "Mode",
     /** A drilled-in destination's list: its name, then "sections". */

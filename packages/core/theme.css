@@ -761,6 +761,9 @@
 @utility transition-edge-wash {
   transition: background var(--duration-fast), border-color var(--duration-fast);
 }
+@utility transition-edge-hover {
+  transition: border-color var(--duration-fast), background var(--duration-fast);
+}
 @utility transition-tab {
   transition: color var(--duration-base) var(--ease-standard);
 }
