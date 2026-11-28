@@ -12,8 +12,8 @@ import { Card } from "../display/card";
 import { Delta } from "./delta";
 import { MetricValue } from "./metric-value";
 import { ProgressRing } from "./progress-ring";
-import { SparkBars } from "./spark-bars";
-import { Sparkline } from "./sparkline";
+import { SparkBarsAt } from "./spark-bars";
+import { SparklineAt } from "./sparkline";
 
 export type StatTileTrendKind = "line" | "bars";
 
@@ -86,8 +86,8 @@ export function StatTile({ label, icon = "", aside = "", value, format = "intege
             </div>
           ) : null}
         </div>
-        {rows && trendKind === "bars" ? <SparkBars data={rows} y={trendY} width={tk.kpi.tileBarsW} height={tk.kpi.tileTrendH} animate label={said} /> : null}
-        {rows && trendKind === "line" ? <Sparkline data={rows} y={trendY} width={tk.kpi.tileTrendW} height={tk.kpi.tileTrendH} area marker animate label={said} /> : null}
+        {rows && trendKind === "bars" ? <SparkBarsAt data={rows} y={trendY} width={tk.kpi.tileBarsW} height={tk.kpi.tileTrendH} animate label={said} /> : null}
+        {rows && trendKind === "line" ? <SparklineAt data={rows} y={trendY} width={tk.kpi.tileTrendW} height={tk.kpi.tileTrendH} area marker animate label={said} /> : null}
       </div>
     </div>
   );

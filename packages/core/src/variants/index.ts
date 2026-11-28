@@ -17,6 +17,8 @@ import { itemSpec } from "./display/item";
 import { kbdSpec } from "./display/kbd";
 import { tagSpec } from "./display/tag";
 import { dataTableSheet, dataTableSpec, tableSheet, tableSpec } from "./data/table";
+import { deltaSpec, deltaTone, meterPhone, meterSpec, meterTone, metricValueSpec, progressRingPhone, progressRingSpec, RING_STEPS, SPARK_STEPS, sparkBarsSpec, sparklineSpec, type RingStep, type SparkStep } from "./data/kpi";
+export { deltaSpec, deltaTone, meterPhone, meterSpec, meterTone, metricValueSpec, progressRingPhone, progressRingSpec, RING_STEPS, SPARK_STEPS, sparkBarsSpec, sparklineSpec, type RingStep, type SparkStep };
 import { barChartPhone, barChartSpec, donutChartKeys, donutChartPhone, donutChartSpec, CHART_HEIGHT_STEPS, chartChrome, chartChromeSheet, chartSpec, lineChartPhone, lineChartSpec, SCALE_STEP, type ChartHeight } from "./data/chart";
 import { alertSpec } from "./feedback/alert";
 import { emptySpec } from "./feedback/empty";
@@ -92,6 +94,12 @@ export const variantSpecs = {
   "bar-chart": barChartSpec,
   "line-chart": lineChartSpec,
   "donut-chart": donutChartSpec,
+  "metric-value": metricValueSpec,
+  delta: deltaSpec,
+  sparkline: sparklineSpec,
+  "spark-bars": sparkBarsSpec,
+  meter: meterSpec,
+  "progress-ring": progressRingSpec,
   separator: separatorSpec,
   avatar: avatarSpec,
   badge: badgeSpec,

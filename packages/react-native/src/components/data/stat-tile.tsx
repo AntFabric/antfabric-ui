@@ -12,8 +12,8 @@ import { Card } from "../display/card";
 import { Delta } from "./delta";
 import { MetricValue } from "./metric-value";
 import { ProgressRing } from "./progress-ring";
-import { SparkBars } from "./spark-bars";
-import { Sparkline } from "./sparkline";
+import { SparkBarsAt } from "./spark-bars";
+import { SparklineAt } from "./sparkline";
 
 export type StatTileTrendKind = "line" | "bars";
 
@@ -70,7 +70,7 @@ function Visual({ rows, y, kind, label }: { rows: Row[]; y: string; kind: StatTi
   const t = useChartTokens();
   return (
     <View onLayout={onLayout} style={{ alignSelf: "stretch" }}>
-      {kind === "bars" ? <SparkBars data={rows} y={y} width={width} height={t.kpi.tileTrendHeight} animate label={label} /> : <Sparkline data={rows} y={y} width={width} height={t.kpi.tileTrendHeight} area marker animate label={label} />}
+      {kind === "bars" ? <SparkBarsAt data={rows} y={y} width={width} height={t.kpi.tileTrendHeight} animate label={label} /> : <SparklineAt data={rows} y={y} width={width} height={t.kpi.tileTrendHeight} area marker animate label={label} />}
     </View>
   );
 }

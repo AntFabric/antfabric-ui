@@ -8,7 +8,15 @@ const docs: ComponentDocs = {
   group: "kpi",
   status: "draft",
   description: "One value against a capacity or a target, as a bar that changes colour at its thresholds. `usage` is for what runs out (seats, storage, a quota) and turns to the caution colour and then the loss colour as it fills; `score` is for what you want high (a goal, a rating) and turns as it falls.",
-  props: {
+  kind: "primitive",
+  props: {},
+  parts: {
+    root: {
+      slot: "meter",
+      element: "div",
+      required: true,
+      description: "The meter: a column of the head (the label and the value) over the track and its fill; `compact` is a row of the track and the value. The track is the `meter` role on the web (a progressbar with a value on the phone, which has no meter role). The parts are `meter-head`, `-label`, `-value`, `-track`, `-fill` and `-icon`.",
+      props: {
     value: {
       type: "number",
       sample: 0.42,
@@ -51,11 +59,15 @@ const docs: ComponentDocs = {
       default: false,
       description: "Just a short track with the value beside it, for a table row or a list item that already names what it is. The label stays the track's accessible name.",
     },
+    className: { type: "string", description: "Classes over the root, merged over its own. On the phone, through Uniwind." },
+    classNames: { type: "object", description: "Classes per part, merged over each part's own: an object keyed by the part's slot (`meter-head`, `meter-label`, `meter-value`, `meter-track`, `meter-fill`, `meter-icon`). On the phone, through Uniwind." },
+      },
+    },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "A <div role=\"meter\"> track over a fill, drawn from its recipe; the fill slides to a new value on a transform (never its width). The fill is picked from the data tokens by the value against its thresholds. No chart library",
+      base: "A <div role=\"meter\"> track over a fill, drawn with Tailwind classes from the shared spec (packages/core/src/variants/data/kpi.ts); the fill slides to a new value on a transform (never its width). The fill is picked from the data tokens by the value against its thresholds. No chart library",
       import: "import { Meter } from \"@antfabric/ui-react/data\"",
       notes: ["Shipped from the data subpath, not the root entry: an app that never imports it carries none of the chart code."],
     },
@@ -66,7 +78,7 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "ready",
-      base: "A View (accessibilityRole progressbar, with accessibilityValue min, max, now and the printed text) over a track View and a fill View, drawn from the same recipe",
+      base: "A View (accessibilityRole progressbar, with accessibilityValue min, max, now and the printed text) over a track View and a fill View, drawn with Uniwind classes from the same spec",
       import: "import { Meter } from \"@antfabric/ui-react-native/data\"",
       notes: ["React Native has no meter role: progressbar is the closest a screen reader announces as a value out of a range."],
     },

@@ -2,24 +2,29 @@ import { useId } from "react";
 import { View, type ViewStyle } from "react-native";
 import { LinearGradient, Stop } from "react-native-svg";
 import { LineChart } from "react-native-gifted-charts";
-import { recipes, useLocale, useStrings, type KitStrings } from "@antfabric/ui-core";
-import { type RootProps, partId, rootProps } from "../../lib/root-props";
+import { defineVariants, SCALE_STEP, SPARK_STEPS, sparklineSpec, useLocale, useStrings, type KitStrings, type SparkStep } from "@antfabric/ui-core";
 import { FLAT_FILL, fmt, valueDomain, type FormatSpec, type FormatWords, type Row } from "@antfabric/ui-core/chart";
-import { createStyles } from "../../theme";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
+import { slotProps } from "../../lib/part-classes";
+import { type RootProps, partId, rootProps } from "../../lib/root-props";
+import { nativeClasses } from "../../lib/utils";
 import { giftedAnimated, useChartTokens, useReducedMotion } from "../../data/theme";
 
 export type SparklineTone = "default" | "positive" | "negative";
+export type SparklineWidth = SparkStep;
+export type SparklineHeight = SparkStep;
+
+/** The web's spec, as the phone applies it (`nativeClasses`: what a view already is left out). */
+const sparkline = defineVariants(sparklineSpec, { merge: nativeClasses });
 
 export interface SparklineProps extends RootProps {
   /** Rows, one per point, in order. */
   data: Row[];
   /** The field of each row that is the value. A value that is not a number is left out. */
   y: string;
-  /** Points. */
-  width?: number;
-  /** Points. */
-  height?: number;
+  /** The width, a step of the 4px scale: "30" is `w-30`, 120 points. */
+  width?: SparkStep;
+  /** The height, a step of the 4px scale: "8" is `h-8`, 32 points. */
+  height?: SparkStep;
   /** A flat fill under the line: the line's colour at one opacity, never a gradient. */
   area?: boolean;
   /** A dot on the last point, ringed in the card's colour. */
@@ -34,8 +39,8 @@ export interface SparklineProps extends RootProps {
   format?: FormatSpec;
   /** What a screen reader hears. Default: where the trend starts and ends, in `format`. */
   label?: string;
-  /** Per-part styles over the theme: `{ root: {…} }`. */
-  styles?: PartStyles<"sparkline">;
+  /** Classes over the root, merged over its own (through Uniwind). */
+  className?: string;
   /** The built-in text, by key: what a screen reader hears by default. */
   strings?: Partial<KitStrings["sparkline"]>;
   style?: ViewStyle;
@@ -47,14 +52,11 @@ const AIR_UNDER_FLUSH = 0.35;
 /** The label's default number: two decimals at most, grouped, in the viewer's locale. */
 const DEFAULT_FORMAT: FormatSpec = { type: "decimal", digits: 2 };
 
-const useStyles = createStyles(() => ({
-  root: { flexShrink: 0, overflow: "hidden" },
-}));
+/** The drawing, in a frame of `width` by `height` points (the library takes numbers); the frame's own size is its classes or its style. */
+type Drawn = Omit<SparklineProps, "width" | "height"> & { width: number; height: number };
 
-export function Sparkline({ data, y, width = 120, height = 32, area = false, marker = false, flush = false, animate = false, tone = "default", format = DEFAULT_FORMAT, label, styles, strings, testID, style, ...rest }: SparklineProps) {
-  const s = useStyles();
+function Drawing({ data, y, width, height, area = false, marker = false, flush = false, animate = false, tone = "default", format = DEFAULT_FORMAT, label, strings, testID, className, style, ...rest }: Drawn) {
   const t = useChartTokens();
-  const r = useRecipe(recipes.sparkline, { styles });
   const str = useStrings("sparkline", strings);
   // The words a format writes (points, a duration, the dash) are the kit's, so the default label is said in the product's language.
   const formatWords: FormatWords = { unavailable: str("unavailable"), points: ({ value }) => str("formatPoints", { value }), duration: ({ minutes, seconds }) => str("formatDuration", { minutes, seconds }) };
@@ -63,9 +65,8 @@ export function Sparkline({ data, y, width = 120, height = 32, area = false, mar
   // gifted-charts names its area gradient `Gradient-line-0` in every chart, and an SVG id is the page's: two sparklines of different tones would share the first one's fill. This one's is its own.
   const gradient = `af-chart-${useId().replace(/\W/g, "")}`;
   const values = data.map((row) => row[y]).filter((v): v is number => typeof v === "number" && Number.isFinite(v));
-  const root = partStyle(r, "root", { view: { width, height } });
-  const frame = [s.root, root.view, style];
-  if (!values.length) return <View testID={partId(testID, "sparkline", "root")} {...rootProps(rest)} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={frame} />;
+  const frame = { testID: partId(testID, "sparkline", "root"), ...slotProps("sparkline"), className, style };
+  if (!values.length) return <View {...frame} {...rootProps(rest)} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />;
   const color = tone === "positive" ? t.color.background.data.positive : tone === "negative" ? t.color.background.data.negative : t.chart.series1Color;
   const [lo, hi] = valueDomain(values.map((v) => ({ v })), ["v"], { zero: false });
   const span = hi - lo || 1;
@@ -77,7 +78,7 @@ export function Sparkline({ data, y, width = 120, height = 32, area = false, mar
   const dots = marker || values.length === 1;
   const points = values.map((value, i) => ({ value, hideDataPoint: !(dots && i === last), dataPointRadius: t.chart.pointRadius - 1, dataPointColor: color }));
   return (
-    <View testID={partId(testID, "sparkline", "root")} accessible accessibilityRole="image" accessibilityLabel={said} {...rootProps(rest)} style={frame}>
+    <View {...frame} accessible accessibilityRole="image" accessibilityLabel={said} {...rootProps(rest)}>
       <LineChart
         data={points}
         width={width}
@@ -114,4 +115,21 @@ export function Sparkline({ data, y, width = 120, height = 32, area = false, mar
       />
     </View>
   );
+}
+
+/**
+ * A trend with no axes: a line, an optional flat fill and a dot on the last point, small enough to sit beside a number. The phone's Sparkline is the
+ * web's, from the same spec through Uniwind, drawn by gifted-charts. One image with a label; an empty one is hidden from screen readers.
+ */
+export function Sparkline({ width = "30", height = "8", flush = false, className, ...props }: SparklineProps) {
+  const classes = sparkline({ width, height, flush });
+  return <Drawing {...props} flush={flush} width={SPARK_STEPS[width] * SCALE_STEP} height={SPARK_STEPS[height] * SCALE_STEP} className={nativeClasses(classes.sparkline, className)} />;
+}
+
+/**
+ * A Sparkline the size of a measured box (not in the `./data` entry): what a card that bleeds a trend to its edges (its width is the card's) or a table
+ * that sizes it from its own tokens hands over, in points. A product sizes a Sparkline with `width` and `height`, steps of the scale.
+ */
+export function SparklineAt({ width, height, flush = false, className, style, ...props }: Omit<SparklineProps, "width" | "height"> & { width: number; height: number }) {
+  return <Drawing {...props} flush={flush} width={width} height={height} className={nativeClasses(sparklineSpec.slots.sparkline, className)} style={{ width, height, ...style }} />;
 }

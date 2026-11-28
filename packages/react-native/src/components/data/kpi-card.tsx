@@ -11,7 +11,7 @@ import { useChartTokens } from "../../data/theme";
 import { Card } from "../display/card";
 import { Delta } from "./delta";
 import { MetricValue } from "./metric-value";
-import { Sparkline } from "./sparkline";
+import { SparklineAt } from "./sparkline";
 
 export interface KpiCardProps extends RootProps<View> {
   /** What the headline number is: "Monthly recurring revenue". */
@@ -59,7 +59,7 @@ function Trend({ rows, y, label, styles, id }: { rows: Row[]; y: string; label: 
   const r = useRecipe(recipes["kpi-card"], { styles });
   return (
     <View testID={id("trend")} onLayout={onLayout} style={[{ alignSelf: "stretch" }, r.trend.view]}>
-      <Sparkline data={rows} y={y} width={width} height={t.kpi.cardTrendHeight} area flush animate label={label} />
+      <SparklineAt data={rows} y={y} width={width} height={t.kpi.cardTrendHeight} area flush animate label={label} />
     </View>
   );
 }

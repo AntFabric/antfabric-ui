@@ -95,6 +95,11 @@ export const MOTION_UTILITIES = {
   "text-size-cap-sm": "font-size: calc(var(--spacing) * 2.5)",
   // A pressable's size taken from its parent (1.2's `pressable` reset wrote `font-size: inherit`): a size a product's own `text-*` class replaces.
   "text-size-inherit": "font-size: inherit",
+  // A figure's affix (MetricValue's $, K, % and m) and its line: the symbol is 0.62 of the digits' size with 0.05em of air either side, and the headline's
+  // line is 1.05 of its size. Ratios of the figure's own size, which no step of the scale and no type role spells. Read by MetricValue.
+  "text-size-affix": "font-size: 0.62em",
+  "mx-affix": "margin-inline: 0.05em",
+  "leading-figure": "line-height: 1.05",
   "mt-choice-nudge": "margin-top: calc(var(--spacing) * 0.125)",
   "border-choice": "border-width: calc(var(--spacing) * 0.375)",
   "transition-choice": "transition: background var(--duration-base), border-color var(--duration-base), transform var(--duration-fast) var(--ease-out)",
@@ -119,7 +124,9 @@ export const MOTION_UTILITIES = {
   // the root's sheet declares. Reduced motion is the sheet's (`kitCss`): the band is parked off the shape. The fill (`bg-skeleton`) is separate.
   // A progress bar's fill: it slides out from under the track's clip over `duration-slow` (1.2's `transition: transform slow ease`), and an unknown one
   // sweeps a third of the track across it every 1.4s on the standard curve (`af-indeterminate`, in the root's sheet). A dismissed notice fades over `duration-base`.
+  // A meter's fill is `transition-fill` on the out curve (1.2: `transform slow out`). A curve cannot be a parameter: `ease-out` beside it adds a `transition-timing-function` longhand the hash reads, so it is a utility of its own.
   "transition-fill": "transition: transform var(--duration-slow) ease",
+  "transition-fill-out": "transition: transform var(--duration-slow) var(--ease-out)",
   "transition-dismiss": "transition: opacity var(--duration-base)",
   // A toast leaving (1.2's pill): it fades and drops back over `duration-base`, the drop on the out curve.
   "transition-leave": "transition: opacity var(--duration-base), transform var(--duration-base) var(--ease-out)",
@@ -330,7 +337,10 @@ export function twMergeConfig(): { extend: { theme: Record<string, string[]>; cl
   }
   // `text-size-*` is a size alone: `cn("text-size-caption", "text-size-body")` keeps the last.
   // A group of its own, not `font-size`: tailwind-merge drops a `leading-*` before a font size (`text-sm` sets both), and `text-size-*` does not.
-  classGroups["text-size"] = [{ "text-size": [...textSizeRoles(), "cap-sm", "inherit"] }];
+  classGroups["text-size"] = [{ "text-size": [...textSizeRoles(), "cap-sm", "inherit", "affix"] }];
+  // A figure's line and its affix's air join Tailwind's leading and margin groups, so a product's `leading-tight` or `mx-1` replaces them.
+  (classGroups.leading ??= [{ leading: [] }])[0].leading!.push("figure");
+  (classGroups.mx ??= [{ mx: [] }])[0].mx!.push("affix");
   // The motion utilities join Tailwind's transition group, so a product's `transition-none` replaces `transition-control`.
   for (const name of Object.keys(MOTION_UTILITIES).filter((n) => n.startsWith("transition-"))) (classGroups.transition ??= [{ transition: [] }])[0].transition!.push(name.slice("transition-".length));
   // The fluid reading column joins Tailwind's max-width group, so a product's `max-w-none` or `max-w-full` replaces it.

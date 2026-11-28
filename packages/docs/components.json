@@ -11911,101 +11911,58 @@
         "react": "packages/react/src/components/data/delta.tsx",
         "reactNative": "packages/react-native/src/components/data/delta.tsx",
         "docs": "packages/docs/src/components/data/delta.ts",
-        "recipe": "packages/core/src/recipes/data/delta.ts"
+        "recipe": null
       },
       "exports": { "component": "Delta", "props": "DeltaProps" },
-      "props": {
-        "value": {
-          "type": "number",
-          "description": "The change, as the number the format prints: 0.044 is +4.4% under the default format. Zero has no direction and draws a dash.",
-          "sample": 0.044,
-          "required": true
-        },
-        "inverse": {
-          "type": "boolean",
-          "description": "Down is good (open tickets, response time, cost): the green and the red swap. The arrow still points the way the number went.",
-          "default": false
-        },
-        "format": {
-          "type": "object",
-          "description": "A format name (\"points\"), its options ({ type: \"percent\", digits: 2 }) or a function: what core's `fmt` takes, so a Delta, an axis and a table cell print one value the same way.",
-          "default": { "type": "percent", "sign": true }
-        },
-        "size": {
-          "type": "enum",
-          "description": "sm is 11px type beside a stat's period; md is 12px, a KPI tile's; lg is body size, a headline's.",
-          "default": "md",
-          "options": ["sm", "md", "lg"]
-        },
-        "variant": {
-          "type": "enum",
-          "description": "text is the arrow and the number in the data ink, for running beside a value. badge sits them on the soft fill of the same hue, for a KPI card's corner or a table cell.",
-          "default": "text",
-          "options": ["text", "badge"]
-        }
-      },
-      "parts": ["root", "icon", "value"],
-      "recipe": {
-        "parts": ["root", "icon", "value"],
-        "styles": {
-          "root": {
-            "base": { "gap": "$space.3xs" },
-            "variants": {
-              "variant": {
-                "text": {},
-                "badge": { "radius": "$radius.pill", "paddingX": "$space.xs", "paddingY": "$space.2xs" }
-              }
-            }
-          },
-          "icon": {
-            "variants": {
-              "size": {
-                "sm": { "square": "$size.icon.sm" },
-                "md": { "square": "$size.icon.md" },
-                "lg": { "square": "$size.icon.default" }
-              }
-            }
-          },
-          "value": {
-            "base": { "font": "$font.family.sans", "weight": "$font.weight.semibold" },
-            "variants": {
-              "size": {
-                "sm": { "size": "$font.size.micro" },
-                "md": { "size": "$font.size.caption" },
-                "lg": { "size": "$font.size.body" }
-              }
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "delta",
+          "element": "span",
+          "description": "The change: a <span role=img> named by the direction, the size and whether it is good (\"Up 4.4%, good\"), holding the arrow and the number. `badge` sits them on the soft fill of the tone's hue. The parts are `delta-icon` (the arrow, the icon step of the scale) and `delta-value` (the number, tabular figures). The phone's is a View.",
+          "required": true,
+          "props": {
+            "value": {
+              "type": "number",
+              "description": "The change, as the number the format prints: 0.044 is +4.4% under the default format. Zero has no direction and draws a dash.",
+              "sample": 0.044,
+              "required": true
+            },
+            "inverse": {
+              "type": "boolean",
+              "description": "Down is good (open tickets, response time, cost): the green and the red swap. The arrow still points the way the number went.",
+              "default": false
+            },
+            "format": {
+              "type": "object",
+              "description": "A format name (\"points\"), its options ({ type: \"percent\", digits: 2 }) or a function: what core's `fmt` takes, so a Delta, an axis and a table cell print one value the same way.",
+              "default": { "type": "percent", "sign": true }
+            },
+            "size": {
+              "type": "enum",
+              "description": "sm is 11px type beside a stat's period; md is 12px, a KPI tile's; lg is body size, a headline's.",
+              "default": "md",
+              "options": ["sm", "md", "lg"]
+            },
+            "variant": {
+              "type": "enum",
+              "description": "text is the arrow and the number in the data ink, for running beside a value. badge sits them on the soft fill of the same hue, for a KPI card's corner or a table cell.",
+              "default": "text",
+              "options": ["text", "badge"]
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the root, merged over its own. On the phone, through Uniwind."
+            },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, merged over each part's own: an object keyed by the part's slot (`delta-icon`, `delta-value`). On the phone, through Uniwind."
             }
           }
-        },
-        "reads": [
-          "$color.text.data.onPositive",
-          "$color.text.data.onNegative",
-          "$color.background.data.positiveSoft",
-          "$color.background.data.negativeSoft",
-          "$color.text.muted",
-          "$color.background.muted"
-        ],
-        "tokens": [
-          "color.background.data.negativeSoft",
-          "color.background.data.positiveSoft",
-          "color.background.muted",
-          "color.text.data.onNegative",
-          "color.text.data.onPositive",
-          "color.text.muted",
-          "font.family.sans",
-          "font.size.body",
-          "font.size.caption",
-          "font.size.micro",
-          "font.weight.semibold",
-          "radius.pill",
-          "size.icon.default",
-          "size.icon.md",
-          "size.icon.sm",
-          "space.2xs",
-          "space.3xs",
-          "space.xs"
-        ]
+        }
       },
+      "recipe": null,
       "a11y": {
         "role": "img",
         "label": "\"Up 4.4%, good\", \"Down 10.1%, good\" for an inverse Delta, \"No change\"",
@@ -12065,7 +12022,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "A <span role=\"img\"> named by the change (\"Up 4.4%, good\"): the kit's Icon and a text span drawn from its recipe; the tone's ink and fill are picked from the data tokens. No chart library",
+          "base": "A <span role=\"img\"> named by the change (\"Up 4.4%, good\"): the kit's Icon and a text span, drawn with Tailwind classes from the shared spec (packages/core/src/variants/data/kpi.ts); the tone's ink and fill are picked from the data tokens. No chart library",
           "import": "import { Delta } from \"@antfabric/ui-react/data\"",
           "notes": [
             "Shipped from the data subpath, not the root entry: an app that never imports it carries none of the chart code."
@@ -12078,7 +12035,7 @@
         },
         "mobile": {
           "status": "ready",
-          "base": "A View (accessibilityRole image, labelled with the change) over the kit's Icon and a Text, drawn from the same recipe",
+          "base": "A View (accessibilityRole image, labelled with the change) over the kit's Icon and a Text, drawn with Uniwind classes from the same spec",
           "import": "import { Delta } from \"@antfabric/ui-react-native/data\"",
           "notes": ["The type is one step up on the phone, as every text token is; the arrow follows the icon tokens."]
         }
@@ -20326,103 +20283,72 @@
         "react": "packages/react/src/components/data/meter.tsx",
         "reactNative": "packages/react-native/src/components/data/meter.tsx",
         "docs": "packages/docs/src/components/data/meter.ts",
-        "recipe": "packages/core/src/recipes/data/meter.ts"
+        "recipe": null
       },
       "exports": { "component": "Meter", "props": "MeterProps" },
-      "props": {
-        "value": {
-          "type": "number",
-          "description": "What there is, in the same unit as `max`. A value past `max` fills the bar and says the real share (112%).",
-          "sample": 0.42,
-          "required": true
-        },
-        "max": {
-          "type": "number",
-          "description": "The capacity or target the value is measured against: 1 when the value is already a share (0.42 is 42%).",
-          "default": 1
-        },
-        "label": {
-          "type": "string",
-          "description": "What is measured, and the meter's accessible name.",
-          "sample": "Fabric runs used this month",
-          "required": true
-        },
-        "kind": {
-          "type": "enum",
-          "description": "usage is fine while low and worse as it fills; its fill is the data accent while it is fine. score is fine while high; its fill is the data gain colour while it is fine. Both turn to the caution colour and then the loss colour at the thresholds.",
-          "default": "usage",
-          "options": ["usage", "score"]
-        },
-        "format": {
-          "type": "object",
-          "description": "A format name, its options or a function, as core's `fmt` takes. \"percent\" prints the share (42%); any other prints the value of the max in it (9.4 GB of 10 GB, 455 of 600).",
-          "default": "percent"
-        },
-        "thresholds": {
-          "type": "object",
-          "description": "{ warning, danger }: the shares of `max` where the fill turns to the caution colour and then the loss colour. Usage turns at or above them (default 0.75 and 0.9); a score turns at or below them (default 0.6 and 0.4)."
-        },
-        "showState": {
-          "type": "boolean",
-          "description": "An icon beside the value in the caution (triangle) and critical (circle) states, so the state is not the fill's colour alone (WCAG 1.4.1). On by default; `false` leaves the colour and the spoken value to say it (\"78%, caution\"), for a product that prints the state beside the meter itself.",
-          "default": true
-        },
-        "compact": {
-          "type": "boolean",
-          "description": "Just a short track with the value beside it, for a table row or a list item that already names what it is. The label stays the track's accessible name.",
-          "default": false
-        }
-      },
-      "parts": ["root", "head", "label", "value", "track", "fill"],
-      "recipe": {
-        "parts": ["root", "head", "label", "value", "track", "fill"],
-        "styles": {
-          "root": { "base": { "gap": "$space.xs", "font": "$font.family.sans" } },
-          "head": { "base": { "gap": "$space.sm" } },
-          "label": { "base": { "size": "$font.size.caption", "fg": "$color.text.muted" } },
-          "value": {
-            "base": { "size": "$font.size.caption", "weight": "$font.weight.semibold", "fg": "$color.text.body" }
-          },
-          "track": { "base": { "height": "$kpi.meterHeight", "radius": "$radius.pill", "bg": "$chart.trackColor" } },
-          "fill": {
-            "base": { "radius": "$radius.pill" },
-            "variants": {
-              "kind": {
-                "usage": { "bg": "$chart.series1Color" },
-                "score": { "bg": "$color.background.data.positive" }
-              }
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "meter",
+          "element": "div",
+          "description": "The meter: a column of the head (the label and the value) over the track and its fill; `compact` is a row of the track and the value. The track is the `meter` role on the web (a progressbar with a value on the phone, which has no meter role). The parts are `meter-head`, `-label`, `-value`, `-track`, `-fill` and `-icon`.",
+          "required": true,
+          "props": {
+            "value": {
+              "type": "number",
+              "description": "What there is, in the same unit as `max`. A value past `max` fills the bar and says the real share (112%).",
+              "sample": 0.42,
+              "required": true
+            },
+            "max": {
+              "type": "number",
+              "description": "The capacity or target the value is measured against: 1 when the value is already a share (0.42 is 42%).",
+              "default": 1
+            },
+            "label": {
+              "type": "string",
+              "description": "What is measured, and the meter's accessible name.",
+              "sample": "Fabric runs used this month",
+              "required": true
+            },
+            "kind": {
+              "type": "enum",
+              "description": "usage is fine while low and worse as it fills; its fill is the data accent while it is fine. score is fine while high; its fill is the data gain colour while it is fine. Both turn to the caution colour and then the loss colour at the thresholds.",
+              "default": "usage",
+              "options": ["usage", "score"]
+            },
+            "format": {
+              "type": "object",
+              "description": "A format name, its options or a function, as core's `fmt` takes. \"percent\" prints the share (42%); any other prints the value of the max in it (9.4 GB of 10 GB, 455 of 600).",
+              "default": "percent"
+            },
+            "thresholds": {
+              "type": "object",
+              "description": "{ warning, danger }: the shares of `max` where the fill turns to the caution colour and then the loss colour. Usage turns at or above them (default 0.75 and 0.9); a score turns at or below them (default 0.6 and 0.4)."
+            },
+            "showState": {
+              "type": "boolean",
+              "description": "An icon beside the value in the caution (triangle) and critical (circle) states, so the state is not the fill's colour alone (WCAG 1.4.1). On by default; `false` leaves the colour and the spoken value to say it (\"78%, caution\"), for a product that prints the state beside the meter itself.",
+              "default": true
+            },
+            "compact": {
+              "type": "boolean",
+              "description": "Just a short track with the value beside it, for a table row or a list item that already names what it is. The label stays the track's accessible name.",
+              "default": false
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the root, merged over its own. On the phone, through Uniwind."
+            },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, merged over each part's own: an object keyed by the part's slot (`meter-head`, `meter-label`, `meter-value`, `meter-track`, `meter-fill`, `meter-icon`). On the phone, through Uniwind."
             }
           }
-        },
-        "reads": [
-          "$color.background.data.warning",
-          "$color.background.data.negative",
-          "$kpi.meterCompactWidth",
-          "$kpi.meterMinWidth",
-          "$size.icon.md",
-          "$space.2xs"
-        ],
-        "tokens": [
-          "chart.series1Color",
-          "chart.trackColor",
-          "color.background.data.negative",
-          "color.background.data.positive",
-          "color.background.data.warning",
-          "color.text.body",
-          "color.text.muted",
-          "font.family.sans",
-          "font.size.caption",
-          "font.weight.semibold",
-          "kpi.meterCompactWidth",
-          "kpi.meterHeight",
-          "kpi.meterMinWidth",
-          "radius.pill",
-          "size.icon.md",
-          "space.2xs",
-          "space.sm",
-          "space.xs"
-        ]
+        }
       },
+      "recipe": null,
       "a11y": {
         "role": "meter (web); img while the value is not a number. progressbar with a value on the phone, where there is no meter role",
         "label": "The `label` prop, with the printed value as its text (\"42%\", \"9.4 GB of 10 GB\")",
@@ -20503,7 +20429,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "A <div role=\"meter\"> track over a fill, drawn from its recipe; the fill slides to a new value on a transform (never its width). The fill is picked from the data tokens by the value against its thresholds. No chart library",
+          "base": "A <div role=\"meter\"> track over a fill, drawn with Tailwind classes from the shared spec (packages/core/src/variants/data/kpi.ts); the fill slides to a new value on a transform (never its width). The fill is picked from the data tokens by the value against its thresholds. No chart library",
           "import": "import { Meter } from \"@antfabric/ui-react/data\"",
           "notes": [
             "Shipped from the data subpath, not the root entry: an app that never imports it carries none of the chart code."
@@ -20516,7 +20442,7 @@
         },
         "mobile": {
           "status": "ready",
-          "base": "A View (accessibilityRole progressbar, with accessibilityValue min, max, now and the printed text) over a track View and a fill View, drawn from the same recipe",
+          "base": "A View (accessibilityRole progressbar, with accessibilityValue min, max, now and the printed text) over a track View and a fill View, drawn with Uniwind classes from the same spec",
           "import": "import { Meter } from \"@antfabric/ui-react-native/data\"",
           "notes": [
             "React Native has no meter role: progressbar is the closest a screen reader announces as a value out of a range."
@@ -21095,82 +21021,47 @@
         "react": "packages/react/src/components/data/metric-value.tsx",
         "reactNative": "packages/react-native/src/components/data/metric-value.tsx",
         "docs": "packages/docs/src/components/data/metric-value.ts",
-        "recipe": "packages/core/src/recipes/data/metric-value.ts"
+        "recipe": null
       },
       "exports": { "component": "MetricValue", "props": "MetricValueProps" },
-      "props": {
-        "value": {
-          "type": "number",
-          "description": "The number. When it changes the digits ease to the new one over 300ms; the first value, and any value under reduced motion, appears at once.",
-          "sample": 184200,
-          "required": true
-        },
-        "format": {
-          "type": "object",
-          "description": "A format name (\"percent\"), its options ({ type: \"currency\", compact: true }) or a function: what core's `fmt` takes, so a headline, an axis and a table cell print one value the same way. Whatever surrounds the digits in the printed text is drawn as the symbol or unit.",
-          "default": { "type": "currency" }
-        },
-        "size": {
-          "type": "enum",
-          "description": "The kit's type scale: sm is the lead size, md is h2, lg is h1, xl is display. md, lg and xl are one step smaller on the phone, where a 38px figure does not fit.",
-          "default": "md",
-          "options": ["sm", "md", "lg", "xl"]
-        }
-      },
-      "parts": ["root", "unit"],
-      "recipe": {
-        "parts": ["root", "unit"],
-        "styles": {
-          "root": {
-            "base": {
-              "font": "$font.family.sans",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.strong",
-              "tracking": "$font.letterSpacing.tight"
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "metric-value",
+          "element": "span",
+          "description": "The headline: a <span> of the digits (the phone's is one Text), with a visually hidden copy of the plain value for a screen reader. The parts are `metric-value-unit`, the symbol or unit around the digits.",
+          "required": true,
+          "props": {
+            "value": {
+              "type": "number",
+              "description": "The number. When it changes the digits ease to the new one over 300ms; the first value, and any value under reduced motion, appears at once.",
+              "sample": 184200,
+              "required": true
             },
-            "variants": {
-              "size": {
-                "sm": { "size": "$font.size.lead", "tracking": "$font.letterSpacing.normal" },
-                "md": { "size": "$font.size.h2" },
-                "lg": { "size": "$font.size.h1" },
-                "xl": { "size": "$font.size.display" }
-              }
+            "format": {
+              "type": "object",
+              "description": "A format name (\"percent\"), its options ({ type: \"currency\", compact: true }) or a function: what core's `fmt` takes, so a headline, an axis and a table cell print one value the same way. Whatever surrounds the digits in the printed text is drawn as the symbol or unit.",
+              "default": { "type": "currency" }
             },
-            "platforms": {
-              "mobile": {
-                "variants": {
-                  "size": {
-                    "md": { "size": "$font.size.h3" },
-                    "lg": { "size": "$font.size.h2" },
-                    "xl": { "size": "$font.size.h1" }
-                  }
-                }
-              }
-            }
-          },
-          "unit": {
-            "base": {
-              "fg": "$color.text.subtle",
-              "weight": "$font.weight.medium",
-              "tracking": "$font.letterSpacing.normal"
+            "size": {
+              "type": "enum",
+              "description": "The kit's type scale: sm is the lead size, md is h2, lg is h1, xl is display. md, lg and xl are one step smaller on the phone, where a 38px figure does not fit.",
+              "default": "md",
+              "options": ["sm", "md", "lg", "xl"]
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the root, merged over its own. On the phone, through Uniwind."
+            },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, merged over each part's own: an object keyed by the part's slot (`metric-value-unit`). On the phone, through Uniwind."
             }
           }
-        },
-        "tokens": [
-          "color.text.strong",
-          "color.text.subtle",
-          "font.family.sans",
-          "font.letterSpacing.normal",
-          "font.letterSpacing.tight",
-          "font.size.display",
-          "font.size.h1",
-          "font.size.h2",
-          "font.size.h3",
-          "font.size.lead",
-          "font.weight.medium",
-          "font.weight.semibold"
-        ]
+        }
       },
+      "recipe": null,
       "a11y": {
         "role": "text",
         "label": "The plain formatted value, \"$184,200\", once",
@@ -21226,7 +21117,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "A <span> drawn from its recipe: the digits and, for each symbol or unit, a smaller span in the faint ink; proportional figures. A visually hidden copy carries the plain value for screen readers. No chart library",
+          "base": "A <span> drawn with Tailwind classes from the shared spec (packages/core/src/variants/data/kpi.ts): the digits and, for each symbol or unit, a smaller span in the faint ink; proportional figures. A visually hidden copy carries the plain value for screen readers. No chart library",
           "import": "import { MetricValue } from \"@antfabric/ui-react/data\"",
           "notes": ["Shipped from the data subpath with the rest of the KPI pieces, though it draws no chart."]
         },
@@ -26374,84 +26265,73 @@
         "react": "packages/react/src/components/data/progress-ring.tsx",
         "reactNative": "packages/react-native/src/components/data/progress-ring.tsx",
         "docs": "packages/docs/src/components/data/progress-ring.ts",
-        "recipe": "packages/core/src/recipes/data/progress-ring.ts"
+        "recipe": null
       },
       "exports": { "component": "ProgressRing", "props": "ProgressRingProps" },
-      "props": {
-        "value": {
-          "type": "number",
-          "description": "What is done, in the same unit as `max`. A value past `max` is a full ring.",
-          "sample": 0.583,
-          "required": true
-        },
-        "max": {
-          "type": "number",
-          "description": "The goal: 1 when the value is already a share (0.583 is 58.3%).",
-          "default": 1
-        },
-        "size": {
-          "type": "number",
-          "description": "Px (points on the phone). Default 56 on the web and desktop, 48 on the phone (`kpi.ringSize`); the catalogue draws 56 on both.",
-          "sample": 56
-        },
-        "thickness": {
-          "type": "number",
-          "description": "The stroke's width. 0 is 12% of the size, and never less than 5.",
-          "default": 0
-        },
-        "tone": {
-          "type": "enum",
-          "description": "default is the first series colour; positive, negative and warning are the data palette's gain, loss and caution.",
-          "default": "default",
-          "options": ["default", "positive", "negative", "warning"]
-        },
-        "center": {
-          "type": "string",
-          "description": "The text in the middle, in the chart font. Empty is the share, \"58%\"; pass what the ring measures (\"455\") when that is clearer.",
-          "default": ""
-        },
-        "animate": {
-          "type": "boolean",
-          "description": "Draws in once when it mounts, unless the person reduces motion. Off by default.",
-          "default": false
-        },
-        "label": {
-          "type": "string",
-          "description": "The ring's name for a screen reader. Empty says the text in the middle if there is one and the share (\"58.3% of the goal\"); say what the goal is where the label beside it does not (\"Tickets resolved by Fabric, 455 of 600\").",
-          "default": ""
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "progress-ring",
+          "element": "span",
+          "description": "The ring: a <span role=progressbar> holding the chart library's pie (a whole-ring track under the value's slice) and, over it, the text in the middle. Its box is a step of the scale (`size`); left out, the kit's own (56, 48 on the phone). The part is `progress-ring-center`.",
+          "required": true,
+          "props": {
+            "value": {
+              "type": "number",
+              "description": "What is done, in the same unit as `max`. A value past `max` is a full ring.",
+              "sample": 0.583,
+              "required": true
+            },
+            "max": {
+              "type": "number",
+              "description": "The goal: 1 when the value is already a share (0.583 is 58.3%).",
+              "default": 1
+            },
+            "size": {
+              "type": "enum",
+              "description": "The ring's size, a step of the 4px scale as Grid's gap is: \"14\" is `size-14`, 56px (points on the phone). Left out, the kit's own: 56 on the web and desktop, 48 on the phone (`kpi.ringSize`); the catalogue draws \"14\" on both.",
+              "sample": "14",
+              "options": ["8", "10", "12", "14", "16", "18", "20", "24", "30"]
+            },
+            "thickness": {
+              "type": "number",
+              "description": "The stroke's width. 0 is 12% of the size, and never less than 5.",
+              "default": 0
+            },
+            "tone": {
+              "type": "enum",
+              "description": "default is the first series colour; positive, negative and warning are the data palette's gain, loss and caution.",
+              "default": "default",
+              "options": ["default", "positive", "negative", "warning"]
+            },
+            "center": {
+              "type": "string",
+              "description": "The text in the middle, in the chart font. Empty is the share, \"58%\"; pass what the ring measures (\"455\") when that is clearer.",
+              "default": ""
+            },
+            "animate": {
+              "type": "boolean",
+              "description": "Draws in once when it mounts, unless the person reduces motion. Off by default.",
+              "default": false
+            },
+            "label": {
+              "type": "string",
+              "description": "The ring's name for a screen reader. Empty says the text in the middle if there is one and the share (\"58.3% of the goal\"); say what the goal is where the label beside it does not (\"Tickets resolved by Fabric, 455 of 600\").",
+              "default": ""
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the root, merged over its own. On the phone, through Uniwind."
+            },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, merged over each part's own: an object keyed by the part's slot (`progress-ring-center`). On the phone, through Uniwind."
+            }
+          }
         }
       },
-      "parts": ["root", "center"],
-      "recipe": {
-        "parts": ["root", "center"],
-        "styles": { "center": { "base": { "size": "$font.size.caption", "fg": "$color.text.strong" } } },
-        "reads": [
-          "$chart.trackColor",
-          "$chart.series1Color",
-          "$color.background.data.positive",
-          "$color.background.data.negative",
-          "$color.background.data.warning",
-          "$color.background.card",
-          "$kpi.ringMinWidth",
-          "$kpi.ringSize",
-          "$chart.fontFamily",
-          "$chart.fontFileSemibold"
-        ],
-        "tokens": [
-          "chart.fontFamily",
-          "chart.fontFileSemibold",
-          "chart.series1Color",
-          "chart.trackColor",
-          "color.background.card",
-          "color.background.data.negative",
-          "color.background.data.positive",
-          "color.background.data.warning",
-          "color.text.strong",
-          "font.size.caption",
-          "kpi.ringMinWidth",
-          "kpi.ringSize"
-        ]
-      },
+      "recipe": null,
       "a11y": {
         "role": "progressbar",
         "label": "The `label` prop, or the text in the middle and the share (\"455, 76% of the goal\"); the spoken value is the share",
@@ -26484,10 +26364,10 @@
           "name": "Behind",
           "props": { "value": 0.31, "tone": "warning", "label": "Docs questions answered, 31% of the target" }
         },
-        { "name": "Small", "props": { "value": 0.42, "size": 40 } },
+        { "name": "Small", "props": { "value": 0.42, "size": "10" } },
         {
           "name": "Large and thick",
-          "props": { "value": 0.91, "size": 72, "thickness": 8, "tone": "positive" }
+          "props": { "value": 0.91, "size": "18", "thickness": 8, "tone": "positive" }
         },
         { "name": "Drawn in", "props": { "value": 0.76, "animate": true } }
       ],
@@ -32048,84 +31928,120 @@
         "react": "packages/react/src/components/data/spark-bars.tsx",
         "reactNative": "packages/react-native/src/components/data/spark-bars.tsx",
         "docs": "packages/docs/src/components/data/spark-bars.ts",
-        "recipe": "packages/core/src/recipes/data/spark-bars.ts"
+        "recipe": null
       },
       "exports": { "component": "SparkBars", "props": "SparkBarsProps" },
-      "props": {
-        "data": {
-          "type": "array",
-          "description": "Rows, one per period, in order: [{ hour: 0, runs: 620 }, …]. The same rows can feed a chart, a table and a stat.",
-          "sample": [
-            { "hour": 0, "runs": 620 },
-            { "hour": 2, "runs": 410 },
-            { "hour": 4, "runs": 380 },
-            { "hour": 6, "runs": 720 },
-            { "hour": 8, "runs": 1340 },
-            { "hour": 10, "runs": 1610 },
-            { "hour": 12, "runs": 1480 },
-            { "hour": 14, "runs": 1550 },
-            { "hour": 16, "runs": 1390 },
-            { "hour": 18, "runs": 1210 },
-            { "hour": 20, "runs": 980 },
-            { "hour": 22, "runs": 790 }
-          ],
-          "required": true
-        },
-        "y": {
-          "type": "string",
-          "description": "The field of each row that is the value. A value that is not a number is left out.",
-          "sample": "runs",
-          "required": true
-        },
-        "width": {
-          "type": "number",
-          "description": "Px (points on the phone). The bars share it, so more periods are thinner bars.",
-          "default": 96
-        },
-        "height": { "type": "number", "description": "Px (points on the phone).", "default": 36 },
-        "animate": {
-          "type": "boolean",
-          "description": "Draws in once when it mounts, unless the person reduces motion. Off by default: a page holds many, and a list of them would all move at once.",
-          "default": false
-        },
-        "tone": {
-          "type": "enum",
-          "description": "default is the first series colour. positive and negative are the data palette's gain and loss, for bars that are good or bad whatever their height (cancellations are negative).",
-          "default": "default",
-          "options": ["default", "positive", "negative"]
-        },
-        "format": {
-          "type": "object",
-          "description": "A format name, its options or a function, as core's `fmt` takes: how the default label prints the latest value, in the provider's locale. It is not drawn.",
-          "default": { "type": "decimal", "digits": 2 }
-        },
-        "label": {
-          "type": "string",
-          "description": "What a screen reader hears. Empty says how many periods there are and the latest value (\"12 periods, latest 790\"); say more where the number beside it does not (\"Fabric runs by two hours, last 24h\").",
-          "default": ""
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "spark-bars",
+          "element": "span",
+          "description": "The frame: a <span role=img> named by the label (how many periods and the latest value by default), holding the chart library's bars. Empty, it is hidden from screen readers. The phone's is a View that clips its chart.",
+          "required": true,
+          "props": {
+            "data": {
+              "type": "array",
+              "description": "Rows, one per period, in order: [{ hour: 0, runs: 620 }, …]. The same rows can feed a chart, a table and a stat.",
+              "sample": [
+                { "hour": 0, "runs": 620 },
+                { "hour": 2, "runs": 410 },
+                { "hour": 4, "runs": 380 },
+                { "hour": 6, "runs": 720 },
+                { "hour": 8, "runs": 1340 },
+                { "hour": 10, "runs": 1610 },
+                { "hour": 12, "runs": 1480 },
+                { "hour": 14, "runs": 1550 },
+                { "hour": 16, "runs": 1390 },
+                { "hour": 18, "runs": 1210 },
+                { "hour": 20, "runs": 980 },
+                { "hour": 22, "runs": 790 }
+              ],
+              "required": true
+            },
+            "y": {
+              "type": "string",
+              "description": "The field of each row that is the value. A value that is not a number is left out.",
+              "sample": "runs",
+              "required": true
+            },
+            "width": {
+              "type": "enum",
+              "description": "The width, a step of the 4px scale as Grid's gap is: \"24\" is `w-24`, 96px (points on the phone). The bars share it, so more periods are thinner bars.",
+              "default": "24",
+              "options": [
+                "6",
+                "8",
+                "9",
+                "10",
+                "12",
+                "14",
+                "16",
+                "20",
+                "24",
+                "30",
+                "32",
+                "40",
+                "48",
+                "56",
+                "60",
+                "70",
+                "80"
+              ]
+            },
+            "height": {
+              "type": "enum",
+              "description": "The height, a step of the 4px scale: \"9\" is `h-9`, 36px (points on the phone).",
+              "default": "9",
+              "options": [
+                "6",
+                "8",
+                "9",
+                "10",
+                "12",
+                "14",
+                "16",
+                "20",
+                "24",
+                "30",
+                "32",
+                "40",
+                "48",
+                "56",
+                "60",
+                "70",
+                "80"
+              ]
+            },
+            "animate": {
+              "type": "boolean",
+              "description": "Draws in once when it mounts, unless the person reduces motion. Off by default: a page holds many, and a list of them would all move at once.",
+              "default": false
+            },
+            "tone": {
+              "type": "enum",
+              "description": "default is the first series colour. positive and negative are the data palette's gain and loss, for bars that are good or bad whatever their height (cancellations are negative).",
+              "default": "default",
+              "options": ["default", "positive", "negative"]
+            },
+            "format": {
+              "type": "object",
+              "description": "A format name, its options or a function, as core's `fmt` takes: how the default label prints the latest value, in the provider's locale. It is not drawn.",
+              "default": { "type": "decimal", "digits": 2 }
+            },
+            "label": {
+              "type": "string",
+              "description": "What a screen reader hears. Empty says how many periods there are and the latest value (\"12 periods, latest 790\"); say more where the number beside it does not (\"Fabric runs by two hours, last 24h\").",
+              "default": ""
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the root, merged over its own. On the phone, through Uniwind."
+            }
+          }
         }
       },
-      "parts": ["root"],
-      "recipe": {
-        "parts": ["root"],
-        "styles": {},
-        "reads": [
-          "$chart.series1Color",
-          "$color.background.data.positive",
-          "$color.background.data.negative",
-          "$chart.barGap",
-          "$kpi.sparkBarMaxWidth",
-          "$kpi.sparkBarRadius"
-        ],
-        "tokens": [
-          "chart.barGap",
-          "chart.series1Color",
-          "color.background.data.negative",
-          "color.background.data.positive",
-          "kpi.sparkBarMaxWidth",
-          "kpi.sparkBarRadius"
-        ]
-      },
+      "recipe": null,
       "a11y": {
         "role": "img",
         "label": "The `label` prop, or \"12 periods, latest 790\" (the value in `format`, in the provider's locale)",
@@ -32156,7 +32072,11 @@
             "label": "Tickets resolved by Fabric, last six months"
           }
         },
-        { "name": "Wide", "description": "More room, fatter bars.", "props": { "width": 160, "height": 48 } },
+        {
+          "name": "Wide",
+          "description": "More room, fatter bars.",
+          "props": { "width": "40", "height": "12" }
+        },
         { "name": "Drawn in", "props": { "animate": true } }
       ],
       "edgeCases": [
@@ -32224,97 +32144,135 @@
         "react": "packages/react/src/components/data/sparkline.tsx",
         "reactNative": "packages/react-native/src/components/data/sparkline.tsx",
         "docs": "packages/docs/src/components/data/sparkline.ts",
-        "recipe": "packages/core/src/recipes/data/sparkline.ts"
+        "recipe": null
       },
       "exports": { "component": "Sparkline", "props": "SparklineProps" },
-      "props": {
-        "data": {
-          "type": "array",
-          "description": "Rows, one per point, in order: [{ week: \"W35\", mrr: 38200 }, …]. The same rows can feed a chart, a table and a stat.",
-          "sample": [
-            { "week": "W35", "mrr": 38200 },
-            { "week": "W36", "mrr": 38900 },
-            { "week": "W37", "mrr": 39100 },
-            { "week": "W38", "mrr": 40400 },
-            { "week": "W39", "mrr": 40100 },
-            { "week": "W40", "mrr": 41800 },
-            { "week": "W41", "mrr": 42600 },
-            { "week": "W42", "mrr": 42200 },
-            { "week": "W43", "mrr": 43900 },
-            { "week": "W44", "mrr": 44700 },
-            { "week": "W45", "mrr": 45100 },
-            { "week": "W46", "mrr": 46800 }
-          ],
-          "required": true
-        },
-        "y": {
-          "type": "string",
-          "description": "The field of each row that is the value. A value that is not a number is left out.",
-          "sample": "mrr",
-          "required": true
-        },
-        "width": { "type": "number", "description": "Px (points on the phone).", "default": 120 },
-        "height": { "type": "number", "description": "Px (points on the phone).", "default": 32 },
-        "area": {
-          "type": "boolean",
-          "description": "A flat fill under the line: the line's colour at one opacity, never a gradient.",
-          "default": false
-        },
-        "marker": {
-          "type": "boolean",
-          "description": "A dot on the last point, ringed in the card's colour so it reads on any ground.",
-          "default": false
-        },
-        "flush": {
-          "type": "boolean",
-          "description": "Edge to edge, the fill running to the bottom: a trend bled into the foot of a card. Size it to the card's width.",
-          "default": false
-        },
-        "animate": {
-          "type": "boolean",
-          "description": "Draws in once when it mounts, unless the person reduces motion. Off by default: a page holds many, and a table of them would all move at once.",
-          "default": false
-        },
-        "tone": {
-          "type": "enum",
-          "description": "default is the first series colour. positive and negative are the data palette's gain and loss, for a trend that is good or bad whichever way it points (a falling ticket count is positive).",
-          "default": "default",
-          "options": ["default", "positive", "negative"]
-        },
-        "format": {
-          "type": "object",
-          "description": "A format name, its options or a function, as core's `fmt` takes: how the default label prints the first and last value, in the provider's locale. It is not drawn.",
-          "default": { "type": "decimal", "digits": 2 }
-        },
-        "label": {
-          "type": "string",
-          "description": "What a screen reader hears. Empty says where the trend starts and ends, in `format` (\"Trend from 38,200 to 46,800\"); say more where the number beside it does not (\"MRR, last twelve weeks\").",
-          "default": ""
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "sparkline",
+          "element": "span",
+          "description": "The frame: a <span role=img> named by the label (the first and last value by default), holding the chart library's line. Empty, it is hidden from screen readers. The phone's is a View that clips its chart.",
+          "required": true,
+          "props": {
+            "data": {
+              "type": "array",
+              "description": "Rows, one per point, in order: [{ week: \"W35\", mrr: 38200 }, …]. The same rows can feed a chart, a table and a stat.",
+              "sample": [
+                { "week": "W35", "mrr": 38200 },
+                { "week": "W36", "mrr": 38900 },
+                { "week": "W37", "mrr": 39100 },
+                { "week": "W38", "mrr": 40400 },
+                { "week": "W39", "mrr": 40100 },
+                { "week": "W40", "mrr": 41800 },
+                { "week": "W41", "mrr": 42600 },
+                { "week": "W42", "mrr": 42200 },
+                { "week": "W43", "mrr": 43900 },
+                { "week": "W44", "mrr": 44700 },
+                { "week": "W45", "mrr": 45100 },
+                { "week": "W46", "mrr": 46800 }
+              ],
+              "required": true
+            },
+            "y": {
+              "type": "string",
+              "description": "The field of each row that is the value. A value that is not a number is left out.",
+              "sample": "mrr",
+              "required": true
+            },
+            "width": {
+              "type": "enum",
+              "description": "The width, a step of the 4px scale as Grid's gap is: \"30\" is `w-30`, 120px (points on the phone). A flush trend in a card takes the card's width: a card measures it and sizes the Sparkline itself.",
+              "default": "30",
+              "options": [
+                "6",
+                "8",
+                "9",
+                "10",
+                "12",
+                "14",
+                "16",
+                "20",
+                "24",
+                "30",
+                "32",
+                "40",
+                "48",
+                "56",
+                "60",
+                "70",
+                "80"
+              ]
+            },
+            "height": {
+              "type": "enum",
+              "description": "The height, a step of the 4px scale: \"8\" is `h-8`, 32px (points on the phone).",
+              "default": "8",
+              "options": [
+                "6",
+                "8",
+                "9",
+                "10",
+                "12",
+                "14",
+                "16",
+                "20",
+                "24",
+                "30",
+                "32",
+                "40",
+                "48",
+                "56",
+                "60",
+                "70",
+                "80"
+              ]
+            },
+            "area": {
+              "type": "boolean",
+              "description": "A flat fill under the line: the line's colour at one opacity, never a gradient.",
+              "default": false
+            },
+            "marker": {
+              "type": "boolean",
+              "description": "A dot on the last point, ringed in the card's colour so it reads on any ground.",
+              "default": false
+            },
+            "flush": {
+              "type": "boolean",
+              "description": "Edge to edge, the fill running to the bottom: a trend bled into the foot of a card. Its width is the card's, which the card measures.",
+              "default": false
+            },
+            "animate": {
+              "type": "boolean",
+              "description": "Draws in once when it mounts, unless the person reduces motion. Off by default: a page holds many, and a table of them would all move at once.",
+              "default": false
+            },
+            "tone": {
+              "type": "enum",
+              "description": "default is the first series colour. positive and negative are the data palette's gain and loss, for a trend that is good or bad whichever way it points (a falling ticket count is positive).",
+              "default": "default",
+              "options": ["default", "positive", "negative"]
+            },
+            "format": {
+              "type": "object",
+              "description": "A format name, its options or a function, as core's `fmt` takes: how the default label prints the first and last value, in the provider's locale. It is not drawn.",
+              "default": { "type": "decimal", "digits": 2 }
+            },
+            "label": {
+              "type": "string",
+              "description": "What a screen reader hears. Empty says where the trend starts and ends, in `format` (\"Trend from 38,200 to 46,800\"); say more where the number beside it does not (\"MRR, last twelve weeks\").",
+              "default": ""
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the root, merged over its own. On the phone, through Uniwind."
+            }
+          }
         }
       },
-      "parts": ["root"],
-      "recipe": {
-        "parts": ["root"],
-        "styles": {},
-        "reads": [
-          "$chart.series1Color",
-          "$color.background.data.positive",
-          "$color.background.data.negative",
-          "$chart.sparkWidth",
-          "$chart.pointRadius",
-          "$color.background.card",
-          "$border.width.thick"
-        ],
-        "tokens": [
-          "border.width.thick",
-          "chart.pointRadius",
-          "chart.series1Color",
-          "chart.sparkWidth",
-          "color.background.card",
-          "color.background.data.negative",
-          "color.background.data.positive"
-        ]
-      },
+      "recipe": null,
       "a11y": {
         "role": "img",
         "label": "The `label` prop, or \"Trend from 38,200 to 46,800\" (the values in `format`, in the provider's locale)",
@@ -32377,7 +32335,7 @@
         {
           "name": "Bled into a card",
           "description": "Flush: no margin, the fill to the bottom.",
-          "props": { "area": true, "flush": true, "width": 280, "height": 56 }
+          "props": { "area": true, "flush": true, "width": "70", "height": "14" }
         }
       ],
       "edgeCases": [
