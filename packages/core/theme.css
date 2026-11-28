@@ -630,6 +630,12 @@
 @utility transition-edge-fill {
   transition: border-color var(--duration-base), background var(--duration-base);
 }
+@utility transition-edge {
+  transition: border-color var(--duration-quick);
+}
+@utility max-w-fluid-reading {
+  max-width: clamp(var(--width-content-reading), 34vw, calc(var(--spacing) * 220));
+}
 @utility transition-field {
   transition: border-color var(--duration-base), background var(--duration-base), color var(--duration-base);
 }

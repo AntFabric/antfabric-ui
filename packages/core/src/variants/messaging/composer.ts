@@ -1,0 +1,155 @@
+import type { VariantSpec } from "../../variants";
+
+/** A row (`row` in 1.2's `lib/style`): a flex row, centred across, that may shrink. */
+const ROW = "flex flex-row items-center box-border min-w-0 relative";
+/** A line of words (1.2's `text`): a block that wraps anywhere. */
+const TEXT = "block box-border m-0 min-w-0 wrap-anywhere";
+
+/**
+ * Composer (a pattern): where a message is written. A card of its own drawn from the 2.0 parts (Button for every tool and Send, Badge on a tool,
+ * Icon, AttachmentCard) around a borderless textarea. It keeps its own box, as SearchField does: an InputGroup is 44px on a card fill with an
+ * inset ring and a Textarea draws its own edge, so every class of them would be overridden by this card's hairline, its 9px corner and its
+ * growing field.
+ *
+ * - `composer`: the root. A column with the room around the card and the notices (gap 6) in the sans face, capped at a fluid reading column
+ *   (`max-w-fluid-reading`, 1.2's clamp; a product's `max-w-none` lifts it). The phone's is full width with a tighter inset.
+ * - `composer-edit-banner`, `-edit-icon`, `-edit-label`, `-edit-hint`: the line over the card while `mode="editing"` (the pencil, "Editing message"
+ *   and, on the web, the save hint). The phone's carries a Cancel button instead of the hint: `-cancel` and `-cancel-text`, phone only.
+ * - `composer-offline` (`-offline-icon`, `-offline-text`): the line while `mode="offline"`. `composer-locked` (`-locked-icon`, `-locked-body`,
+ *   `-locked-title`, `-locked-detail`): the notice that stands in for the card when the channel is read-only or archived.
+ * - `composer-card`: the box. A hairline rim and the hairline shadow on the card fill; `mode="editing"` is the brand edge, `offline` the recessed
+ *   fill, and `focused` (real focus, or the prop) the selected edge, which outranks editing's. `hero` is the card radius and more room.
+ * - `composer-toolbar`, `-toolbar-button`, `-toolbar-rule`: the web's formatting row over the text (a toolbar of icon Buttons at the tag corner,
+ *   with a hairline between groups). `composer-staged`: the staged files, a wrapping row of compact attachment cards over the text.
+ * - `composer-input`: the textarea (a TextInput on the phone), no chrome of its own. It grows with the text (`field-sizing-content` on the web, the
+ *   phone's growth is the kit's, scaled by Dynamic Type) from one line to its cap, then scrolls inside.
+ * - `composer-actions`: the row under the text: the built-in tools and the product's (`composer-action`), a spacer, the length counter
+ *   (`composer-counter`, red and semibold when `tooLong`) and Send or Stop (`composer-send`). `inline` draws them around the text in one row
+ *   instead (`composer-field`), and `composer-footer` is the product's own slot at the bottom of the card (the suggestion chips of a hero ask box).
+ * - `composer-below`: the line under the card: "Also send to" (`composer-also-send`, its box `-also-box`, filled with the brand while `alsoSend`,
+ *   and its tick `-also-tick`), the upload wait and the key hint (`composer-hint`).
+ *
+ * `mobile:` is the phone's gap, inset and type (its sheet is `composerSheet` for the parts whose web classes a view cannot lose).
+ */
+export const composerSpec = {
+  slots: {
+    composer: "flex flex-col box-border min-w-0 relative w-full max-w-fluid-reading pl-4.5 pr-4.5 pt-0 pb-4 gap-1.5 font-sans mobile:max-w-full mobile:pl-2 mobile:pr-2 mobile:pt-1.5 mobile:pb-2",
+    "composer-edit-banner": `${ROW} gap-1.5 px-1 text-primary animate-af-rise mobile:gap-2 mobile:px-2`,
+    "composer-edit-icon": "block shrink-0 size-icon-md",
+    "composer-edit-label": `${TEXT} text-caption font-semibold text-link mobile:text-body-sm mobile:font-sans mobile:flex-1`,
+    "composer-edit-hint": `${TEXT} text-caption text-foreground-faint`,
+    "composer-cancel": "flex-col justify-center min-h-target-min px-1.5 active:opacity-muted",
+    "composer-cancel-text": "text-body-sm font-sans font-normal text-muted-foreground",
+    "composer-offline": `block flex-row items-center box-border m-0 min-w-0 relative wrap-anywhere gap-2 p-1 text-caption text-foreground-faint animate-af-rise mobile:pl-3 mobile:pr-3 mobile:pt-1.5 mobile:pb-1.5 mobile:rounded-control mobile:bg-muted mobile:text-body-sm mobile:font-sans mobile:font-normal`,
+    "composer-offline-icon": "block shrink-0 size-icon-md text-primary-soft-foreground",
+    "composer-offline-text": `${TEXT} flex-1 mobile:min-w-0`,
+    "composer-locked": `${ROW} gap-2.5 pt-3.25 pb-3.25 pl-3.75 pr-3.75 rounded-control border border-solid border-border-emphasis bg-recessed mobile:rounded-sheet mobile:pl-4 mobile:pr-4 mobile:pt-3 mobile:pb-3`,
+    "composer-locked-icon": "block shrink-0 size-icon-default text-muted-foreground",
+    "composer-locked-body": "flex flex-col box-border min-w-0 relative flex-1 gap-0.5 mobile:min-w-0",
+    "composer-locked-title": `${TEXT} text-body-sm font-bold text-foreground-strong mobile:text-body mobile:font-sans`,
+    "composer-locked-detail": `${TEXT} text-caption text-muted-foreground mobile:text-body-sm mobile:font-sans mobile:font-normal`,
+    "composer-card": "flex flex-col box-border min-w-0 relative rounded-control border border-solid border-border bg-card shadow-hairline transition-edge mobile:rounded-sheet",
+    "composer-toolbar": `${ROW} gap-0.5 pt-1.5 pl-2 pr-2 pb-0 text-muted-foreground`,
+    "composer-toolbar-button": "rounded-tag",
+    "composer-toolbar-rule": "shrink-0 h-3.5 w-px mx-1 bg-border",
+    "composer-staged": `${ROW} flex-wrap gap-1.5 pt-2 pl-2 pr-2 pb-0`,
+    "composer-field": `${ROW} items-end`,
+    "composer-input":
+      "block appearance-none border-0 border-solid border-transparent bg-transparent [font-family:inherit] [font-weight:inherit] [font-style:inherit] m-0 min-w-0 box-border resize-none " +
+      "w-full min-h-5.5 max-h-55 pt-2 pl-3.5 pr-3.5 pb-1 overflow-auto field-sizing-content text-body text-foreground",
+    "composer-actions": `${ROW} gap-px pt-1.25 pl-2 pr-2 pb-1.75`,
+    "composer-action": "",
+    "composer-spacer": "flex-1 min-w-0",
+    "composer-counter": `${TEXT} pe-1.5 tabular-nums whitespace-nowrap text-size-micro text-foreground-faint`,
+    "composer-send": "ms-1",
+    "composer-footer": "flex flex-col box-border min-w-0 relative",
+    "composer-below": `${ROW} gap-3 min-h-5 px-1`,
+    "composer-also-send":
+      "block flex-row items-center box-border min-w-0 relative wrap-anywhere appearance-none border-0 border-solid border-transparent [background:none] m-0 p-0 " +
+      "[font-family:inherit] [font-weight:inherit] [font-style:inherit] [text-align:inherit] no-underline cursor-pointer gap-1.5 rounded-tag text-caption text-muted-foreground " +
+      "hover:text-foreground-strong focus-visible:shadow-focus",
+    "composer-also-box": "flex flex-col box-border min-w-0 relative shrink-0 items-center justify-center size-3.75 rounded-checkbox border border-solid border-border-emphasis bg-card text-primary-foreground",
+    "composer-also-label": `${TEXT} whitespace-nowrap`,
+    "composer-also-tick": "block shrink-0 size-icon-sm animate-pop",
+    "composer-hint": `${TEXT} whitespace-nowrap text-size-micro leading-4 text-foreground-faint`,
+  },
+  variants: {
+    mode: {
+      default: {},
+      editing: { "composer-card": "border-primary-border" },
+      thread: {},
+      offline: { "composer-card": "bg-recessed" },
+      readonly: {},
+      archived: {},
+    },
+    size: {
+      default: {},
+      // The big ask box of a home screen: the card corner, a taller field and more room around it.
+      hero: {
+        "composer-card": "rounded-card",
+        "composer-input": "min-h-16 max-h-80 pt-4 pl-5 pr-5 pb-2 text-title",
+        "composer-actions": "pt-2 pl-3 pr-3 pb-3",
+        "composer-footer": "pl-3 pr-3 pb-3",
+      },
+    },
+    inline: {
+      true: { "composer-field": "gap-px pt-1.25 pl-2 pr-2 pb-1.75" },
+      false: {},
+    },
+    focused: {
+      true: { "composer-card": "border-border-selected" },
+      false: {},
+    },
+    tooLong: {
+      true: { "composer-counter": "text-destructive-text font-semibold" },
+      false: {},
+    },
+    alsoSend: {
+      true: { "composer-also-box": "border-primary bg-primary" },
+      false: {},
+    },
+  },
+  defaultVariants: { mode: "default", size: "default", inline: false, focused: false, tooLong: false, alsoSend: false },
+} as const satisfies VariantSpec;
+
+/**
+ * The phone's parts whose web classes a view cannot lose (a `min-w-0` or an `items-center` the web draws and the phone's 1.2 style did not), and
+ * the ones whose type and box are the phone's own: its field, its tool row, its counter, its checkbox. Read by the phone kit beside
+ * `composerSpec`; a slot here replaces the web's.
+ */
+export const composerSheet = {
+  slots: {
+    "composer-staged": "flex-row flex-wrap gap-1.5 pt-2 px-2",
+    "composer-field": "flex-row items-end",
+    "composer-input": "w-full min-h-8.5 max-h-28 py-1.75 px-3 text-size-body leading-5 text-foreground font-sans font-normal align-top",
+    "composer-actions": "flex-row items-center pb-1 px-1",
+    "composer-action": "size-9 pointer-coarse:size-9",
+    "composer-spacer": "flex-1 mobile:min-w-0",
+    "composer-counter": "self-end pr-1.5 pb-2 tabular-nums text-body-sm font-sans font-normal text-foreground-faint",
+    "composer-send": "size-9 pointer-coarse:size-9",
+    "composer-below": "flex-row items-center gap-3 min-h-5 px-2",
+    "composer-also-send": "flex-row items-center gap-2 mobile:min-h-target-min rounded-tag text-body-sm font-sans font-normal text-muted-foreground",
+    "composer-also-box": "items-center justify-center size-5 rounded-checkbox border border-border-emphasis bg-card text-primary-foreground",
+    "composer-also-tick": "size-icon-sm",
+    "composer-hint": "text-caption font-sans font-normal text-foreground-faint",
+  },
+  variants: {
+    size: {
+      default: {},
+      hero: { "composer-input": "min-h-24 max-h-52 pt-4 px-4 pb-2 text-size-title leading-6", "composer-actions": "px-2 pb-2" },
+    },
+    inline: {
+      true: { "composer-field": "pt-0 pb-1 px-1" },
+      false: {},
+    },
+    tooLong: {
+      true: { "composer-counter": "text-destructive-text font-semibold" },
+      false: {},
+    },
+    alsoSend: {
+      true: { "composer-also-box": "border-primary bg-primary" },
+      false: {},
+    },
+  },
+  defaultVariants: { size: "default", inline: false, tooLong: false, alsoSend: false },
+} as const satisfies VariantSpec;

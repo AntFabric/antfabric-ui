@@ -6,6 +6,10 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 
 - `Button` and `AlertDialogAction` `variant="danger"` is `"destructive"`; an icon `Button`'s hit slop reaches 44pt across as well as down, as 1.2's IconButton did.
 
+### Changed (P4 Composer)
+
+- **Composer** is drawn from the same spec through Uniwind: `styles` is `classNames` (by slot), `className` is the root. New: `streaming` and `onStop` (Send becomes Stop), `size="hero"` with a `footer`, `inline` (one row). Same look as 1.2.
+
 ### Added (P4 data: the chart vocabulary)
 
 - **Chart** (new, from `./data`): `Chart` (also `ChartContainer`; `config`, `height` a step of the 4px scale, `label`, `loading`, `empty`, `error`, `interactive`, children as a function of the measured size), `ChartTooltipContent` (for gifted-charts' `renderTooltip` and `pointerLabelComponent`), `ChartLegendContent` and `useChart()` (the config's plain colours for gifted-charts).

@@ -2,7 +2,7 @@ import { ScrollView, View } from "react-native";
 import { useTheme } from "@antfabric/ui-react-native";
 import { Composer, Message, MessageDivider, TypingIndicator } from "@antfabric/ui-react-native/chat";
 import { MobileHeader } from "@antfabric/ui-react-native/shell";
-import { composerTools, messageBar } from "@antfabric/ui-docs/samples";
+import { composerToolsMobile, messageBar } from "@antfabric/ui-docs/samples";
 
 /** A channel pushed from the Messages tab: no tab bar, the composer at the bottom. */
 export default function MobileChannel() {
@@ -31,7 +31,7 @@ export default function MobileChannel() {
       </View>
 
       <View style={{ paddingHorizontal: t.space.sm, paddingBottom: t.space.sm }}>
-        <Composer {...composerTools} placeholder="Message #platform-eng" />
+        <Composer {...composerToolsMobile} placeholder="Message #platform-eng" />
       </View>
     </View>
   );

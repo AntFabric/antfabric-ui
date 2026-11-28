@@ -14,7 +14,7 @@
  *       `./shell` bundles each one it exports (TitleBar with its `data-tauri-drag-region`, TabBar with its pill), and NavRail, once
  *       it is there, renders from `/shell` with its current destination marked. While an entry is empty, its half says so and passes,
  *   (f) proves the same of the chat subpaths: the published `exports` carry `./chat`; everything each kit's root exports, bundled, holds no
- *       `dist/chat/` file and none of the components `./chat` exports (nor the Composer's own marks, the web's `fieldSizing` and the phone's
+ *       `dist/chat/` file and none of the components `./chat` exports (nor the Composer's own marks, the web and phone `composer-also-send`, and the
  *       `composer.alsoSend`); a consumer of `./chat` bundles each one it exports, and Message, once it is there, renders from `/chat` as
  *       an `article`. While an entry is empty, its half says so and passes,
  *   (g) proves AntFabric's copy is opt-in: core's published `exports` carry `./antfabric` with its types; the subpath resolves in Node and
@@ -411,7 +411,7 @@ const bundledText = async (name, source) => {
   return { inputs: Object.keys(metafile.inputs), exports: out?.exports ?? [], text: outputFiles.map((f) => f.text).join("\n") };
 };
 // TabBar names its parts through partId(testID, "tab-bar", part), so its mark is the call's arguments, as the bundle writes them.
-const MARKS = { TitleBar: "data-tauri-drag-region", TabBar: '"tab-bar", "pill"', Composer: { react: "fieldSizing", "react-native": '"composer.alsoSend"' } };
+const MARKS = { TitleBar: "data-tauri-drag-region", TabBar: '"tab-bar", "pill"', Composer: { react: "composer-also-send", "react-native": "composer-also-send" } };
 const declared = (text, name) => new RegExp(`\\bfunction ${name}\\d*\\(`).test(text);
 // The marks only these two draw, so the root's bundle must not hold them (TitleBar's drag region is drawn by other shell parts too).
 const ONLY_THEIRS = new Set(["TabBar", "Composer"]);

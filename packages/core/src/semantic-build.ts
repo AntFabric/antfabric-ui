@@ -67,6 +67,10 @@ export const MOTION_UTILITIES = {
   // (a hash moves), and `transition-dismiss` is the same fade over `duration-base`: a merge by `duration-*` moves one too.
   "transition-fade": "transition: opacity var(--duration-fast)",
   "transition-edge-fill": "transition: border-color var(--duration-base), background var(--duration-base)",
+  // A card's edge over `duration-quick` (1.2's Composer wrote `border-color` alone, a notch faster than a field's): read by Composer.
+  "transition-edge": "transition: border-color var(--duration-quick)",
+  // A column that follows the window (1.2's Composer: 680px, growing with the viewport to 880px, `content-reading` up to a wider screen's): read by Composer.
+  "max-w-fluid-reading": "max-width: clamp(var(--width-content-reading), 34vw, calc(var(--spacing) * 220))",
   // A field's edge, fill and ink over `duration-base` on the browser's default curve: what 1.2's Select trigger wrote inline.
   "transition-field": "transition: border-color var(--duration-base), background var(--duration-base), color var(--duration-base)",
   // An overlay that pops in from its top edge (1.2's `enter("pop")`: `MOTION.pop` over the af-in-pop keyframes in kitCss), as a Select's list does.
@@ -302,6 +306,8 @@ export function twMergeConfig(): { extend: { theme: Record<string, string[]>; cl
   classGroups["text-size"] = [{ "text-size": [...textSizeRoles(), "cap-sm"] }];
   // The motion utilities join Tailwind's transition group, so a product's `transition-none` replaces `transition-control`.
   for (const name of Object.keys(MOTION_UTILITIES).filter((n) => n.startsWith("transition-"))) (classGroups.transition ??= [{ transition: [] }])[0].transition!.push(name.slice("transition-".length));
+  // The fluid reading column joins Tailwind's max-width group, so a product's `max-w-none` or `max-w-full` replaces it.
+  (classGroups["max-w"] ??= [{ "max-w": [] }])[0]["max-w"]!.push("fluid-reading");
   // A radio's ring edge (`border-choice`) joins Tailwind's border-width group, so a product's `border-2` replaces it.
   (classGroups["border-w"] ??= [{ border: [] }])[0].border!.push("choice");
   // An entrance (`animate-pop`) joins Tailwind's animate group, so a product's `animate-none` replaces it.

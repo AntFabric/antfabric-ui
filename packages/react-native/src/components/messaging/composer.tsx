@@ -1,20 +1,61 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { KeyboardAvoidingView, PixelRatio, Platform, Pressable, StyleSheet, Text, TextInput, View, type ViewStyle } from "react-native";
-import { buttonBadgeClass, recipes, useControllable, useStrings, type IconActionItem, type Attachment, type KitStrings } from "@antfabric/ui-core";
-import { createStyles } from "../../theme";
+import { buttonBadgeClass, composerSheet, composerSpec, defineVariants, useControllable, useStrings, type Attachment, type IconActionItem, type KitStrings } from "@antfabric/ui-core";
+import { useResolveClassNames, withUniwind } from "uniwind";
+import { useTheme } from "../../theme";
 import { Icon } from "../../lib/icon";
-import { Enter } from "../../lib/motion";
+import { Enter as Entering } from "../../lib/motion";
+import { PartClasses, slotProps } from "../../lib/part-classes";
 import { usePress } from "../../lib/press";
 import { announce, useAnnounce } from "../../lib/a11y";
 import { rootProps, partId, type RootProps } from "../../lib/root-props";
 import { fontScale } from "../../lib/type";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
+import { nativeClasses, shadowStyle, splitType } from "../../lib/utils";
+import { Badge } from "../display/badge";
 import { Button } from "../actions/button";
 import { AttachmentCard } from "./attachment-card";
-import { Badge } from "../display/badge";
 
+/** The web's spec as the phone applies it, and the phone's own sheet over it (`composerSheet`: the parts whose web classes a view cannot lose). */
+const composer = defineVariants(composerSpec, { merge: nativeClasses });
+const sheet = defineVariants(composerSheet, { merge: nativeClasses });
+
+/** An Animated view Uniwind reads `className` on. */
+const Enter = withUniwind(Entering);
 
 export type ComposerMode = "default" | "editing" | "thread" | "offline" | "readonly" | "archived";
+export type ComposerSize = "default" | "hero";
+
+/** The parts a product styles through `classNames`, by the `data-slot` each draws. `className` is the root. */
+export type ComposerSlot =
+  | "composer-edit-banner"
+  | "composer-edit-icon"
+  | "composer-edit-label"
+  | "composer-cancel"
+  | "composer-cancel-text"
+  | "composer-offline"
+  | "composer-offline-icon"
+  | "composer-offline-text"
+  | "composer-locked"
+  | "composer-locked-icon"
+  | "composer-locked-body"
+  | "composer-locked-title"
+  | "composer-locked-detail"
+  | "composer-card"
+  | "composer-staged"
+  | "composer-field"
+  | "composer-input"
+  | "composer-actions"
+  | "composer-action"
+  | "composer-spacer"
+  | "composer-counter"
+  | "composer-send"
+  | "composer-footer"
+  | "composer-below"
+  | "composer-also-send"
+  | "composer-also-label"
+  | "composer-also-box"
+  | "composer-also-tick"
+  | "composer-hint";
 
 export interface ComposerProps extends RootProps {
   /** "Message #<channel>", "Message <person>", "Reply…" in a thread. Empty reads strings `placeholder`. */
@@ -23,6 +64,12 @@ export interface ComposerProps extends RootProps {
   value?: string;
   /** editing: one of your messages. thread: the reply box. offline: sends refused, draft kept. readonly / archived: a notice, no box. */
   mode?: ComposerMode;
+  /** default: the chat box. hero: a home screen's big ask box, with the card corner and a taller field. */
+  size?: ComposerSize;
+  /** One row: the tools, the field and Send side by side, instead of the field over its tools. */
+  inline?: boolean;
+  /** An answer is being written: Send becomes Stop (`onStop`). */
+  streaming?: boolean;
   /** A staged file is still uploading. Send waits for it. */
   uploading?: boolean;
   /** Staged files, drawn as compact attachment cards above the text. */
@@ -63,17 +110,23 @@ export interface ComposerProps extends RootProps {
   avoidKeyboard?: boolean;
   /** Draws the focused edge, as focusing the box does. */
   focused?: boolean;
+  /** Whatever the product puts at the bottom of the card, under the tools (a hero box's suggestion chips). */
+  footer?: ReactNode;
   /** Called with the draft as it is typed, and with "" when Send clears it. */
   onValueChange?: (value: string) => void;
   /** Called with `alsoSend` as a tap on "Also send to" leaves it. */
   onAlsoSendChange?: (alsoSend: boolean) => void;
   onSend?: (text: string) => void;
+  /** Stop was pressed while `streaming`. */
+  onStop?: () => void;
   onCancelEdit?: () => void;
   /** The "Add to your message" sheet: Upload File, Upload Image, Take Photo. */
   onAttach?: () => void;
   /** The mic: the app's recorder takes it from here. */
   onRecord?: () => void;
+  /** The Emoji button was pressed: the app opens its picker (a phone's is a sheet, so there is no anchor). */
   onEmoji?: () => void;
+  /** The Mention button was pressed: the app opens its list. */
   onMention?: () => void;
   onCommands?: () => void;
   /** The Formatting button was pressed. */
@@ -86,85 +139,113 @@ export interface ComposerProps extends RootProps {
   onAttachmentCancel?: (attachment: Attachment) => void;
   /** A failed attachment's Retry was pressed: start its upload again. */
   onAttachmentRetry?: (attachment: Attachment) => void;
+  /** Classes over the root, merged over the composer's own (through Uniwind). */
+  className?: string;
+  /** Classes per part, by `data-slot`, merged over each part's own (through Uniwind). */
+  classNames?: Partial<Record<ComposerSlot, string>>;
   /** This composer's built-in text (its field, tools, notices and hints) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["composer"]>;
-  /** Per-part styles over the theme: `{ root: {…}, card: {…}, input: {…}, counter: {…} }`. */
-  styles?: PartStyles<"composer">;
   style?: ViewStyle;
 }
 
-/** Layout no token decides; the colours, sizes and type are the recipe's (`composer`). */
-const useStyles = createStyles((t) => ({
-  root: { width: "100%", maxWidth: "100%", paddingHorizontal: t.space.sm, paddingTop: t.space.xs, paddingBottom: t.space.sm },
-  editBanner: { flexDirection: "row", alignItems: "center" },
-  editText: { flex: 1 },
-  editCancel: { justifyContent: "center" },
-  offline: { flexDirection: "row", alignItems: "center" },
-  offlineText: { flex: 1, minWidth: 0 },
-  locked: { flexDirection: "row", alignItems: "center", paddingHorizontal: t.space.lg, paddingVertical: t.space.md },
-  lockedBody: { flex: 1, minWidth: 0, gap: t.space["3xs"] },
-  staged: { flexDirection: "row", flexWrap: "wrap", gap: t.space.xs, paddingTop: t.space.sm, paddingHorizontal: t.space.sm },
-  input: { width: "100%", minHeight: 34, maxHeight: 112, paddingVertical: 7, paddingHorizontal: t.space.md, lineHeight: 20, textAlignVertical: "top" },
-  footer: { flexDirection: "row", alignItems: "center", paddingBottom: t.space["2xs"], paddingHorizontal: t.space["2xs"] },
-  bar: { width: 36, height: 36 },
-  spacer: { flex: 1, minWidth: 0 },
-  counter: { alignSelf: "flex-end", paddingRight: t.space.xs, paddingBottom: t.space.sm, fontVariant: ["tabular-nums"] },
-  below: { flexDirection: "row", alignItems: "center", gap: t.space.md, minHeight: 20, paddingHorizontal: t.space.sm },
-  checkRow: { flexDirection: "row", alignItems: "center" },
-  checkBox: { alignItems: "center", justifyContent: "center" },
-}));
+type Classes = Record<string, string>;
+type Extra = Partial<Record<ComposerSlot, string>>;
 
-/** An icon part's size is its width and height; what else `styles` sets on it goes on the glyph. */
-const iconOf = (view: ViewStyle) => {
-  const { width, height: _height, ...rest } = view;
-  return { size: width as number, style: Object.keys(rest).length ? rest : undefined };
-};
+/** Each part's name in code, and the `data-slot` it draws (a map, so no slot name is written where a class string is read). */
+const SLOTS = {
+  editBanner: "composer-edit-banner",
+  editGlyph: "composer-edit-icon",
+  editLabel: "composer-edit-label",
+  cancel: "composer-cancel",
+  cancelText: "composer-cancel-text",
+  offline: "composer-offline",
+  offlineGlyph: "composer-offline-icon",
+  offlineText: "composer-offline-text",
+  locked: "composer-locked",
+  lockedGlyph: "composer-locked-icon",
+  lockedBody: "composer-locked-body",
+  lockedTitle: "composer-locked-title",
+  lockedDetail: "composer-locked-detail",
+  card: "composer-card",
+  staged: "composer-staged",
+  field: "composer-field",
+  input: "composer-input",
+  actions: "composer-actions",
+  action: "composer-action",
+  spacer: "composer-spacer",
+  counter: "composer-counter",
+  send: "composer-send",
+  footer: "composer-footer",
+  below: "composer-below",
+  alsoSend: "composer-also-send",
+  alsoLabel: "composer-also-label",
+  alsoBox: "composer-also-box",
+  alsoTick: "composer-also-tick",
+  hint: "composer-hint",
+} as const satisfies Record<string, ComposerSlot>;
 
-function CancelEdit({ onPress, strings, styles }: Pick<ComposerProps, "strings" | "styles"> & { onPress: () => void }) {
-  const s = useStyles();
+/** A part's classes as the phone applies them: its spec's, then the product's `classNames`. */
+const parts = (classes: Classes, extra: Extra) => Object.fromEntries(Object.entries(SLOTS).map(([part, slot]) => [part, nativeClasses(classes[slot], extra[slot])])) as Record<keyof typeof SLOTS, string>;
+type Parts = ReturnType<typeof parts>;
+
+function CancelEdit({ onPress, p, strings, testID }: Pick<ComposerProps, "strings" | "testID"> & { onPress: () => void; p: Parts }) {
   const str = useStrings("composer", strings);
-  const r = useRecipe(recipes.composer, { styles });
   const press = usePress();
-  const cancel = partStyle(r, "cancel", { view: press.pressed ? { opacity: 0.6 } : undefined });
   return (
     <Pressable
-      testID="composer.cancel"
+      testID={partId(testID, "composer", "cancel")}
+      {...slotProps("composer-cancel")}
       accessibilityRole="button"
       accessibilityLabel={str("cancelEdit")}
       onPress={() => onPress()}
       {...press.handlers}
-      style={[s.editCancel, cancel.view]}
+      data-af-force={press.pressed ? "active" : undefined}
+      className={p.cancel}
     >
-      <Text testID="composer.cancelText" style={[r.cancelText.view, r.cancelText.text]}>
+      <Text testID={partId(testID, "composer", "cancelText")} {...slotProps("composer-cancel-text")} className={p.cancelText}>
         {str("cancel")}
       </Text>
     </Pressable>
   );
 }
 
-function AlsoSend({ on, to, onToggle, strings, styles }: Pick<ComposerProps, "strings" | "styles"> & { on: boolean; to: string; onToggle: () => void }) {
-  const s = useStyles();
+function AlsoSend({
+  on,
+  to,
+  onToggle,
+  p,
+  strings,
+  testID,
+}: Pick<ComposerProps, "strings" | "testID"> & { on: boolean; to: string; onToggle: () => void; p: Parts }) {
+  const { t } = useTheme();
   const str = useStrings("composer", strings);
   const press = usePress();
-  const r = useRecipe(recipes.composer, { state: { on, focus: press.focused }, styles });
+  const root = splitType(p.alsoSend);
+  const box = p.alsoBox;
   return (
     <Pressable
-      testID="composer.alsoSend"
+      testID={partId(testID, "composer", "alsoSend")}
+      {...slotProps("composer-also-send")}
       accessibilityRole="checkbox"
       accessibilityLabel={str("alsoSendTo", { to })}
       accessibilityState={{ checked: on }}
       onPress={() => onToggle()}
       {...press.handlers}
-      style={[s.checkRow, r.alsoSend.view]}
+      className={root.view}
+      style={press.focused ? shadowStyle(t, "focus") : undefined}
     >
-      <View testID="composer.alsoBox" style={[s.checkBox, r.alsoBox.view]}>
+      <View testID={partId(testID, "composer", "alsoBox")} {...slotProps("composer-also-box")} className={splitType(box).view}>
         {on ? (
           <Enter motion="pop">
-            <Icon testID="composer.alsoTick" name="check" {...iconOf(r.alsoTick.view)} color={r.alsoBox.text.color} />
+            <PartClasses.Provider
+              value={{ icon: { slot: "composer-also-tick", className: p.alsoTick, colorClassName: box, testID: partId(testID, "composer", "alsoTick"), size: undefined } }}
+            >
+              <Icon name="check" />
+            </PartClasses.Provider>
           </Enter>
         ) : null}
       </View>
-      <Text numberOfLines={1} style={r.alsoSend.text}>
+      <Text numberOfLines={1} {...slotProps("composer-also-label")} className={nativeClasses(root.text, p.alsoLabel)}>
         {str.parts("alsoSendTo", { to })}
       </Text>
     </Pressable>
@@ -175,6 +256,9 @@ export function Composer({
   placeholder = "",
   value,
   mode = "default",
+  size = "default",
+  inline = false,
+  streaming = false,
   uploading = false,
   attachments = [],
   lengthHint = "",
@@ -193,9 +277,11 @@ export function Composer({
   maxLength,
   autoFocus = false,
   avoidKeyboard = false,
+  footer,
   onValueChange,
   onAlsoSendChange,
   onSend,
+  onStop,
   onCancelEdit,
   onAttach,
   onRecord,
@@ -207,13 +293,14 @@ export function Composer({
   onAttachmentOpen,
   onAttachmentCancel,
   onAttachmentRetry,
+  className,
+  classNames,
   strings,
-  styles,
   style,
   testID,
   ...rest
 }: ComposerProps) {
-  const s = useStyles();
+  const { t } = useTheme();
   const str = useStrings("composer", strings);
   const [draft = "", setDraft] = useControllable(value, onValueChange);
   const [also = false, setAlso] = useControllable(alsoSend, onAlsoSendChange);
@@ -223,9 +310,9 @@ export function Composer({
   const editing = mode === "editing";
   const offline = mode === "offline";
   const typed = draft.trim() !== "";
-  const sendable = typed && !uploading && !tooLong && !offline && !disabled;
+  const sendable = typed && !uploading && !tooLong && !offline && !disabled && !streaming;
   // Only the upload stands in the way: Send stays pressable, so a tap says why it waits.
-  const waiting = typed && uploading && !tooLong && !offline && !disabled;
+  const waiting = typed && uploading && !tooLong && !offline && !disabled && !streaming;
   // The counter is read at a few thresholds (100, 50, 10 left, then over), not on every keystroke.
   const left = /\d/.test(lengthHint) ? Number(lengthHint.replace(/[^\d]/g, "")) : null;
   const bucket = tooLong ? "over" : left === null ? "none" : left <= 10 ? "10" : left <= 50 ? "50" : left <= 100 ? "100" : "none";
@@ -235,13 +322,19 @@ export function Composer({
     lastBucket.current = bucket;
     if (bucket !== "none" && lengthHint) announce(lengthHint);
   }, [bucket, lengthHint]);
-  // The field grows with Dynamic Type, within the platform's own cap, so a large size is not clipped to two lines.
+
+  const focus = inside || focused;
+  const web = composer({ mode, size, inline, focused: focus, tooLong, alsoSend: also });
+  const own = sheet({ size, inline, tooLong, alsoSend: also });
+  // The phone's classes: its sheet's where it has one, else the web spec's.
+  const classes: Classes = { ...web, ...own };
+  const extra = classNames ?? {};
+  const p = parts(classes, extra);
+  // The field grows with Dynamic Type, within the platform's own cap, so a large size is not clipped to two lines: its classes say the floor, the cap and the line, scaled here.
   const scale = Math.min(PixelRatio.getFontScale(), fontScale.content);
-  const box = StyleSheet.flatten(s.input);
-  const grown = { minHeight: (box.minHeight as number) * scale, maxHeight: (box.maxHeight as number) * scale, lineHeight: (box.lineHeight as number) * scale };
-  const r = useRecipe(recipes.composer, { variants: { mode }, state: { focus: inside || focused, invalid: tooLong }, styles });
-  // `placeholderTextColor` is the TextInput's prop, not a style.
-  const { placeholderTextColor, ...inputText } = r.input.text;
+  const base = StyleSheet.flatten(useResolveClassNames(p.input)) as ViewStyle & { lineHeight?: number };
+  const grown = { minHeight: (base.minHeight as number) * scale, maxHeight: (base.maxHeight as number) * scale, lineHeight: (base.lineHeight as number) * scale };
+
   // Going offline, or the channel locking, while the composer is on screen is said; the line itself is plain text.
   useAnnounce(offline && str("offline"));
   useAnnounce(locked && (mode === "archived" ? str("archivedTitle") : str("readonlyTitle")));
@@ -254,41 +347,149 @@ export function Composer({
     setDraft("");
     onSend?.(words);
   };
+  const part = (name: string) => partId(testID, "composer", name);
+  const actionClass = p.action;
+  const sendClass = p.send;
+  const banner = splitType(p.editBanner);
+  const offlineBox = splitType(p.offline);
+  const lockedIcon = splitType(p.lockedGlyph);
+
+  const input = (
+    <TextInput
+      multiline
+      value={draft}
+      placeholder={placeholder || str("placeholder")}
+      testID={part("input")}
+      {...slotProps("composer-input")}
+      placeholderTextColor={t.color.text.placeholder}
+      editable={!disabled}
+      maxLength={maxLength}
+      autoFocus={autoFocus}
+      accessibilityLabel={editing ? str("inputEdit") : mode === "thread" ? str("inputThread") : str("input")}
+      accessibilityHint={placeholder || str("placeholder")}
+      onChangeText={(v) => setDraft(v)}
+      onFocus={() => setInside(true)}
+      onBlur={() => setInside(false)}
+      className={p.input}
+      style={[grown, inline ? { flex: 1, minWidth: 0 } : { width: "100%" }]}
+    />
+  );
+  const start = (
+    <>
+      {attach ? (
+        <Button size="icon" variant="ghost" accessibilityLabel={str("attachPhone")} onPress={() => onAttach?.()} disabled={offline || disabled} className={actionClass}>
+          <Icon name="plus" />
+        </Button>
+      ) : null}
+      {formatting ? (
+        <Button size="icon" variant="ghost" accessibilityLabel={str("formatting")} onPress={() => onFormatting?.()} disabled={disabled} className={actionClass}>
+          <Icon name="type" />
+        </Button>
+      ) : null}
+      {emoji ? (
+        <Button size="icon" variant="ghost" accessibilityLabel={str("emojiPhone")} onPress={() => onEmoji?.()} disabled={disabled} className={actionClass}>
+          <Icon name="smile" />
+        </Button>
+      ) : null}
+      {mention ? (
+        <Button size="icon" variant="ghost" accessibilityLabel={str("mention")} onPress={() => onMention?.()} disabled={disabled} className={actionClass}>
+          <Icon name="at-sign" />
+        </Button>
+      ) : null}
+      {commands && !editing ? (
+        <Button size="icon" variant="ghost" accessibilityLabel={str("commandsPhone")} onPress={() => onCommands?.()} disabled={disabled} className={actionClass}>
+          <Icon name="slash" />
+        </Button>
+      ) : null}
+      {tools.map((a) => (
+        <Button
+          key={a.key}
+          size="icon"
+          variant="ghost"
+          accessibilityLabel={a.badge ? str("labelWithUnread", { label: a.label, count: a.badge }) : a.label}
+          onPress={() => onAction?.(a)}
+          disabled={a.disabled || disabled}
+          className={actionClass}
+        >
+          <Icon name={a.icon} />
+          <Badge count={a.badge} max={9} className={buttonBadgeClass} />
+        </Button>
+      ))}
+    </>
+  );
+  const end = (
+    <>
+      {lengthHint ? (
+        <Text testID={part("counter")} {...slotProps("composer-counter")} accessibilityElementsHidden importantForAccessibility="no" className={p.counter}>
+          {lengthHint}
+        </Text>
+      ) : null}
+      {record && !editing && !streaming ? (
+        <Button size="icon" variant="ghost" accessibilityLabel={str("record")} onPress={() => onRecord?.()} disabled={offline || disabled} className={actionClass}>
+          <Icon name="mic" />
+        </Button>
+      ) : null}
+      {streaming ? (
+        <Button size="icon" variant="primary" accessibilityLabel={str("stop")} onPress={() => onStop?.()} className={sendClass}>
+          <Icon name="square" />
+        </Button>
+      ) : (
+        <Button
+          size="icon"
+          variant={sendable ? "primary" : "ghost"}
+          accessibilityLabel={editing ? str("save") : str("sendMessage")}
+          onPress={send}
+          disabled={!sendable && !waiting}
+          className={sendClass}
+        >
+          <Icon name={editing ? "check" : "send"} />
+        </Button>
+      )}
+    </>
+  );
 
   const body = (
-    <View {...rootProps(rest)} testID={partId(testID, "composer", "root")} style={[s.root, r.root.view, style]}>
+    <View {...rootProps(rest)} testID={part("root")} {...slotProps("composer")} className={nativeClasses(splitType(classes.composer ?? "").view, className)} style={style}>
       {editing ? (
-        <Enter motion="rise" testID="composer.editBanner" style={[s.editBanner, r.editBanner.view]}>
-          <Icon testID="composer.editIcon" name="pencil" {...iconOf(r.editIcon.view)} color={r.editBanner.text.color} />
-          <Text testID="composer.editLabel" style={[s.editText, r.editLabel.view, r.editLabel.text]}>
+        <Enter motion="rise" testID={part("editBanner")} {...slotProps("composer-edit-banner")} className={banner.view}>
+          <PartClasses.Provider value={{ icon: { slot: "composer-edit-icon", className: p.editGlyph, colorClassName: p.editBanner, testID: part("editIcon") } }}>
+            <Icon name="pencil" />
+          </PartClasses.Provider>
+          <Text testID={part("editLabel")} {...slotProps("composer-edit-label")} className={p.editLabel}>
             {str("editing")}
           </Text>
-          <CancelEdit onPress={() => onCancelEdit?.()} strings={strings} styles={styles} />
+          <CancelEdit onPress={() => onCancelEdit?.()} p={p} strings={strings} testID={testID} />
         </Enter>
       ) : null}
       {offline ? (
-        <Enter motion="rise" testID="composer.offline" style={[s.offline, r.offline.view]}>
-          <Icon testID="composer.offlineIcon" name="wifi-off" {...iconOf(r.offlineIcon.view)} color={r.offlineIcon.text.color} />
-          <Text style={[r.offline.text, s.offlineText]}>{str("offline")}</Text>
+        <Enter motion="rise" testID={part("offline")} {...slotProps("composer-offline")} className={offlineBox.view}>
+          <PartClasses.Provider value={{ icon: { slot: "composer-offline-icon", className: p.offlineGlyph, colorClassName: p.offlineGlyph, testID: part("offlineIcon") } }}>
+            <Icon name="wifi-off" />
+          </PartClasses.Provider>
+          <Text {...slotProps("composer-offline-text")} className={nativeClasses(offlineBox.text, p.offlineText)}>
+            {str("offline")}
+          </Text>
         </Enter>
       ) : null}
       {locked ? (
-        <View testID="composer.locked" accessible accessibilityRole="summary" style={[s.locked, r.locked.view]}>
-          <Icon testID="composer.lockedIcon" name={mode === "archived" ? "archive" : "lock"} {...iconOf(r.lockedIcon.view)} color={r.lockedIcon.text.color} />
-          <View style={s.lockedBody}>
-            <Text testID="composer.lockedTitle" style={[r.lockedTitle.view, r.lockedTitle.text]}>
+        <View testID={part("locked")} {...slotProps("composer-locked")} accessible accessibilityRole="summary" className={p.locked}>
+          <PartClasses.Provider value={{ icon: { slot: "composer-locked-icon", className: lockedIcon.view, colorClassName: lockedIcon.text, testID: part("lockedIcon") } }}>
+            <Icon name={mode === "archived" ? "archive" : "lock"} />
+          </PartClasses.Provider>
+          <View {...slotProps("composer-locked-body")} className={p.lockedBody}>
+            <Text testID={part("lockedTitle")} {...slotProps("composer-locked-title")} className={p.lockedTitle}>
               {mode === "archived" ? str("archivedTitle") : str("readonlyTitle")}
             </Text>
-            <Text testID="composer.lockedDetail" style={[r.lockedDetail.view, r.lockedDetail.text]}>
+            <Text testID={part("lockedDetail")} {...slotProps("composer-locked-detail")} className={p.lockedDetail}>
               {mode === "archived" ? str("archivedDetail") : str("readonlyDetail")}
             </Text>
           </View>
         </View>
       ) : null}
       {!locked ? (
-        <View testID="composer.card" style={r.card.view}>
+        <View testID={part("card")} {...slotProps("composer-card")} className={p.card} style={shadowStyle(t, "hairline")}>
           {attachments.length > 0 ? (
-            <View accessibilityLabel={str("attachedFiles")} style={s.staged}>
+            <View accessibilityLabel={str("attachedFiles")} {...slotProps("composer-staged")} className={p.staged}>
               {attachments.map((a, i) => (
                 <AttachmentCard
                   key={a.key ?? `${a.name ?? a.url ?? ""}-${i}`}
@@ -316,111 +517,38 @@ export function Composer({
               ))}
             </View>
           ) : null}
-          <TextInput
-            multiline
-            value={draft}
-            placeholder={placeholder || str("placeholder")}
-            testID="composer.input"
-            placeholderTextColor={placeholderTextColor}
-            editable={!disabled}
-            maxLength={maxLength}
-            autoFocus={autoFocus}
-            accessibilityLabel={editing ? str("inputEdit") : mode === "thread" ? str("inputThread") : str("input")}
-            accessibilityHint={placeholder || str("placeholder")}
-            onChangeText={(v) => setDraft(v)}
-            onFocus={() => setInside(true)}
-            onBlur={() => setInside(false)}
-            style={[s.input, grown, r.input.view, inputText]}
-          />
-          <View style={s.footer}>
-            {attach ? <Button
-              size="icon"
-              variant="ghost"
-              accessibilityLabel={str("attachPhone")}
-              onPress={() => onAttach?.()}
-              disabled={offline || disabled}
-              style={s.bar}
-            >
-              <Icon name="plus" />
-            </Button> : null}
-            {formatting ? <Button
-              size="icon"
-              variant="ghost"
-              accessibilityLabel={str("formatting")}
-              onPress={() => onFormatting?.()}
-              disabled={disabled}
-              style={s.bar}
-            >
-              <Icon name="type" />
-            </Button> : null}
-            {emoji ? <Button size="icon" variant="ghost" accessibilityLabel={str("emojiPhone")} onPress={() => onEmoji?.()} disabled={disabled} style={s.bar}>
-              <Icon name="smile" />
-            </Button> : null}
-            {mention ? <Button size="icon" variant="ghost" accessibilityLabel={str("mention")} onPress={() => onMention?.()} disabled={disabled} style={s.bar}>
-              <Icon name="at-sign" />
-            </Button> : null}
-            {commands && !editing ? <Button
-              size="icon"
-              variant="ghost"
-              accessibilityLabel={str("commandsPhone")}
-              onPress={() => onCommands?.()}
-              disabled={disabled}
-              style={s.bar}
-            >
-              <Icon name="slash" />
-            </Button> : null}
-            {tools.map((a) => (
-              <Button
-                size="icon"
-                variant="ghost"
-                accessibilityLabel={a.badge ? str("labelWithUnread", { label: a.label, count: a.badge }) : a.label}
-                onPress={() => onAction?.(a)}
-                key={a.key}
-                disabled={a.disabled || disabled}
-                style={s.bar}
-              >
-                <Icon name={a.icon} />
-                <Badge count={a.badge} max={9} className={buttonBadgeClass} />
-              </Button>
-            ))}
-            <View style={s.spacer} />
-            {lengthHint ? (
-              <Text testID="composer.counter" accessibilityElementsHidden importantForAccessibility="no" style={[s.counter, r.counter.view, r.counter.text]}>
-                {lengthHint}
-              </Text>
-            ) : null}
-            {record && !editing ? <Button
-              size="icon"
-              variant="ghost"
-              accessibilityLabel={str("record")}
-              onPress={() => onRecord?.()}
-              disabled={offline || disabled}
-              style={s.bar}
-            >
-              <Icon name="mic" />
-            </Button> : null}
-            <Button
-              size="icon"
-              variant={sendable ? "primary" : "ghost"}
-              accessibilityLabel={editing ? str("save") : str("sendMessage")}
-              onPress={send}
-              disabled={!sendable && !waiting}
-              style={s.bar}
-            >
-              <Icon name={editing ? "check" : "send"} />
-            </Button>
-          </View>
+          {inline ? (
+            <View {...slotProps("composer-field")} className={p.field}>
+              {start}
+              {input}
+              {end}
+            </View>
+          ) : (
+            <>
+              {input}
+              <View {...slotProps("composer-actions")} className={p.actions}>
+                {start}
+                <View {...slotProps("composer-spacer")} className={p.spacer} />
+                {end}
+              </View>
+            </>
+          )}
+          {footer ? (
+            <View {...slotProps("composer-footer")} className={p.footer}>
+              {footer}
+            </View>
+          ) : null}
         </View>
       ) : null}
       {mode === "thread" || uploading ? (
-        <View style={s.below}>
-          {mode === "thread" ? <AlsoSend on={also} to={alsoSendTo || str("conversation")} onToggle={() => setAlso(!also)} strings={strings} styles={styles} /> : null}
+        <View {...slotProps("composer-below")} className={p.below}>
+          {mode === "thread" ? <AlsoSend on={also} to={alsoSendTo || str("conversation")} onToggle={() => setAlso(!also)} p={p} strings={strings} testID={testID} /> : null}
           {uploading ? (
-            <Text testID="composer.hint" style={[r.hint.view, r.hint.text]}>
+            <Text testID={part("hint")} {...slotProps("composer-hint")} className={p.hint}>
               {str("uploadWaiting")}
             </Text>
           ) : null}
-          <View style={s.spacer} />
+          <View {...slotProps("composer-spacer")} className={p.spacer} />
         </View>
       ) : null}
     </View>

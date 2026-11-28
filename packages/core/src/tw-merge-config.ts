@@ -44,7 +44,12 @@ export const twMergeConfig = {
       ],
       transition: [
         {
-          transition: ["control", "press", "fade", "edge-fill", "field", "frame", "wash", "segment", "slide", "surface", "choice", "thumb", "track", "reveal", "instant", "fill", "dismiss", "leave", "tab", "indicator", "edge-press", "tint"]
+          transition: ["control", "press", "fade", "edge-fill", "edge", "field", "frame", "wash", "segment", "slide", "surface", "choice", "thumb", "track", "reveal", "instant", "fill", "dismiss", "leave", "tab", "indicator", "edge-press", "tint"]
+        }
+      ],
+      "max-w": [
+        {
+          "max-w": ["fluid-reading"]
         }
       ],
       "border-w": [
