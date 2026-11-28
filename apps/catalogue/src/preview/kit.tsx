@@ -526,6 +526,9 @@ export function nativeStyle(t: NativeTokens, style: SceneStyle = {}): ViewStyle 
   return out as ViewStyle & TextStyle;
 }
 
+/** A className that sizes or places a scene against its parent. */
+const PARENT_RELATIVE = /(^|\s)(absolute|size-full|w-full|h-full)(\s|$)/;
+
 function NativeScene({ scene: s, ...slot }: { scene: Scene } & Record<string, unknown>): ReactNode {
   const { t } = N.useTheme();
   if (s.platforms && !s.platforms.includes("mobile")) return null;
@@ -536,6 +539,10 @@ function NativeScene({ scene: s, ...slot }: { scene: Scene } & Record<string, un
   switch (s.el) {
     case "component":
       if (isPartUse(s.use)) return wrap(<PartScene scene={s} platform="mobile" />);
+      // A scene placed by its own class against its parent (`absolute`, `size-full`: an Avatar filling an icon button, its Badge on the corner)
+      // is drawn without the wrapper below: a native percentage or offset would resolve against that content-sized View, not the parent.
+      if (!s.style && !s.enter && PARENT_RELATIVE.test(String(s.props?.className ?? "")))
+        return <Thing id={s.use ?? ""} platform="mobile" props={{ ...s.props, ...composed(s.use, kids) }} />;
       return wrap(
         // dataSet is React Native Web's: it lands as data-af on the element, which a flow's press finds.
         <View {...({ dataSet: { af: s.use } } as object)} style={style}>

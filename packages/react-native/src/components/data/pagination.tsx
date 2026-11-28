@@ -66,9 +66,11 @@ function NumberSelect({ label, value, values, searchable = false, onValueChange 
 /** Layout no token decides; the type and the gaps are the recipe's. */
 const useStyles = createStyles((t) => ({
   outer: { alignSelf: "stretch", gap: t.space.sm },
-  root: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  summary: { fontVariant: ["tabular-nums"], flexShrink: 1 },
-  pages: { flexDirection: "row", alignItems: "center" },
+  // The summary keeps its own line length (a basis of content, never shrunk to a sliver beside a wide pager): when the pager does not fit beside it,
+  // the pager wraps under it and stays at the end. A text that shrank wrapped over five lines on a phone.
+  root: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", rowGap: t.space.xs },
+  summary: { fontVariant: ["tabular-nums"], flexShrink: 0 },
+  pages: { flexDirection: "row", alignItems: "center", marginStart: "auto" },
   choices: { flexDirection: "row", alignItems: "flex-end", gap: t.space.sm },
   choice: { flex: 1 },
 }));

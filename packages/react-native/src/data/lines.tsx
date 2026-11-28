@@ -1,4 +1,5 @@
-import { useId } from "react";
+import { useId, useState } from "react";
+import { Pressable, View } from "react-native";
 import { useLocale } from "@antfabric/ui-core";
 import Svg, { LinearGradient, Path, Stop } from "react-native-svg";
 import { LineChart as GiftedLineChart } from "react-native-gifted-charts";
@@ -81,8 +82,22 @@ export function GiftedLines({ tk, theme, rows, s, labels, format, formatWords, s
     }
   });
   const first = s.visible[0]!;
+  // The point last pressed, by row: a press nearest a point shows its card and a strip through it; the same point again, or a press past the ends of a one-point chart, lets go.
+  // gifted-charts' own pointer needs a drag the page's scroll takes, so the press is the plot's own (a tap, which a scroll never makes).
+  const [hit, setHit] = useState<number | null>(null);
+  const at = hit !== null && hit < n ? hit : null;
+  if (at !== hit) setHit(null);
+  const plotTop = 0;
+  const plotH = height - tk.chart.labelBand;
+  const pointX = (i: number) => axis.yAxisLabelWidth + (n > 1 ? edge : w / 2) + i * spacing;
+  const press = (x: number) => {
+    const i = Math.max(0, Math.min(n - 1, Math.round((x - (n > 1 ? edge : w / 2)) / (spacing || 1))));
+    setHit(i === at ? null : i);
+  };
   const shown = (i: number) => tipRows(rows[i]!, { fields: s.visible, labels, colorOf: s.colorOf, format, formatWords, locale });
+  const tipW = theme.tooltip.width;
   return (
+    <View>
     <GiftedLineChart
       {...axis}
       {...theme.motion}
@@ -91,7 +106,8 @@ export function GiftedLines({ tk, theme, rows, s, labels, format, formatWords, s
       height={plotHeight(tk, height, axis)}
       spacing={spacing}
       initialSpacing={n > 1 ? edge : w / 2}
-      endSpacing={edge}
+      // No end spacing: gifted-charts draws its rules and axis `width + endSpacing` long, which overran the plot's right edge by the edge's room. The room is in `spacing` (both ends).
+      endSpacing={0}
       curved={theme.line.curved}
       thickness={theme.line.thickness}
       interpolateMissingValues={false}
@@ -111,21 +127,20 @@ export function GiftedLines({ tk, theme, rows, s, labels, format, formatWords, s
       showReferenceLine1={target !== undefined}
       referenceLine1Position={target ?? 0}
       referenceLine1Config={{ ...theme.reference, labelText: targetLabel, labelTextStyle: theme.text("semibold", { color: tk.fg.muted, position: "absolute", left: tk.space.xs, top: -tk.space.lg }) }}
-      pointerConfig={{
-        ...theme.pointer,
-        pointerStripUptoDataPoint: false,
-        radius: theme.line.dataPointsRadius + 1,
-        pointerColorsForDataSet: s.visible.map(s.colorOf),
-        ...Object.fromEntries(s.visible.map((f, k) => [`pointer${k === 0 ? "" : k + 1}Color`, s.colorOf(f)])),
-        pointerLabelWidth: theme.tooltip.width,
-        pointerLabelHeight: theme.tooltip.heightFor(s.visible.length),
-        autoAdjustPointerLabelPosition: true,
-        activatePointersOnLongPress: false,
-        activatePointersInstantlyOnTouch: true,
-        persistPointer: false,
-        shiftPointerLabelY: tk.space.sm,
-        pointerLabelComponent: (_items: unknown, _secondary: unknown, index: number) => <ChartTooltipContent tip={shown(index ?? 0)} />,
-      }}
     />
+    <Pressable
+      accessible={false}
+      onPress={(e) => press(e.nativeEvent.locationX)}
+      style={{ position: "absolute", left: axis.yAxisLabelWidth, top: plotTop, width: w, height: plotH }}
+    />
+    {at !== null ? (
+      <>
+        <View pointerEvents="none" style={{ position: "absolute", left: pointX(at) - tk.border.wHairline / 2, top: plotTop, width: tk.border.wHairline, height: plotH, backgroundColor: theme.pointer.pointerStripColor }} />
+        <View pointerEvents="none" style={{ position: "absolute", top: 0, alignItems: "center", left: Math.min(Math.max(0, pointX(at) - tipW / 2), Math.max(0, width - tipW)), width: tipW }}>
+          <ChartTooltipContent tip={shown(at)} />
+        </View>
+      </>
+    ) : null}
+    </View>
   );
 }
