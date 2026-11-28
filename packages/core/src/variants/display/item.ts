@@ -24,7 +24,7 @@ import type { VariantSpec } from "../../variants";
  *   Controls here sit above a title stretched over the row.
  *
  * Chosen from existing tokens: the row's radius, minimum height, inset and gaps, the washes and the type are the roles the 1.2 recipe read. The
- * 36 tile's 10px radius has no role in the vocabulary, so it draws `rounded-control` (9px, the 32 tile's): a pixel, flagged for the owner.
+ * 36 tile draws 1.2's 10px radius through `rounded-tile` (owner decision, 28 November 2026); the 32 tile keeps `rounded-control` (9px).
  */
 const reset =
   "appearance-none border-0 border-solid border-transparent m-0 [font-style:inherit] leading-[inherit] text-start no-underline";
@@ -73,7 +73,7 @@ export const itemSpec = {
     },
     variant: {
       default: {},
-      tile: { "item-media": "size-9 rounded-control bg-muted text-muted-foreground" },
+      tile: { "item-media": "size-9 rounded-tile bg-muted text-muted-foreground" },
       "tile-sm": { "item-media": "size-8 rounded-control bg-muted text-muted-foreground", "item-media-icon": "size-icon-md" },
     },
     asChild: {
