@@ -97,6 +97,11 @@ export const MOTION_UTILITIES = {
   // A round dot or button, half of its box (1.2 wrote `border-radius: 50%` inline: the Dock's running dot, the tab's favicon dot, the notification's send button). The
   // pill and circle radii are 999 and 9999 pixels, which a hash reads as another value. Read by AppBadge and OsNotification.
   "rounded-half": "border-radius: 50%",
+  // A small badge's corner: 1.5 steps of the scale, 6px, which no radius role is (tag is 5, row 7). 1.2's NotificationItem drew its kind badge's corner at `notificationItem.kindBadgeRadius`.
+  // A bar centred on its row's height, as 1.2's NotificationItem wrote its hover actions inline: the middle (`top: 50%`) pulled up by half of itself.
+  // Stock `top-1/2 -translate-y-1/2` say the same pixels in other declarations (`translate`), which a hash reads as another value.
+  "float-center-y": "top: 50%;\n  transform: translateY(-50%)",
+  "rounded-nub": "border-radius: calc(var(--spacing) * 1.5)",
   // A pressable's size taken from its parent (1.2's `pressable` reset wrote `font-size: inherit`). No stock class spells it, and an arbitrary `[font-size:inherit]`
   // is never merged away by tailwind-merge, so a product's own `text-*` class would lose to it: it stays a utility in the `text-size` group.
   "text-size-inherit": "font-size: inherit",
@@ -356,7 +361,7 @@ export function twMergeConfig(): { extend: { theme: Record<string, string[]>; cl
   // A radio's ring edge (`border-choice`) joins Tailwind's border-width group, so a product's `border-2` replaces it.
   ((classGroups["border-w"] ??= [{ border: [] }])[0] as Record<string, string[]>).border!.push("choice");
   // A round dot (`rounded-half`) joins Tailwind's radius group, so a product's `rounded-lg` replaces it.
-  ((classGroups.rounded ??= [{ rounded: [] }])[0] as Record<string, string[]>).rounded!.push("half");
+  ((classGroups.rounded ??= [{ rounded: [] }])[0] as Record<string, string[]>).rounded!.push("half", "nub");
   // An entrance (`animate-pop`) joins Tailwind's animate group, so a product's `animate-none` replaces it.
   for (const name of Object.keys(MOTION_UTILITIES).filter((n) => n.startsWith("animate-"))) ((classGroups.animate ??= [{ animate: [] }])[0] as Record<string, string[]>).animate!.push(name.slice("animate-".length));
   // The entrances: `cn("animate-af-pop", "animate-none")` keeps the last.

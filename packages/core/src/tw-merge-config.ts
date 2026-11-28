@@ -69,7 +69,7 @@ export const twMergeConfig = {
       ],
       rounded: [
         {
-          rounded: ["half"]
+          rounded: ["half", "nub"]
         }
       ],
       animate: [

@@ -1,16 +1,25 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Animated, PanResponder, Platform, Pressable, Text, View, type ViewStyle } from "react-native";
-import { recipes, useControllable, useStrings, type KitStrings } from "@antfabric/ui-core";
-import { createStyles } from "../../theme";
+import { defineVariants, inAppBannerPhone, useControllable, useStrings, type KitStrings } from "@antfabric/ui-core";
+import { useResolveClassNames } from "uniwind";
+import { useTheme } from "../../theme";
 import { announce } from "../../lib/a11y";
 import { GlassSurface } from "../../lib/glass";
 import { Icon, type IconName } from "../../lib/icon";
 import { Enter } from "../../lib/motion";
 import { usePress } from "../../lib/press";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
+import { PartClasses, slotProps } from "../../lib/part-classes";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
+import { mergeSlots } from "../../lib/slots";
 import { fontScale } from "../../lib/type";
+import { nativeClasses, nativeText, shadowStyle, splitType } from "../../lib/utils";
 import { Avatar, type AvatarIdentity } from "../display/avatar";
+
+/** The phone's sheet of classes: the group, the glass card, the hit area, the tile, the text parts and the grabber. */
+const inAppBanner = defineVariants(inAppBannerPhone, { merge: nativeClasses });
+
+/** The parts a product styles through `classNames`, by the `data-slot` each draws. */
+export type InAppBannerSlot = Exclude<keyof typeof inAppBannerPhone.slots, "in-app-banner">;
 
 export type InAppBannerLeading = "avatar" | "tile";
 export type InAppBannerDismissReason = "close" | "action" | "swipe";
@@ -43,27 +52,16 @@ export interface InAppBannerProps extends RootProps {
   /** A tap opens the conversation with the composer focused: on a phone that is the reply. */
   onOpen?: () => void;
   onDismiss?: (reason: InAppBannerDismissReason) => void;
+  /** Classes over the banner's group, merged over its own (through Uniwind). */
+  className?: string;
+  /** Classes per part, by `data-slot`, merged over each part's own (through Uniwind). */
+  classNames?: Partial<Record<InAppBannerSlot, string>>;
   /** This banner's built-in text (its accessible name, the dismiss action) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["in-app-banner"]>;
-  /** Per-part styles over the theme: `{ root: {…}, card: {…}, title: {…} }`. */
-  styles?: PartStyles<"in-app-banner">;
   style?: ViewStyle;
 }
 
 const NATIVE = Platform.OS !== "web";
-
-/** Layout no token decides; the colours, sizes and type are the recipe's (`inAppBanner`). */
-const useStyles = createStyles((t) => ({
-  card: { paddingTop: t.space.md, paddingHorizontal: t.space.md, paddingBottom: t.space.xs },
-  hit: { flexDirection: "row", alignItems: "flex-start" },
-  tile: { alignItems: "center", justifyContent: "center" },
-  content: { flex: 1, minWidth: 0, gap: t.space["3xs"] },
-  headRow: { flexDirection: "row", alignItems: "baseline", gap: t.space.sm },
-  title: { flex: 1 },
-  time: { flexShrink: 0 },
-  more: { marginTop: t.space["3xs"] },
-  grabber: { alignSelf: "center", marginTop: t.space["2xs"] },
-}));
 
 export function InAppBanner({
   title,
@@ -81,19 +79,23 @@ export function InAppBanner({
   dismissed = false,
   onOpen,
   onDismiss,
+  className,
+  classNames,
   strings,
-  styles,
   style,
   testID,
   ...rest
 }: InAppBannerProps) {
-  const s = useStyles();
+  const { t } = useTheme();
   const str = useStrings("in-app-banner", strings);
   const press = usePress();
-  const r = useRecipe(recipes["in-app-banner"], { state: { focus: press.focused }, styles });
-  const hit = partStyle(r, "hit", { view: press.pressed ? { opacity: 0.7 } : undefined });
-  // An icon's size is its width and height; what else `styles` sets on it goes on the glyph.
-  const { width: tileIconSize, height: _tileIconHeight, ...tileIconRest } = r.tileIcon.view;
+  const c = mergeSlots(inAppBanner(), classNames, "in-app-banner");
+  // React Native has no inherited type: the card's (the family) goes on each `Text`, and the tile's ink on its icon.
+  const card = splitType(c.card);
+  const tile = splitType(c.tile);
+  // The glass card takes its classes as a style (a glass view has no `className`); its shadow is the token's.
+  const cardStyle = useResolveClassNames(card.view);
+  const force = press.pressed ? "active" : press.focused ? "focus-visible" : undefined;
   const [gone, setGone] = useControllable(dismissed);
   // Dismissing puts this notification away, not the banner: a new one (another title, context, body or time) shows again, back at
   // `dismissed`. Body is part of it because two messages from one sender in one minute share a title and a time.
@@ -139,57 +141,64 @@ export function InAppBanner({
   }, [gone, said]);
 
   return (
-    <View testID={partId(testID, "in-app-banner", "root")} accessibilityLabel={str("newNotification")} {...rootProps(rest)} style={[r.root.view, style]}>
+    <View testID={partId(testID, "in-app-banner", "root")} {...slotProps("in-app-banner")} accessibilityLabel={str("newNotification")} {...rootProps(rest)} className={nativeClasses(c.root, className)} style={style}>
       {!gone ? (
         <Enter motion="drop" onAccessibilityEscape={() => dismiss("swipe")}>
           <Animated.View {...pan.panHandlers} style={{ transform: [{ translateY: y }] }}>
-            <GlassSurface testID={partId(testID, "in-app-banner", "card")} style={[s.card, r.card.view]} glassStyle={[{ borderWidth: 0 }, styles?.card]}>
+            <GlassSurface testID={partId(testID, "in-app-banner", "card")} slot="in-app-banner-card" style={[cardStyle, shadowStyle(t, "pill")]} glassStyle={{ borderWidth: 0 }}>
               <Pressable
                 testID={partId(testID, "in-app-banner", "hit")}
+                {...slotProps("in-app-banner-hit")}
                 accessibilityRole="button"
                 accessibilityLabel={named}
                 accessibilityActions={[{ name: "dismiss", label: str("dismiss") }]}
                 onAccessibilityAction={(e) => (e.nativeEvent.actionName === "dismiss" ? dismiss("swipe") : undefined)}
                 onPress={() => onOpen?.()}
                 {...press.handlers}
-                style={[s.hit, hit.view]}
+                className={c.hit}
+                data-af-force={force}
+                style={press.focused ? shadowStyle(t, "focus") : undefined}
               >
                 {leading === "tile" ? (
-                  <View testID={partId(testID, "in-app-banner", "tile")} style={[s.tile, r.tile.view]}>
-                    {icon ? <Icon testID={partId(testID, "in-app-banner", "tileIcon")} name={icon} size={tileIconSize as number} color={r.tile.text.color} style={Object.keys(tileIconRest).length ? tileIconRest : undefined} /> : null}
+                  <View testID={partId(testID, "in-app-banner", "tile")} {...slotProps("in-app-banner-tile")} className={tile.view}>
+                    {icon ? (
+                      <PartClasses.Provider value={{ icon: { slot: "in-app-banner-tile-icon", className: c.tileIcon, colorClassName: tile.text, testID: partId(testID, "in-app-banner", "tileIcon") } }}>
+                        <Icon name={icon} />
+                      </PartClasses.Provider>
+                    ) : null}
                   </View>
                 ) : (
                   <Avatar name={sender} src={avatarSrc} size="md" identity={agent ? "agent" : identity} agent={agent} />
                 )}
-                <View style={s.content}>
-                  <View style={s.headRow}>
-                    <Text testID={partId(testID, "in-app-banner", "title")} maxFontSizeMultiplier={fontScale.content} numberOfLines={1} style={[s.title, r.title.view, r.title.text]}>
+                <View {...slotProps("in-app-banner-content")} className={c.content}>
+                  <View {...slotProps("in-app-banner-head")} className={c.head}>
+                    <Text testID={partId(testID, "in-app-banner", "title")} {...slotProps("in-app-banner-title")} maxFontSizeMultiplier={fontScale.content} numberOfLines={1} className={nativeText(card.text, c.title)}>
                       {title}
                       {context ? (
-                        <Text testID={partId(testID, "in-app-banner", "context")} maxFontSizeMultiplier={fontScale.content} style={[r.context.view, r.context.text]}> · {context}</Text>
+                        <Text testID={partId(testID, "in-app-banner", "context")} {...slotProps("in-app-banner-context")} maxFontSizeMultiplier={fontScale.content} className={nativeText(card.text, c.context)}> · {context}</Text>
                       ) : null}
                     </Text>
-                    <Text testID={partId(testID, "in-app-banner", "time")} maxFontSizeMultiplier={fontScale.content} numberOfLines={1} style={[s.time, r.time.view, r.time.text]}>
+                    <Text testID={partId(testID, "in-app-banner", "time")} {...slotProps("in-app-banner-time")} maxFontSizeMultiplier={fontScale.content} numberOfLines={1} className={nativeText(card.text, c.time)}>
                       {time}
                     </Text>
                   </View>
                   {body ? (
-                    <Text testID={partId(testID, "in-app-banner", "body")} maxFontSizeMultiplier={fontScale.content} numberOfLines={2} style={[r.body.view, r.body.text]}>
+                    <Text testID={partId(testID, "in-app-banner", "body")} {...slotProps("in-app-banner-body")} maxFontSizeMultiplier={fontScale.content} numberOfLines={2} className={nativeText(card.text, c.body)}>
                       {lead ? (
-                        <Text testID={partId(testID, "in-app-banner", "lead")} maxFontSizeMultiplier={fontScale.content} style={[r.lead.view, r.lead.text]}>{str("leadSuffix", { lead })}</Text>
+                        <Text testID={partId(testID, "in-app-banner", "lead")} {...slotProps("in-app-banner-lead")} maxFontSizeMultiplier={fontScale.content} className={nativeText(card.text, c.lead)}>{str("leadSuffix", { lead })}</Text>
                       ) : null}
                       {body}
                     </Text>
                   ) : null}
                   {queued > 0 ? (
-                    <Text testID={partId(testID, "in-app-banner", "more")} maxFontSizeMultiplier={fontScale.content} style={[s.more, r.more.view, r.more.text]}>
+                    <Text testID={partId(testID, "in-app-banner", "more")} {...slotProps("in-app-banner-more")} maxFontSizeMultiplier={fontScale.content} className={nativeText(card.text, c.more)}>
                       {str.parts("more", { count: queued })}
                     </Text>
                   ) : null}
                 </View>
               </Pressable>
               {/* Stands in for the swipe up where there is no finger (the catalogue). Hidden: the Dismiss action covers it. */}
-              <Pressable testID={partId(testID, "in-app-banner", "grabber")} accessibilityElementsHidden importantForAccessibility="no" hitSlop={12} onPress={() => dismiss("swipe")} style={[s.grabber, r.grabber.view]} />
+              <Pressable testID={partId(testID, "in-app-banner", "grabber")} {...slotProps("in-app-banner-grabber")} accessibilityElementsHidden importantForAccessibility="no" hitSlop={12} onPress={() => dismiss("swipe")} className={c.grabber} />
             </GlassSurface>
           </Animated.View>
         </Enter>

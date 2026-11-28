@@ -1,17 +1,27 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { recipes, useControllable, useDirection, useStrings, type ActionItem, type KitStrings } from "@antfabric/ui-core";
+import { defineVariants, inAppBannerSpec, useControllable, useDirection, useForcedState, useStrings, type ActionItem, type KitStrings } from "@antfabric/ui-core";
 import { useAutoFocus } from "../../platform";
 import { t } from "../../tokens";
 import { focusNear } from "../../lib/focus";
 import { useAnnounce } from "../../lib/announce";
 import { Icon, type IconName } from "../../lib/icon";
-import { useInteraction } from "../../lib/interaction";
 import { isComposing } from "../../lib/keys";
-import { useRecipe, type PartStyles } from "../../lib/recipe";
+import { PartClasses } from "../../lib/part-classes";
 import { rootProps, type RootProps } from "../../lib/root-props";
-import { box, css, enter, input, neg, pressable, row, rtl, text, truncate } from "../../lib/style";
+import { mergeSlots } from "../../lib/slots";
+import { cn } from "../../lib/utils";
+import { box, css, enter, neg, row, rtl } from "../../lib/style";
 import { Button } from "../actions/button";
 import { Avatar, type AvatarIdentity } from "../display/avatar";
+
+/** The web's spec: the group, the card, the hit area, the tile, the text parts and the inline reply. */
+const inAppBanner = defineVariants(inAppBannerSpec, { merge: cn });
+
+/** The parts a product styles through `classNames`, by the `data-slot` each draws. */
+export type InAppBannerSlot = Exclude<keyof typeof inAppBannerSpec.slots, "in-app-banner">;
+
+/** A forced state by the name the variants match (`active:`, `focus-visible:` also match `[data-af-force~=…]`). */
+const FORCE = { hover: "hover", pressed: "active", focus: "focus-visible", disabled: "disabled" } as const;
 
 export type InAppBannerLeading = "avatar" | "tile";
 export type InAppBannerDismissReason = "close" | "action" | "swipe";
@@ -62,22 +72,17 @@ export interface InAppBannerProps extends RootProps<HTMLDivElement> {
   onReply?: (text: string) => void;
   /** An action was pressed. */
   onAction?: (action: InAppBannerAction) => void;
+  /** Classes over the group, merged over its own. */
+  className?: string;
+  /** Classes per part, by `data-slot`, merged over each part's own. */
+  classNames?: Partial<Record<InAppBannerSlot, string>>;
   /** This banner's built-in text (its accessible name, Reply, the reply field) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["in-app-banner"]>;
-  /** Per-part styles over the theme: `{ root: {…}, card: {…}, title: {…} }`. */
-  styles?: PartStyles<"in-app-banner">;
   style?: CSSProperties;
 }
 
-/** Layout and motion no token decides; the colours, sizes and type are the recipe's (`inAppBanner`). The slide comes from the trailing edge: `slide-right` in a right-to-left tree. */
-const card: CSSProperties = { ...box };
-
-const hit: CSSProperties = { ...pressable, flexDirection: "row", alignItems: "flex-start", textAlign: "left" };
-
-const tile: CSSProperties = { ...box, flexShrink: 0, alignItems: "center", justifyContent: "center" };
-
-const bodyText: CSSProperties = { ...text, ...truncate(2) };
-const field: CSSProperties = { ...input, flex: 1 };
+// The text column: it takes the room the face leaves.
+const textColumn: CSSProperties = { ...box, flex: 1, gap: t.space["3xs"] };
 // Under the text column: past the face and the gap.
 const indent = `calc(${t.size.avatar.md} + ${t.space.md})`;
 
@@ -104,16 +109,17 @@ export function InAppBanner({
   onDismiss,
   onReply,
   onAction,
+  className,
+  classNames,
   strings,
-  styles,
   style,
   ...rest
 }: InAppBannerProps) {
   const s = useStrings("in-app-banner", strings);
-  const ui = useInteraction();
-  const typing = useInteraction();
-  const r = useRecipe(recipes["in-app-banner"], { state: { focus: ui.focused }, styles });
-  const rField = useRecipe(recipes["in-app-banner"], { state: { focus: typing.focused }, styles });
+  // A catalogue or a check forcing a state (`ForceState`) forces it on the first control below it only: the hit area writes it on itself, the reply field on its own.
+  const forced = useForcedState();
+  const forcedField = useForcedState();
+  const c = mergeSlots(inAppBanner(), classNames, "in-app-banner");
   const [gone, setGone] = useControllable(dismissed);
   const [open, setOpen] = useControllable(replying);
   const [draft, setDraft] = useControllable(replyText);
@@ -165,7 +171,7 @@ export function InAppBanner({
   useAnnounce(!gone && [title, context, body].filter(Boolean).join(". "), "polite", { initial: true });
   useAnnounce(open && error, "assertive", { initial: true });
   return (
-    <div role="group" aria-label={s("newNotification")} data-af-part="root" {...rootProps(rest)} style={css(box, r.root, style)}>
+    <div role="group" aria-label={s("newNotification")} data-slot="in-app-banner" {...rootProps(rest)} className={cn(c.root, className)} style={style}>
       {!gone && (
         <div
           ref={cardRef}
@@ -175,45 +181,49 @@ export function InAppBanner({
             e.preventDefault();
             dismiss("close");
           }}
-          data-af-part="card"
-          style={css(card, enter(dir === "rtl" ? "slide-right" : "slide-left"), r.card)}
+          data-slot="in-app-banner-card"
+          className={c.card}
         >
           <button
             type="button"
-            data-af-part="hit"
+            data-slot="in-app-banner-hit"
             data-af-press
+            data-af-force={forced ? FORCE[forced] : undefined}
             aria-label={named}
             onClick={() => onOpen?.()}
-            {...ui.handlers}
-            style={css(rtl(hit, dir), r.hit)}
+            className={c.hit}
           >
             {leading === "tile" ? (
-              <div data-af-part="tile" style={css(tile, r.tile)}>
-                {icon && <Icon part="tileIcon" name={icon} size={r.tileIcon.width} style={r.tileIcon} />}
+              <div data-slot="in-app-banner-tile" className={c.tile}>
+                {icon && (
+                  <PartClasses.Provider value={{ icon: { slot: "in-app-banner-tile-icon", className: c.tileIcon } }}>
+                    <Icon name={icon} />
+                  </PartClasses.Provider>
+                )}
               </div>
             ) : (
               <Avatar name={sender} src={avatarSrc} size="md" identity={agent ? "agent" : identity} agent={agent} />
             )}
-            <div style={css(box, { flex: 1, gap: t.space["3xs"] })}>
+            <div style={textColumn}>
               <div style={css(row, { alignItems: "baseline", gap: t.space.sm })}>
-                <span data-af-part="title" style={css(text, truncate(1), { flex: 1 }, r.title)}>
+                <span data-slot="in-app-banner-title" className={c.title}>
                   {title}
                   {context ? (
-                    <span data-af-part="context" style={r.context}> · {context}</span>
+                    <span data-slot="in-app-banner-context" className={c.context}> · {context}</span>
                   ) : null}
                 </span>
-                <span data-af-part="time" style={css(text, { flexShrink: 0 }, r.time)}>
+                <span data-slot="in-app-banner-time" className={c.time}>
                   {time}
                 </span>
               </div>
               {body ? (
-                <span data-af-part="body" style={css(bodyText, r.body)}>
-                  {lead && <span data-af-part="lead" style={r.lead}>{s("leadSuffix", { lead })}</span>}
+                <span data-slot="in-app-banner-body" className={c.body}>
+                  {lead && <span data-slot="in-app-banner-lead" className={c.lead}>{s("leadSuffix", { lead })}</span>}
                   {body}
                 </span>
               ) : null}
               {queued > 0 && (
-                <span data-af-part="more" style={css(text, { marginTop: t.space["3xs"] }, r.more)}>
+                <span data-slot="in-app-banner-more" className={c.more}>
                   {s.parts("more", { count: queued })}
                 </span>
               )}
@@ -268,15 +278,15 @@ export function InAppBanner({
                     setOpen(false);
                   }
                 }}
-                {...typing.handlers}
-                data-af-part="field"
-                style={css(field, rField.field)}
+                data-slot="in-app-banner-field"
+                data-af-force={forcedField ? FORCE[forcedField] : undefined}
+                className={c.field}
               />
               <Button size="sm" disabled={!draft} onClick={send}>{s("send")}</Button>
             </div>
           )}
           {open && error ? (
-            <span data-af-part="error" style={css(text, rtl({ paddingLeft: indent }, dir), r.error)}>
+            <span data-slot="in-app-banner-error" className={c.error} style={rtl({ paddingLeft: indent }, dir)}>
               {error}
             </span>
           ) : null}

@@ -15531,270 +15531,122 @@
         "react": "packages/react/src/components/notifications/in-app-banner.tsx",
         "reactNative": "packages/react-native/src/components/notifications/in-app-banner.tsx",
         "docs": "packages/docs/src/components/notifications/in-app-banner.ts",
-        "recipe": "packages/core/src/recipes/notifications/in-app-banner.ts"
+        "recipe": null
       },
       "exports": { "component": "InAppBanner", "props": "InAppBannerProps" },
-      "props": {
-        "title": {
-          "type": "string",
-          "description": "The sender for chat; the event for a meeting or an agent.",
-          "sample": "Priya Raman",
-          "required": true
-        },
-        "context": {
-          "type": "string",
-          "description": "Drawn after the title: the channel, the room. Empty for a direct message.",
-          "default": "",
-          "sample": "#platform-eng"
-        },
-        "body": {
-          "type": "string",
-          "description": "Two lines at most; the server's bounded preview.",
-          "default": "",
-          "sample": "Can someone sanity-check the rollout plan before the 3pm train?"
-        },
-        "sender": { "type": "string", "default": "", "sample": "Priya Raman" },
-        "avatarSrc": { "type": "string", "description": "The sender's photo.", "default": "" },
-        "identity": {
-          "type": "enum",
-          "description": "The colour of the sender's initials when there is no `avatarSrc`. An agent is always drawn as one.",
-          "default": "indigo",
-          "sample": "green",
-          "options": ["ink", "indigo", "green", "ochre", "red"]
-        },
-        "leading": {
-          "type": "enum",
-          "description": "avatar is the sender's face. tile is a glyph on a tile, for an event that has no sender (a meeting).",
-          "default": "avatar",
-          "options": ["avatar", "tile"]
-        },
-        "icon": { "type": "icon", "description": "The tile's glyph.", "default": "" },
-        "agent": {
-          "type": "boolean",
-          "description": "The sender is an agent: its face, and no name colour.",
-          "default": false
-        },
-        "lead": {
-          "type": "string",
-          "description": "Words before the body: \"Mentioned you\", \"Replied in a thread\".",
-          "default": "",
-          "sample": "Mentioned you"
-        },
-        "time": { "type": "string", "default": "", "sample": "now" },
-        "queued": {
-          "type": "number",
-          "description": "How many more are waiting behind this one. They show one at a time; this says so.",
-          "default": 0
-        },
-        "replyable": {
-          "type": "boolean",
-          "description": "A Reply button comes first, and opens the inline reply. Web and desktop only — on a phone a tap opens the conversation with the composer focused.",
-          "default": false,
-          "sample": true,
-          "platforms": ["web", "desktop"]
-        },
-        "actions": {
-          "type": "array",
-          "description": "The buttons under the text, after Reply: `{ key, label, icon?, variant?: \"ghost\" | \"soft\", dismiss? }`. A `dismiss` one puts the banner away when it is pressed (`onDismiss(\"action\")`); each press reaches `onAction`.",
-          "default": [],
-          "sample": [{ "key": "read", "label": "Mark as read", "dismiss": true }],
-          "platforms": ["web", "desktop"]
-        },
-        "replying": {
-          "type": "boolean",
-          "description": "The inline reply is open. Web and desktop only — on a phone a tap opens the conversation with the composer focused. A new notification (another title, context, body or time) starts again from `replying` and `replyText`, as it does from `dismissed`.",
-          "default": false,
-          "platforms": ["web", "desktop"]
-        },
-        "replyText": { "type": "string", "default": "", "platforms": ["web", "desktop"] },
-        "error": {
-          "type": "string",
-          "description": "Why the inline reply did not send. The draft stays in the box.",
-          "default": "",
-          "platforms": ["web", "desktop"]
-        },
-        "dismissed": {
-          "type": "boolean",
-          "description": "Dismissed: × or Mark as read on web and desktop, a swipe up on the phone (the catalogue uses the grabber). The banner leaves and nothing is drawn, until the next notification: a new title, context, body or time shows again, back at this prop.",
-          "default": false
-        },
-        "onOpen": { "type": "event" },
-        "onDismiss": { "type": "event", "args": "reason: 'close' | 'action' | 'swipe'" },
-        "onReply": { "type": "event", "platforms": ["web", "desktop"], "args": "text: string" },
-        "onAction": {
-          "type": "event",
-          "description": "An action under the text was pressed: the item itself, so a product switches on `action.key`.",
-          "platforms": ["web", "desktop"],
-          "args": "action: InAppBannerAction"
-        }
-      },
-      "parts": [
-        "root",
-        "card",
-        "hit",
-        "tile",
-        "tileIcon",
-        "title",
-        "context",
-        "time",
-        "body",
-        "lead",
-        "more",
-        "field",
-        "error",
-        "grabber"
-      ],
-      "recipe": {
-        "parts": [
-          "root",
-          "card",
-          "hit",
-          "tile",
-          "tileIcon",
-          "title",
-          "context",
-          "time",
-          "body",
-          "lead",
-          "more",
-          "field",
-          "error",
-          "grabber"
-        ],
-        "styles": {
-          "root": { "base": { "width": "$inAppBanner.width" } },
-          "card": {
-            "base": {
-              "gap": "$space.sm",
-              "padding": "$space.md",
-              "radius": "$radius.card",
-              "bg": "$color.background.raised",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "shadow": "$elevation.shadow.float",
-              "font": "$font.family.sans"
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "in-app-banner",
+          "element": "div",
+          "description": "The foreground notification: a group holding a card that slides in, one button that opens the conversation (a face or a tile, the title with its context, the time, the body, how many wait behind), the dismiss button and, on the web and desktop, the reply and the actions. Its parts are its own data-slots (in-app-banner-card, -hit, -tile, -tile-icon, -title, -context, -time, -body, -lead, -more; on the web and desktop -field and -error; on the phone -content, -head and -grabber). The buttons are the kit's Button and the face is the kit's Avatar.",
+          "required": true,
+          "props": {
+            "title": {
+              "type": "string",
+              "description": "The sender for chat; the event for a meeting or an agent.",
+              "sample": "Priya Raman",
+              "required": true
             },
-            "platforms": {
-              "mobile": { "base": { "gap": "$space.xs", "padding": "none", "shadow": "$elevation.shadow.pill" } }
-            }
-          },
-          "hit": {
-            "base": { "gap": "$space.md", "radius": "$radius.row" },
-            "states": { "focus": { "shadow": "$elevation.shadow.focus" } },
-            "platforms": {
-              "web": { "base": { "paddingRight": "$inAppBanner.dismissInset" } },
-              "desktop": { "base": { "paddingRight": "$inAppBanner.dismissInset" } }
-            }
-          },
-          "tile": {
-            "base": {
-              "square": "$size.avatar.md",
-              "radius": "$radius.control",
-              "bg": "$color.background.brand.soft",
-              "fg": "$color.background.brand.default"
-            }
-          },
-          "tileIcon": { "base": { "square": "$size.icon.default" } },
-          "title": {
-            "base": {
-              "size": "$font.size.bodySm",
-              "line": "$font.lineHeight.bodySm",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.strong"
-            }
-          },
-          "context": {
-            "base": { "weight": "$font.weight.normal", "fg": "$color.text.muted" },
-            "platforms": { "mobile": { "base": { "size": "$font.size.bodySm" } } }
-          },
-          "time": {
-            "base": { "size": "$font.size.caption", "fg": "$color.text.faint" },
-            "platforms": { "mobile": { "base": { "weight": "$font.weight.normal" } } }
-          },
-          "body": {
-            "base": { "size": "$font.size.bodySm", "line": "$font.lineHeight.bodySm", "fg": "$color.text.body" },
-            "platforms": { "mobile": { "base": { "weight": "$font.weight.normal" } } }
-          },
-          "lead": {
-            "base": { "fg": "$color.text.muted" },
-            "platforms": {
-              "mobile": {
-                "base": {
-                  "size": "$font.size.bodySm",
-                  "line": "$font.lineHeight.bodySm",
-                  "weight": "$font.weight.normal"
-                }
-              }
-            }
-          },
-          "more": {
-            "base": { "size": "$font.size.caption", "fg": "$color.text.faint" },
-            "platforms": { "mobile": { "base": { "weight": "$font.weight.normal" } } }
-          },
-          "field": {
-            "on": ["web", "desktop"],
-            "base": {
-              "height": "$size.control.xs",
-              "paddingX": "$space.md",
-              "radius": "$radius.pill",
-              "bg": "$color.background.card",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.muted",
-              "size": "$font.size.bodySm",
-              "fg": "$color.text.strong"
+            "context": {
+              "type": "string",
+              "description": "Drawn after the title: the channel, the room. Empty for a direct message.",
+              "default": "",
+              "sample": "#platform-eng"
             },
-            "states": { "focus": { "borderColor": "$color.border.strong", "shadow": "$elevation.shadow.focus" } }
-          },
-          "error": { "on": ["web", "desktop"], "base": { "size": "$font.size.caption", "fg": "$color.text.danger" } },
-          "grabber": {
-            "on": ["mobile"],
-            "base": {
-              "width": "$sheet.grabberWidth",
-              "height": "$sheet.grabberHeight",
-              "radius": "$radius.pill",
-              "bg": "$color.border.muted"
+            "body": {
+              "type": "string",
+              "description": "Two lines at most; the server's bounded preview.",
+              "default": "",
+              "sample": "Can someone sanity-check the rollout plan before the 3pm train?"
+            },
+            "sender": { "type": "string", "default": "", "sample": "Priya Raman" },
+            "avatarSrc": { "type": "string", "description": "The sender's photo.", "default": "" },
+            "identity": {
+              "type": "enum",
+              "description": "The colour of the sender's initials when there is no `avatarSrc`. An agent is always drawn as one.",
+              "default": "indigo",
+              "sample": "green",
+              "options": ["ink", "indigo", "green", "ochre", "red"]
+            },
+            "leading": {
+              "type": "enum",
+              "description": "avatar is the sender's face. tile is a glyph on a tile, for an event that has no sender (a meeting).",
+              "default": "avatar",
+              "options": ["avatar", "tile"]
+            },
+            "icon": { "type": "icon", "description": "The tile's glyph.", "default": "" },
+            "agent": {
+              "type": "boolean",
+              "description": "The sender is an agent: its face, and no name colour.",
+              "default": false
+            },
+            "lead": {
+              "type": "string",
+              "description": "Words before the body: \"Mentioned you\", \"Replied in a thread\".",
+              "default": "",
+              "sample": "Mentioned you"
+            },
+            "time": { "type": "string", "default": "", "sample": "now" },
+            "queued": {
+              "type": "number",
+              "description": "How many more are waiting behind this one. They show one at a time; this says so.",
+              "default": 0
+            },
+            "replyable": {
+              "type": "boolean",
+              "description": "A Reply button comes first, and opens the inline reply. Web and desktop only — on a phone a tap opens the conversation with the composer focused.",
+              "default": false,
+              "sample": true,
+              "platforms": ["web", "desktop"]
+            },
+            "actions": {
+              "type": "array",
+              "description": "The buttons under the text, after Reply: `{ key, label, icon?, variant?: \"ghost\" | \"soft\", dismiss? }`. A `dismiss` one puts the banner away when it is pressed (`onDismiss(\"action\")`); each press reaches `onAction`.",
+              "default": [],
+              "sample": [{ "key": "read", "label": "Mark as read", "dismiss": true }],
+              "platforms": ["web", "desktop"]
+            },
+            "replying": {
+              "type": "boolean",
+              "description": "The inline reply is open. Web and desktop only — on a phone a tap opens the conversation with the composer focused. A new notification (another title, context, body or time) starts again from `replying` and `replyText`, as it does from `dismissed`.",
+              "default": false,
+              "platforms": ["web", "desktop"]
+            },
+            "replyText": { "type": "string", "default": "", "platforms": ["web", "desktop"] },
+            "error": {
+              "type": "string",
+              "description": "Why the inline reply did not send. The draft stays in the box.",
+              "default": "",
+              "platforms": ["web", "desktop"]
+            },
+            "dismissed": {
+              "type": "boolean",
+              "description": "Dismissed: × or Mark as read on web and desktop, a swipe up on the phone (the catalogue uses the grabber). The banner leaves and nothing is drawn, until the next notification: a new title, context, body or time shows again, back at this prop.",
+              "default": false
+            },
+            "onOpen": { "type": "event" },
+            "onDismiss": { "type": "event", "args": "reason: 'close' | 'action' | 'swipe'" },
+            "onReply": { "type": "event", "platforms": ["web", "desktop"], "args": "text: string" },
+            "onAction": {
+              "type": "event",
+              "description": "An action under the text was pressed: the item itself, so a product switches on `action.key`.",
+              "platforms": ["web", "desktop"],
+              "args": "action: InAppBannerAction"
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the banner's group, merged over its own. On the phone, through Uniwind."
+            },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, by data-slot, merged over each part's own: { in-app-banner-card, in-app-banner-hit, in-app-banner-tile, in-app-banner-tile-icon, in-app-banner-title, in-app-banner-context, in-app-banner-time, in-app-banner-body, in-app-banner-lead, in-app-banner-more, in-app-banner-field, in-app-banner-error } on the web and desktop; { in-app-banner-card, in-app-banner-hit, in-app-banner-tile, in-app-banner-tile-icon, in-app-banner-content, in-app-banner-head, in-app-banner-title, in-app-banner-context, in-app-banner-time, in-app-banner-body, in-app-banner-lead, in-app-banner-more, in-app-banner-grabber } on the phone."
             }
           }
-        },
-        "tokens": [
-          "border.width.hairline",
-          "color.background.brand.default",
-          "color.background.brand.soft",
-          "color.background.card",
-          "color.background.raised",
-          "color.border.muted",
-          "color.border.strong",
-          "color.border.subtle",
-          "color.text.body",
-          "color.text.danger",
-          "color.text.faint",
-          "color.text.muted",
-          "color.text.strong",
-          "elevation.shadow.float",
-          "elevation.shadow.focus",
-          "elevation.shadow.pill",
-          "font.family.sans",
-          "font.lineHeight.bodySm",
-          "font.size.bodySm",
-          "font.size.caption",
-          "font.weight.normal",
-          "font.weight.semibold",
-          "inAppBanner.dismissInset",
-          "inAppBanner.width",
-          "radius.card",
-          "radius.control",
-          "radius.pill",
-          "radius.row",
-          "sheet.grabberHeight",
-          "sheet.grabberWidth",
-          "size.avatar.md",
-          "size.control.xs",
-          "size.icon.default",
-          "space.md",
-          "space.sm",
-          "space.xs"
-        ]
+        }
       },
+      "recipe": null,
       "a11y": {
         "role": "status",
         "notes": [
@@ -15928,7 +15780,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "<div role=\"group\"> named \"New notification\" holding a card that slides in from the right with enter(): one <button> that opens it, an icon Button ×, Button actions and an inline reply <input> with Send; Escape dismisses, Enter sends. Inline styles over `t`; `dismissed`, `replying` and `replyText` kept in local state that follows the props. The app hosts it in its own top-right viewport, apart from the action toasts",
+          "base": "<div role=\"group\"> named \"New notification\" holding a card that slides in from the right (`animate-af-slide-left`): one <button> that opens it, an icon Button ×, Button actions and an inline reply <input> with Send; Escape dismisses, Enter sends. Drawn from its spec (packages/core/src/variants/notifications/in-app-banner.ts); `dismissed`, `replying` and `replyText` kept in local state that follows the props. The app hosts it in its own top-right viewport, apart from the action toasts",
           "import": "import { InAppBanner } from \"@antfabric/ui-react\"",
           "notes": [
             "Shown only while this tab is visible AND focused (document.visibilityState === 'visible' && document.hasFocus()). A background tab raises the browser notification instead, and the tab title count changes either way.",
@@ -15960,7 +15812,7 @@
         },
         "mobile": {
           "status": "planned",
-          "base": "A labelled View with a card that drops in with <Enter motion=\"drop\">, drawn on GlassSurface (Liquid Glass on iOS 26+); a PanResponder swipe up follows the finger and dismisses, the grabber stands in for it, and a Dismiss accessibilityAction and the iOS escape gesture do the same; StyleSheet over useTheme(). The app hosts it over the root stack, with expo-notifications' handleNotification returning shouldShowBanner: false while the app is in front",
+          "base": "A labelled View with a card that drops in with <Enter motion=\"drop\">, drawn on GlassSurface (Liquid Glass on iOS 26+); a PanResponder swipe up follows the finger and dismisses, the grabber stands in for it, and a Dismiss accessibilityAction and the iOS escape gesture do the same; the spec's phone sheet through Uniwind (`inAppBannerPhone`). The app hosts it over the root stack, with expo-notifications' handleNotification returning shouldShowBanner: false while the app is in front",
           "import": "import { InAppBanner } from \"@antfabric/ui-react-native\"",
           "notes": [
             "Fixes a gap: today every foreground notification raises the OS banner (shouldShowBanner: true), including one for the channel you are reading. The handler now asks the router for the open channel / thread and stays silent for it; everything else draws this banner instead of the OS one.",
@@ -21804,303 +21656,111 @@
         "react": "packages/react/src/components/notifications/notification-item.tsx",
         "reactNative": "packages/react-native/src/components/notifications/notification-item.tsx",
         "docs": "packages/docs/src/components/notifications/notification-item.ts",
-        "recipe": "packages/core/src/recipes/notifications/notification-item.ts"
+        "recipe": null
       },
       "exports": { "component": "NotificationItem", "props": "NotificationItemProps" },
-      "props": {
-        "title": {
-          "type": "string",
-          "description": "\"Who · #channel\", or just \"Who\" for a DM, rendered from ids so it reads right before the channel list has loaded.",
-          "sample": "Priya Raman · #platform-eng",
-          "required": true
-        },
-        "sender": {
-          "type": "string",
-          "description": "Who did it — the face on the row.",
-          "default": "",
-          "sample": "Priya Raman"
-        },
-        "avatarSrc": { "type": "string", "description": "The sender's photo.", "default": "" },
-        "identity": {
-          "type": "enum",
-          "description": "The colour of the sender's initials when there is no `avatarSrc`. An agent is always drawn as one.",
-          "default": "indigo",
-          "options": ["ink", "indigo", "green", "ochre", "red"]
-        },
-        "body": {
-          "type": "string",
-          "description": "The server's bounded snippet. Two lines at most.",
-          "default": "",
-          "sample": "@Arjun can you sanity-check the rollout plan before the 3pm train?"
-        },
-        "time": {
-          "type": "string",
-          "description": "\"just now\", \"4m ago\", \"3h ago\", \"2d ago\" — the apps' agoLabel.",
-          "default": "",
-          "sample": "4m ago"
-        },
-        "read": { "type": "boolean", "default": false },
-        "leading": {
-          "type": "enum",
-          "description": "avatar: the sender's face with a small badge. tile: a 32px glyph squircle, for an event that has no one to show (a meeting, a recording).",
-          "default": "avatar",
-          "options": ["avatar", "tile"]
-        },
-        "icon": {
-          "type": "icon",
-          "description": "The badge on the face, or the tile's glyph. Left out, the face has no badge. The icon only: behaviour reads the server's `data.kind`, never the category.",
-          "default": "",
-          "sample": "at-sign"
-        },
-        "agent": {
-          "type": "boolean",
-          "description": "The sender is an agent: its face, and no badge.",
-          "default": false
-        },
-        "lead": { "type": "string", "description": "Words before the body: \"Replied in a thread\".", "default": "" },
-        "revealed": {
-          "type": "boolean",
-          "description": "The row's own actions are showing: on hover or keyboard focus (web, desktop), or swiped left (mobile).",
-          "default": false
-        },
-        "approval": {
-          "type": "enum",
-          "description": "\"\" is not a request. pending shows Approve / Decline in the row; the rest are its outcomes, and only the app sets them: a press spins until it does.",
-          "default": "",
-          "options": ["", "pending", "approving", "approved", "declined", "expired"]
-        },
-        "decidedOn": {
-          "type": "string",
-          "description": "Set when the approval was answered on another device, e.g. \"your phone\".",
-          "default": ""
-        },
-        "onOpen": { "type": "event" },
-        "onMarkRead": { "type": "event" },
-        "onClear": { "type": "event" },
-        "onApprove": {
-          "type": "event",
-          "description": "Reports the request; Approve spins and Decline locks until the app answers with `approval` (approving, approved, declined, expired) or the promise the handler returns settles. A failure that leaves `approval` at pending brings both buttons back."
-        },
-        "onDecline": {
-          "type": "event",
-          "description": "Reports the request; Decline spins and Approve locks until the app answers with `approval`, or the promise the handler returns settles."
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "notification-item",
+          "element": "div",
+          "description": "A row of the notification list: a face (with a small kind badge) or a glyph tile, the title, the body with its lead, the time and the unread dot; the Approve and Decline buttons of a request and its outcome line; on the web and desktop the hover bar of row actions, on the phone the swipe actions. Its parts are its own data-slots (notification-item-hit, -kind-badge, -tile, -tile-icon, -text, -title, -body, -lead, -meta, -time, -dot, -decided, -decided-icon, -decided-text; on the web and desktop -actions and -row-action; on the phone -swipe-action, -swipe-danger, -swipe-icon, -swipe-label). The buttons are the kit's Button and the face is the kit's Avatar.",
+          "required": true,
+          "props": {
+            "title": {
+              "type": "string",
+              "description": "\"Who · #channel\", or just \"Who\" for a DM, rendered from ids so it reads right before the channel list has loaded.",
+              "sample": "Priya Raman · #platform-eng",
+              "required": true
+            },
+            "sender": {
+              "type": "string",
+              "description": "Who did it — the face on the row.",
+              "default": "",
+              "sample": "Priya Raman"
+            },
+            "avatarSrc": { "type": "string", "description": "The sender's photo.", "default": "" },
+            "identity": {
+              "type": "enum",
+              "description": "The colour of the sender's initials when there is no `avatarSrc`. An agent is always drawn as one.",
+              "default": "indigo",
+              "options": ["ink", "indigo", "green", "ochre", "red"]
+            },
+            "body": {
+              "type": "string",
+              "description": "The server's bounded snippet. Two lines at most.",
+              "default": "",
+              "sample": "@Arjun can you sanity-check the rollout plan before the 3pm train?"
+            },
+            "time": {
+              "type": "string",
+              "description": "\"just now\", \"4m ago\", \"3h ago\", \"2d ago\" — the apps' agoLabel.",
+              "default": "",
+              "sample": "4m ago"
+            },
+            "read": { "type": "boolean", "default": false },
+            "leading": {
+              "type": "enum",
+              "description": "avatar: the sender's face with a small badge. tile: a 32px glyph squircle, for an event that has no one to show (a meeting, a recording).",
+              "default": "avatar",
+              "options": ["avatar", "tile"]
+            },
+            "icon": {
+              "type": "icon",
+              "description": "The badge on the face, or the tile's glyph. Left out, the face has no badge. The icon only: behaviour reads the server's `data.kind`, never the category.",
+              "default": "",
+              "sample": "at-sign"
+            },
+            "agent": {
+              "type": "boolean",
+              "description": "The sender is an agent: its face, and no badge.",
+              "default": false
+            },
+            "lead": {
+              "type": "string",
+              "description": "Words before the body: \"Replied in a thread\".",
+              "default": ""
+            },
+            "revealed": {
+              "type": "boolean",
+              "description": "The row's own actions are showing: on hover or keyboard focus (web, desktop), or swiped left (mobile).",
+              "default": false
+            },
+            "approval": {
+              "type": "enum",
+              "description": "\"\" is not a request. pending shows Approve / Decline in the row; the rest are its outcomes, and only the app sets them: a press spins until it does.",
+              "default": "",
+              "options": ["", "pending", "approving", "approved", "declined", "expired"]
+            },
+            "decidedOn": {
+              "type": "string",
+              "description": "Set when the approval was answered on another device, e.g. \"your phone\".",
+              "default": ""
+            },
+            "onOpen": { "type": "event" },
+            "onMarkRead": { "type": "event" },
+            "onClear": { "type": "event" },
+            "onApprove": {
+              "type": "event",
+              "description": "Reports the request; Approve spins and Decline locks until the app answers with `approval` (approving, approved, declined, expired) or the promise the handler returns settles. A failure that leaves `approval` at pending brings both buttons back."
+            },
+            "onDecline": {
+              "type": "event",
+              "description": "Reports the request; Decline spins and Approve locks until the app answers with `approval`, or the promise the handler returns settles."
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the row, merged over its own. On the phone, through Uniwind."
+            },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, by data-slot, merged over each part's own: { notification-item-hit, notification-item-kind-badge, notification-item-tile, notification-item-tile-icon, notification-item-text, notification-item-title, notification-item-body, notification-item-lead, notification-item-meta, notification-item-time, notification-item-dot, notification-item-decided, notification-item-decided-icon, notification-item-decided-text } and, on the web and desktop, { notification-item-actions, notification-item-row-action }, on the phone { notification-item-swipe-action, notification-item-swipe-danger, notification-item-swipe-icon, notification-item-swipe-label }."
+            }
+          }
         }
       },
-      "parts": [
-        "root",
-        "hit",
-        "kindBadge",
-        "tile",
-        "tileIcon",
-        "text",
-        "title",
-        "body",
-        "lead",
-        "meta",
-        "time",
-        "dot",
-        "decided",
-        "decidedIcon",
-        "decidedText",
-        "actions",
-        "rowAction",
-        "swipeAction",
-        "swipeDanger",
-        "swipeIcon",
-        "swipeLabel"
-      ],
-      "recipe": {
-        "parts": [
-          "root",
-          "hit",
-          "kindBadge",
-          "tile",
-          "tileIcon",
-          "text",
-          "title",
-          "body",
-          "lead",
-          "meta",
-          "time",
-          "dot",
-          "decided",
-          "decidedIcon",
-          "decidedText",
-          "actions",
-          "rowAction",
-          "swipeAction",
-          "swipeDanger",
-          "swipeIcon",
-          "swipeLabel"
-        ],
-        "styles": {
-          "root": {
-            "base": {
-              "bg": "$color.background.card",
-              "borderBottomWidth": "$border.width.hairline",
-              "borderBottomColor": "$color.border.subtle",
-              "font": "$font.family.sans"
-            },
-            "variants": { "read": { "false": { "bg": "$color.background.unread" } } }
-          },
-          "hit": {
-            "base": { "gap": "$space.md" },
-            "states": { "hover": { "bg": "$color.background.hover" } },
-            "platforms": {
-              "mobile": {
-                "base": { "paddingX": "$space.gutter.pane" },
-                "states": { "pressed": { "bg": "$color.background.hover" } }
-              }
-            }
-          },
-          "kindBadge": {
-            "base": {
-              "square": "$notificationItem.kindBadgeSize",
-              "radius": "$notificationItem.kindBadgeRadius",
-              "borderWidth": "$border.width.thick",
-              "borderColor": "$color.background.card",
-              "bg": "$color.background.brand.default",
-              "fg": "$color.text.onBrand"
-            },
-            "variants": { "read": { "true": { "bg": "$color.background.muted", "fg": "$color.text.muted" } } }
-          },
-          "tile": {
-            "base": {
-              "square": "$notificationItem.tileSize",
-              "radius": "$radius.control",
-              "bg": "$color.background.brand.softHover",
-              "fg": "$color.background.brand.default"
-            },
-            "variants": { "read": { "true": { "bg": "$color.background.muted", "fg": "$color.text.muted" } } }
-          },
-          "tileIcon": { "base": { "square": "$size.icon.default" } },
-          "text": { "base": { "gap": "$notificationItem.textGap" } },
-          "meta": { "base": { "gap": "$notificationItem.metaGap" } },
-          "title": {
-            "base": {
-              "size": "$font.size.body",
-              "line": "$font.lineHeight.body",
-              "weight": "$font.weight.medium",
-              "fg": "$color.text.strong"
-            },
-            "variants": { "read": { "true": { "fg": "$color.text.muted" } } }
-          },
-          "body": {
-            "base": { "size": "$font.size.bodySm", "line": "$font.lineHeight.bodySm", "fg": "$color.text.muted" },
-            "variants": { "read": { "true": { "fg": "$color.text.faint" } } },
-            "platforms": { "mobile": { "base": { "weight": "$font.weight.normal" } } }
-          },
-          "lead": { "base": { "weight": "$font.weight.medium" } },
-          "time": {
-            "base": { "size": "$font.size.caption", "weight": "$font.weight.medium", "fg": "$color.text.faint" },
-            "platforms": { "mobile": { "base": { "line": "$font.lineHeight.caption" } } }
-          },
-          "dot": {
-            "base": {
-              "square": "$size.dot.default",
-              "radius": "$radius.pill",
-              "bg": "$color.background.brand.default"
-            }
-          },
-          "decided": {
-            "base": { "gap": "$space.xs" },
-            "variants": {
-              "approval": {
-                "approved": { "fg": "$color.text.success" },
-                "declined": { "fg": "$color.text.muted" },
-                "expired": { "fg": "$color.text.faint" }
-              }
-            }
-          },
-          "decidedIcon": { "base": { "square": "$size.icon.md" } },
-          "decidedText": { "base": { "size": "$font.size.caption", "weight": "$font.weight.medium" } },
-          "actions": {
-            "on": ["web", "desktop"],
-            "base": {
-              "radius": "$radius.control",
-              "bg": "$color.background.raised",
-              "shadow": "$elevation.shadow.hairline"
-            }
-          },
-          "rowAction": {
-            "on": ["web", "desktop"],
-            "base": {
-              "minHeight": "$size.target.min",
-              "radius": "$radius.control",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "bg": "$color.background.raised",
-              "fg": "$color.text.muted",
-              "size": "$font.size.micro"
-            },
-            "states": {
-              "hover": { "bg": "$color.background.hover", "fg": "$color.text.strong" },
-              "focus": { "shadow": "$elevation.shadow.focus" }
-            }
-          },
-          "swipeAction": { "on": ["mobile"], "base": { "bg": "$color.background.inverse", "fg": "$color.text.onInverse" } },
-          "swipeDanger": {
-            "on": ["mobile"],
-            "base": { "bg": "$color.background.danger.default", "fg": "$color.text.onDanger" },
-            "states": { "pressed": { "bg": "$color.background.danger.hover" } }
-          },
-          "swipeIcon": { "on": ["mobile"], "base": { "square": "$size.icon.default" } },
-          "swipeLabel": { "on": ["mobile"], "base": { "size": "$font.size.caption", "weight": "$font.weight.semibold" } }
-        },
-        "reads": ["$size.stroke.bold", "$color.border.focus", "$size.avatar.md", "$space.gutter.pane"],
-        "tokens": [
-          "border.width.hairline",
-          "border.width.thick",
-          "color.background.brand.default",
-          "color.background.brand.softHover",
-          "color.background.card",
-          "color.background.danger.default",
-          "color.background.danger.hover",
-          "color.background.hover",
-          "color.background.inverse",
-          "color.background.muted",
-          "color.background.raised",
-          "color.background.unread",
-          "color.border.focus",
-          "color.border.subtle",
-          "color.text.faint",
-          "color.text.muted",
-          "color.text.onBrand",
-          "color.text.onDanger",
-          "color.text.onInverse",
-          "color.text.strong",
-          "color.text.success",
-          "elevation.shadow.focus",
-          "elevation.shadow.hairline",
-          "font.family.sans",
-          "font.lineHeight.body",
-          "font.lineHeight.bodySm",
-          "font.lineHeight.caption",
-          "font.size.body",
-          "font.size.bodySm",
-          "font.size.caption",
-          "font.size.micro",
-          "font.weight.medium",
-          "font.weight.normal",
-          "font.weight.semibold",
-          "notificationItem.kindBadgeRadius",
-          "notificationItem.kindBadgeSize",
-          "notificationItem.metaGap",
-          "notificationItem.textGap",
-          "notificationItem.tileSize",
-          "radius.control",
-          "radius.pill",
-          "size.avatar.md",
-          "size.dot.default",
-          "size.icon.default",
-          "size.icon.md",
-          "size.stroke.bold",
-          "size.target.min",
-          "space.gutter.pane",
-          "space.md",
-          "space.xs"
-        ]
-      },
+      "recipe": null,
       "a11y": {
         "role": "listitem",
         "notes": [
@@ -22255,7 +21915,7 @@
         },
         "desktop": {
           "status": "ready",
-          "base": "The same row as web at desktop density; the hover actions mount while the pointer is on the row or focus is inside it (React state, not CSS :hover), absolutely positioned so they never reflow the text",
+          "base": "The same row as web at desktop density; the hover actions mount while the pointer is on the row or focus is inside it (React state), drawn from its spec (packages/core/src/variants/notifications/notification-item.ts), absolutely positioned so they never reflow the text",
           "import": "import { NotificationItem } from \"@antfabric/ui-react\"",
           "notes": [
             "Rows today lead with a 32px glyph tile (leading=\"tile\"). The avatar lead is new; the owner should pick one for both apps.",
@@ -35461,323 +35121,119 @@
         "react": "packages/react/src/components/notifications/tray-menu.tsx",
         "reactNative": null,
         "docs": "packages/docs/src/components/notifications/tray-menu.ts",
-        "recipe": "packages/core/src/recipes/notifications/tray-menu.ts"
+        "recipe": null
       },
       "exports": { "component": "TrayMenu", "props": "TrayMenuProps" },
-      "props": {
-        "appName": {
-          "type": "string",
-          "description": "The app's name: the menu's accessible name.",
-          "sample": "AntFabric",
-          "required": true
-        },
-        "items": {
-          "type": "array",
-          "description": "Every row, in order: `{ key?, type?: \"item\" | \"separator\" | \"label\", label, icon?, text?, count?, filled?, tone?: \"danger\", disabled?, submenu? }`. A `label` row is a dimmed readout; `count` is the right-hand detail (read after the label); `filled` draws the glyph solid (`danger` is the record glyph); `text` is drawn when it differs from the accessible name; `submenu` opens a menu of its own.",
-          "default": [],
-          "sample": [
-            { "type": "label", "label": "Recording — 0:12" },
-            { "type": "label", "label": "3 unread mentions and DMs" },
-            { "type": "separator" },
-            {
-              "key": "start",
-              "label": "Start Recording",
-              "icon": "circle",
-              "filled": true,
-              "tone": "danger",
-              "disabled": true
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "tray-menu",
+          "element": "div",
+          "description": "The desktop's menu-bar extra and system-tray menu, drawn the way each desktop OS draws its own: the stage, the macOS status bar, the menu (rows with glyphs, details and submenus, separators and readouts) and the Windows or Linux taskbar. Its parts are its own data-slots (tray-menu-status-bar, -status-item, -status-text, -status-glyph, -status-clock, -taskbar-clock, -tray-icon, -menu, -separator, -readout, -item, -glyph, -item-detail, -item-chevron, -taskbar, -tray-chip). Each OS's values sit under its own variant (mac:, windows:, linux:).",
+          "required": true,
+          "props": {
+            "os": {
+              "type": "enum",
+              "description": "The OS whose menu is drawn: the macOS menu-bar extra, the Windows tray or the Linux panel. Left out, the platform's own (the web draws Windows'). The picture is a variant of its spec, so a product's `className` for a part wins over the OS's values.",
+              "options": ["mac", "windows", "linux"]
             },
-            { "key": "pause", "label": "Pause Recording", "icon": "pause", "filled": true },
-            { "key": "stop", "label": "Stop Recording", "icon": "square", "filled": true },
-            { "type": "separator" },
-            {
-              "key": "pause-notifications",
-              "label": "Pause notifications",
-              "icon": "moon",
-              "submenu": [
-                { "key": "30m", "label": "30 minutes" },
-                { "key": "1h", "label": "1 hour" },
-                { "key": "2h", "label": "2 hours" },
-                { "key": "tomorrow", "label": "Until tomorrow", "count": "9:00" },
+            "appName": {
+              "type": "string",
+              "description": "The app's name: the menu's accessible name.",
+              "sample": "AntFabric",
+              "required": true
+            },
+            "items": {
+              "type": "array",
+              "description": "Every row, in order: `{ key?, type?: \"item\" | \"separator\" | \"label\", label, icon?, text?, count?, filled?, tone?: \"danger\", disabled?, submenu? }`. A `label` row is a dimmed readout; `count` is the right-hand detail (read after the label); `filled` draws the glyph solid (`danger` is the record glyph); `text` is drawn when it differs from the accessible name; `submenu` opens a menu of its own.",
+              "default": [],
+              "sample": [
+                { "type": "label", "label": "Recording — 0:12" },
+                { "type": "label", "label": "3 unread mentions and DMs" },
                 { "type": "separator" },
-                { "key": "custom", "label": "Custom…" }
+                {
+                  "key": "start",
+                  "label": "Start Recording",
+                  "icon": "circle",
+                  "filled": true,
+                  "tone": "danger",
+                  "disabled": true
+                },
+                { "key": "pause", "label": "Pause Recording", "icon": "pause", "filled": true },
+                { "key": "stop", "label": "Stop Recording", "icon": "square", "filled": true },
+                { "type": "separator" },
+                {
+                  "key": "pause-notifications",
+                  "label": "Pause notifications",
+                  "icon": "moon",
+                  "submenu": [
+                    { "key": "30m", "label": "30 minutes" },
+                    { "key": "1h", "label": "1 hour" },
+                    { "key": "2h", "label": "2 hours" },
+                    { "key": "tomorrow", "label": "Until tomorrow", "count": "9:00" },
+                    { "type": "separator" },
+                    { "key": "custom", "label": "Custom…" }
+                  ]
+                },
+                { "type": "separator" },
+                { "key": "folder", "label": "Open Recordings Folder" },
+                { "key": "window", "label": "Show / Hide AntFabric" },
+                { "type": "separator" },
+                { "key": "quit", "label": "Quit AntFabric" }
               ]
             },
-            { "type": "separator" },
-            { "key": "folder", "label": "Open Recordings Folder" },
-            { "key": "window", "label": "Show / Hide AntFabric" },
-            { "type": "separator" },
-            { "key": "quit", "label": "Quit AntFabric" }
-          ]
-        },
-        "tone": {
-          "type": "enum",
-          "description": "The tray icon: idle is the plain dot, live the red one, paused the amber, busy the blue.",
-          "default": "idle",
-          "sample": "live",
-          "options": ["idle", "live", "paused", "busy"]
-        },
-        "statusText": {
-          "type": "string",
-          "description": "Beside the macOS status item: \"Recording 0:12\". \"\" draws none.",
-          "default": "",
-          "sample": "Recording 0:12"
-        },
-        "date": {
-          "type": "string",
-          "description": "The picture's date: the macOS menu bar draws \"date clock\".",
-          "default": "",
-          "sample": "Wed 29 Oct"
-        },
-        "clock": {
-          "type": "string",
-          "description": "The picture's clock: the macOS menu bar draws \"date clock\", the taskbar \"clock\".",
-          "default": "",
-          "sample": "10:42"
-        },
-        "openMenu": {
-          "type": "string",
-          "description": "The key of the row whose submenu is open. \"\" is none.",
-          "default": "",
-          "sample": ""
-        },
-        "onSelect": {
-          "type": "event",
-          "description": "A row was pressed (a row with a submenu opens it instead).",
-          "args": "item: TrayMenuItem"
-        },
-        "onOpenMenuChange": {
-          "type": "event",
-          "description": "A submenu opened or closed: the key of the open row, or \"\".",
-          "args": "openMenu: string",
-          "changes": "openMenu"
+            "tone": {
+              "type": "enum",
+              "description": "The tray icon: idle is the plain dot, live the red one, paused the amber, busy the blue.",
+              "default": "idle",
+              "sample": "live",
+              "options": ["idle", "live", "paused", "busy"]
+            },
+            "statusText": {
+              "type": "string",
+              "description": "Beside the macOS status item: \"Recording 0:12\". \"\" draws none.",
+              "default": "",
+              "sample": "Recording 0:12"
+            },
+            "date": {
+              "type": "string",
+              "description": "The picture's date: the macOS menu bar draws \"date clock\".",
+              "default": "",
+              "sample": "Wed 29 Oct"
+            },
+            "clock": {
+              "type": "string",
+              "description": "The picture's clock: the macOS menu bar draws \"date clock\", the taskbar \"clock\".",
+              "default": "",
+              "sample": "10:42"
+            },
+            "openMenu": {
+              "type": "string",
+              "description": "The key of the row whose submenu is open. \"\" is none.",
+              "default": "",
+              "sample": ""
+            },
+            "onSelect": {
+              "type": "event",
+              "description": "A row was pressed (a row with a submenu opens it instead).",
+              "args": "item: TrayMenuItem"
+            },
+            "onOpenMenuChange": {
+              "type": "event",
+              "description": "A submenu opened or closed: the key of the open row, or \"\".",
+              "args": "openMenu: string",
+              "changes": "openMenu"
+            },
+            "className": { "type": "string", "description": "Classes over the stage, merged over its own." },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, by data-slot, merged over each part's own: { tray-menu-status-bar, tray-menu-status-item, tray-menu-status-text, tray-menu-status-glyph, tray-menu-status-clock, tray-menu-taskbar-clock, tray-menu-tray-icon, tray-menu-menu, tray-menu-separator, tray-menu-readout, tray-menu-item, tray-menu-glyph, tray-menu-item-detail, tray-menu-item-chevron, tray-menu-taskbar, tray-menu-tray-chip }."
+            }
+          }
         }
       },
-      "parts": [
-        "root",
-        "statusBar",
-        "statusItem",
-        "statusText",
-        "statusGlyph",
-        "statusClock",
-        "taskbarClock",
-        "trayIcon",
-        "menu",
-        "separator",
-        "readout",
-        "item",
-        "glyph",
-        "recordGlyph",
-        "itemDetail",
-        "itemChevron",
-        "taskbar",
-        "trayChip"
-      ],
-      "recipe": {
-        "parts": [
-          "root",
-          "statusBar",
-          "statusItem",
-          "statusText",
-          "statusGlyph",
-          "statusClock",
-          "taskbarClock",
-          "trayIcon",
-          "menu",
-          "separator",
-          "readout",
-          "item",
-          "glyph",
-          "recordGlyph",
-          "itemDetail",
-          "itemChevron",
-          "taskbar",
-          "trayChip"
-        ],
-        "styles": {
-          "root": {
-            "on": ["desktop"],
-            "platforms": { "mac": { "base": { "bg": "$os.wallpaper", "radius": "$radius.card" } } }
-          },
-          "statusBar": {
-            "on": ["desktop"],
-            "base": {
-              "gap": "$space.mdLg",
-              "height": "$osTray.statusBarH",
-              "paddingX": "$space.smMd",
-              "radius": "$osTray.statusBarRadius",
-              "fg": "$os.notificationFg",
-              "bg": "$os.notificationBg"
-            }
-          },
-          "statusItem": {
-            "on": ["desktop"],
-            "base": {
-              "gap": "$osTray.statusGap",
-              "height": "$osTray.statusItemH",
-              "paddingX": "$space.sm",
-              "radius": "$osTray.statusItemRadius",
-              "bg": "$color.background.overlay"
-            }
-          },
-          "statusText": { "on": ["desktop"], "base": { "size": "$font.size.bodySm", "weight": "$font.weight.medium" } },
-          "statusGlyph": { "on": ["desktop"], "base": { "fg": "$color.text.strong" } },
-          "statusClock": { "on": ["desktop"], "base": { "size": "$font.size.bodySm", "fg": "$color.text.strong" } },
-          "taskbarClock": { "on": ["desktop"], "base": { "size": "$font.size.caption", "fg": "$color.text.strong" } },
-          "trayIcon": {
-            "on": ["desktop"],
-            "variants": {
-              "tone": {
-                "idle": { "fg": "$color.text.strong" },
-                "live": { "fg": "$os.macClose" },
-                "paused": { "fg": "$color.background.presence.away" },
-                "busy": { "fg": "$color.text.info" }
-              }
-            }
-          },
-          "menu": {
-            "on": ["desktop"],
-            "base": {
-              "radius": "$osTray.winRadius",
-              "bg": "$color.background.raised",
-              "fg": "$color.text.strong",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "shadow": "$elevation.shadow.menu"
-            },
-            "platforms": {
-              "mac": {
-                "base": {
-                  "radius": "$osTray.macRadius",
-                  "bg": "$os.notificationBg",
-                  "fg": "$os.notificationFg",
-                  "borderWidth": "none",
-                  "borderColor": "$color.border.muted"
-                }
-              },
-              "linux": { "base": { "radius": "$osTray.linuxRadius" } }
-            }
-          },
-          "separator": { "on": ["desktop"], "base": { "height": "$border.width.hairline", "bg": "$color.border.subtle" } },
-          "readout": { "on": ["desktop"], "base": { "fg": "$color.text.faint", "size": "$font.size.bodySm" } },
-          "item": {
-            "on": ["desktop"],
-            "base": {
-              "gap": "$space.smMd",
-              "height": "$osTray.winRowH",
-              "paddingX": "$space.md",
-              "radius": "$osTray.winRowRadius",
-              "size": "$font.size.body"
-            },
-            "states": { "hover": { "bg": "$color.background.hover" }, "disabled": { "fg": "$color.text.faint" } },
-            "platforms": {
-              "mac": {
-                "base": {
-                  "gap": "$space.xs",
-                  "height": "$osTray.macRowH",
-                  "paddingX": "$space.smMd",
-                  "radius": "$osTray.macRowRadius",
-                  "size": "$font.size.bodySm"
-                },
-                "states": {
-                  "hover": { "bg": "$color.text.info", "fg": "$os.onFill" },
-                  "disabled": { "fg": "$color.text.faint" }
-                }
-              },
-              "linux": { "base": { "height": "$osTray.linuxRowH", "radius": "$osTray.linuxRowRadius" } }
-            }
-          },
-          "glyph": { "on": ["desktop"], "base": { "fg": "$color.text.muted" } },
-          "recordGlyph": { "on": ["desktop"], "base": { "fg": "$os.macClose" } },
-          "itemDetail": { "on": ["desktop"], "base": { "size": "$font.size.caption", "fg": "$color.text.faint" } },
-          "itemChevron": { "on": ["desktop"], "base": { "fg": "$color.text.muted" } },
-          "taskbar": {
-            "on": ["desktop"],
-            "platforms": {
-              "windows": {
-                "base": {
-                  "gap": "$space.md",
-                  "height": "$osTray.winTaskbarH",
-                  "paddingX": "$space.md",
-                  "radius": "$osTray.winTaskbarRadius",
-                  "bg": "$color.background.recessed",
-                  "borderWidth": "$border.width.hairline",
-                  "borderColor": "$color.border.subtle"
-                }
-              },
-              "linux": {
-                "base": {
-                  "gap": "$space.md",
-                  "height": "$osTray.linuxBarH",
-                  "paddingX": "$space.md",
-                  "radius": "none",
-                  "bg": "$color.background.recessed",
-                  "borderWidth": "$border.width.hairline",
-                  "borderColor": "$color.border.subtle"
-                }
-              }
-            }
-          },
-          "trayChip": {
-            "on": ["desktop"],
-            "base": { "square": "$osTray.glyph", "radius": "$osTray.glyphRadius", "bg": "$color.background.hover" }
-          }
-        },
-        "reads": ["$osTray.submenuTop", "$osTray.sheetW", "$osTray.liquidRadius", "$osTray.statusItemLiquidRadius"],
-        "tokens": [
-          "border.width.hairline",
-          "color.background.hover",
-          "color.background.overlay",
-          "color.background.presence.away",
-          "color.background.raised",
-          "color.background.recessed",
-          "color.border.muted",
-          "color.border.subtle",
-          "color.text.faint",
-          "color.text.info",
-          "color.text.muted",
-          "color.text.strong",
-          "elevation.shadow.menu",
-          "font.size.body",
-          "font.size.bodySm",
-          "font.size.caption",
-          "font.weight.medium",
-          "os.macClose",
-          "os.notificationBg",
-          "os.notificationFg",
-          "os.onFill",
-          "os.wallpaper",
-          "osTray.glyph",
-          "osTray.glyphRadius",
-          "osTray.linuxBarH",
-          "osTray.linuxRadius",
-          "osTray.linuxRowH",
-          "osTray.linuxRowRadius",
-          "osTray.liquidRadius",
-          "osTray.macRadius",
-          "osTray.macRowH",
-          "osTray.macRowRadius",
-          "osTray.sheetW",
-          "osTray.statusBarH",
-          "osTray.statusBarRadius",
-          "osTray.statusGap",
-          "osTray.statusItemH",
-          "osTray.statusItemLiquidRadius",
-          "osTray.statusItemRadius",
-          "osTray.submenuTop",
-          "osTray.winRadius",
-          "osTray.winRowH",
-          "osTray.winRowRadius",
-          "osTray.winTaskbarH",
-          "osTray.winTaskbarRadius",
-          "radius.card",
-          "space.md",
-          "space.mdLg",
-          "space.sm",
-          "space.smMd",
-          "space.xs"
-        ]
-      },
+      "recipe": null,
       "a11y": {
         "role": "menu",
         "notes": [
@@ -36044,7 +35500,7 @@
         },
         "desktop": {
           "status": "partial",
-          "base": "A drawing of the macOS menu-bar extra or the Windows / Linux tray and its menu, picked by usePlatform().os: a `role=\"menu\"` of `<button role=\"menuitem\">` rows, inline styles over `t`, the highlight from useInteraction, Up / Down / Right / Left handled on the menu, Liquid Glass through glass() on macOS 26, and a fade-in with enter(\"fade\"). Presses move the recorder and the pause in local state. The app builds the real one with Tauri TrayIconBuilder + muda Menu (MenuItem, IconMenuItem, Submenu, PredefinedMenuItem::separator), rebuilt on a recorder state change and retexted in place on each 250 ms tick.",
+          "base": "A drawing of the macOS menu-bar extra or the Windows / Linux tray and its menu, picked by usePlatform().os: a `role=\"menu\"` of `<button role=\"menuitem\">` rows, drawn from its spec (packages/core/src/variants/notifications/tray-menu.ts), the highlight from useInteraction, Up / Down / Right / Left handled on the menu, Liquid Glass through glass() on macOS 26, and a fade-in with enter(\"fade\"). Presses move the recorder and the pause in local state. The app builds the real one with Tauri TrayIconBuilder + muda Menu (MenuItem, IconMenuItem, Submenu, PredefinedMenuItem::separator), rebuilt on a recorder state change and retexted in place on each 250 ms tick.",
           "import": "import { TrayMenu } from \"@antfabric/ui-react/shell\"",
           "notes": [
             "Ships today: the status line, Start / Pause / Resume / Stop Recording, Open Recordings Folder, Show / Hide AntFabric, Quit AntFabric. New in this spec: the unread line and Pause notifications ▸.",

@@ -8,133 +8,151 @@ const docs: ComponentDocs = {
   level: "molecule",
   status: "beta",
   description: "The foreground notification: AntFabric is open and in front, but you are somewhere else in it. A card that drops in below the status bar on a phone and sits top-right on web and desktop — never for the conversation already on screen.",
-  props: {
-    title: {
-      type: "string",
+  props: {},
+  kind: "pattern",
+  parts: {
+    root: {
+      slot: "in-app-banner",
+      element: "div",
+      description: "The foreground notification: a group holding a card that slides in, one button that opens the conversation (a face or a tile, the title with its context, the time, the body, how many wait behind), the dismiss button and, on the web and desktop, the reply and the actions. Its parts are its own data-slots (in-app-banner-card, -hit, -tile, -tile-icon, -title, -context, -time, -body, -lead, -more; on the web and desktop -field and -error; on the phone -content, -head and -grabber). The buttons are the kit's Button and the face is the kit's Avatar.",
       required: true,
-      sample: "Priya Raman",
-      description: "The sender for chat; the event for a meeting or an agent.",
-    },
-    context: {
-      type: "string",
-      default: "",
-      sample: "#platform-eng",
-      description: "Drawn after the title: the channel, the room. Empty for a direct message.",
-    },
-    body: {
-      type: "string",
-      default: "",
-      sample: "Can someone sanity-check the rollout plan before the 3pm train?",
-      description: "Two lines at most; the server's bounded preview.",
-    },
-    sender: {
-      type: "string",
-      default: "",
-      sample: "Priya Raman",
-    },
-    avatarSrc: {
-      type: "string",
-      default: "",
-      description: "The sender's photo.",
-    },
-    identity: {
-      type: "enum",
-      options: ["ink", "indigo", "green", "ochre", "red"],
-      default: "indigo",
-      sample: "green",
-      description: "The colour of the sender's initials when there is no `avatarSrc`. An agent is always drawn as one.",
-    },
-    leading: {
-      type: "enum",
-      options: ["avatar", "tile"],
-      default: "avatar",
-      description: "avatar is the sender's face. tile is a glyph on a tile, for an event that has no sender (a meeting).",
-    },
-    icon: {
-      type: "icon",
-      default: "",
-      description: "The tile's glyph.",
-    },
-    agent: {
-      type: "boolean",
-      default: false,
-      description: "The sender is an agent: its face, and no name colour.",
-    },
-    lead: {
-      type: "string",
-      default: "",
-      sample: "Mentioned you",
-      description: "Words before the body: \"Mentioned you\", \"Replied in a thread\".",
-    },
-    time: {
-      type: "string",
-      default: "",
-      sample: "now",
-    },
-    queued: {
-      type: "number",
-      default: 0,
-      description: "How many more are waiting behind this one. They show one at a time; this says so.",
-    },
-    replyable: {
-      type: "boolean",
-      default: false,
-      sample: true,
-      platforms: ["web", "desktop"],
-      description: "A Reply button comes first, and opens the inline reply. Web and desktop only — on a phone a tap opens the conversation with the composer focused.",
-    },
-    actions: {
-      type: "array",
-      default: [],
-      sample: IN_APP_BANNER_ACTIONS,
-      platforms: ["web", "desktop"],
-      description: "The buttons under the text, after Reply: `{ key, label, icon?, variant?: \"ghost\" | \"soft\", dismiss? }`. A `dismiss` one puts the banner away when it is pressed (`onDismiss(\"action\")`); each press reaches `onAction`.",
-    },
-    replying: {
-      type: "boolean",
-      default: false,
-      platforms: ["web", "desktop"],
-      description: "The inline reply is open. Web and desktop only — on a phone a tap opens the conversation with the composer focused. A new notification (another title, context, body or time) starts again from `replying` and `replyText`, as it does from `dismissed`.",
-    },
-    replyText: {
-      type: "string",
-      default: "",
-      platforms: ["web", "desktop"],
-    },
-    error: {
-      type: "string",
-      default: "",
-      platforms: ["web", "desktop"],
-      description: "Why the inline reply did not send. The draft stays in the box.",
-    },
-    dismissed: {
-      type: "boolean",
-      default: false,
-      description: "Dismissed: × or Mark as read on web and desktop, a swipe up on the phone (the catalogue uses the grabber). The banner leaves and nothing is drawn, until the next notification: a new title, context, body or time shows again, back at this prop.",
-    },
-    onOpen: {
-      type: "event",
-    },
-    onDismiss: {
-      type: "event",
-      args: "reason: 'close' | 'action' | 'swipe'",
-    },
-    onReply: {
-      type: "event",
-      args: "text: string",
-      platforms: ["web", "desktop"],
-    },
-    onAction: {
-      type: "event",
-      args: "action: InAppBannerAction",
-      platforms: ["web", "desktop"],
-      description: "An action under the text was pressed: the item itself, so a product switches on `action.key`.",
+      props: {
+        title: {
+          type: "string",
+          required: true,
+          sample: "Priya Raman",
+          description: "The sender for chat; the event for a meeting or an agent.",
+        },
+        context: {
+          type: "string",
+          default: "",
+          sample: "#platform-eng",
+          description: "Drawn after the title: the channel, the room. Empty for a direct message.",
+        },
+        body: {
+          type: "string",
+          default: "",
+          sample: "Can someone sanity-check the rollout plan before the 3pm train?",
+          description: "Two lines at most; the server's bounded preview.",
+        },
+        sender: {
+          type: "string",
+          default: "",
+          sample: "Priya Raman",
+        },
+        avatarSrc: {
+          type: "string",
+          default: "",
+          description: "The sender's photo.",
+        },
+        identity: {
+          type: "enum",
+          options: ["ink", "indigo", "green", "ochre", "red"],
+          default: "indigo",
+          sample: "green",
+          description: "The colour of the sender's initials when there is no `avatarSrc`. An agent is always drawn as one.",
+        },
+        leading: {
+          type: "enum",
+          options: ["avatar", "tile"],
+          default: "avatar",
+          description: "avatar is the sender's face. tile is a glyph on a tile, for an event that has no sender (a meeting).",
+        },
+        icon: {
+          type: "icon",
+          default: "",
+          description: "The tile's glyph.",
+        },
+        agent: {
+          type: "boolean",
+          default: false,
+          description: "The sender is an agent: its face, and no name colour.",
+        },
+        lead: {
+          type: "string",
+          default: "",
+          sample: "Mentioned you",
+          description: "Words before the body: \"Mentioned you\", \"Replied in a thread\".",
+        },
+        time: {
+          type: "string",
+          default: "",
+          sample: "now",
+        },
+        queued: {
+          type: "number",
+          default: 0,
+          description: "How many more are waiting behind this one. They show one at a time; this says so.",
+        },
+        replyable: {
+          type: "boolean",
+          default: false,
+          sample: true,
+          platforms: ["web", "desktop"],
+          description: "A Reply button comes first, and opens the inline reply. Web and desktop only — on a phone a tap opens the conversation with the composer focused.",
+        },
+        actions: {
+          type: "array",
+          default: [],
+          sample: IN_APP_BANNER_ACTIONS,
+          platforms: ["web", "desktop"],
+          description: "The buttons under the text, after Reply: `{ key, label, icon?, variant?: \"ghost\" | \"soft\", dismiss? }`. A `dismiss` one puts the banner away when it is pressed (`onDismiss(\"action\")`); each press reaches `onAction`.",
+        },
+        replying: {
+          type: "boolean",
+          default: false,
+          platforms: ["web", "desktop"],
+          description: "The inline reply is open. Web and desktop only — on a phone a tap opens the conversation with the composer focused. A new notification (another title, context, body or time) starts again from `replying` and `replyText`, as it does from `dismissed`.",
+        },
+        replyText: {
+          type: "string",
+          default: "",
+          platforms: ["web", "desktop"],
+        },
+        error: {
+          type: "string",
+          default: "",
+          platforms: ["web", "desktop"],
+          description: "Why the inline reply did not send. The draft stays in the box.",
+        },
+        dismissed: {
+          type: "boolean",
+          default: false,
+          description: "Dismissed: × or Mark as read on web and desktop, a swipe up on the phone (the catalogue uses the grabber). The banner leaves and nothing is drawn, until the next notification: a new title, context, body or time shows again, back at this prop.",
+        },
+        onOpen: {
+          type: "event",
+        },
+        onDismiss: {
+          type: "event",
+          args: "reason: 'close' | 'action' | 'swipe'",
+        },
+        onReply: {
+          type: "event",
+          args: "text: string",
+          platforms: ["web", "desktop"],
+        },
+        onAction: {
+          type: "event",
+          args: "action: InAppBannerAction",
+          platforms: ["web", "desktop"],
+          description: "An action under the text was pressed: the item itself, so a product switches on `action.key`.",
+        },
+        className: {
+          type: "string",
+          description: "Classes over the banner's group, merged over its own. On the phone, through Uniwind.",
+        },
+        classNames: {
+          type: "object",
+          description: "Classes per part, by data-slot, merged over each part's own: { in-app-banner-card, in-app-banner-hit, in-app-banner-tile, in-app-banner-tile-icon, in-app-banner-title, in-app-banner-context, in-app-banner-time, in-app-banner-body, in-app-banner-lead, in-app-banner-more, in-app-banner-field, in-app-banner-error } on the web and desktop; { in-app-banner-card, in-app-banner-hit, in-app-banner-tile, in-app-banner-tile-icon, in-app-banner-content, in-app-banner-head, in-app-banner-title, in-app-banner-context, in-app-banner-time, in-app-banner-body, in-app-banner-lead, in-app-banner-more, in-app-banner-grabber } on the phone.",
+        },
+      },
     },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "<div role=\"group\"> named \"New notification\" holding a card that slides in from the right with enter(): one <button> that opens it, an icon Button ×, Button actions and an inline reply <input> with Send; Escape dismisses, Enter sends. Inline styles over `t`; `dismissed`, `replying` and `replyText` kept in local state that follows the props. The app hosts it in its own top-right viewport, apart from the action toasts",
+      base: "<div role=\"group\"> named \"New notification\" holding a card that slides in from the right (`animate-af-slide-left`): one <button> that opens it, an icon Button ×, Button actions and an inline reply <input> with Send; Escape dismisses, Enter sends. Drawn from its spec (packages/core/src/variants/notifications/in-app-banner.ts); `dismissed`, `replying` and `replyText` kept in local state that follows the props. The app hosts it in its own top-right viewport, apart from the action toasts",
       import: "import { InAppBanner } from \"@antfabric/ui-react\"",
       notes: [
         "Shown only while this tab is visible AND focused (document.visibilityState === 'visible' && document.hasFocus()). A background tab raises the browser notification instead, and the tab title count changes either way.",
@@ -184,7 +202,7 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "planned",
-      base: "A labelled View with a card that drops in with <Enter motion=\"drop\">, drawn on GlassSurface (Liquid Glass on iOS 26+); a PanResponder swipe up follows the finger and dismisses, the grabber stands in for it, and a Dismiss accessibilityAction and the iOS escape gesture do the same; StyleSheet over useTheme(). The app hosts it over the root stack, with expo-notifications' handleNotification returning shouldShowBanner: false while the app is in front",
+      base: "A labelled View with a card that drops in with <Enter motion=\"drop\">, drawn on GlassSurface (Liquid Glass on iOS 26+); a PanResponder swipe up follows the finger and dismisses, the grabber stands in for it, and a Dismiss accessibilityAction and the iOS escape gesture do the same; the spec's phone sheet through Uniwind (`inAppBannerPhone`). The app hosts it over the root stack, with expo-notifications' handleNotification returning shouldShowBanner: false while the app is in front",
       import: "import { InAppBanner } from \"@antfabric/ui-react-native\"",
       notes: [
         "Fixes a gap: today every foreground notification raises the OS banner (shouldShowBanner: true), including one for the channel you are reading. The handler now asks the router for the open channel / thread and stays silent for it; everything else draws this banner instead of the OS one.",

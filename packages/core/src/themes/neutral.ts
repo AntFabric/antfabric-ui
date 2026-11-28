@@ -383,7 +383,6 @@ export const neutralInput: ThemeInput = {
     // The "Main menu" chip (`pill`) and the destination rows (`row`).
     "nav-rail": { pill: { base: { radius: "$radius.control" } }, row: { base: { radius: "$radius.control" } } },
     "app-menu-bar": { segment: { base: { radius: "$radius.control" } }, themeTrack: { base: { radius: "$radius.control" } } },
-    "in-app-banner": { field: { base: { radius: "$radius.input", borderColor: "$color.border.default" } } },
     "update-banner": { banner: { base: { radius: "$radius.card" } } },
     "connection-banner": { retry: { base: { radius: "$radius.control", height: "$size.target.min" } } },
     // (The Resume buttons' corner is the `radius.action` role now: NotificationSchedule, 2.0.)

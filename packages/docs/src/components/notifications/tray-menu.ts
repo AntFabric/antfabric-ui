@@ -8,60 +8,83 @@ const docs: ComponentDocs = {
   level: "organism",
   status: "beta",
   description: "The desktop's menu-bar extra (macOS) and system-tray menu (Windows, Linux): what the recorder is doing, how much is unread, recording controls, pausing notifications, and the way back into the window. The macOS menu-bar title follows the recorder, so the timer is readable without opening anything.",
-  props: {
-    appName: {
-      type: "string",
+  props: {},
+  kind: "pattern",
+  parts: {
+    root: {
+      slot: "tray-menu",
+      element: "div",
+      description: "The desktop's menu-bar extra and system-tray menu, drawn the way each desktop OS draws its own: the stage, the macOS status bar, the menu (rows with glyphs, details and submenus, separators and readouts) and the Windows or Linux taskbar. Its parts are its own data-slots (tray-menu-status-bar, -status-item, -status-text, -status-glyph, -status-clock, -taskbar-clock, -tray-icon, -menu, -separator, -readout, -item, -glyph, -item-detail, -item-chevron, -taskbar, -tray-chip). Each OS's values sit under its own variant (mac:, windows:, linux:).",
       required: true,
-      sample: "AntFabric",
-      description: "The app's name: the menu's accessible name.",
-    },
-    items: {
-      type: "array",
-      default: [],
-      sample: TRAY_MENU_SAMPLE.items,
-      description: "Every row, in order: `{ key?, type?: \"item\" | \"separator\" | \"label\", label, icon?, text?, count?, filled?, tone?: \"danger\", disabled?, submenu? }`. A `label` row is a dimmed readout; `count` is the right-hand detail (read after the label); `filled` draws the glyph solid (`danger` is the record glyph); `text` is drawn when it differs from the accessible name; `submenu` opens a menu of its own.",
-    },
-    tone: {
-      type: "enum",
-      options: ["idle", "live", "paused", "busy"],
-      default: "idle",
-      sample: TRAY_MENU_SAMPLE.tone,
-      description: "The tray icon: idle is the plain dot, live the red one, paused the amber, busy the blue.",
-    },
-    statusText: {
-      type: "string",
-      default: "",
-      sample: TRAY_MENU_SAMPLE.statusText,
-      description: "Beside the macOS status item: \"Recording 0:12\". \"\" draws none.",
-    },
-    date: {
-      type: "string",
-      default: "",
-      sample: "Wed 29 Oct",
-      description: "The picture's date: the macOS menu bar draws \"date clock\".",
-    },
-    clock: {
-      type: "string",
-      default: "",
-      sample: "10:42",
-      description: "The picture's clock: the macOS menu bar draws \"date clock\", the taskbar \"clock\".",
-    },
-    openMenu: {
-      type: "string",
-      default: "",
-      sample: "",
-      description: "The key of the row whose submenu is open. \"\" is none.",
-    },
-    onSelect: {
-      type: "event",
-      args: "item: TrayMenuItem",
-      description: "A row was pressed (a row with a submenu opens it instead).",
-    },
-    onOpenMenuChange: {
-      type: "event",
-      args: "openMenu: string",
-      changes: "openMenu",
-      description: "A submenu opened or closed: the key of the open row, or \"\".",
+      props: {
+        os: {
+          type: "enum",
+          options: ["mac", "windows", "linux"],
+          description: "The OS whose menu is drawn: the macOS menu-bar extra, the Windows tray or the Linux panel. Left out, the platform's own (the web draws Windows'). The picture is a variant of its spec, so a product's `className` for a part wins over the OS's values.",
+        },
+        appName: {
+          type: "string",
+          required: true,
+          sample: "AntFabric",
+          description: "The app's name: the menu's accessible name.",
+        },
+        items: {
+          type: "array",
+          default: [],
+          sample: TRAY_MENU_SAMPLE.items,
+          description: "Every row, in order: `{ key?, type?: \"item\" | \"separator\" | \"label\", label, icon?, text?, count?, filled?, tone?: \"danger\", disabled?, submenu? }`. A `label` row is a dimmed readout; `count` is the right-hand detail (read after the label); `filled` draws the glyph solid (`danger` is the record glyph); `text` is drawn when it differs from the accessible name; `submenu` opens a menu of its own.",
+        },
+        tone: {
+          type: "enum",
+          options: ["idle", "live", "paused", "busy"],
+          default: "idle",
+          sample: TRAY_MENU_SAMPLE.tone,
+          description: "The tray icon: idle is the plain dot, live the red one, paused the amber, busy the blue.",
+        },
+        statusText: {
+          type: "string",
+          default: "",
+          sample: TRAY_MENU_SAMPLE.statusText,
+          description: "Beside the macOS status item: \"Recording 0:12\". \"\" draws none.",
+        },
+        date: {
+          type: "string",
+          default: "",
+          sample: "Wed 29 Oct",
+          description: "The picture's date: the macOS menu bar draws \"date clock\".",
+        },
+        clock: {
+          type: "string",
+          default: "",
+          sample: "10:42",
+          description: "The picture's clock: the macOS menu bar draws \"date clock\", the taskbar \"clock\".",
+        },
+        openMenu: {
+          type: "string",
+          default: "",
+          sample: "",
+          description: "The key of the row whose submenu is open. \"\" is none.",
+        },
+        onSelect: {
+          type: "event",
+          args: "item: TrayMenuItem",
+          description: "A row was pressed (a row with a submenu opens it instead).",
+        },
+        onOpenMenuChange: {
+          type: "event",
+          args: "openMenu: string",
+          changes: "openMenu",
+          description: "A submenu opened or closed: the key of the open row, or \"\".",
+        },
+        className: {
+          type: "string",
+          description: "Classes over the stage, merged over its own.",
+        },
+        classNames: {
+          type: "object",
+          description: "Classes per part, by data-slot, merged over each part's own: { tray-menu-status-bar, tray-menu-status-item, tray-menu-status-text, tray-menu-status-glyph, tray-menu-status-clock, tray-menu-taskbar-clock, tray-menu-tray-icon, tray-menu-menu, tray-menu-separator, tray-menu-readout, tray-menu-item, tray-menu-glyph, tray-menu-item-detail, tray-menu-item-chevron, tray-menu-taskbar, tray-menu-tray-chip }.",
+        },
+      },
     },
   },
   platforms: {
@@ -71,7 +94,7 @@ const docs: ComponentDocs = {
     },
     desktop: {
       status: "partial",
-      base: "A drawing of the macOS menu-bar extra or the Windows / Linux tray and its menu, picked by usePlatform().os: a `role=\"menu\"` of `<button role=\"menuitem\">` rows, inline styles over `t`, the highlight from useInteraction, Up / Down / Right / Left handled on the menu, Liquid Glass through glass() on macOS 26, and a fade-in with enter(\"fade\"). Presses move the recorder and the pause in local state. The app builds the real one with Tauri TrayIconBuilder + muda Menu (MenuItem, IconMenuItem, Submenu, PredefinedMenuItem::separator), rebuilt on a recorder state change and retexted in place on each 250 ms tick.",
+      base: "A drawing of the macOS menu-bar extra or the Windows / Linux tray and its menu, picked by usePlatform().os: a `role=\"menu\"` of `<button role=\"menuitem\">` rows, drawn from its spec (packages/core/src/variants/notifications/tray-menu.ts), the highlight from useInteraction, Up / Down / Right / Left handled on the menu, Liquid Glass through glass() on macOS 26, and a fade-in with enter(\"fade\"). Presses move the recorder and the pause in local state. The app builds the real one with Tauri TrayIconBuilder + muda Menu (MenuItem, IconMenuItem, Submenu, PredefinedMenuItem::separator), rebuilt on a recorder state change and retexted in place on each 250 ms tick.",
       import: "import { TrayMenu } from \"@antfabric/ui-react/shell\"",
       notes: [
         "Ships today: the status line, Start / Pause / Resume / Stop Recording, Open Recordings Folder, Show / Hide AntFabric, Quit AntFabric. New in this spec: the unread line and Pause notifications ▸.",
