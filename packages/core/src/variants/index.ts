@@ -68,7 +68,7 @@ import { popoverSheet, popoverSpec } from "./overlays/popover";
 import { sheetSpec } from "./overlays/sheet";
 import { tooltipSpec } from "./overlays/tooltip";
 import { sidebarSpec } from "./shell/sidebar";
-import { appBadgeSpec, inAppBannerSpec, notificationItemSpec, notificationScheduleSpec, permissionPromptSpec, trayMenuSpec } from "./notifications";
+import { appBadgeSpec, inAppBannerSpec, notificationItemSpec, notificationScheduleSpec, osNotificationSpec, permissionPromptSpec, trayMenuSpec } from "./notifications";
 
 export { attachmentCardPhone, attachmentCardSpec, swipeRowSpec, threadSummaryPhone, threadSummarySpec, typingIndicatorSpec };
 
@@ -171,6 +171,7 @@ export const variantSpecs = {
   "message-actions": messageActionsSpec,
   message: messageSpec,
   "app-badge": appBadgeSpec,
+  "os-notification": osNotificationSpec,
   "in-app-banner": inAppBannerSpec,
   "notification-item": notificationItemSpec,
   "permission-prompt": permissionPromptSpec,
