@@ -1398,6 +1398,7 @@
       "metricTabsSpec",
       "metricTabsState",
       "metricValueSpec",
+      "mobileHeaderSpec",
       "monthLabel",
       "monthStart",
       "monthWeeks",
@@ -1526,6 +1527,7 @@
       "useStrings",
       "useToday",
       "variantSpecs",
+      "webTopBarSpec",
       "weekStartOf",
       "weekdayNames",
       "weekdayOf"
@@ -2692,6 +2694,7 @@
       "WebTopBar",
       "WebTopBarAction",
       "WebTopBarProps",
+      "WebTopBarSlot",
       "WorkspaceSwitcher",
       "WorkspaceSwitcherProps",
       "WorkspaceSwitcherWorkspace"
@@ -3517,6 +3520,7 @@
       "MobileHeader",
       "MobileHeaderConnection",
       "MobileHeaderProps",
+      "MobileHeaderSlot",
       "MobileHeaderTitleAlign",
       "MobileHeaderVariant",
       "OsNotification",

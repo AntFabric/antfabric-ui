@@ -8,82 +8,100 @@ const docs: ComponentDocs = {
   level: "organism",
   status: "beta",
   description: "The top of every phone screen, under the status bar. A tab screen carries its name as a 28pt large title with the bell and your photo on the right; a pushed screen carries a back control, a 16pt title with an optional subtitle, and its own actions. iOS centres a pushed title and uses a chevron; Android starts it at the left with an arrow.",
-  props: {
-    variant: {
-      type: "enum",
-      options: ["main", "pushed"],
-      default: "main",
-      description: "main: a tab's large title + bell + photo. pushed: back + title + actions, for anything opened on top of a tab.",
-    },
-    title: {
-      type: "string",
-      sample: "Messages",
+  props: {},
+  kind: "pattern",
+  parts: {
+    root: {
+      slot: "mobile-header",
+      element: "div",
+      description: "The phone screen's top: the OS status bar picture, then a large title with the actions and your photo, or a back control, a title and the actions, then a connection line. Drawn from its own data-slots (mobile-header-status-bar, -island, -punch-hole, -clock, -sys-icons, -header, -title-centre, -title-block, -title-line, -title-glyph, -title, -subtitle, -large-title, -main-actions, -me, -spacer, -connection, -connection-icon, -connection-text).",
       required: true,
-    },
-    subtitle: {
-      type: "string",
-      default: "",
-      description: "Pushed only — '7 members', '#design-crit'. One line, faint.",
-    },
-    titleGlyph: {
-      type: "icon",
-      default: "",
-      description: "Pushed only — a channel's # or lock, 4pt before the title.",
-    },
-    userName: {
-      type: "string",
-      default: "",
-      sample: "Priya Raman",
-      description: "Names the photo on the main header's right, and its initials. Empty draws no photo.",
-    },
-    avatarSrc: {
-      type: "string",
-      default: "",
-    },
-    identity: {
-      type: "enum",
-      options: ["ink", "indigo", "green", "ochre", "red", "agent"],
-      default: "ink",
-      description: "The colour of the photo's initials when there is no `avatarSrc`.",
-    },
-    actions: {
-      type: "array",
-      default: [],
-      sample: MOBILE_HEADER_ACTIONS,
-      description: "IconActionItem: { key, icon, label, badge?, disabled? } for each 40pt control: before the photo on a main header, after the title on a pushed one. A badge is a coral count (9+ at most). Two at most on a pushed header; more go behind ⋮.",
-    },
-    titleAlign: {
-      type: "enum",
-      options: ["platform", "start", "center"],
-      default: "platform",
-      description: "platform centres a pushed title on iOS and starts it on Android. V2 today draws start on both.",
-    },
-    statusBar: {
-      type: "boolean",
-      default: false,
-      sample: true,
-      description: "Draws a picture of the OS status bar above, to show the safe area the header sits under. A real app has the system's own bar: leave it off and pad the header by the device's top inset.",
-    },
-    clock: {
-      type: "string",
-      default: "9:41",
-      description: "The status bar's clock.",
-    },
-    connection: {
-      type: "enum",
-      options: ["online", "connecting", "offline"],
-      default: "online",
-      description: "A one-line status under the header while the socket is not connected.",
-    },
-    onBack: {
-      type: "event",
-    },
-    onAction: {
-      type: "event",
-      args: "action: IconActionItem",
-    },
-    onProfile: {
-      type: "event",
+      props: {
+        variant: {
+          type: "enum",
+          options: ["main", "pushed"],
+          default: "main",
+          description: "main: a tab's large title + bell + photo. pushed: back + title + actions, for anything opened on top of a tab.",
+        },
+        title: {
+          type: "string",
+          sample: "Messages",
+          required: true,
+        },
+        subtitle: {
+          type: "string",
+          default: "",
+          description: "Pushed only — '7 members', '#design-crit'. One line, faint.",
+        },
+        titleGlyph: {
+          type: "icon",
+          default: "",
+          description: "Pushed only — a channel's # or lock, 4pt before the title.",
+        },
+        userName: {
+          type: "string",
+          default: "",
+          sample: "Priya Raman",
+          description: "Names the photo on the main header's right, and its initials. Empty draws no photo.",
+        },
+        avatarSrc: {
+          type: "string",
+          default: "",
+        },
+        identity: {
+          type: "enum",
+          options: ["ink", "indigo", "green", "ochre", "red", "agent"],
+          default: "ink",
+          description: "The colour of the photo's initials when there is no `avatarSrc`.",
+        },
+        actions: {
+          type: "array",
+          default: [],
+          sample: MOBILE_HEADER_ACTIONS,
+          description: "IconActionItem: { key, icon, label, badge?, disabled? } for each 40pt control: before the photo on a main header, after the title on a pushed one. A badge is a coral count (9+ at most). Two at most on a pushed header; more go behind ⋮.",
+        },
+        titleAlign: {
+          type: "enum",
+          options: ["platform", "start", "center"],
+          default: "platform",
+          description: "platform centres a pushed title on iOS and starts it on Android. V2 today draws start on both.",
+        },
+        statusBar: {
+          type: "boolean",
+          default: false,
+          sample: true,
+          description: "Draws a picture of the OS status bar above, to show the safe area the header sits under. A real app has the system's own bar: leave it off and pad the header by the device's top inset.",
+        },
+        clock: {
+          type: "string",
+          default: "9:41",
+          description: "The status bar's clock.",
+        },
+        connection: {
+          type: "enum",
+          options: ["online", "connecting", "offline"],
+          default: "online",
+          description: "A one-line status under the header while the socket is not connected.",
+        },
+        onBack: {
+          type: "event",
+        },
+        onAction: {
+          type: "event",
+          args: "action: IconActionItem",
+        },
+        onProfile: {
+          type: "event",
+        },
+        className: {
+          type: "string",
+          description: "Classes over the header's root, merged over its own. Through Uniwind.",
+        },
+        classNames: {
+          type: "object",
+          description: "Classes per part, by data-slot, merged over each part's own.",
+        },
+      },
     },
   },
   platforms: {
