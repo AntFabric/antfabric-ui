@@ -32617,194 +32617,68 @@
         "react": null,
         "reactNative": "packages/react-native/src/components/shell/tab-bar.tsx",
         "docs": "packages/docs/src/components/shell/tab-bar.ts",
-        "recipe": "packages/core/src/recipes/shell/tab-bar.ts"
+        "recipe": null
       },
       "exports": { "component": "TabBar", "props": "TabBarProps" },
-      "props": {
-        "tabs": {
-          "type": "array",
-          "description": "NavItem: { key, label, icon, badge?, max?, badgeLabel? } left to right. Meetings never badges — a schedule is not a backlog.",
-          "default": [],
-          "sample": [
-            { "key": "messages", "label": "Messages", "icon": "message-circle", "badge": 3 },
-            { "key": "recording", "label": "Recording", "icon": "mic", "badge": 0 },
-            { "key": "inbox", "label": "Inbox", "icon": "inbox", "badge": 12 },
-            { "key": "meetings", "label": "Meetings", "icon": "video", "badge": 0 }
-          ]
-        },
-        "active": {
-          "type": "string",
-          "description": "The key of the open tab. A key no tab has (\"none\" while a pushed screen is on top) draws no capsule: the tabs share the width evenly.",
-          "default": "",
-          "sample": "messages"
-        },
-        "expanded": {
-          "type": "boolean",
-          "description": "The tabs are shown. Left (false) is the bar squeezed by scrolling down: a 42pt circle (a 44pt touch area) with the current tab's icon, or a chevron when no tab is open. Scrolling up or a tap opens it again.",
-          "default": true
-        },
-        "keyboardUp": {
-          "type": "boolean",
-          "description": "The bar is not drawn while the keyboard is up.",
-          "default": false
-        },
-        "safeArea": {
-          "type": "boolean",
-          "description": "Draws a picture of the home indicator (iOS) or gesture handle (Android) beneath, to show the bar sits 12pt above the safe area. A real app has the system's own: leave it off.",
-          "default": false,
-          "sample": true
-        },
-        "action": {
-          "type": "object",
-          "description": "ActionItem: { key, label, icon?, badge?, disabled? }. The floating round button beside the bar; its `label` is its accessible name, with the `badge` count after it ('Fabric, 2 new'). `badge` draws a count on its corner; `disabled` dims it and takes no press. Leave it out for none.",
-          "sample": { "key": "fabric", "icon": "sparkles", "label": "Fabric" }
-        },
-        "onActiveChange": { "type": "event", "args": "active: string", "changes": "active" },
-        "onExpandedChange": { "type": "event", "args": "expanded: boolean", "changes": "expanded" },
-        "onAction": { "type": "event", "args": "action: ActionItem" }
-      },
-      "parts": [
-        "bar",
-        "pill",
-        "tab",
-        "capsule",
-        "icon",
-        "label",
-        "squeezed",
-        "squeezedSurface",
-        "disc",
-        "discIcon",
-        "action",
-        "actionIcon",
-        "safeArea",
-        "home"
-      ],
-      "recipe": {
-        "parts": [
-          "bar",
-          "pill",
-          "tab",
-          "capsule",
-          "icon",
-          "label",
-          "squeezed",
-          "squeezedSurface",
-          "disc",
-          "discIcon",
-          "action",
-          "actionIcon",
-          "safeArea",
-          "home"
-        ],
-        "styles": {
-          "bar": { "base": { "height": "$size.layout.tabBar", "paddingX": "$space.gutter.pane" } },
-          "pill": {
-            "base": {
-              "height": "$size.layout.tabBar",
-              "radius": "$radius.pill",
-              "bg": "$color.background.card",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "shadow": "$elevation.shadow.float"
-            }
-          },
-          "tab": {
-            "base": { "height": "$tabBar.itemHeight", "minWidth": "$size.target.min", "radius": "$radius.pill" },
-            "states": { "focus": { "shadow": "$elevation.shadow.focus" } }
-          },
-          "capsule": { "base": { "radius": "$radius.pill", "bg": "$color.background.brand.tint" } },
-          "icon": {
-            "base": { "square": "$size.icon.lg", "fg": "$color.text.faint" },
-            "states": { "on": { "fg": "$color.background.brand.default" } }
-          },
-          "label": {
-            "base": {
-              "maxWidth": "$tabBar.labelMaxWidth",
-              "size": "$font.size.caption",
-              "line": "$tabBar.labelLineHeight",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.faint"
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "tab-bar",
+          "element": "div",
+          "description": "The bar: the floating pill of tabs and the round action beside it, squeezed to one disc by scrolling, over the picture of the home indicator. Drawn from its own data-slots (tab-bar-bar, -track, -pill, -tab, -capsule, -icon, -label, -squeezed, -squeezed-surface, -disc, -disc-icon, -action, -action-icon, -safe-area, -home) and the Badge and Icon parts.",
+          "required": true,
+          "props": {
+            "tabs": {
+              "type": "array",
+              "description": "NavItem: { key, label, icon, badge?, max?, badgeLabel? } left to right. Meetings never badges — a schedule is not a backlog.",
+              "default": [],
+              "sample": [
+                { "key": "messages", "label": "Messages", "icon": "message-circle", "badge": 3 },
+                { "key": "recording", "label": "Recording", "icon": "mic", "badge": 0 },
+                { "key": "inbox", "label": "Inbox", "icon": "inbox", "badge": 12 },
+                { "key": "meetings", "label": "Meetings", "icon": "video", "badge": 0 }
+              ]
             },
-            "states": { "on": { "fg": "$color.background.brand.default" } }
-          },
-          "squeezed": {
-            "base": { "square": "$tabBar.itemSizeSqueezed" },
-            "states": { "focus": { "shadow": "$elevation.shadow.focus" } }
-          },
-          "squeezedSurface": {
-            "base": {
-              "radius": "$radius.circle",
-              "bg": "$color.background.card",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "shadow": "$elevation.shadow.float"
-            }
-          },
-          "disc": { "base": { "radius": "$radius.circle", "bg": "$color.background.brand.tint" } },
-          "discIcon": { "base": { "square": "$size.icon.lg", "fg": "$color.background.brand.default" } },
-          "action": {
-            "base": {
-              "square": "$size.layout.tabBar",
-              "radius": "$radius.circle",
-              "bg": "$color.background.brand.tint",
-              "shadow": "$elevation.shadow.float"
+            "active": {
+              "type": "string",
+              "description": "The key of the open tab. A key no tab has (\"none\" while a pushed screen is on top) draws no capsule: the tabs share the width evenly.",
+              "default": "",
+              "sample": "messages"
             },
-            "states": {
-              "focus": { "shadow": "$elevation.shadow.focus" },
-              "disabled": { "opacity": "$opacity.disabled" }
-            }
-          },
-          "actionIcon": { "base": { "fg": "$color.background.brand.default" } },
-          "safeArea": {
-            "base": { "height": "$size.layout.homeIndicator" },
-            "platforms": { "android": { "base": { "height": "$osHeader.androidNavH" } } }
-          },
-          "home": {
-            "base": {
-              "width": "$osHeader.iosHomeBarW",
-              "height": "$osHeader.iosHomeBarH",
-              "radius": "$radius.pill",
-              "bg": "$color.text.strong"
+            "expanded": {
+              "type": "boolean",
+              "description": "The tabs are shown. Left (false) is the bar squeezed by scrolling down: a 42pt circle (a 44pt touch area) with the current tab's icon, or a chevron when no tab is open. Scrolling up or a tap opens it again.",
+              "default": true
             },
-            "platforms": {
-              "android": { "base": { "width": "$osHeader.androidHomeBarW", "height": "$osHeader.androidHomeBarH" } }
+            "keyboardUp": {
+              "type": "boolean",
+              "description": "The bar is not drawn while the keyboard is up.",
+              "default": false
+            },
+            "safeArea": {
+              "type": "boolean",
+              "description": "Draws a picture of the home indicator (iOS) or gesture handle (Android) beneath, to show the bar sits 12pt above the safe area. A real app has the system's own: leave it off.",
+              "default": false,
+              "sample": true
+            },
+            "action": {
+              "type": "object",
+              "description": "ActionItem: { key, label, icon?, badge?, disabled? }. The floating round button beside the bar; its `label` is its accessible name, with the `badge` count after it ('Fabric, 2 new'). `badge` draws a count on its corner; `disabled` dims it and takes no press. Leave it out for none.",
+              "sample": { "key": "fabric", "icon": "sparkles", "label": "Fabric" }
+            },
+            "onActiveChange": { "type": "event", "args": "active: string", "changes": "active" },
+            "onExpandedChange": { "type": "event", "args": "expanded: boolean", "changes": "expanded" },
+            "onAction": { "type": "event", "args": "action: ActionItem" },
+            "className": { "type": "string", "description": "Classes over the root, merged over its own." },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, by data-slot, merged over each part's own."
             }
           }
-        },
-        "reads": ["$border.width.thick", "$tabBar.badgeOffsetX"],
-        "tokens": [
-          "border.width.hairline",
-          "border.width.thick",
-          "color.background.brand.default",
-          "color.background.brand.tint",
-          "color.background.card",
-          "color.border.subtle",
-          "color.text.faint",
-          "color.text.strong",
-          "elevation.shadow.float",
-          "elevation.shadow.focus",
-          "font.size.caption",
-          "font.weight.semibold",
-          "opacity.disabled",
-          "osHeader.androidHomeBarH",
-          "osHeader.androidHomeBarW",
-          "osHeader.androidNavH",
-          "osHeader.iosHomeBarH",
-          "osHeader.iosHomeBarW",
-          "radius.circle",
-          "radius.pill",
-          "size.icon.lg",
-          "size.layout.homeIndicator",
-          "size.layout.tabBar",
-          "size.target.min",
-          "space.gutter.pane",
-          "tabBar.badgeOffsetX",
-          "tabBar.itemHeight",
-          "tabBar.itemSizeSqueezed",
-          "tabBar.labelLineHeight",
-          "tabBar.labelMaxWidth"
-        ]
+        }
       },
+      "recipe": null,
       "a11y": {
         "role": "tablist",
         "notes": [

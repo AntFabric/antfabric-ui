@@ -12,18 +12,27 @@ import {
   type PanResponderGestureState,
   type ViewStyle,
 } from "react-native";
-import { recipes, useControllable, useStrings, type ActionItem, type KitStrings, type NavItem } from "@antfabric/ui-core";
-import { createStyles, useTheme } from "../../theme";
+import { useResolveClassNames, withUniwind } from "uniwind";
+import { defineVariants, tabBarPhone, tabBarSpec, useControllable, useStrings, type ActionItem, type KitStrings, type NavItem } from "@antfabric/ui-core";
+import { useTheme } from "../../theme";
 import { hitSlopTo } from "../../lib/a11y";
-import { GlassSurface } from "../../lib/glass";
-import { Icon } from "../../lib/icon";
+import { GlassSurface, type GlassSurfaceProps } from "../../lib/glass";
+import { Icon, type IconName } from "../../lib/icon";
 import { Enter, useReducedMotion } from "../../lib/motion";
+import { PartClasses, slotProps } from "../../lib/part-classes";
 import { fontScale } from "../../lib/type";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
 import { usePress } from "../../lib/press";
-import { partStyle, useRecipe, type PartStyle, type PartStyles } from "../../lib/recipe";
+import { nativeClasses, shadowStyle } from "../../lib/utils";
 import { Badge } from "../display/badge";
 import { bezier } from "../../lib/motion";
+
+const tabBar = defineVariants(tabBarSpec, { merge: nativeClasses });
+const phone = defineVariants(tabBarPhone, { merge: nativeClasses });
+
+/** The parts a product styles through `classNames`, by the `data-slot` each draws. */
+export type TabBarSlot = keyof typeof tabBarSpec.slots;
+type Classes = Record<TabBarSlot, string>;
 
 export interface TabBarProps extends RootProps {
   /** Left to right, five at most: a sixth leaves each tab under the 44pt touch size, so a bar holds five (more belong behind a "More" tab, which is the app's). A badge prints up to the tab's `max` (9), then `max+`. */
@@ -41,27 +50,23 @@ export interface TabBarProps extends RootProps {
   onActiveChange?: (active: string) => void;
   onExpandedChange?: (expanded: boolean) => void;
   onAction?: (action: ActionItem) => void;
-  /** Per-part styles over the theme: `{ pill: {…}, tab: {…}, action: {…} }`. */
-  styles?: PartStyles<"tab-bar">;
+  /** Classes over the root, merged over its own (through Uniwind). */
+  className?: string;
+  /** Classes per part, by `data-slot`, merged over each part's own (through Uniwind). */
+  classNames?: Partial<Record<TabBarSlot, string>>;
   /** Overrides the built-in text for this instance. */
   strings?: Partial<KitStrings["tab-bar"]>;
   style?: ViewStyle;
 }
 
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-
-/** A recipe's fixed `height` as a `minHeight`: the bar grows with Dynamic Type instead of clipping its labels. */
-function grow(view: ViewStyle | undefined, given?: ViewStyle): ViewStyle {
-  // A height or minHeight the product gave through `styles` is theirs, as it is.
-  if (given && (given.height !== undefined || given.minHeight !== undefined)) return (view ?? {}) as ViewStyle;
-  const { height, ...rest } = (view ?? {}) as ViewStyle;
-  return { ...rest, minHeight: height };
-}
-
-/** An icon part as the glyph draws it: its width is the size, its text colour the ink, the rest of its view style (what `styles` adds) the glyph's style. */
-function glyphOf(p: PartStyle, size?: number) {
-  const { width, height: _height, ...rest } = p.view as ViewStyle;
-  return { size: (width as number | undefined) ?? size, color: p.text.color, style: Object.keys(rest).length ? (rest as ViewStyle) : undefined };
+/** An Animated view and an animated Pressable that Uniwind reads `className` on, and the glass surface with a class for the style it keeps over the material. */
+const AnimatedPressable = withUniwind(Animated.createAnimatedComponent(Pressable));
+const AnimatedView = withUniwind(Animated.View);
+/** A glass surface drawn from classes: what it keeps over the material (`glass`) and its own look (`classes`), resolved by Uniwind. */
+function Glass({ classes, glass, style, ...rest }: Omit<GlassSurfaceProps, "glassStyle"> & { classes: string; glass: string }) {
+  const own = useResolveClassNames(classes);
+  const over = useResolveClassNames(glass);
+  return <GlassSurface {...rest} style={[own, style]} glassStyle={over} />;
 }
 
 /** How much bigger the lens is than the capsule it lifts out of. */
@@ -69,33 +74,26 @@ const LENS_SCALE = 1.22;
 /** Points of sideways travel before a touch becomes a drag. */
 const DRAG = 4;
 
-/** The layout and the motion no token decides; what the tokens decide is the recipe's. */
-const useStyles = createStyles((t) => ({
-  root: { width: "100%", gap: t.space.md },
-  bar: { flexDirection: "row", alignItems: "flex-end", gap: t.space.sm },
-  track: { flex: 1 },
-  pill: { flexDirection: "row", alignItems: "center", padding: t.space["2xs"] },
-  bare: { borderWidth: 0 },
-  tab: { flexShrink: 1, flexBasis: 0, alignItems: "center", justifyContent: "center", gap: t.space["3xs"] },
-  capsule: { ...StyleSheet.absoluteFillObject },
-  badge: { position: "absolute", top: -t.space.xs, left: t.tabBar.badgeOffsetX, borderWidth: t.border.width.thick, borderColor: t.color.background.card },
-  pressed: { transform: [{ scale: 0.94 }] },
-  squeezedSurface: { flex: 1, padding: t.space["2xs"] },
-  disc: { flex: 1, alignItems: "center", justifyContent: "center" },
-  grow: { flex: 1 },
-  action: { alignItems: "center", justifyContent: "center" },
-  actionBadge: { position: "absolute", top: -t.space["2xs"], right: -t.space["2xs"], borderWidth: t.border.width.thick, borderColor: t.color.background.card },
-  lens: { position: "absolute", left: 0, top: 0, borderRadius: t.radius.pill, pointerEvents: "none" },
-  lensGlass: { ...StyleSheet.absoluteFillObject, borderRadius: t.radius.pill },
-  safeArea: { alignItems: "center", justifyContent: "flex-end", paddingBottom: t.space.sm },
-  safeAreaAndroid: { paddingBottom: t.space.xs },
-  homeAndroid: { opacity: 0.5 },
-}));
+/** The selection lens is not a part (it exists only while a finger is on the bar, so no render draws it): its place is Animated and its shape the pill's. */
+const lensStyles = StyleSheet.create({
+  lens: { position: "absolute", left: 0, top: 0, pointerEvents: "none" },
+  lensGlass: { ...StyleSheet.absoluteFillObject },
+});
+
+/** An icon drawn as one of the bar's parts: its size and ink are read from the part's classes. */
+function Glyph({ name, slot, part, p, ink = p[slot], testID }: { name: IconName; slot: TabBarSlot; part: string; p: Classes; ink?: string; testID?: string }) {
+  return (
+    <PartClasses.Provider value={{ icon: { slot, className: p[slot], colorClassName: ink, testID: partId(testID, "tab-bar", part) } }}>
+      <Icon name={name} />
+    </PartClasses.Provider>
+  );
+}
 
 interface TabProps {
   tab: NavItem;
-  styles?: PartStyles<"tab-bar">;
+  p: Classes;
   strings?: Partial<KitStrings["tab-bar"]>;
+  classNames?: Partial<Record<TabBarSlot, string>>;
   on: boolean;
   /** The lens is over it: the icon swells. */
   under: boolean;
@@ -108,13 +106,15 @@ interface TabProps {
   onLayout: (layout: LayoutRectangle) => void;
 }
 
-function Tab({ tab, on, under, labelled, testID, onPress, onPressIn, onPressOut, onLayout, styles, strings }: TabProps) {
+function Tab({ tab, on, under, labelled, testID, onPress, onPressIn, onPressOut, onLayout, p, classNames, strings }: TabProps) {
   const { t } = useTheme();
-  const s = useStyles();
   const str = useStrings("tab-bar", strings);
   const press = usePress();
   const reduceMotion = useReducedMotion();
-  const r = useRecipe(recipes["tab-bar"], { state: { on, focus: press.focused }, styles });
+  // The open tab's ink, over the part's own and under the product's.
+  const ink = phone({ on });
+  const icon = nativeClasses(p["tab-bar-icon"], ink["tab-bar-icon"], classNames?.["tab-bar-icon"]);
+  const label = nativeClasses(p["tab-bar-label"], ink["tab-bar-label"], classNames?.["tab-bar-label"]);
   // The capsule grows toward the new tab while the old one shrinks. flexGrow is layout, so this is on the JS driver.
   const sel = useRef(new Animated.Value(on ? 1 : 0)).current;
   useEffect(() => {
@@ -130,11 +130,10 @@ function Tab({ tab, on, under, labelled, testID, onPress, onPressIn, onPressOut,
   // What the badge counts: the tab's own word, else "new".
   const counted = tab.badgeLabel ?? str("new");
   const flexGrow = sel.interpolate({ inputRange: [0, 1], outputRange: [1, 1.7] });
-  // A control that holds a label grows with it: minHeight in place of the recipe's fixed height.
-  const tabStyle = partStyle(r, "tab", { view: press.pressed && s.pressed });
   return (
     <AnimatedPressable
       testID={partId(testID, "tab-bar", "tab")}
+      {...slotProps("tab-bar-tab")}
       accessibilityRole="tab"
       accessibilityLabel={badge > 0 ? str("tab", { label: tab.label, count: badge, what: counted }) : tab.label}
       accessibilityState={{ selected: on }}
@@ -150,18 +149,22 @@ function Tab({ tab, on, under, labelled, testID, onPress, onPressIn, onPressOut,
       onFocus={press.handlers.onFocus}
       onBlur={press.handlers.onBlur}
       onLayout={(e) => onLayout(e.nativeEvent.layout)}
-      style={[s.tab, { flexGrow }, grow(StyleSheet.flatten(tabStyle.view) as ViewStyle, styles?.tab as ViewStyle | undefined)]}
+      className={p["tab-bar-tab"]}
+      data-af-force={press.pressed ? "active" : undefined}
+      style={[{ flexGrow }, press.focused ? shadowStyle(t, "focus") : undefined]}
     >
-      <Animated.View testID={partId(testID, "tab-bar", "capsule")} style={[s.capsule, { opacity: sel }, r.capsule.view]} />
+      <AnimatedView testID={partId(testID, "tab-bar", "capsule")} {...slotProps("tab-bar-capsule")} className={p["tab-bar-capsule"]} style={{ opacity: sel }} />
       <View>
         <View style={under ? { transform: [{ scale: 1.16 }] } : null}>
-          <Icon testID={partId(testID, "tab-bar", "icon")} name={tab.icon} {...glyphOf(r.icon)} />
+          <PartClasses.Provider value={{ icon: { slot: "tab-bar-icon", className: icon, colorClassName: icon, testID: partId(testID, "tab-bar", "icon") } }}>
+            <Icon name={tab.icon} />
+          </PartClasses.Provider>
         </View>
-        {badge > 0 ? <Badge count={badge} max={tab.max ?? 9} label={counted} style={s.badge} /> : null}
+        {badge > 0 ? <Badge count={badge} max={tab.max ?? 9} label={counted} className="absolute -top-1.5 left-3.5 border-2 border-card" /> : null}
       </View>
       {on || labelled ? (
         <Enter motion={on ? "fade" : false}>
-          <Text testID={partId(testID, "tab-bar", "label")} numberOfLines={1} maxFontSizeMultiplier={fontScale.chrome} style={[r.label.view, r.label.text]}>
+          <Text testID={partId(testID, "tab-bar", "label")} {...slotProps("tab-bar-label")} numberOfLines={1} maxFontSizeMultiplier={fontScale.chrome} className={label}>
             {tab.label}
           </Text>
         </Enter>
@@ -171,43 +174,43 @@ function Tab({ tab, on, under, labelled, testID, onPress, onPressIn, onPressOut,
 }
 
 /** The squeezed bar's disc: the open tab's icon, or with no tab open (a pushed screen is on top), a chevron that brings the tabs back all the same. */
-function Squeezed({ tab, testID, onPress, styles, strings }: { tab?: NavItem; testID?: string; onPress: () => void; styles?: PartStyles<"tab-bar">; strings?: Partial<KitStrings["tab-bar"]> }) {
+function Squeezed({ tab, testID, onPress, p, glass, strings }: { tab?: NavItem; testID?: string; onPress: () => void; p: Classes; glass: string; strings?: Partial<KitStrings["tab-bar"]> }) {
   const { t } = useTheme();
-  const s = useStyles();
   const str = useStrings("tab-bar", strings);
   const press = usePress();
-  const r = useRecipe(recipes["tab-bar"], { state: { focus: press.focused }, styles });
-  const squeezed = partStyle(r, "squeezed", { view: press.pressed && s.pressed });
   return (
     <Pressable
       testID={partId(testID, "tab-bar", "squeezed")}
+      {...slotProps("tab-bar-squeezed")}
       accessibilityRole="button"
       accessibilityLabel={tab ? str("showTabs", { label: tab.label }) : str("show")}
       // The disc is drawn under the 44pt touch size: its touch area grows to it.
       hitSlop={hitSlopTo(t.size.target.min, t.tabBar.itemSizeSqueezed, t.tabBar.itemSizeSqueezed)}
       onPress={() => onPress()}
       {...press.handlers}
-      style={squeezed.view}
+      className={p["tab-bar-squeezed"]}
+      data-af-force={press.pressed ? "active" : undefined}
+      style={press.focused ? shadowStyle(t, "focus") : undefined}
     >
-      <GlassSurface testID={partId(testID, "tab-bar", "squeezedSurface")} style={[s.squeezedSurface, r.squeezedSurface.view]} glassStyle={[s.bare, styles?.squeezedSurface]}>
-        <View testID={partId(testID, "tab-bar", "disc")} style={[s.disc, r.disc.view]}>
-          <Icon testID={partId(testID, "tab-bar", "discIcon")} name={tab?.icon ?? "chevron-up"} {...glyphOf(r.discIcon)} />
+      <Glass testID={partId(testID, "tab-bar", "squeezedSurface")} slot="tab-bar-squeezed-surface" classes={p["tab-bar-squeezed-surface"]} glass={glass} style={shadowStyle(t, "float")}>
+        <View testID={partId(testID, "tab-bar", "disc")} {...slotProps("tab-bar-disc")} className={p["tab-bar-disc"]}>
+          <Glyph name={tab?.icon ?? "chevron-up"} slot="tab-bar-disc-icon" part="discIcon" p={p} testID={testID} />
         </View>
-      </GlassSurface>
+      </Glass>
     </Pressable>
   );
 }
 
-function Action({ action, testID, onPress, styles, strings }: { action: ActionItem; testID?: string; onPress: () => void; styles?: PartStyles<"tab-bar">; strings?: Partial<KitStrings["tab-bar"]> }) {
-  const s = useStyles();
+function Action({ action, testID, onPress, p, strings }: { action: ActionItem; testID?: string; onPress: () => void; p: Classes; strings?: Partial<KitStrings["tab-bar"]> }) {
+  const { t } = useTheme();
   const str = useStrings("tab-bar", strings);
   const press = usePress({ disabled: action.disabled });
-  const r = useRecipe(recipes["tab-bar"], { state: { focus: press.focused, disabled: press.disabled }, styles });
   const badge = action.badge ?? 0;
-  const root = partStyle(r, "action", { view: [s.action, press.pressed && s.pressed] });
+  const force = press.disabled ? "disabled" : press.pressed ? "active" : undefined;
   return (
     <Pressable
       testID={partId(testID, "tab-bar", "action")}
+      {...slotProps("tab-bar-action")}
       accessibilityRole="button"
       // A count on the button is read with its name, as a tab's is.
       accessibilityLabel={badge > 0 ? str("tab", { label: action.label, count: badge, what: str("new") }) : action.label}
@@ -215,10 +218,12 @@ function Action({ action, testID, onPress, styles, strings }: { action: ActionIt
       disabled={press.disabled}
       onPress={() => onPress()}
       {...press.handlers}
-      style={root.view}
+      className={p["tab-bar-action"]}
+      data-af-force={force}
+      style={shadowStyle(t, press.focused ? "focus" : "float")}
     >
-      {action.icon ? <Icon testID={partId(testID, "tab-bar", "actionIcon")} name={action.icon} {...glyphOf(r.actionIcon, 28)} /> : null}
-      {badge > 0 ? <Badge count={badge} label={str("new")} style={s.actionBadge} /> : null}
+      {action.icon ? <Glyph name={action.icon} slot="tab-bar-action-icon" part="actionIcon" p={p} testID={testID} /> : null}
+      {badge > 0 ? <Badge count={badge} label={str("new")} className="absolute -top-1 -right-1 border-2 border-card" /> : null}
     </Pressable>
   );
 }
@@ -365,11 +370,16 @@ function useLens(glass: boolean, select: (key: string) => void, current: string,
   };
 }
 
-export function TabBar({ tabs = [], active, expanded, keyboardUp = false, safeArea = false, action, onActiveChange, onExpandedChange, onAction, styles, strings, style, testID, ...rest }: TabBarProps) {
-  const { os, glass } = useTheme();
-  const s = useStyles();
+export function TabBar({ tabs = [], active, expanded, keyboardUp = false, safeArea = false, action, onActiveChange, onExpandedChange, onAction, className, classNames, strings, style, testID, ...rest }: TabBarProps) {
+  const { glass, t } = useTheme();
   const str = useStrings("tab-bar", strings);
-  const r = useRecipe(recipes["tab-bar"], { styles });
+  const c = tabBar({});
+  const g = phone({}) ;
+  /** Each part's classes with the product's over them. */
+  const p = Object.fromEntries((Object.keys(c) as TabBarSlot[]).map((slot) => [slot, nativeClasses(c[slot], classNames?.[slot])])) as Classes;
+  /** What each glass surface keeps over the material: no hairline, and the product's own. */
+  const glassPill = nativeClasses(g["tab-bar-glass"], classNames?.["tab-bar-pill"]);
+  const glassSqueezed = nativeClasses(g["tab-bar-glass"], classNames?.["tab-bar-squeezed-surface"]);
   const [current = "", setCurrent] = useControllable(active, onActiveChange);
   const [shown = true, setExpanded] = useControllable(expanded, onExpandedChange);
   const squeezed = !shown;
@@ -382,16 +392,13 @@ export function TabBar({ tabs = [], active, expanded, keyboardUp = false, safeAr
     if (typeof __DEV__ !== "undefined" && __DEV__ && tabs.length > 5) console.warn(`TabBar: ${tabs.length} tabs; a bar holds five, or each tab is narrower than the 44pt touch size. Put the rest behind a "More" tab.`);
   }, [tabs.length]);
   const open = tabs.find((tab) => tab.key === current);
-  const android = os === "android";
-  const safe = partStyle(r, "safeArea", { view: android && s.safeAreaAndroid });
-  const home = partStyle(r, "home", { view: android && s.homeAndroid });
   return (
-    <View testID={testID} {...rootProps(rest)} style={[s.root, style]}>
+    <View testID={testID} {...slotProps("tab-bar")} {...rootProps(rest)} className={nativeClasses(p["tab-bar"], className)} style={style}>
       {keyboardUp ? null : (
-        <View testID={partId(testID, "tab-bar", "bar")} style={[s.bar, r.bar.view]}>
+        <View testID={partId(testID, "tab-bar", "bar")} {...slotProps("tab-bar-bar")} className={p["tab-bar-bar"]}>
           {squeezed ? null : (
-            <View ref={lens.track} accessibilityRole="tablist" accessibilityLabel={str("main")} style={s.track} {...lens.handlers}>
-              <GlassSurface testID={partId(testID, "tab-bar", "pill")} style={[s.pill, grow(r.pill.view, styles?.pill as ViewStyle | undefined)]} glassStyle={[s.bare, styles?.pill]}>
+            <View ref={lens.track} {...slotProps("tab-bar-track")} accessibilityRole="tablist" accessibilityLabel={str("main")} className={p["tab-bar-track"]} {...lens.handlers}>
+              <Glass testID={partId(testID, "tab-bar", "pill")} slot="tab-bar-pill" classes={p["tab-bar-pill"]} glass={glassPill} style={shadowStyle(t, "float")}>
                 {tabs.map((tab) => (
                   <Tab
                     key={tab.key}
@@ -407,15 +414,17 @@ export function TabBar({ tabs = [], active, expanded, keyboardUp = false, safeAr
                     onPressIn={() => lens.pressIn(tab.key)}
                     onPressOut={lens.pressOut}
                     onLayout={(l) => lens.measure(tab.key, l)}
-                    styles={styles}
+                    p={p}
+                    classNames={classNames}
                     strings={strings}
                   />
                 ))}
                 {lens.box ? (
                   <Animated.View
                     style={[
-                      s.lens,
+                      lensStyles.lens,
                       {
+                        borderRadius: t.radius.pill,
                         top: lens.box.y,
                         height: lens.box.height,
                         width: lens.anim.w,
@@ -424,28 +433,20 @@ export function TabBar({ tabs = [], active, expanded, keyboardUp = false, safeAr
                       },
                     ]}
                   >
-                    <GlassSurface clear style={s.lensGlass} />
+                    <GlassSurface clear style={[lensStyles.lensGlass, { borderRadius: t.radius.pill }]} />
                   </Animated.View>
                 ) : null}
-              </GlassSurface>
+              </Glass>
             </View>
           )}
-          {squeezed ? (
-            <Squeezed
-              tab={open}
-              testID={testID}
-              onPress={() => setExpanded(true)}
-              styles={styles}
-              strings={strings}
-            />
-          ) : null}
-          {squeezed ? <View style={s.grow} /> : null}
-          {squeezed || !action ? null : <Action action={action} testID={testID} onPress={() => onAction?.(action)} styles={styles} strings={strings} />}
+          {squeezed ? <Squeezed tab={open} testID={testID} onPress={() => setExpanded(true)} p={p} glass={glassSqueezed} strings={strings} /> : null}
+          {squeezed ? <View className="flex-1" /> : null}
+          {squeezed || !action ? null : <Action action={action} testID={testID} onPress={() => onAction?.(action)} p={p} strings={strings} />}
         </View>
       )}
       {safeArea ? (
-        <View testID={partId(testID, "tab-bar", "safeArea")} aria-hidden style={[s.safeArea, safe.view]}>
-          <View testID={partId(testID, "tab-bar", "home")} style={home.view} />
+        <View testID={partId(testID, "tab-bar", "safeArea")} {...slotProps("tab-bar-safe-area")} aria-hidden className={p["tab-bar-safe-area"]}>
+          <View testID={partId(testID, "tab-bar", "home")} {...slotProps("tab-bar-home")} className={p["tab-bar-home"]} />
         </View>
       ) : null}
     </View>

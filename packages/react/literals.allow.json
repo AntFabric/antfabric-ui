@@ -9,8 +9,5 @@
   "packages/react/src/components/notifications/app-badge.tsx": { "colours": 0, "dimensions": 2, "text": 0 },
   "packages/react/src/components/notifications/notification-item.tsx": { "colours": 0, "dimensions": 2, "text": 0 },
   "packages/react/src/components/notifications/os-notification.tsx": { "colours": 0, "dimensions": 20, "text": 0 },
-  "packages/react/src/components/notifications/tray-menu.tsx": { "colours": 0, "dimensions": 2, "text": 0 },
-  "packages/react/src/components/shell/nav-rail.tsx": { "colours": 0, "dimensions": 2, "text": 0 },
-  "packages/react/src/components/shell/title-bar.tsx": { "colours": 0, "dimensions": 1, "text": 0 },
-  "packages/react/src/components/shell/workspace-switcher.tsx": { "colours": 0, "dimensions": 4, "text": 0 }
+  "packages/react/src/components/notifications/tray-menu.tsx": { "colours": 0, "dimensions": 2, "text": 0 }
 }

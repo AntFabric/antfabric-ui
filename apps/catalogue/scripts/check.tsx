@@ -2985,7 +2985,7 @@ function checkRecipeOverrides() {
   throws("a platforms entry inside a platform", { button: { root: { platforms: { mobile: { platforms: {} } } } } }, ["button.root.platforms.mobile.platforms"]);
   throws("an unknown variant prop", { button: { root: { variants: { tone: { brand: { bg: "$color.background.brand.default" } } } } } }, ["button.root.variants.tone"]);
   throws("an unknown variant value", { button: { root: { variants: { variant: { brand: { bg: "$color.background.brand.default" } } } } } }, ["button.root.variants.variant.brand"]);
-  throws("a variant prop on a recipe with none", { "tab-bar": { bar: { variants: { size: { sm: {} } } } } }, ["tab-bar.bar.variants.size"]);
+  throws("a variant prop on a recipe with none", { "stat-tile": { root: { variants: { size: { sm: {} } } } } }, ["stat-tile.root.variants.size"]);
   throws("an unknown state", { button: { root: { states: { hovered: { bg: "$color.background.brand.hover" } } } } }, ["button.root.states.hovered"]);
   throws("three states joined", { button: { root: { states: { "hover+pressed+focus": { bg: "$color.background.brand.hover" } } } } }, ["button.root.states.hover+pressed+focus"]);
   throws("an unknown state inside a variant", { button: { root: { variants: { variant: { primary: { states: { active: { bg: "$color.background.brand.hover" } } } } } } } }, ["button.root.variants.variant.primary.states.active"]);

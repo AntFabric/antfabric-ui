@@ -1462,6 +1462,8 @@
       "swipeRowSpec",
       "switchPhone",
       "switchSpec",
+      "tabBarPhone",
+      "tabBarSpec",
       "tableSheet",
       "tableSpec",
       "tabsPhone",
@@ -1507,7 +1509,9 @@
       "webTopBarSpec",
       "weekStartOf",
       "weekdayNames",
-      "weekdayOf"
+      "weekdayOf",
+      "workspaceSwitcherPhone",
+      "workspaceSwitcherSpec"
     ],
     "@antfabric/ui-core/dtcg": [
       "DtcgType",
@@ -2664,6 +2668,7 @@
       "WebTopBarSlot",
       "WorkspaceSwitcher",
       "WorkspaceSwitcherProps",
+      "WorkspaceSwitcherSlot",
       "WorkspaceSwitcherWorkspace"
     ],
     "@antfabric/ui-react/chat": [
@@ -3533,8 +3538,10 @@
       "SidebarSectionSubItem",
       "TabBar",
       "TabBarProps",
+      "TabBarSlot",
       "WorkspaceSwitcher",
       "WorkspaceSwitcherProps",
+      "WorkspaceSwitcherSlot",
       "WorkspaceSwitcherWorkspace"
     ],
     "@antfabric/ui-react-native/chat": [
