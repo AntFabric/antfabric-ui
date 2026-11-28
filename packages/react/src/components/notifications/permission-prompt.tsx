@@ -1,15 +1,23 @@
 import { useEffect, useRef, type CSSProperties } from "react";
-import { recipes, usePending, useStrings, type KitStrings } from "@antfabric/ui-core";
+import { defineVariants, permissionPromptSpec, usePending, useStrings, type KitStrings } from "@antfabric/ui-core";
 import { usePlatform } from "../../platform";
 import { t } from "../../tokens";
 import { announce } from "../../lib/announce";
 import { Icon } from "../../lib/icon";
-import { useRecipe, type PartStyles } from "../../lib/recipe";
+import { PartClasses } from "../../lib/part-classes";
 import { rootProps, type RootProps } from "../../lib/root-props";
-import { box, css, enter, row, text, truncate } from "../../lib/style";
+import { mergeSlots } from "../../lib/slots";
+import { cn } from "../../lib/utils";
+import { css, row } from "../../lib/style";
 import { Button } from "../actions/button";
 
 export type PermissionPromptPermission = "default" | "granted" | "denied" | "unsupported";
+
+/** The web's spec: the card, its bell tile (tinted by `permission`) and the blocked-tab hint. */
+const permissionPrompt = defineVariants(permissionPromptSpec, { merge: cn });
+
+/** The parts a product styles through `classNames`, by the `data-slot` each draws. */
+export type PermissionPromptSlot = Exclude<keyof typeof permissionPromptSpec.slots, "permission-prompt">;
 
 export interface PermissionPromptProps extends RootProps<HTMLDivElement> {
   /** The OS's answer. default = never asked. Windows and Linux have no prompt, so default there reads as on. */
@@ -23,21 +31,16 @@ export interface PermissionPromptProps extends RootProps<HTMLDivElement> {
   onTest?: () => void;
   /** Web: "Check again" was pressed after the person switched notifications on in the browser; the app re-reads `Notification.permission` and passes the new `permission`. */
   onCheckAgain?: () => void;
+  /** Classes over the card, merged over its own. */
+  className?: string;
+  /** Classes per part, by `data-slot`, merged over each part's own. */
+  classNames?: Partial<Record<PermissionPromptSlot, string>>;
   /** This prompt's built-in text (titles, explanations, buttons) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["permission-prompt"]>;
-  /** Per-part styles over the theme: `{ root: {…}, title: {…} }`. */
-  styles?: PartStyles<"permission-prompt">;
   style?: CSSProperties;
 }
 
-/** Layout and motion no token decides; the colours, sizes and type are the recipe's (`permissionPrompt`). */
-const root: CSSProperties = { ...box, ...enter("pop") };
-
-const tile: CSSProperties = { ...box, flexShrink: 0, alignItems: "center", justifyContent: "center" };
-const body: CSSProperties = { ...text };
-const chip: CSSProperties = { ...row };
-
-export function PermissionPrompt({ permission = "default", origin = "", onAllow, onLater, onOpenSettings, onTest, onCheckAgain, strings, styles, style, ...rest }: PermissionPromptProps) {
+export function PermissionPrompt({ permission = "default", origin = "", onAllow, onLater, onOpenSettings, onTest, onCheckAgain, className, classNames, strings, style, ...rest }: PermissionPromptProps) {
   const { os } = usePlatform();
   const s = useStrings("permission-prompt", strings);
   // Turn on reports the request and spins until the app passes the OS's answer as `permission` (or the promise settles): a dismissed
@@ -48,7 +51,7 @@ export function PermissionPrompt({ permission = "default", origin = "", onAllow,
   const silentOs = os === "windows" || os === "linux";
   const ask = state === "default" && !silentOs;
   const on = state === "granted" || (state === "default" && silentOs);
-  const c = { ask, on };
+  const st = { ask, on };
   const titleKey =
     state === "unsupported"
       ? os === "browser"
@@ -89,7 +92,7 @@ export function PermissionPrompt({ permission = "default", origin = "", onAllow,
   const footKey = os === "browser" ? "footBrowser" : "footDesktop";
   const silentOn = state === "default" && silentOs;
   const blockedTab = state === "denied" && os === "browser";
-  const r = useRecipe(recipes["permission-prompt"], { variants: { permission: silentOn ? "granted" : state }, styles });
+  const c = mergeSlots(permissionPrompt({ permission: silentOn ? "granted" : state }), classNames, "permission-prompt");
   // Turn on goes when the answer comes: the new title is said (through the page's announcer), and focus, which was on the button that
   // went, moves to the title. Not on first draw.
   const titleRef = useRef<HTMLHeadingElement | null>(null);
@@ -101,38 +104,43 @@ export function PermissionPrompt({ permission = "default", origin = "", onAllow,
     if (!document.activeElement || document.activeElement === document.body) titleRef.current?.focus({ preventScroll: true });
   }, [state]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <div role="region" aria-label={s("notifications")} data-af-part="root" {...rootProps(rest)} style={css(root, r.root, style)}>
+    <div role="region" aria-label={s("notifications")} data-slot="permission-prompt" {...rootProps(rest)} className={cn(c.root, className)} style={style}>
       <div style={css(row, { gap: t.space.md })}>
-        <div aria-hidden data-af-part="tile" style={css(tile, r.tile)}>
-          <Icon part="tileIcon" name={c.on ? "bell-ring" : state === "default" ? "bell" : "bell-off"} size={r.tileIcon.width} style={r.tileIcon} />
+        <div aria-hidden data-slot="permission-prompt-tile" className={c.tile}>
+          <PartClasses.Provider value={{ icon: { slot: "permission-prompt-tile-icon", className: c.tileIcon } }}>
+            <Icon name={st.on ? "bell-ring" : state === "default" ? "bell" : "bell-off"} />
+          </PartClasses.Provider>
         </div>
-        <h2 ref={titleRef} tabIndex={-1} data-af-part="title" style={css(text, { flex: 1, outline: "none" }, r.title)}>
+        <h2 ref={titleRef} tabIndex={-1} data-slot="permission-prompt-title" className={c.title}>
           {s(titleKey)}
         </h2>
       </div>
-      <p data-af-part="body" style={css(body, r.body)}>
+      <p data-slot="permission-prompt-body" className={c.body}>
         {s(bodyKey)}
       </p>
       {/* Where the switch is in a Chromium tab: the site button, then Notifications → Allow. */}
       {blockedTab && (
-        <div aria-hidden data-af-part="hint" style={css(row, r.hint)}>
-          <div data-af-part="addressChip" style={css(chip, { flex: 1 }, r.addressChip)}>
-            <div data-af-part="lock" style={css(box, { flexShrink: 0, alignItems: "center", justifyContent: "center", boxShadow: `0 0 0 2px ${t.color.background.brand.default}` }, r.lock)}>
+        <div aria-hidden data-slot="permission-prompt-hint" className={c.hint}>
+          <div data-slot="permission-prompt-address-chip" className={c.addressChip}>
+            {/* The lock's ring is the brand's, 2px: a shadow no utility spells. */}
+            <div data-slot="permission-prompt-lock" className={c.lock} style={{ boxShadow: `0 0 0 2px ${t.color.background.brand.default}` }}>
               <Icon name="lock" size={13} />
             </div>
             {origin && (
-              <span data-af-part="chipUrl" style={css(text, truncate(1), r.chipUrl)}>
+              <span data-slot="permission-prompt-chip-url" className={c.chipUrl}>
                 {origin}
               </span>
             )}
           </div>
-          <Icon part="arrowIcon" name="arrow-right" size={14} style={r.arrowIcon} />
-          <div data-af-part="tabChip" style={css(chip, r.tabChip)}>
+          <PartClasses.Provider value={{ icon: { slot: "permission-prompt-arrow-icon", className: c.arrowIcon } }}>
+            <Icon name="arrow-right" />
+          </PartClasses.Provider>
+          <div data-slot="permission-prompt-tab-chip" className={c.tabChip}>
             <Icon name="bell" size={13} />
-            <span data-af-part="chipLabel" style={css(text, r.chipLabel)}>
+            <span data-slot="permission-prompt-chip-label" className={c.chipLabel}>
               {s("notifications")}
             </span>
-            <span data-af-part="chipAllow" style={css(text, { marginLeft: t.space["2xs"] }, r.chipAllow)}>
+            <span data-slot="permission-prompt-chip-allow" className={c.chipAllow}>
               {s("allow")}
             </span>
           </div>
@@ -140,7 +148,7 @@ export function PermissionPrompt({ permission = "default", origin = "", onAllow,
       )}
       {state !== "unsupported" && (
         <div style={css(row, { flexWrap: "wrap", gap: t.space.xs, marginTop: t.space["2xs"] })}>
-          {c.ask && (
+          {st.ask && (
             <Button
               loading={pending}
               onClick={() => run(onAllow)}
@@ -149,9 +157,9 @@ export function PermissionPrompt({ permission = "default", origin = "", onAllow,
               {s("turnOn")}
             </Button>
           )}
-          {c.ask && <Button variant="ghost" onClick={() => onLater?.()}>{s("notNow")}</Button>}
+          {st.ask && <Button variant="ghost" onClick={() => onLater?.()}>{s("notNow")}</Button>}
           {/* Linux has no settings page to open when it is off: the test is how a person checks their notification server. */}
-          {(c.on || (state === "denied" && os === "linux")) && <Button variant="secondary" onClick={() => onTest?.()}>{s("test")}</Button>}
+          {(st.on || (state === "denied" && os === "linux")) && <Button variant="secondary" onClick={() => onTest?.()}>{s("test")}</Button>}
           {silentOn && os === "windows" && <Button variant="ghost" onClick={() => onOpenSettings?.()}>{s("openNotificationSettings")}<Icon name="external-link" /></Button>}
           {/* Nothing reopens the browser's prompt: the app re-reads Notification.permission when this fires. */}
           {blockedTab && <Button variant="secondary" onClick={() => onCheckAgain?.()}><Icon name="refresh-cw" />{s("checkAgain")}</Button>}
@@ -159,8 +167,8 @@ export function PermissionPrompt({ permission = "default", origin = "", onAllow,
           {state === "denied" && os === "windows" && <Button onClick={() => onOpenSettings?.()}>{s("openSettings")}<Icon name="external-link" /></Button>}
         </div>
       )}
-      {c.ask && (
-        <p data-af-part="foot" style={css(body, r.foot)}>
+      {st.ask && (
+        <p data-slot="permission-prompt-foot" className={c.foot}>
           {s(footKey)}
         </p>
       )}

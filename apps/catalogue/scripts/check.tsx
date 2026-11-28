@@ -4445,7 +4445,7 @@ for (const s of screens) {
 }
 for (const [id, recipe] of Object.entries(recipeById)) if (!only.length || only.includes(id) || only.includes("recipes")) checkRecipes(id, recipe);
 // The pictures of native surfaces ship from each kit's `./shell` entry but live in the notifications category: they may read the shell's private `--af-os-*` variables.
-const SHELL_PICTURES = new Set(["app-badge", "os-notification", "tray-menu"]);
+const SHELL_PICTURES = new Set(["app-badge", "os-notification", "permission-prompt", "tray-menu"]);
 // The variants check, for every component whose spec core exports (`variantSpecs`, `{ [id]: defineVariants(…) }`, none yet: the fixtures prove
 // it in `pnpm check classes`). checkRecipes above keeps running for the 1.2 components. TODO(P1 variants): read core's export by its final name.
 {
