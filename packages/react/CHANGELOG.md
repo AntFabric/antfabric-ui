@@ -6,6 +6,11 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 
 - `Button` and `AlertDialogAction` `variant="danger"` is `"destructive"`; `Chip` takes `onClick(event)` where it took `onPress()`.
 
+### Changed (P4 ComboChart, RadarChart, Breakdown, Pagination)
+
+- **ComboChart, RadarChart and Breakdown** are Card compositions on the chart vocabulary (`ChartChrome` around a `Chart`), as BarChart and LineChart are: `styles` is `classNames` (by slot, e.g. `combo-chart-plot`), `className` is the Card; `height` is a step of the 4px scale (`"65"`, not `260`; a new `"75"` step), and `bare`, `error` and `config` (not Breakdown) are new. Breakdown's list is a key like DonutChart's (`breakdown-part`, `-swatch`, `-label`, `-value`, `-share`).
+- **Pagination** is a pattern: `styles` is `classNames` (`pagination-summary`, `-pages`, `-gap`, `-item`, `-choice`), `className` is the root.
+
 ### Changed (P4 Composer)
 
 - **Composer** is a pattern drawn from the 2.0 parts through `data-slot`: `styles` is `classNames` (by slot, e.g. `composer-toolbar`), `className` is the root and `max-w-none` lifts the width cap; native props spread onto the root. New: `streaming` and `onStop` (Send becomes Stop), `size="hero"` with a `footer`, `inline` (one row), `keyHint` (hide the new-line hint). `onEmoji` and `onMention` are called with the pressed button, and `onFormat` with `{ start, end, text }` of the draft. Same look as 1.2.

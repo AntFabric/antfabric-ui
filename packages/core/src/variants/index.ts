@@ -17,7 +17,8 @@ import { itemSpec } from "./display/item";
 import { kbdSpec } from "./display/kbd";
 import { tagSpec } from "./display/tag";
 import { dataTableSheet, dataTableSpec, tableSheet, tableSpec } from "./data/table";
-import { barChartPhone, barChartSpec, donutChartKeys, donutChartPhone, donutChartSpec, CHART_HEIGHT_STEPS, chartChrome, chartChromeSheet, chartSpec, lineChartPhone, lineChartSpec, SCALE_STEP, type ChartHeight } from "./data/chart";
+import { barChartPhone, barChartSpec, breakdownParts, breakdownPhone, breakdownSpec, comboChartPhone, comboChartSpec, donutChartKeys, donutChartPhone, donutChartSpec, CHART_HEIGHT_STEPS, chartChrome, chartChromeSheet, chartSpec, lineChartPhone, lineChartSpec, radarChartPhone, radarChartSpec, SCALE_STEP, type ChartHeight } from "./data/chart";
+import { paginationPhone, paginationSpec } from "./data/pagination";
 import { alertSpec } from "./feedback/alert";
 import { emptySpec } from "./feedback/empty";
 import { progressSpec } from "./feedback/progress";
@@ -74,7 +75,8 @@ import { messageActionsSpec } from "./messaging/message-actions";
 import { messagePhone, messageSpec } from "./messaging/message";
 import { reactionPillPhone, reactionPillSpec } from "./messaging/reaction-pill";
 export { messagePhone, messageSpec, messageActionsSpec, messageDividerPhone, messageDividerSpec, reactionPillPhone, reactionPillSpec };
-export { barChartPhone, barChartSpec, CHART_HEIGHT_STEPS, chartChrome, chartChromeSheet, type ChartHeight, chartSpec, donutChartKeys, donutChartPhone, donutChartSpec, lineChartPhone, lineChartSpec, SCALE_STEP };
+export { paginationPhone, paginationSpec };
+export { barChartPhone, barChartSpec, CHART_HEIGHT_STEPS, chartChrome, chartChromeSheet, type ChartHeight, chartSpec, breakdownParts, breakdownPhone, breakdownSpec, comboChartPhone, comboChartSpec, donutChartKeys, donutChartPhone, donutChartSpec, lineChartPhone, lineChartSpec, radarChartPhone, radarChartSpec, SCALE_STEP };
 
 export const variantSpecs = {
   button: buttonSpec,
@@ -92,6 +94,10 @@ export const variantSpecs = {
   "bar-chart": barChartSpec,
   "line-chart": lineChartSpec,
   "donut-chart": donutChartSpec,
+  breakdown: breakdownSpec,
+  pagination: paginationSpec,
+  "combo-chart": comboChartSpec,
+  "radar-chart": radarChartSpec,
   separator: separatorSpec,
   avatar: avatarSpec,
   badge: badgeSpec,

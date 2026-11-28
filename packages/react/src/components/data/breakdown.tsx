@@ -1,16 +1,21 @@
-import { useState, type CSSProperties } from "react";
-import { recipes, useControllable, useLocale, useStrings, type KitStrings } from "@antfabric/ui-core";
+import { useState, type ComponentProps, type CSSProperties } from "react";
+import { breakdownParts, breakdownSpec, defineVariants, useControllable, useLocale, useStrings, type ChartHeight, type KitStrings } from "@antfabric/ui-core";
 import { DIMMED, fmt, segmentsOf, seriesColors, shareOf, summarizeSegments, totalOf, type FormatSpec, type Row, type Segment, type FormatWords } from "@antfabric/ui-core/chart";
 import { t } from "../../tokens";
-import { useInteraction } from "../../lib/interaction";
-import { box, css, enter, neg, pressable, row, text } from "../../lib/style";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
-import { rootProps, type RootProps } from "../../lib/root-props";
-import { ChartCard } from "../../data/chart-card";
-import { ChartFrame } from "../../data/frame";
+import { enter } from "../../lib/style";
+import { cn } from "../../lib/utils";
+import { ChartChrome, chromeClasses } from "../../data/chrome";
 import { useChartTokens } from "../../data/theme";
+import { ChartContainer } from "./chart";
 
-export interface BreakdownProps extends RootProps<HTMLDivElement> {
+const breakdown = defineVariants(breakdownSpec, { merge: cn });
+const breakdownList = defineVariants(breakdownParts, { merge: cn });
+
+/** The part names a `classNames` entry is keyed by. */
+export type BreakdownSlot = keyof typeof breakdownSpec.slots | keyof typeof breakdownParts.slots;
+type SlotClasses = Partial<Record<BreakdownSlot, string>>;
+
+export interface BreakdownProps extends Omit<ComponentProps<"div">, "title" | "children"> {
   /** Rows, one per part: `[{ channel: "Email", tickets: 312 }, …]`. The same rows can feed a table and a donut. */
   data: Row[];
   /** The field of each row that names its part. */
@@ -36,19 +41,31 @@ export interface BreakdownProps extends RootProps<HTMLDivElement> {
   selected?: string | null;
   /** Called with the picked part's name, or null when it is picked again. */
   onSelectedChange?: (selected: string | null) => void;
-  /** The height of the loading and empty states. */
-  height?: number;
+  /** The height of the loading, empty and error states, a step of the 4px scale: "40" is 160. */
+  height?: ChartHeight;
+  /** No Card frame and a smaller title: a chart inside a message or a panel that is already a surface. */
+  bare?: boolean;
   /** The title of the empty state when there are no rows. */
   empty?: string;
   /** One sentence under it: what to do about it. */
   emptyLine?: string;
   /** Grey bars in place of the bar and the list, and no "View as table". */
   loading?: boolean;
-  /** Per-part styles over the theme: `{ root: {…}, plot: {…} }`. */
-  styles?: PartStyles<"breakdown">;
+  /** The data failed: the error state's title in place of the bar and the list (`true` says the kit's words). */
+  error?: boolean | string;
   /** This chart's built-in text (its empty state, its labels for a screen reader) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["breakdown"]>;
-  style?: CSSProperties;
+  /** The card title's heading level, 1 to 6, so the chart keeps the page's heading order. */
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
+  /** Classes per part (`breakdown-header`, `breakdown-part`, …), merged over each part's own. */
+  classNames?: SlotClasses;
+  /** Classes over the root, merged over its own. */
+  className?: string;
+}
+
+/** The product's classes over each part's own, so a part reads one string. */
+function merged<C extends Record<string, string>>(c: C, classNames?: SlotClasses): C {
+  return Object.fromEntries(Object.entries(c).map(([slot, value]) => [slot, cn(value, classNames?.[slot as BreakdownSlot])])) as C;
 }
 
 /** A share in the list: a whole number. */
@@ -65,62 +82,49 @@ interface PartProps {
   picked: boolean;
   onPick: () => void;
   onHot: (hot: boolean) => void;
-  styles?: PartStyles<"breakdown">;
+  classNames?: SlotClasses;
   strings?: Partial<KitStrings["breakdown"]>;
 }
 
 /** One row of the list: a colour, a name, a value and a share. Pointing at it or tabbing to it lights its part of the bar, and pressing it picks it. */
-function Part({ part, value, share, color, active, picked, onPick, onHot, styles, strings }: PartProps) {
+function Part({ part, value, share, color, active, picked, onPick, onHot, classNames, strings }: PartProps) {
   const str = useStrings("breakdown", strings);
-  const tk = useChartTokens();
-  // Hover and focus come from the hook, never from `:hover`: the catalogue forces them for its snapshots.
-  const ui = useInteraction();
-  const r = useRecipe(recipes.breakdown, { state: { hover: ui.hovered || active, focus: ui.focused }, styles });
+  const { "breakdown-entry": entryClass, "breakdown-part": partClass, "breakdown-swatch": swatchClass, "breakdown-label": labelClass, "breakdown-figures": figuresClass, "breakdown-value": valueClass, "breakdown-share": shareClass } = merged(breakdownList({ active }), classNames);
   return (
-    <li style={{ display: "block", margin: 0, padding: 0 }}>
+    <li data-slot="breakdown-entry" className={entryClass}>
       <button
         type="button"
         data-af-press
-        data-af-part="part"
+        data-slot="breakdown-part"
         aria-pressed={picked}
         aria-label={str("partLabel", { label: part.label, value, share })}
         onClick={() => onPick()}
-        {...ui.handlers}
-        onPointerEnter={() => {
-          ui.handlers.onPointerEnter();
-          onHot(true);
-        }}
-        onPointerLeave={() => {
-          ui.handlers.onPointerLeave();
-          onHot(false);
-        }}
-        onFocus={(e) => {
-          ui.handlers.onFocus(e);
-          onHot(true);
-        }}
-        onBlur={() => {
-          ui.handlers.onBlur();
-          onHot(false);
-        }}
-        style={css(pressable, partStyle(r, "part", { display: "grid", gridTemplateColumns: `${t.space.smMd} 1fr`, alignItems: "center", alignSelf: "stretch", marginInline: neg(t.space.sm), textAlign: "left", fontFamily: tk.chart.font, transition: `background-color ${t.motion.duration.base} ${t.motion.easing.out}`, columnGap: t.space.sm }))}
+        onPointerEnter={() => onHot(true)}
+        onPointerLeave={() => onHot(false)}
+        onFocus={() => onHot(true)}
+        onBlur={() => onHot(false)}
+        className={partClass}
+        // The wash eases in (a transition on the part's own colour, which the class does not say).
+        style={{ transition: `background-color ${t.motion.duration.base} ${t.motion.easing.out}` }}
       >
-        <span aria-hidden data-af-part="swatch" style={partStyle(r, "swatch", { background: color })} />
-        <span data-af-part="label" style={css(text, { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, r.label)}>{part.label}</span>
-        <span style={css(row, { gridColumn: 2, gap: t.space.sm, alignItems: "baseline" })}>
-          <b data-af-part="value" style={css({ fontVariantNumeric: "tabular-nums" }, r.value)}>{value}</b>
-          <span data-af-part="share" style={css({ fontVariantNumeric: "tabular-nums" }, r.share)}>{share}</span>
+        {/* The swatch is drawn in its part's colour, which no class can say. */}
+        <span aria-hidden data-slot="breakdown-swatch" className={swatchClass} style={{ background: color }} />
+        <span data-slot="breakdown-label" className={labelClass}>{part.label}</span>
+        <span data-slot="breakdown-figures" className={figuresClass}>
+          <b data-slot="breakdown-value" className={valueClass}>{value}</b>
+          <span data-slot="breakdown-share" className={shareClass}>{share}</span>
         </span>
       </button>
     </li>
   );
 }
 
-export function Breakdown({ data, name, value, title, subtitle = "", format = "integer", valueLabel, delta, deltaFormat, inverse = false, period = "", selected, onSelectedChange, height = 160, empty, emptyLine, loading = false, styles, strings, style, ...rest }: BreakdownProps) {
+export function Breakdown({ data, name, value, title, subtitle = "", format = "integer", valueLabel, delta, deltaFormat, inverse = false, period = "", selected, onSelectedChange, height = "40", bare = false, empty, emptyLine, loading = false, error = false, strings, headingLevel, classNames, className, ...props }: BreakdownProps) {
   const str = useStrings("breakdown", strings);
   const locale = useLocale();
   const formatWords: FormatWords = { unavailable: str("unavailable"), points: ({ value }) => str("formatPoints", { value }), duration: ({ minutes, seconds }) => str("formatDuration", { minutes, seconds }) };
   const tk = useChartTokens();
-  const r = useRecipe(recipes.breakdown, { styles });
+  const c = merged(breakdown({ bare }), classNames);
   // Up to eight parts keep a colour of the palette; any after that are one more, "Other", in a neutral grey.
   const parts = segmentsOf(data, name, value, str("other"));
   const palette = seriesColors(tk);
@@ -147,44 +151,53 @@ export function Breakdown({ data, name, value, title, subtitle = "", format = "i
   const drawn = parts.map((p, i) => ({ p, i })).filter(({ p }) => p.value > 0);
   // The first and the last part are rounded at the bar's outer ends. Longhands, so a part that becomes the first does not fight a shorthand.
   const radii = (first: boolean, last: boolean): CSSProperties => ({ borderTopLeftRadius: first ? t.radius.pill : 0, borderBottomLeftRadius: first ? t.radius.pill : 0, borderTopRightRadius: last ? t.radius.pill : 0, borderBottomRightRadius: last ? t.radius.pill : 0 });
+  const failed = error !== false && error !== "";
+  const segmentClass = c["breakdown-segment"];
   return (
-    <ChartCard
-      r={r} viewAsTable={str("viewAsTable")} viewAsChart={str("viewAsChart")}
+    <ChartChrome
+      {...props}
+      chart="breakdown"
+      classes={chromeClasses("breakdown", c)}
+      className={className}
+      bare={bare}
+      headingLevel={headingLevel}
+      viewAsTable={str("viewAsTable")}
+      viewAsChart={str("viewAsChart")}
       title={title}
       subtitle={subtitle}
-      headline={!loading && data.length ? { value: total, format, delta, deltaFormat, inverse, period } : undefined}
-      table={!loading && data.length ? { data, x: name, y: value, format, labels: { [value]: valueLabel ?? str("valueLabel") } } : null}
-      style={style}
-      root={rootProps(rest)}
+      headline={!loading && !failed && data.length ? { value: total, format, delta, deltaFormat, inverse, period } : undefined}
+      table={!loading && !failed && data.length ? { data, x: name, y: value, format, labels: { [value]: valueLabel ?? str("valueLabel") } } : null}
     >
-      <ChartFrame height={height} grow label={loading ? str("loading", { title }) : summary} loading={loading} empty={parts.length === 0} emptyTitle={empty ?? str("empty")} emptyLine={emptyLine ?? str("emptyLine")} loadingLabel={str("loadingChart")}>
+      <ChartContainer height={height} grow label={loading ? str("loading", { title }) : summary} loading={loading} empty={parts.length === 0} error={error} emptyTitle={empty ?? str("empty")} emptyLine={emptyLine ?? str("emptyLine")} strings={{ loadingChart: str("loadingChart") }}>
         {() => (
-          <div data-af-part="plot" data-af-plot style={css(box, r.plot)}>
-            <div role="img" aria-label={summary} data-af-part="bar" style={css(row, enter("grow-x"), { alignItems: "stretch" }, r.bar)}>
+          <div data-slot="breakdown-plot" data-af-plot className={c["breakdown-plot"]}>
+            <div role="img" aria-label={summary} data-slot="breakdown-bar" className={c["breakdown-bar"]} style={enter("grow-x")}>
               {drawn.length ? (
                 drawn.map(({ p, i }, k) => (
                   <span
                     key={p.key}
-                    data-af-part="segment"
+                    data-slot="breakdown-segment"
+                    className={segmentClass}
                     onPointerEnter={() => setHot(i)}
                     onPointerLeave={() => setHot((h) => (h === i ? null : h))}
                     onClick={() => pick(i)}
-                    style={partStyle(r, "segment", { flex: `${p.value} 0 0`, cursor: "pointer", background: colors[i], opacity: at === null || at === i ? 1 : DIMMED, transition: `opacity ${t.motion.duration.base} ${t.motion.easing.out}` }, radii(k === 0, k === drawn.length - 1))}
+                    // Its width, colour and ends are the data's, which no class can say; a product's own classes for the segment take the fade over.
+                    style={{ flex: `${p.value} 0 0`, cursor: "pointer", background: colors[i], opacity: classNames?.["breakdown-segment"] ? undefined : at === null || at === i ? 1 : DIMMED, transition: `opacity ${t.motion.duration.base} ${t.motion.easing.out}`, ...radii(k === 0, k === drawn.length - 1) }}
                   />
                 ))
               ) : (
                 // Every value is 0: the whole is nothing, so the bar is its empty track.
-                <span data-af-part="segment" style={partStyle(r, "segment", { flex: 1, background: tk.chart.track }, radii(true, true))} />
+                <span data-slot="breakdown-segment" className={segmentClass} style={{ flex: 1, background: tk.chart.track, ...radii(true, true) }} />
               )}
             </div>
-            <ul data-af-part="list" aria-label={str("parts")} style={css({ display: "grid", gridTemplateColumns: `repeat(auto-fill, minmax(${t.chart.partMinWidth}, 1fr))`, columnGap: t.space.lg, listStyle: "none", margin: 0, padding: 0 }, r.list)}>
+            <ul data-slot="breakdown-list" aria-label={str("parts")} className={c["breakdown-list"]}>
               {parts.map((p, i) => (
-                <Part key={p.key} part={p} value={fmt(format, p.value, formatWords, locale)} share={fmt(WHOLE, shareOf(p.value, total), formatWords, locale)} color={colors[i]!} active={at === i} picked={pickedAt === i} onPick={() => pick(i)} onHot={(isHot) => setHot((h) => (isHot ? i : h === i ? null : h))} styles={styles} strings={strings} />
+                <Part key={p.key} part={p} value={fmt(format, p.value, formatWords, locale)} share={fmt(WHOLE, shareOf(p.value, total), formatWords, locale)} color={colors[i]!} active={at === i} picked={pickedAt === i} onPick={() => pick(i)} onHot={(isHot) => setHot((h) => (isHot ? i : h === i ? null : h))} classNames={classNames} strings={strings} />
               ))}
             </ul>
           </div>
         )}
-      </ChartFrame>
-    </ChartCard>
+      </ChartContainer>
+    </ChartChrome>
   );
 }

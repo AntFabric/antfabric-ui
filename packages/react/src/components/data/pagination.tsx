@@ -1,11 +1,9 @@
 import { useEffect, useId, useMemo, useRef, type CSSProperties, type ReactNode } from "react";
-import { recipes, useControllable, useStrings, type KitStrings } from "@antfabric/ui-core";
+import { defineVariants, paginationSpec, useControllable, useStrings, type KitStrings } from "@antfabric/ui-core";
 import { clampPage, pageCountOf, pageRange, pageSlots } from "@antfabric/ui-core/chart";
-import { t } from "../../tokens";
 import { useAnnounce } from "../../lib/announce";
-import { useRecipe, type PartStyles } from "../../lib/recipe";
 import { rootProps, setRef, type RootProps } from "../../lib/root-props";
-import { box, css, row, text } from "../../lib/style";
+import { cn } from "../../lib/utils";
 import { Button } from "../actions/button";
 import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList, ComboboxTrigger, ComboboxValue } from "../inputs/combobox";
 import { Label } from "../inputs/label";
@@ -31,24 +29,28 @@ export interface PaginationProps extends RootProps<HTMLElement> {
   onPageChange?: (page: number) => void;
   /** A choice was made in the page-size Select. Called with the rows a page. The pager goes back to page 1 with it. */
   onPageSizeChange?: (pageSize: number) => void;
-  /** Per-part styles over the theme: `{ root: {…}, summary: {…}, pages: {…}, gap: {…} }`. */
-  styles?: PartStyles<"pagination">;
+  /** Classes per part (`pagination-summary`, `pagination-pages`, …), merged over each part's own. */
+  classNames?: Partial<Record<PaginationSlot, string>>;
+  /** Classes over the root, merged over its own. */
+  className?: string;
   /** The built-in text, by key: the summary, the buttons' names and the gap between the page buttons. */
   strings?: Partial<KitStrings["pagination"]>;
   style?: CSSProperties;
 }
 
-/** The layout no token decides; the type and the gaps are the recipe's. */
-const list: CSSProperties = { ...row, listStyle: "none", margin: 0, padding: 0 };
+const pagination = defineVariants(paginationSpec, { merge: cn });
+
+/** The part names a `classNames` entry is keyed by. */
+export type PaginationSlot = keyof typeof paginationSpec.slots;
 
 /** Past this many pages the page to go to is searched, not scrolled: a Combobox in place of the Select. */
 const SEARCHABLE_PAGES = 12;
 
 /** The page to go to, as a labelled small Combobox: type a page number to narrow the list, the label above, the trigger as wide as its value. */
-function PageJump({ label, value, values, onValueChange }: { label: string; value: string; values: string[]; onValueChange: (value: string) => void }): ReactNode {
+function PageJump({ label, value, values, onValueChange, className }: { label: string; value: string; values: string[]; onValueChange: (value: string) => void; className?: string }): ReactNode {
   const id = useId();
   return (
-    <div style={css(box, { gap: t.space.xs })}>
+    <div data-slot="pagination-choice" className={className}>
       <Label htmlFor={id}>{label}</Label>
       <Combobox value={value} onValueChange={onValueChange}>
         <ComboboxTrigger id={id} size="sm">
@@ -71,10 +73,10 @@ function PageJump({ label, value, values, onValueChange }: { label: string; valu
 }
 
 /** A labelled small Select of numbers (the page size, the page to go to): the label above, the trigger as wide as its value. */
-function NumberSelect({ label, value, values, onValueChange }: { label: string; value: string; values: string[]; onValueChange: (value: string) => void }): ReactNode {
+function NumberSelect({ label, value, values, onValueChange, className }: { label: string; value: string; values: string[]; onValueChange: (value: string) => void; className?: string }): ReactNode {
   const id = useId();
   return (
-    <div style={css(box, { gap: t.space.xs })}>
+    <div data-slot="pagination-choice" className={className}>
       <Label htmlFor={id}>{label}</Label>
       <Select value={value} onValueChange={onValueChange}>
         <SelectTrigger id={id} size="sm">
@@ -92,8 +94,7 @@ function NumberSelect({ label, value, values, onValueChange }: { label: string; 
   );
 }
 
-export function Pagination({ page, total, pageCount, pageSize, pageSizes, jump = false, compact = false, onPageChange, onPageSizeChange, styles, strings, style, ...rest }: PaginationProps) {
-  const r = useRecipe(recipes.pagination, { styles });
+export function Pagination({ page, total, pageCount, pageSize, pageSizes, jump = false, compact = false, onPageChange, onPageSizeChange, classNames, strings, style, ...rest }: PaginationProps) {
   const s = useStrings("pagination", strings);
   const [current, setCurrent] = useControllable(page, onPageChange);
   const [size = 10, setSize] = useControllable(pageSize, onPageSizeChange);
@@ -128,21 +129,25 @@ export function Pagination({ page, total, pageCount, pageSize, pageSizes, jump =
   useAnnounce(summary);
   const sizes = pageSizes && pageSizes.length > 0 ? (pageSizes.includes(size) ? pageSizes : [size, ...pageSizes].sort((a, b) => a - b)) : null;
   // One item a page, built again only when the count changes.
+  const base = pagination();
+  const c = Object.fromEntries(Object.entries(base).map(([slot, value]) => [slot, cn(value, classNames?.[slot as PaginationSlot])])) as typeof base;
   const pages = useMemo(() => (jump ? Array.from({ length: count }, (_, i) => String(i + 1)) : []), [jump, count]);
   return (
     <nav
-      data-af-part="root"
+      data-slot="pagination"
       aria-label={s("pages")}
       {...rootProps(rest)}
       ref={(el) => {
         nav.current = el;
         setRef(rest.ref, el);
       }}
-      style={css(row, { justifyContent: "space-between" }, (sizes || jump) && { flexWrap: "wrap", gap: t.space.sm }, r.root, style)}
+      className={cn(c.pagination, (sizes || jump) && "flex-wrap", rest.className)}
+      style={style}
     >
-      <span data-af-part="summary" style={css(text, { fontVariantNumeric: "tabular-nums" }, r.summary)}>{summary}</span>
+      <span data-slot="pagination-summary" className={c["pagination-summary"]}>{summary}</span>
       {sizes ? (
         <NumberSelect
+          className={c["pagination-choice"]}
           label={s("rowsPerPage")}
           value={String(size)}
           values={sizes.map(String)}
@@ -154,13 +159,13 @@ export function Pagination({ page, total, pageCount, pageSize, pageSizes, jump =
       ) : null}
       {jump && count > 1 ? (
         count > SEARCHABLE_PAGES ? (
-          <PageJump label={s("goToPage")} value={String(at)} values={pages} onValueChange={(key) => go(Number(key))} />
+          <PageJump className={c["pagination-choice"]} label={s("goToPage")} value={String(at)} values={pages} onValueChange={(key) => go(Number(key))} />
         ) : (
-          <NumberSelect label={s("goToPage")} value={String(at)} values={pages} onValueChange={(key) => go(Number(key))} />
+          <NumberSelect className={c["pagination-choice"]} label={s("goToPage")} value={String(at)} values={pages} onValueChange={(key) => go(Number(key))} />
         )
       ) : null}
-      <ul data-af-part="pages" style={css(list, r.pages)}>
-        <li style={css(row)}>
+      <ul data-slot="pagination-pages" className={c["pagination-pages"]}>
+        <li data-slot="pagination-item" className={c["pagination-item"]}>
           <Button
             size="icon-sm"
             variant="secondary"
@@ -176,17 +181,17 @@ export function Pagination({ page, total, pageCount, pageSize, pageSizes, jump =
           ? null
           : pageSlots(at, count).map((slot, i) =>
               slot === "gap" ? (
-                <li key={`gap-${i}`} aria-hidden style={css(row)}>
-                  <span data-af-part="gap" style={css(text, r.gap)}>{s("gap")}</span>
+                <li key={`gap-${i}`} aria-hidden data-slot="pagination-item" className={c["pagination-item"]}>
+                  <span data-slot="pagination-gap" className={c["pagination-gap"]}>{s("gap")}</span>
                 </li>
               ) : (
                 // The current page is on the button itself, so a screen reader on it says "Page 3, current page".
-                <li key={slot} data-current={slot === at ? "" : undefined} style={css(row)}>
+                <li key={slot} data-slot="pagination-item" data-current={slot === at ? "" : undefined} className={c["pagination-item"]}>
                   <Button size="sm" variant={slot === at ? "soft" : "ghost"} onClick={() => go(slot)} {...({ "aria-label": s("page", { page: slot }), "aria-current": slot === at ? "page" : undefined } as object)}>{String(slot)}</Button>
                 </li>
               ),
             )}
-        <li style={css(row)}>
+        <li data-slot="pagination-item" className={c["pagination-item"]}>
           <Button
             size="icon-sm"
             variant="secondary"

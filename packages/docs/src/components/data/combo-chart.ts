@@ -1,5 +1,5 @@
 import type { ComponentDocs } from "../../types";
-import { MONEY, MONTH, MONTHS, commonProps, headingLevelProp } from "./chart-samples";
+import { MONEY, MONTH, MONTHS, chart2Props, chartHeightProp, commonProps, headingLevelProp } from "./chart-samples";
 
 /** MRR against what was forecast for it, with Q4's target. */
 const revenue = { data: MONTHS, x: "month", bars: "mrr", line: "forecast", xFormat: MONTH, format: MONEY, labels: { mrr: "MRR", forecast: "Forecast" } };
@@ -13,7 +13,15 @@ const docs: ComponentDocs = {
   status: "draft",
   description:
     "What happened as bars, and what was expected as a dashed line over them, with an optional target line: revenue against its forecast, tickets against capacity. One card, one legend with a switch for each, one tooltip with both numbers. It is the common composed chart; a chart with more parts is written with the library and the same chart tokens (`rechartsTheme()`, `giftedTheme()`).",
-  props: {
+  kind: "pattern",
+  props: {},
+  parts: {
+    root: {
+      slot: "combo-chart",
+      element: "div",
+      required: true,
+      description: "The pattern: the chart's chrome as a Card composition (the Card frame, unless `bare`; a title with CardTitle's look, the line under it, the legend and \"View as table\", an optional headline), and the plot in a ChartContainer, which holds its loading, empty and error states. The parts are `combo-chart-header`, `-titles`, `-title`, `-description`, `-actions`, `-headline`, `-meta`, `-period` and `-plot`.",
+      props: {
     headingLevel: headingLevelProp,
     data: {
       type: "array",
@@ -25,13 +33,17 @@ const docs: ComponentDocs = {
     bars: { type: "string", sample: "mrr", required: true, description: "The field drawn as bars: what happened. Bars keep zero." },
     line: { type: "string", sample: "forecast", required: true, description: "The field drawn as a dashed line across the bars, with a dot on each point: a forecast, a plan, a capacity." },
     ...commonProps({ title: "Revenue against forecast", subtitle: "Bars, a dashed line and a target", labels: { mrr: "MRR", forecast: "Forecast" }, height: 260, format: MONEY, xFormat: MONTH }),
+        height: { ...chartHeightProp, default: "65" },
+        ...chart2Props("combo-chart"),
     target: { type: "number", description: "A reference line at this value: a goal. The scale takes it in. Left out, there is none." },
     targetLabel: { type: "string", default: "", description: "What the target line says, at its left end: \"Q4 target $180K\". Empty draws a line with no words." },
+      },
+    },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "The kit's Card (pad none) around a <section>: the title, an optional headline, \"View as table\" (Button); a ChartFrame holding recharts' ComposedChart with a Bar, a dashed Line behind it (its dots over the bars) and a ReferenceLine; the Legend (toggle buttons) in the header beside the Button, as the reference dashboard has it",
+      base: "The kit's Card (pad none) around a <section>: the title, an optional headline, \"View as table\" (Button); a ChartContainer holding recharts' ComposedChart with a Bar, a dashed Line behind it (its dots over the bars) and a ReferenceLine; the Legend (toggle buttons) in the header beside the Button, as the reference dashboard has it",
       import: "import { ComboChart } from \"@antfabric/ui-react/data\"",
       notes: [
         "Shipped from the data subpath: recharts is reached only from there. The chart is handed an explicit width and height.",
@@ -60,7 +72,7 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "ready",
-      base: "The kit's Card (pad none) around a View: the same header and Button, a ChartFrame holding react-native-gifted-charts' BarChart with `showLine`, `lineData` and `lineConfig` for the dashed line, `lineData2` and `lineConfig2` for its dots, `referenceLine1` for the target and `renderTooltip` for the card; the Legend's toggles above the plot",
+      base: "The kit's Card (pad none) around a View: the same header and Button, a ChartContainer holding react-native-gifted-charts' BarChart with `showLine`, `lineData` and `lineConfig` for the dashed line, `lineData2` and `lineConfig2` for its dots, `referenceLine1` for the target and `renderTooltip` for the card; the Legend's toggles above the plot",
       import: "import { ComboChart } from \"@antfabric/ui-react-native/data\"",
       notes: [
         "`giftedTheme(useChartTokens())` is the chart tokens as gifted-charts' own props, exported beside the chart; a chart the kit does not ship, written with gifted-charts and the same call, matches this one.",
@@ -107,31 +119,31 @@ const docs: ComponentDocs = {
       title: "No rows",
       platforms: ["web", "desktop", "mobile"],
       handling: "An empty `data` draws the kit's EmptyState in the plot's place and says why; the card keeps its header and has no \"View as table\" and no legend.",
-      example: { name: "Empty", props: { ...revenue, data: [], title: "Revenue against forecast", subtitle: "Empty", empty: "No revenue in this period", height: 200 }, width: 480 },
+      example: { name: "Empty", props: { ...revenue, data: [], title: "Revenue against forecast", subtitle: "Empty", empty: "No revenue in this period", height: "50" }, width: 480 },
     },
     {
       title: "One category",
       platforms: ["web", "desktop", "mobile"],
       handling: "One row draws one bar and the line's single point as a dot on it. The summary says what each is, not a trend.",
-      example: { name: "One month", props: { ...revenue, data: MONTHS.slice(-1), title: "October", subtitle: "One category", height: 200 }, width: 480 },
+      example: { name: "One month", props: { ...revenue, data: MONTHS.slice(-1), title: "October", subtitle: "One category", height: "50" }, width: 480 },
     },
     {
       title: "A forecast under the actuals",
       platforms: ["web", "desktop", "mobile"],
       handling: "Nothing assumes the line is above the bars: they share one axis, and the tooltip lists both numbers whichever is bigger.",
-      example: { name: "Behind forecast", props: { ...revenue, data: MONTHS.map((m) => ({ ...m, forecast: Math.round(m.mrr * 0.9) })), title: "Revenue against a lower forecast", height: 220 }, width: 520 },
+      example: { name: "Behind forecast", props: { ...revenue, data: MONTHS.map((m) => ({ ...m, forecast: Math.round(m.mrr * 0.9) })), title: "Revenue against a lower forecast", height: "55" }, width: 520 },
     },
     {
       title: "A target outside the data",
       platforms: ["web", "desktop", "mobile"],
       handling: "The scale takes the target in, so a goal above every bar still draws, and its label stays inside the plot.",
-      example: { name: "Far target", props: { ...revenue, title: "Revenue against forecast", target: 250000, targetLabel: "2027 goal $250K", height: 220 }, width: 520 },
+      example: { name: "Far target", props: { ...revenue, title: "Revenue against forecast", target: 250000, targetLabel: "2027 goal $250K", height: "55" }, width: 520 },
     },
     {
       title: "Loading",
       platforms: ["web", "desktop", "mobile"],
       handling: "Grey bars of uneven heights fill the plot and the card keeps its header. There is no legend, no table button and no summary yet.",
-      example: { name: "Loading", props: { ...revenue, loading: true, height: 180 }, width: 480 },
+      example: { name: "Loading", props: { ...revenue, loading: true, height: "45" }, width: 480 },
     },
   ],
   related: ["line-chart", "bar-chart", "table", "sparkline", "metric-value", "delta", "card", "button", "skeleton", "empty"],
