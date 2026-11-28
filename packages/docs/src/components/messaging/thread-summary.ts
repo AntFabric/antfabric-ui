@@ -7,67 +7,87 @@ const docs: ComponentDocs = {
   level: "molecule",
   status: "beta",
   description: "The line under a message that has replies: who is in the thread, how many replies, how many you have not read, and when the last one came. Pressing it opens the thread.",
-  props: {
-    replyCount: {
-      type: "number",
-      sample: 4,
+  props: {},
+  kind: "pattern",
+  parts: {
+    root: {
+      slot: "thread-summary",
+      element: "button",
+      description: "The button under a message that has replies: the repliers' Avatars (xs), the unread count, the reply count, the time of the last reply and, when followed, a bell and Following. Drawn from its own data-slots (thread-summary-participants, -unread, -unread-dot, -unread-text, -replies, -last-reply, -following, -following-text, -icon).",
       required: true,
-      description: "Replies in the thread. 0 renders nothing — the parent message decides whether to draw the summary at all.",
-    },
-    lastReply: {
-      type: "string",
-      default: "",
-      sample: "2h ago",
-      description: "Relative time of the newest reply, formatted by the caller: \"just now\", \"12m ago\", \"2h ago\", \"Yesterday\", \"Monday, 27 October\".",
-    },
-    participants: {
-      type: "array",
-      default: [],
-      sample: [
-        {
-          name: "Priya Raman",
-          identity: "indigo",
+      props: {
+        replyCount: {
+          type: "number",
+          sample: 4,
+          required: true,
+          description: "Replies in the thread. 0 renders nothing — the parent message decides whether to draw the summary at all.",
         },
-        {
-          name: "Marcus Chen",
-          identity: "green",
+        lastReply: {
+          type: "string",
+          default: "",
+          sample: "2h ago",
+          description: "Relative time of the newest reply, formatted by the caller: \"just now\", \"12m ago\", \"2h ago\", \"Yesterday\", \"Monday, 27 October\".",
         },
-        {
-          name: "Aisha Bello",
-          identity: "ochre",
+        participants: {
+          type: "array",
+          default: [],
+          sample: [
+            {
+              name: "Priya Raman",
+              identity: "indigo",
+            },
+            {
+              name: "Marcus Chen",
+              identity: "green",
+            },
+            {
+              name: "Aisha Bello",
+              identity: "ochre",
+            },
+          ],
+          description: "Up to three repliers, most recent first: { name, identity, src?, agent? }. The caller trims the list; more than three is never drawn.",
         },
-      ],
-      description: "Up to three repliers, most recent first: { name, identity, src?, agent? }. The caller trims the list; more than three is never drawn.",
-    },
-    unreadCount: {
-      type: "number",
-      default: 0,
-      description: "Replies you have not read. Server-counted (it rides the message beside reply_count) because the client holds no replies until the thread is opened.",
-    },
-    following: {
-      type: "boolean",
-      default: false,
-      description: "You follow this thread: you started it, replied, were mentioned in it, or chose Follow. Followed threads notify you and appear in Threads.",
-    },
-    onFollowingChange: {
-      type: "event",
-      args: "following: boolean",
-      description: "Deprecated, never called: opening a thread is not following it, so the press only calls onPress and `following` is always the app's. Accepted through 1.x so no product breaks; it goes at 2.0.",
-    },
-    onPress: {
-      type: "event",
-      description: "Opens the thread: the side panel on web and desktop, the thread screen on mobile.",
+        unreadCount: {
+          type: "number",
+          default: 0,
+          description: "Replies you have not read. Server-counted (it rides the message beside reply_count) because the client holds no replies until the thread is opened.",
+        },
+        following: {
+          type: "boolean",
+          default: false,
+          description: "You follow this thread: you started it, replied, were mentioned in it, or chose Follow. Followed threads notify you and appear in Threads.",
+        },
+        onClick: {
+          type: "event",
+          args: "event: MouseEvent<HTMLButtonElement>",
+          platforms: ["web", "desktop"],
+          description: "Opens the thread: the side panel on web and desktop.",
+        },
+        onPress: {
+          type: "event",
+          platforms: ["mobile"],
+          description: "Opens the thread: the thread screen on mobile.",
+        },
+        className: {
+          type: "string",
+          description: "Classes over the button, merged over its own. On the phone, through Uniwind.",
+        },
+        classNames: {
+          type: "object",
+          description: "Classes per part, by data-slot, merged over each part's own: { thread-summary-participants, thread-summary-unread, thread-summary-unread-dot, thread-summary-unread-text, thread-summary-replies, thread-summary-last-reply, thread-summary-following, thread-summary-following-text, thread-summary-icon }. `className` is the button.",
+        },
+      },
     },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "A <button> with inline styles over `t`; hover, press and focus from useInteraction; faces from the kit's Avatar (xs).",
+      base: "A <button> drawn from its spec (packages/core/src/variants/messaging/thread-summary.ts): hover, active and focus-visible are CSS variants; faces from the kit's Avatar (xs), the bell an Icon child.",
       import: "import { ThreadSummary } from \"@antfabric/ui-react/chat\"",
       notes: [
         "Opens the thread in the right-hand panel and updates the URL (…/c/platform-eng/t/<id>), so a thread is a link that can be pasted, bookmarked and opened in a new tab with ⌘-click.",
         "Hover lifts it to a card edge (Slack's) so it reads as a button and not as the message's text.",
-        "Opening the thread is navigation, so in the catalogue a press only reports onPress; `following` comes from the app (Follow / Unfollow in the thread's ⋯), never from opening.",
+        "Opening the thread is navigation, so in the catalogue a press only reports onClick; `following` comes from the app (Follow / Unfollow in the thread's ⋯), never from opening.",
       ],
       keyboard: [
         {
@@ -101,7 +121,7 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "ready",
-      base: "Pressable over a wrapping row, StyleSheet over useTheme() tokens (44pt target), usePress for the pressed fade; faces from the kit's Avatar (xs).",
+      base: "Pressable over a wrapping row, the web's spec through Uniwind (44pt target and hitSlop), usePress for the pressed fade; faces from the kit's Avatar (xs).",
       import: "import { ThreadSummary } from \"@antfabric/ui-react-native/chat\"",
       notes: [
         "14pt SemiBold, coral count, info-blue unread — the V2 Figma. The whole line is one 44pt-tall target even though the text is 20pt.",

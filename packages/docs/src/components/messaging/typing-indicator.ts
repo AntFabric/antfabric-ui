@@ -7,18 +7,36 @@ const docs: ComponentDocs = {
   level: "atom",
   status: "beta",
   description: "The line between the timeline and the composer that says who is writing right now: one name, two names, or \"Several people\". Three dots pulse beside it; under reduced motion they hold still.",
-  props: {
-    names: {
-      type: "array",
-      default: [],
-      sample: ["Priya"],
-      description: "First names of the people typing in THIS conversation (or this thread, in the thread panel), oldest first. Never includes you — not even from your other device.",
+  props: {},
+  kind: "pattern",
+  parts: {
+    root: {
+      slot: "typing-indicator",
+      element: "div",
+      description: "The row: three bouncing dots, the names and the verb, with the whole sentence read from a visually hidden span (a labelled View on the phone). Not a live region. Drawn from its own data-slots (typing-indicator-dots, -dot, -who, -verb).",
+      required: true,
+      props: {
+        names: {
+          type: "array",
+          default: [],
+          sample: ["Priya"],
+          description: "First names of the people typing in THIS conversation (or this thread, in the thread panel), oldest first. Never includes you — not even from your other device.",
+        },
+        classNames: {
+          type: "object",
+          description: "Classes per part, by data-slot, merged over each part's own: { typing-indicator-dots, typing-indicator-dot, typing-indicator-who, typing-indicator-verb }. `className` is the row.",
+        },
+        className: {
+          type: "string",
+          description: "Classes over the row, merged over its own. On the phone, through Uniwind.",
+        },
+      },
     },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "Plain flex row, inline styles over `t`; the dots are the kit's af-bounce keyframes (1.2 s, 160 ms stagger) and rest at .35 / .65 / 1 under reduced motion; the sentence is read from a visually hidden span, the dots and ellipsis are hidden",
+      base: "A flex row drawn from its spec (packages/core/src/variants/messaging/typing-indicator.ts); the dots are the kit's af-bounce keyframes (the animate-typing utility) (1.2 s, 160 ms stagger) and rest at .35 / .65 / 1 under reduced motion; the sentence is read from a visually hidden span, the dots and ellipsis are hidden",
       import: "import { TypingIndicator } from \"@antfabric/ui-react/chat\"",
       notes: [
         "A background tab still receives typing events but sends none; the dots animate only while the tab is visible (no work for a hidden tab).",
@@ -27,7 +45,7 @@ const docs: ComponentDocs = {
     },
     desktop: {
       status: "ready",
-      base: "The same row as web, inline styles over `t`, in the channel pane's status slot; dots on af-bounce",
+      base: "The same row as web, in the channel pane's status slot; dots on af-bounce",
       import: "import { TypingIndicator } from \"@antfabric/ui-react/chat\"",
       notes: [
         "Today the desktop draws a static coral \"•••\" and the sentence in italic faint caption text; this spec animates the dots.",
@@ -37,7 +55,7 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "planned",
-      base: "View labelled with the sentence, Text, StyleSheet over useTheme(); the dots with Animated.loop on the native driver, staggered 160 ms, held still under Reduce Motion",
+      base: "View labelled with the sentence and Text, the web's spec through Uniwind; the dots with Animated.loop on the native driver, staggered 160 ms, held still under Reduce Motion",
       import: "import { TypingIndicator } from \"@antfabric/ui-react-native/chat\"",
       notes: [
         "The phone app does not show typing today. It sits directly above the composer, under the timeline, and does not push the list: it occupies a fixed 28pt slot that is always reserved, so the last message never jumps.",

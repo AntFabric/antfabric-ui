@@ -116,6 +116,14 @@ export const MOTION_UTILITIES = {
   "transition-leave": "transition: opacity var(--duration-base), transform var(--duration-base) var(--ease-out)",
   "animate-indeterminate": "animation: af-indeterminate 1.4s var(--ease-standard) infinite",
   "animate-sheen": "background-image: linear-gradient(90deg, transparent, var(--skeleton-sheen), transparent);\n  background-size: 120px 100%;\n  background-repeat: no-repeat;\n  background-position: 48px 0;\n  animation: af-sheen 1.4s linear infinite",
+  // A typing indicator's dot (1.2's inline `animation`): `af-bounce` over 1.2s on the nudge curve, forever, after the delay the kit hands it in
+  // `--typing-delay` (160ms apart: the dot's place in the row, not a role). Reduced motion is the sheet's (`kitCss`). Read by TypingIndicator.
+  "animate-typing": "animation: af-bounce 1.2s var(--ease-nudge) var(--typing-delay, 0ms) infinite",
+  // A meter's fill growing to its value (1.2's upload bar, inline): its width over 120ms, linear. Read by AttachmentCard.
+  "transition-meter": "transition: width 120ms linear",
+  // A row's fill and edge over `duration-fast`, as 1.2's ThreadSummary wrote them inline (a transparent edge that shows on hover and a fill while pressed).
+  // `transition-edge-fill` is the same two properties over `duration-base`, and `transition-wash` the fill alone: neither is this. Read by ThreadSummary.
+  "transition-edge-wash": "transition: background var(--duration-fast), border-color var(--duration-fast)",
   // A tab's ink over `duration-base` on the standard curve, and its bar scaling in and fading over `duration-base` on the out curve, as 1.2's Tabs wrote them inline.
   "transition-tab": "transition: color var(--duration-base) var(--ease-standard)",
   "transition-indicator": "transition: transform var(--duration-base) var(--ease-out), opacity var(--duration-base)",

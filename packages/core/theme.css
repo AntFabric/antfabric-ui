@@ -717,6 +717,15 @@
   background-position: 48px 0;
   animation: af-sheen 1.4s linear infinite;
 }
+@utility animate-typing {
+  animation: af-bounce 1.2s var(--ease-nudge) var(--typing-delay, 0ms) infinite;
+}
+@utility transition-meter {
+  transition: width 120ms linear;
+}
+@utility transition-edge-wash {
+  transition: background var(--duration-fast), border-color var(--duration-fast);
+}
 @utility transition-tab {
   transition: color var(--duration-base) var(--ease-standard);
 }

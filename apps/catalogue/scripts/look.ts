@@ -85,7 +85,9 @@ export function lenient(style: string, dir: "ltr" | "rtl" = "ltr"): string {
       .replace(/^border-inline-(start|end)-(width|style|color)$/, (_, s: string, w: string) => `border-${PHYSICAL[dir][s]}-${w}`)
       .replace(/^border-block-(start|end)-(width|style|color)$/, (_, s: string, w: string) => `border-${s === "start" ? "top" : "bottom"}-${w}`)
       .replace(/^border-(start|end)-(start|end)-radius$/, (_, a: string, b: string) => `border-${CORNER[dir][`${a}-${b}`]}-radius`);
-    m.set(k, v);
+    // 6. opacity as a decimal (a class writes `35%` where 1.2 wrote `0.35`)
+    const pct = k === "opacity" ? /^(\d+(?:\.\d+)?)%$/.exec(v) : null;
+    m.set(k, pct ? String(Number(pct[1]) / 100) : v);
   }
   // 1. background as one colour
   const bg = m.get("background");

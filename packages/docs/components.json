@@ -2693,465 +2693,175 @@
         "react": "packages/react/src/components/messaging/attachment-card.tsx",
         "reactNative": "packages/react-native/src/components/messaging/attachment-card.tsx",
         "docs": "packages/docs/src/components/messaging/attachment-card.ts",
-        "recipe": "packages/core/src/recipes/messaging/attachment-card.ts"
+        "recipe": null
       },
       "exports": { "component": "AttachmentCard", "props": "AttachmentCardProps" },
-      "props": {
-        "kind": { "type": "enum", "default": "file", "options": ["file", "image", "link", "voice"] },
-        "name": {
-          "type": "string",
-          "description": "File name as uploaded. Also the accessible name's subject.",
-          "default": "",
-          "sample": "Q4-release-checklist.pdf"
-        },
-        "fileType": {
-          "type": "enum",
-          "description": "The family, from content type then extension. Picks the badge colours (desktop/web letters) and the glyph (mobile).",
-          "default": "other",
-          "sample": "pdf",
-          "options": ["pdf", "doc", "sheet", "deck", "image", "video", "audio", "archive", "code", "other"]
-        },
-        "badge": {
-          "type": "string",
-          "description": "Up to five letters on the desktop/web badge: PDF, DOCX, XLSX, KEY, ZIP, TS.",
-          "default": "",
-          "sample": "PDF"
-        },
-        "typeLabel": {
-          "type": "string",
-          "description": "Human type name for the meta line.",
-          "default": "",
-          "sample": "PDF document"
-        },
-        "size": {
-          "type": "string",
-          "description": "Formatted size. Empty while the metadata is still loading.",
-          "default": "",
-          "sample": "2.4 MB"
-        },
-        "status": {
-          "type": "enum",
-          "description": "uploading shows progress; paused is a stalled upload (offline or backgrounded) that resumes on its own; failed offers Retry.",
-          "default": "ready",
-          "options": ["ready", "uploading", "paused", "failed"]
-        },
-        "progress": { "type": "number", "description": "Upload percent, 0–100.", "default": 0, "sample": 64 },
-        "error": { "type": "string", "description": "Shown when status is failed.", "default": "" },
-        "src": {
-          "type": "string",
-          "description": "Image thumbnail, or the link preview's image. A server-rendered thumbnail, never the full file.",
-          "default": "",
-          "sample": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 400'><rect width='640' height='400' fill='%23f3efe9'/><rect x='32' y='32' width='576' height='44' rx='10' fill='%23ffffff'/><rect x='48' y='48' width='120' height='12' rx='6' fill='%23fe4632'/><rect x='32' y='96' width='272' height='272' rx='14' fill='%23ffffff'/><rect x='336' y='96' width='272' height='128' rx='14' fill='%239fa6ff'/><rect x='336' y='240' width='272' height='128' rx='14' fill='%23ffffff'/><rect x='56' y='124' width='180' height='14' rx='7' fill='%230e1828'/><rect x='56' y='150' width='220' height='10' rx='5' fill='%23c9c4bd'/><rect x='56' y='170' width='200' height='10' rx='5' fill='%23c9c4bd'/></svg>"
-        },
-        "title": {
-          "type": "string",
-          "description": "Link preview title (og:title).",
-          "default": "",
-          "sample": "Release train: Q4 cut-over plan"
-        },
-        "domain": {
-          "type": "string",
-          "description": "Link preview site, shown above the title so a reader sees where the link goes before the page's own claim.",
-          "default": "",
-          "sample": "github.com"
-        },
-        "description": {
-          "type": "string",
-          "description": "Link preview description (og:description), two lines at most.",
-          "default": "",
-          "sample": "Freeze on 12 November, staging soak for 48 hours, then the mobile and desktop builds ship together."
-        },
-        "url": { "type": "string", "default": "", "sample": "https://github.com/antfabric/platform/pull/4127" },
-        "duration": { "type": "string", "description": "Voice note length.", "default": "", "sample": "0:42" },
-        "waveform": {
-          "type": "array",
-          "description": "Bar heights in px (4–28), sampled to fit the width. Drawn, never announced.",
-          "default": [],
-          "sample": [
-            8,
-            14,
-            20,
-            12,
-            24,
-            18,
-            10,
-            16,
-            26,
-            20,
-            12,
-            8,
-            18,
-            22,
-            14,
-            10,
-            20,
-            24,
-            16,
-            12,
-            8,
-            14,
-            18,
-            10,
-            6,
-            12,
-            16,
-            8
-          ]
-        },
-        "played": {
-          "type": "number",
-          "description": "How many waveform bars have played; those are coral.",
-          "default": 0
-        },
-        "playing": {
-          "type": "boolean",
-          "description": "The voice note is playing: Pause shows. Play and Pause report it through onPlayingChange, and the app starts or stops the audio.",
-          "default": false
-        },
-        "compact": {
-          "type": "boolean",
-          "description": "The staged chip in the composer tray: thumbnail or badge, name, size or progress, and Remove.",
-          "default": false
-        },
-        "removable": {
-          "type": "boolean",
-          "description": "Link preview only: the sender can remove the preview and keep the link.",
-          "default": false
-        },
-        "onOpen": {
-          "type": "event",
-          "description": "Desktop/web: preview (lightbox or file viewer). Mobile: MediaViewer for images, video and previewable files; Share (iOS) or Save to device (Android) for the rest. A ready staged chip's body and a link card's press call it too (the web still follows the link; the phone opens only an http, https or mailto link itself)."
-        },
-        "onDownload": { "type": "event", "platforms": ["web", "desktop"] },
-        "onStatusChange": {
-          "type": "event",
-          "description": "Retry reports the request: called with uploading. The card never moves `status` itself: Retry spins until the app passes the new `status`, `error` or `progress` (or the promise onRetry returns settles), so a retry that fails again offers Retry again.",
-          "args": "status: AttachmentCardStatus"
-        },
-        "onRetry": {
-          "type": "event",
-          "description": "Retry was pressed on a failed upload: the app starts it again and answers with `status`. Retry spins until it does, or until the promise the handler returns settles."
-        },
-        "onPlayingChange": {
-          "type": "event",
-          "description": "Called with `playing` as Play or Pause leaves it: the app starts or stops the voice note. Given `playing` too, the button is controlled; on its own it flips itself.",
-          "args": "playing: boolean",
-          "changes": "playing"
-        },
-        "onCancel": {
-          "type": "event",
-          "description": "Cancel an upload in progress, remove a staged file, or remove a link's preview (Remove preview, web and desktop)."
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "attachment-card",
+          "element": "div",
+          "description": "The card's root: it holds one of the five cards (a file, an image, a link preview, a voice note, or the compact chip) at its own width. Composed from Button (download, cancel, retry, remove, play) and Icon; every other part is its own data-slot (attachment-card-file-card, -file-open, -badge, -file-name, -meta, -track, -fill, -image-card, -image, -scrim, -failed-overlay, -link-card, -link-open, -link-thumb, -voice-card, -wave, -bar, -chip, …).",
+          "required": true,
+          "props": {
+            "kind": { "type": "enum", "default": "file", "options": ["file", "image", "link", "voice"] },
+            "name": {
+              "type": "string",
+              "description": "File name as uploaded. Also the accessible name's subject.",
+              "default": "",
+              "sample": "Q4-release-checklist.pdf"
+            },
+            "fileType": {
+              "type": "enum",
+              "description": "The family, from content type then extension. Picks the badge colours (desktop/web letters) and the glyph (mobile).",
+              "default": "other",
+              "sample": "pdf",
+              "options": ["pdf", "doc", "sheet", "deck", "image", "video", "audio", "archive", "code", "other"]
+            },
+            "badge": {
+              "type": "string",
+              "description": "Up to five letters on the desktop/web badge: PDF, DOCX, XLSX, KEY, ZIP, TS.",
+              "default": "",
+              "sample": "PDF"
+            },
+            "typeLabel": {
+              "type": "string",
+              "description": "Human type name for the meta line.",
+              "default": "",
+              "sample": "PDF document"
+            },
+            "size": {
+              "type": "string",
+              "description": "Formatted size. Empty while the metadata is still loading.",
+              "default": "",
+              "sample": "2.4 MB"
+            },
+            "status": {
+              "type": "enum",
+              "description": "uploading shows progress; paused is a stalled upload (offline or backgrounded) that resumes on its own; failed offers Retry.",
+              "default": "ready",
+              "options": ["ready", "uploading", "paused", "failed"]
+            },
+            "progress": { "type": "number", "description": "Upload percent, 0–100.", "default": 0, "sample": 64 },
+            "error": { "type": "string", "description": "Shown when status is failed.", "default": "" },
+            "src": {
+              "type": "string",
+              "description": "Image thumbnail, or the link preview's image. A server-rendered thumbnail, never the full file.",
+              "default": "",
+              "sample": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 400'><rect width='640' height='400' fill='%23f3efe9'/><rect x='32' y='32' width='576' height='44' rx='10' fill='%23ffffff'/><rect x='48' y='48' width='120' height='12' rx='6' fill='%23fe4632'/><rect x='32' y='96' width='272' height='272' rx='14' fill='%23ffffff'/><rect x='336' y='96' width='272' height='128' rx='14' fill='%239fa6ff'/><rect x='336' y='240' width='272' height='128' rx='14' fill='%23ffffff'/><rect x='56' y='124' width='180' height='14' rx='7' fill='%230e1828'/><rect x='56' y='150' width='220' height='10' rx='5' fill='%23c9c4bd'/><rect x='56' y='170' width='200' height='10' rx='5' fill='%23c9c4bd'/></svg>"
+            },
+            "title": {
+              "type": "string",
+              "description": "Link preview title (og:title).",
+              "default": "",
+              "sample": "Release train: Q4 cut-over plan"
+            },
+            "domain": {
+              "type": "string",
+              "description": "Link preview site, shown above the title so a reader sees where the link goes before the page's own claim.",
+              "default": "",
+              "sample": "github.com"
+            },
+            "description": {
+              "type": "string",
+              "description": "Link preview description (og:description), two lines at most.",
+              "default": "",
+              "sample": "Freeze on 12 November, staging soak for 48 hours, then the mobile and desktop builds ship together."
+            },
+            "url": { "type": "string", "default": "", "sample": "https://github.com/antfabric/platform/pull/4127" },
+            "duration": { "type": "string", "description": "Voice note length.", "default": "", "sample": "0:42" },
+            "waveform": {
+              "type": "array",
+              "description": "Bar heights in px (4–28), sampled to fit the width. Drawn, never announced.",
+              "default": [],
+              "sample": [
+                8,
+                14,
+                20,
+                12,
+                24,
+                18,
+                10,
+                16,
+                26,
+                20,
+                12,
+                8,
+                18,
+                22,
+                14,
+                10,
+                20,
+                24,
+                16,
+                12,
+                8,
+                14,
+                18,
+                10,
+                6,
+                12,
+                16,
+                8
+              ]
+            },
+            "played": {
+              "type": "number",
+              "description": "How many waveform bars have played; those are coral.",
+              "default": 0
+            },
+            "playing": {
+              "type": "boolean",
+              "description": "The voice note is playing: Pause shows. Play and Pause report it through onPlayingChange, and the app starts or stops the audio.",
+              "default": false
+            },
+            "compact": {
+              "type": "boolean",
+              "description": "The staged chip in the composer tray: thumbnail or badge, name, size or progress, and Remove.",
+              "default": false
+            },
+            "removable": {
+              "type": "boolean",
+              "description": "Link preview only: the sender can remove the preview and keep the link.",
+              "default": false
+            },
+            "onOpen": {
+              "type": "event",
+              "description": "Desktop/web: preview (lightbox or file viewer). Mobile: MediaViewer for images, video and previewable files; Share (iOS) or Save to device (Android) for the rest. A ready staged chip's body and a link card's press call it too (the web still follows the link; the phone opens only an http, https or mailto link itself)."
+            },
+            "onDownload": { "type": "event", "platforms": ["web", "desktop"] },
+            "onStatusChange": {
+              "type": "event",
+              "description": "Retry reports the request: called with uploading. The card never moves `status` itself: Retry spins until the app passes the new `status`, `error` or `progress` (or the promise onRetry returns settles), so a retry that fails again offers Retry again.",
+              "args": "status: AttachmentCardStatus"
+            },
+            "onRetry": {
+              "type": "event",
+              "description": "Retry was pressed on a failed upload: the app starts it again and answers with `status`. Retry spins until it does, or until the promise the handler returns settles."
+            },
+            "onPlayingChange": {
+              "type": "event",
+              "description": "Called with `playing` as Play or Pause leaves it: the app starts or stops the voice note. Given `playing` too, the button is controlled; on its own it flips itself.",
+              "args": "playing: boolean",
+              "changes": "playing"
+            },
+            "onCancel": {
+              "type": "event",
+              "description": "Cancel an upload in progress, remove a staged file, or remove a link's preview (Remove preview, web and desktop)."
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the card's root, merged over its own. A width on it (`w-40`) narrows the card, whose own width is its kind's (file 320, image 360, link 480, voice 300, chip 260; the phone's are smaller). On the phone, through Uniwind."
+            },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, by data-slot, merged over each part's own: { attachment-card-file-card, attachment-card-file-open, attachment-card-badge, attachment-card-meta, attachment-card-track, attachment-card-fill, attachment-card-image-card, attachment-card-image-open, attachment-card-image, … }. `attachment-card-image` sizes the picture: the image card's height is a class on it (`h-25` for a 100pt preview), 1.2 fixed it at 225 (MISSING_COMPONENTS row 233)."
+            }
+          }
         }
       },
-      "parts": [
-        "root",
-        "fileCard",
-        "fileOpen",
-        "badge",
-        "badgeText",
-        "badgeIcon",
-        "fileName",
-        "meta",
-        "paused",
-        "failed",
-        "track",
-        "imageTrack",
-        "fill",
-        "imageCard",
-        "scrim",
-        "failedOverlay",
-        "failedIcon",
-        "failedTitle",
-        "linkCard",
-        "linkOpen",
-        "linkSite",
-        "linkIcon",
-        "linkDomain",
-        "linkTitle",
-        "linkDesc",
-        "linkThumb",
-        "voiceCard",
-        "bar",
-        "duration",
-        "chip",
-        "chipOpen",
-        "chipThumb"
-      ],
-      "recipe": {
-        "parts": [
-          "root",
-          "fileCard",
-          "fileOpen",
-          "badge",
-          "badgeText",
-          "badgeIcon",
-          "fileName",
-          "meta",
-          "paused",
-          "failed",
-          "track",
-          "imageTrack",
-          "fill",
-          "imageCard",
-          "scrim",
-          "failedOverlay",
-          "failedIcon",
-          "failedTitle",
-          "linkCard",
-          "linkOpen",
-          "linkSite",
-          "linkIcon",
-          "linkDomain",
-          "linkTitle",
-          "linkDesc",
-          "linkThumb",
-          "voiceCard",
-          "bar",
-          "duration",
-          "chip",
-          "chipOpen",
-          "chipThumb"
-        ],
-        "styles": {
-          "root": { "base": { "font": "$font.family.sans" } },
-          "fileCard": {
-            "base": {
-              "gap": "$space.md",
-              "padding": "$space.sm",
-              "radius": "$radius.card",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "bg": "$color.background.card",
-              "fg": "$color.text.body"
-            },
-            "platforms": { "mobile": { "base": { "minHeight": "$size.target.min", "padding": "none" } } }
-          },
-          "fileOpen": {
-            "base": { "gap": "$space.smMd", "radius": "$radius.control" },
-            "states": { "focus": { "shadow": "$elevation.shadow.focus" } },
-            "platforms": { "mobile": { "base": { "gap": "$space.md" } } }
-          },
-          "badge": {
-            "base": { "radius": "$radius.control", "weight": "$font.weight.black" },
-            "variants": {
-              "fileType": {
-                "pdf": { "bg": "$color.background.danger.soft", "fg": "$color.text.danger" },
-                "doc": { "bg": "$color.background.info.soft", "fg": "$color.text.info" },
-                "sheet": { "bg": "$color.background.success.soft", "fg": "$color.text.success" },
-                "deck": { "bg": "$color.background.warning.soft", "fg": "$color.text.warning" },
-                "image": { "bg": "$color.background.tag.info", "fg": "$color.text.tag.info" },
-                "video": { "bg": "$color.background.tag.brand", "fg": "$color.text.tag.brand" },
-                "audio": { "bg": "$color.background.brand.soft", "fg": "$color.text.onBrandSoft" },
-                "archive": { "bg": "$color.background.tag.neutral", "fg": "$color.text.tag.neutral" },
-                "code": { "bg": "$color.background.inverse", "fg": "$color.text.onInverse" },
-                "other": { "bg": "$color.background.muted", "fg": "$color.text.muted" }
-              }
-            },
-            "platforms": {
-              "mobile": {
-                "base": { "bg": "$color.background.recessed", "radius": "none", "weight": "none" },
-                "variants": { "fileType": { "code": { "fg": "$color.text.strong" } } }
-              }
-            }
-          },
-          "badgeText": { "on": ["web", "desktop"], "base": { "size": "$font.size.micro" } },
-          "badgeIcon": { "on": ["mobile"], "base": { "square": "$size.icon.default" } },
-          "fileName": {
-            "base": {
-              "size": "$font.size.bodySm",
-              "line": "$font.lineHeight.bodySm",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.strong"
-            },
-            "platforms": { "mobile": { "base": { "size": "$font.size.body", "line": "$font.lineHeight.body" } } }
-          },
-          "meta": {
-            "base": { "size": "$font.size.caption", "line": "$font.lineHeight.caption", "fg": "$color.text.muted" },
-            "platforms": {
-              "mobile": {
-                "base": {
-                  "size": "$font.size.bodySm",
-                  "line": "$font.lineHeight.bodySm",
-                  "weight": "$font.weight.normal"
-                }
-              }
-            }
-          },
-          "paused": {
-            "base": { "size": "$font.size.caption", "line": "$font.lineHeight.caption", "fg": "$color.text.warning" },
-            "platforms": {
-              "mobile": {
-                "base": {
-                  "size": "$font.size.bodySm",
-                  "line": "$font.lineHeight.bodySm",
-                  "weight": "$font.weight.normal"
-                }
-              }
-            }
-          },
-          "failed": {
-            "base": { "size": "$font.size.caption", "line": "$font.lineHeight.caption", "fg": "$color.text.danger" },
-            "platforms": {
-              "mobile": {
-                "base": {
-                  "size": "$font.size.bodySm",
-                  "line": "$font.lineHeight.bodySm",
-                  "weight": "$font.weight.normal"
-                }
-              }
-            }
-          },
-          "track": { "base": { "radius": "$radius.pill", "bg": "$color.background.muted" } },
-          "imageTrack": { "base": { "radius": "$radius.pill", "bg": "$color.background.overlay" } },
-          "fill": {
-            "base": { "radius": "$radius.pill", "bg": "$color.background.brand.default" },
-            "variants": { "status": { "paused": { "bg": "$color.text.warning" } } }
-          },
-          "imageCard": {
-            "base": {
-              "radius": "$radius.card",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "bg": "$color.background.recessed"
-            }
-          },
-          "scrim": { "base": { "padding": "$space.sm", "bg": "$color.background.scrim.light" } },
-          "failedOverlay": { "base": { "gap": "$space.xs", "padding": "$space.md", "bg": "$color.background.overlay" } },
-          "failedIcon": { "base": { "square": "$size.icon.lg", "fg": "$color.text.danger" } },
-          "failedTitle": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.strong"
-            },
-            "platforms": { "mobile": { "base": { "size": "$font.size.bodySm", "line": "$font.lineHeight.bodySm" } } }
-          },
-          "linkCard": { "base": { "borderLeftColor": "$color.border.muted" } },
-          "linkOpen": {
-            "base": { "gap": "$space.md", "radius": "$radius.tag" },
-            "states": { "focus": { "shadow": "$elevation.shadow.focus" } }
-          },
-          "linkSite": { "base": { "fg": "$color.text.faint" } },
-          "linkIcon": { "base": { "square": "$size.icon.sm" } },
-          "linkDomain": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "weight": "$font.weight.semibold"
-            },
-            "platforms": { "mobile": { "base": { "fg": "$color.text.faint" } } }
-          },
-          "linkTitle": {
-            "base": {
-              "size": "$font.size.bodySm",
-              "line": "$font.lineHeight.bodySm",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.link"
-            },
-            "platforms": { "mobile": { "base": { "size": "$font.size.body", "line": "$font.lineHeight.body" } } }
-          },
-          "linkDesc": {
-            "base": { "size": "$font.size.bodySm", "line": "$font.lineHeight.bodySm", "fg": "$color.text.muted" },
-            "platforms": { "mobile": { "base": { "weight": "$font.weight.normal" } } }
-          },
-          "linkThumb": {
-            "base": {
-              "radius": "$radius.control",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle"
-            }
-          },
-          "voiceCard": { "base": { "gap": "$space.smMd", "radius": "$radius.pill", "bg": "$color.background.muted" } },
-          "bar": {
-            "base": { "radius": "$radius.pill", "bg": "$color.text.placeholder" },
-            "states": { "on": { "bg": "$color.background.brand.default" } }
-          },
-          "duration": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.muted"
-            },
-            "platforms": { "mobile": { "base": { "size": "$font.size.bodySm" } } }
-          },
-          "chip": {
-            "base": {
-              "gap": "$space.sm",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "bg": "$color.background.card"
-            }
-          },
-          "chipOpen": {
-            "base": { "gap": "$space.sm", "radius": "$radius.tag" },
-            "states": { "focus": { "shadow": "$elevation.shadow.focus" } }
-          },
-          "chipThumb": { "base": { "borderWidth": "$border.width.hairline", "borderColor": "$color.border.subtle" } }
-        },
-        "reads": ["$color.border.focus"],
-        "tokens": [
-          "border.width.hairline",
-          "color.background.brand.default",
-          "color.background.brand.soft",
-          "color.background.card",
-          "color.background.danger.soft",
-          "color.background.info.soft",
-          "color.background.inverse",
-          "color.background.muted",
-          "color.background.overlay",
-          "color.background.recessed",
-          "color.background.scrim.light",
-          "color.background.success.soft",
-          "color.background.tag.brand",
-          "color.background.tag.info",
-          "color.background.tag.neutral",
-          "color.background.warning.soft",
-          "color.border.focus",
-          "color.border.muted",
-          "color.border.subtle",
-          "color.text.body",
-          "color.text.danger",
-          "color.text.faint",
-          "color.text.info",
-          "color.text.link",
-          "color.text.muted",
-          "color.text.onBrandSoft",
-          "color.text.onInverse",
-          "color.text.placeholder",
-          "color.text.strong",
-          "color.text.success",
-          "color.text.tag.brand",
-          "color.text.tag.info",
-          "color.text.tag.neutral",
-          "color.text.warning",
-          "elevation.shadow.focus",
-          "font.family.sans",
-          "font.lineHeight.body",
-          "font.lineHeight.bodySm",
-          "font.lineHeight.caption",
-          "font.size.body",
-          "font.size.bodySm",
-          "font.size.caption",
-          "font.size.micro",
-          "font.weight.black",
-          "font.weight.normal",
-          "font.weight.semibold",
-          "radius.card",
-          "radius.control",
-          "radius.pill",
-          "radius.tag",
-          "size.icon.default",
-          "size.icon.lg",
-          "size.icon.sm",
-          "size.target.min",
-          "space.md",
-          "space.sm",
-          "space.smMd",
-          "space.xs"
-        ]
-      },
+      "recipe": null,
       "a11y": {
         "notes": [
           "File: \"Preview Q4-release-checklist.pdf\" (desktop/web) or \"Q4-release-checklist.pdf, 2.4 MB · PDF. Open\" (mobile): the action is part of the name.",
@@ -3245,6 +2955,11 @@
       ],
       "edgeCases": [
         {
+          "title": "A smaller image in a message",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "The image card's picture is its own part (data-slot attachment-card-image), sized by a class on it: classNames={{ \"attachment-card-image\": \"h-25\" }} with className=\"w-40\" on the card draws a 160 by 100 preview. 1.2 fixed the picture at 360 by 225, which a message could not change (MISSING_COMPONENTS row 233). The image fills the card's width and crops to cover."
+        },
+        {
           "title": "A very long file name",
           "platforms": ["web", "desktop", "mobile"],
           "handling": "One line. The kit truncates in the middle so the extension survives (\"platform-eng-incident-…-final-v12.pdf\"). The full name is the title tooltip and part of the accessible name."
@@ -3303,7 +3018,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "Inline styles over `t`: the open target is a <button> (an <a href target=_blank> for a link), hover and focus from useInteraction; Download / Cancel / Retry are the kit's icon Button and Button. The lightbox is the app's, from onOpen.",
+          "base": "Drawn from its spec (packages/core/src/variants/messaging/attachment-card.ts): the open target is a <button> (an <a href target=_blank> for a link), hover and focus are CSS variants; Download / Cancel / Retry are the kit's icon Button and Button. The lightbox is the app's, from onOpen.",
           "import": "import { AttachmentCard } from \"@antfabric/ui-react\"",
           "notes": [
             "Download is a real link to a short-lived signed URL with Content-Disposition: attachment, so the browser's own download UI and ⌘-click both work.",
@@ -3334,7 +3049,7 @@
         },
         "mobile": {
           "status": "ready",
-          "base": "Pressable + View, StyleSheet over useTheme() tokens; React Native <Image> for thumbnails, Linking for a link, the name truncated in the middle with ellipsizeMode; MediaViewer is the app's, from onOpen.",
+          "base": "Pressable + View, the web's spec through Uniwind; React Native <Image> for thumbnails, Linking for a link, the name truncated in the middle with ellipsizeMode; MediaViewer is the app's, from onOpen.",
           "import": "import { AttachmentCard } from \"@antfabric/ui-react-native\"",
           "notes": [
             "Files: a 40pt recessed squircle with the family glyph tinted (PDF red, sheet green), \"2.4 MB · PDF\" faint.",
@@ -33738,202 +33453,84 @@
         "react": null,
         "reactNative": "packages/react-native/src/components/messaging/swipe-row.tsx",
         "docs": "packages/docs/src/components/messaging/swipe-row.ts",
-        "recipe": "packages/core/src/recipes/messaging/swipe-row.ts"
+        "recipe": null
       },
       "exports": { "component": "SwipeRow", "props": "SwipeRowProps" },
-      "props": {
-        "open": {
-          "type": "boolean",
-          "description": "Draws the row swiped open, resting at the buttons' width. A row with no actions to show never opens.",
-          "default": false,
-          "sample": true
-        },
-        "unread": {
-          "type": "boolean",
-          "description": "The row is tinted (unless `dense`), and the actions marked `unreadOnly` are shown. A read row offers one button fewer, so its tray is 96 narrower.",
-          "default": false,
-          "sample": true
-        },
-        "dense": {
-          "type": "boolean",
-          "description": "One 44pt line, the title only, never tinted: a list of conversations rather than of notifications.",
-          "default": false
-        },
-        "title": { "type": "string", "sample": "Marcus Chen mentioned you in #release-train", "required": true },
-        "body": {
-          "type": "string",
-          "description": "Notification preview, two lines.",
-          "default": "",
-          "sample": "@Aisha can you sanity-check the Android build before Priya cuts the branch?"
-        },
-        "time": { "type": "string", "default": "", "sample": "12m" },
-        "icon": {
-          "type": "icon",
-          "description": "The glyph on the row's tile (mention, reply, DM, reaction…). Left out, there is no tile.",
-          "sample": "at-sign"
-        },
-        "actions": {
-          "type": "array",
-          "description": "The buttons, in order: SwipeRowAction { key, label, text?, tone?, unreadOnly? }. `label` is each button's accessible name and may hold `{title}`, filled with the row's title; `text` is what it draws. `tone: \"danger\"` is the destructive fill, and a press on it leaves the row open behind the product's confirm. `unreadOnly` shows it only while the row is unread. The tray is 96 wide per button shown and 12 more (108 for one, 204 for two); with none, the row does not swipe.",
-          "default": [],
-          "sample": [
-            { "key": "read", "label": "Mark {title} read", "text": "Mark read", "unreadOnly": true },
-            { "key": "clear", "label": "Clear {title}", "text": "Clear", "tone": "danger" }
-          ]
-        },
-        "onOpenChange": {
-          "type": "event",
-          "description": "A swipe or a tap opened or closed the row. The list closes whichever row was open before (one open at a time).",
-          "args": "open: boolean",
-          "changes": "open"
-        },
-        "onPress": {
-          "type": "event",
-          "description": "The row itself was tapped, or activated by a screen reader: open the notification. Given it, a tap on a row with its tray open closes the tray; without it a tap toggles the tray."
-        },
-        "onAction": {
-          "type": "event",
-          "description": "A button was pressed. The row closes first, unless the action's tone is danger. Called with the whole item, so the product switches on `action.key`: Mark read sets `unread` false, Clear deletes the notification on the server (no confirm: the source message is untouched), Delete asks to confirm first.",
-          "args": "action: SwipeRowAction"
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "swipe-row",
+          "element": "div",
+          "description": "The clip the row slides in: the row (a notification with its tile, title, time and preview, or the dense one-line history row) over the tray of action buttons that ride its trailing edge. The swipe, its thresholds and the screen reader's actions are the kit's; every other part is its own data-slot (swipe-row-row, -tint, -tile, -title, -body, -actions, -action, -danger-action, …). Phone only.",
+          "required": true,
+          "props": {
+            "open": {
+              "type": "boolean",
+              "description": "Draws the row swiped open, resting at the buttons' width. A row with no actions to show never opens.",
+              "default": false,
+              "sample": true
+            },
+            "unread": {
+              "type": "boolean",
+              "description": "The row is tinted (unless `dense`), and the actions marked `unreadOnly` are shown. A read row offers one button fewer, so its tray is 96 narrower.",
+              "default": false,
+              "sample": true
+            },
+            "dense": {
+              "type": "boolean",
+              "description": "One 44pt line, the title only, never tinted: a list of conversations rather than of notifications.",
+              "default": false
+            },
+            "title": { "type": "string", "sample": "Marcus Chen mentioned you in #release-train", "required": true },
+            "body": {
+              "type": "string",
+              "description": "Notification preview, two lines.",
+              "default": "",
+              "sample": "@Aisha can you sanity-check the Android build before Priya cuts the branch?"
+            },
+            "time": { "type": "string", "default": "", "sample": "12m" },
+            "icon": {
+              "type": "icon",
+              "description": "The glyph on the row's tile (mention, reply, DM, reaction…). Left out, there is no tile.",
+              "sample": "at-sign"
+            },
+            "actions": {
+              "type": "array",
+              "description": "The buttons, in order: SwipeRowAction { key, label, text?, tone?, unreadOnly? }. `label` is each button's accessible name and may hold `{title}`, filled with the row's title; `text` is what it draws. `tone: \"danger\"` is the destructive fill, and a press on it leaves the row open behind the product's confirm. `unreadOnly` shows it only while the row is unread. The tray is 96 wide per button shown and 12 more (108 for one, 204 for two); with none, the row does not swipe.",
+              "default": [],
+              "sample": [
+                { "key": "read", "label": "Mark {title} read", "text": "Mark read", "unreadOnly": true },
+                { "key": "clear", "label": "Clear {title}", "text": "Clear", "tone": "danger" }
+              ]
+            },
+            "onOpenChange": {
+              "type": "event",
+              "description": "A swipe or a tap opened or closed the row. The list closes whichever row was open before (one open at a time).",
+              "args": "open: boolean",
+              "changes": "open"
+            },
+            "onPress": {
+              "type": "event",
+              "description": "The row itself was tapped, or activated by a screen reader: open the notification. Given it, a tap on a row with its tray open closes the tray; without it a tap toggles the tray."
+            },
+            "onAction": {
+              "type": "event",
+              "description": "A button was pressed. The row closes first, unless the action's tone is danger. Called with the whole item, so the product switches on `action.key`: Mark read sets `unread` false, Clear deletes the notification on the server (no confirm: the source message is untouched), Delete asks to confirm first.",
+              "args": "action: SwipeRowAction"
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the row's root, merged over its own (through Uniwind)."
+            },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, by data-slot, merged over each part's own: { swipe-row-row, swipe-row-tint, swipe-row-tile, swipe-row-tile-icon, swipe-row-text, swipe-row-title-line, swipe-row-title, swipe-row-time, swipe-row-body, swipe-row-history, swipe-row-history-title, swipe-row-actions, swipe-row-action, swipe-row-action-label, swipe-row-danger-action, swipe-row-danger-label }."
+            }
+          }
         }
       },
-      "parts": [
-        "root",
-        "row",
-        "tint",
-        "tile",
-        "tileIcon",
-        "title",
-        "time",
-        "body",
-        "history",
-        "historyTitle",
-        "actions",
-        "action",
-        "actionLabel",
-        "dangerAction",
-        "dangerLabel"
-      ],
-      "recipe": {
-        "parts": [
-          "root",
-          "row",
-          "tint",
-          "tile",
-          "tileIcon",
-          "title",
-          "time",
-          "body",
-          "history",
-          "historyTitle",
-          "actions",
-          "action",
-          "actionLabel",
-          "dangerAction",
-          "dangerLabel"
-        ],
-        "styles": {
-          "root": {
-            "base": {
-              "borderBottomWidth": "$border.width.hairline",
-              "borderBottomColor": "$color.border.subtle",
-              "bg": "$color.background.app"
-            },
-            "states": { "on": { "bg": "$color.background.unread" } }
-          },
-          "row": { "base": { "bg": "$color.background.app" } },
-          "tint": {
-            "base": { "gap": "$space.md", "paddingX": "$space.gutter.pane", "paddingY": "$space.md" },
-            "states": { "on": { "bg": "$color.background.unread" } }
-          },
-          "tile": {
-            "base": { "radius": "$radius.control", "bg": "$color.background.muted" },
-            "states": { "on": { "bg": "$color.background.brand.tint" } }
-          },
-          "tileIcon": {
-            "base": { "square": "$size.icon.md", "fg": "$color.text.muted" },
-            "states": { "on": { "fg": "$color.background.brand.default" } }
-          },
-          "title": {
-            "base": {
-              "size": "$font.size.body",
-              "line": "$font.lineHeight.body",
-              "weight": "$font.weight.medium",
-              "fg": "$color.text.strong"
-            },
-            "states": { "on": { "weight": "$font.weight.semibold" } }
-          },
-          "time": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "weight": "$font.weight.normal",
-              "fg": "$color.text.faint"
-            }
-          },
-          "body": {
-            "base": {
-              "size": "$font.size.bodySm",
-              "line": "$font.lineHeight.bodySm",
-              "weight": "$font.weight.normal",
-              "fg": "$color.text.muted"
-            }
-          },
-          "history": { "base": { "paddingX": "$space.gutter.pane" } },
-          "historyTitle": {
-            "base": {
-              "size": "$font.size.body",
-              "line": "$font.lineHeight.body",
-              "weight": "$font.weight.normal",
-              "fg": "$color.text.body"
-            }
-          },
-          "actions": { "base": { "gap": "$space.sm", "paddingRight": "$space.gutter.pane" } },
-          "action": {
-            "base": { "height": "$size.target.min", "bg": "$color.background.muted" },
-            "states": { "focus": { "shadow": "$elevation.shadow.focus" } }
-          },
-          "actionLabel": { "base": { "size": "$font.size.body", "weight": "$font.weight.medium", "fg": "$color.text.body" } },
-          "dangerAction": {
-            "base": { "height": "$size.target.min", "bg": "$color.text.danger" },
-            "states": { "focus": { "shadow": "$elevation.shadow.focus" } }
-          },
-          "dangerLabel": {
-            "base": { "size": "$font.size.body", "weight": "$font.weight.medium", "fg": "$color.text.onDanger" }
-          }
-        },
-        "tokens": [
-          "border.width.hairline",
-          "color.background.app",
-          "color.background.brand.default",
-          "color.background.brand.tint",
-          "color.background.muted",
-          "color.background.unread",
-          "color.border.subtle",
-          "color.text.body",
-          "color.text.danger",
-          "color.text.faint",
-          "color.text.muted",
-          "color.text.onDanger",
-          "color.text.strong",
-          "elevation.shadow.focus",
-          "font.lineHeight.body",
-          "font.lineHeight.bodySm",
-          "font.lineHeight.caption",
-          "font.size.body",
-          "font.size.bodySm",
-          "font.size.caption",
-          "font.weight.medium",
-          "font.weight.normal",
-          "font.weight.semibold",
-          "radius.control",
-          "size.icon.md",
-          "size.target.min",
-          "space.gutter.pane",
-          "space.md",
-          "space.sm"
-        ]
-      },
+      "recipe": null,
       "a11y": {
         "notes": [
           "The row is named by its whole line, \"<title>, <preview>, <time>\"; a double tap runs `onPress` (open the notification), or toggles the tray when there is none.",
@@ -34027,7 +33624,7 @@
         },
         "mobile": {
           "status": "ready",
-          "base": "PanResponder + Animated translateX over a Pressable row, StyleSheet over useTheme(); the buttons ride the row's trailing edge, `open` through useControllable, every action also an accessibility action",
+          "base": "PanResponder + Animated translateX over a Pressable row, drawn from the spec (packages/core/src/variants/messaging/swipe-row.ts) through Uniwind; the buttons ride the row's trailing edge, `open` through useControllable, every action also an accessibility action",
           "import": "import { SwipeRow } from \"@antfabric/ui-react-native\"",
           "notes": [
             "Opens past 40pt at half drag speed (friction 2, a flick adding 0.05 s of its velocity, as gesture-handler's Swipeable does) and stops exactly at the buttons' width: 8 after the row, 88 per button, 8 between, 12 to the edge — 204 for two, 108 for one.",
@@ -35853,121 +35450,73 @@
         "react": "packages/react/src/components/messaging/thread-summary.tsx",
         "reactNative": "packages/react-native/src/components/messaging/thread-summary.tsx",
         "docs": "packages/docs/src/components/messaging/thread-summary.ts",
-        "recipe": "packages/core/src/recipes/messaging/thread-summary.ts"
+        "recipe": null
       },
       "exports": { "component": "ThreadSummary", "props": "ThreadSummaryProps" },
-      "props": {
-        "replyCount": {
-          "type": "number",
-          "description": "Replies in the thread. 0 renders nothing — the parent message decides whether to draw the summary at all.",
-          "sample": 4,
-          "required": true
-        },
-        "lastReply": {
-          "type": "string",
-          "description": "Relative time of the newest reply, formatted by the caller: \"just now\", \"12m ago\", \"2h ago\", \"Yesterday\", \"Monday, 27 October\".",
-          "default": "",
-          "sample": "2h ago"
-        },
-        "participants": {
-          "type": "array",
-          "description": "Up to three repliers, most recent first: { name, identity, src?, agent? }. The caller trims the list; more than three is never drawn.",
-          "default": [],
-          "sample": [
-            { "name": "Priya Raman", "identity": "indigo" },
-            { "name": "Marcus Chen", "identity": "green" },
-            { "name": "Aisha Bello", "identity": "ochre" }
-          ]
-        },
-        "unreadCount": {
-          "type": "number",
-          "description": "Replies you have not read. Server-counted (it rides the message beside reply_count) because the client holds no replies until the thread is opened.",
-          "default": 0
-        },
-        "following": {
-          "type": "boolean",
-          "description": "You follow this thread: you started it, replied, were mentioned in it, or chose Follow. Followed threads notify you and appear in Threads.",
-          "default": false
-        },
-        "onFollowingChange": {
-          "type": "event",
-          "description": "Deprecated, never called: opening a thread is not following it, so the press only calls onPress and `following` is always the app's. Accepted through 1.x so no product breaks; it goes at 2.0.",
-          "args": "following: boolean"
-        },
-        "onPress": {
-          "type": "event",
-          "description": "Opens the thread: the side panel on web and desktop, the thread screen on mobile."
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "thread-summary",
+          "element": "button",
+          "description": "The button under a message that has replies: the repliers' Avatars (xs), the unread count, the reply count, the time of the last reply and, when followed, a bell and Following. Drawn from its own data-slots (thread-summary-participants, -unread, -unread-dot, -unread-text, -replies, -last-reply, -following, -following-text, -icon).",
+          "required": true,
+          "props": {
+            "replyCount": {
+              "type": "number",
+              "description": "Replies in the thread. 0 renders nothing — the parent message decides whether to draw the summary at all.",
+              "sample": 4,
+              "required": true
+            },
+            "lastReply": {
+              "type": "string",
+              "description": "Relative time of the newest reply, formatted by the caller: \"just now\", \"12m ago\", \"2h ago\", \"Yesterday\", \"Monday, 27 October\".",
+              "default": "",
+              "sample": "2h ago"
+            },
+            "participants": {
+              "type": "array",
+              "description": "Up to three repliers, most recent first: { name, identity, src?, agent? }. The caller trims the list; more than three is never drawn.",
+              "default": [],
+              "sample": [
+                { "name": "Priya Raman", "identity": "indigo" },
+                { "name": "Marcus Chen", "identity": "green" },
+                { "name": "Aisha Bello", "identity": "ochre" }
+              ]
+            },
+            "unreadCount": {
+              "type": "number",
+              "description": "Replies you have not read. Server-counted (it rides the message beside reply_count) because the client holds no replies until the thread is opened.",
+              "default": 0
+            },
+            "following": {
+              "type": "boolean",
+              "description": "You follow this thread: you started it, replied, were mentioned in it, or chose Follow. Followed threads notify you and appear in Threads.",
+              "default": false
+            },
+            "onClick": {
+              "type": "event",
+              "description": "Opens the thread: the side panel on web and desktop.",
+              "platforms": ["web", "desktop"],
+              "args": "event: MouseEvent<HTMLButtonElement>"
+            },
+            "onPress": {
+              "type": "event",
+              "description": "Opens the thread: the thread screen on mobile.",
+              "platforms": ["mobile"]
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the button, merged over its own. On the phone, through Uniwind."
+            },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, by data-slot, merged over each part's own: { thread-summary-participants, thread-summary-unread, thread-summary-unread-dot, thread-summary-unread-text, thread-summary-replies, thread-summary-last-reply, thread-summary-following, thread-summary-following-text, thread-summary-icon }. `className` is the button."
+            }
+          }
         }
       },
-      "parts": ["root", "participants", "unreadDot", "unreadText", "replies", "lastReply", "following", "icon"],
-      "recipe": {
-        "parts": ["root", "participants", "unreadDot", "unreadText", "replies", "lastReply", "following", "icon"],
-        "styles": {
-          "root": {
-            "base": {
-              "gap": "$space.xs",
-              "minHeight": "$size.control.xs",
-              "radius": "$radius.row",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "transparent",
-              "font": "$font.family.sans",
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption"
-            },
-            "states": {
-              "hover": { "bg": "$color.background.card", "borderColor": "$color.border.subtle" },
-              "pressed": { "bg": "$color.background.selected" },
-              "focus": { "shadow": "$elevation.shadow.focus" }
-            },
-            "platforms": {
-              "mobile": {
-                "base": {
-                  "minHeight": "$size.target.min",
-                  "radius": "none",
-                  "borderWidth": "none",
-                  "borderColor": "none",
-                  "size": "$font.size.bodySm",
-                  "line": "$font.lineHeight.bodySm",
-                  "weight": "$font.weight.normal"
-                },
-                "states": { "pressed": { "bg": "none" } }
-              }
-            }
-          },
-          "unreadDot": { "base": { "square": "$size.dot.sm", "radius": "$radius.circle", "bg": "$color.text.info" } },
-          "unreadText": { "base": { "fg": "$color.text.info", "weight": "$font.weight.semibold" } },
-          "replies": { "base": { "fg": "$color.text.link", "weight": "$font.weight.semibold" } },
-          "lastReply": { "base": { "fg": "$color.text.faint" } },
-          "following": { "base": { "fg": "$color.text.faint" } },
-          "icon": { "base": { "square": "$size.icon.sm" } }
-        },
-        "reads": ["$size.target.min", "$size.control.iconSm"],
-        "tokens": [
-          "border.width.hairline",
-          "color.background.card",
-          "color.background.selected",
-          "color.border.subtle",
-          "color.text.faint",
-          "color.text.info",
-          "color.text.link",
-          "elevation.shadow.focus",
-          "font.family.sans",
-          "font.lineHeight.bodySm",
-          "font.lineHeight.caption",
-          "font.size.bodySm",
-          "font.size.caption",
-          "font.weight.normal",
-          "font.weight.semibold",
-          "radius.circle",
-          "radius.row",
-          "size.control.iconSm",
-          "size.control.xs",
-          "size.dot.sm",
-          "size.icon.sm",
-          "size.target.min",
-          "space.xs"
-        ]
-      },
+      "recipe": null,
       "a11y": {
         "role": "button",
         "label": "Open thread, 4 replies, 2 unread, last reply 2h ago",
@@ -36055,12 +35604,12 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "A <button> with inline styles over `t`; hover, press and focus from useInteraction; faces from the kit's Avatar (xs).",
+          "base": "A <button> drawn from its spec (packages/core/src/variants/messaging/thread-summary.ts): hover, active and focus-visible are CSS variants; faces from the kit's Avatar (xs), the bell an Icon child.",
           "import": "import { ThreadSummary } from \"@antfabric/ui-react/chat\"",
           "notes": [
             "Opens the thread in the right-hand panel and updates the URL (…/c/platform-eng/t/<id>), so a thread is a link that can be pasted, bookmarked and opened in a new tab with ⌘-click.",
             "Hover lifts it to a card edge (Slack's) so it reads as a button and not as the message's text.",
-            "Opening the thread is navigation, so in the catalogue a press only reports onPress; `following` comes from the app (Follow / Unfollow in the thread's ⋯), never from opening."
+            "Opening the thread is navigation, so in the catalogue a press only reports onClick; `following` comes from the app (Follow / Unfollow in the thread's ⋯), never from opening."
           ],
           "keyboard": [
             { "keys": "Enter / Space", "action": "Opens the thread panel" },
@@ -36082,7 +35631,7 @@
         },
         "mobile": {
           "status": "ready",
-          "base": "Pressable over a wrapping row, StyleSheet over useTheme() tokens (44pt target), usePress for the pressed fade; faces from the kit's Avatar (xs).",
+          "base": "Pressable over a wrapping row, the web's spec through Uniwind (44pt target and hitSlop), usePress for the pressed fade; faces from the kit's Avatar (xs).",
           "import": "import { ThreadSummary } from \"@antfabric/ui-react-native/chat\"",
           "notes": [
             "14pt SemiBold, coral count, info-blue unread — the V2 Figma. The whole line is one 44pt-tall target even though the text is 20pt.",
@@ -38251,61 +37800,36 @@
         "react": "packages/react/src/components/messaging/typing-indicator.tsx",
         "reactNative": "packages/react-native/src/components/messaging/typing-indicator.tsx",
         "docs": "packages/docs/src/components/messaging/typing-indicator.ts",
-        "recipe": "packages/core/src/recipes/messaging/typing-indicator.ts"
+        "recipe": null
       },
       "exports": { "component": "TypingIndicator", "props": "TypingIndicatorProps" },
-      "props": {
-        "names": {
-          "type": "array",
-          "description": "First names of the people typing in THIS conversation (or this thread, in the thread panel), oldest first. Never includes you — not even from your other device.",
-          "default": [],
-          "sample": ["Priya"]
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "typing-indicator",
+          "element": "div",
+          "description": "The row: three bouncing dots, the names and the verb, with the whole sentence read from a visually hidden span (a labelled View on the phone). Not a live region. Drawn from its own data-slots (typing-indicator-dots, -dot, -who, -verb).",
+          "required": true,
+          "props": {
+            "names": {
+              "type": "array",
+              "description": "First names of the people typing in THIS conversation (or this thread, in the thread panel), oldest first. Never includes you — not even from your other device.",
+              "default": [],
+              "sample": ["Priya"]
+            },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, by data-slot, merged over each part's own: { typing-indicator-dots, typing-indicator-dot, typing-indicator-who, typing-indicator-verb }. `className` is the row."
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the row, merged over its own. On the phone, through Uniwind."
+            }
+          }
         }
       },
-      "parts": ["root", "dots", "dot", "who", "verb"],
-      "recipe": {
-        "parts": ["root", "dots", "dot", "who", "verb"],
-        "styles": {
-          "root": {
-            "base": {
-              "gap": "$space.sm",
-              "paddingX": "$space.lgXl",
-              "font": "$font.family.sans",
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "fg": "$color.text.faint"
-            },
-            "platforms": {
-              "mobile": {
-                "base": {
-                  "paddingX": "$space.gutter.pane",
-                  "size": "$font.size.bodySm",
-                  "line": "$font.lineHeight.bodySm",
-                  "weight": "$font.weight.normal"
-                }
-              }
-            }
-          },
-          "dot": {
-            "base": { "square": "$size.dot.sm", "radius": "$radius.circle", "bg": "$color.text.onBrandSoft" }
-          }
-        },
-        "tokens": [
-          "color.text.faint",
-          "color.text.onBrandSoft",
-          "font.family.sans",
-          "font.lineHeight.bodySm",
-          "font.lineHeight.caption",
-          "font.size.bodySm",
-          "font.size.caption",
-          "font.weight.normal",
-          "radius.circle",
-          "size.dot.sm",
-          "space.gutter.pane",
-          "space.lgXl",
-          "space.sm"
-        ]
-      },
+      "recipe": null,
       "a11y": {
         "notes": [
           "Not a live region. Typing changes every few seconds and announcing it would talk over somebody reading or dictating; a screen reader finds it by moving to it.",
@@ -38362,7 +37886,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "Plain flex row, inline styles over `t`; the dots are the kit's af-bounce keyframes (1.2 s, 160 ms stagger) and rest at .35 / .65 / 1 under reduced motion; the sentence is read from a visually hidden span, the dots and ellipsis are hidden",
+          "base": "A flex row drawn from its spec (packages/core/src/variants/messaging/typing-indicator.ts); the dots are the kit's af-bounce keyframes (the animate-typing utility) (1.2 s, 160 ms stagger) and rest at .35 / .65 / 1 under reduced motion; the sentence is read from a visually hidden span, the dots and ellipsis are hidden",
           "import": "import { TypingIndicator } from \"@antfabric/ui-react/chat\"",
           "notes": [
             "A background tab still receives typing events but sends none; the dots animate only while the tab is visible (no work for a hidden tab).",
@@ -38371,7 +37895,7 @@
         },
         "desktop": {
           "status": "ready",
-          "base": "The same row as web, inline styles over `t`, in the channel pane's status slot; dots on af-bounce",
+          "base": "The same row as web, in the channel pane's status slot; dots on af-bounce",
           "import": "import { TypingIndicator } from \"@antfabric/ui-react/chat\"",
           "notes": [
             "Today the desktop draws a static coral \"•••\" and the sentence in italic faint caption text; this spec animates the dots.",
@@ -38381,7 +37905,7 @@
         },
         "mobile": {
           "status": "planned",
-          "base": "View labelled with the sentence, Text, StyleSheet over useTheme(); the dots with Animated.loop on the native driver, staggered 160 ms, held still under Reduce Motion",
+          "base": "View labelled with the sentence and Text, the web's spec through Uniwind; the dots with Animated.loop on the native driver, staggered 160 ms, held still under Reduce Motion",
           "import": "import { TypingIndicator } from \"@antfabric/ui-react-native/chat\"",
           "notes": [
             "The phone app does not show typing today. It sits directly above the composer, under the timeline, and does not push the list: it occupies a fixed 28pt slot that is always reserved, so the last message never jumps.",
