@@ -110,8 +110,11 @@ Roles so far: `rounded-action`, `font-action`, `h-action-sm|md|lg`, `opacity-hin
 cannot be kept without a component token, stop and ask.
 
 **A structural `@utility`** (`theme.css`, registered in `semantic-build.ts`) is allowed only when no stock or scale class spells the declaration
-without an arbitrary value. It reads only `--spacing`, existing variables and motion tokens, and is named by behaviour, never by component. Before
-adding one, merge into an existing utility that differs only in duration or curve. Its comment names its readers.
+without an arbitrary value. It reads only `--spacing`, existing variables, motion tokens and the unitless ratios or `em` values 1.2 wrote inline
+(a ratio the literal ratchet does not count either). It is named by behaviour, never by component. Before adding one, merge into an existing
+utility that differs only in duration or curve. When that merge would move a held hash (a utility cannot take a curve as a parameter, and adding
+`duration-*` writes longhands), keep both, and the comment names its twin and why. Its comment names its readers. (Amended 28 November 2026 after the
+P4 data review: `transition-fill-out` / `transition-fill`, `transition-dim` / `transition-dismiss`, `text-size-affix`, `mx-affix`, `leading-figure`.)
 
 **Fixed geometry is a scale class in the spec, not a role** (wave-1 review). A size, width, offset or radius that one component draws is
 written in the spec with the 4px scale, fractions allowed (`size-3.75`, `w-7.5 h-4.5 p-0.5`, `translate-x-3`, `min-w-55`); a platform
