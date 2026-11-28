@@ -23,6 +23,12 @@
  *       copy has), and a consumer of `./antfabric` does bundle them, so the proof is not an empty one,
  *   (h) proves an app pays for the kit's icons, not lucide's: `import { Button }` from `@antfabric/ui-react`, bundled minified with
  *       lucide-react inside (only react external), holds at most `ICON_CEILING` lucide icons and stays under `BUTTON_CEILING` bytes.
+ *   (i) proves the token descriptions (80 KB of prose for docs and tools) are reachable only through `@antfabric/ui-core/descriptions`
+ *       (and the naming grammar through `./naming`): everything the roots of core, react and react-native export, bundled, holds neither file
+ *       nor a sentence of them, and a consumer of the subpath does,
+ *   (j) enforces the pilot gate's size budget, per component (owner decision, 28 November 2026): what an app imports (`Button` alone and a
+ *       typical screen's set), bundled minified, gzip -9, must stay within +15% of the same import from 1.2.0 (`BUDGET`). Whole-entry sizes
+ *       are printed, not failed.
  *
  *   pnpm verify:packages
  *
@@ -32,6 +38,7 @@
  */
 import { execFileSync, spawnSync } from "node:child_process";
 import { build } from "esbuild";
+import { gzipSync } from "node:zlib";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -466,6 +473,49 @@ const buttonIcons = Object.entries(Object.values(button.metafile.outputs)[0].inp
 if (buttonIcons > ICON_CEILING) fail(`a consumer of Button bundles ${buttonIcons} lucide icons (ceiling ${ICON_CEILING}): something imports lucide as a whole again`);
 if (buttonBytes > BUTTON_CEILING) fail(`a consumer of Button bundles ${(buttonBytes / 1024).toFixed(0)} KB minified, over the ${BUTTON_CEILING / 1024} KB ceiling`);
 console.log(`  bundle: Button alone, minified with lucide-react inside, is ${(buttonBytes / 1024).toFixed(0)} KB (ceiling ${BUTTON_CEILING / 1024} KB) with ${buttonIcons} lucide icons (ceiling ${ICON_CEILING})`);
+
+// (i) The token descriptions and the naming grammar are for docs and tools: no root pulls them in.
+const DESCRIPTION_WORDS = ["Lavender wash behind the notification schedule", "Ground the panes sit on"];
+const withDescriptions = await bundledText("with-descriptions", 'export * from "@antfabric/ui-core/descriptions";\nexport * from "@antfabric/ui-core/naming";\n');
+if (!withDescriptions.inputs.some((f) => /@antfabric\/ui-core\/dist\/descriptions\.js$/.test(f))) fail("a consumer of ./descriptions does not bundle dist/descriptions.js");
+if (!withDescriptions.inputs.some((f) => /@antfabric\/ui-core\/dist\/naming\.js$/.test(f))) fail("a consumer of ./naming does not bundle dist/naming.js");
+for (const w of DESCRIPTION_WORDS) if (!withDescriptions.text.includes(w)) fail(`a consumer of ./descriptions does not bundle "${w}": the proof below would be an empty one`);
+for (const name of NAMES) {
+  const everything = await bundledText(`root-descriptions-${name}`, `export * from "@antfabric/ui-${name}";\n`);
+  if (everything.inputs.some((f) => /\/dist\/(descriptions|naming)\.js$/.test(f))) fail(`${name}: everything the root exports, bundled, takes in dist/descriptions.js or dist/naming.js`);
+  for (const w of DESCRIPTION_WORDS) if (everything.text.includes(w)) fail(`${name}: everything the root exports, bundled, holds token descriptions ("${w}"), which ship from core/descriptions only`);
+  if (everything.exports.includes("descriptions") || everything.exports.includes("namingJson")) fail(`${name}: the root exports descriptions or namingJson`);
+}
+console.log("  bundle: the token descriptions and the naming grammar ship from core/descriptions and core/naming only; the roots of core, react and react-native, bundled, hold neither");
+
+// (j) The size budget is read per component, not per whole entry (owner decision, 28 November 2026). `measure` bundles what an app imports,
+// minified with react, react-native and lucide external (Uniwind stays inside the phone's, since an app installs it anyway), and gzips it at
+// level 9. The same measurement of 1.2.0, installed once from npm into a scratch directory (`measure.mjs`, with 1.2.0's names:
+// `TextField` and `Menu` for `Input` and `DropdownMenu`), gave the numbers in `V12`; `BUDGET` is each +15%. The gate is: within that.
+const SCREEN = { react: ["Button", "Input", "Dialog", "Select", "Card", "Avatar", "Badge", "DropdownMenu"], "react-native": ["Button", "Input", "Dialog", "Select", "Card", "Avatar", "Badge", "DropdownMenu"] };
+const V12 = { // gzip KB of 1.2.0
+  react: { button: 96.2, screen: 109.1, root: 145.7 },
+  "react-native": { button: 89.9, screen: 98.8, root: 129.8 },
+};
+const BUDGET_RATIO = 1.15;
+const SIZE_EXTERNAL = THIRD_PARTY_EXTERNAL.filter((n) => n !== "uniwind");
+const measure = async (kit, names) => {
+  const contents = names ? `export { ${names.join(", ")} } from "@antfabric/ui-${kit}";\n` : `export * from "@antfabric/ui-${kit}";\n`;
+  const r = await build({ absWorkingDir: app, stdin: { contents, resolveDir: app, loader: "js" }, bundle: true, write: false, minify: true, format: "esm", platform: "neutral", mainFields: ["module", "main"], conditions: ["import"], external: SIZE_EXTERNAL, define: { "process.env.NODE_ENV": '"production"' }, logLevel: "silent" });
+  return gzipSync(r.outputFiles[0].contents, { level: 9 }).length / 1024;
+};
+const over = [];
+for (const kit of ["react", "react-native"]) {
+  const sizes = { button: await measure(kit, ["Button"]), screen: await measure(kit, SCREEN[kit]), root: await measure(kit, null) };
+  for (const [what, label] of [["button", "Button alone"], ["screen", `screen set (${SCREEN[kit].join(", ")})`]]) {
+    const ceiling = V12[kit][what] * BUDGET_RATIO;
+    const pct = (sizes[what] / V12[kit][what] - 1) * 100;
+    console.log(`  size: ${kit} ${label}: ${sizes[what].toFixed(1)} KB gzip, 1.2.0 ${V12[kit][what]} KB (${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%), ceiling ${ceiling.toFixed(1)} KB`);
+    if (sizes[what] > ceiling) over.push(`${kit} ${label} is ${sizes[what].toFixed(1)} KB gzip, over the ${ceiling.toFixed(1)} KB ceiling (1.2.0's ${V12[kit][what]} KB + 15%)`);
+  }
+  console.log(`  size: ${kit} whole root: ${sizes.root.toFixed(1)} KB gzip, 1.2.0 ${V12[kit].root} KB (${((sizes.root / V12[kit].root - 1) * 100).toFixed(1)}%), reported, not failed`);
+}
+if (over.length) fail("over the per-component size budget:\n  " + over.join("\n  "));
 
 rmSync(scratch, { recursive: true, force: true });
 console.log("verify:packages: ok");

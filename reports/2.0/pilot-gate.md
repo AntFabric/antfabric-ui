@@ -56,6 +56,25 @@ App bundles built with esbuild (minified, then gzip -9) from packed tarballs of 
 - **Phone, one component:** the extra weight is Uniwind's runtime plus tailwind-merge. Pass Uniwind as external in the next measurement, and check whether the phone needs tailwind-merge at runtime or only for overrides.
 - **Next measurement:** at the end of P3, against the same +15% target.
 
+### Decision: the budget is per component (owner, 28 November 2026)
+
+Criterion 4 is read per component, not per whole entry. An app imports a few components, so the gate measures what an app imports: **Button alone** and **a typical screen's set** (Button, Input, Dialog, Select, Card, Avatar, Badge, DropdownMenu; 1.2.0 spells Input and DropdownMenu `TextField` and `Menu`), each within **+15% gzip of 1.2.0**. Whole-entry sizes are reported by `pnpm verify:packages`, not failed.
+
+`scripts/verify-packages.mjs` enforces it (`V12` holds the 1.2.0 numbers, `BUDGET_RATIO` is 1.15). 1.2.0 was measured once from npm in a scratch directory with the same bundler options (esbuild, minified, `platform: neutral`, gzip -9, react, react-native and lucide external; Uniwind inside the phone's).
+
+| Import | 1.2.0 (gzip) | Ceiling (+15%) | 2.0 now |
+|---|---|---|---|
+| react, Button | 96.2 KB | 110.6 KB | 42.8 KB (−55.5%) |
+| react, screen set | 109.1 KB | 125.5 KB | 103.2 KB (−5.4%) |
+| react-native, Button | 89.9 KB | 103.4 KB | 74.1 KB (−17.6%) |
+| react-native, screen set | 98.8 KB | 113.6 KB | 87.2 KB (−11.7%) |
+| react, whole root (reported) | 145.7 KB | none | 250.8 KB |
+| react-native, whole root (reported) | 129.8 KB | none | 168.5 KB |
+
+**Under this reading criterion 4 is met.** The whole roots are 72% and 30% larger, for the reason given above, and fall as P3 and P4 remove the 1.2 engine.
+
+**The descriptions waste:** core's root imported `descriptions` (about 81 KB minified, token prose for docs and tools) through `recipe-override.ts`, so every kit root bundled it. It now ships from `@antfabric/ui-core/descriptions` (the naming grammar from `@antfabric/ui-core/naming`), and `verify:packages` proves no root reaches either. That took about 22 KB gzip off each whole root (react 273.2 to 250.8 KB, react-native 190.5 to 168.5 KB).
+
 ## Found on the iOS Simulator
 
 | Finding | Status |

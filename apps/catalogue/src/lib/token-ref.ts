@@ -6,7 +6,8 @@
  * grouping into sections, and `rowCount()` fails the build if a token lands in none of them.
  */
 
-import { cssVarName, descriptions, tokenMeta, tokenRegistry, tokenValues, type TokenNote, type TokenPath, type TokenSection } from "@antfabric/ui-core";
+import { cssVarName, tokenMeta, tokenRegistry, tokenValues, type TokenPath, type TokenSection } from "@antfabric/ui-core";
+import { descriptions, type TokenNote } from "@antfabric/ui-core/descriptions";
 import { tokenLeaves, type Context, type Leaf } from "../../scripts/token-leaves";
 
 export type Platform = "web" | "desktop" | "mobile";

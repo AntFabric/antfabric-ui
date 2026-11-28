@@ -29,6 +29,8 @@
     "./dtcg": "./src/dtcg.ts",
     "./chart": "./src/chart/index.ts",
     "./antfabric": "./src/antfabric.ts",
+    "./descriptions": "./src/descriptions.ts",
+    "./naming": "./src/naming.ts",
     "./tokens.json": "./tokens.json",
     "./theme.css": "./theme.css",
     "./native.css": "./native.css",
@@ -82,6 +84,16 @@
         "types": "./dist/antfabric.d.ts",
         "import": "./dist/antfabric.js",
         "default": "./dist/antfabric.js"
+      },
+      "./descriptions": {
+        "types": "./dist/descriptions.d.ts",
+        "import": "./dist/descriptions.js",
+        "default": "./dist/descriptions.js"
+      },
+      "./naming": {
+        "types": "./dist/naming.d.ts",
+        "import": "./dist/naming.js",
+        "default": "./dist/naming.js"
       },
       "./tokens.json": "./tokens.json",
       "./theme.css": "./theme.css",

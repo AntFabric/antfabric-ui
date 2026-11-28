@@ -4,6 +4,10 @@
 
 In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-primitives (phone), standard component, prop and token names, Tailwind v4 styling. See `MIGRATION-2.0.md` when it lands.
 
+### Changed (bundle size)
+
+- **`descriptions` and the naming functions left core's root.** Import `descriptions` from `@antfabric/ui-core/descriptions` and `naming`, `namingJson`, `glossaryMd`, `semanticNameProblems`, `tokenNameProblems` from `@antfabric/ui-core/naming` (the types `TokenNote` and `TokenPath` stay in the root). Docs and tools read them; the kits do not, and `checkOverrides` now walks the tokens' own leaf paths instead of `descriptions`, so a kit root drops about 22 KB gzip (react 273 to 251 KB, react-native 191 to 169 KB, whole root).
+
 ### Changed (wave-3 utilities)
 
 - **Structural utilities merged into the scale** (no declaration moves): `text-size-cap-xs` and `-cap-sm` are `text-size-step-2.25` and `-2.5`; `rounded-badge` is `rounded-step-1.5`; `rounded-half` is `rounded-circle`; `rounded-bl-elbow` is the new functional `rounded-bl-step-<n>` (`rounded-bl-step-1.5`); `backdrop-blur-bar` and `-menu` are `backdrop-blur-step-7.5` and `-10`; `ps-stack-<xs|sm|md>` and `ms-stack-<xs|sm|md>` are two functional utilities over the avatar sizes (same names, no longer six static entries).

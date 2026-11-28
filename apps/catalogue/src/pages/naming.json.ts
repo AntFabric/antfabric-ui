@@ -4,6 +4,6 @@
  */
 
 import type { APIRoute } from "astro";
-import { namingJson } from "@antfabric/ui-core";
+import { namingJson } from "@antfabric/ui-core/naming";
 
 export const GET: APIRoute = () => new Response(namingJson(), { headers: { "Content-Type": "application/json; charset=utf-8" } });
