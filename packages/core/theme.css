@@ -682,6 +682,13 @@
 @utility rounded-half {
   border-radius: 50%;
 }
+@utility float-center-y {
+  top: 50%;
+  transform: translateY(-50%);
+}
+@utility rounded-badge {
+  border-radius: calc(var(--spacing) * 1.5);
+}
 @utility text-size-inherit {
   font-size: inherit;
 }

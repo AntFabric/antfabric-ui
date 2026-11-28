@@ -69,7 +69,7 @@ import { sheetSpec } from "./overlays/sheet";
 import { tooltipSpec } from "./overlays/tooltip";
 import { mobileHeaderSpec } from "./shell/mobile-header";
 import { sidebarSpec } from "./shell/sidebar";
-import { appBadgeSpec, notificationScheduleSpec, permissionPromptSpec } from "./notifications";
+import { appBadgeSpec, inAppBannerSpec, notificationItemSpec, notificationScheduleSpec, permissionPromptSpec, trayMenuSpec } from "./notifications";
 import { webTopBarSpec } from "./shell/web-top-bar";
 import { agentStepsPhone, agentStepsSpec } from "./agent/agent-steps";
 import { thinkingIndicatorPhone, thinkingIndicatorSpec } from "./agent/thinking-indicator";
@@ -208,6 +208,9 @@ export const variantSpecs = {
   "message-actions": messageActionsSpec,
   message: messageSpec,
   "app-badge": appBadgeSpec,
+  "in-app-banner": inAppBannerSpec,
+  "notification-item": notificationItemSpec,
   "permission-prompt": permissionPromptSpec,
+  "tray-menu": trayMenuSpec,
   "notification-schedule": notificationScheduleSpec,
 } as const satisfies Record<string, VariantSpec>;

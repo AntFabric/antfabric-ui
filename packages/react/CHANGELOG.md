@@ -14,6 +14,11 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 ### Changed (P4 notifications: AppBadge, PermissionPrompt, NotificationSchedule)
 - **AppBadge** (from `./shell`), **PermissionPrompt** and **NotificationSchedule** are patterns drawn from specs through `data-slot` (`app-badge-*`, `permission-prompt-*`, `notification-schedule-*`): `styles` is `classNames` (by slot), `className` is the root. Their look is unchanged.
 - **AppBadge takes `os`** (`"mac" | "windows" | "linux" | "browser"`; left out, the platform's own): the OS's picture is a variant of the spec, so a product's `className` for a part wins over the OS's values.
+
+### Changed (P4 notifications: InAppBanner, NotificationItem, TrayMenu)
+
+- **InAppBanner**, **NotificationItem** and **TrayMenu** (from `./shell`) are patterns drawn from specs through `data-slot` (`in-app-banner-*`, `notification-item-*`, `tray-menu-*`): `styles` is `classNames` (by slot), `className` is the root. Their look is unchanged.
+- **TrayMenu takes `os`** (`"mac" | "windows" | "linux"`; left out, the platform's own, the web's Windows): the OS's menu is a variant of the spec, so a product's `className` for a part wins over the OS's values.
 - **NotificationSchedule `onPause(key, custom?)`**: the Custom picker's Pause passes `{ date, time }`, what its two fields held, so the app need not track them through `onCustomDateChange` and `onCustomTimeChange`. The other choices call it with the key alone, as before.
 
 ### Changed (P4 ComboChart, RadarChart, Breakdown, Pagination)

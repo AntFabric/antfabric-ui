@@ -10,6 +10,8 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 - **AppBadge takes `os`** (`"ios" | "android"`; left out, the phone's own).
 - **NotificationSchedule `onPause(key, custom?)`**: the Custom picker's Pause passes `{ date, time }`.
 
+- **InAppBanner** and **NotificationItem** are drawn from the phone's sheets (`inAppBannerPhone`, `notificationItemSheet`) through Uniwind and `data-slot`: `styles` is `classNames` (by slot), `className` is the root. Their look is unchanged.
+
 - `Button` and `AlertDialogAction` `variant="danger"` is `"destructive"`; an icon `Button`'s hit slop reaches 44pt across as well as down, as 1.2's IconButton did.
 
 ### Changed (P4 KPI composites)

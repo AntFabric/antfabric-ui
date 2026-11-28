@@ -59,7 +59,7 @@ export const twMergeConfig = {
       ],
       rounded: [
         {
-          rounded: ["nub", "half"]
+          rounded: ["nub", "half", "badge"]
         }
       ],
       "rounded-bl": [
