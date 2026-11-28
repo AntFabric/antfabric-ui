@@ -4,7 +4,7 @@
   "packages/react-native/src/components/feedback/progress.tsx": { "colours": 0, "dimensions": 1, "text": 0 },
   "packages/react-native/src/components/feedback/skeleton.tsx": { "colours": 0, "dimensions": 1, "text": 0 },
   "packages/react-native/src/components/feedback/toast.tsx": { "colours": 0, "dimensions": 1, "text": 0 },
-  "packages/react-native/src/components/messaging/attachment-card.tsx": { "colours": 0, "dimensions": 2, "text": 0 },
+  "packages/react-native/src/components/messaging/attachment-card.tsx": { "colours": 0, "dimensions": 1, "text": 0 },
   "packages/react-native/src/components/messaging/message.tsx": { "colours": 0, "dimensions": 1, "text": 0 },
   "packages/react-native/src/components/messaging/swipe-row.tsx": { "colours": 0, "dimensions": 1, "text": 0 }
 }

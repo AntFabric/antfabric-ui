@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type FocusEvent, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react";
-import { defineVariants, messageSpec, useDirection, usePending, useStrings, type Attachment, type IconActionItem, type KitStrings, type MenuItem, type Person, type Reaction } from "@antfabric/ui-core";
+import { defineVariants, messageSpec, usePending, useStrings, type Attachment, type IconActionItem, type KitStrings, type MenuItem, type Person, type Reaction } from "@antfabric/ui-core";
 import { useAnnounce } from "../../lib/announce";
 import { withClassNames } from "../../lib/class-names";
 import { Icon } from "../../lib/icon";
@@ -137,7 +137,6 @@ const LONG_PRESS = 450;
 const WORDS = "block box-border m-0 min-w-0 wrap-anywhere";
 
 /** The aiText's tracking, which no role says. */
-const AI_TRACKING: CSSProperties = { letterSpacing: "0.06em" };
 
 const URL = /\b((?:https?:\/\/|www\.)[^\s<]+[^\s<.,;:!?)\]'"])/g;
 
@@ -256,7 +255,6 @@ export function Message({
   // after a long press or the context-menu key (`opened`), which is how touch and Shift+F10 reach it.
   const [within, setWithin] = useState(false);
   const [opened, setOpened] = useState(false);
-  const dir = useDirection();
   const press = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(press.current), []);
   // The ⋯ menu is anchored to the bar: while it is open the bar stays, wherever the pointer and focus have gone (into the menu).
@@ -453,7 +451,7 @@ export function Message({
             {wrap(name, "message-author-press")}
             {agent && (
               <span role="img" aria-label={s("aiTagLabel")} data-slot="message-ai-tag" className={c["message-ai-tag"]}>
-                <span aria-hidden data-slot="message-ai-text" className={c["message-ai-text"]} style={AI_TRACKING}>
+                <span aria-hidden data-slot="message-ai-text" className={c["message-ai-text"]}>
                   {s("aiTag")}
                 </span>
               </span>
@@ -514,7 +512,7 @@ export function Message({
             unreadCount={thread.unread ?? 0}
             following={thread.following ?? false}
             onClick={() => onOpenThread?.()}
-            style={{ marginTop: "var(--af-space-3xs)", ...(dir === "rtl" ? { marginRight: -7 } : { marginLeft: -7 }) }}
+            className="mt-0.5 -ms-1.75"
           />
         )}
         {state === "sending" && (

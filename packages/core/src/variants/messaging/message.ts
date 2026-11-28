@@ -15,7 +15,7 @@ import type { VariantSpec } from "../../variants";
  *   `message-content`: the rich body a product passes as children, under the words; `message-tombstone`: a deleted message.
  * - `message-status-line`, `message-status-icon`, `message-status-sep` and `message-action`: "Sending…", "Couldn't send · Retry · Delete", "Not sent".
  *
- * The aiText's 0.06em tracking and the first line's tracking-free leading have no role, so the kit writes the tracking inline. The phone draws its own
+ * The aiText's tracking is the `caps` role (owner decision, 28 November 2026; 1.2 wrote 0.06em). The phone draws its own
  * geometry and type (`messagePhone`), over the same slots.
  */
 const reset =
@@ -32,7 +32,7 @@ export const messageSpec = {
     "message-gutter-time": "block box-border m-0 min-w-0 wrap-anywhere pe-1 whitespace-nowrap select-none text-size-micro leading-5 desktop:leading-5.25 text-foreground-faint",
     "message-author": "block box-border m-0 min-w-0 wrap-anywhere truncate shrink text-body font-bold text-foreground-strong",
     "message-ai-tag": "flex flex-col box-border min-w-0 relative self-center h-4 px-1.25 justify-center shrink-0 rounded-tag bg-primary-soft border border-solid border-primary-border",
-    "message-ai-text": "block box-border m-0 min-w-0 wrap-anywhere text-size-cap-sm leading-none font-bold text-primary-soft-foreground",
+    "message-ai-text": "block box-border m-0 min-w-0 wrap-anywhere text-size-cap-sm leading-none tracking-caps font-bold text-primary-soft-foreground",
     "message-time": "block box-border m-0 min-w-0 wrap-anywhere whitespace-nowrap shrink-0 tabular-nums text-size-micro text-foreground-faint",
     "message-pinned": "flex flex-row items-center box-border min-w-0 relative self-center gap-0.75 shrink-0 text-size-micro text-link",
     "message-pin-icon": "block shrink-0 size-icon-sm",

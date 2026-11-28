@@ -788,6 +788,7 @@
     "radius.segment": "dimension semantic",
     "radius.sheet": "dimension semantic",
     "radius.tag": "dimension semantic",
+    "radius.tile": "dimension semantic",
     "radius.tray": "dimension semantic",
     "rail.wNav": "deprecated → size.layout.rail",
     "rail.wSidebar": "deprecated → size.layout.sidebar",

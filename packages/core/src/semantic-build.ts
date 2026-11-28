@@ -93,16 +93,19 @@ export const MOTION_UTILITIES = {
   // switch thumb sliding, and the radio cards' columns (as many of at least 55 steps of the scale, 220, as fit; one when the group is narrower).
   // The small key cap's type (a tooltip's): 2.5 steps of the scale, 10px, which no type role is.
   "text-size-cap-sm": "font-size: calc(var(--spacing) * 2.5)",
-  // A pressable's size taken from its parent (1.2's `pressable` reset wrote `font-size: inherit`): a size a product's own `text-*` class replaces.
+  // A pressable's size taken from its parent (1.2's `pressable` reset wrote `font-size: inherit`). No stock class spells it, and an arbitrary `[font-size:inherit]`
+  // is never merged away by tailwind-merge, so a product's own `text-*` class would lose to it: it stays a utility in the `text-size` group.
   "text-size-inherit": "font-size: inherit",
   "mt-choice-nudge": "margin-top: calc(var(--spacing) * 0.125)",
   "border-choice": "border-width: calc(var(--spacing) * 0.375)",
   "transition-choice": "transition: background var(--duration-base), border-color var(--duration-base), transform var(--duration-fast) var(--ease-out)",
   "transition-thumb": "transition: transform var(--duration-quick) var(--ease-out)",
   "transition-track": "transition: background var(--duration-quick) var(--ease-standard)",
-  // A bubble centred above its anchor, one step (`space.xs`) clear of it: 1.2's reactor card wrote `bottom: calc(100% + space.xs); left: 50%;
+  // A bubble centred above its anchor, 1.5 steps of the scale (6px, 1.2's `space.xs`) clear of it: 1.2's reactor card wrote `bottom: calc(100% + space.xs); left: 50%;
   // transform: translateX(-50%)` inline. Stock `bottom-full mb-*` and `-translate-x-1/2` say the same pixels in other declarations (`translate`).
-  "float-above-center": "bottom: calc(100% + var(--af-space-xs));\n  left: 50%;\n  transform: translateX(-50%)",
+  // A short note read over a few lines: 1.45 of its size, which no `leading-*` role says (1.2's reactor card wrote it inline). Read by ReactionPill.
+  "leading-readable": "line-height: 1.45",
+  "float-above-center": "bottom: calc(100% + calc(var(--spacing) * 1.5));\n  left: 50%;\n  transform: translateX(-50%)",
   "grid-cols-choice-cards": "grid-template-columns: repeat(auto-fill, minmax(min(calc(var(--spacing) * 55), 100%), 1fr))",
   // What 1.2's DonutChart drew inline for its key: an entry's two columns (the 2.5-step swatch, 10px, then the words), the list's columns (as many of
   // at least 37.5 steps of the scale, 150, `chart.partMinWidth`, as fit), and the swatch's own 24px toggle centred on the swatch over the entry's
@@ -128,8 +131,8 @@ export const MOTION_UTILITIES = {
   // A typing indicator's dot (1.2's inline `animation`): `af-bounce` over 1.2s on the nudge curve, forever, after the delay the kit hands it in
   // `--typing-delay` (160ms apart: the dot's place in the row, not a role). Reduced motion is the sheet's (`kitCss`). Read by TypingIndicator.
   "animate-typing": "animation: af-bounce 1.2s var(--ease-nudge) var(--typing-delay, 0ms) infinite",
-  // A meter's fill growing to its value (1.2's upload bar, inline): its width over 120ms, linear. Read by AttachmentCard.
-  "transition-meter": "transition: width 120ms linear",
+  // A meter's fill growing to its value (1.2's upload bar, inline): its width over `duration-fast` (120ms), linear. Read by AttachmentCard.
+  "transition-meter": "transition: width var(--duration-fast) linear",
   // A row's fill and edge over `duration-fast`, as 1.2's ThreadSummary wrote them inline (a transparent edge that shows on hover and a fill while pressed).
   // `transition-edge-fill` is the same two properties over `duration-base`, and `transition-wash` the fill alone: neither is this. Read by ThreadSummary.
   "transition-edge-wash": "transition: background var(--duration-fast), border-color var(--duration-fast)",
@@ -319,26 +322,26 @@ const MERGE_GROUP: Partial<Record<SemanticEntry["kind"], string>> = { duration: 
  * (`shadow-card` draws `--shadow-card`), so tailwind-merge's shadow-colour group is given the colours without those names, or it would
  * take `shadow-card` for a colour and keep it beside `shadow-menu`.
  */
-export function twMergeConfig(): { extend: { theme: Record<string, string[]>; classGroups: Record<string, [Record<string, string[]>]>; conflictingClassGroups: Record<string, string[]> }; override: { classGroups: Record<string, [Record<string, string[]>]> } } {
+export function twMergeConfig(): { extend: { theme: Record<string, string[]>; classGroups: Record<string, (Record<string, string[]> | string)[]>; conflictingClassGroups: Record<string, string[]> }; override: { classGroups: Record<string, [Record<string, string[]>]> } } {
   const theme: Record<string, string[]> = {};
-  const classGroups: Record<string, [Record<string, string[]>]> = {};
+  const classGroups: Record<string, (Record<string, string[]> | string)[]> = {};
   for (const e of semanticEntries()) {
     const key = MERGE_THEME[e.kind];
     if (key) (theme[key] ??= []).push(e.name);
     const group = MERGE_GROUP[e.kind];
-    if (group) (classGroups[group] ??= [{ [group]: [] }])[0][group]!.push(e.name);
+    if (group) ((classGroups[group] ??= [{ [group]: [] }])[0] as Record<string, string[]>)[group]!.push(e.name);
   }
   // `text-size-*` is a size alone: `cn("text-size-caption", "text-size-body")` keeps the last.
   // A group of its own, not `font-size`: tailwind-merge drops a `leading-*` before a font size (`text-sm` sets both), and `text-size-*` does not.
   classGroups["text-size"] = [{ "text-size": [...textSizeRoles(), "cap-sm", "inherit"] }];
   // The motion utilities join Tailwind's transition group, so a product's `transition-none` replaces `transition-control`.
-  for (const name of Object.keys(MOTION_UTILITIES).filter((n) => n.startsWith("transition-"))) (classGroups.transition ??= [{ transition: [] }])[0].transition!.push(name.slice("transition-".length));
+  for (const name of Object.keys(MOTION_UTILITIES).filter((n) => n.startsWith("transition-"))) ((classGroups.transition ??= [{ transition: [] }])[0] as Record<string, string[]>).transition!.push(name.slice("transition-".length));
   // The fluid reading column joins Tailwind's max-width group, so a product's `max-w-none` or `max-w-full` replaces it.
-  (classGroups["max-w"] ??= [{ "max-w": [] }])[0]["max-w"]!.push("fluid-reading");
+  ((classGroups["max-w"] ??= [{ "max-w": [] }])[0] as Record<string, string[]>)["max-w"]!.push("fluid-reading");
   // A radio's ring edge (`border-choice`) joins Tailwind's border-width group, so a product's `border-2` replaces it.
-  (classGroups["border-w"] ??= [{ border: [] }])[0].border!.push("choice");
+  ((classGroups["border-w"] ??= [{ border: [] }])[0] as Record<string, string[]>).border!.push("choice");
   // An entrance (`animate-pop`) joins Tailwind's animate group, so a product's `animate-none` replaces it.
-  for (const name of Object.keys(MOTION_UTILITIES).filter((n) => n.startsWith("animate-"))) (classGroups.animate ??= [{ animate: [] }])[0].animate!.push(name.slice("animate-".length));
+  for (const name of Object.keys(MOTION_UTILITIES).filter((n) => n.startsWith("animate-"))) ((classGroups.animate ??= [{ animate: [] }])[0] as Record<string, string[]>).animate!.push(name.slice("animate-".length));
   // The entrances: `cn("animate-af-pop", "animate-none")` keeps the last.
   theme.animate = enterAnimations().map(([name]) => name);
   const shadows = new Set(theme.shadow ?? []);

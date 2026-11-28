@@ -83,18 +83,17 @@ export interface AttachmentCardProps extends RootProps<HTMLDivElement> {
 /** What every piece of the card is drawn with: the card's `strings` and `classNames`, so a part reaches `classNames` wherever it is drawn. */
 type Shared = Pick<AttachmentCardProps, "strings"> & { extra?: AttachmentCardProps["classNames"] };
 
-/** The corners 1.2 drew on the staged chip, its thumbnail and its badge: no radius step is 10 or 8. */
-const CHIP_RADIUS: CSSProperties = { borderRadius: 10 };
+/** The corners 1.2 drew on the staged chip's thumbnail and its badge: no radius step is 8. */
 const CHIP_FACE_RADIUS: CSSProperties = { borderRadius: 8 };
-/** The badge letters' tracking and a badge that cannot be selected: no token or class spells them as 1.2 drew them. */
-const BADGE: CSSProperties = { letterSpacing: "0.02em", userSelect: "none" };
+/** A badge that cannot be selected. */
+const BADGE: CSSProperties = { userSelect: "none" };
 /** The failed image's frosted overlay. */
 const FROST: CSSProperties = { backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)" };
 
 function FileBadge({ fileType, badge, compact = false, extra }: Shared & { fileType: AttachmentCardFileType; badge: string; compact?: boolean }) {
   const c = mergeSlots(attachmentCard({ fileType, compact }), extra, "attachment-card");
   return (
-    <span aria-hidden data-slot="attachment-card-badge" className={c.badge} style={compact ? { ...BADGE, ...CHIP_FACE_RADIUS } : BADGE}>
+    <span aria-hidden data-slot="attachment-card-badge" className={`${c.badge} tracking-wide`} style={compact ? { ...BADGE, ...CHIP_FACE_RADIUS } : BADGE}>
       <span data-slot="attachment-card-badge-text" className={c.badgeText}>
         {badge}
       </span>
@@ -213,7 +212,7 @@ function FileCard(p: Card) {
         </Button>
       )}
       {p.status === "failed" && (
-        <Button variant="secondary" size="sm" loading={p.retrying} onClick={p.retry} style={{ flexShrink: 0 }}>
+        <Button variant="secondary" size="sm" loading={p.retrying} onClick={p.retry} className="shrink-0">
           <Icon name="rotate-ccw" />
           {s("retry")}
         </Button>
@@ -386,7 +385,7 @@ function Chip(p: Card) {
     </>
   );
   return (
-    <div data-slot="attachment-card-chip" className={c.chip} style={CHIP_RADIUS}>
+    <div data-slot="attachment-card-chip" className={c.chip}>
       {p.status === "ready" ? (
         // A staged file that has arrived opens its preview, as it will once sent.
         <button type="button" data-slot="attachment-card-chip-open" data-af-press data-af-force={forced ? FORCE[forced] : undefined} aria-label={s("preview", { name: p.name })} onClick={p.open} className={c.chipOpen}>

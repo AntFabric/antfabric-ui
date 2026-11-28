@@ -243,6 +243,7 @@
   --leading-relaxed:var(--af-font-line-height-relaxed);
   --radius-tag:var(--af-radius-tag);
   --radius-row:var(--af-radius-row);
+  --radius-tile:var(--af-radius-tile);
   --radius-control:var(--af-radius-control);
   --radius-input:var(--af-radius-input);
   --radius-card:var(--af-radius-card);
@@ -534,6 +535,7 @@
   --leading-relaxed: var(--af-font-line-height-relaxed);
   --radius-tag: var(--af-radius-tag);
   --radius-row: var(--af-radius-row);
+  --radius-tile: var(--af-radius-tile);
   --radius-control: var(--af-radius-control);
   --radius-input: var(--af-radius-input);
   --radius-card: var(--af-radius-card);
@@ -689,8 +691,11 @@
 @utility transition-track {
   transition: background var(--duration-quick) var(--ease-standard);
 }
+@utility leading-readable {
+  line-height: 1.45;
+}
 @utility float-above-center {
-  bottom: calc(100% + var(--af-space-xs));
+  bottom: calc(100% + calc(var(--spacing) * 1.5));
   left: 50%;
   transform: translateX(-50%);
 }
@@ -739,7 +744,7 @@
   animation: af-bounce 1.2s var(--ease-nudge) var(--typing-delay, 0ms) infinite;
 }
 @utility transition-meter {
-  transition: width 120ms linear;
+  transition: width var(--duration-fast) linear;
 }
 @utility transition-edge-wash {
   transition: background var(--duration-fast), border-color var(--duration-fast);

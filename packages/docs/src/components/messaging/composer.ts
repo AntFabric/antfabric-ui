@@ -233,12 +233,6 @@ const docs: ComponentDocs = {
           args: "attachment: Attachment",
           description: "A staged attachment's card was pressed: the app opens its preview.",
         },
-        onAttachmentDownload: {
-          type: "event",
-          platforms: ["web", "desktop"],
-          args: "attachment: Attachment",
-          description: "Never called, and deprecated: a staged file is the sender's own, so its chip has no download (a ready chip's body calls onAttachmentOpen). Kept so 1.x code compiles; removed in 2.0.",
-        },
         onAttachmentCancel: {
           type: "event",
           args: "attachment: Attachment",

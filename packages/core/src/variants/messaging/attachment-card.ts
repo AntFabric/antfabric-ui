@@ -71,7 +71,7 @@ export const attachmentCardSpec = {
     "attachment-card-wave": "flex flex-row items-center box-border min-w-0 relative gap-0.5 flex-1 h-7 overflow-hidden",
     "attachment-card-bar": "w-0.75 shrink-0 rounded-pill bg-placeholder data-[played=true]:bg-primary",
     "attachment-card-duration": `${TEXT} shrink-0 tabular-nums text-caption mobile:text-size-body-sm font-semibold text-muted-foreground`,
-    "attachment-card-chip": "flex flex-row items-center box-border min-w-0 relative w-65 mobile:w-55 max-w-full py-1.5 ps-1.5 pe-1 gap-2 border border-solid border-border bg-card",
+    "attachment-card-chip": "flex flex-row items-center box-border min-w-0 relative w-65 mobile:w-55 max-w-full py-1.5 ps-1.5 pe-1 gap-2 border border-solid border-border rounded-tile bg-card",
     "attachment-card-chip-open": `${RESET} flex-row items-center flex-1 mobile:min-w-0 gap-2 rounded-tag focus-visible:shadow-focus mobile:active:opacity-70`,
     "attachment-card-chip-thumb": "block size-9 shrink-0 object-cover box-border border border-solid border-border",
   },

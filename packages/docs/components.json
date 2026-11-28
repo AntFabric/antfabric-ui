@@ -8769,12 +8769,6 @@
               "description": "A staged attachment's card was pressed: the app opens its preview.",
               "args": "attachment: Attachment"
             },
-            "onAttachmentDownload": {
-              "type": "event",
-              "description": "Never called, and deprecated: a staged file is the sender's own, so its chip has no download (a ready chip's body calls onAttachmentOpen). Kept so 1.x code compiles; removed in 2.0.",
-              "platforms": ["web", "desktop"],
-              "args": "attachment: Attachment"
-            },
             "onAttachmentCancel": {
               "type": "event",
               "description": "A staged attachment's remove (or cancel, while it uploads) was pressed: the app takes it out of `attachments`.",

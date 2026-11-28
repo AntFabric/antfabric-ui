@@ -8,6 +8,7 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 
 ### Changed (P4 Composer)
 
+- **Composer `onAttachmentDownload` is removed** (it never fired: a staged file has no download; deprecated in 1.x, gone at 2.0).
 - **Composer** is a pattern drawn from the 2.0 parts through `data-slot`: `styles` is `classNames` (by slot, e.g. `composer-toolbar`), `className` is the root and `max-w-none` lifts the width cap; native props spread onto the root. New: `streaming` and `onStop` (Send becomes Stop), `size="hero"` with a `footer`, `inline` (one row), `keyHint` (hide the new-line hint). `onEmoji` and `onMention` are called with the pressed button, and `onFormat` with `{ start, end, text }` of the draft. Same look as 1.2.
 
 ### Added (P4 data: the chart vocabulary)

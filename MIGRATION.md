@@ -78,7 +78,8 @@ Three accessibility fixes change AntFabric's own look in three states (`neutral`
 - **Tabs with a `value` no tab has (or none) choose no tab** and draw no bar; they used to select the first tab. Pass the key of the tab you want chosen.
 - **Defaults that turn on:** `LineChart` `marks` is on for two or more series (pass `marks={false}` for plain lines); `Meter` `showState` is `true` (pass `showState={false}`); on the phone `BarChart` and `RadarChart` take `marks` the same way, and `GaugeChart` takes `showState`.
 - **`GaugeChart` with the default `percent` format** prints a share of `max` (58 of 100 is 58%). Before, 58 printed as 5,800%.
-- **Deprecated, kept through 1.x:** ThreadSummary `onFollowingChange` (never called; `following` is the app's) and Composer `onAttachmentDownload` (a staged file has no download).
+- **Deprecated, kept through 1.x:** ThreadSummary `onFollowingChange` (never called; `following` is the app's).
+- **Removed in 2.0:** Composer `onAttachmentDownload` (deprecated since 1.x: a staged file has no download, so it never fired). Delete the prop.
 - **Events that report a request.** `onStageChange` (UpdateBanner) and `onStatusChange` (Message, AttachmentCard) keep their names but no longer declare `changes`: the app passes `stage` and `status`. Toast's action also fires `onDismiss`. AttachmentCard's voice note reports through the new `onPlayingChange`.
 - **ListItem and SidebarItem never mark themselves current.** Pass `selected` / `active` (a SidebarSection's `selected` wins).
 - **ToastRegion:** give each Toast a `key` (the notification's id); toasts are held by key, not by place.
@@ -403,7 +404,7 @@ Message, MessageActions, Composer, ReactionPill, ThreadSummary, TypingIndicator 
 | SwipeRow `context="notification" onMarkRead onClear` | `icon="at-sign" actions={[{ key: "read", label: "Mark {title} read", text: "Mark read", unreadOnly: true }, { key: "clear", label: "Clear {title}", text: "Clear", tone: "danger" }]} onAction`; `context="history"` becomes `dense` plus Rename and Delete items; `glyph` becomes `icon`; `open` and `unread` default `false`; a danger action leaves the row open | Manual |
 | Composer `value`, `onChange` | `value`, `onValueChange` | Codemod |
 | Composer `showFormatting` | `formatting` (off by default); the old tool row is `tools` (`IconActionItem[]`, icon required) with `attach emoji mention commands` (and `record` on the phone); new `onEmoji`, `onMention`, `onCommands`, `onFormat`, `onFormatting` | Manual |
-| Composer attachments | `ComposerAttachment` becomes `Attachment`; every field reaches AttachmentCard; new `onAttachmentOpen`, `onAttachmentDownload` (web, desktop), `onAttachmentCancel`, `onAttachmentRetry` | Codemod (the type) |
+| Composer attachments | `ComposerAttachment` becomes `Attachment`; every field reaches AttachmentCard; new `onAttachmentOpen`, `onAttachmentCancel`, `onAttachmentRetry` | Codemod (the type) |
 | Composer `placeholder`, `alsoSendTo` defaults | `""`, from `strings`; locked notices through `strings.composer` | Manual |
 
 ### Agent
