@@ -28,7 +28,8 @@ const useStyles = createStyles((t) => ({
   },
   row: { flexDirection: "row", alignItems: "center", gap: t.space.xs },
   swatch: { width: t.space.sm, height: t.space.sm, borderRadius: t.radius.tag },
-  label: { flex: 1 },
+  // The label takes the room it needs (a card with `flex: 1` here sizes to nothing, and cut "Forecast" to "Foreca…"), and the value stays at the far end.
+  label: { flexGrow: 1, flexShrink: 1 },
   total: { borderTopWidth: t.border.width.hairline, borderTopColor: t.chart.tooltipRuleColor, marginTop: t.space["3xs"], paddingTop: t.space["3xs"] },
 }));
 

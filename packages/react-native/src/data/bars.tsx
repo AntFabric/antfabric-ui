@@ -15,7 +15,7 @@ const LABEL_SHARE = 0.8;
 /** And it is pulled back by two fifths of the air, so it sits under its bars and not to the right of them. */
 const LABEL_SHIFT = 0.4;
 
-/** The card over a stack is laid on the plot's top edge, centred in the room the chart reserves for it (`chart.tipWidth`), and never takes a touch. */
+/** The card over a stack is laid on the plot's top edge, centred in the room the chart reserves for it (`chart.tipWidth`), and never takes a touch. It takes the width its rows need, never less than that room. */
 const overlay: ViewStyle = { position: "absolute", top: 0, alignItems: "center" };
 
 export interface GiftedBarsProps {
@@ -115,7 +115,7 @@ export function GiftedBars({ tk, theme, rows, s, fields, labels, format, formatW
     const centre = axis.yAxisLabelWidth + lead + active * group + span / 2;
     const left = Math.min(Math.max(0, centre - theme.tooltip.width / 2), Math.max(0, width - theme.tooltip.width));
     return (
-      <View pointerEvents="none" style={[overlay, { left, width: theme.tooltip.width }]}>
+      <View pointerEvents="none" style={[overlay, { left, minWidth: theme.tooltip.width, maxWidth: Math.max(theme.tooltip.width, width - left) }]}>
         <ChartTooltipContent totalLabel={totalLabel} tip={tipOf(active)} />
       </View>
     );
@@ -129,7 +129,8 @@ export function GiftedBars({ tk, theme, rows, s, fields, labels, format, formatW
     height: plotHeight(tk, height, axis),
     barWidth: barW,
     initialSpacing: gap / 2,
-    endSpacing: 0,
+    // gifted-charts draws a combo chart's line inside the width the bars take, so its last point (and the dashes up to it) was cut off at the last bar's left edge: the room past the last bar is given back.
+    endSpacing: line?.field != null ? group * 0.4 : 0,
     xAxisLabelsVerticalShift: tk.space["3xs"],
     autoShiftLabels: below > 0,
     xAxisTextNumberOfLines: wraps ? 2 : 1,

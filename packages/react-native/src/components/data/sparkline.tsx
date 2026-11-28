@@ -72,18 +72,24 @@ function Drawing({ data, y, width, height, area = false, marker = false, flush =
   const span = hi - lo || 1;
   const floor = lo - span * (flush ? AIR_UNDER_FLUSH : AIR);
   const edge = flush ? 0 : t.chart.pointRadius;
+  // The points are spaced so both ends sit `edge` in from the frame (`adjustToWidth` put the last one on its edge).
+  const step = values.length > 1 ? (width - edge * 2) / (values.length - 1) : 0;
   const said = label || str("trend", { from: fmt(format, values[0], formatWords, locale), to: fmt(format, values[values.length - 1], formatWords, locale) });
   // One point has no line to draw: it is a dot.
   const last = values.length - 1;
   const dots = marker || values.length === 1;
-  const points = values.map((value, i) => ({ value, hideDataPoint: !(dots && i === last), dataPointRadius: t.chart.pointRadius - 1, dataPointColor: color }));
+  const points = values.map((value) => ({ value, hideDataPoint: true }));
+  // The last point's dot is drawn here, not by gifted-charts: its svg ends at the last point and clips the dot in half on a device (React Native Web does not clip it).
+  const dot = t.chart.pointRadius - 1;
+  const lastX = Math.min(edge + last * step, width - dot);
+  const lastY = height * (1 - (values[last]! - floor) / (hi + span * AIR - floor));
   return (
     <View {...frame} accessible accessibilityRole="image" accessibilityLabel={said} {...rootProps(rest)}>
       <LineChart
         data={points}
         width={width}
         height={height}
-        adjustToWidth
+        spacing={step}
         initialSpacing={edge}
         endSpacing={edge}
         hideAxesAndRules
@@ -95,7 +101,7 @@ function Drawing({ data, y, width, height, area = false, marker = false, flush =
         curved
         thickness={t.chart.sparkWidth}
         color={color}
-        hideDataPoints={!dots}
+        hideDataPoints
         areaChart={area}
         startFillColor={color}
         endFillColor={color}
@@ -113,6 +119,7 @@ function Drawing({ data, y, width, height, area = false, marker = false, flush =
         noOfSections={1}
         isAnimated={giftedAnimated(animate, reduced)}
       />
+      {dots ? <View pointerEvents="none" style={{ position: "absolute", left: lastX - dot, top: lastY - dot, width: dot * 2, height: dot * 2, borderRadius: dot, backgroundColor: color }} /> : null}
     </View>
   );
 }
