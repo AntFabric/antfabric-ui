@@ -1,8 +1,9 @@
 import type { ComponentDocs } from "../../types";
-import { WEEK, commonProps } from "./chart-samples";
+import { WEEK, chart2Props, chartHeightProp, commonProps, headingLevelProp } from "./chart-samples";
 
 /** The props every ready-made chart takes alike, less the ones that mean a legend. */
-const { title, subtitle, format, xFormat, height, empty, emptyLine } = commonProps({ title: "Tickets resolved by Fabric", subtitle: "This week against last, a day at a time", labels: {}, height: 200 });
+const { config, bare, error, classNames, className } = chart2Props("period-compare");
+const { title, subtitle, format, xFormat, empty, emptyLine } = commonProps({ title: "Tickets resolved by Fabric", subtitle: "This week against last, a day at a time", labels: {}, height: 200 });
 
 /** This week's tickets against last week's: the same rows a table and a line chart can be fed. */
 const week = { data: WEEK, x: "day", current: "thisWeek", previous: "lastWeek", labels: { thisWeek: "This week", lastWeek: "Last week" }, notes: { thisWeek: "Oct 19 to 25", lastWeek: "Oct 12 to 18" }, title: "Tickets resolved by Fabric", subtitle: "This week against last, a day at a time" };
@@ -16,7 +17,16 @@ const docs: ComponentDocs = {
   status: "draft",
   description:
     "This period against the last: both totals, this one large with a change badge and what it is against, beside a line chart that draws this period solid with a flat fill and the last one dashed, thinner and in a quiet grey. The totals sit beside the chart on the web and the desktop, and in a row above it on the phone. \"View as table\" shows both periods' rows in Table.",
-  props: {
+  kind: "pattern",
+  props: {},
+  parts: {
+    root: {
+      slot: "period-compare",
+      element: "div",
+      required: true,
+      description: "The pattern: the chart's chrome as a Card composition (the Card frame, unless `bare`; a title with CardTitle's look, the line under it, \"View as table\"; no headline: the totals are the key), the row of the totals and the chart (`period-compare-compare`), the totals column (`-side`) with a figure for each period (`-figure`, `-caption` with the line's `-key`, MetricValue, a `-foot` of a Delta and what it is `-period` against, a `-note`), and the line chart in a ChartContainer (`-chart`, `-plot`), which holds its loading, empty and error states. The chrome's parts are `period-compare-header`, `-titles`, `-title`, `-description` and `-actions`.",
+      props: {
+    headingLevel: headingLevelProp,
     data: {
       type: "array",
       sample: WEEK,
@@ -34,10 +44,17 @@ const docs: ComponentDocs = {
     notes: { type: "object", sample: { thisWeek: "Oct 19 to 25", lastWeek: "Oct 12 to 18" }, description: "A line under each total, by field: what the period is. Left out, the total has none." },
     inverse: { type: "boolean", default: false, description: "Down is good (spend, churn, response time): the badge's colours and its spoken \"good\" or \"bad\" swap, the arrow does not." },
     period: { type: "string", default: "vs last week", description: "What the change is against, after the badge. The badge is this period's total against the last one's, never a prop: it cannot disagree with the two totals beside it." },
-    height,
+    height: { ...chartHeightProp, default: "50" },
     empty,
     emptyLine,
     loading: { type: "boolean", default: false, description: "Grey lines where the totals go and grey bars in place of the plot, from the kit's Skeleton, and no \"View as table\". The header stays, so the card does not jump when the data arrives. Screen readers hear it once." },
+    config,
+    bare,
+    error,
+    classNames,
+    className,
+      },
+    },
   },
   platforms: {
     web: {

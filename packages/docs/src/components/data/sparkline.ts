@@ -32,8 +32,8 @@ const docs: ComponentDocs = {
       required: true,
       description: "The field of each row that is the value. A value that is not a number is left out.",
     },
-    width: { type: "enum", options: ["6", "8", "9", "10", "12", "14", "16", "20", "24", "30", "32", "40", "48", "56", "60", "70", "80"], default: "30", description: "The width, a step of the 4px scale as Grid's gap is: \"30\" is `w-30`, 120px (points on the phone). A flush trend in a card takes the card's width: a card measures it and sizes the Sparkline itself." },
-    height: { type: "enum", options: ["6", "8", "9", "10", "12", "14", "16", "20", "24", "30", "32", "40", "48", "56", "60", "70", "80"], default: "8", description: "The height, a step of the 4px scale: \"8\" is `h-8`, 32px (points on the phone)." },
+    width: { type: "enum", options: ["6", "6.5", "8", "8.5", "9", "9.5", "10", "12", "14", "16", "20", "21", "23", "24", "30", "32", "40", "48", "56", "60", "70", "80", "full"], default: "30", description: "The width, a step of the 4px scale as Grid's gap is: \"30\" is `w-30`, 120px (points on the phone). `full` is the box it sits in, measured for the library: a flush trend bled to a card's edges." },
+    height: { type: "enum", options: ["6", "6.5", "8", "8.5", "9", "9.5", "10", "12", "14", "16", "20", "21", "23", "24", "30", "32", "40", "48", "56", "60", "70", "80"], default: "8", description: "The height, a step of the 4px scale: \"8\" is `h-8`, 32px (points on the phone)." },
     area: { type: "boolean", default: false, description: "A flat fill under the line: the line's colour at one opacity, never a gradient." },
     marker: { type: "boolean", default: false, description: "A dot on the last point, ringed in the card's colour so it reads on any ground." },
     flush: {

@@ -1,7 +1,8 @@
 import type { ComponentDocs } from "../../types";
-import { commonProps, headingLevelProp } from "./chart-samples";
+import { GAUGE_SIZES, chart2Props, commonProps, headingLevelProp } from "./chart-samples";
 
 /** The props every ready-made chart takes alike, less the ones that mean a plot's height, series or categories. */
+const { bare, error, classNames, className } = chart2Props("gauge-chart");
 const { title, subtitle, headline, format, empty, emptyLine, loading } = commonProps({ title: "Resolved by Fabric", subtitle: "October, against the Q4 target", labels: {}, height: 0, format: "percent" });
 
 /** Where the caution and the loss colour begin for this goal: below half, then below two fifths. A gauge of 58.3% is fine; Meter's own score lines (60% and 40%) would call it a caution. */
@@ -19,7 +20,15 @@ const docs: ComponentDocs = {
   status: "draft",
   description:
     "One value against a target on a half ring: the fill is a series colour while it is fine, the caution colour and then the loss colour as it crosses the thresholds (Meter's, so a gauge and a meter agree), with a tick at the target, the value and what it is of in the middle, and 0, the target and the most under it. It is for one number worth a ring; a number beside others is a Meter, and its history is a LineChart.",
-  props: {
+  kind: "pattern",
+  props: {},
+  parts: {
+    root: {
+      slot: "gauge-chart",
+      element: "div",
+      required: true,
+      description: "The pattern: the chart's chrome as a Card composition (the Card frame, unless `bare`; a title with CardTitle's look, the line under it, \"View as table\", an optional headline), and the plot in a ChartFrame, which holds its loading, empty and error states. The parts are `gauge-chart-header`, `-titles`, `-title`, `-description`, `-actions`, `-headline`, `-meta`, `-period`, `-plot`, `-ring`, `-center` (with `-value` and `-center-label`) and `-foot`.",
+      props: {
     headingLevel: headingLevelProp,
     value: { type: "number", sample: 0.583, required: true, description: "What there is, in the same unit as `max`. A value that is not a number draws the empty state. A value past `max` fills the ring and stops there, and the text says the real number." },
     max: { type: "number", default: 1, description: "What a full ring is: 1 when the value is already a share (the default, so 0.583 is 58.3%), or a capacity or a goal in the value's own unit." },
@@ -44,10 +53,16 @@ const docs: ComponentDocs = {
       default: true,
       description: "An icon beside the value in the caution (triangle) and critical (circle) states, so the state is not the ring's colour alone (WCAG 1.4.1), as Meter's `showState`. On by default; `false` leaves the colour and the summary to say it (\"84%, caution\"), for a product that prints the state beside the gauge itself.",
     },
-    size: { type: "number", description: "The half ring's width, in px (points on the phone); its height is half. Default 280 on the web and desktop, 220 on the phone: `chart.gaugeWidth`." },
+    size: { type: "enum", options: GAUGE_SIZES, description: "The half ring's width, a step of the 4px scale as Grid's gap is (MISSING_COMPONENTS: sizes as token lengths, not px): \"70\" is `w-70`, 280 (points on the phone); its height is half, and \"55\" is 220. Left out, `chart.gaugeWidth`: 280 on the web and desktop, 220 on the phone." },
     empty: { ...empty, default: "No value yet", description: "The title of the empty state when the value is not a number." },
     emptyLine: { ...emptyLine, default: "It shows once there is a number to measure.", description: "One sentence under it: what to do about it." },
     loading,
+    bare,
+    error,
+    classNames,
+    className,
+      },
+    },
   },
   platforms: {
     web: {

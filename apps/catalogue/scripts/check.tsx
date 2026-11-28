@@ -2189,13 +2189,9 @@ const PASS_THROUGH_TARGET: Record<string, { select?: string; kit?: "react" | "re
   ).map(([id, select]) => [id, { select, why: "a single-control composite: the control, not its wrapper" }]),
   ["input-otp", { select: "input", why: "one hidden input holds the code: the control, not the row of cells drawn from it" }],
   ["menu", { select: '[role="menu"]', why: "the root lays the trigger out beside the panel; the menu is the panel" }],
-  ...["bar-chart", "breakdown", "combo-chart", "donut-chart", "line-chart", "radar-chart"].map((id) => [
+  ...["bar-chart", "breakdown", "combo-chart", "donut-chart", "gauge-chart", "goal-rings", "kpi-card", "line-chart", "metric-tabs", "period-compare", "radar-chart", "stat-tile"].map((id) => [
     id,
     { why: "a ready-made chart (2.0): its root is the Card frame (the body inside it unless bare), so the product's props name the outermost element" },
-  ]),
-  ...["gauge-chart", "goal-rings", "kpi-card", "metric-tabs", "period-compare", "stat-tile"].map((id) => [
-    id,
-    { select: `[data-af-part="root"], [data-testid="${id}.root"]`, why: "a ready-made chart sits in the kit's Card: the chart's own root inside it (ChartCard's `root`)" },
   ]),
   ["nav-rail", { select: "nav", why: "the catalogue draws the rail in a window (RailWindow); the rail is its <nav>" }],
   ["alert", { select: '[data-testid="alert.root"]', kit: "react-native", why: "the phone's root is an entrance wrapper around the alert, which is its own root part" }],
@@ -2205,7 +2201,7 @@ const PASS_THROUGH_TARGET: Record<string, { select?: string; kit?: "react" | "re
   ["command", { why: "the root is the Command (field and list); a CommandDialog drawn inside it is named by its own aria-label, and the pass-through names the Command" }],
 ]);
 /** Patterns whose root wraps their body (a ready-made chart's Card frame): a passed className must reach that outermost element. */
-const ROOT_CLASS_PATTERNS = new Set(["bar-chart", "breakdown", "combo-chart", "donut-chart", "line-chart", "radar-chart", "pagination"]);
+const ROOT_CLASS_PATTERNS = new Set(["bar-chart", "breakdown", "combo-chart", "donut-chart", "gauge-chart", "goal-rings", "kpi-card", "line-chart", "metric-tabs", "period-compare", "radar-chart", "stat-tile", "pagination"]);
 /** `"<id>/<kit>: <what>"` the check would report, kept on purpose, with the reason. Unlike `passThroughTodo`, these are not meant to go. */
 const PASS_THROUGH_EXCEPT: Record<string, string> = {
   "message/react-native: aria-label lands on a <div>, not the root":

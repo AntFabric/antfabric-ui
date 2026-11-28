@@ -32,8 +32,8 @@ const docs: ComponentDocs = {
       required: true,
       description: "The field of each row that is the value. A value that is not a number is left out.",
     },
-    width: { type: "enum", options: ["6", "8", "9", "10", "12", "14", "16", "20", "24", "30", "32", "40", "48", "56", "60", "70", "80"], default: "24", description: "The width, a step of the 4px scale as Grid's gap is: \"24\" is `w-24`, 96px (points on the phone). The bars share it, so more periods are thinner bars." },
-    height: { type: "enum", options: ["6", "8", "9", "10", "12", "14", "16", "20", "24", "30", "32", "40", "48", "56", "60", "70", "80"], default: "9", description: "The height, a step of the 4px scale: \"9\" is `h-9`, 36px (points on the phone)." },
+    width: { type: "enum", options: ["6", "6.5", "8", "8.5", "9", "9.5", "10", "12", "14", "16", "20", "21", "23", "24", "30", "32", "40", "48", "56", "60", "70", "80", "full"], default: "24", description: "The width, a step of the 4px scale as Grid's gap is: \"24\" is `w-24`, 96px (points on the phone). The bars share it, so more periods are thinner bars." },
+    height: { type: "enum", options: ["6", "6.5", "8", "8.5", "9", "9.5", "10", "12", "14", "16", "20", "21", "23", "24", "30", "32", "40", "48", "56", "60", "70", "80"], default: "9", description: "The height, a step of the 4px scale: \"9\" is `h-9`, 36px (points on the phone)." },
     animate: {
       type: "boolean",
       default: false,

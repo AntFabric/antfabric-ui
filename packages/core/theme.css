@@ -739,6 +739,9 @@
 @utility transition-dismiss {
   transition: opacity var(--duration-base);
 }
+@utility transition-dim {
+  transition: opacity var(--duration-base) var(--ease-out);
+}
 @utility transition-leave {
   transition: opacity var(--duration-base), transform var(--duration-base) var(--ease-out);
 }

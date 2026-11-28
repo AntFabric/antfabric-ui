@@ -6,6 +6,12 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 
 - `Button` and `AlertDialogAction` `variant="danger"` is `"destructive"`; `Chip` takes `onClick(event)` where it took `onPress()`.
 
+### Changed (P4 KPI composites)
+
+- **KpiCard, StatTile, GaugeChart, GoalRings, MetricTabs and PeriodCompare** are 2.0 patterns on specs (`variants/data`): `styles` is `classNames` (by slot, e.g. `kpi-card-trend`, `gauge-chart-ring`), `className` and native props are on the root, which is the Card (KpiCard and StatTile are the labelled group; a passed `id` and `aria-label` name it). The four charts are `ChartChrome` compositions (`bare`, `error`, `headingLevel`); MetricTabs' tabs are Radix Tabs.
+- **Sizes are steps of the scale** (MISSING_COMPONENTS row 127): GaugeChart `size` ("70" is 280), GoalRings `size` (new, "47" is 188), PeriodCompare and MetricTabs `height` ("50" is 200, "55" is 220). Sparkline and SparkBars take `width="full"` (the box they sit in, measured) and the steps 6.5, 8.5, 9.5, 21 and 23.
+- **`SparklineAt` and `SparkBarsAt` are gone**: KpiCard and StatTile draw their trends with the leaves, and DataTable's trend cell is a `Sparkline` (`width="21" height="6.5"`).
+
 ### Changed (P4 ComboChart, RadarChart, Breakdown, Pagination)
 
 - **ComboChart, RadarChart and Breakdown** are Card compositions on the chart vocabulary (`ChartChrome` around a `Chart`), as BarChart and LineChart are: `styles` is `classNames` (by slot, e.g. `combo-chart-plot`), `className` is the Card; `height` is a step of the 4px scale (`"65"`, not `260`; a new `"75"` step), and `bare`, `error` and `config` (not Breakdown) are new. Breakdown's list is a key like DonutChart's (`breakdown-part`, `-swatch`, `-label`, `-value`, `-share`).

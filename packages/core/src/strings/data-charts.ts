@@ -3,7 +3,7 @@ import type { OnlyOn, StringGroups } from "./index";
 /**
  * The text every ready-made chart says the same way, written once and spread into each chart's own group (a component reads only its own
  * strings, so each chart has these keys under its id, and a product that translates one chart sets them on that id or on each).
- * The shared chart pieces (`ChartCard`, `ChartFrame`, `Legend`, `ChartTooltip`) have no strings of their own: the chart passes them these.
+ * The shared chart pieces (`ChartChrome`, `ChartFrame`, `Legend`, `ChartTooltip`) have no strings of their own: the chart passes them these.
  */
 const chart = {
   /** The title of the empty state in place of the plot when there are no rows. */
@@ -131,6 +131,10 @@ export const dataCharts = {
   },
   "gauge-chart": {
     ...chart,
+    /** The title of the error state in place of the plot, when the chart is told its data failed (`error`) and given no words. */
+    error: "This chart could not load",
+    /** The line under the error state's title. */
+    errorLine: "Try again in a moment.",
     /** The title of the empty state when the value is not a number. */
     empty: "No value yet",
     /** The line under it: what to do about it. */
@@ -160,6 +164,10 @@ export const dataCharts = {
   },
   "goal-rings": {
     ...chart,
+    /** The title of the error state in place of the plot, when the chart is told its data failed (`error`) and given no words. */
+    error: "This chart could not load",
+    /** The line under the error state's title. */
+    errorLine: "Try again in a moment.",
     /** The title of the empty state when there are no goals. */
     empty: "No goals yet",
     /** The line under it: what to do about it. */

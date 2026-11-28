@@ -28,8 +28,8 @@ export interface ChromeClasses {
 }
 
 /** A chart's phone classes for its chrome, read from its sheet's result by the chart's id. */
-export function chromeClasses<Id extends string>(id: Id, c: { [K in Id | `${Id}-${keyof Omit<ChromeClasses, "root">}`]: string }): ChromeClasses {
-  const at = (part: keyof Omit<ChromeClasses, "root">) => c[`${id}-${part}` as `${Id}-${typeof part}`];
+export function chromeClasses<Id extends string>(id: Id, c: { [K in Id | `${Id}-${keyof Omit<ChromeClasses, "root" | "headline" | "meta" | "period">}`]: string } & { [K in `${Id}-${"headline" | "meta" | "period"}`]?: string }): ChromeClasses {
+  const at = (part: keyof Omit<ChromeClasses, "root">) => (c as Record<string, string | undefined>)[`${id}-${part}`] ?? "";
   return { root: c[id], body: at("body"), header: at("header"), titles: at("titles"), title: at("title"), description: at("description"), headline: at("headline"), period: at("period") };
 }
 

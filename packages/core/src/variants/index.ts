@@ -5,7 +5,7 @@
  */
 import type { VariantSpec } from "../variants";
 import { buttonBadgeClass, buttonPhone, buttonSpec } from "./actions/button";
-import { barChartPhone, barChartSpec, breakdownParts, breakdownPhone, breakdownSpec, CHART_HEIGHT_STEPS, chartChrome, chartChromeSheet, type ChartHeight, chartSpec, comboChartPhone, comboChartSpec, donutChartKeys, donutChartPhone, donutChartSpec, lineChartPhone, lineChartSpec, radarChartPhone, radarChartSpec, SCALE_STEP } from "./data/chart";
+import { barChartPhone, barChartSpec, breakdownParts, breakdownPhone, breakdownSpec, CHART_HEIGHT_STEPS, chartChrome, chartChromeSheet, type ChartHeight, chartSpec, comboChartPhone, comboChartSpec, donutChartKeys, donutChartPhone, donutChartSpec, gaugeChartPhone, gaugeChartSpec, GAUGE_STEPS, type GaugeStep, goalRingsState, goalRingsPhone, goalRingsSpec, metricTabsPhone, metricTabsSpec, metricTabsState, periodComparePhone, periodCompareSpec, RING_SIZE_STEPS, type GoalRingsStep, lineChartPhone, lineChartSpec, radarChartPhone, radarChartSpec, SCALE_STEP } from "./data/chart";
 import { dataTableSheet, dataTableSpec, tableSheet, tableSpec } from "./data/table";
 import { accordionSpec } from "./display/accordion";
 import { aspectRatioSpec } from "./display/aspect-ratio";
@@ -19,8 +19,8 @@ import { kbdSpec } from "./display/kbd";
 import { separatorSpec } from "./display/separator";
 import { tagSpec } from "./display/tag";
 import { paginationPhone, paginationSpec } from "./data/pagination";
-import { deltaSpec, deltaTone, meterPhone, meterSpec, meterTone, metricValueSpec, progressRingPhone, progressRingSpec, RING_STEPS, SPARK_STEPS, sparkBarsSpec, sparklineSpec, type RingStep, type SparkStep } from "./data/kpi";
-export { deltaSpec, deltaTone, meterPhone, meterSpec, meterTone, metricValueSpec, progressRingPhone, progressRingSpec, RING_STEPS, SPARK_STEPS, sparkBarsSpec, sparklineSpec, type RingStep, type SparkStep };
+import { deltaSpec, deltaTone, kpiCardPhone, kpiCardSpec, kpiCardTrend, meterPhone, meterSpec, meterTone, metricValueSpec, progressRingPhone, progressRingSpec, RING_STEPS, SPARK_STEPS, sparkBarsSpec, sparklineSpec, statTilePhone, statTileRow, statTileSpec, type RingStep, type SparkStep, type SparkWidth } from "./data/kpi";
+export { deltaSpec, deltaTone, kpiCardPhone, kpiCardSpec, kpiCardTrend, meterPhone, meterSpec, meterTone, metricValueSpec, progressRingPhone, progressRingSpec, RING_STEPS, SPARK_STEPS, sparkBarsSpec, sparklineSpec, statTilePhone, statTileRow, statTileSpec, type RingStep, type SparkStep, type SparkWidth };
 import { alertSpec } from "./feedback/alert";
 import { emptySpec } from "./feedback/empty";
 import { progressSpec } from "./feedback/progress";
@@ -78,7 +78,7 @@ import { messageDividerPhone, messageDividerSpec } from "./messaging/message-div
 import { reactionPillPhone, reactionPillSpec } from "./messaging/reaction-pill";
 export { messagePhone, messageSpec, messageActionsSpec, messageDividerPhone, messageDividerSpec, reactionPillPhone, reactionPillSpec };
 export { paginationPhone, paginationSpec };
-export { barChartPhone, barChartSpec, CHART_HEIGHT_STEPS, chartChrome, chartChromeSheet, type ChartHeight, chartSpec, breakdownParts, breakdownPhone, breakdownSpec, comboChartPhone, comboChartSpec, donutChartKeys, donutChartPhone, donutChartSpec, lineChartPhone, lineChartSpec, radarChartPhone, radarChartSpec, SCALE_STEP };
+export { barChartPhone, barChartSpec, CHART_HEIGHT_STEPS, chartChrome, chartChromeSheet, type ChartHeight, chartSpec, breakdownParts, breakdownPhone, breakdownSpec, comboChartPhone, comboChartSpec, donutChartKeys, donutChartPhone, donutChartSpec, gaugeChartPhone, gaugeChartSpec, GAUGE_STEPS, type GaugeStep, goalRingsState, goalRingsPhone, goalRingsSpec, metricTabsPhone, metricTabsSpec, metricTabsState, periodComparePhone, periodCompareSpec, RING_SIZE_STEPS, type GoalRingsStep, lineChartPhone, lineChartSpec, radarChartPhone, radarChartSpec, SCALE_STEP };
 
 export const variantSpecs = {
   button: buttonSpec,
@@ -100,11 +100,17 @@ export const variantSpecs = {
   pagination: paginationSpec,
   "combo-chart": comboChartSpec,
   "radar-chart": radarChartSpec,
+  "gauge-chart": gaugeChartSpec,
+  "goal-rings": goalRingsSpec,
+  "metric-tabs": metricTabsSpec,
+  "period-compare": periodCompareSpec,
   "metric-value": metricValueSpec,
   delta: deltaSpec,
   sparkline: sparklineSpec,
   "spark-bars": sparkBarsSpec,
   meter: meterSpec,
+  "kpi-card": kpiCardSpec,
+  "stat-tile": statTileSpec,
   "progress-ring": progressRingSpec,
   separator: separatorSpec,
   avatar: avatarSpec,

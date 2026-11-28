@@ -70,8 +70,8 @@ export type ChartHeight = keyof typeof CHART_HEIGHT_STEPS;
 /** The scale's step, in px (Tailwind's `--spacing` in `theme.css`): a library takes the length a class draws as a number. */
 export const SCALE_STEP = 4;
 
-/** The slots of a ready-made chart's chrome, named for the chart (`bar-chart`, `bar-chart-header`, …). */
-type Chrome<Id extends string> = { readonly [K in Id | `${Id}-${"body" | "header" | "titles" | "title" | "description" | "actions" | "headline" | "meta" | "period"}`]: string };
+/** The slots of a ready-made chart's chrome, named for the chart (`bar-chart`, `bar-chart-header`, …); `Headline` false is a chart with no headline (no `-headline`, `-meta`, `-period`). */
+type Chrome<Id extends string, Headline extends boolean = true> = { readonly [K in Id | `${Id}-${"body" | "header" | "titles" | "title" | "description" | "actions"}` | (Headline extends true ? `${Id}-${"headline" | "meta" | "period"}` : never)]: string };
 
 /**
  * The chrome a ready-made chart draws, part for part what 1.2's shared chart card drew (`chart-card.ts` in the recipes), named for the chart:
@@ -84,8 +84,10 @@ type Chrome<Id extends string> = { readonly [K in Id | `${Id}-${"body" | "header
  *   do not reach it. `<id>-description`: the muted caption under it.
  * - `<id>-headline`: the value on a line of its own, and under it (`-meta`) its Delta and what the change is against (`-period`, the faint caption).
  */
-export function chartChrome<Id extends string>(id: Id): Chrome<Id> {
-  return {
+export function chartChrome<Id extends string>(id: Id): Chrome<Id>;
+export function chartChrome<Id extends string>(id: Id, options: { headline: false }): Chrome<Id, false>;
+export function chartChrome<Id extends string>(id: Id, options: { headline?: boolean } = {}): Chrome<Id, boolean> {
+  const all = {
     [id]: "overflow-hidden",
     [`${id}-body`]: "flex flex-col box-border min-w-0 relative p-4 gap-2.5 font-sans text-foreground mobile:p-3",
     [`${id}-header`]: "flex flex-row box-border min-w-0 relative items-start justify-between flex-wrap gap-2.5",
@@ -97,6 +99,8 @@ export function chartChrome<Id extends string>(id: Id): Chrome<Id> {
     [`${id}-meta`]: "flex flex-row box-border min-w-0 relative items-center flex-wrap gap-2",
     [`${id}-period`]: "block box-border m-0 min-w-0 wrap-anywhere text-caption font-regular text-foreground-faint",
   } as Chrome<Id>;
+  if (options.headline === false) for (const part of ["headline", "meta", "period"]) delete (all as Record<string, string>)[`${id}-${part}`];
+  return all;
 }
 
 /** `bare` (MISSING_COMPONENTS, charts in a message): no Card frame and no inset, and a smaller title. */
@@ -142,8 +146,16 @@ export const radarChartSpec = {
  * The phone's chrome: what 1.2's chart card drew in views and texts (no wrap on the header, the type on each `Text`). A sheet in the spec's shape,
  * read through `defineVariants`; a part's slot is the web's.
  */
-export function chartChromeSheet<Id extends string>(id: Id) {
-  return {
+type ChromeSheetSlots<Id extends string, Headline extends boolean> = { readonly [K in Id | `${Id}-${"body" | "header" | "titles" | "title" | "description"}` | (Headline extends true ? `${Id}-${"headline" | "period"}` : never)]: string };
+type ChromeSheet<Id extends string, Headline extends boolean> = {
+  readonly slots: ChromeSheetSlots<Id, Headline>;
+  readonly variants: { readonly bare: { readonly true: { readonly [K in `${Id}-body` | `${Id}-title`]: string }; readonly false: {} } };
+  readonly defaultVariants: { readonly bare: false };
+};
+export function chartChromeSheet<Id extends string>(id: Id): ChromeSheet<Id, true>;
+export function chartChromeSheet<Id extends string>(id: Id, options: { headline: false }): ChromeSheet<Id, false>;
+export function chartChromeSheet<Id extends string>(id: Id, options: { headline?: boolean } = {}): ChromeSheet<Id, boolean> {
+  const sheet = {
     slots: {
       [id]: "",
       [`${id}-body`]: "p-3 gap-2.5",
@@ -153,10 +165,12 @@ export function chartChromeSheet<Id extends string>(id: Id) {
       [`${id}-description`]: "font-sans text-caption font-regular text-muted-foreground",
       [`${id}-headline`]: "items-start gap-1.5",
       [`${id}-period`]: "font-sans text-caption font-regular text-foreground-faint",
-    } as { readonly [K in Id | `${Id}-${"body" | "header" | "titles" | "title" | "description" | "headline" | "period"}`]: string },
-    variants: { bare: { true: { [`${id}-body`]: "p-0", [`${id}-title`]: "text-body-sm" } as { readonly [K in `${Id}-body` | `${Id}-title`]: string }, false: {} } },
+    },
+    variants: { bare: { true: { [`${id}-body`]: "p-0", [`${id}-title`]: "text-body-sm" }, false: {} } },
     defaultVariants: { bare: false },
-  } as const;
+  } as unknown as ChromeSheet<Id, true>;
+  if (options.headline === false) for (const part of ["headline", "period"]) delete (sheet.slots as Record<string, string>)[`${id}-${part}`];
+  return sheet;
 }
 
 /**
@@ -314,4 +328,244 @@ export const breakdownPhone = {
     "breakdown-list": "self-stretch gap-1",
     "breakdown-part": "flex-row items-center min-h-target-min gap-1 px-2 py-1.5 rounded-row",
   },
+} as const;
+
+/**
+ * GaugeChart: a value against a target on a half ring (the Card chrome, the plot, and 1.2's parts): the plot the ring and its foot are centred in, the ring (a
+ * step of the scale wide, `size`: "70" is `w-70`, 280, with `chart.gaugeWidth`; its height is half of that and 8px for the tick's overhang above and below),
+ * the middle over the ring's hole (the value, the state mark and what it is of: bottom up, 4px short of the ring's base) and the foot under it (0, the
+ * target and the most, as wide as the ring). The ring's colours are the chart's, which have no utility: the kit reads the resolved tokens.
+ */
+export const gaugeChartSpec = {
+  slots: {
+    ...chartChrome("gauge-chart"),
+    "gauge-chart-plot": `${PLOT} items-center justify-center flex-1`,
+    "gauge-chart-ring": "flex flex-col box-border min-w-0 relative",
+    "gauge-chart-center": "flex flex-col box-border min-w-0 absolute left-0 right-0 top-0 bottom-1 items-center justify-end pb-0.5 pointer-events-none text-center",
+    "gauge-chart-value": "flex flex-row items-center box-border min-w-0 relative gap-1",
+    "gauge-chart-center-label": "block box-border m-0 min-w-0 wrap-anywhere max-w-7/10 overflow-hidden text-ellipsis whitespace-nowrap font-sans text-caption text-muted-foreground",
+    "gauge-chart-foot": "flex flex-row box-border min-w-0 relative items-center justify-between mt-1.5 font-sans tabular-nums text-caption text-foreground-faint",
+  },
+  variants: {
+    bare: bareChrome("gauge-chart"),
+    size: {
+      "40": { "gauge-chart-ring": "w-40 h-22", "gauge-chart-foot": "w-40" },
+      "45": { "gauge-chart-ring": "w-45 h-24.5", "gauge-chart-foot": "w-45" },
+      "50": { "gauge-chart-ring": "w-50 h-27", "gauge-chart-foot": "w-50" },
+      "55": { "gauge-chart-ring": "w-55 h-29.5", "gauge-chart-foot": "w-55" },
+      "60": { "gauge-chart-ring": "w-60 h-32", "gauge-chart-foot": "w-60" },
+      "65": { "gauge-chart-ring": "w-65 h-34.5", "gauge-chart-foot": "w-65" },
+      "70": { "gauge-chart-ring": "w-70 h-37", "gauge-chart-foot": "w-70" },
+      "75": { "gauge-chart-ring": "w-75 h-39.5", "gauge-chart-foot": "w-75" },
+      "80": { "gauge-chart-ring": "w-80 h-42", "gauge-chart-foot": "w-80" },
+    },
+  },
+  defaultVariants: { bare: false, size: "70" },
+} as const satisfies VariantSpec;
+
+/** A gauge's width, a step of the 4px scale: "70" is 280 (the web and desktop's `chart.gaugeWidth`), "55" is 220 (the phone's). */
+export const GAUGE_STEPS = { "40": 40, "45": 45, "50": 50, "55": 55, "60": 60, "65": 65, "70": 70, "75": 75, "80": 80 } as const;
+export type GaugeStep = keyof typeof GAUGE_STEPS;
+
+/**
+ * GaugeChart on the phone: the chrome, the plot, the middle (its height is the ring's, as a style: the ring's size is the product's) and its label, and the
+ * foot's row with the type its three texts take. The ring and its foot are sized as styles from the step.
+ */
+const gaugeChrome = chartChromeSheet("gauge-chart");
+export const gaugeChartPhone = {
+  ...gaugeChrome,
+  slots: {
+    ...gaugeChrome.slots,
+    "gauge-chart-plot": "items-center justify-center flex-1",
+    "gauge-chart-center": "absolute left-0 right-0 top-0 items-center justify-end pb-0.5",
+    "gauge-chart-value": "flex-row items-center gap-1",
+    "gauge-chart-center-label": "max-w-7/10 font-sans text-caption font-normal text-muted-foreground",
+    "gauge-chart-foot": "flex-row justify-between mt-1.5 font-sans text-caption font-normal text-foreground-faint",
+  },
+} as const;
+
+/**
+ * GoalRings: up to three goals as nested rings with the overall share in the middle, each goal listed beside them (under them when the card is too narrow for
+ * both: `goalRingsLayout`). The ring is a step of the scale square (`size`: "47" is `size-47`, 188, with `chart.ringSize`; 200 on the phone), the middle
+ * over its hole, and the list: a row per goal (`-goal`, a button that lights its ring) of its swatch and name (`-head`, `-swatch`, `-label`) over what is done of
+ * the target and what is left (`-figures`, `-of`, `-done`, `-left`). The swatch's colour and a dimmed row's opacity are the data's, as styles.
+ */
+export const goalRingsSpec = {
+  slots: {
+    ...chartChrome("goal-rings", { headline: false }),
+    "goal-rings-plot": PLOT,
+    "goal-rings-rings": "flex box-border min-w-0 relative gap-6",
+    "goal-rings-ring": "flex flex-col box-border min-w-0 relative shrink-0",
+    "goal-rings-center": "flex flex-col box-border min-w-0 absolute inset-0 items-center justify-center pointer-events-none text-center",
+    "goal-rings-center-label": "block box-border m-0 min-w-0 wrap-anywhere font-sans text-caption text-muted-foreground",
+    "goal-rings-list": "flex flex-col box-border min-w-0 relative [list-style:none] m-0 p-0 flex-1 self-stretch justify-center gap-3",
+    "goal-rings-entry": "block m-0 p-0",
+    "goal-rings-goal": `flex flex-col relative ${PRESS} p-0 [background:none] self-stretch text-left font-sans gap-1 rounded-row focus-visible:shadow-focus transition-dim`,
+    "goal-rings-head": "flex flex-row items-center box-border min-w-0 relative gap-2",
+    "goal-rings-swatch": "shrink-0 size-2.5 rounded-circle",
+    "goal-rings-label": "block box-border m-0 min-w-0 wrap-anywhere flex-1 text-body-sm text-muted-foreground",
+    "goal-rings-figures": "flex flex-row box-border min-w-0 relative flex-wrap items-baseline gap-x-2 ps-4.5",
+    "goal-rings-of": "block box-border m-0 min-w-0 wrap-anywhere tabular-nums text-size-caption leading-5 text-muted-foreground",
+    "goal-rings-done": "font-semibold text-title text-foreground-strong",
+    "goal-rings-left": "block box-border m-0 min-w-0 wrap-anywhere text-caption text-foreground-faint",
+  },
+  variants: {
+    bare: bareChrome("goal-rings"),
+    size: {
+      "40": { "goal-rings-ring": "size-40" },
+      "44": { "goal-rings-ring": "size-44" },
+      "47": { "goal-rings-ring": "size-47" },
+      "50": { "goal-rings-ring": "size-50" },
+      "55": { "goal-rings-ring": "size-55" },
+      "60": { "goal-rings-ring": "size-60" },
+    },
+  },
+  defaultVariants: { bare: false, size: "47" },
+} as const satisfies VariantSpec;
+
+/** A goal ring's size, a step of the 4px scale: "47" is 188 (the web and desktop's `chart.ringSize`), "50" is 200 (the phone's). */
+export const RING_SIZE_STEPS = { "40": 40, "44": 44, "47": 47, "50": 50, "55": 55, "60": 60 } as const;
+export type GoalRingsStep = keyof typeof RING_SIZE_STEPS;
+
+/**
+ * GoalRings' state, which a prop does not name: the rings beside the list, or the list under them when the card is too narrow for both (the measured width), and a
+ * goal's row stepped back while another is lit (`dim`: the kit's ratio, 38%, which no role names). A sheet the kit reads beside the spec.
+ */
+export const goalRingsState = {
+  slots: { "goal-rings-rings": "", "goal-rings-ring": "", "goal-rings-goal": "" },
+  variants: {
+    stacked: {
+      true: { "goal-rings-rings": "flex-col items-stretch", "goal-rings-ring": "self-center" },
+      false: { "goal-rings-rings": "flex-row items-center", "goal-rings-ring": "self-auto" },
+    },
+    dim: {
+      true: { "goal-rings-goal": "opacity-38" },
+      false: { "goal-rings-goal": "opacity-100" },
+    },
+  },
+  defaultVariants: { stacked: false, dim: false },
+} as const satisfies VariantSpec;
+
+/**
+ * GoalRings on the phone (1.2's views and texts): the chrome, the rings stacked over the list, the ring centred (its size is a style), the middle, the list
+ * and a goal's parts: each `Text` takes the type of its slot (the sizes and line heights are the phone's), and the row's figures wrap.
+ */
+const ringsChrome = chartChromeSheet("goal-rings", { headline: false });
+export const goalRingsPhone = {
+  ...ringsChrome,
+  slots: {
+    ...ringsChrome.slots,
+    "goal-rings-rings": "items-stretch gap-4",
+    "goal-rings-center": "absolute inset-0 items-center justify-center",
+    "goal-rings-center-label": "max-w-full font-sans text-caption font-normal text-muted-foreground",
+    "goal-rings-list": "self-stretch gap-3",
+    "goal-rings-goal": "gap-1 rounded-row",
+    "goal-rings-head": "flex-row items-center gap-2",
+    "goal-rings-swatch": "size-2.5 rounded-circle",
+    "goal-rings-label": "flex-1 font-sans text-body-sm font-normal text-muted-foreground",
+    "goal-rings-figures": "flex-row flex-wrap items-baseline gap-x-2 ps-4.5",
+    "goal-rings-of": "font-sans text-size-caption font-normal leading-5.5 text-muted-foreground",
+    "goal-rings-done": "font-sans font-semibold text-title text-foreground-strong",
+    "goal-rings-left": "font-sans text-caption font-normal text-foreground-faint",
+  },
+  variants: { ...ringsChrome.variants, dim: { true: { "goal-rings-goal": "opacity-38" }, false: { "goal-rings-goal": "opacity-100" } } },
+  defaultVariants: { bare: false, dim: false },
+} as const;
+
+/**
+ * PeriodCompare: this period against the last, a column of totals beside a line chart (above it, in a row, on the phone). The chrome has no headline: the
+ * totals are the key. `-compare` is the row of the two, `-side` the totals (a hairline between them and the plot), a `-figure` for each (its `-caption` with the
+ * line's `-key`, the MetricValue, for this period a `-foot` of a Delta and what it is `-period` against, and a `-note`), and the chart (`-chart`, at least
+ * `chart.listMinWidth` wide, filling what the totals leave) with its `-plot`. The key's colour and dash are the series', as styles.
+ */
+export const periodCompareSpec = {
+  slots: {
+    ...chartChrome("period-compare", { headline: false }),
+    "period-compare-compare": "flex flex-row box-border min-w-0 relative items-stretch flex-wrap gap-5",
+    "period-compare-side": "flex flex-col box-border min-w-0 relative shrink-0 justify-center w-45 gap-4.5 pr-5 border-r border-r-border",
+    "period-compare-figure": "flex flex-col box-border min-w-0 relative m-0 flex-1 gap-1",
+    "period-compare-caption": "flex flex-row items-center box-border min-w-0 relative gap-1.5 font-sans text-caption text-muted-foreground",
+    "period-compare-key": "shrink-0 h-0 w-3.5 border-t-2",
+    "period-compare-foot": "flex flex-row items-center box-border min-w-0 relative flex-wrap gap-2",
+    "period-compare-period": "block box-border m-0 min-w-0 wrap-anywhere font-sans text-caption font-regular text-foreground-faint",
+    "period-compare-note": "block box-border m-0 min-w-0 wrap-anywhere font-sans text-caption text-foreground-faint",
+    "period-compare-chart": "grow shrink basis-50",
+    "period-compare-plot": PLOT,
+  },
+  variants: { bare: bareChrome("period-compare") },
+  defaultVariants: { bare: false },
+} as const satisfies VariantSpec;
+
+/** PeriodCompare on the phone: the chrome, the totals in a row over the chart with a hairline under them, and each part's type on its `Text`. */
+const compareChrome = chartChromeSheet("period-compare", { headline: false });
+export const periodComparePhone = {
+  ...compareChrome,
+  slots: {
+    ...compareChrome.slots,
+    "period-compare-compare": "gap-3",
+    "period-compare-side": "flex-row items-start gap-3 pb-3 border-b border-b-border",
+    "period-compare-figure": "flex-1 mobile:min-w-0 gap-1",
+    "period-compare-caption": "flex-row items-center gap-1.5 font-sans text-caption font-normal text-muted-foreground",
+    "period-compare-key": "shrink-0 h-0 w-3.5 border-t-2",
+    "period-compare-foot": "flex-row items-center flex-wrap gap-2",
+    "period-compare-period": "font-sans text-caption font-normal text-foreground-faint",
+    "period-compare-note": "font-sans text-caption font-normal text-foreground-faint",
+  },
+} as const;
+
+/**
+ * MetricTabs: a strip of tabs, one per metric, under the card's header, and the chosen metric drawn as bars. The chrome has no headline. `-list` is the strip
+ * (it bleeds to the card's edges, 16px, and scrolls sideways with no scrollbar), `-trigger` a tab (a column of its `-label`, with the metric's `-swatch`, over its total;
+ * washed under the pointer and pressed, recessed while chosen, ringed in the data accent under the keyboard), `-rule` the bar along its foot in the metric's colour
+ * while it is the chosen one, and `-plot` the plot. A tab's colours are the series', as styles.
+ */
+export const metricTabsSpec = {
+  slots: {
+    ...chartChrome("metric-tabs", { headline: false }),
+    "metric-tabs-tabs": "contents",
+    "metric-tabs-panel": "flex flex-col box-border min-w-0 relative focus-visible:outline-none focus-visible:shadow-focus",
+    "metric-tabs-list": "flex flex-row box-border min-w-0 relative items-stretch self-stretch -mx-4 overflow-x-auto overflow-y-hidden scrollbar-none border-t border-b border-t-border border-b-border",
+    "metric-tabs-trigger": `flex flex-col relative ${PRESS} items-start justify-center text-start font-sans grow shrink basis-0 px-4 py-3 min-w-35 gap-1 border-s border-s-border hover:bg-accent active:bg-accent focus-visible:inset-ring focus-visible:inset-ring-data-accent`,
+    "metric-tabs-swatch": "shrink-0 size-2 rounded-circle",
+    "metric-tabs-label": "flex flex-row items-center box-border min-w-0 relative gap-1.5 text-caption text-muted-foreground",
+    "metric-tabs-rule": "absolute left-0 right-0 -bottom-px h-0.5 pointer-events-none transition-dim",
+    "metric-tabs-plot": PLOT,
+  },
+  variants: { bare: bareChrome("metric-tabs") },
+  defaultVariants: { bare: false },
+} as const satisfies VariantSpec;
+
+/** MetricTabs' tab state, which a prop does not name: the first tab has no rule to its left (the card's edge is there), and the rule shows under the chosen one. A sheet the kit reads beside the spec. */
+export const metricTabsState = {
+  slots: { "metric-tabs-trigger": "", "metric-tabs-rule": "" },
+  variants: {
+    first: { true: { "metric-tabs-trigger": "border-s-0" }, false: {} },
+    on: { true: { "metric-tabs-trigger": "bg-recessed hover:bg-recessed active:bg-recessed", "metric-tabs-rule": "opacity-100" }, false: { "metric-tabs-trigger": "[background:none]", "metric-tabs-rule": "opacity-clear" } },
+  },
+  defaultVariants: { first: false, on: false },
+} as const satisfies VariantSpec;
+
+/**
+ * MetricTabs on the phone: the chrome, the strip bleeding to the card's edges (12pt) and a tab (a pressable column: more than three scroll sideways, each at
+ * least as wide as the web's, `scrolled`), its swatch, label and the rule along its foot. The chosen tab is recessed.
+ */
+const tabsChrome = chartChromeSheet("metric-tabs", { headline: false });
+export const metricTabsPhone = {
+  ...tabsChrome,
+  slots: {
+    ...tabsChrome.slots,
+    "metric-tabs-tabs": "gap-2.5",
+    "metric-tabs-list": "flex-row self-stretch -mx-3 border-t border-b border-t-border border-b-border",
+    "metric-tabs-trigger": "flex-1 mobile:min-w-0 items-start justify-center px-3 py-2.5 gap-1 border-s border-s-border active:bg-accent",
+    "metric-tabs-swatch": "size-2 rounded-circle",
+    "metric-tabs-label": "flex-row items-center gap-1.5 font-sans text-caption font-normal text-muted-foreground",
+    "metric-tabs-rule": "absolute left-0 right-0 -bottom-px h-0.5",
+  },
+  variants: {
+    ...tabsChrome.variants,
+    first: { true: { "metric-tabs-trigger": "border-s-0" }, false: {} },
+    on: { true: { "metric-tabs-trigger": "bg-recessed active:bg-recessed", "metric-tabs-rule": "opacity-100" }, false: { "metric-tabs-rule": "opacity-clear" } },
+    scrolled: { true: { "metric-tabs-trigger": "flex-none grow-0 shrink-0 basis-auto min-w-35" }, false: {} },
+  },
+  defaultVariants: { bare: false, first: false, on: false, scrolled: false },
 } as const;

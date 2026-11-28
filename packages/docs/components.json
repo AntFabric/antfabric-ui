@@ -14528,288 +14528,123 @@
         "react": "packages/react/src/components/data/gauge-chart.tsx",
         "reactNative": "packages/react-native/src/components/data/gauge-chart.tsx",
         "docs": "packages/docs/src/components/data/gauge-chart.ts",
-        "recipe": "packages/core/src/recipes/data/gauge-chart.ts"
+        "recipe": null
       },
       "exports": { "component": "GaugeChart", "props": "GaugeChartProps" },
-      "props": {
-        "headingLevel": {
-          "type": "number",
-          "description": "The heading level of the card's title, 1 to 6, so the chart keeps the page's heading order: a card under an h2 is an h3, one under an h1 is an h2. The phone has one kind of header and reads it for nothing. The card is not a landmark: the figure inside is named by the summary.",
-          "default": 3
-        },
-        "value": {
-          "type": "number",
-          "description": "What there is, in the same unit as `max`. A value that is not a number draws the empty state. A value past `max` fills the ring and stops there, and the text says the real number.",
-          "sample": 0.583,
-          "required": true
-        },
-        "max": {
-          "type": "number",
-          "description": "What a full ring is: 1 when the value is already a share (the default, so 0.583 is 58.3%), or a capacity or a goal in the value's own unit.",
-          "default": 1
-        },
-        "target": {
-          "type": "number",
-          "description": "Where the tick sits, in the value's unit: the goal the value is measured against. Left out, there is no tick and no \"Target\" under the ring. A target past `max` is drawn at its end.",
-          "sample": 0.6
-        },
-        "title": {
-          "type": "string",
-          "description": "The card's title. It names the figure on the page, and is the first words of what a screen reader hears.",
-          "sample": "Resolved by Fabric",
-          "required": true
-        },
-        "subtitle": {
-          "type": "string",
-          "description": "One line under the title: what it covers. Empty draws none.",
-          "default": "",
-          "sample": "October, against the Q4 target"
-        },
-        "headline": {
-          "type": "object",
-          "description": "A number to lead with, under the title: { value, format, delta, deltaFormat, inverse, period }. It is a MetricValue (in the chart's format unless it names one), a Delta badge and what the change is against (\"resolved in October\"). Left out, the card has none."
-        },
-        "label": {
-          "type": "string",
-          "description": "What the value is of, under it in the hole. Empty draws only the number.",
-          "default": "",
-          "sample": "of resolved tickets"
-        },
-        "kind": {
-          "type": "enum",
-          "description": "`score` (a goal, a health rating) is fine while high and turns as it falls; `usage` (seats, storage, a quota) is fine while low and turns as it fills. Meter's two kinds, with Meter's thresholds. The fine colour is the third series colour for a score and the first for usage.",
-          "default": "score",
-          "options": ["score", "usage"]
-        },
-        "thresholds": {
-          "type": "object",
-          "description": "The shares of `max` where the fill turns to the caution colour and then the loss colour: { warning: 0.5, danger: 0.4 }. Default Meter's for the kind: usage 0.75 and 0.9, a score 0.6 and 0.4."
-        },
-        "format": {
-          "type": "object",
-          "description": "A format name, its options or a function: what core's `fmt` takes. The value, the target, the two ends, the summary and \"View as table\" all print through it, so they agree. A percent format prints each as its share of `max`, as Meter does: 58 of 100 is 58%.",
-          "default": "percent",
-          "sample": "percent"
-        },
-        "showState": {
-          "type": "boolean",
-          "description": "An icon beside the value in the caution (triangle) and critical (circle) states, so the state is not the ring's colour alone (WCAG 1.4.1), as Meter's `showState`. On by default; `false` leaves the colour and the summary to say it (\"84%, caution\"), for a product that prints the state beside the gauge itself.",
-          "default": true
-        },
-        "size": {
-          "type": "number",
-          "description": "The half ring's width, in px (points on the phone); its height is half. Default 280 on the web and desktop, 220 on the phone: `chart.gaugeWidth`."
-        },
-        "empty": {
-          "type": "string",
-          "description": "The title of the empty state when the value is not a number.",
-          "default": "No value yet"
-        },
-        "emptyLine": {
-          "type": "string",
-          "description": "One sentence under it: what to do about it.",
-          "default": "It shows once there is a number to measure."
-        },
-        "loading": {
-          "type": "boolean",
-          "description": "Grey bars of uneven heights in place of the plot, from the kit's Skeleton, and no \"View as table\". The header stays, so the card does not jump when the data arrives. Screen readers hear \"Loading chart\" once.",
-          "default": false
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "gauge-chart",
+          "element": "div",
+          "description": "The pattern: the chart's chrome as a Card composition (the Card frame, unless `bare`; a title with CardTitle's look, the line under it, \"View as table\", an optional headline), and the plot in a ChartFrame, which holds its loading, empty and error states. The parts are `gauge-chart-header`, `-titles`, `-title`, `-description`, `-actions`, `-headline`, `-meta`, `-period`, `-plot`, `-ring`, `-center` (with `-value` and `-center-label`) and `-foot`.",
+          "required": true,
+          "props": {
+            "headingLevel": {
+              "type": "number",
+              "description": "The heading level of the card's title, 1 to 6, so the chart keeps the page's heading order: a card under an h2 is an h3, one under an h1 is an h2. The phone has one kind of header and reads it for nothing. The card is not a landmark: the figure inside is named by the summary.",
+              "default": 3
+            },
+            "value": {
+              "type": "number",
+              "description": "What there is, in the same unit as `max`. A value that is not a number draws the empty state. A value past `max` fills the ring and stops there, and the text says the real number.",
+              "sample": 0.583,
+              "required": true
+            },
+            "max": {
+              "type": "number",
+              "description": "What a full ring is: 1 when the value is already a share (the default, so 0.583 is 58.3%), or a capacity or a goal in the value's own unit.",
+              "default": 1
+            },
+            "target": {
+              "type": "number",
+              "description": "Where the tick sits, in the value's unit: the goal the value is measured against. Left out, there is no tick and no \"Target\" under the ring. A target past `max` is drawn at its end.",
+              "sample": 0.6
+            },
+            "title": {
+              "type": "string",
+              "description": "The card's title. It names the figure on the page, and is the first words of what a screen reader hears.",
+              "sample": "Resolved by Fabric",
+              "required": true
+            },
+            "subtitle": {
+              "type": "string",
+              "description": "One line under the title: what it covers. Empty draws none.",
+              "default": "",
+              "sample": "October, against the Q4 target"
+            },
+            "headline": {
+              "type": "object",
+              "description": "A number to lead with, under the title: { value, format, delta, deltaFormat, inverse, period }. It is a MetricValue (in the chart's format unless it names one), a Delta badge and what the change is against (\"resolved in October\"). Left out, the card has none."
+            },
+            "label": {
+              "type": "string",
+              "description": "What the value is of, under it in the hole. Empty draws only the number.",
+              "default": "",
+              "sample": "of resolved tickets"
+            },
+            "kind": {
+              "type": "enum",
+              "description": "`score` (a goal, a health rating) is fine while high and turns as it falls; `usage` (seats, storage, a quota) is fine while low and turns as it fills. Meter's two kinds, with Meter's thresholds. The fine colour is the third series colour for a score and the first for usage.",
+              "default": "score",
+              "options": ["score", "usage"]
+            },
+            "thresholds": {
+              "type": "object",
+              "description": "The shares of `max` where the fill turns to the caution colour and then the loss colour: { warning: 0.5, danger: 0.4 }. Default Meter's for the kind: usage 0.75 and 0.9, a score 0.6 and 0.4."
+            },
+            "format": {
+              "type": "object",
+              "description": "A format name, its options or a function: what core's `fmt` takes. The value, the target, the two ends, the summary and \"View as table\" all print through it, so they agree. A percent format prints each as its share of `max`, as Meter does: 58 of 100 is 58%.",
+              "default": "percent",
+              "sample": "percent"
+            },
+            "showState": {
+              "type": "boolean",
+              "description": "An icon beside the value in the caution (triangle) and critical (circle) states, so the state is not the ring's colour alone (WCAG 1.4.1), as Meter's `showState`. On by default; `false` leaves the colour and the summary to say it (\"84%, caution\"), for a product that prints the state beside the gauge itself.",
+              "default": true
+            },
+            "size": {
+              "type": "enum",
+              "description": "The half ring's width, a step of the 4px scale as Grid's gap is (MISSING_COMPONENTS: sizes as token lengths, not px): \"70\" is `w-70`, 280 (points on the phone); its height is half, and \"55\" is 220. Left out, `chart.gaugeWidth`: 280 on the web and desktop, 220 on the phone.",
+              "options": ["40", "45", "50", "55", "60", "65", "70", "75", "80"]
+            },
+            "empty": {
+              "type": "string",
+              "description": "The title of the empty state when the value is not a number.",
+              "default": "No value yet"
+            },
+            "emptyLine": {
+              "type": "string",
+              "description": "One sentence under it: what to do about it.",
+              "default": "It shows once there is a number to measure."
+            },
+            "loading": {
+              "type": "boolean",
+              "description": "Grey bars of uneven heights in place of the plot, from the kit's Skeleton, and no \"View as table\". The header stays, so the card does not jump when the data arrives. Screen readers hear \"Loading chart\" once.",
+              "default": false
+            },
+            "bare": {
+              "type": "boolean",
+              "description": "No Card frame, no inset and a smaller title (body-small): a chart inside a message, a reply or a panel that is already a surface. The title still names the figure, and the plot keeps its states, its legend and \"View as table\".",
+              "default": false
+            },
+            "error": {
+              "type": "string",
+              "description": "The data failed: the error state (an alert icon, this title and \"Try again in a moment.\") in place of the plot, with no legend and no \"View as table\". `true` says the kit's words, \"This chart could not load\". Left out, there is none."
+            },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, merged over each part's own: an object keyed by the part's slot (`gauge-chart-header`, `gauge-chart-title`, `gauge-chart-plot`, …)."
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the root, merged over its own. On the phone, through Uniwind."
+            }
+          }
         }
       },
-      "parts": [
-        "root",
-        "head",
-        "title",
-        "subtitle",
-        "headline",
-        "period",
-        "plot",
-        "ring",
-        "center",
-        "centerLabel",
-        "foot"
-      ],
-      "recipe": {
-        "parts": [
-          "root",
-          "head",
-          "title",
-          "subtitle",
-          "headline",
-          "period",
-          "plot",
-          "ring",
-          "center",
-          "centerLabel",
-          "foot"
-        ],
-        "styles": {
-          "root": {
-            "base": {
-              "padding": "$space.lg",
-              "gap": "$space.smMd",
-              "font": "$font.family.sans",
-              "fg": "$color.text.body"
-            },
-            "platforms": { "mobile": { "base": { "padding": "$space.md" } } }
-          },
-          "head": { "base": { "gap": "$space.smMd" } },
-          "title": {
-            "base": {
-              "font": "$font.family.sans",
-              "size": "$font.size.title",
-              "line": "$font.lineHeight.title",
-              "weight": "$font.weight.semibold",
-              "tracking": "$font.letterSpacing.normal",
-              "fg": "$color.text.strong"
-            }
-          },
-          "subtitle": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "weight": "$font.weight.regular",
-              "fg": "$color.text.muted"
-            }
-          },
-          "headline": { "base": { "gap": "$space.xs" } },
-          "period": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "weight": "$font.weight.regular",
-              "fg": "$color.text.faint"
-            }
-          },
-          "plot": {
-            "on": ["web", "desktop"],
-            "base": { "radius": "$radius.row" },
-            "states": {
-              "focus": {
-                "outlineWidth": "$border.width.thick",
-                "outlineColor": "$color.background.data.accent",
-                "outlineOffset": "$space.3xs"
-              }
-            },
-            "platforms": { "mobile": { "base": { "radius": "none" } } }
-          },
-          "centerLabel": {
-            "base": { "size": "$font.size.caption", "line": "$font.lineHeight.caption", "fg": "$color.text.muted" }
-          },
-          "foot": {
-            "base": { "size": "$font.size.caption", "line": "$font.lineHeight.caption", "fg": "$color.text.faint" }
-          }
-        },
-        "reads": [
-          "$chart.series1Color",
-          "$chart.axisHeight",
-          "$chart.lineWidth",
-          "$chart.pointRadius",
-          "$chart.activeRingWidth",
-          "$chart.barMaxWidth",
-          "$chart.barSoloWidth",
-          "$chart.barRadius",
-          "$chart.barGap",
-          "$chart.signedRadius",
-          "$chart.stackGap",
-          "$chart.endLabelWidth",
-          "$chart.labelSize",
-          "$chart.labelBandHeight",
-          "$chart.plotMinWidth",
-          "$chart.barMinWidth",
-          "$chart.edgeInset",
-          "$chart.tipWidth",
-          "$chart.tipBaseHeight",
-          "$chart.tipRowHeight",
-          "$chart.gridColor",
-          "$chart.axisColor",
-          "$chart.labelColor",
-          "$chart.crosshairColor",
-          "$chart.referenceColor",
-          "$chart.tooltipColor",
-          "$chart.trackColor",
-          "$color.background.data.positive",
-          "$color.background.data.negative",
-          "$color.background.card",
-          "$color.background.hover",
-          "$border.width.hairline",
-          "$border.width.thick",
-          "$radius.row",
-          "$chart.fontFamily",
-          "$chart.series3Color",
-          "$color.background.data.warning",
-          "$chart.gaugeWidth",
-          "$chart.gaugeCapRadius",
-          "$chart.tickWidth",
-          "$chart.tickOverhang",
-          "$color.text.strong",
-          "$size.icon.md",
-          "$space.2xs"
-        ],
-        "tokens": [
-          "border.width.hairline",
-          "border.width.thick",
-          "chart.activeRingWidth",
-          "chart.axisColor",
-          "chart.axisHeight",
-          "chart.barGap",
-          "chart.barMaxWidth",
-          "chart.barMinWidth",
-          "chart.barRadius",
-          "chart.barSoloWidth",
-          "chart.crosshairColor",
-          "chart.edgeInset",
-          "chart.endLabelWidth",
-          "chart.fontFamily",
-          "chart.gaugeCapRadius",
-          "chart.gaugeWidth",
-          "chart.gridColor",
-          "chart.labelBandHeight",
-          "chart.labelColor",
-          "chart.labelSize",
-          "chart.lineWidth",
-          "chart.plotMinWidth",
-          "chart.pointRadius",
-          "chart.referenceColor",
-          "chart.series1Color",
-          "chart.series3Color",
-          "chart.signedRadius",
-          "chart.stackGap",
-          "chart.tickOverhang",
-          "chart.tickWidth",
-          "chart.tipBaseHeight",
-          "chart.tipRowHeight",
-          "chart.tipWidth",
-          "chart.tooltipColor",
-          "chart.trackColor",
-          "color.background.card",
-          "color.background.data.accent",
-          "color.background.data.negative",
-          "color.background.data.positive",
-          "color.background.data.warning",
-          "color.background.hover",
-          "color.text.body",
-          "color.text.faint",
-          "color.text.muted",
-          "color.text.strong",
-          "font.family.sans",
-          "font.letterSpacing.normal",
-          "font.lineHeight.caption",
-          "font.lineHeight.title",
-          "font.size.caption",
-          "font.size.title",
-          "font.weight.regular",
-          "font.weight.semibold",
-          "radius.row",
-          "size.icon.md",
-          "space.2xs",
-          "space.3xs",
-          "space.lg",
-          "space.md",
-          "space.smMd",
-          "space.xs"
-        ]
-      },
+      "recipe": null,
       "a11y": {
         "role": "figure (web), one image (phone)",
         "label": "The summary: \"Resolved by Fabric: 58.3% of resolved tickets, target 60%.\"",
@@ -14985,319 +14820,134 @@
         "react": "packages/react/src/components/data/goal-rings.tsx",
         "reactNative": "packages/react-native/src/components/data/goal-rings.tsx",
         "docs": "packages/docs/src/components/data/goal-rings.ts",
-        "recipe": "packages/core/src/recipes/data/goal-rings.ts"
+        "recipe": null
       },
       "exports": { "component": "GoalRings", "props": "GoalRingsProps" },
-      "props": {
-        "headingLevel": {
-          "type": "number",
-          "description": "The heading level of the card's title, 1 to 6, so the chart keeps the page's heading order: a card under an h2 is an h3, one under an h1 is an h2. The phone has one kind of header and reads it for nothing. The card is not a landmark: the figure inside is named by the summary.",
-          "default": 3
-        },
-        "data": {
-          "type": "array",
-          "description": "Rows, one per goal, in order: [{ goal: \"Tickets resolved by Fabric\", done: 455, target: 600 }, …]. The first three are drawn, outermost first, each in the next colour of the palette. The same rows can feed a table.",
-          "sample": [
-            { "goal": "Tickets resolved by Fabric", "done": 455, "target": 600 },
-            { "goal": "Approvals cleared within a day", "done": 128, "target": 150 },
-            { "goal": "Docs questions answered", "done": 1940, "target": 2500 }
-          ],
-          "required": true
-        },
-        "name": {
-          "type": "string",
-          "description": "The field of each row that names its goal.",
-          "sample": "goal",
-          "required": true
-        },
-        "value": {
-          "type": "string",
-          "description": "The field of each row that is what is done. A value that is not a number counts as 0.",
-          "sample": "done",
-          "required": true
-        },
-        "goal": {
-          "type": "string",
-          "description": "The field of each row that is its target. A target of 0, or one that is not a number, is no goal: the ring is its empty track and the list says \"No goal set\".",
-          "sample": "target",
-          "required": true
-        },
-        "title": {
-          "type": "string",
-          "description": "The card's title. It names the figure on the page, and is the first words of what a screen reader hears.",
-          "sample": "Fabric's Q4 goals",
-          "required": true
-        },
-        "subtitle": {
-          "type": "string",
-          "description": "One line under the title: what it covers. Empty draws none.",
-          "default": "",
-          "sample": "As of October 31"
-        },
-        "format": {
-          "type": "object",
-          "description": "A format name, its options or a function: what core's `fmt` takes. What is done, the target, what is left, the summary and \"View as table\" print through it. The shares are always whole percents.",
-          "default": "integer"
-        },
-        "valueLabel": { "type": "string", "description": "The done column's name in \"View as table\".", "default": "Done" },
-        "goalLabel": {
-          "type": "string",
-          "description": "The target column's name in \"View as table\".",
-          "default": "Target"
-        },
-        "centerLabel": {
-          "type": "string",
-          "description": "What the middle says above the overall share. It says \"This goal\" while a goal is lit.",
-          "default": "Completed"
-        },
-        "selected": {
-          "type": "string",
-          "description": "The goal that is picked, by its name (`name#2` for the second of two rows with one name): the middle shows its share and the other rings and goals step back until it is picked again. Pointing at a goal or tabbing to it lights it too, for as long as the pointer or the keyboard is there. Left out, the chart keeps its own, starting with none. Controlled when the app passes it with `onSelectedChange`."
-        },
-        "onSelectedChange": {
-          "type": "event",
-          "description": "A ring or a goal was pressed. Called with the goal's name, or with null when it was already the one picked.",
-          "args": "selected: string | null",
-          "changes": "selected"
-        },
-        "empty": {
-          "type": "string",
-          "description": "The title of the empty state when there are no rows. Say why: nothing yet and nothing matching a filter are different sentences.",
-          "default": "No goals yet"
-        },
-        "emptyLine": {
-          "type": "string",
-          "description": "One sentence under it: what to do about it.",
-          "default": "Add a goal to see how far along it is."
-        },
-        "loading": {
-          "type": "boolean",
-          "description": "Grey bars in place of the rings and the list, from the kit's Skeleton, and no \"View as table\". The header stays, so the card does not jump when the data arrives. Screen readers hear it once.",
-          "default": false
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "goal-rings",
+          "element": "div",
+          "description": "The pattern: the chart's chrome as a Card composition (the Card frame, unless `bare`; a title with CardTitle's look, the line under it, \"View as table\"), and the plot in a ChartFrame, which holds its loading, empty and error states. The parts are `goal-rings-header`, `-titles`, `-title`, `-description`, `-actions`, `-plot`, `-rings`, `-ring`, `-center` (with `-center-label`), `-list` and, for each goal, `-entry`, `-goal` (the button, with `-head`, `-swatch` and `-label` over `-figures`, `-of`, `-done` and `-left`).",
+          "required": true,
+          "props": {
+            "headingLevel": {
+              "type": "number",
+              "description": "The heading level of the card's title, 1 to 6, so the chart keeps the page's heading order: a card under an h2 is an h3, one under an h1 is an h2. The phone has one kind of header and reads it for nothing. The card is not a landmark: the figure inside is named by the summary.",
+              "default": 3
+            },
+            "data": {
+              "type": "array",
+              "description": "Rows, one per goal, in order: [{ goal: \"Tickets resolved by Fabric\", done: 455, target: 600 }, …]. The first three are drawn, outermost first, each in the next colour of the palette. The same rows can feed a table.",
+              "sample": [
+                { "goal": "Tickets resolved by Fabric", "done": 455, "target": 600 },
+                { "goal": "Approvals cleared within a day", "done": 128, "target": 150 },
+                { "goal": "Docs questions answered", "done": 1940, "target": 2500 }
+              ],
+              "required": true
+            },
+            "name": {
+              "type": "string",
+              "description": "The field of each row that names its goal.",
+              "sample": "goal",
+              "required": true
+            },
+            "value": {
+              "type": "string",
+              "description": "The field of each row that is what is done. A value that is not a number counts as 0.",
+              "sample": "done",
+              "required": true
+            },
+            "goal": {
+              "type": "string",
+              "description": "The field of each row that is its target. A target of 0, or one that is not a number, is no goal: the ring is its empty track and the list says \"No goal set\".",
+              "sample": "target",
+              "required": true
+            },
+            "title": {
+              "type": "string",
+              "description": "The card's title. It names the figure on the page, and is the first words of what a screen reader hears.",
+              "sample": "Fabric's Q4 goals",
+              "required": true
+            },
+            "subtitle": {
+              "type": "string",
+              "description": "One line under the title: what it covers. Empty draws none.",
+              "default": "",
+              "sample": "As of October 31"
+            },
+            "format": {
+              "type": "object",
+              "description": "A format name, its options or a function: what core's `fmt` takes. What is done, the target, what is left, the summary and \"View as table\" print through it. The shares are always whole percents.",
+              "default": "integer"
+            },
+            "valueLabel": {
+              "type": "string",
+              "description": "The done column's name in \"View as table\".",
+              "default": "Done"
+            },
+            "goalLabel": {
+              "type": "string",
+              "description": "The target column's name in \"View as table\".",
+              "default": "Target"
+            },
+            "centerLabel": {
+              "type": "string",
+              "description": "What the middle says above the overall share. It says \"This goal\" while a goal is lit.",
+              "default": "Completed"
+            },
+            "size": {
+              "type": "enum",
+              "description": "The rings' width and height, a step of the 4px scale as Grid's gap is (MISSING_COMPONENTS: sizes as token lengths, not px): \"47\" is `size-47`, 188 (points on the phone), \"50\" is 200. Left out, `chart.ringSize`: 188 on the web and desktop, 200 on the phone.",
+              "options": ["40", "44", "47", "50", "55", "60"]
+            },
+            "selected": {
+              "type": "string",
+              "description": "The goal that is picked, by its name (`name#2` for the second of two rows with one name): the middle shows its share and the other rings and goals step back until it is picked again. Pointing at a goal or tabbing to it lights it too, for as long as the pointer or the keyboard is there. Left out, the chart keeps its own, starting with none. Controlled when the app passes it with `onSelectedChange`."
+            },
+            "onSelectedChange": {
+              "type": "event",
+              "description": "A ring or a goal was pressed. Called with the goal's name, or with null when it was already the one picked.",
+              "args": "selected: string | null",
+              "changes": "selected"
+            },
+            "empty": {
+              "type": "string",
+              "description": "The title of the empty state when there are no rows. Say why: nothing yet and nothing matching a filter are different sentences.",
+              "default": "No goals yet"
+            },
+            "emptyLine": {
+              "type": "string",
+              "description": "One sentence under it: what to do about it.",
+              "default": "Add a goal to see how far along it is."
+            },
+            "loading": {
+              "type": "boolean",
+              "description": "Grey bars in place of the rings and the list, from the kit's Skeleton, and no \"View as table\". The header stays, so the card does not jump when the data arrives. Screen readers hear it once.",
+              "default": false
+            },
+            "bare": {
+              "type": "boolean",
+              "description": "No Card frame, no inset and a smaller title (body-small): a chart inside a message, a reply or a panel that is already a surface. The title still names the figure, and the plot keeps its states, its legend and \"View as table\".",
+              "default": false
+            },
+            "error": {
+              "type": "string",
+              "description": "The data failed: the error state (an alert icon, this title and \"Try again in a moment.\") in place of the plot, with no legend and no \"View as table\". `true` says the kit's words, \"This chart could not load\". Left out, there is none."
+            },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, merged over each part's own: an object keyed by the part's slot (`goal-rings-header`, `goal-rings-title`, `goal-rings-plot`, …)."
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the root, merged over its own. On the phone, through Uniwind."
+            }
+          }
         }
       },
-      "parts": [
-        "root",
-        "head",
-        "title",
-        "subtitle",
-        "plot",
-        "rings",
-        "ring",
-        "center",
-        "centerLabel",
-        "list",
-        "goal",
-        "goalHead",
-        "swatch",
-        "label",
-        "done",
-        "of",
-        "left"
-      ],
-      "recipe": {
-        "parts": [
-          "root",
-          "head",
-          "title",
-          "subtitle",
-          "plot",
-          "rings",
-          "ring",
-          "center",
-          "centerLabel",
-          "list",
-          "goal",
-          "goalHead",
-          "swatch",
-          "label",
-          "done",
-          "of",
-          "left"
-        ],
-        "styles": {
-          "root": {
-            "base": {
-              "padding": "$space.lg",
-              "gap": "$space.smMd",
-              "font": "$font.family.sans",
-              "fg": "$color.text.body"
-            },
-            "platforms": { "mobile": { "base": { "padding": "$space.md" } } }
-          },
-          "head": { "base": { "gap": "$space.smMd" } },
-          "title": {
-            "base": {
-              "font": "$font.family.sans",
-              "size": "$font.size.title",
-              "line": "$font.lineHeight.title",
-              "weight": "$font.weight.semibold",
-              "tracking": "$font.letterSpacing.normal",
-              "fg": "$color.text.strong"
-            }
-          },
-          "subtitle": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "weight": "$font.weight.regular",
-              "fg": "$color.text.muted"
-            }
-          },
-          "plot": {
-            "on": ["web", "desktop"],
-            "base": { "radius": "$radius.row" },
-            "states": {
-              "focus": {
-                "outlineWidth": "$border.width.thick",
-                "outlineColor": "$color.background.data.accent",
-                "outlineOffset": "$space.3xs"
-              }
-            },
-            "platforms": { "mobile": { "base": { "radius": "none" } } }
-          },
-          "rings": { "base": { "gap": "$space.2xl" }, "platforms": { "mobile": { "base": { "gap": "$space.lg" } } } },
-          "ring": { "base": { "width": "$chart.ringSize", "height": "$chart.ringSize" } },
-          "centerLabel": {
-            "base": { "size": "$font.size.caption", "line": "$font.lineHeight.caption", "fg": "$color.text.muted" }
-          },
-          "list": { "base": { "gap": "$space.md" } },
-          "goal": {
-            "base": { "gap": "$space.2xs", "radius": "$radius.row" },
-            "states": { "focus": { "shadow": "$elevation.shadow.focus" } }
-          },
-          "goalHead": { "base": { "gap": "$space.sm" } },
-          "swatch": { "base": { "square": "$space.smMd", "radius": "$radius.circle" } },
-          "label": {
-            "base": { "size": "$font.size.bodySm", "line": "$font.lineHeight.bodySm", "fg": "$color.text.muted" }
-          },
-          "done": {
-            "base": {
-              "size": "$font.size.title",
-              "line": "$font.lineHeight.title",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.strong"
-            }
-          },
-          "of": {
-            "base": { "size": "$font.size.caption", "line": "$font.lineHeight.title", "fg": "$color.text.muted" }
-          },
-          "left": {
-            "base": { "size": "$font.size.caption", "line": "$font.lineHeight.caption", "fg": "$color.text.faint" }
-          }
-        },
-        "reads": [
-          "$chart.series1Color",
-          "$chart.axisHeight",
-          "$chart.lineWidth",
-          "$chart.pointRadius",
-          "$chart.activeRingWidth",
-          "$chart.barMaxWidth",
-          "$chart.barSoloWidth",
-          "$chart.barRadius",
-          "$chart.barGap",
-          "$chart.signedRadius",
-          "$chart.stackGap",
-          "$chart.endLabelWidth",
-          "$chart.labelSize",
-          "$chart.labelBandHeight",
-          "$chart.plotMinWidth",
-          "$chart.barMinWidth",
-          "$chart.edgeInset",
-          "$chart.tipWidth",
-          "$chart.tipBaseHeight",
-          "$chart.tipRowHeight",
-          "$chart.gridColor",
-          "$chart.axisColor",
-          "$chart.labelColor",
-          "$chart.crosshairColor",
-          "$chart.referenceColor",
-          "$chart.tooltipColor",
-          "$chart.trackColor",
-          "$color.background.data.positive",
-          "$color.background.data.negative",
-          "$color.background.card",
-          "$color.background.hover",
-          "$border.width.hairline",
-          "$border.width.thick",
-          "$radius.row",
-          "$chart.fontFamily",
-          "$chart.series1Color",
-          "$chart.series2Color",
-          "$chart.series3Color",
-          "$chart.ringSize",
-          "$chart.ringWidth",
-          "$chart.ringGap",
-          "$opacity.muted"
-        ],
-        "tokens": [
-          "border.width.hairline",
-          "border.width.thick",
-          "chart.activeRingWidth",
-          "chart.axisColor",
-          "chart.axisHeight",
-          "chart.barGap",
-          "chart.barMaxWidth",
-          "chart.barMinWidth",
-          "chart.barRadius",
-          "chart.barSoloWidth",
-          "chart.crosshairColor",
-          "chart.edgeInset",
-          "chart.endLabelWidth",
-          "chart.fontFamily",
-          "chart.gridColor",
-          "chart.labelBandHeight",
-          "chart.labelColor",
-          "chart.labelSize",
-          "chart.lineWidth",
-          "chart.plotMinWidth",
-          "chart.pointRadius",
-          "chart.referenceColor",
-          "chart.ringGap",
-          "chart.ringSize",
-          "chart.ringWidth",
-          "chart.series1Color",
-          "chart.series2Color",
-          "chart.series3Color",
-          "chart.signedRadius",
-          "chart.stackGap",
-          "chart.tipBaseHeight",
-          "chart.tipRowHeight",
-          "chart.tipWidth",
-          "chart.tooltipColor",
-          "chart.trackColor",
-          "color.background.card",
-          "color.background.data.accent",
-          "color.background.data.negative",
-          "color.background.data.positive",
-          "color.background.hover",
-          "color.text.body",
-          "color.text.faint",
-          "color.text.muted",
-          "color.text.strong",
-          "elevation.shadow.focus",
-          "font.family.sans",
-          "font.letterSpacing.normal",
-          "font.lineHeight.bodySm",
-          "font.lineHeight.caption",
-          "font.lineHeight.title",
-          "font.size.bodySm",
-          "font.size.caption",
-          "font.size.title",
-          "font.weight.regular",
-          "font.weight.semibold",
-          "opacity.muted",
-          "radius.circle",
-          "radius.row",
-          "space.2xl",
-          "space.2xs",
-          "space.3xs",
-          "space.lg",
-          "space.md",
-          "space.sm",
-          "space.smMd"
-        ]
-      },
+      "recipe": null,
       "a11y": {
         "role": "figure (web), one image and a list (phone)",
         "label": "The summary: \"Fabric's Q4 goals: Tickets resolved by Fabric 455 of 600 (76%); Approvals cleared within a day 128 of 150 (85%); Docs questions answered 1,940 of 2,500 (78%); 80% done overall.\"",
@@ -17364,125 +17014,83 @@
         "react": "packages/react/src/components/data/kpi-card.tsx",
         "reactNative": "packages/react-native/src/components/data/kpi-card.tsx",
         "docs": "packages/docs/src/components/data/kpi-card.ts",
-        "recipe": "packages/core/src/recipes/data/kpi-card.ts"
+        "recipe": null
       },
       "exports": { "component": "KpiCard", "props": "KpiCardProps" },
-      "props": {
-        "label": {
-          "type": "string",
-          "description": "What the headline number is. It is the card's accessible name.",
-          "sample": "Monthly recurring revenue",
-          "required": true
-        },
-        "value": {
-          "type": "number",
-          "description": "The number, drawn by MetricValue at its lg size. It eases to a new value.",
-          "sample": 184200,
-          "required": true
-        },
-        "format": {
-          "type": "object",
-          "description": "A format name, its options or a function: what core's `fmt` takes. The symbol and unit of the printed value are drawn smaller and fainter than the digits.",
-          "default": { "type": "currency" }
-        },
-        "delta": {
-          "type": "number",
-          "description": "The change, as a number the delta format prints: 0.044 is +4.4%. It is the badge and the sentence. Left out, the card has neither.",
-          "sample": 0.044
-        },
-        "deltaFormat": {
-          "type": "object",
-          "description": "The Delta's format (default a signed percent), for a change in points (\"points\") or a multiple. The sentence prints it without the sign: the word says it."
-        },
-        "inverse": {
-          "type": "boolean",
-          "description": "Down is good (open tickets, response time): the badge's colours swap. The sentence and the arrow still say the way the number went.",
-          "default": false
-        },
-        "period": {
-          "type": "string",
-          "description": "What the change is against, after the sentence: \"on September\" makes \"Up 4.4% on September\".",
-          "default": "",
-          "sample": "on September"
-        },
-        "note": {
-          "type": "string",
-          "description": "A line of context under the sentence. Left empty, there is none.",
-          "default": "",
-          "sample": "Forecast was $185,000"
-        },
-        "trend": {
-          "type": "array",
-          "description": "Rows for the trend bled into the card's foot, one per period: [{ month: 4, mrr: 152400 }, …]. Used with `trendY`. It takes the card's full width and draws its fill to the bottom edge."
-        },
-        "trendY": { "type": "string", "description": "The field of each row that is the value." },
-        "loading": {
-          "type": "boolean",
-          "description": "Grey lines the size of the label, the value and the note, from the kit's Skeleton, in place of the numbers. Screen readers hear \"Loading Monthly recurring revenue\" once.",
-          "default": false
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "kpi-card",
+          "element": "div",
+          "description": "The pattern: a Card (pad none, so the trend runs to its edges) that is the labelled group, its inset (`kpi-card-body`) holding the label and a Delta badge (`kpi-card-top`, `-label`), the number's box (`-figure`) with MetricValue, the sentence about the change with its arrow (`-foot`, `-moved`, `-moved-icon`) and a `-note`, and the trend bled into the foot (`-trend`, a flush Sparkline as wide as the card).",
+          "required": true,
+          "props": {
+            "label": {
+              "type": "string",
+              "description": "What the headline number is. It is the card's accessible name.",
+              "sample": "Monthly recurring revenue",
+              "required": true
+            },
+            "value": {
+              "type": "number",
+              "description": "The number, drawn by MetricValue at its lg size. It eases to a new value.",
+              "sample": 184200,
+              "required": true
+            },
+            "format": {
+              "type": "object",
+              "description": "A format name, its options or a function: what core's `fmt` takes. The symbol and unit of the printed value are drawn smaller and fainter than the digits.",
+              "default": { "type": "currency" }
+            },
+            "delta": {
+              "type": "number",
+              "description": "The change, as a number the delta format prints: 0.044 is +4.4%. It is the badge and the sentence. Left out, the card has neither.",
+              "sample": 0.044
+            },
+            "deltaFormat": {
+              "type": "object",
+              "description": "The Delta's format (default a signed percent), for a change in points (\"points\") or a multiple. The sentence prints it without the sign: the word says it."
+            },
+            "inverse": {
+              "type": "boolean",
+              "description": "Down is good (open tickets, response time): the badge's colours swap. The sentence and the arrow still say the way the number went.",
+              "default": false
+            },
+            "period": {
+              "type": "string",
+              "description": "What the change is against, after the sentence: \"on September\" makes \"Up 4.4% on September\".",
+              "default": "",
+              "sample": "on September"
+            },
+            "note": {
+              "type": "string",
+              "description": "A line of context under the sentence. Left empty, there is none.",
+              "default": "",
+              "sample": "Forecast was $185,000"
+            },
+            "trend": {
+              "type": "array",
+              "description": "Rows for the trend bled into the card's foot, one per period: [{ month: 4, mrr: 152400 }, …]. Used with `trendY`. It takes the card's full width and draws its fill to the bottom edge."
+            },
+            "trendY": { "type": "string", "description": "The field of each row that is the value." },
+            "loading": {
+              "type": "boolean",
+              "description": "Grey lines the size of the label, the value and the note, from the kit's Skeleton, in place of the numbers. Screen readers hear \"Loading Monthly recurring revenue\" once.",
+              "default": false
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the root (the Card), merged over its own. On the phone, through Uniwind."
+            },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, merged over each part's own: an object keyed by the part's slot (`kpi-card-body`, `kpi-card-top`, `kpi-card-label`, `kpi-card-figure`, `kpi-card-foot`, `kpi-card-moved`, `kpi-card-moved-icon`, `kpi-card-note`, `kpi-card-trend`). On the phone, through Uniwind."
+            }
+          }
         }
       },
-      "parts": ["root", "top", "label", "foot", "moved", "note", "trend"],
-      "recipe": {
-        "parts": ["root", "top", "label", "foot", "moved", "note", "trend"],
-        "styles": {
-          "root": {
-            "base": {
-              "padding": "$space.lg",
-              "gap": "$space.smMd",
-              "font": "$font.family.sans",
-              "fg": "$color.text.body"
-            },
-            "platforms": { "mobile": { "base": { "padding": "$space.md" } } }
-          },
-          "top": { "base": { "gap": "$space.sm" } },
-          "label": {
-            "base": { "size": "$font.size.bodySm", "weight": "$font.weight.medium", "fg": "$color.text.muted" }
-          },
-          "foot": { "base": { "gap": "$space.3xs" } },
-          "moved": {
-            "base": {
-              "gap": "$space.xs",
-              "size": "$font.size.caption",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.body"
-            }
-          },
-          "note": { "base": { "size": "$font.size.caption", "fg": "$color.text.faint" } },
-          "trend": { "base": { "height": "$kpi.cardTrendHeight" } }
-        },
-        "reads": [
-          "$size.icon.md",
-          "$kpi.loadWidthMd",
-          "$kpi.loadWidthLg",
-          "$kpi.loadWidthXl",
-          "$kpi.loadLineHeight",
-          "$kpi.loadValueHeight"
-        ],
-        "tokens": [
-          "color.text.body",
-          "color.text.faint",
-          "color.text.muted",
-          "font.family.sans",
-          "font.size.bodySm",
-          "font.size.caption",
-          "font.weight.medium",
-          "font.weight.semibold",
-          "kpi.cardTrendHeight",
-          "kpi.loadLineHeight",
-          "kpi.loadValueHeight",
-          "kpi.loadWidthLg",
-          "kpi.loadWidthMd",
-          "kpi.loadWidthXl",
-          "size.icon.md",
-          "space.3xs",
-          "space.lg",
-          "space.md",
-          "space.sm",
-          "space.smMd",
-          "space.xs"
-        ]
-      },
+      "recipe": null,
       "a11y": {
         "role": "group (web), one accessible element (phone)",
         "label": "The label; on the phone, \"Monthly recurring revenue, $184,200, Up 4.4% on September, Forecast was $185,000\"",
@@ -20143,287 +19751,135 @@
         "react": "packages/react/src/components/data/metric-tabs.tsx",
         "reactNative": "packages/react-native/src/components/data/metric-tabs.tsx",
         "docs": "packages/docs/src/components/data/metric-tabs.ts",
-        "recipe": "packages/core/src/recipes/data/metric-tabs.ts"
+        "recipe": null
       },
       "exports": { "component": "MetricTabs", "props": "MetricTabsProps" },
-      "props": {
-        "data": {
-          "type": "array",
-          "description": "Rows, one per point, in order: [{ date: 1791763200000, fabric: 58, people: 49, escalated: 6 }, …]. The same rows can feed a table and a bar chart. A value that is not a number is a bar of 0, and counts as 0 in a total.",
-          "sample": [
-            { "date": 1791763200000, "fabric": 58, "people": 49, "escalated": 6 },
-            { "date": 1791849600000, "fabric": 63, "people": 52, "escalated": 8 },
-            { "date": 1791936000000, "fabric": 61, "people": 47, "escalated": 5 },
-            { "date": 1792022400000, "fabric": 67, "people": 50, "escalated": 7 },
-            { "date": 1792108800000, "fabric": 55, "people": 44, "escalated": 9 },
-            { "date": 1792195200000, "fabric": 31, "people": 18, "escalated": 2 },
-            { "date": 1792281600000, "fabric": 27, "people": 15, "escalated": 1 },
-            { "date": 1792368000000, "fabric": 64, "people": 46, "escalated": 5 },
-            { "date": 1792454400000, "fabric": 71, "people": 44, "escalated": 4 },
-            { "date": 1792540800000, "fabric": 68, "people": 49, "escalated": 6 },
-            { "date": 1792627200000, "fabric": 75, "people": 41, "escalated": 3 },
-            { "date": 1792713600000, "fabric": 62, "people": 43, "escalated": 5 },
-            { "date": 1792800000000, "fabric": 38, "people": 17, "escalated": 1 },
-            { "date": 1792886400000, "fabric": 34, "people": 14, "escalated": 2 }
-          ],
-          "required": true
-        },
-        "x": {
-          "type": "string",
-          "description": "The field of each row that is the category: a date or a word.",
-          "sample": "date",
-          "required": true
-        },
-        "metrics": {
-          "type": "array",
-          "description": "The metrics, one tab each, in order: [{ field, label, format?, total? }]. `field` is the row's field and the tab's id, `label` its name, `format` its own number format (a count, a rate and a sum can sit together), `total` the number on the tab when it is not the sum of its field (a rate, an average). The first eight are tabs: the palette has eight colours, and a ninth would wrap onto the first.",
-          "sample": [
-            { "field": "fabric", "label": "By Fabric" },
-            { "field": "people", "label": "By people" },
-            { "field": "escalated", "label": "Escalated" }
-          ],
-          "required": true
-        },
-        "title": {
-          "type": "string",
-          "description": "The card's title. It names the figure on the page, and is the first words of what a screen reader hears.",
-          "sample": "Resolved tickets",
-          "required": true
-        },
-        "subtitle": {
-          "type": "string",
-          "description": "One line under the title: what it covers. Empty draws none.",
-          "default": "",
-          "sample": "Oct 12 to 25, a day at a time"
-        },
-        "format": {
-          "type": "object",
-          "description": "A format name, its options or a function: what core's `fmt` takes, for a metric that names none. The total on each tab, the axis, the tooltip, the summary and \"View as table\" print through it.",
-          "default": "integer"
-        },
-        "xFormat": {
-          "type": "object",
-          "description": "The category's format, for a date: \"month\", \"day\", or options such as { type: \"month\", timeZone: \"UTC\" }. A timestamp under a date format is read as a point in time, so the summary reads as a trend. Left out, the category prints as it is.",
-          "sample": { "type": "day", "timeZone": "UTC" }
-        },
-        "value": {
-          "type": "string",
-          "description": "The field of the metric that is chosen. Left out, the chart keeps its own, starting with the first metric. Controlled when the app passes it with `onValueChange`. A field that is none of the metrics' chooses the first.",
-          "sample": "fabric"
-        },
-        "onValueChange": {
-          "type": "event",
-          "description": "A tab was pressed, or an arrow key moved to one. Called with its field. Choosing the tab that is already chosen calls nothing.",
-          "args": "value: string",
-          "changes": "value"
-        },
-        "height": {
-          "type": "number",
-          "description": "The plot's height, in px (points on the phone). The card is as wide as the space it is given.",
-          "default": 220
-        },
-        "empty": {
-          "type": "string",
-          "description": "The title of the empty state when there are no rows. Say why: nothing yet and nothing matching a filter are different sentences.",
-          "default": "No data for this period"
-        },
-        "emptyLine": {
-          "type": "string",
-          "description": "One sentence under it: what to do about it.",
-          "default": "Try a longer period."
-        },
-        "loading": {
-          "type": "boolean",
-          "description": "A grey line where the tabs go and grey bars in place of the plot, from the kit's Skeleton, and no \"View as table\". The header stays, so the card does not jump when the data arrives. Screen readers hear it once.",
-          "default": false
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "metric-tabs",
+          "element": "div",
+          "description": "The pattern: the chart's chrome as a Card composition (the Card frame, unless `bare`; a title with CardTitle's look, the line under it, \"View as table\"; no headline: each tab is a total), the tabs (`metric-tabs-tabs`, Radix Tabs on the web) with their strip (`-list`, bleeding to the card's edges) of triggers (`-trigger`, each with its `-label` and `-swatch`, the metric's total in MetricValue and its `-rule`), the panel (`-panel`) and the bar plot in a ChartContainer (`-plot`), which holds its loading, empty and error states. The chrome's parts are `metric-tabs-header`, `-titles`, `-title`, `-description` and `-actions`.",
+          "required": true,
+          "props": {
+            "headingLevel": {
+              "type": "number",
+              "description": "The heading level of the card's title, 1 to 6, so the chart keeps the page's heading order: a card under an h2 is an h3, one under an h1 is an h2. The phone has one kind of header and reads it for nothing. The card is not a landmark: the figure inside is named by the summary.",
+              "default": 3
+            },
+            "data": {
+              "type": "array",
+              "description": "Rows, one per point, in order: [{ date: 1791763200000, fabric: 58, people: 49, escalated: 6 }, …]. The same rows can feed a table and a bar chart. A value that is not a number is a bar of 0, and counts as 0 in a total.",
+              "sample": [
+                { "date": 1791763200000, "fabric": 58, "people": 49, "escalated": 6 },
+                { "date": 1791849600000, "fabric": 63, "people": 52, "escalated": 8 },
+                { "date": 1791936000000, "fabric": 61, "people": 47, "escalated": 5 },
+                { "date": 1792022400000, "fabric": 67, "people": 50, "escalated": 7 },
+                { "date": 1792108800000, "fabric": 55, "people": 44, "escalated": 9 },
+                { "date": 1792195200000, "fabric": 31, "people": 18, "escalated": 2 },
+                { "date": 1792281600000, "fabric": 27, "people": 15, "escalated": 1 },
+                { "date": 1792368000000, "fabric": 64, "people": 46, "escalated": 5 },
+                { "date": 1792454400000, "fabric": 71, "people": 44, "escalated": 4 },
+                { "date": 1792540800000, "fabric": 68, "people": 49, "escalated": 6 },
+                { "date": 1792627200000, "fabric": 75, "people": 41, "escalated": 3 },
+                { "date": 1792713600000, "fabric": 62, "people": 43, "escalated": 5 },
+                { "date": 1792800000000, "fabric": 38, "people": 17, "escalated": 1 },
+                { "date": 1792886400000, "fabric": 34, "people": 14, "escalated": 2 }
+              ],
+              "required": true
+            },
+            "x": {
+              "type": "string",
+              "description": "The field of each row that is the category: a date or a word.",
+              "sample": "date",
+              "required": true
+            },
+            "metrics": {
+              "type": "array",
+              "description": "The metrics, one tab each, in order: [{ field, label, format?, total? }]. `field` is the row's field and the tab's id, `label` its name, `format` its own number format (a count, a rate and a sum can sit together), `total` the number on the tab when it is not the sum of its field (a rate, an average). The first eight are tabs: the palette has eight colours, and a ninth would wrap onto the first.",
+              "sample": [
+                { "field": "fabric", "label": "By Fabric" },
+                { "field": "people", "label": "By people" },
+                { "field": "escalated", "label": "Escalated" }
+              ],
+              "required": true
+            },
+            "title": {
+              "type": "string",
+              "description": "The card's title. It names the figure on the page, and is the first words of what a screen reader hears.",
+              "sample": "Resolved tickets",
+              "required": true
+            },
+            "subtitle": {
+              "type": "string",
+              "description": "One line under the title: what it covers. Empty draws none.",
+              "default": "",
+              "sample": "Oct 12 to 25, a day at a time"
+            },
+            "format": {
+              "type": "object",
+              "description": "A format name, its options or a function: what core's `fmt` takes, for a metric that names none. The total on each tab, the axis, the tooltip, the summary and \"View as table\" print through it.",
+              "default": "integer"
+            },
+            "xFormat": {
+              "type": "object",
+              "description": "The category's format, for a date: \"month\", \"day\", or options such as { type: \"month\", timeZone: \"UTC\" }. A timestamp under a date format is read as a point in time, so the summary reads as a trend. Left out, the category prints as it is.",
+              "sample": { "type": "day", "timeZone": "UTC" }
+            },
+            "value": {
+              "type": "string",
+              "description": "The field of the metric that is chosen. Left out, the chart keeps its own, starting with the first metric. Controlled when the app passes it with `onValueChange`. A field that is none of the metrics' chooses the first.",
+              "sample": "fabric"
+            },
+            "onValueChange": {
+              "type": "event",
+              "description": "A tab was pressed, or an arrow key moved to one. Called with its field. Choosing the tab that is already chosen calls nothing.",
+              "args": "value: string",
+              "changes": "value"
+            },
+            "height": {
+              "type": "enum",
+              "description": "The plot's height, a step of the 4px scale as Grid's gap is: \"60\" is `h-60`, 240px (points on the phone); \"45\" is 180. The loading, empty and error states keep it. The card is as wide as the space it is given.",
+              "default": "55",
+              "options": ["40", "45", "50", "55", "60", "65", "70", "75", "80"]
+            },
+            "empty": {
+              "type": "string",
+              "description": "The title of the empty state when there are no rows. Say why: nothing yet and nothing matching a filter are different sentences.",
+              "default": "No data for this period"
+            },
+            "emptyLine": {
+              "type": "string",
+              "description": "One sentence under it: what to do about it.",
+              "default": "Try a longer period."
+            },
+            "loading": {
+              "type": "boolean",
+              "description": "A grey line where the tabs go and grey bars in place of the plot, from the kit's Skeleton, and no \"View as table\". The header stays, so the card does not jump when the data arrives. Screen readers hear it once.",
+              "default": false
+            },
+            "bare": {
+              "type": "boolean",
+              "description": "No Card frame, no inset and a smaller title (body-small): a chart inside a message, a reply or a panel that is already a surface. The title still names the figure, and the plot keeps its states, its legend and \"View as table\".",
+              "default": false
+            },
+            "error": {
+              "type": "string",
+              "description": "The data failed: the error state (an alert icon, this title and \"Try again in a moment.\") in place of the plot, with no legend and no \"View as table\". `true` says the kit's words, \"This chart could not load\". Left out, there is none."
+            },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, merged over each part's own: an object keyed by the part's slot (`metric-tabs-header`, `metric-tabs-title`, `metric-tabs-plot`, …)."
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the root, merged over its own. On the phone, through Uniwind."
+            }
+          }
         }
       },
-      "parts": ["root", "head", "title", "subtitle", "plot", "tabs", "tab", "swatch", "tabLabel", "rule"],
-      "recipe": {
-        "parts": ["root", "head", "title", "subtitle", "plot", "tabs", "tab", "swatch", "tabLabel", "rule"],
-        "styles": {
-          "root": {
-            "base": {
-              "padding": "$space.lg",
-              "gap": "$space.smMd",
-              "font": "$font.family.sans",
-              "fg": "$color.text.body"
-            },
-            "platforms": { "mobile": { "base": { "padding": "$space.md" } } }
-          },
-          "head": { "base": { "gap": "$space.smMd" } },
-          "title": {
-            "base": {
-              "font": "$font.family.sans",
-              "size": "$font.size.title",
-              "line": "$font.lineHeight.title",
-              "weight": "$font.weight.semibold",
-              "tracking": "$font.letterSpacing.normal",
-              "fg": "$color.text.strong"
-            }
-          },
-          "subtitle": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "weight": "$font.weight.regular",
-              "fg": "$color.text.muted"
-            }
-          },
-          "plot": {
-            "on": ["web", "desktop"],
-            "base": { "radius": "$radius.row" },
-            "states": {
-              "focus": {
-                "outlineWidth": "$border.width.thick",
-                "outlineColor": "$color.background.data.accent",
-                "outlineOffset": "$space.3xs"
-              }
-            }
-          },
-          "tabs": {
-            "base": {
-              "borderTopWidth": "$border.width.hairline",
-              "borderTopColor": "$color.border.subtle",
-              "borderBottomWidth": "$border.width.hairline",
-              "borderBottomColor": "$color.border.subtle"
-            }
-          },
-          "tab": {
-            "base": {
-              "gap": "$space.2xs",
-              "paddingX": "$space.lg",
-              "paddingY": "$space.md",
-              "minWidth": "$chart.tabMinWidth",
-              "borderLeftWidth": "$border.width.hairline",
-              "borderLeftColor": "$color.border.subtle"
-            },
-            "states": {
-              "hover": { "bg": "$color.background.hover" },
-              "pressed": { "bg": "$color.background.hover" },
-              "on": { "bg": "$color.background.recessed" },
-              "focus": { "ring": "$color.background.data.accent" }
-            },
-            "platforms": {
-              "mobile": { "base": { "paddingX": "$space.md", "paddingY": "$space.smMd", "minWidth": "none" } }
-            }
-          },
-          "swatch": { "base": { "square": "$space.sm", "radius": "$radius.circle" } },
-          "tabLabel": {
-            "base": {
-              "gap": "$space.xs",
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "fg": "$color.text.muted"
-            }
-          },
-          "rule": { "base": { "height": "$chart.ruleHeight" } }
-        },
-        "reads": [
-          "$chart.series1Color",
-          "$chart.axisHeight",
-          "$chart.lineWidth",
-          "$chart.pointRadius",
-          "$chart.activeRingWidth",
-          "$chart.barMaxWidth",
-          "$chart.barSoloWidth",
-          "$chart.barRadius",
-          "$chart.barGap",
-          "$chart.signedRadius",
-          "$chart.stackGap",
-          "$chart.endLabelWidth",
-          "$chart.labelSize",
-          "$chart.labelBandHeight",
-          "$chart.plotMinWidth",
-          "$chart.barMinWidth",
-          "$chart.edgeInset",
-          "$chart.tipWidth",
-          "$chart.tipBaseHeight",
-          "$chart.tipRowHeight",
-          "$chart.gridColor",
-          "$chart.axisColor",
-          "$chart.labelColor",
-          "$chart.crosshairColor",
-          "$chart.referenceColor",
-          "$chart.tooltipColor",
-          "$chart.trackColor",
-          "$color.background.data.positive",
-          "$color.background.data.negative",
-          "$color.background.card",
-          "$color.background.hover",
-          "$border.width.hairline",
-          "$border.width.thick",
-          "$radius.row",
-          "$chart.fontFamily",
-          "$chart.series1Color",
-          "$color.border.subtle",
-          "$kpi.loadWidthMd",
-          "$kpi.loadValueHeight"
-        ],
-        "tokens": [
-          "border.width.hairline",
-          "border.width.thick",
-          "chart.activeRingWidth",
-          "chart.axisColor",
-          "chart.axisHeight",
-          "chart.barGap",
-          "chart.barMaxWidth",
-          "chart.barMinWidth",
-          "chart.barRadius",
-          "chart.barSoloWidth",
-          "chart.crosshairColor",
-          "chart.edgeInset",
-          "chart.endLabelWidth",
-          "chart.fontFamily",
-          "chart.gridColor",
-          "chart.labelBandHeight",
-          "chart.labelColor",
-          "chart.labelSize",
-          "chart.lineWidth",
-          "chart.plotMinWidth",
-          "chart.pointRadius",
-          "chart.referenceColor",
-          "chart.ruleHeight",
-          "chart.series1Color",
-          "chart.signedRadius",
-          "chart.stackGap",
-          "chart.tabMinWidth",
-          "chart.tipBaseHeight",
-          "chart.tipRowHeight",
-          "chart.tipWidth",
-          "chart.tooltipColor",
-          "chart.trackColor",
-          "color.background.card",
-          "color.background.data.accent",
-          "color.background.data.negative",
-          "color.background.data.positive",
-          "color.background.hover",
-          "color.background.recessed",
-          "color.border.subtle",
-          "color.text.body",
-          "color.text.muted",
-          "color.text.strong",
-          "font.family.sans",
-          "font.letterSpacing.normal",
-          "font.lineHeight.caption",
-          "font.lineHeight.title",
-          "font.size.caption",
-          "font.size.title",
-          "font.weight.regular",
-          "font.weight.semibold",
-          "kpi.loadValueHeight",
-          "kpi.loadWidthMd",
-          "radius.circle",
-          "radius.row",
-          "space.2xs",
-          "space.3xs",
-          "space.lg",
-          "space.md",
-          "space.sm",
-          "space.smMd",
-          "space.xs"
-        ]
-      },
+      "recipe": null,
       "a11y": {
         "role": "tablist with a tab panel and a figure (web), a tablist and one image (phone)",
         "label": "The tab list is named by the title; the panel by the chosen tab (aria-labelledby); the figure by the summary: \"Resolved tickets, By Fabric: By Fabric fell from 58 to 34, highest in Oct 22…\"",
@@ -24506,349 +23962,142 @@
         "react": "packages/react/src/components/data/period-compare.tsx",
         "reactNative": "packages/react-native/src/components/data/period-compare.tsx",
         "docs": "packages/docs/src/components/data/period-compare.ts",
-        "recipe": "packages/core/src/recipes/data/period-compare.ts"
+        "recipe": null
       },
       "exports": { "component": "PeriodCompare", "props": "PeriodCompareProps" },
-      "props": {
-        "data": {
-          "type": "array",
-          "description": "Rows, one per point of the period, in order: [{ day: \"Mon\", thisWeek: 64, lastWeek: 58 }, …]. The same rows can feed a table and a line chart. A value that is not a number leaves a gap, and counts as 0 in a total.",
-          "sample": [
-            { "day": "Mon", "thisWeek": 64, "lastWeek": 58 },
-            { "day": "Tue", "thisWeek": 71, "lastWeek": 60 },
-            { "day": "Wed", "thisWeek": 68, "lastWeek": 66 },
-            { "day": "Thu", "thisWeek": 75, "lastWeek": 61 },
-            { "day": "Fri", "thisWeek": 62, "lastWeek": 59 },
-            { "day": "Sat", "thisWeek": 38, "lastWeek": 36 },
-            { "day": "Sun", "thisWeek": 34, "lastWeek": 31 }
-          ],
-          "required": true
-        },
-        "x": {
-          "type": "string",
-          "description": "The field of each row that is the category: a day, a date or a word.",
-          "sample": "day",
-          "required": true
-        },
-        "current": {
-          "type": "string",
-          "description": "The field that holds this period's values. Its line is solid, in the first series colour, with a flat fill under it.",
-          "sample": "thisWeek",
-          "required": true
-        },
-        "previous": {
-          "type": "string",
-          "description": "The field that holds the last period's values. Its line is dashed and thinner (`chart.previousWidth`), in `chart.previousColor`, with no fill.",
-          "sample": "lastWeek",
-          "required": true
-        },
-        "title": {
-          "type": "string",
-          "description": "The card's title. It names the figure on the page, and is the first words of what a screen reader hears.",
-          "sample": "Tickets resolved by Fabric",
-          "required": true
-        },
-        "subtitle": {
-          "type": "string",
-          "description": "One line under the title: what it covers. Empty draws none.",
-          "default": "",
-          "sample": "This week against last, a day at a time"
-        },
-        "format": {
-          "type": "object",
-          "description": "A format name, its options or a function: what core's `fmt` takes. The two totals, the axis, the tooltip, the summary and \"View as table\" print through it, so they agree.",
-          "default": "integer"
-        },
-        "xFormat": {
-          "type": "object",
-          "description": "The category's format, for a date: \"month\", \"day\", or options such as { type: \"month\", timeZone: \"UTC\" }. A timestamp under a date format is read as a point in time, so the summary reads as a trend. Left out, the category prints as it is."
-        },
-        "labels": {
-          "type": "object",
-          "description": "A field's name for people, over its total, in the tooltip and in the table's headers: { thisWeek: \"This week\" }. A field with no entry prints its own name.",
-          "sample": { "thisWeek": "This week", "lastWeek": "Last week" }
-        },
-        "notes": {
-          "type": "object",
-          "description": "A line under each total, by field: what the period is. Left out, the total has none.",
-          "sample": { "thisWeek": "Oct 19 to 25", "lastWeek": "Oct 12 to 18" }
-        },
-        "inverse": {
-          "type": "boolean",
-          "description": "Down is good (spend, churn, response time): the badge's colours and its spoken \"good\" or \"bad\" swap, the arrow does not.",
-          "default": false
-        },
-        "period": {
-          "type": "string",
-          "description": "What the change is against, after the badge. The badge is this period's total against the last one's, never a prop: it cannot disagree with the two totals beside it.",
-          "default": "vs last week"
-        },
-        "height": {
-          "type": "number",
-          "description": "The plot's height, in px (points on the phone). The card is as wide as the space it is given.",
-          "default": 200
-        },
-        "empty": {
-          "type": "string",
-          "description": "The title of the empty state when there are no rows. Say why: nothing yet and nothing matching a filter are different sentences.",
-          "default": "No data for this period"
-        },
-        "emptyLine": {
-          "type": "string",
-          "description": "One sentence under it: what to do about it.",
-          "default": "Try a longer period."
-        },
-        "loading": {
-          "type": "boolean",
-          "description": "Grey lines where the totals go and grey bars in place of the plot, from the kit's Skeleton, and no \"View as table\". The header stays, so the card does not jump when the data arrives. Screen readers hear it once.",
-          "default": false
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "period-compare",
+          "element": "div",
+          "description": "The pattern: the chart's chrome as a Card composition (the Card frame, unless `bare`; a title with CardTitle's look, the line under it, \"View as table\"; no headline: the totals are the key), the row of the totals and the chart (`period-compare-compare`), the totals column (`-side`) with a figure for each period (`-figure`, `-caption` with the line's `-key`, MetricValue, a `-foot` of a Delta and what it is `-period` against, a `-note`), and the line chart in a ChartContainer (`-chart`, `-plot`), which holds its loading, empty and error states. The chrome's parts are `period-compare-header`, `-titles`, `-title`, `-description` and `-actions`.",
+          "required": true,
+          "props": {
+            "headingLevel": {
+              "type": "number",
+              "description": "The heading level of the card's title, 1 to 6, so the chart keeps the page's heading order: a card under an h2 is an h3, one under an h1 is an h2. The phone has one kind of header and reads it for nothing. The card is not a landmark: the figure inside is named by the summary.",
+              "default": 3
+            },
+            "data": {
+              "type": "array",
+              "description": "Rows, one per point of the period, in order: [{ day: \"Mon\", thisWeek: 64, lastWeek: 58 }, …]. The same rows can feed a table and a line chart. A value that is not a number leaves a gap, and counts as 0 in a total.",
+              "sample": [
+                { "day": "Mon", "thisWeek": 64, "lastWeek": 58 },
+                { "day": "Tue", "thisWeek": 71, "lastWeek": 60 },
+                { "day": "Wed", "thisWeek": 68, "lastWeek": 66 },
+                { "day": "Thu", "thisWeek": 75, "lastWeek": 61 },
+                { "day": "Fri", "thisWeek": 62, "lastWeek": 59 },
+                { "day": "Sat", "thisWeek": 38, "lastWeek": 36 },
+                { "day": "Sun", "thisWeek": 34, "lastWeek": 31 }
+              ],
+              "required": true
+            },
+            "x": {
+              "type": "string",
+              "description": "The field of each row that is the category: a day, a date or a word.",
+              "sample": "day",
+              "required": true
+            },
+            "current": {
+              "type": "string",
+              "description": "The field that holds this period's values. Its line is solid, in the first series colour, with a flat fill under it.",
+              "sample": "thisWeek",
+              "required": true
+            },
+            "previous": {
+              "type": "string",
+              "description": "The field that holds the last period's values. Its line is dashed and thinner (`chart.previousWidth`), in `chart.previousColor`, with no fill.",
+              "sample": "lastWeek",
+              "required": true
+            },
+            "title": {
+              "type": "string",
+              "description": "The card's title. It names the figure on the page, and is the first words of what a screen reader hears.",
+              "sample": "Tickets resolved by Fabric",
+              "required": true
+            },
+            "subtitle": {
+              "type": "string",
+              "description": "One line under the title: what it covers. Empty draws none.",
+              "default": "",
+              "sample": "This week against last, a day at a time"
+            },
+            "format": {
+              "type": "object",
+              "description": "A format name, its options or a function: what core's `fmt` takes. The two totals, the axis, the tooltip, the summary and \"View as table\" print through it, so they agree.",
+              "default": "integer"
+            },
+            "xFormat": {
+              "type": "object",
+              "description": "The category's format, for a date: \"month\", \"day\", or options such as { type: \"month\", timeZone: \"UTC\" }. A timestamp under a date format is read as a point in time, so the summary reads as a trend. Left out, the category prints as it is."
+            },
+            "labels": {
+              "type": "object",
+              "description": "A field's name for people, over its total, in the tooltip and in the table's headers: { thisWeek: \"This week\" }. A field with no entry prints its own name.",
+              "sample": { "thisWeek": "This week", "lastWeek": "Last week" }
+            },
+            "notes": {
+              "type": "object",
+              "description": "A line under each total, by field: what the period is. Left out, the total has none.",
+              "sample": { "thisWeek": "Oct 19 to 25", "lastWeek": "Oct 12 to 18" }
+            },
+            "inverse": {
+              "type": "boolean",
+              "description": "Down is good (spend, churn, response time): the badge's colours and its spoken \"good\" or \"bad\" swap, the arrow does not.",
+              "default": false
+            },
+            "period": {
+              "type": "string",
+              "description": "What the change is against, after the badge. The badge is this period's total against the last one's, never a prop: it cannot disagree with the two totals beside it.",
+              "default": "vs last week"
+            },
+            "height": {
+              "type": "enum",
+              "description": "The plot's height, a step of the 4px scale as Grid's gap is: \"60\" is `h-60`, 240px (points on the phone); \"45\" is 180. The loading, empty and error states keep it. The card is as wide as the space it is given.",
+              "default": "50",
+              "options": ["40", "45", "50", "55", "60", "65", "70", "75", "80"]
+            },
+            "empty": {
+              "type": "string",
+              "description": "The title of the empty state when there are no rows. Say why: nothing yet and nothing matching a filter are different sentences.",
+              "default": "No data for this period"
+            },
+            "emptyLine": {
+              "type": "string",
+              "description": "One sentence under it: what to do about it.",
+              "default": "Try a longer period."
+            },
+            "loading": {
+              "type": "boolean",
+              "description": "Grey lines where the totals go and grey bars in place of the plot, from the kit's Skeleton, and no \"View as table\". The header stays, so the card does not jump when the data arrives. Screen readers hear it once.",
+              "default": false
+            },
+            "config": {
+              "type": "object",
+              "description": "Each key's name and colour (shadcn's config, as `Chart` takes it): `{ fabric: { label: \"Fabric\", color: \"#…\" } }`, or a colour per scheme in `theme: { light, dark }`. A label here wins over `labels`, a colour over the palette's; a key with neither keeps the kit's."
+            },
+            "bare": {
+              "type": "boolean",
+              "description": "No Card frame, no inset and a smaller title (body-small): a chart inside a message, a reply or a panel that is already a surface. The title still names the figure, and the plot keeps its states, its legend and \"View as table\".",
+              "default": false
+            },
+            "error": {
+              "type": "string",
+              "description": "The data failed: the error state (an alert icon, this title and \"Try again in a moment.\") in place of the plot, with no legend and no \"View as table\". `true` says the kit's words, \"This chart could not load\". Left out, there is none."
+            },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, merged over each part's own: an object keyed by the part's slot (`period-compare-header`, `period-compare-title`, `period-compare-plot`, …)."
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the root, merged over its own. On the phone, through Uniwind."
+            }
+          }
         }
       },
-      "parts": [
-        "root",
-        "head",
-        "title",
-        "subtitle",
-        "period",
-        "plot",
-        "compare",
-        "side",
-        "figure",
-        "caption",
-        "key",
-        "foot",
-        "note"
-      ],
-      "recipe": {
-        "parts": [
-          "root",
-          "head",
-          "title",
-          "subtitle",
-          "period",
-          "plot",
-          "compare",
-          "side",
-          "figure",
-          "caption",
-          "key",
-          "foot",
-          "note"
-        ],
-        "styles": {
-          "root": {
-            "base": {
-              "padding": "$space.lg",
-              "gap": "$space.smMd",
-              "font": "$font.family.sans",
-              "fg": "$color.text.body"
-            },
-            "platforms": { "mobile": { "base": { "padding": "$space.md" } } }
-          },
-          "head": { "base": { "gap": "$space.smMd" } },
-          "title": {
-            "base": {
-              "font": "$font.family.sans",
-              "size": "$font.size.title",
-              "line": "$font.lineHeight.title",
-              "weight": "$font.weight.semibold",
-              "tracking": "$font.letterSpacing.normal",
-              "fg": "$color.text.strong"
-            }
-          },
-          "subtitle": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "weight": "$font.weight.regular",
-              "fg": "$color.text.muted"
-            }
-          },
-          "period": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "weight": "$font.weight.regular",
-              "fg": "$color.text.faint"
-            }
-          },
-          "plot": {
-            "on": ["web", "desktop"],
-            "base": { "radius": "$radius.row" },
-            "states": {
-              "focus": {
-                "outlineWidth": "$border.width.thick",
-                "outlineColor": "$color.background.data.accent",
-                "outlineOffset": "$space.3xs"
-              }
-            }
-          },
-          "compare": { "base": { "gap": "$space.xl" }, "platforms": { "mobile": { "base": { "gap": "$space.md" } } } },
-          "side": {
-            "platforms": {
-              "web": {
-                "base": {
-                  "width": "$chart.sideWidth",
-                  "gap": "$space.lgXl",
-                  "paddingRight": "$space.xl",
-                  "borderRightWidth": "$border.width.hairline",
-                  "borderRightColor": "$color.border.subtle"
-                }
-              },
-              "desktop": {
-                "base": {
-                  "width": "$chart.sideWidth",
-                  "gap": "$space.lgXl",
-                  "paddingRight": "$space.xl",
-                  "borderRightWidth": "$border.width.hairline",
-                  "borderRightColor": "$color.border.subtle"
-                }
-              },
-              "mobile": {
-                "base": {
-                  "gap": "$space.md",
-                  "paddingBottom": "$space.md",
-                  "borderBottomWidth": "$border.width.hairline",
-                  "borderBottomColor": "$color.border.subtle"
-                }
-              }
-            }
-          },
-          "figure": { "base": { "gap": "$space.2xs" } },
-          "caption": {
-            "base": {
-              "gap": "$space.xs",
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "fg": "$color.text.muted"
-            }
-          },
-          "key": { "base": { "width": "$chart.keyWidth", "borderTopWidth": "$chart.ruleHeight" } },
-          "foot": { "base": { "gap": "$space.sm" } },
-          "note": {
-            "base": { "size": "$font.size.caption", "line": "$font.lineHeight.caption", "fg": "$color.text.faint" }
-          }
-        },
-        "reads": [
-          "$chart.series1Color",
-          "$chart.axisHeight",
-          "$chart.lineWidth",
-          "$chart.pointRadius",
-          "$chart.activeRingWidth",
-          "$chart.barMaxWidth",
-          "$chart.barSoloWidth",
-          "$chart.barRadius",
-          "$chart.barGap",
-          "$chart.signedRadius",
-          "$chart.stackGap",
-          "$chart.endLabelWidth",
-          "$chart.labelSize",
-          "$chart.labelBandHeight",
-          "$chart.plotMinWidth",
-          "$chart.barMinWidth",
-          "$chart.edgeInset",
-          "$chart.tipWidth",
-          "$chart.tipBaseHeight",
-          "$chart.tipRowHeight",
-          "$chart.gridColor",
-          "$chart.axisColor",
-          "$chart.labelColor",
-          "$chart.crosshairColor",
-          "$chart.referenceColor",
-          "$chart.tooltipColor",
-          "$chart.trackColor",
-          "$color.background.data.positive",
-          "$color.background.data.negative",
-          "$color.background.card",
-          "$color.background.hover",
-          "$border.width.hairline",
-          "$border.width.thick",
-          "$radius.row",
-          "$chart.fontFamily",
-          "$chart.listMinWidth",
-          "$chart.series1Color",
-          "$chart.previousColor",
-          "$chart.previousWidth",
-          "$chart.seriesDash",
-          "$chart.seriesGap",
-          "$kpi.loadWidthSm",
-          "$kpi.loadWidthMd",
-          "$kpi.loadLineHeight",
-          "$kpi.loadValueHeight"
-        ],
-        "tokens": [
-          "border.width.hairline",
-          "border.width.thick",
-          "chart.activeRingWidth",
-          "chart.axisColor",
-          "chart.axisHeight",
-          "chart.barGap",
-          "chart.barMaxWidth",
-          "chart.barMinWidth",
-          "chart.barRadius",
-          "chart.barSoloWidth",
-          "chart.crosshairColor",
-          "chart.edgeInset",
-          "chart.endLabelWidth",
-          "chart.fontFamily",
-          "chart.gridColor",
-          "chart.keyWidth",
-          "chart.labelBandHeight",
-          "chart.labelColor",
-          "chart.labelSize",
-          "chart.lineWidth",
-          "chart.listMinWidth",
-          "chart.plotMinWidth",
-          "chart.pointRadius",
-          "chart.previousColor",
-          "chart.previousWidth",
-          "chart.referenceColor",
-          "chart.ruleHeight",
-          "chart.series1Color",
-          "chart.seriesDash",
-          "chart.seriesGap",
-          "chart.sideWidth",
-          "chart.signedRadius",
-          "chart.stackGap",
-          "chart.tipBaseHeight",
-          "chart.tipRowHeight",
-          "chart.tipWidth",
-          "chart.tooltipColor",
-          "chart.trackColor",
-          "color.background.card",
-          "color.background.data.accent",
-          "color.background.data.negative",
-          "color.background.data.positive",
-          "color.background.hover",
-          "color.border.subtle",
-          "color.text.body",
-          "color.text.faint",
-          "color.text.muted",
-          "color.text.strong",
-          "font.family.sans",
-          "font.letterSpacing.normal",
-          "font.lineHeight.caption",
-          "font.lineHeight.title",
-          "font.size.caption",
-          "font.size.title",
-          "font.weight.regular",
-          "font.weight.semibold",
-          "kpi.loadLineHeight",
-          "kpi.loadValueHeight",
-          "kpi.loadWidthMd",
-          "kpi.loadWidthSm",
-          "radius.row",
-          "space.2xs",
-          "space.3xs",
-          "space.lg",
-          "space.lgXl",
-          "space.md",
-          "space.sm",
-          "space.smMd",
-          "space.xl",
-          "space.xs"
-        ]
-      },
+      "recipe": null,
       "a11y": {
         "role": "figure (web), one image (phone)",
         "label": "The summary: \"Tickets resolved by Fabric: This week 412 against Last week 371, up 11.1%. This week: highest Thu (75), lowest Sun (34); Last week: highest Wed (66), lowest Sun (31).\"",
@@ -31529,13 +30778,18 @@
               "default": "24",
               "options": [
                 "6",
+                "6.5",
                 "8",
+                "8.5",
                 "9",
+                "9.5",
                 "10",
                 "12",
                 "14",
                 "16",
                 "20",
+                "21",
+                "23",
                 "24",
                 "30",
                 "32",
@@ -31544,7 +30798,8 @@
                 "56",
                 "60",
                 "70",
-                "80"
+                "80",
+                "full"
               ]
             },
             "height": {
@@ -31553,13 +30808,18 @@
               "default": "9",
               "options": [
                 "6",
+                "6.5",
                 "8",
+                "8.5",
                 "9",
+                "9.5",
                 "10",
                 "12",
                 "14",
                 "16",
                 "20",
+                "21",
+                "23",
                 "24",
                 "30",
                 "32",
@@ -31741,17 +31001,22 @@
             },
             "width": {
               "type": "enum",
-              "description": "The width, a step of the 4px scale as Grid's gap is: \"30\" is `w-30`, 120px (points on the phone). A flush trend in a card takes the card's width: a card measures it and sizes the Sparkline itself.",
+              "description": "The width, a step of the 4px scale as Grid's gap is: \"30\" is `w-30`, 120px (points on the phone). `full` is the box it sits in, measured for the library: a flush trend bled to a card's edges.",
               "default": "30",
               "options": [
                 "6",
+                "6.5",
                 "8",
+                "8.5",
                 "9",
+                "9.5",
                 "10",
                 "12",
                 "14",
                 "16",
                 "20",
+                "21",
+                "23",
                 "24",
                 "30",
                 "32",
@@ -31760,7 +31025,8 @@
                 "56",
                 "60",
                 "70",
-                "80"
+                "80",
+                "full"
               ]
             },
             "height": {
@@ -31769,13 +31035,18 @@
               "default": "8",
               "options": [
                 "6",
+                "6.5",
                 "8",
+                "8.5",
                 "9",
+                "9.5",
                 "10",
                 "12",
                 "14",
                 "16",
                 "20",
+                "21",
+                "23",
                 "24",
                 "30",
                 "32",
@@ -32072,149 +31343,97 @@
         "react": "packages/react/src/components/data/stat-tile.tsx",
         "reactNative": "packages/react-native/src/components/data/stat-tile.tsx",
         "docs": "packages/docs/src/components/data/stat-tile.ts",
-        "recipe": "packages/core/src/recipes/data/stat-tile.ts"
+        "recipe": null
       },
       "exports": { "component": "StatTile", "props": "StatTileProps" },
-      "props": {
-        "label": {
-          "type": "string",
-          "description": "What is counted: \"Open tickets\", \"Orders shipped\". One line; a long one is cut with an ellipsis and is still the tile's accessible name.",
-          "sample": "Fabric runs",
-          "required": true
-        },
-        "icon": {
-          "type": "icon",
-          "description": "A lucide icon name, in a soft chip before the label. Empty draws no chip.",
-          "default": ""
-        },
-        "aside": {
-          "type": "string",
-          "description": "A word at the end of the top row: the period the number covers (\"24h\"), or \"Now\".",
-          "default": ""
-        },
-        "value": {
-          "type": "number",
-          "description": "The number, drawn by MetricValue. It eases to a new value.",
-          "sample": 12480,
-          "required": true
-        },
-        "format": {
-          "type": "object",
-          "description": "A format name, its options or a function: what core's `fmt` takes. The symbol and unit of the printed value are drawn smaller and fainter than the digits.",
-          "default": "integer"
-        },
-        "delta": {
-          "type": "number",
-          "description": "The change, as a number the delta format prints: -0.101 is −10.1%. Left out, the tile has no Delta and no period.",
-          "sample": 0.082
-        },
-        "deltaFormat": {
-          "type": "object",
-          "description": "The Delta's format (default a signed percent), for a change in points (\"points\") or a multiple."
-        },
-        "inverse": {
-          "type": "boolean",
-          "description": "Down is good (open tickets, response time): the Delta's colours swap. The arrow still points the way the number went.",
-          "default": false
-        },
-        "period": {
-          "type": "string",
-          "description": "What the change is against, after the Delta: \"vs September\", \"since Monday\".",
-          "default": "",
-          "sample": "vs yesterday"
-        },
-        "trend": {
-          "type": "array",
-          "description": "Rows for the visual at the end of the tile, one per period: [{ month: 4, mrr: 152400 }, …]. Used with `trendY`. On the phone it sits under the value and takes the tile's width."
-        },
-        "trendY": { "type": "string", "description": "The field of each row that is the value." },
-        "trendKind": {
-          "type": "enum",
-          "description": "line is a Sparkline with its fill and a dot on the last point, for a trend; bars is SparkBars with the latest period in full colour, for amounts per period.",
-          "default": "line",
-          "options": ["line", "bars"]
-        },
-        "progress": {
-          "type": "number",
-          "description": "A share of a goal, 0 to 1: a ProgressRing at the start of the tile with the share in its middle, in place of a trend."
-        },
-        "loading": {
-          "type": "boolean",
-          "description": "Grey lines the size of the label, the value and the change, from the kit's Skeleton, in place of the numbers. Screen readers hear \"Loading Open tickets\" once.",
-          "default": false
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "stat-tile",
+          "element": "div",
+          "description": "The pattern: a Card (pad none) that is the labelled group, its inset (`stat-tile-body`) holding the top row (`-top`: the icon chip `-chip` with its `-icon`, the `-label`, an `-aside`) and the value's row (`-row`: `-main` with MetricValue and its `-foot` of a Delta and the `-period`, beside a Sparkline or SparkBars, or a ProgressRing at the start; on the phone the visual sits in `-visual`, under the figure).",
+          "required": true,
+          "props": {
+            "label": {
+              "type": "string",
+              "description": "What is counted: \"Open tickets\", \"Orders shipped\". One line; a long one is cut with an ellipsis and is still the tile's accessible name.",
+              "sample": "Fabric runs",
+              "required": true
+            },
+            "icon": {
+              "type": "icon",
+              "description": "A lucide icon name, in a soft chip before the label. Empty draws no chip.",
+              "default": ""
+            },
+            "aside": {
+              "type": "string",
+              "description": "A word at the end of the top row: the period the number covers (\"24h\"), or \"Now\".",
+              "default": ""
+            },
+            "value": {
+              "type": "number",
+              "description": "The number, drawn by MetricValue. It eases to a new value.",
+              "sample": 12480,
+              "required": true
+            },
+            "format": {
+              "type": "object",
+              "description": "A format name, its options or a function: what core's `fmt` takes. The symbol and unit of the printed value are drawn smaller and fainter than the digits.",
+              "default": "integer"
+            },
+            "delta": {
+              "type": "number",
+              "description": "The change, as a number the delta format prints: -0.101 is −10.1%. Left out, the tile has no Delta and no period.",
+              "sample": 0.082
+            },
+            "deltaFormat": {
+              "type": "object",
+              "description": "The Delta's format (default a signed percent), for a change in points (\"points\") or a multiple."
+            },
+            "inverse": {
+              "type": "boolean",
+              "description": "Down is good (open tickets, response time): the Delta's colours swap. The arrow still points the way the number went.",
+              "default": false
+            },
+            "period": {
+              "type": "string",
+              "description": "What the change is against, after the Delta: \"vs September\", \"since Monday\".",
+              "default": "",
+              "sample": "vs yesterday"
+            },
+            "trend": {
+              "type": "array",
+              "description": "Rows for the visual at the end of the tile, one per period: [{ month: 4, mrr: 152400 }, …]. Used with `trendY`. On the phone it sits under the value and takes the tile's width."
+            },
+            "trendY": { "type": "string", "description": "The field of each row that is the value." },
+            "trendKind": {
+              "type": "enum",
+              "description": "line is a Sparkline with its fill and a dot on the last point, for a trend; bars is SparkBars with the latest period in full colour, for amounts per period.",
+              "default": "line",
+              "options": ["line", "bars"]
+            },
+            "progress": {
+              "type": "number",
+              "description": "A share of a goal, 0 to 1: a ProgressRing at the start of the tile with the share in its middle, in place of a trend."
+            },
+            "loading": {
+              "type": "boolean",
+              "description": "Grey lines the size of the label, the value and the change, from the kit's Skeleton, in place of the numbers. Screen readers hear \"Loading Open tickets\" once.",
+              "default": false
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the root (the Card), merged over its own. On the phone, through Uniwind."
+            },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, merged over each part's own: an object keyed by the part's slot (`stat-tile-body`, `stat-tile-top`, `stat-tile-chip`, `stat-tile-icon`, `stat-tile-label`, `stat-tile-aside`, `stat-tile-row`, `stat-tile-main`, `stat-tile-foot`, `stat-tile-period`, `stat-tile-visual`). On the phone, through Uniwind."
+            }
+          }
         }
       },
-      "parts": ["root", "top", "chip", "icon", "label", "aside", "body", "main", "foot", "period"],
-      "recipe": {
-        "parts": ["root", "top", "chip", "icon", "label", "aside", "body", "main", "foot", "period"],
-        "styles": {
-          "root": {
-            "base": {
-              "padding": "$space.lg",
-              "gap": "$space.smMd",
-              "font": "$font.family.sans",
-              "fg": "$color.text.body"
-            },
-            "platforms": { "mobile": { "base": { "padding": "$space.md" } } }
-          },
-          "top": { "base": { "gap": "$space.sm" } },
-          "chip": {
-            "base": {
-              "square": "$kpi.chipSize",
-              "radius": "$radius.control",
-              "bg": "$color.background.data.accentSoft",
-              "fg": "$color.text.data.onAccentSoft"
-            }
-          },
-          "icon": { "base": { "square": "$size.icon.default" } },
-          "label": {
-            "base": { "size": "$font.size.caption", "weight": "$font.weight.medium", "fg": "$color.text.muted" }
-          },
-          "aside": { "base": { "size": "$font.size.caption", "fg": "$color.text.faint" } },
-          "body": { "base": { "gap": "$space.smMd" } },
-          "main": { "base": { "gap": "$space.xs" } },
-          "foot": { "base": { "gap": "$space.xs" } },
-          "period": { "base": { "size": "$font.size.caption", "fg": "$color.text.faint" } }
-        },
-        "reads": [
-          "$kpi.tileTrendWidth",
-          "$kpi.tileBarsWidth",
-          "$kpi.tileTrendHeight",
-          "$kpi.ringSize",
-          "$kpi.loadWidthSm",
-          "$kpi.loadWidthMd",
-          "$kpi.loadWidthLg",
-          "$kpi.loadLineHeight",
-          "$kpi.loadValueHeight"
-        ],
-        "tokens": [
-          "color.background.data.accentSoft",
-          "color.text.body",
-          "color.text.data.onAccentSoft",
-          "color.text.faint",
-          "color.text.muted",
-          "font.family.sans",
-          "font.size.caption",
-          "font.weight.medium",
-          "kpi.chipSize",
-          "kpi.loadLineHeight",
-          "kpi.loadValueHeight",
-          "kpi.loadWidthLg",
-          "kpi.loadWidthMd",
-          "kpi.loadWidthSm",
-          "kpi.ringSize",
-          "kpi.tileBarsWidth",
-          "kpi.tileTrendHeight",
-          "kpi.tileTrendWidth",
-          "radius.control",
-          "size.icon.default",
-          "space.lg",
-          "space.md",
-          "space.sm",
-          "space.smMd",
-          "space.xs"
-        ]
-      },
+      "recipe": null,
       "a11y": {
         "role": "group (web), one accessible element (phone)",
         "label": "The label; on the phone, \"Open tickets, 142, Down 10.1% vs September\"",
