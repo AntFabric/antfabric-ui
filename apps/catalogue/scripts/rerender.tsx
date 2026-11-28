@@ -286,15 +286,15 @@ for (const doc of components) {
       const thing = (props?: Record<string, unknown>) => createElement(Thing, { id: doc.id, platform, props });
       await step("rest", thing());
       // A chart library draws only once mounted (its first server render is the empty frame), so this is where its ids are seen: the same
-      // chart mounted a second time in this run, after the first, must fold to the same markup (`foldIds`: the counters are not in the hash).
+      // chart mounted a second time in this run, after the first, must fold to the same markup (`foldIds`: the counters are not in the hash; `foldUseIds`: nor are the ids React's `useId` gives a Radix part, as in the mounted hash).
       if (doc.category === "data") {
-        const first = foldIds(host.innerHTML);
+        const first = foldUseIds(foldIds(host.innerHTML));
         const again = document.createElement("div");
         document.body.appendChild(again);
         const second = createRoot(again);
         await act(async () => second.render(createElement(DefaultsProvider, { value: defaults }, createElement(Stage, { platform, ...os, scheme: "light", theme, children: thing() }))));
         charts++;
-        if (foldIds(again.innerHTML) !== first) {
+        if (foldUseIds(foldIds(again.innerHTML)) !== first) {
           errors++;
           keep.error(`  ✗ ${doc.id} ${platform}/${os.os}${named} → mounted twice: the second mount's markup differs from the first's after folding generated ids`);
         }

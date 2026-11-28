@@ -523,9 +523,9 @@ export const metricTabsSpec = {
   slots: {
     ...chartChrome("metric-tabs", { headline: false }),
     "metric-tabs-tabs": "contents",
-    "metric-tabs-panel": "flex flex-col box-border min-w-0 relative",
+    "metric-tabs-panel": "flex flex-col box-border min-w-0 relative focus-visible:outline-none focus-visible:shadow-focus",
     "metric-tabs-list": "flex flex-row box-border min-w-0 relative items-stretch self-stretch -mx-4 overflow-x-auto overflow-y-hidden scrollbar-none border-t border-b border-t-border border-b-border",
-    "metric-tabs-trigger": `flex flex-col relative ${PRESS} p-0 items-start justify-center text-start font-sans grow shrink basis-0 px-4 py-3 min-w-35 gap-1 border-s border-s-border hover:bg-accent active:bg-accent focus-visible:inset-ring focus-visible:inset-ring-data-accent`,
+    "metric-tabs-trigger": `flex flex-col relative ${PRESS} items-start justify-center text-start font-sans grow shrink basis-0 px-4 py-3 min-w-35 gap-1 border-s border-s-border hover:bg-accent active:bg-accent focus-visible:inset-ring focus-visible:inset-ring-data-accent`,
     "metric-tabs-swatch": "shrink-0 size-2 rounded-circle",
     "metric-tabs-label": "flex flex-row items-center box-border min-w-0 relative gap-1.5 text-caption text-muted-foreground",
     "metric-tabs-rule": "absolute left-0 right-0 -bottom-px h-0.5 pointer-events-none transition-dim",
