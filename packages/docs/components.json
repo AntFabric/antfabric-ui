@@ -971,7 +971,7 @@
         "root": {
           "slot": "app-badge",
           "element": "div",
-          "description": "The picture of the app's unread count outside the app, drawn by the OS that shows it: the Dock, the taskbar, the launcher, the tab strip or the home screen. The OS decides the look, so each part carries its values under the OS that draws it (mac, windows, linux, web, ios, android); the parts are its own data-slots (app-badge-container, -app-icon, -mark, -badge, -digits, -run-dot, -glyph-button, -task-button, -task-bar, -tab, -active-tab, -tab-icon, -tab-title, -favicon, -label).",
+          "description": "The picture of the app's unread count outside the app, drawn by the OS that shows it: the Dock, the taskbar, the launcher, the tab strip or the home screen. The OS decides the look, so each part carries its values under the OS that draws it (mac, windows, linux, web, ios, android); the parts are its own data-slots (app-badge-container, -icon-stack, -app-icon, -mark, -initial, -badge, -digits, -run-dot, -glyph-button, -glyph-icon, -task-button, -task-bar, -tab, -active-tab, -tab-icon, -tab-title, -favicon, -favicon-stack, -badge-dot, -label).",
           "required": true,
           "props": {
             "os": {
@@ -14489,7 +14489,7 @@
         "root": {
           "slot": "in-app-banner",
           "element": "div",
-          "description": "The foreground notification: a group holding a card that slides in, one button that opens the conversation (a face or a tile, the title with its context, the time, the body, how many wait behind), the dismiss button and, on the web and desktop, the reply and the actions. Its parts are its own data-slots (in-app-banner-card, -hit, -tile, -tile-icon, -title, -context, -time, -body, -lead, -more; on the web and desktop -field and -error; on the phone -content, -head and -grabber). The buttons are the kit's Button and the face is the kit's Avatar.",
+          "description": "The foreground notification: a group holding a card that slides in, one button that opens the conversation (a face or a tile, the title with its context, the time, the body, how many wait behind), the dismiss button and, on the web and desktop, the reply and the actions. Its parts are its own data-slots (in-app-banner-card, -hit, -tile, -tile-icon, -content, -head, -title, -context, -time, -body, -lead, -more; on the web and desktop -dismiss (the Button's position), -actions, -reply, -field and -error; on the phone -content, -head and -grabber). The buttons are the kit's Button and the face is the kit's Avatar.",
           "required": true,
           "props": {
             "title": {
@@ -20150,7 +20150,7 @@
         "root": {
           "slot": "notification-item",
           "element": "div",
-          "description": "A row of the notification list: a face (with a small kind badge) or a glyph tile, the title, the body with its lead, the time and the unread dot; the Approve and Decline buttons of a request and its outcome line; on the web and desktop the hover bar of row actions, on the phone the swipe actions. Its parts are its own data-slots (notification-item-hit, -kind-badge, -tile, -tile-icon, -text, -title, -body, -lead, -meta, -time, -dot, -decided, -decided-icon, -decided-text; on the web and desktop -actions and -row-action; on the phone -swipe-action, -swipe-danger, -swipe-icon, -swipe-label). The buttons are the kit's Button and the face is the kit's Avatar.",
+          "description": "A row of the notification list: a face (with a small kind badge) or a glyph tile, the title, the body with its lead, the time and the unread dot; the Approve and Decline buttons of a request and its outcome line; on the web and desktop the hover bar of row actions, on the phone the swipe actions. Its parts are its own data-slots (notification-item-hit, -face, -kind-badge, -kind-icon, -tile, -tile-icon, -text, -title, -body, -lead, -meta, -time, -dot, -approval, -decided, -decided-icon, -decided-text; on the web and desktop -actions and -row-action; on the phone -swipe, -swipe-action, -swipe-danger, -swipe-icon, -swipe-label). The buttons are the kit's Button and the face is the kit's Avatar.",
           "required": true,
           "props": {
             "title": {
@@ -20469,7 +20469,7 @@
         "root": {
           "slot": "notification-schedule",
           "element": "div",
-          "description": "The Pause notifications menu (or, on the phone, its bottom sheet), and the pill that says notifications are paused and until when. Its parts are its own data-slots (notification-schedule-menu, -heading, -active, -active-icon, -active-text, -divider, -option, -option-label, -option-detail, -field, -note-icon, -note-text, -pill, -pill-icon, -pill-text, -resume, -resume-bordered; on the phone -grabber and -resume-text). Pause in the Custom picker is the kit's Button.",
+          "description": "The Pause notifications menu (or, on the phone, its bottom sheet), and the pill that says notifications are paused and until when. Its parts are its own data-slots (notification-schedule-menu, -heading, -active, -active-icon, -active-text, -divider, -option, -option-label, -option-detail, -picker, -field, -note, -note-icon, -note-text, -pill, -pill-icon, -pill-text, -resume, -resume-bordered; on the phone -grabber and -resume-text). Pause in the Custom picker is the kit's Button.",
           "required": true,
           "props": {
             "surface": {
@@ -20701,7 +20701,7 @@
         "root": {
           "slot": "os-notification",
           "element": "div",
-          "description": "A notification as the OS draws it, from one payload. The OS decides the look, so each part carries its values under the OS that draws it (mac, windows, linux, browser, ios, android); the parts are its own data-slots (os-notification-card, -small-icon, -source, -close-button, -hit, -badge, -app-icon, -mark, -mac-mark, -title, -subtitle, -time, -body, -lead, -small, -context, -actions, -action, -action-text, -reply-field, -send-button, -status-icon, -status-text, -menu, -menu-sheet, -menu-row, -menu-text, -sliver, -sliver-far).",
+          "description": "A notification as the OS draws it, from one payload. The OS decides the look, so each part carries its values under the OS that draws it (mac, windows, linux, browser, ios, android); the parts are its own data-slots (os-notification-card, -header, -face, -content, -head, -reply, -status, -stack, -close-icon, -send-icon, -spinner, -actions-enter, -small-icon, -source, -close-button, -hit, -badge, -app-icon, -mark, -mac-mark, -title, -subtitle, -time, -body, -lead, -small, -context, -actions, -action, -action-text, -reply-field, -send-button, -status-icon, -status-text, -menu, -menu-sheet, -menu-row, -menu-text, -sliver, -sliver-far; on the phone also -enter, -row, -chevron-icon, -menu-icon, -badge-mark, -app-icon-mark, -menu-row-last).",
           "required": true,
           "props": {
             "os": {
@@ -20823,7 +20823,7 @@
             },
             "classNames": {
               "type": "object",
-              "description": "Classes per part, by data-slot, merged over each part's own: { os-notification-card, -small-icon, -source, -close-button, -hit, -badge, -app-icon, -mark, -mac-mark, -title, -subtitle, -time, -body, -lead, -small, -context, -actions, -action, -action-text, -reply-field, -send-button, -status-icon, -status-text, -menu, -menu-sheet, -menu-row, -menu-text, -sliver, -sliver-far } (each prefixed os-notification)."
+              "description": "Classes per part, by data-slot, merged over each part's own: { os-notification-card, -header, -face, -content, -head, -reply, -status, -stack, -close-icon, -send-icon, -spinner, -actions-enter, -small-icon, -source, -close-button, -hit, -badge, -app-icon, -mark, -mac-mark, -title, -subtitle, -time, -body, -lead, -small, -context, -actions, -action, -action-text, -reply-field, -send-button, -status-icon, -status-text, -menu, -menu-sheet, -menu-row, -menu-text, -sliver, -sliver-far; on the phone also -enter, -row, -chevron-icon, -menu-icon, -badge-mark, -app-icon-mark, -menu-row-last } (each prefixed os-notification)."
             }
           }
         }
@@ -21879,7 +21879,7 @@
         "root": {
           "slot": "permission-prompt",
           "element": "div",
-          "description": "The soft-ask card: a bell tile tinted by the OS's answer, a title, the explanation, and the buttons that fit this OS and this answer. Its parts are its own data-slots (permission-prompt-tile, -tile-icon, -title, -body, -foot; on the web the blocked-tab hint's -hint, -address-chip, -lock, -chip-url, -arrow-icon, -tab-chip, -chip-label, -chip-allow; on the phone -card and -handle). The buttons are the kit's Button.",
+          "description": "The soft-ask card: a bell tile tinted by the OS's answer, a title, the explanation, and the buttons that fit this OS and this answer. Its parts are its own data-slots (permission-prompt-head, -tile, -tile-icon, -title, -body, -actions, -foot; on the web the blocked-tab hint's -hint, -address-chip, -lock, -lock-icon, -chip-url, -arrow-icon, -tab-chip, -chip-icon, -chip-label, -chip-allow; on the phone -card and -handle (and -head and -actions, which both draw)). The buttons are the kit's Button.",
           "required": true,
           "props": {
             "permission": {
@@ -32118,7 +32118,7 @@
         "root": {
           "slot": "tray-menu",
           "element": "div",
-          "description": "The desktop's menu-bar extra and system-tray menu, drawn the way each desktop OS draws its own: the stage, the macOS status bar, the menu (rows with glyphs, details and submenus, separators and readouts) and the Windows or Linux taskbar. Its parts are its own data-slots (tray-menu-status-bar, -status-item, -status-text, -status-glyph, -status-clock, -taskbar-clock, -tray-icon, -menu, -separator, -readout, -item, -glyph, -item-detail, -item-chevron, -taskbar, -tray-chip). Each OS's values sit under its own variant (mac:, windows:, linux:).",
+          "description": "The desktop's menu-bar extra and system-tray menu, drawn the way each desktop OS draws its own: the stage, the macOS status bar, the menu (rows with glyphs, details and submenus, separators and readouts) and the Windows or Linux taskbar. Its parts are its own data-slots (tray-menu-status-bar, -status-item, -status-text, -status-glyph, -status-clock, -taskbar-clock, -tray-icon, -menu, -separator, -readout, -item, -glyph-box, -glyph, -item-label, -item-detail, -item-chevron, -group, -submenu, -room, -taskbar, -tray-chip). Each OS's values sit under its own variant (mac:, windows:, linux:).",
           "required": true,
           "props": {
             "os": {

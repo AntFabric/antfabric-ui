@@ -14,7 +14,7 @@ const docs: ComponentDocs = {
     root: {
       slot: "os-notification",
       element: "div",
-      description: "A notification as the OS draws it, from one payload. The OS decides the look, so each part carries its values under the OS that draws it (mac, windows, linux, browser, ios, android); the parts are its own data-slots (os-notification-card, -small-icon, -source, -close-button, -hit, -badge, -app-icon, -mark, -mac-mark, -title, -subtitle, -time, -body, -lead, -small, -context, -actions, -action, -action-text, -reply-field, -send-button, -status-icon, -status-text, -menu, -menu-sheet, -menu-row, -menu-text, -sliver, -sliver-far).",
+      description: "A notification as the OS draws it, from one payload. The OS decides the look, so each part carries its values under the OS that draws it (mac, windows, linux, browser, ios, android); the parts are its own data-slots (os-notification-card, -header, -face, -content, -head, -reply, -status, -stack, -close-icon, -send-icon, -spinner, -actions-enter, -small-icon, -source, -close-button, -hit, -badge, -app-icon, -mark, -mac-mark, -title, -subtitle, -time, -body, -lead, -small, -context, -actions, -action, -action-text, -reply-field, -send-button, -status-icon, -status-text, -menu, -menu-sheet, -menu-row, -menu-text, -sliver, -sliver-far; on the phone also -enter, -row, -chevron-icon, -menu-icon, -badge-mark, -app-icon-mark, -menu-row-last).",
       required: true,
       props: {
         os: {
@@ -146,7 +146,7 @@ const docs: ComponentDocs = {
         },
         classNames: {
           type: "object",
-          description: "Classes per part, by data-slot, merged over each part's own: { os-notification-card, -small-icon, -source, -close-button, -hit, -badge, -app-icon, -mark, -mac-mark, -title, -subtitle, -time, -body, -lead, -small, -context, -actions, -action, -action-text, -reply-field, -send-button, -status-icon, -status-text, -menu, -menu-sheet, -menu-row, -menu-text, -sliver, -sliver-far } (each prefixed os-notification).",
+          description: "Classes per part, by data-slot, merged over each part's own: { os-notification-card, -header, -face, -content, -head, -reply, -status, -stack, -close-icon, -send-icon, -spinner, -actions-enter, -small-icon, -source, -close-button, -hit, -badge, -app-icon, -mark, -mac-mark, -title, -subtitle, -time, -body, -lead, -small, -context, -actions, -action, -action-text, -reply-field, -send-button, -status-icon, -status-text, -menu, -menu-sheet, -menu-row, -menu-text, -sliver, -sliver-far; on the phone also -enter, -row, -chevron-icon, -menu-icon, -badge-mark, -app-icon-mark, -menu-row-last } (each prefixed os-notification).",
         },
       },
     },

@@ -53,8 +53,6 @@ const useStyles = createStyles((t) => ({
   sheetBox: { alignSelf: "stretch", width: "100%" },
   // Under Liquid Glass the sheet floats: inset from the edges, every corner rounded.
   sheetGlass: { alignSelf: "stretch", marginHorizontal: t.space.sm, marginBottom: t.space.sm },
-  head: { flexDirection: "row", alignItems: "center", gap: t.space.md },
-  actions: { gap: t.space.sm, marginTop: t.space["2xs"] },
 }));
 
 export function PermissionPrompt({ permission = "default", presentation = "card", onAllow, onLater, onQuiet, onOpenSettings, onTest, className, classNames, strings, style, testID, ...rest }: PermissionPromptProps) {
@@ -100,7 +98,7 @@ export function PermissionPrompt({ permission = "default", presentation = "card"
   const content = (
     <>
       {sheet ? <View testID={partId(testID, "permission-prompt", "handle")} {...slotProps("permission-prompt-handle")} accessibilityElementsHidden importantForAccessibility="no" className={c.handle} /> : null}
-      <View style={s.head}>
+      <View testID={partId(testID, "permission-prompt", "head")} {...slotProps("permission-prompt-head")} className={c.head}>
         <View testID={partId(testID, "permission-prompt", "tile")} {...slotProps("permission-prompt-tile")} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" className={tile.view}>
           <PartClasses.Provider value={{ icon: { slot: "permission-prompt-tile-icon", className: c.tileIcon, colorClassName: tile.text, testID: partId(testID, "permission-prompt", "tileIcon") } }}>
             <Icon name={state === "granted" ? "bell-ring" : state === "default" ? "bell" : "bell-off"} />
@@ -114,7 +112,7 @@ export function PermissionPrompt({ permission = "default", presentation = "card"
         {str(bodyKey)}
       </Text>
       {state !== "unsupported" ? (
-        <View style={s.actions}>
+        <View testID={partId(testID, "permission-prompt", "actions")} {...slotProps("permission-prompt-actions")} className={c.actions}>
           {state === "default" ? (
             <Button
               loading={pending}

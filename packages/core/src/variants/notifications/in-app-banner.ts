@@ -9,7 +9,9 @@ import type { VariantSpec } from "../../variants";
  * - `in-app-banner-hit`: the button that opens the conversation, holding the leading tile or face and the text column; its right padding keeps
  *   the text clear of the dismiss button. `-tile` and `-tile-icon`: the glyph on a tile, for an event that has no sender.
  * - `-title` (one line) with its `-context` after it, `-time`, `-body` (two lines) with its `-lead`, and `-more` (how many wait behind this one).
- * - Web and desktop: `-field` (the inline reply's box) and `-error` (why it did not send).
+ * - `-content` (the text column beside the face) with its `-head` (title and time on one baseline).
+ * - Web and desktop: `-dismiss` (the × floating over the card's trailing corner: the kit's Button, positioned by this slot), `-actions` (the Reply and action buttons, under
+ *   the text), `-reply` (the inline reply's row), `-field` (its box) and `-error` (why it did not send).
  *
  * `inAppBannerPhone` is the phone's: its card is Liquid Glass where the system has it, with the pill shadow, tighter padding at the bottom and a
  * `-grabber` in place of the reply; its text parts carry the type weight a phone `Text` needs to name a font file.
@@ -24,15 +26,20 @@ export const inAppBannerSpec = {
       "flex flex-row items-start box-border min-w-0 relative appearance-none border-0 border-solid border-transparent [background:none] m-0 p-0 [font-family:inherit] text-size-inherit [font-weight:inherit] [font-style:inherit] leading-[inherit] text-inherit text-left rtl:text-right no-underline cursor-pointer gap-3 pe-7 rounded-row focus-visible:shadow-focus",
     "in-app-banner-tile": "flex flex-col box-border min-w-0 relative shrink-0 items-center justify-center size-avatar-md rounded-control bg-primary-soft text-primary",
     "in-app-banner-tile-icon": "block shrink-0 size-icon-default",
+    "in-app-banner-content": "flex flex-col box-border min-w-0 relative flex-1 gap-0.5",
+    "in-app-banner-head": "flex flex-row box-border min-w-0 relative items-baseline gap-2",
     "in-app-banner-title": "block box-border m-0 min-w-0 wrap-anywhere truncate flex-1 text-body-sm font-semibold text-foreground-strong",
     "in-app-banner-context": "font-normal text-muted-foreground",
     "in-app-banner-time": "block box-border m-0 min-w-0 wrap-anywhere shrink-0 text-size-caption text-foreground-faint",
     "in-app-banner-body": "box-border m-0 min-w-0 wrap-anywhere line-clamp-2 text-body-sm text-foreground",
     "in-app-banner-lead": "text-muted-foreground",
     "in-app-banner-more": "block box-border m-0 min-w-0 wrap-anywhere mt-0.5 text-size-caption text-foreground-faint",
+    "in-app-banner-dismiss": "absolute top-2 end-2",
+    "in-app-banner-actions": "flex flex-row items-center box-border min-w-0 relative flex-wrap gap-1 ps-avatar-md -mt-0.5 animate-af-fade",
+    "in-app-banner-reply": "flex flex-row items-center box-border min-w-0 relative gap-1.5 ps-avatar-text-0 animate-af-fade",
     "in-app-banner-field":
       "appearance-none bg-transparent [font-family:inherit] [font-weight:inherit] [font-style:inherit] leading-[inherit] m-0 p-0 min-w-0 box-border resize-none flex-1 h-control-xs px-3 rounded-action bg-card border border-solid border-border-entry text-size-body-sm text-foreground-strong focus-visible:border-border-strong focus-visible:shadow-focus",
-    "in-app-banner-error": "block box-border m-0 min-w-0 wrap-anywhere text-size-caption text-destructive-text",
+    "in-app-banner-error": "block box-border m-0 min-w-0 wrap-anywhere ps-avatar-text-0 text-size-caption text-destructive-text",
   },
 } as const satisfies VariantSpec;
 

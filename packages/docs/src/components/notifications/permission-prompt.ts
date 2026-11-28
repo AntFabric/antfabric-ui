@@ -13,7 +13,7 @@ const docs: ComponentDocs = {
     root: {
       slot: "permission-prompt",
       element: "div",
-      description: "The soft-ask card: a bell tile tinted by the OS's answer, a title, the explanation, and the buttons that fit this OS and this answer. Its parts are its own data-slots (permission-prompt-tile, -tile-icon, -title, -body, -foot; on the web the blocked-tab hint's -hint, -address-chip, -lock, -chip-url, -arrow-icon, -tab-chip, -chip-label, -chip-allow; on the phone -card and -handle). The buttons are the kit's Button.",
+      description: "The soft-ask card: a bell tile tinted by the OS's answer, a title, the explanation, and the buttons that fit this OS and this answer. Its parts are its own data-slots (permission-prompt-head, -tile, -tile-icon, -title, -body, -actions, -foot; on the web the blocked-tab hint's -hint, -address-chip, -lock, -lock-icon, -chip-url, -arrow-icon, -tab-chip, -chip-icon, -chip-label, -chip-allow; on the phone -card and -handle (and -head and -actions, which both draw)). The buttons are the kit's Button.",
       required: true,
       props: {
         permission: {

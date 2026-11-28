@@ -14,7 +14,7 @@ const docs: ComponentDocs = {
     root: {
       slot: "app-badge",
       element: "div",
-      description: "The picture of the app's unread count outside the app, drawn by the OS that shows it: the Dock, the taskbar, the launcher, the tab strip or the home screen. The OS decides the look, so each part carries its values under the OS that draws it (mac, windows, linux, web, ios, android); the parts are its own data-slots (app-badge-container, -app-icon, -mark, -badge, -digits, -run-dot, -glyph-button, -task-button, -task-bar, -tab, -active-tab, -tab-icon, -tab-title, -favicon, -label).",
+      description: "The picture of the app's unread count outside the app, drawn by the OS that shows it: the Dock, the taskbar, the launcher, the tab strip or the home screen. The OS decides the look, so each part carries its values under the OS that draws it (mac, windows, linux, web, ios, android); the parts are its own data-slots (app-badge-container, -icon-stack, -app-icon, -mark, -initial, -badge, -digits, -run-dot, -glyph-button, -glyph-icon, -task-button, -task-bar, -tab, -active-tab, -tab-icon, -tab-title, -favicon, -favicon-stack, -badge-dot, -label).",
       required: true,
       props: {
         os: {

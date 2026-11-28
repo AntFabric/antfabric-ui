@@ -103,6 +103,8 @@ export const MOTION_UTILITIES = {
   // A bar centred on its row's height, as 1.2's NotificationItem wrote its hover actions inline: the middle (`top: 50%`) pulled up by half of itself.
   // Stock `top-1/2 -translate-y-1/2` say the same pixels in other declarations (`translate`), which a hash reads as another value.
   "float-center-y": "top: 50%;\n  transform: translateY(-50%)",
+  // The weight of an app's mark in a picture of an OS (OsNotification's first letter): 800, between `bold` and `black`, which no role says. Read by OsNotification.
+  "font-heavy": "font-weight: 800",
   "rounded-badge": "border-radius: calc(var(--spacing) * 1.5)",
   // A pressable's size taken from its parent (1.2's `pressable` reset wrote `font-size: inherit`). No stock class spells it, and an arbitrary `[font-size:inherit]`
   // is never merged away by tailwind-merge, so a product's own `text-*` class would lose to it: it stays a utility in the `text-size` group.
@@ -266,9 +268,18 @@ export const MOTION_UTILITIES = {
  * container's width less n steps (`w-full-minus-5` is `calc(100% - 20px)`, NavRail's rule when the rail is open). `TEXT_STEPS` are the font steps
  * tailwind-merge knows (its `text-size` group); `w-full-minus-*` joins no group (its one reader sets it per variant).
  */
-export const TEXT_STEPS = ["4.25"] as const;
+export const TEXT_STEPS = ["2.25", "2.5", "3", "3.25", "3.5", "3.75", "4.25", "4.5", "5", "10", "12"] as const;
 
-export const RADIUS_STEPS = ["0.5", "1", "1.5", "2", "2.5", "3", "3.5", "4", "5", "6", "7", "8", "10", "12", "16"] as const;
+/**
+ * Two more, for rows that line up under the text beside a leading face (InAppBanner's reply, NotificationItem's approval buttons): `ps-avatar-text-<n>` is the start
+ * padding that clears the medium avatar and its 12px gap (the width of the face is a platform's, so no step of the scale says it), plus n steps more
+ * (`ps-avatar-text-4` also clears a 16px gutter, `-3` the phone's 12px one). `backdrop-blur-step-<n>` is a blur of n steps (`backdrop-blur-step-5` is 20px, OsNotification's close button),
+ * the family of `backdrop-blur-bar` (30px) and `-menu` (40px), which are its steps 7.5 and 10. `AVATAR_TEXT_STEPS` and `BLUR_STEPS` are the steps tailwind-merge knows.
+ */
+export const AVATAR_TEXT_STEPS = ["0", "3", "4"] as const;
+export const BLUR_STEPS = ["5"] as const;
+
+export const RADIUS_STEPS = ["0.5", "1", "1.25", "1.5", "1.75", "2", "2.25", "2.5", "3", "3.5", "4", "4.5", "5", "6", "7", "8", "10", "12", "16"] as const;
 
 /** An element's arrival, over the kit's `af-in-*` keyframes (`MOTION` in motion.ts: 220ms on the out curve for a fade). */
 export const ENTER_UTILITIES = {
@@ -334,6 +345,8 @@ export function themeCssText(): string {
     "@utility rounded-e-step-* {\n  border-start-end-radius: calc(var(--spacing) * --value(number));\n  border-end-end-radius: calc(var(--spacing) * --value(number));\n}",
     "@utility text-size-step-* {\n  font-size: calc(var(--spacing) * --value(number));\n}",
     "@utility w-full-minus-* {\n  width: calc(100% - calc(var(--spacing) * --value(number)));\n}",
+    "@utility ps-avatar-text-* {\n  padding-inline-start: calc(var(--avatar-md) + var(--spacing) * 3 + var(--spacing) * --value(number));\n}",
+    "@utility backdrop-blur-step-* {\n  backdrop-filter: blur(calc(var(--spacing) * --value(number)));\n  -webkit-backdrop-filter: blur(calc(var(--spacing) * --value(number)));\n}",
     ...textSizeRoles().map((role) => `@utility text-size-${role} {\n  font-size: var(--text-${role});\n}`),
     "",
     ...Object.entries(VARIANTS).map(([name, body]) => (body.startsWith("{") ? `@custom-variant ${name} ${body}` : `@custom-variant ${name} ${body};`)),
@@ -461,7 +474,11 @@ export function twMergeConfig(): { extend: { theme: Record<string, string[]>; cl
 
   // The stack's overlap and start padding join Tailwind's margin-start and padding-start groups, so a product's `ms-0` or `ps-2` replaces them.
   ((classGroups.ms ??= [{ ms: [] }])[0] as Record<string, string[]>).ms!.push("stack-xs", "stack-sm", "stack-md");
-  ((classGroups.ps ??= [{ ps: [] }])[0] as Record<string, string[]>).ps!.push("stack-xs", "stack-sm", "stack-md");
+  ((classGroups.ps ??= [{ ps: [] }])[0] as Record<string, string[]>).ps!.push("stack-xs", "stack-sm", "stack-md", ...AVATAR_TEXT_STEPS.map((n) => `avatar-text-${n}`));
+  // A blur on the scale joins the blur theme key, so a product's `backdrop-blur-sm` replaces it.
+  (theme.blur ??= []).push(...BLUR_STEPS.map((n) => `step-${n}`));
+  // The mark's 800 joins the font-weight theme key, so a product's `font-bold` replaces it.
+  (theme["font-weight"] ??= []).push("heavy");
   // A round dot (`rounded-half`) joins Tailwind's radius group, so a product's `rounded-lg` replaces it.
   ((classGroups.rounded ??= [{ rounded: [] }])[0] as Record<string, string[]>).rounded!.push("half", "badge");
   ((classGroups["border-w"] ??= [{ border: [] }])[0] as Record<string, string[]>).border!.push("choice", "fine");

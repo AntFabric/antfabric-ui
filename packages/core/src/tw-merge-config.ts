@@ -12,13 +12,13 @@ export const twMergeConfig = {
       container: ["sidebar", "rail", "pane-list", "pane-aside", "content-reading", "content-prose", "dialog-sm", "dialog-md", "dialog-auth", "sheet", "tooltip-max", "hover-card", "search-min", "search-max"],
       text: ["micro", "caption", "body-sm", "body", "title", "lead", "h3", "h2", "h1", "display", "large-title"],
       font: ["sans", "heading", "mono", "accent"],
-      "font-weight": ["normal", "regular", "medium", "semibold", "bold", "black", "control", "action"],
+      "font-weight": ["normal", "regular", "medium", "semibold", "bold", "black", "control", "action", "heavy"],
       tracking: ["tight", "normal", "caps", "wide"],
       leading: ["snug", "relaxed"],
-      radius: ["tag", "row", "tile", "control", "input", "card", "rail", "panel", "sheet", "tray", "pill", "circle", "action", "banner", "segment", "checkbox", "step-0.5", "step-1", "step-1.5", "step-2", "step-2.5", "step-3", "step-3.5", "step-4", "step-5", "step-6", "step-7", "step-8", "step-10", "step-12", "step-16"],
+      radius: ["tag", "row", "tile", "control", "input", "card", "rail", "panel", "sheet", "tray", "pill", "circle", "action", "banner", "segment", "checkbox", "step-0.5", "step-1", "step-1.25", "step-1.5", "step-1.75", "step-2", "step-2.25", "step-2.5", "step-3", "step-3.5", "step-4", "step-4.5", "step-5", "step-6", "step-7", "step-8", "step-10", "step-12", "step-16"],
       shadow: ["hairline", "card", "raise", "float", "pill", "menu", "modal", "tooltip", "focus", "glass", "glass-contrast", "switch-thumb", "float-focus", "glass-focus"],
       ease: ["standard", "out", "nudge"],
-      blur: ["glass", "scrim"],
+      blur: ["glass", "scrim", "step-5"],
       animate: ["af-fade", "af-rise", "af-drop", "af-pop", "af-slide-up", "af-slide-down", "af-slide-left", "af-slide-right", "af-grow-x"]
     },
     classGroups: {
@@ -39,7 +39,7 @@ export const twMergeConfig = {
       ],
       "text-size": [
         {
-          "text-size": ["micro", "caption", "body-sm", "body", "title", "lead", "h3", "h2", "h1", "display", "large-title", "cap-xs", "cap-sm", "inherit", "affix", "step-4.25"]
+          "text-size": ["micro", "caption", "body-sm", "body", "title", "lead", "h3", "h2", "h1", "display", "large-title", "cap-xs", "cap-sm", "inherit", "affix", "step-2.25", "step-2.5", "step-3", "step-3.25", "step-3.5", "step-3.75", "step-4.25", "step-4.5", "step-5", "step-10", "step-12"]
         }
       ],
       leading: [
@@ -79,7 +79,7 @@ export const twMergeConfig = {
       ],
       ps: [
         {
-          ps: ["stack-xs", "stack-sm", "stack-md"]
+          ps: ["stack-xs", "stack-sm", "stack-md", "avatar-text-0", "avatar-text-3", "avatar-text-4"]
         }
       ],
       "border-w": [

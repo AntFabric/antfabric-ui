@@ -1,14 +1,12 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { defineVariants, notificationItemSpec, useControllable, useDirection, usePending, useStrings, type KitStrings } from "@antfabric/ui-core";
+import { useEffect, useRef, useState, type ComponentProps, type CSSProperties } from "react";
+import { defineVariants, notificationItemSpec, useControllable, usePending, useStrings, type KitStrings } from "@antfabric/ui-core";
 import { t } from "../../tokens";
 import { announce } from "../../lib/announce";
 import { Icon, type IconName } from "../../lib/icon";
 import { useInteraction } from "../../lib/interaction";
 import { PartClasses } from "../../lib/part-classes";
-import { rootProps, type RootProps } from "../../lib/root-props";
 import { mergeSlots } from "../../lib/slots";
 import { cn } from "../../lib/utils";
-import { box, css, neg, row, rtl } from "../../lib/style";
 import { Button } from "../actions/button";
 import { Avatar, type AvatarIdentity } from "../display/avatar";
 
@@ -21,7 +19,7 @@ export type NotificationItemSlot = Exclude<keyof typeof notificationItemSpec.slo
 export type NotificationItemLeading = "avatar" | "tile";
 export type NotificationItemApproval = "pending" | "approving" | "approved" | "declined" | "expired";
 
-export interface NotificationItemProps extends RootProps<HTMLDivElement> {
+export interface NotificationItemProps extends ComponentProps<"div"> {
   /** "Who · #channel", or just "Who" for a DM. */
   title: string;
   /** Who did it — the face on the row. */
@@ -64,9 +62,6 @@ export interface NotificationItemProps extends RootProps<HTMLDivElement> {
   classNames?: Partial<Record<NotificationItemSlot, string>>;
   style?: CSSProperties;
 }
-
-// Under the text column: past the padding, the face and the gap.
-const indent: CSSProperties = { paddingLeft: `calc(${t.space.lg} + ${t.size.avatar.md} + ${t.space.md})`, paddingRight: t.space.lg, paddingBottom: t.space.mdLg };
 
 const DECIDED: Record<"approved" | "declined" | "expired", string> = { approved: "circle-check", declined: "circle-x", expired: "clock" };
 
@@ -117,7 +112,6 @@ export function NotificationItem({
   const c = mergeSlots(notificationItem({ read: isRead, approval: outcome ?? "" }), classNames, "notification-item");
   // The hit area's hover wash and focus ring are the spec's `hover:` and `focus-visible:`; the kit writes them for a forced state and for the one it tracks.
   const force = [ui.hovered ? "hover" : "", ui.focused ? "focus-visible" : ""].filter(Boolean).join(" ") || undefined;
-  const dir = useDirection();
   // Approve and Decline go when the request is answered: the outcome is said through the page's announcer (a status that mounts holding
   // its text is not read), and focus, which was on the button that went, moves to the outcome line.
   const decidedRef = useRef<HTMLDivElement | null>(null);
@@ -134,11 +128,21 @@ export function NotificationItem({
     <div
       role="listitem"
       data-slot="notification-item"
-      {...rootProps(rest)}
-      onPointerEnter={() => setPointer(true)}
-      onPointerLeave={() => setPointer(false)}
-      onFocus={() => setWithin(true)}
+      {...rest}
+      onPointerEnter={(e) => {
+        rest.onPointerEnter?.(e);
+        setPointer(true);
+      }}
+      onPointerLeave={(e) => {
+        rest.onPointerLeave?.(e);
+        setPointer(false);
+      }}
+      onFocus={(e) => {
+        rest.onFocus?.(e);
+        setWithin(true);
+      }}
       onBlur={(e) => {
+        rest.onBlur?.(e);
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setWithin(false);
       }}
       className={cn(c.root, className)}
@@ -159,11 +163,13 @@ export function NotificationItem({
         className={c.hit}
       >
         {face ? (
-          <div style={css(box, { flexShrink: 0, alignSelf: "flex-start", marginTop: t.space["3xs"] })}>
+          <div data-slot="notification-item-face" className={c.face}>
             <Avatar name={sender} src={avatarSrc} size="md" identity={agent ? "agent" : identity} agent={agent} />
             {!agent && icon && (
               <div aria-hidden data-slot="notification-item-kind-badge" className={c.kindBadge}>
-                <Icon name={icon} size={10} strokeWidth={t.size.stroke.bold} />
+                <PartClasses.Provider value={{ icon: { slot: "notification-item-kind-icon", className: c.kindIcon } }}>
+                  <Icon name={icon} strokeWidth={t.size.stroke.bold} />
+                </PartClasses.Provider>
               </div>
             )}
           </div>
@@ -195,7 +201,7 @@ export function NotificationItem({
         </div>
       </button>
       {approval !== "" && !outcome && (
-        <div style={css(row, rtl(indent, dir), { gap: t.space.xs, marginTop: neg(t.space.xs) })}>
+        <div data-slot="notification-item-approval" className={c.approval}>
           <Button
             variant="ink"
             size="sm"
@@ -224,7 +230,7 @@ export function NotificationItem({
         </div>
       )}
       {approval !== "" && outcome && (
-        <div ref={decidedRef} tabIndex={-1} data-slot="notification-item-decided" className={c.decided} style={rtl(indent, dir)}>
+        <div ref={decidedRef} tabIndex={-1} data-slot="notification-item-decided" className={c.decided}>
           <PartClasses.Provider value={{ icon: { slot: "notification-item-decided-icon", className: c.decidedIcon } }}>
             <Icon name={DECIDED[outcome]} />
           </PartClasses.Provider>

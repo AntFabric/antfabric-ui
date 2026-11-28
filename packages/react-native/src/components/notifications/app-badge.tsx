@@ -1,6 +1,6 @@
 import { Platform, Text, View, type ViewStyle } from "react-native";
 import Svg, { Path } from "react-native-svg";
-import { appBadgeSpec, defineVariants, useStrings, type AppMark, type KitStrings, type OS } from "@antfabric/ui-core";
+import { appBadgeSpec, defineVariants, useStrings, type AppMark, type KitStrings } from "@antfabric/ui-core";
 import { withUniwind } from "uniwind";
 import { createStyles, useTheme } from "../../theme";
 import { Enter as Entering } from "../../lib/motion";
@@ -21,7 +21,7 @@ export type AppBadgeSlot = "app-badge-container" | "app-badge-app-icon" | "app-b
 
 export interface AppBadgeProps extends RootProps {
   /** The OS whose home screen is drawn: iOS's number or Android's dot. Left out, the phone's own. */
-  os?: OS;
+  os?: "ios" | "android";
   /** The app's name: the label under the icon. Its first letter is the icon's mark when no `mark` is given. */
   appName: string;
   /** The app icon's vector mark, drawn white on the tile. Left out, the first letter of `appName`. */
@@ -47,8 +47,6 @@ const gradient = (css: string): ViewStyle => (Platform.OS === "web" ? { backgrou
 /** Layout and drawing no class says: the wallpaper's gradient, the tabular figures and the label's shadow; and the centring of what sits over the icon. */
 const useStyles = createStyles((t) => ({
   home: gradient(`linear-gradient(160deg, ${t.color.background.identity.indigo}, ${t.color.background.identity.ink})`),
-  iconWrap: { alignItems: "center", justifyContent: "center" },
-  digits: { fontVariant: ["tabular-nums"] },
   label: { textShadowColor: t.os.iosLabelShadow, textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 2 }, /* structural: 1px offset of the home-screen label shadow */
 }));
 
@@ -72,7 +70,7 @@ export function AppBadge({ os: osProp, appName, mark, count: n = 0, dot = false,
   return (
     <View testID={partId(testID, "app-badge", "root")} {...slotProps("app-badge")} accessible accessibilityRole="image" accessibilityLabel={mutedAll ? str("paused", { what }) : what} {...rootProps(rest)} className={nativeClasses(type.view, className)} style={style}>
       <View testID={partId(testID, "app-badge", "container")} {...slotProps("app-badge-container")} className={c.container} style={[{ borderRadius: t.osBadge.iosTileRadius }, s.home]}>
-        <View style={s.iconWrap}>
+        <View testID={partId(testID, "app-badge", "iconStack")} {...slotProps("app-badge-icon-stack")} className={c.iconStack}>
           <View testID={partId(testID, "app-badge", "appIcon")} {...slotProps("app-badge-app-icon")} className={c.appIcon} style={[{ borderRadius: ios ? 14 : side / 2 }, shadowStyle(t, "card")]}>
             {/* The phone app's icon: the mark, white, at the share of the tile it fills there. */}
             {mark ? (
@@ -90,7 +88,7 @@ export function AppBadge({ os: osProp, appName, mark, count: n = 0, dot = false,
           {/* iOS draws the real number, uncapped and always red; Android launchers draw a dot from the tray. */}
           {ios && n > 0 ? (
             <Enter motion="pop" testID={partId(testID, "app-badge", "badge")} {...slotProps("app-badge-badge")} className={c.badge} style={[{ backgroundColor: t.os.badge }, shadowStyle(t, "hairline")]}>
-              <Text testID={partId(testID, "app-badge", "digits")} {...slotProps("app-badge-digits")} maxFontSizeMultiplier={fontScale.chrome} className={nativeText(type.text, c.digits)} style={[{ color: t.os.onFill, fontSize: t.osBadge.iosLabel, lineHeight: t.osBadge.iosLabel }, s.digits]}>
+              <Text testID={partId(testID, "app-badge", "digits")} {...slotProps("app-badge-digits")} maxFontSizeMultiplier={fontScale.chrome} className={nativeText(type.text, c.digits)} style={[{ color: t.os.onFill, fontSize: t.osBadge.iosLabel, lineHeight: t.osBadge.iosLabel }]}>
                 {n}
               </Text>
             </Enter>

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Animated, PanResponder, Platform, Pressable, Text, View, type ViewStyle } from "react-native";
 import { defineVariants, notificationItemSheet, useControllable, usePending, useStrings, type KitStrings } from "@antfabric/ui-core";
 import { withUniwind } from "uniwind";
-import { createStyles, useTheme } from "../../theme";
+import { useTheme } from "../../theme";
 import { announce } from "../../lib/a11y";
 import { Icon, type IconName } from "../../lib/icon";
 import { Enter as Entering } from "../../lib/motion";
@@ -77,18 +77,6 @@ const ACTION = 76;
 const NATIVE = Platform.OS !== "web";
 
 /** What no class says: the indent under the text column (a sum of tokens) and the swipe tray's place. */
-const useStyles = createStyles((t) => {
-  // Under the text column: past the gutter, the face and the gap.
-  const indent = { paddingLeft: t.space.gutter.pane + t.size.avatar.md + t.space.md, paddingRight: t.space.lg, paddingBottom: t.space.mdLg };
-  return {
-    face: { flexShrink: 0, alignSelf: "flex-start", marginTop: t.space["3xs"] },
-    time: { fontVariant: ["tabular-nums"] },
-    approval: { ...indent, flexDirection: "row", gap: t.space.xs, marginTop: -t.space.xs },
-    decided: indent,
-    swipe: { position: "absolute", top: 0, right: 0, bottom: 0, flexDirection: "row" },
-  };
-});
-
 export function NotificationItem({
   title,
   sender = "",
@@ -117,7 +105,6 @@ export function NotificationItem({
   ...rest
 }: NotificationItemProps) {
   const { t } = useTheme();
-  const s = useStyles();
   const str = useStrings("notification-item", strings);
   const press = usePress();
   // Read and revealed are the row's own look and show at once; the app's next props take over when they come.
@@ -200,7 +187,7 @@ export function NotificationItem({
           style={press.focused ? { boxShadow: `inset 0 0 0 2px ${t.color.border.focus}` } : undefined}
         >
           {face ? (
-            <View style={s.face}>
+            <View testID={partId(testID, "notification-item", "face")} {...slotProps("notification-item-face")} className={c.face}>
               <Avatar name={sender} src={avatarSrc} size="md" identity={agent ? "agent" : identity} agent={agent} />
               {!agent && icon ? (
                 <View testID={partId(testID, "notification-item", "kindBadge")} {...slotProps("notification-item-kind-badge")} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" className={splitType(c.kindBadge).view}>
@@ -231,7 +218,7 @@ export function NotificationItem({
             ) : null}
           </View>
           <View testID={partId(testID, "notification-item", "meta")} {...slotProps("notification-item-meta")} className={c.meta}>
-            <Text testID={partId(testID, "notification-item", "time")} {...slotProps("notification-item-time")} maxFontSizeMultiplier={fontScale.content} numberOfLines={1} className={nativeText(row.text, c.time)} style={s.time}>
+            <Text testID={partId(testID, "notification-item", "time")} {...slotProps("notification-item-time")} maxFontSizeMultiplier={fontScale.content} numberOfLines={1} className={nativeText(row.text, c.time)}>
               {time}
             </Text>
             {!isRead ? <View testID={partId(testID, "notification-item", "dot")} {...slotProps("notification-item-dot")} className={c.dot} /> : null}
@@ -239,7 +226,7 @@ export function NotificationItem({
         </Pressable>
       </Animated.View>
       {approval !== "" && !outcome ? (
-        <View style={s.approval}>
+        <View testID={partId(testID, "notification-item", "approval")} {...slotProps("notification-item-approval")} className={c.approval}>
           <Button
             variant="ink"
             size="sm"
@@ -268,7 +255,7 @@ export function NotificationItem({
         </View>
       ) : null}
       {approval !== "" && outcome ? (
-        <Enter motion="fade" testID={partId(testID, "notification-item", "decided")} {...slotProps("notification-item-decided")} className={decided.view} style={s.decided}>
+        <Enter motion="fade" testID={partId(testID, "notification-item", "decided")} {...slotProps("notification-item-decided")} className={decided.view}>
           <PartClasses.Provider value={{ icon: { slot: "notification-item-decided-icon", className: c.decidedIcon, colorClassName: decided.text, testID: partId(testID, "notification-item", "decidedIcon") } }}>
             <Icon name={outcome === "approved" ? "circle-check" : outcome === "declined" ? "circle-x" : "clock"} />
           </PartClasses.Provider>
@@ -278,7 +265,7 @@ export function NotificationItem({
         </Enter>
       ) : null}
       {open ? (
-        <Enter motion="slide-left" style={s.swipe}>
+        <Enter motion="slide-left" testID={partId(testID, "notification-item", "swipe")} {...slotProps("notification-item-swipe")} className={c.swipe}>
           {!isRead ? <SwipeAction testID={testID} label={str("markReadShortLabel", { title })} icon="check" text={str("markReadShort")} classes={c} onPress={markRead} /> : null}
           <SwipeAction testID={testID} label={str("clearShortLabel", { title })} icon="trash-2" text={str("clear")} destructive classes={c} onPress={() => onClear?.()} />
         </Enter>

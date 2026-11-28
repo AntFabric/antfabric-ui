@@ -14,7 +14,7 @@ const docs: ComponentDocs = {
     root: {
       slot: "notification-schedule",
       element: "div",
-      description: "The Pause notifications menu (or, on the phone, its bottom sheet), and the pill that says notifications are paused and until when. Its parts are its own data-slots (notification-schedule-menu, -heading, -active, -active-icon, -active-text, -divider, -option, -option-label, -option-detail, -field, -note-icon, -note-text, -pill, -pill-icon, -pill-text, -resume, -resume-bordered; on the phone -grabber and -resume-text). Pause in the Custom picker is the kit's Button.",
+      description: "The Pause notifications menu (or, on the phone, its bottom sheet), and the pill that says notifications are paused and until when. Its parts are its own data-slots (notification-schedule-menu, -heading, -active, -active-icon, -active-text, -divider, -option, -option-label, -option-detail, -picker, -field, -note, -note-icon, -note-text, -pill, -pill-icon, -pill-text, -resume, -resume-bordered; on the phone -grabber and -resume-text). Pause in the Custom picker is the kit's Button.",
       required: true,
       props: {
         surface: {

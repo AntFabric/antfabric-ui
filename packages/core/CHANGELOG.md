@@ -4,6 +4,10 @@
 
 In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-primitives (phone), standard component, prop and token names, Tailwind v4 styling. See `MIGRATION-2.0.md` when it lands.
 
+### Changed (notifications review)
+
+- **Structural utilities** `ps-avatar-text-<n>` (the start padding that clears a medium avatar and its 12px gap, plus n steps), `backdrop-blur-step-<n>` (a blur of n steps; `-bar` and `-menu` are its 7.5 and 10) and `font-heavy` (800, the app mark in a picture of an OS); `text-size-step-*` and `rounded-step-*` know the steps the notifications use. New exports `trayMenuMaterial`, `trayMenuGlass`, `osNotificationMaterial` and `osNotificationGlass` (the Mac's blur and Liquid Glass as classes); the specs gain the slots for the boxes that were inline layout.
+
 ### Changed (P4 notifications: OsNotification)
 
 - **New specs**: `osNotificationSpec` (the web and desktop banners, a variant per OS) and `osNotificationSheet` (the phone's iOS and Android); its recipe is gone, and the notifications recipe set is empty.

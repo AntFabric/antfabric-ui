@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { Pressable, Text, TextInput, View, type ViewStyle } from "react-native";
 import { defineVariants, notificationScheduleSheet, useControllable, useStrings, type KitStrings } from "@antfabric/ui-core";
 import { withUniwind } from "uniwind";
-import { createStyles, useTheme } from "../../theme";
+import { useTheme } from "../../theme";
 import { announce } from "../../lib/a11y";
 import { Icon } from "../../lib/icon";
 import { Enter as Entering } from "../../lib/motion";
@@ -103,12 +103,6 @@ export interface NotificationScheduleProps extends RootProps {
 }
 
 /** Layout and drawing no class says: the rows' tabular figures, and the wrapper rows that are not parts. */
-const useStyles = createStyles((t) => ({
-  customRow: { flexDirection: "row", alignItems: "center", gap: t.space.xs, paddingHorizontal: t.space.sm, paddingVertical: t.space.xs },
-  note: { flexDirection: "row", alignItems: "flex-start", gap: t.space.xs, paddingHorizontal: t.space.sm, paddingVertical: t.space.xs },
-  optionDetail: { fontVariant: ["tabular-nums"] },
-}));
-
 export function NotificationSchedule({
   surface = "menu",
   paused,
@@ -132,7 +126,6 @@ export function NotificationSchedule({
   ...rest
 }: NotificationScheduleProps) {
   const { t } = useTheme();
-  const s = useStyles();
   const str = useStrings("notification-schedule", strings);
   // A choice shows its result at once; the app's next props (from the server) take over when they come.
   const [isPaused = false, setPaused] = useControllable(paused, onPausedChange);
@@ -207,12 +200,11 @@ export function NotificationSchedule({
               detail={o.detail}
               expanded={o.custom ? picking : undefined}
               c={{ option: c.option, label: nativeText(type.text, c.optionLabel), detail: nativeText(type.text, c.optionDetail) }}
-              detailStyle={s.optionDetail}
               onPress={() => choose(o)}
             />
           ))}
           {picking ? (
-            <Enter motion="fade" style={s.customRow}>
+            <Enter motion="fade" testID={partId(testID, "notification-schedule", "picker")} {...slotProps("notification-schedule-picker")} className={c.picker}>
               <Field testID={testID} label={str("pauseUntilDate")} value={date} onValue={setDate} className={nativeText(type.text, c.field)} />
               <Field testID={testID} label={str("pauseUntilTime")} value={time} onValue={setTime} className={nativeText(type.text, c.field)} />
               <Button size="sm" variant="ink" disabled={!picker?.until && (!date.trim() || !time.trim())} onPress={() => pause(picker?.key ?? "custom", picker?.until ?? str("untilCustom", { date, time }), { date, time })}>{str("pauseButton")}</Button>
@@ -220,7 +212,7 @@ export function NotificationSchedule({
           ) : null}
           {note || quietHours ? <View testID={partId(testID, "notification-schedule", "divider")} {...slotProps("notification-schedule-divider")} accessibilityElementsHidden importantForAccessibility="no" className={c.divider} /> : null}
           {note || quietHours ? (
-            <View style={s.note}>
+            <View testID={partId(testID, "notification-schedule", "note")} {...slotProps("notification-schedule-note")} className={c.note}>
               {icon("notification-schedule-note-icon", "noteIcon", c.noteIcon, "clock", { marginTop: t.space["3xs"] })}
               <Text testID={partId(testID, "notification-schedule", "noteText")} {...slotProps("notification-schedule-note-text")} maxFontSizeMultiplier={fontScale.content} className={nativeText(type.text, c.noteText)}>
                 {quietHours ? str("quietHours", { hours: quietHours }) : ""}
@@ -242,7 +234,7 @@ export function NotificationSchedule({
   );
 }
 
-function Option({ testID, label, text, detail, expanded, c, detailStyle, onPress }: { testID?: string; label: string; text: string; detail?: string; expanded?: boolean; c: { option: string; label: string; detail: string }; detailStyle: object; onPress: () => void }) {
+function Option({ testID, label, text, detail, expanded, c, onPress }: { testID?: string; label: string; text: string; detail?: string; expanded?: boolean; c: { option: string; label: string; detail: string }; onPress: () => void }) {
   const press = usePress();
   const force = press.pressed ? "active" : press.focused ? "focus-visible" : undefined;
   return (
@@ -261,7 +253,7 @@ function Option({ testID, label, text, detail, expanded, c, detailStyle, onPress
         {text}
       </Text>
       {detail ? (
-        <Text testID={partId(testID, "notification-schedule", "optionDetail")} {...slotProps("notification-schedule-option-detail")} maxFontSizeMultiplier={fontScale.control} className={c.detail} style={detailStyle}>
+        <Text testID={partId(testID, "notification-schedule", "optionDetail")} {...slotProps("notification-schedule-option-detail")} maxFontSizeMultiplier={fontScale.control} className={c.detail}>
           {detail}
         </Text>
       ) : null}

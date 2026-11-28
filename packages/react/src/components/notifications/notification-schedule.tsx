@@ -1,14 +1,11 @@
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, type ComponentProps, type CSSProperties } from "react";
 import { defineVariants, notificationScheduleSpec, useControllable, useForcedState, useStrings, type InteractionState, type KitStrings } from "@antfabric/ui-core";
 import { announce } from "../../lib/announce";
 import { focusDropped, focusables } from "../../lib/focus";
 import { Icon } from "../../lib/icon";
 import { PartClasses } from "../../lib/part-classes";
-import { rootProps, type RootProps } from "../../lib/root-props";
 import { mergeSlots } from "../../lib/slots";
 import { cn } from "../../lib/utils";
-import { css, enter, row } from "../../lib/style";
-import { t } from "../../tokens";
 import { Button } from "../actions/button";
 
 /** The web's spec: the menu or the pill, its rows, the Custom picker's fields and Resume. */
@@ -44,7 +41,7 @@ export interface NotificationScheduleCustom {
   time: string;
 }
 
-export interface NotificationScheduleProps extends RootProps<HTMLDivElement> {
+export interface NotificationScheduleProps extends Omit<ComponentProps<"div">, "onPause"> {
   /** menu: the Pause notifications choices. pill: the line that shows while paused. */
   surface?: NotificationScheduleSurface;
   paused?: boolean;
@@ -150,7 +147,7 @@ export function NotificationSchedule({
   );
 
   return (
-    <div key={surface} data-slot="notification-schedule" {...rootProps(rest)} className={cn(c.root, className)} style={style}>
+    <div key={surface} data-slot="notification-schedule" {...rest} className={cn(c.root, className)} style={style}>
       {surface === "menu" ? (
         <div ref={holder} role="group" aria-label={s("pause")} data-slot="notification-schedule-menu" className={c.menu}>
           <span data-slot="notification-schedule-heading" className={c.heading}>
@@ -171,7 +168,7 @@ export function NotificationSchedule({
             return <Option key={o.key} label={label} text={o.text ?? o.label} detail={o.detail} expanded={o.custom ? picking : undefined} c={c} onPress={() => choose(o)} />;
           })}
           {picking && (
-            <div style={css(row, { gap: t.space.xs, padding: `${t.space.xs} ${t.space.sm}` }, enter("fade"))}>
+            <div data-slot="notification-schedule-picker" className={c.picker}>
               <Field label={s("pauseUntilDate")} value={date} onValue={setDate} className={c.field} />
               <Field label={s("pauseUntilTime")} value={time} onValue={setTime} className={c.field} />
               <Button size="sm" variant="ink" disabled={!picker?.until && (!date.trim() || !time.trim())} onClick={() => pause(picker?.key ?? "custom", picker?.until ?? s("untilCustom", { date, time }), { date, time })}>{s("pauseButton")}</Button>
@@ -179,7 +176,7 @@ export function NotificationSchedule({
           )}
           {(note || quietHours) && <div aria-hidden data-slot="notification-schedule-divider" className={c.divider} />}
           {(note || quietHours) && (
-            <div style={css(row, { alignItems: "flex-start", gap: t.space.xs, padding: `${t.space.xs} ${t.space.sm}` })}>
+            <div data-slot="notification-schedule-note" className={c.note}>
               {icon("notification-schedule-note-icon", c.noteIcon, "clock")}
               <span data-slot="notification-schedule-note-text" className={c.noteText}>
                 {quietHours ? s("quietHours", { hours: quietHours }) : ""}
