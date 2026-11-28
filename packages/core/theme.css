@@ -707,6 +707,9 @@
 @utility border-choice {
   border-width: calc(var(--spacing) * 0.375);
 }
+@utility border-fine {
+  border-width: calc(var(--spacing) * 0.125);
+}
 @utility transition-choice {
   transition: background var(--duration-base), border-color var(--duration-base), transform var(--duration-fast) var(--ease-out);
 }
@@ -813,6 +816,22 @@
 @utility transition-edge-hover {
   transition: border-color var(--duration-fast), background var(--duration-fast);
 }
+@utility transition-fill-ink {
+  transition: background var(--duration-base) var(--ease-out), color var(--duration-fast);
+}
+@utility transition-width {
+  transition: width var(--duration-base) var(--ease-standard);
+}
+@utility transition-wash-ink {
+  transition: background var(--duration-fast), color var(--duration-fast);
+}
+@utility backdrop-glass {
+  backdrop-filter: blur(var(--af-effect-glass-blur)) saturate(var(--af-effect-glass-saturate));
+  -webkit-backdrop-filter: blur(var(--af-effect-glass-blur)) saturate(var(--af-effect-glass-saturate));
+}
+@utility grid-cols-title-bar {
+  grid-template-columns: minmax(max-content, 1fr) minmax(var(--width-search-min), var(--width-search-max)) minmax(max-content, 1fr);
+}
 @utility transition-tab {
   transition: color var(--duration-base) var(--ease-standard);
 }
@@ -866,6 +885,15 @@
 }
 @utility enter-fade {
   animation: af-in-fade 220ms var(--ease-out) both;
+}
+@utility rounded-step-* {
+  border-radius: calc(var(--spacing) * --value(number));
+}
+@utility text-size-step-* {
+  font-size: calc(var(--spacing) * --value(number));
+}
+@utility w-full-minus-* {
+  width: calc(100% - calc(var(--spacing) * --value(number)));
 }
 @utility text-size-micro {
   font-size: var(--text-micro);

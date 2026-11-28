@@ -15,7 +15,7 @@ export const twMergeConfig = {
       "font-weight": ["normal", "regular", "medium", "semibold", "bold", "black", "control", "action"],
       tracking: ["tight", "normal", "caps", "wide"],
       leading: ["snug", "relaxed"],
-      radius: ["tag", "row", "tile", "control", "input", "card", "rail", "panel", "sheet", "tray", "pill", "circle", "action", "banner", "segment", "checkbox"],
+      radius: ["tag", "row", "tile", "control", "input", "card", "rail", "panel", "sheet", "tray", "pill", "circle", "action", "banner", "segment", "checkbox", "step-0.5", "step-1", "step-1.5", "step-2", "step-2.5", "step-3", "step-3.5", "step-4", "step-5", "step-6", "step-7", "step-8", "step-10", "step-12", "step-16"],
       shadow: ["hairline", "card", "raise", "float", "pill", "menu", "modal", "tooltip", "focus", "glass", "glass-contrast", "switch-thumb"],
       ease: ["standard", "out", "nudge"],
       blur: ["glass", "scrim"],
@@ -39,7 +39,7 @@ export const twMergeConfig = {
       ],
       "text-size": [
         {
-          "text-size": ["micro", "caption", "body-sm", "body", "title", "lead", "h3", "h2", "h1", "display", "large-title", "cap-sm", "inherit", "affix"]
+          "text-size": ["micro", "caption", "body-sm", "body", "title", "lead", "h3", "h2", "h1", "display", "large-title", "cap-sm", "inherit", "affix", "step-4.25"]
         }
       ],
       leading: [
@@ -54,7 +54,7 @@ export const twMergeConfig = {
       ],
       transition: [
         {
-          transition: ["control", "press", "fade", "edge-fill", "edge", "field", "frame", "wash", "segment", "slide", "surface", "choice", "thumb", "track", "reveal", "instant", "fill", "fill-out", "dismiss", "dim", "leave", "turn", "wash-base", "meter", "edge-wash", "edge-hover", "tab", "indicator", "edge-press", "tint", "row-wash", "lift", "edge-wash-eased"]
+          transition: ["control", "press", "fade", "edge-fill", "edge", "field", "frame", "wash", "segment", "slide", "surface", "choice", "thumb", "track", "reveal", "instant", "fill", "fill-out", "dismiss", "dim", "leave", "turn", "wash-base", "meter", "edge-wash", "edge-hover", "fill-ink", "width", "wash-ink", "tab", "indicator", "edge-press", "tint", "row-wash", "lift", "edge-wash-eased"]
         }
       ],
       rounded: [
@@ -74,7 +74,7 @@ export const twMergeConfig = {
       ],
       "border-w": [
         {
-          border: ["choice"]
+          border: ["choice", "fine"]
         }
       ],
       animate: [

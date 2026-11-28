@@ -19751,431 +19751,266 @@
         "react": "packages/react/src/components/shell/nav-rail.tsx",
         "reactNative": null,
         "docs": "packages/docs/src/components/shell/nav-rail.ts",
-        "recipe": "packages/core/src/recipes/shell/nav-rail.ts"
+        "recipe": null
       },
       "exports": { "component": "NavRail", "props": "NavRailProps" },
-      "props": {
-        "variant": {
-          "type": "enum",
-          "description": "flat (variant 1): one list of destinations. drill-in (variant 2): pressing a destination moves its icon into the logo's place and lists its sections under it; the top icon, the Main menu chip or Esc go back.",
-          "default": "flat",
-          "options": ["flat", "drill-in"]
-        },
-        "expanded": {
-          "type": "boolean",
-          "description": "248px with labels, or 64px of icons. The sidebar button in the title bar (title-bar) or the web top bar (web-top-bar) sets it; pass `onExpandedChange` and the rail draws its own chevron too. Remembered per device.",
-          "default": false
-        },
-        "bareLogo": {
-          "type": "boolean",
-          "description": "The logo without its brand tile: the mark alone, with the tile's size and none of its fill (MISSING_COMPONENTS section 5). Left off, an element or a glyph sits on the brand tile.",
-          "default": false
-        },
-        "logo": {
-          "type": "node",
-          "description": "The mark in the lockup tile. A string is drawn as the tile's glyph; an element is drawn bare in the tile. Leave it out for no tile.",
-          "sample": "a"
-        },
-        "title": {
-          "type": "string",
-          "description": "The wordmark beside the tile while expanded. With no `logo` and no `title`, the lockup is not drawn at the menu level; with a `title` and no `logo` it is drawn only while expanded (collapsed, there would be nothing in it).",
-          "default": "",
-          "sample": "AntFabric"
-        },
-        "home": {
-          "type": "string",
-          "description": "The key of the destination the lockup opens; its name is that destination's label, else the key itself. Empty opens the first destination.",
-          "default": "",
-          "sample": "assistant"
-        },
-        "workspace": {
-          "type": "string",
-          "description": "The signed-in workspace, drawn under the lockup when expanded. It opens the workspace switcher. Empty draws no chip.",
-          "default": "",
-          "sample": "GeekyAnts"
-        },
-        "active": {
-          "type": "string",
-          "description": "The key of the row that carries the pill. A key no destination has (\"none\" while the profile screen covers the workspace) marks none.",
-          "default": "",
-          "sample": "channels"
-        },
-        "level": {
-          "type": "enum",
-          "description": "drill-in: the active destination's sections with its icon at the top (sections), where the rail rests, or the destinations (menu), where you go to change destination. A destination without sections always shows the menu. Variant 1 ignores it.",
-          "default": "sections",
-          "options": ["menu", "sections"]
-        },
-        "section": {
-          "type": "string",
-          "description": "drill-in: the current section of the active destination, by key. \"none\" lights no section (a page of that destination that is in none of them); any other key that names none of them makes the first current.",
-          "default": ""
-        },
-        "destinations": {
-          "type": "array",
-          "description": "{ key, label, icon, badge, max?, sections? } in rail order. max defaults to 9 (9+); the Inbox opts up to 999 because a mail backlog is measured in hundreds. Meetings and My tasks never badge: a schedule is not a backlog. sections, for the drill-in variant, are { key, label, icon, badge?, max? }: the Inbox's are the desktop app's mail folders without Unread (state/mail.ts, MAIL_FOLDERS), Channels' the workspace sidebar's sections (WorkspaceSidebar), and Meetings' Day and Week and My tasks' Due today and Done those panes' views; the rest are placeholders until the product names them.",
-          "default": [],
-          "sample": [
-            {
-              "key": "assistant",
-              "label": "Assistant",
-              "icon": "sparkles",
-              "badge": 0,
-              "sections": [
-                { "key": "new", "label": "New chat", "icon": "square-pen" },
-                { "key": "history", "label": "Chat history", "icon": "history" },
-                { "key": "files", "label": "Files", "icon": "files" }
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "nav-rail",
+          "element": "nav",
+          "description": "The icon rail down the start edge of the window: the lockup and the workspace chip, search, the destinations, the utility rows, and the profile. Drawn from its own data-slots (nav-rail-header, -brand, -lockup, -logo, -logo-glyph, -tile-icon, -wordmark, -pill, -chevron, -search, -search-icon, -search-text, -list, -row, -row-icon, -row-mark, -row-label, -spacer, -notice, -separator, -profile, -profile-text, -profile-name, -profile-email).",
+          "required": true,
+          "props": {
+            "variant": {
+              "type": "enum",
+              "description": "flat (variant 1): one list of destinations. drill-in (variant 2): pressing a destination moves its icon into the logo's place and lists its sections under it; the top icon, the Main menu chip or Esc go back.",
+              "default": "flat",
+              "options": ["flat", "drill-in"]
+            },
+            "expanded": {
+              "type": "boolean",
+              "description": "248px with labels, or 64px of icons. The sidebar button in the title bar (title-bar) or the web top bar (web-top-bar) sets it; pass `onExpandedChange` and the rail draws its own chevron too. Remembered per device.",
+              "default": false
+            },
+            "bareLogo": {
+              "type": "boolean",
+              "description": "The logo without its brand tile: the mark alone, with the tile's size and none of its fill (MISSING_COMPONENTS section 5). Left off, an element or a glyph sits on the brand tile.",
+              "default": false
+            },
+            "logo": {
+              "type": "node",
+              "description": "The mark in the lockup tile. A string is drawn as the tile's glyph; an element is drawn bare in the tile. Leave it out for no tile.",
+              "sample": "a"
+            },
+            "title": {
+              "type": "string",
+              "description": "The wordmark beside the tile while expanded. With no `logo` and no `title`, the lockup is not drawn at the menu level; with a `title` and no `logo` it is drawn only while expanded (collapsed, there would be nothing in it).",
+              "default": "",
+              "sample": "AntFabric"
+            },
+            "home": {
+              "type": "string",
+              "description": "The key of the destination the lockup opens; its name is that destination's label, else the key itself. Empty opens the first destination.",
+              "default": "",
+              "sample": "assistant"
+            },
+            "workspace": {
+              "type": "string",
+              "description": "The signed-in workspace, drawn under the lockup when expanded. It opens the workspace switcher. Empty draws no chip.",
+              "default": "",
+              "sample": "GeekyAnts"
+            },
+            "active": {
+              "type": "string",
+              "description": "The key of the row that carries the pill. A key no destination has (\"none\" while the profile screen covers the workspace) marks none.",
+              "default": "",
+              "sample": "channels"
+            },
+            "level": {
+              "type": "enum",
+              "description": "drill-in: the active destination's sections with its icon at the top (sections), where the rail rests, or the destinations (menu), where you go to change destination. A destination without sections always shows the menu. Variant 1 ignores it.",
+              "default": "sections",
+              "options": ["menu", "sections"]
+            },
+            "section": {
+              "type": "string",
+              "description": "drill-in: the current section of the active destination, by key. \"none\" lights no section (a page of that destination that is in none of them); any other key that names none of them makes the first current.",
+              "default": ""
+            },
+            "destinations": {
+              "type": "array",
+              "description": "{ key, label, icon, badge, max?, sections? } in rail order. max defaults to 9 (9+); the Inbox opts up to 999 because a mail backlog is measured in hundreds. Meetings and My tasks never badge: a schedule is not a backlog. sections, for the drill-in variant, are { key, label, icon, badge?, max? }: the Inbox's are the desktop app's mail folders without Unread (state/mail.ts, MAIL_FOLDERS), Channels' the workspace sidebar's sections (WorkspaceSidebar), and Meetings' Day and Week and My tasks' Due today and Done those panes' views; the rest are placeholders until the product names them.",
+              "default": [],
+              "sample": [
+                {
+                  "key": "assistant",
+                  "label": "Assistant",
+                  "icon": "sparkles",
+                  "badge": 0,
+                  "sections": [
+                    { "key": "new", "label": "New chat", "icon": "square-pen" },
+                    { "key": "history", "label": "Chat history", "icon": "history" },
+                    { "key": "files", "label": "Files", "icon": "files" }
+                  ]
+                },
+                {
+                  "key": "projects",
+                  "label": "Projects",
+                  "icon": "folder-kanban",
+                  "badge": 0,
+                  "sections": [
+                    { "key": "all", "label": "All projects", "icon": "layout-grid" },
+                    { "key": "starred", "label": "Starred", "icon": "star" },
+                    { "key": "recent", "label": "Recent", "icon": "clock" },
+                    { "key": "archived", "label": "Archived", "icon": "archive" }
+                  ]
+                },
+                {
+                  "key": "channels",
+                  "label": "Channels",
+                  "icon": "hash",
+                  "badge": 4,
+                  "sections": [
+                    { "key": "starred", "label": "Starred", "icon": "star" },
+                    { "key": "channels", "label": "Channels", "icon": "hash", "badge": 1 },
+                    { "key": "projects", "label": "Project channels", "icon": "folder" },
+                    { "key": "dms", "label": "Direct messages", "icon": "message-circle", "badge": 3 }
+                  ]
+                },
+                {
+                  "key": "meetings",
+                  "label": "Meetings",
+                  "icon": "calendar",
+                  "badge": 0,
+                  "sections": [
+                    { "key": "day", "label": "Day", "icon": "calendar-1" },
+                    { "key": "week", "label": "Week", "icon": "calendar-range" },
+                    { "key": "upcoming", "label": "Upcoming", "icon": "calendar-clock" },
+                    { "key": "past", "label": "Past", "icon": "history" }
+                  ]
+                },
+                {
+                  "key": "tasks",
+                  "label": "My tasks",
+                  "icon": "check",
+                  "badge": 0,
+                  "sections": [
+                    { "key": "today", "label": "Due today", "icon": "sun" },
+                    { "key": "upcoming", "label": "Upcoming", "icon": "calendar-clock" },
+                    { "key": "all", "label": "All tasks", "icon": "list-todo" },
+                    { "key": "done", "label": "Done", "icon": "circle-check-big" }
+                  ]
+                },
+                {
+                  "key": "recordings",
+                  "label": "Recordings",
+                  "icon": "mic",
+                  "badge": 2,
+                  "sections": [
+                    { "key": "all", "label": "All recordings", "icon": "audio-lines", "badge": 2 },
+                    { "key": "mine", "label": "Mine", "icon": "user" },
+                    { "key": "shared", "label": "Shared with me", "icon": "users" }
+                  ]
+                },
+                {
+                  "key": "inbox",
+                  "label": "Inbox",
+                  "icon": "mail",
+                  "badge": 390,
+                  "max": 999,
+                  "sections": [
+                    { "key": "inbox", "label": "Inbox", "icon": "inbox", "badge": 390, "max": 999 },
+                    { "key": "starred", "label": "Starred", "icon": "star" },
+                    { "key": "sent", "label": "Sent", "icon": "send" },
+                    { "key": "drafts", "label": "Drafts", "icon": "file-pen" },
+                    { "key": "archive", "label": "Archive", "icon": "archive" },
+                    { "key": "spam", "label": "Spam", "icon": "octagon-alert" },
+                    { "key": "trash", "label": "Trash", "icon": "trash-2" }
+                  ]
+                }
               ]
             },
-            {
-              "key": "projects",
-              "label": "Projects",
-              "icon": "folder-kanban",
-              "badge": 0,
-              "sections": [
-                { "key": "all", "label": "All projects", "icon": "layout-grid" },
-                { "key": "starred", "label": "Starred", "icon": "star" },
-                { "key": "recent", "label": "Recent", "icon": "clock" },
-                { "key": "archived", "label": "Archived", "icon": "archive" }
+            "search": {
+              "type": "boolean",
+              "description": "Draws the Search row (its field while expanded).",
+              "default": false,
+              "sample": true
+            },
+            "utilities": {
+              "type": "array",
+              "description": "NavItem: { key, label, icon, badge?, max?, badgeLabel? }. The rows above the profile: notifications, a bug report. Collapsed, a badge is a corner count (9+ by default) read as `badgeLabel`; expanded the row reads \"{label} · {count}\" with no pill.",
+              "default": [],
+              "sample": [
+                {
+                  "key": "notifications",
+                  "label": "Notifications",
+                  "icon": "bell",
+                  "badge": 3,
+                  "badgeLabel": "unread notifications"
+                },
+                { "key": "report", "label": "Report a bug", "icon": "bug" }
               ]
             },
-            {
-              "key": "channels",
-              "label": "Channels",
-              "icon": "hash",
-              "badge": 4,
-              "sections": [
-                { "key": "starred", "label": "Starred", "icon": "star" },
-                { "key": "channels", "label": "Channels", "icon": "hash", "badge": 1 },
-                { "key": "projects", "label": "Project channels", "icon": "folder" },
-                { "key": "dms", "label": "Direct messages", "icon": "message-circle", "badge": 3 }
-              ]
+            "userName": {
+              "type": "string",
+              "description": "The person's name, in the profile button at the foot. Empty draws no profile button.",
+              "default": "",
+              "sample": "Priya Raman"
             },
-            {
-              "key": "meetings",
-              "label": "Meetings",
-              "icon": "calendar",
-              "badge": 0,
-              "sections": [
-                { "key": "day", "label": "Day", "icon": "calendar-1" },
-                { "key": "week", "label": "Week", "icon": "calendar-range" },
-                { "key": "upcoming", "label": "Upcoming", "icon": "calendar-clock" },
-                { "key": "past", "label": "Past", "icon": "history" }
-              ]
+            "email": {
+              "type": "string",
+              "description": "Under the name while expanded.",
+              "default": "",
+              "sample": "priya.raman@example.com"
             },
-            {
-              "key": "tasks",
-              "label": "My tasks",
-              "icon": "check",
-              "badge": 0,
-              "sections": [
-                { "key": "today", "label": "Due today", "icon": "sun" },
-                { "key": "upcoming", "label": "Upcoming", "icon": "calendar-clock" },
-                { "key": "all", "label": "All tasks", "icon": "list-todo" },
-                { "key": "done", "label": "Done", "icon": "circle-check-big" }
-              ]
+            "avatarSrc": { "type": "string", "default": "" },
+            "identity": {
+              "type": "enum",
+              "description": "The colour of the profile's initials when there is no `avatarSrc`.",
+              "default": "ink",
+              "options": ["indigo", "red", "ochre", "green", "ink", "agent"]
             },
-            {
-              "key": "recordings",
-              "label": "Recordings",
-              "icon": "mic",
-              "badge": 2,
-              "sections": [
-                { "key": "all", "label": "All recordings", "icon": "audio-lines", "badge": 2 },
-                { "key": "mine", "label": "Mine", "icon": "user" },
-                { "key": "shared", "label": "Shared with me", "icon": "users" }
-              ]
+            "presence": { "type": "enum", "default": "active", "options": ["none", "active", "away", "dnd", "offline"] },
+            "searchKeys": {
+              "type": "string",
+              "description": "The palette shortcut shown on the expanded search field and in its tooltip. Empty draws no keycap (MISSING_COMPONENTS section 5).",
+              "default": "Mod+K"
             },
-            {
-              "key": "inbox",
-              "label": "Inbox",
-              "icon": "mail",
-              "badge": 390,
-              "max": 999,
-              "sections": [
-                { "key": "inbox", "label": "Inbox", "icon": "inbox", "badge": 390, "max": 999 },
-                { "key": "starred", "label": "Starred", "icon": "star" },
-                { "key": "sent", "label": "Sent", "icon": "send" },
-                { "key": "drafts", "label": "Drafts", "icon": "file-pen" },
-                { "key": "archive", "label": "Archive", "icon": "archive" },
-                { "key": "spam", "label": "Spam", "icon": "octagon-alert" },
-                { "key": "trash", "label": "Trash", "icon": "trash-2" }
-              ]
+            "notice": {
+              "type": "node",
+              "description": "A card above the bottom rows, such as the over-the-air update card (UpdateNotice). Draws nothing when empty.",
+              "default": ""
+            },
+            "onExpandedChange": {
+              "type": "event",
+              "description": "The rail's own chevron was pressed, with `expanded` as it leaves it. The chevron is drawn only while this is passed: under the logo collapsed, beside the wordmark expanded (MISSING_COMPONENTS section 5).",
+              "args": "expanded: boolean",
+              "changes": "expanded"
+            },
+            "onActiveChange": { "type": "event", "args": "active: string", "changes": "active" },
+            "onLevelChange": {
+              "type": "event",
+              "description": "drill-in: a destination with sections was pressed (sections), or the top icon, the Main menu chip or Esc took the rail back (menu).",
+              "args": "level: 'menu' | 'sections'",
+              "changes": "level"
+            },
+            "onSectionChange": {
+              "type": "event",
+              "description": "drill-in: a section was pressed, or a destination opened on one: the section last open there, or its first.",
+              "args": "section: string",
+              "changes": "section"
+            },
+            "onSearch": { "type": "event" },
+            "onAction": {
+              "type": "event",
+              "description": "A utility row was pressed: its item, whole.",
+              "args": "item: NavItem"
+            },
+            "onProfile": { "type": "event" },
+            "onWorkspace": { "type": "event" },
+            "workspaceMenuOpen": {
+              "type": "boolean",
+              "description": "The menu the workspace chip opens is open: the chip's aria-expanded. The app opens it from `onWorkspace`.",
+              "default": false,
+              "platforms": ["web", "desktop"]
+            },
+            "profileMenuOpen": {
+              "type": "boolean",
+              "description": "The menu the profile button opens is open: the button's aria-expanded. The app opens it from `onProfile`.",
+              "default": false,
+              "platforms": ["web", "desktop"]
+            },
+            "className": { "type": "string", "description": "Classes over the root, merged over its own." },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, by data-slot, merged over each part's own."
             }
-          ]
-        },
-        "search": {
-          "type": "boolean",
-          "description": "Draws the Search row (its field while expanded).",
-          "default": false,
-          "sample": true
-        },
-        "utilities": {
-          "type": "array",
-          "description": "NavItem: { key, label, icon, badge?, max?, badgeLabel? }. The rows above the profile: notifications, a bug report. Collapsed, a badge is a corner count (9+ by default) read as `badgeLabel`; expanded the row reads \"{label} · {count}\" with no pill.",
-          "default": [],
-          "sample": [
-            {
-              "key": "notifications",
-              "label": "Notifications",
-              "icon": "bell",
-              "badge": 3,
-              "badgeLabel": "unread notifications"
-            },
-            { "key": "report", "label": "Report a bug", "icon": "bug" }
-          ]
-        },
-        "userName": {
-          "type": "string",
-          "description": "The person's name, in the profile button at the foot. Empty draws no profile button.",
-          "default": "",
-          "sample": "Priya Raman"
-        },
-        "email": {
-          "type": "string",
-          "description": "Under the name while expanded.",
-          "default": "",
-          "sample": "priya.raman@example.com"
-        },
-        "avatarSrc": { "type": "string", "default": "" },
-        "identity": {
-          "type": "enum",
-          "description": "The colour of the profile's initials when there is no `avatarSrc`.",
-          "default": "ink",
-          "options": ["indigo", "red", "ochre", "green", "ink", "agent"]
-        },
-        "presence": { "type": "enum", "default": "active", "options": ["none", "active", "away", "dnd", "offline"] },
-        "searchKeys": {
-          "type": "string",
-          "description": "The palette shortcut shown on the expanded search field and in its tooltip. Empty draws no keycap (MISSING_COMPONENTS section 5).",
-          "default": "Mod+K"
-        },
-        "notice": {
-          "type": "node",
-          "description": "A card above the bottom rows, such as the over-the-air update card (UpdateNotice). Draws nothing when empty.",
-          "default": ""
-        },
-        "onExpandedChange": {
-          "type": "event",
-          "description": "The rail's own chevron was pressed, with `expanded` as it leaves it. The chevron is drawn only while this is passed: under the logo collapsed, beside the wordmark expanded (MISSING_COMPONENTS section 5).",
-          "args": "expanded: boolean",
-          "changes": "expanded"
-        },
-        "onActiveChange": { "type": "event", "args": "active: string", "changes": "active" },
-        "onLevelChange": {
-          "type": "event",
-          "description": "drill-in: a destination with sections was pressed (sections), or the top icon, the Main menu chip or Esc took the rail back (menu).",
-          "args": "level: 'menu' | 'sections'",
-          "changes": "level"
-        },
-        "onSectionChange": {
-          "type": "event",
-          "description": "drill-in: a section was pressed, or a destination opened on one: the section last open there, or its first.",
-          "args": "section: string",
-          "changes": "section"
-        },
-        "onSearch": { "type": "event" },
-        "onAction": {
-          "type": "event",
-          "description": "A utility row was pressed: its item, whole.",
-          "args": "item: NavItem"
-        },
-        "onProfile": { "type": "event" },
-        "onWorkspace": { "type": "event" },
-        "workspaceMenuOpen": {
-          "type": "boolean",
-          "description": "The menu the workspace chip opens is open: the chip's aria-expanded. The app opens it from `onWorkspace`.",
-          "default": false,
-          "platforms": ["web", "desktop"]
-        },
-        "profileMenuOpen": {
-          "type": "boolean",
-          "description": "The menu the profile button opens is open: the button's aria-expanded. The app opens it from `onProfile`.",
-          "default": false,
-          "platforms": ["web", "desktop"]
+          }
         }
       },
-      "parts": [
-        "root",
-        "lockup",
-        "logo",
-        "logoGlyph",
-        "tileIcon",
-        "wordmark",
-        "pill",
-        "chevron",
-        "search",
-        "searchIcon",
-        "row",
-        "icon",
-        "separator",
-        "profile",
-        "profileName",
-        "profileEmail"
-      ],
-      "recipe": {
-        "parts": [
-          "root",
-          "lockup",
-          "logo",
-          "logoGlyph",
-          "tileIcon",
-          "wordmark",
-          "pill",
-          "chevron",
-          "search",
-          "searchIcon",
-          "row",
-          "icon",
-          "separator",
-          "profile",
-          "profileName",
-          "profileEmail"
-        ],
-        "styles": {
-          "root": {
-            "base": {
-              "width": "$size.layout.rail",
-              "bg": "$color.background.chrome",
-              "borderRightWidth": "$border.width.hairline",
-              "borderRightColor": "$color.border.subtle",
-              "font": "$font.family.sans"
-            },
-            "variants": { "expanded": { "true": { "width": "$navRail.widthOpen" } } }
-          },
-          "lockup": {
-            "base": { "square": "$navRail.itemSize", "radius": "$radius.control" },
-            "states": { "hover": { "bg": "$color.background.hover" }, "focus": { "shadow": "$elevation.shadow.focus" } }
-          },
-          "logo": {
-            "base": {
-              "square": "$navRail.logoSize",
-              "radius": "$navRail.logoRadius",
-              "bg": "$color.background.brand.default"
-            }
-          },
-          "logoGlyph": {
-            "base": {
-              "fg": "$color.text.onBrand",
-              "font": "$font.family.display",
-              "weight": "$font.weight.black",
-              "size": "$navRail.logoFontSize"
-            }
-          },
-          "tileIcon": { "base": { "square": "$size.icon.default", "fg": "$color.text.onBrand" } },
-          "wordmark": {
-            "base": {
-              "font": "$font.family.display",
-              "weight": "$font.weight.bold",
-              "size": "$font.size.lead",
-              "fg": "$color.text.strong",
-              "tracking": "$font.letterSpacing.tight"
-            }
-          },
-          "pill": {
-            "base": {
-              "height": "$navRail.chipHeight",
-              "radius": "$radius.pill",
-              "bg": "$color.background.card",
-              "fg": "$color.text.body",
-              "size": "$font.size.caption",
-              "weight": "$font.weight.medium"
-            },
-            "states": { "hover": { "bg": "$color.background.hover" }, "focus": { "shadow": "$elevation.shadow.focus" } }
-          },
-          "chevron": { "base": { "square": "$size.icon.sm" } },
-          "search": {
-            "base": {
-              "height": "$size.control.lg",
-              "radius": "$radius.control",
-              "bg": "$color.background.card",
-              "shadow": "$elevation.shadow.hairline",
-              "fg": "$color.text.faint",
-              "size": "$font.size.bodySm"
-            },
-            "states": { "focus": { "shadow": "$elevation.shadow.focus" } }
-          },
-          "searchIcon": { "base": { "square": "$size.icon.md", "fg": "$color.text.subtle" } },
-          "row": {
-            "base": {
-              "square": "$navRail.itemSize",
-              "radius": "$radius.pill",
-              "fg": "$color.text.faint",
-              "size": "$font.size.body",
-              "weight": "$font.weight.semibold"
-            },
-            "states": {
-              "on": { "bg": "$color.background.brand.soft", "fg": "$color.text.brand" },
-              "hover": { "bg": "$color.background.hover" },
-              "hover+on": { "bg": "$color.background.brand.soft" },
-              "focus": { "shadow": "$elevation.shadow.focus" }
-            }
-          },
-          "icon": { "base": { "square": "$size.icon.lg" } },
-          "separator": { "base": { "height": "$border.width.hairline", "bg": "$color.border.subtle" } },
-          "profile": {
-            "base": { "radius": "$radius.pill" },
-            "states": { "hover": { "bg": "$color.background.hover" }, "focus": { "shadow": "$elevation.shadow.focus" } }
-          },
-          "profileName": {
-            "base": { "size": "$font.size.bodySm", "weight": "$font.weight.semibold", "fg": "$color.text.strong" }
-          },
-          "profileEmail": { "base": { "size": "$font.size.caption", "fg": "$color.text.faint" } }
-        },
-        "reads": [
-          "$color.border.subtle",
-          "$color.border.default",
-          "$color.border.muted",
-          "$navRail.badgeOffsetY",
-          "$navRail.badgeOffsetX"
-        ],
-        "tokens": [
-          "border.width.hairline",
-          "color.background.brand.default",
-          "color.background.brand.soft",
-          "color.background.card",
-          "color.background.chrome",
-          "color.background.hover",
-          "color.border.default",
-          "color.border.muted",
-          "color.border.subtle",
-          "color.text.body",
-          "color.text.brand",
-          "color.text.faint",
-          "color.text.onBrand",
-          "color.text.strong",
-          "color.text.subtle",
-          "elevation.shadow.focus",
-          "elevation.shadow.hairline",
-          "font.family.display",
-          "font.family.sans",
-          "font.letterSpacing.tight",
-          "font.size.body",
-          "font.size.bodySm",
-          "font.size.caption",
-          "font.size.lead",
-          "font.weight.black",
-          "font.weight.bold",
-          "font.weight.medium",
-          "font.weight.semibold",
-          "navRail.badgeOffsetX",
-          "navRail.badgeOffsetY",
-          "navRail.chipHeight",
-          "navRail.itemSize",
-          "navRail.logoFontSize",
-          "navRail.logoRadius",
-          "navRail.logoSize",
-          "navRail.widthOpen",
-          "radius.control",
-          "radius.pill",
-          "size.control.lg",
-          "size.icon.default",
-          "size.icon.lg",
-          "size.icon.md",
-          "size.icon.sm",
-          "size.layout.rail"
-        ]
-      },
+      "recipe": null,
       "a11y": {
         "role": "navigation",
         "notes": [
@@ -20331,7 +20166,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "A <nav aria-label=\"Main\"> with a nested <nav aria-label=\"Mode\">: every row a <button data-af-press> (aria-current=\"page\" on the current one, a title as its tooltip) with Badge, Kbd and Avatar; inline styles over t, hover and focus from useInteraction. active, level and section are useControllable with onActiveChange, onLevelChange and onSectionChange; expanded is the app's, set by the web top bar's sidebar button (onSidebarExpandedChange). The pill is painted on the current row (no shared sliding indicator yet), and rows are buttons, not router links, since there is no href prop",
+          "base": "A <nav aria-label=\"Main\"> with a nested <nav aria-label=\"Mode\">: every row a <button> (aria-current=\"page\" on the current one, a title as its tooltip) with Badge, Kbd and Avatar, and the expand chevron a Button; classes from its spec (data-slot per part), hover and focus from CSS. active, level and section are useControllable with onActiveChange, onLevelChange and onSectionChange; expanded is the app's, set by the web top bar's sidebar button (onSidebarExpandedChange). The pill is painted on the current row (no shared sliding indicator yet), and rows are buttons, not router links, since there is no href prop",
           "import": "import { NavRail } from \"@antfabric/ui-react/shell\"",
           "notes": [
             "The same rail as desktop, under the web top bar rather than beside traffic lights. Every row is a real link — /assistant, /projects, /channels — so ⌘-click and middle-click open a destination in a new tab.",
@@ -32017,285 +31852,121 @@
         "react": "packages/react/src/components/shell/title-bar.tsx",
         "reactNative": null,
         "docs": "packages/docs/src/components/shell/title-bar.ts",
-        "recipe": "packages/core/src/recipes/shell/title-bar.ts"
+        "recipe": null
       },
       "exports": { "component": "TitleBar", "props": "TitleBarProps" },
-      "props": {
-        "canGoBack": {
-          "type": "boolean",
-          "description": "False at the first place visited this session. The history is in memory and starts empty on every launch.",
-          "default": true
-        },
-        "canGoForward": { "type": "boolean", "default": false },
-        "history": {
-          "type": "boolean",
-          "description": "Draws the Recent history button after Back and Forward.",
-          "default": false,
-          "sample": true
-        },
-        "search": {
-          "type": "boolean",
-          "description": "Draws the search field in the middle.",
-          "default": false,
-          "sample": true
-        },
-        "searchPlaceholder": {
-          "type": "string",
-          "description": "The field's text, and its accessible name, so what the field shows is what it is called. Empty uses the `searchPlaceholder` string (\"Search\") on the field and the `searchLabel` string as its name; a product says what it searches.",
-          "default": ""
-        },
-        "searchKeys": {
-          "type": "string",
-          "description": "The palette shortcut, drawn per OS: ⌘K on macOS, Ctrl+K on Windows and Linux.",
-          "default": "Mod+K"
-        },
-        "fullscreen": {
-          "type": "boolean",
-          "description": "macOS full screen. The system hides the traffic lights, so the 96px inset drops back to 16.",
-          "default": false
-        },
-        "maximized": {
-          "type": "boolean",
-          "description": "Windows and Linux. The maximise glyph becomes restore.",
-          "default": false
-        },
-        "focused": {
-          "type": "boolean",
-          "description": "False while another app's window is in front. macOS greys the traffic lights; Windows and Linux dim the caption glyphs.",
-          "default": true
-        },
-        "menuOpen": {
-          "type": "boolean",
-          "description": "Windows and Linux: the ☰ application menu is open (see app-menu-bar).",
-          "default": false
-        },
-        "sidebarExpanded": {
-          "type": "boolean",
-          "description": "The nav rail is open (248px with labels). The sidebar button before Back draws panel-left-close then, panel-left-open otherwise, and its name says which way it goes.",
-          "default": false
-        },
-        "actions": {
-          "type": "array",
-          "description": "IconActionItem: { key, label, icon, badge?, disabled? }. Icon buttons before the window controls, after `trailing`; `label` is the accessible name.",
-          "default": [],
-          "sample": [{ "key": "help", "icon": "circle-help", "label": "Help" }]
-        },
-        "trailing": {
-          "type": "node",
-          "description": "Transient status before the actions — the recording indicator while the microphone is live. Empty the rest of the time.",
-          "default": ""
-        },
-        "onSidebarExpandedChange": {
-          "type": "event",
-          "description": "The sidebar button was pressed, with the width it leaves the rail: pass it to NavRail as `expanded`.",
-          "args": "sidebarExpanded: boolean",
-          "changes": "sidebarExpanded"
-        },
-        "onBack": { "type": "event" },
-        "onForward": { "type": "event" },
-        "onHistory": { "type": "event" },
-        "onSearch": { "type": "event", "description": "The search field was pressed: open the command palette." },
-        "onMenuOpenChange": {
-          "type": "event",
-          "description": "Windows and Linux: ☰ was pressed, with `menuOpen` as it leaves it.",
-          "args": "menuOpen: boolean",
-          "changes": "menuOpen"
-        },
-        "onAction": { "type": "event", "description": "An action button was pressed.", "args": "action: IconActionItem" },
-        "onMinimize": {
-          "type": "event",
-          "description": "Windows and Linux caption button. macOS draws its own traffic lights."
-        },
-        "onMaximize": { "type": "event", "description": "Windows and Linux: Maximise, or Restore when `maximized`." },
-        "onClose": {
-          "type": "event",
-          "description": "Windows and Linux: Close, which hides the window to the tray (ADR-0379)."
-        }
-      },
-      "parts": [
-        "root",
-        "searchSlot",
-        "lights",
-        "lightClose",
-        "lightMin",
-        "lightMax",
-        "search",
-        "searchIcon",
-        "trailing",
-        "captions",
-        "caption",
-        "captionClose",
-        "captionIcon"
-      ],
-      "recipe": {
-        "parts": [
-          "root",
-          "searchSlot",
-          "lights",
-          "lightClose",
-          "lightMin",
-          "lightMax",
-          "search",
-          "searchIcon",
-          "trailing",
-          "captions",
-          "caption",
-          "captionClose",
-          "captionIcon"
-        ],
-        "styles": {
-          "root": {
-            "base": {
-              "height": "$size.layout.topBar",
-              "bg": "$color.background.chrome",
-              "borderBottomWidth": "$border.width.hairline",
-              "borderBottomColor": "$color.border.subtle",
-              "font": "$font.family.sans",
-              "fg": "$color.text.body"
-            }
-          },
-          "searchSlot": { "on": ["desktop"], "base": { "minWidth": "$size.layout.topBarSearchMin" } },
-          "lights": { "on": ["desktop"], "base": { "width": "$osWindow.macLightsW" } },
-          "lightClose": {
-            "on": ["desktop"],
-            "base": { "square": "$osWindow.macLight", "radius": "$radius.circle", "bg": "$os.macClose" },
-            "variants": { "focused": { "false": { "bg": "$color.border.muted" } } }
-          },
-          "lightMin": {
-            "on": ["desktop"],
-            "base": { "square": "$osWindow.macLight", "radius": "$radius.circle", "bg": "$os.macMin" },
-            "variants": { "focused": { "false": { "bg": "$color.border.muted" } } }
-          },
-          "lightMax": {
-            "on": ["desktop"],
-            "base": { "square": "$osWindow.macLight", "radius": "$radius.circle", "bg": "$os.macMax" },
-            "variants": { "focused": { "false": { "bg": "$color.border.muted" } } }
-          },
-          "search": {
-            "base": {
-              "height": "$size.control.xs",
-              "maxWidth": "$size.layout.topBarSearchMax",
-              "radius": "$radius.control",
-              "bg": "$color.background.card",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "shadow": "$elevation.shadow.hairline",
-              "fg": "$color.text.faint",
-              "size": "$font.size.bodySm"
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "title-bar",
+          "element": "div",
+          "description": "The window's own bar: history on the start side, a search launcher in the middle, the actions and the window controls on the end side. Drawn from its own data-slots (title-bar-start, -end, -sidebar, -history, -lights, -light-close, -light-min, -light-max, -search-slot, -search, -search-icon, -search-text, -trailing, -captions, -caption, -caption-close, -caption-icon).",
+          "required": true,
+          "props": {
+            "canGoBack": {
+              "type": "boolean",
+              "description": "False at the first place visited this session. The history is in memory and starts empty on every launch.",
+              "default": true
             },
-            "states": {
-              "hover": { "borderColor": "$color.border.muted", "bg": "$color.background.recessed" },
-              "focus": { "shadow": "$elevation.shadow.focus" }
-            }
-          },
-          "searchIcon": { "base": { "square": "$size.icon.md", "fg": "$color.text.subtle" } },
-          "trailing": { "base": { "size": "$font.size.caption" } },
-          "captions": { "variants": { "focused": { "false": { "opacity": "$opacity.disabled" } } } },
-          "caption": {
-            "on": ["desktop"],
-            "platforms": {
-              "windows": {
-                "base": { "width": "$osWindow.winCaptionW", "fg": "$color.text.body" },
-                "states": {
-                  "hover": { "bg": "$color.background.hover" },
-                  "pressed": { "bg": "$color.background.selected" },
-                  "focus": { "shadow": "$elevation.shadow.focus" }
-                }
-              },
-              "linux": {
-                "base": {
-                  "square": "$osWindow.linuxCaption",
-                  "radius": "$radius.circle",
-                  "bg": "$color.background.muted",
-                  "fg": "$color.text.strong"
-                },
-                "states": {
-                  "hover": { "bg": "$color.border.muted" },
-                  "pressed": { "bg": "$color.border.default" },
-                  "focus": { "shadow": "$elevation.shadow.focus" }
-                }
-              }
-            }
-          },
-          "captionClose": {
-            "on": ["desktop"],
-            "platforms": {
-              "windows": {
-                "base": { "width": "$osWindow.winCaptionW", "fg": "$color.text.body" },
-                "states": {
-                  "hover": { "bg": "$os.winClose", "fg": "$os.onFill" },
-                  "pressed": { "bg": "$os.winClosePressed", "fg": "$os.onFill" },
-                  "focus": { "shadow": "$elevation.shadow.focus" }
-                }
-              },
-              "linux": {
-                "base": {
-                  "square": "$osWindow.linuxCaption",
-                  "radius": "$radius.circle",
-                  "bg": "$color.background.muted",
-                  "fg": "$color.text.strong"
-                },
-                "states": {
-                  "hover": { "bg": "$color.border.muted" },
-                  "pressed": { "bg": "$color.border.default" },
-                  "focus": { "shadow": "$elevation.shadow.focus" }
-                }
-              }
-            }
-          },
-          "captionIcon": {
-            "platforms": {
-              "windows": { "base": { "square": "$size.icon.md" } },
-              "linux": { "base": { "square": "$size.icon.sm" } }
+            "canGoForward": { "type": "boolean", "default": false },
+            "history": {
+              "type": "boolean",
+              "description": "Draws the Recent history button after Back and Forward.",
+              "default": false,
+              "sample": true
+            },
+            "search": {
+              "type": "boolean",
+              "description": "Draws the search field in the middle.",
+              "default": false,
+              "sample": true
+            },
+            "searchPlaceholder": {
+              "type": "string",
+              "description": "The field's text, and its accessible name, so what the field shows is what it is called. Empty uses the `searchPlaceholder` string (\"Search\") on the field and the `searchLabel` string as its name; a product says what it searches.",
+              "default": ""
+            },
+            "searchKeys": {
+              "type": "string",
+              "description": "The palette shortcut, drawn per OS: ⌘K on macOS, Ctrl+K on Windows and Linux.",
+              "default": "Mod+K"
+            },
+            "fullscreen": {
+              "type": "boolean",
+              "description": "macOS full screen. The system hides the traffic lights, so the 96px inset drops back to 16.",
+              "default": false
+            },
+            "maximized": {
+              "type": "boolean",
+              "description": "Windows and Linux. The maximise glyph becomes restore.",
+              "default": false
+            },
+            "focused": {
+              "type": "boolean",
+              "description": "False while another app's window is in front. macOS greys the traffic lights; Windows and Linux dim the caption glyphs.",
+              "default": true
+            },
+            "menuOpen": {
+              "type": "boolean",
+              "description": "Windows and Linux: the ☰ application menu is open (see app-menu-bar).",
+              "default": false
+            },
+            "sidebarExpanded": {
+              "type": "boolean",
+              "description": "The nav rail is open (248px with labels). The sidebar button before Back draws panel-left-close then, panel-left-open otherwise, and its name says which way it goes.",
+              "default": false
+            },
+            "actions": {
+              "type": "array",
+              "description": "IconActionItem: { key, label, icon, badge?, disabled? }. Icon buttons before the window controls, after `trailing`; `label` is the accessible name.",
+              "default": [],
+              "sample": [{ "key": "help", "icon": "circle-help", "label": "Help" }]
+            },
+            "trailing": {
+              "type": "node",
+              "description": "Transient status before the actions — the recording indicator while the microphone is live. Empty the rest of the time.",
+              "default": ""
+            },
+            "onSidebarExpandedChange": {
+              "type": "event",
+              "description": "The sidebar button was pressed, with the width it leaves the rail: pass it to NavRail as `expanded`.",
+              "args": "sidebarExpanded: boolean",
+              "changes": "sidebarExpanded"
+            },
+            "onBack": { "type": "event" },
+            "onForward": { "type": "event" },
+            "onHistory": { "type": "event" },
+            "onSearch": { "type": "event", "description": "The search field was pressed: open the command palette." },
+            "onMenuOpenChange": {
+              "type": "event",
+              "description": "Windows and Linux: ☰ was pressed, with `menuOpen` as it leaves it.",
+              "args": "menuOpen: boolean",
+              "changes": "menuOpen"
+            },
+            "onAction": {
+              "type": "event",
+              "description": "An action button was pressed.",
+              "args": "action: IconActionItem"
+            },
+            "onMinimize": {
+              "type": "event",
+              "description": "Windows and Linux caption button. macOS draws its own traffic lights."
+            },
+            "onMaximize": { "type": "event", "description": "Windows and Linux: Maximise, or Restore when `maximized`." },
+            "onClose": {
+              "type": "event",
+              "description": "Windows and Linux: Close, which hides the window to the tray (ADR-0379)."
+            },
+            "className": { "type": "string", "description": "Classes over the root, merged over its own." },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, by data-slot, merged over each part's own."
             }
           }
-        },
-        "reads": ["$radius.pill", "$size.stroke.thin", "$size.stroke.bold", "$os.macLightEdge"],
-        "tokens": [
-          "border.width.hairline",
-          "color.background.card",
-          "color.background.chrome",
-          "color.background.hover",
-          "color.background.muted",
-          "color.background.recessed",
-          "color.background.selected",
-          "color.border.default",
-          "color.border.muted",
-          "color.border.subtle",
-          "color.text.body",
-          "color.text.faint",
-          "color.text.strong",
-          "color.text.subtle",
-          "elevation.shadow.focus",
-          "elevation.shadow.hairline",
-          "font.family.sans",
-          "font.size.bodySm",
-          "font.size.caption",
-          "opacity.disabled",
-          "os.macClose",
-          "os.macLightEdge",
-          "os.macMax",
-          "os.macMin",
-          "os.onFill",
-          "os.winClose",
-          "os.winClosePressed",
-          "osWindow.linuxCaption",
-          "osWindow.macLight",
-          "osWindow.macLightsW",
-          "osWindow.winCaptionW",
-          "radius.circle",
-          "radius.control",
-          "radius.pill",
-          "size.control.xs",
-          "size.icon.md",
-          "size.icon.sm",
-          "size.layout.topBar",
-          "size.layout.topBarSearchMax",
-          "size.layout.topBarSearchMin",
-          "size.stroke.bold",
-          "size.stroke.thin"
-        ]
+        }
       },
+      "recipe": null,
       "a11y": {
         "role": "banner",
         "notes": [

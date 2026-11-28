@@ -112,6 +112,8 @@ export const MOTION_UTILITIES = {
   "leading-figure": "line-height: 1.05",
   "mt-choice-nudge": "margin-top: calc(var(--spacing) * 0.125)",
   "border-choice": "border-width: calc(var(--spacing) * 0.375)",
+  // A border finer than the hairline: half a pixel (an eighth of a step; `border-step-*` takes multiples of a quarter only), the macOS traffic lights' edge. Read by TitleBar.
+  "border-fine": "border-width: calc(var(--spacing) * 0.125)",
   "transition-choice": "transition: background var(--duration-base), border-color var(--duration-base), transform var(--duration-fast) var(--ease-out)",
   "transition-thumb": "transition: transform var(--duration-quick) var(--ease-out)",
   "transition-track": "transition: background var(--duration-quick) var(--ease-standard)",
@@ -178,6 +180,17 @@ export const MOTION_UTILITIES = {
   "transition-edge-wash": "transition: background var(--duration-fast), border-color var(--duration-fast)",
   // A launcher's edge and fill over `duration-fast`, edge first, as 1.2's top bar search wrote them inline (`transition-edge-wash` orders them the other way, and the order is in the declaration). Read by WebTopBar and TitleBar.
   "transition-edge-hover": "transition: border-color var(--duration-fast), background var(--duration-fast)",
+  // A rail row's fill over `duration-base` on the out curve and its ink over `duration-fast`, as 1.2's NavRail wrote them inline, and the rail's width easing
+  // between collapsed and open over `duration-base` on the standard curve. No stock class spells either without an arbitrary value. Read by NavRail.
+  "transition-fill-ink": "transition: background var(--duration-base) var(--ease-out), color var(--duration-fast)",
+  "transition-width": "transition: width var(--duration-base) var(--ease-standard)",
+  // A caption button's fill and ink over `duration-fast` (Windows' title bar, as 1.2 wrote them inline): `transition-wash` is the fill alone, `transition-surface` writes `background-color`. Read by TitleBar.
+  "transition-wash-ink": "transition: background var(--duration-fast), color var(--duration-fast)",
+  // The Liquid Glass material's backdrop (blur and saturation, the shared `effect.glass` pair), on macOS 26 and iOS 26: read by TitleBar's capsules.
+  "backdrop-glass": "backdrop-filter: blur(var(--af-effect-glass-blur)) saturate(var(--af-effect-glass-saturate));\n  -webkit-backdrop-filter: blur(var(--af-effect-glass-blur)) saturate(var(--af-effect-glass-saturate))",
+  // The window title bar's three columns: the sides equal and never narrower than their controls, the search field centred between them (the top bar's
+  // search width limits). 1.2's TitleBar wrote it inline. Read by TitleBar.
+  "grid-cols-title-bar": "grid-template-columns: minmax(max-content, 1fr) minmax(var(--width-search-min), var(--width-search-max)) minmax(max-content, 1fr)",
   // A tab's ink over `duration-base` on the standard curve, and its bar scaling in and fading over `duration-base` on the out curve, as 1.2's Tabs wrote them inline.
   "transition-tab": "transition: color var(--duration-base) var(--ease-standard)",
   "transition-indicator": "transition: transform var(--duration-base) var(--ease-out), opacity var(--duration-base)",
@@ -206,6 +219,22 @@ export const MOTION_UTILITIES = {
   // A strip that scrolls sideways draws no scrollbar (1.2's `scrollbarWidth: none`).
   "scrollbar-none": "scrollbar-width: none",
 } as const;
+
+/**
+ * `rounded-step-<n>`: a radius written on the 4px scale (`calc(var(--spacing) * n)`, fractions allowed: `rounded-step-2` is 8px, `rounded-step-0.5`
+ * is 2px), for a corner one component draws and no theme restyles. `theme.css` empties `--radius-*`, so no stock `rounded-<n>` exists. A radius a
+ * theme should restyle is a role (`rounded-card`), never this. The steps tailwind-merge knows (so `cn("rounded-step-2", "rounded-step-3")` keeps
+ * the last) are `RADIUS_STEPS`; the utility itself takes any number.
+ */
+/**
+ * Two more functional structural utilities, for the same reason (a size that one component draws, no role): `text-size-step-<n>` is a font size of n
+ * steps of the scale (`text-size-step-4.25` is 17px, NavRail's logo glyph, the one size between `title` and `lead`), and `w-full-minus-<n>` the
+ * container's width less n steps (`w-full-minus-5` is `calc(100% - 20px)`, NavRail's rule when the rail is open). `TEXT_STEPS` are the font steps
+ * tailwind-merge knows (its `text-size` group); `w-full-minus-*` joins no group (its one reader sets it per variant).
+ */
+export const TEXT_STEPS = ["4.25"] as const;
+
+export const RADIUS_STEPS = ["0.5", "1", "1.5", "2", "2.5", "3", "3.5", "4", "5", "6", "7", "8", "10", "12", "16"] as const;
 
 /** An element's arrival, over the kit's `af-in-*` keyframes (`MOTION` in motion.ts: 220ms on the out curve for a fade). */
 export const ENTER_UTILITIES = {
@@ -267,6 +296,9 @@ export function themeCssText(): string {
     ...utilities.map((e) => `@utility ${e.utility} {\n  ${UTILITY_PROPERTY[e.kind]}: var(${e.cssVar});\n}`),
     ...Object.entries(MOTION_UTILITIES).map(([name, body]) => `@utility ${name} {\n  ${body};\n}`),
     ...Object.entries(ENTER_UTILITIES).map(([name, body]) => `@utility ${name} {\n  ${body};\n}`),
+    "@utility rounded-step-* {\n  border-radius: calc(var(--spacing) * --value(number));\n}",
+    "@utility text-size-step-* {\n  font-size: calc(var(--spacing) * --value(number));\n}",
+    "@utility w-full-minus-* {\n  width: calc(100% - calc(var(--spacing) * --value(number)));\n}",
     ...textSizeRoles().map((role) => `@utility text-size-${role} {\n  font-size: var(--text-${role});\n}`),
     "",
     ...Object.entries(VARIANTS).map(([name, body]) => (body.startsWith("{") ? `@custom-variant ${name} ${body}` : `@custom-variant ${name} ${body};`)),
@@ -376,7 +408,7 @@ export function twMergeConfig(): { extend: { theme: Record<string, string[]>; cl
   }
   // `text-size-*` is a size alone: `cn("text-size-caption", "text-size-body")` keeps the last.
   // A group of its own, not `font-size`: tailwind-merge drops a `leading-*` before a font size (`text-sm` sets both), and `text-size-*` does not.
-  classGroups["text-size"] = [{ "text-size": [...textSizeRoles(), "cap-sm", "inherit", "affix"] }];
+  classGroups["text-size"] = [{ "text-size": [...textSizeRoles(), "cap-sm", "inherit", "affix", ...TEXT_STEPS.map((n) => `step-${n}`)] }];
   // A figure's line and its affix's air join Tailwind's leading and margin groups, so a product's `leading-tight` or `mx-1` replaces them.
   ((classGroups.leading ??= [{ leading: [] }])[0] as Record<string, string[]>).leading!.push("figure");
   ((classGroups.mx ??= [{ mx: [] }])[0] as Record<string, string[]>).mx!.push("affix");
@@ -391,11 +423,13 @@ export function twMergeConfig(): { extend: { theme: Record<string, string[]>; cl
   // The fluid reading column joins Tailwind's max-width group, so a product's `max-w-none` or `max-w-full` replaces it.
   ((classGroups["max-w"] ??= [{ "max-w": [] }])[0] as Record<string, string[]>)["max-w"]!.push("fluid-reading");
   // A radio's ring edge (`border-choice`) joins Tailwind's border-width group, so a product's `border-2` replaces it.
-  ((classGroups["border-w"] ??= [{ border: [] }])[0] as Record<string, string[]>).border!.push("choice");
   // A round dot (`rounded-half`) joins Tailwind's radius group, so a product's `rounded-lg` replaces it.
   ((classGroups.rounded ??= [{ rounded: [] }])[0] as Record<string, string[]>).rounded!.push("half", "badge");
+  ((classGroups["border-w"] ??= [{ border: [] }])[0] as Record<string, string[]>).border!.push("choice", "fine");
   // An entrance (`animate-pop`) joins Tailwind's animate group, so a product's `animate-none` replaces it.
   for (const name of Object.keys(MOTION_UTILITIES).filter((n) => n.startsWith("animate-"))) ((classGroups.animate ??= [{ animate: [] }])[0] as Record<string, string[]>).animate!.push(name.slice("animate-".length));
+  // A radius on the scale joins the radius theme key, so a product's `rounded-lg` or a role's `rounded-card` replaces it.
+  (theme.radius ??= []).push(...RADIUS_STEPS.map((n) => `step-${n}`));
   // The entrances: `cn("animate-af-pop", "animate-none")` keeps the last.
   theme.animate = enterAnimations().map(([name]) => name);
   const shadows = new Set(theme.shadow ?? []);
