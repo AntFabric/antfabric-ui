@@ -8,7 +8,7 @@ import { fontScale } from "../../lib/type";
 import { cn, nativeClasses, nativeText, splitType } from "../../lib/utils";
 import { chartFont, giftedAnimated, useChartTokens, useReducedMotion } from "../../data/theme";
 
-export type ProgressRingTone = "default" | "positive" | "negative" | "warning";
+export type ProgressRingTone = "default" | "positive" | "danger" | "warning";
 
 /** The web's spec, as the phone applies it (`nativeClasses`: what a view or a text already is left out); the middle's box is the phone's own. */
 const progressRing = defineVariants(progressRingSpec, { merge: nativeClasses });
@@ -63,7 +63,7 @@ export function ProgressRing({ value, max = 1, size, thickness = 0, tone = "defa
   const classes = progressRing({ size });
   const known = Number.isFinite(value) && Number.isFinite(max) && max > 0;
   const share = known ? Math.min(1, Math.max(0, value / max)) : 0;
-  const color = tone === "positive" ? t.color.background.data.positive : tone === "negative" ? t.color.background.data.negative : tone === "warning" ? t.color.background.data.warning : t.chart.series1Color;
+  const color = tone === "positive" ? t.color.background.data.positive : tone === "danger" ? t.color.background.data.negative : tone === "warning" ? t.color.background.data.warning : t.chart.series1Color;
   const stroke = thickness || Math.max(t.kpi.ringMinWidth, Math.round(diameter * STROKE));
   const outer = diameter / 2;
   const percent = known ? fmt({ type: "percent", digits: 0 }, share, formatWords, locale) : str("unavailable");

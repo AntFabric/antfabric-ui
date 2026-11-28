@@ -71,7 +71,7 @@ export interface ComposerProps extends RootProps {
   /** An answer is being written: Send becomes Stop (`onStop`). */
   streaming?: boolean;
   /** A staged file is still uploading. Send waits for it. */
-  uploading?: boolean;
+  attachmentsLoading?: boolean;
   /** Staged files, drawn as compact attachment cards above the text. */
   attachments?: Attachment[];
   /** Silent until the draft is near the limit: "1,000 left", then "240 over". */
@@ -259,7 +259,7 @@ export function Composer({
   size = "default",
   inline = false,
   streaming = false,
-  uploading = false,
+  attachmentsLoading = false,
   attachments = [],
   lengthHint = "",
   tooLong = false,
@@ -310,9 +310,9 @@ export function Composer({
   const editing = mode === "editing";
   const offline = mode === "offline";
   const typed = draft.trim() !== "";
-  const sendable = typed && !uploading && !tooLong && !offline && !disabled && !streaming;
+  const sendable = typed && !attachmentsLoading && !tooLong && !offline && !disabled && !streaming;
   // Only the upload stands in the way: Send stays pressable, so a tap says why it waits.
-  const waiting = typed && uploading && !tooLong && !offline && !disabled && !streaming;
+  const waiting = typed && attachmentsLoading && !tooLong && !offline && !disabled && !streaming;
   // The counter is read at a few thresholds (100, 50, 10 left, then over), not on every keystroke.
   const left = /\d/.test(lengthHint) ? Number(lengthHint.replace(/[^\d]/g, "")) : null;
   const bucket = tooLong ? "over" : left === null ? "none" : left <= 10 ? "10" : left <= 50 ? "50" : left <= 100 ? "100" : "none";
@@ -543,10 +543,10 @@ export function Composer({
           ) : null}
         </View>
       ) : null}
-      {mode === "thread" || uploading ? (
+      {mode === "thread" || attachmentsLoading ? (
         <View {...slotProps("composer-below")} className={p.below}>
           {mode === "thread" ? <AlsoSend on={also} to={alsoSendTo || str("conversation")} onToggle={() => setAlso(!also)} p={p} strings={strings} testID={testID} /> : null}
-          {uploading ? (
+          {attachmentsLoading ? (
             <Text testID={part("hint")} {...slotProps("composer-hint")} className={p.hint}>
               {str("uploadWaiting")}
             </Text>

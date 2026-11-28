@@ -24,7 +24,7 @@ function Glyph({ slot, className, children }: { slot: string; className: string;
 }
 
 export type TrayMenuOs = "mac" | "windows" | "linux";
-export type TrayMenuTone = "idle" | "live" | "paused" | "busy";
+export type TrayMenuStatus = "idle" | "live" | "paused" | "busy";
 
 /** A row of the menu. A `label` row is a dimmed readout, `count` the right-hand detail (read after the label), `danger` with `filled` the record glyph. */
 export interface TrayMenuItem extends MenuItem {
@@ -41,7 +41,7 @@ export interface TrayMenuProps extends Omit<ComponentProps<"div">, "onSelect"> {
   /** Every row, in order. */
   items?: TrayMenuItem[];
   /** The tray icon: idle is the plain dot, live the red one, paused the amber, busy the blue. */
-  tone?: TrayMenuTone;
+  status?: TrayMenuStatus;
   /** Beside the macOS status item: "Recording 0:12". "" draws none. */
   statusText?: string;
   /** The picture's date: the macOS menu bar draws "date clock". */
@@ -203,17 +203,17 @@ function Submenu({
   );
 }
 
-export function TrayMenu({ os: osProp, appName, items = [], tone = "idle", statusText = "", date = "", clock = "", openMenu, onSelect, onOpenMenuChange, className, classNames, strings, style, ...rest }: TrayMenuProps) {
+export function TrayMenu({ os: osProp, appName, items = [], status = "idle", statusText = "", date = "", clock = "", openMenu, onSelect, onOpenMenuChange, className, classNames, strings, style, ...rest }: TrayMenuProps) {
   const { os: platformOs, glass: liquid } = usePlatform();
   const os: TrayMenuOs = osProp ?? (platformOs === "mac" || platformOs === "linux" ? platformOs : "windows");
   // A submenu opens and closes on its own; the app's next `openMenu` takes over when it comes.
   const [openKey = "", setOpen] = useControllable(openMenu, onOpenMenuChange);
   const mac = os === "mac";
   const linux = os === "linux";
-  const idle = tone === "idle";
+  const idle = status === "idle";
   // Liquid Glass is the Mac's: a menu drawn as another OS on a glass Mac stays flat. Its material (or, without it, the Mac's blur) goes before the product's classes, so its own still win.
   const glassy = mac && liquid;
-  const raw = trayMenu({ os, tone });
+  const raw = trayMenu({ os, status });
   const material = (slot: string): string | undefined => (!mac ? undefined : glassy ? (trayMenuGlass as Record<string, string>)[slot] : (trayMenuMaterial as Record<string, string>)[slot]);
   const c = mergeSlots(Object.fromEntries(Object.entries(raw).map(([slot, cls]) => [slot, cn(cls, material(slot))])) as typeof raw, classNames, "tray-menu");
   const rawGlyph = raw["tray-menu-glyph"];

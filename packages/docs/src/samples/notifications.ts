@@ -53,7 +53,7 @@ export interface TrayMenuState {
 }
 
 /**
- * TrayMenu's `items`, `tone`, `statusText` and `openMenu` for a recorder state: the readouts, the recording rows for that state, the pause row
+ * TrayMenu's `items`, `status`, `statusText` and `openMenu` for a recorder state: the readouts, the recording rows for that state, the pause row
  * with its submenu (or, while paused, its readout and Resume), and the app's rows. The words are AntFabric's own; the times are the catalogue's,
  * counted from the clock's 10:42.
  */
@@ -98,7 +98,7 @@ export function trayMenuProps({ recorder = "recording", elapsed = "0:12", unread
     { key: "quit", label: "Quit AntFabric" },
   ];
   const tone = recorder === "recording" ? "live" : recorder === "stopping" ? "busy" : recorder;
-  return { items, tone, statusText: bar, openMenu: open && !paused ? "pause-notifications" : "" };
+  return { items, status: tone, statusText: bar, openMenu: open && !paused ? "pause-notifications" : "" };
 }
 
 /** The menu while recording: TrayMenu's sample. */

@@ -1,7 +1,7 @@
 import { toastProps } from "../../samples";
 import type { ComponentDocs, Scene } from "../../types";
 
-const toast = (message: string, tone?: "success" | "error" | "info", actionLabel?: string): Scene => ({
+const toast = (message: string, tone?: "success" | "danger" | "info", actionLabel?: string): Scene => ({
   el: "component",
   use: "toast",
   props: toastProps({ message, ...(tone ? { tone } : {}), ...(actionLabel ? { actionLabel } : {}) }),

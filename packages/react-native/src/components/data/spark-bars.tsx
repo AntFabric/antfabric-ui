@@ -9,7 +9,7 @@ import { createStyles } from "../../theme";
 import { useWidth } from "../../data/frame";
 import { giftedAnimated, useChartTokens, useReducedMotion } from "../../data/theme";
 
-export type SparkBarsTone = "default" | "positive" | "negative";
+export type SparkBarsTone = "default" | "positive" | "danger";
 
 /** The web's spec, as the phone applies it (`nativeClasses`: what a view already is left out). */
 const sparkBars = defineVariants(sparkBarsSpec, { merge: nativeClasses });
@@ -60,7 +60,7 @@ function Drawing({ data, y, width, height, animate = false, tone = "default", fo
   const values = data.map((row) => row[y]).filter((v): v is number => typeof v === "number" && Number.isFinite(v));
   const frame = { testID: partId(testID, "spark-bars", "root"), ...slotProps("spark-bars"), className, onLayout };
   if (!values.length) return <View {...frame} {...rootProps(rest)} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={style} />;
-  const color = tone === "positive" ? t.color.background.data.positive : tone === "negative" ? t.color.background.data.negative : t.chart.series1Color;
+  const color = tone === "positive" ? t.color.background.data.positive : tone === "danger" ? t.color.background.data.negative : t.chart.series1Color;
   const [lo, hi] = valueDomain(values.map((v) => ({ v })), ["v"]);
   const last = values.length - 1;
   const layout = barLayout(width, values.length, t.chart.barGap);

@@ -1677,7 +1677,7 @@
               "default": false,
               "sample": true
             },
-            "deciding": {
+            "loading": {
               "type": "boolean",
               "description": "A decision is on its way (the identity check, then the write-back): Approve spins and Reject waits.",
               "default": false
@@ -1714,7 +1714,7 @@
         "role": "article",
         "notes": [
           "Each card is an article named by its subject (web); on the phone the buttons are the stops.",
-          "The buttons are named with the subject, starting with the visible word: \"Approve: Send renewal proposal\". `deciding` sets aria-busy on the card and on Approve.",
+          "The buttons are named with the subject, starting with the visible word: \"Approve: Send renewal proposal\". `loading` sets aria-busy on the card and on Approve.",
           "Deciding removes the buttons: focus moves to the outcome line (a card that arrives decided does not take focus) and the outcome is announced (\"Send renewal proposal: Approved by You\"; assertive when the decision failed).",
           "A long context can be expanded (a button with aria-expanded). The coral dot is an image named \"Needs you\".",
           "Reject is a full button beside Approve, never a quiet link: refusing is as easy as agreeing."
@@ -1762,7 +1762,7 @@
             "verify": false
           }
         },
-        { "name": "Deciding", "props": { "deciding": true } },
+        { "name": "Deciding", "props": { "loading": true } },
         { "name": "Approved", "props": { "status": "approved", "decidedBy": "You" } },
         {
           "name": "Rejected",
@@ -1826,7 +1826,7 @@
         {
           "title": "The identity check is cancelled",
           "platforms": ["mobile"],
-          "handling": "Nothing is decided: the app sets deciding back to false and the card waits as it was."
+          "handling": "Nothing is decided: the app sets loading back to false and the card waits as it was."
         },
         {
           "title": "A long subject",
@@ -7515,7 +7515,7 @@
               "options": ["enter", "mod-enter"],
               "platforms": ["web", "desktop"]
             },
-            "uploading": {
+            "attachmentsLoading": {
               "type": "boolean",
               "description": "A staged file is still uploading. Send waits for it.",
               "default": false
@@ -7756,7 +7756,7 @@
           "name": "Uploading attachments",
           "props": {
             "value": "Recording from the design crit, and the deck.",
-            "uploading": true,
+            "attachmentsLoading": true,
             "attachments": [
               {
                 "kind": "file",
@@ -22619,9 +22619,9 @@
             },
             "tone": {
               "type": "enum",
-              "description": "default is the first series colour; positive, negative and warning are the data palette's gain, loss and caution.",
+              "description": "default is the first series colour; positive, danger and warning are the data palette's gain, loss and caution.",
               "default": "default",
-              "options": ["default", "positive", "negative", "warning"]
+              "options": ["default", "positive", "danger", "warning"]
             },
             "center": {
               "type": "string",
@@ -22862,7 +22862,7 @@
               "description": "Submit waits and the footer says why. Rows and typing still work.",
               "default": false
             },
-            "sending": {
+            "loading": {
               "type": "boolean",
               "description": "The answer is on its way: Submit reads Sending… and everything locks, so a second press cannot send a second answer. A press on Submit shows the same until the app answers; the app removes the panel.",
               "default": false
@@ -22872,7 +22872,7 @@
             "onExpandedChange": { "type": "event", "args": "expanded: boolean", "changes": "expanded" },
             "onSubmit": {
               "type": "event",
-              "description": "The chosen row's key, or the typed answer trimmed. A gated tool reads approve or deny; a choice sends the option's key; a consent sends the sentence the app maps it to. Reports the request: the panel reads Sending… until the app answers with `sending` or `offline` (or the promise the handler returns settles), so a send that fails comes back to Submit with the answer still chosen.",
+              "description": "The chosen row's key, or the typed answer trimmed. A gated tool reads approve or deny; a choice sends the option's key; a consent sends the sentence the app maps it to. Reports the request: the panel reads Sending… until the app answers with `loading` or `offline` (or the promise the handler returns settles), so a send that fails comes back to Submit with the answer still chosen.",
               "args": "answer: string"
             },
             "classNames": {
@@ -22960,7 +22960,7 @@
         { "name": "Collapsed", "props": { "expanded": false } },
         { "name": "Chosen", "props": { "value": "approve" } },
         { "name": "Offline", "props": { "value": "approve", "offline": true } },
-        { "name": "Sending", "props": { "value": "approve", "sending": true } }
+        { "name": "Sending", "props": { "value": "approve", "loading": true } }
       ],
       "edgeCases": [
         {
@@ -27840,9 +27840,9 @@
             },
             "tone": {
               "type": "enum",
-              "description": "default is the first series colour. positive and negative are the data palette's gain and loss, for bars that are good or bad whatever their height (cancellations are negative).",
+              "description": "default is the first series colour. positive and danger are the data palette's gain and loss, for bars that are good or bad whatever their height (cancellations are negative).",
               "default": "default",
-              "options": ["default", "positive", "negative"]
+              "options": ["default", "positive", "danger"]
             },
             "format": {
               "type": "object",
@@ -28082,9 +28082,9 @@
             },
             "tone": {
               "type": "enum",
-              "description": "default is the first series colour. positive and negative are the data palette's gain and loss, for a trend that is good or bad whichever way it points (a falling ticket count is positive).",
+              "description": "default is the first series colour. positive and danger are the data palette's gain and loss, for a trend that is good or bad whichever way it points (a falling ticket count is positive).",
               "default": "default",
-              "options": ["default", "positive", "negative"]
+              "options": ["default", "positive", "danger"]
             },
             "format": {
               "type": "object",
@@ -32171,7 +32171,7 @@
                 { "key": "quit", "label": "Quit AntFabric" }
               ]
             },
-            "tone": {
+            "status": {
               "type": "enum",
               "description": "The tray icon: idle is the plain dot, live the red one, paused the amber, busy the blue.",
               "default": "idle",
@@ -32267,7 +32267,7 @@
               { "type": "separator" },
               { "key": "quit", "label": "Quit AntFabric" }
             ],
-            "tone": "idle",
+            "status": "idle",
             "statusText": "",
             "openMenu": ""
           },
@@ -32308,7 +32308,7 @@
               { "type": "separator" },
               { "key": "quit", "label": "Quit AntFabric" }
             ],
-            "tone": "idle",
+            "status": "idle",
             "statusText": "",
             "openMenu": "pause-notifications"
           },
@@ -32350,7 +32350,7 @@
               { "type": "separator" },
               { "key": "quit", "label": "Quit AntFabric" }
             ],
-            "tone": "idle",
+            "status": "idle",
             "statusText": "",
             "openMenu": "pause-notifications"
           },
@@ -32393,7 +32393,7 @@
               { "type": "separator" },
               { "key": "quit", "label": "Quit AntFabric" }
             ],
-            "tone": "paused",
+            "status": "paused",
             "statusText": "Paused 4:31",
             "openMenu": ""
           },
@@ -32423,7 +32423,7 @@
               { "type": "separator" },
               { "key": "quit", "label": "Quit AntFabric" }
             ],
-            "tone": "idle",
+            "status": "idle",
             "statusText": "",
             "openMenu": ""
           }

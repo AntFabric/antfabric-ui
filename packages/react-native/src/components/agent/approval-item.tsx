@@ -42,10 +42,10 @@ export interface ApprovalItemProps extends Omit<Approval, "key" | "status">, Roo
   status?: ApprovalItemStatus;
   /** Who decided, when it is decided. */
   decidedBy?: string;
-  /** Pending: deciding asks the person to confirm it is them. Decided: the decision was confirmed that way. */
+  /** Pending: loading asks the person to confirm it is them. Decided: the decision was confirmed that way. */
   verify?: boolean;
   /** A decision is on its way: the actions lock and Approve spins, and they report themselves busy. */
-  deciding?: boolean;
+  loading?: boolean;
   /** The context is shown in full instead of clamped to two lines. A button under a long context flips it. */
   expanded?: boolean;
   /** Called with `expanded` as the tap on Show more / Show less leaves it. */
@@ -107,7 +107,7 @@ export function ApprovalItem({
   status = "pending",
   decidedBy = "",
   verify = false,
-  deciding = false,
+  loading = false,
   expanded,
   onExpandedChange,
   onRetry,
@@ -144,7 +144,7 @@ export function ApprovalItem({
   }, [status]);
   const moreClasses = splitType(c.more);
   return (
-    <View {...rootProps(rest)} testID={partId(testID, "approval-item", "root")} {...slotProps("approval-item")} accessibilityState={{ busy: deciding }} className={nativeClasses(c.root, className)} style={style}>
+    <View {...rootProps(rest)} testID={partId(testID, "approval-item", "root")} {...slotProps("approval-item")} accessibilityState={{ busy: loading }} className={nativeClasses(c.root, className)} style={style}>
       <View testID={partId(testID, "approval-item", "head")} {...slotProps("approval-item-head")} className={c.head}>
         {source ? (
           <Tag size="sm" tone={agent ? "brand" : "neutral"}>
@@ -217,11 +217,11 @@ export function ApprovalItem({
           ) : (
             <>
               {/* Rejecting is a peer of approving, not a quiet link. */}
-              <Named name={str("rejectSubject", { subject })} disabled={deciding} onPress={() => onReject?.()} className={c.action}>
-                <Button variant="secondary" size="md" disabled={deciding} onPress={() => onReject?.()}>{str("reject")}</Button>
+              <Named name={str("rejectSubject", { subject })} disabled={loading} onPress={() => onReject?.()} className={c.action}>
+                <Button variant="secondary" size="md" disabled={loading} onPress={() => onReject?.()}>{str("reject")}</Button>
               </Named>
-              <Named name={str("approveSubject", { subject })} busy={deciding} disabled={deciding} onPress={() => onApprove?.()} className={c.action}>
-                <Button variant="primary" size="md" loading={deciding} onPress={() => onApprove?.()}>{verify ? <Icon name="fingerprint" /> : null}{str("approve")}</Button>
+              <Named name={str("approveSubject", { subject })} busy={loading} disabled={loading} onPress={() => onApprove?.()} className={c.action}>
+                <Button variant="primary" size="md" loading={loading} onPress={() => onApprove?.()}>{verify ? <Icon name="fingerprint" /> : null}{str("approve")}</Button>
               </Named>
             </>
           )}

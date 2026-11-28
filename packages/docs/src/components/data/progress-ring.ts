@@ -32,9 +32,9 @@ const docs: ComponentDocs = {
     },
     tone: {
       type: "enum",
-      options: ["default", "positive", "negative", "warning"],
+      options: ["default", "positive", "danger", "warning"],
       default: "default",
-      description: "default is the first series colour; positive, negative and warning are the data palette's gain, loss and caution.",
+      description: "default is the first series colour; positive, danger and warning are the data palette's gain, loss and caution.",
     },
     center: {
       type: "string",

@@ -52,7 +52,7 @@ const docs: ComponentDocs = {
         status: { type: "enum", options: ["pending", "question", "approved", "rejected", "expired", "failed"], default: "pending", description: "pending and question need the person (the coral dot). approved and rejected are settled and lose their actions. expired is a request nobody decided in time; failed is a decision that could not be committed, and offers Retry." },
         decidedBy: { type: "string", default: "", description: "Who decided, once it is decided: \"You\" for the person reading." },
         verify: { type: "boolean", default: false, sample: true, description: "Pending: approving asks the person to confirm it is them first (a passkey, a second factor, a fingerprint). Decided: the decision was confirmed that way." },
-        deciding: { type: "boolean", default: false, description: "A decision is on its way (the identity check, then the write-back): Approve spins and Reject waits." },
+        loading: { type: "boolean", default: false, description: "A decision is on its way (the identity check, then the write-back): Approve spins and Reject waits." },
         expanded: { type: "boolean", default: false, description: "The context is shown in full instead of clamped to two lines. A button under a long context (over about two lines) flips it." },
         onExpandedChange: { type: "event", args: "expanded: boolean", changes: "expanded" },
         onRetry: { type: "event", description: "Retry was pressed on a failed decision: the app commits it again." },
@@ -84,7 +84,7 @@ const docs: ComponentDocs = {
     role: "article",
     notes: [
       "Each card is an article named by its subject (web); on the phone the buttons are the stops.",
-      "The buttons are named with the subject, starting with the visible word: \"Approve: Send renewal proposal\". `deciding` sets aria-busy on the card and on Approve.",
+      "The buttons are named with the subject, starting with the visible word: \"Approve: Send renewal proposal\". `loading` sets aria-busy on the card and on Approve.",
       "Deciding removes the buttons: focus moves to the outcome line (a card that arrives decided does not take focus) and the outcome is announced (\"Send renewal proposal: Approved by You\"; assertive when the decision failed).",
       "A long context can be expanded (a button with aria-expanded). The coral dot is an image named \"Needs you\".",
       "Reject is a full button beside Approve, never a quiet link: refusing is as easy as agreeing.",
@@ -99,7 +99,7 @@ const docs: ComponentDocs = {
       props: { subject: "Which region for the Northwind tenant?", context: "The provisioning agent needs a region before it can create the tenant.", amount: "", requestedBy: "Provisioning agent", time: "9:12 AM", status: "question", verify: false },
       width: 460,
     },
-    { name: "Deciding", props: { deciding: true }, width: 460 },
+    { name: "Deciding", props: { loading: true }, width: 460 },
     { name: "Approved", props: { status: "approved", decidedBy: "You" }, width: 460 },
     { name: "Rejected", props: { ...zoho, status: "rejected", decidedBy: "Priya Raman" }, width: 460 },
     {
@@ -120,7 +120,7 @@ const docs: ComponentDocs = {
     {
       title: "The identity check is cancelled",
       platforms: ["mobile"],
-      handling: "Nothing is decided: the app sets deciding back to false and the card waits as it was.",
+      handling: "Nothing is decided: the app sets loading back to false and the card waits as it was.",
     },
     {
       title: "A long subject",
@@ -142,7 +142,7 @@ const docs: ComponentDocs = {
         { kind: "trigger", title: "Presses Approve" },
         { kind: "event", title: "Approve is reported", code: "onApprove()" },
         { kind: "effect", title: "The OS asks for a face or a fingerprint", detail: "The app's own step; the card only waits.", platforms: ["mobile"], lane: "system" },
-        { kind: "state", title: "Deciding", code: "deciding = true" },
+        { kind: "state", title: "Deciding", code: "loading = true" },
         {
           kind: "effect",
           title: "The decision is committed",
@@ -154,7 +154,7 @@ const docs: ComponentDocs = {
       replay: [
         { step: 0, props: {}, hold: 1400 },
         { step: 1, props: {}, press: "Approve", hold: 700 },
-        { step: 4, props: { deciding: true }, hold: 1400 },
+        { step: 4, props: { loading: true }, hold: 1400 },
         { step: 6, props: { status: "approved", decidedBy: "You" }, hold: 1800 },
       ],
     },

@@ -74,11 +74,11 @@ const docs: ComponentDocs = {
         expanded: { type: "boolean", default: true, description: "The question is shown. False shrinks it to a bar with waitingLabel (the root, folded). The question is still open: answering is the only way out." },
         autoFocus: { type: "boolean", default: false, description: "Moves focus to the question (its title; the phone's screen reader focus) when it appears or expands: for a question that blocks the turn. Either way the question is announced." },
         offline: { type: "boolean", default: false, description: "Submit waits and the footer says why. Rows and typing still work." },
-        sending: { type: "boolean", default: false, description: "The answer is on its way: Submit reads Sending… and everything locks, so a second press cannot send a second answer. A press on Submit shows the same until the app answers; the app removes the panel." },
+        loading: { type: "boolean", default: false, description: "The answer is on its way: Submit reads Sending… and everything locks, so a second press cannot send a second answer. A press on Submit shows the same until the app answers; the app removes the panel." },
         onValueChange: { type: "event", args: "value: string", changes: "value" },
         onTypedChange: { type: "event", args: "typed: string", changes: "typed" },
         onExpandedChange: { type: "event", args: "expanded: boolean", changes: "expanded" },
-        onSubmit: { type: "event", args: "answer: string", description: "The chosen row's key, or the typed answer trimmed. A gated tool reads approve or deny; a choice sends the option's key; a consent sends the sentence the app maps it to. Reports the request: the panel reads Sending… until the app answers with `sending` or `offline` (or the promise the handler returns settles), so a send that fails comes back to Submit with the answer still chosen." },
+        onSubmit: { type: "event", args: "answer: string", description: "The chosen row's key, or the typed answer trimmed. A gated tool reads approve or deny; a choice sends the option's key; a consent sends the sentence the app maps it to. Reports the request: the panel reads Sending… until the app answers with `loading` or `offline` (or the promise the handler returns settles), so a send that fails comes back to Submit with the answer still chosen." },
         classNames: {
           type: "object",
           description: "Classes per part, by data-slot, merged over each part's own: { question-panel-title, question-panel-row, question-panel-footer, … }. `className` is the card (or the folded bar).",
@@ -156,7 +156,7 @@ const docs: ComponentDocs = {
     { name: "Collapsed", props: { expanded: false }, width: 560 },
     { name: "Chosen", props: { value: "approve" }, width: 560 },
     { name: "Offline", props: { value: "approve", offline: true }, width: 560 },
-    { name: "Sending", props: { value: "approve", sending: true }, width: 560 },
+    { name: "Sending", props: { value: "approve", loading: true }, width: 560 },
   ],
   edgeCases: [
     {
@@ -246,7 +246,7 @@ const docs: ComponentDocs = {
         { step: 1, props: {}, press: "Approve", hold: 700 },
         { step: 2, props: { value: "approve" }, hold: 1200 },
         { step: 3, props: { value: "approve" }, press: "Submit", hold: 700 },
-        { step: 5, props: { value: "approve", sending: true }, hold: 1600 },
+        { step: 5, props: { value: "approve", loading: true }, hold: 1600 },
       ],
     },
     {

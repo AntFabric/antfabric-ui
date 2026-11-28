@@ -57,7 +57,7 @@ const docs: ComponentDocs = {
           platforms: ["web", "desktop"],
           description: "Preferences → Messages: Enter sends and Shift+Enter is a new line (default), or Mod+Enter sends and Enter is a new line. Mod+Enter always sends in both.",
         },
-        uploading: {
+        attachmentsLoading: {
           type: "boolean",
           default: false,
           description: "A staged file is still uploading. Send waits for it.",
@@ -446,7 +446,7 @@ const docs: ComponentDocs = {
       name: "Uploading attachments",
       props: {
         value: "Recording from the design crit, and the deck.",
-        uploading: true,
+        attachmentsLoading: true,
         attachments: [
           {
             kind: "file",
@@ -528,7 +528,7 @@ const docs: ComponentDocs = {
       handling: "Send stays reachable (aria-disabled on the web, not disabled), drawn quiet: a press, or Enter, sends nothing and says \"Waiting for the upload to finish\", the same words as the line under the box. Once the upload is done Send lights up.",
       example: {
         name: "Waiting for the upload",
-        props: { value: "Here's the deck for Thursday", uploading: true, attachments: [{ key: "deck", name: "q3-roadmap.key", fileType: "deck", badge: "KEY", size: "18 MB", status: "uploading", progress: 64 }] },
+        props: { value: "Here's the deck for Thursday", attachmentsLoading: true, attachments: [{ key: "deck", name: "q3-roadmap.key", fileType: "deck", badge: "KEY", size: "18 MB", status: "uploading", progress: 64 }] },
       },
     },
     {
@@ -1131,7 +1131,7 @@ const docs: ComponentDocs = {
                 },
                 props: toastProps({
                   message: "You're offline. Your message wasn't sent. It's still here for when you're back.",
-                  tone: "error",
+                  tone: "danger",
                   dismissible: false,
                 }),
               },

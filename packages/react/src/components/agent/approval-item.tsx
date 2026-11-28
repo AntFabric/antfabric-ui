@@ -37,10 +37,10 @@ export interface ApprovalItemProps extends Omit<Approval, "key" | "status">, Omi
   status?: ApprovalItemStatus;
   /** Who decided, when it is decided. */
   decidedBy?: string;
-  /** Pending: deciding asks the person to confirm it is them. Decided: the decision was confirmed that way. */
+  /** Pending: loading asks the person to confirm it is them. Decided: the decision was confirmed that way. */
   verify?: boolean;
   /** A decision is on its way: the actions lock and Approve spins. The card is `aria-busy`. */
-  deciding?: boolean;
+  loading?: boolean;
   /** The context is shown in full instead of clamped to two lines. A button under a long context flips it. */
   expanded?: boolean;
   /** Called with `expanded` as the press on Show more / Show less leaves it. */
@@ -97,7 +97,7 @@ export function ApprovalItem({
   status = "pending",
   decidedBy = "",
   verify = false,
-  deciding = false,
+  loading = false,
   expanded,
   onExpandedChange,
   onRetry,
@@ -132,7 +132,7 @@ export function ApprovalItem({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status]);
   return (
-    <article aria-label={subject} aria-busy={deciding || undefined} data-slot="approval-item" {...props} className={cn(c.root, className)} style={style}>
+    <article aria-label={subject} aria-busy={loading || undefined} data-slot="approval-item" {...props} className={cn(c.root, className)} style={style}>
       <div data-slot="approval-item-head" className={c.head}>
         {source && (
           <Tag size="sm" tone={agent ? "brand" : "neutral"}>
@@ -203,10 +203,10 @@ export function ApprovalItem({
           ) : (
             <>
               <Named name={s("rejectSubject", { subject })}>
-                <Button variant="secondary" size="sm" disabled={deciding} onClick={() => onReject?.()}>{s("reject")}</Button>
+                <Button variant="secondary" size="sm" disabled={loading} onClick={() => onReject?.()}>{s("reject")}</Button>
               </Named>
               <Named name={s("approveSubject", { subject })}>
-                <Button variant="primary" size="sm" loading={deciding} onClick={() => onApprove?.()}>{verify ? <Icon name="fingerprint" /> : null}{s("approve")}</Button>
+                <Button variant="primary" size="sm" loading={loading} onClick={() => onApprove?.()}>{verify ? <Icon name="fingerprint" /> : null}{s("approve")}</Button>
               </Named>
             </>
           )}

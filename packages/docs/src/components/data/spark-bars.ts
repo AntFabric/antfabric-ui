@@ -41,9 +41,9 @@ const docs: ComponentDocs = {
     },
     tone: {
       type: "enum",
-      options: ["default", "positive", "negative"],
+      options: ["default", "positive", "danger"],
       default: "default",
-      description: "default is the first series colour. positive and negative are the data palette's gain and loss, for bars that are good or bad whatever their height (cancellations are negative).",
+      description: "default is the first series colour. positive and danger are the data palette's gain and loss, for bars that are good or bad whatever their height (cancellations are negative).",
     },
     format: {
       type: "object",

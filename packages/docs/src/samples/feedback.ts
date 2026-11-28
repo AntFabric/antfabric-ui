@@ -64,13 +64,13 @@ export function toastScene(w: ToastWords): Scene[] {
 }
 
 /**
- * What a 1.2 Toast took as props, as the Toast root's props: `tone` is `variant` (and `error` is `danger`), `dismissible`, `dismissed`
+ * What a 1.2 Toast took as props, as the Toast root's props: `tone` is `variant`, `dismissible`, `dismissed`
  * and `duration` stay, and the words are the composition (`toastScene`).
  */
-export function toastProps(p: ToastWords & { tone?: "success" | "error" | "info"; dismissible?: boolean; dismissed?: boolean; duration?: number }) {
+export function toastProps(p: ToastWords & { tone?: "success" | "danger" | "info"; dismissible?: boolean; dismissed?: boolean; duration?: number }) {
   const { tone, dismissible, dismissed, duration, ...words } = p;
   return {
-    ...(tone ? { variant: tone === "error" ? "danger" : tone } : {}),
+    ...(tone ? { variant: tone } : {}),
     ...(dismissible !== undefined ? { dismissible } : {}),
     ...(dismissed ? { dismissed } : {}),
     ...(duration ? { duration } : {}),

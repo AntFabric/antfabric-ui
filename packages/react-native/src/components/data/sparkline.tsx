@@ -11,7 +11,7 @@ import { nativeClasses } from "../../lib/utils";
 import { useWidth } from "../../data/frame";
 import { giftedAnimated, useChartTokens, useReducedMotion } from "../../data/theme";
 
-export type SparklineTone = "default" | "positive" | "negative";
+export type SparklineTone = "default" | "positive" | "danger";
 export type SparklineWidth = SparkWidth;
 export type SparklineHeight = SparkStep;
 
@@ -80,7 +80,7 @@ function Drawing({ data, y, width, height, area = false, marker = false, flush =
   const values = data.map((row) => row[y]).filter((v): v is number => typeof v === "number" && Number.isFinite(v));
   const frame = { testID: partId(testID, "sparkline", "root"), ...slotProps("sparkline"), className, style, onLayout };
   if (!values.length) return <View {...frame} {...rootProps(rest)} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />;
-  const color = tone === "positive" ? t.color.background.data.positive : tone === "negative" ? t.color.background.data.negative : t.chart.series1Color;
+  const color = tone === "positive" ? t.color.background.data.positive : tone === "danger" ? t.color.background.data.negative : t.chart.series1Color;
   const [lo, hi] = valueDomain(values.map((v) => ({ v })), ["v"], { zero: false });
   const span = hi - lo || 1;
   const floor = lo - span * (flush ? AIR_UNDER_FLUSH : AIR);

@@ -637,8 +637,8 @@ const PENDING_CASES: PendingCase[] = [
   { id: "sidebar-section", platforms: ["web", "mobile"], props: { selected: "" }, events: ["onSelectedChange"], steps: [{ press: "*1", calls: "onSelectedChange" }, { answer: { selected: "*1" } }, { press: "*2", calls: "onSelectedChange" }, { answer: { selected: "*2" } }, { answer: { selected: "" } }] },
   { id: "sidebar-item", platforms: ["web", "mobile"], props: { active: false }, events: ["onPress"], steps: [{ press: 0, expect: "unchanged", calls: "onPress" }] },
   // question-panel: Sending… comes back to Submit when the send settles with nothing changed.
-  { id: "question-panel", platforms: ["web", "mobile"], props: { value: "deny", sending: false }, events: ["onSubmit"], steps: [{ press: "Submit", expect: "pending" }, { answer: { sending: true } }, { answer: { sending: false } }] },
-  { id: "question-panel", platforms: ["web", "mobile"], props: { value: "deny", sending: false }, events: ["onSubmit"], promise: true, steps: [{ press: "Submit", expect: "pending" }, { settle: true }] },
+  { id: "question-panel", platforms: ["web", "mobile"], props: { value: "deny", loading: false }, events: ["onSubmit"], steps: [{ press: "Submit", expect: "pending" }, { answer: { loading: true } }, { answer: { loading: false } }] },
+  { id: "question-panel", platforms: ["web", "mobile"], props: { value: "deny", loading: false }, events: ["onSubmit"], promise: true, steps: [{ press: "Submit", expect: "pending" }, { settle: true }] },
   // thread-summary (M24): opening is not following.
   { id: "thread-summary", platforms: ["web"], props: { following: false }, events: ["onClick"], steps: [{ press: 0, expect: "unchanged", calls: "onClick" }] },
   { id: "thread-summary", platforms: ["mobile"], props: { following: false }, events: ["onPress"], steps: [{ press: 0, expect: "unchanged", calls: "onPress" }] },
@@ -850,7 +850,7 @@ interface HandoffCase {
 }
 const HANDOFF_CASES: HandoffCase[] = [
   // Submit spins as Button's `loading`: blocked, still focusable.
-  { id: "question-panel", platform: "web", props: { value: "deny", sending: false }, events: ["onSubmit"], press: "Submit" },
+  { id: "question-panel", platform: "web", props: { value: "deny", loading: false }, events: ["onSubmit"], press: "Submit" },
   // A dismissed toast or banner goes inert, then the app unmounts it: focus moves to the nearest control that stays.
   { id: "toast", platform: "web", props: { dismissible: true }, press: "Dismiss" },
   { id: "toast", platform: "web", props: { dismissible: true, children: toastScene({ message: "Moved to Done", actionLabel: "Undo" }) }, press: "Undo" },

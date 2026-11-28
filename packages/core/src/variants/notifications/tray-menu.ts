@@ -7,7 +7,7 @@ import type { VariantSpec } from "../../variants";
  * picture has (a row's radius, the status bar's) is the shell's private `--af-os-*` variable, which the variants check lets a shell picture read.
  *
  * - `tray-menu`: the stage (the Mac's is rounded, over the wallpaper the kit draws). `tray-menu-status-bar` (Mac only), with the `-status-item` holding the tray icon
- *   (`-tray-icon`, coloured by `tone`) and `-status-text`, the `-status-glyph`s and the `-status-clock`.
+ *   (`-tray-icon`, coloured by `status`) and `-status-text`, the `-status-glyph`s and the `-status-clock`.
  * - `tray-menu-menu`: the sheet (a raised card with a hairline edge; the Mac's is its translucent material with a 0.5px edge the kit draws);
  *   `-separator`, `-readout` (a dimmed row that only says something) and `-item` (a row: `data-af-force="hover"` when hovered, focused or its submenu is open (the kit writes it: the hover wash),
  *   which the Mac draws in the accent with white text) with its `-glyph`, `-item-detail` and `-item-chevron`.
@@ -65,14 +65,14 @@ export const trayMenuSpec = {
         "tray-menu-taskbar": "h-8 rounded-none",
       },
     },
-    tone: {
+    status: {
       idle: { "tray-menu-tray-icon": "text-foreground-strong" },
       live: { "tray-menu-tray-icon": "[fill:currentColor] text-(color:--af-os-mac-close)" },
       paused: { "tray-menu-tray-icon": "[fill:currentColor] text-presence-away" },
       busy: { "tray-menu-tray-icon": "[fill:currentColor] text-info" },
     },
   },
-  defaultVariants: { os: "windows", tone: "idle" },
+  defaultVariants: { os: "windows", status: "idle" },
 } as const satisfies VariantSpec;
 
 /** What a solid glyph (`filled`) adds to `tray-menu-glyph`: smaller, filled with its ink. */

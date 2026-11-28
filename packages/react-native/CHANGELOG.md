@@ -4,6 +4,13 @@
 
 In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-primitives (phone), standard component, prop and token names, Tailwind v4 styling. See `MIGRATION-2.0.md` when it lands.
 
+### Changed (vocabulary renames)
+
+- **`ApprovalItem` `deciding` is `loading`.**
+- **`QuestionPanel` `sending` is `loading`.**
+- **`Composer` `uploading` is `attachmentsLoading`.**
+- **`ProgressRing`, `Sparkline` and `SparkBars` `tone="negative"` is `"danger"`.** (`Toast`'s `variant` is already `"danger"`, no `"error"`.)
+
 ### Changed (wave 3: AvatarStack, ThinkingIndicator, AgentSteps)
 
 - **AvatarStack takes `onPress()`**: the stack becomes one button (a 44pt target, dimmed while pressed) named by the count. Left out, it is a plain group. Fab's `onPress()` is unchanged (the web's is `onClick`).

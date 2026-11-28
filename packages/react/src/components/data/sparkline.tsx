@@ -6,7 +6,7 @@ import { cn } from "../../lib/utils";
 import { useWidth } from "../../data/frame";
 import { rechartsMotion, useChartTokens, useReducedMotion } from "../../data/theme";
 
-export type SparklineTone = "default" | "positive" | "negative";
+export type SparklineTone = "default" | "positive" | "danger";
 export type SparklineWidth = SparkWidth;
 export type SparklineHeight = SparkStep;
 
@@ -59,7 +59,7 @@ function Drawing({ data, y, width, height, area = false, marker = false, flush =
   const reduced = useReducedMotion();
   const values = data.map((row) => row[y]).filter((v): v is number => typeof v === "number" && Number.isFinite(v));
   if (!values.length) return <span data-slot="sparkline" {...props} aria-hidden />;
-  const color = tone === "positive" ? t.color.background.data.positive : tone === "negative" ? t.color.background.data.negative : t.chart.series1Color;
+  const color = tone === "positive" ? t.color.background.data.positive : tone === "danger" ? t.color.background.data.negative : t.chart.series1Color;
   const rows = values.map((v, i) => ({ i, v }));
   const [lo, hi] = valueDomain(rows, ["v"], { zero: false });
   const span = hi - lo || 1;

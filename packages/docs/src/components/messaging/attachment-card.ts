@@ -603,7 +603,7 @@ const docs: ComponentDocs = {
                 props: {
                   value: "Release notes for 4.12 — comments by Thursday, please.",
                   focused: true,
-                  uploading: true,
+                  attachmentsLoading: true,
                   attachments: [
                     {
                       kind: "file",
@@ -636,7 +636,7 @@ const docs: ComponentDocs = {
                 props: {
                   value: "Release notes for 4.12 — comments by Thursday, please.",
                   focused: true,
-                  uploading: true,
+                  attachmentsLoading: true,
                   attachments: [
                     {
                       kind: "file",
@@ -765,7 +765,7 @@ const docs: ComponentDocs = {
                 props: {
                   value: "Release notes for 4.12 — comments by Thursday, please.",
                   focused: true,
-                  uploading: true,
+                  attachmentsLoading: true,
                   attachments: [
                     {
                       kind: "file",

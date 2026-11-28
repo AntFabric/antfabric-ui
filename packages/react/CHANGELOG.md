@@ -6,6 +6,14 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 
 - `Button` and `AlertDialogAction` `variant="danger"` is `"destructive"`; `Chip` takes `onClick(event)` where it took `onPress()`.
 
+### Changed (vocabulary renames)
+
+- **`ApprovalItem` `deciding` is `loading`.**
+- **`QuestionPanel` `sending` is `loading`.**
+- **`Composer` `uploading` is `attachmentsLoading`.**
+- **`ProgressRing`, `Sparkline` and `SparkBars` `tone="negative"` is `"danger"`.** (`Toast`'s `variant` is already `"danger"`, no `"error"`.)
+- **`TrayMenu` `tone` is `status`** (idle, live, paused, busy; the per-row `tone: "danger"` stays).
+
 ### Changed (wave 3: Fab, AvatarStack, NavRail, ThinkingIndicator, AgentSteps)
 
 - **Fab's event is `onClick(event)`** on the web and desktop (1.2: `onPress()`), as every web press is; the phone's stays `onPress()`.

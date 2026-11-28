@@ -5,7 +5,7 @@ import { fmt, type FormatWords } from "@antfabric/ui-core/chart";
 import { cn } from "../../lib/utils";
 import { rechartsMotion, useChartTokens, useReducedMotion } from "../../data/theme";
 
-export type ProgressRingTone = "default" | "positive" | "negative" | "warning";
+export type ProgressRingTone = "default" | "positive" | "danger" | "warning";
 
 const progressRing = defineVariants(progressRingSpec, { merge: cn });
 
@@ -57,7 +57,7 @@ export function ProgressRing({ value, max = 1, size, thickness = 0, tone = "defa
   const classes = progressRing({ size });
   const known = Number.isFinite(value) && Number.isFinite(max) && max > 0;
   const share = known ? Math.min(1, Math.max(0, value / max)) : 0;
-  const color = tone === "positive" ? t.color.background.data.positive : tone === "negative" ? t.color.background.data.negative : tone === "warning" ? t.color.background.data.warning : t.chart.series1Color;
+  const color = tone === "positive" ? t.color.background.data.positive : tone === "danger" ? t.color.background.data.negative : tone === "warning" ? t.color.background.data.warning : t.chart.series1Color;
   const stroke = thickness || Math.max(t.kpi.ringMinWidth, Math.round(diameter * STROKE));
   const outer = diameter / 2;
   const inner = outer - stroke;

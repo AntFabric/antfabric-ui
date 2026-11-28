@@ -49,11 +49,11 @@ export interface QuestionPanelProps extends Omit<ComponentProps<"div">, "childre
   /** Submit waits: an answer given offline has nowhere to go. */
   offline?: boolean;
   /** The answer is on its way. A press on Submit shows the same until the app answers; the app removes the panel once the answer lands. */
-  sending?: boolean;
+  loading?: boolean;
   onValueChange?: (value: string) => void;
   onTypedChange?: (typed: string) => void;
   onExpandedChange?: (expanded: boolean) => void;
-  /** The chosen row's key, or the typed answer, trimmed. Submit shows Sending… until the app answers with `sending` or `offline`, or the returned promise settles. */
+  /** The chosen row's key, or the typed answer, trimmed. Submit shows Sending… until the app answers with `loading` or `offline`, or the returned promise settles. */
   onSubmit?: (answer: string) => void | Promise<unknown>;
   /** Classes over the card (or the folded bar), merged over its own. */
   className?: string;
@@ -157,7 +157,7 @@ export function QuestionPanel({
   expanded,
   autoFocus = false,
   offline = false,
-  sending = false,
+  loading = false,
   onValueChange,
   onTypedChange,
   onExpandedChange,
@@ -174,10 +174,10 @@ export function QuestionPanel({
   const [entry = "", setEntry] = useControllable(typed, onTypedChange);
   const [open = true, setOpen] = useControllable(expanded, onExpandedChange);
   const shut = !open;
-  // Submit reports the answer and waits: `sending` is the app's, and a press waits through usePending until the app answers (a new
-  // `sending` or `offline`, or the promise onSubmit returns settling), so a failed send comes back to Submit.
-  const { pending, run } = usePending([sending, offline]);
-  const busy = sending || pending;
+  // Submit reports the answer and waits: `loading` is the app's, and a press waits through usePending until the app answers (a new
+  // `loading` or `offline`, or the promise onSubmit returns settling), so a failed send comes back to Submit.
+  const { pending, run } = usePending([loading, offline]);
+  const busy = loading || pending;
   const allowFocus = useAutoFocus();
   const heading = useRef<HTMLSpanElement | null>(null);
   const rows = useRef<(HTMLButtonElement | null)[]>([]);

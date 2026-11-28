@@ -5,12 +5,12 @@ The renames `reports/api/conventions.md` §8 decides, waiting for the next major
 | Component | Before (1.x) | After (2.0) |
 |---|---|---|
 | SearchField | `busy`, `onPress` (launcher), `styles` | `loading`, `onClick`, `classNames` (done in P4) |
-| ApprovalItem | `deciding` | `loading` |
-| QuestionPanel | `sending` | `loading` |
-| Composer | `uploading` | named by what it is: `attachmentsLoading` |
-| Toast | `tone: "error"` | `tone: "danger"` |
-| ProgressRing, Sparkline, SparkBars | `tone: "negative"` | `tone: "danger"` |
-| TrayMenu | `tone` (idle, live, paused, busy) | `status` |
+| ApprovalItem | `deciding` | `loading` (done in 2.0) |
+| QuestionPanel | `sending` | `loading` (done in 2.0) |
+| Composer | `uploading` | named by what it is: `attachmentsLoading` (done in 2.0) |
+| Toast | `tone: "error"` | `tone: "danger"` (done in 2.0) |
+| ProgressRing, Sparkline, SparkBars | `tone: "negative"` | `tone: "danger"` (done in 2.0) |
+| TrayMenu | `tone` (idle, live, paused, busy) | `status` (done in 2.0) |
 | IconButton | `IconButton`, `tone: "danger"` | removed: `<Button size="icon" aria-label>` (the red tone is `className`; `reports/2.0/p4-icon-button.md`) |
 | Button, AlertDialogAction | `variant: "danger"` | `variant: "destructive"` (the standard name; the look and the `bg-destructive` role are unchanged) |
 | Badge | `tone: "brand" \| "neutral" \| "inverse"` | `variant` (a fill, not a status colour); `asChild` added |

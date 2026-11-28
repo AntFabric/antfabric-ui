@@ -184,7 +184,7 @@ const docs: ComponentDocs = {
       name: "Refusal",
       props: toastProps({
         message: "Your message did not send. Try again.",
-        tone: "error",
+        tone: "danger",
       }),
     },
     {
@@ -222,7 +222,7 @@ const docs: ComponentDocs = {
       name: "Phone — refusal",
       props: toastProps({
         message: "Couldn't open the conversation. Try again.",
-        tone: "error",
+        tone: "danger",
       }),
       platforms: ["mobile"],
       width: 351,
@@ -275,7 +275,7 @@ const docs: ComponentDocs = {
         name: "Assertive refusal",
         props: toastProps({
           message: "Only an owner or admin can add someone to a private channel. Ask one of them.",
-          tone: "error",
+          tone: "danger",
         }),
       },
     },
@@ -330,7 +330,7 @@ const docs: ComponentDocs = {
         name: "Two lines",
         props: toastProps({
           message: "Somebody you mentioned is no longer in this channel. Add them again, or remove the mention.",
-          tone: "error",
+          tone: "danger",
         }),
         platforms: ["web", "desktop"],
       },

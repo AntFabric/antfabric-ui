@@ -76,7 +76,7 @@ export interface ComposerProps extends ComponentProps<"div"> {
   /** An answer is being written: Send becomes Stop (`onStop`), and Enter sends nothing until it ends. */
   streaming?: boolean;
   /** A staged file is still uploading. Send waits for it. */
-  uploading?: boolean;
+  attachmentsLoading?: boolean;
   /** Staged files, drawn as compact attachment cards above the text. */
   attachments?: Attachment[];
   /** Silent until the draft is near the limit: "1,000 left", then "240 over". */
@@ -248,7 +248,7 @@ export function Composer({
   size = "default",
   inline = false,
   streaming = false,
-  uploading = false,
+  attachmentsLoading = false,
   attachments = [],
   lengthHint = "",
   tooLong = false,
@@ -305,9 +305,9 @@ export function Composer({
   const editing = mode === "editing";
   const offline = mode === "offline";
   const typed = draft.trim() !== "";
-  const sendable = typed && !uploading && !tooLong && !offline && !disabled && !streaming;
+  const sendable = typed && !attachmentsLoading && !tooLong && !offline && !disabled && !streaming;
   // Only the upload stands in the way: Send stays pressable (aria-disabled), so a press says why it waits.
-  const waiting = typed && uploading && !tooLong && !offline && !disabled && !streaming;
+  const waiting = typed && attachmentsLoading && !tooLong && !offline && !disabled && !streaming;
 
   // Grows with the text: one line to the cap (the browser's `field-sizing` does it where it can; this is the rest), then it scrolls inside.
   useEffect(() => {
@@ -356,8 +356,8 @@ export function Composer({
     e.preventDefault();
     send();
   };
-  const keyHint = showKeyHint && typed && !uploading && !offline && !editing;
-  const showBelow = mode === "thread" || (showKeyHint && typed && !offline && !locked) || uploading;
+  const keyHint = showKeyHint && typed && !attachmentsLoading && !offline && !editing;
+  const showBelow = mode === "thread" || (showKeyHint && typed && !offline && !locked) || attachmentsLoading;
   // Focus draws the active edge; editing's coral edge outranks the `focused` drawing but not real focus.
   const classes = composer({ mode, size, inline, focused: inside || (focused && !editing), tooLong, alsoSend: also });
   const extra = classNames ?? {};
@@ -589,7 +589,7 @@ export function Composer({
       {showBelow && (
         <div data-slot="composer-below" className={p.below}>
           {mode === "thread" && <AlsoSend on={also} to={alsoSendTo || s("conversation")} onToggle={() => setAlso(!also)} classes={classes} extra={extra} strings={strings} />}
-          {uploading && (
+          {attachmentsLoading && (
             <span data-slot="composer-hint" className={p.hint}>
               {s("uploadWaiting")}
             </span>

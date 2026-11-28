@@ -48,9 +48,9 @@ const docs: ComponentDocs = {
     },
     tone: {
       type: "enum",
-      options: ["default", "positive", "negative"],
+      options: ["default", "positive", "danger"],
       default: "default",
-      description: "default is the first series colour. positive and negative are the data palette's gain and loss, for a trend that is good or bad whichever way it points (a falling ticket count is positive).",
+      description: "default is the first series colour. positive and danger are the data palette's gain and loss, for a trend that is good or bad whichever way it points (a falling ticket count is positive).",
     },
     format: {
       type: "object",
@@ -134,7 +134,7 @@ const docs: ComponentDocs = {
       title: "Negative values",
       platforms: ["web", "desktop", "mobile"],
       handling: "A series that crosses zero draws as it is: there is no zero line, since a sparkline shows direction and not level. Say so in the label if the sign matters (\"Net revenue, down to a loss\").",
-      example: { name: "Net revenue", props: { data: [4200, 2600, 900, -800, -2100, -1500, 300].map((v, i) => ({ week: i, mrr: v })), tone: "negative", area: true, label: "Net revenue, last seven weeks" } },
+      example: { name: "Net revenue", props: { data: [4200, 2600, 900, -800, -2100, -1500, 300].map((v, i) => ({ week: i, mrr: v })), tone: "danger", area: true, label: "Net revenue, last seven weeks" } },
     },
   ],
   related: ["delta"],

@@ -34,11 +34,11 @@ const docs: ComponentDocs = {
           sample: TRAY_MENU_SAMPLE.items,
           description: "Every row, in order: `{ key?, type?: \"item\" | \"separator\" | \"label\", label, icon?, text?, count?, filled?, tone?: \"danger\", disabled?, submenu? }`. A `label` row is a dimmed readout; `count` is the right-hand detail (read after the label); `filled` draws the glyph solid (`danger` is the record glyph); `text` is drawn when it differs from the accessible name; `submenu` opens a menu of its own.",
         },
-        tone: {
+        status: {
           type: "enum",
           options: ["idle", "live", "paused", "busy"],
           default: "idle",
-          sample: TRAY_MENU_SAMPLE.tone,
+          sample: TRAY_MENU_SAMPLE.status,
           description: "The tray icon: idle is the plain dot, live the red one, paused the amber, busy the blue.",
         },
         statusText: {
