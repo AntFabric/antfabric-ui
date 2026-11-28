@@ -17364,125 +17364,83 @@
         "react": "packages/react/src/components/data/kpi-card.tsx",
         "reactNative": "packages/react-native/src/components/data/kpi-card.tsx",
         "docs": "packages/docs/src/components/data/kpi-card.ts",
-        "recipe": "packages/core/src/recipes/data/kpi-card.ts"
+        "recipe": null
       },
       "exports": { "component": "KpiCard", "props": "KpiCardProps" },
-      "props": {
-        "label": {
-          "type": "string",
-          "description": "What the headline number is. It is the card's accessible name.",
-          "sample": "Monthly recurring revenue",
-          "required": true
-        },
-        "value": {
-          "type": "number",
-          "description": "The number, drawn by MetricValue at its lg size. It eases to a new value.",
-          "sample": 184200,
-          "required": true
-        },
-        "format": {
-          "type": "object",
-          "description": "A format name, its options or a function: what core's `fmt` takes. The symbol and unit of the printed value are drawn smaller and fainter than the digits.",
-          "default": { "type": "currency" }
-        },
-        "delta": {
-          "type": "number",
-          "description": "The change, as a number the delta format prints: 0.044 is +4.4%. It is the badge and the sentence. Left out, the card has neither.",
-          "sample": 0.044
-        },
-        "deltaFormat": {
-          "type": "object",
-          "description": "The Delta's format (default a signed percent), for a change in points (\"points\") or a multiple. The sentence prints it without the sign: the word says it."
-        },
-        "inverse": {
-          "type": "boolean",
-          "description": "Down is good (open tickets, response time): the badge's colours swap. The sentence and the arrow still say the way the number went.",
-          "default": false
-        },
-        "period": {
-          "type": "string",
-          "description": "What the change is against, after the sentence: \"on September\" makes \"Up 4.4% on September\".",
-          "default": "",
-          "sample": "on September"
-        },
-        "note": {
-          "type": "string",
-          "description": "A line of context under the sentence. Left empty, there is none.",
-          "default": "",
-          "sample": "Forecast was $185,000"
-        },
-        "trend": {
-          "type": "array",
-          "description": "Rows for the trend bled into the card's foot, one per period: [{ month: 4, mrr: 152400 }, …]. Used with `trendY`. It takes the card's full width and draws its fill to the bottom edge."
-        },
-        "trendY": { "type": "string", "description": "The field of each row that is the value." },
-        "loading": {
-          "type": "boolean",
-          "description": "Grey lines the size of the label, the value and the note, from the kit's Skeleton, in place of the numbers. Screen readers hear \"Loading Monthly recurring revenue\" once.",
-          "default": false
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "kpi-card",
+          "element": "div",
+          "description": "The pattern: a Card (pad none, so the trend runs to its edges) that is the labelled group, its inset (`kpi-card-body`) holding the label and a Delta badge (`kpi-card-top`, `-label`), the number's box (`-figure`) with MetricValue, the sentence about the change with its arrow (`-foot`, `-moved`, `-moved-icon`) and a `-note`, and the trend bled into the foot (`-trend`, a flush Sparkline as wide as the card).",
+          "required": true,
+          "props": {
+            "label": {
+              "type": "string",
+              "description": "What the headline number is. It is the card's accessible name.",
+              "sample": "Monthly recurring revenue",
+              "required": true
+            },
+            "value": {
+              "type": "number",
+              "description": "The number, drawn by MetricValue at its lg size. It eases to a new value.",
+              "sample": 184200,
+              "required": true
+            },
+            "format": {
+              "type": "object",
+              "description": "A format name, its options or a function: what core's `fmt` takes. The symbol and unit of the printed value are drawn smaller and fainter than the digits.",
+              "default": { "type": "currency" }
+            },
+            "delta": {
+              "type": "number",
+              "description": "The change, as a number the delta format prints: 0.044 is +4.4%. It is the badge and the sentence. Left out, the card has neither.",
+              "sample": 0.044
+            },
+            "deltaFormat": {
+              "type": "object",
+              "description": "The Delta's format (default a signed percent), for a change in points (\"points\") or a multiple. The sentence prints it without the sign: the word says it."
+            },
+            "inverse": {
+              "type": "boolean",
+              "description": "Down is good (open tickets, response time): the badge's colours swap. The sentence and the arrow still say the way the number went.",
+              "default": false
+            },
+            "period": {
+              "type": "string",
+              "description": "What the change is against, after the sentence: \"on September\" makes \"Up 4.4% on September\".",
+              "default": "",
+              "sample": "on September"
+            },
+            "note": {
+              "type": "string",
+              "description": "A line of context under the sentence. Left empty, there is none.",
+              "default": "",
+              "sample": "Forecast was $185,000"
+            },
+            "trend": {
+              "type": "array",
+              "description": "Rows for the trend bled into the card's foot, one per period: [{ month: 4, mrr: 152400 }, …]. Used with `trendY`. It takes the card's full width and draws its fill to the bottom edge."
+            },
+            "trendY": { "type": "string", "description": "The field of each row that is the value." },
+            "loading": {
+              "type": "boolean",
+              "description": "Grey lines the size of the label, the value and the note, from the kit's Skeleton, in place of the numbers. Screen readers hear \"Loading Monthly recurring revenue\" once.",
+              "default": false
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the root (the Card), merged over its own. On the phone, through Uniwind."
+            },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, merged over each part's own: an object keyed by the part's slot (`kpi-card-body`, `kpi-card-top`, `kpi-card-label`, `kpi-card-figure`, `kpi-card-foot`, `kpi-card-moved`, `kpi-card-moved-icon`, `kpi-card-note`, `kpi-card-trend`). On the phone, through Uniwind."
+            }
+          }
         }
       },
-      "parts": ["root", "top", "label", "foot", "moved", "note", "trend"],
-      "recipe": {
-        "parts": ["root", "top", "label", "foot", "moved", "note", "trend"],
-        "styles": {
-          "root": {
-            "base": {
-              "padding": "$space.lg",
-              "gap": "$space.smMd",
-              "font": "$font.family.sans",
-              "fg": "$color.text.body"
-            },
-            "platforms": { "mobile": { "base": { "padding": "$space.md" } } }
-          },
-          "top": { "base": { "gap": "$space.sm" } },
-          "label": {
-            "base": { "size": "$font.size.bodySm", "weight": "$font.weight.medium", "fg": "$color.text.muted" }
-          },
-          "foot": { "base": { "gap": "$space.3xs" } },
-          "moved": {
-            "base": {
-              "gap": "$space.xs",
-              "size": "$font.size.caption",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.body"
-            }
-          },
-          "note": { "base": { "size": "$font.size.caption", "fg": "$color.text.faint" } },
-          "trend": { "base": { "height": "$kpi.cardTrendHeight" } }
-        },
-        "reads": [
-          "$size.icon.md",
-          "$kpi.loadWidthMd",
-          "$kpi.loadWidthLg",
-          "$kpi.loadWidthXl",
-          "$kpi.loadLineHeight",
-          "$kpi.loadValueHeight"
-        ],
-        "tokens": [
-          "color.text.body",
-          "color.text.faint",
-          "color.text.muted",
-          "font.family.sans",
-          "font.size.bodySm",
-          "font.size.caption",
-          "font.weight.medium",
-          "font.weight.semibold",
-          "kpi.cardTrendHeight",
-          "kpi.loadLineHeight",
-          "kpi.loadValueHeight",
-          "kpi.loadWidthLg",
-          "kpi.loadWidthMd",
-          "kpi.loadWidthXl",
-          "size.icon.md",
-          "space.3xs",
-          "space.lg",
-          "space.md",
-          "space.sm",
-          "space.smMd",
-          "space.xs"
-        ]
-      },
+      "recipe": null,
       "a11y": {
         "role": "group (web), one accessible element (phone)",
         "label": "The label; on the phone, \"Monthly recurring revenue, $184,200, Up 4.4% on September, Forecast was $185,000\"",
@@ -32072,149 +32030,97 @@
         "react": "packages/react/src/components/data/stat-tile.tsx",
         "reactNative": "packages/react-native/src/components/data/stat-tile.tsx",
         "docs": "packages/docs/src/components/data/stat-tile.ts",
-        "recipe": "packages/core/src/recipes/data/stat-tile.ts"
+        "recipe": null
       },
       "exports": { "component": "StatTile", "props": "StatTileProps" },
-      "props": {
-        "label": {
-          "type": "string",
-          "description": "What is counted: \"Open tickets\", \"Orders shipped\". One line; a long one is cut with an ellipsis and is still the tile's accessible name.",
-          "sample": "Fabric runs",
-          "required": true
-        },
-        "icon": {
-          "type": "icon",
-          "description": "A lucide icon name, in a soft chip before the label. Empty draws no chip.",
-          "default": ""
-        },
-        "aside": {
-          "type": "string",
-          "description": "A word at the end of the top row: the period the number covers (\"24h\"), or \"Now\".",
-          "default": ""
-        },
-        "value": {
-          "type": "number",
-          "description": "The number, drawn by MetricValue. It eases to a new value.",
-          "sample": 12480,
-          "required": true
-        },
-        "format": {
-          "type": "object",
-          "description": "A format name, its options or a function: what core's `fmt` takes. The symbol and unit of the printed value are drawn smaller and fainter than the digits.",
-          "default": "integer"
-        },
-        "delta": {
-          "type": "number",
-          "description": "The change, as a number the delta format prints: -0.101 is −10.1%. Left out, the tile has no Delta and no period.",
-          "sample": 0.082
-        },
-        "deltaFormat": {
-          "type": "object",
-          "description": "The Delta's format (default a signed percent), for a change in points (\"points\") or a multiple."
-        },
-        "inverse": {
-          "type": "boolean",
-          "description": "Down is good (open tickets, response time): the Delta's colours swap. The arrow still points the way the number went.",
-          "default": false
-        },
-        "period": {
-          "type": "string",
-          "description": "What the change is against, after the Delta: \"vs September\", \"since Monday\".",
-          "default": "",
-          "sample": "vs yesterday"
-        },
-        "trend": {
-          "type": "array",
-          "description": "Rows for the visual at the end of the tile, one per period: [{ month: 4, mrr: 152400 }, …]. Used with `trendY`. On the phone it sits under the value and takes the tile's width."
-        },
-        "trendY": { "type": "string", "description": "The field of each row that is the value." },
-        "trendKind": {
-          "type": "enum",
-          "description": "line is a Sparkline with its fill and a dot on the last point, for a trend; bars is SparkBars with the latest period in full colour, for amounts per period.",
-          "default": "line",
-          "options": ["line", "bars"]
-        },
-        "progress": {
-          "type": "number",
-          "description": "A share of a goal, 0 to 1: a ProgressRing at the start of the tile with the share in its middle, in place of a trend."
-        },
-        "loading": {
-          "type": "boolean",
-          "description": "Grey lines the size of the label, the value and the change, from the kit's Skeleton, in place of the numbers. Screen readers hear \"Loading Open tickets\" once.",
-          "default": false
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "stat-tile",
+          "element": "div",
+          "description": "The pattern: a Card (pad none) that is the labelled group, its inset (`stat-tile-body`) holding the top row (`-top`: the icon chip `-chip` with its `-icon`, the `-label`, an `-aside`) and the value's row (`-row`: `-main` with MetricValue and its `-foot` of a Delta and the `-period`, beside a Sparkline or SparkBars, or a ProgressRing at the start; on the phone the visual sits in `-visual`, under the figure).",
+          "required": true,
+          "props": {
+            "label": {
+              "type": "string",
+              "description": "What is counted: \"Open tickets\", \"Orders shipped\". One line; a long one is cut with an ellipsis and is still the tile's accessible name.",
+              "sample": "Fabric runs",
+              "required": true
+            },
+            "icon": {
+              "type": "icon",
+              "description": "A lucide icon name, in a soft chip before the label. Empty draws no chip.",
+              "default": ""
+            },
+            "aside": {
+              "type": "string",
+              "description": "A word at the end of the top row: the period the number covers (\"24h\"), or \"Now\".",
+              "default": ""
+            },
+            "value": {
+              "type": "number",
+              "description": "The number, drawn by MetricValue. It eases to a new value.",
+              "sample": 12480,
+              "required": true
+            },
+            "format": {
+              "type": "object",
+              "description": "A format name, its options or a function: what core's `fmt` takes. The symbol and unit of the printed value are drawn smaller and fainter than the digits.",
+              "default": "integer"
+            },
+            "delta": {
+              "type": "number",
+              "description": "The change, as a number the delta format prints: -0.101 is −10.1%. Left out, the tile has no Delta and no period.",
+              "sample": 0.082
+            },
+            "deltaFormat": {
+              "type": "object",
+              "description": "The Delta's format (default a signed percent), for a change in points (\"points\") or a multiple."
+            },
+            "inverse": {
+              "type": "boolean",
+              "description": "Down is good (open tickets, response time): the Delta's colours swap. The arrow still points the way the number went.",
+              "default": false
+            },
+            "period": {
+              "type": "string",
+              "description": "What the change is against, after the Delta: \"vs September\", \"since Monday\".",
+              "default": "",
+              "sample": "vs yesterday"
+            },
+            "trend": {
+              "type": "array",
+              "description": "Rows for the visual at the end of the tile, one per period: [{ month: 4, mrr: 152400 }, …]. Used with `trendY`. On the phone it sits under the value and takes the tile's width."
+            },
+            "trendY": { "type": "string", "description": "The field of each row that is the value." },
+            "trendKind": {
+              "type": "enum",
+              "description": "line is a Sparkline with its fill and a dot on the last point, for a trend; bars is SparkBars with the latest period in full colour, for amounts per period.",
+              "default": "line",
+              "options": ["line", "bars"]
+            },
+            "progress": {
+              "type": "number",
+              "description": "A share of a goal, 0 to 1: a ProgressRing at the start of the tile with the share in its middle, in place of a trend."
+            },
+            "loading": {
+              "type": "boolean",
+              "description": "Grey lines the size of the label, the value and the change, from the kit's Skeleton, in place of the numbers. Screen readers hear \"Loading Open tickets\" once.",
+              "default": false
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the root (the Card), merged over its own. On the phone, through Uniwind."
+            },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, merged over each part's own: an object keyed by the part's slot (`stat-tile-body`, `stat-tile-top`, `stat-tile-chip`, `stat-tile-icon`, `stat-tile-label`, `stat-tile-aside`, `stat-tile-row`, `stat-tile-main`, `stat-tile-foot`, `stat-tile-period`, `stat-tile-visual`). On the phone, through Uniwind."
+            }
+          }
         }
       },
-      "parts": ["root", "top", "chip", "icon", "label", "aside", "body", "main", "foot", "period"],
-      "recipe": {
-        "parts": ["root", "top", "chip", "icon", "label", "aside", "body", "main", "foot", "period"],
-        "styles": {
-          "root": {
-            "base": {
-              "padding": "$space.lg",
-              "gap": "$space.smMd",
-              "font": "$font.family.sans",
-              "fg": "$color.text.body"
-            },
-            "platforms": { "mobile": { "base": { "padding": "$space.md" } } }
-          },
-          "top": { "base": { "gap": "$space.sm" } },
-          "chip": {
-            "base": {
-              "square": "$kpi.chipSize",
-              "radius": "$radius.control",
-              "bg": "$color.background.data.accentSoft",
-              "fg": "$color.text.data.onAccentSoft"
-            }
-          },
-          "icon": { "base": { "square": "$size.icon.default" } },
-          "label": {
-            "base": { "size": "$font.size.caption", "weight": "$font.weight.medium", "fg": "$color.text.muted" }
-          },
-          "aside": { "base": { "size": "$font.size.caption", "fg": "$color.text.faint" } },
-          "body": { "base": { "gap": "$space.smMd" } },
-          "main": { "base": { "gap": "$space.xs" } },
-          "foot": { "base": { "gap": "$space.xs" } },
-          "period": { "base": { "size": "$font.size.caption", "fg": "$color.text.faint" } }
-        },
-        "reads": [
-          "$kpi.tileTrendWidth",
-          "$kpi.tileBarsWidth",
-          "$kpi.tileTrendHeight",
-          "$kpi.ringSize",
-          "$kpi.loadWidthSm",
-          "$kpi.loadWidthMd",
-          "$kpi.loadWidthLg",
-          "$kpi.loadLineHeight",
-          "$kpi.loadValueHeight"
-        ],
-        "tokens": [
-          "color.background.data.accentSoft",
-          "color.text.body",
-          "color.text.data.onAccentSoft",
-          "color.text.faint",
-          "color.text.muted",
-          "font.family.sans",
-          "font.size.caption",
-          "font.weight.medium",
-          "kpi.chipSize",
-          "kpi.loadLineHeight",
-          "kpi.loadValueHeight",
-          "kpi.loadWidthLg",
-          "kpi.loadWidthMd",
-          "kpi.loadWidthSm",
-          "kpi.ringSize",
-          "kpi.tileBarsWidth",
-          "kpi.tileTrendHeight",
-          "kpi.tileTrendWidth",
-          "radius.control",
-          "size.icon.default",
-          "space.lg",
-          "space.md",
-          "space.sm",
-          "space.smMd",
-          "space.xs"
-        ]
-      },
+      "recipe": null,
       "a11y": {
         "role": "group (web), one accessible element (phone)",
         "label": "The label; on the phone, \"Open tickets, 142, Down 10.1% vs September\"",

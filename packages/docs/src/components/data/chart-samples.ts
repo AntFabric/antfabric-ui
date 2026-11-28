@@ -188,6 +188,12 @@ export const headingLevelProp: PropDoc = {
 /** The steps of the 4px scale a plot's height takes (`h-40` … `h-80`): what `ChartContainer`, BarChart and LineChart name their height by. */
 export const CHART_HEIGHTS = ["40", "45", "50", "55", "60", "65", "70", "75", "80"];
 
+/** The steps of the 4px scale a gauge's width takes (`w-40` … `w-80`). */
+export const GAUGE_SIZES = ["40", "45", "50", "55", "60", "65", "70", "75", "80"];
+
+/** A goal ring's size as a length on the scale. */
+export const RING_SIZES = ["40", "44", "47", "50", "55", "60"];
+
 /** A plot's height as a length on the scale, not px (MISSING_COMPONENTS: sizes as token lengths). */
 export const chartHeightProp: PropDoc = {
   type: "enum",

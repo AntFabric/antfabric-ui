@@ -131,6 +131,9 @@ export const MOTION_UTILITIES = {
   "transition-fill": "transition: transform var(--duration-slow) ease",
   "transition-fill-out": "transition: transform var(--duration-slow) var(--ease-out)",
   "transition-dismiss": "transition: opacity var(--duration-base)",
+  // A part stepped back or brought forward by its opacity on the out curve (1.2's `opacity base out`): GoalRings' goal rows while another is lit, MetricTabs' rule under the chosen tab.
+  // `transition-dismiss` is the same fade without the curve, and a curve cannot be a parameter (see `transition-fill-out`), so this is its own.
+  "transition-dim": "transition: opacity var(--duration-base) var(--ease-out)",
   // A toast leaving (1.2's pill): it fades and drops back over `duration-base`, the drop on the out curve.
   "transition-leave": "transition: opacity var(--duration-base), transform var(--duration-base) var(--ease-out)",
   "animate-indeterminate": "animation: af-indeterminate 1.4s var(--ease-standard) infinite",

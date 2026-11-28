@@ -315,3 +315,138 @@ export const breakdownPhone = {
     "breakdown-part": "flex-row items-center min-h-target-min gap-1 px-2 py-1.5 rounded-row",
   },
 } as const;
+
+/**
+ * GaugeChart: a value against a target on a half ring (the Card chrome, the plot, and 1.2's parts): the plot the ring and its foot are centred in, the ring (a
+ * step of the scale wide, `size`: "70" is `w-70`, 280, with `chart.gaugeWidth`; its height is half of that and 8px for the tick's overhang above and below),
+ * the middle over the ring's hole (the value, the state mark and what it is of: bottom up, 4px short of the ring's base) and the foot under it (0, the
+ * target and the most, as wide as the ring). The ring's colours are the chart's, which have no utility: the kit reads the resolved tokens.
+ */
+export const gaugeChartSpec = {
+  slots: {
+    ...chartChrome("gauge-chart"),
+    "gauge-chart-plot": `${PLOT} items-center justify-center flex-1`,
+    "gauge-chart-ring": "flex flex-col box-border min-w-0 relative",
+    "gauge-chart-center": "flex flex-col box-border min-w-0 absolute left-0 right-0 top-0 bottom-1 items-center justify-end pb-0.5 pointer-events-none text-center",
+    "gauge-chart-value": "flex flex-row items-center box-border min-w-0 relative gap-1",
+    "gauge-chart-center-label": "block box-border m-0 min-w-0 wrap-anywhere max-w-7/10 overflow-hidden text-ellipsis whitespace-nowrap font-sans text-caption text-muted-foreground",
+    "gauge-chart-foot": "flex flex-row box-border min-w-0 relative items-center justify-between mt-1.5 font-sans tabular-nums text-caption text-foreground-faint",
+  },
+  variants: {
+    bare: bareChrome("gauge-chart"),
+    size: {
+      "40": { "gauge-chart-ring": "w-40 h-22", "gauge-chart-foot": "w-40" },
+      "45": { "gauge-chart-ring": "w-45 h-24.5", "gauge-chart-foot": "w-45" },
+      "50": { "gauge-chart-ring": "w-50 h-27", "gauge-chart-foot": "w-50" },
+      "55": { "gauge-chart-ring": "w-55 h-29.5", "gauge-chart-foot": "w-55" },
+      "60": { "gauge-chart-ring": "w-60 h-32", "gauge-chart-foot": "w-60" },
+      "65": { "gauge-chart-ring": "w-65 h-34.5", "gauge-chart-foot": "w-65" },
+      "70": { "gauge-chart-ring": "w-70 h-37", "gauge-chart-foot": "w-70" },
+      "75": { "gauge-chart-ring": "w-75 h-39.5", "gauge-chart-foot": "w-75" },
+      "80": { "gauge-chart-ring": "w-80 h-42", "gauge-chart-foot": "w-80" },
+    },
+  },
+  defaultVariants: { bare: false, size: "70" },
+} as const satisfies VariantSpec;
+
+/** A gauge's width, a step of the 4px scale: "70" is 280 (the web and desktop's `chart.gaugeWidth`), "55" is 220 (the phone's). */
+export const GAUGE_STEPS = { "40": 40, "45": 45, "50": 50, "55": 55, "60": 60, "65": 65, "70": 70, "75": 75, "80": 80 } as const;
+export type GaugeStep = keyof typeof GAUGE_STEPS;
+
+/**
+ * GaugeChart on the phone: the chrome, the plot, the middle (its height is the ring's, as a style: the ring's size is the product's) and its label, and the
+ * foot's row with the type its three texts take. The ring and its foot are sized as styles from the step.
+ */
+const gaugeChrome = chartChromeSheet("gauge-chart");
+export const gaugeChartPhone = {
+  ...gaugeChrome,
+  slots: {
+    ...gaugeChrome.slots,
+    "gauge-chart-plot": "items-center justify-center flex-1",
+    "gauge-chart-ring": "",
+    "gauge-chart-center": "absolute left-0 right-0 top-0 items-center justify-end pb-0.5",
+    "gauge-chart-value": "flex-row items-center gap-1",
+    "gauge-chart-center-label": "max-w-7/10 font-sans text-caption font-normal text-muted-foreground",
+    "gauge-chart-foot": "flex-row justify-between mt-1.5 font-sans text-caption font-normal text-foreground-faint",
+  },
+} as const;
+
+/**
+ * GoalRings: up to three goals as nested rings with the overall share in the middle, each goal listed beside them (under them when the card is too narrow for
+ * both: `goalRingsLayout`). The ring is a step of the scale square (`size`: "47" is `size-47`, 188, with `chart.ringSize`; 200 on the phone), the middle
+ * over its hole, and the list: a row per goal (`-goal`, a button that lights its ring) of its swatch and name (`-head`, `-swatch`, `-label`) over what is done of
+ * the target and what is left (`-figures`, `-of`, `-done`, `-left`). The swatch's colour and a dimmed row's opacity are the data's, as styles.
+ */
+export const goalRingsSpec = {
+  slots: {
+    ...chartChrome("goal-rings"),
+    "goal-rings-plot": PLOT,
+    "goal-rings-rings": "flex box-border min-w-0 relative gap-6",
+    "goal-rings-ring": "flex flex-col box-border min-w-0 relative shrink-0",
+    "goal-rings-center": "flex flex-col box-border min-w-0 absolute inset-0 items-center justify-center pointer-events-none text-center",
+    "goal-rings-center-label": "block box-border m-0 min-w-0 wrap-anywhere font-sans text-caption text-muted-foreground",
+    "goal-rings-list": "flex flex-col box-border min-w-0 relative [list-style:none] m-0 p-0 flex-1 self-stretch justify-center gap-3",
+    "goal-rings-entry": "block m-0 p-0",
+    "goal-rings-goal": `flex flex-col relative ${PRESS} p-0 [background:none] self-stretch text-left font-sans gap-1 rounded-row focus-visible:shadow-focus transition-dim`,
+    "goal-rings-head": "flex flex-row items-center box-border min-w-0 relative gap-2",
+    "goal-rings-swatch": "shrink-0 size-2.5 rounded-circle",
+    "goal-rings-label": "block box-border m-0 min-w-0 wrap-anywhere flex-1 text-body-sm text-muted-foreground",
+    "goal-rings-figures": "flex flex-row box-border min-w-0 relative flex-wrap items-baseline gap-x-2 ps-4.5",
+    "goal-rings-of": "block box-border m-0 min-w-0 wrap-anywhere tabular-nums text-size-caption leading-5 text-muted-foreground",
+    "goal-rings-done": "font-semibold text-title text-foreground-strong",
+    "goal-rings-left": "block box-border m-0 min-w-0 wrap-anywhere text-caption text-foreground-faint",
+  },
+  variants: {
+    bare: bareChrome("goal-rings"),
+    size: {
+      "40": { "goal-rings-ring": "size-40" },
+      "44": { "goal-rings-ring": "size-44" },
+      "47": { "goal-rings-ring": "size-47" },
+      "50": { "goal-rings-ring": "size-50" },
+      "55": { "goal-rings-ring": "size-55" },
+      "60": { "goal-rings-ring": "size-60" },
+    },
+  },
+  defaultVariants: { bare: false, size: "47" },
+} as const satisfies VariantSpec;
+
+/** A goal ring's size, a step of the 4px scale: "47" is 188 (the web and desktop's `chart.ringSize`), "50" is 200 (the phone's). */
+export const RING_SIZE_STEPS = { "40": 40, "44": 44, "47": 47, "50": 50, "55": 55, "60": 60 } as const;
+export type GoalRingsStep = keyof typeof RING_SIZE_STEPS;
+
+/** GoalRings' layout: the rings beside the list, or the list under them when the card is too narrow for both. A sheet the kit reads beside the spec: the state is the measured width. */
+export const goalRingsLayout = {
+  slots: { "goal-rings-rings": "", "goal-rings-ring": "" },
+  variants: {
+    stacked: {
+      true: { "goal-rings-rings": "flex-col items-stretch", "goal-rings-ring": "self-center" },
+      false: { "goal-rings-rings": "flex-row items-center", "goal-rings-ring": "self-auto" },
+    },
+  },
+  defaultVariants: { stacked: false },
+} as const satisfies VariantSpec;
+
+/**
+ * GoalRings on the phone (1.2's views and texts): the chrome, the rings stacked over the list, the ring centred (its size is a style), the middle, the list
+ * and a goal's parts: each `Text` takes the type of its slot (the sizes and line heights are the phone's), and the row's figures wrap.
+ */
+const ringsChrome = chartChromeSheet("goal-rings");
+export const goalRingsPhone = {
+  ...ringsChrome,
+  slots: {
+    ...ringsChrome.slots,
+    "goal-rings-rings": "items-stretch gap-4",
+    "goal-rings-ring": "items-center self-center justify-center",
+    "goal-rings-center": "absolute inset-0 items-center justify-center",
+    "goal-rings-center-label": "max-w-full font-sans text-caption font-normal text-muted-foreground",
+    "goal-rings-list": "self-stretch gap-3",
+    "goal-rings-goal": "gap-1 rounded-row",
+    "goal-rings-head": "flex-row items-center gap-2",
+    "goal-rings-swatch": "size-2.5 rounded-circle",
+    "goal-rings-label": "flex-1 font-sans text-body-sm font-normal text-muted-foreground",
+    "goal-rings-figures": "flex-row flex-wrap items-baseline gap-x-2 ps-4.5",
+    "goal-rings-of": "font-sans text-size-caption font-normal leading-5.5 text-muted-foreground",
+    "goal-rings-done": "font-sans font-semibold text-title text-foreground-strong",
+    "goal-rings-left": "font-sans text-caption font-normal text-foreground-faint",
+  },
+} as const;
