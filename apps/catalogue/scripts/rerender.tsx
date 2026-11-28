@@ -640,7 +640,8 @@ const PENDING_CASES: PendingCase[] = [
   { id: "question-panel", platforms: ["web", "mobile"], props: { value: "deny", sending: false }, events: ["onSubmit"], steps: [{ press: "Submit", expect: "pending" }, { answer: { sending: true } }, { answer: { sending: false } }] },
   { id: "question-panel", platforms: ["web", "mobile"], props: { value: "deny", sending: false }, events: ["onSubmit"], promise: true, steps: [{ press: "Submit", expect: "pending" }, { settle: true }] },
   // thread-summary (M24): opening is not following.
-  { id: "thread-summary", platforms: ["web", "mobile"], props: { following: false }, events: ["onPress"], steps: [{ press: 0, expect: "unchanged", calls: "onPress" }] },
+  { id: "thread-summary", platforms: ["web"], props: { following: false }, events: ["onClick"], steps: [{ press: 0, expect: "unchanged", calls: "onClick" }] },
+  { id: "thread-summary", platforms: ["mobile"], props: { following: false }, events: ["onPress"], steps: [{ press: 0, expect: "unchanged", calls: "onPress" }] },
   // toast (M27): the action reports the dismissal too, so the app unmounts it.
   { id: "toast", platforms: ["web"], props: { children: toastScene({ message: "Moved to Done", actionLabel: "Undo" }) }, events: ["onDismiss"], steps: [{ press: "Undo", calls: "onDismiss" }] },
   { id: "toast", platforms: ["mobile"], props: { children: toastScene({ message: "Moved to Done", actionLabel: "Undo" }) }, events: ["onDismiss"], steps: [{ press: "Undo", calls: "onDismiss" }] },

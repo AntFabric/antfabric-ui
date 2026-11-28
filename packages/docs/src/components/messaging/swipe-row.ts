@@ -8,65 +8,83 @@ const docs: ComponentDocs = {
   level: "molecule",
   status: "beta",
   description: "A phone list row that swipes left to reveal its actions: Mark read and Clear on a notification, Rename and Delete in chat history. The buttons slide in attached to the row's edge, and a closed row ignores rightward drags so the screen's swipe-back keeps working.",
-  props: {
-    open: {
-      type: "boolean",
-      default: false,
-      sample: true,
-      description: "Draws the row swiped open, resting at the buttons' width. A row with no actions to show never opens.",
-    },
-    unread: {
-      type: "boolean",
-      default: false,
-      sample: true,
-      description: "The row is tinted (unless `dense`), and the actions marked `unreadOnly` are shown. A read row offers one button fewer, so its tray is 96 narrower.",
-    },
-    dense: {
-      type: "boolean",
-      default: false,
-      description: "One 44pt line, the title only, never tinted: a list of conversations rather than of notifications.",
-    },
-    title: {
-      type: "string",
-      sample: "Marcus Chen mentioned you in #release-train",
+  props: {},
+  kind: "pattern",
+  parts: {
+    root: {
+      slot: "swipe-row",
+      element: "div",
+      description: "The clip the row slides in: the row (a notification with its tile, title, time and preview, or the dense one-line history row) over the tray of action buttons that ride its trailing edge. The swipe, its thresholds and the screen reader's actions are the kit's; every other part is its own data-slot (swipe-row-row, -tint, -tile, -title, -body, -actions, -action, -danger-action, \u2026). Phone only.",
       required: true,
+      props: {
+        open: {
+          type: "boolean",
+          default: false,
+          sample: true,
+          description: "Draws the row swiped open, resting at the buttons' width. A row with no actions to show never opens.",
+        },
+        unread: {
+          type: "boolean",
+          default: false,
+          sample: true,
+          description: "The row is tinted (unless `dense`), and the actions marked `unreadOnly` are shown. A read row offers one button fewer, so its tray is 96 narrower.",
+        },
+        dense: {
+          type: "boolean",
+          default: false,
+          description: "One 44pt line, the title only, never tinted: a list of conversations rather than of notifications.",
+        },
+        title: {
+          type: "string",
+          sample: "Marcus Chen mentioned you in #release-train",
+          required: true,
+        },
+        body: {
+          type: "string",
+          default: "",
+          sample: "@Aisha can you sanity-check the Android build before Priya cuts the branch?",
+          description: "Notification preview, two lines.",
+        },
+        time: {
+          type: "string",
+          default: "",
+          sample: "12m",
+        },
+        icon: {
+          type: "icon",
+          sample: "at-sign",
+          description: "The glyph on the row's tile (mention, reply, DM, reaction…). Left out, there is no tile.",
+        },
+        actions: {
+          type: "array",
+          default: [],
+          sample: swipeRowActions,
+          description: "The buttons, in order: SwipeRowAction { key, label, text?, tone?, unreadOnly? }. `label` is each button's accessible name and may hold `{title}`, filled with the row's title; `text` is what it draws. `tone: \"danger\"` is the destructive fill, and a press on it leaves the row open behind the product's confirm. `unreadOnly` shows it only while the row is unread. The tray is 96 wide per button shown and 12 more (108 for one, 204 for two); with none, the row does not swipe.",
+        },
+        onOpenChange: {
+          type: "event",
+          args: "open: boolean",
+          changes: "open",
+          description: "A swipe or a tap opened or closed the row. The list closes whichever row was open before (one open at a time).",
+        },
+        onPress: {
+          type: "event",
+          description: "The row itself was tapped, or activated by a screen reader: open the notification. Given it, a tap on a row with its tray open closes the tray; without it a tap toggles the tray.",
+        },
+        onAction: {
+          type: "event",
+          args: "action: SwipeRowAction",
+          description: "A button was pressed. The row closes first, unless the action's tone is danger. Called with the whole item, so the product switches on `action.key`: Mark read sets `unread` false, Clear deletes the notification on the server (no confirm: the source message is untouched), Delete asks to confirm first.",
+        },
+          className: {
+          type: "string",
+          description: "Classes over the row's root, merged over its own (through Uniwind).",
+        },
+        classNames: {
+          type: "object",
+          description: "Classes per part, by data-slot, merged over each part's own: { swipe-row-row, swipe-row-tint, swipe-row-tile, swipe-row-tile-icon, swipe-row-text, swipe-row-title-line, swipe-row-title, swipe-row-time, swipe-row-body, swipe-row-history, swipe-row-history-title, swipe-row-actions, swipe-row-action, swipe-row-action-label, swipe-row-danger-action, swipe-row-danger-label }.",
+        },
     },
-    body: {
-      type: "string",
-      default: "",
-      sample: "@Aisha can you sanity-check the Android build before Priya cuts the branch?",
-      description: "Notification preview, two lines.",
-    },
-    time: {
-      type: "string",
-      default: "",
-      sample: "12m",
-    },
-    icon: {
-      type: "icon",
-      sample: "at-sign",
-      description: "The glyph on the row's tile (mention, reply, DM, reaction…). Left out, there is no tile.",
-    },
-    actions: {
-      type: "array",
-      default: [],
-      sample: swipeRowActions,
-      description: "The buttons, in order: SwipeRowAction { key, label, text?, tone?, unreadOnly? }. `label` is each button's accessible name and may hold `{title}`, filled with the row's title; `text` is what it draws. `tone: \"danger\"` is the destructive fill, and a press on it leaves the row open behind the product's confirm. `unreadOnly` shows it only while the row is unread. The tray is 96 wide per button shown and 12 more (108 for one, 204 for two); with none, the row does not swipe.",
-    },
-    onOpenChange: {
-      type: "event",
-      args: "open: boolean",
-      changes: "open",
-      description: "A swipe or a tap opened or closed the row. The list closes whichever row was open before (one open at a time).",
-    },
-    onPress: {
-      type: "event",
-      description: "The row itself was tapped, or activated by a screen reader: open the notification. Given it, a tap on a row with its tray open closes the tray; without it a tap toggles the tray.",
-    },
-    onAction: {
-      type: "event",
-      args: "action: SwipeRowAction",
-      description: "A button was pressed. The row closes first, unless the action's tone is danger. Called with the whole item, so the product switches on `action.key`: Mark read sets `unread` false, Clear deletes the notification on the server (no confirm: the source message is untouched), Delete asks to confirm first.",
     },
   },
   platforms: {
@@ -80,7 +98,7 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "ready",
-      base: "PanResponder + Animated translateX over a Pressable row, StyleSheet over useTheme(); the buttons ride the row's trailing edge, `open` through useControllable, every action also an accessibility action",
+      base: "PanResponder + Animated translateX over a Pressable row, drawn from the spec (packages/core/src/variants/messaging/swipe-row.ts) through Uniwind; the buttons ride the row's trailing edge, `open` through useControllable, every action also an accessibility action",
       import: "import { SwipeRow } from \"@antfabric/ui-react-native\"",
       notes: [
         "Opens past 40pt at half drag speed (friction 2, a flick adding 0.05 s of its velocity, as gesture-handler's Swipeable does) and stops exactly at the buttons' width: 8 after the row, 88 per button, 8 between, 12 to the edge — 204 for two, 108 for one.",

@@ -1,17 +1,25 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { recipes, useControllable, useDirection, usePending, useStrings, type Attachment, type KitStrings } from "@antfabric/ui-core";
-import { t } from "../../tokens";
+import { attachmentCardSpec, defineVariants, useControllable, usePending, useStrings, useForcedState, type Attachment, type InteractionState, type KitStrings } from "@antfabric/ui-core";
 import { Icon } from "../../lib/icon";
-import { useInteraction } from "../../lib/interaction";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
-import { box, css, pressable, row, rtl, text, truncate, visuallyHidden } from "../../lib/style";
+import { PartClasses } from "../../lib/part-classes";
 import { announce } from "../../lib/announce";
 import { rootProps, type RootProps } from "../../lib/root-props";
+import { visuallyHidden } from "../../lib/style";
+import { mergeSlots } from "../../lib/slots";
+import { cn } from "../../lib/utils";
 import { Button } from "../actions/button";
 
 export type AttachmentCardKind = NonNullable<Attachment["kind"]>;
 export type AttachmentCardFileType = NonNullable<Attachment["fileType"]>;
 export type AttachmentCardStatus = NonNullable<Attachment["status"]>;
+
+const attachmentCard = defineVariants(attachmentCardSpec, { merge: cn });
+
+/** A forced state by the name the variants match (`hover:`, `active:`, `focus-visible:` also match `[data-af-force~=…]`). */
+const FORCE: Record<InteractionState, string> = { hover: "hover", pressed: "active", focus: "focus-visible", disabled: "disabled" };
+
+/** The parts a product styles through `classNames`, by the `data-slot` each draws. */
+export type AttachmentCardSlot = Exclude<keyof typeof attachmentCardSpec.slots, "attachment-card">;
 
 export interface AttachmentCardProps extends RootProps<HTMLDivElement> {
   kind?: AttachmentCardKind;
@@ -63,41 +71,31 @@ export interface AttachmentCardProps extends RootProps<HTMLDivElement> {
   onPlayingChange?: (playing: boolean) => void;
   /** Cancels an upload in progress, removes a staged file, or removes a link's preview. */
   onCancel?: () => void;
+  /** Classes over the card's root, merged over its own. */
+  className?: string;
+  /** Classes per part, by `data-slot`, merged over each part's own: `attachment-card-image` sizes the picture. */
+  classNames?: Partial<Record<AttachmentCardSlot, string>>;
   /** This card's built-in text (its accessible names, "Uploading…", "Paused", the error) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["attachment-card"]>;
-  /** Per-part styles over the theme: `{ root: {…}, fileCard: {…}, badge: {…}, meta: {…}, track: {…}, fill: {…} }`. */
-  styles?: PartStyles<"attachment-card">;
   style?: CSSProperties;
 }
 
-/** What every piece of the card is drawn with: the card's `strings` and `styles`, so a part reaches `styles` wherever it is drawn. */
-type Shared = Pick<AttachmentCardProps, "strings" | "styles">;
+/** What every piece of the card is drawn with: the card's `strings` and `classNames`, so a part reaches `classNames` wherever it is drawn. */
+type Shared = Pick<AttachmentCardProps, "strings"> & { extra?: AttachmentCardProps["classNames"] };
 
-/** Layout no token decides; the colours, sizes and type are the recipe's (`attachmentCard`). */
-const meta: CSSProperties = { ...text, ...truncate(1), fontVariantNumeric: "tabular-nums" };
+/** The corners 1.2 drew on the staged chip, its thumbnail and its badge: no radius step is 10 or 8. */
+const CHIP_RADIUS: CSSProperties = { borderRadius: 10 };
+const CHIP_FACE_RADIUS: CSSProperties = { borderRadius: 8 };
+/** The badge letters' tracking and a badge that cannot be selected: no token or class spells them as 1.2 drew them. */
+const BADGE: CSSProperties = { letterSpacing: "0.02em", userSelect: "none" };
+/** The failed image's frosted overlay. */
+const FROST: CSSProperties = { backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)" };
 
-function FileBadge({ fileType, badge, side, radius, styles }: Shared & { fileType: AttachmentCardFileType; badge: string; side: number; radius?: number }) {
-  const r = useRecipe(recipes["attachment-card"], { variants: { fileType }, styles });
+function FileBadge({ fileType, badge, compact = false, extra }: Shared & { fileType: AttachmentCardFileType; badge: string; compact?: boolean }) {
+  const c = mergeSlots(attachmentCard({ fileType, compact }), extra, "attachment-card");
   return (
-    <span
-      aria-hidden
-      data-af-part="badge"
-      style={css(
-        box,
-        partStyle(r, "badge", {
-          width: side,
-          height: side,
-          flexShrink: 0,
-          ...(radius !== undefined && { borderRadius: radius }),
-          alignItems: "center",
-          justifyContent: "center",
-          letterSpacing: "0.02em",
-          lineHeight: 1,
-          userSelect: "none",
-        }),
-      )}
-    >
-      <span data-af-part="badgeText" style={css(text, r.badgeText)}>
+    <span aria-hidden data-slot="attachment-card-badge" className={c.badge} style={compact ? { ...BADGE, ...CHIP_FACE_RADIUS } : BADGE}>
+      <span data-slot="attachment-card-badge-text" className={c.badgeText}>
         {badge}
       </span>
     </span>
@@ -105,35 +103,39 @@ function FileBadge({ fileType, badge, side, radius, styles }: Shared & { fileTyp
 }
 
 /** One line that gives way in the middle, so the extension survives: "platform-eng-incident-…final-v12.pdf". */
-function FileName({ name, styles }: Shared & { name: string }) {
-  const r = useRecipe(recipes["attachment-card"], { styles });
+function FileName({ name, extra }: Shared & { name: string }) {
+  const c = mergeSlots(attachmentCard(), extra, "attachment-card");
   const keep = Math.min(12, Math.max(0, name.length - 4));
   const head = name.slice(0, name.length - keep);
   const tail = name.slice(name.length - keep);
   return (
-    <span title={name} data-af-part="fileName" style={css(row, partStyle(r, "fileName", { whiteSpace: "nowrap" }))}>
-      <span style={css(text, truncate(1), { flexShrink: 1, whiteSpace: "pre" })}>{head}</span>
-      <span style={css(text, { flexShrink: 0, whiteSpace: "pre" })}>{tail}</span>
+    <span title={name} data-slot="attachment-card-file-name" className={c.fileName}>
+      <span data-slot="attachment-card-file-name-head" className={c.fileNameHead}>
+        {head}
+      </span>
+      <span data-slot="attachment-card-file-name-tail" className={c.fileNameTail}>
+        {tail}
+      </span>
     </span>
   );
 }
 
-function Track({ name, progress, status, height, part, decorative = false, strings, styles }: Shared & { name: string; progress: number; status: AttachmentCardStatus; height: number; part: "track" | "imageTrack"; decorative?: boolean }) {
+function Track({ name, progress, status, part, decorative = false, strings, extra }: Shared & { name: string; progress: number; status: AttachmentCardStatus; part: "track" | "image-track"; decorative?: boolean }) {
   const s = useStrings("attachment-card", strings);
-  const r = useRecipe(recipes["attachment-card"], { variants: { status }, styles });
+  const c = mergeSlots(attachmentCard({ status }), extra, "attachment-card");
   return (
     <span
       // Inside a button the bar is drawn only: its children are not exposed, so FileCard carries the progress as a sibling.
       {...(decorative ? { "aria-hidden": true } : { role: "progressbar", "aria-valuenow": progress, "aria-valuemin": 0, "aria-valuemax": 100, "aria-label": s("uploadingLabel", { name }) })}
-      data-af-part={part}
-      style={css(box, { height, flexShrink: 0, overflow: "hidden" }, r[part])}
+      data-slot={`attachment-card-${part}`}
+      className={part === "track" ? c.track : c.imageTrack}
     >
-      <span data-af-part="fill" style={css({ display: "block", width: `${progress}%`, height: "100%", transition: "width 120ms linear" }, r.fill)} />
+      <span data-slot="attachment-card-fill" className={c.fill} style={{ width: `${progress}%` }} />
     </span>
   );
 }
 
-type Card = Required<Omit<AttachmentCardProps, "id" | "ref" | "className" | "style" | "strings" | "styles" | "onOpen" | "onDownload" | "onRetry" | "onStatusChange" | "onCancel" | "playing" | "onPlayingChange">> &
+type Card = Required<Omit<AttachmentCardProps, "id" | "ref" | "className" | "style" | "strings" | "classNames" | "onOpen" | "onDownload" | "onRetry" | "onStatusChange" | "onCancel" | "playing" | "onPlayingChange">> &
   Shared & {
     open: () => void;
     download: () => void;
@@ -146,71 +148,76 @@ type Card = Required<Omit<AttachmentCardProps, "id" | "ref" | "className" | "sty
 function FileCard(p: Card) {
   const { strings } = p;
   const s = useStrings("attachment-card", strings);
-  const ui = useInteraction({ disabled: p.status !== "ready" });
-  const r = useRecipe(recipes["attachment-card"], { state: { focus: ui.focused }, styles: p.styles });
-  const shared = { strings: p.strings, styles: p.styles };
+  // A catalogue or a check forcing a state (`ForceState`) forces it on the first control below it only: the open button takes it.
+  const forced = useForcedState();
+  const c = mergeSlots(attachmentCard(), p.extra, "attachment-card");
+  const shared = { strings: p.strings, extra: p.extra };
   const pct = Math.round(p.progress);
+  const disabled = p.status !== "ready";
   // The button's name carries the state, since a button's children are not read: the percent while it uploads, the reason when it failed.
   const name = p.status === "uploading" ? s("statusUploading", { name: p.name, percent: pct }) : p.status === "paused" ? s("statusPaused", { name: p.name, percent: pct }) : p.status === "failed" ? s("statusFailed", { name: p.name, error: p.error }) : s("preview", { name: p.name });
   return (
-    <div data-af-part="fileCard" style={css(row, { width: 320, maxWidth: "100%" }, r.fileCard)}>
+    <div data-slot="attachment-card-file-card" className={c.fileCard}>
       {(p.status === "uploading" || p.status === "paused") && (
         <span role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={s("uploadingLabel", { name: p.name })} style={visuallyHidden} />
       )}
       <button
         type="button"
-        data-af-part="fileOpen"
+        data-slot="attachment-card-file-open"
         data-af-press
+        data-af-force={forced && !disabled ? FORCE[forced] : undefined}
         aria-label={name}
         title={name}
-        disabled={ui.disabled}
+        disabled={disabled}
         onClick={p.open}
-        {...ui.handlers}
-        style={css(pressable, { flexDirection: "row", alignItems: "center", flex: 1 }, partStyle(r, "fileOpen", ui.disabled && { cursor: "default" }))}
+        className={c.fileOpen}
       >
-        <FileBadge fileType={p.fileType} badge={p.badge} side={40} {...shared} />
-        <span style={css(box, { flex: 1, gap: t.space["3xs"] })}>
+        <FileBadge fileType={p.fileType} badge={p.badge} {...shared} />
+        <span data-slot="attachment-card-text" className={c.text}>
           <FileName name={p.name} {...shared} />
           {p.status === "ready" && (
-            <span data-af-part="meta" style={css(meta, r.meta)}>
+            <span data-slot="attachment-card-meta" className={c.meta}>
               {[p.typeLabel, p.size].filter(Boolean).join(" · ")}
             </span>
           )}
           {p.status === "uploading" && (
-            <span data-af-part="meta" style={css(meta, r.meta)}>
+            <span data-slot="attachment-card-meta" className={c.meta}>
               {s.parts("uploading", { percent: pct, size: p.size })}
             </span>
           )}
           {p.status === "paused" && (
-            <span data-af-part="paused" style={css(text, r.paused)}>
+            <span data-slot="attachment-card-paused" className={c.paused}>
               {s.parts("paused", { percent: pct })}
             </span>
           )}
           {p.status === "failed" && (
-            <span data-af-part="failed" style={css(text, truncate(2), r.failed)}>
+            <span data-slot="attachment-card-failed" className={c.failed}>
               {p.error}
             </span>
           )}
           {(p.status === "uploading" || p.status === "paused") && (
-            <span style={{ display: "block", marginTop: t.space["2xs"] }}>
-              <Track name={p.name} progress={pct} status={p.status} height={3} part="track" decorative {...shared} />
+            <span data-slot="attachment-card-track-wrap" className={c.trackWrap}>
+              <Track name={p.name} progress={pct} status={p.status} part="track" decorative {...shared} />
             </span>
           )}
         </span>
       </button>
-      {p.status === "ready" && <Button
-        size="icon-sm"
-        variant="ghost"
-        className="rounded-control"
-        aria-label={s("download", { name: p.name })}
-        onClick={() => p.download()}
-      >
-        <Icon name="download" />
-      </Button>}
-      {(p.status === "uploading" || p.status === "paused") && <Button size="icon-sm" variant="ghost" aria-label={s("cancelUpload", { name: p.name })} onClick={() => p.cancel()}>
-        <Icon name="x" />
-      </Button>}
-      {p.status === "failed" && <Button variant="secondary" size="sm" loading={p.retrying} onClick={p.retry} style={{ flexShrink: 0 }}><Icon name="rotate-ccw" />{s("retry")}</Button>}
+      {p.status === "ready" && (
+        <Button size="icon-sm" variant="ghost" className="rounded-control" aria-label={s("download", { name: p.name })} onClick={() => p.download()}>
+          <Icon name="download" />
+        </Button>
+      )}
+      {(p.status === "uploading" || p.status === "paused") && (
+        <Button size="icon-sm" variant="ghost" aria-label={s("cancelUpload", { name: p.name })} onClick={() => p.cancel()}>
+          <Icon name="x" />
+        </Button>
+      )}
+      {p.status === "failed" && (
+        <Button variant="secondary" size="sm" loading={p.retrying} onClick={p.retry} style={{ flexShrink: 0 }}>
+          <Icon name="rotate-ccw" />
+          {s("retry")}
+        </Button>
+      )}
     </div>
   );
 }
@@ -218,38 +225,42 @@ function FileCard(p: Card) {
 function ImageCard(p: Card & { onBroken: () => void }) {
   const { strings } = p;
   const s = useStrings("attachment-card", strings);
-  const ui = useInteraction({ disabled: p.status !== "ready" });
-  const r = useRecipe(recipes["attachment-card"], { styles: p.styles });
-  const shared = { strings: p.strings, styles: p.styles };
+  const forced = useForcedState();
+  const c = mergeSlots(attachmentCard(), p.extra, "attachment-card");
+  const shared = { strings: p.strings, extra: p.extra };
   const pct = Math.round(p.progress);
+  const disabled = p.status !== "ready";
   return (
-    <div data-af-part="imageCard" style={css(box, { width: 360, maxWidth: "100%", overflow: "hidden" }, r.imageCard)}>
+    <div data-slot="attachment-card-image-card" className={c.imageCard}>
       <button
         type="button"
+        data-slot="attachment-card-image-open"
         data-af-press
+        data-af-force={forced && !disabled ? FORCE[forced] : undefined}
         aria-label={s("photo", { name: p.name, size: p.size })}
-        disabled={ui.disabled}
+        disabled={disabled}
         onClick={p.open}
-        {...ui.handlers}
-        style={css(pressable, { width: "100%" }, ui.hovered && { opacity: 0.94 }, ui.focused && { boxShadow: `inset 0 0 0 3px ${t.color.border.focus}` }, ui.disabled && { cursor: "default" })}
+        className={c.imageOpen}
       >
-        <img src={p.src} alt="" width={360} height={225} loading="lazy" decoding="async" onError={p.onBroken} style={{ display: "block", width: "100%", height: 225, objectFit: "cover", flexShrink: 0 }} />
+        <img data-slot="attachment-card-image" src={p.src} alt="" width={360} height={225} loading="lazy" decoding="async" onError={p.onBroken} className={c.image} />
       </button>
       {(p.status === "uploading" || p.status === "paused") && (
-        <div data-af-part="scrim" style={css(box, { position: "absolute", inset: 0, justifyContent: "flex-end", pointerEvents: "none" }, r.scrim)}>
-          <Track name={p.name} progress={pct} status={p.status} height={4} part="imageTrack" {...shared} />
+        <div data-slot="attachment-card-scrim" className={c.scrim}>
+          <Track name={p.name} progress={pct} status={p.status} part="image-track" {...shared} />
         </div>
       )}
       {p.status === "failed" && (
-        <div
-          data-af-part="failedOverlay"
-          style={css(box, { position: "absolute", inset: 0, alignItems: "center", justifyContent: "center", backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)", textAlign: "center" }, r.failedOverlay)}
-        >
-          <Icon part="failedIcon" name="circle-alert" size={r.failedIcon.width} color={r.failedIcon.color} style={r.failedIcon} />
-          <span data-af-part="failedTitle" style={css(text, truncate(2), r.failedTitle)}>
+        <div data-slot="attachment-card-failed-overlay" className={c.failedOverlay} style={FROST}>
+          <PartClasses.Provider value={{ icon: { slot: "attachment-card-failed-icon", className: c.failedIcon } }}>
+            <Icon name="circle-alert" />
+          </PartClasses.Provider>
+          <span data-slot="attachment-card-failed-title" className={c.failedTitle}>
             {s.parts("failedUpload", { name: p.name })}
           </span>
-          <Button variant="secondary" size="sm" loading={p.retrying} onClick={p.retry}><Icon name="rotate-ccw" />{s("retry")}</Button>
+          <Button variant="secondary" size="sm" loading={p.retrying} onClick={p.retry}>
+            <Icon name="rotate-ccw" />
+            {s("retry")}
+          </Button>
         </div>
       )}
     </div>
@@ -259,82 +270,47 @@ function ImageCard(p: Card & { onBroken: () => void }) {
 function LinkCard(p: Card) {
   const { strings } = p;
   const s = useStrings("attachment-card", strings);
-  const ui = useInteraction();
-  const dir = useDirection();
-  const r = useRecipe(recipes["attachment-card"], { state: { focus: ui.focused }, styles: p.styles });
+  const forced = useForcedState();
+  const c = mergeSlots(attachmentCard(), p.extra, "attachment-card");
   return (
-    <div
-      data-af-part="linkCard"
-      style={css(
-        box,
-        rtl(
-          {
-            flexDirection: "row",
-            width: 480,
-            maxWidth: "100%",
-            paddingTop: t.space["2xs"],
-            paddingRight: t.space.xl,
-            paddingBottom: t.space["2xs"],
-            paddingLeft: t.space.md,
-            // The edge's width is the kit's; its colour is the recipe's (`borderLeftColor`), so `styles` can change either.
-            borderLeftWidth: 3 /* structural: the quote edge */,
-            borderLeftStyle: "solid",
-          },
-          dir,
-        ),
-        r.linkCard,
-      )}
-    >
+    <div data-slot="attachment-card-link-card" className={c.linkCard}>
       <a
         href={p.url || undefined}
         target="_blank"
         rel="noopener noreferrer"
-        data-af-part="linkOpen"
+        data-slot="attachment-card-link-open"
         data-af-press
+        data-af-force={forced ? FORCE[forced] : undefined}
         aria-label={s("link", { title: p.title, domain: p.domain })}
         // The browser follows the link; the app hears it was opened (to count it, or to open it in its own viewer instead).
         onClick={() => p.open()}
-        {...ui.handlers}
-        style={css(pressable, { flexDirection: "row", alignItems: "flex-start", flex: 1 }, r.linkOpen)}
+        className={c.linkOpen}
       >
-        <span style={css(box, { flex: 1, gap: t.space["3xs"] })}>
-          <span data-af-part="linkSite" style={css(row, { gap: t.space["2xs"] }, r.linkSite)}>
-            <Icon part="linkIcon" name="globe" size={r.linkIcon.width} style={r.linkIcon} />
-            <span data-af-part="linkDomain" style={css(text, truncate(1), r.linkDomain)}>
+        <span data-slot="attachment-card-link-body" className={c.linkBody}>
+          <span data-slot="attachment-card-link-site" className={c.linkSite}>
+            <PartClasses.Provider value={{ icon: { slot: "attachment-card-link-icon", className: c.linkIcon } }}>
+              <Icon name="globe" />
+            </PartClasses.Provider>
+            <span data-slot="attachment-card-link-domain" className={c.linkDomain}>
               {p.domain}
             </span>
           </span>
-          <span data-af-part="linkTitle" style={css(text, truncate(2), r.linkTitle)}>
+          <span data-slot="attachment-card-link-title" className={c.linkTitle}>
             {p.title}
           </span>
           {p.description && (
-            <span data-af-part="linkDesc" style={css(text, truncate(2), r.linkDesc)}>
+            <span data-slot="attachment-card-link-desc" className={c.linkDesc}>
               {p.description}
             </span>
           )}
         </span>
-        {p.src && (
-          <img
-            src={p.src}
-            alt=""
-            width={72}
-            height={72}
-            loading="lazy"
-            decoding="async"
-            data-af-part="linkThumb"
-            style={css({ display: "block", width: 72, height: 72, flexShrink: 0, objectFit: "cover", boxSizing: "border-box" }, r.linkThumb)}
-          />
-        )}
+        {p.src && <img data-slot="attachment-card-link-thumb" src={p.src} alt="" width={72} height={72} loading="lazy" decoding="async" className={c.linkThumb} />}
       </a>
-      {p.removable && <Button
-        size="icon-sm"
-        variant="ghost"
-        aria-label={s("removePreview")}
-        onClick={() => p.cancel()}
-        style={{ position: "absolute", top: 0, ...rtl({ right: -6 }, dir) }}
-      >
-        <Icon name="x" />
-      </Button>}
+      {p.removable && (
+        <Button size="icon-sm" variant="ghost" aria-label={s("removePreview")} onClick={() => p.cancel()} className="absolute top-0 -end-1.5">
+          <Icon name="x" />
+        </Button>
+      )}
     </div>
   );
 }
@@ -342,11 +318,9 @@ function LinkCard(p: Card) {
 function VoiceCard(p: Card & { playing: boolean; onPlaying: (on: boolean) => void }) {
   const { strings } = p;
   const s = useStrings("attachment-card", strings);
-  const r = useRecipe(recipes["attachment-card"], { styles: p.styles });
-  const played = useRecipe(recipes["attachment-card"], { state: { on: true }, styles: p.styles });
-  const dir = useDirection();
+  const c = mergeSlots(attachmentCard(), p.extra, "attachment-card");
   return (
-    <div data-af-part="voiceCard" style={css(row, rtl({ width: 300, maxWidth: "100%", paddingTop: t.space.xs, paddingRight: t.space.mdLg, paddingBottom: t.space.xs, paddingLeft: t.space.xs }, dir), r.voiceCard)}>
+    <div data-slot="attachment-card-voice-card" className={c.voiceCard}>
       <Button
         size="icon"
         variant="ghost"
@@ -357,12 +331,12 @@ function VoiceCard(p: Card & { playing: boolean; onPlaying: (on: boolean) => voi
       >
         <Icon name={p.playing ? "pause" : "play"} />
       </Button>
-      <span aria-hidden style={css(row, { gap: t.space["3xs"], flex: 1, height: 28, overflow: "hidden" })}>
+      <span aria-hidden data-slot="attachment-card-wave" className={c.wave}>
         {p.waveform.map((h, i) => (
-          <span key={i} data-af-part="bar" style={partStyle(i < p.played ? played : r, "bar", { width: 3, height: h, flexShrink: 0 })} />
+          <span key={i} data-slot="attachment-card-bar" data-played={i < p.played} className={c.bar} style={{ height: h }} />
         ))}
       </span>
-      <span data-af-part="duration" style={css(text, partStyle(r, "duration", { fontVariantNumeric: "tabular-nums", flexShrink: 0 }))}>
+      <span data-slot="attachment-card-duration" className={c.duration}>
         {p.duration}
       </span>
     </div>
@@ -372,98 +346,74 @@ function VoiceCard(p: Card & { playing: boolean; onPlaying: (on: boolean) => voi
 function Chip(p: Card) {
   const { strings } = p;
   const s = useStrings("attachment-card", strings);
-  const ui = useInteraction();
-  const r = useRecipe(recipes["attachment-card"], { state: { focus: ui.focused }, styles: p.styles });
-  const shared = { strings: p.strings, styles: p.styles };
+  const forced = useForcedState();
+  const c = mergeSlots(attachmentCard({ status: p.status }), p.extra, "attachment-card");
+  const shared = { strings: p.strings, extra: p.extra };
   const pct = Math.round(p.progress);
   const moving = p.status === "uploading" || p.status === "paused";
-  const dir = useDirection();
   const body = (
     <>
-      {p.kind === "image" && p.src && (
-        <img
-          src={p.src}
-          alt=""
-          width={36}
-          height={36}
-          data-af-part="chipThumb"
-          style={css({ display: "block", width: 36, height: 36, flexShrink: 0, objectFit: "cover", borderRadius: 8, boxSizing: "border-box" }, r.chipThumb)}
-        />
-      )}
-      {p.kind !== "image" && <FileBadge fileType={p.fileType} badge={p.badge} side={36} radius={8} {...shared} />}
-      <span style={css(box, { flex: 1, gap: t.space["3xs"] })}>
+      {p.kind === "image" && p.src && <img data-slot="attachment-card-chip-thumb" src={p.src} alt="" width={36} height={36} className={c.chipThumb} style={CHIP_FACE_RADIUS} />}
+      {p.kind !== "image" && <FileBadge fileType={p.fileType} badge={p.badge} compact {...shared} />}
+      <span data-slot="attachment-card-text" className={c.text}>
         <FileName name={p.name} {...shared} />
         {p.status === "ready" && (
-          <span data-af-part="meta" style={css(meta, r.meta)}>
+          <span data-slot="attachment-card-meta" className={c.meta}>
             {p.size}
           </span>
         )}
         {p.status === "uploading" && (
-          <span data-af-part="meta" style={css(meta, r.meta)}>
+          <span data-slot="attachment-card-meta" className={c.meta}>
             {s.parts("ofSize", { percent: pct, size: p.size })}
           </span>
         )}
         {p.status === "paused" && (
-          <span data-af-part="paused" style={css(text, r.paused)}>
+          <span data-slot="attachment-card-paused" className={c.paused}>
             {s.parts("pausedShort", { percent: pct })}
           </span>
         )}
         {p.status === "failed" && (
-          <span data-af-part="failed" style={css(text, truncate(2), r.failed)}>
+          <span data-slot="attachment-card-failed" className={c.failed}>
             {s("didntUpload")}
           </span>
         )}
         {moving && (
-          <span style={{ display: "block", marginTop: t.space["2xs"] }}>
-            <Track name={p.name} progress={pct} status={p.status} height={3} part="track" {...shared} />
+          <span data-slot="attachment-card-track-wrap" className={c.trackWrap}>
+            <Track name={p.name} progress={pct} status={p.status} part="track" {...shared} />
           </span>
         )}
       </span>
     </>
   );
   return (
-    <div
-      data-af-part="chip"
-      style={css(row, rtl({ width: 260, maxWidth: "100%", paddingTop: t.space.xs, paddingRight: t.space["2xs"], paddingBottom: t.space.xs, paddingLeft: t.space.xs, borderRadius: 10 }, dir), r.chip)}
-    >
+    <div data-slot="attachment-card-chip" className={c.chip} style={CHIP_RADIUS}>
       {p.status === "ready" ? (
         // A staged file that has arrived opens its preview, as it will once sent.
-        <button
-          type="button"
-          data-af-part="chipOpen"
-          data-af-press
-          aria-label={s("preview", { name: p.name })}
-          onClick={p.open}
-          {...ui.handlers}
-          style={css(pressable, { flexDirection: "row", alignItems: "center", flex: 1, minWidth: 0 }, r.chipOpen)}
-        >
+        <button type="button" data-slot="attachment-card-chip-open" data-af-press data-af-force={forced ? FORCE[forced] : undefined} aria-label={s("preview", { name: p.name })} onClick={p.open} className={c.chipOpen}>
           {body}
         </button>
       ) : (
         body
       )}
-      {p.status === "failed" && <Button
-        size="icon-sm"
-        variant="ghost"
-        aria-label={s("retryName", { name: p.name })}
-        onClick={() => p.retry()}
-        disabled={p.retrying}
-        aria-busy={p.retrying || undefined}
-      >
-        <Icon name="rotate-ccw" />
-      </Button>}
-      <Button
-        size="icon-sm"
-        variant="ghost"
-        aria-label={moving ? s("cancelUpload", { name: p.name }) : s("remove", { name: p.name })}
-        onClick={() => p.cancel()}
-      >
+      {p.status === "failed" && (
+        <Button size="icon-sm" variant="ghost" aria-label={s("retryName", { name: p.name })} onClick={() => p.retry()} disabled={p.retrying} aria-busy={p.retrying || undefined}>
+          <Icon name="rotate-ccw" />
+        </Button>
+      )}
+      <Button size="icon-sm" variant="ghost" aria-label={moving ? s("cancelUpload", { name: p.name }) : s("remove", { name: p.name })} onClick={() => p.cancel()}>
         <Icon name="x" />
       </Button>
     </div>
   );
 }
 
+/**
+ * What a message carries besides words: a file, an image, a link preview, a voice note, and the compact chip in the composer tray. Upload progress,
+ * the paused and failed states (with Retry) live on the card. `attachmentCardSpec` draws it; the picture of an image card is sized by a class on its
+ * `attachment-card-image` part.
+ *
+ *   <AttachmentCard kind="image" name="plan.png" src={thumb} classNames={{ "attachment-card-image": "h-25" }} className="w-40" onOpen={openViewer} />
+ */
 export function AttachmentCard({
   kind = "file",
   name = "",
@@ -491,13 +441,14 @@ export function AttachmentCard({
   onRetry,
   onPlayingChange,
   onCancel,
+  className,
+  classNames,
   strings,
-  styles,
   style,
   ...rest
 }: AttachmentCardProps) {
   const s = useStrings("attachment-card", strings);
-  const r = useRecipe(recipes["attachment-card"], { styles });
+  const { "attachment-card": rootClass } = attachmentCard();
   const extension = (n: string) => (/\.([a-z0-9]{1,5})$/i.exec(n)?.[1] ?? s("imageBadge")).toUpperCase();
   // Retry reports the request and spins until the app answers: the upload's status is the app's, never moved here.
   const { pending: retrying, run } = usePending([state, error, progress]);
@@ -548,10 +499,10 @@ export function AttachmentCard({
     retrying,
     cancel: () => onCancel?.(),
     strings,
-    styles,
+    extra: classNames,
   };
   return (
-    <div data-af-part="root" {...rootProps(rest)} style={css(box, { alignSelf: "flex-start", maxWidth: "100%" }, r.root, style)}>
+    <div data-slot="attachment-card" {...rootProps(rest)} className={cn(rootClass, className)} style={style}>
       {compact && kind !== "link" && kind !== "voice" ? (
         <Chip {...p} />
       ) : kind === "file" || asFile ? (

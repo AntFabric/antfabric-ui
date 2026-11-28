@@ -1262,6 +1262,8 @@
       "alertSpec",
       "antfabric",
       "aspectRatioSpec",
+      "attachmentCardPhone",
+      "attachmentCardSpec",
       "avatarSpec",
       "badgeSpec",
       "barChartPhone",
@@ -1423,6 +1425,7 @@
       "surfaceBorderClasses",
       "surfaceBorders",
       "surfaceSpec",
+      "swipeRowSpec",
       "switchPhone",
       "switchSpec",
       "tableSheet",
@@ -1435,6 +1438,8 @@
       "textareaSpec",
       "themeCss",
       "themes",
+      "threadSummaryPhone",
+      "threadSummarySpec",
       "toastSpec",
       "toasterSpec",
       "toggleGroupPhone",
@@ -1454,6 +1459,7 @@
       "toneEmoji",
       "tooltipSpec",
       "twMergeConfig",
+      "typingIndicatorSpec",
       "useControllable",
       "useDirection",
       "useForcedState",
@@ -1709,6 +1715,7 @@
       "AttachmentCardFileType",
       "AttachmentCardKind",
       "AttachmentCardProps",
+      "AttachmentCardSlot",
       "AttachmentCardStatus",
       "Avatar",
       "AvatarFallback",
@@ -2633,8 +2640,10 @@
       "ReactionPillVariant",
       "ThreadSummary",
       "ThreadSummaryProps",
+      "ThreadSummarySlot",
       "TypingIndicator",
-      "TypingIndicatorProps"
+      "TypingIndicatorProps",
+      "TypingIndicatorSlot"
     ],
     "@antfabric/ui-react-native": [
       "Accordion",
@@ -2700,6 +2709,7 @@
       "AttachmentCardFileType",
       "AttachmentCardKind",
       "AttachmentCardProps",
+      "AttachmentCardSlot",
       "AttachmentCardStatus",
       "Avatar",
       "AvatarFallback",
@@ -3214,6 +3224,7 @@
       "SwipeRow",
       "SwipeRowAction",
       "SwipeRowProps",
+      "SwipeRowSlot",
       "Switch",
       "SwitchProps",
       "Tabs",
@@ -3480,8 +3491,10 @@
       "ReactionPillVariant",
       "ThreadSummary",
       "ThreadSummaryProps",
+      "ThreadSummarySlot",
       "TypingIndicator",
-      "TypingIndicatorProps"
+      "TypingIndicatorProps",
+      "TypingIndicatorSlot"
     ]
   }
 }

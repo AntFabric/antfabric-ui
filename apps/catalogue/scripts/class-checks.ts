@@ -71,6 +71,7 @@ const PERCENT_HEIGHT_BOUNDED: Record<string, string> = {
   "resizable/slots.resizable-panel-group": "web and desktop only; the group fills a parent the app sizes",
   "avatar/slots.avatar-image": "fills the avatar, whose size is fixed",
   "progress/slots.progress-indicator": "fills the track, whose height is fixed",
+  "attachment-card/slots.attachment-card-fill": "fills the upload bar, whose height is fixed",
   "combobox/slots.combobox-input": "fills the field, whose height is the control size",
   "slider/slots.slider-range": "fills the track, whose height is fixed",
   "sheet/variants.side.right.sheet-content": "the overlay is a full-screen modal, so its height is the screen's",

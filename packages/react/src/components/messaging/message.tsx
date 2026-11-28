@@ -385,7 +385,7 @@ export function Message({
             participants={thread.participants ?? []}
             unreadCount={thread.unread ?? 0}
             following={thread.following ?? false}
-            onPress={() => onOpenThread?.()}
+            onClick={() => onOpenThread?.()}
             style={{ marginTop: t.space["3xs"], ...rtl({ marginLeft: -7 }, dir) }}
           />
         )}

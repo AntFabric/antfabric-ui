@@ -1,13 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Animated, Dimensions, Easing, I18nManager, PanResponder, Platform, Pressable, Text, View, type ViewStyle } from "react-native";
-import { formatString, recipes, useControllable, useStrings, type ActionItem, type KitStrings } from "@antfabric/ui-core";
-import { createStyles, useTheme } from "../../theme";
+import { defineVariants, formatString, swipeRowSpec, useControllable, useStrings, type ActionItem, type KitStrings } from "@antfabric/ui-core";
+import { withUniwind } from "uniwind";
+import { useTheme } from "../../theme";
 import { Icon, type IconName } from "../../lib/icon";
 import { reducedMotion } from "../../lib/motion";
+import { PartClasses, slotProps } from "../../lib/part-classes";
 import { usePress } from "../../lib/press";
 import { rootProps, partId, type RootProps } from "../../lib/root-props";
 import { fontScale } from "../../lib/type";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
+import { mergeSlots } from "../../lib/slots";
+import { nativeClasses, shadowStyle } from "../../lib/utils";
 
 /** A button in the tray. `label` is its accessible name and may hold `{title}`, filled with the row's title ("Mark {title} read"); `text` is what the button draws, `label` when it is left out. The action's `icon` and `badge` are not drawn. */
 export interface SwipeRowAction extends ActionItem {
@@ -18,6 +21,12 @@ export interface SwipeRowAction extends ActionItem {
   /** Shown only while the row is `unread` (Mark read). */
   unreadOnly?: boolean;
 }
+
+/** The web's spec, as the phone applies it (`nativeClasses`: what a view already is left out). */
+const swipeRow = defineVariants(swipeRowSpec, { merge: nativeClasses });
+
+/** The parts a product styles through `classNames`, by the `data-slot` each draws. */
+export type SwipeRowSlot = Exclude<keyof typeof swipeRowSpec.slots, "swipe-row">;
 
 export interface SwipeRowProps extends RootProps {
   /** Swiped open, resting at the buttons' width. */
@@ -42,12 +51,16 @@ export interface SwipeRowProps extends RootProps {
   onAction?: (action: SwipeRowAction) => void;
   /** This row's built-in text (its accessible name and the rotor's tray action) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["swipe-row"]>;
-  /** Per-part styles over the theme: `{ root: {…}, tint: {…}, title: {…}, action: {…} }`. */
-  styles?: PartStyles<"swipe-row">;
+  /** Classes over the row's root, merged over its own (through Uniwind). */
+  className?: string;
+  /** Classes per part, by `data-slot`, merged over each part's own (through Uniwind). */
+  classNames?: Partial<Record<SwipeRowSlot, string>>;
   style?: ViewStyle;
 }
 
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+/** The row and the tray are Animated, with Uniwind reading their `className`. */
+const AnimatedPressable = withUniwind(Animated.createAnimatedComponent(Pressable));
+const AnimatedView = withUniwind(Animated.View);
 
 /** Past this much travel (after friction) a release opens or closes the row. */
 const THRESHOLD = 40;
@@ -56,46 +69,38 @@ const FRICTION = 2;
 /** Android's system back gesture owns this strip at the screen edge. */
 const EDGE = 24;
 
-/** Layout no token decides; the colours, sizes and type are the recipe's (`swipeRow`). */
-const useStyles = createStyles((t) => ({
-  root: { position: "relative", flexDirection: "row", width: "100%", overflow: "hidden" },
-  row: { width: "100%", flexShrink: 0 },
-  tint: { flexDirection: "row", alignItems: "flex-start", minHeight: 88 },
-  tile: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },
-  text: { flex: 1, minWidth: 0, gap: t.space["3xs"] },
-  titleLine: { flexDirection: "row", alignItems: "baseline", gap: t.space.sm },
-  title: { flex: 1, minWidth: 0 },
-  time: { flexShrink: 0 },
-  history: { height: 44, justifyContent: "center" },
-  actions: { position: "absolute", top: 0, right: 0, bottom: 0, flexDirection: "row", alignItems: "center", paddingLeft: t.space.sm },
-  action: { width: 88, alignItems: "center", justifyContent: "center", borderRadius: 12 },
-  actionLabel: { textAlign: "center" },
-}));
+/** A button's corner (no radius step is 12 on the phone: the card's is 16 there) and its words' line, 1.2 times their size. */
+const ACTION_RADIUS: ViewStyle = { borderRadius: 12 };
+const LABEL_LINE = 1.2;
 
-function Action({ label, name, destructive, onPress, styles }: Pick<SwipeRowProps, "styles"> & { label: string; name: string; destructive?: boolean; onPress: () => void }) {
-  const s = useStyles();
+function Action({ label, name, destructive, onPress, fontSize, classNames }: Pick<SwipeRowProps, "classNames"> & { label: string; name: string; destructive?: boolean; onPress: () => void; fontSize: number }) {
+  const { t } = useTheme();
   const press = usePress();
-  const r = useRecipe(recipes["swipe-row"], { state: { focus: press.focused }, styles });
+  const c = mergeSlots(swipeRow(), classNames, "swipe-row");
   const part = destructive ? "dangerAction" : "action";
   const labelPart = destructive ? "dangerLabel" : "actionLabel";
-  const button = partStyle(r, part, { view: press.pressed ? { opacity: 0.85 } : undefined });
-  const text = partStyle(r, labelPart, { text: [s.actionLabel, { lineHeight: (r[labelPart].text.fontSize as number) * 1.2 }] });
+  const force = press.pressed ? "active" : press.focused ? "focus-visible" : undefined;
   return (
     <Pressable
       testID={`swipe-row.${part}`}
+      {...slotProps(destructive ? "swipe-row-danger-action" : "swipe-row-action")}
       accessibilityRole="button"
       accessibilityLabel={name}
       onPress={() => onPress()}
       {...press.handlers}
-      style={[s.action, button.view]}
+      className={destructive ? c.dangerAction : c.action}
+      data-af-force={force}
+      style={[ACTION_RADIUS, press.focused ? shadowStyle(t, "focus") : undefined]}
     >
       {/* One line up to the 1.3× text cap; past it the label shrinks rather than wraps. */}
       <Text
         testID={`swipe-row.${labelPart}`}
+        {...slotProps(destructive ? "swipe-row-danger-label" : "swipe-row-action-label")}
         numberOfLines={1}
         adjustsFontSizeToFit
         maxFontSizeMultiplier={1.3}
-        style={[text.view, text.text]}
+        className={destructive ? c.dangerLabel : c.actionLabel}
+        style={{ lineHeight: fontSize * LABEL_LINE }}
       >
         {label}
       </Text>
@@ -103,23 +108,17 @@ function Action({ label, name, destructive, onPress, styles }: Pick<SwipeRowProp
   );
 }
 
-export function SwipeRow({ open, unread = false, dense = false, title, body = "", time = "", icon, actions = [], onOpenChange, onPress, onAction, strings, styles, style, testID, ...rest }: SwipeRowProps) {
+export function SwipeRow({ open, unread = false, dense = false, title, body = "", time = "", icon, actions = [], onOpenChange, onPress, onAction, className, classNames, strings, style, testID, ...rest }: SwipeRowProps) {
   const str = useStrings("swipe-row", strings);
   const { t, os } = useTheme();
-  const s = useStyles();
   const [openNow = false, setOpen] = useControllable(open, onOpenChange);
-  const tinted = !dense && unread;
-  const r = useRecipe(recipes["swipe-row"], { state: { on: tinted }, styles });
+  const c = mergeSlots(swipeRow({ unread, dense }), classNames, "swipe-row");
   const shown = actions.filter((a) => !a.unreadOnly || unread);
   // 8 after the row, 88 per button, 8 between, 12 to the edge: 96 for each button shown, and 12.
   const width = 96 * shown.length + 12;
   // A row with nothing to show does not swipe, so it is never open.
   const swipes = shown.length > 0;
   const isOpen = openNow && swipes;
-  // An icon's size is its width and height; what else `styles` sets on it goes on the glyph.
-  const { width: tileIconSize, height: _tileIconHeight, ...tileIconRest } = r.tileIcon.view;
-  const titleStyle = partStyle(r, "title", { view: s.title });
-  const timeStyle = partStyle(r, "time", { view: s.time });
 
   const x = useRef(new Animated.Value(isOpen ? -width : 0)).current;
   // The buttons exist while the row is open or moving: a closed row has none to tab to.
@@ -214,9 +213,10 @@ export function SwipeRow({ open, unread = false, dense = false, title, body = ""
 
   const name = [title, body && str("labelBody", { body }), time && str("labelTime", { time })].filter(Boolean).join("");
   return (
-    <View {...rootProps(rest)} testID={partId(testID, "swipe-row", "root")} {...(swipes ? pan.panHandlers : null)} style={[s.root, r.root.view, style]}>
+    <View {...rootProps(rest)} testID={partId(testID, "swipe-row", "root")} {...slotProps("swipe-row")} {...(swipes ? pan.panHandlers : null)} className={nativeClasses(c.root, className)} style={style}>
       <AnimatedPressable
         testID={partId(testID, "swipe-row", "row")}
+        {...slotProps("swipe-row-row")}
         accessibilityRole="button"
         // The name is the whole line, as sighted people read it: the title, the preview and the time.
         accessibilityLabel={name}
@@ -233,36 +233,39 @@ export function SwipeRow({ open, unread = false, dense = false, title, body = ""
           if (onPress) return isOpen ? setOpen(false) : onPress();
           if (swipes) setOpen(!isOpen);
         }}
-        style={[s.row, r.row.view, { transform: [{ translateX: Animated.multiply(x, sign) }] }]}
+        className={c.row}
+        style={{ transform: [{ translateX: Animated.multiply(x, sign) }] }}
       >
         {!dense ? (
-          <View testID={partId(testID, "swipe-row", "tint")} style={[s.tint, r.tint.view]}>
+          <View testID={partId(testID, "swipe-row", "tint")} {...slotProps("swipe-row-tint")} className={c.tint}>
             {icon ? (
-              <View testID={partId(testID, "swipe-row", "tile")} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={[s.tile, r.tile.view]}>
-                <Icon testID={partId(testID, "swipe-row", "tileIcon")} name={icon} size={tileIconSize as number} color={r.tileIcon.text.color} style={Object.keys(tileIconRest).length ? tileIconRest : undefined} />
+              <View testID={partId(testID, "swipe-row", "tile")} {...slotProps("swipe-row-tile")} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden className={c.tile}>
+                <PartClasses.Provider value={{ icon: { slot: "swipe-row-tile-icon", className: c.tileIcon, colorClassName: c.tileIcon, testID: partId(testID, "swipe-row", "tileIcon") } }}>
+                  <Icon name={icon} />
+                </PartClasses.Provider>
               </View>
             ) : null}
-            <View style={s.text}>
-              <View style={s.titleLine}>
-                <Text testID={partId(testID, "swipe-row", "title")} maxFontSizeMultiplier={fontScale.content} numberOfLines={1} style={[titleStyle.view, titleStyle.text]}>
+            <View {...slotProps("swipe-row-text")} className={c.text}>
+              <View {...slotProps("swipe-row-title-line")} className={c.titleLine}>
+                <Text testID={partId(testID, "swipe-row", "title")} {...slotProps("swipe-row-title")} maxFontSizeMultiplier={fontScale.content} numberOfLines={1} className={c.title}>
                   {title}
                 </Text>
                 {time ? (
-                  <Text testID={partId(testID, "swipe-row", "time")} maxFontSizeMultiplier={fontScale.content} numberOfLines={1} style={[timeStyle.view, timeStyle.text]}>
+                  <Text testID={partId(testID, "swipe-row", "time")} {...slotProps("swipe-row-time")} maxFontSizeMultiplier={fontScale.content} numberOfLines={1} className={c.time}>
                     {time}
                   </Text>
                 ) : null}
               </View>
               {body ? (
-                <Text testID={partId(testID, "swipe-row", "body")} maxFontSizeMultiplier={fontScale.content} numberOfLines={2} style={[r.body.view, r.body.text]}>
+                <Text testID={partId(testID, "swipe-row", "body")} {...slotProps("swipe-row-body")} maxFontSizeMultiplier={fontScale.content} numberOfLines={2} className={c.body}>
                   {body}
                 </Text>
               ) : null}
             </View>
           </View>
         ) : (
-          <View testID={partId(testID, "swipe-row", "history")} style={[s.history, r.history.view]}>
-            <Text testID={partId(testID, "swipe-row", "historyTitle")} maxFontSizeMultiplier={fontScale.content} numberOfLines={1} style={[r.historyTitle.view, r.historyTitle.text]}>
+          <View testID={partId(testID, "swipe-row", "history")} {...slotProps("swipe-row-history")} className={c.history}>
+            <Text testID={partId(testID, "swipe-row", "historyTitle")} {...slotProps("swipe-row-history-title")} maxFontSizeMultiplier={fontScale.content} numberOfLines={1} className={c.historyTitle}>
               {title}
             </Text>
           </View>
@@ -270,20 +273,20 @@ export function SwipeRow({ open, unread = false, dense = false, title, body = ""
       </AnimatedPressable>
       {swipes && (isOpen || moving) ? (
         // The buttons ride the row's trailing edge (translateX = width + the row's), as iOS Mail's do.
-        <Animated.View
+        <AnimatedView
           testID={partId(testID, "swipe-row", "actions")}
+          {...slotProps("swipe-row-actions")}
+          className={c.actions}
           style={[
-            s.actions,
             // The tray sits on the trailing edge: the left one in a right-to-left layout.
             I18nManager.isRTL ? { right: undefined, left: 0, paddingLeft: 0, paddingRight: t.space.sm } : null,
-            r.actions.view,
             { transform: [{ translateX: x.interpolate({ inputRange: [-width, 0], outputRange: [0, sign * width], extrapolate: "clamp" }) }] },
           ]}
         >
           {buttons.map((a) => (
-            <Action key={a.key} label={a.label} name={a.name} destructive={a.destructive} onPress={a.run} styles={styles} />
+            <Action key={a.key} label={a.label} name={a.name} destructive={a.destructive} onPress={a.run} fontSize={t.font.size.body} classNames={classNames} />
           ))}
-        </Animated.View>
+        </AnimatedView>
       ) : null}
     </View>
   );
