@@ -7,8 +7,7 @@ export { TodayProvider, addDays, addMonths, dateOfDay, dayLabel, dayNumber, dayO
 export * from "./state";
 export * from "./motion";
 export { cssVarName, kebab } from "./vars";
-export { tokensCss, deprecatedCss, tokenValues, flatTokens, referencedPrimitives, kitCss } from "./css";
-export { DEPRECATED_SINCE, canonicalPath, isDeprecatedPath, renames, type DeprecatedTokenPath, type DeprecatedTokens } from "./deprecated";
+export { tokensCss, tokenValues, flatTokens, referencedPrimitives, kitCss } from "./css";
 export { defineTheme, themeCss, type Theme, type ThemeFonts, type ThemeInput, type ThemeTokens, type TokenOverrides, type TokenSet } from "./theme";
 export { antfabric, neutral, themes } from "./themes";
 export { primitives, primitiveMeta, primitivesFrom, type Primitives } from "./primitives";

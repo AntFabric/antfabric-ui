@@ -150,7 +150,7 @@ if (!core.themeCss(core.themes.neutral).includes(core.themes.neutral.id)) throw 
 for (const key of ["tokensCss", "resolveTokens", "defineVariants", "variantSpecs", "formatShortcut"]) if (typeof core[key] === "undefined") throw new Error("core." + key + " is missing");
 if (!core.tokensCss().includes("--af-")) throw new Error("tokensCss() has no variables");
 const doc = tokensDtcg();
-if (!doc.primitives || !doc.fg) throw new Error("tokensDtcg() has no primitives or fg group");
+if (!doc.primitives || !doc.color) throw new Error("tokensDtcg() has no primitives or color group");
 if (JSON.stringify(shipped) !== JSON.stringify(JSON.parse(tokensJson()))) throw new Error("tokens.json is not what tokensJson() writes");
 if (!readFileSync(new URL(import.meta.resolve("@antfabric/ui-core/tokens.json")), "utf8").includes("$description")) throw new Error("tokens.json has no descriptions");
 // The font export resolves, and each file fonts.css names is beside it.

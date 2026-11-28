@@ -4,6 +4,10 @@
 
 In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-primitives (phone), standard component, prop and token names, Tailwind v4 styling. See `MIGRATION-2.0.md` when it lands.
 
+### Removed (the 1.1 and 1.2 token names)
+
+- **The renamed token names are gone.** The 428 names renamed in 1.1 and 1.2 (`packages/core/renames.json`) kept working through 1.x; 2.0 ships none of them: no `--af-<old-name>` variable (`deprecatedCss()` and `tokensCss({ deprecated })` are removed), no old key on `t` in either kit, no `$deprecated` alias leaf in `tokens.json`, and `DeprecatedTokens`, `DeprecatedTokenPath`, `renames`, `canonicalPath`, `isDeprecatedPath` and `DEPRECATED_SINCE` left the root. `defineTheme` given an old path throws, naming the new one. Run `npx af-tokens-codemod <dir>` to rewrite an app (`@antfabric/ui-core/renames.json` is still shipped for it). Theme ids do not move: they are still hashed over the names tokens had when ids were first made.
+
 ### Removed (the 1.2 recipe engine)
 
 - **Recipes are gone.** `defineTheme({ recipes })`, `ThemeRecipes`, `Theme.recipes`, `recipes`, `defineRecipe`, `recipeFor`, `RecipeOverride` and the rest of `recipe.ts` (`STYLE_KEYS`, `recipeLayers`, `mergeLayers`, `recipeEntries`, `tokenOf`, …) are removed, with neutral's `recipes:` block. Every component draws from its `defineVariants` spec (`packages/core/src/variants/`); a theme restyles through its semantic roles and tokens, a product per part through `className` / `classNames`. `defineTheme` given a non-empty `recipes` throws, naming it; an empty one (a 1.x theme stored as JSON) is accepted. A theme with no recipe overrides keeps its id; one that had them (neutral, and every theme extending it) gets a new one. `TokenMeta.structural` (only the recipe check read it) is gone too.

@@ -50,7 +50,7 @@ function useBounce(typing: boolean) {
     );
     runs.forEach((r) => r.start());
     return () => runs.forEach((r) => r.stop());
-  }, [moving, values, t.duration, t.ease]);
+  }, [moving, values, t.motion.duration, t.motion.easing]);
   return values.map((v, i) =>
     moving
       ? { opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.45, 1] }), transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, -3] }) }] }

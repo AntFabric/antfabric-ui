@@ -142,7 +142,7 @@ export function NotificationItem({
     const run = Animated.timing(x, { toValue: target, duration: t.motion.duration.slow, easing: bezier(t.motion.easing.out), useNativeDriver: NATIVE });
     run.start();
     return () => run.stop();
-  }, [target, x, t.duration, t.ease]);
+  }, [target, x, t.motion.duration, t.motion.easing]);
   const markRead = () => {
     setRead(true);
     setOpen(false);

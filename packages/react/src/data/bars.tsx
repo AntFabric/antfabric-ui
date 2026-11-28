@@ -70,7 +70,7 @@ export function RechartsBars({ tk, theme, ui, plot, plotSlot, plotClassName, hin
   const last = s.visible[s.visible.length - 1];
   const radius = theme.bar.radius;
   // One bar to a category (a single series showing, or a stack) has the room to itself, so it grows wider than a grouped one.
-  const maxBarSize = horizontal ? tk.chart.barH : stacked || s.visible.length === 1 ? theme.bar.soloMaxBarSize : theme.bar.maxBarSize;
+  const maxBarSize = horizontal ? tk.chart.barHeight : stacked || s.visible.length === 1 ? theme.bar.soloMaxBarSize : theme.bar.maxBarSize;
   const radiusOf = (f: string): number | [number, number, number, number] => {
     if (signed) return tk.chart.signedRadius;
     if (stacked && f !== last) return 0;
@@ -91,7 +91,7 @@ export function RechartsBars({ tk, theme, ui, plot, plotSlot, plotClassName, hin
         height={height}
         data={shown}
         layout={horizontal ? "vertical" : "horizontal"}
-        margin={{ top: tk.space.smMd, right: endLabels ? tk.chart.endLabelRoom : tk.space.md, bottom: 0, left: 0 }}
+        margin={{ top: tk.space.smMd, right: endLabels ? tk.chart.endLabelWidth : tk.space.md, bottom: 0, left: 0 }}
         barCategoryGap={horizontal ? GROUP_GAP.horizontal : GROUP_GAP.vertical}
         barGap={theme.bar.gap}
         style={{ display: "block" }}
@@ -104,14 +104,14 @@ export function RechartsBars({ tk, theme, ui, plot, plotSlot, plotClassName, hin
           </defs>
         ) : null}
         {cartesianAxes({ tk, theme, scale, format, formatWords, locale, horizontal, catWidth, hideValues: endLabels })}
-        {scale.min < 0 ? <ReferenceLine {...(horizontal ? { x: 0 } : { y: 0 })} stroke={tk.chart.axis} /> : null}
+        {scale.min < 0 ? <ReferenceLine {...(horizontal ? { x: 0 } : { y: 0 })} stroke={tk.chart.axisColor} /> : null}
         <ChartTooltip
           cursor={theme.cursor.bar}
           content={(args: TipContentArgs) => {
             const row = hoveredRow(args);
             if (!row) return null;
             const full = (row.__full as string | undefined) ?? (row.__x as string);
-            return <ChartTooltipContent totalLabel={totalLabel} tip={tipRows({ ...row, __x: full }, { fields: s.visible, labels, colorOf: s.colorOf, format, formatWords, locale, stacked, signColors: signed ? { positive: tk.data.positive, negative: tk.data.negative } : undefined })} />;
+            return <ChartTooltipContent totalLabel={totalLabel} tip={tipRows({ ...row, __x: full }, { fields: s.visible, labels, colorOf: s.colorOf, format, formatWords, locale, stacked, signColors: signed ? { positive: tk.color.background.data.positive, negative: tk.color.background.data.negative } : undefined })} />;
           }}
         />
         {s.visible.map((f) => (
@@ -130,12 +130,12 @@ export function RechartsBars({ tk, theme, ui, plot, plotSlot, plotClassName, hin
             {shown.map((row, i) => (
               <Cell
                 key={i}
-                fill={signed ? (((row as Row)[f] as number) < 0 ? tk.data.negative : tk.data.positive) : fillOf(f)}
+                fill={signed ? (((row as Row)[f] as number) < 0 ? tk.color.background.data.negative : tk.color.background.data.positive) : fillOf(f)}
                 fillOpacity={active === null || active === i ? 1 : DIMMED}
-                style={{ transition: `fill-opacity ${tk.duration.base}, fill ${tk.duration.slow}` }}
+                style={{ transition: `fill-opacity ${tk.motion.duration.base}, fill ${tk.motion.duration.slow}` }}
               />
             ))}
-            {endLabels ? <LabelList dataKey={f} position="right" offset={tk.space.sm} formatter={(v: unknown) => fmt(format, v, formatWords, locale)} style={{ fill: tk.fg.body, fontSize: tk.text.caption, fontWeight: tk.font.weightSemibold, fontFamily: theme.font, fontVariantNumeric: "tabular-nums" }} /> : null}
+            {endLabels ? <LabelList dataKey={f} position="right" offset={tk.space.sm} formatter={(v: unknown) => fmt(format, v, formatWords, locale)} style={{ fill: tk.color.text.body, fontSize: tk.font.size.caption, fontWeight: tk.font.weight.semibold, fontFamily: theme.font, fontVariantNumeric: "tabular-nums" }} /> : null}
           </Bar>
         ))}
       </RBarChart>

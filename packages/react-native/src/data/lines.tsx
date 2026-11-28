@@ -49,17 +49,17 @@ export function GiftedLines({ tk, theme, rows, s, labels, format, formatWords, s
   const n = rows.length;
   const axis = giftedAxis({ tk, theme, scale, format, formatWords, locale });
   const w = plotWidth(tk, width, axis);
-  const edge = tk.chart.edge;
+  const edge = tk.chart.edgeInset;
   const spacing = n > 1 ? (w - edge * 2) / (n - 1) : 0;
   // A long series has more labels than room: one in every few is drawn, the rest blank, as the web's axis thins its ticks.
   const thin = sparseLabels(rows.map((row) => row.__x), spacing || w, tk.chart.labelSize * labelScale());
   // gifted-charts draws a point as a circle or a rectangle only, so a series' marker (`seriesMark`: five shapes) is drawn by the kit, from the
   // same path the legend's key and the web's plot draw, in a box the stroke fits in.
   const markSize = theme.line.dataPointsRadius * 2;
-  const markBox = markSize + tk.border.wThick;
+  const markBox = markSize + tk.border.width.thick;
   const markOf = (shape: MarkShape, color: string) => () => (
     <Svg width={markBox} height={markBox}>
-      <Path d={markPath(shape, markBox / 2, markBox / 2, markSize)} fill={shape === "cross" ? "none" : color} stroke={color} strokeWidth={tk.border.wThick} />
+      <Path d={markPath(shape, markBox / 2, markBox / 2, markSize)} fill={shape === "cross" ? "none" : color} stroke={color} strokeWidth={tk.border.width.thick} />
     </Svg>
   );
   const series: Record<string, unknown> = {};
@@ -78,7 +78,7 @@ export function GiftedLines({ tk, theme, rows, s, labels, format, formatWords, s
     if (mark?.dash.length) series[`strokeDashArray${k + 1}`] = mark.dash.map((d) => d * theme.line.thickness);
     if (dashed.includes(f)) {
       series[`strokeDashArray${k + 1}`] = theme.line.seriesDash;
-      series[`thickness${k + 1}`] = tk.chart.previousW;
+      series[`thickness${k + 1}`] = tk.chart.previousWidth;
     }
   });
   const first = s.visible[0]!;
@@ -88,7 +88,7 @@ export function GiftedLines({ tk, theme, rows, s, labels, format, formatWords, s
   const at = hit !== null && hit < n ? hit : null;
   if (at !== hit) setHit(null);
   const plotTop = 0;
-  const plotH = height - tk.chart.labelBand;
+  const plotH = height - tk.chart.labelBandHeight;
   const pointX = (i: number) => axis.yAxisLabelWidth + (n > 1 ? edge : w / 2) + i * spacing;
   const press = (x: number) => {
     const i = Math.max(0, Math.min(n - 1, Math.round((x - (n > 1 ? edge : w / 2)) / (spacing || 1))));
@@ -126,7 +126,7 @@ export function GiftedLines({ tk, theme, rows, s, labels, format, formatWords, s
       )}
       showReferenceLine1={target !== undefined}
       referenceLine1Position={target ?? 0}
-      referenceLine1Config={{ ...theme.reference, labelText: targetLabel, labelTextStyle: theme.text("semibold", { color: tk.fg.muted, position: "absolute", left: tk.space.xs, top: -tk.space.lg }) }}
+      referenceLine1Config={{ ...theme.reference, labelText: targetLabel, labelTextStyle: theme.text("semibold", { color: tk.color.text.muted, position: "absolute", left: tk.space.xs, top: -tk.space.lg }) }}
     />
     <Pressable
       accessible={false}
@@ -135,7 +135,7 @@ export function GiftedLines({ tk, theme, rows, s, labels, format, formatWords, s
     />
     {at !== null ? (
       <>
-        <View pointerEvents="none" style={{ position: "absolute", left: pointX(at) - tk.border.wHairline / 2, top: plotTop, width: tk.border.wHairline, height: plotH, backgroundColor: theme.pointer.pointerStripColor }} />
+        <View pointerEvents="none" style={{ position: "absolute", left: pointX(at) - tk.border.width.hairline / 2, top: plotTop, width: tk.border.width.hairline, height: plotH, backgroundColor: theme.pointer.pointerStripColor }} />
         <View pointerEvents="none" style={{ position: "absolute", top: 0, alignItems: "center", left: Math.min(Math.max(0, pointX(at) - tipW / 2), Math.max(0, width - tipW)), width: tipW }}>
           <ChartTooltipContent tip={shown(at)} />
         </View>

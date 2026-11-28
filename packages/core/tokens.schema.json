@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://antfabric.dev/tokens.schema.json",
   "title": "AntFabric UI token extension",
-  "description": "What each token in tokens.json carries under $extensions[\"com.antfabric\"], beside the W3C Design Tokens Format Module's own $type, $value, $description and $deprecated. `pnpm check names` holds tokens.json to this file.",
+  "description": "What each token in tokens.json carries under $extensions[\"com.antfabric\"], beside the W3C Design Tokens Format Module's own $type, $value and $description. `pnpm check names` holds tokens.json to this file.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -93,14 +93,6 @@
     "cssModes": {
       "type": "object",
       "description": "The same, per mode."
-    },
-    "renamedTo": {
-      "type": "string",
-      "description": "On a deprecated token: the path it was renamed to."
-    },
-    "since": {
-      "type": "string",
-      "description": "On a deprecated token: the version that renamed it."
     },
     "cssVar": {
       "type": "string",

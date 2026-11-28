@@ -61,7 +61,7 @@ export function RechartsLines({ tk, theme, ui, plot, plotSlot, plotClassName, hi
           // Another channel than hue: a dash pattern and a marker at each point (not past 40 points, where they would be a band).
           const mark = marks ? seriesMark(s.fields.indexOf(f)) : null;
           const dash = mark && mark.dash.length ? mark.dash.map((n) => n * theme.line.strokeWidth).join(" ") : undefined;
-          const marker = mark && rows.length <= 40 ? ({ cx, cy, index }: { cx?: number; cy?: number; index?: number }) => <path key={index} d={markPath(mark.shape, cx ?? 0, cy ?? 0, theme.line.dotRadius * 2)} fill={mark.shape === "cross" ? "none" : s.colorOf(f)} stroke={s.colorOf(f)} strokeWidth={tk.border.wThick} /> : null;
+          const marker = mark && rows.length <= 40 ? ({ cx, cy, index }: { cx?: number; cy?: number; index?: number }) => <path key={index} d={markPath(mark.shape, cx ?? 0, cy ?? 0, theme.line.dotRadius * 2)} fill={mark.shape === "cross" ? "none" : s.colorOf(f)} stroke={s.colorOf(f)} strokeWidth={tk.border.width.thick} /> : null;
           return (
           <Line
             key={f}
@@ -69,18 +69,18 @@ export function RechartsLines({ tk, theme, ui, plot, plotSlot, plotClassName, hi
             name={labels[f] ?? f}
             type="linear"
             stroke={s.colorOf(f)}
-            strokeWidth={dashed.includes(f) ? tk.chart.previousW : theme.line.strokeWidth}
+            strokeWidth={dashed.includes(f) ? tk.chart.previousWidth : theme.line.strokeWidth}
             strokeDasharray={dashed.includes(f) ? theme.line.seriesDash : dash}
             strokeLinecap={theme.line.strokeLinecap}
             // One point has no line to draw: it is a dot, with a whole ring even on a dashed series (a line's dots take its dashes otherwise).
-            dot={one ? { r: theme.line.dotRadius, fill: theme.card, stroke: s.colorOf(f), strokeWidth: tk.border.wThick, strokeDasharray: "none" } : (marker ?? false)}
-            activeDot={{ r: theme.line.dotRadius + 1, fill: s.colorOf(f), stroke: theme.card, strokeWidth: tk.chart.activeRing }}
+            dot={one ? { r: theme.line.dotRadius, fill: theme.card, stroke: s.colorOf(f), strokeWidth: tk.border.width.thick, strokeDasharray: "none" } : (marker ?? false)}
+            activeDot={{ r: theme.line.dotRadius + 1, fill: s.colorOf(f), stroke: theme.card, strokeWidth: tk.chart.activeRingWidth }}
             {...theme.motion.draw}
           />
           );
         })}
         {target !== undefined ? (
-          <ReferenceLine y={target} {...theme.reference} label={targetLabel ? { value: targetLabel, position: "insideTopRight", fill: tk.fg.muted, fontSize: tk.chart.labelSize, fontWeight: tk.font.weightSemibold, fontFamily: theme.font } : undefined} />
+          <ReferenceLine y={target} {...theme.reference} label={targetLabel ? { value: targetLabel, position: "insideTopRight", fill: tk.color.text.muted, fontSize: tk.chart.labelSize, fontWeight: tk.font.weight.semibold, fontFamily: theme.font } : undefined} />
         ) : null}
       </ComposedChart>
   );

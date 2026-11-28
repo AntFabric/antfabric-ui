@@ -46,7 +46,7 @@ import { platformOf, tokens, tokenSource, type TokenSource } from "./tokens";
 import { neutralInput } from "./themes/neutral";
 import { PLATFORM_OS, PLATFORMS, type OS, type Platform, type Scheme } from "./types";
 import { cssVarName } from "./vars";
-import { canonicalPath, legacyNames, warnDeprecated } from "./deprecated";
+import { DEPRECATED_SINCE, legacyNames, renamedTo } from "./deprecated";
 
 /** Any leaf of a token subtree may be given, as a literal (`"#18181b"`, `6`, `"6px"`) or a primitive reference (`"{primitives.color.neutral.900}"`). */
 export type TokenOverrides<T> = { [K in keyof T]?: T[K] extends string | number ? string | number : TokenOverrides<T[K]> };
@@ -245,9 +245,10 @@ export function defineTheme(input: ThemeInput): Theme {
   /** The layer that last wrote each `<set>|<path>`, so `color.text.onBrand` can follow a `color.background.brand.default` this theme set. */
   const by = new Map<string, string>();
   const put = (layer: string, set: SetName, given: string, v: unknown) => {
-    // A renamed token's old path sets the new one (`deprecated.ts`).
-    const path = canonicalPath(given);
-    if (path !== given) warnDeprecated(given, `defineTheme("${name}")`);
+    // A token renamed in 1.x: its old name left in 2.0, so say what it is called now (`deprecated.ts`).
+    const now = renamedTo(given);
+    if (now !== undefined) fail(layer, `"${given}" was renamed to "${now}" in ${DEPRECATED_SINCE} and the old name was removed in 2.0: write "${now}" (\`npx af-tokens-codemod <dir>\` rewrites a project)`);
+    const path = given;
     const [schema, schemaName] = schemaOf(set);
     if (!path || !isLeaf(schema, path)) fail(layer, `"${path}" is not a token of ${schemaName}`);
     if (typeof v === "number") {

@@ -15,7 +15,8 @@
 import { existsSync } from "node:fs";
 import { relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { canonicalPath, cssVarName, isReference, renames, tokenMeta, tokenSource, tokens, variantSpecs, type VariantSpec } from "@antfabric/ui-core";
+import { cssVarName, isReference, tokenMeta, tokenSource, tokens, variantSpecs, type VariantSpec } from "@antfabric/ui-core";
+import { renamedTo, renames } from "../../../packages/core/src/deprecated";
 import { descriptions, type TokenNote } from "@antfabric/ui-core/descriptions";
 import { naming } from "@antfabric/ui-core/naming";
 import { categories, components, registry } from "@antfabric/ui-docs";
@@ -332,7 +333,7 @@ if (args[0] === "tokens" && flags.has("--grammar")) {
   );
 } else if (args[0] === "tokens" && flags.has("--deprecated")) {
   const list = Object.entries(renames as Record<string, string>).map(([was, now]) => ({ was, now }));
-  out(list, () => [...list.map((r) => `${r.was.padEnd(Math.max(...list.map((x) => x.was.length)) + 2)}→ ${r.now}`), "", `${list.length} renamed tokens. The old names work until the next major version; \`npx af-tokens-codemod <dir>\` rewrites them.`].join("\n"));
+  out(list, () => [...list.map((r) => `${r.was.padEnd(Math.max(...list.map((x) => x.was.length)) + 2)}→ ${r.now}`), "", `${list.length} renamed tokens. The old names were removed in 2.0; \`npx af-tokens-codemod <dir>\` rewrites them.`].join("\n"));
 } else if (args[0] === "tokens" && flags.has("--find")) {
   const query = args.slice(1).join(" ");
   if (!query) fail('Say what to look for: pnpm describe tokens --find "chip height"');
@@ -341,14 +342,14 @@ if (args[0] === "tokens" && flags.has("--grammar")) {
 } else if (args[0] === "tokens" && flags.has("--explain")) {
   const given = args[1];
   if (!given) fail("Name a token: pnpm describe tokens --explain chip.removeSize");
-  const path = canonicalPath(given!);
+  const path = renamedTo(given!) ?? given!;
   const leaf = leaves().find((l) => l.path === path);
   if (!leaf) fail(`No token "${given}". pnpm describe tokens --find "<words>" searches by word.`);
   const data = { ...tokenData(leaf!), ...explain(path), ...(path !== given ? { renamedFrom: given } : {}) };
   out(data, () =>
     [
       `${data.path}  ${data.cssVar}`,
-      ...(data.renamedFrom ? [`  ${data.renamedFrom} is its old name (deprecated; it leaves in the next major version)`] : []),
+      ...(data.renamedFrom ? [`  ${data.renamedFrom} is its old name (renamed in 1.x, removed in 2.0; \`npx af-tokens-codemod <dir>\` rewrites it)`] : []),
       `  ${data.tier} token, a ${data.type}${data.components ? `, owned by ${data.components.join(", ")}` : ""}${data.visibility ? ", internal (not in the documented set)" : ""}`,
       `  ${Object.entries(data.name).map(([k, v]) => `${k}: ${v}`).join(" · ")}`,
       `  ${segments(data.values)}`,

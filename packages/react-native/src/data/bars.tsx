@@ -71,7 +71,7 @@ export function GiftedBars({ tk, theme, rows, s, fields, labels, format, formatW
   const group = plotW / rows.length;
   const inner = theme.bar.gap;
   // One bar to a category (a single series, a stack, ComboChart's bars) has the room to itself, so it grows wider than a grouped one.
-  const barW = Math.max(tk.chart.barMinW, Math.min(per === 1 ? theme.bar.soloWidth : theme.bar.width, (group * FILL - (per - 1) * inner) / per));
+  const barW = Math.max(tk.chart.barMinWidth, Math.min(per === 1 ? theme.bar.soloWidth : theme.bar.width, (group * FILL - (per - 1) * inner) / per));
   const span = per * barW + (per - 1) * inner;
   const gap = group - span;
   // A long series has more labels than room. A category whose longest word fits its slot wraps to two lines, so every category is named; only a series with a
@@ -92,7 +92,7 @@ export function GiftedBars({ tk, theme, rows, s, fields, labels, format, formatW
     const text = wraps ? row.__x.split(/\s+/).reduce((lines, w) => (lines.length && lines[lines.length - 1]!.length + 1 + w.length <= fit ? [...lines.slice(0, -1), `${lines[lines.length - 1]} ${w}`] : [...lines, w]), [] as string[]).join("\n") : row.__x;
     return { label: text, labelWidth: span + gap * LABEL_SHARE, labelTextStyle: theme.text("regular", { textAlign: "center", marginLeft: -gap * LABEL_SHIFT }) };
   };
-  const signColors = signed ? { positive: tk.data.positive, negative: tk.data.negative } : undefined;
+  const signColors = signed ? { positive: tk.color.background.data.positive, negative: tk.color.background.data.negative } : undefined;
   const tipOf = (i: number) => tipRows(rows[i]!, { fields: tipFields ?? fields, labels, colorOf: s.colorOf, format, formatWords, locale, stacked, signColors });
   const rowOf = (index: number) => (stacked ? index : Math.floor(index / fields.length));
   // New data with fewer rows than the press was made on: nothing is pressed any more.
@@ -157,7 +157,7 @@ export function GiftedBars({ tk, theme, rows, s, fields, labels, format, formatW
       const texture = textured(f, `${i}x${j}`);
       return {
         value: +(row[f] as number) || 0,
-        frontColor: barsOff ? "transparent" : signed ? ((row[f] as number) < 0 ? tk.data.negative : tk.data.positive) : s.colorOf(f),
+        frontColor: barsOff ? "transparent" : signed ? ((row[f] as number) < 0 ? tk.color.background.data.negative : tk.color.background.data.positive) : s.colorOf(f),
         spacing: j === fields.length - 1 ? gap : inner,
         ...(texture ? { texture } : {}),
         ...(j === 0 ? labelOf(row, i) : {}),
@@ -175,7 +175,7 @@ export function GiftedBars({ tk, theme, rows, s, fields, labels, format, formatW
           showLine: true,
           // The line, drawn as PeriodCompare's last period is (thinner, dashed), with a disc of the card under each point.
           lineData,
-          lineConfig: { ...lineAt, color: line.color, thickness: tk.chart.previousW, strokeDashArray: theme.line.seriesDash, dataPointsColor: theme.card, dataPointsRadius: dot + tk.border.wThick },
+          lineConfig: { ...lineAt, color: line.color, thickness: tk.chart.previousWidth, strokeDashArray: theme.line.seriesDash, dataPointsColor: theme.card, dataPointsRadius: dot + tk.border.width.thick },
           // The dots, on those discs: gifted-charts draws a point as one circle with no stroke, so the card's ring around it is the first line's point.
           lineData2: lineData,
           lineConfig2: { ...lineAt, color: "transparent", thickness: 0, dataPointsColor: line.color, dataPointsRadius: dot },
@@ -194,7 +194,7 @@ export function GiftedBars({ tk, theme, rows, s, fields, labels, format, formatW
       {...(signed ? { barBorderBottomLeftRadius: radius, barBorderBottomRightRadius: radius } : {})}
       showReferenceLine1={target !== undefined}
       referenceLine1Position={target ?? 0}
-      referenceLine1Config={{ ...theme.reference, labelText: targetLabel, labelTextStyle: theme.text("semibold", { color: tk.fg.muted, position: "absolute", left: tk.space.xs, top: -tk.space.lg }) }}
+      referenceLine1Config={{ ...theme.reference, labelText: targetLabel, labelTextStyle: theme.text("semibold", { color: tk.color.text.muted, position: "absolute", left: tk.space.xs, top: -tk.space.lg }) }}
       {...press()}
     />
     {card(gap / 2)}

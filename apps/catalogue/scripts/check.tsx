@@ -178,6 +178,7 @@ import { tokenLeaves, tokenPaths } from "./token-leaves";
 import { aliasTable, followAliases } from "../../../packages/core/src/alias";
 import { flatten as flattenCss } from "../../../packages/core/src/css";
 import { DEPRECATED_GEN, RENAMES_FILE, deprecatedGen, readRenames } from "./deprecated-gen";
+import { renamedTo } from "../../../packages/core/src/deprecated";
 import { rewrite as rewriteRenames } from "../../../packages/core/codemod/rename-tokens.mjs";
 import { API_LOCK, apiDiff, apiSurface, breaking, major, readLock, type ApiSurface } from "./api-surface";
 import { barLayout, barScale, bySign, chartTable, clampScore, easeFn, cellText as coreCellText, fitLabel, fmt as coreFmt, gaugeState, labelWidth, lineScale, goalsOf, lttb, meterReading as coreMeterReading, meterShown, meterTone, moved as coreMoved, nearestAxis, niceScale, onHalfRing, pickState, prepare as corePrepare, rowIds, segmentAt, segmentsOf, shareOf, sortRows, sparseLabels, summarize as coreSummarize, summarizeCompare as coreSummarizeCompare, summarizeGauge as coreSummarizeGauge, summarizeGoals as coreSummarizeGoals, summarizeSegments as coreSummarizeSegments, tipRows as coreTipRows, toggleRow, totalOf, valueDomain, valueParts as coreValueParts, whenOf, withAlpha, withoutSign, type CompareWords, type FormatSpec, type FormatWords, type GaugeWords, type GoalWords, type SegmentWords, type SummaryWords } from "@antfabric/ui-core/chart";
@@ -420,7 +421,7 @@ function checkAliases() {
       },
     } } } });
     expect("tokenValues follows a theme's target", tokenValues("web", "light", undefined, moved)[cssVarName("chart.gridColor")], "#123456");
-    expect("resolveTokens follows a theme's target", resolveTokens("mobile", "light", { theme: moved }).chart.grid, "#123456");
+    expect("resolveTokens follows a theme's target", resolveTokens("mobile", "light", { theme: moved }).chart.gridColor, "#123456");
     expect("the other scheme is left alone", tokenValues("web", "dark", undefined, moved)[cssVarName("chart.gridColor")], tokenValues("web", "dark")[cssVarName("color.border.subtle")]);
     const held = defineTheme({ name: "alias held", extends: null, tokens: { schemes: { light: {
       color: {
@@ -432,19 +433,20 @@ function checkAliases() {
         gridColor: "#654321",
       },
     } } } });
-    expect("a theme that sets the alias too keeps it", [tokenValues("web", "light", undefined, held)[cssVarName("chart.gridColor")], resolveTokens("mobile", "light", { theme: held }).chart.grid], ["#654321", "#654321"]);
+    expect("a theme that sets the alias too keeps it", [tokenValues("web", "light", undefined, held)[cssVarName("chart.gridColor")], resolveTokens("mobile", "light", { theme: held }).chart.gridColor], ["#654321", "#654321"]);
     if (!themeCss(moved).includes("--af-color-border-subtle:#123456") || themeCss(moved).includes("--af-chart-grid-color")) err(eng, `themeCss sets the target and leaves the alias to follow: ${themeCss(moved)}`);
   }
   if (!quiet) console.log(`  aliases: ${count} in tokens.ts`);
 }
 
 /**
- * Renamed tokens (`packages/core/renames.json`, `packages/core/src/deprecated.ts`):
+ * Renamed tokens (`packages/core/renames.json`, `packages/core/src/deprecated.ts`). The 1.1 and 1.2 renames kept the old names working until the
+ * next major version; 2.0 is that version, so:
  *   - the generated file is what the list gives; each old path is gone from `tokens.ts` and each new one is a token there; no new path is
- *     itself an old one (a chain); an old path and a current one never need the same key to be a value and a group at once, so `t` can hold both;
- *   - no two names, old or new, become one CSS variable;
- *   - the old name still works where a consumer can have written it: the sheet declares its variable as the new one's, `t` holds it in
- *     both kits, a theme may set it, and `tokens.json` lists it as a deprecated alias;
+ *     itself an old one (a chain); no two names, old or new, become one CSS variable;
+ *   - no old name is shipped: the sheet declares no old variable, `t` has no old key in either kit, `tokens.json` has no old leaf and no
+ *     `$deprecated`, and `defineTheme` given an old path throws, naming the new one;
+ *   - the codemod (`af-tokens-codemod`) still maps every old path, in every spelling, to its new one, and leaves every current name alone;
  *   - nothing in this repository still reads one: the codemod, run dry over the packages, the catalogue and the docs, finds nothing.
  */
 function checkDeprecated() {
@@ -452,36 +454,48 @@ function checkDeprecated() {
   const map = readRenames();
   if (readFileSync(join(repoRoot(), DEPRECATED_GEN), "utf8") !== deprecatedGen(map)) err(DEPRECATED_GEN, "is not what packages/core/renames.json gives: run `pnpm tokens:build`");
   const live = new Set(tokenPaths());
-  const groupsOf = (paths: Iterable<string>) => new Set([...paths].flatMap((p) => p.split(".").slice(0, -1).map((_, i, a) => a.slice(0, i + 1).join("."))));
-  const [liveGroups, oldGroups] = [groupsOf(live), groupsOf(Object.keys(map))];
   const vars = new Map<string, string>([...live].map((p) => [cssVarName(p), p]));
   for (const [old, now] of Object.entries(map)) {
     if (live.has(old)) err(at, `${old} is renamed and is still a token in tokens.ts`);
     if (!live.has(now)) err(at, `${old} is renamed to ${now}, which is not a token`);
     if (now in map) err(at, `${old} is renamed to ${now}, which is itself renamed: name the last one`);
-    if (liveGroups.has(old)) err(at, `the old name ${old} is a group of current tokens, so t.${old} cannot be a value`);
-    if (oldGroups.has(now)) err(at, `${now} is a group of old names, so t.${now} cannot be a value while they are kept`);
     // A rename that only moved a dot keeps its variable (`font.weightBold` and `font.weight.bold` are both `--af-font-weight-bold`): that is one name, not two.
     const name = cssVarName(old);
     if (vars.has(name) && vars.get(name) !== now) err(at, `${old} and ${vars.get(name)} are both ${name}`);
     vars.set(name, old);
   }
-  const n = Object.keys(map).length;
-  if (n) {
-    const [old, now] = Object.entries(map)[0]!;
-    const sheet = tokensCss();
-    const bare = tokensCss({ deprecated: false });
-    for (const [o, w] of Object.entries(map)) {
-      if (cssVarName(o) === cssVarName(w)) continue;
-      if (!sheet.includes(`${cssVarName(o)}:var(${cssVarName(w)})`)) err(at, `tokensCss() does not declare ${cssVarName(o)} as ${cssVarName(w)}`);
-      if (bare.includes(`${cssVarName(o)}:`)) err(at, `tokensCss({ deprecated: false }) still declares ${cssVarName(o)}`);
+  // Not shipped: the sheet, `t` in both kits, tokens.json.
+  const sheet = tokensCss();
+  const read = (tree: unknown, path: string) => path.split(".").reduce<unknown>((x, k) => (x as Record<string, unknown> | undefined)?.[k], tree);
+  const phone = resolveTokens("mobile", "light");
+  const doc = JSON.parse(readFileSync(join(repoRoot(), "packages/core/tokens.json"), "utf8")) as unknown;
+  for (const [o, w] of Object.entries(map)) {
+    if (cssVarName(o) !== cssVarName(w) && sheet.includes(`${cssVarName(o)}:`)) err(at, `tokensCss() still declares ${cssVarName(o)} (renamed to ${cssVarName(w)})`);
+    // A rename that only moved a dot is the same path to `t` only when the old key is a group of the new one's; any value at the old path is an old key.
+    const web = read(ReactKit.t, o);
+    if (web !== undefined && typeof web !== "object") err(at, `t.${o} is still on the React kit's t (renamed to t.${w})`);
+    const native = read(phone, o);
+    if (native !== undefined && typeof native !== "object") err(at, `t.${o} is still on the phone's t (renamed to t.${w})`);
+    const leaf = read(doc, o);
+    if (leaf && typeof leaf === "object" && "$value" in leaf) err(at, `tokens.json still has ${o} (renamed to ${w})`);
+  }
+  if (readFileSync(join(repoRoot(), "packages/core/tokens.json"), "utf8").includes('"$deprecated"')) err(at, "tokens.json has a $deprecated token: 2.0 ships no deprecated alias");
+  // A theme given an old path throws, naming the path it became.
+  for (const [someOld, someNew] of Object.entries(map).slice(0, 3)) {
+    const tree = someOld.split(".").reduceRight<unknown>((inner, k) => ({ [k]: inner }), 1);
+    try {
+      defineTheme({ name: "Old names", extends: null, tokens: { shared: tree as never } });
+      err(at, `defineTheme accepted the old path ${someOld}: it must throw, naming ${someNew}`);
+    } catch (e) {
+      const m = e instanceof Error ? e.message : String(e);
+      if (!m.includes(someOld) || !m.includes(someNew)) err(at, `defineTheme given the old path ${someOld} threw "${m}", which does not name both it and ${someNew}`);
     }
-    const read = (tree: unknown, path: string) => path.split(".").reduce<unknown>((x, k) => (x as Record<string, unknown> | undefined)?.[k], tree);
-    for (const [o, w] of Object.entries(map)) {
-      if (read(ReactKit.t, w) !== undefined && read(ReactKit.t, o) !== read(ReactKit.t, w)) err(at, `t.${o} is not t.${w} in the React kit`);
-      const phone = resolveTokens("mobile", "light");
-      if (read(phone, w) !== undefined && read(phone, o) !== read(phone, w)) err(at, `t.${o} is not t.${w} on the phone`);
-    }
+  }
+  // The codemod maps every old path to its new one, in each way a 1.x app wrote it.
+  for (const [o, w] of Object.entries(map)) {
+    const written = `t.${o} "$${o}" ${cssVarName(o)}`;
+    const want = `t.${w} "$${w}" ${cssVarName(w)}`;
+    if (rewriteRenames(written, { strings: true }).text !== want) err(at, `the codemod does not rewrite ${o} to ${w} (t., $ and the CSS variable)`);
   }
   // The codemod leaves every current name alone, however it is written, so running it twice is running it once.
   const current = [...live].map((p) => `t.${p} tokens.themes.light.${p} "$${p}" ${cssVarName(p)} "${p}"`).join("\n");
@@ -489,14 +503,14 @@ function checkDeprecated() {
   // Nothing here reads an old name. The files that are about the old names are left out.
   const SKIP = /(^|\/)(node_modules|dist|\.astro)\/|deprecated(\.gen)?\.ts$|primitives\.ts$|renames\.json$|CHANGELOG\.md$|MIGRATION\.md$|codemod\/|\.snapshot\.json$|components\.json$|tokens\.json$|tokens\.map\.json$/;
   const walk = (dir: string): string[] => readdirSync(dir).flatMap((f) => { const p = `${dir}/${f}`; return SKIP.test(p) ? [] : statSync(p).isDirectory() ? walk(p) : /\.(tsx?|mts|mjs|astro|css|md)$/.test(f) ? [p] : []; });
-  if (n)
+  if (Object.keys(map).length)
     for (const dir of ["packages/core/src", "packages/react/src", "packages/react-native/src", "packages/docs/src", "apps/catalogue/src"])
       for (const file of walk(join(repoRoot(), dir))) {
         const before = readFileSync(file, "utf8");
         const { count, text } = rewriteRenames(before);
         if (count && text !== before) err(file.slice(repoRoot().length + 1), `reads ${count} renamed token name(s): run \`node packages/core/codemod/rename-tokens.mjs ${dir}\``);
         // A read through the chart tokens (`const tk = useChartTokens()`, then `tk.kpi.loadS`) is a read of `t` the codemod's `t.` root does not see: spelt as `t.` here, it is found the same way.
-        for (const name of new Set([...before.matchAll(/\b(?:const|let)\s+([A-Za-z_$][\w$]*)\s*=\s*useChartTokens\(\)/g)].map((m) => m[1]!)).values()) {
+        for (const name of new Set([...[...before.matchAll(/\b(?:const|let)\s+([A-Za-z_$][\w$]*)\s*=\s*useChartTokens\(\)/g)].map((m) => m[1]!), ...[...before.matchAll(/\b([A-Za-z_$][\w$]*)\??:\s*ChartTokens\b/g)].map((m) => m[1]!)]).values()) {
           if (name === "t") continue;
           const spelt = before.replace(new RegExp(`(?<![\\w$.])${name.replace(/\$/g, "\\$")}\\.`, "g"), "t.");
           const hit = rewriteRenames(spelt).count;
@@ -675,9 +689,9 @@ function checkTokensJson() {
         for (const [m, v] of Object.entries(modes)) if (!valid(type, v)) err(at, `${where}: mode ${m} is not ${SHAPES[type]![0]}`);
       }
       for (const v of [node.$value, ...(isObj(modes) ? Object.values(modes) : [])]) if (typeof v === "string" && REFERENCE.test(v)) pointedAt.add(v.slice(1, -1));
-      // A renamed token's old path stays as a deprecated alias (the format's `$deprecated`); it has no map entry of its own.
-      if ("$deprecated" in node) renamed.add(where);
-      for (const k of Object.keys(node)) if (!["$type", "$value", "$description", "$extensions", "$deprecated"].includes(k)) err(at, `${where} has "${k}", which a token does not`);
+      // A renamed token's old name left in 2.0: tokens.json holds the new one only.
+      if ("$deprecated" in node || renamedTo(where) !== undefined) renamed.add(where);
+      for (const k of Object.keys(node)) if (!["$type", "$value", "$description", "$extensions"].includes(k)) err(at, `${where} has "${k}", which a token does not`);
       return;
     }
     for (const [k, child] of Object.entries(node)) {
@@ -687,7 +701,7 @@ function checkTokensJson() {
     }
   };
   walk(doc, "", undefined);
-  for (const [old, now] of Object.entries(readRenames())) if (!renamed.has(old)) err(at, `${old} was renamed to ${now} and tokens.json does not keep it as a deprecated alias`);
+  for (const old of renamed) err(at, `${old} is an old (1.x) token name or a $deprecated alias: 2.0 ships the new names only (${renamedTo(old) ?? "see renames.json"})`);
 
   // The `primitives` group is the product's, not a leaf of tokens.ts, so it has no map entry; what points into it must exist.
   const mapped = new Set(Object.keys(JSON.parse(readFileSync(fileURLToPath(new URL("../../../packages/core/tokens.map.json", import.meta.url)), "utf8"))).filter((k) => !k.startsWith("$")));
@@ -2679,9 +2693,10 @@ function checkParity() {
   // Compared as resolved: both files' references are followed in their own document, so a literal turned into an alias of the same value, or an
   // alias retargeted at a token of the same value, is no change. The `primitives` group lists only the primitives some token points at, so one
   // that is no longer listed is not a token that went away; one still listed keeps its value.
+  // A token renamed in 1.x is held under its new name (`renames.json`): 2.0 removed the old names, not what they resolved to.
   for (const [path, wasRaw] of before) {
     if (tokenAccepted(path)) continue;
-    const isRaw = after.get(path);
+    const isRaw = after.get(path) ?? after.get(renamedTo(path) ?? path);
     if (!isRaw) {
       if (!path.startsWith("primitives.")) err(tokensFile, `${path}: a token the parity commit ${paritySha()} had is gone`);
       continue;
@@ -2774,7 +2789,7 @@ function checkNesting() {
     err(at, `an AntFabricProvider nested in a dark Windows desktop root reads ${got ? `${got.platform}/${got.os}/${got.scheme}/${got.theme.name}` : "nothing"}, not desktop/windows/dark/AntFabric`);
   const dark = resolveTokens("desktop", "dark", { web: true, os: "windows", theme: antfabric });
   const light = resolveTokens("desktop", "light", { web: true, os: "windows", theme: antfabric });
-  if (chart[0] !== dark || dark.chart.grid === light.chart.grid) err(at, "a chart under an AntFabricProvider nested in a dark root resolves other tokens than the dark root's (its colours go light)");
+  if (chart[0] !== dark || dark.chart.gridColor === light.chart.gridColor) err(at, "a chart under an AntFabricProvider nested in a dark root resolves other tokens than the dark root's (its colours go light)");
   // A version and a platform carry over; a platform given that the parent does not have takes its own OS; the top is web, browser, light.
   seen.length = 0;
   renderToString(
@@ -2813,9 +2828,8 @@ function checkNesting() {
 // A tenant's colours over the defaults: only the brand family moves, nothing moves without a brand, and both kits draw it.
 function checkBrand() {
   const at = "themes";
-  // Current names only: a renamed token's old key is still on `t`, holding the same value, and is held by `pnpm check deprecated`.
   const flat = (v: unknown, path = ""): Record<string, unknown> =>
-    typeof v === "object" && v !== null ? Object.assign({}, ...Object.entries(v).map(([k, x]) => flat(x, path ? `${path}.${k}` : k))) : Core.isDeprecatedPath(path) ? {} : { [path]: v };
+    typeof v === "object" && v !== null ? Object.assign({}, ...Object.entries(v).map(([k, x]) => flat(x, path ? `${path}.${k}` : k))) : { [path]: v };
   const moved = (a: object, b: object) => {
     const fa = flat(a);
     const fb = flat(b);
@@ -2947,9 +2961,8 @@ function checkBrand() {
 // through all three readers (the web's values, the web's sheet as a browser cascades it, the phone's resolved tokens).
 function checkThemes() {
   const at = "themes";
-  // Current names only: a renamed token's old key is still on `t`, holding the same value, and is held by `pnpm check deprecated`.
   const flat = (v: unknown, path = ""): Record<string, unknown> =>
-    typeof v === "object" && v !== null ? Object.assign({}, ...Object.entries(v).map(([k, x]) => flat(x, path ? `${path}.${k}` : k))) : Core.isDeprecatedPath(path) ? {} : { [path]: v };
+    typeof v === "object" && v !== null ? Object.assign({}, ...Object.entries(v).map(([k, x]) => flat(x, path ? `${path}.${k}` : k))) : { [path]: v };
   const schemes: Scheme[] = ["light", "dark"];
   const contexts = PLATFORMS.flatMap((platform) => schemes.flatMap((scheme) => [undefined, ...PLATFORM_OS[platform]].map((os) => ({ platform, scheme, os }))));
   const where = (c: { platform: Platform; scheme: Scheme; os?: OS }) => `${c.platform}/${c.scheme}/${c.os ?? "-"}`;
@@ -2971,8 +2984,6 @@ function checkThemes() {
 
   // The browser's answer for one element: every rule of the sheet whose selector matches its attributes, the most specific and
   // then the last winning each variable, `var(--af-p-…)` replaced by the primitive's value on the same element.
-  // The renamed tokens' old variables are in the sheet too (each the new one's); `tokenValues` names current tokens, so they are left out here.
-  const OLD_VARS = new Set(Object.entries(Core.renames as Record<string, string>).filter(([o, n]) => cssVarName(o) !== cssVarName(n)).map(([o]) => cssVarName(o)));
   const cascade = (css: string, attrs: Record<string, string>) => {
     const won = new Map<string, { spec: number; value: string }>();
     for (const [, selectors, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
@@ -2994,7 +3005,7 @@ function checkThemes() {
     const out: Record<string, string> = {};
     // A reference is its primitive's variable and an alias its target's, both declared on the same element: followed to a value, as the browser does.
     const followed = (value: string, depth = 0): string => value.replace(/var\((--af-[\w-]+)\)/g, (all, p: string) => (won.has(p) && depth < 8 ? followed(won.get(p)!.value, depth + 1) : all));
-    for (const [name, { value }] of won) if (!name.startsWith("--af-p-") && !OLD_VARS.has(name)) out[name] = followed(value);
+    for (const [name, { value }] of won) if (!name.startsWith("--af-p-")) out[name] = followed(value);
     return out;
   };
   const attrsOf = (c: { platform: Platform; scheme?: Scheme; os?: OS }, id?: string): Record<string, string> => ({
@@ -3558,7 +3569,7 @@ async function checkSemantic() {
   const vars = new Set<string>();
   for (const e of entries) {
     if (!TOKENS.has(e.source)) err(at, `${e.cssVar} is ${e.source}, which is not a token`);
-    if (Core.isDeprecatedPath(e.source)) err(at, `${e.cssVar} is ${e.source}, a renamed token: name ${Core.canonicalPath(e.source)}`);
+    if (renamedTo(e.source) !== undefined) err(at, `${e.cssVar} is ${e.source}, a renamed token: name ${renamedTo(e.source)}`);
     if (vars.has(e.cssVar)) err(at, `${e.cssVar} is declared twice`);
     vars.add(e.cssVar);
   }

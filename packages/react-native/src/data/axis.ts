@@ -31,8 +31,8 @@ export function giftedAxis({ tk, theme, scale, format, formatWords, locale }: { 
 /** The part of the chart's height that is above zero, as gifted-charts' `height` takes it: the height of the plot (under the label band), less the sections that are below the axis. */
 export function plotHeight(tk: ChartTokens, height: number, axis: ReturnType<typeof giftedAxis>): number {
   const below = axis.noOfSectionsBelowXAxis ?? 0;
-  return (height - tk.chart.labelBand) * (axis.noOfSections / (axis.noOfSections + below));
+  return (height - tk.chart.labelBandHeight) * (axis.noOfSections / (axis.noOfSections + below));
 }
 
 /** The width left for the plot once the value labels have theirs. */
-export const plotWidth = (tk: ChartTokens, width: number, axis: { yAxisLabelWidth: number }): number => Math.max(tk.chart.plotMinW, width - axis.yAxisLabelWidth - tk.space.xs);
+export const plotWidth = (tk: ChartTokens, width: number, axis: { yAxisLabelWidth: number }): number => Math.max(tk.chart.plotMinWidth, width - axis.yAxisLabelWidth - tk.space.xs);
