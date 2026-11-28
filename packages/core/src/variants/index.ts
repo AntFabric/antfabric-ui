@@ -69,6 +69,7 @@ import { menubarSpec } from "./overlays/menubar";
 import { popoverSheet, popoverSpec } from "./overlays/popover";
 import { sheetSpec } from "./overlays/sheet";
 import { tooltipSpec } from "./overlays/tooltip";
+import { appMenuBarGlass, appMenuBarOs, appMenuBarSpec, appMenuBarVibrancy } from "./shell/app-menu-bar";
 import { mobileHeaderSpec } from "./shell/mobile-header";
 import { navRailSpec } from "./shell/nav-rail";
 import { tabBarPhone, tabBarSpec } from "./shell/tab-bar";
@@ -100,7 +101,7 @@ import { appBadgeSpec, inAppBannerSpec, notificationItemSpec, notificationSchedu
 
 export { attachmentCardPhone, attachmentCardSpec, swipeRowSpec, threadSummaryPhone, threadSummarySpec, typingIndicatorSpec };
 
-export { accordionSpec, alertDialogSheet, alertDialogSpec, alertSpec, aspectRatioSpec, avatarSpec, avatarStackPressable, avatarStackSpec, badgeSpec, breadcrumbSpec, buttonBadgeClass, buttonPhone, buttonSpec, calendarSheet, calendarSpec, cardSpec, carouselSpec, checkboxBesideWords, checkboxPhone, checkboxSpec, chipSpec, collapsibleSpec, comboboxSheet, comboboxSpec, commandSpec, composerSheet, composerSpec, contextMenuSheet, contextMenuSpec, dataTableSheet, dataTableSpec, datePickerSheet, datePickerSpec, dialogSheet, dialogSpec, drawerSheet, drawerSpec, dropdownMenuSheet, dropdownMenuSpec, emojiPickerSheet, emojiPickerSpec, emptySpec, fabGlass, fabPhone, fabSpec, fieldChoiceSheet, fieldSpec, gridSheet, gridSpec, hoverCardSpec, inputGroupSpec, inputOtpSheet, inputOtpSpec, inputSpec, itemSpec, kbdSpec, labelSpec, menubarSpec, mobileHeaderSpec, navigationMenuIndicator, navigationMenuSpec, navRailSpec, paneHeaderSpec, paneSpec, popoverSheet, popoverSpec, progressSpec, radioGroupPhone, radioGroupSpec, resizableSpec, rowSpec, scrollAreaBars, scrollAreaSpec, searchFieldSpec, selectSheet, selectSpec, separatorSpec, sheetSpec, sidebarSpec, sideColumnSpec, skeletonSpec, sliderSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, switchPhone, switchSpec, tabBarPhone, tabBarSpec, tableSheet, tableSpec, tabsPhone, tabsSpec, tagSpec, textareaSpec, textSpec, titleBarGlass, titleBarSpec, toasterSpec, toastSpec, toggleGroupPhone, toggleGroupSpec, togglePhone, toggleSpec, tooltipSpec, webTopBarSpec, workspaceSwitcherPhone, workspaceSwitcherSpec };
+export { accordionSpec, alertDialogSheet, alertDialogSpec, alertSpec, appMenuBarGlass, appMenuBarOs, appMenuBarSpec, appMenuBarVibrancy, aspectRatioSpec, avatarSpec, avatarStackPressable, avatarStackSpec, badgeSpec, breadcrumbSpec, buttonBadgeClass, buttonPhone, buttonSpec, calendarSheet, calendarSpec, cardSpec, carouselSpec, checkboxBesideWords, checkboxPhone, checkboxSpec, chipSpec, collapsibleSpec, comboboxSheet, comboboxSpec, commandSpec, composerSheet, composerSpec, contextMenuSheet, contextMenuSpec, dataTableSheet, dataTableSpec, datePickerSheet, datePickerSpec, dialogSheet, dialogSpec, drawerSheet, drawerSpec, dropdownMenuSheet, dropdownMenuSpec, emojiPickerSheet, emojiPickerSpec, emptySpec, fabGlass, fabPhone, fabSpec, fieldChoiceSheet, fieldSpec, gridSheet, gridSpec, hoverCardSpec, inputGroupSpec, inputOtpSheet, inputOtpSpec, inputSpec, itemSpec, kbdSpec, labelSpec, menubarSpec, mobileHeaderSpec, navigationMenuIndicator, navigationMenuSpec, navRailSpec, paneHeaderSpec, paneSpec, popoverSheet, popoverSpec, progressSpec, radioGroupPhone, radioGroupSpec, resizableSpec, rowSpec, scrollAreaBars, scrollAreaSpec, searchFieldSpec, selectSheet, selectSpec, separatorSpec, sheetSpec, sidebarSpec, sideColumnSpec, skeletonSpec, sliderSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, switchPhone, switchSpec, tabBarPhone, tabBarSpec, tableSheet, tableSpec, tabsPhone, tabsSpec, tagSpec, textareaSpec, textSpec, titleBarGlass, titleBarSpec, toasterSpec, toastSpec, toggleGroupPhone, toggleGroupSpec, togglePhone, toggleSpec, tooltipSpec, webTopBarSpec, workspaceSwitcherPhone, workspaceSwitcherSpec };
 import { messagePhone, messageSpec } from "./messaging/message";
 import { messageActionsSpec } from "./messaging/message-actions";
 import { messageDividerPhone, messageDividerSpec } from "./messaging/message-divider";
@@ -211,6 +212,7 @@ export const variantSpecs = {
   sidebar: sidebarSpec,
   "web-top-bar": webTopBarSpec,
   "title-bar": titleBarSpec,
+  "app-menu-bar": appMenuBarSpec,
   "nav-rail": navRailSpec,
   "tab-bar": tabBarSpec,
   "workspace-switcher": workspaceSwitcherSpec,

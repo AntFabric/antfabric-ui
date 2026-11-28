@@ -116,6 +116,13 @@ export const MOTION_UTILITIES = {
   "border-choice": "border-width: calc(var(--spacing) * 0.375)",
   // A border finer than the hairline: half a pixel (an eighth of a step; `border-step-*` takes multiples of a quarter only), the macOS traffic lights' edge. Read by TitleBar.
   "border-fine": "border-width: calc(var(--spacing) * 0.125)",
+  // The macOS menu bar's hairline: half a pixel along the bottom edge only (`border-fine` is all four), solid. Read by AppMenuBar.
+  "border-b-fine": "border-bottom-style: solid;\n  border-bottom-width: calc(var(--spacing) * 0.125)",
+  // The translucent macOS (15 and earlier) bar and menu's backdrop: a 30px and a 40px blur, as 1.2's AppMenuBar wrote them inline. Read by AppMenuBar.
+  "backdrop-blur-bar": "backdrop-filter: blur(calc(var(--spacing) * 7.5));\n  -webkit-backdrop-filter: blur(calc(var(--spacing) * 7.5))",
+  "backdrop-blur-menu": "backdrop-filter: blur(calc(var(--spacing) * 10));\n  -webkit-backdrop-filter: blur(calc(var(--spacing) * 10))",
+  // The macOS wallpaper picture (a gradient: `--af-os-wallpaper`) as the whole `background`, which is how 1.2 wrote it. Read by AppMenuBar.
+  "bg-os-wallpaper": "background: var(--af-os-wallpaper)",
   "transition-choice": "transition: background var(--duration-base), border-color var(--duration-base), transform var(--duration-fast) var(--ease-out)",
   "transition-thumb": "transition: transform var(--duration-quick) var(--ease-out)",
   "transition-track": "transition: background var(--duration-quick) var(--ease-standard)",
@@ -192,6 +199,8 @@ export const MOTION_UTILITIES = {
   "transition-edge-lift": "transition: border-color var(--duration-fast), transform var(--duration-fast)",
   // A caption button's fill and ink over `duration-fast` (Windows' title bar, as 1.2 wrote them inline): `transition-wash` is the fill alone, `transition-surface` writes `background-color`. Read by TitleBar.
   "transition-wash-ink": "transition: background var(--duration-fast), color var(--duration-fast)",
+  // A theme switch segment's fill, ink and card shadow over `duration-fast` on the default curve, as 1.2's AppMenuBar wrote them inline. Read by AppMenuBar.
+  "transition-wash-ink-ring": "transition: background var(--duration-fast), color var(--duration-fast), box-shadow var(--duration-fast)",
   // The Liquid Glass material's backdrop (blur and saturation, the shared `effect.glass` pair), on macOS 26 and iOS 26: read by TitleBar's capsules.
   "backdrop-glass": "backdrop-filter: blur(var(--af-effect-glass-blur)) saturate(var(--af-effect-glass-saturate));\n  -webkit-backdrop-filter: blur(var(--af-effect-glass-blur)) saturate(var(--af-effect-glass-saturate))",
   // The window title bar's three columns: the sides equal and never narrower than their controls, the search field centred between them (the top bar's
@@ -455,6 +464,8 @@ export function twMergeConfig(): { extend: { theme: Record<string, string[]>; cl
   // A round dot (`rounded-half`) joins Tailwind's radius group, so a product's `rounded-lg` replaces it.
   ((classGroups.rounded ??= [{ rounded: [] }])[0] as Record<string, string[]>).rounded!.push("half", "badge");
   ((classGroups["border-w"] ??= [{ border: [] }])[0] as Record<string, string[]>).border!.push("choice", "fine");
+  // The macOS bar's half-pixel bottom edge (`border-b-fine`) joins the bottom border-width group, so it is not read as a colour beside `border-b-border`.
+  ((classGroups["border-w-b"] ??= [{ "border-b": [] }])[0] as Record<string, string[]>)["border-b"]!.push("fine");
   // An entrance (`animate-pop`) joins Tailwind's animate group, so a product's `animate-none` replaces it.
   for (const name of Object.keys(MOTION_UTILITIES).filter((n) => n.startsWith("animate-"))) ((classGroups.animate ??= [{ animate: [] }])[0] as Record<string, string[]>).animate!.push(name.slice("animate-".length));
   // A radius on the scale joins the radius theme key, so a product's `rounded-lg` or a role's `rounded-card` replaces it.
