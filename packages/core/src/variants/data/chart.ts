@@ -471,3 +471,101 @@ export const goalRingsPhone = {
   variants: { ...ringsChrome.variants, dim: { true: { "goal-rings-goal": "opacity-38" }, false: { "goal-rings-goal": "opacity-100" } } },
   defaultVariants: { bare: false, dim: false },
 } as const;
+
+/**
+ * PeriodCompare: this period against the last, a column of totals beside a line chart (above it, in a row, on the phone). The chrome has no headline: the
+ * totals are the key. `-compare` is the row of the two, `-side` the totals (a hairline between them and the plot), a `-figure` for each (its `-caption` with the
+ * line's `-key`, the MetricValue, for this period a `-foot` of a Delta and what it is `-period` against, and a `-note`), and the chart (`-chart`, at least
+ * `chart.listMinWidth` wide, filling what the totals leave) with its `-plot`. The key's colour and dash are the series', as styles.
+ */
+export const periodCompareSpec = {
+  slots: {
+    ...chartChrome("period-compare", { headline: false }),
+    "period-compare-compare": "flex flex-row box-border min-w-0 relative items-stretch flex-wrap gap-5",
+    "period-compare-side": "flex flex-col box-border min-w-0 relative shrink-0 justify-center w-45 gap-4.5 pr-5 border-r border-r-border",
+    "period-compare-figure": "flex flex-col box-border min-w-0 relative m-0 flex-1 gap-1",
+    "period-compare-caption": "flex flex-row items-center box-border min-w-0 relative gap-1.5 font-sans text-caption text-muted-foreground",
+    "period-compare-key": "shrink-0 h-0 w-3.5 border-t-2",
+    "period-compare-foot": "flex flex-row items-center box-border min-w-0 relative flex-wrap gap-2",
+    "period-compare-period": "block box-border m-0 min-w-0 wrap-anywhere font-sans text-caption font-regular text-foreground-faint",
+    "period-compare-note": "block box-border m-0 min-w-0 wrap-anywhere font-sans text-caption text-foreground-faint",
+    "period-compare-chart": "grow shrink basis-50",
+    "period-compare-plot": PLOT,
+  },
+  variants: { bare: bareChrome("period-compare") },
+  defaultVariants: { bare: false },
+} as const satisfies VariantSpec;
+
+/** PeriodCompare on the phone: the chrome, the totals in a row over the chart with a hairline under them, and each part's type on its `Text`. */
+const compareChrome = chartChromeSheet("period-compare", { headline: false });
+export const periodComparePhone = {
+  ...compareChrome,
+  slots: {
+    ...compareChrome.slots,
+    "period-compare-compare": "gap-3",
+    "period-compare-side": "flex-row items-start gap-3 pb-3 border-b border-b-border",
+    "period-compare-figure": "flex-1 mobile:min-w-0 gap-1",
+    "period-compare-caption": "flex-row items-center gap-1.5 font-sans text-caption font-normal text-muted-foreground",
+    "period-compare-key": "shrink-0 h-0 w-3.5 border-t-2",
+    "period-compare-foot": "flex-row items-center flex-wrap gap-2",
+    "period-compare-period": "font-sans text-caption font-normal text-foreground-faint",
+    "period-compare-note": "font-sans text-caption font-normal text-foreground-faint",
+  },
+} as const;
+
+/**
+ * MetricTabs: a strip of tabs, one per metric, under the card's header, and the chosen metric drawn as bars. The chrome has no headline. `-list` is the strip
+ * (it bleeds to the card's edges, 16px, and scrolls sideways with no scrollbar), `-trigger` a tab (a column of its `-label`, with the metric's `-swatch`, over its total;
+ * washed under the pointer and pressed, recessed while chosen, ringed in the data accent under the keyboard), `-rule` the bar along its foot in the metric's colour
+ * while it is the chosen one, and `-plot` the plot. A tab's colours are the series', as styles.
+ */
+export const metricTabsSpec = {
+  slots: {
+    ...chartChrome("metric-tabs", { headline: false }),
+    "metric-tabs-tabs": "contents",
+    "metric-tabs-panel": "flex flex-col box-border min-w-0 relative",
+    "metric-tabs-list": "flex flex-row box-border min-w-0 relative items-stretch self-stretch -mx-4 overflow-x-auto overflow-y-hidden scrollbar-none border-t border-b border-t-border border-b-border",
+    "metric-tabs-trigger": `flex flex-col relative ${PRESS} p-0 items-start justify-center text-start font-sans grow shrink basis-0 px-4 py-3 min-w-35 gap-1 border-s border-s-border hover:bg-accent active:bg-accent focus-visible:inset-ring focus-visible:inset-ring-data-accent`,
+    "metric-tabs-swatch": "shrink-0 size-2 rounded-circle",
+    "metric-tabs-label": "flex flex-row items-center box-border min-w-0 relative gap-1.5 text-caption text-muted-foreground",
+    "metric-tabs-rule": "absolute left-0 right-0 -bottom-px h-0.5 pointer-events-none transition-dim",
+    "metric-tabs-plot": PLOT,
+  },
+  variants: { bare: bareChrome("metric-tabs") },
+  defaultVariants: { bare: false },
+} as const satisfies VariantSpec;
+
+/** MetricTabs' tab state, which a prop does not name: the first tab has no rule to its left (the card's edge is there), and the rule shows under the chosen one. A sheet the kit reads beside the spec. */
+export const metricTabsState = {
+  slots: { "metric-tabs-trigger": "", "metric-tabs-rule": "" },
+  variants: {
+    first: { true: { "metric-tabs-trigger": "border-s-0" }, false: {} },
+    on: { true: { "metric-tabs-trigger": "bg-recessed hover:bg-recessed active:bg-recessed", "metric-tabs-rule": "opacity-100" }, false: { "metric-tabs-trigger": "[background:none]", "metric-tabs-rule": "opacity-clear" } },
+  },
+  defaultVariants: { first: false, on: false },
+} as const satisfies VariantSpec;
+
+/**
+ * MetricTabs on the phone: the chrome, the strip bleeding to the card's edges (12pt) and a tab (a pressable column: more than three scroll sideways, each at
+ * least as wide as the web's, `scrolled`), its swatch, label and the rule along its foot. The chosen tab is recessed.
+ */
+const tabsChrome = chartChromeSheet("metric-tabs", { headline: false });
+export const metricTabsPhone = {
+  ...tabsChrome,
+  slots: {
+    ...tabsChrome.slots,
+    "metric-tabs-tabs": "gap-2.5",
+    "metric-tabs-list": "flex-row self-stretch -mx-3 border-t border-b border-t-border border-b-border",
+    "metric-tabs-trigger": "flex-1 mobile:min-w-0 items-start justify-center px-3 py-2.5 gap-1 border-s border-s-border active:bg-accent",
+    "metric-tabs-swatch": "size-2 rounded-circle",
+    "metric-tabs-label": "flex-row items-center gap-1.5 font-sans text-caption font-normal text-muted-foreground",
+    "metric-tabs-rule": "absolute left-0 right-0 -bottom-px h-0.5",
+  },
+  variants: {
+    ...tabsChrome.variants,
+    first: { true: { "metric-tabs-trigger": "border-s-0" }, false: {} },
+    on: { true: { "metric-tabs-trigger": "bg-recessed active:bg-recessed", "metric-tabs-rule": "opacity-100" }, false: { "metric-tabs-rule": "opacity-clear" } },
+    scrolled: { true: { "metric-tabs-trigger": "flex-none grow-0 shrink-0 basis-auto min-w-35" }, false: {} },
+  },
+  defaultVariants: { bare: false, first: false, on: false, scrolled: false },
+} as const;
