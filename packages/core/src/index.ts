@@ -55,4 +55,4 @@ export {
 } from "./strings";
 export { StringsProvider, useDirection, useLocale, useStrings, type Direction, type StringsProviderProps } from "./strings/react";
 export { textOf } from "./text-of";
-export { appBadgeSpec, permissionPromptSheet, permissionPromptSpec } from "./variants/notifications";
+export { appBadgeSpec, notificationScheduleSheet, notificationScheduleSpec, permissionPromptSheet, permissionPromptSpec } from "./variants/notifications";
