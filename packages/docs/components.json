@@ -20827,208 +20827,88 @@
         "react": null,
         "reactNative": "packages/react-native/src/components/shell/mobile-header.tsx",
         "docs": "packages/docs/src/components/shell/mobile-header.ts",
-        "recipe": "packages/core/src/recipes/shell/mobile-header.ts"
+        "recipe": null
       },
       "exports": { "component": "MobileHeader", "props": "MobileHeaderProps" },
-      "props": {
-        "variant": {
-          "type": "enum",
-          "description": "main: a tab's large title + bell + photo. pushed: back + title + actions, for anything opened on top of a tab.",
-          "default": "main",
-          "options": ["main", "pushed"]
-        },
-        "title": { "type": "string", "sample": "Messages", "required": true },
-        "subtitle": {
-          "type": "string",
-          "description": "Pushed only — '7 members', '#design-crit'. One line, faint.",
-          "default": ""
-        },
-        "titleGlyph": {
-          "type": "icon",
-          "description": "Pushed only — a channel's # or lock, 4pt before the title.",
-          "default": ""
-        },
-        "userName": {
-          "type": "string",
-          "description": "Names the photo on the main header's right, and its initials. Empty draws no photo.",
-          "default": "",
-          "sample": "Priya Raman"
-        },
-        "avatarSrc": { "type": "string", "default": "" },
-        "identity": {
-          "type": "enum",
-          "description": "The colour of the photo's initials when there is no `avatarSrc`.",
-          "default": "ink",
-          "options": ["ink", "indigo", "green", "ochre", "red", "agent"]
-        },
-        "actions": {
-          "type": "array",
-          "description": "IconActionItem: { key, icon, label, badge?, disabled? } for each 40pt control: before the photo on a main header, after the title on a pushed one. A badge is a coral count (9+ at most). Two at most on a pushed header; more go behind ⋮.",
-          "default": [],
-          "sample": [{ "key": "notifications", "icon": "bell", "label": "Notifications", "badge": 3 }]
-        },
-        "titleAlign": {
-          "type": "enum",
-          "description": "platform centres a pushed title on iOS and starts it on Android. V2 today draws start on both.",
-          "default": "platform",
-          "options": ["platform", "start", "center"]
-        },
-        "statusBar": {
-          "type": "boolean",
-          "description": "Draws a picture of the OS status bar above, to show the safe area the header sits under. A real app has the system's own bar: leave it off and pad the header by the device's top inset.",
-          "default": false,
-          "sample": true
-        },
-        "clock": { "type": "string", "description": "The status bar's clock.", "default": "9:41" },
-        "connection": {
-          "type": "enum",
-          "description": "A one-line status under the header while the socket is not connected.",
-          "default": "online",
-          "options": ["online", "connecting", "offline"]
-        },
-        "onBack": { "type": "event" },
-        "onAction": { "type": "event", "args": "action: IconActionItem" },
-        "onProfile": { "type": "event" }
-      },
-      "parts": [
-        "root",
-        "statusBar",
-        "island",
-        "punchHole",
-        "clock",
-        "sysIcon",
-        "header",
-        "titleCentre",
-        "largeTitle",
-        "me",
-        "title",
-        "titleGlyph",
-        "subtitle",
-        "connection",
-        "connectionIcon",
-        "connectionText"
-      ],
-      "recipe": {
-        "parts": [
-          "root",
-          "statusBar",
-          "island",
-          "punchHole",
-          "clock",
-          "sysIcon",
-          "header",
-          "titleCentre",
-          "largeTitle",
-          "me",
-          "title",
-          "titleGlyph",
-          "subtitle",
-          "connection",
-          "connectionIcon",
-          "connectionText"
-        ],
-        "styles": {
-          "root": { "base": { "bg": "$color.background.app" } },
-          "statusBar": { "base": { "height": "$size.layout.statusBar" } },
-          "island": {
-            "base": {
-              "top": "$osHeader.islandTop",
-              "width": "$osHeader.islandW",
-              "height": "$osHeader.islandH",
-              "radius": "$radius.pill",
-              "bg": "$os.island"
-            }
-          },
-          "punchHole": {
-            "base": {
-              "top": "$osHeader.punchTop",
-              "square": "$osHeader.punchSize",
-              "radius": "$radius.circle",
-              "bg": "$os.island"
-            }
-          },
-          "clock": { "base": { "fg": "$os.statusFg" } },
-          "sysIcon": { "base": { "fg": "$os.statusFg" } },
-          "header": { "base": { "minHeight": "$mobileHeader.rowMinHeight", "paddingX": "$space.gutter.pane" } },
-          "titleCentre": { "base": { "left": "$mobileHeader.titleInset", "right": "$mobileHeader.titleInset" } },
-          "largeTitle": {
-            "base": {
-              "size": "$font.size.h1",
-              "line": "$mobileHeader.largeTitleLineHeight",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.strong"
-            }
-          },
-          "me": {
-            "base": {
-              "radius": "$radius.circle",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle"
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "mobile-header",
+          "element": "div",
+          "description": "The phone screen's top: the OS status bar picture, then a large title with the actions and your photo, or a back control, a title and the actions, then a connection line. Drawn from its own data-slots (mobile-header-status-bar, -island, -punch-hole, -clock, -sys-icons, -header, -title-centre, -title-block, -title-line, -title-glyph, -title, -subtitle, -large-title, -main-actions, -me, -spacer, -connection, -connection-icon, -connection-text).",
+          "required": true,
+          "props": {
+            "variant": {
+              "type": "enum",
+              "description": "main: a tab's large title + bell + photo. pushed: back + title + actions, for anything opened on top of a tab.",
+              "default": "main",
+              "options": ["main", "pushed"]
             },
-            "states": { "focus": { "shadow": "$elevation.shadow.focus" } }
-          },
-          "title": {
-            "base": {
-              "size": "$font.size.title",
-              "line": "$font.lineHeight.title",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.strong"
-            }
-          },
-          "titleGlyph": { "base": { "square": "$size.icon.md", "fg": "$color.text.strong" } },
-          "subtitle": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "weight": "$font.weight.medium",
-              "fg": "$color.text.faint"
-            }
-          },
-          "connection": { "base": { "paddingX": "$space.gutter.pane" } },
-          "connectionIcon": { "base": { "square": "$size.icon.sm", "fg": "$color.text.muted" } },
-          "connectionText": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "weight": "$font.weight.normal",
-              "fg": "$color.text.muted"
+            "title": { "type": "string", "sample": "Messages", "required": true },
+            "subtitle": {
+              "type": "string",
+              "description": "Pushed only — '7 members', '#design-crit'. One line, faint.",
+              "default": ""
+            },
+            "titleGlyph": {
+              "type": "icon",
+              "description": "Pushed only — a channel's # or lock, 4pt before the title.",
+              "default": ""
+            },
+            "userName": {
+              "type": "string",
+              "description": "Names the photo on the main header's right, and its initials. Empty draws no photo.",
+              "default": "",
+              "sample": "Priya Raman"
+            },
+            "avatarSrc": { "type": "string", "default": "" },
+            "identity": {
+              "type": "enum",
+              "description": "The colour of the photo's initials when there is no `avatarSrc`.",
+              "default": "ink",
+              "options": ["ink", "indigo", "green", "ochre", "red", "agent"]
+            },
+            "actions": {
+              "type": "array",
+              "description": "IconActionItem: { key, icon, label, badge?, disabled? } for each 40pt control: before the photo on a main header, after the title on a pushed one. A badge is a coral count (9+ at most). Two at most on a pushed header; more go behind ⋮.",
+              "default": [],
+              "sample": [{ "key": "notifications", "icon": "bell", "label": "Notifications", "badge": 3 }]
+            },
+            "titleAlign": {
+              "type": "enum",
+              "description": "platform centres a pushed title on iOS and starts it on Android. V2 today draws start on both.",
+              "default": "platform",
+              "options": ["platform", "start", "center"]
+            },
+            "statusBar": {
+              "type": "boolean",
+              "description": "Draws a picture of the OS status bar above, to show the safe area the header sits under. A real app has the system's own bar: leave it off and pad the header by the device's top inset.",
+              "default": false,
+              "sample": true
+            },
+            "clock": { "type": "string", "description": "The status bar's clock.", "default": "9:41" },
+            "connection": {
+              "type": "enum",
+              "description": "A one-line status under the header while the socket is not connected.",
+              "default": "online",
+              "options": ["online", "connecting", "offline"]
+            },
+            "onBack": { "type": "event" },
+            "onAction": { "type": "event", "args": "action: IconActionItem" },
+            "onProfile": { "type": "event" },
+            "className": {
+              "type": "string",
+              "description": "Classes over the header's root, merged over its own. Through Uniwind."
+            },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, by data-slot, merged over each part's own."
             }
           }
-        },
-        "tokens": [
-          "border.width.hairline",
-          "color.background.app",
-          "color.border.subtle",
-          "color.text.faint",
-          "color.text.muted",
-          "color.text.strong",
-          "elevation.shadow.focus",
-          "font.lineHeight.caption",
-          "font.lineHeight.title",
-          "font.size.caption",
-          "font.size.h1",
-          "font.size.title",
-          "font.weight.medium",
-          "font.weight.normal",
-          "font.weight.semibold",
-          "mobileHeader.largeTitleLineHeight",
-          "mobileHeader.rowMinHeight",
-          "mobileHeader.titleInset",
-          "os.island",
-          "os.statusFg",
-          "osHeader.islandH",
-          "osHeader.islandTop",
-          "osHeader.islandW",
-          "osHeader.punchSize",
-          "osHeader.punchTop",
-          "radius.circle",
-          "radius.pill",
-          "size.icon.md",
-          "size.icon.sm",
-          "size.layout.statusBar",
-          "space.gutter.pane"
-        ]
+        }
       },
+      "recipe": null,
       "a11y": {
         "notes": [
           "The title is the screen's heading (accessibilityRole header) and the first thing VoiceOver reads after the back control.",
