@@ -112,7 +112,7 @@ export function MetricTabs({ data, x, metrics, title, subtitle = "", format = "i
   const nothing = data.length === 0 || tabs.length === 0;
   const scrolls = tabs.length > SHARE;
   const failed = error !== false && error !== "";
-  const lines = [{ width: `${tk.kpi.loadM}px`, height: `${tk.kpi.loadValueH}px` }];
+  const lines = [{ width: `${tk.kpi.loadWidthMd}px`, height: `${tk.kpi.loadValueHeight}px` }];
   const plot = (
     <ChartContainer config={{ [METRIC_KEY]: { label: chosen?.label ?? "", color: series.colorOf(series.visible[0]!) } }} height={height} label={loading ? str("loading", { title }) : summary} loading={loading} empty={nothing} error={error} emptyTitle={empty ?? str("empty")} emptyLine={emptyLine ?? str("emptyLine")} strings={{ loadingChart: str("loadingChart") }}>
       {({ width, height: h }) => <GiftedBars tk={tk} theme={theme} rows={rows} s={series} fields={[METRIC_KEY]} labels={labels} format={shown} formatWords={formatWords} width={width} height={h} scale={scale} />}

@@ -16,7 +16,7 @@ export const twMergeConfig = {
       tracking: ["tight", "normal", "caps", "wide"],
       leading: ["snug", "relaxed"],
       radius: ["tag", "row", "tile", "control", "input", "card", "rail", "panel", "sheet", "tray", "pill", "circle", "action", "banner", "segment", "checkbox"],
-      shadow: ["hairline", "card", "raise", "float", "pill", "menu", "modal", "tooltip", "focus", "glass", "glass-contrast", "switch-thumb"],
+      shadow: ["hairline", "card", "raise", "float", "pill", "menu", "modal", "tooltip", "focus", "glass", "glass-contrast", "switch-thumb", "float-focus", "glass-focus"],
       ease: ["standard", "out", "nudge"],
       blur: ["glass", "scrim"],
       animate: ["af-fade", "af-rise", "af-drop", "af-pop", "af-slide-up", "af-slide-down", "af-slide-left", "af-slide-right", "af-grow-x"]
@@ -39,7 +39,7 @@ export const twMergeConfig = {
       ],
       "text-size": [
         {
-          "text-size": ["micro", "caption", "body-sm", "body", "title", "lead", "h3", "h2", "h1", "display", "large-title", "cap-sm", "inherit", "affix"]
+          "text-size": ["micro", "caption", "body-sm", "body", "title", "lead", "h3", "h2", "h1", "display", "large-title", "cap-xs", "cap-sm", "inherit", "affix"]
         }
       ],
       leading: [
@@ -54,7 +54,7 @@ export const twMergeConfig = {
       ],
       transition: [
         {
-          transition: ["control", "press", "fade", "edge-fill", "edge", "field", "frame", "wash", "segment", "slide", "surface", "choice", "thumb", "track", "reveal", "instant", "fill", "fill-out", "dismiss", "dim", "leave", "turn", "wash-base", "meter", "edge-wash", "edge-hover", "tab", "indicator", "edge-press", "tint", "row-wash", "lift", "edge-wash-eased"]
+          transition: ["control", "press", "fade", "edge-fill", "edge", "field", "frame", "wash", "segment", "slide", "surface", "choice", "thumb", "track", "reveal", "instant", "fill", "fill-out", "dismiss", "dim", "leave", "turn", "wash-base", "meter", "edge-wash", "edge-hover", "tab", "indicator", "edge-press", "tint", "row-wash", "lift", "edge-wash-eased", "float"]
         }
       ],
       rounded: [
@@ -75,6 +75,16 @@ export const twMergeConfig = {
       "border-w": [
         {
           border: ["choice"]
+        }
+      ],
+      ms: [
+        {
+          ms: ["stack-xs", "stack-sm", "stack-md"]
+        }
+      ],
+      ps: [
+        {
+          ps: ["stack-xs", "stack-sm", "stack-md"]
         }
       ],
       animate: [

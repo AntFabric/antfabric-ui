@@ -508,7 +508,7 @@ export const tokenSource = {
       iconSize: "{primitives.raw.16}",
     },
     chart: {
-      fontFamily: "\"Geist\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      fontFamily: ref.text("font.family.sans"),
       gridDash: 4,
       gridGap: 4,
       referenceDash: 5,

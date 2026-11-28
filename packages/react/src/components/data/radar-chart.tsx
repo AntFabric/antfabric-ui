@@ -125,7 +125,7 @@ export function RadarChart({ data, x, y, title, subtitle = "", headline, max = 1
           <div data-slot="radar-chart-plot" data-af-plot className={c["radar-chart-plot"]}>
             <RechartsRadarChart aria-label={str("arrowKeys", { title })} width={width} height={h} data={plotted} outerRadius={OUTER} margin={{ top: tk.space.xs, right: tk.space["2xl"], bottom: tk.space.xs, left: tk.space["2xl"] }} style={{ display: "block" }}>
               <PolarGrid stroke={theme.grid.stroke} />
-              <PolarAngleAxis dataKey="__x" tick={{ fill: tk.fg.body, fontSize: tk.chart.labelSize, fontFamily: theme.font }} />
+              <PolarAngleAxis dataKey="__x" tick={{ fill: tk.color.text.body, fontSize: tk.chart.labelSize, fontFamily: theme.font }} />
               <PolarRadiusAxis domain={[0, max]} tick={false} axisLine={false} tickCount={RINGS} />
               <ChartTooltip
                 content={(args: TipContentArgs) => {
@@ -138,7 +138,7 @@ export function RadarChart({ data, x, y, title, subtitle = "", headline, max = 1
                 const mark = marks ? seriesMark(s.fields.indexOf(f)) : null;
                 const dash = mark && mark.dash.length ? mark.dash.map((n) => n * theme.line.strokeWidth).join(" ") : undefined;
                 const dot = mark
-                  ? ({ cx, cy, index }: { cx?: number; cy?: number; index?: number }) => <path key={index} d={markPath(mark.shape, cx ?? 0, cy ?? 0, theme.line.dotRadius * 2)} fill={mark.shape === "cross" ? "none" : s.colorOf(f)} stroke={s.colorOf(f)} strokeWidth={tk.border.wThick} strokeDasharray="none" />
+                  ? ({ cx, cy, index }: { cx?: number; cy?: number; index?: number }) => <path key={index} d={markPath(mark.shape, cx ?? 0, cy ?? 0, theme.line.dotRadius * 2)} fill={mark.shape === "cross" ? "none" : s.colorOf(f)} stroke={s.colorOf(f)} strokeWidth={tk.border.width.thick} strokeDasharray="none" />
                   : { r: theme.line.dotRadius - 1, fill: s.colorOf(f), strokeWidth: 0 };
                 return (
                   <Radar
@@ -151,7 +151,7 @@ export function RadarChart({ data, x, y, title, subtitle = "", headline, max = 1
                     fill={s.colorOf(f)}
                     fillOpacity={FLAT_FILL}
                     dot={dot}
-                    activeDot={{ r: theme.line.dotRadius + 1, fill: s.colorOf(f), stroke: theme.card, strokeWidth: tk.chart.activeRing, strokeDasharray: "none" }}
+                    activeDot={{ r: theme.line.dotRadius + 1, fill: s.colorOf(f), stroke: theme.card, strokeWidth: tk.chart.activeRingWidth, strokeDasharray: "none" }}
                     {...theme.motion.draw}
                   />
                 );

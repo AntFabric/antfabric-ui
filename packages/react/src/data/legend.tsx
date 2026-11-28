@@ -57,7 +57,7 @@ function Item({ field, label, on, color, onPress, index, texture = false }: { fi
         // The swatch in the series' texture, the pattern its bars are filled with (the first series is plain, as its bars are).
         <svg aria-hidden viewBox={`0 0 ${KEY.h} ${KEY.h}`} style={{ width: t.space.smMd, height: t.space.smMd, borderRadius: t.radius.tag, flexShrink: 0, opacity: on ? 1 : t.opacity.muted }}>
           <defs>
-            <TexturePattern id={pattern} texture={mark.texture} ink={tk.surface.card} fill={color} />
+            <TexturePattern id={pattern} texture={mark.texture} ink={tk.color.background.card} fill={color} />
           </defs>
           <rect width={KEY.h} height={KEY.h} fill={`url(#${pattern})`} />
         </svg>

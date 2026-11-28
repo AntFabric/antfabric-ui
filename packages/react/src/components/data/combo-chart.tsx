@@ -143,18 +143,18 @@ export function ComboChart({ data, x, bars, line, title, subtitle = "", headline
                   // Drawn as PeriodCompare's last period is (thinner, dashed, round-ended), and behind the bars, so a bar keeps its own top where the two meet.
                   // It sits in recharts' own area layer (over the grid, under the bars; this chart has no area): a layer of our own is registered through
                   // recharts' batched store and only appears on a later frame, so when it is drawn would depend on timing.
-                  strokeWidth={tk.chart.previousW}
+                  strokeWidth={tk.chart.previousWidth}
                   strokeDasharray={theme.line.seriesDash}
                   strokeLinecap={theme.line.strokeLinecap}
                   zIndex={DefaultZIndexes.area}
                   // Its points stay over the bars (recharts keeps a line's dots on their own, higher layer): solid, ringed by the card, and not dashed like the line.
-                  dot={{ r: theme.line.dotRadius - 1 + tk.border.wThick / 2, fill: s.colorOf(line), stroke: theme.card, strokeWidth: tk.border.wThick, strokeDasharray: "none" }}
-                  activeDot={{ r: theme.line.dotRadius + 1, fill: s.colorOf(line), stroke: theme.card, strokeWidth: tk.chart.activeRing }}
+                  dot={{ r: theme.line.dotRadius - 1 + tk.border.width.thick / 2, fill: s.colorOf(line), stroke: theme.card, strokeWidth: tk.border.width.thick, strokeDasharray: "none" }}
+                  activeDot={{ r: theme.line.dotRadius + 1, fill: s.colorOf(line), stroke: theme.card, strokeWidth: tk.chart.activeRingWidth }}
                   {...theme.motion.draw}
                 />
               ) : null}
               {target !== undefined ? (
-                <ReferenceLine y={target} {...theme.reference} label={targetLabel ? { value: targetLabel, position: "insideTopLeft", fill: tk.fg.muted, fontSize: tk.chart.labelSize, fontWeight: tk.font.weightSemibold, fontFamily: theme.font } : undefined} />
+                <ReferenceLine y={target} {...theme.reference} label={targetLabel ? { value: targetLabel, position: "insideTopLeft", fill: tk.color.text.muted, fontSize: tk.chart.labelSize, fontWeight: tk.font.weight.semibold, fontFamily: theme.font } : undefined} />
               ) : null}
             </ComposedChart>
           </div>

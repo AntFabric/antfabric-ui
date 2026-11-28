@@ -5,11 +5,13 @@
  */
 import type { VariantSpec } from "../variants";
 import { buttonBadgeClass, buttonPhone, buttonSpec } from "./actions/button";
+import { fabGlass, fabPhone, fabSpec } from "./actions/fab";
 import { barChartPhone, barChartSpec, breakdownParts, breakdownPhone, breakdownSpec, CHART_HEIGHT_STEPS, chartChrome, chartChromeSheet, type ChartHeight, chartSpec, comboChartPhone, comboChartSpec, donutChartKeys, donutChartPhone, donutChartSpec, gaugeChartPhone, gaugeChartSpec, GAUGE_STEPS, type GaugeStep, goalRingsState, goalRingsPhone, goalRingsSpec, metricTabsPhone, metricTabsSpec, metricTabsState, periodComparePhone, periodCompareSpec, RING_SIZE_STEPS, type GoalRingsStep, lineChartPhone, lineChartSpec, radarChartPhone, radarChartSpec, SCALE_STEP } from "./data/chart";
 import { dataTableSheet, dataTableSpec, tableSheet, tableSpec } from "./data/table";
 import { accordionSpec } from "./display/accordion";
 import { aspectRatioSpec } from "./display/aspect-ratio";
 import { avatarSpec } from "./display/avatar";
+import { avatarStackPressable, avatarStackSpec } from "./display/avatar-stack";
 import { badgeSpec } from "./display/badge";
 import { cardSpec } from "./display/card";
 import { carouselSpec } from "./display/carousel";
@@ -94,7 +96,7 @@ export { thinkingIndicatorPhone, thinkingIndicatorSpec };
 
 export { attachmentCardPhone, attachmentCardSpec, swipeRowSpec, threadSummaryPhone, threadSummarySpec, typingIndicatorSpec };
 
-export { accordionSpec, alertDialogSheet, alertDialogSpec, alertSpec, aspectRatioSpec, avatarSpec, badgeSpec, breadcrumbSpec, buttonBadgeClass, buttonPhone, buttonSpec, calendarSheet, calendarSpec, cardSpec, carouselSpec, checkboxBesideWords, checkboxPhone, checkboxSpec, chipSpec, collapsibleSpec, comboboxSheet, comboboxSpec, commandSpec, composerSheet, composerSpec, contextMenuSheet, contextMenuSpec, dataTableSheet, dataTableSpec, datePickerSheet, datePickerSpec, dialogSheet, dialogSpec, drawerSheet, drawerSpec, dropdownMenuSheet, dropdownMenuSpec, emojiPickerSheet, emojiPickerSpec, emptySpec, fieldChoiceSheet, fieldSpec, gridSheet, gridSpec, hoverCardSpec, inputGroupSpec, inputOtpSheet, inputOtpSpec, inputSpec, itemSpec, kbdSpec, labelSpec, menubarSpec, navigationMenuIndicator, navigationMenuSpec, paneHeaderSpec, paneSpec, popoverSheet, popoverSpec, progressSpec, radioGroupPhone, radioGroupSpec, resizableSpec, rowSpec, scrollAreaBars, scrollAreaSpec, searchFieldSpec, selectSheet, selectSpec, separatorSpec, sheetSpec, mobileHeaderSpec, sidebarSpec, sideColumnSpec, webTopBarSpec, skeletonSpec, sliderSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, switchPhone, switchSpec, tableSheet, tableSpec, tabsPhone, tabsSpec, tagSpec, textareaSpec, textSpec, toasterSpec, toastSpec, toggleGroupPhone, toggleGroupSpec, togglePhone, toggleSpec, tooltipSpec };
+export { accordionSpec, alertDialogSheet, alertDialogSpec, alertSpec, aspectRatioSpec, avatarSpec, avatarStackPressable, avatarStackSpec, badgeSpec, breadcrumbSpec, buttonBadgeClass, buttonPhone, buttonSpec, calendarSheet, calendarSpec, cardSpec, carouselSpec, checkboxBesideWords, checkboxPhone, checkboxSpec, chipSpec, collapsibleSpec, comboboxSheet, comboboxSpec, commandSpec, composerSheet, composerSpec, contextMenuSheet, contextMenuSpec, dataTableSheet, dataTableSpec, datePickerSheet, datePickerSpec, dialogSheet, dialogSpec, drawerSheet, drawerSpec, dropdownMenuSheet, dropdownMenuSpec, emojiPickerSheet, emojiPickerSpec, emptySpec, fabGlass, fabPhone, fabSpec, fieldChoiceSheet, fieldSpec, gridSheet, gridSpec, hoverCardSpec, inputGroupSpec, inputOtpSheet, inputOtpSpec, inputSpec, itemSpec, kbdSpec, labelSpec, menubarSpec, navigationMenuIndicator, navigationMenuSpec, paneHeaderSpec, paneSpec, popoverSheet, popoverSpec, progressSpec, radioGroupPhone, radioGroupSpec, resizableSpec, rowSpec, scrollAreaBars, scrollAreaSpec, searchFieldSpec, selectSheet, selectSpec, separatorSpec, sheetSpec, mobileHeaderSpec, sidebarSpec, sideColumnSpec, webTopBarSpec, skeletonSpec, sliderSpec, spacerSpec, stackSpec, surfaceBorderClasses, surfaceBorders, surfaceSpec, switchPhone, switchSpec, tableSheet, tableSpec, tabsPhone, tabsSpec, tagSpec, textareaSpec, textSpec, toasterSpec, toastSpec, toggleGroupPhone, toggleGroupSpec, togglePhone, toggleSpec, tooltipSpec };
 import { messagePhone, messageSpec } from "./messaging/message";
 import { messageActionsSpec } from "./messaging/message-actions";
 import { messageDividerPhone, messageDividerSpec } from "./messaging/message-divider";
@@ -144,6 +146,8 @@ export const variantSpecs = {
   "progress-ring": progressRingSpec,
   separator: separatorSpec,
   avatar: avatarSpec,
+  "avatar-stack": avatarStackSpec,
+  fab: fabSpec,
   badge: badgeSpec,
   kbd: kbdSpec,
   tag: tagSpec,

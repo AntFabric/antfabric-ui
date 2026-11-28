@@ -132,7 +132,7 @@ export function Breakdown({ data, name, value, title, subtitle = "", format = "i
   // Up to eight parts keep a colour of the palette; any after that are one more, "Other", in a neutral grey.
   const parts = segmentsOf(data, name, value, str("other"));
   const palette = seriesColors(tk);
-  const colors = parts.map((p, i) => (p.folded ? tk.chart.other : palette[i % palette.length]!));
+  const colors = parts.map((p, i) => (p.folded ? tk.chart.otherColor : palette[i % palette.length]!));
   const total = totalOf(parts);
   // A finger has no hover: a tap on a part of the bar or on its row picks it, and a tap on it again puts it back.
   const [picked, setPicked] = useControllable(selected, onSelectedChange);
@@ -145,7 +145,7 @@ export function Breakdown({ data, name, value, title, subtitle = "", format = "i
     separator: () => str("summarySeparator"),
     summary: (v) => str("summary", v),
   });
-  const shareW = labelWidth(["100%"], tk.text.caption);
+  const shareW = labelWidth(["100%"], tk.font.size.caption);
   // A part with nothing in it has no width to give the bar: it stays in the list.
   const drawn = parts.map((p, i) => ({ p, i })).filter(({ p }) => p.value > 0);
   const pick = (i: number) => {
@@ -198,7 +198,7 @@ export function Breakdown({ data, name, value, title, subtitle = "", format = "i
                 ))
               ) : (
                 // Every value is 0: the whole is nothing, so the bar is its empty track.
-                <View testID={id("segment")} {...slotProps("breakdown-segment")} style={[segmentStyle, { flex: 1, backgroundColor: tk.chart.track, borderRadius: tk.radius.pill }]} />
+                <View testID={id("segment")} {...slotProps("breakdown-segment")} style={[segmentStyle, { flex: 1, backgroundColor: tk.chart.trackColor, borderRadius: tk.radius.pill }]} />
               )}
             </Enter>
             <View testID={id("list")} {...slotProps("breakdown-list")} accessibilityRole="list" accessibilityLabel={str("parts")} className={c["breakdown-list"]}>

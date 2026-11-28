@@ -154,7 +154,7 @@ export function DonutChart({ data, name, value, title, subtitle = "", headline, 
   const { scheme } = usePlatform();
   const all = segmentsOf(data, name, value, str("other")).map((x) => ({ ...x, label: config?.[x.key]?.label ?? x.label }));
   const palette = seriesColors(tk);
-  const colors = all.map((x, i) => config?.[x.key]?.color ?? config?.[x.key]?.theme?.[scheme] ?? (x.folded ? tk.chart.other : palette[i % palette.length]!));
+  const colors = all.map((x, i) => config?.[x.key]?.color ?? config?.[x.key]?.theme?.[scheme] ?? (x.folded ? tk.chart.otherColor : palette[i % palette.length]!));
   const s = useSeries(all.map((x) => x.key), colors, { hidden, onHiddenChange });
   const shown = all.filter((x) => s.visible.includes(x.key));
   const total = totalOf(shown);
@@ -170,7 +170,7 @@ export function DonutChart({ data, name, value, title, subtitle = "", headline, 
     separator: () => str("summarySeparator"),
     summary: (v) => str("summary", v),
   });
-  const outer = diameter / 2 - tk.chart.sliceLift;
+  const outer = diameter / 2 - tk.chart.sliceInset;
   const inner = outer * DONUT_HOLE;
   const failed = error !== false && error !== "";
   return (
@@ -231,7 +231,7 @@ export function DonutChart({ data, name, value, title, subtitle = "", headline, 
                 ) : (
                   // Every value is 0: the whole is nothing, so the ring is its track.
                   <Pie data={[{ v: 1 }]} dataKey="v" cx="50%" cy="50%" innerRadius={inner} outerRadius={outer} stroke="none" isAnimationActive={false} tooltipType="none" rootTabIndex={-1}>
-                    <Cell fill={tk.chart.track} />
+                    <Cell fill={tk.chart.trackColor} />
                   </Pie>
                 )}
               </PieChart>

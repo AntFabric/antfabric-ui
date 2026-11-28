@@ -1,4 +1,4 @@
-import { defineRecipe, type PartLayers } from "../../recipe";
+import { defineRecipe, type PartLayers } from "../../../../packages/core/src/recipe";
 
 /**
  * Fab (the web draws it on desktop only). Written from the React kit's table. The web paints the disc on the button itself (`root`); the phone has
@@ -40,7 +40,7 @@ const phoneFill = {
   },
 } satisfies PartLayers;
 
-export const fab = defineRecipe({
+export const legacyFab = defineRecipe({
   parts: ["root", "disc", "icon"],
   styles: {
     root: {

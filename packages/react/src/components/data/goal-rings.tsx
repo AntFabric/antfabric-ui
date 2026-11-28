@@ -136,7 +136,7 @@ export function GoalRings({ data, name, value, goal, title, subtitle = "", forma
   const goals = goalsOf(data, name, value, goal);
   const palette = seriesColors(tk);
   const diameter = RING_SIZE_STEPS[size ?? DEFAULT_SIZE] * SCALE_STEP;
-  const bands = ringBands(diameter, tk.chart.ringW, tk.chart.ringGap, goals.length);
+  const bands = ringBands(diameter, tk.chart.ringWidth, tk.chart.ringGap, goals.length);
   // The goal that is lit: the one under the pointer or the keyboard, else the one that was picked. The others step back, and the middle shows its own share.
   const [picked, setPicked] = useControllable(selected, onSelectedChange);
   const [hot, setHot] = useState<number | null>(null);
@@ -185,7 +185,7 @@ export function GoalRings({ data, name, value, goal, title, subtitle = "", forma
       >
         {(width) => {
           // The list drops under the rings when the card is too narrow for both.
-          const stacked = width < diameter + tk.space["2xl"] + tk.chart.listMinW;
+          const stacked = width < diameter + tk.space["2xl"] + tk.chart.listMinWidth;
           const shape = state({ stacked });
           const c = merged(shape);
           return (
@@ -196,7 +196,7 @@ export function GoalRings({ data, name, value, goal, title, subtitle = "", forma
                     {/* A whole ring under each value's, so the round ends of the value sit on it. */}
                     {goals.map((g, k) => (
                       <Pie key={`track-${g.key}`} data={[{ v: 1 }]} dataKey="v" cx="50%" cy="50%" innerRadius={bands[k]!.inner} outerRadius={bands[k]!.outer} stroke="none" isAnimationActive={false} tooltipType="none" rootTabIndex={-1}>
-                        <Cell fill={tk.chart.track} />
+                        <Cell fill={tk.chart.trackColor} />
                       </Pie>
                     ))}
                     {goals.map((g, k) => (
@@ -210,7 +210,7 @@ export function GoalRings({ data, name, value, goal, title, subtitle = "", forma
                         outerRadius={bands[k]!.outer}
                         startAngle={90}
                         endAngle={-270}
-                        cornerRadius={tk.chart.ringW / 2}
+                        cornerRadius={tk.chart.ringWidth / 2}
                         stroke="none"
                         tooltipType="none"
                         rootTabIndex={-1}

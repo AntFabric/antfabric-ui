@@ -77,11 +77,11 @@ export function GaugeChart({ value, max = 1, target, title, subtitle = "", headl
   const c = Object.fromEntries(Object.entries(base).map(([slot, v]) => [slot, cn(v, classNames?.[slot as GaugeChartSlot])])) as typeof base;
   const g = gaugeState({ value, max, target, kind, thresholds });
   // Meter's three states: a series colour while it is fine (the first for usage, the third for a score), the caution colour, the loss colour.
-  const color = g.tone === "danger" ? tk.data.negative : g.tone === "warning" ? tk.data.warning : kind === "usage" ? tk.chart.series1 : tk.chart.series3;
+  const color = g.tone === "danger" ? tk.color.background.data.negative : g.tone === "warning" ? tk.color.background.data.warning : kind === "usage" ? tk.chart.series1Color : tk.chart.series3Color;
   const w = GAUGE_STEPS[step] * SCALE_STEP;
   const outer = w / 2;
   const inner = outer * GAUGE_HOLE;
-  const over = tk.chart.tickOver;
+  const over = tk.chart.tickOverhang;
   // The ring's flat edge is `over` above the bottom, so the tick has room to reach past the ring's top and ends.
   const cy = outer + over;
   // Meter's state mark: an icon beside the number in caution and critical, and the state said after the value, so it is not the ring's colour alone.
@@ -140,7 +140,7 @@ export function GaugeChart({ value, max = 1, target, title, subtitle = "", headl
                   endAngle={0}
                   innerRadius={inner}
                   outerRadius={outer}
-                  cornerRadius={tk.chart.gaugeCap}
+                  cornerRadius={tk.chart.gaugeCapRadius}
                   paddingAngle={g.share > 0 && g.share < 1 ? GAUGE_GAP_DEG : 0}
                   stroke="none"
                   tooltipType="none"
@@ -148,13 +148,13 @@ export function GaugeChart({ value, max = 1, target, title, subtitle = "", headl
                   {...rechartsDraw(tk, reduced)}
                 >
                   <Cell fill={color} />
-                  <Cell fill={tk.chart.track} />
+                  <Cell fill={tk.chart.trackColor} />
                 </Pie>
               </PieChart>
               {/* The tick is its own svg over the pie: recharts draws its pie above anything else in its own svg, which would hide the half of the tick over the band. */}
               {tick ? (
                 <svg aria-hidden width={w} height={cy + over} style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none" }}>
-                  <line x1={tick.a.x} y1={tick.a.y} x2={tick.b.x} y2={tick.b.y} stroke={tk.fg.strong} strokeWidth={tk.chart.tickW} strokeLinecap="round" />
+                  <line x1={tick.a.x} y1={tick.a.y} x2={tick.b.x} y2={tick.b.y} stroke={tk.color.text.strong} strokeWidth={tk.chart.tickWidth} strokeLinecap="round" />
                 </svg>
               ) : null}
               <div aria-hidden data-slot="gauge-chart-center" className={c["gauge-chart-center"]}>

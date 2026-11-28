@@ -145,7 +145,7 @@ export function GoalRings({ data, name, value, goal, title, subtitle = "", forma
   const goals = goalsOf(data, name, value, goal);
   const palette = seriesColors(tk);
   const diameter = RING_SIZE_STEPS[size ?? DEFAULT_SIZE] * SCALE_STEP;
-  const bands = ringBands(diameter, tk.chart.ringW, tk.chart.ringGap, goals.length);
+  const bands = ringBands(diameter, tk.chart.ringWidth, tk.chart.ringGap, goals.length);
   // The goal that is picked: a finger has no hover, so a tap on a ring or on its row picks it, and a tap on it again puts it back.
   const [picked, setPicked] = useControllable(selected, onSelectedChange);
   const at = picked == null ? -1 : goals.findIndex((g) => g.key === picked);
@@ -202,12 +202,12 @@ export function GoalRings({ data, name, value, goal, title, subtitle = "", forma
                     donut
                     radius={bands[k]!.outer}
                     innerRadius={bands[k]!.inner}
-                    innerCircleColor={tk.surface.card}
+                    innerCircleColor={tk.color.background.card}
                     strokeWidth={0}
                     focusOnPress={false}
                     data={[
-                      { value: Math.max(g.ratio, SLIVER), color: g.ratio > 0 ? palette[k % palette.length]! : tk.chart.track },
-                      { value: Math.max(1 - g.ratio, SLIVER), color: tk.chart.track },
+                      { value: Math.max(g.ratio, SLIVER), color: g.ratio > 0 ? palette[k % palette.length]! : tk.chart.trackColor },
+                      { value: Math.max(1 - g.ratio, SLIVER), color: tk.chart.trackColor },
                     ]}
                   />
                 </View>

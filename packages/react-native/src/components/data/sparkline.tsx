@@ -1,9 +1,10 @@
-import { useId } from "react";
+import { useEffect, useId, useState } from "react";
 import { View, type LayoutChangeEvent, type ViewStyle } from "react-native";
 import { LinearGradient, Stop } from "react-native-svg";
 import { LineChart } from "react-native-gifted-charts";
 import { defineVariants, SCALE_STEP, SPARK_STEPS, sparklineSpec, useLocale, useStrings, type KitStrings, type SparkStep, type SparkWidth } from "@antfabric/ui-core";
-import { FLAT_FILL, fmt, valueDomain, type FormatSpec, type FormatWords, type Row } from "@antfabric/ui-core/chart";
+import { CHART_DRAW, FLAT_FILL, fmt, valueDomain, type FormatSpec, type FormatWords, type Row } from "@antfabric/ui-core/chart";
+import { Enter } from "../../lib/motion";
 import { slotProps } from "../../lib/part-classes";
 import { type RootProps, partId, rootProps } from "../../lib/root-props";
 import { nativeClasses } from "../../lib/utils";
@@ -63,6 +64,15 @@ function Drawing({ data, y, width, height, area = false, marker = false, flush =
   const formatWords: FormatWords = { unavailable: str("unavailable"), points: ({ value }) => str("formatPoints", { value }), duration: ({ minutes, seconds }) => str("formatDuration", { minutes, seconds }) };
   const locale = useLocale();
   const reduced = useReducedMotion();
+  // An animated line draws in over `CHART_DRAW`; the dot on its end waits for the line to arrive, then fades in (it is drawn here, outside the library's animation).
+  const animated = giftedAnimated(animate, reduced);
+  const [arrived, setArrived] = useState(!animated);
+  useEffect(() => {
+    if (!animated) return setArrived(true);
+    setArrived(false);
+    const timer = setTimeout(() => setArrived(true), CHART_DRAW);
+    return () => clearTimeout(timer);
+  }, [animated]);
   // gifted-charts names its area gradient `Gradient-line-0` in every chart, and an SVG id is the page's: two sparklines of different tones would share the first one's fill. This one's is its own.
   const gradient = `af-chart-${useId().replace(/\W/g, "")}`;
   const values = data.map((row) => row[y]).filter((v): v is number => typeof v === "number" && Number.isFinite(v));
@@ -82,8 +92,10 @@ function Drawing({ data, y, width, height, area = false, marker = false, flush =
   const points = values.map((value) => ({ value, hideDataPoint: true }));
   // The last point's dot is drawn here, not by gifted-charts: its svg ends at the last point and clips the dot in half on a device (React Native Web does not clip it).
   const dot = t.chart.pointRadius - 1;
-  const lastX = Math.min(edge + last * step, width - dot);
+  // A flush line runs to the frame's edge and its dot stays on the line's end; otherwise the dot is held inside the frame.
+  const lastX = flush ? edge + last * step : Math.min(edge + last * step, width - dot);
   const lastY = height * (1 - (values[last]! - floor) / (hi + span * AIR - floor));
+  const mark: ViewStyle = { position: "absolute", left: lastX - dot, top: lastY - dot, width: dot * 2, height: dot * 2, borderRadius: dot, backgroundColor: color };
   return (
     <View {...frame} accessible accessibilityRole="image" accessibilityLabel={said} {...rootProps(rest)}>
       <LineChart
@@ -118,9 +130,11 @@ function Drawing({ data, y, width, height, area = false, marker = false, flush =
         yAxisOffset={floor}
         maxValue={hi + span * AIR - floor}
         noOfSections={1}
-        isAnimated={giftedAnimated(animate, reduced)}
+        isAnimated={animated}
+        animationDuration={CHART_DRAW}
       />
-      {dots ? <View pointerEvents="none" style={{ position: "absolute", left: lastX - dot, top: lastY - dot, width: dot * 2, height: dot * 2, borderRadius: dot, backgroundColor: color }} /> : null}
+      {dots && !animated ? <View pointerEvents="none" style={mark} /> : null}
+      {dots && animated && arrived ? <Enter motion="fade" pointerEvents="none" style={mark} /> : null}
     </View>
   );
 }

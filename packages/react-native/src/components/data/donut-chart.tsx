@@ -127,7 +127,7 @@ function Item({ label, value, share, color, shareW, on, active, onPick, onToggle
   // The row's leading inset is read from its classes (a product's `classNames` may change it), as 1.2 read it from the part's style.
   const inset = StyleSheet.flatten(useResolveClassNames(itemClass)) as ViewStyle;
   const lead = Number(inset.paddingLeft ?? inset.paddingStart ?? inset.paddingHorizontal ?? inset.padding ?? tk.space.sm);
-  const left = (Number.isFinite(lead) ? lead : tk.space.sm) + (tk.space.smMd - tk.control.hit) / 2;
+  const left = (Number.isFinite(lead) ? lead : tk.space.sm) + (tk.space.smMd - tk.size.target.min) / 2;
   return (
     <View style={s.row}>
       <Pressable
@@ -159,7 +159,7 @@ function Item({ label, value, share, color, shareW, on, active, onPick, onToggle
         accessibilityLabel={str("toggleSegment", { label })}
         accessibilityState={{ checked: on }}
         onPress={() => onToggle()}
-        style={[s.toggle, { left, width: tk.control.hit }]}
+        style={[s.toggle, { left, width: tk.size.target.min }]}
       />
     </View>
   );
@@ -179,7 +179,7 @@ export function DonutChart({ data, name, value, title, subtitle = "", headline, 
   const { scheme } = useTheme();
   const all = segmentsOf(data, name, value, str("other")).map((x) => ({ ...x, label: config?.[x.key]?.label ?? x.label }));
   const palette = seriesColors(tk);
-  const colors = all.map((x, i) => config?.[x.key]?.color ?? config?.[x.key]?.theme?.[scheme] ?? (x.folded ? tk.chart.other : palette[i % palette.length]!));
+  const colors = all.map((x, i) => config?.[x.key]?.color ?? config?.[x.key]?.theme?.[scheme] ?? (x.folded ? tk.chart.otherColor : palette[i % palette.length]!));
   const series = useSeries(all.map((x) => x.key), colors, { hidden, onHiddenChange });
   const shown = all.filter((x) => series.visible.includes(x.key));
   const total = totalOf(shown);
@@ -193,9 +193,9 @@ export function DonutChart({ data, name, value, title, subtitle = "", headline, 
     separator: () => str("summarySeparator"),
     summary: (v) => str("summary", v),
   });
-  const outer = diameter / 2 - tk.chart.sliceLift;
+  const outer = diameter / 2 - tk.chart.sliceInset;
   const inner = outer * DONUT_HOLE;
-  const shareW = labelWidth(["100.0%"], tk.text.caption);
+  const shareW = labelWidth(["100.0%"], tk.font.size.caption);
   const failed = error !== false && error !== "";
   return (
     <ChartChrome
@@ -223,13 +223,13 @@ export function DonutChart({ data, name, value, title, subtitle = "", headline, 
                 donut
                 radius={outer}
                 innerRadius={inner}
-                innerCircleColor={tk.surface.card}
-                strokeColor={tk.surface.card}
+                innerCircleColor={tk.color.background.card}
+                strokeColor={tk.color.background.card}
                 strokeWidth={tk.chart.sliceGap}
-                extraRadius={tk.chart.sliceLift}
+                extraRadius={tk.chart.sliceInset}
                 focusOnPress={false}
                 // Every value is 0: the whole is nothing, so the ring is its track.
-                data={total > 0 ? shown.map((x) => ({ value: x.value, color: focus === null || focus.key === x.key ? series.colorOf(x.key) : withAlpha(series.colorOf(x.key), DIMMED) })) : [{ value: 1, color: tk.chart.track }]}
+                data={total > 0 ? shown.map((x) => ({ value: x.value, color: focus === null || focus.key === x.key ? series.colorOf(x.key) : withAlpha(series.colorOf(x.key), DIMMED) })) : [{ value: 1, color: tk.chart.trackColor }]}
               />
               {/* gifted-charts finds a pressed segment from the page's coordinates on the web, which are wrong wherever the chart is not at the page's corner; this finds it from where the touch landed in the ring. */}
               <View

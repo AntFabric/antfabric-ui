@@ -9,41 +9,61 @@ const docs: ComponentDocs = {
   level: "atom",
   status: "stable",
   description: "A disc that floats over a screen for its one standing action. On the phone: the 56pt ink New message button over Messages, and the 56pt Fabric disc beside the bottom bar. On the desktop: the 40px white help disc in Home's corner. Its caller only positions it.",
-  props: {
-    variant: {
-      type: "enum",
-      options: ["ink", "tint", "raised"],
-      default: "ink",
-      description: "ink is the inverse-surface disc, a product's primary action (AntFabric's New message). tint is the brand-tint disc, the one prominent action (AntFabric's Fabric disc). raised is the card-filled disc with a hairline and the float shadow — the one icon button that keeps a container (AntFabric's desktop help disc; ADR-5911's exception).",
-    },
-    icon: {
-      type: "icon",
-      sample: "square-pen",
+  kind: "primitive",
+  props: {},
+  parts: {
+    root: {
+      slot: "fab",
+      element: "button",
+      description: "The disc: a <button> named by `label` (and its native tooltip). On the phone it is the frame (the 56pt size, the press scale, the focus ring, the disabled fade) around the disc (slot fab-disc: the fill, the hairline and the float shadow of the variant; Liquid Glass on iOS 26 for ink and raised); the glyph is slot fab-icon, and `src` draws the 32 brand mark in its place.",
       required: true,
-    },
-    label: {
-      type: "string",
-      sample: "New message",
-      required: true,
-      description: "The accessible name, and the tooltip on desktop. Never optional — the disc has no text.",
-    },
-    src: {
-      type: "string",
-      default: "",
-      description: "An image drawn instead of the icon — a brand mark (32pt) on the tint disc.",
-    },
-    disabled: {
-      type: "boolean",
-      default: false,
-    },
-    wiggle: {
-      type: "boolean",
-      default: false,
-      platforms: ["mobile"],
-      description: "A press wiggles the glyph for 0.8 s and onPress fires when the wiggle ends, because the sheet it opens covers the disc. One pending press at a time; at once under Reduce Motion. Disabled during the wiggle, it drops the press and does not fire.",
-    },
-    onPress: {
-      type: "event",
+      props: {
+        variant: {
+          type: "enum",
+          options: ["ink", "tint", "raised"],
+          default: "ink",
+          description: "ink is the inverse-surface disc, a product's primary action (AntFabric's New message). tint is the brand-tint disc, the one prominent action (AntFabric's Fabric disc). raised is the card-filled disc with a hairline and the float shadow — the one icon button that keeps a container (AntFabric's desktop help disc; ADR-5911's exception).",
+        },
+        icon: {
+          type: "icon",
+          sample: "square-pen",
+          required: true,
+        },
+        label: {
+          type: "string",
+          sample: "New message",
+          required: true,
+          description: "The accessible name, and the tooltip on desktop. Never optional — the disc has no text.",
+        },
+        src: {
+          type: "string",
+          default: "",
+          description: "An image drawn instead of the icon — a brand mark (32pt) on the tint disc.",
+        },
+        disabled: {
+          type: "boolean",
+          default: false,
+        },
+        wiggle: {
+          type: "boolean",
+          default: false,
+          platforms: ["mobile"],
+          description: "A press wiggles the glyph for 0.8 s and onPress fires when the wiggle ends, because the sheet it opens covers the disc. One pending press at a time; at once under Reduce Motion. Disabled during the wiggle, it drops the press and does not fire.",
+        },
+        onClick: {
+          type: "event",
+          platforms: ["web", "desktop"],
+          description: "The press: a click, Enter or Space. (Called onPress in 1.2.)",
+        },
+        onPress: {
+          type: "event",
+          platforms: ["mobile"],
+        },
+        className: {
+          type: "string",
+          description: "Classes over the disc (the button on the desktop, the frame on the phone), merged over its own. On the phone, through Uniwind.",
+        },
+      },
     },
   },
   platforms: {
@@ -53,7 +73,7 @@ const docs: ComponentDocs = {
     },
     desktop: {
       status: "ready",
-      base: "<button> with the label as aria-label and native title tooltip, inline styles over `t`; hover, press and focus from useInteraction; on macOS 26 ink and raised draw glass() and swell under a press",
+      base: "<button> with the label as aria-label and native title tooltip, Tailwind classes from the shared spec (packages/core/src/variants/actions/fab.ts); hover, active and focus-visible are CSS variants; on macOS 26 ink and raised draw the glass classes (fabGlass) and swell under a press",
       import: "import { Fab } from \"@antfabric/ui-react\"",
       notes: [
         "Desktop draws only raised: Home's \"What can Fabric do?\" disc, position fixed 20px from the window's right and bottom edges (the WINDOW, not the centre column), z-index 50 — above the panes, below every scrim, so the card it opens covers it.",
@@ -74,7 +94,7 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "ready",
-      base: "Pressable over a StyleSheet from useTheme(), scaling to 0.94 while pressed; GlassSurface on iOS 26 for ink and raised; with `wiggle` the glyph wiggles with Animated (0.8 s) and onPress fires when it ends, one pending open at a time, at once under Reduce Motion. The bottom-bar squeeze and the haptic are the caller's",
+      base: "Pressable frame over a disc, the web's spec through Uniwind (scale 0.94 while pressed); GlassSurface on iOS 26 for ink and raised; with `wiggle` the glyph wiggles with Animated (0.8 s) and onPress fires when it ends, one pending open at a time, at once under Reduce Motion. The bottom-bar squeeze and the haptic are the caller's",
       import: "import { Fab } from \"@antfabric/ui-react-native\"",
       notes: [
         "ink: 56pt ink disc (surface.inverse, ink-on-inverse 20pt pen), right on the 12pt gutter, 12pt above the bottom bar. Coral until the V2 Figma of 2026-10-16 (ADR-9406).",

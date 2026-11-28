@@ -80,7 +80,7 @@ export function PeriodCompare({ data, x, current, previous, title, subtitle = ""
   const base = periodCompare({ bare });
   const c = Object.fromEntries(Object.entries(base).map(([slot, v]) => [slot, cn(v, classNames?.[slot as PeriodCompareSlot])])) as typeof base;
   // This period is the first series colour, solid; the last is the chart's grey, dashed and thinner. Both are always on, so there is no legend: the totals are the key.
-  const series = useSeries([current, previous], [tk.chart.series1, tk.chart.previous]);
+  const series = useSeries([current, previous], [tk.chart.series1Color, tk.chart.previousColor]);
   const { rows, keys } = prepare(data, x, formatWords, xFormat, locale);
   const total = compareTotals(data, current, previous);
   const scale = lineScale(data, series.fields);
@@ -102,7 +102,7 @@ export function PeriodCompare({ data, x, current, previous, title, subtitle = ""
     { field: current, value: total.current, size: "md", dashed: false },
     { field: previous, value: total.previous, size: "sm", dashed: true },
   ] as const;
-  const lines = [{ width: `${tk.kpi.loadS}px`, height: `${tk.kpi.loadLineH}px` }, { width: `${tk.kpi.loadM}px`, height: `${tk.kpi.loadValueH}px` }, { width: `${tk.kpi.loadS}px`, height: `${tk.kpi.loadLineH}px` }];
+  const lines = [{ width: `${tk.kpi.loadWidthSm}px`, height: `${tk.kpi.loadLineHeight}px` }, { width: `${tk.kpi.loadWidthMd}px`, height: `${tk.kpi.loadValueHeight}px` }, { width: `${tk.kpi.loadWidthSm}px`, height: `${tk.kpi.loadLineHeight}px` }];
   const failed = error !== false && error !== "";
   const chartConfig = { [current]: { label: labels[current] ?? current, color: series.colorOf(current) }, [previous]: { label: labels[previous] ?? previous, color: series.colorOf(previous) } };
   return (
