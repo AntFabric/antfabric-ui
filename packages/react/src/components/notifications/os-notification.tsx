@@ -1,15 +1,12 @@
-import { useEffect, type CSSProperties, type ReactNode, type RefObject } from "react";
-import { defineVariants, osNotificationSpec, useControllable, useStrings, type ActionItem, type KitStrings, type OS } from "@antfabric/ui-core";
+import { useEffect, type ComponentProps, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { defineVariants, osNotificationGlass, osNotificationMaterial, osNotificationSpec, useControllable, useStrings, type ActionItem, type KitStrings } from "@antfabric/ui-core";
 import { usePlatform } from "../../platform";
-import { t } from "../../tokens";
 import { announce } from "../../lib/announce";
 import { useFocusHandoff } from "../../lib/focus";
 import { Icon, Spinner } from "../../lib/icon";
 import { isComposing } from "../../lib/keys";
 import { PartClasses } from "../../lib/part-classes";
-import { rootProps, type RootProps } from "../../lib/root-props";
 import { mergeSlots, type SlotMap } from "../../lib/slots";
-import { box, css, glass, neg, row } from "../../lib/style";
 import { cn } from "../../lib/utils";
 import { Avatar, type AvatarIdentity } from "../display/avatar";
 
@@ -33,9 +30,9 @@ export interface OsNotificationAction extends ActionItem {
   rest?: boolean;
 }
 
-export interface OsNotificationProps extends RootProps<HTMLDivElement> {
+export interface OsNotificationProps extends ComponentProps<"div"> {
   /** The OS whose banner is drawn. Left out, the platform's own (one that is not mac, windows or linux draws the browser's). The picture is a variant of its spec, so a product's `className` for a part wins over the OS's values. */
-  os?: OS;
+  os?: "mac" | "windows" | "linux" | "browser";
   /** The app's name, which the OS draws in its header; its first letter is the small mark. */
   appName: string;
   /** The web origin a browser names beside the app: "app.example.com". "" names none. */
@@ -90,20 +87,14 @@ type Desk = "mac" | "windows" | "linux" | "browser";
 
 const SF = "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Helvetica Neue\", sans-serif";
 
-const blur = (px: number): CSSProperties => ({ backdropFilter: `blur(${px}px)`, WebkitBackdropFilter: `blur(${px}px)` });
-
-/** What no token decides in each OS's banner: its system font stack and the Mac's blur. Everything else is the spec's. */
-const FACE: Record<Desk, CSSProperties> = {
-  mac: { ...blur(30), fontFamily: SF },
-  windows: { fontFamily: "\"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif" },
-  linux: { fontFamily: "\"Adwaita Sans\", Cantarell, \"Noto Sans\", Ubuntu, sans-serif" },
-  browser: { fontFamily: "system-ui, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif" },
+/** What no token decides in each OS's banner: its system font stack. Everything else is the spec's. */
+const FACE: Record<Desk, string> = {
+  mac: SF,
+  windows: "\"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif",
+  linux: "\"Adwaita Sans\", Cantarell, \"Noto Sans\", Ubuntu, sans-serif",
+  browser: "system-ui, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif",
 };
 
-const center: CSSProperties = { alignItems: "center", justifyContent: "center" };
-/** The app's mark is the one weight no role says (800). */
-const heavy: CSSProperties = { fontWeight: 800 };
-const content: CSSProperties = { ...box, flex: 1, minWidth: 0, gap: 1 }; /* structural: 1px optical gap between title and body */
 /** The first letter of the app's name: its mark. */
 const initial = (name: string) => Array.from(name)[0] ?? "";
 
@@ -111,7 +102,7 @@ const initial = (name: string) => Array.from(name)[0] ?? "";
 function SmallIcon({ appName, c }: { appName: string; c: Classes }) {
   return (
     <span aria-hidden data-slot="os-notification-small-icon" className={c.smallIcon}>
-      <span data-slot="os-notification-mark" className={c.mark} style={heavy}>
+      <span data-slot="os-notification-mark" className={c.mark}>
         {initial(appName)}
       </span>
     </span>
@@ -119,9 +110,7 @@ function SmallIcon({ appName, c }: { appName: string; c: Classes }) {
 }
 
 function CloseButton({ os, label, icon = "x", c, onPress }: { os: Desk; label: string; icon?: string; c: Classes; onPress: () => void }) {
-  const { glass: liquid } = usePlatform();
   const mac = os === "mac";
-  const { borderColor: _edge, ...material } = glass();
   return (
     <button
       type="button"
@@ -129,11 +118,11 @@ function CloseButton({ os, label, icon = "x", c, onPress }: { os: Desk; label: s
       data-af-press
       aria-label={label}
       onClick={() => onPress()}
-      // The Mac's is blurred, and Liquid Glass's material (not its transparent edge: its hairline stays) goes over it.
-      style={mac ? css(blur(20), { borderWidth: "0.5px" }, liquid && material) : undefined}
       className={c.closeButton}
     >
-      <Icon name={icon} size={mac ? 11 : 14} />
+      <PartClasses.Provider value={{ icon: { slot: "os-notification-close-icon", className: c.closeIcon } }}>
+        <Icon name={icon} />
+      </PartClasses.Provider>
     </button>
   );
 }
@@ -141,7 +130,7 @@ function CloseButton({ os, label, icon = "x", c, onPress }: { os: Desk; label: s
 function ActionButton({ label, disabled = false, c, onPress }: { label: string; disabled?: boolean; c: Classes; onPress: () => void }) {
   return (
     <button type="button" data-slot="os-notification-action" data-af-press aria-label={label} disabled={disabled} onClick={() => onPress()} className={c.action}>
-      <span className="block box-border m-0 min-w-0 wrap-anywhere truncate">{label}</span>
+      <span data-slot="os-notification-action-text" className={c.actionText}>{label}</span>
     </button>
   );
 }
@@ -162,10 +151,9 @@ interface ReplyProps {
 
 function ReplyRow({ os, sender, placeholder, value, sending, strings, c, onChange, onSend, fieldRef }: ReplyProps) {
   const s = useStrings("os-notification", strings);
-  const win = os === "windows";
   const blocked = !value || sending;
   return (
-    <div style={css(row, { gap: t.space.xs }, win && { padding: "0 16px 8px" })}>
+    <div data-slot="os-notification-reply" className={c.reply}>
       <input
         ref={fieldRef}
         data-slot="os-notification-reply-field"
@@ -187,15 +175,16 @@ function ReplyRow({ os, sender, placeholder, value, sending, strings, c, onChang
         disabled={blocked}
         onClick={() => onSend()}
         className={c.sendButton}
-        style={blocked ? { cursor: sending ? "progress" : "not-allowed" } : undefined}
       >
-        {sending ? <Spinner size={14} decorative /> : <Icon name="send" size={win ? 16 : 15} />}
+        <PartClasses.Provider value={{ icon: { slot: "os-notification-send-icon", className: c.sendIcon }, spinner: { slot: "os-notification-spinner", className: c.spinner } }}>
+          {sending ? <Spinner decorative /> : <Icon name="send" />}
+        </PartClasses.Provider>
       </button>
     </div>
   );
 }
 
-function Status({ os, failed, appName, strings, c }: { os: Desk; failed: boolean; appName: string; strings?: Partial<KitStrings["os-notification"]>; c: Classes }) {
+function Status({ failed, appName, strings, c }: { failed: boolean; appName: string; strings?: Partial<KitStrings["os-notification"]>; c: Classes }) {
   const s = useStrings("os-notification", strings);
   const said = failed ? s("replyFailed", { app: appName }) : s("sendingText");
   // The line arrives holding its text, which is not read: it goes through the page's announcer (a failure at once).
@@ -203,7 +192,7 @@ function Status({ os, failed, appName, strings, c }: { os: Desk; failed: boolean
     announce(said, failed ? "assertive" : "polite");
   }, [said, failed]);
   return (
-    <div style={css(row, { gap: t.space.xs }, os === "windows" && { padding: "0 16px 12px" })}>
+    <div data-slot="os-notification-status" className={c.status}>
       {failed && (
         <PartClasses.Provider value={{ icon: { slot: "os-notification-status-icon", className: c.statusIcon } }}>
           <Icon name="circle-alert" />
@@ -255,7 +244,11 @@ export function OsNotification({
   const picked = osProp ?? platformOS;
   const os: Desk = picked === "mac" || picked === "windows" || picked === "linux" ? picked : "browser";
   const mac = os === "mac";
-  const c = mergeSlots(osNotification({ os, expanded: open, reply: replying }), classNames, "os-notification");
+  // Liquid Glass is the Mac's: a banner drawn as another OS on a glass Mac stays flat. Its material (or, without it, the Mac's blur) goes before the product's classes, so its own still win.
+  const glassy = mac && liquid;
+  const raw = osNotification({ os, expanded: open, reply: replying });
+  const material = (slot: string): string | undefined => (!mac ? undefined : glassy ? (osNotificationGlass as Record<string, string>)[slot] : (osNotificationMaterial as Record<string, string>)[slot]);
+  const c = mergeSlots(Object.fromEntries(Object.entries(raw).map(([slot, cls]) => [slot, cn(cls, material(slot))])) as typeof raw, classNames, "os-notification");
 
   const replyAction = actions.find((a) => a.reply);
   const face = preview && leading === "avatar";
@@ -305,7 +298,7 @@ export function OsNotification({
   // Windows draws what is at rest and the browser (expanded) the same; the Mac and Linux, expanded, draw them all.
   const buttons = (shown: OsNotificationAction[], motion: boolean) =>
     shown.length > 0 && (
-      <div data-slot="os-notification-actions" className={cn(c.actions, motion && "animate-af-fade")}>
+      <div data-slot="os-notification-actions" className={cn(c.actions, motion && c.actionsEnter)}>
         {shown.map((a) => (
           <ActionButton key={a.key} label={a.label} disabled={a.disabled} c={c} onPress={() => press(a)} />
         ))}
@@ -316,11 +309,11 @@ export function OsNotification({
   );
 
   return (
-    <div data-slot="os-notification" {...rootProps(rest)} className={cn(c.root, className)} style={style}>
-      <div data-slot="os-notification-card" className={c.card} style={css(FACE[os], mac && liquid && glass())}>
+    <div data-slot="os-notification" {...rest} className={cn(c.root, className)} style={style}>
+      <div data-slot="os-notification-card" className={c.card} style={{ fontFamily: FACE[os] }}>
         {mac && open && <CloseButton os={os} label={s("closeNotification")} c={c} onPress={() => onClose?.()} />}
         {os !== "mac" && (
-          <div style={css(row, { gap: t.space.sm }, os === "windows" && { padding: "10px 12px" }, os === "browser" && { padding: "10px 12px 4px" })}>
+          <div data-slot="os-notification-header" className={c.header}>
             <SmallIcon appName={appName} c={c} />
             {os === "browser" ? (
               <span data-slot="os-notification-source" className={c.source}>
@@ -331,7 +324,6 @@ export function OsNotification({
                 <span data-slot="os-notification-source" className={c.source}>
                   {os === "linux" ? s("sourceLinux", { app: appName, time }) : appName}
                 </span>
-                <span style={{ flex: 1 }} />
               </>
             )}
             {os === "windows" && <CloseButton os={os} label={s("settings")} icon="ellipsis" c={c} onPress={() => onSettings?.()} />}
@@ -350,11 +342,11 @@ export function OsNotification({
           className={c.hit}
         >
           {mac && face && (
-            <span style={css(box, { flexShrink: 0, marginTop: t.border.width.hairline })}>
+            <span data-slot="os-notification-face" className={c.face}>
               {avatar}
               {!agent && (
                 <span aria-hidden data-slot="os-notification-badge" className={c.badge}>
-                  <span data-slot="os-notification-mark" className={c.mark} style={heavy}>
+                  <span data-slot="os-notification-mark" className={c.mark}>
                     {initial(appName)}
                   </span>
                 </span>
@@ -363,15 +355,15 @@ export function OsNotification({
           )}
           {mac && !face && (
             <span aria-hidden data-slot="os-notification-app-icon" className={c.appIcon}>
-              <span data-slot="os-notification-mac-mark" className={c.macMark} style={heavy}>
+              <span data-slot="os-notification-mac-mark" className={c.macMark}>
                 {initial(appName)}
               </span>
             </span>
           )}
-          {(os === "windows" || os === "linux") && face && <span style={css(box, { flexShrink: 0 })}>{avatar}</span>}
-          <span style={content}>
+          {(os === "windows" || os === "linux") && face && <span data-slot="os-notification-face" className={c.face}>{avatar}</span>}
+          <span data-slot="os-notification-content" className={c.content}>
             {mac ? (
-              <span style={css(row, { alignItems: "baseline", gap: t.space.sm })}>
+              <span data-slot="os-notification-head" className={c.head}>
                 {titleText}
                 <span data-slot="os-notification-time" className={c.time}>
                   {time}
@@ -389,7 +381,7 @@ export function OsNotification({
               </span>
             )}
           </span>
-          {os === "browser" && face && <span style={css(box, { flexShrink: 0 })}>{avatar}</span>}
+          {os === "browser" && face && <span data-slot="os-notification-face" className={c.face}>{avatar}</span>}
         </button>
         {os === "windows" ? (
           <>
@@ -406,27 +398,20 @@ export function OsNotification({
             {open && replying === "none" && buttons(actions, true)}
           </>
         )}
-        {os !== "browser" && status && <Status os={os} failed={replying === "failed"} appName={appName} strings={strings} c={c} />}
+        {os !== "browser" && status && <Status failed={replying === "failed"} appName={appName} strings={strings} c={c} />}
       </div>
-      {mac && grouped > 0 && <Stack more={grouped > 1} liquid={liquid} c={c} />}
+      {mac && grouped > 0 && <Stack more={grouped > 1} c={c} />}
     </div>
   );
 }
 
 /** The slivers of the banners stacked under this one. */
-function Stack({ more, liquid, c }: { more: boolean; liquid: boolean; c: Classes }): ReactNode {
-  const sliver = (slot: "sliver" | "sliverFar", width: string, opacity = 1) => (
-    <span
-      data-slot={slot === "sliver" ? "os-notification-sliver" : "os-notification-sliver-far"}
-      className={c[slot]}
-      // The width, the fade, the blur and Liquid Glass's material (which comes last, as it did over the recipe's edge).
-      style={css({ width, opacity, ...blur(30) }, liquid && glass())}
-    />
-  );
+function Stack({ more, c }: { more: boolean; c: Classes }): ReactNode {
+  // The width, the fade, the blur and Liquid Glass's material are the spec's (`osNotificationMaterial`, `osNotificationGlass`).
   return (
-    <div aria-hidden style={css(box, { alignItems: "center", marginTop: neg(t.border.width.hairline) })}>
-      {sliver("sliver", "93%")}
-      {more && sliver("sliverFar", "86%", 0.8)}
+    <div aria-hidden data-slot="os-notification-stack" className={c.stack}>
+      <span data-slot="os-notification-sliver" className={c.sliver} />
+      {more && <span data-slot="os-notification-sliver-far" className={c.sliverFar} />}
     </div>
   );
 }

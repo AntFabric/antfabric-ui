@@ -1,14 +1,11 @@
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, type ComponentProps, type CSSProperties } from "react";
 import { defineVariants, permissionPromptSpec, usePending, useStrings, type KitStrings } from "@antfabric/ui-core";
 import { usePlatform } from "../../platform";
-import { t } from "../../tokens";
 import { announce } from "../../lib/announce";
 import { Icon } from "../../lib/icon";
 import { PartClasses } from "../../lib/part-classes";
-import { rootProps, type RootProps } from "../../lib/root-props";
 import { mergeSlots } from "../../lib/slots";
 import { cn } from "../../lib/utils";
-import { css, row } from "../../lib/style";
 import { Button } from "../actions/button";
 
 export type PermissionPromptPermission = "default" | "granted" | "denied" | "unsupported";
@@ -19,7 +16,7 @@ const permissionPrompt = defineVariants(permissionPromptSpec, { merge: cn });
 /** The parts a product styles through `classNames`, by the `data-slot` each draws. */
 export type PermissionPromptSlot = Exclude<keyof typeof permissionPromptSpec.slots, "permission-prompt">;
 
-export interface PermissionPromptProps extends RootProps<HTMLDivElement> {
+export interface PermissionPromptProps extends ComponentProps<"div"> {
   /** The OS's answer. default = never asked. Windows and Linux have no prompt, so default there reads as on. */
   permission?: PermissionPromptPermission;
   /** The site the browser's permission prompt names, drawn in the address-bar picture of a blocked tab. "" draws none. */
@@ -104,8 +101,8 @@ export function PermissionPrompt({ permission = "default", origin = "", onAllow,
     if (!document.activeElement || document.activeElement === document.body) titleRef.current?.focus({ preventScroll: true });
   }, [state]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <div role="region" aria-label={s("notifications")} data-slot="permission-prompt" {...rootProps(rest)} className={cn(c.root, className)} style={style}>
-      <div style={css(row, { gap: t.space.md })}>
+    <div role="region" aria-label={s("notifications")} data-slot="permission-prompt" {...rest} className={cn(c.root, className)} style={style}>
+      <div data-slot="permission-prompt-head" className={c.head}>
         <div aria-hidden data-slot="permission-prompt-tile" className={c.tile}>
           <PartClasses.Provider value={{ icon: { slot: "permission-prompt-tile-icon", className: c.tileIcon } }}>
             <Icon name={st.on ? "bell-ring" : state === "default" ? "bell" : "bell-off"} />
@@ -122,9 +119,10 @@ export function PermissionPrompt({ permission = "default", origin = "", onAllow,
       {blockedTab && (
         <div aria-hidden data-slot="permission-prompt-hint" className={c.hint}>
           <div data-slot="permission-prompt-address-chip" className={c.addressChip}>
-            {/* The lock's ring is the brand's, 2px: a shadow no utility spells. */}
-            <div data-slot="permission-prompt-lock" className={c.lock} style={{ boxShadow: `0 0 0 2px ${t.color.background.brand.default}` }}>
-              <Icon name="lock" size={13} />
+            <div data-slot="permission-prompt-lock" className={c.lock}>
+              <PartClasses.Provider value={{ icon: { slot: "permission-prompt-lock-icon", className: c.lockIcon } }}>
+                <Icon name="lock" />
+              </PartClasses.Provider>
             </div>
             {origin && (
               <span data-slot="permission-prompt-chip-url" className={c.chipUrl}>
@@ -136,7 +134,9 @@ export function PermissionPrompt({ permission = "default", origin = "", onAllow,
             <Icon name="arrow-right" />
           </PartClasses.Provider>
           <div data-slot="permission-prompt-tab-chip" className={c.tabChip}>
-            <Icon name="bell" size={13} />
+            <PartClasses.Provider value={{ icon: { slot: "permission-prompt-chip-icon", className: c.chipIcon } }}>
+              <Icon name="bell" />
+            </PartClasses.Provider>
             <span data-slot="permission-prompt-chip-label" className={c.chipLabel}>
               {s("notifications")}
             </span>
@@ -147,7 +147,7 @@ export function PermissionPrompt({ permission = "default", origin = "", onAllow,
         </div>
       )}
       {state !== "unsupported" && (
-        <div style={css(row, { flexWrap: "wrap", gap: t.space.xs, marginTop: t.space["2xs"] })}>
+        <div data-slot="permission-prompt-actions" className={c.actions}>
           {st.ask && (
             <Button
               loading={pending}

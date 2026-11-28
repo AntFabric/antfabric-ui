@@ -689,6 +689,9 @@
   top: 50%;
   transform: translateY(-50%);
 }
+@utility font-heavy {
+  font-weight: 800;
+}
 @utility rounded-badge {
   border-radius: calc(var(--spacing) * 1.5);
 }
@@ -955,6 +958,13 @@
 }
 @utility w-full-minus-* {
   width: calc(100% - calc(var(--spacing) * --value(number)));
+}
+@utility ps-avatar-text-* {
+  padding-inline-start: calc(var(--avatar-md) + var(--spacing) * 3 + var(--spacing) * --value(number));
+}
+@utility backdrop-blur-step-* {
+  backdrop-filter: blur(calc(var(--spacing) * --value(number)));
+  -webkit-backdrop-filter: blur(calc(var(--spacing) * --value(number)));
 }
 @utility text-size-micro {
   font-size: var(--text-micro);

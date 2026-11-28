@@ -1,16 +1,13 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { defineVariants, inAppBannerSpec, useControllable, useDirection, useForcedState, useStrings, type ActionItem, type KitStrings } from "@antfabric/ui-core";
+import { useEffect, useRef, useState, type ComponentProps, type CSSProperties } from "react";
+import { defineVariants, inAppBannerSpec, useControllable, useForcedState, useStrings, type ActionItem, type KitStrings } from "@antfabric/ui-core";
 import { useAutoFocus } from "../../platform";
-import { t } from "../../tokens";
 import { focusNear } from "../../lib/focus";
 import { useAnnounce } from "../../lib/announce";
 import { Icon, type IconName } from "../../lib/icon";
 import { isComposing } from "../../lib/keys";
 import { PartClasses } from "../../lib/part-classes";
-import { rootProps, type RootProps } from "../../lib/root-props";
 import { mergeSlots } from "../../lib/slots";
 import { cn } from "../../lib/utils";
-import { box, css, enter, neg, row, rtl } from "../../lib/style";
 import { Button } from "../actions/button";
 import { Avatar, type AvatarIdentity } from "../display/avatar";
 
@@ -33,7 +30,7 @@ export interface InAppBannerAction extends ActionItem {
   dismiss?: boolean;
 }
 
-export interface InAppBannerProps extends RootProps<HTMLDivElement> {
+export interface InAppBannerProps extends ComponentProps<"div"> {
   /** The sender for chat; the event for a meeting or an agent. */
   title: string;
   /** Drawn after the title: the channel, the room. Empty for a direct message. */
@@ -80,11 +77,6 @@ export interface InAppBannerProps extends RootProps<HTMLDivElement> {
   strings?: Partial<KitStrings["in-app-banner"]>;
   style?: CSSProperties;
 }
-
-// The text column: it takes the room the face leaves.
-const textColumn: CSSProperties = { ...box, flex: 1, gap: t.space["3xs"] };
-// Under the text column: past the face and the gap.
-const indent = `calc(${t.size.avatar.md} + ${t.space.md})`;
 
 export function InAppBanner({
   title,
@@ -152,7 +144,6 @@ export function InAppBanner({
     setDraft("");
     onReply?.(draft);
   };
-  const dir = useDirection();
   const allowed = useAutoFocus();
   // Reply swaps its button for the field: focus follows into the field, and back to Reply when the reply closes (never on first draw, so
   // a banner that mounts open does not take focus from the page).
@@ -171,7 +162,7 @@ export function InAppBanner({
   useAnnounce(!gone && [title, context, body].filter(Boolean).join(". "), "polite", { initial: true });
   useAnnounce(open && error, "assertive", { initial: true });
   return (
-    <div role="group" aria-label={s("newNotification")} data-slot="in-app-banner" {...rootProps(rest)} className={cn(c.root, className)} style={style}>
+    <div role="group" aria-label={s("newNotification")} data-slot="in-app-banner" {...rest} className={cn(c.root, className)} style={style}>
       {!gone && (
         <div
           ref={cardRef}
@@ -204,8 +195,8 @@ export function InAppBanner({
             ) : (
               <Avatar name={sender} src={avatarSrc} size="md" identity={agent ? "agent" : identity} agent={agent} />
             )}
-            <div style={textColumn}>
-              <div style={css(row, { alignItems: "baseline", gap: t.space.sm })}>
+            <div data-slot="in-app-banner-content" className={c.content}>
+              <div data-slot="in-app-banner-head" className={c.head}>
                 <span data-slot="in-app-banner-title" className={c.title}>
                   {title}
                   {context ? (
@@ -234,12 +225,12 @@ export function InAppBanner({
             variant="ghost"
             aria-label={s("dismiss")}
             onClick={() => dismiss("close")}
-            style={rtl({ position: "absolute", top: t.space.sm, right: t.space.sm }, dir)}
+            className={c.dismiss}
           >
             <Icon name="x" />
           </Button>
           {!open && (replyable || actions.length > 0) && (
-            <div ref={actionsRef} style={css(row, rtl({ gap: t.space["2xs"], paddingLeft: t.size.avatar.md, marginTop: neg(t.space["3xs"]), flexWrap: "wrap" }, dir), enter("fade"))}>
+            <div ref={actionsRef} data-slot="in-app-banner-actions" className={c.actions}>
               {replyable && <Button variant="ghost" size="sm" onClick={() => setOpen(true)}><Icon name="reply" />{s("reply")}</Button>}
               {actions.map((a) => (
                 <Button
@@ -259,7 +250,7 @@ export function InAppBanner({
             </div>
           )}
           {open && replyable && (
-            <div style={css(row, rtl({ gap: t.space.xs, paddingLeft: indent }, dir), enter("fade"))}>
+            <div data-slot="in-app-banner-reply" className={c.reply}>
               <input
                 ref={fieldRef}
                 data-af-input
@@ -286,7 +277,7 @@ export function InAppBanner({
             </div>
           )}
           {open && error ? (
-            <span data-slot="in-app-banner-error" className={c.error} style={rtl({ paddingLeft: indent }, dir)}>
+            <span data-slot="in-app-banner-error" className={c.error}>
               {error}
             </span>
           ) : null}

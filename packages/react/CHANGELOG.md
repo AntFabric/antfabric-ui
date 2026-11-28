@@ -10,7 +10,7 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 ### Changed (P4 notifications: OsNotification)
 
 - **OsNotification** (from `./shell`) is a pattern drawn from its spec through `data-slot` (`os-notification-*`): `styles` is `classNames` (by slot), `className` is the root. Its look is unchanged.
-- **OsNotification takes `os`** (`"mac" | "windows" | "linux" | "browser" | "ios" | "android"`; left out, the platform's own; one that is not mac, windows or linux draws the browser's): the OS's banner is a variant of the spec, so a product's `className` for a part wins over the OS's values.
+- **OsNotification takes `os`** (`"mac" | "windows" | "linux" | "browser"`; left out, the platform's own; an iOS or Android platform draws the browser's): the OS's banner is a variant of the spec, so a product's `className` for a part wins over the OS's values.
 
 ### Changed (P4 notifications: AppBadge, PermissionPrompt, NotificationSchedule)
 
@@ -20,6 +20,7 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 ### Changed (P4 notifications: AppBadge, PermissionPrompt, NotificationSchedule)
 - **AppBadge** (from `./shell`), **PermissionPrompt** and **NotificationSchedule** are patterns drawn from specs through `data-slot` (`app-badge-*`, `permission-prompt-*`, `notification-schedule-*`): `styles` is `classNames` (by slot), `className` is the root. Their look is unchanged.
 - **AppBadge takes `os`** (`"mac" | "windows" | "linux" | "browser"`; left out, the platform's own): the OS's picture is a variant of the spec, so a product's `className` for a part wins over the OS's values.
+- **Notifications (review)**: AppBadge, InAppBanner, NotificationItem, NotificationSchedule, OsNotification, PermissionPrompt and TrayMenu take the root element's native props (`...rest` on the root; `RootProps` is gone) and draw every box as a slot `classNames` reaches (the wrappers that were inline layout: `in-app-banner-content`, `-head`, `-actions`, `-reply`; `notification-item-face`, `-approval`; `os-notification-header`, `-face`, `-content`, `-reply`, `-status`, `-stack`; `tray-menu-group`, `-glyph-box`, `-item-label`; and so on). AppBadge's vector mark takes its colour from the part (`fill="currentColor"`, `text-primary` on `app-badge-mark`), so a product's colour on that slot recolours it. TrayMenu and OsNotification apply Liquid Glass to a Mac picture only (an `os="windows"` picture on a glass Mac stays flat). PermissionPrompt keeps reading the browser chrome's `--af-os-browser-*` for the blocked-tab picture only (three slots, named in the checks), not as a shell picture as a whole. The classes `ps-avatar-text-*`, `backdrop-blur-step-*` and `font-heavy` are new structural utilities (core).
 
 ### Changed (P4 notifications: InAppBanner, NotificationItem, TrayMenu)
 

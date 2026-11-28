@@ -14,7 +14,7 @@ const docs: ComponentDocs = {
     root: {
       slot: "in-app-banner",
       element: "div",
-      description: "The foreground notification: a group holding a card that slides in, one button that opens the conversation (a face or a tile, the title with its context, the time, the body, how many wait behind), the dismiss button and, on the web and desktop, the reply and the actions. Its parts are its own data-slots (in-app-banner-card, -hit, -tile, -tile-icon, -title, -context, -time, -body, -lead, -more; on the web and desktop -field and -error; on the phone -content, -head and -grabber). The buttons are the kit's Button and the face is the kit's Avatar.",
+      description: "The foreground notification: a group holding a card that slides in, one button that opens the conversation (a face or a tile, the title with its context, the time, the body, how many wait behind), the dismiss button and, on the web and desktop, the reply and the actions. Its parts are its own data-slots (in-app-banner-card, -hit, -tile, -tile-icon, -content, -head, -title, -context, -time, -body, -lead, -more; on the web and desktop -dismiss (the Button's position), -actions, -reply, -field and -error; on the phone -content, -head and -grabber). The buttons are the kit's Button and the face is the kit's Avatar.",
       required: true,
       props: {
         title: {

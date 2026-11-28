@@ -78,7 +78,7 @@ const PERCENT_HEIGHT_BOUNDED: Record<string, string> = {
   "sheet/variants.side.left.sheet-content": "the overlay is a full-screen modal, so its height is the screen's",
 };
 
-export function checkVariantSpec(id: string, spec: VariantSpec, doc: VariantDocs, drawnSlots: Set<string> | undefined, engine: Engine, fail: Fail, opts: { shell?: boolean } = {}) {
+export function checkVariantSpec(id: string, spec: VariantSpec, doc: VariantDocs, drawnSlots: Set<string> | undefined, engine: Engine, fail: Fail, opts: { shell?: boolean | { slots: string[]; vars: RegExp } } = {}) {
   const at = `variants ${id}`;
   // Variant names and values equal the docs' options, both ways.
   for (const [name, values] of Object.entries(spec.variants ?? {})) {
@@ -106,7 +106,9 @@ export function checkVariantSpec(id: string, spec: VariantSpec, doc: VariantDocs
       const arbitrary = /\[([^\]]*)\]|\(([^)]*)\)/.exec(utility);
       if (arbitrary) {
         const inner = arbitrary[1] ?? arbitrary[2] ?? "";
-        const osPicture = opts.shell && /^(?:[\w-]+:)?--af-os-/.test(inner);
+        // A shell picture reads any `--af-os-*`; a component that draws one picture of another product's UI (PermissionPrompt's blocked-tab address bar) is
+        // named by the slots that draw it and the variables it may read.
+        const osPicture = opts.shell === true ? /^(?:[\w-]+:)?--af-os-/.test(inner) : !!opts.shell && opts.shell.slots.some((sl) => where === `slots.${sl}`) && opts.shell.vars.test(inner.replace(/^(?:[\w-]+:)?/, ""));
         if (!KEYWORD.test(inner) && !osPicture) fail(at, `${where}: "${cls}" is an arbitrary value; read a semantic utility or the scale (a value with no utility is a token in the kit's entry)`);
       }
       if (!engine.knows(cls)) fail(at, `${where}: "${cls}" does not compile`);

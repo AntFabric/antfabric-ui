@@ -14,7 +14,7 @@ const docs: ComponentDocs = {
     root: {
       slot: "tray-menu",
       element: "div",
-      description: "The desktop's menu-bar extra and system-tray menu, drawn the way each desktop OS draws its own: the stage, the macOS status bar, the menu (rows with glyphs, details and submenus, separators and readouts) and the Windows or Linux taskbar. Its parts are its own data-slots (tray-menu-status-bar, -status-item, -status-text, -status-glyph, -status-clock, -taskbar-clock, -tray-icon, -menu, -separator, -readout, -item, -glyph, -item-detail, -item-chevron, -taskbar, -tray-chip). Each OS's values sit under its own variant (mac:, windows:, linux:).",
+      description: "The desktop's menu-bar extra and system-tray menu, drawn the way each desktop OS draws its own: the stage, the macOS status bar, the menu (rows with glyphs, details and submenus, separators and readouts) and the Windows or Linux taskbar. Its parts are its own data-slots (tray-menu-status-bar, -status-item, -status-text, -status-glyph, -status-clock, -taskbar-clock, -tray-icon, -menu, -separator, -readout, -item, -glyph-box, -glyph, -item-label, -item-detail, -item-chevron, -group, -submenu, -room, -taskbar, -tray-chip). Each OS's values sit under its own variant (mac:, windows:, linux:).",
       required: true,
       props: {
         os: {

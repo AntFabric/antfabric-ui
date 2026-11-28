@@ -14,7 +14,7 @@ const docs: ComponentDocs = {
     root: {
       slot: "notification-item",
       element: "div",
-      description: "A row of the notification list: a face (with a small kind badge) or a glyph tile, the title, the body with its lead, the time and the unread dot; the Approve and Decline buttons of a request and its outcome line; on the web and desktop the hover bar of row actions, on the phone the swipe actions. Its parts are its own data-slots (notification-item-hit, -kind-badge, -tile, -tile-icon, -text, -title, -body, -lead, -meta, -time, -dot, -decided, -decided-icon, -decided-text; on the web and desktop -actions and -row-action; on the phone -swipe-action, -swipe-danger, -swipe-icon, -swipe-label). The buttons are the kit's Button and the face is the kit's Avatar.",
+      description: "A row of the notification list: a face (with a small kind badge) or a glyph tile, the title, the body with its lead, the time and the unread dot; the Approve and Decline buttons of a request and its outcome line; on the web and desktop the hover bar of row actions, on the phone the swipe actions. Its parts are its own data-slots (notification-item-hit, -face, -kind-badge, -kind-icon, -tile, -tile-icon, -text, -title, -body, -lead, -meta, -time, -dot, -approval, -decided, -decided-icon, -decided-text; on the web and desktop -actions and -row-action; on the phone -swipe, -swipe-action, -swipe-danger, -swipe-icon, -swipe-label). The buttons are the kit's Button and the face is the kit's Avatar.",
       required: true,
       props: {
         title: {
