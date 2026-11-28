@@ -8,53 +8,71 @@ const docs: ComponentDocs = {
   level: "organism",
   status: "beta",
   description: "The phone's navigation: a floating 56pt pill of four tabs and, beside it, the Fabric disc that opens the assistant. The chosen tab is a 100pt tinted capsule with its icon over its label; the others are icons alone. Scrolling a list squeezes the bar down to a 42pt circle holding the current tab, and it steps aside while the keyboard is up.",
-  props: {
-    tabs: {
-      type: "array",
-      default: [],
-      sample: TAB_BAR_TABS,
-      description: "NavItem: { key, label, icon, badge?, max?, badgeLabel? } left to right. Meetings never badges — a schedule is not a backlog.",
-    },
-    active: {
-      type: "string",
-      default: "",
-      sample: "messages",
-      description: "The key of the open tab. A key no tab has (\"none\" while a pushed screen is on top) draws no capsule: the tabs share the width evenly.",
-    },
-    expanded: {
-      type: "boolean",
-      default: true,
-      description: "The tabs are shown. Left (false) is the bar squeezed by scrolling down: a 42pt circle (a 44pt touch area) with the current tab's icon, or a chevron when no tab is open. Scrolling up or a tap opens it again.",
-    },
-    keyboardUp: {
-      type: "boolean",
-      default: false,
-      description: "The bar is not drawn while the keyboard is up.",
-    },
-    safeArea: {
-      type: "boolean",
-      default: false,
-      sample: true,
-      description: "Draws a picture of the home indicator (iOS) or gesture handle (Android) beneath, to show the bar sits 12pt above the safe area. A real app has the system's own: leave it off.",
-    },
-    action: {
-      type: "object",
-      sample: TAB_BAR_ACTION,
-      description: "ActionItem: { key, label, icon?, badge?, disabled? }. The floating round button beside the bar; its `label` is its accessible name, with the `badge` count after it ('Fabric, 2 new'). `badge` draws a count on its corner; `disabled` dims it and takes no press. Leave it out for none.",
-    },
-    onActiveChange: {
-      type: "event",
-      args: "active: string",
-      changes: "active",
-    },
-    onExpandedChange: {
-      type: "event",
-      args: "expanded: boolean",
-      changes: "expanded",
-    },
-    onAction: {
-      type: "event",
-      args: "action: ActionItem",
+  props: {},
+  kind: "pattern",
+  parts: {
+    root: {
+      slot: "tab-bar",
+      element: "div",
+      description: "The bar: the floating pill of tabs and the round action beside it, squeezed to one disc by scrolling, over the picture of the home indicator. Drawn from its own data-slots (tab-bar-bar, -track, -pill, -tab, -capsule, -icon, -label, -squeezed, -squeezed-surface, -disc, -disc-icon, -action, -action-icon, -safe-area, -home) and the Badge and Icon parts.",
+      required: true,
+      props: {
+        tabs: {
+          type: "array",
+          default: [],
+          sample: TAB_BAR_TABS,
+          description: "NavItem: { key, label, icon, badge?, max?, badgeLabel? } left to right. Meetings never badges — a schedule is not a backlog.",
+        },
+        active: {
+          type: "string",
+          default: "",
+          sample: "messages",
+          description: "The key of the open tab. A key no tab has (\"none\" while a pushed screen is on top) draws no capsule: the tabs share the width evenly.",
+        },
+        expanded: {
+          type: "boolean",
+          default: true,
+          description: "The tabs are shown. Left (false) is the bar squeezed by scrolling down: a 42pt circle (a 44pt touch area) with the current tab's icon, or a chevron when no tab is open. Scrolling up or a tap opens it again.",
+        },
+        keyboardUp: {
+          type: "boolean",
+          default: false,
+          description: "The bar is not drawn while the keyboard is up.",
+        },
+        safeArea: {
+          type: "boolean",
+          default: false,
+          sample: true,
+          description: "Draws a picture of the home indicator (iOS) or gesture handle (Android) beneath, to show the bar sits 12pt above the safe area. A real app has the system's own: leave it off.",
+        },
+        action: {
+          type: "object",
+          sample: TAB_BAR_ACTION,
+          description: "ActionItem: { key, label, icon?, badge?, disabled? }. The floating round button beside the bar; its `label` is its accessible name, with the `badge` count after it ('Fabric, 2 new'). `badge` draws a count on its corner; `disabled` dims it and takes no press. Leave it out for none.",
+        },
+        onActiveChange: {
+          type: "event",
+          args: "active: string",
+          changes: "active",
+        },
+        onExpandedChange: {
+          type: "event",
+          args: "expanded: boolean",
+          changes: "expanded",
+        },
+        onAction: {
+          type: "event",
+          args: "action: ActionItem",
+        },
+        className: {
+          type: "string",
+          description: "Classes over the root, merged over its own.",
+        },
+        classNames: {
+          type: "object",
+          description: "Classes per part, by data-slot, merged over each part's own.",
+        },
+      },
     },
   },
   platforms: {

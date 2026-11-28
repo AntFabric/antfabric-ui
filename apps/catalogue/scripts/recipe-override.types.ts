@@ -31,7 +31,7 @@ export const badProp: Button = { root: { variants: { tone: {} } } };
 // @ts-expect-error a variant value Button does not name (new values are out of scope)
 export const badValue: Button = { root: { variants: { variant: { brand: { bg: "$color.background.brand.default" } } } } };
 // @ts-expect-error a variant prop on a recipe that has none
-export const badNone: RecipeOverride<(typeof recipes)["tab-bar"]> = { bar: { variants: { size: {} } } };
+export const badNone: RecipeOverride<(typeof recipes)["dialog"]> = { root: { variants: { size: {} } } };
 // @ts-expect-error a state that does not exist
 export const badState: Button = { root: { states: { hovered: { bg: "$color.background.brand.hover" } } } };
 // @ts-expect-error a platform key that does not exist

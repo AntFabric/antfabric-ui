@@ -29501,194 +29501,68 @@
         "react": null,
         "reactNative": "packages/react-native/src/components/shell/tab-bar.tsx",
         "docs": "packages/docs/src/components/shell/tab-bar.ts",
-        "recipe": "packages/core/src/recipes/shell/tab-bar.ts"
+        "recipe": null
       },
       "exports": { "component": "TabBar", "props": "TabBarProps" },
-      "props": {
-        "tabs": {
-          "type": "array",
-          "description": "NavItem: { key, label, icon, badge?, max?, badgeLabel? } left to right. Meetings never badges — a schedule is not a backlog.",
-          "default": [],
-          "sample": [
-            { "key": "messages", "label": "Messages", "icon": "message-circle", "badge": 3 },
-            { "key": "recording", "label": "Recording", "icon": "mic", "badge": 0 },
-            { "key": "inbox", "label": "Inbox", "icon": "inbox", "badge": 12 },
-            { "key": "meetings", "label": "Meetings", "icon": "video", "badge": 0 }
-          ]
-        },
-        "active": {
-          "type": "string",
-          "description": "The key of the open tab. A key no tab has (\"none\" while a pushed screen is on top) draws no capsule: the tabs share the width evenly.",
-          "default": "",
-          "sample": "messages"
-        },
-        "expanded": {
-          "type": "boolean",
-          "description": "The tabs are shown. Left (false) is the bar squeezed by scrolling down: a 42pt circle (a 44pt touch area) with the current tab's icon, or a chevron when no tab is open. Scrolling up or a tap opens it again.",
-          "default": true
-        },
-        "keyboardUp": {
-          "type": "boolean",
-          "description": "The bar is not drawn while the keyboard is up.",
-          "default": false
-        },
-        "safeArea": {
-          "type": "boolean",
-          "description": "Draws a picture of the home indicator (iOS) or gesture handle (Android) beneath, to show the bar sits 12pt above the safe area. A real app has the system's own: leave it off.",
-          "default": false,
-          "sample": true
-        },
-        "action": {
-          "type": "object",
-          "description": "ActionItem: { key, label, icon?, badge?, disabled? }. The floating round button beside the bar; its `label` is its accessible name, with the `badge` count after it ('Fabric, 2 new'). `badge` draws a count on its corner; `disabled` dims it and takes no press. Leave it out for none.",
-          "sample": { "key": "fabric", "icon": "sparkles", "label": "Fabric" }
-        },
-        "onActiveChange": { "type": "event", "args": "active: string", "changes": "active" },
-        "onExpandedChange": { "type": "event", "args": "expanded: boolean", "changes": "expanded" },
-        "onAction": { "type": "event", "args": "action: ActionItem" }
-      },
-      "parts": [
-        "bar",
-        "pill",
-        "tab",
-        "capsule",
-        "icon",
-        "label",
-        "squeezed",
-        "squeezedSurface",
-        "disc",
-        "discIcon",
-        "action",
-        "actionIcon",
-        "safeArea",
-        "home"
-      ],
-      "recipe": {
-        "parts": [
-          "bar",
-          "pill",
-          "tab",
-          "capsule",
-          "icon",
-          "label",
-          "squeezed",
-          "squeezedSurface",
-          "disc",
-          "discIcon",
-          "action",
-          "actionIcon",
-          "safeArea",
-          "home"
-        ],
-        "styles": {
-          "bar": { "base": { "height": "$size.layout.tabBar", "paddingX": "$space.gutter.pane" } },
-          "pill": {
-            "base": {
-              "height": "$size.layout.tabBar",
-              "radius": "$radius.pill",
-              "bg": "$color.background.card",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "shadow": "$elevation.shadow.float"
-            }
-          },
-          "tab": {
-            "base": { "height": "$tabBar.itemHeight", "minWidth": "$size.target.min", "radius": "$radius.pill" },
-            "states": { "focus": { "shadow": "$elevation.shadow.focus" } }
-          },
-          "capsule": { "base": { "radius": "$radius.pill", "bg": "$color.background.brand.tint" } },
-          "icon": {
-            "base": { "square": "$size.icon.lg", "fg": "$color.text.faint" },
-            "states": { "on": { "fg": "$color.background.brand.default" } }
-          },
-          "label": {
-            "base": {
-              "maxWidth": "$tabBar.labelMaxWidth",
-              "size": "$font.size.caption",
-              "line": "$tabBar.labelLineHeight",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.faint"
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "tab-bar",
+          "element": "div",
+          "description": "The bar: the floating pill of tabs and the round action beside it, squeezed to one disc by scrolling, over the picture of the home indicator. Drawn from its own data-slots (tab-bar-bar, -track, -pill, -tab, -capsule, -icon, -label, -squeezed, -squeezed-surface, -disc, -disc-icon, -action, -action-icon, -safe-area, -home) and the Badge and Icon parts.",
+          "required": true,
+          "props": {
+            "tabs": {
+              "type": "array",
+              "description": "NavItem: { key, label, icon, badge?, max?, badgeLabel? } left to right. Meetings never badges — a schedule is not a backlog.",
+              "default": [],
+              "sample": [
+                { "key": "messages", "label": "Messages", "icon": "message-circle", "badge": 3 },
+                { "key": "recording", "label": "Recording", "icon": "mic", "badge": 0 },
+                { "key": "inbox", "label": "Inbox", "icon": "inbox", "badge": 12 },
+                { "key": "meetings", "label": "Meetings", "icon": "video", "badge": 0 }
+              ]
             },
-            "states": { "on": { "fg": "$color.background.brand.default" } }
-          },
-          "squeezed": {
-            "base": { "square": "$tabBar.itemSizeSqueezed" },
-            "states": { "focus": { "shadow": "$elevation.shadow.focus" } }
-          },
-          "squeezedSurface": {
-            "base": {
-              "radius": "$radius.circle",
-              "bg": "$color.background.card",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "shadow": "$elevation.shadow.float"
-            }
-          },
-          "disc": { "base": { "radius": "$radius.circle", "bg": "$color.background.brand.tint" } },
-          "discIcon": { "base": { "square": "$size.icon.lg", "fg": "$color.background.brand.default" } },
-          "action": {
-            "base": {
-              "square": "$size.layout.tabBar",
-              "radius": "$radius.circle",
-              "bg": "$color.background.brand.tint",
-              "shadow": "$elevation.shadow.float"
+            "active": {
+              "type": "string",
+              "description": "The key of the open tab. A key no tab has (\"none\" while a pushed screen is on top) draws no capsule: the tabs share the width evenly.",
+              "default": "",
+              "sample": "messages"
             },
-            "states": {
-              "focus": { "shadow": "$elevation.shadow.focus" },
-              "disabled": { "opacity": "$opacity.disabled" }
-            }
-          },
-          "actionIcon": { "base": { "fg": "$color.background.brand.default" } },
-          "safeArea": {
-            "base": { "height": "$size.layout.homeIndicator" },
-            "platforms": { "android": { "base": { "height": "$osHeader.androidNavH" } } }
-          },
-          "home": {
-            "base": {
-              "width": "$osHeader.iosHomeBarW",
-              "height": "$osHeader.iosHomeBarH",
-              "radius": "$radius.pill",
-              "bg": "$color.text.strong"
+            "expanded": {
+              "type": "boolean",
+              "description": "The tabs are shown. Left (false) is the bar squeezed by scrolling down: a 42pt circle (a 44pt touch area) with the current tab's icon, or a chevron when no tab is open. Scrolling up or a tap opens it again.",
+              "default": true
             },
-            "platforms": {
-              "android": { "base": { "width": "$osHeader.androidHomeBarW", "height": "$osHeader.androidHomeBarH" } }
+            "keyboardUp": {
+              "type": "boolean",
+              "description": "The bar is not drawn while the keyboard is up.",
+              "default": false
+            },
+            "safeArea": {
+              "type": "boolean",
+              "description": "Draws a picture of the home indicator (iOS) or gesture handle (Android) beneath, to show the bar sits 12pt above the safe area. A real app has the system's own: leave it off.",
+              "default": false,
+              "sample": true
+            },
+            "action": {
+              "type": "object",
+              "description": "ActionItem: { key, label, icon?, badge?, disabled? }. The floating round button beside the bar; its `label` is its accessible name, with the `badge` count after it ('Fabric, 2 new'). `badge` draws a count on its corner; `disabled` dims it and takes no press. Leave it out for none.",
+              "sample": { "key": "fabric", "icon": "sparkles", "label": "Fabric" }
+            },
+            "onActiveChange": { "type": "event", "args": "active: string", "changes": "active" },
+            "onExpandedChange": { "type": "event", "args": "expanded: boolean", "changes": "expanded" },
+            "onAction": { "type": "event", "args": "action: ActionItem" },
+            "className": { "type": "string", "description": "Classes over the root, merged over its own." },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, by data-slot, merged over each part's own."
             }
           }
-        },
-        "reads": ["$border.width.thick", "$tabBar.badgeOffsetX"],
-        "tokens": [
-          "border.width.hairline",
-          "border.width.thick",
-          "color.background.brand.default",
-          "color.background.brand.tint",
-          "color.background.card",
-          "color.border.subtle",
-          "color.text.faint",
-          "color.text.strong",
-          "elevation.shadow.float",
-          "elevation.shadow.focus",
-          "font.size.caption",
-          "font.weight.semibold",
-          "opacity.disabled",
-          "osHeader.androidHomeBarH",
-          "osHeader.androidHomeBarW",
-          "osHeader.androidNavH",
-          "osHeader.iosHomeBarH",
-          "osHeader.iosHomeBarW",
-          "radius.circle",
-          "radius.pill",
-          "size.icon.lg",
-          "size.layout.homeIndicator",
-          "size.layout.tabBar",
-          "size.target.min",
-          "space.gutter.pane",
-          "tabBar.badgeOffsetX",
-          "tabBar.itemHeight",
-          "tabBar.itemSizeSqueezed",
-          "tabBar.labelLineHeight",
-          "tabBar.labelMaxWidth"
-        ]
+        }
       },
+      "recipe": null,
       "a11y": {
         "role": "tablist",
         "notes": [
@@ -33674,307 +33548,88 @@
         "react": "packages/react/src/components/shell/workspace-switcher.tsx",
         "reactNative": "packages/react-native/src/components/shell/workspace-switcher.tsx",
         "docs": "packages/docs/src/components/shell/workspace-switcher.ts",
-        "recipe": "packages/core/src/recipes/shell/workspace-switcher.ts"
+        "recipe": null
       },
       "exports": { "component": "WorkspaceSwitcher", "props": "WorkspaceSwitcherProps" },
-      "props": {
-        "workspaces": {
-          "type": "array",
-          "description": "Every workspace this device has signed into, in the person's own order: { key, name, host, identity?, current?, mentions?, activity?, signedIn?, src? }. Empty draws only the add tile (the web menu: its title and the add row). mentions is coral; activity is new messages that nobody asked you about.",
-          "default": [],
-          "sample": [
-            {
-              "key": "geekyants",
-              "name": "GeekyAnts",
-              "host": "geekyants.antfabric.ai",
-              "identity": "red",
-              "current": true,
-              "signedIn": true
-            },
-            {
-              "key": "northwind",
-              "name": "Northwind Health",
-              "host": "northwind.antfabric.ai",
-              "identity": "indigo",
-              "mentions": 3,
-              "signedIn": true
-            },
-            {
-              "key": "lumen",
-              "name": "Lumen Studio",
-              "host": "lumen.antfabric.ai",
-              "identity": "green",
-              "activity": true,
-              "signedIn": true
-            },
-            {
-              "key": "kestrel",
-              "name": "Kestrel Labs",
-              "host": "kestrel.antfabric.ai",
-              "identity": "ochre",
-              "signedIn": false
-            }
-          ]
-        },
-        "current": {
-          "type": "string",
-          "description": "The key of the workspace this window is in. Empty falls back to each workspace's own `current`; pressing a signed-in workspace sets it (a signed-out one starts sign-in instead and changes nothing here). Given with onCurrentChange it is controlled: the app confirms the switch, then passes the new key.",
-          "default": ""
-        },
-        "showShortcuts": {
-          "type": "boolean",
-          "description": "Holding ⌘ (Ctrl) for 400 ms labels each tile with its ⌘1–⌘9.",
-          "default": false,
-          "platforms": ["desktop"]
-        },
-        "addLabel": {
-          "type": "string",
-          "description": "The add tile's (desktop and phone) or add row's (web) name. Empty uses the `add` string on desktop and the phone (\"Add a workspace\") and `addMenu` on the web (\"Sign in to another workspace\").",
-          "default": ""
-        },
-        "onCurrentChange": {
-          "type": "event",
-          "description": "A workspace was chosen, signed in or not: its key, so the app can look up the workspace (host included) and sign in there. A signed-out workspace fires it too and leaves `current` where it was. In a browser a plain click is the app's to navigate; ⌘-click and middle-click follow the row's link into a new tab without firing it.",
-          "args": "current: string",
-          "changes": "current"
-        },
-        "onAdd": { "type": "event" }
-      },
-      "parts": [
-        "root",
-        "column",
-        "indicator",
-        "tile",
-        "addTile",
-        "addIcon",
-        "menu",
-        "grabber",
-        "title",
-        "row",
-        "name",
-        "host",
-        "check",
-        "arrow",
-        "plusTile",
-        "plus",
-        "plusIcon",
-        "divider"
-      ],
-      "recipe": {
-        "parts": [
-          "root",
-          "column",
-          "indicator",
-          "tile",
-          "addTile",
-          "addIcon",
-          "menu",
-          "grabber",
-          "title",
-          "row",
-          "name",
-          "host",
-          "check",
-          "arrow",
-          "plusTile",
-          "plus",
-          "plusIcon",
-          "divider"
-        ],
-        "styles": {
-          "root": {
-            "base": { "font": "$font.family.sans", "fg": "$color.text.body" },
-            "platforms": {
-              "mobile": {
-                "base": {
-                  "bg": "$color.background.raised",
-                  "paddingX": "$space.gutter.page",
-                  "paddingBottom": "$size.layout.homeIndicator",
-                  "radiusTop": "$radius.sheet",
-                  "shadow": "$elevation.shadow.modal"
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "workspace-switcher",
+          "element": "div",
+          "description": "The switcher: on desktop the column of tiles, on the web the menu of links, on the phone the sheet itself. Drawn from its own data-slots (workspace-switcher-column, -item, -indicator, -tile, -badge, -kbd, -add-tile, -add-icon, -menu, -title, -list, -row, -text, -name, -add-name, -host, -check, -arrow, -divider, -plus-tile, -plus-icon, -grabber, -plus) and the Avatar, Badge and Kbd parts.",
+          "required": true,
+          "props": {
+            "workspaces": {
+              "type": "array",
+              "description": "Every workspace this device has signed into, in the person's own order: { key, name, host, identity?, current?, mentions?, activity?, signedIn?, src? }. Empty draws only the add tile (the web menu: its title and the add row). mentions is coral; activity is new messages that nobody asked you about.",
+              "default": [],
+              "sample": [
+                {
+                  "key": "geekyants",
+                  "name": "GeekyAnts",
+                  "host": "geekyants.antfabric.ai",
+                  "identity": "red",
+                  "current": true,
+                  "signedIn": true
+                },
+                {
+                  "key": "northwind",
+                  "name": "Northwind Health",
+                  "host": "northwind.antfabric.ai",
+                  "identity": "indigo",
+                  "mentions": 3,
+                  "signedIn": true
+                },
+                {
+                  "key": "lumen",
+                  "name": "Lumen Studio",
+                  "host": "lumen.antfabric.ai",
+                  "identity": "green",
+                  "activity": true,
+                  "signedIn": true
+                },
+                {
+                  "key": "kestrel",
+                  "name": "Kestrel Labs",
+                  "host": "kestrel.antfabric.ai",
+                  "identity": "ochre",
+                  "signedIn": false
                 }
-              }
-            }
-          },
-          "column": {
-            "on": ["desktop"],
-            "base": {
-              "width": "$size.layout.rail",
-              "bg": "$color.background.chrome",
-              "borderRightWidth": "$border.width.hairline",
-              "borderRightColor": "$color.border.subtle"
-            }
-          },
-          "indicator": {
-            "on": ["desktop"],
-            "base": {
-              "top": "$workspaceSwitcher.markerOffsetY",
-              "width": "$workspaceSwitcher.markerWidth",
-              "bg": "$color.text.strong",
-              "radiusTopRight": "$workspaceSwitcher.markerRadius",
-              "radiusBottomRight": "$workspaceSwitcher.markerRadius"
-            }
-          },
-          "tile": {
-            "on": ["desktop"],
-            "base": { "padding": "$space.3xs", "radius": "$workspaceSwitcher.tileRadius" },
-            "states": { "focus": { "shadow": "$elevation.shadow.focus" } }
-          },
-          "addTile": {
-            "on": ["desktop"],
-            "base": {
-              "square": "$navRail.itemSize",
-              "radius": "$workspaceSwitcher.tileRadius",
-              "fg": "$color.text.faint"
+              ]
             },
-            "states": {
-              "hover": { "fg": "$color.text.strong", "bg": "$color.background.hover" },
-              "focus": { "shadow": "$elevation.shadow.focus" }
+            "current": {
+              "type": "string",
+              "description": "The key of the workspace this window is in. Empty falls back to each workspace's own `current`; pressing a signed-in workspace sets it (a signed-out one starts sign-in instead and changes nothing here). Given with onCurrentChange it is controlled: the app confirms the switch, then passes the new key.",
+              "default": ""
+            },
+            "showShortcuts": {
+              "type": "boolean",
+              "description": "Holding ⌘ (Ctrl) for 400 ms labels each tile with its ⌘1–⌘9.",
+              "default": false,
+              "platforms": ["desktop"]
+            },
+            "addLabel": {
+              "type": "string",
+              "description": "The add tile's (desktop and phone) or add row's (web) name. Empty uses the `add` string on desktop and the phone (\"Add a workspace\") and `addMenu` on the web (\"Sign in to another workspace\").",
+              "default": ""
+            },
+            "onCurrentChange": {
+              "type": "event",
+              "description": "A workspace was chosen, signed in or not: its key, so the app can look up the workspace (host included) and sign in there. A signed-out workspace fires it too and leaves `current` where it was. In a browser a plain click is the app's to navigate; ⌘-click and middle-click follow the row's link into a new tab without firing it.",
+              "args": "current: string",
+              "changes": "current"
+            },
+            "onAdd": { "type": "event" },
+            "className": { "type": "string", "description": "Classes over the root, merged over its own." },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, by data-slot, merged over each part's own."
             }
-          },
-          "addIcon": { "on": ["desktop"], "base": { "square": "$size.icon.default" } },
-          "menu": {
-            "on": ["web"],
-            "base": {
-              "width": "$workspaceSwitcher.menuWidth",
-              "padding": "$space.xs",
-              "radius": "$radius.card",
-              "bg": "$color.background.raised",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "shadow": "$elevation.shadow.menu"
-            }
-          },
-          "grabber": {
-            "on": ["mobile"],
-            "base": {
-              "width": "$sheet.grabberWidth",
-              "height": "$sheet.grabberHeight",
-              "radius": "$radius.pill",
-              "bg": "$color.border.muted"
-            }
-          },
-          "title": {
-            "on": ["web", "mobile"],
-            "base": { "size": "$font.size.caption", "fg": "$color.text.muted" },
-            "platforms": {
-              "mobile": {
-                "base": {
-                  "size": "$font.size.lead",
-                  "line": "$font.lineHeight.lead",
-                  "weight": "$font.weight.semibold",
-                  "fg": "$color.text.strong"
-                }
-              }
-            }
-          },
-          "row": {
-            "on": ["web", "mobile"],
-            "base": { "minHeight": "$workspaceSwitcher.menuRowHeight" },
-            "platforms": {
-              "web": {
-                "base": { "radius": "$radius.control", "size": "$font.size.bodySm", "fg": "$color.text.body" },
-                "states": { "hover": { "bg": "$color.background.hover" }, "focus": { "bg": "$color.background.hover" } }
-              },
-              "mobile": { "states": { "focus": { "shadow": "$elevation.shadow.focus" } } }
-            }
-          },
-          "name": {
-            "on": ["web", "mobile"],
-            "base": { "weight": "$font.weight.medium", "fg": "$color.text.strong" },
-            "platforms": { "mobile": { "base": { "size": "$font.size.body", "line": "$font.lineHeight.body" } } }
-          },
-          "host": {
-            "on": ["web", "mobile"],
-            "base": { "size": "$font.size.caption", "line": "$font.lineHeight.caption", "fg": "$color.text.faint" },
-            "platforms": { "mobile": { "base": { "weight": "$font.weight.normal" } } }
-          },
-          "check": {
-            "on": ["web", "mobile"],
-            "base": { "square": "$size.icon.md", "fg": "$color.background.brand.default" }
-          },
-          "arrow": { "on": ["web"], "base": { "square": "$size.icon.sm", "fg": "$color.text.faint" } },
-          "plusTile": {
-            "on": ["web"],
-            "base": {
-              "square": "$size.avatar.sm",
-              "radius": "$radius.control",
-              "borderColor": "$color.border.default",
-              "fg": "$color.text.faint"
-            }
-          },
-          "plus": {
-            "on": ["mobile"],
-            "base": {
-              "square": "$size.avatar.md",
-              "radius": "$radius.control",
-              "borderWidth": "$workspaceSwitcher.tileRingWidth",
-              "borderColor": "$color.border.default"
-            }
-          },
-          "plusIcon": {
-            "on": ["web", "mobile"],
-            "base": { "square": "$size.icon.default" },
-            "platforms": { "mobile": { "base": { "fg": "$color.text.faint" } } }
-          },
-          "divider": { "on": ["web"], "base": { "height": "$border.width.hairline", "bg": "$color.border.subtle" } }
-        },
-        "reads": ["$workspaceSwitcher.badgeOffsetY", "$workspaceSwitcher.badgeOffsetX"],
-        "tokens": [
-          "border.width.hairline",
-          "color.background.brand.default",
-          "color.background.chrome",
-          "color.background.hover",
-          "color.background.raised",
-          "color.border.default",
-          "color.border.muted",
-          "color.border.subtle",
-          "color.text.body",
-          "color.text.faint",
-          "color.text.muted",
-          "color.text.strong",
-          "elevation.shadow.focus",
-          "elevation.shadow.menu",
-          "elevation.shadow.modal",
-          "font.family.sans",
-          "font.lineHeight.body",
-          "font.lineHeight.caption",
-          "font.lineHeight.lead",
-          "font.size.body",
-          "font.size.bodySm",
-          "font.size.caption",
-          "font.size.lead",
-          "font.weight.medium",
-          "font.weight.normal",
-          "font.weight.semibold",
-          "navRail.itemSize",
-          "radius.card",
-          "radius.control",
-          "radius.pill",
-          "radius.sheet",
-          "sheet.grabberHeight",
-          "sheet.grabberWidth",
-          "size.avatar.md",
-          "size.avatar.sm",
-          "size.icon.default",
-          "size.icon.md",
-          "size.icon.sm",
-          "size.layout.homeIndicator",
-          "size.layout.rail",
-          "space.3xs",
-          "space.gutter.page",
-          "space.xs",
-          "workspaceSwitcher.badgeOffsetX",
-          "workspaceSwitcher.badgeOffsetY",
-          "workspaceSwitcher.markerOffsetY",
-          "workspaceSwitcher.markerRadius",
-          "workspaceSwitcher.markerWidth",
-          "workspaceSwitcher.menuRowHeight",
-          "workspaceSwitcher.menuWidth",
-          "workspaceSwitcher.tileRadius",
-          "workspaceSwitcher.tileRingWidth"
-        ]
+          }
+        }
       },
+      "recipe": null,
       "a11y": {
         "notes": [
           "Each tile's name says everything a sighted person reads off it: 'Northwind Health, 3 mentions, Command 2'.",
@@ -34041,7 +33696,7 @@
       "platforms": {
         "web": {
           "status": "planned",
-          "base": "A <div role=\"menu\"> that pops in (enter(\"pop\")): each workspace an <a href> (role=\"menuitemradio\") to its own origin with a square Avatar, then a 'Sign in to another workspace' <button role=\"menuitem\">; inline styles over `t`, hover and focus from useInteraction. In the app it opens from the rail's workspace pill inside the menu primitive, which owns opening, Esc and arrow keys.",
+          "base": "A <div role=\"menu\"> that pops in (enter(\"pop\")): each workspace an <a href> (role=\"menuitemradio\") to its own origin with a square Avatar, then a 'Sign in to another workspace' <button role=\"menuitem\">; classes from the workspaceSwitcherSpec (data-slot per part), hover and focus from CSS. In the app it opens from the rail's workspace pill inside the menu primitive, which owns opening, Esc and arrow keys.",
           "import": "import { WorkspaceSwitcher } from \"@antfabric/ui-react/shell\"",
           "notes": [
             "DECISION: one workspace per tab, switched from a menu — not a tile column. Every workspace is its own instance at its own origin (<org>.antfabric.ai, ADR-5552), with its own session cookie, so a tab can only ever be signed into the workspace in its address bar.",

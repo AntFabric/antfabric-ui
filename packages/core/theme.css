@@ -822,6 +822,12 @@
 @utility transition-width {
   transition: width var(--duration-base) var(--ease-standard);
 }
+@utility transition-height {
+  transition: height var(--duration-base) var(--ease-out);
+}
+@utility transition-edge-lift {
+  transition: border-color var(--duration-fast), transform var(--duration-fast);
+}
 @utility transition-wash-ink {
   transition: background var(--duration-fast), color var(--duration-fast);
 }
@@ -888,6 +894,10 @@
 }
 @utility rounded-step-* {
   border-radius: calc(var(--spacing) * --value(number));
+}
+@utility rounded-e-step-* {
+  border-start-end-radius: calc(var(--spacing) * --value(number));
+  border-end-end-radius: calc(var(--spacing) * --value(number));
 }
 @utility text-size-step-* {
   font-size: calc(var(--spacing) * --value(number));
