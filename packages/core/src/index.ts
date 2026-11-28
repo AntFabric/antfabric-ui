@@ -62,4 +62,4 @@ export {
 } from "./strings";
 export { StringsProvider, useDirection, useLocale, useStrings, type Direction, type StringsProviderProps } from "./strings/react";
 export { textOf } from "./text-of";
-export { appBadgeSpec, inAppBannerPhone, inAppBannerSpec, notificationItemSheet, notificationItemSpec, notificationScheduleSheet, notificationScheduleSpec, permissionPromptSheet, permissionPromptSpec, trayMenuGlyphFilled, trayMenuGlyphRecord, trayMenuSpec } from "./variants/notifications";
+export { appBadgeSpec, inAppBannerPhone, inAppBannerSpec, notificationItemSheet, notificationItemSpec, notificationScheduleSheet, notificationScheduleSpec, osNotificationSheet, osNotificationSpec, permissionPromptSheet, permissionPromptSpec, trayMenuGlyphFilled, trayMenuGlyphRecord, trayMenuSpec } from "./variants/notifications";

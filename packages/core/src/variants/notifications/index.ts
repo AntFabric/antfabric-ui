@@ -5,3 +5,4 @@ export { notificationScheduleSheet, notificationScheduleSpec } from "./notificat
 export { permissionPromptSheet, permissionPromptSpec } from "./permission-prompt";
 export { trayMenuGlyphFilled, trayMenuGlyphRecord, trayMenuSpec } from "./tray-menu";
 export { notificationItemSheet, notificationItemSpec } from "./notification-item";
+export { osNotificationSheet, osNotificationSpec } from "./os-notification";

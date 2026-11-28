@@ -4,6 +4,10 @@
 
 In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-primitives (phone), standard component, prop and token names, Tailwind v4 styling. See `MIGRATION-2.0.md` when it lands.
 
+### Changed (P4 notifications: OsNotification)
+
+- **New specs**: `osNotificationSpec` (the web and desktop banners, a variant per OS) and `osNotificationSheet` (the phone's iOS and Android); its recipe is gone, and the notifications recipe set is empty.
+
 ### Changed (P4 notifications: AppBadge, PermissionPrompt, NotificationSchedule)
 
 - **New specs**: `appBadgeSpec`, `permissionPromptSpec` / `permissionPromptSheet` and `notificationScheduleSpec` / `notificationScheduleSheet`; their recipes are removed (so is neutral's `notification-schedule` recipe override: Resume's corner is the `radius.action` role).

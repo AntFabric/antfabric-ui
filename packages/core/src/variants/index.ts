@@ -71,7 +71,6 @@ import { mobileHeaderSpec } from "./shell/mobile-header";
 import { navRailSpec } from "./shell/nav-rail";
 import { titleBarGlass, titleBarSpec } from "./shell/title-bar";
 import { sidebarSpec } from "./shell/sidebar";
-import { appBadgeSpec, inAppBannerSpec, notificationItemSpec, notificationScheduleSpec, permissionPromptSpec, trayMenuSpec } from "./notifications";
 import { webTopBarSpec } from "./shell/web-top-bar";
 import { agentStepsPhone, agentStepsSpec } from "./agent/agent-steps";
 import { thinkingIndicatorPhone, thinkingIndicatorSpec } from "./agent/thinking-indicator";
@@ -93,6 +92,7 @@ export { connectionBannerPhone, connectionBannerSpec };
 export { questionPanelPhone, questionPanelSpec };
 export { approvalItemPhone, approvalItemSpec };
 export { thinkingIndicatorPhone, thinkingIndicatorSpec };
+import { appBadgeSpec, inAppBannerSpec, notificationItemSpec, notificationScheduleSpec, osNotificationSpec, permissionPromptSpec, trayMenuSpec } from "./notifications";
 
 export { attachmentCardPhone, attachmentCardSpec, swipeRowSpec, threadSummaryPhone, threadSummarySpec, typingIndicatorSpec };
 
@@ -212,6 +212,7 @@ export const variantSpecs = {
   "message-actions": messageActionsSpec,
   message: messageSpec,
   "app-badge": appBadgeSpec,
+  "os-notification": osNotificationSpec,
   "in-app-banner": inAppBannerSpec,
   "notification-item": notificationItemSpec,
   "permission-prompt": permissionPromptSpec,

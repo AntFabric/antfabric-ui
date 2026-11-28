@@ -1,15 +1,31 @@
 import { useState, type ReactNode } from "react";
 import { Platform, Pressable, Text, TextInput, View, type TextStyle, type ViewStyle } from "react-native";
-import { recipes, useControllable, useStrings, type ActionItem, type KitStrings } from "@antfabric/ui-core";
+import { defineVariants, osNotificationSheet, useControllable, useStrings, type ActionItem, type KitStrings, type OS } from "@antfabric/ui-core";
+import { withUniwind } from "uniwind";
 import { createStyles, useTheme } from "../../theme";
 import { useAnnounce } from "../../lib/a11y";
 import { GlassSurface } from "../../lib/glass";
 import { Icon, Spinner, type IconName } from "../../lib/icon";
-import { Enter } from "../../lib/motion";
+import { Enter as Entering } from "../../lib/motion";
+import { PartClasses, slotProps } from "../../lib/part-classes";
 import { usePress } from "../../lib/press";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
+import { mergeSlots, type SlotMap } from "../../lib/slots";
+import { nativeClasses, nativeText, shadowStyle } from "../../lib/utils";
 import { Avatar, type AvatarIdentity } from "../display/avatar";
+
+/** The banner and its menu arrive with an entrance, and the glass surface takes classes, with Uniwind reading their `className`. */
+const Enter = withUniwind(Entering);
+const Glass = withUniwind(GlassSurface);
+
+/** The phone's sheet: the iOS banner and the Android heads-up, as classes a view takes (the OS's colours, radii and type sizes are styles from the tokens). */
+const osNotification = defineVariants(osNotificationSheet, { merge: nativeClasses });
+
+/** The parts a product styles through `classNames`, by the `data-slot` each draws. */
+export type OsNotificationSlot = Exclude<keyof typeof osNotificationSheet.slots, "os-notification">;
+
+/** The classes of every part, by the part's name without `os-notification-` (`card`, `replyField`, `menuRow`). */
+type Classes = SlotMap<ReturnType<typeof osNotification>, "os-notification">;
 
 export type OsNotificationLeading = "avatar" | "tile";
 export type OsNotificationReply = "none" | "typing" | "sending" | "failed";
@@ -23,6 +39,8 @@ export interface OsNotificationAction extends ActionItem {
 }
 
 export interface OsNotificationProps extends RootProps {
+  /** The OS whose banner is drawn: iOS's or Android's. Left out, the phone's own (one that is not iOS draws Android's). The picture is a variant of its spec, so a product's `className` for a part wins over the OS's values. */
+  os?: OS;
   /** The app's name, which the OS draws in its header; its first letter is the small mark. */
   appName: string;
   /** The bold line: the sender for chat, the event for a meeting or an agent ("Design crit starts in 5 min"). */
@@ -60,8 +78,10 @@ export interface OsNotificationProps extends RootProps {
   onAction?: (action: OsNotificationAction, text?: string) => void;
   /** This banner's built-in text (the reply field, the status, the header line) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["os-notification"]>;
-  /** Per-part styles over the theme: `{ card: {…}, title: {…} }`. */
-  styles?: PartStyles<"os-notification">;
+  /** Classes over the root, merged over its own (through Uniwind). */
+  className?: string;
+  /** Classes per part, by `data-slot`, merged over each part's own (through Uniwind). */
+  classNames?: Partial<Record<OsNotificationSlot, string>>;
   style?: ViewStyle;
 }
 
@@ -84,59 +104,67 @@ const blur: ViewStyle | null = Platform.OS === "web" ? ({ backdropFilter: "blur(
 /** The first letter of the app's name: its mark. */
 const initial = (name: string) => Array.from(name)[0] ?? "";
 
-/** Layout and the OS's own faces and blur; the colours, sizes and radii are the recipe's (`osNotification`, under `ios` and `android`). */
+/** Layout no class says, and the OS's own blur; the classes are the sheet's, the colours, radii and sizes the tokens'. */
 const useStyles = createStyles((t) => ({
   front: { zIndex: 1 },
   ios: { ...blur },
-  android: { padding: t.space.lg },
-  hit: { flexDirection: "row", alignItems: "flex-start" },
-  hitAndroid: { flexDirection: "column", alignItems: "stretch" },
   content: { flex: 1, minWidth: 0, gap: 1 }, /* structural: 1px optical gap between title and body */
   headRow: { flexDirection: "row", alignItems: "baseline", gap: t.space.sm },
-  title: { flex: 1 },
   avatarSlot: { flexShrink: 0, marginTop: t.border.width.hairline },
   largeIcon: { flexShrink: 0 },
-  appIcon: { marginTop: t.border.width.hairline, alignItems: "center", justifyContent: "center" },
-  appBadge: { position: "absolute", right: -t.space["2xs"], bottom: -t.space["2xs"], alignItems: "center", justifyContent: "center" },
   header: { flexDirection: "row", alignItems: "center", gap: t.space.sm },
-  smallIcon: { alignItems: "center", justifyContent: "center" },
   row: { flexDirection: "row", alignItems: "flex-start", gap: t.space.md },
   replyRow: { flexDirection: "row", alignItems: "center", gap: t.space.xs },
-  field: { flex: 1 },
-  send: { alignItems: "center", justifyContent: "center" },
   actions: { flexDirection: "row", gap: t.space["2xl"], paddingTop: t.space["2xs"] },
-  action: { alignItems: "center", justifyContent: "center" },
   status: { flexDirection: "row", alignItems: "center", gap: t.space.xs },
   menu: { alignSelf: "flex-end", marginTop: t.space.sm },
-  menuSheet: { overflow: "hidden", ...blur },
-  menuRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  menuSheet: { ...blur },
   stack: { alignItems: "center", marginTop: -t.border.width.hairline },
   sliver: { borderTopWidth: 0, ...blur },
 }));
 
-function MenuRow({ label, icon, last, styles, testID, onPress }: { label: string; icon?: IconName; last: boolean; styles?: PartStyles<"os-notification">; testID?: string; onPress: () => void }) {
-  const s = useStyles();
+function MenuRow({ label, icon, last, c, testID, onPress }: { label: string; icon?: IconName; last: boolean; c: Classes; testID?: string; onPress: () => void }) {
+  const { t } = useTheme();
   const press = usePress();
-  const r = useRecipe(recipes["os-notification"], { state: { pressed: press.pressed, focus: press.focused }, styles });
-  // The row's rule is its bottom edge alone: the recipe's width and colour, on that side; the last row has none.
-  const row = partStyle(r, "menuRow", { view: last ? { borderBottomWidth: 0 } : undefined });
+  // The row's rule is its bottom edge alone; the last row has none.
+  const ink = t.os.notificationFg;
   return (
-    <Pressable testID={partId(testID, "os-notification", "menuRow")} accessibilityRole="menuitem" accessibilityLabel={label} onPress={() => onPress()} {...press.handlers} style={[s.menuRow, row.view]}>
-      <Text testID={partId(testID, "os-notification", "menuText")} numberOfLines={1} style={[face("ios"), { flexShrink: 1 }, r.menuText.view, r.menuText.text]}>
+    <Pressable
+      testID={partId(testID, "os-notification", "menuRow")}
+      {...slotProps("os-notification-menu-row")}
+      accessibilityRole="menuitem"
+      accessibilityLabel={label}
+      onPress={() => onPress()}
+      {...press.handlers}
+      data-af-force={press.pressed ? "active" : undefined}
+      className={c.menuRow}
+      style={[{ borderBottomWidth: last ? 0 : t.osNotification.iosHairline }, press.focused ? shadowStyle(t, "focus") : undefined]}
+    >
+      <Text testID={partId(testID, "os-notification", "menuText")} {...slotProps("os-notification-menu-text")} numberOfLines={1} className={nativeText(c.menuText)} style={[face("ios"), { flexShrink: 1, fontSize: t.osNotification.iosHeader, color: ink }]}>
         {label}
       </Text>
-      {icon ? <Icon name={icon} size={18} color={r.menuText.text.color} /> : null}
+      {icon ? <Icon name={icon} size={18} color={ink} /> : null}
     </Pressable>
   );
 }
 
-function ActionButton({ label, disabled = false, styles, testID, onPress }: { label: string; disabled?: boolean; styles?: PartStyles<"os-notification">; testID?: string; onPress: () => void }) {
-  const s = useStyles();
+function ActionButton({ label, disabled = false, c, testID, onPress }: { label: string; disabled?: boolean; c: Classes; testID?: string; onPress: () => void }) {
+  const { t } = useTheme();
   const press = usePress({ disabled });
-  const r = useRecipe(recipes["os-notification"], { state: { focus: press.focused, disabled: press.disabled }, styles });
   return (
-    <Pressable testID={partId(testID, "os-notification", "action")} accessibilityRole="button" accessibilityLabel={label} accessibilityState={press.disabled ? { disabled: true } : undefined} disabled={press.disabled} onPress={() => onPress()} {...press.handlers} style={[s.action, r.action.view]}>
-      <Text testID={partId(testID, "os-notification", "actionText")} numberOfLines={1} style={[face("android", "600"), r.actionText.view, r.actionText.text]}>
+    <Pressable
+      testID={partId(testID, "os-notification", "action")}
+      {...slotProps("os-notification-action")}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={press.disabled ? { disabled: true } : undefined}
+      disabled={press.disabled}
+      onPress={() => onPress()}
+      {...press.handlers}
+      className={c.action}
+      style={[{ borderRadius: t.osNotification.iosActionRadius }, press.focused ? shadowStyle(t, "focus") : undefined, press.disabled ? { opacity: t.opacity.disabled } : undefined]}
+    >
+      <Text testID={partId(testID, "os-notification", "actionText")} {...slotProps("os-notification-action-text")} numberOfLines={1} className={nativeText(c.actionText)} style={face("android", "600")}>
         {label}
       </Text>
     </Pressable>
@@ -149,50 +177,55 @@ interface ReplyProps {
   value: string;
   sending: boolean;
   strings?: Partial<KitStrings["os-notification"]>;
-  styles?: PartStyles<"os-notification">;
+  c: Classes;
   testID?: string;
   onChange: (text: string) => void;
   onSend: () => void;
 }
 
-function ReplyRow({ os, sender, value, sending, strings, styles, testID, onChange, onSend }: ReplyProps) {
+function ReplyRow({ os, sender, value, sending, strings, c, testID, onChange, onSend }: ReplyProps) {
   const s = useStyles();
+  const { t } = useTheme();
   const str = useStrings("os-notification", strings);
   const [focused, setFocused] = useState(false);
   const press = usePress({ disabled: !value || sending });
-  const r = useRecipe(recipes["os-notification"], { state: { focus: focused, disabled: sending }, styles });
-  const rSend = useRecipe(recipes["os-notification"], { state: { focus: press.focused, disabled: press.disabled }, styles });
   const ios = os === "ios";
-  const side = ios ? 36 : 40;
-  const field = partStyle(r, "replyField", { view: ios ? undefined : { borderWidth: 0 }, text: face(os) });
-  const send = partStyle(rSend, "sendButton", { view: { width: side, height: side } });
-  // `placeholderTextColor` is the TextInput's prop, not a style.
-  const { placeholderTextColor, ...fieldText } = field.text;
-  const ink = rSend.sendButton.text.color;
+  const ink = ios ? t.color.text.onBrand : t.color.text.brand;
+  const o = t.osNotification;
   return (
     <View style={s.replyRow}>
       <TextInput
         testID={partId(testID, "os-notification", "replyField")}
+        {...slotProps("os-notification-reply-field")}
         value={value}
         placeholder={str("replyPlaceholder")}
-        placeholderTextColor={placeholderTextColor}
+        placeholderTextColor={t.color.text.placeholder}
         accessibilityLabel={str("replyTo", { name: sender })}
         editable={!sending}
         onChangeText={onChange}
         onSubmitEditing={() => onSend()}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
-        style={[s.field, field.view, fieldText]}
+        className={nativeText(c.replyField)}
+        style={[
+          ios ? { borderRadius: o.iosFieldRadius, fontSize: o.iosBody } : { borderRadius: o.androidFieldRadius, fontSize: t.font.size.bodySm },
+          ios ? undefined : { borderWidth: 0, borderColor: t.color.border.muted },
+          focused ? { borderColor: t.color.border.strong } : undefined,
+          sending ? { opacity: t.opacity.muted } : undefined,
+          face(os),
+        ]}
       />
       <Pressable
         testID={partId(testID, "os-notification", "sendButton")}
+        {...slotProps("os-notification-send-button")}
         accessibilityRole="button"
         accessibilityLabel={str("send")}
         accessibilityState={{ disabled: press.disabled, busy: sending }}
         disabled={press.disabled}
         onPress={() => onSend()}
         {...press.handlers}
-        style={[s.send, send.view]}
+        className={c.sendButton}
+        style={[press.focused ? shadowStyle(t, "focus") : undefined, press.disabled ? { opacity: t.opacity.disabled } : undefined]}
       >
         {sending ? <Spinner size={14} color={ink} label={str("sending")} /> : <Icon name="send" size={ios ? 15 : 20} color={ink} />}
       </Pressable>
@@ -200,16 +233,18 @@ function ReplyRow({ os, sender, value, sending, strings, styles, testID, onChang
   );
 }
 
-function Status({ os, failed, appName, strings, styles, testID }: { os: Phone; failed: boolean; appName: string; strings?: Partial<KitStrings["os-notification"]>; styles?: PartStyles<"os-notification">; testID?: string }) {
+function Status({ os, failed, appName, strings, c, testID }: { os: Phone; failed: boolean; appName: string; strings?: Partial<KitStrings["os-notification"]>; c: Classes; testID?: string }) {
   const s = useStyles();
+  const { t } = useTheme();
   const str = useStrings("os-notification", strings);
-  const r = useRecipe(recipes["os-notification"], { state: { invalid: failed }, styles });
   // The line is said when it arrives and when sending turns to failed (iOS has no live regions).
   useAnnounce(failed ? str("replyFailed", { app: appName }) : str("sendingText"), { initial: true });
   return (
     <View style={s.status}>
-      {failed ? <Icon testID={partId(testID, "os-notification", "statusIcon")} name="circle-alert" size={14} color={r.statusIcon.text.color} style={Object.keys(r.statusIcon.view).length ? r.statusIcon.view : undefined} /> : null}
-      <Text testID={partId(testID, "os-notification", "statusText")} style={[face(os), { flexShrink: 1 }, r.statusText.view, r.statusText.text]}>
+      {failed ? <PartClasses.Provider value={{ icon: { slot: "os-notification-status-icon", testID: partId(testID, "os-notification", "statusIcon"), className: c.statusIcon } }}>
+          <Icon name="circle-alert" size={14} color={t.color.text.danger} />
+        </PartClasses.Provider> : null}
+      <Text testID={partId(testID, "os-notification", "statusText")} {...slotProps("os-notification-status-text")} className={nativeText(c.statusText)} style={[face(os), { flexShrink: 1 }]}>
         {failed ? str("replyFailed", { app: appName }) : str("sendingText")}
       </Text>
     </View>
@@ -217,6 +252,7 @@ function Status({ os, failed, appName, strings, styles, testID }: { os: Phone; f
 }
 
 export function OsNotification({
+  os: osProp,
   appName,
   title,
   body = "",
@@ -237,22 +273,25 @@ export function OsNotification({
   onOpen,
   onAction,
   strings,
-  styles,
+  className,
+  classNames,
   style,
   testID,
   ...rest
 }: OsNotificationProps) {
-  const { t, os } = useTheme();
+  const { t, os: themeOs } = useTheme();
   const s = useStyles();
   const str = useStrings("os-notification", strings);
-  const r = useRecipe(recipes["os-notification"], { state: { focus: false }, styles });
   // The OS owns these: pressing the banner reveals the actions, Reply opens the field, and nothing reports them back.
   const [open, setOpen] = useControllable(expanded);
   const [replying, setReplying] = useControllable(reply);
   const [draft, setDraft] = useControllable(replyText);
   const hit = usePress();
-  const rHit = useRecipe(recipes["os-notification"], { state: { focus: hit.focused }, styles });
+  const os = osProp ?? themeOs;
   const ios = os === "ios";
+  const phone: Phone = ios ? "ios" : "android";
+  const c = mergeSlots(osNotification({ os: phone, reply: replying }), classNames, "os-notification");
+  const o = t.osNotification;
 
   const replyAction = actions.find((a) => a.reply);
   const showFace = preview && leading === "avatar";
@@ -268,36 +307,48 @@ export function OsNotification({
   };
 
   const avatar = <Avatar name={sender} src={avatarSrc} size="md" identity={agent ? "agent" : identity} agent={agent} />;
-  const mark = (size: number) => {
-    const m = partStyle(r, "mark", { text: { fontSize: size, lineHeight: size } });
-    return (
-      <Text testID={partId(testID, "os-notification", "mark")} style={[m.view, m.text]}>
-        {initial(appName)}
-      </Text>
-    );
-  };
+  const mark = (size: number) => (
+    <Text testID={partId(testID, "os-notification", "mark")} {...slotProps("os-notification-mark")} className={nativeText(c.mark)} style={{ fontSize: size, lineHeight: size }}>
+      {initial(appName)}
+    </Text>
+  );
+  const lines: TextStyle = { fontSize: o.iosBody, lineHeight: o.iosLine };
   const titleText = (
-    <Text testID={partId(testID, "os-notification", "title")} numberOfLines={1} style={[s.title, face(os, ios ? "600" : "500"), r.title.view, r.title.text]}>
+    <Text
+      testID={partId(testID, "os-notification", "title")}
+      {...slotProps("os-notification-title")}
+      numberOfLines={1}
+      className={nativeText(c.title)}
+      style={[face(phone, ios ? "600" : "500"), lines, ios ? { color: t.os.notificationFg } : undefined]}
+    >
       {heading}
     </Text>
   );
   const bodyText =
     preview && body ? (
-      <Text testID={partId(testID, "os-notification", "body")} numberOfLines={open ? 8 : 3} style={[face(os), { fontSize: ios ? 15 : 14 }, r.body.view, r.body.text]}>
+      <Text
+        testID={partId(testID, "os-notification", "body")}
+        {...slotProps("os-notification-body")}
+        numberOfLines={open ? 8 : 3}
+        className={nativeText(c.body)}
+        style={[face(phone), { fontSize: ios ? 15 : 14, lineHeight: o.iosLine }, ios ? { color: t.os.notificationFg } : undefined]}
+      >
         {lead ? (
-          <Text testID={partId(testID, "os-notification", "lead")} style={[face(os, "500"), r.lead.view, r.lead.text]}>{str("leadSuffix", { lead })}</Text>
+          <Text testID={partId(testID, "os-notification", "lead")} {...slotProps("os-notification-lead")} className={nativeText(c.lead)} style={face(phone, "500")}>
+            {str("leadSuffix", { lead })}
+          </Text>
         ) : null}
         {body}
       </Text>
     ) : null;
   const more =
     grouped > 0 ? (
-      <Text testID={partId(testID, "os-notification", "small")} style={[face(os), { marginTop: t.space["3xs"], fontSize: ios ? 13 : 12 }, r.small.view, r.small.text]}>
+      <Text testID={partId(testID, "os-notification", "small")} {...slotProps("os-notification-small")} className={nativeText(c.small)} style={[face(phone), { marginTop: t.space["3xs"], fontSize: ios ? 13 : 12 }]}>
         {preview && context ? str("moreFrom", { count: grouped, context }) : str("more", { count: grouped })}
       </Text>
     ) : null;
-  const replyRow = typing ? <ReplyRow os={os} sender={sender} value={draft} sending={replying === "sending"} strings={strings} styles={styles} testID={testID} onChange={setDraft} onSend={send} /> : null;
-  const statusRow = status ? <Status os={os} failed={replying === "failed"} appName={appName} strings={strings} styles={styles} testID={testID} /> : null;
+  const replyRow = typing ? <ReplyRow os={phone} sender={sender} value={draft} sending={replying === "sending"} strings={strings} c={c} testID={testID} onChange={setDraft} onSend={send} /> : null;
+  const statusRow = status ? <Status os={phone} failed={replying === "failed"} appName={appName} strings={strings} c={c} testID={testID} /> : null;
   const banner = (children: ReactNode) => (
     <Pressable
       accessibilityRole="button"
@@ -308,7 +359,9 @@ export function OsNotification({
       }}
       {...hit.handlers}
       testID={partId(testID, "os-notification", "hit")}
-      style={[ios ? s.hit : s.hitAndroid, rHit.hit.view]}
+      {...slotProps("os-notification-hit")}
+      className={c.hit}
+      style={hit.focused ? shadowStyle(t, "focus") : undefined}
     >
       {children}
     </Pressable>
@@ -316,16 +369,16 @@ export function OsNotification({
 
   if (!ios) {
     return (
-      <View {...rootProps(rest)} testID={partId(testID, "os-notification", "root")} style={[r.root.view, style]}>
+      <View {...rootProps(rest)} testID={partId(testID, "os-notification", "root")} {...slotProps("os-notification")} className={nativeClasses(c.root, className)} style={style}>
         <Enter motion="drop" style={s.front}>
-          <View testID={partId(testID, "os-notification", "card")} style={[s.android, r.card.view]}>
+          <View testID={partId(testID, "os-notification", "card")} {...slotProps("os-notification-card")} className={c.card} style={[{ borderRadius: o.androidRadius }, shadowStyle(t, "float")]}>
             {banner(
               <>
                 <View style={s.header}>
-                  <View testID={partId(testID, "os-notification", "smallIcon")} aria-hidden style={[s.smallIcon, r.smallIcon.view]}>
+                  <View testID={partId(testID, "os-notification", "smallIcon")} {...slotProps("os-notification-small-icon")} aria-hidden className={c.smallIcon}>
                     {mark(10)}
                   </View>
-                  <Text testID={partId(testID, "os-notification", "source")} numberOfLines={1} style={[face(os), { flex: 1 }, r.source.view, r.source.text]}>
+                  <Text testID={partId(testID, "os-notification", "source")} {...slotProps("os-notification-source")} numberOfLines={1} className={nativeText(c.source)} style={[face(phone), { flex: 1 }]}>
                     {preview && context ? str("sourcePhoneIn", { app: appName, context, time }) : str("sourcePhone", { app: appName, time })}
                   </Text>
                   <Icon name={open ? "chevron-up" : "chevron-down"} size={18} color={t.color.text.muted} />
@@ -345,7 +398,7 @@ export function OsNotification({
             {(replying === "none" || replying === "failed") && actions.length > 0 ? (
               <View style={s.actions}>
                 {actions.map((a) => (
-                  <ActionButton key={a.key} label={a.label} disabled={a.disabled} styles={styles} testID={testID} onPress={() => press(a)} />
+                  <ActionButton key={a.key} label={a.label} disabled={a.disabled} c={c} testID={testID} onPress={() => press(a)} />
                 ))}
               </View>
             ) : null}
@@ -356,37 +409,40 @@ export function OsNotification({
     );
   }
 
-  const sliver = partStyle(r, "sliver", { view: { width: "93%" } });
-  const sliverFar = partStyle(r, "sliverFar", { view: { width: "86%", opacity: 0.8 } });
   return (
-    <View {...rootProps(rest)} testID={partId(testID, "os-notification", "root")} style={[r.root.view, style]}>
+    <View {...rootProps(rest)} testID={partId(testID, "os-notification", "root")} {...slotProps("os-notification")} className={nativeClasses(c.root, className)} style={style}>
       <Enter motion="drop" style={s.front}>
-        <GlassSurface testID={partId(testID, "os-notification", "card")} style={[s.ios, r.card.view]} glassStyle={styles?.card}>
+        <Glass
+          testID={partId(testID, "os-notification", "card")}
+          slot="os-notification-card"
+          className={c.card}
+          style={[s.ios, { backgroundColor: t.os.notificationBg, borderRadius: o.iosRadius }, shadowStyle(t, "raise")]}
+        >
           {banner(
             <>
               {showFace ? (
                 <View style={s.avatarSlot}>
                   {avatar}
                   {!agent ? (
-                    <View testID={partId(testID, "os-notification", "badge")} aria-hidden style={[s.appBadge, r.badge.view]}>
+                    <View testID={partId(testID, "os-notification", "badge")} {...slotProps("os-notification-badge")} aria-hidden className={c.badge} style={{ borderRadius: o.badgeRadius }}>
                       {mark(9)}
                     </View>
                   ) : null}
                 </View>
               ) : (
-                <View testID={partId(testID, "os-notification", "appIcon")} aria-hidden style={[s.appIcon, r.appIcon.view]}>
+                <View testID={partId(testID, "os-notification", "appIcon")} {...slotProps("os-notification-app-icon")} aria-hidden className={c.appIcon} style={{ borderRadius: o.appIconRadius }}>
                   {mark(18)}
                 </View>
               )}
               <View style={s.content}>
                 <View style={s.headRow}>
                   {titleText}
-                  <Text testID={partId(testID, "os-notification", "time")} style={[face(os), { flexShrink: 0, fontVariant: ["tabular-nums"] }, r.time.view, r.time.text]}>
+                  <Text testID={partId(testID, "os-notification", "time")} {...slotProps("os-notification-time")} className={nativeText(c.time)} style={[face(phone), { flexShrink: 0, fontVariant: ["tabular-nums"], fontSize: o.iosTime }]}>
                     {time}
                   </Text>
                 </View>
                 {preview && context ? (
-                  <Text testID={partId(testID, "os-notification", "subtitle")} numberOfLines={1} style={[face(os, "600"), r.subtitle.view, r.subtitle.text]}>
+                  <Text testID={partId(testID, "os-notification", "subtitle")} {...slotProps("os-notification-subtitle")} numberOfLines={1} className={nativeText(c.subtitle)} style={[face(phone, "600"), lines, { color: t.os.notificationFg }]}>
                     {context}
                   </Text>
                 ) : null}
@@ -397,22 +453,39 @@ export function OsNotification({
           )}
           {replyRow}
           {statusRow}
-        </GlassSurface>
+        </Glass>
       </Enter>
       {/* Long-press: iOS pops a menu of the banner's actions under it. */}
       {open && replying === "none" && actions.length > 0 ? (
-        <Enter motion="pop" testID={partId(testID, "os-notification", "menu")} accessibilityRole="menu" style={[s.menu, r.menu.view]}>
-          <GlassSurface testID={partId(testID, "os-notification", "menuSheet")} style={[s.menuSheet, r.menuSheet.view]} glassStyle={styles?.menuSheet}>
+        <Enter motion="pop" testID={partId(testID, "os-notification", "menu")} {...slotProps("os-notification-menu")} accessibilityRole="menu" className={c.menu} style={s.menu}>
+          <Glass
+            testID={partId(testID, "os-notification", "menuSheet")}
+            slot="os-notification-menu-sheet"
+            className={c.menuSheet}
+            style={[s.menuSheet, { backgroundColor: t.os.notificationBg, borderRadius: o.iosMenuRadius }, shadowStyle(t, "menu")]}
+          >
             {actions.map((a, i) => (
-              <MenuRow key={a.key} label={a.label} icon={a.icon} last={i === actions.length - 1} styles={styles} testID={testID} onPress={() => press(a)} />
+              <MenuRow key={a.key} label={a.label} icon={a.icon} last={i === actions.length - 1} c={c} testID={testID} onPress={() => press(a)} />
             ))}
-          </GlassSurface>
+          </Glass>
         </Enter>
       ) : null}
       {grouped > 0 ? (
         <View aria-hidden style={s.stack}>
-          <GlassSurface testID={partId(testID, "os-notification", "sliver")} style={[s.sliver, sliver.view]} glassStyle={styles?.sliver} />
-          {grouped > 1 ? <GlassSurface testID={partId(testID, "os-notification", "sliverFar")} style={[s.sliver, sliverFar.view]} glassStyle={styles?.sliverFar} /> : null}
+          <Glass
+            testID={partId(testID, "os-notification", "sliver")}
+            slot="os-notification-sliver"
+            className={c.sliver}
+            style={[s.sliver, { width: "93%", borderWidth: t.border.width.hairline, borderTopWidth: 0, borderColor: t.color.border.subtle, backgroundColor: t.os.notificationBg, borderBottomLeftRadius: o.sliverRadius, borderBottomRightRadius: o.sliverRadius }, shadowStyle(t, "card")]}
+          />
+          {grouped > 1 ? (
+            <Glass
+              testID={partId(testID, "os-notification", "sliverFar")}
+              slot="os-notification-sliver-far"
+              className={c.sliverFar}
+              style={[s.sliver, { width: "86%", opacity: 0.8, borderWidth: t.border.width.hairline, borderTopWidth: 0, borderColor: t.color.border.subtle, backgroundColor: t.os.notificationBg, borderBottomLeftRadius: o.sliverFarRadius, borderBottomRightRadius: o.sliverFarRadius }, shadowStyle(t, "hairline")]}
+            />
+          ) : null}
         </View>
       ) : null}
     </View>

@@ -4,6 +4,10 @@
 
 In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-primitives (phone), standard component, prop and token names, Tailwind v4 styling. See `MIGRATION-2.0.md` when it lands.
 
+### Changed (P4 notifications: OsNotification)
+
+- **OsNotification** (from `./shell`) is drawn from the phone's sheet (`osNotificationSheet`) through Uniwind and `data-slot`: `styles` is `classNames` (by slot), `className` is the root; it takes `os` (`"ios"`; anything else draws Android's; left out, the phone's own). Its look is unchanged.
+
 ### Changed (P4 notifications: AppBadge, PermissionPrompt, NotificationSchedule)
 
 - **AppBadge** (from `./shell`), **PermissionPrompt** and **NotificationSchedule** are drawn from the web's specs (and the phone's sheets, `permissionPromptSheet`, `notificationScheduleSheet`) through Uniwind and `data-slot`: `styles` is `classNames` (by slot), `className` is the root. Their look is unchanged.

@@ -7,6 +7,12 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 - `Button` and `AlertDialogAction` `variant="danger"` is `"destructive"`; `Chip` takes `onClick(event)` where it took `onPress()`.
 
 ### Changed (P4 KPI composites)
+### Changed (P4 notifications: OsNotification)
+
+- **OsNotification** (from `./shell`) is a pattern drawn from its spec through `data-slot` (`os-notification-*`): `styles` is `classNames` (by slot), `className` is the root. Its look is unchanged.
+- **OsNotification takes `os`** (`"mac" | "windows" | "linux" | "browser" | "ios" | "android"`; left out, the platform's own; one that is not mac, windows or linux draws the browser's): the OS's banner is a variant of the spec, so a product's `className` for a part wins over the OS's values.
+
+### Changed (P4 notifications: AppBadge, PermissionPrompt, NotificationSchedule)
 
 - **KpiCard, StatTile, GaugeChart, GoalRings, MetricTabs and PeriodCompare** are 2.0 patterns on specs (`variants/data`): `styles` is `classNames` (by slot, e.g. `kpi-card-trend`, `gauge-chart-ring`), `className` and native props are on the root, which is the Card (KpiCard and StatTile are the labelled group; a passed `id` and `aria-label` name it). The four charts are `ChartChrome` compositions (`bare`, `error`, `headingLevel`); MetricTabs' tabs are Radix Tabs.
 - **Sizes are steps of the scale** (MISSING_COMPONENTS row 127): GaugeChart `size` ("70" is 280), GoalRings `size` (new, "47" is 188), PeriodCompare and MetricTabs `height` ("50" is 200, "55" is 220). Sparkline and SparkBars take `width="full"` (the box they sit in, measured) and the steps 6.5, 8.5, 9.5, 21 and 23.

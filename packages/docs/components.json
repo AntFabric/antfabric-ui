@@ -21085,695 +21085,143 @@
         "react": "packages/react/src/components/notifications/os-notification.tsx",
         "reactNative": "packages/react-native/src/components/notifications/os-notification.tsx",
         "docs": "packages/docs/src/components/notifications/os-notification.ts",
-        "recipe": "packages/core/src/recipes/notifications/os-notification.ts"
+        "recipe": null
       },
       "exports": { "component": "OsNotification", "props": "OsNotificationProps" },
-      "props": {
-        "appName": {
-          "type": "string",
-          "description": "The app's name, which the OS draws in its header (the browser's, Windows', GNOME's, Android's); its first letter is the small mark.",
-          "sample": "AntFabric",
-          "required": true
-        },
-        "origin": {
-          "type": "string",
-          "description": "The web origin a browser names beside the app. \"\" names none.",
-          "default": "",
-          "sample": "app.antfabric.com",
-          "platforms": ["web"]
-        },
-        "title": {
-          "type": "string",
-          "description": "The bold line. For chat it is the sender's name; for a meeting or an agent it is the event (\"Design crit starts in 5 min\").",
-          "sample": "Priya Raman",
-          "required": true
-        },
-        "body": {
-          "type": "string",
-          "description": "The server's bounded preview (140 characters, never the whole message).",
-          "default": "",
-          "sample": "Can someone sanity-check the rollout plan before the 3pm train? Staging is green."
-        },
-        "sender": {
-          "type": "string",
-          "description": "Whose face goes on the banner (iOS/macOS communication notification, Android/Windows/web large icon).",
-          "default": "",
-          "sample": "Priya Raman"
-        },
-        "avatarSrc": { "type": "string", "description": "The sender's photo.", "default": "" },
-        "identity": {
-          "type": "enum",
-          "description": "The colour of the sender's initials when there is no `avatarSrc`. An agent is always drawn as one.",
-          "default": "indigo",
-          "options": ["ink", "indigo", "green", "ochre", "red"]
-        },
-        "context": {
-          "type": "string",
-          "description": "macOS/iOS subtitle, Android sub-text, Windows attribution. Empty for a DM.",
-          "default": "",
-          "sample": "#platform-eng"
-        },
-        "time": { "type": "string", "default": "", "sample": "now" },
-        "leading": {
-          "type": "enum",
-          "description": "avatar is the sender's face. tile is the app's own icon, for an event that has no one to show (a meeting).",
-          "default": "avatar",
-          "options": ["avatar", "tile"]
-        },
-        "agent": {
-          "type": "boolean",
-          "description": "The sender is an agent: its face, and no badge.",
-          "default": false
-        },
-        "lead": { "type": "string", "description": "Words before the body: \"Replied in a thread\".", "default": "" },
-        "actions": {
-          "type": "array",
-          "description": "The banner's buttons, at most two: `{ key, label, icon?, reply?, rest?, disabled? }`. `disabled` dims a button and it takes no press; `badge` is not drawn (an OS banner's buttons carry no count). The one with `reply` opens the inline reply and its text comes back with the press (Windows always shows that field); in the browser, which has no inline reply, it reports the press with no text and the app opens the conversation. `rest` marks the ones the OS shows before the banner is expanded: Windows always, the browser once expanded; macOS and GNOME show them all when expanded, and iOS lists them in the long-press menu with their `icon`.",
-          "default": [],
-          "sample": [
-            { "key": "reply", "label": "Reply", "icon": "reply", "reply": true },
-            { "key": "read", "label": "Mark as read", "icon": "circle-check", "rest": true }
-          ]
-        },
-        "preview": {
-          "type": "boolean",
-          "description": "false is the person's \"Hide message previews\" setting: the server sends \"New message\" and no body, sender or channel.",
-          "default": true
-        },
-        "grouped": {
-          "type": "number",
-          "description": "How many more are stacked under this one from the same conversation (iOS threadIdentifier, Android group, Windows group, web tag).",
-          "default": 0
-        },
-        "expanded": {
-          "type": "boolean",
-          "description": "The state the OS reveals the actions in: hover on macOS, long-press on iOS, the expand chevron on Android and GNOME, the notification centre on the web.",
-          "default": false
-        },
-        "reply": {
-          "type": "enum",
-          "description": "An inline reply typed into the notification itself.",
-          "default": "none",
-          "options": ["none", "typing", "sending", "failed"]
-        },
-        "replyText": { "type": "string", "description": "What the person has typed into the inline reply.", "default": "" },
-        "onOpen": { "type": "event" },
-        "onClose": {
-          "type": "event",
-          "description": "The banner's close button: the Mac's (drawn once the banner is expanded) and the × on Windows, Linux and the browser.",
-          "platforms": ["web", "desktop"]
-        },
-        "onSettings": {
-          "type": "event",
-          "description": "Windows: the ⋯ button, the app's notification settings.",
-          "platforms": ["desktop"]
-        },
-        "onAction": { "type": "event", "args": "action: OsNotificationAction, text?: string" }
-      },
-      "parts": [
-        "root",
-        "card",
-        "smallIcon",
-        "source",
-        "closeButton",
-        "hit",
-        "badge",
-        "appIcon",
-        "mark",
-        "macMark",
-        "title",
-        "subtitle",
-        "time",
-        "body",
-        "lead",
-        "small",
-        "context",
-        "actions",
-        "action",
-        "actionText",
-        "replyField",
-        "sendButton",
-        "statusIcon",
-        "statusText",
-        "menu",
-        "menuSheet",
-        "menuRow",
-        "menuText",
-        "sliver",
-        "sliverFar"
-      ],
-      "recipe": {
-        "parts": [
-          "root",
-          "card",
-          "smallIcon",
-          "source",
-          "closeButton",
-          "hit",
-          "badge",
-          "appIcon",
-          "mark",
-          "macMark",
-          "title",
-          "subtitle",
-          "time",
-          "body",
-          "lead",
-          "small",
-          "context",
-          "actions",
-          "action",
-          "actionText",
-          "replyField",
-          "sendButton",
-          "statusIcon",
-          "statusText",
-          "menu",
-          "menuSheet",
-          "menuRow",
-          "menuText",
-          "sliver",
-          "sliverFar"
-        ],
-        "styles": {
-          "root": { "platforms": { "mobile": { "base": { "width": "$osNotification.w" } } } },
-          "card": {
-            "platforms": {
-              "mac": {
-                "base": {
-                  "bg": "$os.notificationBg",
-                  "fg": "$os.notificationFg",
-                  "radius": "$osNotification.macRadius",
-                  "gap": "$space.sm",
-                  "shadow": "$elevation.shadow.float",
-                  "borderWidth": "$border.width.hairline",
-                  "borderColor": "$color.border.subtle"
-                }
-              },
-              "windows": {
-                "base": {
-                  "bg": "$color.background.raised",
-                  "fg": "$color.text.strong",
-                  "radius": "$osNotification.winRadius",
-                  "shadow": "$elevation.shadow.modal",
-                  "borderWidth": "$border.width.hairline",
-                  "borderColor": "$color.border.muted"
-                }
-              },
-              "linux": {
-                "base": {
-                  "bg": "$color.background.raised",
-                  "fg": "$color.text.strong",
-                  "radius": "$osNotification.linuxRadius",
-                  "padding": "$space.md",
-                  "gap": "$space.sm",
-                  "shadow": "$elevation.shadow.menu",
-                  "borderWidth": "$border.width.hairline",
-                  "borderColor": "$color.border.subtle"
-                }
-              },
-              "browser": {
-                "base": {
-                  "bg": "$color.background.raised",
-                  "fg": "$color.text.strong",
-                  "radius": "$osNotification.browserRadius",
-                  "shadow": "$elevation.shadow.modal",
-                  "borderWidth": "$border.width.hairline",
-                  "borderColor": "$color.border.subtle"
-                }
-              },
-              "ios": {
-                "base": {
-                  "bg": "$os.notificationBg",
-                  "radius": "$osNotification.iosRadius",
-                  "paddingX": "$space.mdLg",
-                  "paddingY": "$space.md",
-                  "gap": "$space.smMd",
-                  "shadow": "$elevation.shadow.raise"
-                }
-              },
-              "android": {
-                "base": {
-                  "bg": "$color.background.raised",
-                  "radius": "$osNotification.androidRadius",
-                  "gap": "$space.sm",
-                  "shadow": "$elevation.shadow.float"
-                }
-              }
-            }
-          },
-          "smallIcon": {
-            "base": {
-              "square": "$osNotification.iconSize",
-              "radius": "$osNotification.controlRadius",
-              "bg": "$color.background.brand.default"
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "os-notification",
+          "element": "div",
+          "description": "A notification as the OS draws it, from one payload. The OS decides the look, so each part carries its values under the OS that draws it (mac, windows, linux, browser, ios, android); the parts are its own data-slots (os-notification-card, -small-icon, -source, -close-button, -hit, -badge, -app-icon, -mark, -mac-mark, -title, -subtitle, -time, -body, -lead, -small, -context, -actions, -action, -action-text, -reply-field, -send-button, -status-icon, -status-text, -menu, -menu-sheet, -menu-row, -menu-text, -sliver, -sliver-far).",
+          "required": true,
+          "props": {
+            "os": {
+              "type": "enum",
+              "description": "The OS whose banner is drawn: the browser's own frame, the macOS banner, the Windows toast, the GNOME card, the iOS banner or the Android heads-up. Left out, the platform's own (a web or desktop OS that is not mac, windows or linux draws the browser's; the phone draws iOS's or Android's). The picture is a variant of its spec, so a product's `className` for a part wins over the OS's values.",
+              "options": ["browser", "mac", "windows", "linux", "ios", "android"]
             },
-            "platforms": {
-              "mobile": { "base": { "square": "$osNotification.androidIconSize", "radius": "$radius.circle" } }
-            }
-          },
-          "source": { "base": { "size": "$font.size.caption", "fg": "$color.text.muted" } },
-          "closeButton": {
-            "on": ["web", "desktop"],
-            "base": { "radius": "$osNotification.controlRadius", "fg": "$color.text.muted" },
-            "states": {
-              "hover": { "bg": "$color.background.hover", "fg": "$color.text.strong" },
-              "focus": { "shadow": "$elevation.shadow.focus" }
+            "appName": {
+              "type": "string",
+              "description": "The app's name, which the OS draws in its header (the browser's, Windows', GNOME's, Android's); its first letter is the small mark.",
+              "sample": "AntFabric",
+              "required": true
             },
-            "platforms": {
-              "mac": {
-                "base": {
-                  "top": "$osNotification.closeHang",
-                  "left": "$osNotification.closeHang",
-                  "bg": "$os.notificationBg",
-                  "borderColor": "$color.border.muted",
-                  "shadow": "$elevation.shadow.hairline"
-                },
-                "states": {
-                  "hover": { "bg": "$color.background.hover", "fg": "$color.text.strong" },
-                  "focus": { "shadow": "$elevation.shadow.focus" }
-                }
-              }
-            }
-          },
-          "hit": {
-            "states": { "focus": { "shadow": "$elevation.shadow.focus" } },
-            "platforms": {
-              "mac": { "base": { "gap": "$space.smMd" } },
-              "windows": { "base": { "gap": "$space.md" } },
-              "linux": { "base": { "gap": "$space.smMd" } },
-              "browser": { "base": { "gap": "$space.md" } },
-              "ios": { "base": { "gap": "$space.smMd" } },
-              "android": { "base": { "gap": "$space.sm" } }
-            }
-          },
-          "badge": {
-            "on": ["desktop", "mobile"],
-            "base": {
-              "square": "$osNotification.badgeSize",
-              "radius": "$osNotification.badgeRadius",
-              "bg": "$color.background.brand.default",
-              "borderColor": "$color.background.raised"
+            "origin": {
+              "type": "string",
+              "description": "The web origin a browser names beside the app. \"\" names none.",
+              "default": "",
+              "sample": "app.antfabric.com",
+              "platforms": ["web"]
             },
-            "platforms": { "mobile": { "base": { "borderWidth": "$osNotification.badgeEdge" } } }
-          },
-          "appIcon": {
-            "on": ["desktop", "mobile"],
-            "base": { "radius": "$osNotification.appIconRadius", "bg": "$color.background.brand.default" },
-            "platforms": {
-              "desktop": { "base": { "square": "$osNotification.macIconSize" } },
-              "mobile": { "base": { "square": "$osNotification.iosIconSize" } }
-            }
-          },
-          "mark": {
-            "base": {
-              "fg": "$color.text.onBrand",
-              "font": "$font.family.display",
-              "size": "$osNotification.iconLabel"
+            "title": {
+              "type": "string",
+              "description": "The bold line. For chat it is the sender's name; for a meeting or an agent it is the event (\"Design crit starts in 5 min\").",
+              "sample": "Priya Raman",
+              "required": true
             },
-            "platforms": { "mobile": { "base": { "size": "none", "weight": "$font.weight.black" } } }
-          },
-          "macMark": {
-            "on": ["desktop"],
-            "base": {
-              "fg": "$color.text.onBrand",
-              "font": "$font.family.display",
-              "size": "$osNotification.macIconLabel"
-            }
-          },
-          "title": {
-            "platforms": {
-              "mac": { "base": { "size": "$font.size.bodySm", "weight": "$font.weight.bold" } },
-              "windows": { "base": { "size": "$font.size.body", "weight": "$font.weight.semibold" } },
-              "linux": { "base": { "size": "$font.size.body", "weight": "$font.weight.bold" } },
-              "browser": { "base": { "size": "$font.size.body", "weight": "$font.weight.semibold" } },
-              "ios": {
-                "base": {
-                  "size": "$osNotification.iosBody",
-                  "line": "$osNotification.iosLine",
-                  "fg": "$os.notificationFg"
-                }
-              },
-              "android": {
-                "base": {
-                  "size": "$osNotification.iosBody",
-                  "line": "$osNotification.iosLine",
-                  "fg": "$color.text.strong"
-                }
-              }
-            }
-          },
-          "subtitle": {
-            "platforms": {
-              "web": { "base": { "size": "$font.size.bodySm", "weight": "$font.weight.medium" } },
-              "desktop": { "base": { "size": "$font.size.bodySm", "weight": "$font.weight.medium" } },
-              "mobile": {
-                "base": {
-                  "size": "$osNotification.iosBody",
-                  "line": "$osNotification.iosLine",
-                  "fg": "$os.notificationFg"
-                }
-              }
-            }
-          },
-          "time": {
-            "on": ["desktop", "mobile"],
-            "base": { "size": "$font.size.caption", "fg": "$color.text.muted" },
-            "platforms": { "mobile": { "base": { "size": "$osNotification.iosTime" } } }
-          },
-          "body": {
-            "platforms": {
-              "mac": { "base": { "size": "$font.size.bodySm", "fg": "$os.notificationFg" } },
-              "windows": { "base": { "size": "$font.size.body", "fg": "$color.text.muted" } },
-              "linux": { "base": { "size": "$font.size.bodySm", "fg": "$color.text.body" } },
-              "browser": { "base": { "size": "$font.size.bodySm", "fg": "$color.text.muted" } },
-              "ios": { "base": { "line": "$osNotification.iosLine", "fg": "$os.notificationFg" } },
-              "android": { "base": { "line": "$osNotification.iosLine", "fg": "$color.text.muted" } }
-            }
-          },
-          "lead": {
-            "base": { "fg": "$color.text.muted" },
-            "platforms": {
-              "web": { "base": { "weight": "$font.weight.medium" } },
-              "desktop": { "base": { "weight": "$font.weight.medium" } }
-            }
-          },
-          "small": {
-            "on": ["desktop", "mobile"],
-            "base": { "size": "$font.size.caption", "fg": "$color.text.muted" },
-            "platforms": { "mobile": { "base": { "size": "none" } } }
-          },
-          "context": { "on": ["desktop"], "base": { "size": "$font.size.caption", "fg": "$color.text.faint" } },
-          "actions": {
-            "on": ["web", "desktop"],
-            "platforms": {
-              "mac": { "base": { "gap": "$space.xs" } },
-              "windows": { "base": { "gap": "$space.sm" } },
-              "linux": { "base": { "gap": "$space.xs" } },
-              "browser": {
-                "base": { "borderTopWidth": "$border.width.hairline", "borderTopColor": "$color.border.subtle" }
-              }
-            }
-          },
-          "action": {
-            "states": {
-              "focus": { "shadow": "$elevation.shadow.focus" },
-              "disabled": { "opacity": "$opacity.disabled" }
+            "body": {
+              "type": "string",
+              "description": "The server's bounded preview (140 characters, never the whole message).",
+              "default": "",
+              "sample": "Can someone sanity-check the rollout plan before the 3pm train? Staging is green."
             },
-            "platforms": {
-              "mac": {
-                "base": {
-                  "paddingX": "$space.smMd",
-                  "fg": "$color.text.strong",
-                  "height": "$osNotification.macActionH",
-                  "radius": "$osNotification.macActionRadius",
-                  "bg": "$color.background.overlay",
-                  "size": "$font.size.bodySm",
-                  "weight": "$font.weight.medium"
-                },
-                "states": { "hover": { "bg": "$color.background.selected" } }
-              },
-              "windows": {
-                "base": {
-                  "paddingX": "$space.smMd",
-                  "fg": "$color.text.strong",
-                  "height": "$size.control.sm",
-                  "radius": "$osNotification.controlRadius",
-                  "bg": "$color.background.muted",
-                  "size": "$font.size.body",
-                  "weight": "$font.weight.normal",
-                  "borderWidth": "$border.width.hairline",
-                  "borderColor": "$color.border.subtle"
-                },
-                "states": { "hover": { "bg": "$color.background.selected" } }
-              },
-              "linux": {
-                "base": {
-                  "paddingX": "$space.smMd",
-                  "fg": "$color.text.strong",
-                  "height": "$osNotification.linuxActionH",
-                  "radius": "$osNotification.linuxActionRadius",
-                  "bg": "$color.background.muted",
-                  "size": "$font.size.bodySm",
-                  "weight": "$font.weight.semibold"
-                },
-                "states": { "hover": { "bg": "$color.background.selected" } }
-              },
-              "browser": {
-                "base": {
-                  "paddingX": "$space.smMd",
-                  "fg": "$color.text.info",
-                  "height": "$osNotification.browserActionH",
-                  "bg": "transparent",
-                  "size": "$font.size.bodySm",
-                  "weight": "$font.weight.semibold"
-                },
-                "states": { "hover": { "bg": "$color.background.selected" } }
-              },
-              "mobile": {
-                "base": {
-                  "height": "$osNotification.iosControlH",
-                  "radius": "$osNotification.iosActionRadius",
-                  "bg": "transparent"
-                }
-              }
-            }
-          },
-          "actionText": { "on": ["mobile"], "base": { "size": "$font.size.bodySm", "fg": "$color.text.brand" } },
-          "replyField": {
-            "on": ["desktop", "mobile"],
-            "base": {
-              "height": "$osNotification.fieldH",
-              "radius": "$osNotification.macActionRadius",
-              "paddingX": "$space.smMd",
-              "bg": "$color.background.card",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.muted",
-              "size": "$font.size.bodySm",
-              "fg": "$color.text.strong"
+            "sender": {
+              "type": "string",
+              "description": "Whose face goes on the banner (iOS/macOS communication notification, Android/Windows/web large icon).",
+              "default": "",
+              "sample": "Priya Raman"
             },
-            "states": {
-              "focus": { "borderColor": "$color.border.strong" },
-              "disabled": { "opacity": "$opacity.muted" }
+            "avatarSrc": { "type": "string", "description": "The sender's photo.", "default": "" },
+            "identity": {
+              "type": "enum",
+              "description": "The colour of the sender's initials when there is no `avatarSrc`. An agent is always drawn as one.",
+              "default": "indigo",
+              "options": ["ink", "indigo", "green", "ochre", "red"]
             },
-            "platforms": {
-              "windows": {
-                "base": {
-                  "height": "$size.control.sm",
-                  "radius": "$osNotification.controlRadius",
-                  "size": "$font.size.body"
-                }
-              },
-              "ios": {
-                "base": {
-                  "height": "$osNotification.iosControlH",
-                  "radius": "$osNotification.iosFieldRadius",
-                  "paddingX": "$space.mdLg",
-                  "size": "$osNotification.iosBody",
-                  "placeholder": "$color.text.placeholder"
-                }
-              },
-              "android": {
-                "base": {
-                  "height": "$osNotification.androidFieldH",
-                  "radius": "$osNotification.androidFieldRadius",
-                  "paddingX": "$space.lg",
-                  "bg": "$color.background.selected",
-                  "size": "$font.size.bodySm",
-                  "placeholder": "$color.text.placeholder"
-                }
-              }
-            }
-          },
-          "sendButton": {
-            "on": ["desktop", "mobile"],
-            "base": {
-              "square": "$osNotification.sendSize",
-              "bg": "$color.background.brand.default",
-              "fg": "$color.text.onBrand"
+            "context": {
+              "type": "string",
+              "description": "macOS/iOS subtitle, Android sub-text, Windows attribution. Empty for a DM.",
+              "default": "",
+              "sample": "#platform-eng"
             },
-            "states": {
-              "hover": { "bg": "$color.background.brand.hover" },
-              "focus": { "shadow": "$elevation.shadow.focus" },
-              "disabled": { "opacity": "$opacity.disabled" }
+            "time": { "type": "string", "default": "", "sample": "now" },
+            "leading": {
+              "type": "enum",
+              "description": "avatar is the sender's face. tile is the app's own icon, for an event that has no one to show (a meeting).",
+              "default": "avatar",
+              "options": ["avatar", "tile"]
             },
-            "platforms": {
-              "windows": {
-                "base": {
-                  "square": "$osNotification.winSendSize",
-                  "radius": "$osNotification.controlRadius",
-                  "bg": "transparent",
-                  "fg": "$color.text.brand"
-                },
-                "states": { "hover": { "bg": "$color.background.hover" } }
-              },
-              "ios": { "base": { "square": "none", "radius": "$radius.circle" } },
-              "android": {
-                "base": {
-                  "square": "none",
-                  "radius": "$radius.circle",
-                  "bg": "transparent",
-                  "fg": "$color.text.brand"
-                }
-              }
-            }
-          },
-          "statusIcon": { "on": ["desktop", "mobile"], "base": { "fg": "$color.text.danger" } },
-          "statusText": {
-            "on": ["desktop", "mobile"],
-            "base": { "size": "$font.size.caption", "fg": "$color.text.muted" },
-            "states": { "invalid": { "fg": "$color.text.danger" } }
-          },
-          "menu": { "on": ["mobile"], "base": { "width": "$osNotification.iosMenuW" } },
-          "menuSheet": {
-            "on": ["mobile"],
-            "base": {
-              "radius": "$osNotification.iosMenuRadius",
-              "bg": "$os.notificationBg",
-              "shadow": "$elevation.shadow.menu"
-            }
-          },
-          "menuRow": {
-            "on": ["mobile"],
-            "base": {
-              "height": "$size.target.min",
-              "paddingX": "$space.lg",
-              "borderBottomWidth": "$osNotification.iosHairline",
-              "borderBottomColor": "$color.border.muted"
+            "agent": {
+              "type": "boolean",
+              "description": "The sender is an agent: its face, and no badge.",
+              "default": false
             },
-            "states": {
-              "pressed": { "bg": "$color.background.selected" },
-              "focus": { "shadow": "$elevation.shadow.focus" }
-            }
-          },
-          "menuText": { "on": ["mobile"], "base": { "size": "$osNotification.iosHeader", "fg": "$os.notificationFg" } },
-          "sliver": {
-            "on": ["desktop", "mobile"],
-            "base": {
-              "bg": "$os.notificationBg",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "shadow": "$elevation.shadow.card"
+            "lead": {
+              "type": "string",
+              "description": "Words before the body: \"Replied in a thread\".",
+              "default": ""
             },
-            "platforms": {
-              "mobile": {
-                "base": { "height": "$osNotification.sliverH", "radiusBottom": "$osNotification.sliverRadius" }
-              }
-            }
-          },
-          "sliverFar": {
-            "on": ["desktop", "mobile"],
-            "base": {
-              "bg": "$os.notificationBg",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "shadow": "$elevation.shadow.hairline"
+            "actions": {
+              "type": "array",
+              "description": "The banner's buttons, at most two: `{ key, label, icon?, reply?, rest?, disabled? }`. `disabled` dims a button and it takes no press; `badge` is not drawn (an OS banner's buttons carry no count). The one with `reply` opens the inline reply and its text comes back with the press (Windows always shows that field); in the browser, which has no inline reply, it reports the press with no text and the app opens the conversation. `rest` marks the ones the OS shows before the banner is expanded: Windows always, the browser once expanded; macOS and GNOME show them all when expanded, and iOS lists them in the long-press menu with their `icon`.",
+              "default": [],
+              "sample": [
+                { "key": "reply", "label": "Reply", "icon": "reply", "reply": true },
+                { "key": "read", "label": "Mark as read", "icon": "circle-check", "rest": true }
+              ]
             },
-            "platforms": {
-              "mobile": {
-                "base": { "height": "$osNotification.sliverFarH", "radiusBottom": "$osNotification.sliverFarRadius" }
-              }
+            "preview": {
+              "type": "boolean",
+              "description": "false is the person's \"Hide message previews\" setting: the server sends \"New message\" and no body, sender or channel.",
+              "default": true
+            },
+            "grouped": {
+              "type": "number",
+              "description": "How many more are stacked under this one from the same conversation (iOS threadIdentifier, Android group, Windows group, web tag).",
+              "default": 0
+            },
+            "expanded": {
+              "type": "boolean",
+              "description": "The state the OS reveals the actions in: hover on macOS, long-press on iOS, the expand chevron on Android and GNOME, the notification centre on the web.",
+              "default": false
+            },
+            "reply": {
+              "type": "enum",
+              "description": "An inline reply typed into the notification itself.",
+              "default": "none",
+              "options": ["none", "typing", "sending", "failed"]
+            },
+            "replyText": {
+              "type": "string",
+              "description": "What the person has typed into the inline reply.",
+              "default": ""
+            },
+            "onOpen": { "type": "event" },
+            "onClose": {
+              "type": "event",
+              "description": "The banner's close button: the Mac's (drawn once the banner is expanded) and the × on Windows, Linux and the browser.",
+              "platforms": ["web", "desktop"]
+            },
+            "onSettings": {
+              "type": "event",
+              "description": "Windows: the ⋯ button, the app's notification settings.",
+              "platforms": ["desktop"]
+            },
+            "onAction": { "type": "event", "args": "action: OsNotificationAction, text?: string" },
+            "className": {
+              "type": "string",
+              "description": "Classes over the root, merged over its own. On the phone, through Uniwind."
+            },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, by data-slot, merged over each part's own: { os-notification-card, -small-icon, -source, -close-button, -hit, -badge, -app-icon, -mark, -mac-mark, -title, -subtitle, -time, -body, -lead, -small, -context, -actions, -action, -action-text, -reply-field, -send-button, -status-icon, -status-text, -menu, -menu-sheet, -menu-row, -menu-text, -sliver, -sliver-far } (each prefixed os-notification)."
             }
           }
-        },
-        "reads": ["$color.border.default"],
-        "tokens": [
-          "border.width.hairline",
-          "color.background.brand.default",
-          "color.background.brand.hover",
-          "color.background.card",
-          "color.background.hover",
-          "color.background.muted",
-          "color.background.overlay",
-          "color.background.raised",
-          "color.background.selected",
-          "color.border.default",
-          "color.border.muted",
-          "color.border.strong",
-          "color.border.subtle",
-          "color.text.body",
-          "color.text.brand",
-          "color.text.danger",
-          "color.text.faint",
-          "color.text.info",
-          "color.text.muted",
-          "color.text.onBrand",
-          "color.text.placeholder",
-          "color.text.strong",
-          "elevation.shadow.card",
-          "elevation.shadow.float",
-          "elevation.shadow.focus",
-          "elevation.shadow.hairline",
-          "elevation.shadow.menu",
-          "elevation.shadow.modal",
-          "elevation.shadow.raise",
-          "font.family.display",
-          "font.size.body",
-          "font.size.bodySm",
-          "font.size.caption",
-          "font.weight.black",
-          "font.weight.bold",
-          "font.weight.medium",
-          "font.weight.normal",
-          "font.weight.semibold",
-          "opacity.disabled",
-          "opacity.muted",
-          "os.notificationBg",
-          "os.notificationFg",
-          "osNotification.androidFieldH",
-          "osNotification.androidFieldRadius",
-          "osNotification.androidIconSize",
-          "osNotification.androidRadius",
-          "osNotification.appIconRadius",
-          "osNotification.badgeEdge",
-          "osNotification.badgeRadius",
-          "osNotification.badgeSize",
-          "osNotification.browserActionH",
-          "osNotification.browserRadius",
-          "osNotification.closeHang",
-          "osNotification.controlRadius",
-          "osNotification.fieldH",
-          "osNotification.iconLabel",
-          "osNotification.iconSize",
-          "osNotification.iosActionRadius",
-          "osNotification.iosBody",
-          "osNotification.iosControlH",
-          "osNotification.iosFieldRadius",
-          "osNotification.iosHairline",
-          "osNotification.iosHeader",
-          "osNotification.iosIconSize",
-          "osNotification.iosLine",
-          "osNotification.iosMenuRadius",
-          "osNotification.iosMenuW",
-          "osNotification.iosRadius",
-          "osNotification.iosTime",
-          "osNotification.linuxActionH",
-          "osNotification.linuxActionRadius",
-          "osNotification.linuxRadius",
-          "osNotification.macActionH",
-          "osNotification.macActionRadius",
-          "osNotification.macIconLabel",
-          "osNotification.macIconSize",
-          "osNotification.macRadius",
-          "osNotification.sendSize",
-          "osNotification.sliverFarH",
-          "osNotification.sliverFarRadius",
-          "osNotification.sliverH",
-          "osNotification.sliverRadius",
-          "osNotification.w",
-          "osNotification.winRadius",
-          "osNotification.winSendSize",
-          "radius.circle",
-          "size.control.sm",
-          "size.target.min",
-          "space.lg",
-          "space.md",
-          "space.mdLg",
-          "space.sm",
-          "space.smMd",
-          "space.xs"
-        ]
+        }
       },
+      "recipe": null,
       "a11y": {
         "notes": [
           "The OS reads it: VoiceOver and Narrator speak title, subtitle and body, so the title must make sense alone (\"Priya Raman\", not \"New\").",
@@ -21985,7 +21433,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "A drawing of Chrome's own notification frame: a `<button>` for the banner and one per action, inline styles over `t`, the face from Avatar, hover and focus from useInteraction, rising in with enter(\"rise\"). What the app uses is the Web Notifications API — ServiceWorkerRegistration.showNotification() for pushes (Push API + VAPID), new Notification() only while a tab is open — and the browser draws it.",
+          "base": "A drawing of Chrome's own notification frame: a `<button>` for the banner and one per action, drawn from its spec (packages/core/src/variants/notifications/os-notification.ts), the face from Avatar, rising in with enter(\"rise\"). What the app uses is the Web Notifications API — ServiceWorkerRegistration.showNotification() for pushes (Push API + VAPID), new Notification() only while a tab is open — and the browser draws it.",
           "import": "import { OsNotification } from \"@antfabric/ui-react/shell\"",
           "notes": [
             "Chrome, Edge and Safari on macOS and Windows hand the notification to the OS, so there it looks like the macOS banner or Windows toast with the browser's icon and \"app.antfabric.com\" underneath. This frame is what Chrome draws itself (Linux, ChromeOS, and macOS with native notifications off).",
@@ -22003,7 +21451,7 @@
         },
         "desktop": {
           "status": "partial",
-          "base": "A drawing of the macOS banner, the Windows toast or the GNOME card, picked by usePlatform().os: `<button>`s for the banner, close and actions, an `<input data-af-input>` for the inline reply, inline styles over `t`, the face from Avatar, hover and focus from useInteraction, Liquid Glass through glass() on macOS 26, sliding in with enter(\"slide-left\"). What the app calls is the Tauri `notify_show` command → UNUserNotificationCenter on macOS (src-tauri/src/notify_click.rs), and tauri-plugin-notification (WinRT toast on Windows, notify-rust / libnotify on Linux) elsewhere.",
+          "base": "A drawing of the macOS banner, the Windows toast or the GNOME card, picked by usePlatform().os: `<button>`s for the banner, close and actions, an `<input data-af-input>` for the inline reply, drawn from its spec (packages/core/src/variants/notifications/os-notification.ts), the face from Avatar, Liquid Glass through glass() on macOS 26, sliding in with enter(\"slide-left\"). What the app calls is the Tauri `notify_show` command → UNUserNotificationCenter on macOS (src-tauri/src/notify_click.rs), and tauri-plugin-notification (WinRT toast on Windows, notify-rust / libnotify on Linux) elsewhere.",
           "import": "import { OsNotification } from \"@antfabric/ui-react/shell\"",
           "notes": [
             "Raised only when the window is NOT focused (shouldToast) — so it is also what reaches you when AntFabric is closed to the tray. The rail entry is written either way.",
@@ -22019,7 +21467,7 @@
         },
         "mobile": {
           "status": "partial",
-          "base": "A drawing of the iOS banner (with its long-press menu) or the Android heads-up, picked by useTheme().os: Pressables for the banner and actions, a TextInput for the inline reply, StyleSheet over useTheme() tokens in the system face, the face from Avatar, GlassSurface on iOS 26, dropping in with <Enter motion=\"drop\">. What the app uses is expo-notifications — APNs / FCM push from notification-service, category `chat_message` (Reply with text input, Mark as read), Android channel `default` = \"Messages and alerts\", importance MAX, lock-screen PUBLIC.",
+          "base": "A drawing of the iOS banner (with its long-press menu) or the Android heads-up, picked by useTheme().os: Pressables for the banner and actions, a TextInput for the inline reply, the web spec through Uniwind in the system face, the face from Avatar, GlassSurface on iOS 26, dropping in with <Enter motion=\"drop\">. What the app uses is expo-notifications — APNs / FCM push from notification-service, category `chat_message` (Reply with text input, Mark as read), Android channel `default` = \"Messages and alerts\", importance MAX, lock-screen PUBLIC.",
           "import": "import { OsNotification } from \"@antfabric/ui-react-native/shell\"",
           "notes": [
             "Both actions are `opensAppToForeground: false`: iOS wakes the app in the background, Android runs the headless task `antfabric-notification-action` even with the app killed (services/notificationActions.ts).",
