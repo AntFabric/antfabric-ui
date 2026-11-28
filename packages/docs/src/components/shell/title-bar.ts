@@ -8,115 +8,133 @@ const docs: ComponentDocs = {
   level: "organism",
   status: "beta",
   description: "The desktop window's top strip, drawn by the app rather than the OS. macOS floats the traffic lights over it; Windows and Linux get a ☰ application menu on the left and their own window controls on the right. In between: visible Back / Forward / History buttons and a search field that opens the command palette.",
-  props: {
-    canGoBack: {
-      type: "boolean",
-      default: true,
-      description: "False at the first place visited this session. The history is in memory and starts empty on every launch.",
-    },
-    canGoForward: {
-      type: "boolean",
-      default: false,
-    },
-    history: {
-      type: "boolean",
-      default: false,
-      sample: true,
-      description: "Draws the Recent history button after Back and Forward.",
-    },
-    search: {
-      type: "boolean",
-      default: false,
-      sample: true,
-      description: "Draws the search field in the middle.",
-    },
-    searchPlaceholder: {
-      type: "string",
-      default: "",
-      description: "The field's text, and its accessible name, so what the field shows is what it is called. Empty uses the `searchPlaceholder` string (\"Search\") on the field and the `searchLabel` string as its name; a product says what it searches.",
-    },
-    searchKeys: {
-      type: "string",
-      default: "Mod+K",
-      description: "The palette shortcut, drawn per OS: ⌘K on macOS, Ctrl+K on Windows and Linux.",
-    },
-    fullscreen: {
-      type: "boolean",
-      default: false,
-      description: "macOS full screen. The system hides the traffic lights, so the 96px inset drops back to 16.",
-    },
-    maximized: {
-      type: "boolean",
-      default: false,
-      description: "Windows and Linux. The maximise glyph becomes restore.",
-    },
-    focused: {
-      type: "boolean",
-      default: true,
-      description: "False while another app's window is in front. macOS greys the traffic lights; Windows and Linux dim the caption glyphs.",
-    },
-    menuOpen: {
-      type: "boolean",
-      default: false,
-      description: "Windows and Linux: the ☰ application menu is open (see app-menu-bar).",
-    },
-    sidebarExpanded: {
-      type: "boolean",
-      default: false,
-      description: "The nav rail is open (248px with labels). The sidebar button before Back draws panel-left-close then, panel-left-open otherwise, and its name says which way it goes.",
-    },
-    actions: {
-      type: "array",
-      default: [],
-      sample: TITLE_BAR_ACTIONS,
-      description: "IconActionItem: { key, label, icon, badge?, disabled? }. Icon buttons before the window controls, after `trailing`; `label` is the accessible name.",
-    },
-    trailing: {
-      type: "node",
-      default: "",
-      description: "Transient status before the actions — the recording indicator while the microphone is live. Empty the rest of the time.",
-    },
-    onSidebarExpandedChange: {
-      type: "event",
-      args: "sidebarExpanded: boolean",
-      changes: "sidebarExpanded",
-      description: "The sidebar button was pressed, with the width it leaves the rail: pass it to NavRail as `expanded`.",
-    },
-    onBack: {
-      type: "event",
-    },
-    onForward: {
-      type: "event",
-    },
-    onHistory: {
-      type: "event",
-    },
-    onSearch: {
-      type: "event",
-      description: "The search field was pressed: open the command palette.",
-    },
-    onMenuOpenChange: {
-      type: "event",
-      args: "menuOpen: boolean",
-      changes: "menuOpen",
-      description: "Windows and Linux: ☰ was pressed, with `menuOpen` as it leaves it.",
-    },
-    onAction: {
-      type: "event",
-      args: "action: IconActionItem",
-      description: "An action button was pressed.",
-    },
-    onMinimize: {
-      type: "event",
-      description: "Windows and Linux caption button. macOS draws its own traffic lights.",
-    },
-    onMaximize: {
-      type: "event",
-      description: "Windows and Linux: Maximise, or Restore when `maximized`.",
-    },
-    onClose: {
-      type: "event",
-      description: "Windows and Linux: Close, which hides the window to the tray (ADR-0379).",
+  props: {},
+  kind: "pattern",
+  parts: {
+    root: {
+      slot: "title-bar",
+      element: "div",
+      description: "The window's own bar: history on the start side, a search launcher in the middle, the actions and the window controls on the end side. Drawn from its own data-slots (title-bar-start, -end, -sidebar, -history, -lights, -light-close, -light-min, -light-max, -search-slot, -search, -search-icon, -search-text, -trailing, -captions, -caption, -caption-close, -caption-icon).",
+      required: true,
+      props: {
+        canGoBack: {
+          type: "boolean",
+          default: true,
+          description: "False at the first place visited this session. The history is in memory and starts empty on every launch.",
+        },
+        canGoForward: {
+          type: "boolean",
+          default: false,
+        },
+        history: {
+          type: "boolean",
+          default: false,
+          sample: true,
+          description: "Draws the Recent history button after Back and Forward.",
+        },
+        search: {
+          type: "boolean",
+          default: false,
+          sample: true,
+          description: "Draws the search field in the middle.",
+        },
+        searchPlaceholder: {
+          type: "string",
+          default: "",
+          description: "The field's text, and its accessible name, so what the field shows is what it is called. Empty uses the `searchPlaceholder` string (\"Search\") on the field and the `searchLabel` string as its name; a product says what it searches.",
+        },
+        searchKeys: {
+          type: "string",
+          default: "Mod+K",
+          description: "The palette shortcut, drawn per OS: ⌘K on macOS, Ctrl+K on Windows and Linux.",
+        },
+        fullscreen: {
+          type: "boolean",
+          default: false,
+          description: "macOS full screen. The system hides the traffic lights, so the 96px inset drops back to 16.",
+        },
+        maximized: {
+          type: "boolean",
+          default: false,
+          description: "Windows and Linux. The maximise glyph becomes restore.",
+        },
+        focused: {
+          type: "boolean",
+          default: true,
+          description: "False while another app's window is in front. macOS greys the traffic lights; Windows and Linux dim the caption glyphs.",
+        },
+        menuOpen: {
+          type: "boolean",
+          default: false,
+          description: "Windows and Linux: the ☰ application menu is open (see app-menu-bar).",
+        },
+        sidebarExpanded: {
+          type: "boolean",
+          default: false,
+          description: "The nav rail is open (248px with labels). The sidebar button before Back draws panel-left-close then, panel-left-open otherwise, and its name says which way it goes.",
+        },
+        actions: {
+          type: "array",
+          default: [],
+          sample: TITLE_BAR_ACTIONS,
+          description: "IconActionItem: { key, label, icon, badge?, disabled? }. Icon buttons before the window controls, after `trailing`; `label` is the accessible name.",
+        },
+        trailing: {
+          type: "node",
+          default: "",
+          description: "Transient status before the actions — the recording indicator while the microphone is live. Empty the rest of the time.",
+        },
+        onSidebarExpandedChange: {
+          type: "event",
+          args: "sidebarExpanded: boolean",
+          changes: "sidebarExpanded",
+          description: "The sidebar button was pressed, with the width it leaves the rail: pass it to NavRail as `expanded`.",
+        },
+        onBack: {
+          type: "event",
+        },
+        onForward: {
+          type: "event",
+        },
+        onHistory: {
+          type: "event",
+        },
+        onSearch: {
+          type: "event",
+          description: "The search field was pressed: open the command palette.",
+        },
+        onMenuOpenChange: {
+          type: "event",
+          args: "menuOpen: boolean",
+          changes: "menuOpen",
+          description: "Windows and Linux: ☰ was pressed, with `menuOpen` as it leaves it.",
+        },
+        onAction: {
+          type: "event",
+          args: "action: IconActionItem",
+          description: "An action button was pressed.",
+        },
+        onMinimize: {
+          type: "event",
+          description: "Windows and Linux caption button. macOS draws its own traffic lights.",
+        },
+        onMaximize: {
+          type: "event",
+          description: "Windows and Linux: Maximise, or Restore when `maximized`.",
+        },
+        onClose: {
+          type: "event",
+          description: "Windows and Linux: Close, which hides the window to the tray (ADR-0379).",
+        },
+        className: {
+          type: "string",
+          description: "Classes over the root, merged over its own.",
+        },
+        classNames: {
+          type: "object",
+          description: "Classes per part, by data-slot, merged over each part's own.",
+        },
+      },
     },
   },
   platforms: {
