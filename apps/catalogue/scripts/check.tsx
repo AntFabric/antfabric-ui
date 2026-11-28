@@ -161,7 +161,7 @@ import * as NativeShell from "@antfabric/ui-react-native/shell";
 import * as ReactChat from "@antfabric/ui-react/chat";
 import * as NativeChat from "@antfabric/ui-react-native/chat";
 import { components, ownProps, registry, screens, shownValue, type ComponentDocs, type PropDoc, type Scene } from "@antfabric/ui-docs";
-import { DefaultsProvider, SceneNode, Stage, Thing, kitComponent, resolveProps } from "../src/preview/kit";
+import { DefaultsProvider, STAGE_TODAY, SceneNode, Stage, Thing, kitComponent, resolveProps } from "../src/preview/kit";
 import { pressTarget } from "../src/preview/press";
 import { casesFor, defaultsFor, matrixCases, usedIds, withDefaults } from "../src/lib/library";
 import { BRAND_SAMPLE, SAMPLE_TENANT } from "../src/lib/brand";
@@ -2771,7 +2771,8 @@ function checkBare(doc: ComponentDocs, platform: Platform) {
   const required = Object.fromEntries(
     Object.entries(ownProps(doc)).flatMap(([k, d]) => (d.required && d.type !== "event" && shownValue(d) !== undefined && (!d.platforms || d.platforms.includes(platform)) ? [[k, shownValue(d)] as const] : [])),
   );
-  const body = createElement(C, resolveProps(required, platform));
+  // Today is pinned here too (the other passes get it from Stage), so a calendar's bare render does not move with the clock.
+  const body = createElement(Core.TodayProvider, { today: STAGE_TODAY, children: createElement(C, resolveProps(required, platform)) });
   for (const os of osVariants(platform)) {
     if (platform === "mobile") applyUniwindOS(os.os === "android" ? "android" : "ios");
     const stage =
