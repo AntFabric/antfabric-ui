@@ -85,6 +85,7 @@ export function ThinkingIndicator({ state = "thinking", steps = [], agentName = 
   const calm = done || still;
   const [mood, setMood] = useState(0);
   const clock = useRef<HTMLSpanElement>(null);
+  const wordRef = useRef<HTMLSpanElement>(null);
   const started = useRef(since || Date.now());
   const c = mergeSlots(thinkingIndicator({ state: calm ? "done" : "thinking" }), classNames, "thinking-indicator");
   const hasTrace = steps.length > 0;
@@ -124,7 +125,14 @@ export function ThinkingIndicator({ state = "thinking", steps = [], agentName = 
     return () => clearInterval(id);
   }, [since, done]);
 
-  const ink = t.color.text.body;
+  // The shimmer is drawn in the word's own colour (a theme's, or a product's on `thinking-indicator-word`): read once the word is on screen, the kit's body ink
+  // until then, so a server render and the first client render match.
+  const [ink, setInk] = useState<string>(t.color.text.body);
+  useEffect(() => {
+    if (calm) return;
+    const own = wordRef.current && getComputedStyle(wordRef.current).color;
+    if (own && own !== ink) setInk(own);
+  });
   const sheen: CSSProperties = calm
     ? {}
     : {
@@ -153,7 +161,7 @@ export function ThinkingIndicator({ state = "thinking", steps = [], agentName = 
         </span>
       </span>
       {/* The shimmer is the word's inner span, so a product's text colour on the word is never fought by `color: transparent`. */}
-      <span aria-hidden data-slot="thinking-indicator-word" className={c.word}>
+      <span aria-hidden ref={wordRef} data-slot="thinking-indicator-word" className={c.word}>
         {calm ? word : <span style={sheen}>{word}</span>}
       </span>
       {(!done || elapsed > 0) && (

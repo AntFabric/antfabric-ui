@@ -178,6 +178,9 @@ function Squeezed({ tab, testID, onPress, p, glass, strings }: { tab?: NavItem; 
   const { t } = useTheme();
   const str = useStrings("tab-bar", strings);
   const press = usePress();
+  // The drawn side is the spec's (`size-10.5`), read from the resolved class.
+  const drawn = useResolveClassNames(p["tab-bar-squeezed"]).width;
+  const side = typeof drawn === "number" ? drawn : t.size.target.min;
   return (
     <Pressable
       testID={partId(testID, "tab-bar", "squeezed")}
@@ -185,7 +188,7 @@ function Squeezed({ tab, testID, onPress, p, glass, strings }: { tab?: NavItem; 
       accessibilityRole="button"
       accessibilityLabel={tab ? str("showTabs", { label: tab.label }) : str("show")}
       // The disc is drawn under the 44pt touch size: its touch area grows to it.
-      hitSlop={hitSlopTo(t.size.target.min, t.tabBar.itemSizeSqueezed, t.tabBar.itemSizeSqueezed)}
+      hitSlop={hitSlopTo(t.size.target.min, side, side)}
       onPress={() => onPress()}
       {...press.handlers}
       className={p["tab-bar-squeezed"]}

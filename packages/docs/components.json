@@ -2568,7 +2568,8 @@
             "onClick": {
               "type": "event",
               "description": "Makes the stack one button, named by the count: it opens the members list. Left out, the stack is a plain group. MISSING_COMPONENTS row 119.",
-              "platforms": ["web", "desktop"]
+              "platforms": ["web", "desktop"],
+              "args": "event: MouseEvent<HTMLButtonElement>"
             },
             "onPress": {
               "type": "event",
@@ -13032,7 +13033,8 @@
             "onClick": {
               "type": "event",
               "description": "The press: a click, Enter or Space. (Called onPress in 1.2.)",
-              "platforms": ["web", "desktop"]
+              "platforms": ["web", "desktop"],
+              "args": "event: MouseEvent<HTMLButtonElement>"
             },
             "onPress": { "type": "event", "platforms": ["mobile"] },
             "className": {
@@ -30417,8 +30419,7 @@
             },
             "expanded": {
               "type": "boolean",
-              "description": "The steps are unfolded. The caret folds them; only drawn once there is a step. A finished turn (`state` done) starts folded.",
-              "default": true
+              "description": "The steps are unfolded. The caret folds them; only drawn once there is a step. Left out it follows `state`: unfolded while thinking, folded once done."
             },
             "onExpandedChange": { "type": "event", "args": "expanded: boolean", "changes": "expanded" },
             "state": {
@@ -30484,7 +30485,8 @@
               { "key": "c2", "label": "Search people", "source": "Directory", "state": "done" },
               { "key": "c3", "label": "Draft email", "state": "done" }
             ],
-            "elapsed": 18400
+            "elapsed": 18400,
+            "expanded": true
           }
         },
         {

@@ -1,7 +1,6 @@
-import type { ComponentProps, CSSProperties } from "react";
+import type { ComponentProps, CSSProperties, MouseEventHandler } from "react";
 import { defineVariants, fabGlass, fabSpec, useForcedState } from "@antfabric/ui-core";
 import { usePlatform } from "../../platform";
-import { t } from "../../tokens";
 import { Icon, type IconName } from "../../lib/icon";
 import { PartClasses } from "../../lib/part-classes";
 import { cn } from "../../lib/utils";
@@ -24,7 +23,7 @@ export interface FabProps extends Omit<ComponentProps<"button">, "onClick"> {
   src?: string;
   disabled?: boolean;
   /** The press: a click, Enter or Space. */
-  onClick?: () => void;
+  onClick?: MouseEventHandler<HTMLButtonElement>;
   /** Classes over the disc, merged over its own. */
   className?: string;
   style?: CSSProperties;
@@ -54,14 +53,13 @@ export function Fab({ variant = "ink", icon, label, src = "", disabled = false, 
       title={label}
       // A forced disabled state is a really disabled button, as 1.2 drew it (the phone's `usePress` does the same).
       disabled={disabled || forced === "disabled"}
-      onClick={() => onClick?.()}
+      onClick={(event) => onClick?.(event)}
       {...props}
       className={cn(rootClass, isGlass && glassClasses({ variant }).fab, className)}
       style={style}
     >
       {src ? (
-        // The brand mark: the kit's own 32 (no example draws it, so it names no part).
-        <img src={src} alt="" style={{ width: t.fab.markSize, height: t.fab.markSize, display: "block", flexShrink: 0 }} />
+        <img src={src} alt="" className="block shrink-0 size-8" />
       ) : (
         <PartClasses.Provider value={{ icon: { slot: "fab-icon", className: iconClass } }}>
           <Icon name={icon} />

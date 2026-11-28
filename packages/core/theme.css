@@ -844,7 +844,7 @@
   transition: height var(--duration-base) var(--ease-out);
 }
 @utility transition-edge-lift {
-  transition: border-color var(--duration-fast), transform var(--duration-fast);
+  transition: border-color var(--duration-fast), scale var(--duration-fast);
 }
 @utility transition-wash-ink {
   transition: background var(--duration-fast), color var(--duration-fast);

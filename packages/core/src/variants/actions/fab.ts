@@ -13,7 +13,8 @@ const reset =
  *   tint the brand's wash (a deeper wash under the pointer), raised the card with a hairline and the float shadow (the hover wash, the selected wash while
  *   pressed, and the float shadow stays under the focus ring). The motion is `transition-float`.
  * - `fab-disc`: the phone's disc, 56pt, the same three fills (its shadow is a style: `shadowStyle`).
- * - `fab-icon`: the glyph, an `<Icon>` child. (The brand mark drawn in place of it, `src`, is the kit's own 32 image: no example draws it.)
+ * - `fab-icon`: the glyph, an `<Icon>` child.
+ * (The brand mark drawn in place of the glyph, `src`, is the kit's own `size-8` image: no example draws it, so it names no slot.)
  *
  * Liquid Glass (macOS 26 and iOS 26 draw ink and raised as glass with an ink glyph) is not a prop: the web adds `fabGlass`'s classes, the phone
  * hands the disc to the system's material. Only the tint disc stays tinted, the one prominent action.
