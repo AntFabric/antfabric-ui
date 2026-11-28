@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { Animated, Easing, Image, Platform, Pressable, View, type ViewStyle } from "react-native";
 import { defineVariants, fabPhone, fabSpec } from "@antfabric/ui-core";
 import { withUniwind } from "uniwind";
-import { createStyles, useTheme } from "../../theme";
+import { useTheme } from "../../theme";
 import { GlassSurface } from "../../lib/glass";
 import { Icon, type IconName } from "../../lib/icon";
 import { reducedMotion } from "../../lib/motion";
@@ -38,11 +38,6 @@ export interface FabProps extends RootProps {
 
 const WIGGLE_MS = 800;
 
-/** The brand mark drawn in place of the glyph: the kit's own 32pt (no example draws it, so it names no part). */
-const useStyles = createStyles((t) => ({
-  mark: { width: t.fab.markSize, height: t.fab.markSize },
-}));
-
 /**
  * The phone's Fab: the same props and parts as the web's, from the same spec through Uniwind. A frame (the press scale, the focus ring, the disabled fade)
  * around the disc (the fill, the hairline, the float shadow as a style). On iOS 26 ink and raised are Liquid Glass with an ink glyph. With `wiggle` the
@@ -50,7 +45,6 @@ const useStyles = createStyles((t) => ({
  */
 export function Fab({ variant = "ink", icon, label, src = "", disabled = false, wiggle = false, onPress, className, style, testID, ...rest }: FabProps) {
   const { t, glass } = useTheme();
-  const s = useStyles();
   const press = usePress({ disabled });
   // iOS 26: ink and raised are glass discs with ink glyphs; the tint disc stays tinted, the one prominent action.
   const isGlass = glass && variant !== "tint";
@@ -116,7 +110,7 @@ export function Fab({ variant = "ink", icon, label, src = "", disabled = false, 
     >
       <Surface testID={partId(testID, "fab", "disc")} {...(isGlass ? { slot: "fab-disc" } : slotProps("fab-disc"))} className={disc.view} style={lift}>
         {src ? (
-          <Image source={{ uri: src }} accessibilityIgnoresInvertColors style={s.mark} />
+          <Image source={{ uri: src }} accessibilityIgnoresInvertColors className="size-8" />
         ) : (
           <Animated.View style={glyph}>
             <PartClasses.Provider value={{ icon: { slot: "fab-icon", className: classes["fab-icon"], colorClassName: disc.text, force, testID: partId(testID, "fab", "icon") } }}>

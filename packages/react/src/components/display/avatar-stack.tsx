@@ -1,4 +1,4 @@
-import type { ComponentProps, CSSProperties } from "react";
+import type { ComponentProps, CSSProperties, MouseEventHandler } from "react";
 import { avatarStackPressable, avatarStackSpec, defineVariants, useForcedState, useStrings, type KitStrings, type Person } from "@antfabric/ui-core";
 import { cn } from "../../lib/utils";
 import { Avatar } from "./avatar";
@@ -26,7 +26,7 @@ export interface AvatarStackProps extends Omit<ComponentProps<"div">, "onClick">
   /** The surface the stack sits on: each face's ring is cut in that colour. */
   ground?: AvatarStackGround;
   /** Makes the stack a button (a header's member stack that opens the members list). Left out, it is a plain group. */
-  onClick?: () => void;
+  onClick?: MouseEventHandler<HTMLButtonElement>;
   /** Classes over the root, merged over the stack's own. */
   className?: string;
   /** Classes per part, by `data-slot`, merged over each part's own: every face, the +N chip and its digits. */
@@ -78,7 +78,7 @@ export function AvatarStack({ people, max = 3, total = 0, size = "sm", ground = 
         data-af-force={forced ? FORCE[forced] : undefined}
         aria-label={s("people", { count })}
         {...(rest as ComponentProps<"button">)}
-        onClick={() => onClick()}
+        onClick={(event) => onClick(event)}
         className={cn(pressable()["avatar-stack"], rootClass, className)}
         style={style}
       >

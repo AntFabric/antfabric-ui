@@ -52,6 +52,7 @@ const docs: ComponentDocs = {
         },
         onClick: {
           type: "event",
+          args: "event: MouseEvent<HTMLButtonElement>",
           platforms: ["web", "desktop"],
           description: "The press: a click, Enter or Space. (Called onPress in 1.2.)",
         },
@@ -225,9 +226,9 @@ const docs: ComponentDocs = {
         },
         {
           kind: "event",
-          title: "onPress fires",
+          title: "onClick fires",
           detail: "The disc knows nothing about help; Home's handler names which help to open.",
-          code: "onPress?.()  // onClick={() => a.openAssistantHelp('workspace')}",
+          code: "onClick?.(event)  // onClick={() => a.openAssistantHelp('workspace')}",
         },
         {
           kind: "state",

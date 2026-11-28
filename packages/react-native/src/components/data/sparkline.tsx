@@ -3,7 +3,7 @@ import { View, type LayoutChangeEvent, type ViewStyle } from "react-native";
 import { LinearGradient, Stop } from "react-native-svg";
 import { LineChart } from "react-native-gifted-charts";
 import { defineVariants, SCALE_STEP, SPARK_STEPS, sparklineSpec, useLocale, useStrings, type KitStrings, type SparkStep, type SparkWidth } from "@antfabric/ui-core";
-import { CHART_DRAW, FLAT_FILL, fmt, valueDomain, type FormatSpec, type FormatWords, type Row } from "@antfabric/ui-core/chart";
+import { FLAT_FILL, fmt, valueDomain, type FormatSpec, type FormatWords, type Row } from "@antfabric/ui-core/chart";
 import { Enter } from "../../lib/motion";
 import { slotProps } from "../../lib/part-classes";
 import { type RootProps, partId, rootProps } from "../../lib/root-props";
@@ -51,6 +51,8 @@ export interface SparklineProps extends RootProps {
 /* The air a line gets above and below its extremes, as a share of its range: a line never runs along the frame; a flush one gets more under it for the fill. */
 const AIR = 0.12;
 const AIR_UNDER_FLUSH = 0.35;
+/** How long the line takes to draw in: gifted-charts' own default, which 1.2's Sparkline relied on (it passed no duration; `CHART_DRAW`, 600, is the other charts'). The dot on the end waits this long. */
+const DRAW_MS = 800;
 /** The label's default number: two decimals at most, grouped, in the viewer's locale. */
 const DEFAULT_FORMAT: FormatSpec = { type: "decimal", digits: 2 };
 
@@ -64,13 +66,13 @@ function Drawing({ data, y, width, height, area = false, marker = false, flush =
   const formatWords: FormatWords = { unavailable: str("unavailable"), points: ({ value }) => str("formatPoints", { value }), duration: ({ minutes, seconds }) => str("formatDuration", { minutes, seconds }) };
   const locale = useLocale();
   const reduced = useReducedMotion();
-  // An animated line draws in over `CHART_DRAW`; the dot on its end waits for the line to arrive, then fades in (it is drawn here, outside the library's animation).
+  // An animated line draws in over `DRAW_MS`; the dot on its end waits for the line to arrive, then fades in (it is drawn here, outside the library's animation).
   const animated = giftedAnimated(animate, reduced);
   const [arrived, setArrived] = useState(!animated);
   useEffect(() => {
     if (!animated) return setArrived(true);
     setArrived(false);
-    const timer = setTimeout(() => setArrived(true), CHART_DRAW);
+    const timer = setTimeout(() => setArrived(true), DRAW_MS);
     return () => clearTimeout(timer);
   }, [animated]);
   // gifted-charts names its area gradient `Gradient-line-0` in every chart, and an SVG id is the page's: two sparklines of different tones would share the first one's fill. This one's is its own.
@@ -131,7 +133,7 @@ function Drawing({ data, y, width, height, area = false, marker = false, flush =
         maxValue={hi + span * AIR - floor}
         noOfSections={1}
         isAnimated={animated}
-        animationDuration={CHART_DRAW}
+        animationDuration={DRAW_MS}
       />
       {dots && !animated ? <View pointerEvents="none" style={mark} /> : null}
       {dots && animated && arrived ? <Enter motion="fade" pointerEvents="none" style={mark} /> : null}

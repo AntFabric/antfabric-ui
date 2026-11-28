@@ -69,6 +69,7 @@ const docs: ComponentDocs = {
         },
         onClick: {
           type: "event",
+          args: "event: MouseEvent<HTMLButtonElement>",
           platforms: ["web", "desktop"],
           description: "Makes the stack one button, named by the count: it opens the members list. Left out, the stack is a plain group. MISSING_COMPONENTS row 119.",
         },

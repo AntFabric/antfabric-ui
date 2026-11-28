@@ -194,9 +194,10 @@ export const MOTION_UTILITIES = {
   "transition-fill-ink": "transition: background var(--duration-base) var(--ease-out), color var(--duration-fast)",
   "transition-width": "transition: width var(--duration-base) var(--ease-standard)",
   // A workspace marker growing and shrinking (its height over `duration-base` on the out curve) and a workspace tile's ring and lift (its edge and press scale over
-  // `duration-fast`), as 1.2's WorkspaceSwitcher wrote them inline. Each differs from its neighbours in the properties it moves. Read by WorkspaceSwitcher.
+  // `duration-fast`), as 1.2's WorkspaceSwitcher wrote them inline. The lift moves the `scale` property (the tile's `hover:scale-104 active:scale-97`; 1.2 wrote `transform: scale()`, so it
+  // transitioned `transform`), which is the one property the transition names. Each differs from its neighbours in the properties it moves. Read by WorkspaceSwitcher.
   "transition-height": "transition: height var(--duration-base) var(--ease-out)",
-  "transition-edge-lift": "transition: border-color var(--duration-fast), transform var(--duration-fast)",
+  "transition-edge-lift": "transition: border-color var(--duration-fast), scale var(--duration-fast)",
   // A caption button's fill and ink over `duration-fast` (Windows' title bar, as 1.2 wrote them inline): `transition-wash` is the fill alone, `transition-surface` writes `background-color`. Read by TitleBar.
   "transition-wash-ink": "transition: background var(--duration-fast), color var(--duration-fast)",
   // A theme switch segment's fill, ink and card shadow over `duration-fast` on the default curve, as 1.2's AppMenuBar wrote them inline. Read by AppMenuBar.

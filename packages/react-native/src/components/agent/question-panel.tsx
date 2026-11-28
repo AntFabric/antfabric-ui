@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, findNodeHandle, Platform, Pressable, ScrollView, Text, TextInput, View, type ViewStyle } from "react-native";
 import { defineVariants, questionPanelPhone, useControllable, usePending, useStrings, type KitStrings, type QuestionOption, type ToolArg } from "@antfabric/ui-core";
 import { useTheme } from "../../theme";
@@ -157,6 +157,8 @@ export function QuestionPanel({
   // `sending` or `offline`, or the promise onSubmit returns settling), so a failed send comes back to Submit.
   const { pending, run } = usePending([sending, offline]);
   const busy = sending || pending;
+  // Which typed field has the keyboard: it draws the focus ring (a text field is never a Pressable, so `focus-visible:` never matches on a phone).
+  const [focus, setFocus] = useState<"field" | "confirm" | null>(null);
   const c = slotsOf(open, offline, classNames);
   const region = regionLabel || str("region");
   const waiting = waitingLabel || (agentName ? str("waitingNamed", { name: agentName }) : str("waiting"));
@@ -268,7 +270,11 @@ export function QuestionPanel({
           returnKeyType="send"
           onChangeText={setEntry}
           onSubmitEditing={submit}
+          onFocus={() => setFocus("field")}
+          onBlur={() => setFocus(null)}
+          data-af-force={focus === "field" ? "focus-visible" : undefined}
           className={nativeClasses(field_.view, field_.text, busy && "bg-muted")}
+          style={focus === "field" ? shadowStyle(t, "focus") : undefined}
         />
       ) : (
         <View testID={partId(testID, "question-panel", "rows")} {...slotProps("question-panel-rows")} accessibilityRole="radiogroup" accessibilityLabel={title} className={c.rows}>
@@ -306,7 +312,11 @@ export function QuestionPanel({
               autoCorrect={false}
               spellCheck={false}
               onChangeText={setEntry}
+              onFocus={() => setFocus("confirm")}
+              onBlur={() => setFocus(null)}
+              data-af-force={focus === "confirm" ? "focus-visible" : undefined}
               className={nativeClasses(confirmField.view, confirmField.text, busy && "bg-muted")}
+              style={focus === "confirm" ? shadowStyle(t, "focus") : undefined}
             />
             {entry !== "" && !matches ? (
               <Text testID={partId(testID, "question-panel", "hint")} {...slotProps("question-panel-hint")} className={c.hint}>

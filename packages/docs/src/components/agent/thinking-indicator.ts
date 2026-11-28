@@ -30,7 +30,7 @@ const docs: ComponentDocs = {
         agentName: { type: "string", default: "", sample: "Fabric", description: "The agent's display name, for what a screen reader hears (\"Fabric is running Draft email\"). Empty names none: \"Thinking\", \"Running Draft email\"." },
         words: { type: "array", default: [], sample: MOODS, description: "The word beside the lattice, rotating through these every few seconds. Empty shows the strings' word (\"Thinking\") and keeps it still." },
         since: { type: "number", default: 0, description: "When this stretch began (epoch ms), from the app's state, so leaving the screen and coming back does not restart the clock. 0 counts from when it mounts." },
-        expanded: { type: "boolean", default: true, description: "The steps are unfolded. The caret folds them; only drawn once there is a step. A finished turn (`state` done) starts folded." },
+        expanded: { type: "boolean", description: "The steps are unfolded. The caret folds them; only drawn once there is a step. Left out it follows `state`: unfolded while thinking, folded once done." },
         onExpandedChange: { type: "event", args: "expanded: boolean", changes: "expanded" },
         state: {
           type: "enum",
@@ -87,7 +87,7 @@ const docs: ComponentDocs = {
     {
       name: "Finished turn",
       description: "The turn is over: the lattice rests, the word says how many tools it used, the clock holds the time it took.",
-      props: { state: "done", steps: steps.map((s) => ({ ...s, state: "done" })), elapsed: 18400 },
+      props: { state: "done", steps: steps.map((s) => ({ ...s, state: "done" })), elapsed: 18400, expanded: true },
       width: 420,
     },
     {
