@@ -12,9 +12,6 @@
  * `table.rowSelectedColor`), the status family except `danger` (which moves to a plain red), the presence dots and the OS imitation
  * colours (`os.*`, `glass.bg/clear/tinted/solid`).
  *
- * The recipe overrides (Button's radius and weight, the pills that become rounded rectangles, Toast's success mark) are at the end,
- * with their reasons in NEUTRAL.md.
- *
  * This file is the theme's input, not the theme: `neutralTheme()` in `theme.ts` builds it (so `defineTheme` can start from it without an import
  * cycle) and `themes/index.ts` exports it as `neutral`. It starts from the schema (`extends: null`), like the other preset.
  */
@@ -364,29 +361,5 @@ export const neutralInput: ThemeInput = {
         },
       },
     },
-  },
-  // What the tokens cannot say, because the recipe names the shape or the colour (NEUTRAL.md, "Recipe overrides"): controls that were
-  // pills become rounded rectangles; shapes that mean round (tags, chips, badges, switches, progress, grabbers) stay pills.
-  recipes: {
-    // Medium weight, as shadcn's; ink's hover was the brand (coral), which here is the ink itself, so it steps to the brand's hover.
-    // One height per size name across Button, Select, TextField and SearchField: sm is `size.control.sm`, md `size.control.md`, lg `size.control.input`
-    // (the button's sm was hXs and its lg hXl, the select's md and the search field were hLg).
-    button: {
-      shortcut: { base: { opacity: "none" } },
-      root: {
-        base: { radius: "$radius.control", weight: "$font.weight.medium" },
-        variants: {
-          size: { sm: { height: "$size.control.sm" }, lg: { height: "$size.control.input" } },
-          variant: { ink: { states: { hover: { bg: "$color.background.brand.hover", fg: "$color.text.onBrand" } } } },
-        },
-      },
-    },
-    select: { trigger: { base: { height: "$size.control.md", borderColor: "$color.border.default" } } },
-    // 24px targets on the web and the desktop (WCAG 2.2 2.5.8, X-05): a radio row was under 24px (the connection banner's retry is the `h-action-inline` role now, above). The
-    // phone reaches 44pt by hitSlop and is left as it is. (A label-less checkbox, a chip's ✕ and a notification row's actions are 24 in the schema since B10.)
-    // Text that faded to 0.7 or 0.6 over its own ink fell under 4.5:1 (X-06): a chip's count (2.89:1, now the `opacity-hint` role), the shortcut on a danger button
-    // (2.98:1) and a sending message's time (2.38:1). Neutral draws them at full ink; the status line still says "Sending…".
-    // (The segmented strip's corners are the `radius.action` and `radius.segment` roles now: ToggleGroup, 2.0.)
-    // (The Resume buttons' corner is the `radius.action` role now: NotificationSchedule, 2.0.)
   },
 };

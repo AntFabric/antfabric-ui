@@ -4,6 +4,10 @@
 
 In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-primitives (phone), standard component, prop and token names, Tailwind v4 styling. See `MIGRATION-2.0.md` when it lands.
 
+### Removed (the 1.2 recipe engine)
+
+- **Recipes are gone.** `defineTheme({ recipes })`, `ThemeRecipes`, `Theme.recipes`, `recipes`, `defineRecipe`, `recipeFor`, `RecipeOverride` and the rest of `recipe.ts` (`STYLE_KEYS`, `recipeLayers`, `mergeLayers`, `recipeEntries`, `tokenOf`, …) are removed, with neutral's `recipes:` block. Every component draws from its `defineVariants` spec (`packages/core/src/variants/`); a theme restyles through its semantic roles and tokens, a product per part through `className` / `classNames`. `defineTheme` given a non-empty `recipes` throws, naming it; an empty one (a 1.x theme stored as JSON) is accepted. A theme with no recipe overrides keeps its id; one that had them (neutral, and every theme extending it) gets a new one. `TokenMeta.structural` (only the recipe check read it) is gone too.
+
 ### Changed (bundle size)
 
 - **`descriptions` and the naming functions left core's root.** Import `descriptions` from `@antfabric/ui-core/descriptions` and `naming`, `namingJson`, `glossaryMd`, `semanticNameProblems`, `tokenNameProblems` from `@antfabric/ui-core/naming` (the types `TokenNote` and `TokenPath` stay in the root). Docs and tools read them; the kits do not, and `checkOverrides` now walks the tokens' own leaf paths instead of `descriptions`, so a kit root drops about 22 KB gzip (react 273 to 251 KB, react-native 191 to 169 KB, whole root).

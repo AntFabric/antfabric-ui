@@ -6,6 +6,10 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 
 - `Button` and `AlertDialogAction` `variant="danger"` is `"destructive"`; `Chip` takes `onClick(event)` where it took `onPress()`.
 
+### Removed (the 1.2 recipe engine)
+
+- **`useRecipe`, `PartStyles` and `partStyle` are gone**, with `lib/recipe.ts`, the `RecipeId` type and the `styles` prop they served (and core's `defineTheme({ recipes })`, `ThemeRecipes`, `recipes` and `defineRecipe`). A theme restyles through its semantic roles and tokens, a product per part through `className` / `classNames`. `TEMPLATE.tsx` (a 1.2 recipe component) is removed: start from Button and `AUTHORING-2.0.md`.
+
 ### Changed (wave 3: Fab, AvatarStack, NavRail, ThinkingIndicator, AgentSteps)
 
 - **Fab's event is `onClick(event)`** on the web and desktop (1.2: `onPress()`), as every web press is; the phone's stays `onPress()`.

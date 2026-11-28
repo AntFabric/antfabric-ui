@@ -6,7 +6,7 @@
  *   packages/core/native.css         the variants, font files and shadows again for Uniwind on the phone (`semantic-build.ts`)
  *   packages/core/semantic.json      the 2.0 vocabulary as W3C Design Tokens, each a reference to its 1.2 token
  *   packages/core/src/tw-merge-config.ts  tailwind-merge's extension for the same names
- *   packages/docs/components.json    every component's props, parts, recipe, a11y and examples (`scripts/agent-surface.ts`)
+ *   packages/docs/components.json    every component's props, parts, a11y and examples (`scripts/agent-surface.ts`)
  *   llms.txt                         the entry point for an agent: what the library is, where the data is, the rules
  *
  * All of them are committed; `pnpm check` fails when one differs from what this would write.

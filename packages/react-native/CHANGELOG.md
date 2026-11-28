@@ -4,6 +4,10 @@
 
 In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-primitives (phone), standard component, prop and token names, Tailwind v4 styling. See `MIGRATION-2.0.md` when it lands.
 
+### Removed (the 1.2 recipe engine)
+
+- **`useRecipe`, `PartStyles` and `partStyle` are gone**, with `lib/recipe.ts`, the `RecipeId` type and the `styles` prop they served (and core's `defineTheme({ recipes })`, `ThemeRecipes`, `recipes` and `defineRecipe`). A theme restyles through its semantic roles and tokens, a product per part through `className` / `classNames`. `TEMPLATE.tsx` (a 1.2 recipe component) is removed: start from Button and `AUTHORING-2.0.md`.
+
 ### Changed (wave 3: AvatarStack, ThinkingIndicator, AgentSteps)
 
 - **AvatarStack takes `onPress()`**: the stack becomes one button (a 44pt target, dimmed while pressed) named by the count. Left out, it is a plain group. Fab's `onPress()` is unchanged (the web's is `onClick`).

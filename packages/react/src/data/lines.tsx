@@ -11,7 +11,7 @@ import { ChartTooltip, ChartTooltipContent } from "../components/data/chart";
 export interface RechartsLinesProps {
   tk: ChartTokens;
   theme: ReturnType<typeof rechartsTheme>;
-  /** The plot's keyboard focus: the chart's own `useInteraction`, and the recipe's `plot` style (its focus edge). */
+  /** The plot's keyboard focus: the chart's own `useInteraction`, and the plot's focus edge. */
   ui?: Interaction;
   plot?: React.CSSProperties;
   /** A 2.0 chart's plot: its slot and classes (the focus edge is `focus-within:`), in place of `ui` and `plot`. */

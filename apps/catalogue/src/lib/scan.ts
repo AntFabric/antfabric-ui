@@ -35,9 +35,6 @@
  *                identity or "hidden", so structural. Decided: reported and listed on the Architecture
  *                page, never banned, because the tokens have `opacity.*` but no scale or line-height ratio.
  *
- * A token a recipe names (`packages/core/src/recipes`, `"$color.text.body"`) counts as read, as if each kit wrote `t.color.text.body` itself: the kits read
- * those through `useRecipe`, so the files that moved their styles into a recipe do not make their tokens look unread.
- *
  * A computed token key (`t.avatar[size]`, `t.tag[`${tone}Bg`]`, `t[accent].default`) may read any
  * leaf under its group, so every leaf there counts as read, with one narrowing: when the key is a
  * single prop of the component (the file's name is the docs id) and the docs give that prop `options`,
@@ -51,7 +48,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import ts from "typescript";
 import { registry } from "@antfabric/ui-docs";
-import { isReference, primitiveMeta, recipeEntries, recipes, referencedPrimitives, tokenOf, tokens, tokenSource, type Recipe, type TokenNote } from "@antfabric/ui-core";
+import { isReference, primitiveMeta, referencedPrimitives, tokens, tokenSource, type TokenNote } from "@antfabric/ui-core";
 import { descriptions as tokenDescriptions } from "@antfabric/ui-core/descriptions";
 
 // --- What is counted -------------------------------------------------------------------------
@@ -680,7 +677,7 @@ function walk(dir: string): string[] {
 
 /** Scan both kits' component files under `root` (the repository root) and the tokens. */
 /**
- * Tokens that are read, but not as a `t.<path>` chain or a recipe's `$path`, which is all the scan follows. Listed with who reads them, so
+ * Tokens that are read, but not as a `t.<path>` chain, which is all the scan follows. Listed with who reads them, so
  * "read by no component" means it:
  *   - the chart palette: `seriesColors()` in `packages/core/src/chart/series.ts` takes the eight series colours off the resolved tokens;
  *   - the phone's font files: `font()` in `packages/react-native/src/lib/type.ts` picks `f.file[face][weight]`;
@@ -692,14 +689,6 @@ export function scan(root: string): Scan {
   const read = new Set<string>();
   const dynamic = new Set<string>();
   const reached = new Set<string>();
-  // A token a recipe names is read by every kit that reads the recipe: the kits no longer write `t.…` for it.
-  for (const recipe of Object.values(recipes) as Recipe[]) {
-    for (const e of recipeEntries(recipe)) {
-      const path = tokenOf(e.style);
-      if (path) read.add(path);
-    }
-    for (const ref of recipe.reads ?? []) read.add(ref.slice(1));
-  }
   const kits = ["packages/react", "packages/react-native"].map((kit): KitScan => {
     const all = walk(join(root, kit, "src"))
       .filter((f) => /\.tsx?$/.test(f) && !/\/index\.ts$/.test(f))

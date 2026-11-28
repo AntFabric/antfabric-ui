@@ -6,12 +6,14 @@
  * other theme is an override set laid over its parent. `defineTheme` builds one from its layers, in this order, a later layer's leaf
  * replacing an earlier one's:
  *
- *   extends   the parent's sets and recipes, as the parent built them: `themes.neutral` when left out, `themes.antfabric` for AntFabric's
+ *   extends   the parent's sets, as the parent built them: `themes.neutral` when left out, `themes.antfabric` for AntFabric's
  *             look, `null` for the schema itself (only the presets start there)
  *   brand     the tenant input (`primary`, `accent`, soft tints, `fonts`): `brandValues` per scheme into the scheme sets, its fonts into font leaves
  *   fonts     `sans`, `display`, `mono`: the family in front of the kit's stack and, for `sans` and `display`, the phone's file per weight
  *   tokens    leaves by set: `shared`, `schemes`, `profiles`, `os`
- *   recipes   per-component recipe overrides by recipe id (`ThemeRecipes`), a child's cell over its parent's; `recipeFor` lays them over a recipe
+ *
+ * A theme restyles components through these: the semantic roles and tokens the 2.0 specs read (`packages/core/src/variants/`). A product
+ * changes one part of one component with `className` / `classNames`, not through the theme.
  *
  * `color.text.onBrand` follows the fill: in each scheme where this theme's `brand` or `tokens` set `color.background.brand.default`, it is white or ink by contrast
  * (`onBrandFor`, WCAG 4.5:1), unless the theme's own `tokens` set `color.text.onBrand` for that scheme too. A theme that leaves `color.background.brand.default`
@@ -30,17 +32,15 @@
  * phone's own `radius.card` still beats a theme's shared one unless the theme sets `profiles.mobile`. `tokenValues` (the web's
  * values), `resolveTokens` (the phone's) and `themeCss` (the web's sheet) all draw it so, and `pnpm check themes` holds them equal.
  *
- * The id is `""` for a theme with no overrides and no recipes, else `<name>-<FNV-1a of its canonical sets and recipes>`: the same
- * overrides give the same id on any machine, the phone memoises on it, and the web scopes the theme's sheet by it. A theme is frozen.
+ * The id is `""` for a theme with no overrides, else `<name>-<FNV-1a of its canonical sets>`: the same overrides give the same id on any
+ * machine, the phone memoises on it, and the web scopes the theme's sheet by it. A theme is frozen. (The hashed text still carries an empty
+ * `recipes` object, as it did when themes had recipe overrides, so a theme that had none keeps its id.)
  */
 
 import { BRAND_PATHS, brandValues, onBrandFor, rgbOf, type BrandFont, type BrandTokens } from "./brand";
 import { cssValue, flatten, referencedPrimitives, type Tree } from "./css";
 import { primitiveMeta } from "./primitives";
-import type { RecipeOverride } from "./recipe";
-import { checkOverrides, mergeOverrides } from "./recipe-override";
 import { assertBuilt, markBuilt } from "./theme-built";
-import type { recipes } from "./recipes";
 import { isReference, primitiveValue, primitiveVar, referencePath, resolveValue } from "./refs";
 import { platformOf, tokens, tokenSource, type TokenSource } from "./tokens";
 import { neutralInput } from "./themes/neutral";
@@ -72,18 +72,11 @@ export interface ThemeFonts {
   mono?: string;
 }
 
-/**
- * Per-component recipe overrides, by recipe id: what a theme changes in `recipes.button` and the rest, typed against each recipe as
- * written (its parts, variant props and values; see `RecipeOverride`). `recipeFor(theme, recipe)` lays them over the recipe, cell by
- * cell, and `defineTheme` checks them at run time too, since a theme may come from JSON.
- */
-export type ThemeRecipes = { [Id in keyof typeof recipes]?: RecipeOverride<(typeof recipes)[Id]> };
-
 export interface ThemeInput {
   /** Shown in the catalogue and in errors; part of the id. */
   name: string;
   /**
-   * The theme this one starts from: its sets and recipes, over which this theme's own layers go.
+   * The theme this one starts from: its sets, over which this theme's own layers go.
    *
    * - left out: `themes.neutral`, the look the kit draws when no theme is given, so a product that only adds a brand keeps neutral's fonts, radii and page colour;
    * - `themes.antfabric` (or any other theme): that look;
@@ -94,7 +87,6 @@ export interface ThemeInput {
   brand?: Partial<BrandTokens>;
   fonts?: ThemeFonts;
   tokens?: ThemeTokens;
-  recipes?: ThemeRecipes;
 }
 
 /** A flattened override set: dotted token path → value, references already resolved to literals. */
@@ -110,7 +102,6 @@ export interface Theme {
     readonly profiles: Readonly<Partial<Record<Platform, TokenSet>>>;
     readonly os: Readonly<Partial<Record<OS, TokenSet>>>;
   };
-  readonly recipes: ThemeRecipes;
 }
 
 /* ---------- defineTheme ---------- */
@@ -180,7 +171,7 @@ function flaw(v: string): [string, string] | undefined {
   return undefined;
 }
 
-/** An object literal (or `Object.create(null)`): what an override tree and a recipe are made of. */
+/** An object literal (or `Object.create(null)`): what an override tree is made of. */
 const isPlain = (v: unknown): v is Record<string, unknown> => {
   if (typeof v !== "object" || v === null || Array.isArray(v)) return false;
   const proto = Object.getPrototypeOf(v);
@@ -196,14 +187,6 @@ function leavesOf(tree: unknown, prefix = ""): [string, unknown][] {
 /** Where a font leaf from `brandValues` goes: the two families are shared, the phone's files are its profile's. */
 const fontSet = (path: string): SetName => (path.startsWith("font.file") ? "profiles.mobile" : "shared");
 
-
-/** Plain data with `undefined` and empty objects dropped; `undefined` when nothing is left. What "no recipes" means. */
-function prune(v: unknown): unknown {
-  if (Array.isArray(v)) return v.map((x) => prune(x) ?? null);
-  if (!isPlain(v)) return v;
-  const out = Object.fromEntries(Object.entries(v).flatMap(([k, x]) => (prune(x) === undefined ? [] : [[k, prune(x)]])));
-  return Object.keys(out).length ? out : undefined;
-}
 
 /** JSON with every object's keys sorted by code unit (not by locale, which differs between machines). */
 function canonical(v: unknown): string {
@@ -245,9 +228,8 @@ const deepFreeze = <T>(v: T): T => {
  * not have for its set, a value that is neither a string nor a number, a string a stylesheet cannot hold (`;`, `{`, `}`, `<`, `>`,
  * `@`, `!`, a backslash, a control character, a comment marker, a function that loads a resource such as `url(`, or a quote, parenthesis or
  * bracket nothing closes; a font family name is held to the same), a brand `soft`, `softHover`, `onSoft` or `tint` that is not a colour
- * or a reference that names no primitive, naming the theme, the layer and the path; and on a recipe override naming a recipe, part,
- * layer, variant prop or value, state, platform or style key the recipe does not have, or a value that is not a `$token` the tokens
- * have, `transparent` or `none`, naming the theme, the recipe and where. Frozen.
+ * or a reference that names no primitive, naming the theme, the layer and the path. A `recipes` input (1.x) throws: themes restyle through
+ * their tokens since 2.0. Frozen.
  */
 export function defineTheme(input: ThemeInput): Theme {
   const name = input?.name;
@@ -255,6 +237,10 @@ export function defineTheme(input: ThemeInput): Theme {
   const fail = (layer: string, message: string): never => {
     throw new Error(`defineTheme("${name}"), ${layer}: ${message}`);
   };
+  // 1.x themes could carry per-component recipe overrides; 2.0 components draw from their specs, so one would silently do nothing.
+  const legacy = (input as { recipes?: unknown }).recipes;
+  if (legacy !== undefined && !(isPlain(legacy) && !Object.keys(legacy).length))
+    fail("recipes", "recipe overrides were removed in 2.0: a theme restyles through its semantic roles and tokens (`tokens`), and a product restyles one part with `className` / `classNames`");
   const sets = new Map<SetName, Record<string, Value>>();
   /** The layer that last wrote each `<set>|<path>`, so `color.text.onBrand` can follow a `color.background.brand.default` this theme set. */
   const by = new Map<string, string>();
@@ -368,16 +354,11 @@ export function defineTheme(input: ThemeInput): Theme {
       shape[kind][key] = resolved;
     }
   }
-  // recipes: checked (a theme may come from JSON, and a parent built elsewhere was not checked here), then the child's cells over the parent's.
-  const badRecipe = (layer: string) => (where: string, message: string): never => fail(layer, where === "recipes" ? message : `${where}: ${message}`);
-  if (parent && !written.has(parent)) checkOverrides(parent.recipes, badRecipe(`extends "${parent.name}", recipes`));
-  checkOverrides(input.recipes, badRecipe("recipes"));
-  const recipes = mergeOverrides(parent?.recipes, input.recipes);
-  const kept = prune(recipes);
-  const id = !sets.size && kept === undefined ? "" : `${slug(name)}-${fnv1a(canonical(legacyNames({ sets: shape, recipes: kept ?? {} })))}`;
+  // The hashed text keeps the `recipes: {}` it had when themes could carry recipe overrides, so a theme with none keeps its id.
+  const id = !sets.size ? "" : `${slug(name)}-${fnv1a(canonical(legacyNames({ sets: shape, recipes: {} })))}`;
 
   // Marked before it is frozen: the mark is a property, and a frozen object takes none.
-  const theme = deepFreeze(markBuilt({ id, name, sets: shape, recipes: recipes as ThemeRecipes })) as Theme;
+  const theme = deepFreeze(markBuilt({ id, name, sets: shape })) as Theme;
   written.set(theme, new Map([...sets].map(([set, values]) => [set, Object.freeze(values)] as const)));
   return theme;
 }

@@ -254,7 +254,7 @@ const REACT_STEPS: StepSpec[] = [
   { title: "tokens", text: "One object: shared, themes, profiles, its references to the product's primitives replaced by their values.", at: { file: "packages/core/src/tokens.ts", at: /^export const tokens/ } },
   { title: "tokenVars()", text: "Walks the merged token object and returns the same shape with every leaf replaced by a var(--af-…) string.", at: { file: "packages/core/src/native.ts", at: /^export function tokenVars/ } },
   { title: "t", text: "The kit's one export of it. A component writes t.size.control.md and gets the string var(--af-size-control-md), not a number.", at: { file: "packages/react/src/tokens.ts", at: /^export const t = / } },
-  { title: "A component's style", text: "Button's recipe names it for its height (\"$size.control.md\"); the kit's reader turns that into the variable. The value is decided later, in the browser.", at: { file: "packages/core/src/recipes/actions/button.ts", at: /md: \{ height: "\$size\.control\.md"/ } },
+  { title: "A component's style", text: "Button's spec names its height as a class (h-action-md); Tailwind's sheet writes the class over the token's variable. The value is decided later, in the browser.", at: { file: "packages/core/src/variants/actions/button.ts", at: /md: \{ button: `\$\{WORDS\} h-action-md/ } },
   { title: "tokensCss()", text: "Writes each leaf as a custom property, in blocks scoped by attribute: [data-af-platform], [data-af-platform=\"desktop\"], [data-af-theme=\"dark\"].", at: { file: "packages/core/src/css.ts", at: /^export function tokensCss/ } },
   { title: "AntFabricRoot", text: "Sets data-af-platform, data-af-theme and data-af-os on a wrapper and injects the stylesheet once. Whichever attributes are nearest decide the value, and changing them re-themes without a re-render.", at: { file: "packages/react/src/platform.tsx", at: /"data-af-platform": platform/ } },
 ];
@@ -265,7 +265,7 @@ const NATIVE_STEPS: StepSpec[] = [
   { title: "tokensFor()", text: "resolveTokens() for the mobile profile, memoised per theme, OS and brand (a tenant's colours), so every component in the tree reads the same object.", at: { file: "packages/react-native/src/theme.tsx", at: /^const tokensFor/ } },
   { title: "ThemeProvider and useTheme()", text: "ThemeProvider puts the scheme's object in context; useTheme() returns it as t, with the OS and the glass flag.", at: { file: "packages/react-native/src/theme.tsx", at: /^export function ThemeProvider/ } },
   { title: "createStyles((t) => …)", text: "Builds a StyleSheet from t once per token object and caches it, so a component's static styles are not rebuilt on render.", at: { file: "packages/react-native/src/theme.tsx", at: /^export function createStyles/ } },
-  { title: "A component's style", text: "The same recipe line; the phone's reader looks \"$size.control.md\" up in t and gets the number 44.", at: { file: "packages/core/src/recipes/actions/button.ts", at: /md: \{ height: "\$size\.control\.md"/ } },
+  { title: "A component's style", text: "The same spec line; on the phone Uniwind resolves the class from the theme's values and gets a number.", at: { file: "packages/core/src/variants/actions/button.ts", at: /md: \{ button: `\$\{WORDS\} h-action-md/ } },
 ];
 
 export interface TokenPath {

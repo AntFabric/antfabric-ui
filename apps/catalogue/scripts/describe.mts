@@ -3,19 +3,19 @@
  * agent (or a person) does not open six files to learn one component. Read-only.
  *
  *   pnpm describe                  every component, by category
- *   pnpm describe <id>             one component: props, parts, recipe, a11y, examples, states, edge cases, matrix, source, flows, files
+ *   pnpm describe <id>             one component: props, parts, spec, a11y, examples, states, edge cases, matrix, source, flows, files
  *   pnpm describe tokens           the token groups with counts
  *   pnpm describe tokens <group>   one group: each path, variable, value per mode, description, reference
  *   --json                         the same data as JSON, on any of the above
  *
- * It reads the sources the catalogue reads (`@antfabric/ui-docs` for components, `recipes` and the token
+ * It reads the sources the catalogue reads (`@antfabric/ui-docs` for components, `variantSpecs` and the token
  * tree and `descriptions` from `@antfabric/ui-core`) and holds no data of its own.
  */
 
 import { existsSync } from "node:fs";
 import { relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { canonicalPath, cssVarName, isReference, recipeEntries, recipes, renames, tokenMeta, tokenSource, tokens, type Recipe, type RecipeEntry } from "@antfabric/ui-core";
+import { canonicalPath, cssVarName, isReference, renames, tokenMeta, tokenSource, tokens, variantSpecs, type VariantSpec } from "@antfabric/ui-core";
 import { descriptions, type TokenNote } from "@antfabric/ui-core/descriptions";
 import { naming } from "@antfabric/ui-core/naming";
 import { categories, components, registry } from "@antfabric/ui-docs";
@@ -57,41 +57,17 @@ const show = (v: unknown): string => (typeof v === "string" ? JSON.stringify(v) 
 
 function files(doc: ComponentDocs) {
   const docs = `${root}packages/docs/src/components/${doc.category}/${doc.id}.ts`;
-  const recipe = `${root}packages/core/src/recipes/${doc.category}/${doc.id}.ts`;
+  const spec = `${root}packages/core/src/variants/${doc.category}/${doc.id}.ts`;
   const react = sourceFile("react", doc.id);
   const native = sourceFile("react-native", doc.id);
   const path = (p: string | null) => (p && existsSync(p) ? rel(p) : null);
-  return { docs: path(docs), recipe: path(recipe), react: path(react), "react-native": path(native) };
-}
-
-/** One row of the recipe table: a part, when it applies, and the tokens it reads then. */
-interface RecipeRow {
-  part: string;
-  when: string;
-  style: Record<string, string>;
-}
-
-function whenOf(e: RecipeEntry): string {
-  const own = e.prop ? `${e.prop}=${e.value}${e.state ? ` + ${e.state}` : ""}` : e.state ? `state ${e.state}` : "base";
-  return e.platform ? `@${e.platform} ${own}` : own;
-}
-
-function recipeRows(recipe: Recipe): RecipeRow[] {
-  const rows = new Map<string, RecipeRow>();
-  for (const e of recipeEntries(recipe)) {
-    const when = whenOf(e);
-    const row = rows.get(`${e.part}\0${when}`) ?? { part: e.part, when, style: {} };
-    row.style[e.key] = e.style;
-    rows.set(`${e.part}\0${when}`, row);
-  }
-  return [...rows.values()];
+  return { docs: path(docs), spec: path(spec), react: path(react), "react-native": path(native) };
 }
 
 function componentData(doc: ComponentDocs) {
-  const recipe = (recipes as Record<string, Recipe | undefined>)[doc.id];
-  const parts = recipe
-    ? recipe.parts.map((name) => ({ name, on: recipe.styles[name]?.on ?? null }))
-    : [];
+  const spec = (variantSpecs as Record<string, VariantSpec | undefined>)[doc.id];
+  // A 2.0 component's parts are its spec's slots, each drawn as `data-slot`.
+  const parts = spec ? Object.keys(spec.slots) : [];
   return {
     id: doc.id,
     name: doc.name,
@@ -104,7 +80,7 @@ function componentData(doc: ComponentDocs) {
     props: Object.entries(doc.props).map(([name, p]) => ({ name, ...p })),
     ...(doc.parts ? { compoundParts: Object.entries(doc.parts).map(([name, p]) => ({ name, ...p, props: Object.entries(p.props).map(([k, d]) => ({ name: k, ...d })) })) } : {}),
     parts,
-    recipe: recipe ? { rows: recipeRows(recipe), reads: recipe.reads ?? [] } : null,
+    spec: spec ? { variants: Object.entries(spec.variants ?? {}).map(([prop, values]) => ({ prop, values: Object.keys(values as object), default: (spec.defaultVariants as Record<string, unknown> | undefined)?.[prop] ?? null })) } : null,
     a11y: doc.a11y ?? null,
     examples: doc.examples.map((e) => e.name),
     states: doc.states ?? [],
@@ -157,23 +133,13 @@ function componentText(d: ComponentData): string {
     }
   }
 
-  L.push("", "PARTS");
-  L.push(d.parts.length ? `  ${d.parts.map((p) => p.name + (p.on ? ` (${p.on.join(", ")} only)` : "")).join(", ")}` : "  none: no recipe");
+  L.push("", "PARTS  (data-slot)");
+  L.push(d.parts.length ? `  ${d.parts.join(", ")}` : "  none: no spec");
 
-  L.push("", "RECIPE  (part · when · key=token; later rows win, platform rows last)");
-  if (!d.recipe) L.push("  none");
-  else {
-    const width = Math.max(0, ...d.recipe.rows.map((r) => r.when.length));
-    let part = "";
-    for (const r of d.recipe.rows) {
-      if (r.part !== part) L.push(`  ${(part = r.part)}`);
-      const pairs = Object.entries(r.style).map(([k, v]) => `${k}=${v}`);
-      const lines = wrap(pairs, "", 100 - width).split("\n");
-      L.push(`    ${r.when.padEnd(width)}  ${lines[0]}`);
-      for (const more of lines.slice(1)) L.push(`    ${"".padEnd(width)}  ${more}`);
-    }
-    if (d.recipe.reads.length) L.push(`  reads (behaviour, not style): ${d.recipe.reads.join(", ")}`);
-  }
+  L.push("", "SPEC  (variant prop · values · default; the classes are in files.spec)");
+  if (!d.spec) L.push("  none");
+  else if (!d.spec.variants.length) L.push("  no variants");
+  else for (const v of d.spec.variants) L.push(`  ${v.prop}  ${v.values.join("|")}${v.default !== null ? `  default ${show(v.default)}` : ""}`);
 
   L.push("", "A11Y");
   if (!d.a11y) L.push("  none");

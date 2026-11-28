@@ -1,7 +1,4 @@
 export * from "./types";
-export * from "./recipe";
-export { recipes } from "./recipes";
-export { recipeFor } from "./recipe-override";
 export * from "./tokens";
 export { BRAND_FONT_PATHS, BRAND_PATHS, brandValues, type BrandFont, type BrandTarget, type BrandTokens, type BrandValues, type FontFileWeight } from "./brand";
 export * from "./format";
@@ -12,7 +9,7 @@ export * from "./motion";
 export { cssVarName, kebab } from "./vars";
 export { tokensCss, deprecatedCss, tokenValues, flatTokens, referencedPrimitives, kitCss } from "./css";
 export { DEPRECATED_SINCE, canonicalPath, isDeprecatedPath, renames, type DeprecatedTokenPath, type DeprecatedTokens } from "./deprecated";
-export { defineTheme, themeCss, type Theme, type ThemeFonts, type ThemeInput, type ThemeRecipes, type ThemeTokens, type TokenOverrides, type TokenSet } from "./theme";
+export { defineTheme, themeCss, type Theme, type ThemeFonts, type ThemeInput, type ThemeTokens, type TokenOverrides, type TokenSet } from "./theme";
 export { antfabric, neutral, themes } from "./themes";
 export { primitives, primitiveMeta, primitivesFrom, type Primitives } from "./primitives";
 export { isReference, isTokenReference, ref, referencePath, tokenReferencePath, primitiveAt, primitiveValue, primitiveVar, resolveAliases, resolveValue, resolveTree, spell, type Reference, type Resolved, type TokenReference } from "./refs";

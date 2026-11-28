@@ -41,7 +41,7 @@ export interface GlassSurfaceProps {
   clear?: boolean;
   /** The `data-slot` a 2.0 component's part names (drawn on the web build only). */
   slot?: string;
-  /** The recipe part this surface draws (`<id>.<part>`), when it is one. */
+  /** The part this surface draws (`<id>.<part>`), when it is one. */
   testID?: string;
   children?: ReactNode;
 }

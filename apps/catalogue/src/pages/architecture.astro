@@ -78,10 +78,10 @@ const words = [
     target: "Each component names its parts once, and both kits use the same names.",
   },
   {
-    word: "Recipe",
-    def: "Which token each style property of each part reads, by variant, state and platform.",
-    today: `Written twice, by hand. ${matrix.summary.both} components are in both kits, each with its own mapping, and Button's already differ (see Kit comparison).`,
-    target: "One recipe per component, read by both kits and checked against both.",
+    word: "Spec",
+    def: "Which classes each slot of a component draws, by variant: `defineVariants` over the semantic roles.",
+    today: `One spec per component in packages/core/src/variants/, read by both kits (${matrix.summary.both} components are in both): the web through Tailwind, the phone through Uniwind. 2.0 replaced the 1.2 recipes with them.`,
+    target: "One spec per component, read by both kits and checked against the docs.",
   },
 ];
 
@@ -115,7 +115,7 @@ const confirmed = counted.filter((f) => countNow(f) === f.count!.claimed).length
 
   <section class="section">
     <h2 id="five-words">Five words</h2>
-    <p class="sub">The design system is described in five words: token, tier, mode, part, recipe. Below, each one with what the repository has today and where it is going.</p>
+    <p class="sub">The design system is described in five words: token, tier, mode, part, spec. Below, each one with what the repository has today and where it is going.</p>
     <div class="src-row"><span class="src scanned">Scanned at build</span><span class="src hand">Written by hand: the definitions and targets</span></div>
     <div class="grid c3 words">
       {

@@ -89,11 +89,11 @@ export function useAutoFocus(): boolean {
  */
 const ChosenContext = createContext(false);
 
-/** A theme from `defineTheme` (or a preset): an object with an id, a name, token sets and recipes. A string (`"dark"`) is a scheme, passed to the wrong prop. */
+/** A theme from `defineTheme` (or a preset): an object with an id, a name and token sets. A string (`"dark"`) is a scheme, passed to the wrong prop. */
 function assertTheme(theme: unknown, where: string): void {
   if (theme === undefined || theme === null) return;
   const t = theme as Partial<Theme>;
-  if (typeof theme !== "object" || typeof t.id !== "string" || typeof t.name !== "string" || typeof t.sets !== "object" || t.sets === null || typeof t.recipes !== "object")
+  if (typeof theme !== "object" || typeof t.id !== "string" || typeof t.name !== "string" || typeof t.sets !== "object" || t.sets === null)
     throw new Error(`${where}: theme takes a theme from defineTheme; light or dark is \`scheme\` (got ${typeof theme === "string" ? JSON.stringify(theme) : typeof theme})`);
 }
 
@@ -277,7 +277,7 @@ function holdThemeSheet(theme: Theme): (() => void) | undefined {
 /**
  * How the root's text is drawn (web and desktop; the phone kit draws its own text). Grayscale antialiasing on macOS, as AntFabric's
  * desktop app draws it: without it Safari, Chrome and Tauri's WebKit keep their default (subpixel) smoothing, and every weight
- * reads a step heavier than the same face there. These are rendering keywords, not values a token or recipe holds, so they sit here
+ * reads a step heavier than the same face there. These are rendering keywords, not values a token holds, so they sit here
  * beside the root's font and colour, inherited by everything in the tree; `style` on the root still wins.
  */
 const ROOT_TEXT: CSSProperties = { WebkitFontSmoothing: "antialiased", MozOsxFontSmoothing: "grayscale", textRendering: "optimizeLegibility" };

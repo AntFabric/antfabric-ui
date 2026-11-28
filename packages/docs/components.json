@@ -1,5 +1,5 @@
 {
-  "$description": "Every AntFabric UI component as data, for an agent that has to use one or build one. Written by `pnpm tokens:build` (apps/catalogue/scripts/agent-surface.ts) from the docs in packages/docs/src/components/<category>/<id>.ts and the recipes in packages/core/src/recipes/<category>/<id>.ts; `pnpm check agent` fails when it is stale. Served at /components.json. Per component: `props` (as the docs declare them, the contract both kits implement: `type`, `default` (the kit's own), `sample` (the catalogue's example value, AntFabric's showcase, where it has one), `options`, `required`, `platforms` when not all, and for an event its `args` and the prop it `changes`), `parts` and `recipe` (each part's `$token` references by variant, state and platform, in the order they apply; later wins: base, then variants in the order listed, then states, then the platform; `tokens` lists every one), `a11y`, `examples` (prop objects; `slots` names a prop that held a drawing, left out), `platforms` (what each kit builds on, import line, notes, keyboard, gestures), `related`, and `files`: the paths in the repository (`null` where that kit has no file because the component is not on that platform). Tokens are in packages/core/tokens.json. Props, the recipe and its keys are in AUTHORING.md.",
+  "$description": "Every AntFabric UI component as data, for an agent that has to use one or build one. Written by `pnpm tokens:build` (apps/catalogue/scripts/agent-surface.ts) from the docs in packages/docs/src/components/<category>/<id>.ts; `pnpm check agent` fails when it is stale. Served at /components.json. Per component: `props` (as the docs declare them, the contract both kits implement: `type`, `default` (the kit's own), `sample` (the catalogue's example value, AntFabric's showcase, where it has one), `options`, `required`, `platforms` when not all, and for an event its `args` and the prop it `changes`), `parts` (a compound component's parts: slot, element, primitive and props), `a11y`, `examples` (prop objects; `slots` names a prop that held a drawing, left out), `platforms` (what each kit builds on, import line, notes, keyboard, gestures), `related`, and `files`: the paths in the repository (`null` where that kit has no file because the component is not on that platform). Tokens are in packages/core/tokens.json; a component's look is its spec (`files.spec`, `defineVariants` in packages/core/src/variants/). Props and specs are in AUTHORING-2.0.md.",
   "categories": [
     { "id": "actions", "name": "Actions", "description": "Things you press." },
     { "id": "inputs", "name": "Inputs", "description": "Things you type into, pick from or switch." },
@@ -73,7 +73,7 @@
         "react": "packages/react/src/components/display/accordion.tsx",
         "reactNative": "packages/react-native/src/components/display/accordion.tsx",
         "docs": "packages/docs/src/components/display/accordion.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/display/accordion.ts"
       },
       "exports": { "component": "Accordion", "props": "AccordionProps" },
       "kind": "primitive",
@@ -166,7 +166,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "button",
         "label": "{heading}",
@@ -224,7 +223,7 @@
         "react": "packages/react/src/components/agent/agent-steps.tsx",
         "reactNative": "packages/react-native/src/components/agent/agent-steps.tsx",
         "docs": "packages/docs/src/components/agent/agent-steps.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/agent/agent-steps.ts"
       },
       "exports": { "component": "AgentSteps", "props": "AgentStepsProps" },
       "kind": "pattern",
@@ -273,7 +272,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "list",
         "notes": [
@@ -399,7 +397,7 @@
         "react": "packages/react/src/components/feedback/alert.tsx",
         "reactNative": "packages/react-native/src/components/feedback/alert.tsx",
         "docs": "packages/docs/src/components/feedback/alert.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/feedback/alert.ts"
       },
       "exports": { "component": "Alert", "props": "AlertProps" },
       "kind": "primitive",
@@ -488,7 +486,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "notes": [
           "The title and description are spoken when the alert appears or its words change. On the web that goes through the page's own announcer (polite, assertive for danger): the alert is not a live region itself, because one that arrives holding its text is not read. On the phone the screen reader's announcement call speaks it (iOS has no live regions).",
@@ -655,7 +652,7 @@
         "react": "packages/react/src/components/overlays/alert-dialog.tsx",
         "reactNative": "packages/react-native/src/components/overlays/alert-dialog.tsx",
         "docs": "packages/docs/src/components/overlays/alert-dialog.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/overlays/alert-dialog.ts"
       },
       "exports": { "component": "AlertDialog", "props": "AlertDialogProps" },
       "kind": "primitive",
@@ -841,7 +838,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "alertdialog",
         "label": "{AlertDialogTitle}",
@@ -962,7 +958,7 @@
         "react": "packages/react/src/components/notifications/app-badge.tsx",
         "reactNative": "packages/react-native/src/components/notifications/app-badge.tsx",
         "docs": "packages/docs/src/components/notifications/app-badge.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/notifications/app-badge.ts"
       },
       "exports": { "component": "AppBadge", "props": "AppBadgeProps" },
       "kind": "pattern",
@@ -1040,7 +1036,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "img",
         "label": "3 unread mentions and direct messages",
@@ -1150,7 +1145,7 @@
         "react": "packages/react/src/components/shell/app-menu-bar.tsx",
         "reactNative": null,
         "docs": "packages/docs/src/components/shell/app-menu-bar.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/shell/app-menu-bar.ts"
       },
       "exports": { "component": "AppMenuBar", "props": "AppMenuBarProps" },
       "kind": "pattern",
@@ -1284,7 +1279,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "menu",
         "notes": [
@@ -1601,7 +1595,7 @@
         "react": "packages/react/src/components/agent/approval-item.tsx",
         "reactNative": "packages/react-native/src/components/agent/approval-item.tsx",
         "docs": "packages/docs/src/components/agent/approval-item.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/agent/approval-item.ts"
       },
       "exports": { "component": "ApprovalItem", "props": "ApprovalItemProps" },
       "kind": "pattern",
@@ -1709,7 +1703,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "article",
         "notes": [
@@ -1882,7 +1875,7 @@
         "react": "packages/react/src/components/display/aspect-ratio.tsx",
         "reactNative": "packages/react-native/src/components/display/aspect-ratio.tsx",
         "docs": "packages/docs/src/components/display/aspect-ratio.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/display/aspect-ratio.ts"
       },
       "exports": { "component": "AspectRatio", "props": "AspectRatioProps" },
       "kind": "primitive",
@@ -1905,7 +1898,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": { "notes": ["It draws no role and says nothing: what it holds (an image's alt) names itself."] },
       "examples": [
         { "name": "Square", "props": {} },
@@ -1943,7 +1935,7 @@
         "react": "packages/react/src/components/messaging/attachment-card.tsx",
         "reactNative": "packages/react-native/src/components/messaging/attachment-card.tsx",
         "docs": "packages/docs/src/components/messaging/attachment-card.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/messaging/attachment-card.ts"
       },
       "exports": { "component": "AttachmentCard", "props": "AttachmentCardProps" },
       "kind": "pattern",
@@ -2111,7 +2103,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "notes": [
           "File: \"Preview Q4-release-checklist.pdf\" (desktop/web) or \"Q4-release-checklist.pdf, 2.4 MB · PDF. Open\" (mobile): the action is part of the name.",
@@ -2343,7 +2334,7 @@
         "react": "packages/react/src/components/display/avatar.tsx",
         "reactNative": "packages/react-native/src/components/display/avatar.tsx",
         "docs": "packages/docs/src/components/display/avatar.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/display/avatar.ts"
       },
       "exports": { "component": "Avatar", "props": "AvatarProps" },
       "kind": "primitive",
@@ -2422,7 +2413,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "img",
         "label": "{name}, {presence}",
@@ -2518,7 +2508,7 @@
         "react": "packages/react/src/components/display/avatar-stack.tsx",
         "reactNative": "packages/react-native/src/components/display/avatar-stack.tsx",
         "docs": "packages/docs/src/components/display/avatar-stack.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/display/avatar-stack.ts"
       },
       "exports": { "component": "AvatarStack", "props": "AvatarStackProps" },
       "kind": "pattern",
@@ -2587,7 +2577,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "group",
         "label": "5 people",
@@ -2731,7 +2720,7 @@
         "react": "packages/react/src/components/display/badge.tsx",
         "reactNative": "packages/react-native/src/components/display/badge.tsx",
         "docs": "packages/docs/src/components/display/badge.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/display/badge.ts"
       },
       "exports": { "component": "Badge", "props": "BadgeProps" },
       "kind": "primitive",
@@ -2786,7 +2775,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "img",
         "notes": [
@@ -2867,7 +2855,7 @@
         "react": "packages/react/src/components/data/bar-chart.tsx",
         "reactNative": "packages/react-native/src/components/data/bar-chart.tsx",
         "docs": "packages/docs/src/components/data/bar-chart.ts",
-        "recipe": null
+        "spec": null
       },
       "exports": { "component": "BarChart", "props": "BarChartProps" },
       "kind": "pattern",
@@ -3008,7 +2996,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "figure (web), one image (phone)",
         "label": "The summary: \"Resolved this month by team: Fabric: highest Support (182), lowest Sales ops (42); People: highest Support (141), lowest Onboarding (39).\"",
@@ -3348,7 +3335,7 @@
         "react": "packages/react/src/components/navigation/breadcrumb.tsx",
         "reactNative": null,
         "docs": "packages/docs/src/components/navigation/breadcrumb.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/navigation/breadcrumb.ts"
       },
       "exports": { "component": "Breadcrumb", "props": "BreadcrumbProps" },
       "kind": "primitive",
@@ -3468,7 +3455,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "navigation",
         "label": "{label}",
@@ -3605,7 +3591,7 @@
         "react": "packages/react/src/components/data/breakdown.tsx",
         "reactNative": "packages/react-native/src/components/data/breakdown.tsx",
         "docs": "packages/docs/src/components/data/breakdown.ts",
-        "recipe": null
+        "spec": null
       },
       "exports": { "component": "Breakdown", "props": "BreakdownProps" },
       "kind": "pattern",
@@ -3737,7 +3723,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "figure (web), one image and a list (phone)",
         "label": "The summary: \"Where October's tickets came from: #support 312 (40.6%), #billing 158 (20.5%), #platform-eng 121 (15.7%), #onboarding 96 (12.5%), Email 82 (10.7%); total 769.\"",
@@ -3969,7 +3954,7 @@
         "react": "packages/react/src/components/actions/button.tsx",
         "reactNative": "packages/react-native/src/components/actions/button.tsx",
         "docs": "packages/docs/src/components/actions/button.ts",
-        "recipe": "packages/core/src/recipes/actions/button.ts"
+        "spec": "packages/core/src/variants/actions/button.ts"
       },
       "exports": { "component": "Button", "props": "ButtonProps" },
       "kind": "primitive",
@@ -4058,164 +4043,6 @@
             }
           }
         }
-      },
-      "recipe": {
-        "parts": ["root", "icon", "spinner", "shortcut"],
-        "styles": {
-          "root": {
-            "base": { "radius": "$radius.pill", "font": "$font.family.sans", "weight": "$font.weight.semibold" },
-            "variants": {
-              "size": {
-                "sm": {
-                  "height": "$size.control.xs",
-                  "paddingX": "$space.md",
-                  "size": "$button.labelFontSizeSm",
-                  "gap": "$space.2xs"
-                },
-                "md": {
-                  "height": "$size.control.md",
-                  "paddingX": "$space.lg",
-                  "size": "$button.labelFontSizeMd",
-                  "gap": "$space.xs"
-                },
-                "lg": {
-                  "height": "$size.control.xl",
-                  "paddingX": "$space.xl",
-                  "size": "$button.labelFontSizeLg",
-                  "gap": "$space.xs"
-                }
-              },
-              "variant": {
-                "primary": {
-                  "bg": "$color.background.brand.default",
-                  "fg": "$color.text.onBrand",
-                  "states": {
-                    "hover": { "bg": "$color.background.brand.hover" },
-                    "pressed": { "bg": "$color.background.brand.pressed" }
-                  }
-                },
-                "secondary": {
-                  "bg": "$color.background.card",
-                  "fg": "$color.text.strong",
-                  "borderWidth": "$border.width.hairline",
-                  "borderColor": "$color.border.muted",
-                  "states": {
-                    "hover": { "bg": "$color.background.hover" },
-                    "pressed": { "bg": "$color.background.selected" }
-                  }
-                },
-                "ghost": {
-                  "bg": "transparent",
-                  "fg": "$color.text.body",
-                  "states": {
-                    "hover": { "bg": "$color.background.hover" },
-                    "pressed": { "bg": "$color.background.selected" }
-                  }
-                },
-                "soft": {
-                  "bg": "$color.background.brand.soft",
-                  "fg": "$color.text.onBrandSoft",
-                  "states": {
-                    "hover": { "bg": "$color.background.brand.softHover" },
-                    "pressed": { "bg": "$color.background.brand.softHover" }
-                  }
-                },
-                "ink": {
-                  "bg": "$color.background.inverse",
-                  "fg": "$color.text.onInverse",
-                  "states": {
-                    "hover": { "bg": "$color.background.brand.default", "fg": "$color.text.onBrand" },
-                    "pressed": { "bg": "$color.background.brand.pressed", "fg": "$color.text.onBrand" }
-                  }
-                },
-                "destructive": {
-                  "bg": "$color.background.danger.default",
-                  "fg": "$color.text.onDanger",
-                  "states": {
-                    "hover": { "bg": "$color.background.danger.hover" },
-                    "pressed": { "bg": "$color.background.danger.hover" }
-                  }
-                }
-              }
-            },
-            "states": {
-              "focus": { "shadow": "$elevation.shadow.focus" },
-              "disabled": { "opacity": "$opacity.disabled" }
-            }
-          },
-          "icon": {
-            "variants": {
-              "size": {
-                "sm": { "square": "$button.iconSizeSm" },
-                "md": { "square": "$button.iconSizeMd" },
-                "lg": { "square": "$button.iconSizeLg" }
-              }
-            }
-          },
-          "spinner": { "base": { "square": "$size.icon.md" } },
-          "shortcut": {
-            "on": ["web", "desktop"],
-            "base": { "size": "$font.size.caption", "weight": "$font.weight.medium", "opacity": "$opacity.secondary" }
-          }
-        },
-        "reads": [
-          "$size.target.min",
-          "$size.control.actionSm",
-          "$size.control.actionMd",
-          "$size.control.actionLg",
-          "$size.control.icon",
-          "$size.control.iconSm"
-        ],
-        "tokens": [
-          "border.width.hairline",
-          "button.iconSizeLg",
-          "button.iconSizeMd",
-          "button.iconSizeSm",
-          "button.labelFontSizeLg",
-          "button.labelFontSizeMd",
-          "button.labelFontSizeSm",
-          "color.background.brand.default",
-          "color.background.brand.hover",
-          "color.background.brand.pressed",
-          "color.background.brand.soft",
-          "color.background.brand.softHover",
-          "color.background.card",
-          "color.background.danger.default",
-          "color.background.danger.hover",
-          "color.background.hover",
-          "color.background.inverse",
-          "color.background.selected",
-          "color.border.muted",
-          "color.text.body",
-          "color.text.onBrand",
-          "color.text.onBrandSoft",
-          "color.text.onDanger",
-          "color.text.onInverse",
-          "color.text.strong",
-          "elevation.shadow.focus",
-          "font.family.sans",
-          "font.size.caption",
-          "font.weight.medium",
-          "font.weight.semibold",
-          "opacity.disabled",
-          "opacity.secondary",
-          "radius.pill",
-          "size.control.actionLg",
-          "size.control.actionMd",
-          "size.control.actionSm",
-          "size.control.icon",
-          "size.control.iconSm",
-          "size.control.md",
-          "size.control.xl",
-          "size.control.xs",
-          "size.icon.md",
-          "size.target.min",
-          "space.2xs",
-          "space.lg",
-          "space.md",
-          "space.xl",
-          "space.xs"
-        ]
       },
       "a11y": {
         "role": "button",
@@ -4402,7 +4229,7 @@
         },
         "mobile": {
           "status": "ready",
-          "base": "Pressable + Text over the Button recipe, font(\"semibold\"), ActivityIndicator while loading; scales to 0.97 on press-in",
+          "base": "Pressable + Text over the Button spec, font(\"semibold\"), ActivityIndicator while loading; scales to 0.97 on press-in",
           "import": "import { Button, Icon } from \"@antfabric/ui-react-native\"",
           "notes": [
             "md and lg are the 56pt call-to-action used on V2; sm (34pt) is for inline actions only and gets hitSlop to reach 44pt.",
@@ -4446,7 +4273,7 @@
         "react": "packages/react/src/components/inputs/calendar.tsx",
         "reactNative": "packages/react-native/src/components/inputs/calendar.tsx",
         "docs": "packages/docs/src/components/inputs/calendar.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/inputs/calendar.ts"
       },
       "exports": { "component": "Calendar", "props": "CalendarProps" },
       "kind": "primitive",
@@ -4514,7 +4341,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "grid",
         "label": "{month name and year}",
@@ -4663,7 +4489,7 @@
         "react": "packages/react/src/components/display/card.tsx",
         "reactNative": "packages/react-native/src/components/display/card.tsx",
         "docs": "packages/docs/src/components/display/card.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/display/card.ts"
       },
       "exports": { "component": "Card", "props": "CardProps" },
       "kind": "primitive",
@@ -4801,7 +4627,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "notes": [
           "A non-interactive card has no role; its heading carries the structure.",
@@ -4968,7 +4793,7 @@
         "react": "packages/react/src/components/display/carousel.tsx",
         "reactNative": "packages/react-native/src/components/display/carousel.tsx",
         "docs": "packages/docs/src/components/display/carousel.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/display/carousel.ts"
       },
       "exports": { "component": "Carousel", "props": "CarouselProps" },
       "kind": "primitive",
@@ -5053,7 +4878,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "region",
         "label": "{aria-label}",
@@ -5127,7 +4951,7 @@
         "react": "packages/react/src/components/data/chart.tsx",
         "reactNative": "packages/react-native/src/components/data/chart.tsx",
         "docs": "packages/docs/src/components/data/chart.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/data/chart.ts"
       },
       "exports": { "component": "Chart", "props": "ChartProps" },
       "kind": "primitive",
@@ -5319,7 +5143,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "figure (web), one image (phone)",
         "label": "The `label` prop: the sentence that says what the chart shows",
@@ -5415,7 +5238,7 @@
         "react": "packages/react/src/components/inputs/checkbox.tsx",
         "reactNative": "packages/react-native/src/components/inputs/checkbox.tsx",
         "docs": "packages/docs/src/components/inputs/checkbox.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/inputs/checkbox.ts"
       },
       "exports": { "component": "Checkbox", "props": "CheckboxProps" },
       "kind": "primitive",
@@ -5462,7 +5285,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "checkbox",
         "label": "{FieldLabel || aria-label}",
@@ -5586,7 +5408,7 @@
         "react": "packages/react/src/components/inputs/chip.tsx",
         "reactNative": "packages/react-native/src/components/inputs/chip.tsx",
         "docs": "packages/docs/src/components/inputs/chip.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/inputs/chip.ts"
       },
       "exports": { "component": "Chip", "props": "ChipProps" },
       "kind": "pattern",
@@ -5676,7 +5498,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "label": "{words}",
         "notes": [
@@ -5843,7 +5664,7 @@
         "react": "packages/react/src/components/display/collapsible.tsx",
         "reactNative": "packages/react-native/src/components/display/collapsible.tsx",
         "docs": "packages/docs/src/components/display/collapsible.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/display/collapsible.ts"
       },
       "exports": { "component": "Collapsible", "props": "CollapsibleProps" },
       "kind": "primitive",
@@ -5902,7 +5723,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "button",
         "label": "{trigger words}",
@@ -5957,7 +5777,7 @@
         "react": "packages/react/src/components/data/combo-chart.tsx",
         "reactNative": "packages/react-native/src/components/data/combo-chart.tsx",
         "docs": "packages/docs/src/components/data/combo-chart.ts",
-        "recipe": null
+        "spec": null
       },
       "exports": { "component": "ComboChart", "props": "ComboChartProps" },
       "kind": "pattern",
@@ -6162,7 +5982,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "figure (web), one image (phone)",
         "label": "The summary: \"Revenue against forecast, May to Oct: MRR rose from $152.4K to $184.2K, highest in Oct; Forecast rose from $150K to $185K, highest in Oct.\"",
@@ -6614,7 +6433,7 @@
         "react": "packages/react/src/components/inputs/combobox.tsx",
         "reactNative": "packages/react-native/src/components/inputs/combobox.tsx",
         "docs": "packages/docs/src/components/inputs/combobox.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/inputs/combobox.ts"
       },
       "exports": { "component": "Combobox", "props": "ComboboxProps" },
       "kind": "primitive",
@@ -6870,7 +6689,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "combobox",
         "label": "{Label htmlFor || aria-label || Field label}",
@@ -7041,7 +6859,7 @@
         "react": "packages/react/src/components/overlays/command.tsx",
         "reactNative": null,
         "docs": "packages/docs/src/components/overlays/command.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/overlays/command.ts"
       },
       "exports": { "component": "Command", "props": "CommandProps" },
       "kind": "primitive",
@@ -7341,7 +7159,6 @@
           "props": { "children": { "type": "node" }, "className": { "type": "string" } }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "dialog",
         "label": "{aria-label || \"Command palette\"}",
@@ -7463,7 +7280,7 @@
         "react": "packages/react/src/components/messaging/composer.tsx",
         "reactNative": "packages/react-native/src/components/messaging/composer.tsx",
         "docs": "packages/docs/src/components/messaging/composer.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/messaging/composer.ts"
       },
       "exports": { "component": "Composer", "props": "ComposerProps" },
       "kind": "pattern",
@@ -7702,7 +7519,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "notes": [
           "The text box is labelled by its purpose (\"Message\", \"Thread reply\", \"Edit message\"); on the phone the placeholder is its hint, so the channel name is heard too.",
@@ -7974,7 +7790,7 @@
         "react": "packages/react/src/components/system/connection-banner.tsx",
         "reactNative": "packages/react-native/src/components/system/connection-banner.tsx",
         "docs": "packages/docs/src/components/system/connection-banner.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/system/connection-banner.ts"
       },
       "exports": { "component": "ConnectionBanner", "props": "ConnectionBannerProps" },
       "kind": "pattern",
@@ -8026,7 +7842,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "status",
         "notes": [
@@ -8157,7 +7972,7 @@
         "react": "packages/react/src/components/overlays/context-menu.tsx",
         "reactNative": "packages/react-native/src/components/overlays/context-menu.tsx",
         "docs": "packages/docs/src/components/overlays/context-menu.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/overlays/context-menu.ts"
       },
       "exports": { "component": "ContextMenu", "props": "ContextMenuProps" },
       "kind": "primitive",
@@ -8569,7 +8384,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "menu",
         "label": "{aria-label || \"Actions\"}",
@@ -8712,7 +8526,7 @@
         "react": "packages/react/src/components/data/data-table.tsx",
         "reactNative": "packages/react-native/src/components/data/data-table.tsx",
         "docs": "packages/docs/src/components/data/data-table.ts",
-        "recipe": null
+        "spec": null
       },
       "exports": { "component": "DataTable", "props": "DataTableProps" },
       "kind": "pattern",
@@ -9075,7 +8889,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "table, in a labelled region (web, desktop); a list of cards (phone)",
         "label": "The `label` prop: the table's caption and the scroll region's name",
@@ -10347,7 +10160,7 @@
         "react": "packages/react/src/components/inputs/date-picker.tsx",
         "reactNative": "packages/react-native/src/components/inputs/date-picker.tsx",
         "docs": "packages/docs/src/components/inputs/date-picker.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/inputs/date-picker.ts"
       },
       "exports": { "component": "DatePicker", "props": "DatePickerProps" },
       "kind": "primitive",
@@ -10515,7 +10328,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "button",
         "label": "{Label htmlFor || aria-label || Field label}, {picked day}",
@@ -10670,7 +10482,7 @@
         "react": "packages/react/src/components/data/delta.tsx",
         "reactNative": "packages/react-native/src/components/data/delta.tsx",
         "docs": "packages/docs/src/components/data/delta.ts",
-        "recipe": null
+        "spec": null
       },
       "exports": { "component": "Delta", "props": "DeltaProps" },
       "kind": "primitive",
@@ -10721,7 +10533,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "img",
         "label": "\"Up 4.4%, good\", \"Down 10.1%, good\" for an inverse Delta, \"No change\"",
@@ -10813,7 +10624,7 @@
         "react": "packages/react/src/components/overlays/dialog.tsx",
         "reactNative": "packages/react-native/src/components/overlays/dialog.tsx",
         "docs": "packages/docs/src/components/overlays/dialog.ts",
-        "recipe": "packages/core/src/recipes/overlays/dialog.ts"
+        "spec": "packages/core/src/variants/overlays/dialog.ts"
       },
       "exports": { "component": "Dialog", "props": "DialogProps" },
       "kind": "primitive",
@@ -10966,119 +10777,6 @@
             "onPress": { "type": "event", "platforms": ["mobile"] }
           }
         }
-      },
-      "recipe": {
-        "parts": [
-          "root",
-          "sheet",
-          "handle",
-          "title",
-          "body",
-          "error",
-          "errorIcon",
-          "errorText",
-          "home",
-          "keyboard",
-          "keyboardLabel"
-        ],
-        "styles": {
-          "root": { "base": { "bg": "$color.background.scrim.default", "font": "$font.family.sans" } },
-          "sheet": {
-            "on": ["mobile"],
-            "base": { "bg": "$color.background.card", "paddingX": "$space.gutter.pane", "radiusTop": "$radius.sheet" }
-          },
-          "handle": {
-            "on": ["mobile"],
-            "base": {
-              "width": "$sheet.grabberWidth",
-              "height": "$sheet.grabberHeight",
-              "radius": "$radius.pill",
-              "bg": "$color.border.muted"
-            }
-          },
-          "title": {
-            "base": {
-              "font": "$font.family.display",
-              "size": "$font.size.lead",
-              "line": "$font.lineHeight.lead",
-              "weight": "$font.weight.bold",
-              "tracking": "$font.letterSpacing.tight",
-              "fg": "$color.text.strong"
-            },
-            "platforms": { "mobile": { "base": { "line": "$sheet.titleLineHeight" } } }
-          },
-          "body": {
-            "base": { "size": "$font.size.bodySm", "fg": "$color.text.muted" },
-            "platforms": {
-              "mobile": {
-                "base": {
-                  "line": "$font.lineHeight.bodySm",
-                  "weight": "$font.weight.normal",
-                  "marginBottom": "$dialog.bodyGap"
-                }
-              }
-            }
-          },
-          "error": {
-            "base": { "radius": "$radius.control", "bg": "$color.background.danger.soft", "fg": "$color.text.danger" }
-          },
-          "errorIcon": { "base": { "square": "$size.icon.md" } },
-          "errorText": {
-            "base": {
-              "size": "$font.size.bodySm",
-              "line": "$font.lineHeight.bodySm",
-              "weight": "$font.weight.medium"
-            },
-            "platforms": { "mobile": { "base": { "fg": "$color.text.danger" } } }
-          },
-          "home": { "on": ["mobile"], "base": { "height": "$size.layout.homeIndicator" } },
-          "keyboard": {
-            "on": ["mobile"],
-            "base": {
-              "bg": "$color.background.muted",
-              "borderTopWidth": "$border.width.hairline",
-              "borderTopColor": "$color.border.subtle"
-            }
-          },
-          "keyboardLabel": {
-            "on": ["mobile"],
-            "base": { "size": "$font.size.caption", "weight": "$font.weight.normal", "fg": "$color.text.faint" }
-          }
-        },
-        "tokens": [
-          "border.width.hairline",
-          "color.background.card",
-          "color.background.danger.soft",
-          "color.background.muted",
-          "color.background.scrim.default",
-          "color.border.muted",
-          "color.border.subtle",
-          "color.text.danger",
-          "color.text.faint",
-          "color.text.muted",
-          "color.text.strong",
-          "dialog.bodyGap",
-          "font.family.display",
-          "font.family.sans",
-          "font.letterSpacing.tight",
-          "font.lineHeight.bodySm",
-          "font.lineHeight.lead",
-          "font.size.bodySm",
-          "font.size.caption",
-          "font.size.lead",
-          "font.weight.bold",
-          "font.weight.medium",
-          "font.weight.normal",
-          "radius.control",
-          "radius.pill",
-          "radius.sheet",
-          "sheet.grabberHeight",
-          "sheet.grabberWidth",
-          "sheet.titleLineHeight",
-          "size.icon.md",
-          "size.layout.homeIndicator",
-          "space.gutter.pane"
-        ]
       },
       "a11y": {
         "role": "alertdialog",
@@ -11247,7 +10945,7 @@
         "react": "packages/react/src/components/data/donut-chart.tsx",
         "reactNative": "packages/react-native/src/components/data/donut-chart.tsx",
         "docs": "packages/docs/src/components/data/donut-chart.ts",
-        "recipe": null
+        "spec": null
       },
       "exports": { "component": "DonutChart", "props": "DonutChartProps" },
       "kind": "pattern",
@@ -11384,7 +11082,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "figure (web), one image and a list (phone)",
         "label": "The summary: \"Tickets by channel: #support 312 (40.6%), #billing 158 (20.5%), #platform-eng 121 (15.7%), #onboarding 96 (12.5%), Email 82 (10.7%); total 769.\"",
@@ -11650,7 +11347,7 @@
         "react": "packages/react/src/components/overlays/drawer.tsx",
         "reactNative": "packages/react-native/src/components/overlays/drawer.tsx",
         "docs": "packages/docs/src/components/overlays/drawer.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/overlays/drawer.ts"
       },
       "exports": { "component": "Drawer", "props": "DrawerProps" },
       "kind": "primitive",
@@ -11793,7 +11490,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "dialog",
         "label": "{title}",
@@ -11943,7 +11639,7 @@
         "react": "packages/react/src/components/overlays/dropdown-menu.tsx",
         "reactNative": "packages/react-native/src/components/overlays/dropdown-menu.tsx",
         "docs": "packages/docs/src/components/overlays/dropdown-menu.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/overlays/dropdown-menu.ts"
       },
       "exports": { "component": "DropdownMenu", "props": "DropdownMenuProps" },
       "kind": "primitive",
@@ -12277,7 +11973,6 @@
           "props": { "children": { "type": "node" }, "className": { "type": "string" } }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "menu",
         "label": "{aria-label || the trigger's name}",
@@ -12463,7 +12158,7 @@
         "react": "packages/react/src/components/overlays/emoji-picker.tsx",
         "reactNative": "packages/react-native/src/components/overlays/emoji-picker.tsx",
         "docs": "packages/docs/src/components/overlays/emoji-picker.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/overlays/emoji-picker.ts"
       },
       "exports": { "component": "EmojiPicker", "props": "EmojiPickerProps" },
       "kind": "primitive",
@@ -12570,7 +12265,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "group",
         "label": "Emoji picker",
@@ -12722,7 +12416,7 @@
         "react": "packages/react/src/components/feedback/empty.tsx",
         "reactNative": "packages/react-native/src/components/feedback/empty.tsx",
         "docs": "packages/docs/src/components/feedback/empty.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/feedback/empty.ts"
       },
       "exports": { "component": "Empty", "props": "EmptyProps" },
       "kind": "primitive",
@@ -12821,7 +12515,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "notes": [
           "The drawing and the disc are aria-hidden; the title and the line carry the meaning.",
@@ -12993,7 +12686,7 @@
         "react": "packages/react/src/components/actions/fab.tsx",
         "reactNative": "packages/react-native/src/components/actions/fab.tsx",
         "docs": "packages/docs/src/components/actions/fab.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/actions/fab.ts"
       },
       "exports": { "component": "Fab", "props": "FabProps" },
       "kind": "primitive",
@@ -13044,7 +12737,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "button",
         "label": "{label}",
@@ -13179,7 +12871,7 @@
         "react": "packages/react/src/components/inputs/field.tsx",
         "reactNative": "packages/react-native/src/components/inputs/field.tsx",
         "docs": "packages/docs/src/components/inputs/field.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/inputs/field.ts"
       },
       "exports": { "component": "Field", "props": "FieldProps" },
       "kind": "primitive",
@@ -13332,7 +13024,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "group",
         "label": "{label}",
@@ -13511,7 +13202,7 @@
         "react": "packages/react/src/components/data/gauge-chart.tsx",
         "reactNative": "packages/react-native/src/components/data/gauge-chart.tsx",
         "docs": "packages/docs/src/components/data/gauge-chart.ts",
-        "recipe": null
+        "spec": null
       },
       "exports": { "component": "GaugeChart", "props": "GaugeChartProps" },
       "kind": "pattern",
@@ -13627,7 +13318,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "figure (web), one image (phone)",
         "label": "The summary: \"Resolved by Fabric: 58.3% of resolved tickets, target 60%.\"",
@@ -13803,7 +13493,7 @@
         "react": "packages/react/src/components/data/goal-rings.tsx",
         "reactNative": "packages/react-native/src/components/data/goal-rings.tsx",
         "docs": "packages/docs/src/components/data/goal-rings.ts",
-        "recipe": null
+        "spec": null
       },
       "exports": { "component": "GoalRings", "props": "GoalRingsProps" },
       "kind": "pattern",
@@ -13930,7 +13620,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "figure (web), one image and a list (phone)",
         "label": "The summary: \"Fabric's Q4 goals: Tickets resolved by Fabric 455 of 600 (76%); Approvals cleared within a day 128 of 150 (85%); Docs questions answered 1,940 of 2,500 (78%); 80% done overall.\"",
@@ -14129,7 +13818,7 @@
         "react": "packages/react/src/components/layout/grid.tsx",
         "reactNative": "packages/react-native/src/components/layout/grid.tsx",
         "docs": "packages/docs/src/components/layout/grid.ts",
-        "recipe": null
+        "spec": null
       },
       "exports": { "component": "Grid", "props": "GridProps" },
       "kind": "primitive",
@@ -14184,7 +13873,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "notes": ["It has no role and no name: it is only layout. Use asChild with a <ul> when the cells are a list."]
       },
@@ -14245,7 +13933,7 @@
         "react": "packages/react/src/components/overlays/hover-card.tsx",
         "reactNative": null,
         "docs": "packages/docs/src/components/overlays/hover-card.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/overlays/hover-card.ts"
       },
       "exports": { "component": "HoverCard", "props": "HoverCardProps" },
       "kind": "primitive",
@@ -14347,7 +14035,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "group",
         "label": "{name}",
@@ -14480,7 +14167,7 @@
         "react": "packages/react/src/components/notifications/in-app-banner.tsx",
         "reactNative": "packages/react-native/src/components/notifications/in-app-banner.tsx",
         "docs": "packages/docs/src/components/notifications/in-app-banner.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/notifications/in-app-banner.ts"
       },
       "exports": { "component": "InAppBanner", "props": "InAppBannerProps" },
       "kind": "pattern",
@@ -14595,7 +14282,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "status",
         "notes": [
@@ -14804,7 +14490,7 @@
         "react": "packages/react/src/components/inputs/input.tsx",
         "reactNative": "packages/react-native/src/components/inputs/input.tsx",
         "docs": "packages/docs/src/components/inputs/input.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/inputs/input.ts"
       },
       "exports": { "component": "Input", "props": "InputProps" },
       "kind": "primitive",
@@ -14866,7 +14552,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "textbox",
         "label": "{aria-label}",
@@ -14948,7 +14633,7 @@
         "react": "packages/react/src/components/inputs/input-group.tsx",
         "reactNative": "packages/react-native/src/components/inputs/input-group.tsx",
         "docs": "packages/docs/src/components/inputs/input-group.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/inputs/input-group.ts"
       },
       "exports": { "component": "InputGroup", "props": "InputGroupProps" },
       "kind": "primitive",
@@ -15064,7 +14749,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "group",
         "notes": [
@@ -15126,7 +14810,7 @@
         "react": "packages/react/src/components/inputs/input-otp.tsx",
         "reactNative": "packages/react-native/src/components/inputs/input-otp.tsx",
         "docs": "packages/docs/src/components/inputs/input-otp.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/inputs/input-otp.ts"
       },
       "exports": { "component": "InputOTP", "props": "InputOTPProps" },
       "kind": "primitive",
@@ -15242,7 +14926,6 @@
           "props": { "className": { "type": "string" } }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "textbox",
         "label": "{Label htmlFor || aria-label || Field label}",
@@ -15368,7 +15051,7 @@
         "react": "packages/react/src/components/display/item.tsx",
         "reactNative": "packages/react-native/src/components/display/item.tsx",
         "docs": "packages/docs/src/components/display/item.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/display/item.ts"
       },
       "exports": { "component": "Item", "props": "ItemProps" },
       "kind": "primitive",
@@ -15530,7 +15213,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "notes": [
           "The row's accessible name is its content: the title, the description, the detail and the count read in order (\"Notifications, Mentions only\"). A leading Avatar is decorative, so the name is not read twice; a shortcut is read from aria-keyshortcuts on the link, which the product sets.",
@@ -15721,7 +15403,7 @@
         "react": "packages/react/src/components/display/kbd.tsx",
         "reactNative": null,
         "docs": "packages/docs/src/components/display/kbd.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/display/kbd.ts"
       },
       "exports": { "component": "Kbd", "props": "KbdProps" },
       "kind": "primitive",
@@ -15774,7 +15456,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "notes": [
           "The glyphs are hidden from assistive tech and the shortcut is read in words (\"Command K\") from a visually hidden span: a <kbd> has no role to carry an aria-label.",
@@ -15849,7 +15530,7 @@
         "react": "packages/react/src/components/data/kpi-card.tsx",
         "reactNative": "packages/react-native/src/components/data/kpi-card.tsx",
         "docs": "packages/docs/src/components/data/kpi-card.ts",
-        "recipe": null
+        "spec": null
       },
       "exports": { "component": "KpiCard", "props": "KpiCardProps" },
       "kind": "pattern",
@@ -15925,7 +15606,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "group (web), one accessible element (phone)",
         "label": "The label; on the phone, \"Monthly recurring revenue, $184,200, Up 4.4% on September, Forecast was $185,000\"",
@@ -16066,7 +15746,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "The kit's Card (pad none) around a <section> drawn from the recipe: the label, Delta (badge), MetricValue (lg), a sentence with the trending Icon, a note; then a flush Sparkline in a measured <div>, outside the section's padding; Skeleton while loading",
+          "base": "The kit's Card (pad none) around a <section> drawn from its spec: the label, Delta (badge), MetricValue (lg), a sentence with the trending Icon, a note; then a flush Sparkline in a measured <div>, outside the section's padding; Skeleton while loading",
           "import": "import { KpiCard } from \"@antfabric/ui-react/data\"",
           "notes": [
             "Shipped from the data subpath. The trend is measured (a ResizeObserver) and drawn at the card's width: recharts takes a number, not a percentage.",
@@ -16102,7 +15782,7 @@
         "react": "packages/react/src/components/inputs/label.tsx",
         "reactNative": "packages/react-native/src/components/inputs/label.tsx",
         "docs": "packages/docs/src/components/inputs/label.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/inputs/label.ts"
       },
       "exports": { "component": "Label", "props": "LabelProps" },
       "kind": "primitive",
@@ -16141,7 +15821,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "label": "{children}",
         "notes": [
@@ -16194,7 +15873,7 @@
         "react": "packages/react/src/components/data/line-chart.tsx",
         "reactNative": "packages/react-native/src/components/data/line-chart.tsx",
         "docs": "packages/docs/src/components/data/line-chart.ts",
-        "recipe": null
+        "spec": null
       },
       "exports": { "component": "LineChart", "props": "LineChartProps" },
       "kind": "pattern",
@@ -16401,7 +16080,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "figure (web), one image (phone)",
         "label": "The summary: \"Tickets opened and resolved, May to Oct: Opened rose from 612 to 769, highest in Oct; Resolved rose from 580 to 781, highest in Oct.\"",
@@ -16953,7 +16631,7 @@
         "react": "packages/react/src/components/overlays/menubar.tsx",
         "reactNative": null,
         "docs": "packages/docs/src/components/overlays/menubar.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/overlays/menubar.ts"
       },
       "exports": { "component": "Menubar", "props": "MenubarProps" },
       "kind": "primitive",
@@ -17298,7 +16976,6 @@
           "props": { "children": { "type": "node" }, "className": { "type": "string" } }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "menubar",
         "label": "{aria-label}",
@@ -17392,7 +17069,7 @@
         "react": "packages/react/src/components/messaging/message.tsx",
         "reactNative": "packages/react-native/src/components/messaging/message.tsx",
         "docs": "packages/docs/src/components/messaging/message.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/messaging/message.ts"
       },
       "exports": { "component": "Message", "props": "MessageProps" },
       "kind": "pattern",
@@ -17673,7 +17350,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "article",
         "label": "{author}, {time}",
@@ -18009,7 +17685,7 @@
         "react": "packages/react/src/components/messaging/message-actions.tsx",
         "reactNative": null,
         "docs": "packages/docs/src/components/messaging/message-actions.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/messaging/message-actions.ts"
       },
       "exports": { "component": "MessageActions", "props": "MessageActionsProps" },
       "kind": "pattern",
@@ -18101,7 +17777,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "toolbar",
         "label": "Message actions",
@@ -18229,7 +17904,7 @@
         "react": "packages/react/src/components/messaging/message-divider.tsx",
         "reactNative": "packages/react-native/src/components/messaging/message-divider.tsx",
         "docs": "packages/docs/src/components/messaging/message-divider.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/messaging/message-divider.ts"
       },
       "exports": { "component": "MessageDivider", "props": "MessageDividerProps" },
       "kind": "pattern",
@@ -18285,7 +17960,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "heading",
         "notes": [
@@ -18406,7 +18080,7 @@
         "react": "packages/react/src/components/data/meter.tsx",
         "reactNative": "packages/react-native/src/components/data/meter.tsx",
         "docs": "packages/docs/src/components/data/meter.ts",
-        "recipe": null
+        "spec": null
       },
       "exports": { "component": "Meter", "props": "MeterProps" },
       "kind": "primitive",
@@ -18471,7 +18145,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "meter (web); img while the value is not a number. progressbar with a value on the phone, where there is no meter role",
         "label": "The `label` prop, with the printed value as its text (\"42%\", \"9.4 GB of 10 GB\")",
@@ -18586,7 +18259,7 @@
         "react": "packages/react/src/components/data/metric-tabs.tsx",
         "reactNative": "packages/react-native/src/components/data/metric-tabs.tsx",
         "docs": "packages/docs/src/components/data/metric-tabs.ts",
-        "recipe": null
+        "spec": null
       },
       "exports": { "component": "MetricTabs", "props": "MetricTabsProps" },
       "kind": "pattern",
@@ -18714,7 +18387,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "tablist with a tab panel and a figure (web), a tablist and one image (phone)",
         "label": "The tab list is named by the title; the panel by the chosen tab (aria-labelledby); the figure by the summary: \"Resolved tickets, By Fabric: By Fabric fell from 58 to 34, highest in Oct 22…\"",
@@ -18992,7 +18664,7 @@
         "react": "packages/react/src/components/data/metric-value.tsx",
         "reactNative": "packages/react-native/src/components/data/metric-value.tsx",
         "docs": "packages/docs/src/components/data/metric-value.ts",
-        "recipe": null
+        "spec": null
       },
       "exports": { "component": "MetricValue", "props": "MetricValueProps" },
       "kind": "primitive",
@@ -19032,7 +18704,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "text",
         "label": "The plain formatted value, \"$184,200\", once",
@@ -19118,7 +18789,7 @@
         "react": null,
         "reactNative": "packages/react-native/src/components/shell/mobile-header.tsx",
         "docs": "packages/docs/src/components/shell/mobile-header.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/shell/mobile-header.ts"
       },
       "exports": { "component": "MobileHeader", "props": "MobileHeaderProps" },
       "kind": "pattern",
@@ -19199,7 +18870,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "notes": [
           "The title is the screen's heading (accessibilityRole header) and the first thing VoiceOver reads after the back control.",
@@ -19358,7 +19028,7 @@
         "react": "packages/react/src/components/shell/nav-rail.tsx",
         "reactNative": null,
         "docs": "packages/docs/src/components/shell/nav-rail.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/shell/nav-rail.ts"
       },
       "exports": { "component": "NavRail", "props": "NavRailProps" },
       "kind": "pattern",
@@ -19617,7 +19287,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "navigation",
         "notes": [
@@ -19871,7 +19540,7 @@
         "react": "packages/react/src/components/navigation/navigation-menu.tsx",
         "reactNative": null,
         "docs": "packages/docs/src/components/navigation/navigation-menu.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/navigation/navigation-menu.ts"
       },
       "exports": { "component": "NavigationMenu", "props": "NavigationMenuProps" },
       "kind": "primitive",
@@ -20022,7 +19691,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "navigation",
         "notes": [
@@ -20141,7 +19809,7 @@
         "react": "packages/react/src/components/notifications/notification-item.tsx",
         "reactNative": "packages/react-native/src/components/notifications/notification-item.tsx",
         "docs": "packages/docs/src/components/notifications/notification-item.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/notifications/notification-item.ts"
       },
       "exports": { "component": "NotificationItem", "props": "NotificationItemProps" },
       "kind": "pattern",
@@ -20245,7 +19913,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "listitem",
         "notes": [
@@ -20460,7 +20127,7 @@
         "react": "packages/react/src/components/notifications/notification-schedule.tsx",
         "reactNative": "packages/react-native/src/components/notifications/notification-schedule.tsx",
         "docs": "packages/docs/src/components/notifications/notification-schedule.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/notifications/notification-schedule.ts"
       },
       "exports": { "component": "NotificationSchedule", "props": "NotificationScheduleProps" },
       "kind": "pattern",
@@ -20558,7 +20225,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "group",
         "notes": [
@@ -20692,7 +20358,7 @@
         "react": "packages/react/src/components/notifications/os-notification.tsx",
         "reactNative": "packages/react-native/src/components/notifications/os-notification.tsx",
         "docs": "packages/docs/src/components/notifications/os-notification.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/notifications/os-notification.ts"
       },
       "exports": { "component": "OsNotification", "props": "OsNotificationProps" },
       "kind": "pattern",
@@ -20828,7 +20494,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "notes": [
           "The OS reads it: VoiceOver and Narrator speak title, subtitle and body, so the title must make sense alone (\"Priya Raman\", not \"New\").",
@@ -21121,7 +20786,7 @@
         "react": "packages/react/src/components/data/pagination.tsx",
         "reactNative": "packages/react-native/src/components/data/pagination.tsx",
         "docs": "packages/docs/src/components/data/pagination.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/data/pagination.ts"
       },
       "exports": { "component": "Pagination", "props": "PaginationProps" },
       "kind": "pattern",
@@ -21190,7 +20855,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "navigation (web, desktop)",
         "label": "\"Pages\"; previous and next are \"Previous page\" and \"Next page\", the pages are \"Page 3\" with the current one marked aria-current (web) or selected (phone)",
@@ -21297,7 +20961,7 @@
         "react": "packages/react/src/components/layout/pane.tsx",
         "reactNative": "packages/react-native/src/components/layout/pane.tsx",
         "docs": "packages/docs/src/components/layout/pane.ts",
-        "recipe": null
+        "spec": null
       },
       "exports": { "component": "Pane", "props": "PaneProps" },
       "kind": "primitive",
@@ -21370,7 +21034,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "notes": [
           "The body is a focusable region while it scrolls: give it an aria-label. Draw the aside as a named landmark by giving it an aria-label."
@@ -21417,7 +21080,7 @@
         "react": "packages/react/src/components/layout/pane-header.tsx",
         "reactNative": "packages/react-native/src/components/layout/pane-header.tsx",
         "docs": "packages/docs/src/components/layout/pane-header.ts",
-        "recipe": null
+        "spec": null
       },
       "exports": { "component": "PaneHeader", "props": "PaneHeaderProps" },
       "kind": "primitive",
@@ -21501,7 +21164,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "notes": [
           "The title is a heading (<h2>, accessibilityRole header). Draw the header with asChild on a <header> when it is the pane's banner."
@@ -21554,7 +21216,7 @@
         "react": "packages/react/src/components/data/period-compare.tsx",
         "reactNative": "packages/react-native/src/components/data/period-compare.tsx",
         "docs": "packages/docs/src/components/data/period-compare.ts",
-        "recipe": null
+        "spec": null
       },
       "exports": { "component": "PeriodCompare", "props": "PeriodCompareProps" },
       "kind": "pattern",
@@ -21689,7 +21351,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "figure (web), one image (phone)",
         "label": "The summary: \"Tickets resolved by Fabric: This week 412 against Last week 371, up 11.1%. This week: highest Thu (75), lowest Sun (34); Last week: highest Wed (66), lowest Sun (31).\"",
@@ -21870,7 +21531,7 @@
         "react": "packages/react/src/components/notifications/permission-prompt.tsx",
         "reactNative": "packages/react-native/src/components/notifications/permission-prompt.tsx",
         "docs": "packages/docs/src/components/notifications/permission-prompt.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/notifications/permission-prompt.ts"
       },
       "exports": { "component": "PermissionPrompt", "props": "PermissionPromptProps" },
       "kind": "pattern",
@@ -21930,7 +21591,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "region",
         "notes": [
@@ -22095,7 +21755,7 @@
         "react": "packages/react/src/components/overlays/popover.tsx",
         "reactNative": "packages/react-native/src/components/overlays/popover.tsx",
         "docs": "packages/docs/src/components/overlays/popover.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/overlays/popover.ts"
       },
       "exports": { "component": "Popover", "props": "PopoverProps" },
       "kind": "primitive",
@@ -22239,7 +21899,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "dialog",
         "notes": [
@@ -22357,7 +22016,7 @@
         "react": "packages/react/src/components/feedback/progress.tsx",
         "reactNative": "packages/react-native/src/components/feedback/progress.tsx",
         "docs": "packages/docs/src/components/feedback/progress.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/feedback/progress.ts"
       },
       "exports": { "component": "Progress", "props": "ProgressProps" },
       "kind": "primitive",
@@ -22416,7 +22075,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "progressbar",
         "label": "{label}, else the title, else \"Progress\"",
@@ -22583,7 +22241,7 @@
         "react": "packages/react/src/components/data/progress-ring.tsx",
         "reactNative": "packages/react-native/src/components/data/progress-ring.tsx",
         "docs": "packages/docs/src/components/data/progress-ring.ts",
-        "recipe": null
+        "spec": null
       },
       "exports": { "component": "ProgressRing", "props": "ProgressRingProps" },
       "kind": "primitive",
@@ -22649,7 +22307,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "progressbar",
         "label": "The `label` prop, or the text in the middle and the share (\"455, 76% of the goal\"); the spoken value is the share",
@@ -22749,7 +22406,7 @@
         "react": "packages/react/src/components/agent/question-panel.tsx",
         "reactNative": "packages/react-native/src/components/agent/question-panel.tsx",
         "docs": "packages/docs/src/components/agent/question-panel.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/agent/question-panel.ts"
       },
       "exports": { "component": "QuestionPanel", "props": "QuestionPanelProps" },
       "kind": "pattern",
@@ -22886,7 +22543,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "region",
         "notes": [
@@ -23070,7 +22726,7 @@
         "react": "packages/react/src/components/data/radar-chart.tsx",
         "reactNative": "packages/react-native/src/components/data/radar-chart.tsx",
         "docs": "packages/docs/src/components/data/radar-chart.ts",
-        "recipe": null
+        "spec": null
       },
       "exports": { "component": "RadarChart", "props": "RadarChartProps" },
       "kind": "pattern",
@@ -23203,7 +22859,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "figure (web), one image (phone)",
         "label": "The summary: \"Fabric's answer quality: Q4 2026: highest Speed (94), lowest Follow-up (68); Q3 2026: highest Speed (90), lowest Follow-up (63).\"",
@@ -23435,7 +23090,7 @@
         "react": "packages/react/src/components/inputs/radio-group.tsx",
         "reactNative": "packages/react-native/src/components/inputs/radio-group.tsx",
         "docs": "packages/docs/src/components/inputs/radio-group.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/inputs/radio-group.ts"
       },
       "exports": { "component": "RadioGroup", "props": "RadioGroupProps" },
       "kind": "primitive",
@@ -23579,7 +23234,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "radiogroup",
         "label": "{FieldLabel || aria-label}",
@@ -23743,7 +23397,7 @@
         "react": "packages/react/src/components/messaging/reaction-pill.tsx",
         "reactNative": "packages/react-native/src/components/messaging/reaction-pill.tsx",
         "docs": "packages/docs/src/components/messaging/reaction-pill.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/messaging/reaction-pill.ts"
       },
       "exports": { "component": "ReactionPill", "props": "ReactionPillProps" },
       "kind": "pattern",
@@ -23823,7 +23477,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "button",
         "label": "{emoji} {count}. {reactors}",
@@ -23985,7 +23638,7 @@
         "react": "packages/react/src/components/layout/resizable.tsx",
         "reactNative": null,
         "docs": "packages/docs/src/components/layout/resizable.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/layout/resizable.ts"
       },
       "exports": { "component": "Resizable", "props": "ResizableProps" },
       "kind": "primitive",
@@ -24069,7 +23722,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "separator",
         "label": "{aria-label}",
@@ -24147,7 +23799,7 @@
         "react": "packages/react/src/components/layout/row.tsx",
         "reactNative": "packages/react-native/src/components/layout/row.tsx",
         "docs": "packages/docs/src/components/layout/row.ts",
-        "recipe": null
+        "spec": null
       },
       "exports": { "component": "Row", "props": "RowProps" },
       "kind": "primitive",
@@ -24198,7 +23850,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "notes": [
           "It has no role and no name: it is only layout. Use asChild with a <header> or a <nav> when the row is a landmark."
@@ -24250,7 +23901,7 @@
         "react": "packages/react/src/components/layout/scroll-area.tsx",
         "reactNative": "packages/react-native/src/components/layout/scroll-area.tsx",
         "docs": "packages/docs/src/components/layout/scroll-area.ts",
-        "recipe": null
+        "spec": null
       },
       "exports": { "component": "ScrollArea", "props": "ScrollAreaProps" },
       "kind": "primitive",
@@ -24284,7 +23935,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "region",
         "label": "{aria-label}",
@@ -24337,7 +23987,7 @@
         "react": "packages/react/src/components/inputs/search-field.tsx",
         "reactNative": "packages/react-native/src/components/inputs/search-field.tsx",
         "docs": "packages/docs/src/components/inputs/search-field.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/inputs/search-field.ts"
       },
       "exports": { "component": "SearchField", "props": "SearchFieldProps" },
       "kind": "pattern",
@@ -24414,7 +24064,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "searchbox",
         "label": "{label || Field label || placeholder}",
@@ -24597,7 +24246,7 @@
         "react": "packages/react/src/components/inputs/select.tsx",
         "reactNative": "packages/react-native/src/components/inputs/select.tsx",
         "docs": "packages/docs/src/components/inputs/select.ts",
-        "recipe": "packages/core/src/recipes/inputs/select.ts"
+        "spec": "packages/core/src/variants/inputs/select.ts"
       },
       "exports": { "component": "Select", "props": "SelectProps" },
       "kind": "primitive",
@@ -24860,321 +24509,6 @@
           "props": {}
         }
       },
-      "recipe": {
-        "parts": [
-          "root",
-          "label",
-          "trigger",
-          "icon",
-          "placeholder",
-          "supporting",
-          "caret",
-          "panel",
-          "sheet",
-          "grabber",
-          "title",
-          "search",
-          "empty",
-          "option",
-          "optionIcon",
-          "optionLabel",
-          "dot"
-        ],
-        "styles": {
-          "root": {
-            "base": { "gap": "$space.xs", "font": "$font.family.sans" },
-            "platforms": { "mobile": { "base": { "gap": "$space.sm" } } }
-          },
-          "label": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.body"
-            },
-            "platforms": { "mobile": { "base": { "size": "$font.size.bodySm", "line": "$font.lineHeight.bodySm" } } }
-          },
-          "trigger": {
-            "base": {
-              "gap": "$space.sm",
-              "height": "$size.control.lg",
-              "paddingLeft": "$space.md",
-              "paddingRight": "$space.smMd",
-              "radius": "$radius.control",
-              "bg": "$color.background.card",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "shadow": "$elevation.shadow.hairline",
-              "font": "$font.family.sans",
-              "size": "$font.size.bodySm",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.body"
-            },
-            "variants": {
-              "size": {
-                "sm": {
-                  "height": "$size.control.sm",
-                  "paddingLeft": "$select.paddingLeftSm",
-                  "paddingRight": "$space.sm",
-                  "size": "$font.size.caption"
-                },
-                "md": {},
-                "lg": {
-                  "height": "$size.control.input",
-                  "paddingLeft": "$space.mdLg",
-                  "paddingRight": "$space.md",
-                  "radius": "$radius.input",
-                  "size": "$font.size.body"
-                }
-              },
-              "variant": {
-                "field": {
-                  "states": {
-                    "focus": {
-                      "borderColor": "$color.border.selected",
-                      "halo": "$elevation.shadow.hairline",
-                      "ring": "$color.border.selected",
-                      "shadow": "none"
-                    },
-                    "invalid+focus": { "ring": "$color.text.danger" }
-                  }
-                },
-                "chip": {
-                  "height": "$select.chipHeight",
-                  "gap": "$select.triggerGap",
-                  "paddingLeft": "$select.chipPaddingLeft",
-                  "paddingRight": "$space.xs",
-                  "radius": "$radius.control",
-                  "bg": "$color.background.recessed",
-                  "shadow": "none",
-                  "size": "$font.size.caption",
-                  "states": { "focus": { "borderColor": "$color.border.selected", "shadow": "none" } }
-                },
-                "link": {
-                  "height": "$select.linkHeight",
-                  "gap": "$select.triggerGap",
-                  "paddingLeft": "$select.linkPaddingX",
-                  "paddingRight": "$select.linkPaddingX",
-                  "radius": "$radius.control",
-                  "bg": "transparent",
-                  "borderWidth": "$border.width.thick",
-                  "borderColor": "transparent",
-                  "shadow": "none",
-                  "size": "$font.size.bodySm",
-                  "states": { "focus": { "borderColor": "$color.border.selected", "shadow": "none" } }
-                }
-              }
-            },
-            "states": {
-              "invalid": { "borderColor": "$color.text.danger" },
-              "hover": { "bg": "$color.background.hover", "fg": "$color.text.strong" },
-              "pressed": { "bg": "$color.background.hover" },
-              "disabled": { "bg": "$color.background.muted", "fg": "$color.text.faint" }
-            },
-            "platforms": {
-              "mobile": {
-                "base": {
-                  "gap": "$space.md",
-                  "height": "none",
-                  "minHeight": "$size.control.input",
-                  "paddingLeft": "$space.md",
-                  "paddingRight": "$space.md",
-                  "radius": "$radius.input",
-                  "size": "$font.size.body"
-                },
-                "states": {
-                  "focus": { "borderColor": "$color.border.selected" },
-                  "invalid+focus": { "borderColor": "$color.text.danger" }
-                }
-              }
-            }
-          },
-          "icon": {
-            "base": { "square": "$size.icon.md" },
-            "platforms": { "mobile": { "base": { "square": "$size.icon.default" } } }
-          },
-          "placeholder": { "base": { "fg": "$color.text.faint", "weight": "$font.weight.medium" } },
-          "supporting": {
-            "base": { "marginLeft": "$space.xs", "fg": "$color.text.faint", "weight": "$font.weight.medium" },
-            "platforms": {
-              "mobile": {
-                "base": { "marginLeft": "none", "size": "$font.size.bodySm", "line": "$font.lineHeight.bodySm" }
-              }
-            }
-          },
-          "caret": {
-            "base": { "square": "$size.icon.default", "fg": "$color.text.faint" },
-            "variants": {
-              "size": { "sm": { "square": "$size.icon.md" } },
-              "variant": { "chip": { "square": "$size.icon.md" }, "link": { "square": "$size.icon.md" } }
-            }
-          },
-          "panel": {
-            "on": ["web", "desktop"],
-            "base": {
-              "padding": "$select.panelPadding",
-              "radius": "$radius.card",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "bg": "$color.background.raised",
-              "shadow": "$elevation.shadow.menu",
-              "maxHeight": "$select.panelMaxHeight"
-            },
-            "variants": { "variant": { "link": { "minWidth": "$select.panelMinWidth" } } }
-          },
-          "sheet": {
-            "on": ["mobile"],
-            "base": {
-              "paddingBottom": "$size.layout.homeIndicator",
-              "radiusTop": "$radius.sheet",
-              "bg": "$color.background.raised",
-              "shadow": "$elevation.shadow.modal"
-            }
-          },
-          "grabber": {
-            "on": ["mobile"],
-            "base": {
-              "width": "$sheet.grabberWidth",
-              "height": "$sheet.grabberHeight",
-              "marginTop": "$space.xs",
-              "radius": "$radius.pill",
-              "bg": "$color.border.muted"
-            }
-          },
-          "title": {
-            "on": ["mobile"],
-            "base": {
-              "paddingX": "$space.gutter.pane",
-              "paddingY": "$space.md",
-              "size": "$font.size.title",
-              "line": "$font.lineHeight.title",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.strong"
-            }
-          },
-          "search": {
-            "platforms": { "mobile": { "base": { "paddingX": "$space.gutter.pane", "paddingBottom": "$space.sm" } } }
-          },
-          "empty": {
-            "base": { "size": "$font.size.caption", "fg": "$color.text.faint" },
-            "platforms": {
-              "mobile": {
-                "base": {
-                  "paddingY": "$space.smMd",
-                  "paddingX": "$space.gutter.pane",
-                  "size": "$font.size.bodySm",
-                  "weight": "$font.weight.normal"
-                }
-              }
-            }
-          },
-          "option": {
-            "states": { "disabled": { "opacity": "$opacity.disabled" } },
-            "platforms": {
-              "web": {
-                "base": { "gap": "$choice.gap", "radius": "$radius.row", "bg": "transparent" },
-                "states": { "on": { "bg": "$color.background.hover" } }
-              },
-              "desktop": {
-                "base": { "gap": "$choice.gap", "radius": "$radius.row", "bg": "transparent" },
-                "states": { "on": { "bg": "$color.background.hover" } }
-              },
-              "mobile": {
-                "base": {
-                  "gap": "$space.md",
-                  "minHeight": "$size.row.default",
-                  "paddingX": "$space.gutter.pane",
-                  "paddingY": "$space.xs"
-                },
-                "states": { "on": { "bg": "$color.background.hover" }, "pressed": { "bg": "$color.background.hover" } }
-              }
-            }
-          },
-          "optionIcon": { "base": { "square": "$size.icon.default" } },
-          "optionLabel": {
-            "base": { "size": "$font.size.bodySm", "weight": "$font.weight.semibold", "fg": "$color.text.strong" },
-            "platforms": { "mobile": { "base": { "size": "$font.size.body", "line": "$font.lineHeight.body" } } }
-          },
-          "dot": {
-            "base": {
-              "square": "$choice.dotSize",
-              "marginRight": "$select.dotGap",
-              "radius": "$radius.circle",
-              "bg": "$color.background.brand.default"
-            },
-            "platforms": { "mobile": { "base": { "marginRight": "none" } } }
-          }
-        },
-        "reads": ["$color.text.subtle"],
-        "tokens": [
-          "border.width.hairline",
-          "border.width.thick",
-          "choice.dotSize",
-          "choice.gap",
-          "color.background.brand.default",
-          "color.background.card",
-          "color.background.hover",
-          "color.background.muted",
-          "color.background.raised",
-          "color.background.recessed",
-          "color.border.muted",
-          "color.border.selected",
-          "color.border.subtle",
-          "color.text.body",
-          "color.text.danger",
-          "color.text.faint",
-          "color.text.strong",
-          "color.text.subtle",
-          "elevation.shadow.hairline",
-          "elevation.shadow.menu",
-          "elevation.shadow.modal",
-          "font.family.sans",
-          "font.lineHeight.body",
-          "font.lineHeight.bodySm",
-          "font.lineHeight.caption",
-          "font.lineHeight.title",
-          "font.size.body",
-          "font.size.bodySm",
-          "font.size.caption",
-          "font.size.title",
-          "font.weight.medium",
-          "font.weight.normal",
-          "font.weight.semibold",
-          "opacity.disabled",
-          "radius.card",
-          "radius.circle",
-          "radius.control",
-          "radius.input",
-          "radius.pill",
-          "radius.row",
-          "radius.sheet",
-          "select.chipHeight",
-          "select.chipPaddingLeft",
-          "select.dotGap",
-          "select.linkHeight",
-          "select.linkPaddingX",
-          "select.paddingLeftSm",
-          "select.panelMaxHeight",
-          "select.panelMinWidth",
-          "select.panelPadding",
-          "select.triggerGap",
-          "sheet.grabberHeight",
-          "sheet.grabberWidth",
-          "size.control.input",
-          "size.control.lg",
-          "size.control.sm",
-          "size.icon.default",
-          "size.icon.md",
-          "size.layout.homeIndicator",
-          "size.row.default",
-          "space.gutter.pane",
-          "space.md",
-          "space.mdLg",
-          "space.sm",
-          "space.smMd",
-          "space.xs"
-        ]
-      },
       "a11y": {
         "role": "combobox",
         "label": "{Label htmlFor || aria-label || FormField label}",
@@ -25368,7 +24702,7 @@
         "react": "packages/react/src/components/display/separator.tsx",
         "reactNative": "packages/react-native/src/components/display/separator.tsx",
         "docs": "packages/docs/src/components/display/separator.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/display/separator.ts"
       },
       "exports": { "component": "Separator", "props": "SeparatorProps" },
       "kind": "primitive",
@@ -25407,7 +24741,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "separator",
         "label": "{children}",
@@ -25459,7 +24792,7 @@
         "react": "packages/react/src/components/system/session-state.tsx",
         "reactNative": "packages/react-native/src/components/system/session-state.tsx",
         "docs": "packages/docs/src/components/system/session-state.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/system/session-state.ts"
       },
       "exports": { "component": "SessionState", "props": "SessionStateProps" },
       "kind": "pattern",
@@ -25529,7 +24862,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "region",
         "notes": [
@@ -25659,7 +24991,7 @@
         "react": "packages/react/src/components/overlays/sheet.tsx",
         "reactNative": "packages/react-native/src/components/overlays/sheet.tsx",
         "docs": "packages/docs/src/components/overlays/sheet.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/overlays/sheet.ts"
       },
       "exports": { "component": "Sheet", "props": "SheetProps" },
       "kind": "primitive",
@@ -25810,7 +25142,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "dialog",
         "label": "{title}",
@@ -25899,7 +25230,7 @@
         "react": "packages/react/src/components/layout/side-column.tsx",
         "reactNative": "packages/react-native/src/components/layout/side-column.tsx",
         "docs": "packages/docs/src/components/layout/side-column.ts",
-        "recipe": null
+        "spec": null
       },
       "exports": { "component": "SideColumn", "props": "SideColumnProps" },
       "kind": "primitive",
@@ -25954,7 +25285,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "complementary",
         "label": "{aria-label}",
@@ -26000,7 +25330,7 @@
         "react": "packages/react/src/components/shell/sidebar.tsx",
         "reactNative": "packages/react-native/src/components/shell/sidebar.tsx",
         "docs": "packages/docs/src/components/shell/sidebar.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/shell/sidebar.ts"
       },
       "exports": { "component": "Sidebar", "props": "SidebarProps" },
       "kind": "primitive",
@@ -26382,7 +25712,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "notes": [
           "A group is role=group named by its label; its rows are a role=list of role=listitem, each holding a button.",
@@ -26517,7 +25846,7 @@
         "react": "packages/react/src/components/shell/sidebar-item.tsx",
         "reactNative": "packages/react-native/src/components/shell/sidebar-item.tsx",
         "docs": "packages/docs/src/components/shell/sidebar-item.ts",
-        "recipe": null
+        "spec": null
       },
       "exports": { "component": "SidebarItem", "props": "SidebarItemProps" },
       "kind": "pattern",
@@ -26621,7 +25950,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "button",
         "notes": [
@@ -26878,7 +26206,7 @@
         "react": "packages/react/src/components/shell/sidebar-section.tsx",
         "reactNative": "packages/react-native/src/components/shell/sidebar-section.tsx",
         "docs": "packages/docs/src/components/shell/sidebar-section.ts",
-        "recipe": null
+        "spec": null
       },
       "exports": { "component": "SidebarSection", "props": "SidebarSectionProps" },
       "kind": "pattern",
@@ -26979,7 +26307,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "group",
         "notes": [
@@ -27296,7 +26623,7 @@
         "react": "packages/react/src/components/feedback/skeleton.tsx",
         "reactNative": "packages/react-native/src/components/feedback/skeleton.tsx",
         "docs": "packages/docs/src/components/feedback/skeleton.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/feedback/skeleton.ts"
       },
       "exports": { "component": "Skeleton", "props": "SkeletonProps" },
       "kind": "primitive",
@@ -27363,7 +26690,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "group (status on the phone)",
         "label": "Loading messages",
@@ -27518,7 +26844,7 @@
         "react": "packages/react/src/components/inputs/slider.tsx",
         "reactNative": "packages/react-native/src/components/inputs/slider.tsx",
         "docs": "packages/docs/src/components/inputs/slider.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/inputs/slider.ts"
       },
       "exports": { "component": "Slider", "props": "SliderProps" },
       "kind": "primitive",
@@ -27575,7 +26901,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "slider",
         "label": "{FieldLabel || aria-label}",
@@ -27670,7 +26995,7 @@
         "react": "packages/react/src/components/layout/spacer.tsx",
         "reactNative": "packages/react-native/src/components/layout/spacer.tsx",
         "docs": "packages/docs/src/components/layout/spacer.ts",
-        "recipe": null
+        "spec": null
       },
       "exports": { "component": "Spacer", "props": "SpacerProps" },
       "kind": "primitive",
@@ -27690,7 +27015,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": { "notes": ["It is hidden from assistive technology: it is not content."] },
       "examples": [
         {
@@ -27737,7 +27061,7 @@
         "react": "packages/react/src/components/data/spark-bars.tsx",
         "reactNative": "packages/react-native/src/components/data/spark-bars.tsx",
         "docs": "packages/docs/src/components/data/spark-bars.ts",
-        "recipe": null
+        "spec": null
       },
       "exports": { "component": "SparkBars", "props": "SparkBarsProps" },
       "kind": "primitive",
@@ -27861,7 +27185,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "img",
         "label": "The `label` prop, or \"12 periods, latest 790\" (the value in `format`, in the provider's locale)",
@@ -27964,7 +27287,7 @@
         "react": "packages/react/src/components/data/sparkline.tsx",
         "reactNative": "packages/react-native/src/components/data/sparkline.tsx",
         "docs": "packages/docs/src/components/data/sparkline.ts",
-        "recipe": null
+        "spec": null
       },
       "exports": { "component": "Sparkline", "props": "SparklineProps" },
       "kind": "primitive",
@@ -28103,7 +27426,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "img",
         "label": "The `label` prop, or \"Trend from 38,200 to 46,800\" (the values in `format`, in the provider's locale)",
@@ -28229,7 +27551,7 @@
         "react": "packages/react/src/components/layout/stack.tsx",
         "reactNative": "packages/react-native/src/components/layout/stack.tsx",
         "docs": "packages/docs/src/components/layout/stack.ts",
-        "recipe": null
+        "spec": null
       },
       "exports": { "component": "Stack", "props": "StackProps" },
       "kind": "primitive",
@@ -28286,7 +27608,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "notes": [
           "It has no role and no name: it is only layout. Give the child a role (asChild with a <nav> or a <ul>) when the group means something to a screen reader."
@@ -28345,7 +27666,7 @@
         "react": "packages/react/src/components/data/stat-tile.tsx",
         "reactNative": "packages/react-native/src/components/data/stat-tile.tsx",
         "docs": "packages/docs/src/components/data/stat-tile.ts",
-        "recipe": null
+        "spec": null
       },
       "exports": { "component": "StatTile", "props": "StatTileProps" },
       "kind": "pattern",
@@ -28435,7 +27756,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "group (web), one accessible element (phone)",
         "label": "The label; on the phone, \"Open tickets, 142, Down 10.1% vs September\"",
@@ -28560,7 +27880,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "The kit's Card (pad none) around a <section> drawn from the recipe: the Icon in a soft chip, MetricValue, Delta (badge, sm), and one of Sparkline, SparkBars or ProgressRing; Skeleton while loading",
+          "base": "The kit's Card (pad none) around a <section> drawn from its spec: the Icon in a soft chip, MetricValue, Delta (badge, sm), and one of Sparkline, SparkBars or ProgressRing; Skeleton while loading",
           "import": "import { StatTile } from \"@antfabric/ui-react/data\"",
           "notes": [
             "Shipped from the data subpath. The visual at the end is a fixed size (92px for a line, 84px for bars); the tile around it takes whatever width its parent gives."
@@ -28596,7 +27916,7 @@
         "react": "packages/react/src/components/layout/surface.tsx",
         "reactNative": "packages/react-native/src/components/layout/surface.tsx",
         "docs": "packages/docs/src/components/layout/surface.ts",
-        "recipe": null
+        "spec": null
       },
       "exports": { "component": "Surface", "props": "SurfaceProps" },
       "kind": "primitive",
@@ -28650,7 +27970,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "notes": [
           "It has no role and no name: it is only a ground. Use asChild with an <aside> or a <section> when the box is a landmark, and give it a label."
@@ -28715,7 +28034,7 @@
         "react": null,
         "reactNative": "packages/react-native/src/components/messaging/swipe-row.tsx",
         "docs": "packages/docs/src/components/messaging/swipe-row.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/messaging/swipe-row.ts"
       },
       "exports": { "component": "SwipeRow", "props": "SwipeRowProps" },
       "kind": "pattern",
@@ -28792,7 +28111,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "notes": [
           "The row is named by its whole line, \"<title>, <preview>, <time>\"; a double tap runs `onPress` (open the notification), or toggles the tray when there is none.",
@@ -28932,7 +28250,7 @@
         "react": "packages/react/src/components/inputs/switch.tsx",
         "reactNative": "packages/react-native/src/components/inputs/switch.tsx",
         "docs": "packages/docs/src/components/inputs/switch.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/inputs/switch.ts"
       },
       "exports": { "component": "Switch", "props": "SwitchProps" },
       "kind": "primitive",
@@ -28981,7 +28299,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "switch",
         "label": "{FieldLabel || aria-label}",
@@ -29108,7 +28425,7 @@
         "react": null,
         "reactNative": "packages/react-native/src/components/shell/tab-bar.tsx",
         "docs": "packages/docs/src/components/shell/tab-bar.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/shell/tab-bar.ts"
       },
       "exports": { "component": "TabBar", "props": "TabBarProps" },
       "kind": "pattern",
@@ -29169,7 +28486,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "tablist",
         "notes": [
@@ -29299,7 +28615,7 @@
         "react": "packages/react/src/components/data/table.tsx",
         "reactNative": "packages/react-native/src/components/data/table.tsx",
         "docs": "packages/docs/src/components/data/table.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/data/table.ts"
       },
       "exports": { "component": "Table", "props": "TableProps" },
       "kind": "primitive",
@@ -29466,7 +28782,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "table, in a labelled region (web, desktop)",
         "label": "The `label` prop: the scroll region's name; a TableCaption names the grid",
@@ -29582,7 +28897,7 @@
         "react": "packages/react/src/components/navigation/tabs.tsx",
         "reactNative": "packages/react-native/src/components/navigation/tabs.tsx",
         "docs": "packages/docs/src/components/navigation/tabs.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/navigation/tabs.ts"
       },
       "exports": { "component": "Tabs", "props": "TabsProps" },
       "kind": "primitive",
@@ -29705,7 +29020,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "tablist",
         "label": "{label}",
@@ -29881,7 +29195,7 @@
         "react": "packages/react/src/components/display/tag.tsx",
         "reactNative": "packages/react-native/src/components/display/tag.tsx",
         "docs": "packages/docs/src/components/display/tag.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/display/tag.ts"
       },
       "exports": { "component": "Tag", "props": "TagProps" },
       "kind": "primitive",
@@ -29923,7 +29237,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "notes": [
           "The label is the meaning; colour only repeats it. Never ship a tag whose tone is the only thing that says \"blocked\".",
@@ -30036,7 +29349,7 @@
         "react": "packages/react/src/components/layout/text.tsx",
         "reactNative": "packages/react-native/src/components/layout/text.tsx",
         "docs": "packages/docs/src/components/layout/text.ts",
-        "recipe": null
+        "spec": null
       },
       "exports": { "component": "Text", "props": "TextProps" },
       "kind": "primitive",
@@ -30115,7 +29428,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "notes": [
           "A <span> has no role. For a heading, draw an <h2> with asChild, so the page outline and a screen reader's heading list have it."
@@ -30180,7 +29492,7 @@
         "react": "packages/react/src/components/inputs/textarea.tsx",
         "reactNative": "packages/react-native/src/components/inputs/textarea.tsx",
         "docs": "packages/docs/src/components/inputs/textarea.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/inputs/textarea.ts"
       },
       "exports": { "component": "Textarea", "props": "TextareaProps" },
       "kind": "primitive",
@@ -30245,7 +29557,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "textbox (multi-line)",
         "label": "{aria-label}",
@@ -30375,7 +29686,7 @@
         "react": "packages/react/src/components/agent/thinking-indicator.tsx",
         "reactNative": "packages/react-native/src/components/agent/thinking-indicator.tsx",
         "docs": "packages/docs/src/components/agent/thinking-indicator.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/agent/thinking-indicator.ts"
       },
       "exports": { "component": "ThinkingIndicator", "props": "ThinkingIndicatorProps" },
       "kind": "pattern",
@@ -30444,7 +29755,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "notes": [
           "What the agent is doing now (\"Fabric is running Draft email via …\") is announced through the page's live region as it changes, not the rotating word, which is hidden with the mark and the clock.",
@@ -30565,7 +29875,7 @@
         "react": "packages/react/src/components/messaging/thread-summary.tsx",
         "reactNative": "packages/react-native/src/components/messaging/thread-summary.tsx",
         "docs": "packages/docs/src/components/messaging/thread-summary.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/messaging/thread-summary.ts"
       },
       "exports": { "component": "ThreadSummary", "props": "ThreadSummaryProps" },
       "kind": "pattern",
@@ -30631,7 +29941,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "button",
         "label": "Open thread, 4 replies, 2 unread, last reply 2h ago",
@@ -30781,7 +30090,7 @@
         "react": "packages/react/src/components/shell/title-bar.tsx",
         "reactNative": null,
         "docs": "packages/docs/src/components/shell/title-bar.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/shell/title-bar.ts"
       },
       "exports": { "component": "TitleBar", "props": "TitleBarProps" },
       "kind": "pattern",
@@ -30895,7 +30204,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "banner",
         "notes": [
@@ -31062,7 +30370,7 @@
         "react": "packages/react/src/components/feedback/toast.tsx",
         "reactNative": "packages/react-native/src/components/feedback/toast.tsx",
         "docs": "packages/docs/src/components/feedback/toast.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/feedback/toast.ts"
       },
       "exports": { "component": "Toast", "props": "ToastProps" },
       "kind": "primitive",
@@ -31175,7 +30483,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "status",
         "notes": [
@@ -31353,7 +30660,7 @@
         "react": "packages/react/src/components/feedback/toaster.tsx",
         "reactNative": "packages/react-native/src/components/feedback/toaster.tsx",
         "docs": "packages/docs/src/components/feedback/toaster.ts",
-        "recipe": null
+        "spec": null
       },
       "exports": { "component": "Toaster", "props": "ToasterProps" },
       "kind": "primitive",
@@ -31393,7 +30700,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "region",
         "label": "Notifications",
@@ -31461,7 +30767,7 @@
         "react": "packages/react/src/components/inputs/toggle.tsx",
         "reactNative": "packages/react-native/src/components/inputs/toggle.tsx",
         "docs": "packages/docs/src/components/inputs/toggle.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/inputs/toggle.ts"
       },
       "exports": { "component": "Toggle", "props": "ToggleProps" },
       "kind": "primitive",
@@ -31512,7 +30818,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "button (aria-pressed)",
         "label": "{children || aria-label}",
@@ -31587,7 +30892,7 @@
         "react": "packages/react/src/components/inputs/toggle-group.tsx",
         "reactNative": "packages/react-native/src/components/inputs/toggle-group.tsx",
         "docs": "packages/docs/src/components/inputs/toggle-group.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/inputs/toggle-group.ts"
       },
       "exports": { "component": "ToggleGroup", "props": "ToggleGroupProps" },
       "kind": "primitive",
@@ -31708,7 +31013,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "radiogroup",
         "label": "{aria-label}",
@@ -31875,7 +31179,7 @@
         "react": "packages/react/src/components/overlays/tooltip.tsx",
         "reactNative": null,
         "docs": "packages/docs/src/components/overlays/tooltip.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/overlays/tooltip.ts"
       },
       "exports": { "component": "Tooltip", "props": "TooltipProps" },
       "kind": "primitive",
@@ -31994,7 +31298,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "tooltip",
         "notes": [
@@ -32077,7 +31380,7 @@
           "import": "import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent, TooltipShortcut } from \"@antfabric/ui-react\"",
           "notes": [
             "The trigger is the TooltipTrigger (asChild on the control): it takes aria-describedby and aria-keyshortcuts.",
-            "320 ms delay; labels wrap at the recipe's 260px max width with a 1.35 line height.",
+            "320 ms delay; labels wrap at a 260px max width with a 1.35 line height.",
             "The bubble fades in (no slide or scale: a label should not travel); the catalogue's Replay plays it.",
             "Hidden immediately on pointerdown, Esc and blur. The app's tooltip host (not built here) also hides on scroll, resize and window blur.",
             "z-index is the top of the stack (above toasts), so a tooltip is never under a dialog that is open."
@@ -32109,7 +31412,7 @@
         "react": "packages/react/src/components/notifications/tray-menu.tsx",
         "reactNative": null,
         "docs": "packages/docs/src/components/notifications/tray-menu.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/notifications/tray-menu.ts"
       },
       "exports": { "component": "TrayMenu", "props": "TrayMenuProps" },
       "kind": "pattern",
@@ -32221,7 +31524,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "menu",
         "notes": [
@@ -32547,7 +31849,7 @@
         "react": "packages/react/src/components/messaging/typing-indicator.tsx",
         "reactNative": "packages/react-native/src/components/messaging/typing-indicator.tsx",
         "docs": "packages/docs/src/components/messaging/typing-indicator.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/messaging/typing-indicator.ts"
       },
       "exports": { "component": "TypingIndicator", "props": "TypingIndicatorProps" },
       "kind": "pattern",
@@ -32576,7 +31878,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "notes": [
           "Not a live region. Typing changes every few seconds and announcing it would talk over somebody reading or dictating; a screen reader finds it by moving to it.",
@@ -32681,7 +31982,7 @@
         "react": "packages/react/src/components/system/update-banner.tsx",
         "reactNative": "packages/react-native/src/components/system/update-banner.tsx",
         "docs": "packages/docs/src/components/system/update-banner.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/system/update-banner.ts"
       },
       "exports": { "component": "UpdateBanner", "props": "UpdateBannerProps" },
       "kind": "pattern",
@@ -32768,7 +32069,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "notes": [
           "A change of stage is spoken when it happens, through the page's own announcer on the web and desktop (a failure assertively, with the updater's reason read out after the title) and through the screen reader's announcement call on the phone for a failure, the latest-version note and the store notice. Progress is not read out percent by percent. The card is not a live region itself: one that arrives holding its text is not read.",
@@ -32904,7 +32204,7 @@
         "react": "packages/react/src/components/shell/web-top-bar.tsx",
         "reactNative": null,
         "docs": "packages/docs/src/components/shell/web-top-bar.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/shell/web-top-bar.ts"
       },
       "exports": { "component": "WebTopBar", "props": "WebTopBarProps" },
       "kind": "pattern",
@@ -33013,7 +32313,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "role": "banner",
         "notes": [
@@ -33155,7 +32454,7 @@
         "react": "packages/react/src/components/shell/workspace-switcher.tsx",
         "reactNative": "packages/react-native/src/components/shell/workspace-switcher.tsx",
         "docs": "packages/docs/src/components/shell/workspace-switcher.ts",
-        "recipe": null
+        "spec": "packages/core/src/variants/shell/workspace-switcher.ts"
       },
       "exports": { "component": "WorkspaceSwitcher", "props": "WorkspaceSwitcherProps" },
       "kind": "pattern",
@@ -33236,7 +32535,6 @@
           }
         }
       },
-      "recipe": null,
       "a11y": {
         "notes": [
           "Each tile's name says everything a sighted person reads off it: 'Northwind Health, 3 mentions, Command 2'.",

@@ -80,7 +80,7 @@ const docs: ComponentDocs = {
   platforms: {
     web: {
       status: "ready",
-      base: "The kit's Card (pad none) around a <section> drawn from the recipe: the Icon in a soft chip, MetricValue, Delta (badge, sm), and one of Sparkline, SparkBars or ProgressRing; Skeleton while loading",
+      base: "The kit's Card (pad none) around a <section> drawn from its spec: the Icon in a soft chip, MetricValue, Delta (badge, sm), and one of Sparkline, SparkBars or ProgressRing; Skeleton while loading",
       import: "import { StatTile } from \"@antfabric/ui-react/data\"",
       notes: ["Shipped from the data subpath. The visual at the end is a fixed size (92px for a line, 84px for bars); the tile around it takes whatever width its parent gives."],
     },

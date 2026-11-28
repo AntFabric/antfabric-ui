@@ -9,7 +9,7 @@
  * not bundled together): a relative import stays an import, of the `.js` beside it, and only the JSON `core/dtcg` reads is inlined. With
  * `"sideEffects": false` an app's bundler then drops every module it does not reach, so `import { Button }` carries no Dialog: one bundled
  * file would keep every module-level statement of the kit (a style object over `t`, a `defineVariants`, an `inlinePortal(...)`), since a
- * bundler cannot prove a call or a property read pure, and with them what they import (Radix Dialog, core's recipes and descriptions). One
+ * bundler cannot prove a call or a property read pure, and with them what they import (Radix Dialog, core's specs and descriptions). One
  * copy of each module also means one copy of `AntFabricRoot`'s context for the root, `data`, `shell` and `chat` entries. `antfabric`
  * (core's `./antfabric` subpath, AntFabric's copy) is a module the root never imports, so a product that does not name it carries none of
  * AntFabric's wording. A kit's `data` entry is the only one that reaches recharts or

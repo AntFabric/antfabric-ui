@@ -28,7 +28,6 @@ import {
   type Platform,
 } from "../../lib/library";
 import { formatShortcut, pascal } from "@antfabric/ui-core";
-import { anatomyOf } from "../../lib/anatomy";
 import { stackOf, stackSummary } from "../../lib/stack";
 import { logoSvg } from "../../lib/logos";
 
@@ -73,7 +72,6 @@ const panels = PLATFORMS.map((p) => {
   };
 });
 
-const anatomy = anatomyOf(doc.id, doc.category);
 const level = levels.find((l) => l.id === doc.level)!;
 // The sidebar's order: atoms, then molecules, then organisms, then the Data section's groups.
 const order = listingOrder();
@@ -373,68 +371,6 @@ const holdFlows = (flows: { steps: unknown[] }[]) => (flows.length > 1 ? 50 : 0)
     </div>
   </div>
 
-  {
-    anatomy && (
-      <div class="section" id="anatomy">
-        <h2>Anatomy and tokens</h2>
-        <p class="sub">
-          The parts <code class="mono">{doc.id}</code> is drawn from, and every token each part reads, written once in <code class="mono">{anatomy.file}</code> and read by both kits. Each row says when it applies: always,
-          for one value of a prop, in a state, or on one platform where the phone differs from the web. A part's own state wins over a variant's, and a platform's entry over both. Each token links to its row on Foundations. The kit
-          also reads <code class="mono">space</code>, <code class="mono">duration</code> and <code class="mono">ease</code> tokens to lay parts out and move them.
-        </p>
-        <div class="card anat">
-          <p class="parts">
-            <b>Parts</b>
-            {anatomy.parts.map((p) => (
-              <a class="chip mono" href={`#anatomy-${p.name}`}>{p.name}</a>
-            ))}
-          </p>
-          {anatomy.parts.map((p) => (
-            <>
-              <h3 id={`anatomy-${p.name}`} data-toc="off">
-                <code>{p.name}</code>
-                {p.only && <span class="faint"> · only on {p.only.map((x) => PLATFORM_META[x].label).join(" and ")}</span>}
-              </h3>
-              {p.rows.length ? (
-                <table class="t">
-                  <caption class="sr-only">{`${doc.name}: tokens read by the ${p.name} part`}</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">When</th>
-                      <th scope="col">Property</th>
-                      <th scope="col">Token</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {p.rows.map((r) => (
-                      <tr>
-                        <td>{r.when}</td>
-                        <td><code>{r.key}</code></td>
-                        <td>{r.href ? <a href={r.href}><code>{r.value}</code></a> : <code>{r.value}</code>}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              ) : (
-                <p class="muted">Layout only: no token decides anything on this part.</p>
-              )}
-            </>
-          ))}
-          {anatomy.reads.length > 0 && (
-            <>
-              <h3 data-toc="off">Read for behaviour</h3>
-              <p class="muted">Not a style: the kit reads these to move a part.</p>
-              <p class="parts">
-                {anatomy.reads.map((r) => (
-                  <a class="chip mono" href={r.href}>{r.value}</a>
-                ))}
-              </p>
-            </>
-          )}
-        </div>
-      </div>
-    )
-  }
 
   {
     doc.a11y && (

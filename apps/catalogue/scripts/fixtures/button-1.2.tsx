@@ -1,16 +1,18 @@
 /**
  * The 1.2 Button, kept as the reference the class pipeline's proofs (`proofs.tsx`) are held to: the kit's Button is class-styled since 2.0,
- * so the inline-styled original lives here, unchanged but for its import paths and its name. Not exported by any kit. `BUTTON_12_DOCS` is its
+ * so the inline-styled original lives here, unchanged but for its import paths, its name and its `styles` prop (gone with the 1.2 recipe engine,
+ * whose Button part is kept privately in `legacy-recipe/`). Not exported by any kit. `BUTTON_12_DOCS` is its
  * docs' props, what the fixtures' variant spec is compared with.
  */
 import { useEffect, type CSSProperties } from "react";
-import { formatShortcut, recipes, useDirection, useStrings, type KitStrings } from "@antfabric/ui-core";
+import { formatShortcut, useDirection, useStrings, type KitStrings } from "@antfabric/ui-core";
 import { usePlatform } from "../../../../packages/react/src/platform";
 import { t } from "../../../../packages/react/src/tokens";
 import { announce } from "../../../../packages/react/src/lib/announce";
 import { Icon, Spinner, type IconName } from "../../../../packages/react/src/lib/icon";
 import { useInteraction } from "../../../../packages/react/src/lib/interaction";
-import { partStyle, useRecipe, type PartStyles } from "../../../../packages/react/src/lib/recipe";
+import { button as buttonRecipe } from "./legacy-recipe/button";
+import { partStyle, useRecipe } from "./legacy-recipe/react";
 import { rootProps, type RootProps } from "../../../../packages/react/src/lib/root-props";
 import { css, pressable, rtl, text, truncate } from "../../../../packages/react/src/lib/style";
 
@@ -35,8 +37,6 @@ export interface Button12Props extends RootProps<HTMLButtonElement> {
   /** A keyboard hint drawn after the label, written once as `Mod+Enter`; each OS gets its own glyphs. */
   shortcut?: string;
   onPress?: () => void;
-  /** Per-part styles over the theme: `{ root: {…}, icon: {…} }`. */
-  styles?: PartStyles<"button">;
   /** Overrides the built-in text for this instance. */
   strings?: Partial<KitStrings["button"]>;
   style?: CSSProperties;
@@ -64,7 +64,6 @@ export function Button12({
   full = false,
   shortcut,
   onPress,
-  styles,
   strings,
   style,
   ...rest
@@ -74,7 +73,7 @@ export function Button12({
   const dir = useDirection();
   const ui = useInteraction({ disabled: disabled || loading });
   // A loading button is blocked but not greyed: the spinner already says why.
-  const r = useRecipe(recipes.button, { variants: { variant, size }, state: { hover: ui.hovered, pressed: ui.pressed, focus: ui.focused, disabled: ui.disabled && !loading }, styles });
+  const r = useRecipe(buttonRecipe, { variants: { variant, size }, state: { hover: ui.hovered, pressed: ui.pressed, focus: ui.focused, disabled: ui.disabled && !loading } });
   // The wait is said once, when it starts; the spinner is hidden, as the button's own name and `aria-busy` carry the state.
   const loadingSaid = s("loading");
   useEffect(() => {

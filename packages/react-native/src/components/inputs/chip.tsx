@@ -115,7 +115,7 @@ export function Chip({
   if (removed) return null;
   const name = label ?? textOf(children);
   const shown = count !== undefined && (count > 0 || (showZero && count === 0));
-  // Focus draws the ring on the root, whichever target has it; a suggestion keeps its hairline under it (the recipe's `halo`, then the ring).
+  // Focus draws the ring on the root, whichever target has it; a suggestion keeps its hairline under it.
   const ring = press.focused || x.focused;
   const shadow: ViewStyle | undefined = shadowStyle(t, ring ? (variant === "suggestion" ? ["hairline", "focus"] : "focus") : variant === "suggestion" ? "hairline" : undefined);
   const drawn = t.chip.height;

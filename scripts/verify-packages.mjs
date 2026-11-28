@@ -147,7 +147,7 @@ const hostAttrs = rootAttrs({ platform: "web", os: "browser", scheme: "dark", th
 if (hostAttrs["data-af-theme"] !== "dark" || hostAttrs["data-af-theme-id"] !== core.themes.neutral.id || hostAttrs["data-af-os"] !== "browser") throw new Error("rootAttrs() is " + JSON.stringify(hostAttrs));
 if (!core.themeCss(core.themes.neutral).includes(core.themes.neutral.id)) throw new Error("themeCss(neutral) does not name neutral's id");
 
-for (const key of ["tokensCss", "resolveTokens", "recipes", "formatShortcut"]) if (typeof core[key] === "undefined") throw new Error("core." + key + " is missing");
+for (const key of ["tokensCss", "resolveTokens", "defineVariants", "variantSpecs", "formatShortcut"]) if (typeof core[key] === "undefined") throw new Error("core." + key + " is missing");
 if (!core.tokensCss().includes("--af-")) throw new Error("tokensCss() has no variables");
 const doc = tokensDtcg();
 if (!doc.primitives || !doc.fg) throw new Error("tokensDtcg() has no primitives or fg group");

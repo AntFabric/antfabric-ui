@@ -1151,19 +1151,6 @@ table.tok tr:target > * { background: var(--doc-accent-soft); }
 .aa { flex: none; min-width: 28px; font-size: 16px; line-height: 20px; color: var(--doc-fg); }
 .spec { color: var(--doc-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
 
-/* Anatomy and tokens: a component's recipe as tables, one per part. */
-.anat h3 { font-size: 14px; margin: 22px 0 6px; display: flex; align-items: baseline; gap: 4px; }
-.anat h3:first-of-type { margin-top: 18px; }
-.anat .parts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; }
-.anat .parts b { font-size: 12px; color: var(--doc-fg-faint); margin-right: 4px; letter-spacing: .04em; text-transform: uppercase; }
-.anat .parts .chip { text-decoration: none; }
-.anat td a { text-decoration: none; }
-.anat td a:hover code { color: var(--doc-accent); }
-.anat table.t { table-layout: fixed; }
-.anat table.t th:nth-child(1) { width: 44%; }
-.anat table.t th:nth-child(2) { width: 22%; }
-.anat table.t td code { overflow-wrap: anywhere; }
-
 /* ---------- install guide (CONSUMING.md rendered by lib/install.ts) ---------- */
 .md p, .md ul, .md ol { max-width: 760px; margin: 0 0 12px; }
 .md ul, .md ol { padding-left: 22px; }
