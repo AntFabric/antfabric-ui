@@ -94,6 +94,8 @@ export const MOTION_UTILITIES = {
   // switch thumb sliding, and the radio cards' columns (as many of at least 55 steps of the scale, 220, as fit; one when the group is narrower).
   // The small key cap's type (a tooltip's): 2.5 steps of the scale, 10px, which no type role is.
   "text-size-cap-sm": "font-size: calc(var(--spacing) * 2.5)",
+  // The smallest: 2.25 steps of the scale, 9px, the initials of an `xs` avatar and the count of an `xs` avatar stack (1.2 wrote it inline). Read by Avatar and AvatarStack.
+  "text-size-cap-xs": "font-size: calc(var(--spacing) * 2.25)",
   // A round dot or button, half of its box (1.2 wrote `border-radius: 50%` inline: the Dock's running dot, the tab's favicon dot, the notification's send button). The
   // pill and circle radii are 999 and 9999 pixels, which a hash reads as another value. Read by AppBadge and OsNotification.
   "rounded-half": "border-radius: 50%",
@@ -222,6 +224,23 @@ export const MOTION_UTILITIES = {
   "inset-rule-e": "box-shadow: inset -1px 0 0 var(--border);\n  &:where([dir=\"rtl\"], [dir=\"rtl\"] *) {\n    box-shadow: inset 1px 0 0 var(--border);\n  }",
   // A strip that scrolls sideways draws no scrollbar (1.2's `scrollbarWidth: none`).
   "scrollbar-none": "scrollbar-width: none",
+  // A stack of overlapping faces: each overlaps the one before by a third of its own size, and the row is padded at its start by that third, so the first
+  // overlap stays inside the box (1.2's AvatarStack wrote `calc(face / -3)` and `calc(face / 3)` inline). One pair per face size, since a utility cannot
+  // take the face as a parameter. Read by AvatarStack.
+  "ps-stack-xs": "padding-inline-start: calc(var(--avatar-xs) / 3)",
+  "ps-stack-sm": "padding-inline-start: calc(var(--avatar-sm) / 3)",
+  "ps-stack-md": "padding-inline-start: calc(var(--avatar-md) / 3)",
+  "ms-stack-xs": "margin-inline-start: calc(var(--avatar-xs) / -3)",
+  "ms-stack-sm": "margin-inline-start: calc(var(--avatar-sm) / -3)",
+  "ms-stack-md": "margin-inline-start: calc(var(--avatar-md) / -3)",
+  // A floating disc (Fab): its fill and ink easing over `duration-base` (the fill on the standard curve) and its press swell over `duration-fast` on the out curve, as
+  // 1.2 wrote it inline; its glass (macOS 26): the blur and saturation of the glass material, which `backdrop-blur-glass` alone does not say; the glass swelling to
+  // 106% under a press (`transform`, as `scale-lift` is: stock `scale-*` writes the `scale` property); and the focus ring stacked under the float shadow of the
+  // raised disc and under the glass shadow. Read by Fab.
+  "transition-float": "transition: background var(--duration-base) var(--ease-standard), color var(--duration-base), transform var(--duration-fast) var(--ease-out)",
+  "scale-swell": "transform: scale(1.06)",
+  "shadow-float-focus": "box-shadow: var(--shadow-float), var(--shadow-focus)",
+  "shadow-glass-focus": "box-shadow: var(--shadow-glass), var(--shadow-focus)",
 } as const;
 
 /**
@@ -414,7 +433,7 @@ export function twMergeConfig(): { extend: { theme: Record<string, string[]>; cl
   }
   // `text-size-*` is a size alone: `cn("text-size-caption", "text-size-body")` keeps the last.
   // A group of its own, not `font-size`: tailwind-merge drops a `leading-*` before a font size (`text-sm` sets both), and `text-size-*` does not.
-  classGroups["text-size"] = [{ "text-size": [...textSizeRoles(), "cap-sm", "inherit", "affix", ...TEXT_STEPS.map((n) => `step-${n}`)] }];
+  classGroups["text-size"] = [{ "text-size": [...textSizeRoles(), "cap-xs", "cap-sm", "inherit", "affix", ...TEXT_STEPS.map((n) => `step-${n}`)] }];
   // A figure's line and its affix's air join Tailwind's leading and margin groups, so a product's `leading-tight` or `mx-1` replaces them.
   ((classGroups.leading ??= [{ leading: [] }])[0] as Record<string, string[]>).leading!.push("figure");
   ((classGroups.mx ??= [{ mx: [] }])[0] as Record<string, string[]>).mx!.push("affix");
@@ -429,6 +448,10 @@ export function twMergeConfig(): { extend: { theme: Record<string, string[]>; cl
   // The fluid reading column joins Tailwind's max-width group, so a product's `max-w-none` or `max-w-full` replaces it.
   ((classGroups["max-w"] ??= [{ "max-w": [] }])[0] as Record<string, string[]>)["max-w"]!.push("fluid-reading");
   // A radio's ring edge (`border-choice`) joins Tailwind's border-width group, so a product's `border-2` replaces it.
+
+  // The stack's overlap and start padding join Tailwind's margin-start and padding-start groups, so a product's `ms-0` or `ps-2` replaces them.
+  ((classGroups.ms ??= [{ ms: [] }])[0] as Record<string, string[]>).ms!.push("stack-xs", "stack-sm", "stack-md");
+  ((classGroups.ps ??= [{ ps: [] }])[0] as Record<string, string[]>).ps!.push("stack-xs", "stack-sm", "stack-md");
   // A round dot (`rounded-half`) joins Tailwind's radius group, so a product's `rounded-lg` replaces it.
   ((classGroups.rounded ??= [{ rounded: [] }])[0] as Record<string, string[]>).rounded!.push("half", "badge");
   ((classGroups["border-w"] ??= [{ border: [] }])[0] as Record<string, string[]>).border!.push("choice", "fine");
@@ -438,6 +461,8 @@ export function twMergeConfig(): { extend: { theme: Record<string, string[]>; cl
   (theme.radius ??= []).push(...RADIUS_STEPS.map((n) => `step-${n}`));
   // The entrances: `cn("animate-af-pop", "animate-none")` keeps the last.
   theme.animate = enterAnimations().map(([name]) => name);
+  // The focus ring stacked on the float and glass shadows (`shadow-float-focus`, `shadow-glass-focus`) is a shadow: a product's `shadow-none` replaces it.
+  (theme.shadow ??= []).push("float-focus", "glass-focus");
   const shadows = new Set(theme.shadow ?? []);
   // A product's font size (`text-sm`, `text-[13px]`) replaces a `text-size-*`, and the other way round.
   const conflictingClassGroups = { "font-size": ["text-size"], "text-size": ["font-size"] };

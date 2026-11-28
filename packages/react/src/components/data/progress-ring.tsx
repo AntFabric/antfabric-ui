@@ -44,7 +44,7 @@ const STROKE = 0.12;
  * A value against its goal as a ring, with a label in the middle. It is a share, not a state: no thresholds and no colour change of its own (a Meter is
  * for a value that runs out). A progressbar with a value (min 0, max the goal) and the share as its text; its pieces are not focus stops.
  *
- *   <ProgressRing value={455} max={600} size="14" label="Tickets resolved by Fabric, 455 of 600" />
+ *   <ProgressRing value={455} max={600} size="14" label="Tickets resolved, 455 of 600" />
  */
 export function ProgressRing({ value, max = 1, size, thickness = 0, tone = "default", center = "", animate = false, label, strings, classNames, className, ...props }: ProgressRingProps) {
   const t = useChartTokens();

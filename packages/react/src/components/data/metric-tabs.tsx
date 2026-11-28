@@ -102,7 +102,7 @@ export function MetricTabs({ data, x, metrics, title, subtitle = "", format = "i
   const failed = error !== false && error !== "";
   const lines = [{ width: t.kpi.loadWidthMd, height: t.kpi.loadValueHeight }];
   const plot = (
-    <ChartContainer config={{ [METRIC_KEY]: { label: chosen?.label ?? "", color: s.colorOf(s.visible[0]!) } }} height={height} style={{ color: s.colorOf(s.visible[0]!), transition: `color ${tk.duration.slow} ${tk.ease.out}` }} label={loading ? str("loading", { title }) : summary} loading={loading} empty={nothing} error={error} emptyTitle={empty ?? str("empty")} emptyLine={emptyLine ?? str("emptyLine")} strings={{ loadingChart: str("loadingChart") }}>
+    <ChartContainer config={{ [METRIC_KEY]: { label: chosen?.label ?? "", color: s.colorOf(s.visible[0]!) } }} height={height} style={{ color: s.colorOf(s.visible[0]!), transition: `color ${tk.motion.duration.slow} ${tk.motion.easing.out}` }} label={loading ? str("loading", { title }) : summary} loading={loading} empty={nothing} error={error} emptyTitle={empty ?? str("empty")} emptyLine={emptyLine ?? str("emptyLine")} strings={{ loadingChart: str("loadingChart") }}>
       {({ width, height: h }) => (
         <RechartsBars tk={tk} theme={theme} plotSlot="metric-tabs-plot" plotClassName={c["metric-tabs-plot"]} hint={str("arrowKeys", { title })} data={rows} rows={rows} keys={keys} fields={[METRIC_KEY]} s={s} labels={labels} format={shown} formatWords={formatWords} scale={scale} easeColor width={width} height={h} />
       )}

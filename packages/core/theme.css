@@ -679,6 +679,9 @@
 @utility text-size-cap-sm {
   font-size: calc(var(--spacing) * 2.5);
 }
+@utility text-size-cap-xs {
+  font-size: calc(var(--spacing) * 2.25);
+}
 @utility rounded-half {
   border-radius: 50%;
 }
@@ -888,6 +891,36 @@
 }
 @utility scrollbar-none {
   scrollbar-width: none;
+}
+@utility ps-stack-xs {
+  padding-inline-start: calc(var(--avatar-xs) / 3);
+}
+@utility ps-stack-sm {
+  padding-inline-start: calc(var(--avatar-sm) / 3);
+}
+@utility ps-stack-md {
+  padding-inline-start: calc(var(--avatar-md) / 3);
+}
+@utility ms-stack-xs {
+  margin-inline-start: calc(var(--avatar-xs) / -3);
+}
+@utility ms-stack-sm {
+  margin-inline-start: calc(var(--avatar-sm) / -3);
+}
+@utility ms-stack-md {
+  margin-inline-start: calc(var(--avatar-md) / -3);
+}
+@utility transition-float {
+  transition: background var(--duration-base) var(--ease-standard), color var(--duration-base), transform var(--duration-fast) var(--ease-out);
+}
+@utility scale-swell {
+  transform: scale(1.06);
+}
+@utility shadow-float-focus {
+  box-shadow: var(--shadow-float), var(--shadow-focus);
+}
+@utility shadow-glass-focus {
+  box-shadow: var(--shadow-glass), var(--shadow-focus);
 }
 @utility enter-fade {
   animation: af-in-fade 220ms var(--ease-out) both;

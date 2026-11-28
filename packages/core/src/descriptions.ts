@@ -953,7 +953,7 @@ export const descriptions: { readonly [P in TokenPath]: string | TokenNote } = {
   "chart.tooltipMutedColor": "A chart tooltip's series names and the word Total: a light grey that holds 4.5:1 on the dark card.",
   "chart.tooltipRuleColor": "The edge of a chart tooltip and the rule above its total.",
   "chart.trackColor": "The empty part of a meter, a gauge or a ring that the value fills. An alias of color.background.muted. A ground, not a mark: the fill holds 3:1 on the card and the value is printed, so the track is not held to 3:1.",
-  "chart.fontFamily": "Family for chart text: axes, data labels, tooltips, legends and the values inside rings. Geist, then the system's sans; titles and KPI values keep font.family.sans.",
+  "chart.fontFamily": "Family for chart text: axes, data labels, tooltips, legends and the values inside rings. An alias of font.family.sans (Geist, then the system's sans), so a theme's own fonts.sans moves the chart's text with the labels around it.",
   "chart.fontFileRegular": "File the phone loads for Geist at 400, the chart text weight: axis labels and legends.",
   "chart.fontFileMedium": "File the phone loads for Geist at 500.",
   "chart.fontFileSemibold": "File the phone loads for Geist at 600: a tooltip's title and values.",

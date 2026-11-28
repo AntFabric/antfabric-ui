@@ -152,6 +152,8 @@ import { parseHTML } from "linkedom";
 import { icons as lucide } from "lucide";
 import { BRAND_FONT_PATHS, BRAND_PATHS, OS_VERSIONS, defaultStrings, formatParts, formatString, mergeStrings, stringsFor, stringsKey, PLATFORM_OS, PLATFORMS, STYLE_KEYS, antfabric, themes, brandValues, cssVarName, defineTheme, resolveTokens, tokens, tokensCss, themeCss, pascal, isReference, isTokenReference, tokenReferencePath, resolveAliases, primitiveAt, primitiveMeta, primitiveValue, primitiveVar, primitives, primitivesFrom, platformOf, recipeEntries, recipeFor, recipeLayers, mergeLayers, recipes, referencedPrimitives, referencePath, tokenMeta, tokenOf, tokenRegistry, tokenSource, tokenValues, type InteractionState, type OS, type Platform, type Recipe, type RecipeContext, type Scheme, type StateKey, type StyleKey, type StyleValue, type Theme, type ThemeInput } from "@antfabric/ui-core";
 import * as Core from "@antfabric/ui-core";
+import { LegacyFab } from "./fixtures/legacy-fab";
+import { LegacyFabNative } from "./fixtures/legacy-fab-native";
 import * as ReactKit from "@antfabric/ui-react";
 import * as NativeKit from "@antfabric/ui-react-native";
 import * as ReactData from "@antfabric/ui-react/data";
@@ -517,6 +519,13 @@ function checkDeprecated() {
         const before = readFileSync(file, "utf8");
         const { count, text } = rewriteRenames(before);
         if (count && text !== before) err(file.slice(repoRoot().length + 1), `reads ${count} renamed token name(s): run \`node packages/core/codemod/rename-tokens.mjs ${dir}\``);
+        // A read through the chart tokens (`const tk = useChartTokens()`, then `tk.kpi.loadS`) is a read of `t` the codemod's `t.` root does not see: spelt as `t.` here, it is found the same way.
+        for (const name of new Set([...before.matchAll(/\b(?:const|let)\s+([A-Za-z_$][\w$]*)\s*=\s*useChartTokens\(\)/g)].map((m) => m[1]!)).values()) {
+          if (name === "t") continue;
+          const spelt = before.replace(new RegExp(`(?<![\\w$.])${name.replace(/\$/g, "\\$")}\\.`, "g"), "t.");
+          const hit = rewriteRenames(spelt).count;
+          if (hit) err(file.slice(repoRoot().length + 1), `reads ${hit} renamed token name(s) through \`${name} = useChartTokens()\`: run the codemod with a root of \`${name}\`, or rename them by hand (\`${name}.kpi.loadS\` is \`${name}.kpi.loadWidthSm\`)`);
+        }
       }
 }
 
@@ -1474,7 +1483,9 @@ function checkDocs(doc: ComponentDocs, fail: (at: string, msg: string) => void =
  */
 function checkDocsMechanics() {
   const at = "docs mechanics";
-  const real = registry["fab"]!; // a v1 component (Button is docs v2 since 2.0; Fab is drawn on the desktop and the phone)
+  // Fab's docs with their props as a v1 file wrote them (Button is docs v2 since 2.0, and so is Fab): the mechanisms are the props' own, and the drawing is the real Fab's.
+  const fabDocs = registry["fab"]!;
+  const real: ComponentDocs = { ...fabDocs, kind: undefined, parts: undefined, props: ownProps(fabDocs) };
   const label = real.props.label!;
   const variant = real.props.variant!;
   if (variant.type !== "enum" || !variant.options?.length) return err(at, "the fixture expects Fab's `variant` to be an enum with options");
@@ -1748,7 +1759,7 @@ function checkStyles() {
 }
 
 // `styles` over a 1.2 component's root changes what it names in both kits and nothing else: the root's other declarations and the rest of the markup are the
-// same. Drawn on Fab (Button, its first subject, and IconButton, its second, are class-styled since 2.0 and take `className` instead).
+// same. Drawn on the 1.2 Fab kept as a fixture (`fixtures/legacy-fab.tsx`: Button, IconButton and now Fab are class-styled since 2.0 and take `className` instead).
 // Three cases: the key the recipe writes (`borderRadius`), a longhand of a shorthand the recipe writes (`borderTopLeftRadius` beside its `borderRadius`, and
 // `backgroundColor` beside its `background`: the other three corners and the rest of the background stay the recipe's), and every other part's whole style
 // (`styles.icon.opacity` reaches the icon, `styles.spinner.opacity` the spinner).
@@ -1764,7 +1775,7 @@ function checkStylesProof() {
     { name: "borderTopLeftRadius", styles: { root: { borderTopLeftRadius: 2 } }, sets: { "border-top-left-radius": "2px" } },
     { name: "backgroundColor", styles: { root: { backgroundColor: "red" } }, sets: { "background-color": ["red", "rgba(255,0,0,1.00)"] }, moves: ["background"] },
   ];
-  for (const [platform, os, mark, Button] of [["desktop", "mac", 'data-af-part="root"', ReactKit.Fab], ["mobile", "ios", 'data-testid="fab.root"', NativeKit.Fab]] as const) {
+  for (const [platform, os, mark, Button] of [["desktop", "mac", 'data-af-part="root"', LegacyFab], ["mobile", "ios", 'data-testid="fab.root"', LegacyFabNative]] as const) {
     const of = (styles?: object, props?: object) => draw(`${at} ${platform}`, createElement(Stage, { platform, os, scheme: "light", theme: antfabric, children: createElement(Button as never, { icon: "x", label: "Save", ...props, ...(styles ? { styles } : {}) }) }));
     const plain = of();
     if (plain === null) continue;
@@ -3423,7 +3434,8 @@ function checkBrand() {
     if (!Object.isFrozen(plain) || !Object.isFrozen(branded)) err(at, `${where}: resolved tokens are shared, so they must be frozen`);
     // Fonts move the two families and, where the phone is drawn, its file names: nothing else, and a colour brand moves none of them.
     const fonts = (f: Partial<typeof brand>["fonts"]) => through({ fonts: f });
-    const fontPaths = BRAND_FONT_PATHS.filter((p) => profile === "mobile" || !p.startsWith("font.file")).sort();
+    // `chart.fontFamily` is an alias of font.family.sans (a chart's text and the labels around it share a face), so it follows the brand's sans.
+    const fontPaths = [...BRAND_FONT_PATHS.filter((p) => profile === "mobile" || !p.startsWith("font.file")), "chart.fontFamily"].sort();
     same(moved(plain, fonts({ sans: "Inter", display: "Inter" })), [...fontPaths], `${where} fonts`);
     const faces = flat(fonts({ sans: "Inter", display: { family: "Fraunces", files: { semibold: "Fraunces-Medium" } } })) as Record<string, string>;
     if (faces["font.family.sans"] !== "Inter") err(at, `${where}: a branded font.sans is ${faces["font.family.sans"]}, not the family alone`);
@@ -3472,7 +3484,7 @@ function checkBrand() {
   if (themeCss(withBrand({})) !== "") err(at, "an empty brand has a sheet");
   const fontTheme = withBrand({ fonts: { sans: "Inter", display: "Inter" } });
   const fontVars = tokenValues("web", "light", undefined, fontTheme);
-  same(Object.keys(fontVars).filter((n) => fontVars[n] !== tokenValues("web", "light")[n]).sort(), ["--af-font-family-display", "--af-font-family-sans"], "the web's variables under a fonts-only brand theme");
+  same(Object.keys(fontVars).filter((n) => fontVars[n] !== tokenValues("web", "light")[n]).sort(), ["--af-chart-font-family", "--af-font-family-display", "--af-font-family-sans"], "the web's variables under a fonts-only brand theme");
 
   // Both kits draw the sample tenant's theme (`extends: antfabric`: the brand over AntFabric's own look) on every OS, in both schemes; the web root
   // carries `data-af-theme-id` and the theme's sheet holds the brand.
@@ -3681,7 +3693,8 @@ function checkThemes() {
     out["font.family.sans"] = stack ? `"Inter", ${tokens.shared.font.family.sans}` : "Inter";
     out["font.family.display"] = stack ? `"Fraunces", ${tokens.shared.font.family.display}` : "Fraunces";
     out["font.family.mono"] = stack ? `"JetBrains Mono", ${tokens.shared.font.family.mono}` : "JetBrains Mono";
-    // Aliases follow their target: an ink control's hover is the brand, a medium action is a medium control.
+    // Aliases follow their target: an ink control's hover is the brand, a medium action is a medium control, a chart's text is the sans.
+    out["chart.fontFamily"] = out["font.family.sans"]!;
     if (out["color.background.brand.default"] !== undefined) out["color.background.inverseBrandHover"] = out["color.background.brand.default"]!;
     if (out["color.background.brand.default"] !== undefined) out["color.background.inverseSuccess"] = out["color.background.brand.default"]!;
     if (c.platform === "mobile") {

@@ -89,11 +89,11 @@ export function GaugeChart({ value, max = 1, target, title, subtitle = "", headl
   const c = Object.fromEntries(Object.entries(base).map(([slot, v]) => [slot, cn(v, classNames?.[slot as GaugeChartSlot])])) as typeof base;
   const g = gaugeState({ value, max, target, kind, thresholds });
   // Meter's three states: a series colour while it is fine (the first for usage, the third for a score), the caution colour, the loss colour.
-  const color = g.tone === "danger" ? tk.data.negative : g.tone === "warning" ? tk.data.warning : kind === "usage" ? tk.chart.series1 : tk.chart.series3;
+  const color = g.tone === "danger" ? tk.color.background.data.negative : g.tone === "warning" ? tk.color.background.data.warning : kind === "usage" ? tk.chart.series1Color : tk.chart.series3Color;
   const w = GAUGE_STEPS[size ?? DEFAULT_SIZE] * SCALE_STEP;
   const outer = w / 2;
   const inner = outer * GAUGE_HOLE;
-  const over = tk.chart.tickOver;
+  const over = tk.chart.tickOverhang;
   // The ring's flat edge is `over` above the bottom, so the tick has room to reach past the ring's top and ends.
   const cy = outer + over;
   // Meter's state mark: an icon beside the number in caution and critical, and the state said after the value, so it is not the ring's colour alone.
@@ -151,23 +151,23 @@ export function GaugeChart({ value, max = 1, target, title, subtitle = "", headl
                   semiCircle
                   radius={outer}
                   innerRadius={inner}
-                  innerCircleColor={tk.surface.card}
+                  innerCircleColor={tk.color.background.card}
                   strokeWidth={0}
                   data={[
-                    { value: Math.max(g.share, SLIVER), color: g.share > 0 ? color : tk.chart.track },
-                    { value: Math.max(1 - g.share, SLIVER), color: tk.chart.track },
+                    { value: Math.max(g.share, SLIVER), color: g.share > 0 ? color : tk.chart.trackColor },
+                    { value: Math.max(1 - g.share, SLIVER), color: tk.chart.trackColor },
                   ]}
                 />
               </View>
               {tick ? (
                 <Svg width={w} height={cy + over} style={s.tick} pointerEvents="none">
-                  <Line x1={tick.a.x} y1={tick.a.y} x2={tick.b.x} y2={tick.b.y} stroke={tk.fg.strong} strokeWidth={tk.chart.tickW} strokeLinecap="round" />
+                  <Line x1={tick.a.x} y1={tick.a.y} x2={tick.b.x} y2={tick.b.y} stroke={tk.color.text.strong} strokeWidth={tk.chart.tickWidth} strokeLinecap="round" />
                 </Svg>
               ) : null}
               <View testID={partId(testID, "gauge-chart", "center")} {...slotProps("gauge-chart-center")} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none" className={c["gauge-chart-center"]} style={{ height: cy }}>
                 {icon ? (
                   <View {...slotProps("gauge-chart-value")} className={c["gauge-chart-value"]}>
-                    <Icon name={icon} size={tk.icon.sizeMd} color={color} />
+                    <Icon name={icon} size={tk.size.icon.md} color={color} />
                     <MetricValue value={shown(value)} format={format} size="lg" />
                   </View>
                 ) : (

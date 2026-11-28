@@ -5,8 +5,7 @@ import type { VariantSpec } from "../../variants";
  *
  * - `avatar`: the disc (`shape`: a circle, or a rounded square for channels, projects and bots), `size` from the avatar roles
  *   (`size-avatar-*`: each profile's own: 24 on the desktop, 28 on the phone for `sm`), and the identity colour behind the initials. The
- *   type (caption up to h3) goes with the size; the two smallest sizes' 9 and 10 point type is written inline by the kit, as 1.2 did (no
- *   scale step is that small). The initials' ink is `identity-foreground`, white in every theme and scheme (the one ink every identity colour is tested against).
+ *   type (caption up to h3) goes with the size; the two smallest sizes' 9 and 10 point type are `text-size-cap-xs` and `text-size-cap-sm` (no type role is that small). The initials' ink is `identity-foreground`, white in every theme and scheme (the one ink every identity colour is tested against).
  *   It is the ink of any identity colour, not the avatar's alone.
  * - `avatar-image`: the photo (`AvatarImage`), over the initials, fading in once it has loaded. Its corners are the disc's (`rounded-[inherit]`
  *   on the web; the phone has no inheritance, so it names the radius).
@@ -25,8 +24,8 @@ export const avatarSpec = {
   },
   variants: {
     size: {
-      xs: { avatar: "size-avatar-xs" },
-      sm: { avatar: "size-avatar-sm" },
+      xs: { avatar: "size-avatar-xs text-size-cap-xs" },
+      sm: { avatar: "size-avatar-sm text-size-cap-sm" },
       md: { avatar: "size-avatar-md text-size-caption" },
       lg: { avatar: "size-avatar-lg text-size-body-sm" },
       xl: { avatar: "size-avatar-xl text-size-h3" },

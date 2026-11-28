@@ -437,7 +437,7 @@ export function DataTable({
     },
     [outer],
   );
-  const asCards = useCards(narrow, tk.table.cardsBelow, node);
+  const asCards = useCards(narrow, tk.table.cardsBreakpoint, node);
   const [order, setOrder] = useControllable(sort, onSortChange);
   const [ticked, setTicked] = useControllable(selected, onSelectedChange);
   const [at, setAt] = useControllable(page, onPageChange);

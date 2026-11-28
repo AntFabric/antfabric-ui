@@ -76,7 +76,7 @@ export function PeriodCompare({ data, x, current, previous, title, subtitle = ""
   const base = periodCompare({ bare });
   const c = Object.fromEntries(Object.entries(base).map(([slot, v]) => [slot, cn(v, classNames?.[slot as PeriodCompareSlot])])) as typeof base;
   // This period is the first series colour, solid; the last is the chart's grey, dashed and thinner. Both are always on, so there is no legend: the totals are the key.
-  const s = useSeries([current, previous], [tk.chart.series1, tk.chart.previous]);
+  const s = useSeries([current, previous], [tk.chart.series1Color, tk.chart.previousColor]);
   const { rows, keys } = prepare(data, x, formatWords, xFormat, locale);
   const total = compareTotals(data, current, previous);
   const scale = lineScale(data, s.fields);

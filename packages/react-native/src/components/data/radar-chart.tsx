@@ -150,7 +150,7 @@ export function RadarChart({ data, x, y, title, subtitle = "", headline, max = 1
     >
       <ChartContainer config={chartConfig} height={height} label={loading ? str("loading", { title }) : summary} loading={loading} empty={data.length === 0} error={error} emptyTitle={empty ?? str("empty")} emptyLine={emptyLine ?? str("emptyLine")} strings={{ loadingChart: str("loadingChart") }}>
         {({ width, height: h }) => {
-          const size = Math.max(tk.chart.plotMinW, Math.min(width - tk.space["2xl"] * 2, h));
+          const size = Math.max(tk.chart.plotMinWidth, Math.min(width - tk.space["2xl"] * 2, h));
           const offX = (width - size) / 2;
           const offY = (h - size) / 2;
           // A score is held to the scale for drawing, so no polygon leaves the outer ring; the tooltip reads the row as it was.
@@ -194,10 +194,10 @@ export function RadarChart({ data, x, y, title, subtitle = "", headline, max = 1
                     ...series.visible.map((f) => ({ stroke: "transparent", strokeWidth: 0, fill: series.colorOf(f), opacity: FLAT_FILL, showGradient: false, isAnimated: animated })),
                     ...series.visible.map((f) => ({ stroke: series.colorOf(f), strokeWidth: theme.line.thickness, strokeDashArray: dashOf(f), fill: "transparent", opacity: 1, showGradient: false, isAnimated: animated })),
                   ]}
-                  gridConfig={{ stroke: tk.chart.grid, strokeWidth: tk.border.wHairline, fill: tk.surface.card, opacity: 1, showGradient: false }}
-                  asterLinesConfig={{ stroke: tk.chart.grid, strokeWidth: tk.border.wHairline }}
-                  labelConfig={label("regular", tk.fg.body)}
-                  labelConfigArray={keys.map((_, i) => (touch?.axis === i ? label("semibold", tk.fg.strong) : label("regular", tk.fg.body)))}
+                  gridConfig={{ stroke: tk.chart.gridColor, strokeWidth: tk.border.width.hairline, fill: tk.color.background.card, opacity: 1, showGradient: false }}
+                  asterLinesConfig={{ stroke: tk.chart.gridColor, strokeWidth: tk.border.width.hairline }}
+                  labelConfig={label("regular", tk.color.text.body)}
+                  labelConfigArray={keys.map((_, i) => (touch?.axis === i ? label("semibold", tk.color.text.strong) : label("regular", tk.color.text.body)))}
                   labelsPositionOffset={max * LABEL_OFFSET}
                 />
                 {/* gifted-charts' radar draws no markers: the kit draws each series' (`seriesMark`) at its points, where the library puts them (`radarPoint`). */}
@@ -207,7 +207,7 @@ export function RadarChart({ data, x, y, title, subtitle = "", headline, max = 1
                       const shape = seriesMark(series.fields.indexOf(f)).shape;
                       return sets[k]!.map((v, i) => {
                         const p = radarPoint(i, rows.length, v, max, size);
-                        return <Path key={`${f}-${i}`} d={markPath(shape, p.x, p.y, markSize)} fill={shape === "cross" ? "none" : series.colorOf(f)} stroke={series.colorOf(f)} strokeWidth={tk.border.wThick} />;
+                        return <Path key={`${f}-${i}`} d={markPath(shape, p.x, p.y, markSize)} fill={shape === "cross" ? "none" : series.colorOf(f)} stroke={series.colorOf(f)} strokeWidth={tk.border.width.thick} />;
                       });
                     })}
                   </Svg>

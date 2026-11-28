@@ -146,7 +146,7 @@ export function BarChart({ data, x, y, title, subtitle = "", headline, format = 
             <View testID={partId(testID, "bar-chart", "rank")} {...slotProps("bar-chart-rank")} className={rankClass}>
               {rows.map((row, at) => {
                 const amount = amounts[at]!;
-                const colour = signed ? (amount < 0 ? tk.data.negative : tk.data.positive) : series.colorOf(field);
+                const colour = signed ? (amount < 0 ? tk.color.background.data.negative : tk.color.background.data.positive) : series.colorOf(field);
                 // The fill is styles, not classes: its width and colour are the value's, which no class can say, and its pill is drawn with them, as 1.2 drew it.
                 const fill: ViewStyle = { width: `${Math.max(LEAST, Math.abs(amount) / range) * 100}%`, backgroundColor: colour, ...(least < 0 ? { marginLeft: `${(amount < 0 ? zeroAt - Math.max(LEAST, -amount / range) : zeroAt) * 100}%` } : {}) };
                 return (
@@ -159,9 +159,9 @@ export function BarChart({ data, x, y, title, subtitle = "", headline, format = 
                         {fmt(format, row[field], formatWords, locale)}
                       </Text>
                     </View>
-                    <View testID={partId(testID, "bar-chart", "rankTrack")} {...slotProps("bar-chart-rank-track")} className={trackClass} style={{ backgroundColor: tk.chart.track }}>
+                    <View testID={partId(testID, "bar-chart", "rankTrack")} {...slotProps("bar-chart-rank-track")} className={trackClass} style={{ backgroundColor: tk.chart.trackColor }}>
                       <View testID={partId(testID, "bar-chart", "rankFill")} {...slotProps("bar-chart-rank-fill")} style={[s.fill, StyleSheet.create({ fill: { borderRadius: tk.radius.pill, ...fill } }).fill]} />
-                      {least < 0 ? <View pointerEvents="none" style={{ position: "absolute", top: 0, bottom: 0, left: `${zeroAt * 100}%`, width: tk.border.wHairline, backgroundColor: tk.chart.axis }} /> : null}
+                      {least < 0 ? <View pointerEvents="none" style={{ position: "absolute", top: 0, bottom: 0, left: `${zeroAt * 100}%`, width: tk.border.width.hairline, backgroundColor: tk.chart.axisColor }} /> : null}
                     </View>
                   </View>
                 );

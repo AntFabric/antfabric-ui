@@ -44,7 +44,7 @@ export interface MeterProps extends Omit<ComponentProps<"div">, "children"> {
  * is printed beside the label and is the meter's text, so the colour is never the only signal; a state mark and the spoken value ("78%, caution") say
  * the rest. A value that is not a number is a named image, not a meter missing its value.
  *
- *   <Meter value={0.78} label="Fabric runs used this month" />
+ *   <Meter value={0.78} label="Plan runs used this month" />
  */
 export function Meter({ value, max = 1, label, kind = "usage", format = "percent", thresholds, compact = false, showState = true, strings, classNames, className, ...props }: MeterProps) {
   const s = useStrings("meter", strings);

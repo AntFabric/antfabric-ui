@@ -14,9 +14,6 @@ const avatar = defineVariants(avatarSpec, { merge: cn });
 /** What the parts share: the person's name (the initials' source) and the classes the disc's variants give the image. */
 const AvatarContext = createContext<{ name: string; image: string }>({ name: "", image: "" });
 
-/** The two smallest sizes set their type in points: no scale step is that small. */
-const SMALL: Partial<Record<AvatarSize, CSSProperties>> = { xs: { fontSize: 9 }, sm: { fontSize: 10 } };
-
 export interface AvatarProps extends Omit<ComponentProps<typeof Primitive.Root>, "children"> {
   /** Who it is: the accessible name and the initials. */
   name: string;
@@ -61,7 +58,7 @@ export function Avatar({ name, src = "", children, size = "md", shape = "circle"
         aria-hidden={decorative || undefined}
         {...props}
         className={cn(classes.avatar, className)}
-        style={{ userSelect: "none", ...SMALL[size], ...style }}
+        style={{ userSelect: "none", ...style }}
       >
         {children ?? (
           <>

@@ -43,7 +43,7 @@ export function MetricValue({ value, format = DEFAULT_FORMAT, size = "md", strin
   const base = metricValue({ size });
   const c = Object.fromEntries(Object.entries(base).map(([slot, v]) => [slot, cn(v, classNames?.[slot as MetricValueSlot])])) as typeof base;
   const tk = useChartTokens();
-  const shown = useTween(value, { easing: tk.ease.out, off: useReducedMotion() });
+  const shown = useTween(value, { easing: tk.motion.easing.out, off: useReducedMotion() });
   return (
     <span data-slot="metric-value" {...props} className={cn(c["metric-value"], className)}>
       {/* A screen reader gets the finished value once, not the digits on their way. */}

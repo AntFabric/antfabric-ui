@@ -128,7 +128,7 @@ export function Breakdown({ data, name, value, title, subtitle = "", format = "i
   // Up to eight parts keep a colour of the palette; any after that are one more, "Other", in a neutral grey.
   const parts = segmentsOf(data, name, value, str("other"));
   const palette = seriesColors(tk);
-  const colors = parts.map((p, i) => (p.folded ? tk.chart.other : palette[i % palette.length]!));
+  const colors = parts.map((p, i) => (p.folded ? tk.chart.otherColor : palette[i % palette.length]!));
   const total = totalOf(parts);
   // What the bar is lighting: the part under the pointer or the keyboard, else the one that was picked.
   const [picked, setPicked] = useControllable(selected, onSelectedChange);
@@ -187,7 +187,7 @@ export function Breakdown({ data, name, value, title, subtitle = "", format = "i
                 ))
               ) : (
                 // Every value is 0: the whole is nothing, so the bar is its empty track.
-                <span data-slot="breakdown-segment" className={segmentClass} style={{ flex: 1, background: tk.chart.track, ...radii(true, true) }} />
+                <span data-slot="breakdown-segment" className={segmentClass} style={{ flex: 1, background: tk.chart.trackColor, ...radii(true, true) }} />
               )}
             </div>
             <ul data-slot="breakdown-list" aria-label={str("parts")} className={c["breakdown-list"]}>
