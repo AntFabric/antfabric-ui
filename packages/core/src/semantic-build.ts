@@ -151,6 +151,10 @@ export const MOTION_UTILITIES = {
   // between collapsed and open over `duration-base` on the standard curve. No stock class spells either without an arbitrary value. Read by NavRail.
   "transition-fill-ink": "transition: background var(--duration-base) var(--ease-out), color var(--duration-fast)",
   "transition-width": "transition: width var(--duration-base) var(--ease-standard)",
+  // A workspace marker growing and shrinking (its height over `duration-base` on the out curve) and a workspace tile's ring and lift (its edge and press scale over
+  // `duration-fast`), as 1.2's WorkspaceSwitcher wrote them inline. Each differs from its neighbours in the properties it moves. Read by WorkspaceSwitcher.
+  "transition-height": "transition: height var(--duration-base) var(--ease-out)",
+  "transition-edge-lift": "transition: border-color var(--duration-fast), transform var(--duration-fast)",
   // A caption button's fill and ink over `duration-fast` (Windows' title bar, as 1.2 wrote them inline): `transition-wash` is the fill alone, `transition-surface` writes `background-color`. Read by TitleBar.
   "transition-wash-ink": "transition: background var(--duration-fast), color var(--duration-fast)",
   // The Liquid Glass material's backdrop (blur and saturation, the shared `effect.glass` pair), on macOS 26 and iOS 26: read by TitleBar's capsules.
@@ -191,7 +195,8 @@ export const MOTION_UTILITIES = {
  * `rounded-step-<n>`: a radius written on the 4px scale (`calc(var(--spacing) * n)`, fractions allowed: `rounded-step-2` is 8px, `rounded-step-0.5`
  * is 2px), for a corner one component draws and no theme restyles. `theme.css` empties `--radius-*`, so no stock `rounded-<n>` exists. A radius a
  * theme should restyle is a role (`rounded-card`), never this. The steps tailwind-merge knows (so `cn("rounded-step-2", "rounded-step-3")` keeps
- * the last) are `RADIUS_STEPS`; the utility itself takes any number.
+ * the last) are `RADIUS_STEPS`; the utility itself takes any number. `rounded-e-step-<n>` is the same for the two corners on the end side (a marker bar
+ * on a leading edge, WorkspaceSwitcher's), the one family member, not a second utility.
  */
 /**
  * Two more functional structural utilities, for the same reason (a size that one component draws, no role): `text-size-step-<n>` is a font size of n
@@ -264,6 +269,7 @@ export function themeCssText(): string {
     ...Object.entries(MOTION_UTILITIES).map(([name, body]) => `@utility ${name} {\n  ${body};\n}`),
     ...Object.entries(ENTER_UTILITIES).map(([name, body]) => `@utility ${name} {\n  ${body};\n}`),
     "@utility rounded-step-* {\n  border-radius: calc(var(--spacing) * --value(number));\n}",
+    "@utility rounded-e-step-* {\n  border-start-end-radius: calc(var(--spacing) * --value(number));\n  border-end-end-radius: calc(var(--spacing) * --value(number));\n}",
     "@utility text-size-step-* {\n  font-size: calc(var(--spacing) * --value(number));\n}",
     "@utility w-full-minus-* {\n  width: calc(100% - calc(var(--spacing) * --value(number)));\n}",
     ...textSizeRoles().map((role) => `@utility text-size-${role} {\n  font-size: var(--text-${role});\n}`),

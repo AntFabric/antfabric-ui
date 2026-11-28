@@ -8,43 +8,61 @@ const docs: ComponentDocs = {
   level: "organism",
   status: "draft",
   description: "Slack's way between organisations: one tile per workspace, each with its own unread count, ⌘1 to ⌘9 to jump, and a + to add another. On desktop the tiles stack in the rail; in a browser each workspace lives at its own address, so it is a menu of links; on a phone it is a sheet from the header photo.",
-  props: {
-    workspaces: {
-      type: "array",
-      default: [],
-      sample: WORKSPACES,
-      description: "Every workspace this device has signed into, in the person's own order: { key, name, host, identity?, current?, mentions?, activity?, signedIn?, src? }. Empty draws only the add tile (the web menu: its title and the add row). mentions is coral; activity is new messages that nobody asked you about.",
-    },
-    current: {
-      type: "string",
-      default: "",
-      description: "The key of the workspace this window is in. Empty falls back to each workspace's own `current`; pressing a signed-in workspace sets it (a signed-out one starts sign-in instead and changes nothing here). Given with onCurrentChange it is controlled: the app confirms the switch, then passes the new key.",
-    },
-    showShortcuts: {
-      type: "boolean",
-      default: false,
-      platforms: ["desktop"],
-      description: "Holding ⌘ (Ctrl) for 400 ms labels each tile with its ⌘1–⌘9.",
-    },
-    addLabel: {
-      type: "string",
-      default: "",
-      description: "The add tile's (desktop and phone) or add row's (web) name. Empty uses the `add` string on desktop and the phone (\"Add a workspace\") and `addMenu` on the web (\"Sign in to another workspace\").",
-    },
-    onCurrentChange: {
-      type: "event",
-      args: "current: string",
-      changes: "current",
-      description: "A workspace was chosen, signed in or not: its key, so the app can look up the workspace (host included) and sign in there. A signed-out workspace fires it too and leaves `current` where it was. In a browser a plain click is the app's to navigate; ⌘-click and middle-click follow the row's link into a new tab without firing it.",
-    },
-    onAdd: {
-      type: "event",
+  props: {},
+  kind: "pattern",
+  parts: {
+    root: {
+      slot: "workspace-switcher",
+      element: "div",
+      description: "The switcher: on desktop the column of tiles, on the web the menu of links, on the phone the sheet itself. Drawn from its own data-slots (workspace-switcher-column, -item, -indicator, -tile, -badge, -kbd, -add-tile, -add-icon, -menu, -title, -list, -row, -text, -name, -add-name, -host, -check, -arrow, -divider, -plus-tile, -plus-icon, -grabber, -plus) and the Avatar, Badge and Kbd parts.",
+      required: true,
+      props: {
+        workspaces: {
+          type: "array",
+          default: [],
+          sample: WORKSPACES,
+          description: "Every workspace this device has signed into, in the person's own order: { key, name, host, identity?, current?, mentions?, activity?, signedIn?, src? }. Empty draws only the add tile (the web menu: its title and the add row). mentions is coral; activity is new messages that nobody asked you about.",
+        },
+        current: {
+          type: "string",
+          default: "",
+          description: "The key of the workspace this window is in. Empty falls back to each workspace's own `current`; pressing a signed-in workspace sets it (a signed-out one starts sign-in instead and changes nothing here). Given with onCurrentChange it is controlled: the app confirms the switch, then passes the new key.",
+        },
+        showShortcuts: {
+          type: "boolean",
+          default: false,
+          platforms: ["desktop"],
+          description: "Holding ⌘ (Ctrl) for 400 ms labels each tile with its ⌘1–⌘9.",
+        },
+        addLabel: {
+          type: "string",
+          default: "",
+          description: "The add tile's (desktop and phone) or add row's (web) name. Empty uses the `add` string on desktop and the phone (\"Add a workspace\") and `addMenu` on the web (\"Sign in to another workspace\").",
+        },
+        onCurrentChange: {
+          type: "event",
+          args: "current: string",
+          changes: "current",
+          description: "A workspace was chosen, signed in or not: its key, so the app can look up the workspace (host included) and sign in there. A signed-out workspace fires it too and leaves `current` where it was. In a browser a plain click is the app's to navigate; ⌘-click and middle-click follow the row's link into a new tab without firing it.",
+        },
+        onAdd: {
+          type: "event",
+        },
+        className: {
+          type: "string",
+          description: "Classes over the root, merged over its own.",
+        },
+        classNames: {
+          type: "object",
+          description: "Classes per part, by data-slot, merged over each part's own.",
+        },
+      },
     },
   },
   platforms: {
     web: {
       status: "planned",
-      base: "A <div role=\"menu\"> that pops in (enter(\"pop\")): each workspace an <a href> (role=\"menuitemradio\") to its own origin with a square Avatar, then a 'Sign in to another workspace' <button role=\"menuitem\">; inline styles over `t`, hover and focus from useInteraction. In the app it opens from the rail's workspace pill inside the menu primitive, which owns opening, Esc and arrow keys.",
+      base: "A <div role=\"menu\"> that pops in (enter(\"pop\")): each workspace an <a href> (role=\"menuitemradio\") to its own origin with a square Avatar, then a 'Sign in to another workspace' <button role=\"menuitem\">; classes from the workspaceSwitcherSpec (data-slot per part), hover and focus from CSS. In the app it opens from the rail's workspace pill inside the menu primitive, which owns opening, Esc and arrow keys.",
       import: "import { WorkspaceSwitcher } from \"@antfabric/ui-react/shell\"",
       notes: [
         "DECISION: one workspace per tab, switched from a menu — not a tile column. Every workspace is its own instance at its own origin (<org>.antfabric.ai, ADR-5552), with its own session cookie, so a tab can only ever be signed into the workspace in its address bar.",

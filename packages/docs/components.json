@@ -37294,307 +37294,88 @@
         "react": "packages/react/src/components/shell/workspace-switcher.tsx",
         "reactNative": "packages/react-native/src/components/shell/workspace-switcher.tsx",
         "docs": "packages/docs/src/components/shell/workspace-switcher.ts",
-        "recipe": "packages/core/src/recipes/shell/workspace-switcher.ts"
+        "recipe": null
       },
       "exports": { "component": "WorkspaceSwitcher", "props": "WorkspaceSwitcherProps" },
-      "props": {
-        "workspaces": {
-          "type": "array",
-          "description": "Every workspace this device has signed into, in the person's own order: { key, name, host, identity?, current?, mentions?, activity?, signedIn?, src? }. Empty draws only the add tile (the web menu: its title and the add row). mentions is coral; activity is new messages that nobody asked you about.",
-          "default": [],
-          "sample": [
-            {
-              "key": "geekyants",
-              "name": "GeekyAnts",
-              "host": "geekyants.antfabric.ai",
-              "identity": "red",
-              "current": true,
-              "signedIn": true
-            },
-            {
-              "key": "northwind",
-              "name": "Northwind Health",
-              "host": "northwind.antfabric.ai",
-              "identity": "indigo",
-              "mentions": 3,
-              "signedIn": true
-            },
-            {
-              "key": "lumen",
-              "name": "Lumen Studio",
-              "host": "lumen.antfabric.ai",
-              "identity": "green",
-              "activity": true,
-              "signedIn": true
-            },
-            {
-              "key": "kestrel",
-              "name": "Kestrel Labs",
-              "host": "kestrel.antfabric.ai",
-              "identity": "ochre",
-              "signedIn": false
-            }
-          ]
-        },
-        "current": {
-          "type": "string",
-          "description": "The key of the workspace this window is in. Empty falls back to each workspace's own `current`; pressing a signed-in workspace sets it (a signed-out one starts sign-in instead and changes nothing here). Given with onCurrentChange it is controlled: the app confirms the switch, then passes the new key.",
-          "default": ""
-        },
-        "showShortcuts": {
-          "type": "boolean",
-          "description": "Holding ⌘ (Ctrl) for 400 ms labels each tile with its ⌘1–⌘9.",
-          "default": false,
-          "platforms": ["desktop"]
-        },
-        "addLabel": {
-          "type": "string",
-          "description": "The add tile's (desktop and phone) or add row's (web) name. Empty uses the `add` string on desktop and the phone (\"Add a workspace\") and `addMenu` on the web (\"Sign in to another workspace\").",
-          "default": ""
-        },
-        "onCurrentChange": {
-          "type": "event",
-          "description": "A workspace was chosen, signed in or not: its key, so the app can look up the workspace (host included) and sign in there. A signed-out workspace fires it too and leaves `current` where it was. In a browser a plain click is the app's to navigate; ⌘-click and middle-click follow the row's link into a new tab without firing it.",
-          "args": "current: string",
-          "changes": "current"
-        },
-        "onAdd": { "type": "event" }
-      },
-      "parts": [
-        "root",
-        "column",
-        "indicator",
-        "tile",
-        "addTile",
-        "addIcon",
-        "menu",
-        "grabber",
-        "title",
-        "row",
-        "name",
-        "host",
-        "check",
-        "arrow",
-        "plusTile",
-        "plus",
-        "plusIcon",
-        "divider"
-      ],
-      "recipe": {
-        "parts": [
-          "root",
-          "column",
-          "indicator",
-          "tile",
-          "addTile",
-          "addIcon",
-          "menu",
-          "grabber",
-          "title",
-          "row",
-          "name",
-          "host",
-          "check",
-          "arrow",
-          "plusTile",
-          "plus",
-          "plusIcon",
-          "divider"
-        ],
-        "styles": {
-          "root": {
-            "base": { "font": "$font.family.sans", "fg": "$color.text.body" },
-            "platforms": {
-              "mobile": {
-                "base": {
-                  "bg": "$color.background.raised",
-                  "paddingX": "$space.gutter.page",
-                  "paddingBottom": "$size.layout.homeIndicator",
-                  "radiusTop": "$radius.sheet",
-                  "shadow": "$elevation.shadow.modal"
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "workspace-switcher",
+          "element": "div",
+          "description": "The switcher: on desktop the column of tiles, on the web the menu of links, on the phone the sheet itself. Drawn from its own data-slots (workspace-switcher-column, -item, -indicator, -tile, -badge, -kbd, -add-tile, -add-icon, -menu, -title, -list, -row, -text, -name, -add-name, -host, -check, -arrow, -divider, -plus-tile, -plus-icon, -grabber, -plus) and the Avatar, Badge and Kbd parts.",
+          "required": true,
+          "props": {
+            "workspaces": {
+              "type": "array",
+              "description": "Every workspace this device has signed into, in the person's own order: { key, name, host, identity?, current?, mentions?, activity?, signedIn?, src? }. Empty draws only the add tile (the web menu: its title and the add row). mentions is coral; activity is new messages that nobody asked you about.",
+              "default": [],
+              "sample": [
+                {
+                  "key": "geekyants",
+                  "name": "GeekyAnts",
+                  "host": "geekyants.antfabric.ai",
+                  "identity": "red",
+                  "current": true,
+                  "signedIn": true
+                },
+                {
+                  "key": "northwind",
+                  "name": "Northwind Health",
+                  "host": "northwind.antfabric.ai",
+                  "identity": "indigo",
+                  "mentions": 3,
+                  "signedIn": true
+                },
+                {
+                  "key": "lumen",
+                  "name": "Lumen Studio",
+                  "host": "lumen.antfabric.ai",
+                  "identity": "green",
+                  "activity": true,
+                  "signedIn": true
+                },
+                {
+                  "key": "kestrel",
+                  "name": "Kestrel Labs",
+                  "host": "kestrel.antfabric.ai",
+                  "identity": "ochre",
+                  "signedIn": false
                 }
-              }
-            }
-          },
-          "column": {
-            "on": ["desktop"],
-            "base": {
-              "width": "$size.layout.rail",
-              "bg": "$color.background.chrome",
-              "borderRightWidth": "$border.width.hairline",
-              "borderRightColor": "$color.border.subtle"
-            }
-          },
-          "indicator": {
-            "on": ["desktop"],
-            "base": {
-              "top": "$workspaceSwitcher.markerOffsetY",
-              "width": "$workspaceSwitcher.markerWidth",
-              "bg": "$color.text.strong",
-              "radiusTopRight": "$workspaceSwitcher.markerRadius",
-              "radiusBottomRight": "$workspaceSwitcher.markerRadius"
-            }
-          },
-          "tile": {
-            "on": ["desktop"],
-            "base": { "padding": "$space.3xs", "radius": "$workspaceSwitcher.tileRadius" },
-            "states": { "focus": { "shadow": "$elevation.shadow.focus" } }
-          },
-          "addTile": {
-            "on": ["desktop"],
-            "base": {
-              "square": "$navRail.itemSize",
-              "radius": "$workspaceSwitcher.tileRadius",
-              "fg": "$color.text.faint"
+              ]
             },
-            "states": {
-              "hover": { "fg": "$color.text.strong", "bg": "$color.background.hover" },
-              "focus": { "shadow": "$elevation.shadow.focus" }
+            "current": {
+              "type": "string",
+              "description": "The key of the workspace this window is in. Empty falls back to each workspace's own `current`; pressing a signed-in workspace sets it (a signed-out one starts sign-in instead and changes nothing here). Given with onCurrentChange it is controlled: the app confirms the switch, then passes the new key.",
+              "default": ""
+            },
+            "showShortcuts": {
+              "type": "boolean",
+              "description": "Holding ⌘ (Ctrl) for 400 ms labels each tile with its ⌘1–⌘9.",
+              "default": false,
+              "platforms": ["desktop"]
+            },
+            "addLabel": {
+              "type": "string",
+              "description": "The add tile's (desktop and phone) or add row's (web) name. Empty uses the `add` string on desktop and the phone (\"Add a workspace\") and `addMenu` on the web (\"Sign in to another workspace\").",
+              "default": ""
+            },
+            "onCurrentChange": {
+              "type": "event",
+              "description": "A workspace was chosen, signed in or not: its key, so the app can look up the workspace (host included) and sign in there. A signed-out workspace fires it too and leaves `current` where it was. In a browser a plain click is the app's to navigate; ⌘-click and middle-click follow the row's link into a new tab without firing it.",
+              "args": "current: string",
+              "changes": "current"
+            },
+            "onAdd": { "type": "event" },
+            "className": { "type": "string", "description": "Classes over the root, merged over its own." },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, by data-slot, merged over each part's own."
             }
-          },
-          "addIcon": { "on": ["desktop"], "base": { "square": "$size.icon.default" } },
-          "menu": {
-            "on": ["web"],
-            "base": {
-              "width": "$workspaceSwitcher.menuWidth",
-              "padding": "$space.xs",
-              "radius": "$radius.card",
-              "bg": "$color.background.raised",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "shadow": "$elevation.shadow.menu"
-            }
-          },
-          "grabber": {
-            "on": ["mobile"],
-            "base": {
-              "width": "$sheet.grabberWidth",
-              "height": "$sheet.grabberHeight",
-              "radius": "$radius.pill",
-              "bg": "$color.border.muted"
-            }
-          },
-          "title": {
-            "on": ["web", "mobile"],
-            "base": { "size": "$font.size.caption", "fg": "$color.text.muted" },
-            "platforms": {
-              "mobile": {
-                "base": {
-                  "size": "$font.size.lead",
-                  "line": "$font.lineHeight.lead",
-                  "weight": "$font.weight.semibold",
-                  "fg": "$color.text.strong"
-                }
-              }
-            }
-          },
-          "row": {
-            "on": ["web", "mobile"],
-            "base": { "minHeight": "$workspaceSwitcher.menuRowHeight" },
-            "platforms": {
-              "web": {
-                "base": { "radius": "$radius.control", "size": "$font.size.bodySm", "fg": "$color.text.body" },
-                "states": { "hover": { "bg": "$color.background.hover" }, "focus": { "bg": "$color.background.hover" } }
-              },
-              "mobile": { "states": { "focus": { "shadow": "$elevation.shadow.focus" } } }
-            }
-          },
-          "name": {
-            "on": ["web", "mobile"],
-            "base": { "weight": "$font.weight.medium", "fg": "$color.text.strong" },
-            "platforms": { "mobile": { "base": { "size": "$font.size.body", "line": "$font.lineHeight.body" } } }
-          },
-          "host": {
-            "on": ["web", "mobile"],
-            "base": { "size": "$font.size.caption", "line": "$font.lineHeight.caption", "fg": "$color.text.faint" },
-            "platforms": { "mobile": { "base": { "weight": "$font.weight.normal" } } }
-          },
-          "check": {
-            "on": ["web", "mobile"],
-            "base": { "square": "$size.icon.md", "fg": "$color.background.brand.default" }
-          },
-          "arrow": { "on": ["web"], "base": { "square": "$size.icon.sm", "fg": "$color.text.faint" } },
-          "plusTile": {
-            "on": ["web"],
-            "base": {
-              "square": "$size.avatar.sm",
-              "radius": "$radius.control",
-              "borderColor": "$color.border.default",
-              "fg": "$color.text.faint"
-            }
-          },
-          "plus": {
-            "on": ["mobile"],
-            "base": {
-              "square": "$size.avatar.md",
-              "radius": "$radius.control",
-              "borderWidth": "$workspaceSwitcher.tileRingWidth",
-              "borderColor": "$color.border.default"
-            }
-          },
-          "plusIcon": {
-            "on": ["web", "mobile"],
-            "base": { "square": "$size.icon.default" },
-            "platforms": { "mobile": { "base": { "fg": "$color.text.faint" } } }
-          },
-          "divider": { "on": ["web"], "base": { "height": "$border.width.hairline", "bg": "$color.border.subtle" } }
-        },
-        "reads": ["$workspaceSwitcher.badgeOffsetY", "$workspaceSwitcher.badgeOffsetX"],
-        "tokens": [
-          "border.width.hairline",
-          "color.background.brand.default",
-          "color.background.chrome",
-          "color.background.hover",
-          "color.background.raised",
-          "color.border.default",
-          "color.border.muted",
-          "color.border.subtle",
-          "color.text.body",
-          "color.text.faint",
-          "color.text.muted",
-          "color.text.strong",
-          "elevation.shadow.focus",
-          "elevation.shadow.menu",
-          "elevation.shadow.modal",
-          "font.family.sans",
-          "font.lineHeight.body",
-          "font.lineHeight.caption",
-          "font.lineHeight.lead",
-          "font.size.body",
-          "font.size.bodySm",
-          "font.size.caption",
-          "font.size.lead",
-          "font.weight.medium",
-          "font.weight.normal",
-          "font.weight.semibold",
-          "navRail.itemSize",
-          "radius.card",
-          "radius.control",
-          "radius.pill",
-          "radius.sheet",
-          "sheet.grabberHeight",
-          "sheet.grabberWidth",
-          "size.avatar.md",
-          "size.avatar.sm",
-          "size.icon.default",
-          "size.icon.md",
-          "size.icon.sm",
-          "size.layout.homeIndicator",
-          "size.layout.rail",
-          "space.3xs",
-          "space.gutter.page",
-          "space.xs",
-          "workspaceSwitcher.badgeOffsetX",
-          "workspaceSwitcher.badgeOffsetY",
-          "workspaceSwitcher.markerOffsetY",
-          "workspaceSwitcher.markerRadius",
-          "workspaceSwitcher.markerWidth",
-          "workspaceSwitcher.menuRowHeight",
-          "workspaceSwitcher.menuWidth",
-          "workspaceSwitcher.tileRadius",
-          "workspaceSwitcher.tileRingWidth"
-        ]
+          }
+        }
       },
+      "recipe": null,
       "a11y": {
         "notes": [
           "Each tile's name says everything a sighted person reads off it: 'Northwind Health, 3 mentions, Command 2'.",
@@ -37661,7 +37442,7 @@
       "platforms": {
         "web": {
           "status": "planned",
-          "base": "A <div role=\"menu\"> that pops in (enter(\"pop\")): each workspace an <a href> (role=\"menuitemradio\") to its own origin with a square Avatar, then a 'Sign in to another workspace' <button role=\"menuitem\">; inline styles over `t`, hover and focus from useInteraction. In the app it opens from the rail's workspace pill inside the menu primitive, which owns opening, Esc and arrow keys.",
+          "base": "A <div role=\"menu\"> that pops in (enter(\"pop\")): each workspace an <a href> (role=\"menuitemradio\") to its own origin with a square Avatar, then a 'Sign in to another workspace' <button role=\"menuitem\">; classes from the workspaceSwitcherSpec (data-slot per part), hover and focus from CSS. In the app it opens from the rail's workspace pill inside the menu primitive, which owns opening, Esc and arrow keys.",
           "import": "import { WorkspaceSwitcher } from \"@antfabric/ui-react/shell\"",
           "notes": [
             "DECISION: one workspace per tab, switched from a menu — not a tile column. Every workspace is its own instance at its own origin (<org>.antfabric.ai, ADR-5552), with its own session cookie, so a tab can only ever be signed into the workspace in its address bar.",
