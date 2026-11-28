@@ -132,6 +132,7 @@ export function AvatarFallback({ className, children }: AvatarFallbackProps) {
       <Text
         testID={partId(testID, "avatar", "fallback")}
         {...slotProps("avatar-fallback")}
+        allowFontScaling={false}
         className={nativeClasses(text, className)}
         style={{ ...(small ? { fontSize: small } : null), lineHeight: fontSize, letterSpacing: fontSize * 0.01 }}
       >

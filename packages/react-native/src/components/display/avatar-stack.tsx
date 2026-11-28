@@ -84,12 +84,12 @@ export function AvatarStack({ people, max = 3, total = 0, size = "sm", ground = 
         accessible
         accessibilityLabel={str("more", { hidden })}
         className={more.view}
-        style={{ marginStart: -side / 3 }}
+        style={{ marginStart: -side / 3, paddingStart: side / 3 }}
       >
         <Text
           importantForAccessibility="no"
           {...slotProps("avatar-stack-count")}
-          maxFontSizeMultiplier={fontScale.content}
+          maxFontSizeMultiplier={fontScale.chrome}
           className={nativeClasses(more.text, countExtra)}
           style={s.count}
         >

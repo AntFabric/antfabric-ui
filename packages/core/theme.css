@@ -724,9 +724,11 @@
   line-height: 1.45;
 }
 @utility float-above-center {
-  bottom: calc(100% + calc(var(--spacing) * 1.5));
-  left: 50%;
-  transform: translateX(-50%);
+  @supports selector(div > div) {
+    bottom: calc(100% + calc(var(--spacing) * 1.5));
+    left: 50%;
+    transform: translateX(-50%);
+  }
 }
 @utility grid-cols-choice-cards {
   grid-template-columns: repeat(auto-fill, minmax(min(calc(var(--spacing) * 55), 100%), 1fr));
@@ -873,19 +875,19 @@
   box-shadow: inset 3px 0 0 0 var(--primary);
   &:where([dir="rtl"], [dir="rtl"] *) {
     box-shadow: inset -3px 0 0 0 var(--primary);
-  };
+  }
 }
 @utility inset-edge-mention {
   box-shadow: inset 2px 0 0 0 var(--primary-border);
   &:where([dir="rtl"], [dir="rtl"] *) {
     box-shadow: inset -2px 0 0 0 var(--primary-border);
-  };
+  }
 }
 @utility inset-rule-e {
   box-shadow: inset -1px 0 0 var(--border);
   &:where([dir="rtl"], [dir="rtl"] *) {
     box-shadow: inset 1px 0 0 var(--border);
-  };
+  }
 }
 @utility scrollbar-none {
   scrollbar-width: none;

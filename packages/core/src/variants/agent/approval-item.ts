@@ -51,10 +51,10 @@ export const approvalItemSpec = {
 export const approvalItemPhone = {
   slots: {
     "approval-item": "self-stretch gap-2 p-3 rounded-card border border-border bg-card",
-    "approval-item-head": "flex-row items-center gap-1.5",
+    "approval-item-head": "flex-row flex-wrap items-center gap-1.5",
     "approval-item-reference": "font-mono text-caption text-muted-foreground font-normal",
     "approval-item-spacer": "flex-1",
-    "approval-item-time": "text-caption text-foreground-faint font-normal",
+    "approval-item-time": "ms-auto text-caption text-foreground-faint font-normal",
     "approval-item-dot": "size-dot-default rounded-circle bg-primary",
     "approval-item-subject": "text-body font-semibold text-foreground-strong",
     "approval-item-context": "text-body-sm text-muted-foreground font-normal",
