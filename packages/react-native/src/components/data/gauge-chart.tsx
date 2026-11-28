@@ -81,7 +81,6 @@ const useStyles = createStyles(() => ({
 
 export function GaugeChart({ value, max = 1, target, title, subtitle = "", headline, label = "", kind = "score", thresholds, format = "percent", showState = true, size, bare = false, empty, emptyLine, loading = false, error = false, strings, headingLevel: _headingLevel, classNames, className, testID, style, ...rest }: GaugeChartProps) {
   const str = useStrings("gauge-chart", strings);
-  const chartStr = useStrings("chart");
   const formatWords: FormatWords = { unavailable: str("unavailable"), points: ({ value }) => str("formatPoints", { value }), duration: ({ minutes, seconds }) => str("formatDuration", { minutes, seconds }) };
   const locale = useLocale();
   const s = useStyles();
@@ -136,8 +135,8 @@ export function GaugeChart({ value, max = 1, target, title, subtitle = "", headl
         label={loading ? str("loading", { title }) : summary}
         loading={loading}
         empty={!g.known}
-        error={failed ? (error === true ? chartStr("error") : error) : undefined}
-        errorLine={chartStr("errorLine")}
+        error={failed ? (error === true ? str("error") : error) : undefined}
+        errorLine={str("errorLine")}
         emptyTitle={empty ?? str("empty")}
         emptyLine={emptyLine ?? str("emptyLine")}
         loadingLabel={str("loadingChart")}

@@ -127,7 +127,6 @@ function GoalItem({ goal, color, format, dim, picked, onPick, onHot, classes: c,
 
 export function GoalRings({ data, name, value, goal, title, subtitle = "", format = "integer", valueLabel, goalLabel, centerLabel, size, selected, onSelectedChange, bare = false, empty, emptyLine, loading = false, error = false, strings, headingLevel, classNames, className, ...props }: GoalRingsProps) {
   const str = useStrings("goal-rings", strings);
-  const chartStr = useStrings("chart");
   const formatWords: FormatWords = { unavailable: str("unavailable"), points: ({ value }) => str("formatPoints", { value }), duration: ({ minutes, seconds }) => str("formatDuration", { minutes, seconds }) };
   const locale = useLocale();
   const tk = useChartTokens();
@@ -178,8 +177,8 @@ export function GoalRings({ data, name, value, goal, title, subtitle = "", forma
         label={loading ? str("loading", { title }) : summary}
         loading={loading}
         empty={goals.length === 0}
-        error={failed ? (error === true ? chartStr("error") : error) : undefined}
-        errorLine={chartStr("errorLine")}
+        error={failed ? (error === true ? str("error") : error) : undefined}
+        errorLine={str("errorLine")}
         emptyTitle={empty ?? str("empty")}
         emptyLine={emptyLine ?? str("emptyLine")}
         loadingLabel={str("loadingChart")}

@@ -141,7 +141,8 @@ export function MetricTabs({ data, x, metrics, title, subtitle = "", format = "i
             {tabs.map((m, i) => {
               const total = metricTotal(data, m);
               const shape = state({ first: i === 0, on: m.field === chosen.field });
-              const slotted = (slot: "metric-tabs-trigger" | "metric-tabs-rule") => cn(base[slot], shape[slot], classNames?.[slot]);
+              const trigger = cn(base["metric-tabs-trigger"], shape["metric-tabs-trigger"], classNames?.["metric-tabs-trigger"]);
+              const rule = cn(base["metric-tabs-rule"], shape["metric-tabs-rule"], classNames?.["metric-tabs-rule"]);
               return (
                 <TabsPrimitive.Trigger
                   key={m.field}
@@ -149,14 +150,14 @@ export function MetricTabs({ data, x, metrics, title, subtitle = "", format = "i
                   data-slot="metric-tabs-trigger"
                   data-field={m.field}
                   aria-label={str("tabLabel", { label: m.label, total: fmt(m.format ?? format, total, formatWords, locale) })}
-                  className={slotted("metric-tabs-trigger")}
+                  className={trigger}
                 >
                   <span data-slot="metric-tabs-label" className={c["metric-tabs-label"]}>
                     <span aria-hidden data-slot="metric-tabs-swatch" className={c["metric-tabs-swatch"]} style={{ background: palette[i % palette.length]! }} />
                     {m.label}
                   </span>
                   <MetricValue value={total} format={m.format ?? format} size="sm" />
-                  <span aria-hidden data-slot="metric-tabs-rule" className={slotted("metric-tabs-rule")} style={{ background: palette[i % palette.length]! }} />
+                  <span aria-hidden data-slot="metric-tabs-rule" className={rule} style={{ background: palette[i % palette.length]! }} />
                 </TabsPrimitive.Trigger>
               );
             })}
