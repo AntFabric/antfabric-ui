@@ -45,6 +45,7 @@ Gap-list rows closed along the way:
 - EmojiPicker replaces 1.2's phone-only emoji panel.
 - Neutral's table row rule is the shared border colour.
 - Phone form dialogs gain a 28pt gap between the field and the actions (1.2 had none).
+- (28 November 2026, P4) `opacity-pending` joins the single-reader roles: Message's sending fade, 0.6 in antfabric and 1 in neutral.
 
 ## What reviews and checks caught
 
