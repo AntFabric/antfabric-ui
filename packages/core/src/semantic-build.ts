@@ -36,7 +36,6 @@ const RESET = [
 
 /** The variants a component and an app write: platform and OS from the root's attributes, the scheme, and the states `Stage` can force. */
 export const VARIANTS = {
-  web: `([data-af-platform="web"] &, &[data-af-platform="web"])`,
   desktop: `([data-af-platform="desktop"] &, &[data-af-platform="desktop"])`,
   mobile: `([data-af-platform="mobile"] &, &[data-af-platform="mobile"])`,
   mac: `([data-af-os="mac"] &, &[data-af-os="mac"])`,
@@ -90,22 +89,12 @@ export const MOTION_UTILITIES = {
   "transition-slide": "transition: transform var(--duration-slow) var(--ease-out), width var(--duration-slow) var(--ease-out)",
   "translate-card": "transform: translate(var(--card-x), var(--card-y))",
   "transition-surface": "transition: background-color var(--duration-fast), color var(--duration-fast)",
-  // What 1.2 drew inline for a choice: a radio's ring edge (1.5, between hairline and thick), a checkbox's fill and edge fading with a press scale, a
-  // switch thumb sliding, and the radio cards' columns (as many of at least 55 steps of the scale, 220, as fit; one when the group is narrower).
-  // The small key cap's type (a tooltip's): 2.5 steps of the scale, 10px, which no type role is.
-  "text-size-cap-sm": "font-size: calc(var(--spacing) * 2.5)",
-  // The smallest: 2.25 steps of the scale, 9px, the initials of an `xs` avatar and the count of an `xs` avatar stack (1.2 wrote it inline). Read by Avatar and AvatarStack.
-  "text-size-cap-xs": "font-size: calc(var(--spacing) * 2.25)",
-  // A round dot or button, half of its box (1.2 wrote `border-radius: 50%` inline: the Dock's running dot, the tab's favicon dot, the notification's send button). The
-  // pill and circle radii are 999 and 9999 pixels, which a hash reads as another value. Read by AppBadge and OsNotification.
-  "rounded-half": "border-radius: 50%",
-  // A small badge's corner: 1.5 steps of the scale, 6px, which no radius role is (tag is 5, row 7). 1.2's NotificationItem drew its kind badge's corner at `notificationItem.kindBadgeRadius`.
   // A bar centred on its row's height, as 1.2's NotificationItem wrote its hover actions inline: the middle (`top: 50%`) pulled up by half of itself.
-  // Stock `top-1/2 -translate-y-1/2` say the same pixels in other declarations (`translate`), which a hash reads as another value.
+  // Stock `top-1/2 -translate-y-1/2` say the same pixels in other declarations (`translate`), which a hash reads as another value. Sidebar's action, Carousel's buttons
+  // and WorkspaceSwitcher's marker took the stock class when their keys were accepted, so moving either side moves a held hash: both stay.
   "float-center-y": "top: 50%;\n  transform: translateY(-50%)",
   // The weight of an app's mark in a picture of an OS (OsNotification's first letter): 800, between `bold` and `black`, which no role says. Read by OsNotification.
   "font-heavy": "font-weight: 800",
-  "rounded-badge": "border-radius: calc(var(--spacing) * 1.5)",
   // A pressable's size taken from its parent (1.2's `pressable` reset wrote `font-size: inherit`). No stock class spells it, and an arbitrary `[font-size:inherit]`
   // is never merged away by tailwind-merge, so a product's own `text-*` class would lose to it: it stays a utility in the `text-size` group.
   "text-size-inherit": "font-size: inherit",
@@ -114,15 +103,14 @@ export const MOTION_UTILITIES = {
   "text-size-affix": "font-size: 0.62em",
   "mx-affix": "margin-inline: 0.05em",
   "leading-figure": "line-height: 1.05",
+  // What 1.2 drew inline for a choice: a radio's ring edge (1.5, between hairline and thick, `border-choice`, which joins tailwind-merge's border-width group so a
+  // product's `border-2` replaces it), a checkbox's fill and edge fading with a press scale, a switch thumb sliding, and the radio cards' columns.
   "mt-choice-nudge": "margin-top: calc(var(--spacing) * 0.125)",
   "border-choice": "border-width: calc(var(--spacing) * 0.375)",
   // A border finer than the hairline: half a pixel (an eighth of a step; `border-step-*` takes multiples of a quarter only), the macOS traffic lights' edge. Read by TitleBar.
   "border-fine": "border-width: calc(var(--spacing) * 0.125)",
   // The macOS menu bar's hairline: half a pixel along the bottom edge only (`border-fine` is all four), solid. Read by AppMenuBar.
   "border-b-fine": "border-bottom-style: solid;\n  border-bottom-width: calc(var(--spacing) * 0.125)",
-  // The translucent macOS (15 and earlier) bar and menu's backdrop: a 30px and a 40px blur, as 1.2's AppMenuBar wrote them inline. Read by AppMenuBar.
-  "backdrop-blur-bar": "backdrop-filter: blur(calc(var(--spacing) * 7.5));\n  -webkit-backdrop-filter: blur(calc(var(--spacing) * 7.5))",
-  "backdrop-blur-menu": "backdrop-filter: blur(calc(var(--spacing) * 10));\n  -webkit-backdrop-filter: blur(calc(var(--spacing) * 10))",
   // The macOS wallpaper picture (a gradient: `--af-os-wallpaper`) as the whole `background`, which is how 1.2 wrote it. Read by AppMenuBar.
   "bg-os-wallpaper": "background: var(--af-os-wallpaper)",
   "transition-choice": "transition: background var(--duration-base), border-color var(--duration-base), transform var(--duration-fast) var(--ease-out)",
@@ -163,11 +151,16 @@ export const MOTION_UTILITIES = {
   // A typing indicator's dot (1.2's inline `animation`): `af-bounce` over 1.2s on the nudge curve, forever, after the delay the kit hands it in
   // `--typing-delay` (160ms apart: the dot's place in the row, not a role). Reduced motion is the sheet's (`kitCss`). Read by TypingIndicator.
   "animate-typing": "animation: af-bounce 1.2s var(--ease-nudge) var(--typing-delay, 0ms) infinite",
-  // A running step's dot breathing between 55% and full opacity (1.2's inline `af-step-pulse`, 1.6s on the standard curve, forever), and a lattice cell
+  // A running step's dot breathing between 55% and full opacity (1.2's inline `af-step-pulse`, 1.6s on the standard curve, forever; not Tailwind's stock `animate-pulse`,
+  // a 2s opacity cycle, so it is not named for it), and a lattice cell
   // rippling out from the centre (`af-lattice`, 648ms on the standard curve, after the delay the kit hands each cell in `--ripple-delay`: its ring, 135ms
   // apiece). Reduced motion is the kit's (the parts leave the class off). Read by AgentSteps and ThinkingIndicator.
-  "animate-pulse": "animation: af-step-pulse 1.6s var(--ease-standard) infinite",
+  "animate-breathe": "animation: af-step-pulse 1.6s var(--ease-standard) infinite",
   // A caret turning over as its region opens (1.2's inline `transform` over `duration-base`, out curve). Read by ThinkingIndicator and AgentSteps' summary.
+  // Twin: `transition-thumb` is the same declaration over `duration-quick`. A utility takes no duration, and `duration-*` on a stock `transition-transform` writes longhands
+  // where 1.2 wrote the shorthand, which moves a held hash: both stay.
+  // Twin: `transition-thumb` is the same declaration over `duration-quick`. A utility takes no duration, and adding `duration-base` to a stock `transition-transform` writes
+  // longhands (`transition-duration`, `transition-property`) where 1.2 wrote the shorthand, which moves a held hash: both stay.
   "transition-turn": "transition: transform var(--duration-base) var(--ease-out)",
   // The thinking indicator's lattice: three columns of one cell each (6, the cell's own size), the drawing's own 3 by 3. Read by ThinkingIndicator.
   "grid-cols-lattice": "grid-template-columns: repeat(3, calc(var(--spacing) * 1.5))",
@@ -175,13 +168,14 @@ export const MOTION_UTILITIES = {
   // writes the `rotate` property, a different declaration). Read by ThinkingIndicator and AgentSteps.
   "rounded-nub": "border-radius: calc(var(--spacing) * 0.375)",
   "transform-flipped": "transform: rotate(180deg)",
-  // QuestionPanel's tool-call arguments: a name column as wide as its longest name and a value column that takes the rest (1.2's inline grid), and the
-  // elbow's rounded inside corner (6, `questionPanel.elbowRadius`: no radius role is that, and a hairline hangs off it).
+  // QuestionPanel's tool-call arguments: a name column as wide as its longest name and a value column that takes the rest (1.2's inline grid). Its elbow's
+  // rounded inside corner is `rounded-bl-step-1.5`.
   "grid-cols-args": "grid-template-columns: max-content minmax(0, 1fr)",
-  "rounded-bl-elbow": "border-bottom-left-radius: calc(var(--spacing) * 1.5)",
   // A short note's line: 1.4 of its size (1.2's connection banner wrote it inline on its strip and its degraded note). Read by ConnectionBanner.
   "leading-compact": "line-height: 1.4",
   // The desktop update card's wash: its fill over `duration-base` (1.2 wrote `transition: background base` inline; `transition-wash` is `duration-fast`). Read by UpdateBanner.
+  // Twin: `transition-row-wash` is the same fill over `duration-base` on the standard curve; this one leaves the curve to the browser's default, as 1.2 did. A utility takes
+  // no curve, and an `ease-*` on a stock `transition-colors` writes longhands where 1.2 wrote the shorthand, which moves a held hash: both stay.
   "transition-wash-base": "transition: background var(--duration-base)",
   "animate-ripple": "animation: af-lattice 648ms var(--ease-standard) var(--ripple-delay, 0ms) infinite",
   // A meter's fill growing to its value (1.2's upload bar, inline): its width over `duration-fast` (120ms), linear. Read by AttachmentCard.
@@ -201,14 +195,16 @@ export const MOTION_UTILITIES = {
   "transition-height": "transition: height var(--duration-base) var(--ease-out)",
   "transition-edge-lift": "transition: border-color var(--duration-fast), scale var(--duration-fast)",
   // A caption button's fill and ink over `duration-fast` (Windows' title bar, as 1.2 wrote them inline): `transition-wash` is the fill alone, `transition-surface` writes `background-color`. Read by TitleBar.
+  // Twin: `transition-tint` is the same two properties over `duration-base`. A utility takes no duration, and `duration-*` on a stock `transition-colors` writes longhands
+  // where 1.2 wrote the shorthand, which moves a held hash: both stay.
   "transition-wash-ink": "transition: background var(--duration-fast), color var(--duration-fast)",
   // A theme switch segment's fill, ink and card shadow over `duration-fast` on the default curve, as 1.2's AppMenuBar wrote them inline. Read by AppMenuBar.
   "transition-wash-ink-ring": "transition: background var(--duration-fast), color var(--duration-fast), box-shadow var(--duration-fast)",
   // The Liquid Glass material's backdrop (blur and saturation, the shared `effect.glass` pair), on macOS 26 and iOS 26: read by TitleBar's capsules.
   "backdrop-glass": "backdrop-filter: blur(var(--af-effect-glass-blur)) saturate(var(--af-effect-glass-saturate));\n  -webkit-backdrop-filter: blur(var(--af-effect-glass-blur)) saturate(var(--af-effect-glass-saturate))",
-  // The window title bar's three columns: the sides equal and never narrower than their controls, the search field centred between them (the top bar's
-  // search width limits). 1.2's TitleBar wrote it inline. Read by TitleBar.
-  "grid-cols-title-bar": "grid-template-columns: minmax(max-content, 1fr) minmax(var(--width-search-min), var(--width-search-max)) minmax(max-content, 1fr)",
+  // Three columns with a bounded centre: the flanks equal and never narrower than their content, the middle between the top bar's search width limits (1.2's
+  // window title bar wrote it inline). Named by what it lays out, not its one reader. Read by TitleBar.
+  "grid-cols-flanked": "grid-template-columns: minmax(max-content, 1fr) minmax(var(--width-search-min), var(--width-search-max)) minmax(max-content, 1fr)",
   // A tab's ink over `duration-base` on the standard curve, and its bar scaling in and fading over `duration-base` on the out curve, as 1.2's Tabs wrote them inline.
   "transition-tab": "transition: color var(--duration-base) var(--ease-standard)",
   "transition-indicator": "transition: transform var(--duration-base) var(--ease-out), opacity var(--duration-base)",
@@ -236,15 +232,6 @@ export const MOTION_UTILITIES = {
   "inset-rule-e": "box-shadow: inset -1px 0 0 var(--border);\n  &:where([dir=\"rtl\"], [dir=\"rtl\"] *) {\n    box-shadow: inset 1px 0 0 var(--border);\n  }",
   // A strip that scrolls sideways draws no scrollbar (1.2's `scrollbarWidth: none`).
   "scrollbar-none": "scrollbar-width: none",
-  // A stack of overlapping faces: each overlaps the one before by a third of its own size, and the row is padded at its start by that third, so the first
-  // overlap stays inside the box (1.2's AvatarStack wrote `calc(face / -3)` and `calc(face / 3)` inline). One pair per face size, since a utility cannot
-  // take the face as a parameter. Read by AvatarStack.
-  "ps-stack-xs": "padding-inline-start: calc(var(--avatar-xs) / 3)",
-  "ps-stack-sm": "padding-inline-start: calc(var(--avatar-sm) / 3)",
-  "ps-stack-md": "padding-inline-start: calc(var(--avatar-md) / 3)",
-  "ms-stack-xs": "margin-inline-start: calc(var(--avatar-xs) / -3)",
-  "ms-stack-sm": "margin-inline-start: calc(var(--avatar-sm) / -3)",
-  "ms-stack-md": "margin-inline-start: calc(var(--avatar-md) / -3)",
   // A floating disc (Fab): its fill and ink easing over `duration-base` (the fill on the standard curve) and its press swell over `duration-fast` on the out curve, as
   // 1.2 wrote it inline; its glass (macOS 26): the blur and saturation of the glass material, which `backdrop-blur-glass` alone does not say; the glass swelling to
   // 106% under a press (`transform`, as `scale-lift` is: stock `scale-*` writes the `scale` property); and the focus ring stacked under the float shadow of the
@@ -260,13 +247,14 @@ export const MOTION_UTILITIES = {
  * is 2px), for a corner one component draws and no theme restyles. `theme.css` empties `--radius-*`, so no stock `rounded-<n>` exists. A radius a
  * theme should restyle is a role (`rounded-card`), never this. The steps tailwind-merge knows (so `cn("rounded-step-2", "rounded-step-3")` keeps
  * the last) are `RADIUS_STEPS`; the utility itself takes any number. `rounded-e-step-<n>` is the same for the two corners on the end side (a marker bar
- * on a leading edge, WorkspaceSwitcher's), the one family member, not a second utility.
+ * on a leading edge, WorkspaceSwitcher's), the one family member, not a second utility. `rounded-bl-step-<n>` is the bottom-left corner alone (QuestionPanel's elbow). The scale's own name for a
+ * small badge's corner is `rounded-step-1.5`; a round dot is `rounded-circle`.
  */
 /**
  * Two more functional structural utilities, for the same reason (a size that one component draws, no role): `text-size-step-<n>` is a font size of n
  * steps of the scale (`text-size-step-4.25` is 17px, NavRail's logo glyph, the one size between `title` and `lead`), and `w-full-minus-<n>` the
- * container's width less n steps (`w-full-minus-5` is `calc(100% - 20px)`, NavRail's rule when the rail is open). `TEXT_STEPS` are the font steps
- * tailwind-merge knows (its `text-size` group); `w-full-minus-*` joins no group (its one reader sets it per variant).
+ * container's width less n steps (`w-full-minus-5` is `calc(100% - 20px)`, NavRail's rule when the rail is open). A phone cannot mix a percentage with a length (Uniwind: "Invalid
+ * calc"), so the declaration sits in `@supports selector(div > div)`, which a browser takes as true and Uniwind skips (its own `web:` variant is that condition). `TEXT_STEPS` are the font steps tailwind-merge knows (its `text-size` group); `FULL_MINUS_STEPS` join the `w` group.
  */
 export const TEXT_STEPS = ["2.25", "2.5", "3", "3.25", "3.5", "3.75", "4.25", "4.5", "5", "10", "12"] as const;
 
@@ -274,10 +262,12 @@ export const TEXT_STEPS = ["2.25", "2.5", "3", "3.25", "3.5", "3.75", "4.25", "4
  * Two more, for rows that line up under the text beside a leading face (InAppBanner's reply, NotificationItem's approval buttons): `ps-avatar-text-<n>` is the start
  * padding that clears the medium avatar and its 12px gap (the width of the face is a platform's, so no step of the scale says it), plus n steps more
  * (`ps-avatar-text-4` also clears a 16px gutter, `-3` the phone's 12px one). `backdrop-blur-step-<n>` is a blur of n steps (`backdrop-blur-step-5` is 20px, OsNotification's close button),
- * the family of `backdrop-blur-bar` (30px) and `-menu` (40px), which are its steps 7.5 and 10. `AVATAR_TEXT_STEPS` and `BLUR_STEPS` are the steps tailwind-merge knows.
+ * the translucent macOS bar and menu (before macOS 26) are its steps 7.5 (30px) and 10 (40px). `AVATAR_TEXT_STEPS` and `BLUR_STEPS` are the steps tailwind-merge knows.
  */
 export const AVATAR_TEXT_STEPS = ["0", "3", "4"] as const;
-export const BLUR_STEPS = ["5"] as const;
+export const BLUR_STEPS = ["5", "7.5", "10"] as const;
+/** The steps `w-full-minus-<n>` is written at (one reader: NavRail's rule while the rail is open). */
+export const FULL_MINUS_STEPS = ["5"] as const;
 
 export const RADIUS_STEPS = ["0.5", "1", "1.25", "1.5", "1.75", "2", "2.25", "2.5", "3", "3.5", "4", "4.5", "5", "6", "7", "8", "10", "12", "16"] as const;
 
@@ -310,7 +300,7 @@ const HEADER = `/*
  * 3. \`@utility\` for the roles Tailwind has no theme key for: durations, layers (z-index) and opacities; \`transition-control\`, a
  *    pressable's motion as 1.2 drew it (the fill on the standard curve, ink and scale on the default); and \`text-size-<role>\`, a type
  *    role's size without its line height.
- * 4. Variants: \`web:\` \`desktop:\` \`mobile:\` (data-af-platform), \`mac:\` \`windows:\` \`linux:\` \`ios:\` \`android:\` (data-af-os), \`dark:\` (data-af-theme),
+ * 4. Variants: \`desktop:\` \`mobile:\` (data-af-platform), \`mac:\` \`windows:\` \`linux:\` \`ios:\` \`android:\` (data-af-os), \`dark:\` (data-af-theme),
  *    and \`hover:\` \`active:\` \`focus-visible:\` \`disabled:\`, each also matching \`[data-af-force~="<state>"]\` on the control or above it, so a static
  *    render can force it: a control writes the attribute on itself when it is the one a forced state is for (\`useForcedState\`).
  */`;
@@ -344,7 +334,10 @@ export function themeCssText(): string {
     "@utility rounded-step-* {\n  border-radius: calc(var(--spacing) * --value(number));\n}",
     "@utility rounded-e-step-* {\n  border-start-end-radius: calc(var(--spacing) * --value(number));\n  border-end-end-radius: calc(var(--spacing) * --value(number));\n}",
     "@utility text-size-step-* {\n  font-size: calc(var(--spacing) * --value(number));\n}",
-    "@utility w-full-minus-* {\n  width: calc(100% - calc(var(--spacing) * --value(number)));\n}",
+    "@utility rounded-bl-step-* {\n  border-bottom-left-radius: calc(var(--spacing) * --value(number));\n}",
+    "@utility w-full-minus-* {\n  @supports selector(div > div) {\n    width: calc(100% - calc(var(--spacing) * --value(number)));\n  }\n}",
+    "@utility ps-stack-* {\n  padding-inline-start: calc(--value(--spacing-avatar-*) / 3);\n}",
+    "@utility ms-stack-* {\n  margin-inline-start: calc(--value(--spacing-avatar-*) / -3);\n}",
     "@utility ps-avatar-text-* {\n  padding-inline-start: calc(var(--avatar-md) + var(--spacing) * 3 + var(--spacing) * --value(number));\n}",
     "@utility backdrop-blur-step-* {\n  backdrop-filter: blur(calc(var(--spacing) * --value(number)));\n  -webkit-backdrop-filter: blur(calc(var(--spacing) * --value(number)));\n}",
     ...textSizeRoles().map((role) => `@utility text-size-${role} {\n  font-size: var(--text-${role});\n}`),
@@ -356,13 +349,12 @@ export function themeCssText(): string {
 
 /**
  * The same variants for Uniwind (React Native), which reads platform, OS, scheme and state from the runtime, not from attributes:
- * `mobile:` is every phone (`@media native`), `web:`, `desktop:` and the desktop OSes never are (`@media print`, which Uniwind folds to false),
+ * `mobile:` is every phone (`@media native`), `desktop:` and the desktop OSes never are (`@media print`, which Uniwind folds to false),
  * `ios:` / `android:` are Uniwind's own, `dark:` the scheme (`ScopedTheme`), and the states are Uniwind's (`:active` a Pressable's press,
  * `:focus` its focus, `:disabled` its `disabled` prop) or `data-af-force="<state>"` on the element: how a part learns its control's state
  * (Uniwind's free version has no `group-active:`), and how `ForceState` reaches a class-styled phone part. `hover:` never applies on a phone.
  */
 export const NATIVE_VARIANTS = {
-  web: "(@media print)",
   desktop: "(@media print)",
   mobile: "(@media native)",
   mac: "(@media print)",
@@ -456,7 +448,7 @@ export function twMergeConfig(): { extend: { theme: Record<string, string[]>; cl
   }
   // `text-size-*` is a size alone: `cn("text-size-caption", "text-size-body")` keeps the last.
   // A group of its own, not `font-size`: tailwind-merge drops a `leading-*` before a font size (`text-sm` sets both), and `text-size-*` does not.
-  classGroups["text-size"] = [{ "text-size": [...textSizeRoles(), "cap-xs", "cap-sm", "inherit", "affix", ...TEXT_STEPS.map((n) => `step-${n}`)] }];
+  classGroups["text-size"] = [{ "text-size": [...textSizeRoles(), "inherit", "affix", ...TEXT_STEPS.map((n) => `step-${n}`)] }];
   // A figure's line and its affix's air join Tailwind's leading and margin groups, so a product's `leading-tight` or `mx-1` replaces them.
   ((classGroups.leading ??= [{ leading: [] }])[0] as Record<string, string[]>).leading!.push("figure");
   ((classGroups.mx ??= [{ mx: [] }])[0] as Record<string, string[]>).mx!.push("affix");
@@ -466,21 +458,17 @@ export function twMergeConfig(): { extend: { theme: Record<string, string[]>; cl
   ((classGroups.leading ??= [{ leading: [] }])[0] as Record<string, string[]>).leading!.push("compact");
   // The lattice's barely rounded corner joins Tailwind's radius group, so a product's `rounded-full` replaces it.
   ((classGroups.rounded ??= [{ rounded: [] }])[0] as Record<string, string[]>).rounded!.push("nub");
-  // The elbow's corner joins Tailwind's bottom-left radius group, so a product's `rounded-bl-none` replaces it.
-  ((classGroups["rounded-bl"] ??= [{ "rounded-bl": [] }])[0] as Record<string, string[]>)["rounded-bl"]!.push("elbow");
   // The fluid reading column joins Tailwind's max-width group, so a product's `max-w-none` or `max-w-full` replaces it.
   ((classGroups["max-w"] ??= [{ "max-w": [] }])[0] as Record<string, string[]>)["max-w"]!.push("fluid-reading");
-  // A radio's ring edge (`border-choice`) joins Tailwind's border-width group, so a product's `border-2` replaces it.
-
   // The stack's overlap and start padding join Tailwind's margin-start and padding-start groups, so a product's `ms-0` or `ps-2` replaces them.
   ((classGroups.ms ??= [{ ms: [] }])[0] as Record<string, string[]>).ms!.push("stack-xs", "stack-sm", "stack-md");
+  // `w-full-minus-<n>` joins Tailwind's width group, so a product's `w-full` or `w-auto` replaces it.
+  ((classGroups.w ??= [{ w: [] }])[0] as Record<string, string[]>).w!.push(...FULL_MINUS_STEPS.map((n) => `full-minus-${n}`));
   ((classGroups.ps ??= [{ ps: [] }])[0] as Record<string, string[]>).ps!.push("stack-xs", "stack-sm", "stack-md", ...AVATAR_TEXT_STEPS.map((n) => `avatar-text-${n}`));
   // A blur on the scale joins the blur theme key, so a product's `backdrop-blur-sm` replaces it.
   (theme.blur ??= []).push(...BLUR_STEPS.map((n) => `step-${n}`));
   // The mark's 800 joins the font-weight theme key, so a product's `font-bold` replaces it.
   (theme["font-weight"] ??= []).push("heavy");
-  // A round dot (`rounded-half`) joins Tailwind's radius group, so a product's `rounded-lg` replaces it.
-  ((classGroups.rounded ??= [{ rounded: [] }])[0] as Record<string, string[]>).rounded!.push("half", "badge");
   ((classGroups["border-w"] ??= [{ border: [] }])[0] as Record<string, string[]>).border!.push("choice", "fine");
   // The macOS bar's half-pixel bottom edge (`border-b-fine`) joins the bottom border-width group, so it is not read as a colour beside `border-b-border`.
   ((classGroups["border-w-b"] ??= [{ "border-b": [] }])[0] as Record<string, string[]>)["border-b"]!.push("fine");

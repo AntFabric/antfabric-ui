@@ -62,7 +62,7 @@ export const osNotificationSpec = {
     "os-notification-action-text": `${TEXT} truncate`,
     "os-notification-action": `${PRESS_ACTION} items-center justify-center flex-1 text-foreground-strong focus-visible:shadow-focus disabled:opacity-disabled disabled:cursor-default`,
     "os-notification-reply-field": `${FIELD} flex-1 p-0 px-2.5 h-7.5 border border-solid border-border-muted bg-card text-foreground-strong text-size-body-sm focus-visible:border-border-strong disabled:opacity-muted`,
-    "os-notification-send-button": `${PRESS} items-center justify-center shrink-0 size-7.5 rounded-half bg-primary text-primary-foreground hover:bg-primary-hover focus-visible:shadow-focus disabled:opacity-disabled disabled:cursor-not-allowed disabled:aria-busy:cursor-progress`,
+    "os-notification-send-button": `${PRESS} items-center justify-center shrink-0 size-7.5 rounded-circle bg-primary text-primary-foreground hover:bg-primary-hover focus-visible:shadow-focus disabled:opacity-disabled disabled:cursor-not-allowed disabled:aria-busy:cursor-progress`,
     "os-notification-status-icon": "block shrink-0 size-3.5 text-destructive-text",
     "os-notification-status-text": `${TEXT} text-size-caption text-muted-foreground`,
     "os-notification-sliver": "block border border-solid border-border border-t-0 shadow-card",
@@ -75,7 +75,7 @@ export const osNotificationSpec = {
         "os-notification-card":
           "gap-2 pl-3 pr-3 pt-2.5 pb-2.5 rounded-(--af-os-notification-mac-radius) bg-(--af-os-notification-bg) text-(color:--af-os-notification-fg) border border-solid border-border shadow-float animate-af-slide-left",
         "os-notification-close-button":
-          "absolute z-2 size-5 -top-1.75 -start-1.75 rounded-half border-fine border-border-muted bg-(--af-os-notification-bg) shadow-hairline animate-af-fade",
+          "absolute z-2 size-5 -top-1.75 -start-1.75 rounded-circle border-fine border-border-muted bg-(--af-os-notification-bg) shadow-hairline animate-af-fade",
         "os-notification-close-icon": "size-2.75",
         "os-notification-face": "mt-px",
         "os-notification-hit": "gap-2.5",
@@ -158,10 +158,10 @@ export const osNotificationSpec = {
 
 /** The Mac's translucent material when the system has no Liquid Glass: the card's and the slivers' blur (30px) and the close button's (20px), 1.2's `blur()` written inline. */
 export const osNotificationMaterial = {
-  "os-notification-card": "backdrop-blur-bar",
+  "os-notification-card": "backdrop-blur-step-7.5",
   "os-notification-close-button": "backdrop-blur-step-5",
-  "os-notification-sliver": "backdrop-blur-bar",
-  "os-notification-sliver-far": "backdrop-blur-bar",
+  "os-notification-sliver": "backdrop-blur-step-7.5",
+  "os-notification-sliver-far": "backdrop-blur-step-7.5",
 } as const;
 
 /** What macOS 26's Liquid Glass adds, for a Mac banner only (a banner drawn as another OS on a glass Mac stays flat): glass for the card and the slivers (its transparent edge replaces the

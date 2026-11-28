@@ -14,7 +14,7 @@ import type { VariantSpec } from "../../variants";
  *
  * `notificationItemSheet` is the phone's: the row's sides are the pane gutter, the pressed row takes the hover wash, the text parts carry the weight a phone
  * `Text` needs, and it has swipe actions (`notification-item-swipe-action`, `-swipe-danger`, `-swipe-icon`, `-swipe-label`) in place of the hover bar.
- * Chosen from existing tokens, nothing new (the badge's 6px corner is `rounded-badge`, a structural utility).
+ * Chosen from existing tokens, nothing new (the badge's 6px corner is `rounded-step-1.5`, a structural utility).
  */
 export const notificationItemSpec = {
   slots: {
@@ -24,7 +24,7 @@ export const notificationItemSpec = {
       "w-full pt-3.5 pb-3.5 pl-4 pr-4 gap-3 transition-wash hover:bg-accent focus-visible:inset-ring-2 focus-visible:inset-ring-ring",
     "notification-item-face": "flex flex-col box-border min-w-0 relative shrink-0 self-start mt-0.5",
     "notification-item-kind-badge":
-      "flex flex-col box-border min-w-0 absolute -end-1 -bottom-1 items-center justify-center size-4.5 rounded-badge border-2 border-solid border-card bg-primary text-primary-foreground",
+      "flex flex-col box-border min-w-0 absolute -end-1 -bottom-1 items-center justify-center size-4.5 rounded-step-1.5 border-2 border-solid border-card bg-primary text-primary-foreground",
     "notification-item-kind-icon": "block shrink-0 size-2.5",
     "notification-item-tile": "flex flex-col box-border min-w-0 relative shrink-0 self-start mt-0.5 items-center justify-center size-8 rounded-control bg-primary-soft-hover text-primary",
     "notification-item-tile-icon": "block shrink-0 size-icon-default",
@@ -72,7 +72,7 @@ export const notificationItemSheet = {
     "notification-item": "overflow-hidden bg-card border-b border-b-border font-sans",
     "notification-item-hit": "flex-row items-center py-3 px-gutter-pane gap-3 active:bg-accent",
     "notification-item-face": "shrink-0 self-start mt-0.5",
-    "notification-item-kind-badge": "absolute -right-1 -bottom-1 items-center justify-center size-4.5 rounded-badge border-2 border-card bg-primary text-primary-foreground",
+    "notification-item-kind-badge": "absolute -right-1 -bottom-1 items-center justify-center size-4.5 rounded-step-1.5 border-2 border-card bg-primary text-primary-foreground",
     "notification-item-tile": "items-center justify-center self-start mt-0.5 size-8 rounded-control bg-primary-soft-hover text-primary",
     "notification-item-tile-icon": "size-icon-default",
     "notification-item-text": "flex-1 mobile:min-w-0 gap-0.75",

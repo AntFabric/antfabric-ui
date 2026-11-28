@@ -94,8 +94,8 @@ export const appMenuBarSpec = {
 
 /** What the translucent macOS bar and menu (macOS 15 and earlier) add: a backdrop blur under the bar (30px) and the menu (40px). macOS 26 draws `appMenuBarGlass` instead. */
 export const appMenuBarVibrancy = {
-  "app-menu-bar-bar": "backdrop-blur-bar",
-  "app-menu-bar-dropdown": "backdrop-blur-menu",
+  "app-menu-bar-bar": "backdrop-blur-step-7.5",
+  "app-menu-bar-dropdown": "backdrop-blur-step-10",
 } as const;
 
 /** The classes macOS 26's Liquid Glass adds: the bar goes transparent and the menu becomes a glass sheet (what 1.2's `glass()` wrote inline). */

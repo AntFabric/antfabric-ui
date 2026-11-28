@@ -13,7 +13,7 @@
  * 3. `@utility` for the roles Tailwind has no theme key for: durations, layers (z-index) and opacities; `transition-control`, a
  *    pressable's motion as 1.2 drew it (the fill on the standard curve, ink and scale on the default); and `text-size-<role>`, a type
  *    role's size without its line height.
- * 4. Variants: `web:` `desktop:` `mobile:` (data-af-platform), `mac:` `windows:` `linux:` `ios:` `android:` (data-af-os), `dark:` (data-af-theme),
+ * 4. Variants: `desktop:` `mobile:` (data-af-platform), `mac:` `windows:` `linux:` `ios:` `android:` (data-af-os), `dark:` (data-af-theme),
  *    and `hover:` `active:` `focus-visible:` `disabled:`, each also matching `[data-af-force~="<state>"]` on the control or above it, so a static
  *    render can force it: a control writes the attribute on itself when it is the one a forced state is for (`useForcedState`).
  */
@@ -676,24 +676,12 @@
 @utility transition-surface {
   transition: background-color var(--duration-fast), color var(--duration-fast);
 }
-@utility text-size-cap-sm {
-  font-size: calc(var(--spacing) * 2.5);
-}
-@utility text-size-cap-xs {
-  font-size: calc(var(--spacing) * 2.25);
-}
-@utility rounded-half {
-  border-radius: 50%;
-}
 @utility float-center-y {
   top: 50%;
   transform: translateY(-50%);
 }
 @utility font-heavy {
   font-weight: 800;
-}
-@utility rounded-badge {
-  border-radius: calc(var(--spacing) * 1.5);
 }
 @utility text-size-inherit {
   font-size: inherit;
@@ -719,14 +707,6 @@
 @utility border-b-fine {
   border-bottom-style: solid;
   border-bottom-width: calc(var(--spacing) * 0.125);
-}
-@utility backdrop-blur-bar {
-  backdrop-filter: blur(calc(var(--spacing) * 7.5));
-  -webkit-backdrop-filter: blur(calc(var(--spacing) * 7.5));
-}
-@utility backdrop-blur-menu {
-  backdrop-filter: blur(calc(var(--spacing) * 10));
-  -webkit-backdrop-filter: blur(calc(var(--spacing) * 10));
 }
 @utility bg-os-wallpaper {
   background: var(--af-os-wallpaper);
@@ -798,7 +778,7 @@
 @utility animate-typing {
   animation: af-bounce 1.2s var(--ease-nudge) var(--typing-delay, 0ms) infinite;
 }
-@utility animate-pulse {
+@utility animate-breathe {
   animation: af-step-pulse 1.6s var(--ease-standard) infinite;
 }
 @utility transition-turn {
@@ -815,9 +795,6 @@
 }
 @utility grid-cols-args {
   grid-template-columns: max-content minmax(0, 1fr);
-}
-@utility rounded-bl-elbow {
-  border-bottom-left-radius: calc(var(--spacing) * 1.5);
 }
 @utility leading-compact {
   line-height: 1.4;
@@ -859,7 +836,7 @@
   backdrop-filter: blur(var(--af-effect-glass-blur)) saturate(var(--af-effect-glass-saturate));
   -webkit-backdrop-filter: blur(var(--af-effect-glass-blur)) saturate(var(--af-effect-glass-saturate));
 }
-@utility grid-cols-title-bar {
+@utility grid-cols-flanked {
   grid-template-columns: minmax(max-content, 1fr) minmax(var(--width-search-min), var(--width-search-max)) minmax(max-content, 1fr);
 }
 @utility transition-tab {
@@ -913,24 +890,6 @@
 @utility scrollbar-none {
   scrollbar-width: none;
 }
-@utility ps-stack-xs {
-  padding-inline-start: calc(var(--avatar-xs) / 3);
-}
-@utility ps-stack-sm {
-  padding-inline-start: calc(var(--avatar-sm) / 3);
-}
-@utility ps-stack-md {
-  padding-inline-start: calc(var(--avatar-md) / 3);
-}
-@utility ms-stack-xs {
-  margin-inline-start: calc(var(--avatar-xs) / -3);
-}
-@utility ms-stack-sm {
-  margin-inline-start: calc(var(--avatar-sm) / -3);
-}
-@utility ms-stack-md {
-  margin-inline-start: calc(var(--avatar-md) / -3);
-}
 @utility transition-float {
   transition: background var(--duration-base) var(--ease-standard), color var(--duration-base), transform var(--duration-fast) var(--ease-out);
 }
@@ -956,8 +915,19 @@
 @utility text-size-step-* {
   font-size: calc(var(--spacing) * --value(number));
 }
+@utility rounded-bl-step-* {
+  border-bottom-left-radius: calc(var(--spacing) * --value(number));
+}
 @utility w-full-minus-* {
-  width: calc(100% - calc(var(--spacing) * --value(number)));
+  @supports selector(div > div) {
+    width: calc(100% - calc(var(--spacing) * --value(number)));
+  }
+}
+@utility ps-stack-* {
+  padding-inline-start: calc(--value(--spacing-avatar-*) / 3);
+}
+@utility ms-stack-* {
+  margin-inline-start: calc(--value(--spacing-avatar-*) / -3);
 }
 @utility ps-avatar-text-* {
   padding-inline-start: calc(var(--avatar-md) + var(--spacing) * 3 + var(--spacing) * --value(number));
@@ -1000,7 +970,6 @@
   font-size: var(--text-large-title);
 }
 
-@custom-variant web ([data-af-platform="web"] &, &[data-af-platform="web"]);
 @custom-variant desktop ([data-af-platform="desktop"] &, &[data-af-platform="desktop"]);
 @custom-variant mobile ([data-af-platform="mobile"] &, &[data-af-platform="mobile"]);
 @custom-variant mac ([data-af-os="mac"] &, &[data-af-os="mac"]);

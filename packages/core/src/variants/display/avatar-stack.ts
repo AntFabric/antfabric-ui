@@ -9,7 +9,7 @@ import type { VariantSpec } from "../../variants";
  * - `avatar-stack-face`: the class each `Avatar` is handed (the kit draws it as that Avatar's `data-slot` on the web): a ring in the ground's colour
  *   (2px, 1.5 on `xs`) and an overlap of a third of the face. The face's size is the `Avatar`'s own.
  * - `avatar-stack-more`: the +N chip, as tall as a face, a pill in the muted fill with the same ring and a semibold count. The phone sets every size's
- *   count in caption type; the web's `md` does, and its two smaller sizes' 9 and 10 point type are `text-size-cap-xs` and `text-size-cap-sm`.
+ *   count in caption type; the web's `md` does, and its two smaller sizes' 9 and 10 point type are `text-size-step-2.25` and `text-size-step-2.5`.
  *   `avatar-stack-count` is the digits, hidden from assistive tech (the chip is named in words).
  *
  * The overlap and the row's start padding are a third of the face (`ps-stack-*`, `ms-stack-*`: structural utilities, `theme.css`); the 1.5 ring is `border-choice`.
@@ -24,8 +24,8 @@ export const avatarStackSpec = {
   },
   variants: {
     size: {
-      xs: { "avatar-stack": "ps-stack-xs", "avatar-stack-face": "border-choice ms-stack-xs", "avatar-stack-more": "h-avatar-xs min-w-avatar-xs border-choice ms-stack-xs text-size-cap-xs" },
-      sm: { "avatar-stack": "ps-stack-sm", "avatar-stack-face": "border-2 ms-stack-sm", "avatar-stack-more": "h-avatar-sm min-w-avatar-sm border-2 ms-stack-sm text-size-cap-sm" },
+      xs: { "avatar-stack": "ps-stack-xs", "avatar-stack-face": "border-choice ms-stack-xs", "avatar-stack-more": "h-avatar-xs min-w-avatar-xs border-choice ms-stack-xs text-size-step-2.25" },
+      sm: { "avatar-stack": "ps-stack-sm", "avatar-stack-face": "border-2 ms-stack-sm", "avatar-stack-more": "h-avatar-sm min-w-avatar-sm border-2 ms-stack-sm text-size-step-2.5" },
       md: { "avatar-stack": "ps-stack-md", "avatar-stack-face": "border-2 ms-stack-md", "avatar-stack-more": "h-avatar-md min-w-avatar-md border-2 ms-stack-md text-size-caption" },
     },
     ground: {

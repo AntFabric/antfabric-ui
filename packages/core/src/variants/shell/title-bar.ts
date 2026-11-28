@@ -6,7 +6,7 @@ import type { VariantSpec } from "../../variants";
  * window controls. The launcher is WebTopBar's, class for class (a button that looks like a field, 28 tall, which a SearchField's 36 and its input
  * could not be), so it keeps its own box as WebTopBar's does.
  *
- * - `title-bar`: the banner, `h-top-bar` over the chrome fill with its rule below, in three columns (`grid-cols-title-bar`: the sides equal and never narrower than
+ * - `title-bar`: the banner, `h-top-bar` over the chrome fill with its rule below, in three columns (`grid-cols-flanked`: the sides equal and never narrower than
  *   their controls, the search field between them). 16 in from the start and 8 from the end; Windows and Linux start at 6 (the caption buttons carry
  *   their own edge), Windows ends at 0 and Linux at 8. Every empty pixel of it drags the window (`data-tauri-drag-region`), so does each side and the search slot.
  * - `-start` and `-end`: the sides, never narrower than their controls; `-end` packs to the end. `-sidebar` holds the sidebar button, `-history` the Back,
@@ -31,7 +31,7 @@ const captionBase =
 export const titleBarSpec = {
   slots: {
     "title-bar":
-      "grid grid-cols-title-bar flex-row items-center box-border min-w-0 relative w-full shrink-0 ps-4 pe-2 gap-3 [user-select:none] h-top-bar bg-chrome border-b border-b-border font-sans text-foreground " +
+      "grid grid-cols-flanked flex-row items-center box-border min-w-0 relative w-full shrink-0 ps-4 pe-2 gap-3 [user-select:none] h-top-bar bg-chrome border-b border-b-border font-sans text-foreground " +
       "windows:ps-1.5 windows:pe-0 linux:ps-1.5 linux:pe-2",
     "title-bar-start": "flex flex-row items-center box-border relative gap-1 self-stretch min-w-max",
     "title-bar-end": "flex flex-row items-center box-border relative gap-1 self-stretch min-w-max justify-end",

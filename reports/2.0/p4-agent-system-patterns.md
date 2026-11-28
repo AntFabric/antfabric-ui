@@ -33,7 +33,7 @@ view is already a flex column, a `Text` inherits no type). They are composed fro
 
 ## New structural utilities (`semantic-build.ts`)
 
-`animate-pulse` (a running step's dot), `animate-ripple` (a lattice cell, over `--ripple-delay`), `transition-turn` (a caret turning) with `transform-flipped` (the turned caret: Tailwind's `rotate-180` writes `rotate`, not 1.2's `transform`), `rounded-nub` (the cell's 1.5 corner), `grid-cols-lattice`, `grid-cols-args` and `rounded-bl-elbow` (QuestionPanel's argument grid and elbow), `leading-compact` (the banners' 1.4) and `transition-wash-base` (the update card's fill over `duration-base`). Each is the declaration 1.2 wrote inline; the ones with a Tailwind group are in tailwind-merge's config.
+`animate-breathe` (a running step's dot), `animate-ripple` (a lattice cell, over `--ripple-delay`), `transition-turn` (a caret turning) with `transform-flipped` (the turned caret: Tailwind's `rotate-180` writes `rotate`, not 1.2's `transform`), `rounded-nub` (the cell's 1.5 corner), `grid-cols-lattice`, `grid-cols-args` and `rounded-bl-elbow` (QuestionPanel's argument grid and elbow), `leading-compact` (the banners' 1.4) and `transition-wash-base` (the update card's fill over `duration-base`). Each is the declaration 1.2 wrote inline; the ones with a Tailwind group are in tailwind-merge's config.
 
 ## New roles the themes set (`reports/2.0/semantic-tokens.md`)
 

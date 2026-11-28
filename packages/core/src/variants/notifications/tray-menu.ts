@@ -82,8 +82,8 @@ export const trayMenuGlyphRecord = "size-3 [fill:currentColor] text-(color:--af-
 
 /** The Mac's translucent material when the system has no Liquid Glass: the menu bar's blur (30px) and the sheet's (40px), 1.2's `blur()` written inline. */
 export const trayMenuMaterial = {
-  "tray-menu-status-bar": "backdrop-blur-bar",
-  "tray-menu-menu": "backdrop-blur-menu",
+  "tray-menu-status-bar": "backdrop-blur-step-7.5",
+  "tray-menu-menu": "backdrop-blur-step-10",
 } as const;
 
 /** What macOS 26's Liquid Glass adds, for a Mac menu only (an `os="windows"` menu on a glass Mac stays flat): the bar goes transparent, and the status item and the sheet become glass with
