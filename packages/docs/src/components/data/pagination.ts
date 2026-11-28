@@ -9,7 +9,15 @@ const docs: ComponentDocs = {
   status: "draft",
   description:
     "Where you are in a long list and the way to move: a summary of the rows on show, previous and next, and the page numbers, with the page you are on filled. A Table draws one under itself when it has more rows than a page; a list or a feed can use it alone.",
-  props: {
+  kind: "pattern",
+  props: {},
+  parts: {
+    root: {
+      slot: "pagination",
+      element: "nav",
+      required: true,
+      description: "The pattern: the pager as a row, the summary of the rows on show at its start and previous, the page numbers and next at its end (the kit's Button; a Select or Combobox for the page size and the page to go to). The summary may wrap: it shrinks on a long or translated text. The parts are `pagination-summary`, `-choice`, `-pages`, `-item` and `-gap`.",
+      props: {
     page: {
       type: "number",
       default: 1,
@@ -50,6 +58,10 @@ const docs: ComponentDocs = {
       args: "page: number",
       changes: "page",
       description: "A page button, previous or next was pressed. Called with the page it goes to, counted from 1. It is never called for the page already on show.",
+    },
+    classNames: { type: "object", description: "Classes per part, merged over each part's own: an object keyed by the part's slot (`pagination-summary`, `pagination-choice`, `pagination-pages`, `pagination-item`, `pagination-gap`)." },
+    className: { type: "string", description: "Classes over the root, merged over its own. On the phone, through Uniwind." },
+      },
     },
   },
   platforms: {

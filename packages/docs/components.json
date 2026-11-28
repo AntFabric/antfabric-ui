@@ -3717,7 +3717,7 @@
               "type": "enum",
               "description": "The plot's height, a step of the 4px scale as Grid's gap is: \"60\" is `h-60`, 240px (points on the phone); \"45\" is 180. The loading, empty and error states keep it. The card is as wide as the space it is given.",
               "default": "60",
-              "options": ["40", "45", "50", "55", "60", "65", "70", "80"]
+              "options": ["40", "45", "50", "55", "60", "65", "70", "75", "80"]
             },
             "empty": {
               "type": "string",
@@ -4379,336 +4379,139 @@
         "react": "packages/react/src/components/data/breakdown.tsx",
         "reactNative": "packages/react-native/src/components/data/breakdown.tsx",
         "docs": "packages/docs/src/components/data/breakdown.ts",
-        "recipe": "packages/core/src/recipes/data/breakdown.ts"
+        "recipe": null
       },
       "exports": { "component": "Breakdown", "props": "BreakdownProps" },
-      "props": {
-        "data": {
-          "type": "array",
-          "description": "Rows, one per part: [{ channel: \"#support\", tickets: 312 }, …]. The same rows can feed a donut, a table and a stat. In the order they are given: the bar reads best largest first.",
-          "sample": [
-            { "channel": "#support", "tickets": 312 },
-            { "channel": "#billing", "tickets": 158 },
-            { "channel": "#platform-eng", "tickets": 121 },
-            { "channel": "#onboarding", "tickets": 96 },
-            { "channel": "Email", "tickets": 82 }
-          ],
-          "required": true
-        },
-        "name": {
-          "type": "string",
-          "description": "The field of each row that names its part.",
-          "sample": "channel",
-          "required": true
-        },
-        "value": {
-          "type": "string",
-          "description": "The field of each row that is its value. A value under zero, or one that is not a number, counts as 0: a share is never negative.",
-          "sample": "tickets",
-          "required": true
-        },
-        "title": {
-          "type": "string",
-          "description": "The card's title. It names the figure on the page, and is the first words of what a screen reader hears.",
-          "sample": "Where October's tickets came from",
-          "required": true
-        },
-        "subtitle": {
-          "type": "string",
-          "description": "One line under the title: what it covers. Empty draws none.",
-          "default": "",
-          "sample": "By channel"
-        },
-        "format": {
-          "type": "object",
-          "description": "A format name, its options or a function: what core's `fmt` takes. The total, each part, the summary and \"View as table\" print through it. The shares are always whole percents.",
-          "default": "integer"
-        },
-        "valueLabel": {
-          "type": "string",
-          "description": "The value column's name in \"View as table\". Default \"Value\".",
-          "sample": "Tickets"
-        },
-        "delta": {
-          "type": "number",
-          "description": "The change in the total, as a number the delta format prints: `0.034` is `+3.4%`. Left out, the headline has no badge."
-        },
-        "deltaFormat": {
-          "type": "object",
-          "description": "A format name, its options or a function for the badge. Default a signed percent."
-        },
-        "inverse": {
-          "type": "boolean",
-          "description": "Down is good (open tickets, response time): the badge's colours swap, the arrow does not.",
-          "default": false
-        },
-        "period": {
-          "type": "string",
-          "description": "What the change is against, after the badge: \"tickets, vs September\".",
-          "default": ""
-        },
-        "selected": {
-          "type": "string",
-          "description": "The part that is picked, by its name (`#billing#2` for the second of two rows with one name): its segment of the bar and its row stay lit and the others step back until it is picked again. Pointing at a part or tabbing to its row lights it too, for as long as the pointer or the keyboard is there. Left out, the chart keeps its own, starting with none. Controlled when the app passes it with `onSelectedChange`."
-        },
-        "onSelectedChange": {
-          "type": "event",
-          "description": "A segment of the bar or a row was pressed. Called with the part's name, or with null when it was already the one picked.",
-          "args": "selected: string | null",
-          "changes": "selected"
-        },
-        "height": {
-          "type": "number",
-          "description": "The height of the loading and empty states, in px (points on the phone). The bar and the list take what they need.",
-          "default": 160
-        },
-        "empty": {
-          "type": "string",
-          "description": "The title of the empty state when there are no rows. Say why: nothing yet and nothing matching a filter are different sentences.",
-          "default": "No data for this period"
-        },
-        "emptyLine": {
-          "type": "string",
-          "description": "One sentence under it: what to do about it.",
-          "default": "Try a longer period."
-        },
-        "loading": {
-          "type": "boolean",
-          "description": "Grey bars of uneven heights in place of the bar and the list, from the kit's Skeleton, and no \"View as table\". The header stays, so the card does not jump when the data arrives. Screen readers hear it once.",
-          "default": false
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "breakdown",
+          "element": "div",
+          "description": "The pattern: the chart's chrome as a Card composition (the Card frame, unless `bare`; a title with CardTitle's look, the line under it, the legend and \"View as table\", an optional headline), and the plot in a ChartContainer, which holds its loading, empty and error states. The parts are `breakdown-header`, `-titles`, `-title`, `-description`, `-actions`, `-headline`, `-meta`, `-period`, `-bar`, `-segment`, `-list`, `-entry`, `-part`, `-swatch`, `-label`, `-figures`, `-value` and `-share`.",
+          "required": true,
+          "props": {
+            "data": {
+              "type": "array",
+              "description": "Rows, one per part: [{ channel: \"#support\", tickets: 312 }, …]. The same rows can feed a donut, a table and a stat. In the order they are given: the bar reads best largest first.",
+              "sample": [
+                { "channel": "#support", "tickets": 312 },
+                { "channel": "#billing", "tickets": 158 },
+                { "channel": "#platform-eng", "tickets": 121 },
+                { "channel": "#onboarding", "tickets": 96 },
+                { "channel": "Email", "tickets": 82 }
+              ],
+              "required": true
+            },
+            "name": {
+              "type": "string",
+              "description": "The field of each row that names its part.",
+              "sample": "channel",
+              "required": true
+            },
+            "value": {
+              "type": "string",
+              "description": "The field of each row that is its value. A value under zero, or one that is not a number, counts as 0: a share is never negative.",
+              "sample": "tickets",
+              "required": true
+            },
+            "title": {
+              "type": "string",
+              "description": "The card's title. It names the figure on the page, and is the first words of what a screen reader hears.",
+              "sample": "Where October's tickets came from",
+              "required": true
+            },
+            "subtitle": {
+              "type": "string",
+              "description": "One line under the title: what it covers. Empty draws none.",
+              "default": "",
+              "sample": "By channel"
+            },
+            "format": {
+              "type": "object",
+              "description": "A format name, its options or a function: what core's `fmt` takes. The total, each part, the summary and \"View as table\" print through it. The shares are always whole percents.",
+              "default": "integer"
+            },
+            "valueLabel": {
+              "type": "string",
+              "description": "The value column's name in \"View as table\". Default \"Value\".",
+              "sample": "Tickets"
+            },
+            "delta": {
+              "type": "number",
+              "description": "The change in the total, as a number the delta format prints: `0.034` is `+3.4%`. Left out, the headline has no badge."
+            },
+            "deltaFormat": {
+              "type": "object",
+              "description": "A format name, its options or a function for the badge. Default a signed percent."
+            },
+            "inverse": {
+              "type": "boolean",
+              "description": "Down is good (open tickets, response time): the badge's colours swap, the arrow does not.",
+              "default": false
+            },
+            "period": {
+              "type": "string",
+              "description": "What the change is against, after the badge: \"tickets, vs September\".",
+              "default": ""
+            },
+            "selected": {
+              "type": "string",
+              "description": "The part that is picked, by its name (`#billing#2` for the second of two rows with one name): its segment of the bar and its row stay lit and the others step back until it is picked again. Pointing at a part or tabbing to its row lights it too, for as long as the pointer or the keyboard is there. Left out, the chart keeps its own, starting with none. Controlled when the app passes it with `onSelectedChange`."
+            },
+            "onSelectedChange": {
+              "type": "event",
+              "description": "A segment of the bar or a row was pressed. Called with the part's name, or with null when it was already the one picked.",
+              "args": "selected: string | null",
+              "changes": "selected"
+            },
+            "headingLevel": {
+              "type": "number",
+              "description": "The heading level of the card's title, 1 to 6, so the chart keeps the page's heading order: a card under an h2 is an h3, one under an h1 is an h2. The phone has one kind of header and reads it for nothing. The card is not a landmark: the figure inside is named by the summary.",
+              "default": 3
+            },
+            "height": {
+              "type": "enum",
+              "description": "The height of the loading, empty and error states, a step of the 4px scale: \"40\" is `h-40`, 160px (points on the phone). The bar and the list take what they need.",
+              "default": "40",
+              "options": ["40", "45", "50", "55", "60", "65", "70", "75", "80"]
+            },
+            "bare": {
+              "type": "boolean",
+              "description": "No Card frame, no inset and a smaller title (body-small): a chart inside a message, a reply or a panel that is already a surface. The title still names the figure, and the plot keeps its states, its legend and \"View as table\".",
+              "default": false
+            },
+            "error": {
+              "type": "string",
+              "description": "The data failed: the error state (an alert icon, this title and \"Try again in a moment.\") in place of the plot, with no legend and no \"View as table\". `true` says the kit's words, \"This chart could not load\". Left out, there is none."
+            },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, merged over each part's own: an object keyed by the part's slot (`breakdown-header`, `breakdown-title`, `breakdown-plot`, …)."
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the root, merged over its own. On the phone, through Uniwind."
+            },
+            "empty": {
+              "type": "string",
+              "description": "The title of the empty state when there are no rows. Say why: nothing yet and nothing matching a filter are different sentences.",
+              "default": "No data for this period"
+            },
+            "emptyLine": {
+              "type": "string",
+              "description": "One sentence under it: what to do about it.",
+              "default": "Try a longer period."
+            },
+            "loading": {
+              "type": "boolean",
+              "description": "Grey bars of uneven heights in place of the bar and the list, from the kit's Skeleton, and no \"View as table\". The header stays, so the card does not jump when the data arrives. Screen readers hear it once.",
+              "default": false
+            }
+          }
         }
       },
-      "parts": [
-        "root",
-        "head",
-        "title",
-        "subtitle",
-        "headline",
-        "period",
-        "plot",
-        "bar",
-        "segment",
-        "list",
-        "part",
-        "swatch",
-        "label",
-        "value",
-        "share"
-      ],
-      "recipe": {
-        "parts": [
-          "root",
-          "head",
-          "title",
-          "subtitle",
-          "headline",
-          "period",
-          "plot",
-          "bar",
-          "segment",
-          "list",
-          "part",
-          "swatch",
-          "label",
-          "value",
-          "share"
-        ],
-        "styles": {
-          "root": {
-            "base": {
-              "padding": "$space.lg",
-              "gap": "$space.smMd",
-              "font": "$font.family.sans",
-              "fg": "$color.text.body"
-            },
-            "platforms": { "mobile": { "base": { "padding": "$space.md" } } }
-          },
-          "head": { "base": { "gap": "$space.smMd" } },
-          "title": {
-            "base": {
-              "font": "$font.family.sans",
-              "size": "$font.size.title",
-              "line": "$font.lineHeight.title",
-              "weight": "$font.weight.semibold",
-              "tracking": "$font.letterSpacing.normal",
-              "fg": "$color.text.strong"
-            }
-          },
-          "subtitle": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "weight": "$font.weight.regular",
-              "fg": "$color.text.muted"
-            }
-          },
-          "headline": { "base": { "gap": "$space.xs" } },
-          "period": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "weight": "$font.weight.regular",
-              "fg": "$color.text.faint"
-            }
-          },
-          "plot": {
-            "on": ["web", "desktop"],
-            "base": { "radius": "$radius.row" },
-            "states": {
-              "focus": {
-                "outlineWidth": "$border.width.thick",
-                "outlineColor": "$color.background.data.accent",
-                "outlineOffset": "$space.3xs"
-              }
-            },
-            "platforms": { "mobile": { "base": { "radius": "none" } } }
-          },
-          "bar": {
-            "base": {
-              "height": "$chart.splitHeight",
-              "gap": "$chart.splitGap",
-              "marginTop": "$space.2xs",
-              "marginBottom": "$space.mdLg"
-            }
-          },
-          "segment": { "base": { "minWidth": "$chart.splitMinWidth" } },
-          "list": { "base": { "gap": "$space.2xs" } },
-          "part": {
-            "base": { "gap": "$space.2xs", "paddingX": "$space.sm", "paddingY": "$space.xs", "radius": "$radius.row" },
-            "states": {
-              "hover": { "bg": "$color.background.hover" },
-              "pressed": { "bg": "$color.background.hover" },
-              "focus": { "shadow": "$elevation.shadow.focus" }
-            },
-            "platforms": { "mobile": { "base": { "minHeight": "$size.target.min" } } }
-          },
-          "swatch": { "base": { "square": "$space.smMd", "radius": "$radius.circle" } },
-          "label": {
-            "base": { "size": "$font.size.caption", "line": "$font.lineHeight.caption", "fg": "$color.text.muted" }
-          },
-          "value": {
-            "base": {
-              "size": "$font.size.title",
-              "line": "$font.lineHeight.title",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.strong"
-            }
-          },
-          "share": {
-            "base": { "size": "$font.size.caption", "line": "$font.lineHeight.caption", "fg": "$color.text.muted" }
-          }
-        },
-        "reads": [
-          "$chart.series1Color",
-          "$chart.axisHeight",
-          "$chart.lineWidth",
-          "$chart.pointRadius",
-          "$chart.activeRingWidth",
-          "$chart.barMaxWidth",
-          "$chart.barSoloWidth",
-          "$chart.barRadius",
-          "$chart.barGap",
-          "$chart.signedRadius",
-          "$chart.stackGap",
-          "$chart.endLabelWidth",
-          "$chart.labelSize",
-          "$chart.labelBandHeight",
-          "$chart.plotMinWidth",
-          "$chart.barMinWidth",
-          "$chart.edgeInset",
-          "$chart.tipWidth",
-          "$chart.tipBaseHeight",
-          "$chart.tipRowHeight",
-          "$chart.gridColor",
-          "$chart.axisColor",
-          "$chart.labelColor",
-          "$chart.crosshairColor",
-          "$chart.referenceColor",
-          "$chart.tooltipColor",
-          "$chart.trackColor",
-          "$color.background.data.positive",
-          "$color.background.data.negative",
-          "$color.background.card",
-          "$color.background.hover",
-          "$border.width.hairline",
-          "$border.width.thick",
-          "$radius.row",
-          "$chart.fontFamily",
-          "$chart.series1Color",
-          "$chart.otherColor",
-          "$chart.partMinWidth",
-          "$radius.pill",
-          "$opacity.muted"
-        ],
-        "tokens": [
-          "border.width.hairline",
-          "border.width.thick",
-          "chart.activeRingWidth",
-          "chart.axisColor",
-          "chart.axisHeight",
-          "chart.barGap",
-          "chart.barMaxWidth",
-          "chart.barMinWidth",
-          "chart.barRadius",
-          "chart.barSoloWidth",
-          "chart.crosshairColor",
-          "chart.edgeInset",
-          "chart.endLabelWidth",
-          "chart.fontFamily",
-          "chart.gridColor",
-          "chart.labelBandHeight",
-          "chart.labelColor",
-          "chart.labelSize",
-          "chart.lineWidth",
-          "chart.otherColor",
-          "chart.partMinWidth",
-          "chart.plotMinWidth",
-          "chart.pointRadius",
-          "chart.referenceColor",
-          "chart.series1Color",
-          "chart.signedRadius",
-          "chart.splitGap",
-          "chart.splitHeight",
-          "chart.splitMinWidth",
-          "chart.stackGap",
-          "chart.tipBaseHeight",
-          "chart.tipRowHeight",
-          "chart.tipWidth",
-          "chart.tooltipColor",
-          "chart.trackColor",
-          "color.background.card",
-          "color.background.data.accent",
-          "color.background.data.negative",
-          "color.background.data.positive",
-          "color.background.hover",
-          "color.text.body",
-          "color.text.faint",
-          "color.text.muted",
-          "color.text.strong",
-          "elevation.shadow.focus",
-          "font.family.sans",
-          "font.letterSpacing.normal",
-          "font.lineHeight.caption",
-          "font.lineHeight.title",
-          "font.size.caption",
-          "font.size.title",
-          "font.weight.regular",
-          "font.weight.semibold",
-          "opacity.muted",
-          "radius.circle",
-          "radius.pill",
-          "radius.row",
-          "size.target.min",
-          "space.2xs",
-          "space.3xs",
-          "space.lg",
-          "space.md",
-          "space.mdLg",
-          "space.sm",
-          "space.smMd",
-          "space.xs"
-        ]
-      },
+      "recipe": null,
       "a11y": {
         "role": "figure (web), one image and a list (phone)",
         "label": "The summary: \"Where October's tickets came from: #support 312 (40.6%), #billing 158 (20.5%), #platform-eng 121 (15.7%), #onboarding 96 (12.5%), Email 82 (10.7%); total 769.\"",
@@ -4865,7 +4668,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "The kit's Card (pad none) around a <section>: the title, the total as a headline (MetricValue, Delta) and \"View as table\" (Button); a ChartFrame holding a flex row of <span> segments (flex set to each part's value, `chart.splitGap` apart) and a <ul> of <button> rows (aria-pressed) laid out in columns",
+          "base": "The kit's Card (pad none) around a <section>: the title, the total as a headline (MetricValue, Delta) and \"View as table\" (Button); a ChartContainer holding a flex row of <span> segments (flex set to each part's value, `chart.splitGap` apart) and a <ul> of <button> rows (aria-pressed) laid out in columns",
           "import": "import { Breakdown } from \"@antfabric/ui-react/data\"",
           "notes": [
             "No chart library: the bar is views, so it reads the same on every platform and costs nothing. Each segment's width is its share of the whole; a part that is a sliver of it is held to `chart.splitMinWidth` so it still shows, and a part of 0 is in the list only.",
@@ -4897,7 +4700,7 @@
         },
         "mobile": {
           "status": "ready",
-          "base": "The kit's Card (pad none) around a View: the same header, headline and Button; a ChartFrame holding an Animated row of Pressable segments and, below it, one Pressable row per part (a swatch, the name, the value and the share), each at least 44pt tall",
+          "base": "The kit's Card (pad none) around a View: the same header, headline and Button; a ChartContainer holding an Animated row of Pressable segments and, below it, one Pressable row per part (a swatch, the name, the value and the share), each at least 44pt tall",
           "import": "import { Breakdown } from \"@antfabric/ui-react-native/data\"",
           "notes": [
             "No chart library: the bar is views, the same as the web's. The list is one column, full width, each part on one line (the web's two-line cell does not fit a phone's rows).",
@@ -6120,7 +5923,7 @@
               "type": "enum",
               "description": "The plot's height, a step of the 4px scale as Grid's gap is: \"60\" is `h-60`, 240px (points on the phone); \"45\" is 180. The loading, empty and error states keep it. The card is as wide as the space it is given.",
               "default": "60",
-              "options": ["40", "45", "50", "55", "60", "65", "70", "80"]
+              "options": ["40", "45", "50", "55", "60", "65", "70", "75", "80"]
             },
             "grow": {
               "type": "boolean",
@@ -6928,329 +6731,212 @@
         "react": "packages/react/src/components/data/combo-chart.tsx",
         "reactNative": "packages/react-native/src/components/data/combo-chart.tsx",
         "docs": "packages/docs/src/components/data/combo-chart.ts",
-        "recipe": "packages/core/src/recipes/data/combo-chart.ts"
+        "recipe": null
       },
       "exports": { "component": "ComboChart", "props": "ComboChartProps" },
-      "props": {
-        "headingLevel": {
-          "type": "number",
-          "description": "The heading level of the card's title, 1 to 6, so the chart keeps the page's heading order: a card under an h2 is an h3, one under an h1 is an h2. The phone has one kind of header and reads it for nothing. The card is not a landmark: the figure inside is named by the summary.",
-          "default": 3
-        },
-        "data": {
-          "type": "array",
-          "description": "Rows, one per category: [{ month: 1777593600000, mrr: 152400, forecast: 150000 }, …]. The same rows can feed a table, a stat and a line chart.",
-          "sample": [
-            {
-              "month": 1777593600000,
-              "opened": 612,
-              "resolved": 580,
-              "fabric": 214,
-              "people": 366,
-              "mrr": 152400,
-              "forecast": 150000,
-              "backlog": 188,
-              "firstReply": 212
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "combo-chart",
+          "element": "div",
+          "description": "The pattern: the chart's chrome as a Card composition (the Card frame, unless `bare`; a title with CardTitle's look, the line under it, the legend and \"View as table\", an optional headline), and the plot in a ChartContainer, which holds its loading, empty and error states. The parts are `combo-chart-header`, `-titles`, `-title`, `-description`, `-actions`, `-headline`, `-meta`, `-period` and `-plot`.",
+          "required": true,
+          "props": {
+            "headingLevel": {
+              "type": "number",
+              "description": "The heading level of the card's title, 1 to 6, so the chart keeps the page's heading order: a card under an h2 is an h3, one under an h1 is an h2. The phone has one kind of header and reads it for nothing. The card is not a landmark: the figure inside is named by the summary.",
+              "default": 3
             },
-            {
-              "month": 1780272000000,
-              "opened": 648,
-              "resolved": 631,
-              "fabric": 262,
-              "people": 369,
-              "mrr": 158900,
-              "forecast": 157000,
-              "backlog": 175,
-              "firstReply": 198
+            "data": {
+              "type": "array",
+              "description": "Rows, one per category: [{ month: 1777593600000, mrr: 152400, forecast: 150000 }, …]. The same rows can feed a table, a stat and a line chart.",
+              "sample": [
+                {
+                  "month": 1777593600000,
+                  "opened": 612,
+                  "resolved": 580,
+                  "fabric": 214,
+                  "people": 366,
+                  "mrr": 152400,
+                  "forecast": 150000,
+                  "backlog": 188,
+                  "firstReply": 212
+                },
+                {
+                  "month": 1780272000000,
+                  "opened": 648,
+                  "resolved": 631,
+                  "fabric": 262,
+                  "people": 369,
+                  "mrr": 158900,
+                  "forecast": 157000,
+                  "backlog": 175,
+                  "firstReply": 198
+                },
+                {
+                  "month": 1782864000000,
+                  "opened": 701,
+                  "resolved": 690,
+                  "fabric": 318,
+                  "people": 372,
+                  "mrr": 163200,
+                  "forecast": 164000,
+                  "backlog": 161,
+                  "firstReply": 176
+                },
+                {
+                  "month": 1785542400000,
+                  "opened": 688,
+                  "resolved": 702,
+                  "fabric": 351,
+                  "people": 351,
+                  "mrr": 170800,
+                  "forecast": 171000,
+                  "backlog": 170,
+                  "firstReply": 165
+                },
+                {
+                  "month": 1788220800000,
+                  "opened": 742,
+                  "resolved": 738,
+                  "fabric": 402,
+                  "people": 336,
+                  "mrr": 176500,
+                  "forecast": 178000,
+                  "backlog": 158,
+                  "firstReply": 151
+                },
+                {
+                  "month": 1790812800000,
+                  "opened": 769,
+                  "resolved": 781,
+                  "fabric": 455,
+                  "people": 326,
+                  "mrr": 184200,
+                  "forecast": 185000,
+                  "backlog": 142,
+                  "firstReply": 134
+                }
+              ],
+              "required": true
             },
-            {
-              "month": 1782864000000,
-              "opened": 701,
-              "resolved": 690,
-              "fabric": 318,
-              "people": 372,
-              "mrr": 163200,
-              "forecast": 164000,
-              "backlog": 161,
-              "firstReply": 176
+            "x": {
+              "type": "string",
+              "description": "The field of each row that is the category: a date or a word.",
+              "sample": "month",
+              "required": true
             },
-            {
-              "month": 1785542400000,
-              "opened": 688,
-              "resolved": 702,
-              "fabric": 351,
-              "people": 351,
-              "mrr": 170800,
-              "forecast": 171000,
-              "backlog": 170,
-              "firstReply": 165
+            "bars": {
+              "type": "string",
+              "description": "The field drawn as bars: what happened. Bars keep zero.",
+              "sample": "mrr",
+              "required": true
             },
-            {
-              "month": 1788220800000,
-              "opened": 742,
-              "resolved": 738,
-              "fabric": 402,
-              "people": 336,
-              "mrr": 176500,
-              "forecast": 178000,
-              "backlog": 158,
-              "firstReply": 151
+            "line": {
+              "type": "string",
+              "description": "The field drawn as a dashed line across the bars, with a dot on each point: a forecast, a plan, a capacity.",
+              "sample": "forecast",
+              "required": true
             },
-            {
-              "month": 1790812800000,
-              "opened": 769,
-              "resolved": 781,
-              "fabric": 455,
-              "people": 326,
-              "mrr": 184200,
-              "forecast": 185000,
-              "backlog": 142,
-              "firstReply": 134
-            }
-          ],
-          "required": true
-        },
-        "x": {
-          "type": "string",
-          "description": "The field of each row that is the category: a date or a word.",
-          "sample": "month",
-          "required": true
-        },
-        "bars": {
-          "type": "string",
-          "description": "The field drawn as bars: what happened. Bars keep zero.",
-          "sample": "mrr",
-          "required": true
-        },
-        "line": {
-          "type": "string",
-          "description": "The field drawn as a dashed line across the bars, with a dot on each point: a forecast, a plan, a capacity.",
-          "sample": "forecast",
-          "required": true
-        },
-        "title": {
-          "type": "string",
-          "description": "The card's title. It names the figure on the page, and is the first words of what a screen reader hears.",
-          "sample": "Revenue against forecast",
-          "required": true
-        },
-        "subtitle": {
-          "type": "string",
-          "description": "One line under the title: what it covers. Empty draws none.",
-          "default": "",
-          "sample": "Bars, a dashed line and a target"
-        },
-        "headline": {
-          "type": "object",
-          "description": "A number to lead with, under the title: { value, format, delta, deltaFormat, inverse, period }. It is a MetricValue (in the chart's format unless it names one), a Delta badge and what the change is against (\"resolved in October\"). Left out, the card has none."
-        },
-        "format": {
-          "type": "object",
-          "description": "A format name, its options or a function: what core's `fmt` takes. The axis, the labels at the ends of bars, the tooltip, the summary and \"View as table\" all print through it, so they agree.",
-          "default": "integer",
-          "sample": { "type": "currency", "compact": true }
-        },
-        "xFormat": {
-          "type": "object",
-          "description": "The category's format, for a date: \"month\", \"day\", or options such as { type: \"month\", timeZone: \"UTC\" }. A timestamp under a date format is read as a point in time, so the summary reads as a trend. Left out, the category prints as it is.",
-          "sample": { "type": "month", "timeZone": "UTC" }
-        },
-        "labels": {
-          "type": "object",
-          "description": "A field's name for people, for the legend, the tooltip and the table's headers: { opened: \"Opened\" }. A field with no entry prints its own name.",
-          "default": {},
-          "sample": { "mrr": "MRR", "forecast": "Forecast" }
-        },
-        "height": {
-          "type": "number",
-          "description": "The plot's height, in px (points on the phone). The card is as wide as the space it is given.",
-          "default": 260
-        },
-        "empty": {
-          "type": "string",
-          "description": "The title of the empty state when there are no rows. Say why: nothing yet and nothing matching a filter are different sentences.",
-          "default": "No data for this period"
-        },
-        "emptyLine": {
-          "type": "string",
-          "description": "One sentence under it: what to do about it.",
-          "default": "Try a longer period."
-        },
-        "loading": {
-          "type": "boolean",
-          "description": "Grey bars of uneven heights in place of the plot, from the kit's Skeleton, and no \"View as table\". The header stays, so the card does not jump when the data arrives. Screen readers hear \"Loading chart\" once.",
-          "default": false
-        },
-        "hidden": {
-          "type": "array",
-          "description": "The series the legend has turned off, by field: [\"resolved\"]. Left out, the chart keeps its own, starting with every series on. Controlled when the app passes it with `onHiddenChange`."
-        },
-        "onHiddenChange": {
-          "type": "event",
-          "description": "A legend entry was pressed. Called with every series that is off now. The last series showing cannot be turned off, so pressing it calls nothing.",
-          "args": "hidden: string[]",
-          "changes": "hidden"
-        },
-        "target": {
-          "type": "number",
-          "description": "A reference line at this value: a goal. The scale takes it in. Left out, there is none."
-        },
-        "targetLabel": {
-          "type": "string",
-          "description": "What the target line says, at its left end: \"Q4 target $180K\". Empty draws a line with no words.",
-          "default": ""
-        }
-      },
-      "parts": ["root", "head", "title", "subtitle", "headline", "period", "plot"],
-      "recipe": {
-        "parts": ["root", "head", "title", "subtitle", "headline", "period", "plot"],
-        "styles": {
-          "root": {
-            "base": {
-              "padding": "$space.lg",
-              "gap": "$space.smMd",
-              "font": "$font.family.sans",
-              "fg": "$color.text.body"
+            "title": {
+              "type": "string",
+              "description": "The card's title. It names the figure on the page, and is the first words of what a screen reader hears.",
+              "sample": "Revenue against forecast",
+              "required": true
             },
-            "platforms": { "mobile": { "base": { "padding": "$space.md" } } }
-          },
-          "head": { "base": { "gap": "$space.smMd" } },
-          "title": {
-            "base": {
-              "font": "$font.family.sans",
-              "size": "$font.size.title",
-              "line": "$font.lineHeight.title",
-              "weight": "$font.weight.semibold",
-              "tracking": "$font.letterSpacing.normal",
-              "fg": "$color.text.strong"
-            }
-          },
-          "subtitle": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "weight": "$font.weight.regular",
-              "fg": "$color.text.muted"
-            }
-          },
-          "headline": { "base": { "gap": "$space.xs" } },
-          "period": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "weight": "$font.weight.regular",
-              "fg": "$color.text.faint"
-            }
-          },
-          "plot": {
-            "on": ["web", "desktop"],
-            "base": { "radius": "$radius.row" },
-            "states": {
-              "focus": {
-                "outlineWidth": "$border.width.thick",
-                "outlineColor": "$color.background.data.accent",
-                "outlineOffset": "$space.3xs"
-              }
+            "subtitle": {
+              "type": "string",
+              "description": "One line under the title: what it covers. Empty draws none.",
+              "default": "",
+              "sample": "Bars, a dashed line and a target"
+            },
+            "headline": {
+              "type": "object",
+              "description": "A number to lead with, under the title: { value, format, delta, deltaFormat, inverse, period }. It is a MetricValue (in the chart's format unless it names one), a Delta badge and what the change is against (\"resolved in October\"). Left out, the card has none."
+            },
+            "format": {
+              "type": "object",
+              "description": "A format name, its options or a function: what core's `fmt` takes. The axis, the labels at the ends of bars, the tooltip, the summary and \"View as table\" all print through it, so they agree.",
+              "default": "integer",
+              "sample": { "type": "currency", "compact": true }
+            },
+            "xFormat": {
+              "type": "object",
+              "description": "The category's format, for a date: \"month\", \"day\", or options such as { type: \"month\", timeZone: \"UTC\" }. A timestamp under a date format is read as a point in time, so the summary reads as a trend. Left out, the category prints as it is.",
+              "sample": { "type": "month", "timeZone": "UTC" }
+            },
+            "labels": {
+              "type": "object",
+              "description": "A field's name for people, for the legend, the tooltip and the table's headers: { opened: \"Opened\" }. A field with no entry prints its own name.",
+              "default": {},
+              "sample": { "mrr": "MRR", "forecast": "Forecast" }
+            },
+            "height": {
+              "type": "enum",
+              "description": "The plot's height, a step of the 4px scale as Grid's gap is: \"60\" is `h-60`, 240px (points on the phone); \"45\" is 180. The loading, empty and error states keep it. The card is as wide as the space it is given.",
+              "default": "65",
+              "options": ["40", "45", "50", "55", "60", "65", "70", "75", "80"]
+            },
+            "empty": {
+              "type": "string",
+              "description": "The title of the empty state when there are no rows. Say why: nothing yet and nothing matching a filter are different sentences.",
+              "default": "No data for this period"
+            },
+            "emptyLine": {
+              "type": "string",
+              "description": "One sentence under it: what to do about it.",
+              "default": "Try a longer period."
+            },
+            "loading": {
+              "type": "boolean",
+              "description": "Grey bars of uneven heights in place of the plot, from the kit's Skeleton, and no \"View as table\". The header stays, so the card does not jump when the data arrives. Screen readers hear \"Loading chart\" once.",
+              "default": false
+            },
+            "hidden": {
+              "type": "array",
+              "description": "The series the legend has turned off, by field: [\"resolved\"]. Left out, the chart keeps its own, starting with every series on. Controlled when the app passes it with `onHiddenChange`."
+            },
+            "onHiddenChange": {
+              "type": "event",
+              "description": "A legend entry was pressed. Called with every series that is off now. The last series showing cannot be turned off, so pressing it calls nothing.",
+              "args": "hidden: string[]",
+              "changes": "hidden"
+            },
+            "config": {
+              "type": "object",
+              "description": "Each key's name and colour (shadcn's config, as `Chart` takes it): `{ fabric: { label: \"Fabric\", color: \"#…\" } }`, or a colour per scheme in `theme: { light, dark }`. A label here wins over `labels`, a colour over the palette's; a key with neither keeps the kit's."
+            },
+            "bare": {
+              "type": "boolean",
+              "description": "No Card frame, no inset and a smaller title (body-small): a chart inside a message, a reply or a panel that is already a surface. The title still names the figure, and the plot keeps its states, its legend and \"View as table\".",
+              "default": false
+            },
+            "error": {
+              "type": "string",
+              "description": "The data failed: the error state (an alert icon, this title and \"Try again in a moment.\") in place of the plot, with no legend and no \"View as table\". `true` says the kit's words, \"This chart could not load\". Left out, there is none."
+            },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, merged over each part's own: an object keyed by the part's slot (`combo-chart-header`, `combo-chart-title`, `combo-chart-plot`, …)."
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the root, merged over its own. On the phone, through Uniwind."
+            },
+            "target": {
+              "type": "number",
+              "description": "A reference line at this value: a goal. The scale takes it in. Left out, there is none."
+            },
+            "targetLabel": {
+              "type": "string",
+              "description": "What the target line says, at its left end: \"Q4 target $180K\". Empty draws a line with no words.",
+              "default": ""
             }
           }
-        },
-        "reads": [
-          "$chart.series1Color",
-          "$chart.axisHeight",
-          "$chart.lineWidth",
-          "$chart.pointRadius",
-          "$chart.activeRingWidth",
-          "$chart.barMaxWidth",
-          "$chart.barSoloWidth",
-          "$chart.barRadius",
-          "$chart.barGap",
-          "$chart.signedRadius",
-          "$chart.stackGap",
-          "$chart.endLabelWidth",
-          "$chart.labelSize",
-          "$chart.labelBandHeight",
-          "$chart.plotMinWidth",
-          "$chart.barMinWidth",
-          "$chart.edgeInset",
-          "$chart.tipWidth",
-          "$chart.tipBaseHeight",
-          "$chart.tipRowHeight",
-          "$chart.gridColor",
-          "$chart.axisColor",
-          "$chart.labelColor",
-          "$chart.crosshairColor",
-          "$chart.referenceColor",
-          "$chart.tooltipColor",
-          "$chart.trackColor",
-          "$color.background.data.positive",
-          "$color.background.data.negative",
-          "$color.background.card",
-          "$color.background.hover",
-          "$border.width.hairline",
-          "$border.width.thick",
-          "$radius.row",
-          "$chart.previousWidth",
-          "$chart.seriesDash",
-          "$chart.seriesGap"
-        ],
-        "tokens": [
-          "border.width.hairline",
-          "border.width.thick",
-          "chart.activeRingWidth",
-          "chart.axisColor",
-          "chart.axisHeight",
-          "chart.barGap",
-          "chart.barMaxWidth",
-          "chart.barMinWidth",
-          "chart.barRadius",
-          "chart.barSoloWidth",
-          "chart.crosshairColor",
-          "chart.edgeInset",
-          "chart.endLabelWidth",
-          "chart.gridColor",
-          "chart.labelBandHeight",
-          "chart.labelColor",
-          "chart.labelSize",
-          "chart.lineWidth",
-          "chart.plotMinWidth",
-          "chart.pointRadius",
-          "chart.previousWidth",
-          "chart.referenceColor",
-          "chart.series1Color",
-          "chart.seriesDash",
-          "chart.seriesGap",
-          "chart.signedRadius",
-          "chart.stackGap",
-          "chart.tipBaseHeight",
-          "chart.tipRowHeight",
-          "chart.tipWidth",
-          "chart.tooltipColor",
-          "chart.trackColor",
-          "color.background.card",
-          "color.background.data.accent",
-          "color.background.data.negative",
-          "color.background.data.positive",
-          "color.background.hover",
-          "color.text.body",
-          "color.text.faint",
-          "color.text.muted",
-          "color.text.strong",
-          "font.family.sans",
-          "font.letterSpacing.normal",
-          "font.lineHeight.caption",
-          "font.lineHeight.title",
-          "font.size.caption",
-          "font.size.title",
-          "font.weight.regular",
-          "font.weight.semibold",
-          "radius.row",
-          "space.3xs",
-          "space.lg",
-          "space.md",
-          "space.smMd",
-          "space.xs"
-        ]
+        }
       },
+      "recipe": null,
       "a11y": {
         "role": "figure (web), one image (phone)",
         "label": "The summary: \"Revenue against forecast, May to Oct: MRR rose from $152.4K to $184.2K, highest in Oct; Forecast rose from $150K to $185K, highest in Oct.\"",
@@ -7628,7 +7314,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "The kit's Card (pad none) around a <section>: the title, an optional headline, \"View as table\" (Button); a ChartFrame holding recharts' ComposedChart with a Bar, a dashed Line behind it (its dots over the bars) and a ReferenceLine; the Legend (toggle buttons) in the header beside the Button, as the reference dashboard has it",
+          "base": "The kit's Card (pad none) around a <section>: the title, an optional headline, \"View as table\" (Button); a ChartContainer holding recharts' ComposedChart with a Bar, a dashed Line behind it (its dots over the bars) and a ReferenceLine; the Legend (toggle buttons) in the header beside the Button, as the reference dashboard has it",
           "import": "import { ComboChart } from \"@antfabric/ui-react/data\"",
           "notes": [
             "Shipped from the data subpath: recharts is reached only from there. The chart is handed an explicit width and height.",
@@ -7663,7 +7349,7 @@
         },
         "mobile": {
           "status": "ready",
-          "base": "The kit's Card (pad none) around a View: the same header and Button, a ChartFrame holding react-native-gifted-charts' BarChart with `showLine`, `lineData` and `lineConfig` for the dashed line, `lineData2` and `lineConfig2` for its dots, `referenceLine1` for the target and `renderTooltip` for the card; the Legend's toggles above the plot",
+          "base": "The kit's Card (pad none) around a View: the same header and Button, a ChartContainer holding react-native-gifted-charts' BarChart with `showLine`, `lineData` and `lineConfig` for the dashed line, `lineData2` and `lineConfig2` for its dots, `referenceLine1` for the target and `renderTooltip` for the card; the Legend's toggles above the plot",
           "import": "import { ComboChart } from \"@antfabric/ui-react-native/data\"",
           "notes": [
             "`giftedTheme(useChartTokens())` is the chart tokens as gifted-charts' own props, exported beside the chart; a chart the kit does not ship, written with gifted-charts and the same call, matches this one.",
@@ -18246,7 +17932,7 @@
               "type": "enum",
               "description": "The plot's height, a step of the 4px scale as Grid's gap is: \"60\" is `h-60`, 240px (points on the phone); \"45\" is 180. The loading, empty and error states keep it. The card is as wide as the space it is given.",
               "default": "60",
-              "options": ["40", "45", "50", "55", "60", "65", "70", "80"]
+              "options": ["40", "45", "50", "55", "60", "65", "70", "75", "80"]
             },
             "empty": {
               "type": "string",
@@ -24496,86 +24182,76 @@
         "react": "packages/react/src/components/data/pagination.tsx",
         "reactNative": "packages/react-native/src/components/data/pagination.tsx",
         "docs": "packages/docs/src/components/data/pagination.ts",
-        "recipe": "packages/core/src/recipes/data/pagination.ts"
+        "recipe": null
       },
       "exports": { "component": "Pagination", "props": "PaginationProps" },
-      "props": {
-        "page": {
-          "type": "number",
-          "description": "The page on show, counted from 1. A value outside the pages is brought back inside them.",
-          "default": 1
-        },
-        "total": {
-          "type": "number",
-          "description": "How many rows there are in all. Gives the summary (\"Showing 6–10 of 48\") and, with `pageSize`, the page count.",
-          "sample": 48
-        },
-        "pageCount": {
-          "type": "number",
-          "description": "How many pages there are, for a list whose total is not known: the summary then reads \"Page 3 of 7\". Left out, it is worked out from `total` and `pageSize`."
-        },
-        "pageSize": {
-          "type": "number",
-          "description": "Rows a page. Changeable when `pageSizes` is given.",
-          "default": 10,
-          "sample": 5
-        },
-        "pageSizes": {
-          "type": "array",
-          "description": "The choices of rows a page ([10, 25, 100]): a labelled \"Rows per page\" Select beside the summary. Left out, the page size is not the reader's to change."
-        },
-        "jump": {
-          "type": "boolean",
-          "description": "A labelled \"Go to page\" Select of every page, to go straight to one. Past twelve pages, on the web and the desktop, it is a Combobox: the page number is typed to narrow the list.",
-          "default": false
-        },
-        "onPageSizeChange": {
-          "type": "event",
-          "description": "A choice was made in the page-size Select. Called with the rows a page; the pager goes back to page 1 with it.",
-          "args": "pageSize: number",
-          "changes": "pageSize"
-        },
-        "compact": {
-          "type": "boolean",
-          "description": "The summary, previous and next, with no page buttons and a shorter summary (\"6–10 of 48\"). For a narrow place; the phone's Table uses it.",
-          "default": false
-        },
-        "onPageChange": {
-          "type": "event",
-          "description": "A page button, previous or next was pressed. Called with the page it goes to, counted from 1. It is never called for the page already on show.",
-          "args": "page: number",
-          "changes": "page"
-        }
-      },
-      "parts": ["root", "summary", "pages", "gap"],
-      "recipe": {
-        "parts": ["root", "summary", "pages", "gap"],
-        "styles": {
-          "root": { "base": { "gap": "$space.md", "font": "$font.family.sans" } },
-          "summary": {
-            "base": { "size": "$font.size.caption", "weight": "$font.weight.regular", "fg": "$color.text.muted" }
-          },
-          "pages": { "base": { "gap": "$space.2xs" } },
-          "gap": {
-            "base": {
-              "size": "$font.size.caption",
-              "weight": "$font.weight.regular",
-              "fg": "$color.text.faint",
-              "paddingX": "$space.xs"
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "pagination",
+          "element": "nav",
+          "description": "The pattern: the pager as a row, the summary of the rows on show at its start and previous, the page numbers and next at its end (the kit's Button; a Select or Combobox for the page size and the page to go to). The summary may wrap: it shrinks on a long or translated text. The parts are `pagination-summary`, `-choice`, `-pages`, `-item` and `-gap`.",
+          "required": true,
+          "props": {
+            "page": {
+              "type": "number",
+              "description": "The page on show, counted from 1. A value outside the pages is brought back inside them.",
+              "default": 1
+            },
+            "total": {
+              "type": "number",
+              "description": "How many rows there are in all. Gives the summary (\"Showing 6–10 of 48\") and, with `pageSize`, the page count.",
+              "sample": 48
+            },
+            "pageCount": {
+              "type": "number",
+              "description": "How many pages there are, for a list whose total is not known: the summary then reads \"Page 3 of 7\". Left out, it is worked out from `total` and `pageSize`."
+            },
+            "pageSize": {
+              "type": "number",
+              "description": "Rows a page. Changeable when `pageSizes` is given.",
+              "default": 10,
+              "sample": 5
+            },
+            "pageSizes": {
+              "type": "array",
+              "description": "The choices of rows a page ([10, 25, 100]): a labelled \"Rows per page\" Select beside the summary. Left out, the page size is not the reader's to change."
+            },
+            "jump": {
+              "type": "boolean",
+              "description": "A labelled \"Go to page\" Select of every page, to go straight to one. Past twelve pages, on the web and the desktop, it is a Combobox: the page number is typed to narrow the list.",
+              "default": false
+            },
+            "onPageSizeChange": {
+              "type": "event",
+              "description": "A choice was made in the page-size Select. Called with the rows a page; the pager goes back to page 1 with it.",
+              "args": "pageSize: number",
+              "changes": "pageSize"
+            },
+            "compact": {
+              "type": "boolean",
+              "description": "The summary, previous and next, with no page buttons and a shorter summary (\"6–10 of 48\"). For a narrow place; the phone's Table uses it.",
+              "default": false
+            },
+            "onPageChange": {
+              "type": "event",
+              "description": "A page button, previous or next was pressed. Called with the page it goes to, counted from 1. It is never called for the page already on show.",
+              "args": "page: number",
+              "changes": "page"
+            },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, merged over each part's own: an object keyed by the part's slot (`pagination-summary`, `pagination-choice`, `pagination-pages`, `pagination-item`, `pagination-gap`)."
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the root, merged over its own. On the phone, through Uniwind."
             }
           }
-        },
-        "tokens": [
-          "color.text.faint",
-          "color.text.muted",
-          "font.family.sans",
-          "font.size.caption",
-          "font.weight.regular",
-          "space.2xs",
-          "space.md",
-          "space.xs"
-        ]
+        }
       },
+      "recipe": null,
       "a11y": {
         "role": "navigation (web, desktop)",
         "label": "\"Pages\"; previous and next are \"Previous page\" and \"Next page\", the pages are \"Page 3\" with the current one marked aria-current (web) or selected (phone)",
@@ -27159,252 +26835,140 @@
         "react": "packages/react/src/components/data/radar-chart.tsx",
         "reactNative": "packages/react-native/src/components/data/radar-chart.tsx",
         "docs": "packages/docs/src/components/data/radar-chart.ts",
-        "recipe": "packages/core/src/recipes/data/radar-chart.ts"
+        "recipe": null
       },
       "exports": { "component": "RadarChart", "props": "RadarChartProps" },
-      "props": {
-        "headingLevel": {
-          "type": "number",
-          "description": "The heading level of the card's title, 1 to 6, so the chart keeps the page's heading order: a card under an h2 is an h3, one under an h1 is an h2. The phone has one kind of header and reads it for nothing. The card is not a landmark: the figure inside is named by the summary.",
-          "default": 3
-        },
-        "data": {
-          "type": "array",
-          "description": "Rows, one per axis: [{ area: \"Accuracy\", q4: 86, q3: 78 }, …]. The same rows can feed a table and a bar chart. Three axes or more make a shape; two make a line.",
-          "sample": [
-            { "area": "Accuracy", "q4": 86, "q3": 78 },
-            { "area": "Tone", "q4": 91, "q3": 88 },
-            { "area": "Speed", "q4": 94, "q3": 90 },
-            { "area": "Citations", "q4": 72, "q3": 61 },
-            { "area": "Escalation", "q4": 80, "q3": 74 },
-            { "area": "Follow-up", "q4": 68, "q3": 63 }
-          ],
-          "required": true
-        },
-        "x": {
-          "type": "string",
-          "description": "The field of each row that names its axis.",
-          "sample": "area",
-          "required": true
-        },
-        "y": {
-          "type": "array",
-          "description": "The field, or fields, that are the scores: \"q4\" or [\"q4\", \"q3\"]. One to five, one polygon each; a sixth and after are not drawn. A value that is not a number is 0.",
-          "sample": ["q4", "q3"],
-          "required": true
-        },
-        "title": {
-          "type": "string",
-          "description": "The card's title. It names the figure on the page, and is the first words of what a screen reader hears.",
-          "sample": "Fabric's answer quality",
-          "required": true
-        },
-        "subtitle": {
-          "type": "string",
-          "description": "One line under the title: what it covers. Empty draws none.",
-          "default": "",
-          "sample": "Reviewer scores out of 100, by quarter"
-        },
-        "headline": {
-          "type": "object",
-          "description": "A number to lead with, under the title: { value, format, delta, deltaFormat, inverse, period }. It is a MetricValue (in the chart's format unless it names one), a Delta badge and what the change is against (\"resolved in October\"). Left out, the card has none."
-        },
-        "max": {
-          "type": "number",
-          "description": "What a score at the outer ring is. A score past it is drawn on the ring and a score under zero at the centre; the tooltip and the table still say the real number.",
-          "default": 100
-        },
-        "format": {
-          "type": "object",
-          "description": "A format name, its options or a function: what core's `fmt` takes. The axis, the labels at the ends of bars, the tooltip, the summary and \"View as table\" all print through it, so they agree.",
-          "default": "integer"
-        },
-        "labels": {
-          "type": "object",
-          "description": "A field's name for people, for the legend, the tooltip and the table's headers: { opened: \"Opened\" }. A field with no entry prints its own name.",
-          "default": {},
-          "sample": { "q4": "Q4 2026", "q3": "Q3 2026" }
-        },
-        "marks": {
-          "type": "boolean",
-          "description": "Each series gets its own dash pattern and marker shape besides its colour, the line chart's (`seriesMark`): in its outline, at each axis and in the legend's key, so two series are never told apart by hue alone (WCAG 1.4.1). Left out, it is on for two or more series and off for one; `false` keeps plain outlines where the product labels the series another way."
-        },
-        "height": {
-          "type": "number",
-          "description": "The plot's height, in px (points on the phone). The card is as wide as the space it is given.",
-          "default": 280
-        },
-        "empty": {
-          "type": "string",
-          "description": "The title of the empty state when there are no rows. Say why: nothing yet and nothing matching a filter are different sentences.",
-          "default": "No data for this period"
-        },
-        "emptyLine": {
-          "type": "string",
-          "description": "One sentence under it: what to do about it.",
-          "default": "Try a longer period."
-        },
-        "loading": {
-          "type": "boolean",
-          "description": "Grey bars of uneven heights in place of the plot, from the kit's Skeleton, and no \"View as table\". The header stays, so the card does not jump when the data arrives. Screen readers hear \"Loading chart\" once.",
-          "default": false
-        },
-        "hidden": {
-          "type": "array",
-          "description": "The series the legend has turned off, by field: [\"resolved\"]. Left out, the chart keeps its own, starting with every series on. Controlled when the app passes it with `onHiddenChange`."
-        },
-        "onHiddenChange": {
-          "type": "event",
-          "description": "A legend entry was pressed. Called with every series that is off now. The last series showing cannot be turned off, so pressing it calls nothing.",
-          "args": "hidden: string[]",
-          "changes": "hidden"
-        }
-      },
-      "parts": ["root", "head", "title", "subtitle", "headline", "period", "plot"],
-      "recipe": {
-        "parts": ["root", "head", "title", "subtitle", "headline", "period", "plot"],
-        "styles": {
-          "root": {
-            "base": {
-              "padding": "$space.lg",
-              "gap": "$space.smMd",
-              "font": "$font.family.sans",
-              "fg": "$color.text.body"
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "radar-chart",
+          "element": "div",
+          "description": "The pattern: the chart's chrome as a Card composition (the Card frame, unless `bare`; a title with CardTitle's look, the line under it, the legend and \"View as table\", an optional headline), and the plot in a ChartContainer, which holds its loading, empty and error states. The parts are `radar-chart-header`, `-titles`, `-title`, `-description`, `-actions`, `-headline`, `-meta`, `-period` and `-plot`.",
+          "required": true,
+          "props": {
+            "headingLevel": {
+              "type": "number",
+              "description": "The heading level of the card's title, 1 to 6, so the chart keeps the page's heading order: a card under an h2 is an h3, one under an h1 is an h2. The phone has one kind of header and reads it for nothing. The card is not a landmark: the figure inside is named by the summary.",
+              "default": 3
             },
-            "platforms": { "mobile": { "base": { "padding": "$space.md" } } }
-          },
-          "head": { "base": { "gap": "$space.smMd" } },
-          "title": {
-            "base": {
-              "font": "$font.family.sans",
-              "size": "$font.size.title",
-              "line": "$font.lineHeight.title",
-              "weight": "$font.weight.semibold",
-              "tracking": "$font.letterSpacing.normal",
-              "fg": "$color.text.strong"
-            }
-          },
-          "subtitle": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "weight": "$font.weight.regular",
-              "fg": "$color.text.muted"
-            }
-          },
-          "headline": { "base": { "gap": "$space.xs" } },
-          "period": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "weight": "$font.weight.regular",
-              "fg": "$color.text.faint"
-            }
-          },
-          "plot": {
-            "on": ["web", "desktop"],
-            "base": { "radius": "$radius.row" },
-            "states": {
-              "focus": {
-                "outlineWidth": "$border.width.thick",
-                "outlineColor": "$color.background.data.accent",
-                "outlineOffset": "$space.3xs"
-              }
+            "data": {
+              "type": "array",
+              "description": "Rows, one per axis: [{ area: \"Accuracy\", q4: 86, q3: 78 }, …]. The same rows can feed a table and a bar chart. Three axes or more make a shape; two make a line.",
+              "sample": [
+                { "area": "Accuracy", "q4": 86, "q3": 78 },
+                { "area": "Tone", "q4": 91, "q3": 88 },
+                { "area": "Speed", "q4": 94, "q3": 90 },
+                { "area": "Citations", "q4": 72, "q3": 61 },
+                { "area": "Escalation", "q4": 80, "q3": 74 },
+                { "area": "Follow-up", "q4": 68, "q3": 63 }
+              ],
+              "required": true
+            },
+            "x": {
+              "type": "string",
+              "description": "The field of each row that names its axis.",
+              "sample": "area",
+              "required": true
+            },
+            "y": {
+              "type": "array",
+              "description": "The field, or fields, that are the scores: \"q4\" or [\"q4\", \"q3\"]. One to five, one polygon each; a sixth and after are not drawn. A value that is not a number is 0.",
+              "sample": ["q4", "q3"],
+              "required": true
+            },
+            "title": {
+              "type": "string",
+              "description": "The card's title. It names the figure on the page, and is the first words of what a screen reader hears.",
+              "sample": "Fabric's answer quality",
+              "required": true
+            },
+            "subtitle": {
+              "type": "string",
+              "description": "One line under the title: what it covers. Empty draws none.",
+              "default": "",
+              "sample": "Reviewer scores out of 100, by quarter"
+            },
+            "headline": {
+              "type": "object",
+              "description": "A number to lead with, under the title: { value, format, delta, deltaFormat, inverse, period }. It is a MetricValue (in the chart's format unless it names one), a Delta badge and what the change is against (\"resolved in October\"). Left out, the card has none."
+            },
+            "max": {
+              "type": "number",
+              "description": "What a score at the outer ring is. A score past it is drawn on the ring and a score under zero at the centre; the tooltip and the table still say the real number.",
+              "default": 100
+            },
+            "format": {
+              "type": "object",
+              "description": "A format name, its options or a function: what core's `fmt` takes. The axis, the labels at the ends of bars, the tooltip, the summary and \"View as table\" all print through it, so they agree.",
+              "default": "integer"
+            },
+            "labels": {
+              "type": "object",
+              "description": "A field's name for people, for the legend, the tooltip and the table's headers: { opened: \"Opened\" }. A field with no entry prints its own name.",
+              "default": {},
+              "sample": { "q4": "Q4 2026", "q3": "Q3 2026" }
+            },
+            "marks": {
+              "type": "boolean",
+              "description": "Each series gets its own dash pattern and marker shape besides its colour, the line chart's (`seriesMark`): in its outline, at each axis and in the legend's key, so two series are never told apart by hue alone (WCAG 1.4.1). Left out, it is on for two or more series and off for one; `false` keeps plain outlines where the product labels the series another way."
+            },
+            "height": {
+              "type": "enum",
+              "description": "The plot's height, a step of the 4px scale as Grid's gap is: \"60\" is `h-60`, 240px (points on the phone); \"45\" is 180. The loading, empty and error states keep it. The card is as wide as the space it is given.",
+              "default": "70",
+              "options": ["40", "45", "50", "55", "60", "65", "70", "75", "80"]
+            },
+            "config": {
+              "type": "object",
+              "description": "Each key's name and colour (shadcn's config, as `Chart` takes it): `{ fabric: { label: \"Fabric\", color: \"#…\" } }`, or a colour per scheme in `theme: { light, dark }`. A label here wins over `labels`, a colour over the palette's; a key with neither keeps the kit's."
+            },
+            "bare": {
+              "type": "boolean",
+              "description": "No Card frame, no inset and a smaller title (body-small): a chart inside a message, a reply or a panel that is already a surface. The title still names the figure, and the plot keeps its states, its legend and \"View as table\".",
+              "default": false
+            },
+            "error": {
+              "type": "string",
+              "description": "The data failed: the error state (an alert icon, this title and \"Try again in a moment.\") in place of the plot, with no legend and no \"View as table\". `true` says the kit's words, \"This chart could not load\". Left out, there is none."
+            },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, merged over each part's own: an object keyed by the part's slot (`radar-chart-header`, `radar-chart-title`, `radar-chart-plot`, …)."
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the root, merged over its own. On the phone, through Uniwind."
+            },
+            "empty": {
+              "type": "string",
+              "description": "The title of the empty state when there are no rows. Say why: nothing yet and nothing matching a filter are different sentences.",
+              "default": "No data for this period"
+            },
+            "emptyLine": {
+              "type": "string",
+              "description": "One sentence under it: what to do about it.",
+              "default": "Try a longer period."
+            },
+            "loading": {
+              "type": "boolean",
+              "description": "Grey bars of uneven heights in place of the plot, from the kit's Skeleton, and no \"View as table\". The header stays, so the card does not jump when the data arrives. Screen readers hear \"Loading chart\" once.",
+              "default": false
+            },
+            "hidden": {
+              "type": "array",
+              "description": "The series the legend has turned off, by field: [\"resolved\"]. Left out, the chart keeps its own, starting with every series on. Controlled when the app passes it with `onHiddenChange`."
+            },
+            "onHiddenChange": {
+              "type": "event",
+              "description": "A legend entry was pressed. Called with every series that is off now. The last series showing cannot be turned off, so pressing it calls nothing.",
+              "args": "hidden: string[]",
+              "changes": "hidden"
             }
           }
-        },
-        "reads": [
-          "$chart.series1Color",
-          "$chart.axisHeight",
-          "$chart.lineWidth",
-          "$chart.pointRadius",
-          "$chart.activeRingWidth",
-          "$chart.barMaxWidth",
-          "$chart.barSoloWidth",
-          "$chart.barRadius",
-          "$chart.barGap",
-          "$chart.signedRadius",
-          "$chart.stackGap",
-          "$chart.endLabelWidth",
-          "$chart.labelSize",
-          "$chart.labelBandHeight",
-          "$chart.plotMinWidth",
-          "$chart.barMinWidth",
-          "$chart.edgeInset",
-          "$chart.tipWidth",
-          "$chart.tipBaseHeight",
-          "$chart.tipRowHeight",
-          "$chart.gridColor",
-          "$chart.axisColor",
-          "$chart.labelColor",
-          "$chart.crosshairColor",
-          "$chart.referenceColor",
-          "$chart.tooltipColor",
-          "$chart.trackColor",
-          "$color.background.data.positive",
-          "$color.background.data.negative",
-          "$color.background.card",
-          "$color.background.hover",
-          "$border.width.hairline",
-          "$border.width.thick",
-          "$radius.row",
-          "$color.text.body"
-        ],
-        "tokens": [
-          "border.width.hairline",
-          "border.width.thick",
-          "chart.activeRingWidth",
-          "chart.axisColor",
-          "chart.axisHeight",
-          "chart.barGap",
-          "chart.barMaxWidth",
-          "chart.barMinWidth",
-          "chart.barRadius",
-          "chart.barSoloWidth",
-          "chart.crosshairColor",
-          "chart.edgeInset",
-          "chart.endLabelWidth",
-          "chart.gridColor",
-          "chart.labelBandHeight",
-          "chart.labelColor",
-          "chart.labelSize",
-          "chart.lineWidth",
-          "chart.plotMinWidth",
-          "chart.pointRadius",
-          "chart.referenceColor",
-          "chart.series1Color",
-          "chart.signedRadius",
-          "chart.stackGap",
-          "chart.tipBaseHeight",
-          "chart.tipRowHeight",
-          "chart.tipWidth",
-          "chart.tooltipColor",
-          "chart.trackColor",
-          "color.background.card",
-          "color.background.data.accent",
-          "color.background.data.negative",
-          "color.background.data.positive",
-          "color.background.hover",
-          "color.text.body",
-          "color.text.faint",
-          "color.text.muted",
-          "color.text.strong",
-          "font.family.sans",
-          "font.letterSpacing.normal",
-          "font.lineHeight.caption",
-          "font.lineHeight.title",
-          "font.size.caption",
-          "font.size.title",
-          "font.weight.regular",
-          "font.weight.semibold",
-          "radius.row",
-          "space.3xs",
-          "space.lg",
-          "space.md",
-          "space.smMd",
-          "space.xs"
-        ]
+        }
       },
+      "recipe": null,
       "a11y": {
         "role": "figure (web), one image (phone)",
         "label": "The summary: \"Fabric's answer quality: Q4 2026: highest Speed (94), lowest Follow-up (68); Q3 2026: highest Speed (90), lowest Follow-up (63).\"",
@@ -27555,7 +27119,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "The kit's Card (pad none) around a <section>: the title, an optional headline, \"View as table\" (Button); a ChartFrame holding recharts' RadarChart (PolarGrid, PolarAngleAxis, a hidden PolarRadiusAxis, a Radar per series); the Legend (toggle buttons) in the header beside the Button, as the reference dashboard has it",
+          "base": "The kit's Card (pad none) around a <section>: the title, an optional headline, \"View as table\" (Button); a ChartContainer holding recharts' RadarChart (PolarGrid, PolarAngleAxis, a hidden PolarRadiusAxis, a Radar per series); the Legend (toggle buttons) in the header beside the Button, as the reference dashboard has it",
           "import": "import { RadarChart } from \"@antfabric/ui-react/data\"",
           "notes": [
             "Shipped from the data subpath: recharts is reached only from there. The chart is handed an explicit width and height.",
@@ -27588,7 +27152,7 @@
         },
         "mobile": {
           "status": "ready",
-          "base": "The kit's Card (pad none) around a View: the same header and Button, a ChartFrame holding react-native-gifted-charts' RadarChart with `dataSet` and a `polygonConfigArray`; the Legend's toggles above the plot",
+          "base": "The kit's Card (pad none) around a View: the same header and Button, a ChartContainer holding react-native-gifted-charts' RadarChart with `dataSet` and a `polygonConfigArray`; the Legend's toggles above the plot",
           "import": "import { RadarChart } from \"@antfabric/ui-react-native/data\"",
           "notes": [
             "Shipped from the data subpath: gifted-charts and react-native-svg are reached only from there.",

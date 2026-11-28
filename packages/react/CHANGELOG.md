@@ -6,6 +6,11 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 
 - `Button` and `AlertDialogAction` `variant="danger"` is `"destructive"`; `Chip` takes `onClick(event)` where it took `onPress()`.
 
+### Changed (P4 ComboChart, RadarChart, Breakdown, Pagination)
+
+- **ComboChart, RadarChart and Breakdown** are Card compositions on the chart vocabulary (`ChartChrome` around a `Chart`), as BarChart and LineChart are: `styles` is `classNames` (by slot, e.g. `combo-chart-plot`), `className` is the Card; `height` is a step of the 4px scale (`"65"`, not `260`; a new `"75"` step), and `bare`, `error` and `config` (not Breakdown) are new. Breakdown's list is a key like DonutChart's (`breakdown-part`, `-swatch`, `-label`, `-value`, `-share`).
+- **Pagination** is a pattern: `styles` is `classNames` (`pagination-summary`, `-pages`, `-gap`, `-item`, `-choice`), `className` is the root.
+
 ### Changed (P4 Composer)
 
 - **Composer `onAttachmentDownload` is removed** (it never fired: a staged file has no download; deprecated in 1.x, gone at 2.0).

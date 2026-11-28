@@ -1,15 +1,21 @@
 import { useMemo, useState } from "react";
 import { Text, View, type ViewStyle } from "react-native";
-import { recipes, useControllable, useStrings, type KitStrings } from "@antfabric/ui-core";
+import { defineVariants, paginationPhone, useControllable, useStrings, type KitStrings } from "@antfabric/ui-core";
 import { clampPage, pageCountOf, pageRange, pageSlots } from "@antfabric/ui-core/chart";
 import { createStyles } from "../../theme";
 import { useAnnounce } from "../../lib/a11y";
-import { useRecipe, type PartStyles } from "../../lib/recipe";
+import { slotProps } from "../../lib/part-classes";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
+import { cn } from "../../lib/utils";
 import { Button } from "../actions/button";
 import { Label } from "../inputs/label";
 import { Select, SelectContent, SelectEmpty, SelectItem, SelectSearch, SelectTrigger, SelectValue } from "../inputs/select";
 import { Icon } from "../../lib/icon";
+
+const pagination = defineVariants(paginationPhone, { merge: cn });
+
+/** The part names a `classNames` entry is keyed by. */
+export type PaginationSlot = keyof ReturnType<typeof pagination>;
 
 export interface PaginationProps extends RootProps<View> {
   /** The page on show, counted from 1. */
@@ -30,10 +36,12 @@ export interface PaginationProps extends RootProps<View> {
   onPageChange?: (page: number) => void;
   /** A choice was made in the page-size Select. Called with the rows a page. The pager goes back to page 1 with it. */
   onPageSizeChange?: (pageSize: number) => void;
-  /** Per-part styles over the theme: `{ root: {…}, summary: {…}, pages: {…}, gap: {…} }`. */
-  styles?: PartStyles<"pagination">;
+  /** Classes per part (`pagination-summary`, `pagination-pages`, …), merged over each part's own (through Uniwind). */
+  classNames?: Partial<Record<PaginationSlot, string>>;
   /** The built-in text, by key: the summary, the buttons' names and the gap between the page buttons. */
   strings?: Partial<KitStrings["pagination"]>;
+  /** Classes over the root, merged over its own (through Uniwind). */
+  className?: string;
   style?: ViewStyle;
 }
 
@@ -63,21 +71,18 @@ function NumberSelect({ label, value, values, searchable = false, onValueChange 
   );
 }
 
-/** Layout no token decides; the type and the gaps are the recipe's. */
+/** What no class says: tabular figures on a `Text` (Uniwind does not hand `fontVariant` to React Native Web once mounted), and the choices' layout. */
 const useStyles = createStyles((t) => ({
   outer: { alignSelf: "stretch", gap: t.space.sm },
-  // The summary keeps its own line length (a basis of content, never shrunk to a sliver beside a wide pager): when the pager does not fit beside it,
-  // the pager wraps under it and stays at the end. A text that shrank wrapped over five lines on a phone.
-  root: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", rowGap: t.space.xs },
-  summary: { fontVariant: ["tabular-nums"], flexShrink: 0 },
-  pages: { flexDirection: "row", alignItems: "center", marginStart: "auto" },
+  summary: { fontVariant: ["tabular-nums"] },
   choices: { flexDirection: "row", alignItems: "flex-end", gap: t.space.sm },
   choice: { flex: 1 },
 }));
 
-export function Pagination({ page, total, pageCount, pageSize, pageSizes, jump = false, compact = false, onPageChange, onPageSizeChange, styles, strings, style, testID, ...rest }: PaginationProps) {
+export function Pagination({ page, total, pageCount, pageSize, pageSizes, jump = false, compact = false, onPageChange, onPageSizeChange, classNames, className, strings, style, testID, ...rest }: PaginationProps) {
   const s = useStyles();
-  const r = useRecipe(recipes.pagination, { styles });
+  const base = pagination();
+  const c = Object.fromEntries(Object.entries(base).map(([slot, v]) => [slot, cn(v, classNames?.[slot as PaginationSlot])])) as typeof base;
   const str = useStrings("pagination", strings);
   const id = (part: string) => partId(testID, "pagination", part);
   const [current, setCurrent] = useControllable(page, onPageChange);
@@ -99,9 +104,9 @@ export function Pagination({ page, total, pageCount, pageSize, pageSizes, jump =
   // With the choices above it, the pager sits in a wrapper, which is then the root the pass-through names.
   const alone = !sizes && !(jump && count > 1);
   const pager = (
-    <View testID={id("root")} {...(alone ? rootProps(rest) : null)} style={[s.root, r.root.view, style]}>
-      <Text testID={id("summary")} style={[r.summary.view, s.summary, r.summary.text]}>{summary}</Text>
-      <View testID={id("pages")} style={[s.pages, r.pages.view]}>
+    <View testID={id("root")} {...slotProps("pagination")} {...(alone ? rootProps(rest) : null)} className={cn(c.pagination, alone && className)} style={style}>
+      <Text testID={id("summary")} {...slotProps("pagination-summary")} className={c["pagination-summary"]} style={s.summary}>{summary}</Text>
+      <View testID={id("pages")} {...slotProps("pagination-pages")} className={c["pagination-pages"]}>
         <Button
           size="icon-sm"
           variant="secondary"
@@ -117,7 +122,7 @@ export function Pagination({ page, total, pageCount, pageSize, pageSizes, jump =
           : pageSlots(at, count).map((slot, i) =>
               slot === "gap" ? (
                 <View key={`gap-${i}`} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                  <Text testID={id("gap")} style={[r.gap.text, r.gap.view]}>{str("gap")}</Text>
+                  <Text testID={id("gap")} {...slotProps("pagination-gap")} className={c["pagination-gap"]}>{str("gap")}</Text>
                 </View>
               ) : (
                 // The page's name and whether it is the current one go on the button itself.

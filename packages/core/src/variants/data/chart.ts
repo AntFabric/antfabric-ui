@@ -35,6 +35,7 @@ export const chartSpec = {
       "60": { "chart-state": "h-60" },
       "65": { "chart-state": "h-65" },
       "70": { "chart-state": "h-70" },
+      "75": { "chart-state": "h-75" },
       "80": { "chart-state": "h-80" },
     },
     grow: { true: {}, false: {} },
@@ -55,6 +56,8 @@ export const chartSpec = {
     { when: { height: "65", grow: true }, class: { "chart-body": "min-h-65" } },
     { when: { height: "70", grow: false }, class: { "chart-body": "h-70" } },
     { when: { height: "70", grow: true }, class: { "chart-body": "min-h-70" } },
+    { when: { height: "75", grow: false }, class: { "chart-body": "h-75" } },
+    { when: { height: "75", grow: true }, class: { "chart-body": "min-h-75" } },
     { when: { height: "80", grow: false }, class: { "chart-body": "h-80" } },
     { when: { height: "80", grow: true }, class: { "chart-body": "min-h-80" } },
   ],
@@ -62,7 +65,7 @@ export const chartSpec = {
 } as const satisfies VariantSpec;
 
 /** A plot's height, a step of the 4px scale (MISSING_COMPONENTS: sizes as token lengths, not px): "60" is `h-60`, 240. */
-export const CHART_HEIGHT_STEPS = { "40": 40, "45": 45, "50": 50, "55": 55, "60": 60, "65": 65, "70": 70, "80": 80 } as const;
+export const CHART_HEIGHT_STEPS = { "40": 40, "45": 45, "50": 50, "55": 55, "60": 60, "65": 65, "70": 70, "75": 75, "80": 80 } as const;
 export type ChartHeight = keyof typeof CHART_HEIGHT_STEPS;
 /** The scale's step, in px (Tailwind's `--spacing` in `theme.css`): a library takes the length a class draws as a number. */
 export const SCALE_STEP = 4;
@@ -121,6 +124,20 @@ export const lineChartSpec = {
   defaultVariants: { bare: false },
 } as const satisfies VariantSpec;
 
+/** ComboChart (bars, a dashed line over them, a target): the chrome and the plot. */
+export const comboChartSpec = {
+  slots: { ...chartChrome("combo-chart"), "combo-chart-plot": PLOT },
+  variants: { bare: bareChrome("combo-chart") },
+  defaultVariants: { bare: false },
+} as const satisfies VariantSpec;
+
+/** RadarChart (one polygon per series on shared axes): the chrome and the plot. */
+export const radarChartSpec = {
+  slots: { ...chartChrome("radar-chart"), "radar-chart-plot": PLOT },
+  variants: { bare: bareChrome("radar-chart") },
+  defaultVariants: { bare: false },
+} as const satisfies VariantSpec;
+
 /**
  * The phone's chrome: what 1.2's chart card drew in views and texts (no wrap on the header, the type on each `Text`). A sheet in the spec's shape,
  * read through `defineVariants`; a part's slot is the web's.
@@ -163,6 +180,13 @@ export const barChartPhone = {
 
 /** LineChart on the phone: the chrome. */
 export const lineChartPhone = chartChromeSheet("line-chart");
+
+/** ComboChart on the phone: the chrome. */
+export const comboChartPhone = chartChromeSheet("combo-chart");
+
+/** RadarChart on the phone: the chrome, and the plot a polygon is centred in (its size is the plot's, as styles). */
+const radarChrome = chartChromeSheet("radar-chart");
+export const radarChartPhone = { ...radarChrome, slots: { ...radarChrome.slots, "radar-chart-plot": "items-center justify-center rounded-row" } } as const;
 
 /** A `<button>`'s reset, as 1.2's `pressable` wrote it: the type inherited, no edge, no margin, the pointer. */
 const PRESS =
@@ -236,5 +260,58 @@ export const donutChartPhone = {
     "donut-chart-list": "self-stretch gap-1 pt-3 border-t border-t-border",
     "donut-chart-item": "flex-row items-center self-stretch min-h-target-min gap-2 px-2 py-1.5 rounded-row",
     "donut-chart-center": "absolute inset-0 items-center justify-center",
+  },
+} as const;
+
+/**
+ * Breakdown: a whole split into parts, with no chart library. The chrome, the plot (no focus edge: the parts are its own stops), the bar of the parts
+ * (`chart.splitHeight`, 12, with `chart.splitGap`, 2, between them), a part's segment (its width, colour and rounded outer ends are the data's, as styles),
+ * and the list under it in columns of at least 150 (`grid-cols-chart-keys`, `chart.partMinWidth`).
+ */
+export const breakdownSpec = {
+  slots: {
+    ...chartChrome("breakdown"),
+    "breakdown-plot": "flex flex-col box-border min-w-0 relative rounded-row",
+    "breakdown-bar": "flex flex-row box-border min-w-0 relative items-stretch h-3 gap-0.5 mt-1 mb-3.5",
+    "breakdown-segment": "min-w-1",
+    "breakdown-list": "grid grid-cols-chart-keys gap-1 [list-style:none] m-0 p-0",
+  },
+  variants: { bare: bareChrome("breakdown") },
+  defaultVariants: { bare: false },
+} as const satisfies VariantSpec;
+
+/**
+ * Breakdown's list on the web, a row per part (1.2's `part` and its parts): a button in two columns (the swatch, then the name over the value and the
+ * share), washed while it is hovered, pressed, or its part is the one the bar lights (`active`). A sheet the kit reads beside the spec.
+ */
+export const breakdownParts = {
+  slots: {
+    "breakdown-entry": "block m-0 p-0",
+    "breakdown-part": `grid flex-col relative ${PRESS} grid-cols-chart-key items-center self-stretch -mx-2 text-left font-sans gap-x-2 gap-y-1 ps-2 pe-2 pt-1.5 pb-1.5 rounded-row focus-visible:shadow-focus`,
+    "breakdown-swatch": "size-2.5 rounded-circle",
+    "breakdown-label": "block box-border m-0 min-w-0 wrap-anywhere overflow-hidden text-ellipsis whitespace-nowrap text-caption text-muted-foreground",
+    "breakdown-figures": "flex flex-row box-border min-w-0 relative items-baseline col-2 gap-2",
+    "breakdown-value": "tabular-nums text-title font-semibold text-foreground-strong",
+    "breakdown-share": "tabular-nums text-caption text-muted-foreground",
+  },
+  variants: {
+    active: {
+      true: { "breakdown-part": "bg-accent" },
+      false: { "breakdown-part": "[background:none] hover:bg-accent active:bg-accent focus-visible:bg-accent" },
+    },
+  },
+} as const satisfies VariantSpec;
+
+/** Breakdown on the phone (1.2's views and texts): the chrome, the plot, the bar, a segment, the list and a row of it (at least the 44pt target, washed while pressed or picked). */
+const breakdownChrome = chartChromeSheet("breakdown");
+export const breakdownPhone = {
+  ...breakdownChrome,
+  slots: {
+    ...breakdownChrome.slots,
+    "breakdown-plot": "",
+    "breakdown-bar": "flex-row items-stretch h-3 gap-0.5 mt-1 mb-3.5",
+    "breakdown-segment": "min-w-1",
+    "breakdown-list": "self-stretch gap-1",
+    "breakdown-part": "flex-row items-center min-h-target-min gap-1 px-2 py-1.5 rounded-row",
   },
 } as const;

@@ -5,7 +5,7 @@
  */
 import type { VariantSpec } from "../variants";
 import { buttonBadgeClass, buttonPhone, buttonSpec } from "./actions/button";
-import { barChartPhone, barChartSpec, donutChartKeys, donutChartPhone, donutChartSpec, CHART_HEIGHT_STEPS, chartChrome, chartChromeSheet, chartSpec, lineChartPhone, lineChartSpec, SCALE_STEP, type ChartHeight } from "./data/chart";
+import { barChartPhone, barChartSpec, breakdownParts, breakdownPhone, breakdownSpec, CHART_HEIGHT_STEPS, chartChrome, chartChromeSheet, type ChartHeight, chartSpec, comboChartPhone, comboChartSpec, donutChartKeys, donutChartPhone, donutChartSpec, lineChartPhone, lineChartSpec, radarChartPhone, radarChartSpec, SCALE_STEP } from "./data/chart";
 import { dataTableSheet, dataTableSpec, tableSheet, tableSpec } from "./data/table";
 import { accordionSpec } from "./display/accordion";
 import { aspectRatioSpec } from "./display/aspect-ratio";
@@ -18,6 +18,8 @@ import { itemSpec } from "./display/item";
 import { kbdSpec } from "./display/kbd";
 import { separatorSpec } from "./display/separator";
 import { tagSpec } from "./display/tag";
+
+import { paginationPhone, paginationSpec } from "./data/pagination";
 import { alertSpec } from "./feedback/alert";
 import { emptySpec } from "./feedback/empty";
 import { progressSpec } from "./feedback/progress";
@@ -74,7 +76,8 @@ import { messageActionsSpec } from "./messaging/message-actions";
 import { messageDividerPhone, messageDividerSpec } from "./messaging/message-divider";
 import { reactionPillPhone, reactionPillSpec } from "./messaging/reaction-pill";
 export { messagePhone, messageSpec, messageActionsSpec, messageDividerPhone, messageDividerSpec, reactionPillPhone, reactionPillSpec };
-export { barChartPhone, barChartSpec, CHART_HEIGHT_STEPS, chartChrome, chartChromeSheet, type ChartHeight, chartSpec, donutChartKeys, donutChartPhone, donutChartSpec, lineChartPhone, lineChartSpec, SCALE_STEP };
+export { paginationPhone, paginationSpec };
+export { barChartPhone, barChartSpec, CHART_HEIGHT_STEPS, chartChrome, chartChromeSheet, type ChartHeight, chartSpec, breakdownParts, breakdownPhone, breakdownSpec, comboChartPhone, comboChartSpec, donutChartKeys, donutChartPhone, donutChartSpec, lineChartPhone, lineChartSpec, radarChartPhone, radarChartSpec, SCALE_STEP };
 
 export const variantSpecs = {
   button: buttonSpec,
@@ -92,6 +95,10 @@ export const variantSpecs = {
   "bar-chart": barChartSpec,
   "line-chart": lineChartSpec,
   "donut-chart": donutChartSpec,
+  breakdown: breakdownSpec,
+  pagination: paginationSpec,
+  "combo-chart": comboChartSpec,
+  "radar-chart": radarChartSpec,
   separator: separatorSpec,
   avatar: avatarSpec,
   badge: badgeSpec,
