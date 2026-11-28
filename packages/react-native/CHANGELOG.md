@@ -4,6 +4,12 @@
 
 In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-primitives (phone), standard component, prop and token names, Tailwind v4 styling. See `MIGRATION-2.0.md` when it lands.
 
+### Changed (P4 notifications: AppBadge, PermissionPrompt, NotificationSchedule)
+
+- **AppBadge** (from `./shell`), **PermissionPrompt** and **NotificationSchedule** are drawn from the web's specs (and the phone's sheets, `permissionPromptSheet`, `notificationScheduleSheet`) through Uniwind and `data-slot`: `styles` is `classNames` (by slot), `className` is the root. Their look is unchanged.
+- **AppBadge takes `os`** (`"ios" | "android"`; left out, the phone's own).
+- **NotificationSchedule `onPause(key, custom?)`**: the Custom picker's Pause passes `{ date, time }`.
+
 - `Button` and `AlertDialogAction` `variant="danger"` is `"destructive"`; an icon `Button`'s hit slop reaches 44pt across as well as down, as 1.2's IconButton did.
 
 ### Changed (P4 KPI composites)

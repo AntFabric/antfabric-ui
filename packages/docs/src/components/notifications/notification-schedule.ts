@@ -8,89 +8,107 @@ const docs: ComponentDocs = {
   level: "organism",
   status: "draft",
   description: "Do not disturb, AntFabric's own: a Pause notifications menu (30 minutes to tomorrow morning, or a custom time), the pill that says notifications are paused and until when, and the note that quiet hours live on the server and so hold on every device.",
-  props: {
-    surface: {
-      type: "enum",
-      options: ["menu", "pill"],
-      default: "menu",
-      description: "menu: the Pause notifications choices. pill: the line that shows while paused.",
-    },
-    paused: {
-      type: "boolean",
-      default: false,
-    },
-    until: {
-      type: "string",
-      default: "",
-      sample: "9:00",
-      description: "When the pause ends, in this device's local time: \"9:00\", \"tomorrow, 9:00\", \"Mon 3 Nov, 14:30\".",
-    },
-    quietHours: {
-      type: "string",
-      default: "",
-      sample: "weeknights 19:00–08:00",
-      description: "The person's server-side quiet hours, or empty if none are set.",
-    },
-    options: {
-      type: "array",
-      default: [],
-      sample: NOTIFICATION_SCHEDULE_OPTIONS,
-      description: "The choices, in order: `{ key, label, text?, detail?, until?, custom? }`. `label` is the row's accessible name (with `, detail` after it) and is drawn unless `text` is; `until` is what \"Paused until\" shows once the row is chosen; a `custom` row opens the picker instead of pausing.",
-    },
-    note: {
-      type: "string",
-      default: "",
-      sample: NOTIFICATION_SCHEDULE_NOTE,
-      description: "The line under the choices. With `quietHours` it follows them; with neither, no row is drawn.",
-    },
-    custom: {
-      type: "boolean",
-      default: false,
-      description: "The Custom… picker is open.",
-    },
-    customDate: {
-      type: "string",
-      default: "",
-      sample: "Tomorrow",
-      description: "The picker's date field.",
-    },
-    customTime: {
-      type: "string",
-      default: "",
-      sample: "14:30",
-      description: "The picker's time field.",
-    },
-    onCustomDateChange: {
-      type: "event",
-      args: "date: string",
-      changes: "customDate",
-      description: "The picker's date field changed: what was typed. Given `customDate` too, the field is controlled; otherwise it keeps its own. Pause uses what is in the field.",
-    },
-    onCustomTimeChange: {
-      type: "event",
-      args: "time: string",
-      changes: "customTime",
-      description: "The picker's time field changed: what was typed. Given `customTime` too, the field is controlled; otherwise it keeps its own. Pause uses what is in the field.",
-    },
-    onPause: {
-      type: "event",
-      args: "key: string",
-      description: "A choice was made: the chosen option's `key`.",
-    },
-    onPausedChange: {
-      type: "event",
-      args: "paused: boolean",
-      changes: "paused",
-      description: "Called with `paused` as a choice (true, when it was not paused) or Resume (false) leaves it. Given `paused` too, the menu is controlled; otherwise it keeps its own.",
-    },
-    onResume: {
-      type: "event",
+  props: {},
+  kind: "pattern",
+  parts: {
+    root: {
+      slot: "notification-schedule",
+      element: "div",
+      description: "The Pause notifications menu (or, on the phone, its bottom sheet), and the pill that says notifications are paused and until when. Its parts are its own data-slots (notification-schedule-menu, -heading, -active, -active-icon, -active-text, -divider, -option, -option-label, -option-detail, -field, -note-icon, -note-text, -pill, -pill-icon, -pill-text, -resume, -resume-bordered; on the phone -grabber and -resume-text). Pause in the Custom picker is the kit's Button.",
+      required: true,
+      props: {
+        surface: {
+          type: "enum",
+          options: ["menu", "pill"],
+          default: "menu",
+          description: "menu: the Pause notifications choices. pill: the line that shows while paused.",
+        },
+        paused: {
+          type: "boolean",
+          default: false,
+        },
+        until: {
+          type: "string",
+          default: "",
+          sample: "9:00",
+          description: "When the pause ends, in this device's local time: \"9:00\", \"tomorrow, 9:00\", \"Mon 3 Nov, 14:30\".",
+        },
+        quietHours: {
+          type: "string",
+          default: "",
+          sample: "weeknights 19:00–08:00",
+          description: "The person's server-side quiet hours, or empty if none are set.",
+        },
+        options: {
+          type: "array",
+          default: [],
+          sample: NOTIFICATION_SCHEDULE_OPTIONS,
+          description: "The choices, in order: `{ key, label, text?, detail?, until?, custom? }`. `label` is the row's accessible name (with `, detail` after it) and is drawn unless `text` is; `until` is what \"Paused until\" shows once the row is chosen; a `custom` row opens the picker instead of pausing.",
+        },
+        note: {
+          type: "string",
+          default: "",
+          sample: NOTIFICATION_SCHEDULE_NOTE,
+          description: "The line under the choices. With `quietHours` it follows them; with neither, no row is drawn.",
+        },
+        custom: {
+          type: "boolean",
+          default: false,
+          description: "The Custom… picker is open.",
+        },
+        customDate: {
+          type: "string",
+          default: "",
+          sample: "Tomorrow",
+          description: "The picker's date field.",
+        },
+        customTime: {
+          type: "string",
+          default: "",
+          sample: "14:30",
+          description: "The picker's time field.",
+        },
+        onCustomDateChange: {
+          type: "event",
+          args: "date: string",
+          changes: "customDate",
+          description: "The picker's date field changed: what was typed. Given `customDate` too, the field is controlled; otherwise it keeps its own. Pause uses what is in the field.",
+        },
+        onCustomTimeChange: {
+          type: "event",
+          args: "time: string",
+          changes: "customTime",
+          description: "The picker's time field changed: what was typed. Given `customTime` too, the field is controlled; otherwise it keeps its own. Pause uses what is in the field.",
+        },
+        onPause: {
+          type: "event",
+          args: "key: string, custom?: { date: string; time: string }",
+          description: "A choice was made: the chosen option's `key`. The Custom picker's Pause passes a second argument, `{ date, time }`, what its two fields held, so the app need not have tracked them through `onCustomDateChange` and `onCustomTimeChange` (MISSING_COMPONENTS row 198 and section 4, item 7).",
+        },
+        onPausedChange: {
+          type: "event",
+          args: "paused: boolean",
+          changes: "paused",
+          description: "Called with `paused` as a choice (true, when it was not paused) or Resume (false) leaves it. Given `paused` too, the menu is controlled; otherwise it keeps its own.",
+        },
+        onResume: {
+          type: "event",
+        },
+        className: {
+          type: "string",
+          description: "Classes over the root, merged over its own. On the phone, through Uniwind.",
+        },
+        classNames: {
+          type: "object",
+          description: "Classes per part, by data-slot, merged over each part's own: { notification-schedule-menu, notification-schedule-heading, notification-schedule-active, notification-schedule-active-icon, notification-schedule-active-text, notification-schedule-divider, notification-schedule-option, notification-schedule-option-label, notification-schedule-option-detail, notification-schedule-field, notification-schedule-note-icon, notification-schedule-note-text, notification-schedule-pill, notification-schedule-pill-icon, notification-schedule-pill-text, notification-schedule-resume, notification-schedule-resume-bordered } (the phone also takes notification-schedule-grabber and notification-schedule-resume-text).",
+        },
+      },
     },
   },
   platforms: {
     web: {
       status: "planned",
-      base: "A labelled role=\"group\" of <button> rows (Custom… carries aria-expanded), inline styles over `t`; hover, press and focus from useInteraction; `paused`, `until` and `custom` kept in local state that follows the props; the paused line and the picker fade in, the menu pops in (the pill fades) with enter(); the pill is a role=\"status\" row with a Resume <button>",
+      base: "A labelled role=\"group\" of <button> rows (Custom… carries aria-expanded), drawn from its spec (packages/core/src/variants/notifications/notification-schedule.ts); hover, press and focus are CSS variants; `paused`, `until` and `custom` kept in local state that follows the props; the paused line and the picker fade in, the menu pops in (the pill fades) with enter(); the pill is a role=\"status\" row with a Resume <button>",
       import: "import { NotificationSchedule } from \"@antfabric/ui-react\"",
       notes: [
         "Custom… is two text fields and an ink Button in the kit; in the app they become <input type=\"date\"> and <input type=\"time\">, so the picker is the browser's own and keyboard-accessible.",
@@ -129,7 +147,7 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "planned",
-      base: "A sheet-shaped View (a labelled group) with a grabber and Pressable button rows (usePress), StyleSheet over useTheme(); Custom… is two TextInputs and an ink Button (the app opens @react-native-community/datetimepicker); the pill is a role status view and a pause starting is announced; <Enter> pops the sheet and fades the rest",
+      base: "A sheet-shaped View (a labelled group) with a grabber and Pressable button rows (usePress), the spec's phone sheet through Uniwind (`notificationScheduleSheet`); Custom… is two TextInputs and an ink Button (the app opens @react-native-community/datetimepicker); the pill is a role status view and a pause starting is announced; <Enter> pops the sheet and fades the rest",
       import: "import { NotificationSchedule } from \"@antfabric/ui-react-native\"",
       notes: [
         "Reached from Profile → Push notifications and from the Notifications screen header.",

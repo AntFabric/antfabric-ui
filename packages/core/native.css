@@ -16,6 +16,7 @@
  * 3. Shadows as one declaration, without Tailwind's empty ring layers, so a phone's shadow is the token's value.
  */
 
+@custom-variant web (@media print);
 @custom-variant desktop (@media print);
 @custom-variant mobile (@media native);
 @custom-variant mac (@media print);

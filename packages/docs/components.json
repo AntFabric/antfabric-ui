@@ -983,401 +983,85 @@
         "react": "packages/react/src/components/notifications/app-badge.tsx",
         "reactNative": "packages/react-native/src/components/notifications/app-badge.tsx",
         "docs": "packages/docs/src/components/notifications/app-badge.ts",
-        "recipe": "packages/core/src/recipes/notifications/app-badge.ts"
+        "recipe": null
       },
       "exports": { "component": "AppBadge", "props": "AppBadgeProps" },
-      "props": {
-        "appName": {
-          "type": "string",
-          "description": "The app's name: the tab's title and what the OS reads the icon as. Its first letter is the icon's mark when there is no `mark`.",
-          "sample": "AntFabric",
-          "required": true
-        },
-        "mark": {
-          "type": "object",
-          "description": "The app icon's vector mark (`{ viewBox, paths }`), drawn at the icon's size in the colour the OS draws it in. Left out, the first letter of `appName`.",
-          "sample": {
-            "viewBox": "104 52 152 152",
-            "paths": [
-              {
-                "d": "M184.421 122.852C185.154 122.852 185.75 123.441 185.758 124.174L185.854 132.792C185.862 133.535 185.261 134.143 184.517 134.143H175.584C174.852 134.143 174.256 133.554 174.248 132.821L174.152 124.203C174.144 123.459 174.745 122.852 175.489 122.852H184.421Z",
-                "evenOdd": false
-              },
-              {
-                "d": "M189.089 52.5625C190.65 52.5625 191.915 53.828 191.915 55.3888V87.2487C191.915 89.905 195.247 91.0942 196.929 89.0378L217.098 64.374C218.086 63.1658 219.866 62.9875 221.074 63.9755L235.147 75.4822C236.355 76.4703 236.533 78.2507 235.545 79.459L208.909 112.033C207.4 113.878 208.713 116.648 211.096 116.648H253.173C254.734 116.648 256 117.913 256 119.474V137.651C256 139.212 254.734 140.477 253.173 140.477H194.741C193.181 140.477 191.915 141.743 191.915 143.303V201.736C191.915 203.297 190.65 204.562 189.089 204.562H170.912C169.351 204.562 168.085 203.297 168.085 201.736V169.876C168.085 167.219 164.753 166.03 163.071 168.087L142.903 192.751C141.915 193.959 140.134 194.137 138.926 193.149L124.854 181.643C123.646 180.655 123.467 178.874 124.455 177.666L151.091 145.092C152.6 143.247 151.288 140.477 148.904 140.477H106.826C105.266 140.477 104 139.212 104 137.651V119.474C104 117.913 105.266 116.648 106.826 116.648H145.922C148.398 116.648 149.677 113.69 147.982 111.886L121.21 83.3949C120.141 82.2574 120.197 80.4689 121.334 79.4001L134.581 66.9526C135.719 65.8838 137.507 65.9395 138.576 67.0769L163.199 93.2822C164.953 95.1482 168.085 93.9073 168.085 91.347V55.3888C168.085 53.828 169.351 52.5625 170.912 52.5625H189.089ZM182.553 105.04C181.28 103.062 178.388 103.062 177.114 105.04C175.031 108.277 172.26 115.265 169.091 117.355L156.356 125.754C154.393 127.05 154.425 129.941 156.417 131.193C159.758 133.28 166.749 135.853 168.857 139.127L177.114 151.955C178.388 153.933 181.28 153.933 182.553 151.955C184.73 148.573 187.597 141.342 190.909 139.158C190.973 139.115 203.644 130.759 203.644 130.759C205.608 129.463 205.576 126.571 203.584 125.32L190.665 117.206C187.374 115.138 184.68 108.344 182.553 105.04Z",
-                "evenOdd": true
-              },
-              {
-                "d": "M255.379 163.122C256.341 163.38 256.663 164.583 255.959 165.287L216.725 204.521C216.02 205.226 214.817 204.903 214.56 203.941L200.199 150.346C199.941 149.384 200.822 148.503 201.784 148.761L255.379 163.122Z",
-                "evenOdd": false
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "app-badge",
+          "element": "div",
+          "description": "The picture of the app's unread count outside the app, drawn by the OS that shows it: the Dock, the taskbar, the launcher, the tab strip or the home screen. The OS decides the look, so each part carries its values under the OS that draws it (mac, windows, linux, web, ios, android); the parts are its own data-slots (app-badge-container, -app-icon, -mark, -badge, -digits, -run-dot, -glyph-button, -task-button, -task-bar, -tab, -active-tab, -tab-icon, -tab-title, -favicon, -label).",
+          "required": true,
+          "props": {
+            "os": {
+              "type": "enum",
+              "description": "The OS whose picture is drawn: the browser's tab strip, the macOS Dock, the Windows taskbar, a Linux launcher, the iPhone home screen or the Android launcher. Left out, the platform's own. The picture is a variant of its spec, so a product's `className` for a part wins over the OS's values.",
+              "options": ["browser", "mac", "windows", "linux", "ios", "android"]
+            },
+            "appName": {
+              "type": "string",
+              "description": "The app's name: the tab's title and what the OS reads the icon as. Its first letter is the icon's mark when there is no `mark`.",
+              "sample": "AntFabric",
+              "required": true
+            },
+            "mark": {
+              "type": "object",
+              "description": "The app icon's vector mark (`{ viewBox, paths }`), drawn at the icon's size in the colour the OS draws it in. Left out, the first letter of `appName`.",
+              "sample": {
+                "viewBox": "104 52 152 152",
+                "paths": [
+                  {
+                    "d": "M184.421 122.852C185.154 122.852 185.75 123.441 185.758 124.174L185.854 132.792C185.862 133.535 185.261 134.143 184.517 134.143H175.584C174.852 134.143 174.256 133.554 174.248 132.821L174.152 124.203C174.144 123.459 174.745 122.852 175.489 122.852H184.421Z",
+                    "evenOdd": false
+                  },
+                  {
+                    "d": "M189.089 52.5625C190.65 52.5625 191.915 53.828 191.915 55.3888V87.2487C191.915 89.905 195.247 91.0942 196.929 89.0378L217.098 64.374C218.086 63.1658 219.866 62.9875 221.074 63.9755L235.147 75.4822C236.355 76.4703 236.533 78.2507 235.545 79.459L208.909 112.033C207.4 113.878 208.713 116.648 211.096 116.648H253.173C254.734 116.648 256 117.913 256 119.474V137.651C256 139.212 254.734 140.477 253.173 140.477H194.741C193.181 140.477 191.915 141.743 191.915 143.303V201.736C191.915 203.297 190.65 204.562 189.089 204.562H170.912C169.351 204.562 168.085 203.297 168.085 201.736V169.876C168.085 167.219 164.753 166.03 163.071 168.087L142.903 192.751C141.915 193.959 140.134 194.137 138.926 193.149L124.854 181.643C123.646 180.655 123.467 178.874 124.455 177.666L151.091 145.092C152.6 143.247 151.288 140.477 148.904 140.477H106.826C105.266 140.477 104 139.212 104 137.651V119.474C104 117.913 105.266 116.648 106.826 116.648H145.922C148.398 116.648 149.677 113.69 147.982 111.886L121.21 83.3949C120.141 82.2574 120.197 80.4689 121.334 79.4001L134.581 66.9526C135.719 65.8838 137.507 65.9395 138.576 67.0769L163.199 93.2822C164.953 95.1482 168.085 93.9073 168.085 91.347V55.3888C168.085 53.828 169.351 52.5625 170.912 52.5625H189.089ZM182.553 105.04C181.28 103.062 178.388 103.062 177.114 105.04C175.031 108.277 172.26 115.265 169.091 117.355L156.356 125.754C154.393 127.05 154.425 129.941 156.417 131.193C159.758 133.28 166.749 135.853 168.857 139.127L177.114 151.955C178.388 153.933 181.28 153.933 182.553 151.955C184.73 148.573 187.597 141.342 190.909 139.158C190.973 139.115 203.644 130.759 203.644 130.759C205.608 129.463 205.576 126.571 203.584 125.32L190.665 117.206C187.374 115.138 184.68 108.344 182.553 105.04Z",
+                    "evenOdd": true
+                  },
+                  {
+                    "d": "M255.379 163.122C256.341 163.38 256.663 164.583 255.959 165.287L216.725 204.521C216.02 205.226 214.817 204.903 214.56 203.941L200.199 150.346C199.941 149.384 200.822 148.503 201.784 148.761L255.379 163.122Z",
+                    "evenOdd": false
+                  }
+                ]
               }
-            ]
+            },
+            "otherTab": {
+              "type": "string",
+              "description": "The neighbouring browser tab in the web picture. \"\" draws none.",
+              "default": "",
+              "sample": "Release checklist · Docs",
+              "platforms": ["web"]
+            },
+            "count": {
+              "type": "number",
+              "description": "Unread mentions and DMs — the person's whole total, never one window's. 0 clears the badge.",
+              "default": 0,
+              "sample": 3
+            },
+            "dot": {
+              "type": "boolean",
+              "description": "Activity without a mention (new messages in channels you follow). Drawn where the OS has a dot; ignored where it only has numbers.",
+              "default": false
+            },
+            "mutedAll": {
+              "type": "boolean",
+              "description": "Notifications are paused. Counts still show — they are facts, not interruptions — but the activity dot is dropped and, where we draw the badge ourselves, it turns grey.",
+              "default": false
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the root, merged over its own. On the phone, through Uniwind."
+            },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, by data-slot, merged over each part's own: { app-badge-container, app-badge-app-icon, app-badge-mark, app-badge-badge, app-badge-digits, app-badge-run-dot, app-badge-glyph-button, app-badge-task-button, app-badge-task-bar, app-badge-tab, app-badge-active-tab, app-badge-tab-icon, app-badge-tab-title, app-badge-favicon, app-badge-label }."
+            }
           }
-        },
-        "otherTab": {
-          "type": "string",
-          "description": "The neighbouring browser tab in the web picture. \"\" draws none.",
-          "default": "",
-          "sample": "Release checklist · Docs",
-          "platforms": ["web"]
-        },
-        "count": {
-          "type": "number",
-          "description": "Unread mentions and DMs — the person's whole total, never one window's. 0 clears the badge.",
-          "default": 0,
-          "sample": 3
-        },
-        "dot": {
-          "type": "boolean",
-          "description": "Activity without a mention (new messages in channels you follow). Drawn where the OS has a dot; ignored where it only has numbers.",
-          "default": false
-        },
-        "mutedAll": {
-          "type": "boolean",
-          "description": "Notifications are paused. Counts still show — they are facts, not interruptions — but the activity dot is dropped and, where we draw the badge ourselves, it turns grey.",
-          "default": false
         }
       },
-      "parts": [
-        "root",
-        "container",
-        "appIcon",
-        "mark",
-        "badge",
-        "digits",
-        "runDot",
-        "glyphButton",
-        "taskButton",
-        "taskBar",
-        "tab",
-        "activeTab",
-        "tabIcon",
-        "tabTitle",
-        "favicon",
-        "label"
-      ],
-      "recipe": {
-        "parts": [
-          "root",
-          "container",
-          "appIcon",
-          "mark",
-          "badge",
-          "digits",
-          "runDot",
-          "glyphButton",
-          "taskButton",
-          "taskBar",
-          "tab",
-          "activeTab",
-          "tabIcon",
-          "tabTitle",
-          "favicon",
-          "label"
-        ],
-        "styles": {
-          "root": { "base": { "font": "$font.family.sans" } },
-          "container": {
-            "platforms": {
-              "mac": {
-                "base": {
-                  "gap": "$space.smMd",
-                  "paddingX": "$space.smMd",
-                  "radius": "$osBadge.macDockRadius",
-                  "bg": "$os.notificationBg",
-                  "borderWidth": "$border.width.hairline",
-                  "borderColor": "$color.border.subtle",
-                  "shadow": "$elevation.shadow.raise"
-                }
-              },
-              "linux": {
-                "base": {
-                  "gap": "$space.smMd",
-                  "paddingX": "$space.sm",
-                  "radius": "$osBadge.linuxDockRadius",
-                  "bg": "$color.background.chrome",
-                  "borderWidth": "$border.width.hairline",
-                  "borderColor": "$color.border.subtle",
-                  "shadow": "$elevation.shadow.raise"
-                }
-              },
-              "windows": {
-                "base": {
-                  "gap": "$space.2xs",
-                  "height": "$osBadge.winTaskbarH",
-                  "paddingX": "$space.smMd",
-                  "bg": "$color.background.recessed",
-                  "borderTopWidth": "$border.width.hairline",
-                  "borderTopColor": "$color.border.subtle"
-                }
-              },
-              "browser": {
-                "base": {
-                  "gap": "$space.3xs",
-                  "width": "$osBadge.browserStripW",
-                  "paddingX": "$space.sm",
-                  "bg": "$os.browserChrome",
-                  "radius": "$osBadge.browserStripRadius"
-                }
-              },
-              "ios": {
-                "base": {
-                  "gap": "$space.xs",
-                  "paddingX": "$osBadge.iosTilePadX",
-                  "paddingY": "$osBadge.iosTilePadY",
-                  "radius": "$osBadge.iosTileRadius"
-                }
-              },
-              "android": {
-                "base": {
-                  "gap": "$space.xs",
-                  "paddingX": "$osBadge.iosTilePadX",
-                  "paddingY": "$osBadge.iosTilePadY",
-                  "radius": "$osBadge.iosTileRadius"
-                }
-              }
-            }
-          },
-          "appIcon": {
-            "on": ["desktop", "mobile"],
-            "platforms": {
-              "mobile": { "base": { "bg": "$color.background.brand.default", "shadow": "$elevation.shadow.card" } }
-            }
-          },
-          "mark": {
-            "base": { "fg": "$color.background.brand.default" },
-            "platforms": { "mobile": { "base": { "fg": "$color.text.onBrand" } } }
-          },
-          "badge": {
-            "base": { "radius": "$radius.pill" },
-            "platforms": {
-              "mac": {
-                "base": {
-                  "top": "$osBadge.macHangY",
-                  "right": "$osBadge.macHangX",
-                  "minWidth": "$osBadge.macSize",
-                  "height": "$osBadge.macSize",
-                  "paddingX": "$space.xs",
-                  "bg": "$os.badge",
-                  "shadow": "$elevation.shadow.hairline"
-                }
-              },
-              "windows": {
-                "base": {
-                  "right": "$osBadge.winHangX",
-                  "bottom": "$osBadge.winHangY",
-                  "minWidth": "$osBadge.winSize",
-                  "height": "$osBadge.winSize",
-                  "paddingX": "$osBadge.winPadX",
-                  "bg": "$color.background.brand.default",
-                  "borderColor": "$color.background.recessed"
-                },
-                "variants": { "mutedAll": { "true": { "bg": "$color.text.faint" } } }
-              },
-              "linux": {
-                "base": {
-                  "top": "$osBadge.linuxHangY",
-                  "right": "$osBadge.linuxHangX",
-                  "minWidth": "$osBadge.linuxMinW",
-                  "height": "$osBadge.linuxH",
-                  "paddingX": "$osBadge.linuxPadX",
-                  "bg": "$color.background.brand.default",
-                  "borderColor": "$color.background.chrome"
-                },
-                "variants": { "mutedAll": { "true": { "bg": "$color.text.faint" } } }
-              },
-              "browser": {
-                "base": {
-                  "top": "$osBadge.browserHang",
-                  "right": "$osBadge.browserHang",
-                  "square": "$size.dot.default",
-                  "radius": "none",
-                  "bg": "$color.background.brand.default",
-                  "borderColor": "$os.browserChrome"
-                },
-                "variants": { "mutedAll": { "true": { "bg": "$color.text.faint" } } }
-              },
-              "ios": {
-                "base": {
-                  "top": "$osBadge.iosHangY",
-                  "right": "$osBadge.iosHangX",
-                  "minWidth": "$osBadge.iosSize",
-                  "height": "$osBadge.iosSize",
-                  "paddingX": "$osBadge.iosPadX",
-                  "bg": "$os.badge",
-                  "shadow": "$elevation.shadow.hairline"
-                }
-              },
-              "android": {
-                "base": {
-                  "right": "$osBadge.androidDotInset",
-                  "square": "$osBadge.androidDot",
-                  "radius": "$radius.circle",
-                  "bg": "$color.background.brand.default",
-                  "borderWidth": "$border.width.thick",
-                  "borderColor": "$os.onFill"
-                }
-              }
-            }
-          },
-          "digits": {
-            "on": ["desktop", "mobile"],
-            "base": { "fg": "$color.text.onBrand" },
-            "platforms": {
-              "mac": {
-                "base": { "size": "$font.size.bodySm", "weight": "$font.weight.semibold", "fg": "$os.onFill" }
-              },
-              "windows": { "base": { "size": "$osBadge.winLabel", "weight": "$font.weight.bold" } },
-              "linux": { "base": { "size": "$osBadge.linuxLabel", "weight": "$font.weight.bold" } },
-              "mobile": {
-                "base": {
-                  "size": "$osBadge.iosLabel",
-                  "line": "$osBadge.iosLabel",
-                  "weight": "$font.weight.medium",
-                  "fg": "$os.onFill"
-                }
-              }
-            }
-          },
-          "runDot": { "on": ["desktop"], "base": { "square": "$osBadge.macRunDot", "bg": "$color.text.muted" } },
-          "glyphButton": {
-            "on": ["desktop"],
-            "base": {
-              "square": "$osBadge.winButtonSize",
-              "radius": "$osBadge.winButtonRadius",
-              "fg": "$color.text.muted"
-            }
-          },
-          "taskButton": {
-            "on": ["desktop"],
-            "base": {
-              "square": "$osBadge.winButtonSize",
-              "radius": "$osBadge.winButtonRadius",
-              "bg": "$color.background.hover"
-            }
-          },
-          "taskBar": {
-            "on": ["desktop"],
-            "base": {
-              "width": "$osBadge.winBarW",
-              "height": "$osBadge.winBarH",
-              "radius": "$radius.pill",
-              "bg": "$color.text.faint"
-            }
-          },
-          "tab": {
-            "on": ["web"],
-            "base": {
-              "gap": "$space.sm",
-              "width": "$osBadge.browserTabW",
-              "height": "$osBadge.browserTabH",
-              "paddingX": "$space.md",
-              "fg": "$color.text.muted"
-            }
-          },
-          "activeTab": {
-            "on": ["web"],
-            "base": {
-              "radiusTop": "$osBadge.browserTabRadius",
-              "gap": "$space.sm",
-              "width": "$osBadge.browserTabW",
-              "height": "$osBadge.browserTabH",
-              "paddingX": "$space.md",
-              "bg": "$os.browserTab"
-            }
-          },
-          "tabIcon": { "on": ["web"], "base": { "fg": "$color.text.muted" } },
-          "tabTitle": { "on": ["web"], "base": { "size": "$font.size.caption", "fg": "$color.text.strong" } },
-          "favicon": { "on": ["web"], "base": { "square": "$osBadge.browserFavicon" } },
-          "label": { "on": ["mobile"], "base": { "fg": "$os.onFill", "weight": "$font.weight.medium" } }
-        },
-        "reads": [
-          "$osBadge.winDot",
-          "$color.background.identity.indigo",
-          "$color.background.identity.ink",
-          "$os.iosLabelShadow",
-          "$font.weight.bold"
-        ],
-        "tokens": [
-          "border.width.hairline",
-          "border.width.thick",
-          "color.background.brand.default",
-          "color.background.chrome",
-          "color.background.hover",
-          "color.background.identity.indigo",
-          "color.background.identity.ink",
-          "color.background.recessed",
-          "color.border.subtle",
-          "color.text.faint",
-          "color.text.muted",
-          "color.text.onBrand",
-          "color.text.strong",
-          "elevation.shadow.card",
-          "elevation.shadow.hairline",
-          "elevation.shadow.raise",
-          "font.family.sans",
-          "font.size.bodySm",
-          "font.size.caption",
-          "font.weight.bold",
-          "font.weight.medium",
-          "font.weight.semibold",
-          "os.badge",
-          "os.browserChrome",
-          "os.browserTab",
-          "os.iosLabelShadow",
-          "os.notificationBg",
-          "os.onFill",
-          "osBadge.androidDot",
-          "osBadge.androidDotInset",
-          "osBadge.browserFavicon",
-          "osBadge.browserHang",
-          "osBadge.browserStripRadius",
-          "osBadge.browserStripW",
-          "osBadge.browserTabH",
-          "osBadge.browserTabRadius",
-          "osBadge.browserTabW",
-          "osBadge.iosHangX",
-          "osBadge.iosHangY",
-          "osBadge.iosLabel",
-          "osBadge.iosPadX",
-          "osBadge.iosSize",
-          "osBadge.iosTilePadX",
-          "osBadge.iosTilePadY",
-          "osBadge.iosTileRadius",
-          "osBadge.linuxDockRadius",
-          "osBadge.linuxH",
-          "osBadge.linuxHangX",
-          "osBadge.linuxHangY",
-          "osBadge.linuxLabel",
-          "osBadge.linuxMinW",
-          "osBadge.linuxPadX",
-          "osBadge.macDockRadius",
-          "osBadge.macHangX",
-          "osBadge.macHangY",
-          "osBadge.macRunDot",
-          "osBadge.macSize",
-          "osBadge.winBarH",
-          "osBadge.winBarW",
-          "osBadge.winButtonRadius",
-          "osBadge.winButtonSize",
-          "osBadge.winDot",
-          "osBadge.winHangX",
-          "osBadge.winHangY",
-          "osBadge.winLabel",
-          "osBadge.winPadX",
-          "osBadge.winSize",
-          "osBadge.winTaskbarH",
-          "radius.circle",
-          "radius.pill",
-          "size.dot.default",
-          "space.2xs",
-          "space.3xs",
-          "space.md",
-          "space.sm",
-          "space.smMd",
-          "space.xs"
-        ]
-      },
+      "recipe": null,
       "a11y": {
         "role": "img",
         "label": "3 unread mentions and direct messages",
@@ -1435,7 +1119,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "A drawing of the browser's tab strip: `<div role=\"img\">`, inline styles over `t`, the favicon dot pops in with enter(\"pop\"). What the app sets is document.title (\"(3) AntFabric\") and a canvas-drawn favicon on <link rel=\"icon\">, plus navigator.setAppBadge(n) when installed as an app (Chrome, Edge, Safari web apps).",
+          "base": "A drawing of the browser's tab strip: `<div role=\"img\">`, drawn from its spec (packages/core/src/variants/notifications/app-badge.ts), the favicon dot pops in with `animate-pop`. What the app sets is document.title (\"(3) AntFabric\") and a canvas-drawn favicon on <link rel=\"icon\">, plus navigator.setAppBadge(n) when installed as an app (Chrome, Edge, Safari web apps).",
           "import": "import { AppBadge } from \"@antfabric/ui-react/shell\"",
           "notes": [
             "The title count is mentions and DMs; the favicon dot is drawn for any unread. Both update in a background tab — that is when they matter.",
@@ -1445,7 +1129,7 @@
         },
         "desktop": {
           "status": "partial",
-          "base": "A drawing of the macOS Dock, the Windows taskbar or a Linux launcher, picked by usePlatform().os: `<div role=\"img\">`, inline styles over `t`, the badge pops in with enter(\"pop\"). What the app calls is Tauri getCurrentWindow().setBadgeCount() (macOS Dock, Linux launcher), setBadgeLabel() on macOS for \"99+\" and \"•\", setOverlayIcon() on Windows.",
+          "base": "A drawing of the macOS Dock, the Windows taskbar or a Linux launcher, picked by usePlatform().os: `<div role=\"img\">`, drawn from its spec (packages/core/src/variants/notifications/app-badge.ts), the badge pops in with `animate-pop`. What the app calls is Tauri getCurrentWindow().setBadgeCount() (macOS Dock, Linux launcher), setBadgeLabel() on macOS for \"99+\" and \"•\", setOverlayIcon() on Windows.",
           "import": "import { AppBadge } from \"@antfabric/ui-react/shell\"",
           "notes": [
             "0 clears the badge with setBadgeCount(undefined) — never setBadgeCount(0), which can leave an empty red dot on macOS (ADR-0354: a badge nobody can clear is never raised).",
@@ -1457,7 +1141,7 @@
         },
         "mobile": {
           "status": "ready",
-          "base": "A drawing of the home-screen icon: a View with accessibilityRole \"image\", StyleSheet over useTheme() tokens, the wallpaper gradient through experimental_backgroundImage, the badge or dot popping in with <Enter motion=\"pop\">. What the app calls is expo-notifications setBadgeCountAsync; APNs aps.badge set by notification-service keeps the number right while the app is killed.",
+          "base": "A drawing of the home-screen icon: a View with accessibilityRole \"image\", the web spec through Uniwind (`ios:` and `android:` classes), the wallpaper gradient through experimental_backgroundImage, the badge or dot popping in with <Enter motion=\"pop\">. What the app calls is expo-notifications setBadgeCountAsync; APNs aps.badge set by notification-service keeps the number right while the app is killed.",
           "import": "import { AppBadge } from \"@antfabric/ui-react-native/shell\"",
           "notes": [
             "iOS draws a number only (no dot); Android launchers draw a dot from the notifications in the tray (Samsung One UI draws the number), and long-press shows \"3 notifications\".",
@@ -22087,334 +21771,105 @@
         "react": "packages/react/src/components/notifications/notification-schedule.tsx",
         "reactNative": "packages/react-native/src/components/notifications/notification-schedule.tsx",
         "docs": "packages/docs/src/components/notifications/notification-schedule.ts",
-        "recipe": "packages/core/src/recipes/notifications/notification-schedule.ts"
+        "recipe": null
       },
       "exports": { "component": "NotificationSchedule", "props": "NotificationScheduleProps" },
-      "props": {
-        "surface": {
-          "type": "enum",
-          "description": "menu: the Pause notifications choices. pill: the line that shows while paused.",
-          "default": "menu",
-          "options": ["menu", "pill"]
-        },
-        "paused": { "type": "boolean", "default": false },
-        "until": {
-          "type": "string",
-          "description": "When the pause ends, in this device's local time: \"9:00\", \"tomorrow, 9:00\", \"Mon 3 Nov, 14:30\".",
-          "default": "",
-          "sample": "9:00"
-        },
-        "quietHours": {
-          "type": "string",
-          "description": "The person's server-side quiet hours, or empty if none are set.",
-          "default": "",
-          "sample": "weeknights 19:00–08:00"
-        },
-        "options": {
-          "type": "array",
-          "description": "The choices, in order: `{ key, label, text?, detail?, until?, custom? }`. `label` is the row's accessible name (with `, detail` after it) and is drawn unless `text` is; `until` is what \"Paused until\" shows once the row is chosen; a `custom` row opens the picker instead of pausing.",
-          "default": [],
-          "sample": [
-            { "key": "30m", "label": "30 minutes", "until": "10:11" },
-            { "key": "1h", "label": "1 hour", "until": "10:41" },
-            { "key": "2h", "label": "2 hours", "until": "11:41" },
-            { "key": "tomorrow", "label": "Until tomorrow", "detail": "9:00", "until": "tomorrow, 9:00" },
-            {
-              "key": "custom",
-              "label": "Custom time",
-              "text": "Custom…",
-              "until": "tomorrow, 14:30",
-              "custom": true
-            }
-          ]
-        },
-        "note": {
-          "type": "string",
-          "description": "The line under the choices. With `quietHours` it follows them; with neither, no row is drawn.",
-          "default": "",
-          "sample": "Quiet hours are applied by the server, so they hold on every device."
-        },
-        "custom": { "type": "boolean", "description": "The Custom… picker is open.", "default": false },
-        "customDate": { "type": "string", "description": "The picker's date field.", "default": "", "sample": "Tomorrow" },
-        "customTime": { "type": "string", "description": "The picker's time field.", "default": "", "sample": "14:30" },
-        "onCustomDateChange": {
-          "type": "event",
-          "description": "The picker's date field changed: what was typed. Given `customDate` too, the field is controlled; otherwise it keeps its own. Pause uses what is in the field.",
-          "args": "date: string",
-          "changes": "customDate"
-        },
-        "onCustomTimeChange": {
-          "type": "event",
-          "description": "The picker's time field changed: what was typed. Given `customTime` too, the field is controlled; otherwise it keeps its own. Pause uses what is in the field.",
-          "args": "time: string",
-          "changes": "customTime"
-        },
-        "onPause": {
-          "type": "event",
-          "description": "A choice was made: the chosen option's `key`.",
-          "args": "key: string"
-        },
-        "onPausedChange": {
-          "type": "event",
-          "description": "Called with `paused` as a choice (true, when it was not paused) or Resume (false) leaves it. Given `paused` too, the menu is controlled; otherwise it keeps its own.",
-          "args": "paused: boolean",
-          "changes": "paused"
-        },
-        "onResume": { "type": "event" }
-      },
-      "parts": [
-        "root",
-        "menu",
-        "grabber",
-        "heading",
-        "active",
-        "activeIcon",
-        "activeText",
-        "divider",
-        "option",
-        "optionLabel",
-        "optionDetail",
-        "field",
-        "noteIcon",
-        "noteText",
-        "pill",
-        "pillIcon",
-        "pillText",
-        "resume",
-        "resumeBordered",
-        "resumeText"
-      ],
-      "recipe": {
-        "parts": [
-          "root",
-          "menu",
-          "grabber",
-          "heading",
-          "active",
-          "activeIcon",
-          "activeText",
-          "divider",
-          "option",
-          "optionLabel",
-          "optionDetail",
-          "field",
-          "noteIcon",
-          "noteText",
-          "pill",
-          "pillIcon",
-          "pillText",
-          "resume",
-          "resumeBordered",
-          "resumeText"
-        ],
-        "styles": {
-          "root": { "base": { "font": "$font.family.sans" } },
-          "menu": {
-            "base": {
-              "width": "$notificationSchedule.width",
-              "padding": "$space.2xs",
-              "radius": "$radius.card",
-              "bg": "$color.background.raised",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "shadow": "$elevation.shadow.menu"
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "notification-schedule",
+          "element": "div",
+          "description": "The Pause notifications menu (or, on the phone, its bottom sheet), and the pill that says notifications are paused and until when. Its parts are its own data-slots (notification-schedule-menu, -heading, -active, -active-icon, -active-text, -divider, -option, -option-label, -option-detail, -field, -note-icon, -note-text, -pill, -pill-icon, -pill-text, -resume, -resume-bordered; on the phone -grabber and -resume-text). Pause in the Custom picker is the kit's Button.",
+          "required": true,
+          "props": {
+            "surface": {
+              "type": "enum",
+              "description": "menu: the Pause notifications choices. pill: the line that shows while paused.",
+              "default": "menu",
+              "options": ["menu", "pill"]
             },
-            "platforms": {
-              "mobile": {
-                "base": { "padding": "none", "radius": "$radius.sheet", "shadow": "$elevation.shadow.modal" }
-              }
-            }
-          },
-          "grabber": {
-            "on": ["mobile"],
-            "base": {
-              "width": "$sheet.grabberWidth",
-              "height": "$sheet.grabberHeight",
-              "radius": "$radius.pill",
-              "bg": "$color.border.muted"
-            }
-          },
-          "heading": {
-            "base": {
-              "size": "$font.size.micro",
-              "weight": "$font.weight.bold",
-              "tracking": "$font.letterSpacing.caps",
-              "fg": "$color.text.faint"
+            "paused": { "type": "boolean", "default": false },
+            "until": {
+              "type": "string",
+              "description": "When the pause ends, in this device's local time: \"9:00\", \"tomorrow, 9:00\", \"Mon 3 Nov, 14:30\".",
+              "default": "",
+              "sample": "9:00"
             },
-            "platforms": {
-              "mobile": {
-                "base": {
-                  "size": "$font.size.lead",
-                  "line": "$font.lineHeight.lead",
-                  "weight": "$font.weight.semibold",
-                  "tracking": "none",
-                  "fg": "$color.text.strong"
+            "quietHours": {
+              "type": "string",
+              "description": "The person's server-side quiet hours, or empty if none are set.",
+              "default": "",
+              "sample": "weeknights 19:00–08:00"
+            },
+            "options": {
+              "type": "array",
+              "description": "The choices, in order: `{ key, label, text?, detail?, until?, custom? }`. `label` is the row's accessible name (with `, detail` after it) and is drawn unless `text` is; `until` is what \"Paused until\" shows once the row is chosen; a `custom` row opens the picker instead of pausing.",
+              "default": [],
+              "sample": [
+                { "key": "30m", "label": "30 minutes", "until": "10:11" },
+                { "key": "1h", "label": "1 hour", "until": "10:41" },
+                { "key": "2h", "label": "2 hours", "until": "11:41" },
+                { "key": "tomorrow", "label": "Until tomorrow", "detail": "9:00", "until": "tomorrow, 9:00" },
+                {
+                  "key": "custom",
+                  "label": "Custom time",
+                  "text": "Custom…",
+                  "until": "tomorrow, 14:30",
+                  "custom": true
                 }
-              }
+              ]
+            },
+            "note": {
+              "type": "string",
+              "description": "The line under the choices. With `quietHours` it follows them; with neither, no row is drawn.",
+              "default": "",
+              "sample": "Quiet hours are applied by the server, so they hold on every device."
+            },
+            "custom": { "type": "boolean", "description": "The Custom… picker is open.", "default": false },
+            "customDate": {
+              "type": "string",
+              "description": "The picker's date field.",
+              "default": "",
+              "sample": "Tomorrow"
+            },
+            "customTime": { "type": "string", "description": "The picker's time field.", "default": "", "sample": "14:30" },
+            "onCustomDateChange": {
+              "type": "event",
+              "description": "The picker's date field changed: what was typed. Given `customDate` too, the field is controlled; otherwise it keeps its own. Pause uses what is in the field.",
+              "args": "date: string",
+              "changes": "customDate"
+            },
+            "onCustomTimeChange": {
+              "type": "event",
+              "description": "The picker's time field changed: what was typed. Given `customTime` too, the field is controlled; otherwise it keeps its own. Pause uses what is in the field.",
+              "args": "time: string",
+              "changes": "customTime"
+            },
+            "onPause": {
+              "type": "event",
+              "description": "A choice was made: the chosen option's `key`. The Custom picker's Pause passes a second argument, `{ date, time }`, what its two fields held, so the app need not have tracked them through `onCustomDateChange` and `onCustomTimeChange` (MISSING_COMPONENTS row 198 and section 4, item 7).",
+              "args": "key: string, custom?: { date: string; time: string }"
+            },
+            "onPausedChange": {
+              "type": "event",
+              "description": "Called with `paused` as a choice (true, when it was not paused) or Resume (false) leaves it. Given `paused` too, the menu is controlled; otherwise it keeps its own.",
+              "args": "paused: boolean",
+              "changes": "paused"
+            },
+            "onResume": { "type": "event" },
+            "className": {
+              "type": "string",
+              "description": "Classes over the root, merged over its own. On the phone, through Uniwind."
+            },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, by data-slot, merged over each part's own: { notification-schedule-menu, notification-schedule-heading, notification-schedule-active, notification-schedule-active-icon, notification-schedule-active-text, notification-schedule-divider, notification-schedule-option, notification-schedule-option-label, notification-schedule-option-detail, notification-schedule-field, notification-schedule-note-icon, notification-schedule-note-text, notification-schedule-pill, notification-schedule-pill-icon, notification-schedule-pill-text, notification-schedule-resume, notification-schedule-resume-bordered } (the phone also takes notification-schedule-grabber and notification-schedule-resume-text)."
             }
-          },
-          "active": {
-            "base": {
-              "gap": "$space.xs",
-              "radius": "$radius.row",
-              "bg": "$color.background.accent.soft",
-              "fg": "$color.text.strong"
-            }
-          },
-          "activeIcon": { "base": { "square": "$size.icon.md", "fg": "$color.text.info" } },
-          "activeText": { "base": { "size": "$font.size.bodySm", "weight": "$font.weight.medium" } },
-          "divider": { "base": { "height": "$border.width.hairline", "bg": "$color.border.subtle" } },
-          "option": {
-            "base": {
-              "height": "$size.row.default",
-              "paddingX": "$space.sm",
-              "radius": "$radius.row",
-              "size": "$font.size.bodySm",
-              "fg": "$color.text.body"
-            },
-            "states": {
-              "hover": { "bg": "$color.background.hover", "fg": "$color.text.strong" },
-              "focus": { "bg": "$color.background.hover" },
-              "pressed": { "bg": "$color.background.selected" }
-            },
-            "platforms": { "mobile": { "base": { "paddingX": "$space.md" } } }
-          },
-          "optionLabel": {
-            "platforms": {
-              "mobile": {
-                "base": { "size": "$font.size.body", "weight": "$font.weight.normal", "fg": "$color.text.body" }
-              }
-            }
-          },
-          "optionDetail": {
-            "base": { "size": "$font.size.caption", "fg": "$color.text.faint" },
-            "platforms": { "mobile": { "base": { "size": "$font.size.bodySm", "weight": "$font.weight.normal" } } }
-          },
-          "field": {
-            "base": {
-              "height": "$size.control.xs",
-              "paddingX": "$space.sm",
-              "radius": "$radius.control",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.muted",
-              "bg": "$color.background.card",
-              "size": "$font.size.bodySm",
-              "fg": "$color.text.strong"
-            },
-            "states": { "focus": { "borderColor": "$color.border.strong", "shadow": "$elevation.shadow.focus" } },
-            "platforms": { "mobile": { "base": { "weight": "$font.weight.normal" } } }
-          },
-          "noteIcon": { "base": { "square": "$size.icon.sm", "fg": "$color.text.faint" } },
-          "noteText": {
-            "base": { "size": "$font.size.caption", "line": "$font.lineHeight.caption", "fg": "$color.text.faint" },
-            "platforms": { "mobile": { "base": { "weight": "$font.weight.normal" } } }
-          },
-          "pill": {
-            "base": {
-              "gap": "$space.xs",
-              "height": "$size.control.xs",
-              "maxWidth": "$notificationSchedule.noteMaxWidth",
-              "paddingLeft": "$space.md",
-              "paddingRight": "$space.2xs",
-              "radius": "$radius.pill",
-              "bg": "$color.background.accent.soft",
-              "fg": "$color.text.strong"
-            },
-            "variants": {
-              "paused": {
-                "false": { "bg": "$color.background.muted", "fg": "$color.text.muted", "paddingRight": "$space.md" }
-              }
-            }
-          },
-          "pillIcon": { "base": { "square": "$size.icon.md", "fg": "$color.text.info" } },
-          "pillText": {
-            "base": { "size": "$font.size.caption", "weight": "$font.weight.semibold" },
-            "platforms": { "mobile": { "base": { "size": "$font.size.bodySm" } } }
-          },
-          "resume": {
-            "base": {
-              "height": "$size.control.xxs",
-              "paddingX": "$space.sm",
-              "radius": "$radius.pill",
-              "bg": "$color.background.raised",
-              "size": "$font.size.caption",
-              "weight": "$font.weight.semibold"
-            },
-            "states": { "hover": { "bg": "$color.background.hover" }, "focus": { "shadow": "$elevation.shadow.focus" } },
-            "platforms": { "mobile": { "states": { "pressed": { "bg": "$color.background.hover" } } } }
-          },
-          "resumeBordered": {
-            "base": {
-              "height": "$size.control.xxs",
-              "paddingX": "$space.sm",
-              "radius": "$radius.pill",
-              "bg": "$color.background.raised",
-              "size": "$font.size.caption",
-              "weight": "$font.weight.semibold",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.muted",
-              "fg": "$color.text.strong"
-            },
-            "states": { "hover": { "bg": "$color.background.hover" }, "focus": { "shadow": "$elevation.shadow.focus" } },
-            "platforms": { "mobile": { "states": { "pressed": { "bg": "$color.background.hover" } } } }
-          },
-          "resumeText": {
-            "on": ["mobile"],
-            "base": { "size": "$font.size.caption", "weight": "$font.weight.semibold", "fg": "$color.text.strong" }
           }
-        },
-        "tokens": [
-          "border.width.hairline",
-          "color.background.accent.soft",
-          "color.background.card",
-          "color.background.hover",
-          "color.background.muted",
-          "color.background.raised",
-          "color.background.selected",
-          "color.border.muted",
-          "color.border.strong",
-          "color.border.subtle",
-          "color.text.body",
-          "color.text.faint",
-          "color.text.info",
-          "color.text.muted",
-          "color.text.strong",
-          "elevation.shadow.focus",
-          "elevation.shadow.menu",
-          "elevation.shadow.modal",
-          "font.family.sans",
-          "font.letterSpacing.caps",
-          "font.lineHeight.caption",
-          "font.lineHeight.lead",
-          "font.size.body",
-          "font.size.bodySm",
-          "font.size.caption",
-          "font.size.lead",
-          "font.size.micro",
-          "font.weight.bold",
-          "font.weight.medium",
-          "font.weight.normal",
-          "font.weight.semibold",
-          "notificationSchedule.noteMaxWidth",
-          "notificationSchedule.width",
-          "radius.card",
-          "radius.control",
-          "radius.pill",
-          "radius.row",
-          "radius.sheet",
-          "sheet.grabberHeight",
-          "sheet.grabberWidth",
-          "size.control.xs",
-          "size.control.xxs",
-          "size.icon.md",
-          "size.icon.sm",
-          "size.row.default",
-          "space.2xs",
-          "space.md",
-          "space.sm",
-          "space.xs"
-        ]
+        }
       },
+      "recipe": null,
       "a11y": {
         "role": "group",
         "notes": [
@@ -22480,7 +21935,7 @@
       "platforms": {
         "web": {
           "status": "planned",
-          "base": "A labelled role=\"group\" of <button> rows (Custom… carries aria-expanded), inline styles over `t`; hover, press and focus from useInteraction; `paused`, `until` and `custom` kept in local state that follows the props; the paused line and the picker fade in, the menu pops in (the pill fades) with enter(); the pill is a role=\"status\" row with a Resume <button>",
+          "base": "A labelled role=\"group\" of <button> rows (Custom… carries aria-expanded), drawn from its spec (packages/core/src/variants/notifications/notification-schedule.ts); hover, press and focus are CSS variants; `paused`, `until` and `custom` kept in local state that follows the props; the paused line and the picker fade in, the menu pops in (the pill fades) with enter(); the pill is a role=\"status\" row with a Resume <button>",
           "import": "import { NotificationSchedule } from \"@antfabric/ui-react\"",
           "notes": [
             "Custom… is two text fields and an ink Button in the kit; in the app they become <input type=\"date\"> and <input type=\"time\">, so the picker is the browser's own and keyboard-accessible."
@@ -22513,7 +21968,7 @@
         },
         "mobile": {
           "status": "planned",
-          "base": "A sheet-shaped View (a labelled group) with a grabber and Pressable button rows (usePress), StyleSheet over useTheme(); Custom… is two TextInputs and an ink Button (the app opens @react-native-community/datetimepicker); the pill is a role status view and a pause starting is announced; <Enter> pops the sheet and fades the rest",
+          "base": "A sheet-shaped View (a labelled group) with a grabber and Pressable button rows (usePress), the spec's phone sheet through Uniwind (`notificationScheduleSheet`); Custom… is two TextInputs and an ink Button (the app opens @react-native-community/datetimepicker); the pill is a role status view and a pause starting is announced; <Enter> pops the sheet and fades the rest",
           "import": "import { NotificationSchedule } from \"@antfabric/ui-react-native\"",
           "notes": [
             "Reached from Profile → Push notifications and from the Notifications screen header.",
@@ -24278,260 +23733,67 @@
         "react": "packages/react/src/components/notifications/permission-prompt.tsx",
         "reactNative": "packages/react-native/src/components/notifications/permission-prompt.tsx",
         "docs": "packages/docs/src/components/notifications/permission-prompt.ts",
-        "recipe": "packages/core/src/recipes/notifications/permission-prompt.ts"
+        "recipe": null
       },
       "exports": { "component": "PermissionPrompt", "props": "PermissionPromptProps" },
-      "props": {
-        "permission": {
-          "type": "enum",
-          "description": "The OS's answer. default = never asked. Windows and Linux have no prompt, so default there reads as on.",
-          "default": "default",
-          "options": ["default", "granted", "denied", "unsupported"]
-        },
-        "origin": {
-          "type": "string",
-          "description": "The site the browser's permission prompt names, drawn in the address-bar picture of a blocked tab. \"\" draws none.",
-          "default": "",
-          "sample": "app.antfabric.com",
-          "platforms": ["web"]
-        },
-        "presentation": {
-          "type": "enum",
-          "description": "card is the prompt on its own (a settings row, a banner in a pane). sheet is how the phone presents the soft-ask: the prompt IS the bottom sheet — full width, top corners rounded, a grab handle — never a card inside another sheet.",
-          "default": "card",
-          "options": ["card", "sheet"],
-          "platforms": ["mobile"]
-        },
-        "onAllow": {
-          "type": "event",
-          "description": "Runs the OS request, from this click, never on load. Reports the request: Turn on spins until the app passes the OS's answer as `permission` (or the promise the handler returns settles). A dismissed OS prompt leaves `permission` as it was, and the prompt returns to asking; it never says on before the OS does."
-        },
-        "onLater": { "type": "event" },
-        "onQuiet": {
-          "type": "event",
-          "description": "iOS provisional authorisation: deliver quietly to Notification Center without asking.",
-          "platforms": ["mobile"]
-        },
-        "onOpenSettings": { "type": "event" },
-        "onTest": { "type": "event" },
-        "onCheckAgain": {
-          "type": "event",
-          "description": "\"Check again\" in a tab whose notifications are blocked: the app re-reads Notification.permission and passes the new `permission`.",
-          "platforms": ["web"]
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "permission-prompt",
+          "element": "div",
+          "description": "The soft-ask card: a bell tile tinted by the OS's answer, a title, the explanation, and the buttons that fit this OS and this answer. Its parts are its own data-slots (permission-prompt-tile, -tile-icon, -title, -body, -foot; on the web the blocked-tab hint's -hint, -address-chip, -lock, -chip-url, -arrow-icon, -tab-chip, -chip-label, -chip-allow; on the phone -card and -handle). The buttons are the kit's Button.",
+          "required": true,
+          "props": {
+            "permission": {
+              "type": "enum",
+              "description": "The OS's answer. default = never asked. Windows and Linux have no prompt, so default there reads as on.",
+              "default": "default",
+              "options": ["default", "granted", "denied", "unsupported"]
+            },
+            "origin": {
+              "type": "string",
+              "description": "The site the browser's permission prompt names, drawn in the address-bar picture of a blocked tab. \"\" draws none.",
+              "default": "",
+              "sample": "app.antfabric.com",
+              "platforms": ["web"]
+            },
+            "presentation": {
+              "type": "enum",
+              "description": "card is the prompt on its own (a settings row, a banner in a pane). sheet is how the phone presents the soft-ask: the prompt IS the bottom sheet — full width, top corners rounded, a grab handle — never a card inside another sheet.",
+              "default": "card",
+              "options": ["card", "sheet"],
+              "platforms": ["mobile"]
+            },
+            "onAllow": {
+              "type": "event",
+              "description": "Runs the OS request, from this click, never on load. Reports the request: Turn on spins until the app passes the OS's answer as `permission` (or the promise the handler returns settles). A dismissed OS prompt leaves `permission` as it was, and the prompt returns to asking; it never says on before the OS does."
+            },
+            "onLater": { "type": "event" },
+            "onQuiet": {
+              "type": "event",
+              "description": "iOS provisional authorisation: deliver quietly to Notification Center without asking.",
+              "platforms": ["mobile"]
+            },
+            "onOpenSettings": { "type": "event" },
+            "onTest": { "type": "event" },
+            "onCheckAgain": {
+              "type": "event",
+              "description": "\"Check again\" in a tab whose notifications are blocked: the app re-reads Notification.permission and passes the new `permission`.",
+              "platforms": ["web"]
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the prompt's root, merged over its own. On the phone, through Uniwind."
+            },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, by data-slot, merged over each part's own: { permission-prompt-tile, permission-prompt-tile-icon, permission-prompt-title, permission-prompt-body, permission-prompt-foot, permission-prompt-hint, permission-prompt-address-chip, permission-prompt-lock, permission-prompt-chip-url, permission-prompt-arrow-icon, permission-prompt-tab-chip, permission-prompt-chip-label, permission-prompt-chip-allow } on the web and desktop; { permission-prompt-card, permission-prompt-handle, permission-prompt-tile, permission-prompt-tile-icon, permission-prompt-title, permission-prompt-body, permission-prompt-foot } on the phone."
+            }
+          }
         }
       },
-      "parts": [
-        "root",
-        "card",
-        "handle",
-        "tile",
-        "tileIcon",
-        "title",
-        "body",
-        "foot",
-        "hint",
-        "addressChip",
-        "tabChip",
-        "lock",
-        "arrowIcon",
-        "chipUrl",
-        "chipLabel",
-        "chipAllow"
-      ],
-      "recipe": {
-        "parts": [
-          "root",
-          "card",
-          "handle",
-          "tile",
-          "tileIcon",
-          "title",
-          "body",
-          "foot",
-          "hint",
-          "addressChip",
-          "tabChip",
-          "lock",
-          "arrowIcon",
-          "chipUrl",
-          "chipLabel",
-          "chipAllow"
-        ],
-        "styles": {
-          "root": {
-            "base": {
-              "width": "$permissionPrompt.width",
-              "gap": "$space.md",
-              "padding": "$space.xl",
-              "radius": "$radius.panel",
-              "bg": "$color.background.raised",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "shadow": "$elevation.shadow.card",
-              "font": "$font.family.sans"
-            },
-            "platforms": {
-              "mobile": {
-                "base": {
-                  "width": "none",
-                  "padding": "none",
-                  "radius": "$radius.sheet",
-                  "shadow": "$elevation.shadow.modal"
-                },
-                "variants": { "presentation": { "sheet": { "bg": "$color.background.card" } } }
-              }
-            }
-          },
-          "card": { "on": ["mobile"], "base": { "width": "$permissionPrompt.width" } },
-          "handle": {
-            "on": ["mobile"],
-            "base": {
-              "width": "$sheet.grabberWidth",
-              "height": "$sheet.grabberHeight",
-              "radius": "$radius.pill",
-              "bg": "$color.border.muted"
-            }
-          },
-          "tile": {
-            "base": { "square": "$permissionPrompt.tileSize", "radius": "$radius.input" },
-            "variants": {
-              "permission": {
-                "default": { "bg": "$color.background.brand.soft", "fg": "$color.background.brand.default" },
-                "granted": { "bg": "$color.background.success.soft", "fg": "$color.text.success" },
-                "denied": { "bg": "$color.background.warning.soft", "fg": "$color.text.warning" },
-                "unsupported": { "bg": "$color.background.muted", "fg": "$color.text.muted" }
-              }
-            }
-          },
-          "tileIcon": { "base": { "square": "$size.icon.lg" } },
-          "title": {
-            "base": {
-              "size": "$font.size.title",
-              "line": "$font.lineHeight.title",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.strong"
-            },
-            "platforms": { "mobile": { "base": { "size": "$font.size.lead", "line": "$font.lineHeight.lead" } } }
-          },
-          "body": {
-            "base": { "size": "$font.size.bodySm", "line": "$font.lineHeight.bodySm", "fg": "$color.text.muted" },
-            "platforms": {
-              "mobile": {
-                "base": {
-                  "size": "$font.size.body",
-                  "line": "$font.lineHeight.body",
-                  "weight": "$font.weight.normal"
-                }
-              }
-            }
-          },
-          "foot": {
-            "base": { "size": "$font.size.caption", "line": "$font.lineHeight.caption", "fg": "$color.text.faint" },
-            "platforms": { "mobile": { "base": { "weight": "$font.weight.normal" } } }
-          },
-          "hint": {
-            "on": ["web"],
-            "base": {
-              "gap": "$space.sm",
-              "padding": "$space.sm",
-              "radius": "$radius.card",
-              "bg": "$os.browserChrome"
-            }
-          },
-          "addressChip": {
-            "on": ["web"],
-            "base": {
-              "height": "$permissionPrompt.addressHeight",
-              "bg": "$os.browserTab",
-              "gap": "$space.xs",
-              "paddingX": "$space.2xs",
-              "radius": "$radius.pill"
-            }
-          },
-          "tabChip": {
-            "on": ["web"],
-            "base": {
-              "height": "$permissionPrompt.addressHeight",
-              "bg": "$os.browserTab",
-              "gap": "$space.2xs",
-              "paddingX": "$space.sm",
-              "radius": "$radius.control",
-              "fg": "$color.text.strong"
-            }
-          },
-          "lock": {
-            "on": ["web"],
-            "base": {
-              "square": "$permissionPrompt.lockSize",
-              "radius": "$radius.circle",
-              "bg": "$color.background.muted",
-              "fg": "$color.text.strong"
-            }
-          },
-          "arrowIcon": { "on": ["web"], "base": { "fg": "$color.text.faint" } },
-          "chipUrl": { "on": ["web"], "base": { "size": "$font.size.caption", "fg": "$color.text.muted" } },
-          "chipLabel": { "on": ["web"], "base": { "size": "$font.size.caption" } },
-          "chipAllow": {
-            "on": ["web"],
-            "base": { "size": "$font.size.caption", "weight": "$font.weight.semibold", "fg": "$color.text.success" }
-          }
-        },
-        "reads": ["$color.background.brand.default", "$sheet.glassRadius"],
-        "tokens": [
-          "border.width.hairline",
-          "color.background.brand.default",
-          "color.background.brand.soft",
-          "color.background.card",
-          "color.background.muted",
-          "color.background.raised",
-          "color.background.success.soft",
-          "color.background.warning.soft",
-          "color.border.muted",
-          "color.border.subtle",
-          "color.text.faint",
-          "color.text.muted",
-          "color.text.strong",
-          "color.text.success",
-          "color.text.warning",
-          "elevation.shadow.card",
-          "elevation.shadow.modal",
-          "font.family.sans",
-          "font.lineHeight.body",
-          "font.lineHeight.bodySm",
-          "font.lineHeight.caption",
-          "font.lineHeight.lead",
-          "font.lineHeight.title",
-          "font.size.body",
-          "font.size.bodySm",
-          "font.size.caption",
-          "font.size.lead",
-          "font.size.title",
-          "font.weight.normal",
-          "font.weight.semibold",
-          "os.browserChrome",
-          "os.browserTab",
-          "permissionPrompt.addressHeight",
-          "permissionPrompt.lockSize",
-          "permissionPrompt.tileSize",
-          "permissionPrompt.width",
-          "radius.card",
-          "radius.circle",
-          "radius.control",
-          "radius.input",
-          "radius.panel",
-          "radius.pill",
-          "radius.sheet",
-          "sheet.glassRadius",
-          "sheet.grabberHeight",
-          "sheet.grabberWidth",
-          "size.icon.lg",
-          "space.2xs",
-          "space.md",
-          "space.sm",
-          "space.xl",
-          "space.xs"
-        ]
-      },
+      "recipe": null,
       "a11y": {
         "role": "region",
         "notes": [
@@ -24631,7 +23893,7 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "<div role=\"region\"> card with an <h2> title, inline styles over `t`; Button actions; `permission` is the app's (the OS's answer): Turn on spins (usePending) until it arrives, and the new title is said only then; pops in with enter(); the blocked-in-browser hint is drawn aria-hidden. The app runs Notification.requestPermission() inside onAllow and watches navigator.permissions.query({ name: 'notifications' })",
+          "base": "<div role=\"region\"> card with an <h2> title, drawn from its spec (packages/core/src/variants/notifications/permission-prompt.ts); Button actions; `permission` is the app's (the OS's answer): Turn on spins (usePending) until it arrives, and the new title is said only then; pops in with `animate-pop`; the blocked-in-browser hint is drawn aria-hidden. The app runs Notification.requestPermission() inside onAllow and watches navigator.permissions.query({ name: 'notifications' })",
           "import": "import { PermissionPrompt } from \"@antfabric/ui-react\"",
           "notes": [
             "Shown in the notification rail and once as a dismissible card on the home screen after the first DM or mention arrives — never as a prompt on page load.",
@@ -24657,7 +23919,7 @@
         },
         "mobile": {
           "status": "partial",
-          "base": "View (role region) over GlassSurface (Liquid Glass for the sheet on iOS 26+), StyleSheet over useTheme(); full-width Buttons in a column; <Enter> slides the sheet up and pops the card. The app calls expo-notifications requestPermissionsAsync({ ios: { allowProvisional } }) from onAllow / onQuiet and Linking.openSettings() from onOpenSettings",
+          "base": "View (role region) over GlassSurface (Liquid Glass for the sheet on iOS 26+), the spec's phone sheet through Uniwind (`permissionPromptSheet`); full-width Buttons in a column; <Enter> slides the sheet up and pops the card. The app calls expo-notifications requestPermissionsAsync({ ios: { allowProvisional } }) from onAllow / onQuiet and Linking.openSettings() from onOpenSettings",
           "import": "import { PermissionPrompt } from \"@antfabric/ui-react-native\"",
           "notes": [
             "Today the phone asks the OS the moment the notification socket first connects, with no soft-ask. This sheet goes in front of that ask, once per install.",

@@ -67,6 +67,11 @@ export const twMergeConfig = {
           border: ["choice"]
         }
       ],
+      rounded: [
+        {
+          rounded: ["half"]
+        }
+      ],
       animate: [
         {
           animate: ["slide-away", "pop", "indeterminate", "sheen", "typing"]

@@ -7,55 +7,73 @@ const docs: ComponentDocs = {
   level: "molecule",
   status: "beta",
   description: "The soft-ask before the operating system's own permission dialog, and what to say after it. It explains why, asks from a click, and when the answer was no it says exactly where the switch is on this OS — because most platforms only ask once.",
-  props: {
-    permission: {
-      type: "enum",
-      options: ["default", "granted", "denied", "unsupported"],
-      default: "default",
-      description: "The OS's answer. default = never asked. Windows and Linux have no prompt, so default there reads as on.",
-    },
-    origin: {
-      type: "string",
-      default: "",
-      sample: "app.antfabric.com",
-      platforms: ["web"],
-      description: "The site the browser's permission prompt names, drawn in the address-bar picture of a blocked tab. \"\" draws none.",
-    },
-    presentation: {
-      type: "enum",
-      options: ["card", "sheet"],
-      default: "card",
-      platforms: ["mobile"],
-      description: "card is the prompt on its own (a settings row, a banner in a pane). sheet is how the phone presents the soft-ask: the prompt IS the bottom sheet — full width, top corners rounded, a grab handle — never a card inside another sheet.",
-    },
-    onAllow: {
-      type: "event",
-      description: "Runs the OS request, from this click, never on load. Reports the request: Turn on spins until the app passes the OS's answer as `permission` (or the promise the handler returns settles). A dismissed OS prompt leaves `permission` as it was, and the prompt returns to asking; it never says on before the OS does.",
-    },
-    onLater: {
-      type: "event",
-    },
-    onQuiet: {
-      type: "event",
-      platforms: ["mobile"],
-      description: "iOS provisional authorisation: deliver quietly to Notification Center without asking.",
-    },
-    onOpenSettings: {
-      type: "event",
-    },
-    onTest: {
-      type: "event",
-    },
-    onCheckAgain: {
-      type: "event",
-      platforms: ["web"],
-      description: "\"Check again\" in a tab whose notifications are blocked: the app re-reads Notification.permission and passes the new `permission`.",
+  props: {},
+  kind: "pattern",
+  parts: {
+    root: {
+      slot: "permission-prompt",
+      element: "div",
+      description: "The soft-ask card: a bell tile tinted by the OS's answer, a title, the explanation, and the buttons that fit this OS and this answer. Its parts are its own data-slots (permission-prompt-tile, -tile-icon, -title, -body, -foot; on the web the blocked-tab hint's -hint, -address-chip, -lock, -chip-url, -arrow-icon, -tab-chip, -chip-label, -chip-allow; on the phone -card and -handle). The buttons are the kit's Button.",
+      required: true,
+      props: {
+        permission: {
+          type: "enum",
+          options: ["default", "granted", "denied", "unsupported"],
+          default: "default",
+          description: "The OS's answer. default = never asked. Windows and Linux have no prompt, so default there reads as on.",
+        },
+        origin: {
+          type: "string",
+          default: "",
+          sample: "app.antfabric.com",
+          platforms: ["web"],
+          description: "The site the browser's permission prompt names, drawn in the address-bar picture of a blocked tab. \"\" draws none.",
+        },
+        presentation: {
+          type: "enum",
+          options: ["card", "sheet"],
+          default: "card",
+          platforms: ["mobile"],
+          description: "card is the prompt on its own (a settings row, a banner in a pane). sheet is how the phone presents the soft-ask: the prompt IS the bottom sheet — full width, top corners rounded, a grab handle — never a card inside another sheet.",
+        },
+        onAllow: {
+          type: "event",
+          description: "Runs the OS request, from this click, never on load. Reports the request: Turn on spins until the app passes the OS's answer as `permission` (or the promise the handler returns settles). A dismissed OS prompt leaves `permission` as it was, and the prompt returns to asking; it never says on before the OS does.",
+        },
+        onLater: {
+          type: "event",
+        },
+        onQuiet: {
+          type: "event",
+          platforms: ["mobile"],
+          description: "iOS provisional authorisation: deliver quietly to Notification Center without asking.",
+        },
+        onOpenSettings: {
+          type: "event",
+        },
+        onTest: {
+          type: "event",
+        },
+        onCheckAgain: {
+          type: "event",
+          platforms: ["web"],
+          description: "\"Check again\" in a tab whose notifications are blocked: the app re-reads Notification.permission and passes the new `permission`.",
+        },
+        className: {
+          type: "string",
+          description: "Classes over the prompt's root, merged over its own. On the phone, through Uniwind.",
+        },
+        classNames: {
+          type: "object",
+          description: "Classes per part, by data-slot, merged over each part's own: { permission-prompt-tile, permission-prompt-tile-icon, permission-prompt-title, permission-prompt-body, permission-prompt-foot, permission-prompt-hint, permission-prompt-address-chip, permission-prompt-lock, permission-prompt-chip-url, permission-prompt-arrow-icon, permission-prompt-tab-chip, permission-prompt-chip-label, permission-prompt-chip-allow } on the web and desktop; { permission-prompt-card, permission-prompt-handle, permission-prompt-tile, permission-prompt-tile-icon, permission-prompt-title, permission-prompt-body, permission-prompt-foot } on the phone.",
+        },
+      },
     },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "<div role=\"region\"> card with an <h2> title, inline styles over `t`; Button actions; `permission` is the app's (the OS's answer): Turn on spins (usePending) until it arrives, and the new title is said only then; pops in with enter(); the blocked-in-browser hint is drawn aria-hidden. The app runs Notification.requestPermission() inside onAllow and watches navigator.permissions.query({ name: 'notifications' })",
+      base: "<div role=\"region\"> card with an <h2> title, drawn from its spec (packages/core/src/variants/notifications/permission-prompt.ts); Button actions; `permission` is the app's (the OS's answer): Turn on spins (usePending) until it arrives, and the new title is said only then; pops in with `animate-pop`; the blocked-in-browser hint is drawn aria-hidden. The app runs Notification.requestPermission() inside onAllow and watches navigator.permissions.query({ name: 'notifications' })",
       import: "import { PermissionPrompt } from \"@antfabric/ui-react\"",
       notes: [
         "Shown in the notification rail and once as a dismissible card on the home screen after the first DM or mention arrives — never as a prompt on page load.",
@@ -91,7 +109,7 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "partial",
-      base: "View (role region) over GlassSurface (Liquid Glass for the sheet on iOS 26+), StyleSheet over useTheme(); full-width Buttons in a column; <Enter> slides the sheet up and pops the card. The app calls expo-notifications requestPermissionsAsync({ ios: { allowProvisional } }) from onAllow / onQuiet and Linking.openSettings() from onOpenSettings",
+      base: "View (role region) over GlassSurface (Liquid Glass for the sheet on iOS 26+), the spec's phone sheet through Uniwind (`permissionPromptSheet`); full-width Buttons in a column; <Enter> slides the sheet up and pops the card. The app calls expo-notifications requestPermissionsAsync({ ios: { allowProvisional } }) from onAllow / onQuiet and Linking.openSettings() from onOpenSettings",
       import: "import { PermissionPrompt } from \"@antfabric/ui-react-native\"",
       notes: [
         "Today the phone asks the OS the moment the notification socket first connects, with no soft-ask. This sheet goes in front of that ask, once per install.",

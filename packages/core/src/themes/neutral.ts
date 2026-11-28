@@ -386,6 +386,6 @@ export const neutralInput: ThemeInput = {
     "in-app-banner": { field: { base: { radius: "$radius.input", borderColor: "$color.border.default" } } },
     "update-banner": { banner: { base: { radius: "$radius.card" } } },
     "connection-banner": { retry: { base: { radius: "$radius.control", height: "$size.target.min" } } },
-    "notification-schedule": { resume: { base: { radius: "$radius.control" } }, resumeBordered: { base: { radius: "$radius.control" } } },
+    // (The Resume buttons' corner is the `radius.action` role now: NotificationSchedule, 2.0.)
   },
 };

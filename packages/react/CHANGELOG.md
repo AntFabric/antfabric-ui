@@ -11,6 +11,10 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 - **KpiCard, StatTile, GaugeChart, GoalRings, MetricTabs and PeriodCompare** are 2.0 patterns on specs (`variants/data`): `styles` is `classNames` (by slot, e.g. `kpi-card-trend`, `gauge-chart-ring`), `className` and native props are on the root, which is the Card (KpiCard and StatTile are the labelled group; a passed `id` and `aria-label` name it). The four charts are `ChartChrome` compositions (`bare`, `error`, `headingLevel`); MetricTabs' tabs are Radix Tabs.
 - **Sizes are steps of the scale** (MISSING_COMPONENTS row 127): GaugeChart `size` ("70" is 280), GoalRings `size` (new, "47" is 188), PeriodCompare and MetricTabs `height` ("50" is 200, "55" is 220). Sparkline and SparkBars take `width="full"` (the box they sit in, measured) and the steps 6.5, 8.5, 9.5, 21 and 23.
 - **`SparklineAt` and `SparkBarsAt` are gone**: KpiCard and StatTile draw their trends with the leaves, and DataTable's trend cell is a `Sparkline` (`width="21" height="6.5"`).
+### Changed (P4 notifications: AppBadge, PermissionPrompt, NotificationSchedule)
+- **AppBadge** (from `./shell`), **PermissionPrompt** and **NotificationSchedule** are patterns drawn from specs through `data-slot` (`app-badge-*`, `permission-prompt-*`, `notification-schedule-*`): `styles` is `classNames` (by slot), `className` is the root. Their look is unchanged.
+- **AppBadge takes `os`** (`"mac" | "windows" | "linux" | "browser"`; left out, the platform's own): the OS's picture is a variant of the spec, so a product's `className` for a part wins over the OS's values.
+- **NotificationSchedule `onPause(key, custom?)`**: the Custom picker's Pause passes `{ date, time }`, what its two fields held, so the app need not track them through `onCustomDateChange` and `onCustomTimeChange`. The other choices call it with the key alone, as before.
 
 ### Changed (P4 ComboChart, RadarChart, Breakdown, Pagination)
 
