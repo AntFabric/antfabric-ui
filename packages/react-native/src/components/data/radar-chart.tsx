@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
 import { View, type ViewStyle } from "react-native";
 import Svg, { Path } from "react-native-svg";
@@ -120,8 +120,12 @@ export function RadarChart({ data, x, y, title, subtitle = "", headline, max = 1
   };
   const markSize = theme.line.dataPointsRadius * 2;
   // The axis a finger is on, and where: gifted-charts' radar has no pointer of its own, so the kit finds the axis from the touch.
-  const [touch, setTouch] = useState<{ axis: number; x: number; y: number } | null>(null);
-  const animated = giftedAnimated(true, reduced);
+  // The card stays after the finger lifts (a tap on a vertex is over in a moment, and 1.2 took the card away with it, so a tap showed nothing); a second tap on the same axis, or
+  // a press that drags elsewhere, moves or lets go of it, as a bar's does.
+  const [touch, setTouch] = useState<{ axis: number; x: number; y: number; released: boolean } | null>(null);
+  // The draw-in plays once: gifted-charts plays it again whenever the label weights change, so after the first touch the polygons are drawn at once.
+  const touched = useRef(false);
+  const animated = giftedAnimated(true, reduced) && !touched.current;
   // gifted-charts takes the label's weight as a string; on a device the family (the weight's file) says it and the weight is left out.
   const label = (weight: "regular" | "semibold", color: string) => {
     const f = chartFont(tk, weight);
@@ -154,7 +158,14 @@ export function RadarChart({ data, x, y, title, subtitle = "", headline, max = 1
           const tipHeight = theme.tooltip.heightFor(series.visible.length);
           const pick = (e: { nativeEvent: { locationX: number; locationY: number } }) => {
             const { locationX: px, locationY: py } = e.nativeEvent;
-            setTouch({ axis: nearestAxis(px, py, size, rows.length), x: px, y: py });
+            touched.current = true;
+            setTouch({ axis: nearestAxis(px, py, size, rows.length), x: px, y: py, released: false });
+          };
+          const grant = (e: { nativeEvent: { locationX: number; locationY: number } }) => {
+            const { locationX: px, locationY: py } = e.nativeEvent;
+            const axis = nearestAxis(px, py, size, rows.length);
+            touched.current = true;
+            setTouch((cur) => (cur && cur.released && cur.axis === axis ? null : { axis, x: px, y: py, released: false }));
           };
           const left = touch ? Math.min(Math.max(0, offX + touch.x - theme.tooltip.width / 2), Math.max(0, width - theme.tooltip.width)) : 0;
           const top = touch ? Math.max(0, offY + touch.y - tipHeight - tk.space.md) : 0;
@@ -163,10 +174,10 @@ export function RadarChart({ data, x, y, title, subtitle = "", headline, max = 1
               <View
                 style={{ width: size, height: size }}
                 onStartShouldSetResponder={() => true}
-                onResponderGrant={pick}
+                onResponderGrant={grant}
                 onResponderMove={pick}
-                onResponderRelease={() => setTouch(null)}
-                onResponderTerminate={() => setTouch(null)}
+                onResponderRelease={() => setTouch((cur) => (cur ? { ...cur, released: true } : cur))}
+                onResponderTerminate={() => setTouch((cur) => (cur ? { ...cur, released: true } : cur))}
               >
                 {/* Each polygon is two: its flat fill, then its line over it. gifted-charts applies one opacity to a polygon's fill and line alike, and its gradients default on and share ids, so they are off. */}
                 <GiftedRadarChart
@@ -203,7 +214,7 @@ export function RadarChart({ data, x, y, title, subtitle = "", headline, max = 1
                 ) : null}
               </View>
               {touch ? (
-                <View pointerEvents="none" style={[s.overlay, { left, top, width: theme.tooltip.width }]}>
+                <View pointerEvents="none" style={[s.overlay, { left, top, minWidth: theme.tooltip.width, maxWidth: Math.max(theme.tooltip.width, width - left) }]}>
                   <ChartTooltipContent tip={tipRows(rows[touch.axis]!, { fields: series.visible, labels, colorOf: series.colorOf, format, formatWords, locale })} />
                 </View>
               ) : null}

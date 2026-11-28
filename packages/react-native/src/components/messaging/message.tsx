@@ -1,8 +1,8 @@
-import { Children, isValidElement, type ReactNode } from "react";
+import { Children, isValidElement, useState, type ReactNode } from "react";
 import { I18nManager, Linking, Pressable, Text, View, type AccessibilityActionEvent, type ViewStyle } from "react-native";
 import { defineVariants, messagePhone, usePending, useStrings, type Attachment, type KitStrings, type Person, type Reaction } from "@antfabric/ui-core";
 import { useTheme } from "../../theme";
-import { useAnnounce } from "../../lib/a11y";
+import { hitSlopTo, useAnnounce } from "../../lib/a11y";
 import { withClassNames } from "../../lib/class-names";
 import { Icon } from "../../lib/icon";
 import { PartClasses, slotProps } from "../../lib/part-classes";
@@ -125,11 +125,16 @@ function linked(body: string, className: string): ReactNode {
 }
 
 function StatusAction({ label, children, textClass, busy = false, onPress, c, testID }: { label: string; children: string; textClass: string; busy?: boolean; onPress: () => void; c: Record<MessageSlot, string>; testID?: string }) {
+  const { t } = useTheme();
   const press = usePress();
   const force = press.pressed ? "active" : press.focused ? "focus-visible" : undefined;
+  // The words are a line tall: the touch area reaches 44pt without drawing more (1.2 had none, so Retry and Delete were about 17pt).
+  const [box, setBox] = useState<{ h: number; w: number } | null>(null);
   return (
     <Pressable
       testID={partId(testID, "message", "action")}
+      onLayout={(e) => setBox({ h: e.nativeEvent.layout.height, w: e.nativeEvent.layout.width })}
+      hitSlop={box ? hitSlopTo(t.size.target.min, box.h, box.w) : undefined}
       {...slotProps("message-action")}
       accessibilityRole="button"
       accessibilityLabel={label}

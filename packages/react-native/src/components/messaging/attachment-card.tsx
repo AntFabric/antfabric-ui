@@ -193,7 +193,7 @@ function Meta({ p, compact }: { p: Card; compact: boolean }) {
         </Text>
       ) : null}
       {p.status === "failed" ? (
-        <Text testID="attachment-card.failed" {...slotProps("attachment-card-failed")} maxFontSizeMultiplier={fontScale.content} numberOfLines={2} className={phoneText(c.failed)}>
+        <Text testID="attachment-card.failed" {...slotProps("attachment-card-failed")} maxFontSizeMultiplier={fontScale.content} numberOfLines={compact ? 2 : undefined} className={phoneText(c.failed)}>
           {compact ? str("didntUpload") : p.error}
         </Text>
       ) : null}

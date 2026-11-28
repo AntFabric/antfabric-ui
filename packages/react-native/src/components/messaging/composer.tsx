@@ -494,6 +494,9 @@ export function Composer({
                 <AttachmentCard
                   key={a.key ?? `${a.name ?? a.url ?? ""}-${i}`}
                   compact
+                  // The tray's cards fill its width, as the row they sit in does: a chip stops at its own measure only on the web.
+                  className="mobile:w-full"
+                  classNames={{ "attachment-card-chip": "mobile:w-full" }}
                   kind={a.kind}
                   name={a.name}
                   fileType={a.fileType}
