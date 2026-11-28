@@ -240,9 +240,10 @@ export function ToggleGroupItem({ value, children, disabled: own = false, classN
     >
       <ItemContext.Provider value={{ on, register: setCounted }}>
         <PartClasses.Provider value={{ icon: { slot: "toggle-group-icon", className: iconClass, colorClassName: textClass, force, testID: partId(testID ?? rootId, "toggle-group", "icon") } }}>
+          {/* In a `full` group a label may shrink (a Text does not by default), so a long one ends in an ellipsis instead of running over its neighbour. */}
           {Children.map(children, (child) =>
             typeof child === "string" || typeof child === "number" ? (
-              <Text numberOfLines={1} maxFontSizeMultiplier={fontScale.control} className={nativeClasses(textClass, LABEL)} data-af-force={force}>
+              <Text numberOfLines={1} maxFontSizeMultiplier={fontScale.control} className={nativeClasses(textClass, LABEL, full && "shrink")} data-af-force={force}>
                 {child}
               </Text>
             ) : (

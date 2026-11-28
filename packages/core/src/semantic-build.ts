@@ -120,7 +120,8 @@ export const MOTION_UTILITIES = {
   // transform: translateX(-50%)` inline. Stock `bottom-full mb-*` and `-translate-x-1/2` say the same pixels in other declarations (`translate`).
   // A short note read over a few lines: 1.45 of its size, which no `leading-*` role says (1.2's reactor card wrote it inline). Read by ReactionPill.
   "leading-readable": "line-height: 1.45",
-  "float-above-center": "bottom: calc(100% + calc(var(--spacing) * 1.5));\n  left: 50%;\n  transform: translateX(-50%)",
+  // `calc(100% + …)` mixes a percentage with a length, which Uniwind rejects ("Invalid calc"): the declarations sit in `@supports selector(div > div)`, which a browser takes as true and Uniwind skips (as `w-full-minus-*`). No phone part reads it.
+  "float-above-center": "@supports selector(div > div) {\n    bottom: calc(100% + calc(var(--spacing) * 1.5));\n    left: 50%;\n    transform: translateX(-50%);\n  }",
   "grid-cols-choice-cards": "grid-template-columns: repeat(auto-fill, minmax(min(calc(var(--spacing) * 55), 100%), 1fr))",
   // What 1.2's DonutChart drew inline for its key: an entry's two columns (the 2.5-step swatch, 10px, then the words), the list's columns (as many of
   // at least 37.5 steps of the scale, 150, `chart.partMinWidth`, as fit), and the swatch's own 24px toggle centred on the swatch over the entry's
@@ -329,7 +330,7 @@ export function themeCssText(): string {
     "}",
     "",
     ...utilities.map((e) => `@utility ${e.utility} {\n  ${UTILITY_PROPERTY[e.kind]}: var(${e.cssVar});\n}`),
-    ...Object.entries(MOTION_UTILITIES).map(([name, body]) => `@utility ${name} {\n  ${body};\n}`),
+    ...Object.entries(MOTION_UTILITIES).map(([name, body]) => `@utility ${name} {\n  ${body}${body.endsWith("}") ? "" : ";"}\n}`),
     ...Object.entries(ENTER_UTILITIES).map(([name, body]) => `@utility ${name} {\n  ${body};\n}`),
     "@utility rounded-step-* {\n  border-radius: calc(var(--spacing) * --value(number));\n}",
     "@utility rounded-e-step-* {\n  border-start-end-radius: calc(var(--spacing) * --value(number));\n  border-end-end-radius: calc(var(--spacing) * --value(number));\n}",
