@@ -8836,464 +8836,252 @@
         "react": "packages/react/src/components/messaging/composer.tsx",
         "reactNative": "packages/react-native/src/components/messaging/composer.tsx",
         "docs": "packages/docs/src/components/messaging/composer.ts",
-        "recipe": "packages/core/src/recipes/messaging/composer.ts"
+        "recipe": null
       },
       "exports": { "component": "Composer", "props": "ComposerProps" },
-      "props": {
-        "placeholder": {
-          "type": "string",
-          "description": "\"Message #<channel>\", \"Message <person>\" in a DM, \"Reply…\" in a thread, \"Edit message\" while editing.",
-          "default": "",
-          "sample": "Message #platform-eng"
-        },
-        "value": {
-          "type": "string",
-          "description": "The draft. Kept per conversation, across channel switches and restarts.",
-          "default": ""
-        },
-        "mode": {
-          "type": "enum",
-          "description": "editing: changing one of your messages. thread: the reply box, with \"Also send to #channel\". offline: sends refused, draft kept. readonly / archived: no box at all, a notice instead.",
-          "default": "default",
-          "options": ["default", "editing", "thread", "offline", "readonly", "archived"]
-        },
-        "sendKey": {
-          "type": "enum",
-          "description": "Preferences → Messages: Enter sends and Shift+Enter is a new line (default), or Mod+Enter sends and Enter is a new line. Mod+Enter always sends in both.",
-          "default": "enter",
-          "options": ["enter", "mod-enter"],
-          "platforms": ["web", "desktop"]
-        },
-        "uploading": {
-          "type": "boolean",
-          "description": "A staged file is still uploading. Send waits for it.",
-          "default": false
-        },
-        "attachments": {
-          "type": "array",
-          "description": "Staged files, links and voice notes, as Attachment { key, kind, name, fileType, badge, typeLabel, size, status, progress, src, title, domain, description, url, duration }, drawn as attachment cards above the text: every field reaches the card, as Message passes it.",
-          "default": []
-        },
-        "lengthHint": {
-          "type": "string",
-          "description": "Silent until the draft is within 1,000 of the 16,000-character limit: \"1,000 left\", then \"240 over\".",
-          "default": ""
-        },
-        "tooLong": {
-          "type": "boolean",
-          "description": "Past the limit: the hint turns red and Send is disabled.",
-          "default": false
-        },
-        "alsoSend": {
-          "type": "boolean",
-          "description": "Thread only: also post this reply to the channel.",
-          "default": false
-        },
-        "alsoSendTo": {
-          "type": "string",
-          "description": "The conversation the reply would also go to.",
-          "default": "",
-          "sample": "#platform-eng"
-        },
-        "formatting": {
-          "type": "boolean",
-          "description": "Web and desktop: the formatting toolbar above the text (can be hidden from Preferences; the shortcuts still work). Phone: the Formatting button beside Attach.",
-          "default": false,
-          "sample": true
-        },
-        "attach": {
-          "type": "boolean",
-          "description": "The Attach button; disabled offline.",
-          "default": false,
-          "sample": true
-        },
-        "emoji": { "type": "boolean", "description": "The Emoji button.", "default": false, "sample": true },
-        "mention": { "type": "boolean", "description": "The Mention someone button.", "default": false, "sample": true },
-        "commands": {
-          "type": "boolean",
-          "description": "The slash-command button. Hidden while editing.",
-          "default": false,
-          "sample": true
-        },
-        "record": {
-          "type": "boolean",
-          "description": "The mic beside Send. Hidden while editing, disabled offline.",
-          "default": false,
-          "sample": true,
-          "platforms": ["mobile"]
-        },
-        "tools": {
-          "type": "array",
-          "description": "The product's own tools: IconActionItem { key, label, icon, badge?, disabled? }, drawn as icon buttons after the built-in ones and before Send. The icon is required: a product's tool cannot draw a blank button.",
-          "default": []
-        },
-        "focused": {
-          "type": "boolean",
-          "description": "Draws the focused edge (the catalogue cannot focus).",
-          "default": false
-        },
-        "disabled": {
-          "type": "boolean",
-          "description": "The composer takes no input: the field and every tool are disabled, and Send waits.",
-          "default": false
-        },
-        "maxLength": {
-          "type": "number",
-          "description": "The most characters the field takes, enforced by the platform. Pair it with lengthHint to show how many are left."
-        },
-        "autoFocus": {
-          "type": "boolean",
-          "description": "Focuses the field when the composer mounts (after Reply or Edit opens it). Not under a host that draws overlays as pictures.",
-          "default": false
-        },
-        "avoidKeyboard": {
-          "type": "boolean",
-          "description": "Lifts the composer above the keyboard (a KeyboardAvoidingView, padding on iOS). Off by default: a screen that already resizes for the keyboard must not do it twice. Home-indicator spacing is the screen's (SafeAreaView or safe-area insets around the composer).",
-          "default": false,
-          "platforms": ["mobile"]
-        },
-        "onValueChange": {
-          "type": "event",
-          "description": "The draft as it is typed, and \"\" when Send clears it. Given `value` too, the box is controlled (the app keeps the draft per conversation); otherwise it keeps its own.",
-          "args": "value: string",
-          "changes": "value"
-        },
-        "onAlsoSendChange": {
-          "type": "event",
-          "description": "Thread only: called with `alsoSend` as a press on \"Also send to\" leaves it.",
-          "args": "alsoSend: boolean",
-          "changes": "alsoSend"
-        },
-        "onSend": {
-          "type": "event",
-          "description": "Enter (per sendKey), Mod+Enter, or Send, with a sendable draft: the words as typed. The box clears in the same tick. Save while editing.",
-          "args": "text: string"
-        },
-        "onCancelEdit": { "type": "event" },
-        "onAttach": {
-          "type": "event",
-          "description": "Desktop/web: the file picker (multiple). Mobile: the \"Add to your message\" sheet — Upload File, Upload Image, Take Photo."
-        },
-        "onRecord": {
-          "type": "event",
-          "description": "The mic is pressed: the app's recorder takes over (hold to record, slide to cancel).",
-          "platforms": ["mobile"]
-        },
-        "onEmoji": { "type": "event", "description": "The Emoji button was pressed: the app opens its picker." },
-        "onMention": {
-          "type": "event",
-          "description": "The Mention someone button was pressed: the app opens its picker."
-        },
-        "onCommands": {
-          "type": "event",
-          "description": "The slash-command button was pressed: the app opens its command list."
-        },
-        "onFormat": {
-          "type": "event",
-          "description": "A formatting button was pressed (bold, italic, underline, strikethrough, link, ordered-list, bulleted-list, code, code-block): the app wraps the selection.",
-          "platforms": ["web", "desktop"],
-          "args": "format: ComposerFormat"
-        },
-        "onFormatting": {
-          "type": "event",
-          "description": "The Formatting button was pressed: the app opens its formatting face.",
-          "platforms": ["mobile"]
-        },
-        "onAction": {
-          "type": "event",
-          "description": "A product tool was pressed. Called with the whole item, so the product switches on `action.key`.",
-          "args": "action: IconActionItem"
-        },
-        "onAttachmentOpen": {
-          "type": "event",
-          "description": "A staged attachment's card was pressed: the app opens its preview.",
-          "args": "attachment: Attachment"
-        },
-        "onAttachmentDownload": {
-          "type": "event",
-          "description": "Never called, and deprecated: a staged file is the sender's own, so its chip has no download (a ready chip's body calls onAttachmentOpen). Kept so 1.x code compiles; removed in 2.0.",
-          "platforms": ["web", "desktop"],
-          "args": "attachment: Attachment"
-        },
-        "onAttachmentCancel": {
-          "type": "event",
-          "description": "A staged attachment's remove (or cancel, while it uploads) was pressed: the app takes it out of `attachments`.",
-          "args": "attachment: Attachment"
-        },
-        "onAttachmentRetry": {
-          "type": "event",
-          "description": "A failed attachment's Retry was pressed: the app starts its upload again. Given this, the card is controlled by the attachment's own `status`.",
-          "args": "attachment: Attachment"
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "composer",
+          "element": "div",
+          "description": "The composer: a <div> with the editing and offline lines over a card (the toolbar, the staged files, the field, the tool row and Send, and the footer a product adds) and the line under it (\"Also send to\", the upload wait, the key hint); a notice in place of the card when the channel is read-only or archived. Drawn from the kit's parts (icon Button for every tool, Badge, AttachmentCard) in a card of its own: an InputGroup is 44px on a card fill with an inset ring and a Textarea draws its own edge, so every class of them would be overridden. Its parts are named by data-slot (composer-card, composer-input, composer-actions, composer-toolbar…) and styled through classNames.",
+          "required": true,
+          "props": {
+            "placeholder": {
+              "type": "string",
+              "description": "\"Message #<channel>\", \"Message <person>\" in a DM, \"Reply…\" in a thread, \"Edit message\" while editing.",
+              "default": "",
+              "sample": "Message #platform-eng"
+            },
+            "value": {
+              "type": "string",
+              "description": "The draft. Kept per conversation, across channel switches and restarts.",
+              "default": ""
+            },
+            "mode": {
+              "type": "enum",
+              "description": "editing: changing one of your messages. thread: the reply box, with \"Also send to #channel\". offline: sends refused, draft kept. readonly / archived: no box at all, a notice instead.",
+              "default": "default",
+              "options": ["default", "editing", "thread", "offline", "readonly", "archived"]
+            },
+            "size": {
+              "type": "enum",
+              "description": "default: the chat box. hero: a home screen's big ask box: the card corner, a taller field and more room around it, with a `footer` for its suggestion chips.",
+              "default": "default",
+              "options": ["default", "hero"]
+            },
+            "inline": {
+              "type": "boolean",
+              "description": "One row: the tools, the field and Send side by side instead of the field over its tools. For a single-line ask box.",
+              "default": false
+            },
+            "streaming": {
+              "type": "boolean",
+              "description": "An answer is being written: Send becomes Stop (onStop), enabled whatever the draft says, and Enter sends nothing until the answer ends. Focus the Stop button had goes to the field when it goes.",
+              "default": false
+            },
+            "sendKey": {
+              "type": "enum",
+              "description": "Preferences → Messages: Enter sends and Shift+Enter is a new line (default), or Mod+Enter sends and Enter is a new line. Mod+Enter always sends in both.",
+              "default": "enter",
+              "options": ["enter", "mod-enter"],
+              "platforms": ["web", "desktop"]
+            },
+            "uploading": {
+              "type": "boolean",
+              "description": "A staged file is still uploading. Send waits for it.",
+              "default": false
+            },
+            "attachments": {
+              "type": "array",
+              "description": "Staged files, links and voice notes, as Attachment { key, kind, name, fileType, badge, typeLabel, size, status, progress, src, title, domain, description, url, duration }, drawn as attachment cards above the text: every field reaches the card, as Message passes it.",
+              "default": []
+            },
+            "lengthHint": {
+              "type": "string",
+              "description": "Silent until the draft is within 1,000 of the 16,000-character limit: \"1,000 left\", then \"240 over\".",
+              "default": ""
+            },
+            "tooLong": {
+              "type": "boolean",
+              "description": "Past the limit: the hint turns red and Send is disabled.",
+              "default": false
+            },
+            "alsoSend": {
+              "type": "boolean",
+              "description": "Thread only: also post this reply to the channel.",
+              "default": false
+            },
+            "alsoSendTo": {
+              "type": "string",
+              "description": "The conversation the reply would also go to.",
+              "default": "",
+              "sample": "#platform-eng"
+            },
+            "formatting": {
+              "type": "boolean",
+              "description": "Web and desktop: the formatting toolbar above the text (can be hidden from Preferences; the shortcuts still work). Phone: the Formatting button beside Attach.",
+              "default": false,
+              "sample": true
+            },
+            "attach": {
+              "type": "boolean",
+              "description": "The Attach button; disabled offline.",
+              "default": false,
+              "sample": true
+            },
+            "emoji": { "type": "boolean", "description": "The Emoji button.", "default": false, "sample": true },
+            "mention": {
+              "type": "boolean",
+              "description": "The Mention someone button.",
+              "default": false,
+              "sample": true
+            },
+            "commands": {
+              "type": "boolean",
+              "description": "The slash-command button. Hidden while editing.",
+              "default": false,
+              "sample": true
+            },
+            "record": {
+              "type": "boolean",
+              "description": "The mic beside Send. Hidden while editing, disabled offline.",
+              "default": false,
+              "sample": true,
+              "platforms": ["mobile"]
+            },
+            "keyHint": {
+              "type": "boolean",
+              "description": "\"⇧↵ for a new line\" (or \"⌘↵ to send · ↵ for a new line\") under the field once something is typed. Off, only the upload wait and \"Also send to\" use that line.",
+              "default": true,
+              "platforms": ["web", "desktop"]
+            },
+            "tools": {
+              "type": "array",
+              "description": "The product's own tools: IconActionItem { key, label, icon, badge?, disabled? }, drawn as icon buttons after the built-in ones and before Send. The icon is required: a product's tool cannot draw a blank button.",
+              "default": []
+            },
+            "footer": {
+              "type": "node",
+              "description": "Whatever the product puts at the bottom of the card, under the tools: a hero box's suggestion chips. Nothing is drawn when it is left out."
+            },
+            "focused": {
+              "type": "boolean",
+              "description": "Draws the focused edge (the catalogue cannot focus).",
+              "default": false
+            },
+            "disabled": {
+              "type": "boolean",
+              "description": "The composer takes no input: the field and every tool are disabled, and Send waits.",
+              "default": false
+            },
+            "maxLength": {
+              "type": "number",
+              "description": "The most characters the field takes, enforced by the platform. Pair it with lengthHint to show how many are left."
+            },
+            "autoFocus": {
+              "type": "boolean",
+              "description": "Focuses the field when the composer mounts (after Reply or Edit opens it). Not under a host that draws overlays as pictures.",
+              "default": false
+            },
+            "avoidKeyboard": {
+              "type": "boolean",
+              "description": "Lifts the composer above the keyboard (a KeyboardAvoidingView, padding on iOS). Off by default: a screen that already resizes for the keyboard must not do it twice. Home-indicator spacing is the screen's (SafeAreaView or safe-area insets around the composer).",
+              "default": false,
+              "platforms": ["mobile"]
+            },
+            "onValueChange": {
+              "type": "event",
+              "description": "The draft as it is typed, and \"\" when Send clears it. Given `value` too, the box is controlled (the app keeps the draft per conversation); otherwise it keeps its own.",
+              "args": "value: string",
+              "changes": "value"
+            },
+            "onAlsoSendChange": {
+              "type": "event",
+              "description": "Thread only: called with `alsoSend` as a press on \"Also send to\" leaves it.",
+              "args": "alsoSend: boolean",
+              "changes": "alsoSend"
+            },
+            "onStop": { "type": "event", "description": "Stop was pressed while `streaming`: the app ends the answer." },
+            "onSend": {
+              "type": "event",
+              "description": "Enter (per sendKey), Mod+Enter, or Send, with a sendable draft: the words as typed. The box clears in the same tick. Save while editing.",
+              "args": "text: string"
+            },
+            "onCancelEdit": { "type": "event" },
+            "onAttach": {
+              "type": "event",
+              "description": "Desktop/web: the file picker (multiple). Mobile: the \"Add to your message\" sheet — Upload File, Upload Image, Take Photo."
+            },
+            "onRecord": {
+              "type": "event",
+              "description": "The mic is pressed: the app's recorder takes over (hold to record, slide to cancel).",
+              "platforms": ["mobile"]
+            },
+            "onEmoji": {
+              "type": "event",
+              "description": "The Emoji button was pressed. Web and desktop call it with the button: the app opens its picker beside it (MISSING_COMPONENTS row 114). The phone calls it with nothing: its picker is a sheet.",
+              "args": "anchor: HTMLElement"
+            },
+            "onMention": {
+              "type": "event",
+              "description": "The Mention someone button was pressed. Web and desktop call it with the button: the app opens its list beside it. The phone calls it with nothing.",
+              "args": "anchor: HTMLElement"
+            },
+            "onCommands": {
+              "type": "event",
+              "description": "The slash-command button was pressed: the app opens its command list."
+            },
+            "onFormat": {
+              "type": "event",
+              "description": "A formatting button was pressed (bold, italic, underline, strikethrough, link, ordered-list, bulleted-list, code, code-block), with the part of the draft it acts on ({ start, end, text }, read from the field as the button is pressed): the app wraps the selection.",
+              "platforms": ["web", "desktop"],
+              "args": "format: ComposerFormat, selection: ComposerSelection"
+            },
+            "onFormatting": {
+              "type": "event",
+              "description": "The Formatting button was pressed: the app opens its formatting face.",
+              "platforms": ["mobile"]
+            },
+            "onAction": {
+              "type": "event",
+              "description": "A product tool was pressed. Called with the whole item, so the product switches on `action.key`.",
+              "args": "action: IconActionItem"
+            },
+            "onAttachmentOpen": {
+              "type": "event",
+              "description": "A staged attachment's card was pressed: the app opens its preview.",
+              "args": "attachment: Attachment"
+            },
+            "onAttachmentDownload": {
+              "type": "event",
+              "description": "Never called, and deprecated: a staged file is the sender's own, so its chip has no download (a ready chip's body calls onAttachmentOpen). Kept so 1.x code compiles; removed in 2.0.",
+              "platforms": ["web", "desktop"],
+              "args": "attachment: Attachment"
+            },
+            "onAttachmentCancel": {
+              "type": "event",
+              "description": "A staged attachment's remove (or cancel, while it uploads) was pressed: the app takes it out of `attachments`.",
+              "args": "attachment: Attachment"
+            },
+            "onAttachmentRetry": {
+              "type": "event",
+              "description": "A failed attachment's Retry was pressed: the app starts its upload again. Given this, the card is controlled by the attachment's own `status`.",
+              "args": "attachment: Attachment"
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the root, merged over the composer's own: `max-w-none` lifts the width cap (a fluid reading column, 680px growing to 880px). On the phone, through Uniwind."
+            },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, by data-slot, merged over each part's own: { composer-card, composer-toolbar, composer-toolbar-button, composer-staged, composer-input, composer-actions, composer-action, composer-counter, composer-send, composer-footer, composer-below, composer-hint, composer-edit-banner, composer-offline, composer-locked … }. `className` is the root."
+            }
+          }
         }
       },
-      "parts": [
-        "root",
-        "editBanner",
-        "editIcon",
-        "editLabel",
-        "editHint",
-        "cancel",
-        "cancelText",
-        "offline",
-        "offlineIcon",
-        "locked",
-        "lockedIcon",
-        "lockedTitle",
-        "lockedDetail",
-        "card",
-        "toolbar",
-        "toolbarRule",
-        "input",
-        "counter",
-        "alsoSend",
-        "alsoBox",
-        "alsoTick",
-        "hint"
-      ],
-      "recipe": {
-        "parts": [
-          "root",
-          "editBanner",
-          "editIcon",
-          "editLabel",
-          "editHint",
-          "cancel",
-          "cancelText",
-          "offline",
-          "offlineIcon",
-          "locked",
-          "lockedIcon",
-          "lockedTitle",
-          "lockedDetail",
-          "card",
-          "toolbar",
-          "toolbarRule",
-          "input",
-          "counter",
-          "alsoSend",
-          "alsoBox",
-          "alsoTick",
-          "hint"
-        ],
-        "styles": {
-          "root": { "base": { "gap": "$space.xs", "font": "$font.family.sans" } },
-          "editBanner": {
-            "base": { "gap": "$space.xs", "paddingX": "$space.2xs", "fg": "$color.background.brand.default" },
-            "platforms": { "mobile": { "base": { "gap": "$space.sm", "paddingX": "$space.sm" } } }
-          },
-          "editIcon": { "base": { "square": "$size.icon.md" } },
-          "editLabel": {
-            "base": {
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "weight": "$font.weight.semibold",
-              "fg": "$color.text.link"
-            },
-            "platforms": { "mobile": { "base": { "size": "$font.size.bodySm", "line": "$font.lineHeight.bodySm" } } }
-          },
-          "editHint": {
-            "on": ["web", "desktop"],
-            "base": { "size": "$font.size.caption", "line": "$font.lineHeight.caption", "fg": "$color.text.faint" }
-          },
-          "cancel": { "on": ["mobile"], "base": { "minHeight": "$size.target.min", "paddingX": "$space.xs" } },
-          "cancelText": {
-            "on": ["mobile"],
-            "base": {
-              "size": "$font.size.bodySm",
-              "line": "$font.lineHeight.bodySm",
-              "weight": "$font.weight.normal",
-              "fg": "$color.text.muted"
-            }
-          },
-          "offline": {
-            "base": {
-              "gap": "$space.sm",
-              "padding": "$space.2xs",
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "fg": "$color.text.faint"
-            },
-            "platforms": {
-              "mobile": {
-                "base": {
-                  "padding": "none",
-                  "paddingX": "$space.md",
-                  "paddingY": "$space.xs",
-                  "radius": "$radius.control",
-                  "bg": "$color.background.muted",
-                  "size": "$font.size.bodySm",
-                  "line": "$font.lineHeight.bodySm",
-                  "weight": "$font.weight.normal"
-                }
-              }
-            }
-          },
-          "offlineIcon": { "base": { "square": "$size.icon.md", "fg": "$color.text.onBrandSoft" } },
-          "locked": {
-            "base": {
-              "gap": "$space.smMd",
-              "radius": "$radius.control",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.default",
-              "bg": "$color.background.recessed"
-            },
-            "platforms": { "mobile": { "base": { "radius": "$radius.sheet" } } }
-          },
-          "lockedIcon": { "base": { "square": "$size.icon.default", "fg": "$color.text.muted" } },
-          "lockedTitle": {
-            "base": {
-              "size": "$font.size.bodySm",
-              "line": "$font.lineHeight.bodySm",
-              "weight": "$font.weight.bold",
-              "fg": "$color.text.strong"
-            },
-            "platforms": { "mobile": { "base": { "size": "$font.size.body", "line": "$font.lineHeight.body" } } }
-          },
-          "lockedDetail": {
-            "base": { "size": "$font.size.caption", "line": "$font.lineHeight.caption", "fg": "$color.text.muted" },
-            "platforms": {
-              "mobile": {
-                "base": {
-                  "size": "$font.size.bodySm",
-                  "line": "$font.lineHeight.bodySm",
-                  "weight": "$font.weight.normal"
-                }
-              }
-            }
-          },
-          "card": {
-            "base": {
-              "radius": "$radius.control",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.subtle",
-              "bg": "$color.background.card",
-              "shadow": "$elevation.shadow.hairline"
-            },
-            "variants": {
-              "mode": {
-                "editing": { "borderColor": "$color.border.brand" },
-                "offline": { "bg": "$color.background.recessed" }
-              }
-            },
-            "states": { "focus": { "borderColor": "$color.border.selected" } },
-            "platforms": { "mobile": { "base": { "radius": "$radius.sheet" } } }
-          },
-          "toolbar": { "on": ["web", "desktop"], "base": { "fg": "$color.text.muted" } },
-          "toolbarRule": {
-            "on": ["web", "desktop"],
-            "base": { "width": "$border.width.hairline", "bg": "$color.border.subtle" }
-          },
-          "input": {
-            "base": { "size": "$font.size.body", "line": "$font.lineHeight.body", "fg": "$color.text.body" },
-            "platforms": {
-              "mobile": {
-                "base": { "line": "none", "weight": "$font.weight.normal", "placeholder": "$color.text.placeholder" }
-              }
-            }
-          },
-          "counter": {
-            "base": { "size": "$font.size.micro", "fg": "$color.text.faint" },
-            "states": { "invalid": { "fg": "$color.text.danger", "weight": "$font.weight.semibold" } },
-            "platforms": {
-              "mobile": {
-                "base": {
-                  "size": "$font.size.bodySm",
-                  "line": "$font.lineHeight.bodySm",
-                  "weight": "$font.weight.normal"
-                },
-                "states": { "invalid": { "fg": "$color.text.danger", "weight": "$font.weight.semibold" } }
-              }
-            }
-          },
-          "alsoSend": {
-            "base": {
-              "gap": "$space.xs",
-              "radius": "$radius.tag",
-              "size": "$font.size.caption",
-              "line": "$font.lineHeight.caption",
-              "fg": "$color.text.muted"
-            },
-            "states": { "hover": { "fg": "$color.text.strong" }, "focus": { "shadow": "$elevation.shadow.focus" } },
-            "platforms": {
-              "mobile": {
-                "base": {
-                  "gap": "$space.sm",
-                  "minHeight": "$size.target.min",
-                  "size": "$font.size.bodySm",
-                  "line": "$font.lineHeight.bodySm",
-                  "weight": "$font.weight.normal"
-                }
-              }
-            }
-          },
-          "alsoBox": {
-            "base": {
-              "square": "$checkbox.size",
-              "radius": "$checkbox.radius",
-              "borderWidth": "$border.width.hairline",
-              "borderColor": "$color.border.default",
-              "bg": "$color.background.card",
-              "fg": "$color.text.onBrand"
-            },
-            "states": {
-              "on": { "borderColor": "$color.background.brand.default", "bg": "$color.background.brand.default" }
-            }
-          },
-          "alsoTick": { "base": { "square": "$size.icon.sm" } },
-          "hint": {
-            "base": { "size": "$font.size.micro", "line": "$font.lineHeight.caption", "fg": "$color.text.faint" },
-            "platforms": { "mobile": { "base": { "size": "$font.size.caption", "weight": "$font.weight.normal" } } }
-          }
-        },
-        "reads": ["$radius.tag"],
-        "tokens": [
-          "border.width.hairline",
-          "checkbox.radius",
-          "checkbox.size",
-          "color.background.brand.default",
-          "color.background.card",
-          "color.background.muted",
-          "color.background.recessed",
-          "color.border.brand",
-          "color.border.default",
-          "color.border.selected",
-          "color.border.subtle",
-          "color.text.body",
-          "color.text.danger",
-          "color.text.faint",
-          "color.text.link",
-          "color.text.muted",
-          "color.text.onBrand",
-          "color.text.onBrandSoft",
-          "color.text.placeholder",
-          "color.text.strong",
-          "elevation.shadow.focus",
-          "elevation.shadow.hairline",
-          "font.family.sans",
-          "font.lineHeight.body",
-          "font.lineHeight.bodySm",
-          "font.lineHeight.caption",
-          "font.size.body",
-          "font.size.bodySm",
-          "font.size.caption",
-          "font.size.micro",
-          "font.weight.bold",
-          "font.weight.normal",
-          "font.weight.semibold",
-          "radius.control",
-          "radius.sheet",
-          "radius.tag",
-          "size.icon.default",
-          "size.icon.md",
-          "size.icon.sm",
-          "size.target.min",
-          "space.2xs",
-          "space.md",
-          "space.sm",
-          "space.smMd",
-          "space.xs"
-        ]
-      },
+      "recipe": null,
       "a11y": {
         "notes": [
           "The text box is labelled by its purpose (\"Message\", \"Thread reply\", \"Edit message\"); on the phone the placeholder is its hint, so the channel name is heard too.",
@@ -9444,6 +9232,21 @@
           "handling": "Under 420px the formatting toolbar collapses behind an Aa button (as on mobile) and the hint below is dropped; Send and the counter never move."
         },
         {
+          "title": "An answer is streaming",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "With `streaming`, Send is Stop: a circle with a square, named \"Stop generating\", enabled whatever the draft says, calling onStop. Enter sends nothing until the answer ends and `streaming` goes false; the draft can still be typed. If the Stop button had focus when it goes, focus moves to the field."
+        },
+        {
+          "title": "A home screen's ask box",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "size=\"hero\" draws the card corner, a taller field and more room, and `footer` holds what the product puts at the bottom of the card (its suggestion chips: nothing of the kit's). With `inline` the tools, the field and Send are one row; `max-w-none` on `className` lifts the width cap; `keyHint={false}` hides the new-line hint."
+        },
+        {
+          "title": "Opening a picker beside its button",
+          "platforms": ["web", "desktop"],
+          "handling": "onEmoji and onMention are called with the button that was pressed, and onFormat with the part of the draft ({ start, end, text }) it acts on, so the app can anchor a Popover on it and wrap the selection (MISSING_COMPONENTS row 114). The phone's pickers are sheets, so its callbacks take nothing."
+        },
+        {
           "title": "Right-to-left",
           "platforms": ["web", "desktop", "mobile"],
           "handling": "The box takes dir=auto from its first strong character, so an Arabic message is typed right-to-left in an English workspace; the toolbar and Send mirror with the UI direction, and the send glyph flips."
@@ -9452,7 +9255,7 @@
       "platforms": {
         "web": {
           "status": "partial",
-          "base": "A plain <textarea data-af-input> (field-sizing: content, and a measured height as a fallback) in a card drawn with inline styles over `t`; the toolbar and footer are the kit's icon Button, staged files the kit's AttachmentCard (compact). Enter / Shift+Enter / Mod+Enter / Escape on the textarea, IME-safe. Rich text, the emoji panel and the @ / # / : / slash pickers are the app's.",
+          "base": "A plain <textarea data-af-input> (field-sizing: content, and a measured height as a fallback) in a card drawn with Tailwind classes from the shared spec (packages/core/src/variants/messaging/composer.ts); the toolbar and footer are the kit's icon Button, a count on a tool is the kit's Badge, staged files the kit's AttachmentCard (compact). Enter / Shift+Enter / Mod+Enter / Escape on the textarea, IME-safe. Rich text, the emoji panel and the @ / # / : / slash pickers are the app's: onEmoji, onMention and onFormat hand it the button or the selection to anchor them.",
           "import": "import { Composer } from \"@antfabric/ui-react/chat\"",
           "notes": [
             "Centred at clamp(680px, 34vw, 880px) — the desktop's --content-w-composer — so a 2560px window does not stretch a line of text across the screen.",
@@ -9504,7 +9307,7 @@
         },
         "mobile": {
           "status": "partial",
-          "base": "A multiline TextInput (34–112pt, then it scrolls) in a View (radius 20) + the bar of the kit's icon Buttons at 36pt with no gaps; staged files are the kit's AttachmentCard (compact). Keyboard avoidance and haptics are the screen's.",
+          "base": "A multiline TextInput (34–112pt, then it scrolls) in a View (radius 20) + the bar of the kit's icon Buttons at 36pt with no gaps; Uniwind classes from the same spec (and the phone's sheet, composerSheet); staged files are the kit's AttachmentCard (compact). Keyboard avoidance and haptics are the screen's.",
           "import": "import { Composer } from \"@antfabric/ui-react-native/chat\"",
           "notes": [
             "Keyboard-aware: the composer rides the keyboard (useKeyboardInset), sits on the home-indicator inset when it is down, and tapping the timeline dismisses the keyboard without losing the draft.",

@@ -111,6 +111,8 @@ export const messaging = {
     commandsPhone: "Commands",
     record: "Record a voice note",
     sendMessage: "Send message",
+    /** Send's name while `streaming`: it becomes Stop, which ends the answer in progress. */
+    stop: "Stop generating",
     /** The thread's checkbox: "Also send to #platform-eng". */
     alsoSendTo: "Also send to {to}",
     /** Where the reply would also go, when `alsoSendTo` is empty. */

@@ -6,6 +6,10 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 
 - `Button` and `AlertDialogAction` `variant="danger"` is `"destructive"`; `Chip` takes `onClick(event)` where it took `onPress()`.
 
+### Changed (P4 Composer)
+
+- **Composer** is a pattern drawn from the 2.0 parts through `data-slot`: `styles` is `classNames` (by slot, e.g. `composer-toolbar`), `className` is the root and `max-w-none` lifts the width cap; native props spread onto the root. New: `streaming` and `onStop` (Send becomes Stop), `size="hero"` with a `footer`, `inline` (one row), `keyHint` (hide the new-line hint). `onEmoji` and `onMention` are called with the pressed button, and `onFormat` with `{ start, end, text }` of the draft. Same look as 1.2.
+
 ### Added (P4 data: the chart vocabulary)
 
 - **Chart** (new, from `./data`), after shadcn's chart API: `Chart` (also `ChartContainer`; `config`, `height` a step of the 4px scale, `label`, `loading`, `empty`, `error`, `emptyTitle`, `emptyLine`, `errorLine`, children as a function of the measured size), `ChartTooltip` (recharts' Tooltip with the kit's glide, crosshair and card), `ChartTooltipContent` (`tip`, or recharts' `payload` through the config), `ChartLegend` and `ChartLegendContent` (the series toggles, from `series` or the config), and `useChart()`. The config's colours are `--color-<key>` on the figure.

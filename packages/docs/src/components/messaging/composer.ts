@@ -8,212 +8,262 @@ const docs: ComponentDocs = {
   level: "organism",
   status: "beta",
   description: "Where a message is written. On web and desktop it is the rich input with a formatting toolbar, attach, emoji, @mention and send; on the phone it is the ComposerBar that rides the keyboard. It knows when it cannot send — empty, uploading, too long, offline, read-only, archived — and says why.",
-  props: {
-    placeholder: {
-      type: "string",
-      default: "",
-      sample: "Message #platform-eng",
-      description: "\"Message #<channel>\", \"Message <person>\" in a DM, \"Reply…\" in a thread, \"Edit message\" while editing.",
-    },
-    value: {
-      type: "string",
-      default: "",
-      description: "The draft. Kept per conversation, across channel switches and restarts.",
-    },
-    mode: {
-      type: "enum",
-      options: ["default", "editing", "thread", "offline", "readonly", "archived"],
-      default: "default",
-      description: "editing: changing one of your messages. thread: the reply box, with \"Also send to #channel\". offline: sends refused, draft kept. readonly / archived: no box at all, a notice instead.",
-    },
-    sendKey: {
-      type: "enum",
-      options: ["enter", "mod-enter"],
-      default: "enter",
-      platforms: ["web", "desktop"],
-      description: "Preferences → Messages: Enter sends and Shift+Enter is a new line (default), or Mod+Enter sends and Enter is a new line. Mod+Enter always sends in both.",
-    },
-    uploading: {
-      type: "boolean",
-      default: false,
-      description: "A staged file is still uploading. Send waits for it.",
-    },
-    attachments: {
-      type: "array",
-      default: [],
-      description: "Staged files, links and voice notes, as Attachment { key, kind, name, fileType, badge, typeLabel, size, status, progress, src, title, domain, description, url, duration }, drawn as attachment cards above the text: every field reaches the card, as Message passes it.",
-    },
-    lengthHint: {
-      type: "string",
-      default: "",
-      description: "Silent until the draft is within 1,000 of the 16,000-character limit: \"1,000 left\", then \"240 over\".",
-    },
-    tooLong: {
-      type: "boolean",
-      default: false,
-      description: "Past the limit: the hint turns red and Send is disabled.",
-    },
-    alsoSend: {
-      type: "boolean",
-      default: false,
-      description: "Thread only: also post this reply to the channel.",
-    },
-    alsoSendTo: {
-      type: "string",
-      default: "",
-      sample: "#platform-eng",
-      description: "The conversation the reply would also go to.",
-    },
-    formatting: {
-      type: "boolean",
-      default: false,
-      sample: true,
-      description: "Web and desktop: the formatting toolbar above the text (can be hidden from Preferences; the shortcuts still work). Phone: the Formatting button beside Attach.",
-    },
-    attach: {
-      type: "boolean",
-      default: false,
-      sample: true,
-      description: "The Attach button; disabled offline.",
-    },
-    emoji: {
-      type: "boolean",
-      default: false,
-      sample: true,
-      description: "The Emoji button.",
-    },
-    mention: {
-      type: "boolean",
-      default: false,
-      sample: true,
-      description: "The Mention someone button.",
-    },
-    commands: {
-      type: "boolean",
-      default: false,
-      sample: true,
-      description: "The slash-command button. Hidden while editing.",
-    },
-    record: {
-      type: "boolean",
-      default: false,
-      sample: true,
-      platforms: ["mobile"],
-      description: "The mic beside Send. Hidden while editing, disabled offline.",
-    },
-    tools: {
-      type: "array",
-      default: [],
-      description: "The product's own tools: IconActionItem { key, label, icon, badge?, disabled? }, drawn as icon buttons after the built-in ones and before Send. The icon is required: a product's tool cannot draw a blank button.",
-    },
-    focused: {
-      type: "boolean",
-      default: false,
-      description: "Draws the focused edge (the catalogue cannot focus).",
-    },
-    disabled: {
-      type: "boolean",
-      default: false,
-      description: "The composer takes no input: the field and every tool are disabled, and Send waits.",
-    },
-    maxLength: {
-      type: "number",
-      description: "The most characters the field takes, enforced by the platform. Pair it with lengthHint to show how many are left.",
-    },
-    autoFocus: {
-      type: "boolean",
-      default: false,
-      description: "Focuses the field when the composer mounts (after Reply or Edit opens it). Not under a host that draws overlays as pictures.",
-    },
-    avoidKeyboard: {
-      type: "boolean",
-      default: false,
-      platforms: ["mobile"],
-      description: "Lifts the composer above the keyboard (a KeyboardAvoidingView, padding on iOS). Off by default: a screen that already resizes for the keyboard must not do it twice. Home-indicator spacing is the screen's (SafeAreaView or safe-area insets around the composer).",
-    },
-    onValueChange: {
-      type: "event",
-      args: "value: string",
-      changes: "value",
-      description: "The draft as it is typed, and \"\" when Send clears it. Given `value` too, the box is controlled (the app keeps the draft per conversation); otherwise it keeps its own.",
-    },
-    onAlsoSendChange: {
-      type: "event",
-      args: "alsoSend: boolean",
-      changes: "alsoSend",
-      description: "Thread only: called with `alsoSend` as a press on \"Also send to\" leaves it.",
-    },
-    onSend: {
-      type: "event",
-      args: "text: string",
-      description: "Enter (per sendKey), Mod+Enter, or Send, with a sendable draft: the words as typed. The box clears in the same tick. Save while editing.",
-    },
-    onCancelEdit: {
-      type: "event",
-    },
-    onAttach: {
-      type: "event",
-      description: "Desktop/web: the file picker (multiple). Mobile: the \"Add to your message\" sheet — Upload File, Upload Image, Take Photo.",
-    },
-    onRecord: {
-      type: "event",
-      platforms: ["mobile"],
-      description: "The mic is pressed: the app's recorder takes over (hold to record, slide to cancel).",
-    },
-    onEmoji: {
-      type: "event",
-      description: "The Emoji button was pressed: the app opens its picker.",
-    },
-    onMention: {
-      type: "event",
-      description: "The Mention someone button was pressed: the app opens its picker.",
-    },
-    onCommands: {
-      type: "event",
-      description: "The slash-command button was pressed: the app opens its command list.",
-    },
-    onFormat: {
-      type: "event",
-      platforms: ["web", "desktop"],
-      args: "format: ComposerFormat",
-      description: "A formatting button was pressed (bold, italic, underline, strikethrough, link, ordered-list, bulleted-list, code, code-block): the app wraps the selection.",
-    },
-    onFormatting: {
-      type: "event",
-      platforms: ["mobile"],
-      description: "The Formatting button was pressed: the app opens its formatting face.",
-    },
-    onAction: {
-      type: "event",
-      args: "action: IconActionItem",
-      description: "A product tool was pressed. Called with the whole item, so the product switches on `action.key`.",
-    },
-    onAttachmentOpen: {
-      type: "event",
-      args: "attachment: Attachment",
-      description: "A staged attachment's card was pressed: the app opens its preview.",
-    },
-    onAttachmentDownload: {
-      type: "event",
-      platforms: ["web", "desktop"],
-      args: "attachment: Attachment",
-      description: "Never called, and deprecated: a staged file is the sender's own, so its chip has no download (a ready chip's body calls onAttachmentOpen). Kept so 1.x code compiles; removed in 2.0.",
-    },
-    onAttachmentCancel: {
-      type: "event",
-      args: "attachment: Attachment",
-      description: "A staged attachment's remove (or cancel, while it uploads) was pressed: the app takes it out of `attachments`.",
-    },
-    onAttachmentRetry: {
-      type: "event",
-      args: "attachment: Attachment",
-      description: "A failed attachment's Retry was pressed: the app starts its upload again. Given this, the card is controlled by the attachment's own `status`.",
+  kind: "pattern",
+  props: {},
+  parts: {
+    root: {
+      slot: "composer",
+      element: "div",
+      required: true,
+      description: "The composer: a <div> with the editing and offline lines over a card (the toolbar, the staged files, the field, the tool row and Send, and the footer a product adds) and the line under it (\"Also send to\", the upload wait, the key hint); a notice in place of the card when the channel is read-only or archived. Drawn from the kit's parts (icon Button for every tool, Badge, AttachmentCard) in a card of its own: an InputGroup is 44px on a card fill with an inset ring and a Textarea draws its own edge, so every class of them would be overridden. Its parts are named by data-slot (composer-card, composer-input, composer-actions, composer-toolbar…) and styled through classNames.",
+      props: {
+        placeholder: {
+          type: "string",
+          default: "",
+          sample: "Message #platform-eng",
+          description: "\"Message #<channel>\", \"Message <person>\" in a DM, \"Reply…\" in a thread, \"Edit message\" while editing.",
+        },
+        value: {
+          type: "string",
+          default: "",
+          description: "The draft. Kept per conversation, across channel switches and restarts.",
+        },
+        mode: {
+          type: "enum",
+          options: ["default", "editing", "thread", "offline", "readonly", "archived"],
+          default: "default",
+          description: "editing: changing one of your messages. thread: the reply box, with \"Also send to #channel\". offline: sends refused, draft kept. readonly / archived: no box at all, a notice instead.",
+        },
+        size: {
+          type: "enum",
+          options: ["default", "hero"],
+          default: "default",
+          description: "default: the chat box. hero: a home screen's big ask box: the card corner, a taller field and more room around it, with a `footer` for its suggestion chips.",
+        },
+        inline: {
+          type: "boolean",
+          default: false,
+          description: "One row: the tools, the field and Send side by side instead of the field over its tools. For a single-line ask box.",
+        },
+        streaming: {
+          type: "boolean",
+          default: false,
+          description: "An answer is being written: Send becomes Stop (onStop), enabled whatever the draft says, and Enter sends nothing until the answer ends. Focus the Stop button had goes to the field when it goes.",
+        },
+        sendKey: {
+          type: "enum",
+          options: ["enter", "mod-enter"],
+          default: "enter",
+          platforms: ["web", "desktop"],
+          description: "Preferences → Messages: Enter sends and Shift+Enter is a new line (default), or Mod+Enter sends and Enter is a new line. Mod+Enter always sends in both.",
+        },
+        uploading: {
+          type: "boolean",
+          default: false,
+          description: "A staged file is still uploading. Send waits for it.",
+        },
+        attachments: {
+          type: "array",
+          default: [],
+          description: "Staged files, links and voice notes, as Attachment { key, kind, name, fileType, badge, typeLabel, size, status, progress, src, title, domain, description, url, duration }, drawn as attachment cards above the text: every field reaches the card, as Message passes it.",
+        },
+        lengthHint: {
+          type: "string",
+          default: "",
+          description: "Silent until the draft is within 1,000 of the 16,000-character limit: \"1,000 left\", then \"240 over\".",
+        },
+        tooLong: {
+          type: "boolean",
+          default: false,
+          description: "Past the limit: the hint turns red and Send is disabled.",
+        },
+        alsoSend: {
+          type: "boolean",
+          default: false,
+          description: "Thread only: also post this reply to the channel.",
+        },
+        alsoSendTo: {
+          type: "string",
+          default: "",
+          sample: "#platform-eng",
+          description: "The conversation the reply would also go to.",
+        },
+        formatting: {
+          type: "boolean",
+          default: false,
+          sample: true,
+          description: "Web and desktop: the formatting toolbar above the text (can be hidden from Preferences; the shortcuts still work). Phone: the Formatting button beside Attach.",
+        },
+        attach: {
+          type: "boolean",
+          default: false,
+          sample: true,
+          description: "The Attach button; disabled offline.",
+        },
+        emoji: {
+          type: "boolean",
+          default: false,
+          sample: true,
+          description: "The Emoji button.",
+        },
+        mention: {
+          type: "boolean",
+          default: false,
+          sample: true,
+          description: "The Mention someone button.",
+        },
+        commands: {
+          type: "boolean",
+          default: false,
+          sample: true,
+          description: "The slash-command button. Hidden while editing.",
+        },
+        record: {
+          type: "boolean",
+          default: false,
+          sample: true,
+          platforms: ["mobile"],
+          description: "The mic beside Send. Hidden while editing, disabled offline.",
+        },
+        keyHint: {
+          type: "boolean",
+          default: true,
+          platforms: ["web", "desktop"],
+          description: "\"⇧↵ for a new line\" (or \"⌘↵ to send · ↵ for a new line\") under the field once something is typed. Off, only the upload wait and \"Also send to\" use that line.",
+        },
+        tools: {
+          type: "array",
+          default: [],
+          description: "The product's own tools: IconActionItem { key, label, icon, badge?, disabled? }, drawn as icon buttons after the built-in ones and before Send. The icon is required: a product's tool cannot draw a blank button.",
+        },
+        footer: {
+          type: "node",
+          description: "Whatever the product puts at the bottom of the card, under the tools: a hero box's suggestion chips. Nothing is drawn when it is left out.",
+        },
+        focused: {
+          type: "boolean",
+          default: false,
+          description: "Draws the focused edge (the catalogue cannot focus).",
+        },
+        disabled: {
+          type: "boolean",
+          default: false,
+          description: "The composer takes no input: the field and every tool are disabled, and Send waits.",
+        },
+        maxLength: {
+          type: "number",
+          description: "The most characters the field takes, enforced by the platform. Pair it with lengthHint to show how many are left.",
+        },
+        autoFocus: {
+          type: "boolean",
+          default: false,
+          description: "Focuses the field when the composer mounts (after Reply or Edit opens it). Not under a host that draws overlays as pictures.",
+        },
+        avoidKeyboard: {
+          type: "boolean",
+          default: false,
+          platforms: ["mobile"],
+          description: "Lifts the composer above the keyboard (a KeyboardAvoidingView, padding on iOS). Off by default: a screen that already resizes for the keyboard must not do it twice. Home-indicator spacing is the screen's (SafeAreaView or safe-area insets around the composer).",
+        },
+        onValueChange: {
+          type: "event",
+          args: "value: string",
+          changes: "value",
+          description: "The draft as it is typed, and \"\" when Send clears it. Given `value` too, the box is controlled (the app keeps the draft per conversation); otherwise it keeps its own.",
+        },
+        onAlsoSendChange: {
+          type: "event",
+          args: "alsoSend: boolean",
+          changes: "alsoSend",
+          description: "Thread only: called with `alsoSend` as a press on \"Also send to\" leaves it.",
+        },
+        onStop: {
+          type: "event",
+          description: "Stop was pressed while `streaming`: the app ends the answer.",
+        },
+        onSend: {
+          type: "event",
+          args: "text: string",
+          description: "Enter (per sendKey), Mod+Enter, or Send, with a sendable draft: the words as typed. The box clears in the same tick. Save while editing.",
+        },
+        onCancelEdit: {
+          type: "event",
+        },
+        onAttach: {
+          type: "event",
+          description: "Desktop/web: the file picker (multiple). Mobile: the \"Add to your message\" sheet — Upload File, Upload Image, Take Photo.",
+        },
+        onRecord: {
+          type: "event",
+          platforms: ["mobile"],
+          description: "The mic is pressed: the app's recorder takes over (hold to record, slide to cancel).",
+        },
+        onEmoji: {
+          type: "event",
+          args: "anchor: HTMLElement",
+          description: "The Emoji button was pressed. Web and desktop call it with the button: the app opens its picker beside it (MISSING_COMPONENTS row 114). The phone calls it with nothing: its picker is a sheet.",
+        },
+        onMention: {
+          type: "event",
+          args: "anchor: HTMLElement",
+          description: "The Mention someone button was pressed. Web and desktop call it with the button: the app opens its list beside it. The phone calls it with nothing.",
+        },
+        onCommands: {
+          type: "event",
+          description: "The slash-command button was pressed: the app opens its command list.",
+        },
+        onFormat: {
+          type: "event",
+          platforms: ["web", "desktop"],
+          args: "format: ComposerFormat, selection: ComposerSelection",
+          description: "A formatting button was pressed (bold, italic, underline, strikethrough, link, ordered-list, bulleted-list, code, code-block), with the part of the draft it acts on ({ start, end, text }, read from the field as the button is pressed): the app wraps the selection.",
+        },
+        onFormatting: {
+          type: "event",
+          platforms: ["mobile"],
+          description: "The Formatting button was pressed: the app opens its formatting face.",
+        },
+        onAction: {
+          type: "event",
+          args: "action: IconActionItem",
+          description: "A product tool was pressed. Called with the whole item, so the product switches on `action.key`.",
+        },
+        onAttachmentOpen: {
+          type: "event",
+          args: "attachment: Attachment",
+          description: "A staged attachment's card was pressed: the app opens its preview.",
+        },
+        onAttachmentDownload: {
+          type: "event",
+          platforms: ["web", "desktop"],
+          args: "attachment: Attachment",
+          description: "Never called, and deprecated: a staged file is the sender's own, so its chip has no download (a ready chip's body calls onAttachmentOpen). Kept so 1.x code compiles; removed in 2.0.",
+        },
+        onAttachmentCancel: {
+          type: "event",
+          args: "attachment: Attachment",
+          description: "A staged attachment's remove (or cancel, while it uploads) was pressed: the app takes it out of `attachments`.",
+        },
+        onAttachmentRetry: {
+          type: "event",
+          args: "attachment: Attachment",
+          description: "A failed attachment's Retry was pressed: the app starts its upload again. Given this, the card is controlled by the attachment's own `status`.",
+        },
+        className: {
+          type: "string",
+          description: "Classes over the root, merged over the composer's own: `max-w-none` lifts the width cap (a fluid reading column, 680px growing to 880px). On the phone, through Uniwind.",
+        },
+        classNames: {
+          type: "object",
+          description: "Classes per part, by data-slot, merged over each part's own: { composer-card, composer-toolbar, composer-toolbar-button, composer-staged, composer-input, composer-actions, composer-action, composer-counter, composer-send, composer-footer, composer-below, composer-hint, composer-edit-banner, composer-offline, composer-locked … }. `className` is the root.",
+        },
+      },
     },
   },
   platforms: {
     web: {
       status: "partial",
-      base: "A plain <textarea data-af-input> (field-sizing: content, and a measured height as a fallback) in a card drawn with inline styles over `t`; the toolbar and footer are the kit's icon Button, staged files the kit's AttachmentCard (compact). Enter / Shift+Enter / Mod+Enter / Escape on the textarea, IME-safe. Rich text, the emoji panel and the @ / # / : / slash pickers are the app's.",
+      base: "A plain <textarea data-af-input> (field-sizing: content, and a measured height as a fallback) in a card drawn with Tailwind classes from the shared spec (packages/core/src/variants/messaging/composer.ts); the toolbar and footer are the kit's icon Button, a count on a tool is the kit's Badge, staged files the kit's AttachmentCard (compact). Enter / Shift+Enter / Mod+Enter / Escape on the textarea, IME-safe. Rich text, the emoji panel and the @ / # / : / slash pickers are the app's: onEmoji, onMention and onFormat hand it the button or the selection to anchor them.",
       import: "import { Composer } from \"@antfabric/ui-react/chat\"",
       notes: [
         "Centred at clamp(680px, 34vw, 880px) — the desktop's --content-w-composer — so a 2560px window does not stretch a line of text across the screen.",
@@ -307,7 +357,7 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "partial",
-      base: "A multiline TextInput (34–112pt, then it scrolls) in a View (radius 20) + the bar of the kit's icon Buttons at 36pt with no gaps; staged files are the kit's AttachmentCard (compact). Keyboard avoidance and haptics are the screen's.",
+      base: "A multiline TextInput (34–112pt, then it scrolls) in a View (radius 20) + the bar of the kit's icon Buttons at 36pt with no gaps; Uniwind classes from the same spec (and the phone's sheet, composerSheet); staged files are the kit's AttachmentCard (compact). Keyboard avoidance and haptics are the screen's.",
       import: "import { Composer } from \"@antfabric/ui-react-native/chat\"",
       notes: [
         "Keyboard-aware: the composer rides the keyboard (useKeyboardInset), sits on the home-indicator inset when it is down, and tapping the timeline dismisses the keyboard without losing the draft.",
@@ -535,6 +585,21 @@ const docs: ComponentDocs = {
         },
         width: 320,
       },
+    },
+    {
+      title: "An answer is streaming",
+      platforms: ["web", "desktop", "mobile"],
+      handling: "With `streaming`, Send is Stop: a circle with a square, named \"Stop generating\", enabled whatever the draft says, calling onStop. Enter sends nothing until the answer ends and `streaming` goes false; the draft can still be typed. If the Stop button had focus when it goes, focus moves to the field.",
+    },
+    {
+      title: "A home screen's ask box",
+      platforms: ["web", "desktop", "mobile"],
+      handling: "size=\"hero\" draws the card corner, a taller field and more room, and `footer` holds what the product puts at the bottom of the card (its suggestion chips: nothing of the kit's). With `inline` the tools, the field and Send are one row; `max-w-none` on `className` lifts the width cap; `keyHint={false}` hides the new-line hint.",
+    },
+    {
+      title: "Opening a picker beside its button",
+      platforms: ["web", "desktop"],
+      handling: "onEmoji and onMention are called with the button that was pressed, and onFormat with the part of the draft ({ start, end, text }) it acts on, so the app can anchor a Popover on it and wrap the selection (MISSING_COMPONENTS row 114). The phone's pickers are sheets, so its callbacks take nothing.",
     },
     {
       title: "Right-to-left",
