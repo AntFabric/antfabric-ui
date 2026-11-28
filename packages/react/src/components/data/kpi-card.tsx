@@ -12,7 +12,7 @@ import { useChartTokens } from "../../data/theme";
 import { Card } from "../display/card";
 import { Delta } from "./delta";
 import { MetricValue } from "./metric-value";
-import { Sparkline } from "./sparkline";
+import { SparklineAt } from "./sparkline";
 
 export interface KpiCardProps extends RootProps<HTMLDivElement> {
   /** What the headline number is: "Monthly recurring revenue". */
@@ -58,7 +58,7 @@ function Trend({ rows, y, label, style }: { rows: Row[]; y: string; label: strin
   const tk = useChartTokens();
   return (
     <div ref={ref} data-af-part="trend" style={css(box, { lineHeight: 0 }, style)}>
-      <Sparkline data={rows} y={y} width={width} height={tk.kpi.cardTrendH} area flush animate label={label} />
+      <SparklineAt data={rows} y={y} width={width} height={tk.kpi.cardTrendH} area flush animate label={label} />
     </div>
   );
 }

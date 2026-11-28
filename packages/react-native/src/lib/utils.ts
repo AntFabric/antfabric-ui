@@ -23,13 +23,14 @@ export function cn(...inputs: ClassValue[]): string {
 export type { ClassValue };
 
 /**
- * Classes a spec writes for the DOM that a React Native view or text already is, or that only a browser draws. The phone drops them, so a
+ * Classes a spec writes for the DOM that a React Native view or text already is, or that only a browser draws (`inline-block`, and a figure's
+ * `em`-relative affix and line, `text-size-affix`, `mx-affix`, `leading-figure`: MetricValue's phone writes them in points). The phone drops them, so a
  * part draws what it drew in 1.2 and nothing a view would restate: a `<button>`'s reset (`flex box-border min-w-0 relative appearance-none
  * border-solid m-0 p-0`, the inherited type), a text's (`block wrap-anywhere`), a fill's empty edge (`border-0`, and `border-transparent`
  * beside it), every shadow (`shadow-*`: the phone draws the token's through `shadowStyle`), `isolate` (a view has no stacking context to open), and the pointer and motion only a browser has (`cursor-*`, `select-*`, `transition-*`, `duration-*`, `ease-*`, `animate-*`: the phone's entrance is `Enter`). A part that must
  * restate one on the phone says it under `mobile:` (`mobile:flex-col`), which is not dropped.
  */
-const DOM_ONLY = new Set(["flex", "flex-col", "box-border", "min-w-0", "relative", "appearance-none", "border-solid", "m-0", "p-0", "[font-style:inherit]", "leading-[inherit]", "[text-align:inherit]", "no-underline", "block", "wrap-anywhere", "border-0", "isolate", "[box-shadow:none]"]);
+const DOM_ONLY = new Set(["flex", "flex-col", "box-border", "min-w-0", "relative", "appearance-none", "border-solid", "m-0", "p-0", "[font-style:inherit]", "leading-[inherit]", "[text-align:inherit]", "no-underline", "block", "inline-block", "wrap-anywhere", "border-0", "isolate", "[box-shadow:none]", "text-size-affix", "mx-affix", "leading-figure"]);
 const DOM_ONLY_FAMILY = /^(?:cursor-|select-|transition|duration-|ease-|enter-|animate-|shadow-|scrollbar-|inset-rule-)/;
 
 /** A class list as the phone applies it: `cn()`, then the classes in `DOM_ONLY` left out. */
@@ -37,6 +38,15 @@ export function nativeClasses(...inputs: ClassValue[]): string {
   const list = cn(...inputs).split(" ").filter(Boolean);
   const edgeless = list.includes("border-0");
   return list.filter((c) => !DOM_ONLY.has(c) && !DOM_ONLY_FAMILY.test(utility(c)) && !(edgeless && c === "border-transparent")).join(" ");
+}
+
+/**
+ * A text's classes as the phone draws them: `nativeClasses`, without what a React Native `Text` says another way. The web's one line
+ * (`whitespace-nowrap`: a `Text` takes `numberOfLines`), its line height of one (`leading-none`: a `Text`'s line is its type role's unless the part
+ * sets one) and its tracking reset (`tracking-normal`: a `Text` inside a `Text` inherits its parent's tracking, as 1.2 drew it).
+ */
+export function nativeText(...inputs: ClassValue[]): string {
+  return nativeClasses(...inputs).split(" ").filter((c) => c && c !== "whitespace-nowrap" && c !== "leading-none" && c !== "tracking-normal").join(" ");
 }
 
 /**

@@ -68,13 +68,13 @@ function uniwindColours(html: string): string {
   const box = document.createElement("div");
   box.innerHTML = html;
   for (const el of box.querySelectorAll("[data-slot][style], [data-slot] [style]")) {
-    if (/\bcss-text-/.test(el.getAttribute("class") ?? "")) continue;
+    if (/\bcss-text(?:HasAncestor)?-/.test(el.getAttribute("class") ?? "")) continue;
     // A container part (a Card's surface and its header, body, footer) holds what the product put there: a 1.2 view inside keeps its own spelling.
     const host = el.closest("[data-slot]");
     if (host && host !== el && /^card(?:-(?:content|header|footer|action))?$/.test(host.getAttribute("data-slot") ?? "")) continue;
     // So does a chart's: its root and the vocabulary's frame, body, state box, key and tooltip card hold what a chart library (gifted-charts) and the
-    // shared 1.2 chart pieces draw.
-    if (host && host !== el && /^(?:chart(?:-(?:body|state|legend-content|tooltip-content))?|[a-z]+-chart(?:-(?:header|actions|headline|meta|plot|list|center|ring))?)$/.test(host.getAttribute("data-slot") ?? "")) continue;
+    // shared 1.2 chart pieces draw; so do the small figures' frames (a Sparkline, SparkBars and ProgressRing hold gifted-charts' own views).
+    if (host && host !== el && /^(?:sparkline|spark-bars|progress-ring|chart(?:-(?:body|state|legend-content|tooltip-content))?|[a-z]+-chart(?:-(?:header|actions|headline|meta|plot|list|center|ring))?)$/.test(host.getAttribute("data-slot") ?? "")) continue;
     const style = el.getAttribute("style")!;
     const compact = style.replace(/rgba\((\d+), (\d+), (\d+), ([\d.]+)\)/g, "rgba($1,$2,$3,$4)");
     if (compact !== style) el.setAttribute("style", compact);

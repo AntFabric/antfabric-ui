@@ -20,6 +20,10 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 
 - **Chart** (new, from `./data`), after shadcn's chart API: `Chart` (also `ChartContainer`; `config`, `height` a step of the 4px scale, `label`, `loading`, `empty`, `error`, `emptyTitle`, `emptyLine`, `errorLine`, children as a function of the measured size), `ChartTooltip` (recharts' Tooltip with the kit's glide, crosshair and card), `ChartTooltipContent` (`tip`, or recharts' `payload` through the config), `ChartLegend` and `ChartLegendContent` (the series toggles, from `series` or the config), and `useChart()`. The config's colours are `--color-<key>` on the figure.
 
+### Changed (P4 KPI figures)
+
+- **MetricValue, Delta, Sparkline, SparkBars, Meter and ProgressRing** are drawn from specs (`metric-value`, `metric-value-unit`, `delta`, `-icon`, `-value`, `sparkline`, `spark-bars`, `meter`, `-head`, `-label`, `-value`, `-track`, `-fill`, `-icon`, `progress-ring`, `-center` slots) with the same look and the same markup, names and spoken text. `styles` is `classNames` (by slot); `className` is the root. Sizes are steps of the 4px scale, not px (MISSING_COMPONENTS: sizes as token lengths): Sparkline and SparkBars `width` and `height` (`"30"` is 120, `"8"` is 32; SparkBars `"24"` and `"9"`), ProgressRing `size` (`"14"` is 56; left out it is the kit's 56, or 48 on the phone). A card or tile that measures a trend itself (KpiCard, StatTile, DataTable) draws it in pixels through `SparklineAt` and `SparkBarsAt`, which stay internal until those components are converted.
+
 ### Changed (P4 data)
 
 - **BarChart, LineChart, DonutChart** are drawn from the vocabulary and a Card composition, from specs (`bar-chart-*`, `line-chart-*`, `donut-chart-*` slots). DonutChart's `size` is a step of the 4px scale (`"50"` is 200), not px. `height` is a step of the 4px scale (`"60"` is 240; MISSING_COMPONENTS: sizes as token lengths), not px. New: `bare` (no Card frame, a smaller title: a chart in a message), `error` (the error state in place of the plot), `classNames` and `className`. `styles` is gone.

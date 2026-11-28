@@ -11,7 +11,15 @@ const docs: ComponentDocs = {
   group: "kpi",
   status: "draft",
   description: "A trend with no axes: a line, an optional flat fill and a dot on the last point, small enough to sit beside a number. It says which way something is heading, not what each point was; a chart does that.",
-  props: {
+  kind: "primitive",
+  props: {},
+  parts: {
+    root: {
+      slot: "sparkline",
+      element: "span",
+      required: true,
+      description: "The frame: a <span role=img> named by the label (the first and last value by default), holding the chart library's line. Empty, it is hidden from screen readers. The phone's is a View that clips its chart.",
+      props: {
     data: {
       type: "array",
       sample: mrr,
@@ -24,14 +32,14 @@ const docs: ComponentDocs = {
       required: true,
       description: "The field of each row that is the value. A value that is not a number is left out.",
     },
-    width: { type: "number", default: 120, description: "Px (points on the phone)." },
-    height: { type: "number", default: 32, description: "Px (points on the phone)." },
+    width: { type: "enum", options: ["6", "8", "9", "10", "12", "14", "16", "20", "24", "30", "32", "40", "48", "56", "60", "70", "80"], default: "30", description: "The width, a step of the 4px scale as Grid's gap is: \"30\" is `w-30`, 120px (points on the phone). A flush trend in a card takes the card's width: a card measures it and sizes the Sparkline itself." },
+    height: { type: "enum", options: ["6", "8", "9", "10", "12", "14", "16", "20", "24", "30", "32", "40", "48", "56", "60", "70", "80"], default: "8", description: "The height, a step of the 4px scale: \"8\" is `h-8`, 32px (points on the phone)." },
     area: { type: "boolean", default: false, description: "A flat fill under the line: the line's colour at one opacity, never a gradient." },
     marker: { type: "boolean", default: false, description: "A dot on the last point, ringed in the card's colour so it reads on any ground." },
     flush: {
       type: "boolean",
       default: false,
-      description: "Edge to edge, the fill running to the bottom: a trend bled into the foot of a card. Size it to the card's width.",
+      description: "Edge to edge, the fill running to the bottom: a trend bled into the foot of a card. Its width is the card's, which the card measures.",
     },
     animate: {
       type: "boolean",
@@ -53,6 +61,9 @@ const docs: ComponentDocs = {
       type: "string",
       default: "",
       description: "What a screen reader hears. Empty says where the trend starts and ends, in `format` (\"Trend from 38,200 to 46,800\"); say more where the number beside it does not (\"MRR, last twelve weeks\").",
+    },
+    className: { type: "string", description: "Classes over the root, merged over its own. On the phone, through Uniwind." },
+      },
     },
   },
   platforms: {
@@ -97,7 +108,7 @@ const docs: ComponentDocs = {
       name: "Fabric's runs, drawn in",
       props: { data: [112, 130, 126, 148, 171, 164, 190, 205, 198, 231, 246, 262].map((v, i) => ({ day: i + 1, runs: v })), y: "runs", area: true, marker: true, animate: true, label: "Fabric's runs, last twelve days" },
     },
-    { name: "Bled into a card", description: "Flush: no margin, the fill to the bottom.", props: { area: true, flush: true, width: 280, height: 56 } },
+    { name: "Bled into a card", description: "Flush: no margin, the fill to the bottom.", props: { area: true, flush: true, width: "70", height: "14" } },
   ],
   matrix: [{ prop: "tone" }],
   edgeCases: [

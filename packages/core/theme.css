@@ -676,6 +676,15 @@
 @utility text-size-inherit {
   font-size: inherit;
 }
+@utility text-size-affix {
+  font-size: 0.62em;
+}
+@utility mx-affix {
+  margin-inline: 0.05em;
+}
+@utility leading-figure {
+  line-height: 1.05;
+}
 @utility mt-choice-nudge {
   margin-top: calc(var(--spacing) * 0.125);
 }
@@ -723,6 +732,9 @@
 }
 @utility transition-fill {
   transition: transform var(--duration-slow) ease;
+}
+@utility transition-fill-out {
+  transition: transform var(--duration-slow) var(--ease-out);
 }
 @utility transition-dismiss {
   transition: opacity var(--duration-base);

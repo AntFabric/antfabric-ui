@@ -19,6 +19,10 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 
 - **Chart** (new, from `./data`): `Chart` (also `ChartContainer`; `config`, `height` a step of the 4px scale, `label`, `loading`, `empty`, `error`, `interactive`, children as a function of the measured size), `ChartTooltipContent` (for gifted-charts' `renderTooltip` and `pointerLabelComponent`), `ChartLegendContent` and `useChart()` (the config's plain colours for gifted-charts).
 
+### Changed (P4 KPI figures)
+
+- **MetricValue, Delta, Sparkline, SparkBars, Meter and ProgressRing** are drawn from specs (`metric-value`, `metric-value-unit`, `delta`, `-icon`, `-value`, `sparkline`, `spark-bars`, `meter`, `-head`, `-label`, `-value`, `-track`, `-fill`, `-icon`, `progress-ring`, `-center` slots) with the same look and the same markup, names and spoken text. `styles` is `classNames` (by slot); `className` is the root. Sizes are steps of the 4px scale, not px (MISSING_COMPONENTS: sizes as token lengths): Sparkline and SparkBars `width` and `height` (`"30"` is 120, `"8"` is 32; SparkBars `"24"` and `"9"`), ProgressRing `size` (`"14"` is 56; left out it is the kit's 56, or 48 on the phone). A card or tile that measures a trend itself (KpiCard, StatTile, DataTable) draws it in pixels through `SparklineAt` and `SparkBarsAt`, which stay internal until those components are converted.
+
 ### Changed (P4 data)
 
 - **BarChart, LineChart, DonutChart** are drawn from the vocabulary and a Card composition (DonutChart's `size` a step of the 4px scale, `"50"` is 200pt); `height` is a step of the 4px scale (`"60"` is 240pt), not points. New: `bare`, `error`, `classNames`, `className`. `styles` is gone.

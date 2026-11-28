@@ -18,8 +18,9 @@ import { itemSpec } from "./display/item";
 import { kbdSpec } from "./display/kbd";
 import { separatorSpec } from "./display/separator";
 import { tagSpec } from "./display/tag";
-
 import { paginationPhone, paginationSpec } from "./data/pagination";
+import { deltaSpec, deltaTone, meterPhone, meterSpec, meterTone, metricValueSpec, progressRingPhone, progressRingSpec, RING_STEPS, SPARK_STEPS, sparkBarsSpec, sparklineSpec, type RingStep, type SparkStep } from "./data/kpi";
+export { deltaSpec, deltaTone, meterPhone, meterSpec, meterTone, metricValueSpec, progressRingPhone, progressRingSpec, RING_STEPS, SPARK_STEPS, sparkBarsSpec, sparklineSpec, type RingStep, type SparkStep };
 import { alertSpec } from "./feedback/alert";
 import { emptySpec } from "./feedback/empty";
 import { progressSpec } from "./feedback/progress";
@@ -99,6 +100,12 @@ export const variantSpecs = {
   pagination: paginationSpec,
   "combo-chart": comboChartSpec,
   "radar-chart": radarChartSpec,
+  "metric-value": metricValueSpec,
+  delta: deltaSpec,
+  sparkline: sparklineSpec,
+  "spark-bars": sparkBarsSpec,
+  meter: meterSpec,
+  "progress-ring": progressRingSpec,
   separator: separatorSpec,
   avatar: avatarSpec,
   badge: badgeSpec,

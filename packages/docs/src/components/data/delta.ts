@@ -8,7 +8,15 @@ const docs: ComponentDocs = {
   group: "kpi",
   status: "draft",
   description: "How a number changed: an arrow, the change, and a colour that says whether that is good. Up is good unless `inverse`; the hues are the data palette's own, never the brand or a status colour.",
-  props: {
+  kind: "primitive",
+  props: {},
+  parts: {
+    root: {
+      slot: "delta",
+      element: "span",
+      required: true,
+      description: "The change: a <span role=img> named by the direction, the size and whether it is good (\"Up 4.4%, good\"), holding the arrow and the number. `badge` sits them on the soft fill of the tone's hue. The parts are `delta-icon` (the arrow, the icon step of the scale) and `delta-value` (the number, tabular figures). The phone's is a View.",
+      props: {
     value: {
       type: "number",
       sample: 0.044,
@@ -37,11 +45,15 @@ const docs: ComponentDocs = {
       default: "text",
       description: "text is the arrow and the number in the data ink, for running beside a value. badge sits them on the soft fill of the same hue, for a KPI card's corner or a table cell.",
     },
+    className: { type: "string", description: "Classes over the root, merged over its own. On the phone, through Uniwind." },
+    classNames: { type: "object", description: "Classes per part, merged over each part's own: an object keyed by the part's slot (`delta-icon`, `delta-value`). On the phone, through Uniwind." },
+      },
+    },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "A <span role=\"img\"> named by the change (\"Up 4.4%, good\"): the kit's Icon and a text span drawn from its recipe; the tone's ink and fill are picked from the data tokens. No chart library",
+      base: "A <span role=\"img\"> named by the change (\"Up 4.4%, good\"): the kit's Icon and a text span, drawn with Tailwind classes from the shared spec (packages/core/src/variants/data/kpi.ts); the tone's ink and fill are picked from the data tokens. No chart library",
       import: "import { Delta } from \"@antfabric/ui-react/data\"",
       notes: ["Shipped from the data subpath, not the root entry: an app that never imports it carries none of the chart code."],
     },
@@ -52,7 +64,7 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "ready",
-      base: "A View (accessibilityRole image, labelled with the change) over the kit's Icon and a Text, drawn from the same recipe",
+      base: "A View (accessibilityRole image, labelled with the change) over the kit's Icon and a Text, drawn with Uniwind classes from the same spec",
       import: "import { Delta } from \"@antfabric/ui-react-native/data\"",
       notes: ["The type is one step up on the phone, as every text token is; the arrow follows the icon tokens."],
     },
