@@ -64,6 +64,7 @@ export const tokenSource = {
       circle: "{primitives.radius.circle}",
       action: ref.number("radius.pill"),
       segment: ref.number("radius.pill"),
+      banner: ref.number("radius.pill"),
     },
     border: {
       width: {
@@ -686,6 +687,7 @@ export const tokenSource = {
           inverse: "rgba(255,255,255,.18)",
           focus: "{primitives.other.ash-450}",
           input: ref.text("color.border.subtle"),
+          entry: ref.text("color.border.muted"),
         },
         text: {
           success: "{primitives.color.success.aa}",
@@ -896,6 +898,7 @@ export const tokenSource = {
           inverse: "{primitives.color.charcoal-950-alpha.16}",
           focus: "{primitives.color.charcoal.400}",
           input: ref.text("color.border.subtle"),
+          entry: ref.text("color.border.muted"),
         },
         text: {
           success: "#85d3af",
@@ -1018,6 +1021,7 @@ export const tokenSource = {
           actionMd: ref.number("size.control.md"),
           actionLg: ref.number("size.control.xl"),
           fieldMd: ref.number("size.control.lg"),
+          actionInline: "{primitives.raw.22}",
         },
         target: {
           min: 24,
@@ -1196,6 +1200,7 @@ export const tokenSource = {
           actionMd: ref.number("size.control.md"),
           actionLg: ref.number("size.control.xl"),
           fieldMd: ref.number("size.control.lg"),
+          actionInline: "{primitives.raw.22}",
         },
         target: {
           min: 24,
@@ -1374,6 +1379,7 @@ export const tokenSource = {
           actionMd: ref.number("size.control.md"),
           actionLg: ref.number("size.control.xl"),
           fieldMd: ref.number("size.control.lg"),
+          actionInline: "{primitives.raw.22}",
         },
         target: {
           min: "{primitives.raw.44}",

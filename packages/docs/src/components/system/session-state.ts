@@ -7,61 +7,76 @@ const docs: ComponentDocs = {
   level: "organism",
   status: "stable",
   description: "What a person sees when their session ends or needs them: expired, signing in through the browser (SSO), the phone's biometric lock, a suspended account, and the plain signed-out welcome — one compact card per state, with each platform's way back in.",
-  props: {
-    state: {
-      type: "enum",
-      options: ["expired", "waiting", "locked", "suspended", "signed-out"],
-      default: "expired",
-      description: "waiting = the SSO hand-off is in the browser. locked = the phone's app lock.",
-    },
-    returnTo: {
-      type: "string",
-      default: "",
-      sample: "#platform-eng",
-      platforms: ["web"],
-      description: "Where the web sends the person after sign-in — the URL they were on.",
-    },
-    biometric: {
-      type: "string",
-      default: "Face ID",
-      platforms: ["mobile"],
-      description: "\"Face ID\", \"Touch ID\", \"Fingerprint\" or \"Face unlock\" — the OS's own name.",
-    },
-    biometricAvailable: {
-      type: "boolean",
-      default: true,
-      platforms: ["mobile"],
-    },
-    unlocked: {
-      type: "boolean",
-      default: false,
-      platforms: ["mobile"],
-      description: "The lock was just passed: the tile turns to an open lock in success green, the buttons go, and the app comes forward. The app's answer to onUnlock: the button spins until the app passes it (or a new `error`), then the lock screen leaves.",
-    },
-    error: {
-      type: "string",
-      default: "",
-      description: "Why the last attempt did not sign anyone in — the platform layer's sentence, verbatim.",
-    },
-    offline: {
-      type: "boolean",
-      default: false,
-      description: "No backend answering: Sign in would do nothing, so the card says so.",
-    },
-    onSignIn: {
-      type: "event",
-      description: "Reports the request; Sign in spins until the app answers with `state` (waiting), `error` or `offline`, or settles the promise the handler returns. The card never turns to waiting on its own.",
-    },
-    onCancel: {
-      type: "event",
-    },
-    onUnlock: {
-      type: "event",
-      platforms: ["mobile"],
-      description: "Reports the request; Unlock spins until the app answers with `unlocked` or `error`, or settles the promise the handler returns. The lock never opens on its own.",
-    },
-    onSignOut: {
-      type: "event",
+  props: {},
+  kind: "pattern",
+  parts: {
+    root: {
+      slot: "session-state",
+      element: "div",
+      description: "The card: a tile with the state's glyph, a title, a line of prose, the status while the browser has the person (a spinner and its words), a note when the last attempt failed or the backend is not answering, and the sign-in actions. Composed from the kit's Button; drawn from its own data-slots (session-state-tile, -tile-icon, -title, -body, -wait, -spinner, -wait-text, -note, -actions).",
+      required: true,
+      props: {
+        state: {
+          type: "enum",
+          options: ["expired", "waiting", "locked", "suspended", "signed-out"],
+          default: "expired",
+          description: "waiting = the SSO hand-off is in the browser. locked = the phone's app lock.",
+        },
+        returnTo: {
+          type: "string",
+          default: "",
+          sample: "#platform-eng",
+          platforms: ["web"],
+          description: "Where the web sends the person after sign-in — the URL they were on.",
+        },
+        biometric: {
+          type: "string",
+          default: "Face ID",
+          platforms: ["mobile"],
+          description: "\"Face ID\", \"Touch ID\", \"Fingerprint\" or \"Face unlock\" — the OS's own name.",
+        },
+        biometricAvailable: {
+          type: "boolean",
+          default: true,
+          platforms: ["mobile"],
+        },
+        unlocked: {
+          type: "boolean",
+          default: false,
+          platforms: ["mobile"],
+          description: "The lock was just passed: the tile turns to an open lock in success green, the buttons go, and the app comes forward. The app's answer to onUnlock: the button spins until the app passes it (or a new `error`), then the lock screen leaves.",
+        },
+        error: {
+          type: "string",
+          default: "",
+          description: "Why the last attempt did not sign anyone in — the platform layer's sentence, verbatim.",
+        },
+        offline: {
+          type: "boolean",
+          default: false,
+          description: "No backend answering: Sign in would do nothing, so the card says so.",
+        },
+        onSignIn: {
+          type: "event",
+          description: "Reports the request; Sign in spins until the app answers with `state` (waiting), `error` or `offline`, or settles the promise the handler returns. The card never turns to waiting on its own.",
+        },
+        onCancel: {
+          type: "event",
+        },
+        onUnlock: {
+          type: "event",
+          platforms: ["mobile"],
+          description: "Reports the request; Unlock spins until the app answers with `unlocked` or `error`, or settles the promise the handler returns. The lock never opens on its own.",
+        },
+        onSignOut: {
+          type: "event",
+        },
+        classNames: {
+          type: "object",
+          description: "Classes per part, by data-slot, merged over each part's own: { session-state-tile, session-state-title, session-state-actions, … }. `className` is the card.",
+        },
+        className: { type: "string", description: "Classes over the card, merged over its own. On the phone, through Uniwind." },
+      },
     },
   },
   platforms: {

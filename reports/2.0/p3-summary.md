@@ -46,6 +46,7 @@ Gap-list rows closed along the way:
 - Neutral's table row rule is the shared border colour.
 - Phone form dialogs gain a 28pt gap between the field and the actions (1.2 had none).
 - (28 November 2026, P4) `opacity-pending` joins the single-reader roles: Message's sending fade, 0.6 in antfabric and 1 in neutral.
+- (28 November 2026, P4) `border-entry`, `h-action-inline` and `rounded-banner` join the single-reader roles (QuestionPanel, ConnectionBanner, UpdateBanner); gap row 240 is the row padding only (8 to 7), and the thinking lattice keeps 1.2's 2px gap.
 
 - (28 November 2026, P4 chat) A new semantic radius `radius.tile` (10px, `rounded-tile`) for MessageActions' bar and AttachmentCard's chip. It has two readers, so it is not on the single-reader list.
 - (28 November 2026, P4 chat) The reaction card's 1.45 line height is the structural utility `leading-readable`, read only by ReactionPill.

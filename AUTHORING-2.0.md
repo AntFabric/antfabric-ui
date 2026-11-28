@@ -127,7 +127,13 @@ roles with a single reader each. They are a colour, a radius and a shadow, which
 and Toggle reuse `track-off` / `track-thumb` when they land. Also `bg-inverse-success` (Toast's success mark: the brand in antfabric,
 the success ink in neutral; owner decision, 27 November 2026). Also `opacity-pending` (a row still being sent, Message's sending
 state: `opacity-muted` in antfabric, 1 in neutral; owner decision, 28 November 2026). It is a generic "pending" fade, so AttachmentCard's
-upload or a pending Toast reuses it rather than adding another. Add nothing to this list without the owner.
+upload or a pending Toast reuses it rather than adding another. Also (owner decision, 28 November 2026), each replacing a neutral recipe
+override so both themes keep their 1.2 look:
+- `border-entry`: a typed entry inside a panel, QuestionPanel's fields. `border-muted` in antfabric; neutral's 3:1 `border-default`.
+- `h-action-inline`: an inline text action, ConnectionBanner's Try now. 22 in antfabric; 24 in neutral, the WCAG 2.2 target.
+- `rounded-banner`: UpdateBanner's inverse pill. A pill in antfabric; 10 in neutral.
+
+Add nothing to this list without the owner.
 
 ## 8. Proving the look
 

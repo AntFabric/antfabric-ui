@@ -22,10 +22,14 @@ export const agent = {
     done: "done",
     /** The marker's accessible name once a step failed. */
     failed: "failed",
+    /** A finished turn's folded line (`summary`): "Used 3 tools". It is also the button's name; `aria-expanded` says whether the steps show. */
+    summary: { one: "Used {count} tool", other: "Used {count} tools" },
   },
   "thinking-indicator": {
     /** The word beside the lattice when the product gave none to rotate through. */
     word: "Thinking",
+    /** A finished turn (`state="done"`): the word that replaces it, by how many tools it used. */
+    done: { zero: "Done", one: "Used {count} tool", other: "Used {count} tools" },
     /** The word as drawn: "Thinking…". */
     wordShown: "{word}…",
     /** What a screen reader hears before the agent has run a tool, when there is no agent name. */

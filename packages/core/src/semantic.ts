@@ -116,6 +116,8 @@ export const semantic = {
     "border-selected": "color.border.selected",
     // A field's edge at rest, which the themes set apart (color.border.subtle in AntFabric's look, color.border.default in neutral)
     input: "color.border.input",
+    // A typed entry inside a panel, which the themes set apart (color.border.muted in AntFabric's look, color.border.default in neutral)
+    "border-entry": "color.border.entry",
     ring: "color.border.focus",
     // Layers
     overlay: "color.background.overlay",
@@ -222,6 +224,8 @@ export const semantic = {
     "field-trailing": "textField.trailingOffsetX",
     // A field's medium height, which the themes set apart (AntFabric's is control-lg, neutral's control-md)
     "field-md": "size.control.fieldMd",
+    // An inline text action's height (Try now), which the themes set apart (22 in AntFabric's look, the 24 touch target in neutral on the web and desktop)
+    "action-inline": "size.control.actionInline",
     "icon-sm": "size.icon.sm",
     "icon-md": "size.icon.md",
     "icon-default": "size.icon.default",
@@ -327,6 +331,8 @@ export const semantic = {
     circle: "radius.circle",
     // An action's corners, which the themes set apart (a pill in AntFabric's look, radius-control in neutral)
     action: "radius.action",
+    // A floating notice's corners, which the themes set apart (a pill in AntFabric's look, the card's in neutral)
+    banner: "radius.banner",
     // A segment of a toggle group, and a toggle: the corner nested inside the track's action corner (a pill in AntFabric's look, 4 in neutral)
     segment: "radius.segment",
     // A checkbox's corner, which the phone sets one point larger

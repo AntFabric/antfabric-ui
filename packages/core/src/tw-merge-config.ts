@@ -7,15 +7,15 @@
 export const twMergeConfig = {
   extend: {
     theme: {
-      color: ["background", "foreground", "foreground-strong", "foreground-subtle", "foreground-faint", "placeholder", "link", "card", "card-foreground", "popover", "popover-foreground", "raised", "chrome", "recessed", "app", "primary", "primary-foreground", "primary-hover", "primary-active", "primary-soft", "primary-soft-hover", "primary-soft-foreground", "primary-tint", "primary-text", "primary-border", "unread", "secondary", "secondary-foreground", "muted", "muted-foreground", "accent", "accent-foreground", "accent-active", "highlight", "highlight-soft", "destructive", "destructive-foreground", "destructive-hover", "destructive-soft", "destructive-text", "destructive-text-hover", "success", "success-foreground", "success-soft", "warning", "warning-foreground", "warning-soft", "warning-border", "info", "info-foreground", "info-soft", "border", "border-muted", "border-emphasis", "border-strong", "border-selected", "input", "ring", "overlay", "scrim", "scrim-soft", "scrim-strong", "inverse", "inverse-foreground", "inverse-hover", "inverse-soft", "inverse-border", "inverse-primary-hover", "inverse-success", "track", "track-off", "track-thumb", "skeleton", "skeleton-sheen", "glass", "glass-clear", "glass-tinted", "glass-solid", "glass-border", "sidebar", "sidebar-foreground", "sidebar-primary", "sidebar-primary-foreground", "sidebar-accent", "sidebar-accent-foreground", "sidebar-border", "sidebar-ring", "chart-1", "chart-2", "chart-3", "chart-4", "chart-5", "chart-6", "chart-7", "chart-8", "data-accent", "data-accent-soft", "data-accent-soft-foreground", "data-positive", "data-positive-soft", "data-positive-soft-foreground", "data-negative", "data-negative-soft", "data-negative-soft-foreground", "data-warning", "data-warning-soft", "data-warning-soft-foreground", "tag-neutral", "tag-neutral-foreground", "tag-brand", "tag-brand-foreground", "tag-success", "tag-success-foreground", "tag-warning", "tag-warning-foreground", "tag-danger", "tag-danger-foreground", "tag-info", "tag-info-foreground", "presence-active", "presence-away", "presence-offline", "presence-dnd", "identity-ink", "identity-indigo", "identity-green", "identity-ochre", "identity-red", "identity-agent", "identity-foreground"],
-      spacing: ["control-xxs", "control-xs", "control-sm", "control-md", "control-lg", "control-xl", "control-input", "control-icon", "control-icon-sm", "action-sm", "action-md", "action-lg", "segment", "field-tag", "field-prefix", "field-trailing", "field-md", "icon-sm", "icon-md", "icon-default", "icon-lg", "avatar-xs", "avatar-sm", "avatar-md", "avatar-lg", "avatar-xl", "row-default", "row-lg", "target-min", "dot-sm", "dot-default", "choice-gap", "choice-padding", "gutter-pane", "gutter-page", "top-bar", "breadcrumbs", "tab-bar", "status-bar", "home-indicator"],
+      color: ["background", "foreground", "foreground-strong", "foreground-subtle", "foreground-faint", "placeholder", "link", "card", "card-foreground", "popover", "popover-foreground", "raised", "chrome", "recessed", "app", "primary", "primary-foreground", "primary-hover", "primary-active", "primary-soft", "primary-soft-hover", "primary-soft-foreground", "primary-tint", "primary-text", "primary-border", "unread", "secondary", "secondary-foreground", "muted", "muted-foreground", "accent", "accent-foreground", "accent-active", "highlight", "highlight-soft", "destructive", "destructive-foreground", "destructive-hover", "destructive-soft", "destructive-text", "destructive-text-hover", "success", "success-foreground", "success-soft", "warning", "warning-foreground", "warning-soft", "warning-border", "info", "info-foreground", "info-soft", "border", "border-muted", "border-emphasis", "border-strong", "border-selected", "input", "border-entry", "ring", "overlay", "scrim", "scrim-soft", "scrim-strong", "inverse", "inverse-foreground", "inverse-hover", "inverse-soft", "inverse-border", "inverse-primary-hover", "inverse-success", "track", "track-off", "track-thumb", "skeleton", "skeleton-sheen", "glass", "glass-clear", "glass-tinted", "glass-solid", "glass-border", "sidebar", "sidebar-foreground", "sidebar-primary", "sidebar-primary-foreground", "sidebar-accent", "sidebar-accent-foreground", "sidebar-border", "sidebar-ring", "chart-1", "chart-2", "chart-3", "chart-4", "chart-5", "chart-6", "chart-7", "chart-8", "data-accent", "data-accent-soft", "data-accent-soft-foreground", "data-positive", "data-positive-soft", "data-positive-soft-foreground", "data-negative", "data-negative-soft", "data-negative-soft-foreground", "data-warning", "data-warning-soft", "data-warning-soft-foreground", "tag-neutral", "tag-neutral-foreground", "tag-brand", "tag-brand-foreground", "tag-success", "tag-success-foreground", "tag-warning", "tag-warning-foreground", "tag-danger", "tag-danger-foreground", "tag-info", "tag-info-foreground", "presence-active", "presence-away", "presence-offline", "presence-dnd", "identity-ink", "identity-indigo", "identity-green", "identity-ochre", "identity-red", "identity-agent", "identity-foreground"],
+      spacing: ["control-xxs", "control-xs", "control-sm", "control-md", "control-lg", "control-xl", "control-input", "control-icon", "control-icon-sm", "action-sm", "action-md", "action-lg", "segment", "field-tag", "field-prefix", "field-trailing", "field-md", "action-inline", "icon-sm", "icon-md", "icon-default", "icon-lg", "avatar-xs", "avatar-sm", "avatar-md", "avatar-lg", "avatar-xl", "row-default", "row-lg", "target-min", "dot-sm", "dot-default", "choice-gap", "choice-padding", "gutter-pane", "gutter-page", "top-bar", "breadcrumbs", "tab-bar", "status-bar", "home-indicator"],
       container: ["sidebar", "rail", "pane-list", "pane-aside", "content-reading", "content-prose", "dialog-sm", "dialog-md", "dialog-auth", "sheet", "tooltip-max", "hover-card", "search-min", "search-max"],
       text: ["micro", "caption", "body-sm", "body", "title", "lead", "h3", "h2", "h1", "display", "large-title"],
       font: ["sans", "heading", "mono", "accent"],
       "font-weight": ["normal", "regular", "medium", "semibold", "bold", "black", "control", "action"],
       tracking: ["tight", "normal", "caps", "wide"],
       leading: ["snug", "relaxed"],
-      radius: ["tag", "row", "tile", "control", "input", "card", "rail", "panel", "sheet", "tray", "pill", "circle", "action", "segment", "checkbox"],
+      radius: ["tag", "row", "tile", "control", "input", "card", "rail", "panel", "sheet", "tray", "pill", "circle", "action", "banner", "segment", "checkbox"],
       shadow: ["hairline", "card", "raise", "float", "pill", "menu", "modal", "tooltip", "focus", "glass", "glass-contrast", "switch-thumb"],
       ease: ["standard", "out", "nudge"],
       blur: ["glass", "scrim"],
@@ -44,7 +44,7 @@ export const twMergeConfig = {
       ],
       leading: [
         {
-          leading: ["figure"]
+          leading: ["figure", "compact"]
         }
       ],
       mx: [
@@ -54,7 +54,17 @@ export const twMergeConfig = {
       ],
       transition: [
         {
-          transition: ["control", "press", "fade", "edge-fill", "edge", "field", "frame", "wash", "segment", "slide", "surface", "choice", "thumb", "track", "reveal", "instant", "fill", "fill-out", "dismiss", "dim", "leave", "meter", "edge-wash", "edge-hover", "tab", "indicator", "edge-press", "tint", "row-wash", "lift", "edge-wash-eased"]
+          transition: ["control", "press", "fade", "edge-fill", "edge", "field", "frame", "wash", "segment", "slide", "surface", "choice", "thumb", "track", "reveal", "instant", "fill", "fill-out", "dismiss", "dim", "leave", "turn", "wash-base", "meter", "edge-wash", "edge-hover", "tab", "indicator", "edge-press", "tint", "row-wash", "lift", "edge-wash-eased"]
+        }
+      ],
+      rounded: [
+        {
+          rounded: ["nub", "half"]
+        }
+      ],
+      "rounded-bl": [
+        {
+          "rounded-bl": ["elbow"]
         }
       ],
       "max-w": [
@@ -67,14 +77,9 @@ export const twMergeConfig = {
           border: ["choice"]
         }
       ],
-      rounded: [
-        {
-          rounded: ["half"]
-        }
-      ],
       animate: [
         {
-          animate: ["slide-away", "pop", "indeterminate", "sheen", "typing"]
+          animate: ["slide-away", "pop", "indeterminate", "sheen", "typing", "pulse", "ripple"]
         }
       ]
     },
@@ -87,7 +92,7 @@ export const twMergeConfig = {
     classGroups: {
       "shadow-color": [
         {
-          shadow: ["background", "foreground", "foreground-strong", "foreground-subtle", "foreground-faint", "placeholder", "link", "card-foreground", "popover", "popover-foreground", "raised", "chrome", "recessed", "app", "primary", "primary-foreground", "primary-hover", "primary-active", "primary-soft", "primary-soft-hover", "primary-soft-foreground", "primary-tint", "primary-text", "primary-border", "unread", "secondary", "secondary-foreground", "muted", "muted-foreground", "accent", "accent-foreground", "accent-active", "highlight", "highlight-soft", "destructive", "destructive-foreground", "destructive-hover", "destructive-soft", "destructive-text", "destructive-text-hover", "success", "success-foreground", "success-soft", "warning", "warning-foreground", "warning-soft", "warning-border", "info", "info-foreground", "info-soft", "border", "border-muted", "border-emphasis", "border-strong", "border-selected", "input", "ring", "overlay", "scrim", "scrim-soft", "scrim-strong", "inverse", "inverse-foreground", "inverse-hover", "inverse-soft", "inverse-border", "inverse-primary-hover", "inverse-success", "track", "track-off", "track-thumb", "skeleton", "skeleton-sheen", "glass-clear", "glass-tinted", "glass-solid", "glass-border", "sidebar", "sidebar-foreground", "sidebar-primary", "sidebar-primary-foreground", "sidebar-accent", "sidebar-accent-foreground", "sidebar-border", "sidebar-ring", "chart-1", "chart-2", "chart-3", "chart-4", "chart-5", "chart-6", "chart-7", "chart-8", "data-accent", "data-accent-soft", "data-accent-soft-foreground", "data-positive", "data-positive-soft", "data-positive-soft-foreground", "data-negative", "data-negative-soft", "data-negative-soft-foreground", "data-warning", "data-warning-soft", "data-warning-soft-foreground", "tag-neutral", "tag-neutral-foreground", "tag-brand", "tag-brand-foreground", "tag-success", "tag-success-foreground", "tag-warning", "tag-warning-foreground", "tag-danger", "tag-danger-foreground", "tag-info", "tag-info-foreground", "presence-active", "presence-away", "presence-offline", "presence-dnd", "identity-ink", "identity-indigo", "identity-green", "identity-ochre", "identity-red", "identity-agent", "identity-foreground"]
+          shadow: ["background", "foreground", "foreground-strong", "foreground-subtle", "foreground-faint", "placeholder", "link", "card-foreground", "popover", "popover-foreground", "raised", "chrome", "recessed", "app", "primary", "primary-foreground", "primary-hover", "primary-active", "primary-soft", "primary-soft-hover", "primary-soft-foreground", "primary-tint", "primary-text", "primary-border", "unread", "secondary", "secondary-foreground", "muted", "muted-foreground", "accent", "accent-foreground", "accent-active", "highlight", "highlight-soft", "destructive", "destructive-foreground", "destructive-hover", "destructive-soft", "destructive-text", "destructive-text-hover", "success", "success-foreground", "success-soft", "warning", "warning-foreground", "warning-soft", "warning-border", "info", "info-foreground", "info-soft", "border", "border-muted", "border-emphasis", "border-strong", "border-selected", "input", "border-entry", "ring", "overlay", "scrim", "scrim-soft", "scrim-strong", "inverse", "inverse-foreground", "inverse-hover", "inverse-soft", "inverse-border", "inverse-primary-hover", "inverse-success", "track", "track-off", "track-thumb", "skeleton", "skeleton-sheen", "glass-clear", "glass-tinted", "glass-solid", "glass-border", "sidebar", "sidebar-foreground", "sidebar-primary", "sidebar-primary-foreground", "sidebar-accent", "sidebar-accent-foreground", "sidebar-border", "sidebar-ring", "chart-1", "chart-2", "chart-3", "chart-4", "chart-5", "chart-6", "chart-7", "chart-8", "data-accent", "data-accent-soft", "data-accent-soft-foreground", "data-positive", "data-positive-soft", "data-positive-soft-foreground", "data-negative", "data-negative-soft", "data-negative-soft-foreground", "data-warning", "data-warning-soft", "data-warning-soft-foreground", "tag-neutral", "tag-neutral-foreground", "tag-brand", "tag-brand-foreground", "tag-success", "tag-success-foreground", "tag-warning", "tag-warning-foreground", "tag-danger", "tag-danger-foreground", "tag-info", "tag-info-foreground", "presence-active", "presence-away", "presence-offline", "presence-dnd", "identity-ink", "identity-indigo", "identity-green", "identity-ochre", "identity-red", "identity-agent", "identity-foreground"]
         }
       ]
     }

@@ -685,6 +685,18 @@
         }
       }
     },
+    "border-entry": {
+      "$type": "color",
+      "$value": "{color.border.entry}",
+      "$description": "Edge of a typed entry that sits inside a panel (QuestionPanel's answer and confirm fields): color.border.muted in AntFabric's look. A theme whose fields must hold 3:1 against the card sets color.border.default (neutral).",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--border-entry",
+          "utility": "bg-border-entry",
+          "source": "color.border.entry"
+        }
+      }
+    },
     "ring": {
       "$type": "color",
       "$value": "{color.border.focus}",
@@ -1767,6 +1779,18 @@
         }
       }
     },
+    "action-inline": {
+      "$type": "dimension",
+      "$value": "{size.control.actionInline}",
+      "$description": "Height of an inline text action, such as the connection banner's Try now: 22 in AntFabric's look; a theme whose actions must reach a 24 touch target sets it (neutral, web and desktop).",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--action-inline",
+          "utility": "h-action-inline",
+          "source": "size.control.actionInline"
+        }
+      }
+    },
     "icon-sm": {
       "$type": "dimension",
       "$value": "{size.icon.sm}",
@@ -2836,6 +2860,18 @@
           "cssVar": "--radius-action",
           "utility": "rounded-action",
           "source": "radius.action"
+        }
+      }
+    },
+    "banner": {
+      "$type": "dimension",
+      "$value": "{radius.banner}",
+      "$description": "Corners of a floating notice that is not a card (the update notice's inverse pill): a pill in AntFabric's look (radius.pill); a theme sets it to the card's corners (neutral: 10).",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--radius-banner",
+          "utility": "rounded-banner",
+          "source": "radius.banner"
         }
       }
     },

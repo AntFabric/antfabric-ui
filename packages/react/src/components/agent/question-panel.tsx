@@ -1,17 +1,19 @@
-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
-import { recipes, useControllable, usePending, useDirection, useStrings, type KitStrings, type QuestionOption, type ToolArg } from "@antfabric/ui-core";
-import { t } from "../../tokens";
+import { useEffect, useId, useRef, type ComponentProps, type CSSProperties, type KeyboardEvent } from "react";
+import { defineVariants, questionPanelSpec, useControllable, useDirection, usePending, useStrings, type KitStrings, type QuestionOption, type ToolArg } from "@antfabric/ui-core";
 import { useAutoFocus } from "../../platform";
-import { useInteraction } from "../../lib/interaction";
 import { announce, useAnnounce } from "../../lib/announce";
-import { rootProps, type RootProps } from "../../lib/root-props";
 import { isComposing } from "../../lib/keys";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
-import { box, css, input, neg, pressable, row, rtl, text } from "../../lib/style";
+import { mergeSlots } from "../../lib/slots";
+import { cn } from "../../lib/utils";
 import { Button } from "../actions/button";
 import { Icon } from "../../lib/icon";
 
-export interface QuestionPanelProps extends RootProps<HTMLDivElement> {
+const questionPanel = defineVariants(questionPanelSpec, { merge: cn });
+
+/** The parts a product styles through `classNames`, by the `data-slot` each draws. */
+export type QuestionPanelSlot = Exclude<keyof typeof questionPanelSpec.slots, "question-panel">;
+
+export interface QuestionPanelProps extends Omit<ComponentProps<"div">, "children" | "title" | "onSubmit" | "autoFocus" | "placeholder"> {
   /** "Approve this action?", "Choose one", "Type your answer". */
   title: string;
   /** The agent's display name, for the waiting bar and the paused line: "Invoice agent is paused until you answer." Empty names none. */
@@ -20,7 +22,7 @@ export interface QuestionPanelProps extends RootProps<HTMLDivElement> {
   waitingLabel?: string;
   /** The region's accessible name. Collapsing hides the question; it keeps this name. Empty reads the strings' `region`. */
   regionLabel?: string;
-  /** The tool's own name, drawn as a chip. Only a gated tool call has one. */
+  /** The tool's own name, drawn as a chip, in the open panel and in the folded bar. Only a gated tool call has one. */
   toolName?: string;
   /** What will happen, or what the question is about. Plain text, never Markdown. */
   details?: string;
@@ -53,10 +55,12 @@ export interface QuestionPanelProps extends RootProps<HTMLDivElement> {
   onExpandedChange?: (expanded: boolean) => void;
   /** The chosen row's key, or the typed answer, trimmed. Submit shows Sending… until the app answers with `sending` or `offline`, or the returned promise settles. */
   onSubmit?: (answer: string) => void | Promise<unknown>;
+  /** Classes over the card (or the folded bar), merged over its own. */
+  className?: string;
+  /** Classes per part, by `data-slot`, merged over each part's own. */
+  classNames?: Partial<Record<QuestionPanelSlot, string>>;
   /** This panel's built-in text (the waiting bar, the paused and offline lines, the confirm field's words, Submit) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["question-panel"]>;
-  /** Per-part styles over the theme: `{ root: {…}, title: {…} }`. */
-  styles?: PartStyles<"question-panel">;
   style?: CSSProperties;
 }
 
@@ -66,15 +70,8 @@ const KEYED = 9;
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable);
 
-/** Layout no token decides; what the tokens decide is the recipe's. */
-const card: CSSProperties = { ...box, width: "100%" };
-const fieldLook: CSSProperties = { ...input, width: "100%", borderStyle: "solid" };
-
-/** A scroll area a keyboard can reach: a tab stop with a name and a ring, since a clipped list cannot be scrolled otherwise (Safari does not focus scrollers). */
-function useScrollRegion() {
-  const ui = useInteraction();
-  return { tabIndex: 0, ...ui.handlers, ring: ui.focused ? ({ boxShadow: `inset 0 0 0 2px ${t.color.border.focus}` } as CSSProperties) : undefined };
-}
+type Slots = ReturnType<typeof slotsOf>;
+const slotsOf = (open: boolean, offline: boolean, classNames: QuestionPanelProps["classNames"]) => mergeSlots(questionPanel({ expanded: open, offline }), classNames, "question-panel");
 
 interface RowProps {
   option: QuestionOption;
@@ -83,15 +80,13 @@ interface RowProps {
   chosen: boolean;
   tabbable: boolean;
   disabled: boolean;
+  c: Slots;
   onChoose: (index: number, focus: boolean) => void;
   onMove: (index: number) => void;
   setRef: (el: HTMLButtonElement | null) => void;
-  styles: QuestionPanelProps["styles"];
 }
 
-function Row({ option, index, id, chosen, tabbable, disabled, onChoose, onMove, setRef, styles }: RowProps) {
-  const ui = useInteraction({ disabled });
-  const r = useRecipe(recipes["question-panel"], { state: { on: chosen, focus: ui.focused, disabled }, styles });
+function Row({ option, index, id, chosen, tabbable, disabled, c, onChoose, onMove, setRef }: RowProps) {
   const keyed = index < KEYED;
   const dir = useDirection();
   const keys = (e: KeyboardEvent<HTMLButtonElement>) => {
@@ -112,25 +107,24 @@ function Row({ option, index, id, chosen, tabbable, disabled, onChoose, onMove, 
       aria-describedby={option.detail ? `${id}-${index}-d` : undefined}
       tabIndex={tabbable ? 0 : -1}
       disabled={disabled}
-      data-af-part="row"
+      data-slot="question-panel-row"
       data-af-press
       onClick={() => onChoose(index, false)}
       onKeyDown={keys}
-      {...ui.handlers}
-      style={css(pressable, row, rtl({ width: "100%", textAlign: "left" }, dir), partStyle(r, "row", { cursor: disabled ? "not-allowed" : "pointer", transition: `background ${t.motion.duration.fast}, border-color ${t.motion.duration.fast}` }))}
+      className={c.row}
     >
-      <span style={css(box, { flex: 1, gap: t.space["3xs"] })}>
-        <span data-af-part="rowLabel" style={css(text, r.rowLabel)}>
+      <span data-slot="question-panel-row-text" className={c.rowText}>
+        <span data-slot="question-panel-row-label" className={c.rowLabel}>
           {option.label}
         </span>
         {option.detail ? (
-          <span id={`${id}-${index}-d`} data-af-part="rowDetail" style={css(text, r.rowDetail)}>
+          <span id={`${id}-${index}-d`} data-slot="question-panel-row-detail" className={c.rowDetail}>
             {option.detail}
           </span>
         ) : null}
       </span>
       {keyed && (
-        <span aria-hidden data-af-part="key" style={css(row, { flex: "none", justifyContent: "center", boxSizing: "border-box" }, r.key)}>
+        <span aria-hidden data-slot="question-panel-key" className={c.key}>
           {index + 1}
         </span>
       )}
@@ -138,6 +132,13 @@ function Row({ option, index, id, chosen, tabbable, disabled, onChoose, onMove, 
   );
 }
 
+/**
+ * The one panel every question an agent asks is answered in, docked above the composer: a title, an optional tool chip, what will happen (or the
+ * tool call's arguments), then answer rows or a typed field, and a footer that says the agent is paused, beside Submit. Folded (`expanded` false) it is
+ * a bar that says the agent is waiting, and names the tool. `questionPanelSpec` draws it.
+ *
+ *   <QuestionPanel title="Approve this action?" options={[{ key: "yes", label: "Yes" }, { key: "no", label: "No" }]} onSubmit={…} />
+ */
 export function QuestionPanel({
   title,
   agentName = "",
@@ -161,11 +162,11 @@ export function QuestionPanel({
   onTypedChange,
   onExpandedChange,
   onSubmit,
+  classNames,
+  className,
   strings,
-  styles,
   style,
-  ref: rootRef,
-  ...rest
+  ...props
 }: QuestionPanelProps) {
   const s = useStrings("question-panel", strings);
   const id = useId();
@@ -179,15 +180,10 @@ export function QuestionPanel({
   const busy = sending || pending;
   const allowFocus = useAutoFocus();
   const heading = useRef<HTMLSpanElement | null>(null);
-  const detailsScroll = useScrollRegion();
-  const argsScroll = useScrollRegion();
-  const [focus, setFocus] = useState<"field" | "confirm" | null>(null);
   const rows = useRef<(HTMLButtonElement | null)[]>([]);
   const caret = useRef<HTMLButtonElement | null>(null);
   const toggled = useRef(false);
-  const r = useRecipe(recipes["question-panel"], { variants: { expanded: open }, state: { on: offline }, styles });
-  const field_ = useRecipe(recipes["question-panel"], { state: { focus: focus === "field", disabled: busy }, styles });
-  const confirm_ = useRecipe(recipes["question-panel"], { state: { focus: focus === "confirm", disabled: busy }, styles });
+  const c = slotsOf(open, offline, classNames);
   const region = regionLabel || s("region");
   const waiting = waitingLabel || (agentName ? s("waitingNamed", { name: agentName }) : s("waiting"));
 
@@ -249,10 +245,15 @@ export function QuestionPanel({
 
   if (shut) {
     return (
-      <div role="region" aria-label={region} data-af-part="root" {...rootProps(rest)} ref={rootRef} onClick={() => toggle(false)} style={css(card, row, partStyle(r, "root", { cursor: "pointer" }), style)}>
-        <span data-af-part="barLabel" style={css(text, { flex: 1 }, r.barLabel)}>
+      <div role="region" aria-label={region} data-slot="question-panel" {...props} onClick={() => toggle(false)} className={cn(c.root, className)} style={style}>
+        <span data-slot="question-panel-bar-label" className={c.barLabel}>
           {waiting}
         </span>
+        {toolName && (
+          <code data-slot="question-panel-tool" className={c.tool}>
+            {toolName}
+          </code>
+        )}
         <span ref={(el) => void (caret.current = el?.querySelector("button") ?? null)} onClick={(e) => e.stopPropagation()}>
           <Button size="icon-sm" variant="ghost" aria-label={s("expand")} onClick={() => toggle(false)}>
             <Icon name="chevron-up" />
@@ -263,9 +264,9 @@ export function QuestionPanel({
   }
 
   return (
-    <div role="region" aria-label={region} data-af-part="root" {...rootProps(rest)} ref={rootRef} onKeyDown={digits} style={css(card, r.root, style)}>
-      <div data-af-part="header" style={css(row, r.header)}>
-        <span ref={heading} tabIndex={-1} id={`${id}-title`} data-af-part="title" style={css(text, { flex: 1 }, r.title)}>
+    <div role="region" aria-label={region} data-slot="question-panel" {...props} onKeyDown={digits} className={cn(c.root, className)} style={style}>
+      <div data-slot="question-panel-header" className={c.header}>
+        <span ref={heading} tabIndex={-1} id={`${id}-title`} data-slot="question-panel-title" className={c.title}>
           {title}
         </span>
         <span ref={(el) => void (caret.current = el?.querySelector("button") ?? null)}>
@@ -276,41 +277,25 @@ export function QuestionPanel({
       </div>
 
       {(toolName || details || args.length > 0) && (
-        <div style={css(box, { alignItems: "flex-start", gap: t.space.xs })}>
+        <div data-slot="question-panel-body" className={c.body}>
           {toolName && (
-            <code data-af-part="tool" style={css(text, { maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, r.tool)}>
+            <code data-slot="question-panel-tool" className={c.tool}>
               {toolName}
             </code>
           )}
           {details && (
-            <p
-              data-af-part="details"
-              role="region"
-              aria-label={s("detailsLabel")}
-              tabIndex={detailsScroll.tabIndex}
-              onFocus={detailsScroll.onFocus}
-              onBlur={detailsScroll.onBlur}
-              style={css(text, { width: "100%", overflowY: "auto", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }, r.details, detailsScroll.ring)}
-            >
+            <p data-slot="question-panel-details" role="region" aria-label={s("detailsLabel")} tabIndex={0} className={c.details}>
               {details}
             </p>
           )}
           {args.length > 0 && (
-            <dl
-              data-af-part="args"
-              role="group"
-              aria-label={s("argsLabel")}
-              tabIndex={argsScroll.tabIndex}
-              onFocus={argsScroll.onFocus}
-              onBlur={argsScroll.onBlur}
-              style={css({ display: "grid", gridTemplateColumns: "max-content minmax(0, 1fr)", rowGap: t.space.xs, columnGap: t.space.md, width: "100%", margin: 0, overflowY: "auto" }, r.args, argsScroll.ring)}
-            >
+            <dl data-slot="question-panel-args" role="group" aria-label={s("argsLabel")} tabIndex={0} className={c.args}>
               {args.map((a, i) => (
                 <div key={i} style={{ display: "contents" }}>
-                  <dt data-af-part="argName" style={css(text, r.argName)}>
+                  <dt data-slot="question-panel-arg-name" className={c.argName}>
                     {a.name}
                   </dt>
-                  <dd data-af-part="argValue" style={css(text, { margin: 0, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }, r.argValue)}>
+                  <dd data-slot="question-panel-arg-value" className={c.argValue}>
                     {a.value || s("noValue")}
                   </dd>
                 </div>
@@ -322,25 +307,23 @@ export function QuestionPanel({
 
       {field ? (
         <input
-          data-af-part="field"
+          data-slot="question-panel-field"
           data-af-input
           value={entry}
           disabled={busy}
           placeholder={placeholder || s("placeholder")}
           aria-labelledby={`${id}-title`}
           onChange={(e) => setEntry(e.target.value)}
-          onFocus={() => setFocus("field")}
-          onBlur={() => setFocus(null)}
           onKeyDown={(e) => {
             // Enter submits here, and only here: on a row it chooses. An IME's Enter commits its candidate instead.
             if (e.key !== "Enter" || isComposing(e)) return;
             e.preventDefault();
             submit();
           }}
-          style={css(fieldLook, field_.field)}
+          className={c.field}
         />
       ) : (
-        <div role="radiogroup" aria-labelledby={`${id}-title`} data-af-part="rows" style={css(box, r.rows)}>
+        <div role="radiogroup" aria-labelledby={`${id}-title`} data-slot="question-panel-rows" className={c.rows}>
           {options.map((o, i) => (
             <Row
               key={i}
@@ -350,24 +333,24 @@ export function QuestionPanel({
               chosen={i === index}
               tabbable={i === (index < 0 ? 0 : index)}
               disabled={busy}
+              c={c}
               onChoose={choose}
               onMove={move}
               setRef={(el) => void (rows.current[i] = el)}
-              styles={styles}
             />
           ))}
         </div>
       )}
 
       {guarded && (
-        <div data-af-part="confirm" style={css(row, { alignItems: "flex-start", marginTop: neg(t.space.xs) }, r.confirm)}>
-          <span aria-hidden data-af-part="elbow" style={css({ flex: "none", borderStyle: "solid", borderTopWidth: 0, borderRightWidth: 0 }, r.elbow)} />
-          <div style={css(box, { flex: 1, gap: t.space["2xs"], paddingTop: t.space.xs })}>
-            <span data-af-part="confirmCaption" style={css(text, r.confirmCaption)}>
+        <div data-slot="question-panel-confirm" className={c.confirm}>
+          <span aria-hidden data-slot="question-panel-elbow" className={c.elbow} />
+          <div data-slot="question-panel-confirm-body" className={c.confirmBody}>
+            <span data-slot="question-panel-confirm-caption" className={c.confirmCaption}>
               {s("irreversible")}
             </span>
             <input
-              data-af-part="confirmField"
+              data-slot="question-panel-confirm-field"
               data-af-input
               value={entry}
               disabled={busy}
@@ -377,12 +360,10 @@ export function QuestionPanel({
               spellCheck={false}
               autoComplete="off"
               onChange={(e) => setEntry(e.target.value)}
-              onFocus={() => setFocus("confirm")}
-              onBlur={() => setFocus(null)}
-              style={css(fieldLook, confirm_.confirmField)}
+              className={c.confirmField}
             />
             {entry !== "" && !matches && (
-              <span id={`${id}-hint`} data-af-part="hint" style={css(text, r.hint)}>
+              <span id={`${id}-hint`} data-slot="question-panel-hint" className={c.hint}>
                 {s("mismatch")}
               </span>
             )}
@@ -390,9 +371,9 @@ export function QuestionPanel({
         </div>
       )}
 
-      <div data-af-part="footer" style={css(row, r.footer)}>
+      <div data-slot="question-panel-footer" className={c.footer}>
         {/* Offline replaces the paused line rather than sitting beside it. */}
-        <span data-af-part="status" style={css(text, { flex: 1 }, r.status)}>
+        <span data-slot="question-panel-status" className={c.status}>
           {offline ? s("offline") : agentName ? s("pausedNamed", { name: agentName }) : s("paused")}
         </span>
         {/* Sending is Button's `loading`: blocked but still focusable, so a keyboard press on Submit keeps its place. */}

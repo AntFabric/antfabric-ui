@@ -76,6 +76,7 @@
   --border-strong:var(--af-color-border-strong);
   --border-selected:var(--af-color-border-selected);
   --input:var(--af-color-border-input);
+  --border-entry:var(--af-color-border-entry);
   --ring:var(--af-color-border-focus);
   --overlay:var(--af-color-background-overlay);
   --scrim:var(--af-color-background-scrim-default);
@@ -166,6 +167,7 @@
   --field-prefix:var(--af-text-field-prefix-offset-x);
   --field-trailing:var(--af-text-field-trailing-offset-x);
   --field-md:var(--af-size-control-field-md);
+  --action-inline:var(--af-size-control-action-inline);
   --icon-sm:var(--af-size-icon-sm);
   --icon-md:var(--af-size-icon-md);
   --icon-default:var(--af-size-icon-default);
@@ -254,6 +256,7 @@
   --radius-pill:var(--af-radius-pill);
   --radius-circle:var(--af-radius-circle);
   --radius-action:var(--af-radius-action);
+  --radius-banner:var(--af-radius-banner);
   --radius-segment:var(--af-radius-segment);
   --radius-checkbox:var(--af-checkbox-radius);
   --shadow-hairline:var(--af-elevation-shadow-hairline);
@@ -368,6 +371,7 @@
   --color-border-strong: var(--border-strong);
   --color-border-selected: var(--border-selected);
   --color-input: var(--input);
+  --color-border-entry: var(--border-entry);
   --color-ring: var(--ring);
   --color-overlay: var(--overlay);
   --color-scrim: var(--scrim);
@@ -458,6 +462,7 @@
   --spacing-field-prefix: var(--field-prefix);
   --spacing-field-trailing: var(--field-trailing);
   --spacing-field-md: var(--field-md);
+  --spacing-action-inline: var(--action-inline);
   --spacing-icon-sm: var(--icon-sm);
   --spacing-icon-md: var(--icon-md);
   --spacing-icon-default: var(--icon-default);
@@ -546,6 +551,7 @@
   --radius-pill: var(--af-radius-pill);
   --radius-circle: var(--af-radius-circle);
   --radius-action: var(--af-radius-action);
+  --radius-banner: var(--af-radius-banner);
   --radius-segment: var(--af-radius-segment);
   --radius-checkbox: var(--af-checkbox-radius);
   --shadow-hairline: var(--af-elevation-shadow-hairline);
@@ -760,6 +766,36 @@
 }
 @utility animate-typing {
   animation: af-bounce 1.2s var(--ease-nudge) var(--typing-delay, 0ms) infinite;
+}
+@utility animate-pulse {
+  animation: af-step-pulse 1.6s var(--ease-standard) infinite;
+}
+@utility transition-turn {
+  transition: transform var(--duration-base) var(--ease-out);
+}
+@utility grid-cols-lattice {
+  grid-template-columns: repeat(3, calc(var(--spacing) * 1.5));
+}
+@utility rounded-nub {
+  border-radius: calc(var(--spacing) * 0.375);
+}
+@utility transform-flipped {
+  transform: rotate(180deg);
+}
+@utility grid-cols-args {
+  grid-template-columns: max-content minmax(0, 1fr);
+}
+@utility rounded-bl-elbow {
+  border-bottom-left-radius: calc(var(--spacing) * 1.5);
+}
+@utility leading-compact {
+  line-height: 1.4;
+}
+@utility transition-wash-base {
+  transition: background var(--duration-base);
+}
+@utility animate-ripple {
+  animation: af-lattice 648ms var(--ease-standard) var(--ripple-delay, 0ms) infinite;
 }
 @utility transition-meter {
   transition: width var(--duration-fast) linear;

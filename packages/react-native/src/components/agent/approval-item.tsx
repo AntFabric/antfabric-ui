@@ -1,18 +1,25 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { AccessibilityInfo, findNodeHandle, Platform, Pressable, Text, View, type ViewStyle } from "react-native";
-import { recipes, useControllable, useStrings, type Approval, type KitStrings } from "@antfabric/ui-core";
-import { createStyles } from "../../theme";
+import { approvalItemPhone, defineVariants, useControllable, useStrings, type Approval, type KitStrings } from "@antfabric/ui-core";
 import { announce } from "../../lib/a11y";
-import { useRecipe, type PartStyles } from "../../lib/recipe";
-import { rootProps, partId, type RootProps } from "../../lib/root-props";
-import { fontScale } from "../../lib/type";
-import { Button } from "../actions/button";
 import { Icon } from "../../lib/icon";
+import { slotProps } from "../../lib/part-classes";
+import { partId, rootProps, type RootProps } from "../../lib/root-props";
+import { mergeSlots } from "../../lib/slots";
+import { fontScale } from "../../lib/type";
+import { nativeClasses, splitType } from "../../lib/utils";
+import { Button } from "../actions/button";
 import { stretch } from "../../lib/layout";
 import { Tag } from "../display/tag";
 
+/** The phone's own geometry (`approvalItemPhone`), over the web's slots, through Uniwind. */
+const approvalItem = defineVariants(approvalItemPhone, { merge: nativeClasses });
+
 /** `expired` is a request nobody decided in time; `failed` is a decision that could not be committed (a retry is offered). */
 export type ApprovalItemStatus = NonNullable<Approval["status"]> | "expired" | "failed";
+
+/** The parts a product styles through `classNames`, by the `data-slot` each draws. */
+export type ApprovalItemSlot = Exclude<keyof typeof approvalItemPhone.slots, "approval-item">;
 
 export interface ApprovalItemProps extends Omit<Approval, "key" | "status">, RootProps {
   /** The tag's words: "Agent", "Purchase orders", "Jira". Empty draws no tag. */
@@ -48,23 +55,14 @@ export interface ApprovalItemProps extends Omit<Approval, "key" | "status">, Roo
   onApprove?: () => void;
   onReject?: () => void;
   onAnswer?: () => void;
+  /** Classes over the card, merged over its own (through Uniwind). */
+  className?: string;
+  /** Classes per part, by `data-slot`, merged over each part's own (through Uniwind). */
+  classNames?: Partial<Record<ApprovalItemSlot, string>>;
   /** This item's built-in text (the outcome words, "Needs you", Approve, Reject and Answer) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["approval-item"]>;
-  /** Per-part styles over the theme: `{ root: {…}, subject: {…} }`. */
-  styles?: PartStyles<"approval-item">;
   style?: ViewStyle;
 }
-
-const useStyles = createStyles((t) => ({
-  root: { alignSelf: "stretch" },
-  head: { flexDirection: "row", alignItems: "center" },
-  spacer: { flex: 1 },
-  meta: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline" },
-  actions: { flexDirection: "row" },
-  action: { flex: 1 },
-  more: { alignSelf: "flex-start", justifyContent: "center", minHeight: t.size.target.min },
-  moreText: { textDecorationLine: "underline" },
-}));
 
 /** About two lines of context at the card's width: past it, the context may be hiding something and offers Show more. */
 const LONG_CONTEXT = 120;
@@ -73,9 +71,10 @@ const LONG_CONTEXT = 120;
  * One stop for a screen reader named "Approve: Send renewal proposal", so a list of buttons says which is which (the name starts with the
  * visible word). The button inside is hidden from the reader and still takes a touch; the stop runs the same press by its own action.
  */
-function Named({ name, onPress, disabled = false, busy = false, style, children }: { name: string; onPress: () => void; disabled?: boolean; busy?: boolean; style: ViewStyle; children: ReactNode }) {
+function Named({ name, onPress, disabled = false, busy = false, className, children }: { name: string; onPress: () => void; disabled?: boolean; busy?: boolean; className: string; children: ReactNode }) {
   return (
     <View
+      {...slotProps("approval-item-action")}
       accessible
       // On the web a role of button draws a <button>, which cannot hold the Button inside.
       accessibilityRole={Platform.OS === "web" ? undefined : "button"}
@@ -83,7 +82,7 @@ function Named({ name, onPress, disabled = false, busy = false, style, children 
       accessibilityState={{ disabled, busy }}
       accessibilityActions={[{ name: "activate" }]}
       onAccessibilityAction={() => !disabled && onPress()}
-      style={style}
+      className={className}
     >
       <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
         {children}
@@ -92,6 +91,10 @@ function Named({ name, onPress, disabled = false, busy = false, style, children 
   );
 }
 
+/**
+ * One decision routed to a person, from an agent, a plugin or an external ticket. The phone's actions share the row equally (Reject beside Approve, each
+ * one stop for a screen reader named with the subject). `approvalItemPhone` draws it through Uniwind, composed from the kit's Tag and Button.
+ */
 export function ApprovalItem({
   source = "",
   agent = false,
@@ -111,16 +114,16 @@ export function ApprovalItem({
   onApprove,
   onReject,
   onAnswer,
+  classNames,
+  className,
   strings,
-  styles,
   style,
   testID,
   ...rest
 }: ApprovalItemProps) {
-  const s = useStyles();
   const str = useStrings("approval-item", strings);
-  const r = useRecipe(recipes["approval-item"], { styles });
   const [more = false, setMore] = useControllable(expanded, onExpandedChange);
+  const c = mergeSlots(approvalItem(), classNames, "approval-item");
   const open = status === "pending" || status === "question";
   const decided = status === "approved" || status === "rejected";
   const closed = decided || status === "expired" || status === "failed";
@@ -139,16 +142,17 @@ export function ApprovalItem({
     // Said when the status changes, not as its words are retyped.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status]);
+  const moreClasses = splitType(c.more);
   return (
-    <View {...rootProps(rest)} testID={partId(testID, "approval-item", "root")} accessibilityState={{ busy: deciding }} style={[s.root, r.root.view, style]}>
-      <View testID="approval-item.head" style={[s.head, r.head.view]}>
+    <View {...rootProps(rest)} testID={partId(testID, "approval-item", "root")} {...slotProps("approval-item")} accessibilityState={{ busy: deciding }} className={nativeClasses(c.root, className)} style={style}>
+      <View testID={partId(testID, "approval-item", "head")} {...slotProps("approval-item-head")} className={c.head}>
         {source ? (
           <Tag size="sm" tone={agent ? "brand" : "neutral"}>
             {source}
           </Tag>
         ) : null}
         {reference ? (
-          <Text testID="approval-item.reference" style={[r.reference.view, r.reference.text]}>
+          <Text testID={partId(testID, "approval-item", "reference")} {...slotProps("approval-item-reference")} className={c.reference}>
             {reference}
           </Text>
         ) : null}
@@ -162,61 +166,61 @@ export function ApprovalItem({
             {outcomeLabel}
           </Tag>
         ) : null}
-        <View style={s.spacer} />
+        <View {...slotProps("approval-item-spacer")} className={c.spacer} />
         {time ? (
-          <Text testID="approval-item.time" numberOfLines={1} style={[r.time.view, r.time.text]}>
+          <Text testID={partId(testID, "approval-item", "time")} {...slotProps("approval-item-time")} numberOfLines={1} className={c.time}>
             {time}
           </Text>
         ) : null}
-        {open ? <View testID="approval-item.dot" accessible accessibilityRole="image" accessibilityLabel={str("needsYou")} style={r.dot.view} /> : null}
+        {open ? <View testID={partId(testID, "approval-item", "dot")} {...slotProps("approval-item-dot")} accessible accessibilityRole="image" accessibilityLabel={str("needsYou")} className={c.dot} /> : null}
       </View>
-      <Text testID="approval-item.subject" style={[r.subject.view, r.subject.text]}>
+      <Text testID={partId(testID, "approval-item", "subject")} {...slotProps("approval-item-subject")} className={c.subject}>
         {subject}
       </Text>
       {context ? (
-        <Text testID="approval-item.context" numberOfLines={more ? undefined : 2} maxFontSizeMultiplier={fontScale.content} style={[r.context.view, r.context.text]}>
+        <Text testID={partId(testID, "approval-item", "context")} {...slotProps("approval-item-context")} numberOfLines={more ? undefined : 2} maxFontSizeMultiplier={fontScale.content} className={c.context}>
           {context}
         </Text>
       ) : null}
       {context.length > LONG_CONTEXT ? (
-        <Pressable testID="approval-item.more" accessibilityRole="button" accessibilityState={{ expanded: more }} onPress={() => setMore(!more)} style={[s.more, r.more.view]}>
-          <Text maxFontSizeMultiplier={fontScale.control} style={[r.more.text, s.moreText]}>
+        <Pressable testID={partId(testID, "approval-item", "more")} {...slotProps("approval-item-more")} accessibilityRole="button" accessibilityState={{ expanded: more }} onPress={() => setMore(!more)} className={moreClasses.view}>
+          <Text maxFontSizeMultiplier={fontScale.control} className={moreClasses.text}>
             {more ? str("showLess") : str("showMore")}
           </Text>
         </Pressable>
       ) : null}
       {amount || requestedBy ? (
-        <View testID="approval-item.meta" style={[s.meta, r.meta.view]}>
+        <View testID={partId(testID, "approval-item", "meta")} {...slotProps("approval-item-meta")} className={c.meta}>
           {amount ? (
-            <Text testID="approval-item.amount" style={[r.amount.view, r.amount.text]}>
+            <Text testID={partId(testID, "approval-item", "amount")} {...slotProps("approval-item-amount")} className={c.amount}>
               {amount}
             </Text>
           ) : null}
           {requestedBy ? (
-            <Text testID="approval-item.from" style={[r.from.view, r.from.text]}>
+            <Text testID={partId(testID, "approval-item", "from")} {...slotProps("approval-item-from")} className={c.from}>
               {str.parts("from", { name: requestedBy })}
             </Text>
           ) : null}
         </View>
       ) : null}
       {status === "pending" && verify ? (
-        <Text testID="approval-item.note" style={[r.note.view, r.note.text]}>
+        <Text testID={partId(testID, "approval-item", "note")} {...slotProps("approval-item-note")} className={c.note}>
           {str("verifyNote")}
         </Text>
       ) : null}
       {open ? (
-        <View testID="approval-item.actions" style={[s.actions, r.actions.view]}>
+        <View testID={partId(testID, "approval-item", "actions")} {...slotProps("approval-item-actions")} className={c.actions}>
           {status === "question" ? (
-            <Named name={str("answerSubject", { subject })} onPress={() => onAnswer?.()} style={s.action}>
+            <Named name={str("answerSubject", { subject })} onPress={() => onAnswer?.()} className={c.action}>
               <Button variant="primary" size="md" onPress={() => onAnswer?.()} style={stretch}>{str("answer")}</Button>
             </Named>
           ) : (
             <>
               {/* Rejecting is a peer of approving, not a quiet link. */}
-              <Named name={str("rejectSubject", { subject })} disabled={deciding} onPress={() => onReject?.()} style={s.action}>
+              <Named name={str("rejectSubject", { subject })} disabled={deciding} onPress={() => onReject?.()} className={c.action}>
                 <Button variant="secondary" size="md" disabled={deciding} onPress={() => onReject?.()}>{str("reject")}</Button>
               </Named>
-              <Named name={str("approveSubject", { subject })} busy={deciding} disabled={deciding} onPress={() => onApprove?.()} style={s.action}>
+              <Named name={str("approveSubject", { subject })} busy={deciding} disabled={deciding} onPress={() => onApprove?.()} className={c.action}>
                 <Button variant="primary" size="md" loading={deciding} onPress={() => onApprove?.()}>{verify ? <Icon name="fingerprint" /> : null}{str("approve")}</Button>
               </Named>
             </>
@@ -224,14 +228,14 @@ export function ApprovalItem({
         </View>
       ) : null}
       {status === "failed" ? (
-        <View testID="approval-item.actions" style={[s.actions, r.actions.view]}>
-          <Named name={str("retrySubject", { subject })} onPress={() => onRetry?.()} style={s.action}>
+        <View testID={partId(testID, "approval-item", "actions")} {...slotProps("approval-item-actions")} className={c.actions}>
+          <Named name={str("retrySubject", { subject })} onPress={() => onRetry?.()} className={c.action}>
             <Button variant="secondary" size="md" onPress={() => onRetry?.()}><Icon name="rotate-ccw" />{str("retry")}</Button>
           </Named>
         </View>
       ) : null}
       {closed ? (
-        <Text ref={outcome} testID="approval-item.outcome" maxFontSizeMultiplier={fontScale.content} style={[r.outcome.view, r.outcome.text]}>
+        <Text ref={outcome} testID={partId(testID, "approval-item", "outcome")} {...slotProps("approval-item-outcome")} maxFontSizeMultiplier={fontScale.content} className={c.outcome}>
           {outcomeText}
         </Text>
       ) : null}
