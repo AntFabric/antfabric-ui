@@ -17,7 +17,7 @@ const dataGroups = byDataGroup();
 const current = (href: string) => (path === href ? "page" : undefined);
 /** The top bar's sections; a component page counts as Components. */
 const TOP = [
-  { href: "/", label: "Docs", on: path === "/" || path === "/install" || path === "/migrate" || path === "/architecture" || path === "/platforms" || path === "/notifications" },
+  { href: "/", label: "Docs", on: path === "/" || path === "/install" || path === "/architecture" || path === "/platforms" || path === "/notifications" },
   { href: "/components", label: "Components", on: path.startsWith("/components") },
   { href: "/foundations", label: "Foundations", on: path === "/foundations" },
   { href: "/theming", label: "Theming", on: path === "/theming" },

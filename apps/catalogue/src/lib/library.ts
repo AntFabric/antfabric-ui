@@ -17,16 +17,15 @@ const icons = allIcons as unknown as Record<string, IconNode>;
 export const DEFAULT_OS: Record<Platform, OS> = { web: "browser", desktop: "mac", mobile: "ios" };
 
 export const PLATFORM_META: Record<Platform, { label: string; stack: string; kit: string; icon: string }> = {
-  web: { label: "Web", stack: "React · TanStack Start · inline styles over token variables", kit: "@antfabric/ui-react", icon: "globe" },
-  desktop: { label: "Desktop", stack: "React · Tauri 2 · inline styles over token variables", kit: "@antfabric/ui-react", icon: "monitor" },
-  mobile: { label: "Mobile", stack: "React Native · Expo · StyleSheet over useTheme()", kit: "@antfabric/ui-react-native", icon: "smartphone" },
+  web: { label: "Web", stack: "React · TanStack Start · Radix · Tailwind v4 over token variables", kit: "@antfabric/ui-react", icon: "globe" },
+  desktop: { label: "Desktop", stack: "React · Tauri 2 · Radix · Tailwind v4 over token variables", kit: "@antfabric/ui-react", icon: "monitor" },
+  mobile: { label: "Mobile", stack: "React Native · Expo · rn-primitives · Uniwind over token variables", kit: "@antfabric/ui-react-native", icon: "smartphone" },
 };
 
 /** The catalogue's own pages, as the sidebar lists them. `file` is the page's source under `src/pages`, which search reads for its section headings. */
 export const PAGES = [
   { href: "/", label: "Overview", icon: "layout-grid", file: "index" },
   { href: "/install", label: "Install", icon: "download", file: "install" },
-  { href: "/migrate", label: "Migrate to 1.0", icon: "arrow-right-left", file: "migrate" },
   { href: "/foundations", label: "Foundations", icon: "palette", file: "foundations" },
   { href: "/theming", label: "Theming", icon: "swatch-book", file: "theming" },
   { href: "/architecture", label: "Architecture", icon: "network", file: "architecture" },

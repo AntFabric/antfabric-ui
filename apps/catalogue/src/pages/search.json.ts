@@ -8,7 +8,7 @@
 import type { APIRoute } from "astro";
 import { categories, components, iconSvg, PAGES, placeOf, PLATFORM_META, PLATFORMS, screens } from "../lib/library";
 import { groups, sectionKeys, type Section } from "../lib/token-ref";
-import { install, migrate } from "../lib/install";
+import { install } from "../lib/install";
 import { slug, type SearchEntry, type SearchField, type SearchIndex } from "../lib/search";
 
 const sources = import.meta.glob<string>(["./*.astro", "./*/index.astro"], { query: "?raw", import: "default", eager: true });
@@ -62,12 +62,11 @@ const screenEntries = screens.map((s): SearchEntry => {
   };
 });
 
-// The Install page is CONSUMING.md and the Migrate page MIGRATION.md: their steps come from the same read the pages draw (`lib/install.ts`), with the ids it gives them.
-const guides = { install: await install(), migrate: await migrate() } as const;
+// The Install page is CONSUMING.md: its steps come from the same read the page draws (`lib/install.ts`), with the ids it gives them.
+const guide = await install();
 
 const pageEntries = PAGES.flatMap((p): SearchEntry[] => {
-  if (p.file === "install" || p.file === "migrate") {
-    const guide = guides[p.file];
+  if (p.file === "install") {
     return [
       { kind: "page", name: p.label, href: p.href, icon: p.icon, meta: "Page", description: guide.title, fields: [] },
       ...guide.steps.map((s): SearchEntry => ({ kind: "page", name: s.text, href: `${p.href}#${s.id}`, icon: "hash", meta: p.label, fields: [["page", p.label]] })),
