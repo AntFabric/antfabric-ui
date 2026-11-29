@@ -61,7 +61,7 @@ const docs: ComponentDocs = {
   platforms: {
     web: {
       status: "ready",
-      base: "The kit's Card (pad none) around a <section> drawn from the recipe: the label, Delta (badge), MetricValue (lg), a sentence with the trending Icon, a note; then a flush Sparkline in a measured <div>, outside the section's padding; Skeleton while loading",
+      base: "The kit's Card (pad none) around a <section> drawn from its spec: the label, Delta (badge), MetricValue (lg), a sentence with the trending Icon, a note; then a flush Sparkline in a measured <div>, outside the section's padding; Skeleton while loading",
       import: "import { KpiCard } from \"@antfabric/ui-react/data\"",
       notes: [
         "Shipped from the data subpath. The trend is measured (a ResizeObserver) and drawn at the card's width: recharts takes a number, not a percentage.",

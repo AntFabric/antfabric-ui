@@ -1,5 +1,7 @@
 # Writing a component
 
+> **2.0:** the recipe engine (`defineRecipe`, `useRecipe`, `PartStyles`, `partStyle`, a theme's `recipes`) and the `TEMPLATE.tsx` files are gone. Every component draws from its `defineVariants` spec in `packages/core/src/variants/`; write and convert components with `AUTHORING-2.0.md`. The sections below on recipes, `styles` and the templates describe 1.2; the rest (docs, events, strings, accessibility, flows) still holds.
+
 Every component exists twice, one file per kit, and one recipe that both kits read for its styles:
 
 | Platform | Kit | File |

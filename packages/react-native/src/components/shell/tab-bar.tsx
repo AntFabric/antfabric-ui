@@ -125,7 +125,7 @@ function Tab({ tab, on, under, labelled, testID, onPress, onPressIn, onPressOut,
     const run = Animated.timing(sel, { toValue: on ? 1 : 0, duration: t.motion.duration.slow, easing: bezier(t.motion.easing.out), useNativeDriver: false });
     run.start();
     return () => run.stop();
-  }, [on, sel, t.duration, t.ease, reduceMotion]);
+  }, [on, sel, t.motion.duration, t.motion.easing, reduceMotion]);
   const badge = tab.badge ?? 0;
   // What the badge counts: the tab's own word, else "new".
   const counted = tab.badgeLabel ?? str("new");

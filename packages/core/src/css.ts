@@ -18,7 +18,6 @@
 
 import { primitiveMeta } from "./primitives";
 import { followAliases } from "./alias";
-import { renames } from "./deprecated";
 import { isReference, isTokenReference, primitiveValue, primitiveVar, referencePath, tokenReferencePath } from "./refs";
 import type { Theme } from "./theme";
 import { assertBuilt } from "./theme-built";
@@ -73,7 +72,7 @@ const block = (selector: string, vars: [string, string][]) => `${selector}{${var
  * emitted on any element that carries either attribute, because a `var()` is substituted where the property is declared,
  * so a primitive must be visible there.
  */
-export function tokensCss(options: { deprecated?: boolean } = {}): string {
+export function tokensCss(): string {
   const used = new Set<string>();
   const parts: string[] = [];
   parts.push(block("[data-af-platform]", flatten(tokenSource.shared, "", [], used)));
@@ -95,19 +94,7 @@ export function tokensCss(options: { deprecated?: boolean } = {}): string {
       const v = primitiveValue(path);
       return [primitiveVar(path), typeof v === "number" ? String(v) : v];
     });
-  const old = options.deprecated === false ? "" : deprecatedCss();
-  return [block("[data-af-platform],[data-af-theme],[data-af-os]", primitives), ...parts, ...(old ? [old] : [])].join("\n");
-}
-
-/**
- * The renamed tokens' old variables, each the new one's: `--af-color-text-muted:var(--af-color-text-muted)`. On every element that carries one
- * of the attributes, as the primitives are, so it follows the theme and the platform there. `tokensCss()` ends with it unless told
- * `{ deprecated: false }`; `""` when nothing is renamed. It leaves in the next major version.
- */
-export function deprecatedCss(): string {
-  // A rename that only moved a dot (`font.weightBold` to `font.weight.bold`) is the same variable: there is nothing to declare.
-  const vars = Object.entries(renames as Record<string, string>).flatMap(([old, now]): [string, string][] => (cssVarName(old) === cssVarName(now) ? [] : [[cssVarName(old), `var(${cssVarName(now)})`]]));
-  return vars.length ? block("[data-af-platform],[data-af-theme],[data-af-os]", vars) : "";
+  return [block("[data-af-platform],[data-af-theme],[data-af-os]", primitives), ...parts].join("\n");
 }
 
 /** The primitives some token points at, by dotted path: the ones `tokensCss()` emits. */

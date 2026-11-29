@@ -147,7 +147,7 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "ready",
-      base: "Pressable + Text over the Button recipe, font(\"semibold\"), ActivityIndicator while loading; scales to 0.97 on press-in",
+      base: "Pressable + Text over the Button spec, font(\"semibold\"), ActivityIndicator while loading; scales to 0.97 on press-in",
       import: "import { Button, Icon } from \"@antfabric/ui-react-native\"",
       notes: [
         "md and lg are the 56pt call-to-action used on V2; sm (34pt) is for inline actions only and gets hitSlop to reach 44pt.",

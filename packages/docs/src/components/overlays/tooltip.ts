@@ -131,7 +131,7 @@ const docs: ComponentDocs = {
       import: "import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent, TooltipShortcut } from \"@antfabric/ui-react\"",
       notes: [
         "The trigger is the TooltipTrigger (asChild on the control): it takes aria-describedby and aria-keyshortcuts.",
-        "320 ms delay; labels wrap at the recipe's 260px max width with a 1.35 line height.",
+        "320 ms delay; labels wrap at a 260px max width with a 1.35 line height.",
         "The bubble fades in (no slide or scale: a label should not travel); the catalogue's Replay plays it.",
         "Hidden immediately on pointerdown, Esc and blur. The app's tooltip host (not built here) also hides on scroll, resize and window blur.",
         "z-index is the top of the stack (above toasts), so a tooltip is never under a dialog that is open.",

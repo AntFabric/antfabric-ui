@@ -10,6 +10,10 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 - **`QuestionPanel` `sending` is `loading`.**
 - **`Composer` `uploading` is `attachmentsLoading`.**
 - **`ProgressRing`, `Sparkline` and `SparkBars` `tone="negative"` is `"danger"`.** (`Toast`'s `variant` is already `"danger"`, no `"error"`.)
+### Removed (the 1.1 and 1.2 token names)
+- **`t` has no renamed token names any more** (`t.fg.muted` is `t.color.text.muted`, and the rest of `@antfabric/ui-core/renames.json`). Run `npx af-tokens-codemod <dir>` to rewrite an app.
+### Removed (the 1.2 recipe engine)
+- **`useRecipe`, `PartStyles` and `partStyle` are gone**, with `lib/recipe.ts`, the `RecipeId` type and the `styles` prop they served (and core's `defineTheme({ recipes })`, `ThemeRecipes`, `recipes` and `defineRecipe`). A theme restyles through its semantic roles and tokens, a product per part through `className` / `classNames`. `TEMPLATE.tsx` (a 1.2 recipe component) is removed: start from Button and `AUTHORING-2.0.md`.
 
 ### Changed (wave 3: AvatarStack, ThinkingIndicator, AgentSteps)
 

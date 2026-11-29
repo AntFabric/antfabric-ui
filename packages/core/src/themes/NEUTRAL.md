@@ -96,9 +96,9 @@ look, so they are not fixed yet.
 
 The focused tab draws its ring inside (`tabs.tab` focus: `ring` instead of the outer `shadow`), because the strip scrolls and clips an outer ring (S2-13).
 
-## Recipe overrides neutral needs
+## Recipe overrides neutral needed (1.2)
 
-Written into `neutral.ts` under `recipes` (typed against each recipe, so a wrong part or value does not compile), except the ProjectMoveCard row (it left the kit at 1.0) and the optional icon-button change. NavRail's chip and rows are its `pill` and `row` parts. Paths are `<recipe>.<part>.<base|variant|state>.<property>`.
+2.0 removed recipes, and with them neutral's `recipes:` block: what the rows below asked for is drawn by the 2.0 specs from semantic roles and tokens neutral sets (`neutral.ts` names, beside each, the override it replaced). Kept as the record of why. In 1.2 these were written into `neutral.ts` under `recipes` (typed against each recipe, so a wrong part or value does not compile), except the ProjectMoveCard row (it left the kit at 1.0) and the optional icon-button change. NavRail's chip and rows are its `pill` and `row` parts. Paths are `<recipe>.<part>.<base|variant|state>.<property>`.
 
 Shape, pill to rounded rectangle:
 

@@ -19,7 +19,7 @@ export interface IconProps {
   color?: string;
   /** Defaults to the phone's weight (1.5). Small glyphs on a fill (a tick in a box) are drawn heavier. */
   strokeWidth?: number;
-  /** The recipe part this icon draws (`<id>.<part>`), when it is one. */
+  /** The part this icon draws (`<id>.<part>`), when it is one. */
   testID?: string;
   style?: ViewStyle;
 }

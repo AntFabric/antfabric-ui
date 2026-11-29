@@ -1,7 +1,7 @@
 /**
  * Every 2.0 component's variant spec by its component id: the data `defineVariants` turns into classes in each kit, and what `pnpm check`'s
  * variants check reads (the variant names and values against the docs, every slot drawn, semantic utilities only). A converted component's
- * spec is added here in the same change as its kit files; the recipes in `../recipes` keep serving the components not converted yet.
+ * spec is added here in the same change as its kit files.
  */
 import type { VariantSpec } from "../variants";
 import { buttonBadgeClass, buttonPhone, buttonSpec } from "./actions/button";

@@ -90,11 +90,11 @@ export interface ThemeProviderProps {
   children: ReactNode;
 }
 
-/** A theme from `defineTheme` (or a preset): an object with an id, a name, token sets and recipes. A string (`"dark"`) is a scheme, passed to the wrong prop. */
+/** A theme from `defineTheme` (or a preset): an object with an id, a name and token sets. A string (`"dark"`) is a scheme, passed to the wrong prop. */
 function assertTheme(theme: unknown): void {
   if (theme === undefined || theme === null) return;
   const t = theme as Partial<Theme>;
-  if (typeof theme !== "object" || typeof t.id !== "string" || typeof t.name !== "string" || typeof t.sets !== "object" || t.sets === null || typeof t.recipes !== "object")
+  if (typeof theme !== "object" || typeof t.id !== "string" || typeof t.name !== "string" || typeof t.sets !== "object" || t.sets === null)
     throw new Error(`ThemeProvider: theme takes a theme from defineTheme; light or dark is \`scheme\` (got ${typeof theme === "string" ? JSON.stringify(theme) : typeof theme})`);
 }
 

@@ -123,7 +123,7 @@ function swapCorners(v: unknown): unknown {
  * A style for a right-to-left tree: left and right swapped in every key that names a side or a corner (`paddingLeft`, `left`,
  * `borderTopLeftRadius`, `marginRight`), in four-value `padding`, `margin` and `borderRadius`, and in `textAlign` and
  * `transformOrigin`. The kit draws with physical sides, so a left-to-right tree is drawn exactly as before; a component with sides of its
- * own passes its style through this when `useDirection()` is `"rtl"`. Recipes are mirrored by `useRecipe` already.
+ * own passes its style through this when `useDirection()` is `"rtl"`.
  *
  *   const dir = useDirection();
  *   <div style={rtl(css(row, { paddingLeft: t.space.md }), dir)} />

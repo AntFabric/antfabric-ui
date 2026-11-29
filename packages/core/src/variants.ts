@@ -1,6 +1,6 @@
 /**
  * `defineVariants`: one component's look as class strings per slot, read by the web kit (Tailwind) and the phone kit (Uniwind). It replaces
- * the recipes at 2.0. The spec is plain data, so a check can read it without running it:
+ * 1.2's recipes at 2.0. The spec is plain data, so a check can read it without running it:
  *
  *   export const buttonSpec = {
  *     slots: { root: "inline-flex items-center rounded-control font-control", icon: "size-icon-md" },

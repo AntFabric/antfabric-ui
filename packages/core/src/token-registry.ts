@@ -31,8 +31,6 @@ export interface TokenGroup {
    * most size, a loading placeholder's width, a breakpoint). A theme can still set one; it is left out of what a reader picks from.
    */
   internal?: readonly string[];
-  /** A kit file may read it with no recipe entry: the gaps that lay parts out and how things move. */
-  structural?: true;
 }
 
 const semantic = (type: TokenGroup["type"], section: TokenSection, more: Partial<TokenGroup> = {}): TokenGroup => ({ tier: "semantic", type, section, ...more });
@@ -58,7 +56,7 @@ export const tokenRegistry: Record<string, TokenGroup> = {
   font: semantic((key, path) => (key === "weight" ? "fontWeight" : key === "letterSpacing" || path === "font.lineHeight.relaxed" || path === "font.lineHeight.snug" ? "number" : key === "size" || key === "lineHeight" ? "dimension" : "fontFamily"), "type"),
 
   // Space
-  space: semantic("dimension", "space", { structural: true }),
+  space: semantic("dimension", "space"),
 
   // Radius
   radius: semantic("dimension", "radius"),
@@ -69,7 +67,7 @@ export const tokenRegistry: Record<string, TokenGroup> = {
 
   // Elevation, motion, layers, materials
   elevation: semantic("shadow", "elevation"),
-  motion: semantic((key) => (key === "duration" ? "duration" : "cubicBezier"), "motion", { structural: true }),
+  motion: semantic((key) => (key === "duration" ? "duration" : "cubicBezier"), "motion"),
   zIndex: semantic("number", "layers"),
   opacity: semantic("number", "layers"),
   effect: semantic((_key, path) => (path.endsWith(".blur") ? "dimension" : "number"), "materials"),
@@ -136,7 +134,6 @@ export interface TokenMeta {
   section: TokenSection;
   owners: readonly string[];
   visibility: TokenVisibility;
-  structural: boolean;
 }
 
 /** What a token is, from the group it lives in. A token of a group nobody declared fails here instead of being guessed. */
@@ -151,6 +148,5 @@ export function tokenMeta(path: string): TokenMeta {
     section: entry.section,
     owners: entry.owners ?? [],
     visibility: entry.visibility ?? (entry.internal?.includes(rest.join(".")) ? "internal" : "public"),
-    structural: entry.structural === true,
   };
 }

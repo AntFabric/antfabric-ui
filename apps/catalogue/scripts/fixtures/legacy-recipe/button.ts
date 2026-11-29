@@ -1,7 +1,7 @@
-import { defineRecipe } from "../../recipe";
+import { defineRecipe } from "./recipe";
 
 /**
- * Button. Written from the React kit's table; the phone reads the same tokens (its ink button is pressed in `color.background.brand.pressed`, as the web's is).
+ * The 1.2 Button's recipe (`packages/core/src/recipes/actions/button.ts` until 2.0 removed recipes), for the 1.2 Button fixture. Written from the React kit's table; the phone reads the same tokens (its ink button is pressed in `color.background.brand.pressed`, as the web's is).
  * The label's type is on `root`: the web draws the label as the button's own text, and the phone's reader hands it to the `Text`.
  */
 export const button = defineRecipe({

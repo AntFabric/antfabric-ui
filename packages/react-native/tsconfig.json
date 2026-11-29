@@ -14,5 +14,5 @@
     "verbatimModuleSyntax": true,
     "types": ["react-native", "uniwind/types"]
   },
-  "include": ["src", "TEMPLATE.tsx"]
+  "include": ["src"]
 }

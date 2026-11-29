@@ -17,7 +17,7 @@ export interface IconProps {
   color?: string;
   /** Defaults to the platform's weight. Small glyphs on a fill (a tick in a box) are drawn heavier. */
   strokeWidth?: number | string;
-  /** The recipe part this icon draws (`data-af-part`), when it is one. */
+  /** The part this icon draws (`data-af-part`), when it is one. */
   part?: string;
   /** Classes on the glyph. Inside a 2.0 component (a Button's child) the component's own come first and size it; `size` then only when given. */
   className?: string;

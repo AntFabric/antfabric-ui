@@ -240,7 +240,7 @@ async function arrowsIn(host: HTMLElement): Promise<string[]> {
   return stuck;
 }
 
-// `antfabric` first (the keys parity holds), then `neutral` (what the kits draw with no theme): a recipe override or a token that only one
+// `antfabric` first (the keys parity holds), then `neutral` (what the kits draw with no theme): a token that only one
 // of them has can warn on update, and a chart's mounted markup is per theme.
 for (const theme of [antfabric, themes.neutral]) {
 const suffix = theme === antfabric ? "" : `#${theme.name}`;
@@ -973,56 +973,6 @@ const HANDOFF_CASES: HandoffCase[] = [
   await act(async () => root.unmount());
   host.remove();
   logged.length = 0;
-}
-
-// `styles` on the web: a longhand the recipe also writes as a shorthand (`styles.root.backgroundColor` beside the recipe's `background`) must stay
-// through every state, and updating the recipe's value must not warn of the two fighting. The 1.2 Fab kept as a fixture (`fixtures/legacy-fab.tsx`: Button, IconButton and Fab are class-styled since 2.0) is mounted with it and driven like a pointer would.
-{
-  const { LegacyFab } = await import("./fixtures/legacy-fab");
-  const cases: [string, Record<string, unknown>, (el: HTMLElement) => string | undefined][] = [
-    ["backgroundColor", { root: { backgroundColor: "red" } }, (el) => (el.style.backgroundColor === "red" ? undefined : `background-color is "${el.style.backgroundColor}", not red`)],
-    ["paddingLeft", { root: { paddingLeft: 3 } }, (el) => (el.style.paddingLeft === "3px" ? undefined : `padding-left is "${el.style.paddingLeft}", not 3px`)],
-    ["borderTopLeftRadius", { root: { borderTopLeftRadius: 2 } }, (el) => (el.style.borderTopLeftRadius === "2px" ? undefined : `border-top-left-radius is "${el.style.borderTopLeftRadius}", not 2px`)],
-  ];
-  for (const theme of [antfabric, themes.neutral]) {
-    for (const [name, styles, wrong] of cases) {
-      const host = document.createElement("div");
-      document.body.appendChild(host);
-      const root = createRoot(host);
-      logged.length = 0;
-      steps++;
-      const at = `styles.root.${name} on the 1.2 Fab (desktop${theme === antfabric ? "" : `, ${theme.name}`})`;
-      await act(async () => root.render(createElement(Stage, { platform: "desktop", os: "mac", scheme: "light", theme, children: createElement(LegacyFab, { icon: "x", label: "Save", styles }) })));
-      const el = host.querySelector("button")!;
-      const fire = (type: string) => el.dispatchEvent(new PointerEvent(type, { bubbles: true, button: 0, pointerId: 1, pointerType: "mouse" }));
-      const problems: string[] = [];
-      const look = (when: string) => {
-        const w = wrong(el);
-        if (w) problems.push(`${when}: ${w}`);
-      };
-      look("at rest");
-      await act(async () => {
-        fire("pointerover");
-        fire("pointerenter");
-      });
-      look("hovered");
-      await act(async () => fire("pointerdown"));
-      look("pressed");
-      await act(async () => fire("pointerup"));
-      await act(async () => {
-        fire("pointerout");
-        fire("pointerleave");
-      });
-      look("left");
-      for (const l of logged) problems.push(`warned: ${l.split("\n")[0]!.slice(0, 200)}`);
-      for (const p of new Set(problems)) {
-        errors++;
-        keep.error(`  ✗ ${at} → ${p}`);
-      }
-      await act(async () => root.unmount());
-      host.remove();
-    }
-  }
 }
 
 // A theme built inline on every render has the same id each time: the provider keys its context by the id, so what is inside does not re-render.
