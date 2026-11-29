@@ -4,7 +4,7 @@
  * `ios:` / `android:` at compile time, as Metro does per platform bundle). Plain JavaScript, so both the check's runner (`runner.ts`, under tsx)
  * and the catalogue's Vite plugin (`vite-plugin.mjs`, in Astro's Node) import it.
  *
- * The kit's entry is what an app's is (AUTHORING-2.0.md, the phone): Tailwind, Uniwind, `@antfabric/ui-core/theme.css` and `native.css`, with
+ * The kit's entry is what an app's is (AUTHORING.md section 11, the phone): Tailwind, Uniwind, `@antfabric/ui-core/theme.css` and `native.css`, with
  * the specs and the phone kit's source as the files Tailwind finds classes in. It carries no values: the variables come from the kit's
  * `ThemeProvider` (`ScopedVariables`).
  *

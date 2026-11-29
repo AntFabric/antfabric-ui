@@ -38,7 +38,7 @@ Gap-list rows closed along the way:
 
 - Geist is the only typeface. Figtree's files are no longer shipped.
 - Roles with one reader are allowed only on a fixed list: `track-off`, `track-thumb`, `radius-checkbox`, `shadow-switch-thumb` and
-  `bg-inverse-success` (`AUTHORING-2.0.md` section 7).
+  `bg-inverse-success` (`AUTHORING.md` section 7).
 - Toast's chips use the shared inverse roles (16% hover, 9px radius).
 - Empty's description line height is 19px; Item's tile radius is 9px.
 - Breadcrumb stays generic: the traffic lights and recording pill are product chrome.
@@ -55,7 +55,7 @@ Gap-list rows closed along the way:
 ## What reviews and checks caught
 
 - **The wave-1 review** found a component tier creeping back as semantic names, and visual changes filed as renames. Both are fixed, and
-  `AUTHORING-2.0.md` holds the rules: fixed geometry is a scale class, and acceptances are per key.
+  `AUTHORING.md` holds the rules: fixed geometry is a scale class, and acceptances are per key.
 - **The lost-behaviour sweep** found twelve 1.2 behaviours that conversions had dropped, all restored:
   - Liquid Glass on Drawer, ContextMenu and the ToggleGroup lens;
   - the slide-away dismissals;

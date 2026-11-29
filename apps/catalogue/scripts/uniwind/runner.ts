@@ -152,7 +152,7 @@ export const UNRULED_OK: { test: (cls: string, os: "ios" | "android") => boolean
   { test: (c) => /(?:^|:)(?:web|desktop|mac|windows|linux):/.test(c), why: "a variant `native.css` makes never match on the phone (`@media print`)" },
   {
     test: (c) => /(?:^|:)(?:hover|enabled|read-only|aria-[^:]+|in-[^:]+|not-[^:]+|has-[^:]+|group-[^:]+|peer-[^:]+):/.test(c),
-    why: "a state the phone never matches (AUTHORING-2.0.md §11: hover, ARIA, group, peer, in-, not-, read-only): a shared spec's web class, which Uniwind leaves out",
+    why: "a state the phone never matches (AUTHORING.md §11: hover, ARIA, group, peer, in-, not-, read-only): a shared spec's web class, which Uniwind leaves out",
   },
   { test: (c) => /^(?:group|peer)(?:\/[\w-]+)?$/.test(c), why: "a marker for the web's group-* / peer-* variants, with no style of its own" },
   { test: (c) => c === "[background:none]", why: "a web button's reset of the browser's background; a React Native view has none to reset (Uniwind writes no rule for the shorthand)" },
