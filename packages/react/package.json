@@ -2,7 +2,7 @@
   "name": "@antfabric/ui-react",
   "version": "2.0.0",
   "type": "module",
-  "description": "A generic, themeable component kit for React: the web and the desktop (Tauri). Inline styles over the token variables.",
+  "description": "A generic, themeable component kit for React: the web and the desktop (Tauri). Radix primitives styled with Tailwind v4 over the AntFabric tokens.",
   "license": "MIT",
   "author": "GeekyAnts",
   "homepage": "https://github.com/AntFabric/antfabric-ui#readme",
