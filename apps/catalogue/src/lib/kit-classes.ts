@@ -2,7 +2,7 @@
  * The 2.0 components' classes as CSS, for the catalogue's pages: what an app gets from `@import "tailwindcss"` and `@antfabric/ui-core/theme.css`
  * with the kit as a `@source`. Built once, at build time (and on the dev server's first page), with `@tailwindcss/node`: the candidates are every
  * word of every string in the variant specs and the web kit (Tailwind's own scanner does the same; a word that is no utility compiles to nothing).
- * No preflight: the 1.2 components draw over the browser's own styles, as the hashes do. Unlayered, so the utilities beat the site's own element
+ * No preflight: the kit's classes carry their own resets (a `<button>`'s first line in its spec), so they draw over the browser's own styles, as the hashes do. Unlayered, so the utilities beat the site's own element
  * resets (`button { color: inherit }` in site.css), as an app's preflight in `@layer base` would let them.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";

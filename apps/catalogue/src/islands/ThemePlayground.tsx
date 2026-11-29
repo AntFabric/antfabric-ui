@@ -24,10 +24,14 @@ const PRIMARIES = [
 type Radius = "sharp" | "default" | "round";
 type Font = "geist" | "system";
 
-/** Neutral's scale is 4 / 6 / 6 / 10 / 12 / 16 (and the phone's card 12). `default` leaves it alone, so it writes nothing. */
+/**
+ * Neutral's scale is 4 / 6 / 6 / 10 / 12 / 16 (and the phone's card 12). `default` leaves it alone, so it writes nothing. A button, a toggle
+ * group's segment, a banner and a tile have a radius role each (`rounded-action`, `-segment`, `-banner`, `-tile`): a radius scale that left
+ * them out would leave buttons as they were.
+ */
 const RADII: Record<Exclude<Radius, "default">, { scale: Record<string, number>; card: number }> = {
-  sharp: { scale: { tag: 0, row: 0, control: 0, input: 0, card: 0, rail: 0, panel: 0, sheet: 0, tray: 0 }, card: 0 },
-  round: { scale: { tag: 8, row: 12, control: 12, input: 12, card: 20, rail: 20, panel: 24, sheet: 28, tray: 24 }, card: 24 },
+  sharp: { scale: { tag: 0, row: 0, control: 0, input: 0, card: 0, rail: 0, panel: 0, sheet: 0, tray: 0, action: 0, segment: 0, banner: 0, tile: 0 }, card: 0 },
+  round: { scale: { tag: 8, row: 12, control: 12, input: 12, card: 20, rail: 20, panel: 24, sheet: 28, tray: 24, action: 12, segment: 8, banner: 16, tile: 14 }, card: 24 },
 };
 
 const SYSTEM_STACK = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif';
@@ -55,7 +59,7 @@ function build(primary: string, radius: Radius, font: Font) {
     tokens.shared = { radius: scale };
     tokens.profiles = { mobile: { radius: { card } } };
     const keys = Object.entries(scale).map(([k, v]) => `${k}: ${v}`);
-    shared.push("radius: {", `        ${keys.slice(0, 4).join(", ")},`, `        ${keys.slice(4).join(", ")},`, "      },");
+    shared.push("radius: {", ...Array.from({ length: Math.ceil(keys.length / 5) }, (_, i) => `        ${keys.slice(i * 5, i * 5 + 5).join(", ")},`), "      },");
     lines.push("    // The phone has its own card radius, so the shared one alone would not reach it.", `    profiles: { mobile: { radius: { card: ${card} } } },`);
   }
   if (font === "system") {
@@ -85,17 +89,27 @@ const CARD: Scene[] = [
   { el: "text", text: "Priya shipped the payment sheet. Two reviews left before Friday.", style: { fontSize: "$font.size.bodySm", color: "$color.text.muted" } },
 ];
 
+/** A Switch is the track alone: its words are beside it. */
+const SWITCH: Scene = {
+  el: "view",
+  style: { direction: "row", align: "center", gap: 12 },
+  children: [
+    { el: "component", use: "switch", props: { defaultChecked: true } },
+    { el: "text", text: "Notify me about mentions", style: { fontSize: "$font.size.bodySm", color: "$color.text.body" } },
+  ],
+};
+
 /** The same small set on both kits: the playground's whole point is that one theme restyles them together. */
 function Sample({ platform }: { platform: Platform }) {
   const buttons = [
-    { label: "Send invite", variant: "primary" },
-    { label: "Cancel", variant: "secondary" },
-    { label: "Skip", variant: "ghost" },
+    { children: "Send invite", variant: "primary" },
+    { children: "Cancel", variant: "secondary" },
+    { children: "Skip", variant: "ghost" },
   ];
   const rest = (
     <>
       <SceneNode scene={textFieldAtRest({ label: "Channel name", value: "platform-eng", prefix: "#", helper: "Lowercase, no spaces." })} platform={platform} />
-      <Thing id="switch" platform={platform} props={{ label: "Notify me about mentions", checked: true }} />
+      <SceneNode scene={SWITCH} platform={platform} />
       <Thing id="card" platform={platform} props={{ children: CARD }} />
       <Thing id="tag" platform={platform} props={{ children: "Design review", tone: "brand" }} />
       <Thing id="alert" platform={platform} props={alertProps({ tone: "brand", icon: "sparkles", title: "Fabric drafted a reply", message: "Review it before it goes out.", actionLabel: "Review draft" })} />
@@ -106,7 +120,7 @@ function Sample({ platform }: { platform: Platform }) {
       <View style={{ gap: 14, alignItems: "stretch" }}>
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
           {buttons.map((b) => (
-            <Thing key={b.label} id="button" platform={platform} props={b} />
+            <Thing key={String(b.children)} id="button" platform={platform} props={b} />
           ))}
         </View>
         {rest}
@@ -116,7 +130,7 @@ function Sample({ platform }: { platform: Platform }) {
     <div style={{ display: "flex", flexDirection: "column", gap: 14, alignItems: "stretch" }}>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
         {buttons.map((b) => (
-          <Thing key={b.label} id="button" platform={platform} props={b} />
+          <Thing key={String(b.children)} id="button" platform={platform} props={b} />
         ))}
       </div>
       {rest}
