@@ -7,7 +7,7 @@ import type { VariantSpec } from "../../variants";
  * - `input`: the box. The edge, the fill, the type and the height are a field's in 1.2 (`size.control.input`, `radius.input`, `color.border.input`):
  *   hover moves the fill, focus draws a 2px edge (the 1px border and a 1px inset ring, so nothing shifts), `aria-invalid` paints the edge red
  *   (and wins over focus), a read-only field sits on the recessed fill, a disabled one on the muted fill.
- * - `sm` is the 32px toolbar field. `mobile:` is the phone's 48pt minimum height.
+ * - `md` is the 34px field of Button md and Select md, with the Select trigger's padding, radius and type. `sm` is the 32px toolbar field. `mobile:` is the phone's 48pt minimum height.
  */
 export const inputSpec = {
   slots: {
@@ -22,6 +22,7 @@ export const inputSpec = {
   variants: {
     size: {
       lg: {},
+      md: { input: "h-control-md ps-3 pe-2.5 rounded-control text-size-body-sm" },
       sm: { input: "h-control-sm px-3 rounded-control text-size-caption" },
     },
   },

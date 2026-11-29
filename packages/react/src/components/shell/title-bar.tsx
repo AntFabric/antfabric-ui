@@ -154,7 +154,7 @@ export function TitleBar({
             <span data-slot="title-bar-light-max" className={p["title-bar-light-max"]} />
           </div>
         )}
-        {caption && <MenuButton icon="menu" label={s("applicationMenu")} shape={caption === "linux" ? "circle" : "square"} open={open} onPress={() => setOpen(!open)} className="me-1" />}
+        {caption && <MenuButton icon="menu" label={s("applicationMenu")} shape={caption === "linux" ? "circle" : "square"} open={open} onClick={() => setOpen(!open)} className="me-1" />}
         {/* The nav rail's own toggle lives here, outside the rail, where shadcn's sidebar puts its trigger. */}
         <div data-slot="title-bar-sidebar" className={cn(c["title-bar-sidebar"], glassGroup, classNames?.["title-bar-sidebar"])}>
           <Button size="icon-sm" variant="ghost" aria-label={sidebar ? s("collapseSidebar") : s("expandSidebar")} onClick={() => setSidebar(!sidebar)}>

@@ -1,4 +1,4 @@
-import { memo, type CSSProperties, type ReactNode } from "react";
+import { memo, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { useStrings, type KitStrings } from "@antfabric/ui-core";
 import { Icon, type IconName } from "../../lib/icon";
 import { PartClasses } from "../../lib/part-classes";
@@ -58,7 +58,8 @@ export interface SidebarItemProps extends RootProps<HTMLDivElement> {
   children?: ReactNode;
   /** The row's ⋮ (Move to…, Mute, Leave), laid over its right end. Always shown when set. With `onMenu` alone it is there but transparent until the pointer is over the row or keyboard focus is in it (the room for it is reserved, so showing it never reflows the row). */
   actionsVisible?: boolean;
-  onPress?: () => void;
+  /** The row was clicked: Enter, Space or a click. The app navigates and passes `active`; a press never makes the row current by itself. Called with the click event. */
+  onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
   /** The row's options were asked for (web and desktop): its ⋮ was pressed, the context menu was opened on it, or Shift+F10 or the Menu key was pressed on it. The app's menu opens from it. */
   onMenu?: () => void;
   /** Classes over the row's parts, merged over their own. */
@@ -89,7 +90,7 @@ function SidebarItemView({
   external = false,
   mark,
   actionsVisible = false,
-  onPress,
+  onClick,
   onMenu,
   classNames,
   strings,
@@ -117,7 +118,7 @@ function SidebarItemView({
   const meta = (named: string) => <Icon name={named} />;
   return (
     <SidebarMenuItem {...rootProps(rest)} onMenu={onMenu} style={style} className={[rest.className, classNames?.item].filter(Boolean).join(" ") || undefined}>
-      <SidebarMenuButton title={name} aria-label={said} isActive={open} unread={unread} muted={muted} hasAction={hasMenu} glyph={glyph} icon={icon} className={classNames?.button} onClick={() => onPress?.()}>
+      <SidebarMenuButton title={name} aria-label={said} isActive={open} unread={unread} muted={muted} hasAction={hasMenu} glyph={glyph} icon={icon} className={classNames?.button} onClick={(event) => onClick?.(event)}>
         {/* The face is not one of the row's glyphs: its sparkle keeps the Avatar's own icon. */}
         {avatar ? (
           <PartClasses.Provider value={{}}>

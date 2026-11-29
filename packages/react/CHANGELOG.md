@@ -6,6 +6,15 @@ In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-pri
 
 - `Button` and `AlertDialogAction` `variant="danger"` is `"destructive"`; `Chip` takes `onClick(event)` where it took `onPress()`.
 
+### Changed (web events)
+
+- **A web press is a DOM event.** `SidebarItem` `onPress()` is `onClick(event)`, `DataTable` `onRowPress(key, row)` is `onRowClick(key, row, event)` and `Message` `onAuthorPress(anchor)` is `onAuthorClick(event)` (`event.currentTarget` is the anchor). `SidebarSection` rows take `onClick` where they were `Omit`ted `onPress`. The phone keeps `onPress()`.
+- The shell's internal `MenuButton` takes `onClick(event)`. `SidebarSection`'s `footer.onPress` is unchanged (the item shape is shared with the phone).
+
+### Added
+
+- **`Input` takes `size="md"`**: the 34px field (`h-control-md`) of Button md and Select md, with Select's padding, radius and type. `lg` stays the default.
+
 ### Changed (vocabulary renames)
 
 - **`ApprovalItem` `deciding` is `loading`.**

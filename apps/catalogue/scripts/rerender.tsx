@@ -635,7 +635,8 @@ const PENDING_CASES: PendingCase[] = [
   { id: "in-app-banner", platforms: ["mobile"], props: {}, events: ["onDismiss"], steps: [{ press: 1, calls: "onDismiss" }, { answer: { title: "Marcus Chen", body: "Can you look at the release notes before 3?" } }] },
   // sidebar: a row never keeps its own current; the section's `selected` decides, back to the items' own when it is "".
   { id: "sidebar-section", platforms: ["web", "mobile"], props: { selected: "" }, events: ["onSelectedChange"], steps: [{ press: "*1", calls: "onSelectedChange" }, { answer: { selected: "*1" } }, { press: "*2", calls: "onSelectedChange" }, { answer: { selected: "*2" } }, { answer: { selected: "" } }] },
-  { id: "sidebar-item", platforms: ["web", "mobile"], props: { active: false }, events: ["onPress"], steps: [{ press: 0, expect: "unchanged", calls: "onPress" }] },
+  { id: "sidebar-item", platforms: ["web"], props: { active: false }, events: ["onClick"], steps: [{ press: 0, expect: "unchanged", calls: "onClick" }] },
+  { id: "sidebar-item", platforms: ["mobile"], props: { active: false }, events: ["onPress"], steps: [{ press: 0, expect: "unchanged", calls: "onPress" }] },
   // question-panel: Sending… comes back to Submit when the send settles with nothing changed.
   { id: "question-panel", platforms: ["web", "mobile"], props: { value: "deny", loading: false }, events: ["onSubmit"], steps: [{ press: "Submit", expect: "pending" }, { answer: { loading: true } }, { answer: { loading: false } }] },
   { id: "question-panel", platforms: ["web", "mobile"], props: { value: "deny", loading: false }, events: ["onSubmit"], promise: true, steps: [{ press: "Submit", expect: "pending" }, { settle: true }] },

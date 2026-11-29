@@ -43,10 +43,10 @@ const docs: ComponentDocs = {
         },
         size: {
           type: "enum",
-          options: ["lg", "sm"],
+          options: ["lg", "md", "sm"],
           default: "lg",
           platforms: ["web", "desktop"],
-          description: "lg is the 44px dialog and wizard field. sm is the 32px toolbar field.",
+          description: "lg is the 44px dialog and wizard field. md is the 34px field Button md and Select md share, for a form that sits beside them. sm is the 32px toolbar field.",
         },
         disabled: {
           type: "boolean",
@@ -111,9 +111,10 @@ const docs: ComponentDocs = {
     { name: "Invalid", props: { defaultValue: "release-train", "aria-invalid": true }, width: 360 },
     { name: "Read-only", props: { defaultValue: "antfabric.app/join/platform-eng", readOnly: true }, width: 360 },
     { name: "Disabled", props: { defaultValue: "design-crit", disabled: true }, width: 360 },
+    { name: "Medium size", props: { placeholder: "Search people", size: "md" }, width: 240, platforms: ["web", "desktop"] },
     { name: "Toolbar size", props: { placeholder: "Rename section", size: "sm" }, width: 240 },
   ],
-  matrix: [{ prop: "size" }],
+  matrix: [{ prop: "size", values: ["lg", "sm"], platforms: ["mobile"] }, { prop: "size", platforms: ["web", "desktop"] }],
   edgeCases: [
     {
       title: "Read-only, not disabled",

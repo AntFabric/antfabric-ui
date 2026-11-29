@@ -67,7 +67,7 @@ const docs: ComponentDocs = {
           type: "array",
           default: [],
           sample: SIDEBAR_SECTION_ITEMS,
-          description: "SidebarItem props, one object per row, without `selectedName` and `onPress`: { key, name, glyph?, icon?, avatar?, description?, unread?, mentions?, muted?, draft?, active?, typing?, typingText?, external?, avatarSrc?, identity?, presence?, agent?, mark?, actionsVisible?, onMenu?, items? } (items nests rows under a row as { key, name, glyph?, active?, unread?, muted?, mentions?, description? }: a project and its channels, drawn under a connector line). The row that was opened is `onSelectedChange`'s.",
+          description: "SidebarItem props, one object per row, without `selectedName` and `onClick` (`onPress` on the phone): { key, name, glyph?, icon?, avatar?, description?, unread?, mentions?, muted?, draft?, active?, typing?, typingText?, external?, avatarSrc?, identity?, presence?, agent?, mark?, actionsVisible?, onMenu?, items? } (items nests rows under a row as { key, name, glyph?, active?, unread?, muted?, mentions?, description? }: a project and its channels, drawn under a connector line). The row that was opened is `onSelectedChange`'s.",
         },
         onExpandedChange: {
           type: "event",

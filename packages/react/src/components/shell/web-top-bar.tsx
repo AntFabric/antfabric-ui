@@ -157,7 +157,7 @@ export function WebTopBar({
     triggerRef.current?.focus();
   };
   const trigger = (
-    <MenuButton ref={triggerRef} icon="ellipsis" label={workspace ? s("workspaceMenu", { name: workspace }) : s("menu")} open={open} controls={menu ? menuId : undefined} onPress={() => setOpen(!open)} />
+    <MenuButton ref={triggerRef} icon="ellipsis" label={workspace ? s("workspaceMenu", { name: workspace }) : s("menu")} open={open} controls={menu ? menuId : undefined} onClick={() => setOpen(!open)} />
   );
   return (
     <header

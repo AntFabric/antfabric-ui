@@ -1,4 +1,4 @@
-import { type CSSProperties, type Ref } from "react";
+import { type CSSProperties, type MouseEvent, type Ref } from "react";
 import { Icon, type IconName } from "../../lib/icon";
 import { cn } from "../../lib/utils";
 import { Button } from "../actions/button";
@@ -17,14 +17,14 @@ export interface MenuButtonProps {
   controls?: string;
   shape?: "circle" | "square";
   size?: "sm" | "md";
-  onPress: () => void;
+  onClick: (event: MouseEvent<HTMLButtonElement>) => void;
   /** The button element, for returning focus to it when the menu closes. */
   ref?: Ref<HTMLButtonElement>;
   className?: string;
   style?: CSSProperties;
 }
 
-export function MenuButton({ icon, label, open, controls, shape = "circle", size = "md", onPress, ref, className, style }: MenuButtonProps) {
+export function MenuButton({ icon, label, open, controls, shape = "circle", size = "md", onClick, ref, className, style }: MenuButtonProps) {
   return (
     <Button
       ref={ref}
@@ -35,7 +35,7 @@ export function MenuButton({ icon, label, open, controls, shape = "circle", size
       aria-haspopup="menu"
       aria-expanded={open}
       aria-controls={open ? controls : undefined}
-      onClick={() => onPress()}
+      onClick={(event) => onClick(event)}
       style={style}
     >
       <Icon name={icon} />

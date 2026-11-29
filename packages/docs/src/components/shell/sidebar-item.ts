@@ -123,8 +123,16 @@ const docs: ComponentDocs = {
           platforms: ["web", "desktop"],
           description: "The row's ⋮ (Move to…, Mute, Leave), always shown when set. With `onMenu` alone it is there but transparent until the pointer is over the row or keyboard focus is in it, and takes no press while transparent (a tap on a touch screen lands on the row); the room for it is reserved, so showing it never reflows the row.",
         },
+        onClick: {
+          type: "event",
+          args: "event: MouseEvent<HTMLButtonElement>",
+          platforms: ["web", "desktop"],
+          description: "The row was clicked: a click, Enter or Space. The app navigates and passes `active`.",
+        },
         onPress: {
           type: "event",
+          platforms: ["mobile"],
+          description: "The row was pressed. The app navigates and passes `active`.",
         },
         onMenu: {
           type: "event",
@@ -170,7 +178,7 @@ const docs: ComponentDocs = {
         "The ⋮ is a sibling button laid over the row's right end, never a button inside a button; the row reserves its room only while it is shown, so it never covers the count. The catalogue draws it with actionsVisible.",
         "Muted and typing are new in this spec — today's sidebar has neither. Draft (pencil, fg.faint at 5.33:1, never an opacity) and the # / lock / face rules are today's.",
         "The external-organisation glyph is new; it stays on even when the row is muted, because who can read the channel is not a notification preference.",
-        "Pressing the row reports onPress; the app navigates and passes `active` (the grey selected fill fades in), so a row never claims to be current before the page is. Inside a sidebar-section the section's `selected` decides instead, through `selectedName`, so only one row is ever open.",
+        "Pressing the row reports onClick (onPress on the phone); the app navigates and passes `active` (the grey selected fill fades in), so a row never claims to be current before the page is. Inside a sidebar-section the section's `selected` decides instead, through `selectedName`, so only one row is ever open.",
       ],
       keyboard: [
         {
@@ -220,7 +228,7 @@ const docs: ComponentDocs = {
   a11y: {
     role: "button",
     notes: [
-      "A button on every platform (there is no href prop): the row reports `onPress` and the app navigates. Middle-click and open-in-new-tab are the app's to add.",
+      "A button on every platform (there is no href prop): the row reports `onClick` (`onPress` on the phone) and the app navigates. Middle-click and open-in-new-tab are the app's to add.",
       "The whole row is one accessible name: '#design-crit, 3 mentions, muted, draft'. The glyph and the badge's own number are hidden so nothing is read twice.",
       "A row with `avatar` says its face in words, after the name: 'Fabric, AI agent' for the sparkle, 'Lena Fischer, away' for the presence dot. Neither is colour or shape alone.",
       "The open conversation has aria-current=\"page\" (selected on the phone); selection is never carried by colour alone. Pressing the open row leaves it open.",
@@ -604,9 +612,9 @@ const docs: ComponentDocs = {
         },
         {
           kind: "event",
-          title: "onPress fires",
+          title: "onClick fires (onPress on the phone)",
           detail: "The row knows nothing about routes or stores; the list that drew it decides what opening means.",
-          code: "onPress?.()",
+          code: "onClick?.(event)  // onPress?.() on the phone",
         },
         {
           kind: "state",

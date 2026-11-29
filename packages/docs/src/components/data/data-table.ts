@@ -134,10 +134,17 @@ const docs: ComponentDocs = {
       args: "row: Row",
       description: "Draws a row's actions (a menu, a button) and RETURNS them: in a last column with a hidden \"Actions\" header on the web, at the end of the card's head on the phone.",
     },
+    onRowClick: {
+      type: "event",
+      args: "key: string, row: Row, event: MouseEvent<HTMLElement>",
+      platforms: ["web", "desktop"],
+      description: "A row was clicked. Its first cell is a button (so the row is reachable by keyboard) and a click elsewhere on the row does the same, except on a box or a button inside it.",
+    },
     onRowPress: {
       type: "event",
       args: "key: string, row: Row",
-      description: "A row was pressed. On the web its first cell is a button (so the row is reachable by keyboard) and a click elsewhere on the row does the same, except on a box or a button inside it; on the phone the card's title is a button and a tap on the card does the same.",
+      platforms: ["mobile"],
+      description: "A row was pressed: the card's title is a button and a tap on the card does the same.",
     },
     groupBy: {
       type: "string",
@@ -200,7 +207,7 @@ const docs: ComponentDocs = {
       default: "scroll",
       platforms: ["web", "desktop"],
       description:
-        "What the table does when its own box is narrower than `table.cardsBreakpoint` (600px), measured with a ResizeObserver on the table, not the window: `scroll` keeps the grid and scrolls it sideways; `cards` draws the phone's card per row (the `priority` columns: the title, a badge beside it and the row's actions, then a label and value line for every other column) with a sort bar above and the pager under them. Ticking, sorting, paging, `onRowPress`, `renderCell`, `renderActions`, loading and the empty state all work in both. Before it has measured (on the server) a `cards` table draws cards.",
+        "What the table does when its own box is narrower than `table.cardsBreakpoint` (600px), measured with a ResizeObserver on the table, not the window: `scroll` keeps the grid and scrolls it sideways; `cards` draws the phone's card per row (the `priority` columns: the title, a badge beside it and the row's actions, then a label and value line for every other column) with a sort bar above and the pager under them. Ticking, sorting, paging, `onRowClick`, `renderCell`, `renderActions`, loading and the empty state all work in both. Before it has measured (on the server) a `cards` table draws cards.",
     },
     label: {
       type: "string",
@@ -285,7 +292,7 @@ const docs: ComponentDocs = {
       "Each sortable header carries aria-sort (ascending, descending or none) and holds a button with a visible focus ring. A press says \"Sorted by ARR, descending\" (or \"Sorting cleared\") through a polite announcement, since a reader on the button does not speak the header's aria-sort. Sorting moves no focus.",
       "Rows arriving after loading (\"12 rows loaded\") and the rows running out (\"No rows\") are announced once.",
       "A row's box is named for the row (\"Select Northwind Logistics\"), the header's \"Select all on this page\", and it reads mixed while only some rows are ticked. The ticked state is the box's: the row itself carries no aria-selected, which a plain table does not support.",
-      "With `onRowPress` the first cell is a button, so the row is a keyboard stop; with `renderActions` a last, visually hidden \"Actions\" header names that column.",
+      "With `onRowClick` the first cell is a button, so the row is a keyboard stop; with `renderActions` a last, visually hidden \"Actions\" header names that column.",
       "Loading is marked aria-busy and announced once, \"Loading Accounts\"; the other grey lines are hidden from screen readers.",
       "A sparkline and a meter in a row are named for the row and the column (\"Northwind Logistics, 6 months: 140, 148, …\"), and a Delta says which way it moved and whether that is good.",
       "Phone: each label and value line of a card is one stop (\"Seats used: 86%\"), and the box and the details button stay their own. A card's title is a button when `onRowPress` is given.",

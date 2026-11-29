@@ -256,9 +256,16 @@ const docs: ComponentDocs = {
           args: "item: MenuItem",
           description: "A row of the ⋯ menu was chosen (`menuItems`). Called with the whole row, so the product switches on `item.key`.",
         },
+        onAuthorClick: {
+          type: "event",
+          args: "event: MouseEvent<HTMLButtonElement>",
+          platforms: ["web", "desktop"],
+          description: "The author's name or face was clicked. Called with the click event: `event.currentTarget` is the one clicked, to anchor a card or menu to. Given, or with `authorCard`, the name and face are buttons.",
+        },
         onAuthorPress: {
           type: "event",
-          description: "The author's name or face was pressed (the name only, on the phone). On web and desktop it is called with `anchor` (anchor: HTMLElement), the one pressed. Given, or with `authorCard`, the name and face are buttons.",
+          platforms: ["mobile"],
+          description: "The author's name was pressed. Given, the name is a button.",
         },
         onAttachmentOpen: {
           type: "event",

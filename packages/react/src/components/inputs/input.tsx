@@ -3,7 +3,7 @@ import { defineVariants, inputSpec, useForcedState, type InteractionState } from
 import { cn } from "../../lib/utils";
 import { joinIds, useFormField } from "./field";
 
-export type InputSize = "lg" | "sm";
+export type InputSize = "lg" | "md" | "sm";
 
 const input = defineVariants(inputSpec, { merge: cn });
 
@@ -18,7 +18,7 @@ export interface InputProps extends Omit<ComponentProps<"input">, "size"> {
   placeholder?: string;
   /** The starting value of an uncontrolled field. Pass `value` and `onChange` to control it. */
   defaultValue?: string;
-  /** lg is the 44px dialog and wizard field. sm is the 32px toolbar field. */
+  /** lg is the 44px dialog and wizard field. md is the 34px field Button md and Select md share. sm is the 32px toolbar field. */
   size?: InputSize;
   /** Skipped by Tab and not announced as editable. Say why next to it. */
   disabled?: boolean;

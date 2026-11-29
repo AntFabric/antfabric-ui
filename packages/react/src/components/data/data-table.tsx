@@ -99,8 +99,8 @@ export interface DataTableProps extends Omit<ComponentProps<"div">, "children"> 
   groupBy?: string;
   /** Draws a group's heading yourself: called with the group's value (text; "" for rows with none) and its rows, it returns what goes in the heading. Returning `undefined` keeps the value and its count. */
   renderGroup?: (group: string, rows: Row[]) => ReactNode;
-  /** A row was pressed: its first cell is a button, and a click on the row elsewhere does the same, except on a box, a button or any control inside it. Called with the row's key and the row. */
-  onRowPress?: (key: string, row: Row) => void;
+  /** A row was clicked: its first cell is a button, and a click on the row elsewhere does the same, except on a box, a button or any control inside it. Called with the row's key, the row and the click event. */
+  onRowClick?: (key: string, row: Row, event: MouseEvent<HTMLElement>) => void;
   /** The page on show, counted from 1. Sorting goes back to page 1. */
   page?: number;
   /** Called with the page (from 1) a press, or a new sort, goes to. */
@@ -210,10 +210,10 @@ export function DataTableContent({ align = "start", emphasis = false, maxWidth, 
 }
 
 /** The first cell of a pressable row: its text is a button, so the row is reachable by keyboard and named. */
-function RowLink({ children, onPress, m }: { children: ReactNode; onPress: () => void; m: Classes }) {
+function RowLink({ children, onClick, m }: { children: ReactNode; onClick: (event: MouseEvent<HTMLElement>) => void; m: Classes }) {
   const { "data-table-link": linkClass } = m;
   return (
-    <button type="button" data-slot="data-table-link" onClick={() => onPress()} className={linkClass}>
+    <button type="button" data-slot="data-table-link" onClick={(event) => onClick(event)} className={linkClass}>
       {children}
     </button>
   );
@@ -233,14 +233,14 @@ function Tick({ name, checked, onToggle, m }: { name: string; checked: boolean |
 const INSIDE = "button, a, input, label, select, textarea, [role='checkbox'], [role='button'], [role='switch'], [role='combobox']";
 
 /** Memoised: a row draws again only when its own props change, so a table of hundreds of rows does not redraw them all for a parent's update. */
-const BodyRow = memo(function BodyRow({ row: data, id, columns, selectable, on, last, name, tk, locale, currency, actions, renderCell, renderActions, onRowPress, onToggle, m, parts, strings }: BodyRowProps) {
+const BodyRow = memo(function BodyRow({ row: data, id, columns, selectable, on, last, name, tk, locale, currency, actions, renderCell, renderActions, onRowClick, onToggle, m, parts, strings }: BodyRowProps) {
   const s = useStrings("data-table", strings);
   const formatWords: FormatWords = useMemo(() => ({ unavailable: s("unavailable"), points: ({ value }) => s("formatPoints", { value }), duration: ({ minutes, seconds }) => s("formatDuration", { minutes, seconds }) }), [s]);
   const { "data-table-actions": actionsClass } = m;
-  const press = onRowPress ? () => onRowPress(id, data) : undefined;
+  const press = onRowClick ? (event: MouseEvent<HTMLElement>) => onRowClick(id, data, event) : undefined;
   const click = press
-    ? (e: MouseEvent) => {
-        if (!(e.target as HTMLElement).closest(INSIDE)) press();
+    ? (e: MouseEvent<HTMLElement>) => {
+        if (!(e.target as HTMLElement).closest(INSIDE)) press(e);
       }
     : undefined;
   return (
@@ -253,7 +253,7 @@ const BodyRow = memo(function BodyRow({ row: data, id, columns, selectable, on, 
       {columns.map((col, i) => {
         const own = renderCell?.(col, data);
         const out = own !== undefined ? own : CELLS[cellOf(col)](data[col.key], col, data, { m, tk, name, words: formatWords, locale, currency, trendLabel: (column, values) => s("trendCell", { name, column, values }), progressLabel: (column) => s("progressCell", { name, column }) });
-        const content = press && i === 0 ? <RowLink onPress={press} m={m}>{out}</RowLink> : out;
+        const content = press && i === 0 ? <RowLink onClick={press} m={m}>{out}</RowLink> : out;
         return (
           <TableCell key={col.key} align={alignOf(col)} wrap={col.wrap} className={parts.cell} style={col.width !== undefined ? { width: col.width } : undefined}>
             <DataTableContent align={alignOf(col)} emphasis={col.emphasis} maxWidth={col.maxWidth} wrap={col.wrap} classNames={parts.content}>{content}</DataTableContent>
@@ -283,7 +283,7 @@ interface BodyRowProps {
   actions: boolean;
   renderCell?: (column: TableColumn, row: Row) => ReactNode;
   renderActions?: (row: Row) => ReactNode;
-  onRowPress?: (key: string, row: Row) => void;
+  onRowClick?: (key: string, row: Row, event: MouseEvent<HTMLElement>) => void;
   onToggle: (id: string) => void;
   m: Classes;
   /** The product's classes for the Table parts a row draws, and for the content box in its cells. */
@@ -305,7 +305,7 @@ interface CardProps {
   currency?: string;
   renderCell?: (column: TableColumn, row: Row) => ReactNode;
   renderActions?: (row: Row) => ReactNode;
-  onRowPress?: (key: string, row: Row) => void;
+  onRowClick?: (key: string, row: Row, event: MouseEvent<HTMLElement>) => void;
   onToggle: (id: string) => void;
   /** The pattern's classes for a column's side, the product's merged in. */
   classes: (align: "start" | "end") => Classes;
@@ -316,15 +316,15 @@ interface CardProps {
  * One row as a card, for a table drawn with `narrow="cards"` in a narrow box: the phone's card (core's `cardLayout`), in the web's type. The
  * title is a button when the row is pressable, and a click anywhere on the card does the same, except on a control inside it.
  */
-const Card = memo(function Card({ row: data, id, layout, lines, selectable, on, name, tk, locale, currency, renderCell, renderActions, onRowPress, onToggle, classes, strings }: CardProps) {
+const Card = memo(function Card({ row: data, id, layout, lines, selectable, on, name, tk, locale, currency, renderCell, renderActions, onRowClick, onToggle, classes, strings }: CardProps) {
   const s = useStrings("data-table", strings);
   const formatWords: FormatWords = useMemo(() => ({ unavailable: s("unavailable"), points: ({ value }) => s("formatPoints", { value }), duration: ({ minutes, seconds }) => s("formatDuration", { minutes, seconds }) }), [s]);
   const m = classes("start");
   const { "data-table-card": cardClass, "data-table-card-head": headClass, "data-table-card-title": titleClass, "data-table-card-aside": asideClass, "data-table-card-text": textClass, "data-table-card-lines": linesClass } = m;
-  const press = onRowPress ? () => onRowPress(id, data) : undefined;
+  const press = onRowClick ? (event: MouseEvent<HTMLElement>) => onRowClick(id, data, event) : undefined;
   const click = press
-    ? (e: MouseEvent) => {
-        if (!(e.target as HTMLElement).closest(INSIDE)) press();
+    ? (e: MouseEvent<HTMLElement>) => {
+        if (!(e.target as HTMLElement).closest(INSIDE)) press(e);
       }
     : undefined;
   const value = (col: TableColumn): ReactNode => {
@@ -338,7 +338,7 @@ const Card = memo(function Card({ row: data, id, layout, lines, selectable, on, 
       <div data-slot="data-table-card-head" className={headClass}>
         {selectable ? <Tick name={s("selectRow", { name })} checked={on} onToggle={() => onToggle(id)} m={m} /> : null}
         <div data-slot="data-table-card-title" className={titleClass}>
-          {press ? <RowLink onPress={press} m={m}>{title}</RowLink> : title}
+          {press ? <RowLink onClick={press} m={m}>{title}</RowLink> : title}
         </div>
         {layout.badge ? <div data-slot="data-table-card-aside" className={asideClass}>{value(layout.badge)}</div> : null}
         {renderActions ? <div data-slot="data-table-card-aside" className={asideClass}>{renderActions(data)}</div> : null}
@@ -405,7 +405,7 @@ export function DataTable({
   maxHeight,
   renderCell,
   renderActions,
-  onRowPress,
+  onRowClick,
   groupBy,
   renderGroup,
   page,
@@ -616,7 +616,7 @@ export function DataTable({
                   currency={currency}
                   renderCell={renderCell}
                   renderActions={renderActions}
-                  onRowPress={onRowPress}
+                  onRowClick={onRowClick}
                   onToggle={toggle}
                   classes={classes}
                   strings={strings}
@@ -724,7 +724,7 @@ export function DataTable({
                         actions={actions}
                         renderCell={renderCell}
                         renderActions={renderActions}
-                        onRowPress={onRowPress}
+                        onRowClick={onRowClick}
                         onToggle={toggle}
                         m={m}
                         parts={parts}

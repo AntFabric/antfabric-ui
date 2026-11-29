@@ -27,7 +27,7 @@ export interface SidebarSectionSubItem {
  * One row: SidebarItem's props and a `key`, but the section decides which row is open (`selected`) and a row's press is the section's
  * `onSelectedChange`. A row's ⋮ is its own `onMenu` and `actionsVisible`, or the section's `onItemMenu`. `items` nests rows under it.
  */
-export type SidebarSectionItem = Omit<SidebarItemProps, "selectedName" | "onPress"> & {
+export type SidebarSectionItem = Omit<SidebarItemProps, "selectedName" | "onClick"> & {
   /** What `selected`, `onSelectedChange` and `onItemMenu` name the row by. */
   key: string;
   /** Rows nested under this one: a project's channels, drawn under a connector line. */
@@ -114,7 +114,7 @@ function SubRow({ item, open, onSelect, strings }: { item: SidebarSectionSubItem
 /** A row of the list: memoised, with a press and a menu that name its key through one shared handler each. */
 const Row = memo(function Row({ itemKey, item, nested, open, selectedName, onSelect, onMenu, strings }: { itemKey: string; item: Omit<SidebarSectionItem, "key" | "items">; nested?: SidebarSectionSubItem[]; open: string; selectedName: string; onSelect: (key: string) => void; onMenu?: (key: string) => void; strings?: Partial<KitStrings["sidebar-section"]> }) {
   return (
-    <SidebarItem {...item} selectedName={selectedName} onPress={() => onSelect(itemKey)} onMenu={item.onMenu ?? (onMenu ? () => onMenu(itemKey) : undefined)}>
+    <SidebarItem {...item} selectedName={selectedName} onClick={() => onSelect(itemKey)} onMenu={item.onMenu ?? (onMenu ? () => onMenu(itemKey) : undefined)}>
       {nested?.length ? (
         <SidebarMenuSub>
           {nested.map((sub) => (

@@ -651,7 +651,7 @@ function WebMenu({
   const firstRow = items.findIndex((item) => item.type !== "separator" && item.type !== "scheme" && !!item.label);
   return (
     <div data-slot="app-menu-bar-web" className={p["app-menu-bar-web"]}>
-      <MenuButton icon="ellipsis" label={named} open onPress={() => {}} />
+      <MenuButton icon="ellipsis" label={named} open onClick={() => {}} />
       <div ref={keys.ref} role="menu" aria-label={named} data-slot="app-menu-bar-web-menu" onKeyDown={(e) => void keys.onKeyDown(e)} style={{ maxHeight: "80vh" }} className={p["app-menu-bar-web-menu"]}>
         {workspace ? (
           <>
@@ -766,7 +766,7 @@ export function AppMenuBar({
       ) : (
         <div data-slot="app-menu-bar-desk" className={p["app-menu-bar-desk"]}>
           <div data-slot="app-menu-bar-strip" className={p["app-menu-bar-strip"]}>
-            <MenuButton icon="menu" label={s("applicationMenu")} shape={os === "linux" ? "circle" : "square"} open onPress={() => {}} />
+            <MenuButton icon="menu" label={s("applicationMenu")} shape={os === "linux" ? "circle" : "square"} open onClick={() => {}} />
           </div>
           {os === "linux" ? <GnomeMenu {...props} /> : <WindowsMenu {...props} />}
         </div>

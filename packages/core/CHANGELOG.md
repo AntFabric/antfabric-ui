@@ -4,6 +4,10 @@
 
 In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-primitives (phone), standard component, prop and token names, Tailwind v4 styling. See `MIGRATION-2.0.md` when it lands.
 
+### Added
+
+- **`inputSpec` has `size: md`** (`h-control-md ps-3 pe-2.5 rounded-control text-size-body-sm`), beside `lg` (default) and `sm`.
+
 ### Removed (the 1.1 and 1.2 token names)
 
 - **The renamed token names are gone.** The 428 names renamed in 1.1 and 1.2 (`packages/core/renames.json`) kept working through 1.x; 2.0 ships none of them: no `--af-<old-name>` variable (`deprecatedCss()` and `tokensCss({ deprecated })` are removed), no old key on `t` in either kit, no `$deprecated` alias leaf in `tokens.json`, and `DeprecatedTokens`, `DeprecatedTokenPath`, `renames`, `canonicalPath`, `isDeprecatedPath` and `DEPRECATED_SINCE` left the root. `defineTheme` given an old path throws, naming the new one. Run `npx af-tokens-codemod <dir>` to rewrite an app (`@antfabric/ui-core/renames.json` is still shipped for it). Theme ids do not move: they are still hashed over the names tokens had when ids were first made.

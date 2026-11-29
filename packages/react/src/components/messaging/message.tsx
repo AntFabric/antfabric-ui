@@ -111,8 +111,8 @@ export interface MessageProps extends Omit<ComponentProps<"div">, "children"> {
   onMenuSelect?: (item: MenuItem) => void;
   /** Called with `menuOpen` as the press on ⋯ leaves it, and `anchor`, the ⋯ button. */
   onMenuOpenChange?: (menuOpen: boolean, anchor?: HTMLElement) => void;
-  /** The author's name or face was pressed; `anchor` is the one pressed. */
-  onAuthorPress?: (anchor: HTMLElement) => void;
+  /** The author's name or face was clicked. Called with the click event: `event.currentTarget` is the one clicked, to anchor a card or menu to. */
+  onAuthorClick?: (event: MouseEvent<HTMLButtonElement>) => void;
   /** An attachment's card was pressed (the preview). */
   onAttachmentOpen?: (attachment: Attachment) => void;
   /** An attachment's download was pressed. */
@@ -225,7 +225,7 @@ export function Message({
   onAction,
   onMenuSelect,
   onMenuOpenChange,
-  onAuthorPress,
+  onAuthorClick,
   onAttachmentOpen,
   onAttachmentDownload,
   onAttachmentCancel,
@@ -323,7 +323,7 @@ export function Message({
   );
 
   // A pressable author: the name and the face become buttons, and with `authorCard` a HoverCard hangs from each.
-  const pressable = !!onAuthorPress || authorCard !== undefined;
+  const pressable = !!onAuthorClick || authorCard !== undefined;
   const wrap = (node: ReactNode, slot: "message-author-press" | "message-avatar-press") => {
     if (!pressable) return node;
     const button = (
@@ -333,7 +333,7 @@ export function Message({
         data-af-press
         aria-label={slot === "message-avatar-press" ? author : undefined}
         tabIndex={slot === "message-avatar-press" ? -1 : undefined}
-        onClick={(e: MouseEvent<HTMLButtonElement>) => onAuthorPress?.(e.currentTarget)}
+        onClick={(e: MouseEvent<HTMLButtonElement>) => onAuthorClick?.(e)}
         className={c[slot]}
       >
         {node}
