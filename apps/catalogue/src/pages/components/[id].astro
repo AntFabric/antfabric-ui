@@ -6,7 +6,8 @@ import Playground from "../../islands/Playground";
 import Flows from "../../islands/Flows";
 import Gallery from "../../islands/Gallery";
 import { usage } from "../../lib/usage";
-import { ownProps } from "@antfabric/ui-docs";
+import { ownProps, partExport } from "@antfabric/ui-docs";
+import apiLock from "../../../../../reports/api.lock.json";
 import {
   casesFor,
   categories,
@@ -42,6 +43,10 @@ const sourceOf = (all: Record<string, string>, id: string) => {
   const hit = Object.entries(all).find(([path]) => path.endsWith(`/${id}.tsx`));
   return hit ? { path: hit[0].replace(/^(\.\.\/)+/, ""), code: hit[1] } : null;
 };
+
+/** The entry each kit exports a component from: its root, or `/data`, `/shell` or `/chat`, read from the public API lock. */
+const lockedExports = (apiLock as { exports: Record<string, string[]> }).exports;
+const entryFor = (kit: string, name: string) => ["", "/data", "/shell", "/chat"].map((e) => `${kit}${e}`).find((e) => lockedExports[e]?.includes(name)) ?? kit;
 
 const { id } = Astro.params as { id: string };
 const doc = registry[id]!;
@@ -83,7 +88,29 @@ const installCmd = (p: Platform) =>
     ? `pnpm add @antfabric/ui-react-native @antfabric/ui-core lucide-react-native${doc.category === "data" ? " react-native-svg expo-linear-gradient" : ""}`
     : "pnpm add @antfabric/ui-react @antfabric/ui-core lucide-react";
 const keys = (k: string) => (k.includes("Mod") ? `${formatShortcut(k, "mac")}  ·  ${formatShortcut(k, "windows")}` : k);
-const playgroundDoc = { id: doc.id, name: doc.name, props: ownProps(doc), platforms: doc.platforms };
+const entry = { react: entryFor("@antfabric/ui-react", pascalName), native: entryFor("@antfabric/ui-react-native", pascalName) };
+// `props` is the root part's, what the controls edit; `parts`, `category` and `entry` are what the usage snippet composes its parts and import from.
+const playgroundDoc = { id: doc.id, name: doc.name, category: doc.category, props: ownProps(doc), parts: doc.parts, platforms: doc.platforms, entry };
+
+/** Every part of a v2 component, root first, each under the name the kits export it as; a v1 component is its one root. */
+const partList = doc.parts
+  ? Object.entries(doc.parts)
+      .map(([name, part]) => ({ name, part, export: partExport(doc, name), props: part.props }))
+      .sort((a, b) => (a.name === "root" ? -1 : b.name === "root" ? 1 : 0))
+  : [{ name: "root", part: undefined, export: pascalName, props: doc.props }];
+const composed = partList.length > 1;
+/** Props every part takes, so a part with no others of its own is listed in one line. */
+const COMMON = ["children", "className", "asChild", "style"];
+const ownOf = (props: Record<string, unknown>) => Object.keys(props).filter((k) => !COMMON.includes(k));
+const BUILT_ON: Record<string, string> = { "radix-ui": "Radix", "rn-primitives": "rn-primitives" };
+const builtOn = (primitive?: string) => {
+  if (!primitive) return "—";
+  const [pkg = "", name = ""] = primitive.split("#");
+  return `${BUILT_ON[pkg] ?? pkg} ${name}`;
+};
+const PLATFORM_NAME: Record<Platform, string> = { web: "web", desktop: "desktop", mobile: "phone" };
+const typeOf = (d: { type: string; options?: string[]; args?: string }) =>
+  d.type === "enum" ? d.options!.map((o) => `"${o}"`).join(" | ") : d.type === "event" ? `(${d.args ?? ""}) => void` : d.type === "node" ? "ReactNode" : d.type;
 
 /**
  * The height each client-only island takes once drawn, near enough, so its placeholder holds the
@@ -201,7 +228,7 @@ const holdFlows = (flows: { steps: unknown[] }[]) => (flows.length > 1 ? 50 : 0)
 
             <div class="section">
               <h2>Usage</h2>
-              <Code code={usage(doc, panel.initial, panel.p)} title={`${pascalName}.tsx`} />
+              <Code code={usage({ ...doc, entry }, panel.initial, panel.p)} title={`${pascalName}.tsx`} />
             </div>
 
             <Gallery
@@ -335,42 +362,107 @@ const holdFlows = (flows: { steps: unknown[] }[]) => (flows.length > 1 ? 50 : 0)
     ))
   }
 
+  {
+    composed && (
+      <div class="section">
+        <h2>Parts</h2>
+        <p class="sub">
+          {doc.name} is composed: you write the parts you need, each imported by its own name from the same entry. Every part draws a <code>data-slot</code> you can target, and takes <code>className</code>.
+        </p>
+        <div class="table-wrap">
+          <table class="t parts">
+            <thead>
+              <tr>
+                <th>Part</th>
+                <th>data-slot</th>
+                <th>Element</th>
+                <th>Built on</th>
+                <th>What it is</th>
+              </tr>
+            </thead>
+            <tbody>
+              {partList.map((r) => (
+                <tr>
+                  <td>
+                    <code class="prop">{r.export}</code>
+                    {r.part?.required && <span class="req" title="Required: a composition without it is wrong">*</span>}
+                  </td>
+                  <td class="mono">{r.part?.slot}</td>
+                  <td class="mono">{r.part?.element === "Fragment" ? "none" : `<${r.part?.element}>`}</td>
+                  <td class="mono">{builtOn(r.part?.primitive)}</td>
+                  <td>
+                    {r.part?.description}
+                    {r.part?.platforms && <span class="faint"> Only on {r.part.platforms.map((p) => PLATFORM_NAME[p]).join(", ")}.</span>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="hint"><span class="req">*</span> marks a part a composition needs. "none" is a part that draws no element of its own.</p>
+      </div>
+    )
+  }
+
   <div class="section">
     <h2>API reference</h2>
-    <p class="sub">One API on every platform. A prop limited to some platforms is not in the other kit's props.</p>
-    <div class="table-wrap">
-      <table class="t props">
-        <thead>
-          <tr>
-            <th>Prop</th>
-            <th>Type</th>
-            <th>Default</th>
-            <th>Description</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            Object.entries(ownProps(doc)).map(([name, d]) => (
-              <tr>
-                <td>
-                  <code class="prop">{name}</code>
-                  {d.required && <span class="req" title="Required">*</span>}
-                </td>
-                <td class="mono type">{d.type === "enum" ? d.options!.map((o) => `"${o}"`).join(" | ") : d.type === "event" ? `(${d.args ?? ""}) => void` : d.type === "node" ? "ReactNode" : d.type}</td>
-                <td class="mono">{d.default === undefined || d.default === "" ? "—" : JSON.stringify(d.default).slice(0, 40)}</td>
-                <td>
-                  {d.description ?? ""}
-                  {d.platforms && <span class="faint"> Only on {d.platforms.join(", ")}.</span>}
-                  {d.sample !== undefined && d.type !== "node" && <span class="faint"> The previews here pass <code class="mono">{JSON.stringify(d.sample).slice(0, 60)}</code>.</span>}
-                </td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
-    </div>
+    <p class="sub">
+      One API on every platform. A prop limited to some platforms is not in the other kit's props.
+      {doc.parts && <> Every part takes <code>className</code>, merged over the kit's own classes.</>}
+      {doc.kind === "pattern" && <> A pattern also takes <code>classNames</code>, keyed by <code>data-slot</code>, for its other parts.</>}
+    </p>
+    {
+      partList.map((r) => {
+        const common = Object.keys(r.props).filter((k) => COMMON.includes(k));
+        return (
+          <>
+            {composed && (
+              <h3 id={`api-${r.name}`}>
+                <code class="prop">{r.export}</code>
+                {r.part?.required && <span class="req" title="Required">*</span>}
+              </h3>
+            )}
+            {composed && r.name !== "root" && !ownOf(r.props).length ? (
+              <p class="sub">
+                No props of its own{common.length ? `, beyond ${common.join(", ")}` : ""}.
+                {r.part?.platforms && <span class="faint"> Only on {r.part.platforms.map((p) => PLATFORM_NAME[p]).join(", ")}.</span>}
+              </p>
+            ) : (
+              <div class="table-wrap">
+                <table class="t props">
+                  <thead>
+                    <tr>
+                      <th>Prop</th>
+                      <th>Type</th>
+                      <th>Default</th>
+                      <th>Description</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {Object.entries(r.props).map(([name, d]) => (
+                      <tr>
+                        <td>
+                          <code class="prop">{name}</code>
+                          {d.required && <span class="req" title="Required">*</span>}
+                        </td>
+                        <td class="mono type">{typeOf(d)}</td>
+                        <td class="mono">{d.default === undefined || d.default === "" ? "—" : JSON.stringify(d.default).slice(0, 40)}</td>
+                        <td>
+                          {d.description ?? ""}
+                          {d.platforms && <span class="faint"> Only on {d.platforms.join(", ")}.</span>}
+                          {d.sample !== undefined && d.type !== "node" && <span class="faint"> The previews here pass <code class="mono">{JSON.stringify(d.sample).slice(0, 60)}</code>.</span>}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </>
+        );
+      })
+    }
   </div>
-
 
   {
     doc.a11y && (

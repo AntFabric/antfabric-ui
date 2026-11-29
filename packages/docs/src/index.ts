@@ -3,7 +3,7 @@
  * tables. Plain TypeScript, so the Astro site, the checks and any script read it the same way.
  */
 
-import type { Category, ComponentDocs, DataGroup, LevelDoc, PropDoc } from "./types";
+import type { Category, ComponentDocs, DataGroup, LevelDoc, PartDocs, Platform, PropDoc } from "./types";
 import { docs } from "./components";
 
 export * from "./types";
@@ -59,6 +59,24 @@ export const shownValue = (d: PropDoc): unknown => (d.sample !== undefined ? d.s
  */
 export function ownProps(doc: ComponentDocs): Record<string, PropDoc> {
   return doc.parts ? (doc.parts.root?.props ?? {}) : doc.props;
+}
+
+const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
+
+/**
+ * The name a part is exported under: the component's PascalCase name and the part's, `dialog` + `content` -> `DialogContent`; the `root` part is
+ * the component's own name. The same rule the catalogue's `kitPart` and the kits' index files follow.
+ */
+export function partExport(doc: Pick<ComponentDocs, "id">, part: string): string {
+  const base = doc.id.split("-").map(cap).join("");
+  return part === "root" ? base : base + cap(part);
+}
+
+/** A v2 component's parts the kit draws on a platform, `root` first, then in the order the docs list them, each with its export name. */
+export function partsFor(doc: ComponentDocs, platform: Platform): { name: string; part: PartDocs; export: string }[] {
+  const all = Object.entries(doc.parts ?? {}).filter(([, p]) => !p.platforms || p.platforms.includes(platform));
+  all.sort(([a], [b]) => (a === "root" ? -1 : b === "root" ? 1 : 0));
+  return all.map(([name, part]) => ({ name, part, export: partExport(doc, name) }));
 }
 
 /** A component's props with their documented samples, else defaults, filled in, then `props` over them. Events never are. */
