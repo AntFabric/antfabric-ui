@@ -1,8 +1,12 @@
 # @antfabric/ui-react
 
-## 2.0.0 (unreleased)
+## 2.0.0
 
-In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-primitives (phone), standard component, prop and token names, Tailwind v4 styling. See `MIGRATION-2.0.md` when it lands.
+**A major release: one break, made once.** Every component is rebuilt on standard parts with the standard names: Radix on the web and the desktop, vendored rn-primitives on the phone, styled by one spec of Tailwind v4 classes per component (Uniwind 1.14 on the phone) over the same tokens, so AntFabric's look and `neutral` draw what 1.2 drew. There is no compatibility layer: **[`MIGRATION-2.0.md`](../../MIGRATION-2.0.md) lists every break and what to write instead**, with a checklist.
+
+In this package: compound parts (`Dialog`, `DialogContent`…) that take `className` and their element's own props; patterns take `classNames` by `data-slot` in place of `styles`; a press on the web and the desktop is `onClick(event)`; `IconButton`, `InlineBanner`, `ProgressBar`, `EmptyState`, `TextField`, `Menu`, `Divider` and the rest become `Button size="icon"`, `Alert`, `Progress`, `Empty`, `Input`, `DropdownMenu`, `Separator`; `useRecipe`, `PartStyles` and the old token keys on `t` are removed. The app's Tailwind v4 build compiles the kit's classes (`@import "@antfabric/ui-core/theme.css"` and `@source` the packages).
+
+The sections below are the record of each change, in the order it landed.
 
 - `Button` and `AlertDialogAction` `variant="danger"` is `"destructive"`; `Chip` takes `onClick(event)` where it took `onPress()`.
 

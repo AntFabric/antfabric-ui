@@ -1,8 +1,12 @@
 # @antfabric/ui-core
 
-## 2.0.0 (unreleased)
+## 2.0.0
 
-In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-primitives (phone), standard component, prop and token names, Tailwind v4 styling. See `MIGRATION-2.0.md` when it lands.
+**A major release: one break, made once.** Every component is rebuilt on standard parts with the standard names: Radix on the web and the desktop, vendored rn-primitives on the phone, styled by one spec of Tailwind v4 classes per component (Uniwind 1.14 on the phone) over the same tokens, so AntFabric's look and `neutral` draw what 1.2 drew. There is no compatibility layer: **[`MIGRATION-2.0.md`](../../MIGRATION-2.0.md) lists every break and what to write instead**, with a checklist.
+
+In this package: the specs (`packages/core/src/variants/`) and `defineVariants`; `theme.css` and `native.css`, the Tailwind and Uniwind vocabulary over the tokens (`@antfabric/ui-core/theme.css`, `/native.css`, `/semantic.json`); the 1.2 recipe engine and `defineTheme({ recipes })` are removed; the 428 token names renamed in 1.1 and 1.2 are no longer shipped (`npx af-tokens-codemod` rewrites an app); `descriptions` and the naming tools moved to `/descriptions` and `/naming`.
+
+The sections below are the record of each change, in the order it landed.
 
 ### Added
 

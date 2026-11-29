@@ -1,8 +1,12 @@
 # @antfabric/ui-react-native
 
-## 2.0.0 (unreleased)
+## 2.0.0
 
-In progress on `feat/2.0`: components rebuilt on Radix (web) and vendored rn-primitives (phone), standard component, prop and token names, Tailwind v4 styling. See `MIGRATION-2.0.md` when it lands.
+**A major release: one break, made once.** Every component is rebuilt on standard parts with the standard names: Radix on the web and the desktop, vendored rn-primitives on the phone, styled by one spec of Tailwind v4 classes per component (Uniwind 1.14 on the phone) over the same tokens, so AntFabric's look and `neutral` draw what 1.2 drew. There is no compatibility layer: **[`MIGRATION-2.0.md`](../../MIGRATION-2.0.md) lists every break and what to write instead**, with a checklist.
+
+In this package: the same parts and names as the web, drawn through Uniwind (`uniwind` 1.14.0 is a required peer, with its Metro plugin and a `global.css` that imports core's `theme.css` and `native.css`); a press stays `onPress()`; `ThemeProvider portalHost` draws overlays full screen; `useRecipe`, `PartStyles` and the old token keys on `t` are removed.
+
+The sections below are the record of each change, in the order it landed.
 
 ### Changed (vocabulary renames)
 

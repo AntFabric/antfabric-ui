@@ -14,7 +14,7 @@ On 1.0 or 1.1? Go through [`MIGRATION.md`](MIGRATION.md) to 1.2 first. It covers
 - **The names are the standard ones.** `Menu` is `DropdownMenu`, `TextField` is `Input`, `Divider` is `Separator`, `IconButton` is `Button size="icon"`, `variant="danger"` is `"destructive"`, text is `children`, not `label`.
 - **Events are the platform's.** On the web a press is `onClick(event)`. On the phone it stays `onPress()`.
 - **`styles` is gone.** A part takes `className`. A pattern (a component built from parts, like `Composer`) takes `classNames`, keyed by `data-slot`, and `className` for its root.
-- **Two token tiers.** Primitives are internal. The semantic names are public, in two forms: the 1.2 paths (`color.text.muted`) and the Tailwind roles over them (`text-muted-foreground`, `rounded-card`, `h-control-md`). The 1.2 token paths all still resolve, so most apps change no token. See "Tokens".
+- **Two token tiers.** Primitives are internal. The semantic names are public, in two forms: the 1.2 paths (`color.text.muted`) and the Tailwind roles over them (`text-muted-foreground`, `rounded-card`, `h-control-md`). The 1.2 token paths all still resolve, so an app on 1.2's names changes no token; the 1.1 names 1.2 kept as aliases are gone. See "Tokens".
 - **The look is held.** AntFabric's look (`themes.antfabric`) and `neutral` draw what 1.2 drew. Each place they differ is listed under "What the typechecker cannot see".
 
 Why one major: a library cannot become standard by adding a second spelling beside the first. Doing every rename together means an app migrates once, with one list.
@@ -27,7 +27,7 @@ Why one major: a library cannot become standard by adding a second spelling besi
 4. **Work through the typechecker, component by component**, with "Every break, by area" open. Do one category per commit.
 5. **Move `styles` to `className` and `classNames`.**
 6. **Fix the events** on the web: `onPress` is `onClick` where 1.2 had it, and a handler now receives the event.
-7. **Check your theme.** `defineTheme` still works. A `recipes` entry may not ("Theme recipes").
+7. **Check your theme.** `defineTheme` works as before, but a `recipes` entry throws ("Theme recipes") and so does an old token name ("Tokens").
 8. **Work through "What the typechecker cannot see"**, then the checklist at the end.
 
 ## Setup
@@ -61,7 +61,7 @@ The kit's classes are Tailwind v4 utilities, so your build compiles them. Add Ta
 
 `css={false}` and `rootAttrs` work as before. Fonts are unchanged: `@antfabric/ui-core/fonts.css`, Geist only.
 
-<!-- CONFIRM: the web install above is read from AUTHORING-2.0.md (section 11, the phone) and the catalogue's build (`apps/catalogue/src/lib/kit-classes.ts`); CONSUMING.md has not been rewritten for 2.0 yet (P7). Check the `@source` paths against an app built from the packed tarballs before release. -->
+The `@source` paths are relative to the stylesheet: the lines above are for a stylesheet in `src/`, with `node_modules` beside `src`. Checked with the packed 2.0.0 tarballs and Tailwind 4.1: the shipped files compile to the same classes as the kit's own source.
 
 ### Phone (Expo)
 
@@ -124,7 +124,7 @@ These are the changes that repeat. The per-component tables below say only what 
 
 The components that changed from `onPress()` to `onClick(event)` on the web and desktop (the phone keeps `onPress()`): `Button`, `Fab`, `Card`, `Chip`, `ReactionPill`, `ThreadSummary`, the `SearchField` launcher, `AlertAction`, `ToastAction`, `AlertDialogAction` and `AlertDialogCancel`. `AvatarStack` is new as pressable: `onClick` / `onPress`.
 
-`SidebarItem` keeps `onPress()` on every platform for now. <!-- CONFIRM: the docs still list SidebarItem's `onPress` for the web; every other web press is onClick. -->
+Also on the web and desktop: `SidebarItem` (and a `SidebarSection` row) `onPress()` is `onClick(event)`; `DataTable` `onRowPress(key, row)` is `onRowClick(key, row, event)`; `Message`'s new author press is `onAuthorClick(event)` (the anchor is `event.currentTarget`). The phone keeps `onPress`, `onRowPress` and `onAuthorPress`. One exception stays: a `SidebarSection` `footer` row's `onPress()`, a function in a shape both kits share.
 
 A handler that took no argument still works: extra arguments are ignored. A handler that used `onPress`'s first argument for something else needs a look.
 
@@ -184,7 +184,9 @@ Every 1.2 `items` array keyed by `key` becomes children keyed by `value` (Radix)
 | `Card tint="default \| brand \| recessed"` | `Card tone="card \| brand \| recessed"` |
 | `Card level="pane \| rail \| inner"` | `Card radius="panel \| rail \| card"` |
 | `Card elevate` | `Card shadow` (the same values) |
-| `Tag tone`, `Progress tone`, `Delta`, `ProgressRing tone`, `Sparkline tone`, `SparkBars tone`, `TrayMenu tone` | unchanged: still `tone` |
+| `ProgressRing`, `Sparkline`, `SparkBars` `tone="negative"` | `tone="danger"`, as every status colour is named (`trendTone()` in core returns `"danger"` too) |
+| `TrayMenu tone` (`idle`, `live`, `paused`, `busy`) | `status` (the same values; `TrayMenuTone` is `TrayMenuStatus`). A menu row's own `tone: "danger"` stays. |
+| `Tag tone`, `Progress tone`, `Delta` | unchanged: still `tone` |
 
 ### 6. Open, closed and expanded
 
@@ -330,7 +332,7 @@ On the phone an icon Button keeps its 44pt hit slop (across as well as down) and
 | Combobox | (the `Select` `searchable` prop) | `Combobox`, `ComboboxTrigger`, `ComboboxValue`, `ComboboxContent`, `ComboboxInput`, `ComboboxList`, `ComboboxEmpty`, `ComboboxGroup`, `ComboboxItem`. `multiple` takes `value: string[]`. On the phone it is Select's sheet with a search field. Chips with free-typed tokens are not part of 2.0. |
 | Slider, Toggle, Label, InputOTP, Calendar, DatePicker | none | new. `Calendar` and `DatePicker` take and give ISO date strings. `DatePicker mode="datetime"` is not in 2.0. |
 
-`Input` is `lg` by default, as `TextField` was. <!-- CONFIRM: vocabulary-2.0.md plans `size: "sm" | "md" | "lg"` with `md` the default; the docs and the kit have `lg | sm`, default `lg`. -->
+`Input` is `lg` (44px) by default, as `TextField` was, so no field moves. New on the web and desktop: `size="md"`, the 34px control height Button and Select take at `md`, so a field lines up beside them in a toolbar.
 
 **`TextField` → `Input`.**
 
@@ -407,9 +409,9 @@ Anything that opened a dialog with `kind="confirm"` is an `AlertDialog`. A form 
 
 | Component | 1.2 | 2.0 |
 |---|---|---|
-| Message | `styles`, `RootProps` | `classNames`, `className`. New: `avatarSize`, `children` (a rich body), `links`, `forwardedFrom`, `streaming`, `menuItems` and `onMenuSelect` (the ⋯ menu), `authorCard`, `onAuthorPress`. |
+| Message | `styles`, `RootProps` | `classNames`, `className`. New: `avatarSize`, `children` (a rich body), `links`, `forwardedFrom`, `streaming`, `menuItems` and `onMenuSelect` (the ⋯ menu), `authorCard`, `onAuthorClick(event)` (the phone: `onAuthorPress()`). |
 | MessageActions | `styles` | `classNames`; new `menuItems`, `onMenuSelect` |
-| Composer | `styles`, `onAttachmentDownload`, `onEmoji`, `onMention`, `onFormat` | `classNames`. **`onAttachmentDownload` is removed** (it never fired). New: `streaming` and `onStop` (Send becomes Stop), `size="hero"` with a `footer`, `inline` (one row), `keyHint` (hide the new-line hint). `onEmoji` and `onMention` are called with the pressed button, and `onFormat` with `{ start, end, text }` of the draft. |
+| Composer | `styles`, `uploading`, `onAttachmentDownload`, `onEmoji`, `onMention`, `onFormat` | `classNames`. **`uploading` is `attachmentsLoading`.** **`onAttachmentDownload` is removed** (it never fired). New: `streaming` and `onStop` (Send becomes Stop), `size="hero"` with a `footer`, `inline` (one row), `keyHint` (hide the new-line hint). `onEmoji` and `onMention` are called with the pressed button, and `onFormat` with `{ start, end, text }` of the draft. |
 | ReactionPill | `onPress` | `onClick(event)` (web), `onPress()` (phone) |
 | ThreadSummary | `onPress`, `onFollowingChange`, `styles` | `onClick(event)` (web); `onFollowingChange` removed (opening a thread is not following it); `classNames` (`thread-summary-replies`…) |
 | AttachmentCard | `styles`; the image fixed at 360 by 225 | `classNames`. The picture is the `attachment-card-image` part: `classNames={{ "attachment-card-image": "h-25" }}` and `className="w-40"` on the card. |
@@ -421,6 +423,8 @@ Anything that opened a dialog with `kind="confirm"` is an `AlertDialog`. A form 
 |---|---|---|
 | AgentSteps | `styles`; no finished state | `classNames`; new `summary` (folds the list behind "Used N tools"), `expanded` / `onExpandedChange` (read only with `summary`) |
 | ThinkingIndicator | `styles`; no finished state | `classNames`; new `state="done"` (default `"thinking"`: rests the lattice, says "Used N tools", announces nothing and starts folded), `elapsed` (ms, read only when done). `expanded`, left out, follows `state`. |
+| ApprovalItem | `deciding` | `loading` |
+| QuestionPanel | `sending` | `loading` |
 | ApprovalItem, QuestionPanel | `styles`, `RootProps` | `classNames`, `className`, native root props |
 | ConnectionBanner, SessionState, UpdateBanner | `styles`, `RootProps` | `classNames`, `className`, native root props |
 
@@ -437,7 +441,7 @@ Anything that opened a dialog with `kind="confirm"` is an `AlertDialog`. A form 
 | Component | 1.2 | 2.0 |
 |---|---|---|
 | NavRail | `styles`; the logo always on the brand tile; no handler for the rail's own chevron | `classNames`; `onExpandedChange(expanded)` (the rail draws its chevron only while it is passed); `bareLogo` (the mark alone, with the tile's size and none of its fill) |
-| SidebarItem, SidebarSection | the components and their `styles` | kept as patterns, built from the new parts, with every 1.2 prop. `classNames` replaces `styles`. New: a section's `footer` row ("Add channels"), nested `items` under a row, a row's own `onMenu` and `actionsVisible`, `mark`, `children`. |
+| SidebarItem, SidebarSection | the components and their `styles`; `onPress()` | kept as patterns, built from the new parts, with every 1.2 prop. `classNames` replaces `styles`; on the web and desktop `onPress()` is `onClick(event)`. New: a section's `footer` row ("Add channels"), nested `items` under a row, a row's own `onMenu` and `actionsVisible`, `mark`, `children`. |
 | Sidebar parts | none | new: `Sidebar`, `SidebarGroup` (`label`, `divided`, `expanded` / `onExpandedChange`), `SidebarGroupHeader`, `SidebarGroupLabel`, `SidebarGroupAction`, `SidebarGroupContent`, `SidebarGroupEmpty`, `SidebarMenu`, `SidebarMenuItem` (`onMenu`), `SidebarMenuButton` (`glyph`, `icon`, `isActive`, `unread`, `muted`, `hasAction`, `asChild`), `SidebarMenuLabel`, `SidebarMenuAction`, `SidebarMenuBadge`, `SidebarMenuSub…`. The phone adds `SidebarMenuBody`, `SidebarMenuLine`, `SidebarMenuPreview`, `SidebarMenuSpacer`. |
 | AppMenuBar | its own menu | built on Radix Menubar; `classNames` |
 | TitleBar, WebTopBar, MobileHeader, TabBar, WorkspaceSwitcher | `styles`, `RootProps` | `classNames`, `className`. The unread name of an icon is the component's `labelWithUnread` string. |
@@ -454,11 +458,11 @@ All of these ship from `./data` only, as in 1.2.
 | BarChart, LineChart, DonutChart, ComboChart, RadarChart, Breakdown | `height` / `size` in px; `styles` | `height` / `size` a step; `classNames` (by slot: `combo-chart-plot`, `breakdown-part`…), `className` is the Card; new `bare` (no Card frame, a smaller title: a chart in a message), `error`, and `config` (all but Breakdown); Breakdown, PeriodCompare and MetricTabs take `headingLevel`. |
 | GaugeChart, GoalRings, MetricTabs, PeriodCompare | `size` / `height` in px | steps; `bare`, `error`, `headingLevel`; GoalRings takes `size`. |
 | KpiCard, StatTile | `styles` | `classNames` (`kpi-card-trend`…), `className` and native props on the root (a labelled group: a passed `id` and `aria-label` name it) |
-| MetricValue, Delta, Meter, ProgressRing | `styles`, px sizes | `classNames`; ProgressRing `size` a step |
-| Sparkline, SparkBars | `width`, `height` in px | steps, and `width="full"` |
+| MetricValue, Delta, Meter, ProgressRing | `styles`, px sizes | `classNames`; ProgressRing `size` a step, `tone="danger"` (was `"negative"`) |
+| Sparkline, SparkBars | `width`, `height` in px; `tone="negative"` | steps, and `width="full"`; `tone="danger"` |
 | Pagination | `styles` | `classNames` (`pagination-summary`, `-pages`, `-gap`, `-item`, `-choice`). A `jump` past twelve pages is a Combobox, so a page number can be typed. |
 | Table | the data-driven table (`columns`, `rows`, `rowKey`, `sort`, `selectable`, `pageSize`, `renderCell`, …) | **now the standard parts**: `Table` (`label`, `dense`, `maxHeight`, `className`, `containerClassName`), `TableHeader`, `TableBody`, `TableFooter`, `TableCaption`, `TableRow` (`selected`, `last`), `TableHead` (`align`, `check`, `sort`, `onSortChange`, `firstDirection`: a sort button with `aria-sort`), `TableCell` (`align`, `check`, `wrap`). The phone's are plain views in a column and a row. |
-| DataTable | (was `Table`) | takes what `Table` took (`columns`, `rows`, `sort`, `selectable`, `pageSize`, `total`, `renderCell`, `renderActions`, `onRowPress`, `narrow`, `dense`, `maxHeight`, `loading`, `empty`, …), with `classNames` in place of `styles`. New: `groupBy` and `renderGroup` (rows that share a value sit under one heading with their count). A row press ignores clicks inside any control (`[role=button]`, `[role=switch]`, `[role=combobox]` join the ones already skipped). Its trend cell is a `Sparkline`. |
+| DataTable | (was `Table`) | takes what `Table` took (`columns`, `rows`, `sort`, `selectable`, `pageSize`, `total`, `renderCell`, `renderActions`, `onRowPress`, `narrow`, `dense`, `maxHeight`, `loading`, `empty`, …), with `classNames` in place of `styles`. New: `groupBy` and `renderGroup` (rows that share a value sit under one heading with their count). A row press ignores clicks inside any control (`[role=button]`, `[role=switch]`, `[role=combobox]` join the ones already skipped). Its trend cell is a `Sparkline`. On the web and desktop `onRowPress(key, row)` is `onRowClick(key, row, event)`. |
 
 Chart colours come from the config: `config={{ fabric: { label: "Fabric", color: "#0b5fff" } }}`. A key with no colour takes its scheme's, else the palette's at its place. On the web the figure writes `--color-<key>` for your own drawing. A library is handed `useChart().colors[key]`, a plain colour.
 
@@ -483,9 +487,17 @@ Changes in 2.0:
 | `@antfabric/ui-core/descriptions` and `/naming` | the token prose and the naming functions: import from there |
 | Geist is the only typeface | Figtree's files are no longer shipped. Geist Mono's files are not shipped either, so `font.family.mono` falls back to the system monospace. Satoshi is never shipped (licence): pass your own in `fonts`. |
 
-<!-- OWNER DECISION PENDING: the 1.1-era token names (`fg.muted`, `surface.card`, `control.hMd`…) are deprecated aliases that 1.2's CHANGELOG says leave in 2.0. In this build they still resolve (`reports/api.lock.json` lists them as "deprecated"). Decide whether 2.0.0 drops them; if it does, say so here and in "What the typechecker cannot see". -->
+### The 1.1 and 1.2 renamed names are gone
 
-If you are still on 1.1 names, run the codemod from 1.2 now:
+The 428 token names renamed in 1.1 and 1.2 (`fg.muted`, `surface.card`, `control.hMd`…) kept working through 1.x as deprecated aliases. 2.0 ships none of them:
+
+- no `--af-<old-name>` variable in the stylesheet (`deprecatedCss()` and `tokensCss({ deprecated })` are removed);
+- no old key on `t` in either kit;
+- no `$deprecated` alias leaf in `tokens.json`;
+- `DeprecatedTokens`, `DeprecatedTokenPath`, `renames`, `canonicalPath`, `isDeprecatedPath` and `DEPRECATED_SINCE` left core's root;
+- `defineTheme` given an old path in `tokens` throws, naming the new path.
+
+Theme ids do not move: they are still hashed over the names the tokens had when ids were first made. `@antfabric/ui-core/renames.json` is still shipped, for the codemod. If you still read an old name anywhere (`t.fg.…`, `var(--af-fg-muted)`, a theme's `tokens`), run it before you upgrade:
 
 ```bash
 npx af-tokens-codemod src --dry
@@ -522,7 +534,7 @@ Use these in your own `className`, or keep reading `t.color.text.muted` and `var
 
 ## Themes
 
-`defineTheme({ name, extends, brand, fonts, tokens, recipes })` works as in 1.2: a theme is an override set over the tokens, `extends` defaults to `themes.neutral`, and `themes.antfabric` is AntFabric's look. The root is `AntFabricRoot theme={…}` (web) or `ThemeProvider theme={…}` (phone). A brand (`primary`, `accent`, `soft`, `softHover`, `onSoft`, `tint`, `fonts`) is still part of a theme and still moves only the brand paths. Light and dark is `scheme`.
+`defineTheme({ name, extends, brand, fonts, tokens })` works as in 1.2, without `recipes` ("Theme recipes"): a theme is an override set over the tokens, `extends` defaults to `themes.neutral`, and `themes.antfabric` is AntFabric's look. The root is `AntFabricRoot theme={…}` (web) or `ThemeProvider theme={…}` (phone). A brand (`primary`, `accent`, `soft`, `softHover`, `onSoft`, `tint`, `fonts`) is still part of a theme and still moves only the brand paths. Light and dark is `scheme`.
 
 What changed is where the two shipped themes differ. In 1.2 `neutral` changed a component with a recipe override (Button's radius and weight, a pill that becomes a rounded rectangle). In 2.0 each of those differences is a **semantic role** that a theme sets with `tokens`:
 
@@ -559,7 +571,7 @@ export const acme = defineTheme({
 });
 ```
 
-If your theme sets none of these, it draws what `neutral` draws. A theme that wants AntFabric's pills sets `radius.action`; it need not change `recipes`.
+If your theme sets none of these, it draws what `neutral` draws. A theme that wants AntFabric's pills sets `radius.action`.
 
 Also in 2.0:
 
@@ -569,16 +581,20 @@ Also in 2.0:
 
 ## Theme recipes
 
-<!-- OWNER DECISION PENDING: what happens to defineTheme({ recipes }) and the 1.2 recipe engine -->
+The 1.2 recipe engine is gone. Every component draws from its spec of classes, so there is nothing for a recipe override to change. Removed from `@antfabric/ui-core`: `defineTheme({ recipes })`, `ThemeRecipes`, `Theme.recipes`, `recipes`, `defineRecipe`, `recipeFor`, `RecipeOverride` and the rest of the recipe module. Removed from both kits: `useRecipe`, `PartStyles` and `partStyle`.
 
-What is true in this build, so you can plan:
+- `defineTheme` given a non-empty `recipes` throws, naming it. An empty `recipes: {}` (a 1.x theme stored as JSON) is accepted.
+- A theme that had no recipe overrides keeps its id. One that had them gets a new id: `neutral` and every theme that extends it. A product that stored a scoped sheet under the old id rebuilds it with `themeCss(theme)`.
 
-- Only three recipe ids remain: `button`, `select` and `dialog`. Every other recipe (`chip`, `toast`, `tabs`, `card`, and the rest) was removed with its component's conversion.
-- `defineTheme` throws on a `recipes` entry with any other id (`"chip" is not a recipe id`), and the typings drop it.
-- The three that remain are the pilot's. The phone's Select and Dialog and the web's Select and Dialog read their theme override through them.
-- The `PartStyles` type is still exported, but no component takes `styles`.
+Move each recipe override to one of three places:
 
-If your theme has `recipes` entries for a component other than those three, move the value to a `tokens` role from the table above, or to a `className` where you draw the component.
+| 1.2 recipe override | 2.0 |
+|---|---|
+| A value every component of a kind shares (the action radius, the label weight, the sm / lg heights) | the role's token in `tokens`: `radius.action`, `font.weight.action`, `size.control.actionSm` / `actionLg` (table above) |
+| A colour or a state's fill | the semantic colour token the role reads (`color.background.brand.hover` for `hover:bg-primary-hover`) |
+| One component's one part, in one place | `className` on that part, or `classNames={{ "<data-slot>": "…" }}` on a pattern |
+
+`neutral`'s own Button, Select and Dialog overrides are now roles, so a theme that extends `neutral` draws what it drew in 1.2.
 
 ## What the typechecker cannot see
 
@@ -604,21 +620,9 @@ These change what is drawn or announced, not what compiles.
 - **Bundle.** `./data` still brings recharts (web) and gifted-charts (phone); the root does not.
 - **Not run yet.** The phone has been checked on the iOS Simulator (iPhone 18 Pro, iOS 27), light and dark, `antfabric` and `neutral`. It has not been run on Android, and Tauri has not been run on Windows or Linux. Test them in your app.
 
-### Listed in the vocabulary ledger, not applied in this build
+### Not in 2.0
 
-`reports/migration/vocabulary-2.0.md` plans these. The docs and the kits at this commit still use the 1.2 spelling, so do not change your code for them yet.
-
-<!-- CONFIRM: decide whether each is made before 2.0.0 or moves to a later major, then update this section. -->
-
-| Component | Now (still 1.2) | Planned |
-|---|---|---|
-| ApprovalItem | `deciding` | `loading` |
-| QuestionPanel | `sending` | `loading` |
-| Composer | `uploading` | `attachmentsLoading` |
-| ProgressRing, Sparkline, SparkBars | `tone: "negative"` | `tone: "danger"` |
-| TrayMenu | `tone` (`idle`, `live`, `paused`, `busy`) | `status` |
-| Alert, UpdateBanner, ConnectionBanner, Toast | `onDismiss()` | `onDismiss(reason?)` |
-| Input | `size`: `lg` (default), `sm` | `sm`, `md`, `lg`, default `md` |
+`onDismiss(reason?)` on Alert, UpdateBanner, ConnectionBanner and Toast (`reports/migration/vocabulary-2.0.md`) is not made: its reasons are not defined yet. Adding an optional argument breaks nothing, so it can come in a 2.x minor. `onDismiss()` is as in 1.2.
 
 ## Checklist
 
@@ -634,13 +638,13 @@ One step each, with what to see.
 8. **Props.** Search for the props the kit dropped:
 
    ```bash
-   grep -rnE "label=|iconLeading=|iconTrailing=|full\b|variant=\"danger\"|tone=\"error\"|placement=|kind=\"confirm\"|actionLabel=|onAction=|closed=" src
+   grep -rnE "label=|iconLeading=|iconTrailing=|full\b|variant=\"danger\"|tone=\"error\"|tone=\"negative\"|deciding|sending=|uploading=|placement=|kind=\"confirm\"|actionLabel=|onAction=|closed=" src
    ```
 
    **Check:** nothing left is a kit component's prop.
 9. **Chart sizes.** **Check:** no chart `height`, `size` or `width` is a number. `grep -rnE "(height|size|width)=\{[0-9]" src` prints nothing on a chart.
-10. **Tokens.** **Check:** `grep -rnE "iconButton\." src` prints nothing; if you still read 1.1 names (`t.fg.…`), run `npx af-tokens-codemod src`.
-11. **Theme.** **Check:** `defineTheme` does not throw, and your theme has no `recipes` id other than `button`, `select` or `dialog`. The root carries `data-af-theme-id` (unless the theme is `themes.antfabric`).
+10. **Tokens.** Run `npx af-tokens-codemod src --dry`. **Check:** it changes nothing, and `grep -rnE "iconButton\." src` prints nothing.
+11. **Theme.** **Check:** `defineTheme` does not throw: your theme has no `recipes` and no old token name. The root carries `data-af-theme-id` (unless the theme is `themes.antfabric`).
 12. **Strings.** **Check:** your `strings` overrides use no removed key (`text-field`, `table`, `toast-region`, `command-palette`, `menu`, `hover-card`, `icon-button`…).
 13. **Typecheck and tests.** **Check:** the typecheck is clean; update tests that look up a field by its old name, a tooltip by its old trigger, or `role="status"`.
 14. **Look.** In light and dark, on the web and the phone: open a dialog, a menu, a select, a toast, an empty state, a data table and one chart. **Check:** keyboard focus rings show, Esc closes the top overlay only, and a screen reader names each field from its label.
