@@ -4,12 +4,34 @@ import Code from "../components/Code.astro";
 import ThemePlayground from "../islands/ThemePlayground";
 import { defaultsFor, iconSvg } from "../lib/library";
 import { slug } from "../lib/search";
+import { cssVarName, themes, tokenValues } from "@antfabric/ui-core";
 
 const PRESETS = [
   { name: "neutral", label: "Neutral", note: "Zinc greys, a near-black primary, small radii, Geist.", use: "The default. Pass nothing to get it; a theme with no extends starts from it." },
   { name: "antfabric", label: "AntFabric", note: "Coral, navy ink, Geist, rounder corners: the 0.1 look.", use: "themes.antfabric, for AntFabric's own apps." },
 ];
-const TOPICS = ["What a theme is", "Defining one", "Theme playground", "Layers", "Per-instance styles", "Built-in text", "Passing it"];
+const TOPICS = ["What a theme is", "Defining one", "Roles a theme sets", "Theme playground", "Layers", "Restyling one part", "Built-in text", "Passing it"];
+
+// The roles the two presets differ in: a theme sets the token, a component writes the class. The values are what each preset resolves to on desktop in light.
+const ROLES: { path: string; cls: string; what: string }[] = [
+  { path: "radius.action", cls: "rounded-action", what: "Button, a nav rail's pill, the retry and resume buttons" },
+  { path: "font.weight.action", cls: "font-action", what: "A button's label weight" },
+  { path: "size.control.actionSm", cls: "h-action-sm", what: "A button's small height" },
+  { path: "size.control.actionMd", cls: "h-action-md", what: "A button's default height" },
+  { path: "size.control.actionLg", cls: "h-action-lg", what: "A button's large height" },
+  { path: "size.control.fieldMd", cls: "h-field-md", what: "A select's height" },
+  { path: "color.border.input", cls: "border-input", what: "A field's edge: Select, Input, SearchField" },
+  { path: "radius.segment", cls: "rounded-segment", what: "A toggle group's segment" },
+  { path: "radius.banner", cls: "rounded-banner", what: "UpdateBanner's pill" },
+  { path: "radius.tile", cls: "rounded-tile", what: "MessageActions' bar, AttachmentCard's chip" },
+  { path: "opacity.hint", cls: "opacity-hint", what: "A shortcut's fade inside a button" },
+  { path: "opacity.pending", cls: "opacity-pending", what: "A message still being sent" },
+  { path: "color.background.inverseBrandHover", cls: "bg-inverse-primary-hover", what: "An ink button's hover fill" },
+  { path: "color.background.inverseSuccess", cls: "bg-inverse-success", what: "A success toast's mark" },
+  { path: "color.border.entry", cls: "border-entry", what: "QuestionPanel's fields" },
+  { path: "size.control.actionInline", cls: "h-action-inline", what: "ConnectionBanner's Try now" },
+];
+const roleValue = (path: string, theme: typeof themes.antfabric) => tokenValues("desktop", "light", undefined, theme)[cssVarName(path)] ?? "";
 
 const primitiveRef = '"{primitives.color.neutral.900}"';
 const cssOff = "css={false}";
@@ -31,11 +53,12 @@ export const antagents = defineTheme({
 
   tokens: {
     // What every platform and scheme share: radius, space, motion, font stacks.
-    shared: { radius: { control: 4, input: 4, card: 6, panel: 8 } },
+    // radius.action is what a button's rounded-action reads: 999 for pills.
+    shared: { radius: { control: 4, input: 4, card: 6, panel: 8, action: 4 } },
     // Colours and shadows, per scheme.
     schemes: {
-      light: { surface: { page: "#fbfbfa" } },
-      dark: { surface: { page: "#0b0f0e" } },
+      light: { color: { background: { page: "#fbfbfa" } } },
+      dark: { color: { background: { page: "#0b0f0e" } } },
     },
     // Sizes and type, per platform: a control is 34px on desktop and 44pt on the phone.
     profiles: { mobile: { radius: { card: 8 } } },
@@ -55,10 +78,11 @@ const layerPhone = `tokens: {
   profiles: { mobile: { radius: { card: 12 } } },
 }`;
 
-const instance = `<Button className="rounded-tag">Send invite</Button>
+const instance = `// A primitive takes className, merged over the kit's classes.
+<Button className="rounded-tag">Send invite</Button>
 
-// A pattern component takes classNames, keyed by its slots.
-<AgentSteps steps={steps} classNames={{ "agent-steps-row": "gap-3" }} />`;
+// A pattern takes className for its root and classNames for its parts, keyed by data-slot.
+<AgentSteps steps={steps} className="w-full" classNames={{ "agent-steps-row": "gap-3" }} />`;
 
 const strings = `// Web and desktop: the root sets the language and replaces built-in text, by component id and key.
 <AntFabricRoot locale="fr" strings={{
@@ -104,7 +128,7 @@ import { antagents } from "./theme";
   <section class="section first">
     <h2 id={slug("What a theme is")}>What a theme is</h2>
     <p class="sub">
-      A theme is an override set laid over the kit's tokens: the semantic roles every component's classes read. It names only what it changes; everything else stays as the kit has it. A theme is built once with <code class="mono">defineTheme</code>, checked when it is built (a misspelt token path throws, naming the theme and the path), and frozen.
+      A theme is an override set laid over the kit's tokens: the roles every component's classes read. A class like <code class="mono">rounded-card</code> is an alias of the variable <code class="mono">--af-radius-card</code>, and a theme moves the variable, so every component that writes the class follows and no component changes. It names only what it changes; everything else stays as the kit has it. A theme is built once with <code class="mono">defineTheme</code>, checked when it is built (a misspelt token path throws, naming the theme and the path), and frozen.
     </p>
     <div class="grid c3">
       {
@@ -129,14 +153,52 @@ import { antagents } from "./theme";
     </p>
     <Code code={defining} title="theme.ts" />
     <p class="sub" style="margin-top:16px">
-      Token paths are the ones on <a href="/foundations">Foundations</a>: <code class="mono">radius.card</code>, <code class="mono">surface.page</code>, <code class="mono">brand.default</code>. <code class="mono">extends</code> defaults to <code class="mono">themes.neutral</code>, so a theme that names nothing else draws neutral. <code class="mono">extends: themes.antfabric</code> gives AntFabric's look. <code class="mono">extends: null</code> starts from the raw schema (<code class="mono">tokens.ts</code>, which holds AntFabric's values), and only the presets need it.
+      Token paths are the names on <a href="/foundations">Foundations</a>, not the classes: <code class="mono">radius.card</code> (the class is <code class="mono">rounded-card</code>), <code class="mono">color.background.page</code>, <code class="mono">color.background.brand.default</code>. A path from before 1.2's renames (<code class="mono">surface.page</code>, <code class="mono">brand.default</code>) throws and names its new path. <code class="mono">extends</code> defaults to <code class="mono">themes.neutral</code>, so a theme that names nothing else draws neutral. <code class="mono">extends: themes.antfabric</code> gives AntFabric's look. <code class="mono">extends: null</code> starts from the raw schema (<code class="mono">tokens.ts</code>, which holds AntFabric's values), and only the presets need it.
+    </p>
+  </section>
+
+  <section class="section">
+    <h2 id={slug("Roles a theme sets")}>Roles a theme sets</h2>
+    <p class="sub">
+      A component's spec names a role, never a theme: a Button's corner is <code class="mono">rounded-action</code>, not "a pill". What makes AntFabric's buttons pills and neutral's rounded rectangles is the value each theme gives <code class="mono">radius.action</code>. These are the roles the two presets differ in; set one in <code class="mono">tokens</code> and every component that writes its class follows. A theme that sets none draws what <code class="mono">neutral</code> draws.
+    </p>
+    <div class="tok-scroll" tabindex="0" role="region" aria-label="Roles the presets set">
+      <table class="tok">
+        <caption class="sr-only">Roles the two presets set: the token a theme sets, the class a component writes, and each preset's value</caption>
+        <thead>
+          <tr>
+            <th scope="col">Token</th>
+            <th scope="col">antfabric</th>
+            <th scope="col">neutral</th>
+            <th scope="col">Read by</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            ROLES.map((r) => (
+              <tr>
+                <th scope="row" class="tok-name" style="padding-right:12px !important">
+                  <code>{r.path}</code>
+                  <span class="tok-use">{r.cls}</span>
+                </th>
+                <td class="tok-val mono">{roleValue(r.path, themes.antfabric)}</td>
+                <td class="tok-val mono">{roleValue(r.path, themes.neutral)}</td>
+                <td class="tok-desc">{r.what}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="sub" style="margin-top:12px">
+      Colour roles follow the same rule: a hover fill is <code class="mono">color.background.brand.hover</code> (<code class="mono">hover:bg-primary-hover</code>), so a theme changes it by setting that token.
     </p>
   </section>
 
   <section class="section">
     <h2 id={slug("Theme playground")}>Theme playground</h2>
     <p class="sub">
-      Pick a primary, a radius scale and a font. The page builds a theme from them with <code class="mono">defineTheme</code>, draws a small set of components with it on web and on the phone, and writes the call under the previews. The previews follow the light and dark switch in the top bar.
+      Pick a primary, a radius scale and a font. The page builds a theme from them with <code class="mono">defineTheme</code> (<code class="mono">brand</code>, <code class="mono">fonts</code> and <code class="mono">tokens</code>), draws a small set of components with it on web and on the phone, and writes the call under the previews. The previews follow the light and dark switch in the top bar.
     </p>
     <ThemePlayground client:only="react" web={defaultsFor(PLAYGROUND, "web")} mobile={defaultsFor(PLAYGROUND, "mobile")} />
   </section>
@@ -156,22 +218,25 @@ import { antagents } from "./theme";
     <div class="callout brand" style="margin-top:16px;max-width:760px">
       <Fragment set:html={iconSvg("info", 16)} />
       <div>
-        Layers never cross. The base's Android switch still beats a theme's mobile-profile switch unless the theme sets <code class="mono">os.android</code> itself. The phone has its own <code class="mono">radius.card</code> (16, where the web's is 12), so a theme that sets <code class="mono">shared.radius.card</code> alone moves every platform but the phone. Set <code class="mono">profiles.mobile</code> too.
+        Layers never cross. The base's Android switch still beats a theme's mobile-profile switch unless the theme sets <code class="mono">os.android</code> itself. The phone has its own <code class="mono">radius.card</code> (16 in the base, where the shared one is 12), so a theme that sets <code class="mono">shared.radius.card</code> alone moves every platform but the phone. Set <code class="mono">profiles.mobile</code> too.
       </div>
     </div>
     <Code code={layerPhone} />
   </section>
 
   <section class="section">
-    <h2 id={slug("Per-instance styles")}>Per-instance styles</h2>
+    <h2 id={slug("Restyling one part")}>Restyling one part</h2>
     <p class="sub">
-      A theme changes a value everywhere. For the one instance you are drawing, a component takes <code class="mono">className</code> on its outer element, and a pattern component <code class="mono">classNames</code>, an object keyed by its slots (the <code class="mono">data-slot</code> names). Your classes are merged with the kit's by tailwind-merge, on both kits.
+      A theme changes a value everywhere. For the one instance you are drawing, a primitive (<code class="mono">Button</code>, <code class="mono">DialogContent</code>, <code class="mono">CardTitle</code>) takes <code class="mono">className</code>, and a pattern that is built from parts (<code class="mono">Composer</code>, <code class="mono">AgentSteps</code>) takes <code class="mono">className</code> for its root and <code class="mono">classNames</code> for the rest: an object keyed by the part's <code class="mono">data-slot</code>. Your classes are merged with the kit's by tailwind-merge, extended with the kit's own names, on both kits, so <code class="mono">rounded-tag</code> replaces the Button's <code class="mono">rounded-action</code> and <code class="mono">h-10</code> replaces its height. Where the kit caps a width, <code class="mono">max-w-none</code> lifts it.
     </p>
     <Code code={instance} />
+    <p class="sub" style="margin-top:16px">
+      Find a part's slot in the catalogue (a component's page lists its parts), with <code class="mono">pnpm describe &lt;id&gt;</code>, or in the DOM as <code class="mono">data-slot="agent-steps-row"</code>. There is no inline-style prop per part, and a theme cannot restyle one component's one part: that is <code class="mono">className</code>.
+    </p>
     <p class="sub" style="margin-top:16px">What wins, from the weakest to the strongest:</p>
     <ol class="how" style="margin-top:8px">
-      <li><b>The component's spec</b>: the kit's own classes, over the semantic roles.</li>
-      <li><b>The theme</b>: what those roles and tokens resolve to.</li>
+      <li><b>The component's spec</b>: the kit's own classes, over the roles.</li>
+      <li><b>The theme</b>: what those roles resolve to. It moves a value, not a class.</li>
       <li><b><code class="mono">className</code> and <code class="mono">classNames</code></b>: a class you give replaces the kit's class for the same property.</li>
       <li><b><code class="mono">style</code></b>: the component's outer element, over everything.</li>
     </ol>
@@ -180,7 +245,7 @@ import { antagents } from "./theme";
   <section class="section">
     <h2 id={slug("Built-in text")}>Built-in text</h2>
     <p class="sub">
-      Some words come from the kit, not from you: a text field's "Required", a dialog's "Close", a banner's "Dismiss". They are strings you can replace and translate. Give the root a <code class="mono">locale</code> for plurals, a <code class="mono">strings</code> object to replace any of the kit's text by component id and key, and a component its own <code class="mono">strings</code> to change it for that one instance. Text you pass as a prop (a button's <code class="mono">label</code>) is yours and is never touched.
+      Some words come from the kit, not from you: a field's "Required", a dialog's "Close", a banner's "Dismiss". They are strings you can replace and translate. Give the root a <code class="mono">locale</code> for plurals, a <code class="mono">strings</code> object to replace any of the kit's text by component id and key, and a component its own <code class="mono">strings</code> to change it for that one instance. Text you pass as children (a button's words) is yours and is never touched.
     </p>
     <ul class="how" style="margin:16px 0">
       <li>A key is looked up in this order: the instance's <code class="mono">strings</code>, the nearest root's for that component, the root's <code class="mono">common</code>, then the kit's English default. A root inside another merges its own over its parent's, key by key.</li>
@@ -199,7 +264,8 @@ import { antagents } from "./theme";
     <ul class="how" style="margin-top:16px">
       <li><code class="mono">scheme</code> is <code class="mono">"light"</code> or <code class="mono">"dark"</code>. The kit does not read <code class="mono">prefers-color-scheme</code>; your app decides.</li>
       <li>By default <code class="mono">AntFabricRoot</code> ships the kit's stylesheet and the theme's with the tree. <code class="mono">css="theme"</code> is for a host that loads the base sheet once for the page and wants only the theme's sheet to come with the tree, as this catalogue does. <code class="mono">{cssOff}</code> is for an app whose own stylesheet already carries both.</li>
-      <li>The phone has no sheet: <code class="mono">ThemeProvider</code> resolves the theme to numbers and colour strings for the scheme and OS, once per theme.</li>
+      <li>The root carries the variables, and <b>your Tailwind build</b> turns the components' classes into CSS: the app imports <code class="mono">@antfabric/ui-core/theme.css</code> and points <code class="mono">@source</code> at the kit. Without it the markup is there and the classes do nothing.</li>
+      <li>The phone has no sheet: <code class="mono">ThemeProvider</code> resolves the theme to numbers and colour strings for the scheme and OS, once per theme, and gives Uniwind the values the same class names read (<code class="mono">ScopedVariables</code>). Keep it the outermost provider. <code class="mono">portalHost</code> on it draws overlays full screen over a scrim; without it they draw in place under their trigger.</li>
     </ul>
   </section>
 </Base>

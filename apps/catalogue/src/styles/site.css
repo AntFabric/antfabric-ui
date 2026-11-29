@@ -1124,6 +1124,8 @@ table.tok tr:target > * { background: var(--doc-accent-soft); }
 .tok-name { font-weight: 400; white-space: nowrap; position: relative; padding-right: 40px !important; min-width: 190px; }
 .tok-name code { display: block; font-size: 12.5px; color: var(--doc-fg); font-weight: 600; }
 .tok-var { display: block; font: 400 12px/1.4 var(--doc-mono); color: var(--doc-fg-faint); }
+.tok-use { display: block; font: 600 12px/1.4 var(--doc-mono); color: var(--doc-accent-ink); margin-top: 2px; }
+.tok-use .more { font-weight: 400; color: var(--doc-fg-faint); }
 .tok-copy {
   position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; padding: 0; border: 1px solid transparent; border-radius: 8px;
   background: transparent; cursor: pointer; color: var(--doc-fg-faint);
