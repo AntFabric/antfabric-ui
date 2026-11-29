@@ -17,7 +17,7 @@ The sections below are the record of each change, in the order it landed.
 ### Removed (the 1.1 and 1.2 token names)
 - **`t` has no renamed token names any more** (`t.fg.muted` is `t.color.text.muted`, and the rest of `@antfabric/ui-core/renames.json`). Run `npx af-tokens-codemod <dir>` to rewrite an app.
 ### Removed (the 1.2 recipe engine)
-- **`useRecipe`, `PartStyles` and `partStyle` are gone**, with `lib/recipe.ts`, the `RecipeId` type and the `styles` prop they served (and core's `defineTheme({ recipes })`, `ThemeRecipes`, `recipes` and `defineRecipe`). A theme restyles through its semantic roles and tokens, a product per part through `className` / `classNames`. `TEMPLATE.tsx` (a 1.2 recipe component) is removed: start from Button and `AUTHORING-2.0.md`.
+- **`useRecipe`, `PartStyles` and `partStyle` are gone**, with `lib/recipe.ts`, the `RecipeId` type and the `styles` prop they served (and core's `defineTheme({ recipes })`, `ThemeRecipes`, `recipes` and `defineRecipe`). A theme restyles through its semantic roles and tokens, a product per part through `className` / `classNames`. `TEMPLATE.tsx` (a 1.2 recipe component) is removed: start from Button and `AUTHORING.md`.
 
 ### Changed (wave 3: AvatarStack, ThinkingIndicator, AgentSteps)
 
@@ -103,7 +103,7 @@ The sections below are the record of each change, in the order it landed.
 
 ### Changed (pilot: the phone pattern)
 
-- **Uniwind is a required peer** (`uniwind` 1.14.0, exact). Button, Separator and Label draw the same spec as the web kit (`@antfabric/ui-core`'s `variantSpecs`) through Uniwind's `className`, on the vendored rn-primitives. An app adds Uniwind's Metro plugin and a CSS entry importing `@antfabric/ui-core/theme.css` and `native.css` (AUTHORING-2.0.md, section 11). What they draw is unchanged.
+- **Uniwind is a required peer** (`uniwind` 1.14.0, exact). Button, Separator and Label draw the same spec as the web kit (`@antfabric/ui-core`'s `variantSpecs`) through Uniwind's `className`, on the vendored rn-primitives. An app adds Uniwind's Metro plugin and a CSS entry importing `@antfabric/ui-core/theme.css` and `native.css` (AUTHORING.md, section 11). What they draw is unchanged.
 - **`ThemeProvider`** gives its subtree Uniwind's values for its theme, scheme and OS (`ScopedVariables`: the 2.0 names and the font files) and the scheme (`ScopedTheme`). No element is added.
 - **`Icon` and `Spinner` inside a 2.0 part** take their size and ink from the part's classes (its slot's width, its text's colour), with the control's state.
 

@@ -199,7 +199,7 @@ Read by DropdownMenu's rows so far (item, checkbox, radio and sub-menu rows are 
 | `transition-edge-press` | `transition-edge-press` | `transition: background var(--duration-base), border-color var(--duration-base), color var(--duration-base), transform var(--duration-fast) var(--ease-out)` | 1.2's Chip wrote it inline on its root |
 | `transition-tint` | `transition-tint` | `transition: background var(--duration-base), color var(--duration-base)` | 1.2's Tag wrote it inline on its root |
 
-Wave-1 follow-up: these utilities are named by behaviour (they were `transition-chip` and `transition-tag`), and no neighbour merges into them without moving a hash (each differs in the properties it moves, not in a duration or a curve). A structural `@utility` is allowed only by the rule in AUTHORING-2.0 section 7.
+Wave-1 follow-up: these utilities are named by behaviour (they were `transition-chip` and `transition-tag`), and no neighbour merges into them without moving a hash (each differs in the properties it moves, not in a duration or a curve). A structural `@utility` is allowed only by the rule in AUTHORING.md section 7.
 
 Motion utilities with one reader each (as `transition-wash`, `transition-surface` and the others above): each is the exact 1.2 transition, which no other utility spells. No colour, size or radius role was added: the chip's 36 / 34 / 33px height, its 13 / 16px side padding, its 24px remove box and its 240px width are scale classes in the spec.
 

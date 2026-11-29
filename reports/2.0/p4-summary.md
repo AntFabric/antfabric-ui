@@ -25,7 +25,7 @@
 | Agent and system | AgentSteps, ApprovalItem, QuestionPanel, ThinkingIndicator, ConnectionBanner, SessionState, UpdateBanner |
 | Notifications | AppBadge, InAppBanner, NotificationItem, NotificationSchedule, OsNotification, PermissionPrompt, TrayMenu |
 | Shell | AppMenuBar (on Radix Menubar), MobileHeader, NavRail, TabBar, TitleBar, WebTopBar, WorkspaceSwitcher |
-| Data | The chart vocabulary (`Chart`/`ChartContainer`, `ChartTooltip(Content)`, `ChartLegend(Content)`, `useChart`, with ChartChrome as a Card composition whose Card is the root; AUTHORING-2.0 §12) and BarChart, LineChart, DonutChart, ComboChart, RadarChart, Breakdown, Pagination, MetricValue, Delta, Sparkline, SparkBars, Meter, ProgressRing, GaugeChart, GoalRings, KpiCard, StatTile, MetricTabs, PeriodCompare |
+| Data | The chart vocabulary (`Chart`/`ChartContainer`, `ChartTooltip(Content)`, `ChartLegend(Content)`, `useChart`, with ChartChrome as a Card composition whose Card is the root; AUTHORING.md §12) and BarChart, LineChart, DonutChart, ComboChart, RadarChart, Breakdown, Pagination, MetricValue, Delta, Sparkline, SparkBars, Meter, ProgressRing, GaugeChart, GoalRings, KpiCard, StatTile, MetricTabs, PeriodCompare |
 | Display | AvatarStack, Fab |
 
 Also:
@@ -55,7 +55,7 @@ Also:
 
 ## Owner decisions (27 and 28 November 2026)
 
-- **Single-reader roles** (AUTHORING-2.0 §7):
+- **Single-reader roles** (AUTHORING.md §7):
   - `opacity-pending`, Message's sending fade;
   - `border-entry`, QuestionPanel's fields, also reused by InAppBanner's reply;
   - `h-action-inline`, ConnectionBanner's Try now;

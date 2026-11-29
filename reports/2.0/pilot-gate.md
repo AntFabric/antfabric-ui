@@ -24,7 +24,7 @@
 - **Select**, as Radix parts on the web and a vendored rn-primitives sheet on the phone. Search on the phone stays as `SelectSearch` until Combobox.
 - **Dialog** and **AlertDialog**, as Radix parts on the web and a bottom sheet on the phone. The confirm dialog is now AlertDialog.
 - **The phone kit draws from the same specs as the web** (`packages/core/src/variants/*`) through Uniwind 1.14. Every phone hash for the leaf components stayed byte-identical.
-- **`AUTHORING-2.0.md`:** the pattern later components follow, with section 11 covering the phone.
+- **The 2.0 authoring guide (since merged into `AUTHORING.md`):** the pattern later components follow, with section 11 covering the phone.
 - **Build:** each source file is kept as its own module in `dist`, so an app's bundler drops what it doesn't import. A Button-only app is 168 KB minified (it was 537 KB on the branch and 454 KB at 1.2.0).
 
 ## The look
