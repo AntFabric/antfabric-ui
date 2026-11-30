@@ -4,6 +4,28 @@ import { chartHeightProp } from "./chart-samples";
 /** The series of the samples: Fabric's and people's resolved tickets, named and coloured by the palette at their place. */
 const config = { fabric: { label: "Fabric" }, people: { label: "People" } };
 
+/**
+ * The plot the catalogue draws inside the container: what a product composes, here as plain views so it draws the same with either kit
+ * (a real product hands the measured size to recharts or gifted-charts). Fabric's and people's resolved tickets by team, in the series
+ * colours `config` gives them, at the 240px plot's scale (Support's 182 is 180px).
+ */
+const TEAMS: [string, number, number][] = [["Support", 182, 141], ["Engineering", 126, 98], ["Sales", 94, 77], ["Finance", 61, 52]];
+const bar = (value: number, color: string) => ({ el: "view" as const, style: { width: 18, height: Math.round((value / 182) * 180), bg: color, radius: 4 } });
+const plotScene = [
+  {
+    el: "view" as const,
+    style: { direction: "row", align: "flex-end", justify: "space-around", grow: 1, paddingX: "$space.md", paddingY: "$space.sm" },
+    children: TEAMS.map(([team, fabric, people]) => ({
+      el: "view" as const,
+      style: { align: "center", gap: 6 },
+      children: [
+        { el: "view" as const, style: { direction: "row", align: "flex-end", gap: 4 }, children: [bar(fabric, "$chart.series1Color"), bar(people, "$chart.series2Color")] },
+        { el: "text" as const, text: team, style: { fontSize: "$font.size.caption", color: "$color.text.muted" } },
+      ],
+    })),
+  },
+];
+
 /** One tooltip card, as a chart works it out from a row (`tipRows`): Billing's two numbers in October. */
 const billing = {
   title: "Billing",
@@ -64,6 +86,7 @@ const docs: ComponentDocs = {
         },
         children: {
           type: "node",
+          sample: plotScene,
           description: "The plot. A function of the size the container measured (`({ width, height }) => <BarChart width={width} height={height} …>`: recharts and gifted-charts take numbers), or anything to draw as it is.",
         },
         className: { type: "string", description: "Classes over the figure, merged over its own. On the phone, through Uniwind." },

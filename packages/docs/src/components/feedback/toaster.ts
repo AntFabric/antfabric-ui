@@ -43,6 +43,7 @@ const docs: ComponentDocs = {
         },
         children: {
           type: "node",
+          sample: [toast("Role saved.", "success"), toast("Grace Hopper was invited.", "success")],
           description: "The toasts, oldest first, each with its own React `key` (the notification's id), so one leaving never remounts the others.",
         },
         className: { type: "string", description: "Classes over the region, merged over its own. On the phone, through Uniwind." },
