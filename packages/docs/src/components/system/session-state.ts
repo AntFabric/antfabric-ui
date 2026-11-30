@@ -278,7 +278,7 @@ const docs: ComponentDocs = {
           kind: "effect",
           title: "The app asks the gateway once",
           detail: "A route can refuse for its own reasons. Only when the gateway refuses the session itself does the person get signed out; one question at a time, however many requests failed together.",
-          code: "fetch(`${base}/api/v1/auth/session`, { headers: { Authorization: `Bearer ${token}` } })",
+          code: "await checkSession()",
         },
         {
           kind: "state",

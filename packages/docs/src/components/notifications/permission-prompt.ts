@@ -384,7 +384,7 @@ const docs: ComponentDocs = {
           kind: "state",
           title: "Granted, and this phone registers for pushes",
           detail: "The device token goes to the app's server with this installation's id, so the notification service can reach it while the app is closed.",
-          code: "await gatewayRequest('/notification-devices', { method: 'POST', body: JSON.stringify({ installationId, platform, provider, token }) })",
+          code: "await registerDevice({ platform, token })",
           platforms: ["mobile"],
         },
         {

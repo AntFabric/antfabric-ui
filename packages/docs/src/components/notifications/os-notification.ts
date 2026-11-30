@@ -597,7 +597,7 @@ const docs: ComponentDocs = {
         {
           kind: "effect",
           title: "The banner is posted with the row's id",
-          detail: "On macOS it goes through UNUserNotificationCenter with the identifier antfabric:notification:<id>, so a re-post replaces rather than stacks and the click can say which row. Windows and Linux use tauri-plugin-notification, which has no click callback yet.",
+          detail: "On macOS it goes through UNUserNotificationCenter with one identifier per notification, so a re-post replaces rather than stacks and the click can say which row. Windows and Linux use tauri-plugin-notification, which has no click callback yet.",
           code: "notifier.toast(entry.title, entry.snippet, routeIdOf(entry))  // → the shell's notification command",
           platforms: ["desktop"],
         },
@@ -632,7 +632,7 @@ const docs: ComponentDocs = {
         {
           kind: "trigger",
           title: "The banner is clicked",
-          detail: "On the body, not Close or an action. On the desktop this routes on macOS; a Windows or Linux banner can't be clicked through yet. On the phone, a tap.",
+          detail: "On the body, not Close or an action. On the phone, a tap.",
         },
         {
           kind: "event",
