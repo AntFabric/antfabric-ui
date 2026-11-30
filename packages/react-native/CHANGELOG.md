@@ -45,7 +45,7 @@ The sections below are the record of each change, in the order it landed.
 ### Changed (P4 KPI composites)
 
 - **KpiCard, StatTile, GaugeChart, GoalRings, MetricTabs and PeriodCompare** are 2.0 patterns on specs (`variants/data`): `styles` is `classNames` (by slot, e.g. `kpi-card-trend`, `gauge-chart-ring`), `className` and native props are on the root, which is the Card (KpiCard and StatTile are the labelled group; a passed `id` and `aria-label` name it). The four charts are `ChartChrome` compositions (`bare`, `error`, `headingLevel`); MetricTabs' tabs are the vendored rn-primitives Tabs.
-- **Sizes are steps of the scale** (MISSING_COMPONENTS row 127): GaugeChart `size` ("70" is 280), GoalRings `size` (new, "47" is 188), PeriodCompare and MetricTabs `height` ("50" is 200, "55" is 220). Sparkline and SparkBars take `width="full"` (the box they sit in, measured) and the steps 6.5, 8.5, 9.5, 21 and 23.
+- **Sizes are steps of the scale**: GaugeChart `size` ("70" is 280), GoalRings `size` (new, "47" is 188), PeriodCompare and MetricTabs `height` ("50" is 200, "55" is 220). Sparkline and SparkBars take `width="full"` (the box they sit in, measured) and the steps 6.5, 8.5, 9.5, 21 and 23.
 - **`SparklineAt` and `SparkBarsAt` are gone**: KpiCard and StatTile draw their trends with the leaves, and DataTable's trend cell is a `Sparkline` (`width="21" height="6.5"`).
 
 ### Changed (P4 ComboChart, RadarChart, Breakdown, Pagination)
@@ -63,7 +63,7 @@ The sections below are the record of each change, in the order it landed.
 
 ### Changed (P4 KPI figures)
 
-- **MetricValue, Delta, Sparkline, SparkBars, Meter and ProgressRing** are drawn from specs (`metric-value`, `metric-value-unit`, `delta`, `-icon`, `-value`, `sparkline`, `spark-bars`, `meter`, `-head`, `-label`, `-value`, `-track`, `-fill`, `-icon`, `progress-ring`, `-center` slots) with the same look and the same markup, names and spoken text. `styles` is `classNames` (by slot); `className` is the root. Sizes are steps of the 4px scale, not px (MISSING_COMPONENTS: sizes as token lengths): Sparkline and SparkBars `width` and `height` (`"30"` is 120, `"8"` is 32; SparkBars `"24"` and `"9"`), ProgressRing `size` (`"14"` is 56; left out it is the kit's 56, or 48 on the phone). A card or tile that measures a trend itself (KpiCard, StatTile, DataTable) draws it in pixels through `SparklineAt` and `SparkBarsAt`, which stay internal until those components are converted.
+- **MetricValue, Delta, Sparkline, SparkBars, Meter and ProgressRing** are drawn from specs (`metric-value`, `metric-value-unit`, `delta`, `-icon`, `-value`, `sparkline`, `spark-bars`, `meter`, `-head`, `-label`, `-value`, `-track`, `-fill`, `-icon`, `progress-ring`, `-center` slots) with the same look and the same markup, names and spoken text. `styles` is `classNames` (by slot); `className` is the root. Sizes are steps of the 4px scale, not px: Sparkline and SparkBars `width` and `height` (`"30"` is 120, `"8"` is 32; SparkBars `"24"` and `"9"`), ProgressRing `size` (`"14"` is 56; left out it is the kit's 56, or 48 on the phone). A card or tile that measures a trend itself (KpiCard, StatTile, DataTable) draws it in pixels through `SparklineAt` and `SparkBarsAt`, which stay internal until those components are converted.
 
 ### Changed (P4 data)
 
@@ -83,7 +83,7 @@ The sections below are the record of each change, in the order it landed.
 - **`SidebarItem` and `SidebarSection` stay as patterns** built from the parts, with every 1.2 prop and behaviour (long press and its accessibility action, the typing line, the chevron's turn). They lose `styles` for `classNames`. New: a section's `footer` row, nested `items` under a row, and a row's `mark` and `children`.
 ### Changed (P3 data: Table)
 - **Table is the standard parts, and 1.2's data-driven Table is `DataTable`** (both from `@antfabric/ui-react-native/data`). `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableCaption`, `TableRow` (`selected`), `TableHead` (`align`, and `sort` / `onSortChange` / `firstDirection` for a sort button) and `TableCell` (`align`) are plain views in a column and a row (the phone has no grid). `DataTable` is the card per row with the sort bar, selection, paging, the details button (`expanded`), `renderCell` and `renderActions`, drawn from the same classes through Uniwind, with `classNames` (by the web's slot names) in place of `styles`. The strings key `table` is `data-table`.
-- **DataTable groups its rows** (`groupBy`, `renderGroup`; MISSING_COMPONENTS section 2): rows that share a value of the field sit under one heading that says the value and how many rows it holds (a heading over the cards), groups in the order their first row appears. Core adds `groupRows` and the string `groupCount`.
+- **DataTable groups its rows** (`groupBy`, `renderGroup`; Core adds `groupRows` and the string `groupCount`.
 
 ### Changed (P3 overlays 3)
 

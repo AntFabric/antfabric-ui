@@ -594,7 +594,7 @@ const confirmDeleteNative = (props: Record<string, unknown>, spies: Record<strin
         createElement(NativeAlertKit.AlertDialogAction, { variant: "destructive", onPress: spies.onPress as (() => void | boolean | Promise<unknown>) | undefined }, "Delete task"))));
 const PENDING_CASES: PendingCase[] = [
   // alert-dialog: the action spins until its promise settles and Cancel stays live; a done request asks to close (the app's `open` decides), a
-  // refused one or `false` leaves it ready to retry, never latched (MISSING_COMPONENTS §4 item 1).
+  // refused one or `false` leaves it ready to retry, never latched.
   { id: "alert-dialog", platforms: ["web"], props: { open: true }, events: ["onClick", "onOpenChange"], promise: true, render: confirmDelete, steps: [{ press: "Delete task", expect: "pending", calls: "onClick" }, { press: "Cancel", calls: "onOpenChange" }, { settle: true }] },
   { id: "alert-dialog", platforms: ["web"], props: { open: true }, events: ["onClick", "onOpenChange"], promise: "reject", render: confirmDelete, steps: [{ press: "Delete task", expect: "pending" }, { settle: true }, { press: "Delete task", expect: "pending" }, { settle: true }] },
   { id: "alert-dialog", platforms: ["web"], props: { open: true }, events: ["onClick", "onOpenChange"], returns: false, render: confirmDelete, steps: [{ press: "Delete task", expect: "unchanged", calls: "onClick" }] },

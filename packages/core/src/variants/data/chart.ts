@@ -64,7 +64,7 @@ export const chartSpec = {
   defaultVariants: { grow: false },
 } as const satisfies VariantSpec;
 
-/** A plot's height, a step of the 4px scale (MISSING_COMPONENTS: sizes as token lengths, not px): "60" is `h-60`, 240. */
+/** A plot's height, a step of the 4px scale: "60" is `h-60`, 240. */
 export const CHART_HEIGHT_STEPS = { "40": 40, "45": 45, "50": 50, "55": 55, "60": 60, "65": 65, "70": 70, "75": 75, "80": 80 } as const;
 export type ChartHeight = keyof typeof CHART_HEIGHT_STEPS;
 /** The scale's step, in px (Tailwind's `--spacing` in `theme.css`): a library takes the length a class draws as a number. */
@@ -103,7 +103,7 @@ export function chartChrome<Id extends string>(id: Id, options: { headline?: boo
   return all;
 }
 
-/** `bare` (MISSING_COMPONENTS, charts in a message): no Card frame and no inset, and a smaller title. */
+/** `bare`: no Card frame and no inset, and a smaller title. */
 function bareChrome<Id extends string>(id: Id) {
   return { true: { [`${id}-body`]: "p-0 mobile:p-0", [`${id}-title`]: "text-body-sm" }, false: {} } as { readonly true: { readonly [K in `${Id}-body` | `${Id}-title`]: string }; readonly false: {} };
 }

@@ -14,8 +14,7 @@ import type { VariantSpec } from "../../variants";
  *   the ✕'s side when it is `removable`).
  * - `chip-icon`: an `<Icon>` child. `chip-count`: the quiet number after the words (tabular figures, `opacity-hint`: faded in antfabric, full
  *   ink in neutral, never a brand badge).
- * - `chip-dot`: the colour marker (`color`, an identity colour), before the words; the words still say the meaning. New in 2.0 (MISSING_COMPONENTS:
- *   "a colour from the identity or label palette").
+ * - `chip-dot`: the colour marker (`color`, an identity colour), before the words; the words still say the meaning. New in 2.0.
  * - `chip-remove`: the ✕, its own 24px target, faint at rest (`opacity-secondary`) and full on hover or focus; `chip-remove-icon` its glyph (one step
  *   larger on the phone).
  *

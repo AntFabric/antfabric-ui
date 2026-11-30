@@ -439,7 +439,7 @@ const docs: ComponentDocs = {
     {
       title: "A person in a row",
       platforms: ["web", "desktop", "mobile"],
-      handling: "An <Avatar> is the row's first child, before the words (MISSING_COMPONENTS, Menu: rows with an avatar). The row keeps its height; the avatar draws its own size.",
+      handling: "An <Avatar> is the row's first child, before the words. The row keeps its height; the avatar draws its own size.",
       example: {
         name: "Mention suggestions",
         props: {
@@ -456,7 +456,7 @@ const docs: ComponentDocs = {
     {
       title: "A choice among several, and sub-menus",
       platforms: ["web", "desktop", "mobile"],
-      handling: "Radio items in a DropdownMenuRadioGroup mark the chosen row with the same trailing check as a toggle (MISSING_COMPONENTS, Menu: a trailing check). A DropdownMenuSub opens a second panel beside its row (under it on the phone); → opens it and ← closes it.",
+      handling: "Radio items in a DropdownMenuRadioGroup mark the chosen row with the same trailing check as a toggle. A DropdownMenuSub opens a second panel beside its row (under it on the phone); → opens it and ← closes it.",
       example: {
         name: "Sort and move",
         props: {

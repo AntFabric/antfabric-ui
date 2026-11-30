@@ -58,7 +58,7 @@ const docs: ComponentDocs = {
         },
         className: {
           type: "string",
-          description: "Classes over the root, merged over the toast's own. `max-w-none` lifts the 520px cap (MISSING_COMPONENTS section 7); on the phone, through Uniwind.",
+          description: "Classes over the root, merged over the toast's own. `max-w-none` lifts the 520px cap; on the phone, through Uniwind.",
         },
       },
     },

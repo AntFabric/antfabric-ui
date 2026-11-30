@@ -62,8 +62,8 @@ const docs: ComponentDocs = {
         workspace: {
           type: "string",
           default: "",
-          sample: "GeekyAnts",
-          description: "Names the banner and the ⋯ menu (\"GeekyAnts menu\"). Empty names the menu \"Menu\".",
+          sample: "Ashgrove",
+          description: "Names the banner and the ⋯ menu (\"Ashgrove menu\"). Empty names the menu \"Menu\".",
         },
         menuOpen: {
           type: "boolean",
@@ -384,7 +384,7 @@ const docs: ComponentDocs = {
         {
           kind: "data",
           title: "The workspace comes from the route context",
-          detail: "A tab is signed into the workspace in its address, geekyants.antfabric.ai, so the root route's context names it and the ⋯ is called 'GeekyAnts menu'.",
+          detail: "A tab is signed into the workspace in its address, ashgrove.antfabric.ai, so the root route's context names it and the ⋯ is called 'Ashgrove menu'.",
           code: "const { workspace } = Route.useRouteContext()",
         },
         {
@@ -437,7 +437,7 @@ const docs: ComponentDocs = {
         },
         {
           step: 1,
-          press: "GeekyAnts menu",
+          press: "Ashgrove menu",
           hold: 900,
           scene: {
             el: "view",
@@ -483,7 +483,7 @@ const docs: ComponentDocs = {
                 },
                 props: { open: true },
                 children: dropdownMenuScene({
-                  label: "GeekyAnts menu",
+                  label: "Ashgrove menu",
                   width: 264,
                   rows: [
                     { label: "Preferences", icon: "settings", shortcut: "Mod+," },
@@ -496,7 +496,7 @@ const docs: ComponentDocs = {
                     { label: "Help", icon: "life-buoy" },
                     { label: "Report a problem…", icon: "bug" },
                     { type: "separator" },
-                    { label: "Sign out of GeekyAnts", icon: "log-out" },
+                    { label: "Sign out of Ashgrove", icon: "log-out" },
                   ],
                 }),
               },

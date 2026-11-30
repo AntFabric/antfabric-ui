@@ -323,7 +323,7 @@ export function NavRail({
                 {open && title ? <span data-slot="nav-rail-wordmark" className={p["nav-rail-wordmark"]}>{title}</span> : null}
               </button>
             )}
-            {/* MISSING_COMPONENTS section 5: the rail's own expand control, a chevron under the logo (collapsed) and beside the wordmark (expanded). */}
+            {/* The rail's own expand control: a chevron under the logo (collapsed) and beside the wordmark (expanded). */}
             {onExpandedChange ? (
               <Button size="icon-sm" variant="ghost" aria-label={open ? s("collapseRail") : s("expandRail")} aria-expanded={open} className={open ? "ms-auto" : undefined} onClick={() => setOpen(!open)}>
                 <Icon name={open !== (dir === "rtl") ? "chevron-left" : "chevron-right"} />

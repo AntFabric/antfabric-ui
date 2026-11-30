@@ -42,7 +42,7 @@ const docs: ComponentDocs = {
     valueLabel: { type: "string", default: "Done", description: "The done column's name in \"View as table\"." },
     goalLabel: { type: "string", default: "Target", description: "The target column's name in \"View as table\"." },
     centerLabel: { type: "string", default: "Completed", description: "What the middle says above the overall share. It says \"This goal\" while a goal is lit." },
-    size: { type: "enum", options: RING_SIZES, description: "The rings' width and height, a step of the 4px scale as Grid's gap is (MISSING_COMPONENTS: sizes as token lengths, not px): \"47\" is `size-47`, 188 (points on the phone), \"50\" is 200. Left out, `chart.ringSize`: 188 on the web and desktop, 200 on the phone." },
+    size: { type: "enum", options: RING_SIZES, description: "The rings' width and height, a step of the 4px scale as Grid's gap is: \"47\" is `size-47`, 188 (points on the phone), \"50\" is 200. Left out, `chart.ringSize`: 188 on the web and desktop, 200 on the phone." },
     selected: {
       type: "string",
       description: "The goal that is picked, by its name (`name#2` for the second of two rows with one name): the middle shows its share and the other rings and goals step back until it is picked again. Pointing at a goal or tabbing to it lights it too, for as long as the pointer or the keyboard is there. Left out, the chart keeps its own, starting with none. Controlled when the app passes it with `onSelectedChange`.",

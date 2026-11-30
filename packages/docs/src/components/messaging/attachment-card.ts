@@ -193,7 +193,7 @@ const docs: ComponentDocs = {
         },
         classNames: {
           type: "object",
-          description: "Classes per part, by data-slot, merged over each part's own: { attachment-card-file-card, attachment-card-file-open, attachment-card-badge, attachment-card-meta, attachment-card-track, attachment-card-fill, attachment-card-image-card, attachment-card-image-open, attachment-card-image, … }. `attachment-card-image` sizes the picture: the image card's height is a class on it (`h-25` for a 100pt preview), 1.2 fixed it at 225 (MISSING_COMPONENTS row 233).",
+          description: "Classes per part, by data-slot, merged over each part's own: { attachment-card-file-card, attachment-card-file-open, attachment-card-badge, attachment-card-meta, attachment-card-track, attachment-card-fill, attachment-card-image-card, attachment-card-image-open, attachment-card-image, … }. `attachment-card-image` sizes the picture: the image card's height is a class on it (`h-25` for a 100pt preview), 1.2 fixed it at 225.",
         },
     },
     },
@@ -413,7 +413,7 @@ const docs: ComponentDocs = {
     {
       title: "A smaller image in a message",
       platforms: ["web", "desktop", "mobile"],
-      handling: "The image card's picture is its own part (data-slot attachment-card-image), sized by a class on it: classNames={{ \"attachment-card-image\": \"h-25\" }} with className=\"w-40\" on the card draws a 160 by 100 preview. 1.2 fixed the picture at 360 by 225, which a message could not change (MISSING_COMPONENTS row 233). The image fills the card's width and crops to cover.",
+      handling: "The image card's picture is its own part (data-slot attachment-card-image), sized by a class on it: classNames={{ \"attachment-card-image\": \"h-25\" }} with className=\"w-40\" on the card draws a 160 by 100 preview. 1.2 fixed the picture at 360 by 225, which a message could not change. The image fills the card's width and crops to cover.",
     },
     {
       title: "A very long file name",

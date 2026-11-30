@@ -3,7 +3,7 @@ import type { VariantSpec } from "../../variants";
 /**
  * Item (replaces ListItem): one row in a list or a menu, composed from its parts. 1.2's ListItem was one `<button>` that drew its icon, tile,
  * face, words, detail, count, shortcut, check and chevron from props; here the root is a plain container and each of those is a part or a child
- * the product composes (MISSING_COMPONENTS section 2, the ListItem row). One spec for both kits (`defineVariants(itemSpec, { merge: cn })` on
+ * the product composes. One spec for both kits (`defineVariants(itemSpec, { merge: cn })` on
  * the web, `{ merge: nativeClasses }` on the phone).
  *
  * - `item`: the row. A flex row, 32 tall (30 on the desktop, 52 on the phone: `min-h-row-default`) with the row radius, a 4 by 10 inset and an 8px

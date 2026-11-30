@@ -16,7 +16,7 @@ import type { VariantSpec } from "../../variants";
  *   the variant's ink. `leading-4.5` is 1.2's unitless 1.5 on 12px type (18px); the phone's body-small line is `mobile:leading-5` (20, the token's: the unconditional class would otherwise win over `mobile:text-body-sm`). The phone's `Text` inherits nothing, so each says its face and weight.
  * - `alert-action`: the one action (the kit's small Button), kept from shrinking; the phone lays it under the description, 6pt down.
  *
- * MISSING_COMPONENTS section 8 ("text size and padding differ from the sidebar notice") names no design value to match, so nothing here changes
+ * The request that the alert's text size and padding match the sidebar notice names no design value to match, so nothing here changes
  * a size: the look is 1.2's.
  */
 export const alertSpec = {

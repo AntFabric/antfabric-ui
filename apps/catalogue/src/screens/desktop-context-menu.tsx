@@ -41,7 +41,7 @@ function Sidebar() {
   return (
     <div style={sidebar}>
       <div style={{ ...line, justifyContent: "space-between", paddingInline: t.space.lg, paddingBottom: t.space.sm }}>
-        <span style={{ ...heading, fontFamily: t.font.family.display }}>GeekyAnts</span>
+        <span style={{ ...heading, fontFamily: t.font.family.display }}>Ashgrove</span>
         <Button size="icon-sm" variant="ghost" aria-label="New message">
           <Icon name="square-pen" />
         </Button>

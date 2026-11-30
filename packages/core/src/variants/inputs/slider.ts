@@ -2,7 +2,7 @@ import type { VariantSpec } from "../../variants";
 
 /**
  * Slider: a track, the range of it that is filled, and a thumb per value (Radix Slider on the web; the phone draws the same parts on the vendored
- * rn-primitives Slider with a drag of its own). It is the range slider and the PlaybackScrubber's base of MISSING_COMPONENTS. New in 2.0; the track
+ * rn-primitives Slider with a drag of its own). It is the range slider and the base of a playback scrubber. New in 2.0; the track
  * and the thumb read the switch's roles (`track-off`, `track-thumb`, `shadow-switch-thumb`: the documented exception), the filled range the brand.
  *
  * - `slider`: the control, as wide as its column (as tall for a vertical one). Disabled it is dimmed.

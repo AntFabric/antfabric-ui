@@ -36,7 +36,7 @@ const docs: ComponentDocs = {
           type: "enum",
           options: ["thinking", "done"],
           default: "thinking",
-          description: "thinking: the turn is in flight (the lattice ripples, the word rotates, the clock runs). done: it finished; the lattice rests, the word says \"Used 3 tools\", the clock holds how long it took and the steps are folded (MISSING_COMPONENTS: a finished-turn summary).",
+          description: "thinking: the turn is in flight (the lattice ripples, the word rotates, the clock runs). done: it finished; the lattice rests, the word says \"Used 3 tools\", the clock holds how long it took and the steps are folded.",
         },
         elapsed: { type: "number", default: 0, description: "How long a finished turn took, in ms, from the app's state. Only read when `state` is done; 0 draws no clock." },
         classNames: {

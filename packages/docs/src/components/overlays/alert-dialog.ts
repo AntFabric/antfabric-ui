@@ -142,7 +142,7 @@ const docs: ComponentDocs = {
       element: "button",
       primitive: "radix-ui#Dialog.Close",
       description:
-        "The answer the dialog asks for, a Button. The app confirms first: return nothing from onClick and the dialog closes; return false and it stays open; return a promise and the button spins (aria-busy, announced) until it settles, then the dialog closes unless it resolved to false or was refused, when it is ready to retry. Nothing latches (MISSING_COMPONENTS §4 item 1).",
+        "The answer the dialog asks for, a Button. The app confirms first: return nothing from onClick and the dialog closes; return false and it stays open; return a promise and the button spins (aria-busy, announced) until it settles, then the dialog closes unless it resolved to false or was refused, when it is ready to retry. Nothing latches.",
       props: {
         children: { type: "node", description: "A verb plus the object, never OK or Yes." },
         variant: {

@@ -96,7 +96,7 @@ const docs: ComponentDocs = {
       notes: [
         "Today (desktop-onboarding, ADR-5553): the rail's workspace pill opens a menu — 'Workspaces', every one this device has used with the current one ticked, then 'Sign in to another workspace'. The profile menu carries 'Switch workspace' for the collapsed rail.",
         "This spec moves it to Slack's tile column, shown once two or more workspaces are signed in. With one, the rail keeps the pill.",
-        "⚠️ Only ONE workspace is signed in at a time today: session, shell snapshot, chat history, message cache and avatars are one slot each on the device. A switch is confirmed — 'Switch to Northwind Health?' / 'You'll be signed out of GeekyAnts on this device, then asked to sign in to Northwind Health.' — signs out, awaited, then reloads. Per-tile unread needs those stores keyed per origin (ADR-5553's follow-up); until then, other tiles show signed out with no count.",
+        "⚠️ Only ONE workspace is signed in at a time today: session, shell snapshot, chat history, message cache and avatars are one slot each on the device. A switch is confirmed — 'Switch to Northwind Health?' / 'You'll be signed out of Ashgrove on this device, then asked to sign in to Northwind Health.' — signs out, awaited, then reloads. Per-tile unread needs those stores keyed per origin (ADR-5553's follow-up); until then, other tiles show signed out with no count.",
         "The Dock / taskbar badge sums every signed-in workspace; an OS notification names its workspace in the title.",
         "Pressing a signed-in tile sets `current`: the ring moves to it and its left bar grows from 8 to 20px. A signed-out tile changes nothing here — it starts sign-in.",
       ],
@@ -195,9 +195,9 @@ const docs: ComponentDocs = {
         props: {
           workspaces: [
             {
-              key: "geekyants",
-              name: "GeekyAnts",
-              host: "geekyants.antfabric.ai",
+              key: "ashgrove",
+              name: "Ashgrove",
+              host: "ashgrove.antfabric.ai",
               identity: "red",
               current: true,
               signedIn: true,
@@ -257,7 +257,7 @@ const docs: ComponentDocs = {
     {
       title: "Switching mid-task",
       platforms: ["desktop", "mobile"],
-      handling: "A switch is refused while a recording is running ('Stop the recording first — it belongs to GeekyAnts') and waits for uploads in flight. Drafts survive, as they survive sign-out today; they hold server ids that simply match nothing in another instance.",
+      handling: "A switch is refused while a recording is running ('Stop the recording first — it belongs to Ashgrove') and waits for uploads in flight. Drafts survive, as they survive sign-out today; they hold server ids that simply match nothing in another instance.",
     },
     {
       title: "A mention in another workspace while hidden in the tray",
@@ -283,9 +283,9 @@ const docs: ComponentDocs = {
         props: {
           workspaces: [
             {
-              key: "geekyants",
-              name: "GeekyAnts",
-              host: "geekyants.antfabric.ai",
+              key: "ashgrove",
+              name: "Ashgrove",
+              host: "ashgrove.antfabric.ai",
               identity: "red",
               current: true,
               signedIn: true,
@@ -315,8 +315,8 @@ const docs: ComponentDocs = {
         {
           kind: "data",
           title: "Today the rail names one workspace",
-          detail: "The desktop is built for one backend (ADR-6070) and the rail's pill is a static GeekyAnts badge. A rail menu listing every workspace used on the device was built in September (6d119f5c9) and removed a day later. This spec brings switching back as tiles once two workspaces are signed in.",
-          code: "const WORKSPACE = 'GeekyAnts'",
+          detail: "The desktop is built for one backend (ADR-6070) and the rail's pill is a static Ashgrove badge. A rail menu listing every workspace used on the device was built in September (6d119f5c9) and removed a day later. This spec brings switching back as tiles once two workspaces are signed in.",
+          code: "const WORKSPACE = 'Ashgrove'",
           platforms: ["desktop"],
         },
         {
@@ -346,8 +346,8 @@ const docs: ComponentDocs = {
         {
           kind: "state",
           title: "The switch is confirmed first",
-          detail: "One session per device: switching signs you out of GeekyAnts here, and the confirm says so. This is the copy the removed September build used (askSwitchWorkspace).",
-          code: "{ title: 'Switch to Northwind Health?', body: 'You’ll be signed out of GeekyAnts on this device, then asked to sign in to Northwind Health.', cta: 'Switch' }",
+          detail: "One session per device: switching signs you out of Ashgrove here, and the confirm says so. This is the copy the removed September build used (askSwitchWorkspace).",
+          code: "{ title: 'Switch to Northwind Health?', body: 'You’ll be signed out of Ashgrove on this device, then asked to sign in to Northwind Health.', cta: 'Switch' }",
           platforms: ["desktop", "mobile"],
         },
         {
@@ -367,13 +367,13 @@ const docs: ComponentDocs = {
         {
           kind: "trigger",
           title: "Switch is pressed",
-          detail: "A recording in progress refuses the switch instead: 'Stop the recording first — it belongs to GeekyAnts'.",
+          detail: "A recording in progress refuses the switch instead: 'Stop the recording first — it belongs to Ashgrove'.",
           platforms: ["desktop", "mobile"],
         },
         {
           kind: "effect",
           title: "Sign out, then Northwind Health's sign-in",
-          detail: "The sign-out is awaited: the session, message cache and avatars are one slot each, so GeekyAnts' data must be gone before Northwind Health's loads. The desktop then reloads onto the new sign-in; the phone returns to its sign-in screen.",
+          detail: "The sign-out is awaited: the session, message cache and avatars are one slot each, so Ashgrove' data must be gone before Northwind Health's loads. The desktop then reloads onto the new sign-in; the phone returns to its sign-in screen.",
           code: "await signOut(); saveWorkspace(apiUrl); window.location.reload()",
           platforms: ["desktop", "mobile"],
         },
@@ -387,7 +387,7 @@ const docs: ComponentDocs = {
         {
           kind: "result",
           title: "Northwind Health is the current workspace",
-          detail: "After signing in, its tile carries the ring and the 20px bar, or its row the tick. Drafts in GeekyAnts survive the switch, as they survive a sign-out.",
+          detail: "After signing in, its tile carries the ring and the 20px bar, or its row the tick. Drafts in Ashgrove survive the switch, as they survive a sign-out.",
         },
       ],
       replay: [
@@ -460,7 +460,7 @@ const docs: ComponentDocs = {
                   inset: 0,
                   alignSelf: "stretch",
                 },
-                props: { children: alertDialogScene({ title: "Switch to Northwind Health?", body: "You’ll be signed out of GeekyAnts on this device, then asked to sign in to Northwind Health.", icon: "arrow-left-right", tone: "primary", confirmLabel: "Switch" }) },
+                props: { children: alertDialogScene({ title: "Switch to Northwind Health?", body: "You’ll be signed out of Ashgrove on this device, then asked to sign in to Northwind Health.", icon: "arrow-left-right", tone: "primary", confirmLabel: "Switch" }) },
               },
             ],
           },
@@ -492,7 +492,7 @@ const docs: ComponentDocs = {
                   inset: 0,
                   alignSelf: "stretch",
                 },
-                props: { children: alertDialogScene({ title: "Switch to Northwind Health?", body: "You’ll be signed out of GeekyAnts on this device, then asked to sign in to Northwind Health.", icon: "arrow-left-right", tone: "primary", confirmLabel: "Switch" }) },
+                props: { children: alertDialogScene({ title: "Switch to Northwind Health?", body: "You’ll be signed out of Ashgrove on this device, then asked to sign in to Northwind Health.", icon: "arrow-left-right", tone: "primary", confirmLabel: "Switch" }) },
               },
             ],
           },
@@ -611,7 +611,7 @@ const docs: ComponentDocs = {
                   alignSelf: "stretch",
                   width: "100%",
                 },
-                props: { children: alertDialogScene({ title: "Switch to Northwind Health?", body: "You’ll be signed out of GeekyAnts on this phone, then asked to sign in to Northwind Health.", icon: "arrow-left-right", tone: "primary", confirmLabel: "Switch" }) },
+                props: { children: alertDialogScene({ title: "Switch to Northwind Health?", body: "You’ll be signed out of Ashgrove on this phone, then asked to sign in to Northwind Health.", icon: "arrow-left-right", tone: "primary", confirmLabel: "Switch" }) },
               },
             ],
           },
@@ -644,7 +644,7 @@ const docs: ComponentDocs = {
                   alignSelf: "stretch",
                   width: "100%",
                 },
-                props: { children: alertDialogScene({ title: "Switch to Northwind Health?", body: "You’ll be signed out of GeekyAnts on this phone, then asked to sign in to Northwind Health.", icon: "arrow-left-right", tone: "primary", confirmLabel: "Switch" }) },
+                props: { children: alertDialogScene({ title: "Switch to Northwind Health?", body: "You’ll be signed out of Ashgrove on this phone, then asked to sign in to Northwind Health.", icon: "arrow-left-right", tone: "primary", confirmLabel: "Switch" }) },
               },
             ],
           },

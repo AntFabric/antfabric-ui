@@ -6,7 +6,7 @@ import type { VariantSpec } from "../../variants";
  * - `kbd`: a cap. `<Kbd keys="Mod+K">` is one cap holding the whole shortcut in the OS's glyphs (⌘K, Ctrl+K); `<Kbd>⌘</Kbd>` is a cap for
  *   one key. A Mac spaces its glyphs (`mac:tracking-caps`). The default and inverse caps have a thicker bottom edge; the bare one drops the
  *   cap (no edge, no padding, no fill) for a quiet hint in a row.
- * - `kbd-group`: the row of caps. `<KbdGroup keys="Mod+Shift+K" />` draws one cap per key (MISSING_COMPONENTS, section 6), or it holds `<Kbd>`
+ * - `kbd-group`: the row of caps. `<KbdGroup keys="Mod+Shift+K" />` draws one cap per key, or it holds `<Kbd>`
  *   children of its own.
  *
  * - `kbd-glyph`: what the cap holds, on one line. The visually hidden words beside it are a plain span (they name no part). The phone draws no Kbd (it has no keyboard hint).

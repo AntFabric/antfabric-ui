@@ -148,6 +148,19 @@
     "tray-menu/desktop~look": "Wave-3 review R4 (p4-wave3-fixes): an open submenu's left: calc(100% + 6px) is start-full with ms-1.5 (left: 100% and margin-left: 6px, the same place; no utility spells a percentage plus a length, and an inline style is what R4 removes); the wallpaper, the Mac's blur and the Liquid Glass material are classes (bg-os-wallpaper, backdrop-blur-bar/-menu, the glass classes) with the declarations the inline styles had, and Glass is now the Mac's alone (R6); the glyph column, the row's label and the submenu's group wrapper are slots.",
     "chart": "Catalogue sample only (30 Nov visual sweep): the docs give `children` a drawn plot (grouped bars in the series colours), so the rest render and the Playground draw a plot instead of an empty frame. The component is unchanged.",
     "toaster": "Catalogue sample only (30 Nov visual sweep): the docs give `children` two toasts, so the rest render and the Playground show the region with toasts instead of an empty box. The component is unchanged.",
-    "text": "New prop (MISSING_COMPONENTS P0 row Text: caps): the docs add a Section label example, so each platform draws more renders. caps off adds no class; the existing renders are unchanged."
+    "text": "New prop (MISSING_COMPONENTS P0 row Text: caps): the docs add a Section label example, so each platform draws more renders. caps off adds no class; the existing renders are unchanged.",
+    "app-menu-bar": "Catalogue sample only (30 Nov): the sample workspace is renamed to Ashgrove, a fictional company, so the public samples name no real company. The components are unchanged.",
+    "nav-rail": "Catalogue sample only (30 Nov): the sample workspace is renamed to Ashgrove, a fictional company, so the public samples name no real company. The components are unchanged.",
+    "web-top-bar": "Catalogue sample only (30 Nov): the sample workspace is renamed to Ashgrove, a fictional company, so the public samples name no real company. The components are unchanged.",
+    "workspace-switcher": "Catalogue sample only (30 Nov): the sample workspace is renamed to Ashgrove, a fictional company, so the public samples name no real company. The components are unchanged.",
+    "desktop-channel": "Catalogue sample only (30 Nov): the sample workspace is renamed to Ashgrove, a fictional company, so the public samples name no real company. The components are unchanged.",
+    "desktop-command-palette": "Catalogue sample only (30 Nov): the sample workspace is renamed to Ashgrove, a fictional company, so the public samples name no real company. The components are unchanged.",
+    "desktop-context-menu": "Catalogue sample only (30 Nov): the sample workspace is renamed to Ashgrove, a fictional company, so the public samples name no real company. The components are unchanged.",
+    "desktop-notification-rail": "Catalogue sample only (30 Nov): the sample workspace is renamed to Ashgrove, a fictional company, so the public samples name no real company. The components are unchanged.",
+    "desktop-offline": "Catalogue sample only (30 Nov): the sample workspace is renamed to Ashgrove, a fictional company, so the public samples name no real company. The components are unchanged.",
+    "desktop-thread": "Catalogue sample only (30 Nov): the sample workspace is renamed to Ashgrove, a fictional company, so the public samples name no real company. The components are unchanged.",
+    "web-channel": "Catalogue sample only (30 Nov): the sample workspace is renamed to Ashgrove, a fictional company, so the public samples name no real company. The components are unchanged.",
+    "web-first-visit": "Catalogue sample only (30 Nov): the sample workspace is renamed to Ashgrove, a fictional company, so the public samples name no real company. The components are unchanged.",
+    "web-session-expired": "Catalogue sample only (30 Nov): the sample workspace is renamed to Ashgrove, a fictional company, so the public samples name no real company. The components are unchanged."
   }
 }

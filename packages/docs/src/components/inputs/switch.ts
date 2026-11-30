@@ -54,7 +54,7 @@ const docs: ComponentDocs = {
         "Use a switch only where the change applies immediately. In a form with a Save button, the same setting is a checkbox.",
         "Browser notifications: turning \"Show Notifications\" on is the moment to call Notification.requestPermission() — from the click, never on page load. If the browser says denied, the switch returns to off and the description says \"Your browser is blocking notifications for this site.\"",
         "Compose the row: <Field orientation=\"horizontal\" className=\"items-center\"><FieldContent><FieldLabel>…</FieldLabel><FieldDescription>…</FieldDescription></FieldContent><Switch /></Field>; a leading glyph is an <Icon> before the content. The field wires the label (pressing it flips the switch) and the description.",
-        "A persisted toggle (a ritual on or off) passes `loading` while it saves, or returns the save's promise from onCheckedChange: the switch stays where it was and is busy until the server answers. MISSING_COMPONENTS §7 (Switch loading).",
+        "A persisted toggle (a ritual on or off) passes `loading` while it saves, or returns the save's promise from onCheckedChange: the switch stays where it was and is busy until the server answers.",
         "Pressing toggles `checked` (through Radix, so the catalogue preview is interactive): the thumb slides by transform (track width − padding − thumb) over 180ms and the track colour fades with it.",
       ],
       keyboard: [

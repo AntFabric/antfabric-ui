@@ -252,7 +252,7 @@
             },
             "summary": {
               "type": "boolean",
-              "description": "A finished turn: the list folds behind one line, \"Used 3 tools\", that opens to the steps (MISSING_COMPONENTS: a finished-turn summary). Closed until the caret is pressed or `expanded` says otherwise.",
+              "description": "A finished turn: the list folds behind one line, \"Used 3 tools\", that opens to the steps. Closed until the caret is pressed or `expanded` says otherwise.",
               "default": false
             },
             "expanded": {
@@ -808,7 +808,7 @@
           "slot": "alert-dialog-action",
           "element": "button",
           "primitive": "radix-ui#Dialog.Close",
-          "description": "The answer the dialog asks for, a Button. The app confirms first: return nothing from onClick and the dialog closes; return false and it stays open; return a promise and the button spins (aria-busy, announced) until it settles, then the dialog closes unless it resolved to false or was refused, when it is ready to retry. Nothing latches (MISSING_COMPONENTS §4 item 1).",
+          "description": "The answer the dialog asks for, a Button. The app confirms first: return nothing from onClick and the dialog closes; return false and it stays open; return a promise and the button spins (aria-busy, announced) until it settles, then the dialog closes unless it resolved to false or was refused, when it is ready to retry. Nothing latches.",
           "props": {
             "children": { "type": "node", "description": "A verb plus the object, never OK or Yes." },
             "variant": {
@@ -1202,14 +1202,14 @@
               "type": "string",
               "description": "Names the web menu and its ⋯ trigger. Empty draws no header row.",
               "default": "",
-              "sample": "GeekyAnts",
+              "sample": "Ashgrove",
               "platforms": ["web"]
             },
             "host": {
               "type": "string",
               "description": "Under the workspace name in the header.",
               "default": "",
-              "sample": "geekyants.antfabric.ai",
+              "sample": "ashgrove.antfabric.ai",
               "platforms": ["web"]
             },
             "workspaceIdentity": {
@@ -1235,7 +1235,7 @@
                 { "icon": "life-buoy", "label": "Help", "trailingIcon": "external-link" },
                 { "icon": "bug", "label": "Report a problem…" },
                 { "type": "separator" },
-                { "icon": "log-out", "label": "Sign out of GeekyAnts" }
+                { "icon": "log-out", "label": "Sign out of Ashgrove" }
               ],
               "platforms": ["web"]
             },
@@ -2098,7 +2098,7 @@
             },
             "classNames": {
               "type": "object",
-              "description": "Classes per part, by data-slot, merged over each part's own: { attachment-card-file-card, attachment-card-file-open, attachment-card-badge, attachment-card-meta, attachment-card-track, attachment-card-fill, attachment-card-image-card, attachment-card-image-open, attachment-card-image, … }. `attachment-card-image` sizes the picture: the image card's height is a class on it (`h-25` for a 100pt preview), 1.2 fixed it at 225 (MISSING_COMPONENTS row 233)."
+              "description": "Classes per part, by data-slot, merged over each part's own: { attachment-card-file-card, attachment-card-file-open, attachment-card-badge, attachment-card-meta, attachment-card-track, attachment-card-fill, attachment-card-image-card, attachment-card-image-open, attachment-card-image, … }. `attachment-card-image` sizes the picture: the image card's height is a class on it (`h-25` for a 100pt preview), 1.2 fixed it at 225."
             }
           }
         }
@@ -2198,7 +2198,7 @@
         {
           "title": "A smaller image in a message",
           "platforms": ["web", "desktop", "mobile"],
-          "handling": "The image card's picture is its own part (data-slot attachment-card-image), sized by a class on it: classNames={{ \"attachment-card-image\": \"h-25\" }} with className=\"w-40\" on the card draws a 160 by 100 preview. 1.2 fixed the picture at 360 by 225, which a message could not change (MISSING_COMPONENTS row 233). The image fills the card's width and crops to cover."
+          "handling": "The image card's picture is its own part (data-slot attachment-card-image), sized by a class on it: classNames={{ \"attachment-card-image\": \"h-25\" }} with className=\"w-40\" on the card draws a 160 by 100 preview. 1.2 fixed the picture at 360 by 225, which a message could not change. The image fills the card's width and crops to cover."
         },
         {
           "title": "A very long file name",
@@ -2557,7 +2557,7 @@
             },
             "onClick": {
               "type": "event",
-              "description": "Makes the stack one button, named by the count: it opens the members list. Left out, the stack is a plain group. MISSING_COMPONENTS row 119.",
+              "description": "Makes the stack one button, named by the count: it opens the members list. Left out, the stack is a plain group.",
               "platforms": ["web", "desktop"],
               "args": "event: MouseEvent<HTMLButtonElement>"
             },
@@ -5360,7 +5360,7 @@
           "base": "The same Radix <button role=\"checkbox\"> as web, at desktop density: the 15px box with a 2px ring and a 9px tick at stroke 3.4",
           "import": "import { Checkbox, Field, FieldContent, FieldLabel } from \"@antfabric/ui-react\"",
           "notes": [
-            "ONE size: 15px, 2px ring, 4px corner, a 9px tick (0.6 of the box, so it fits inside the rings). There is no size prop and its absence is the feature (owner: \"Checkbox sizes are diff. Need the consistency\"). A bigger target grows the row's padding, never the box. A 13px box (MISSING_COMPONENTS §7) is not built: it needs a decision on a second size.",
+            "ONE size: 15px, 2px ring, 4px corner, a 9px tick (0.6 of the box, so it fits inside the rings). There is no size prop and its absence is the feature (owner: \"Checkbox sizes are diff. Need the consistency\"). A bigger target grows the row's padding, never the box. A 13px box is not built: it needs a decision on a second size.",
             "Two structural uses, one drawing: when the BOX is the control (the task table's done toggle) it is this button; when the ROW is the control (filter menu rows, the ⚙ menu's Notification sound) the row carries role and state and the box is an aria-hidden picture. Never nest one button in another.",
             "Inside a menu the row is role=menuitemcheckbox with the box TRAILING the label, and clicking does not close the menu — the tick changing is the confirmation.",
             "The round/square split is retired (ADR-0527): a round box coming back needs the owner, not a revert.",
@@ -7239,7 +7239,7 @@
           "base": "cmdk (cmdk#Command) behind the kit's primitives/command seam, drawn with Tailwind classes from the shared spec (packages/core/src/variants/overlays/command.ts); the palette is Radix's Dialog around it, so it is modal, traps focus and returns it. The field is role=combobox over a role=listbox of role=option rows; the highlight is aria-selected / data-selected, kept by cmdk",
           "import": "import { CommandDialog, CommandInput, CommandList, CommandGroup, CommandItem } from \"@antfabric/ui-react\"",
           "notes": [
-            "1.2's palette gets what MISSING_COMPONENTS (section 8) asked for: a press on the backdrop closes it, a modal mode, a top offset (overlayClassName), the ESC key cap reads ESC on a Mac, and the first result is highlighted.",
+            "1.2's palette gets what the apps asked for: a press on the backdrop closes it, a modal mode, a top offset (overlayClassName), the ESC key cap reads ESC on a Mac, and the first result is highlighted.",
             "The rows are the app's. With shouldFilter on, cmdk matches the field's text against each row's value and keywords and ranks them; with it off (a server search, as 1.2's palette was) the rows are shown as given and the app drives the field with value and onValueChange.",
             "Filter pills, the offline strip and the hints along the foot are not parts: the app composes them (a row of Buttons under the input, an Alert, a CommandFooter). 1.2's loading, offline and ask states are a CommandLoading, an Alert and a CommandItem with forceMount.",
             "Esc clears the field first and closes from an empty one. Enter chooses the highlighted row; with no row, the app's own handler on the field's keydown asks the agent."
@@ -7465,7 +7465,7 @@
             },
             "onEmoji": {
               "type": "event",
-              "description": "The Emoji button was pressed. Web and desktop call it with the button: the app opens its picker beside it (MISSING_COMPONENTS row 114). The phone calls it with nothing: its picker is a sheet.",
+              "description": "The Emoji button was pressed. Web and desktop call it with the button: the app opens its picker beside it. The phone calls it with nothing: its picker is a sheet.",
               "args": "anchor: HTMLElement"
             },
             "onMention": {
@@ -7681,7 +7681,7 @@
         {
           "title": "Opening a picker beside its button",
           "platforms": ["web", "desktop"],
-          "handling": "onEmoji and onMention are called with the button that was pressed, and onFormat with the part of the draft ({ start, end, text }) it acts on, so the app can anchor a Popover on it and wrap the selection (MISSING_COMPONENTS row 114). The phone's pickers are sheets, so its callbacks take nothing."
+          "handling": "onEmoji and onMention are called with the button that was pressed, and onFormat with the part of the draft ({ start, end, text }) it acts on, so the app can anchor a Popover on it and wrap the selection. The phone's pickers are sheets, so its callbacks take nothing."
         },
         {
           "title": "Right-to-left",
@@ -10822,7 +10822,7 @@
         {
           "title": "A dialog over a dialog (modal)",
           "platforms": ["web", "desktop"],
-          "handling": "Two modal dialogs open at once stack, as Radix's layers do: Esc and a press on the scrim close only the top one, focus stays in it, and the page's scroll comes back when the last one closes. There is no stand-in stack any more (1.2's stacked and behindTitle drew a dummy dialog underneath; MISSING_COMPONENTS §4 item 3)."
+          "handling": "Two modal dialogs open at once stack, as Radix's layers do: Esc and a press on the scrim close only the top one, focus stays in it, and the page's scroll comes back when the last one closes. There is no stand-in stack any more (1.2's stacked and behindTitle drew a dummy dialog underneath;"
         },
         {
           "title": "Must be answered (dismissible off)",
@@ -10882,7 +10882,7 @@
           "import": "import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogBody, DialogError, DialogFooter, DialogClose } from \"@antfabric/ui-react\"",
           "notes": [
             "The backdrop blurs 3px. DialogContent is portalled to the document (under AntFabricRoot portal={false} it is drawn in place): the scrim covers the window, and while modal the page behind does not scroll, is inert and hidden from assistive tech, and focus stays in the panel; only the top dialog takes Esc and a press on the scrim.",
-            "A confirm is an AlertDialog. A form's action is the app's own Button (Mod+Enter, the Kbd beside its label, is the app's to bind), so a form that refuses its input keeps the dialog open with a DialogError, and nothing latches (MISSING_COMPONENTS §4 item 1).",
+            "A confirm is an AlertDialog. A form's action is the app's own Button (Mod+Enter, the Kbd beside its label, is the app's to bind), so a form that refuses its input keeps the dialog open with a DialogError, and nothing latches.",
             "Below 640px of viewport (a phone browser) the same component draws as the bottom sheet the phone app uses, buttons stacked full width.",
             "Closing a tab with a dirty form dialog fires beforeunload, so the browser asks with its own words; the app never invents a custom unload message.",
             "⌘W closes the tab, not the dialog — never advertise it as a dialog shortcut."
@@ -11026,7 +11026,7 @@
             },
             "size": {
               "type": "enum",
-              "description": "The ring's width and height, a step of the 4px scale as Grid's gap is (MISSING_COMPONENTS: sizes as token lengths, not px): \"50\" is `size-50`, 200 (points on the phone), `chart.donutSize`; \"40\" is 160, \"60\" 240.",
+              "description": "The ring's width and height, a step of the 4px scale as Grid's gap is: \"50\" is `size-50`, 200 (points on the phone), `chart.donutSize`; \"40\" is 160, \"60\" 240.",
               "default": "50",
               "options": ["40", "50", "60"]
             },
@@ -12044,12 +12044,12 @@
         {
           "title": "A person in a row",
           "platforms": ["web", "desktop", "mobile"],
-          "handling": "An <Avatar> is the row's first child, before the words (MISSING_COMPONENTS, Menu: rows with an avatar). The row keeps its height; the avatar draws its own size."
+          "handling": "An <Avatar> is the row's first child, before the words. The row keeps its height; the avatar draws its own size."
         },
         {
           "title": "A choice among several, and sub-menus",
           "platforms": ["web", "desktop", "mobile"],
-          "handling": "Radio items in a DropdownMenuRadioGroup mark the chosen row with the same trailing check as a toggle (MISSING_COMPONENTS, Menu: a trailing check). A DropdownMenuSub opens a second panel beside its row (under it on the phone); → opens it and ← closes it."
+          "handling": "Radio items in a DropdownMenuRadioGroup mark the chosen row with the same trailing check as a toggle. A DropdownMenuSub opens a second panel beside its row (under it on the phone); → opens it and ← closes it."
         },
         {
           "title": "More rows than the window has room for",
@@ -13287,7 +13287,7 @@
             },
             "size": {
               "type": "enum",
-              "description": "The half ring's width, a step of the 4px scale as Grid's gap is (MISSING_COMPONENTS: sizes as token lengths, not px): \"70\" is `w-70`, 280 (points on the phone); its height is half, and \"55\" is 220. Left out, `chart.gaugeWidth`: 280 on the web and desktop, 220 on the phone.",
+              "description": "The half ring's width, a step of the 4px scale as Grid's gap is: \"70\" is `w-70`, 280 (points on the phone); its height is half, and \"55\" is 220. Left out, `chart.gaugeWidth`: 280 on the web and desktop, 220 on the phone.",
               "options": ["40", "45", "50", "55", "60", "65", "70", "75", "80"]
             },
             "empty": {
@@ -13579,7 +13579,7 @@
             },
             "size": {
               "type": "enum",
-              "description": "The rings' width and height, a step of the 4px scale as Grid's gap is (MISSING_COMPONENTS: sizes as token lengths, not px): \"47\" is `size-47`, 188 (points on the phone), \"50\" is 200. Left out, `chart.ringSize`: 188 on the web and desktop, 200 on the phone.",
+              "description": "The rings' width and height, a step of the 4px scale as Grid's gap is: \"47\" is `size-47`, 188 (points on the phone), \"50\" is 200. Left out, `chart.ringSize`: 188 on the web and desktop, 200 on the phone.",
               "options": ["40", "44", "47", "50", "55", "60"]
             },
             "selected": {
@@ -19072,7 +19072,7 @@
             },
             "bareLogo": {
               "type": "boolean",
-              "description": "The logo without its brand tile: the mark alone, with the tile's size and none of its fill (MISSING_COMPONENTS section 5). Left off, an element or a glyph sits on the brand tile.",
+              "description": "The logo without its brand tile: the mark alone, with the tile's size and none of its fill. Left off, an element or a glyph sits on the brand tile.",
               "default": false
             },
             "logo": {
@@ -19096,7 +19096,7 @@
               "type": "string",
               "description": "The signed-in workspace, drawn under the lockup when expanded. It opens the workspace switcher. Empty draws no chip.",
               "default": "",
-              "sample": "GeekyAnts"
+              "sample": "Ashgrove"
             },
             "active": {
               "type": "string",
@@ -19251,7 +19251,7 @@
             "presence": { "type": "enum", "default": "active", "options": ["none", "active", "away", "dnd", "offline"] },
             "searchKeys": {
               "type": "string",
-              "description": "The palette shortcut shown on the expanded search field and in its tooltip. Empty draws no keycap (MISSING_COMPONENTS section 5).",
+              "description": "The palette shortcut shown on the expanded search field and in its tooltip. Empty draws no keycap.",
               "default": "Mod+K"
             },
             "notice": {
@@ -19261,7 +19261,7 @@
             },
             "onExpandedChange": {
               "type": "event",
-              "description": "The rail's own chevron was pressed, with `expanded` as it leaves it. The chevron is drawn only while this is passed: under the logo collapsed, beside the wordmark expanded (MISSING_COMPONENTS section 5).",
+              "description": "The rail's own chevron was pressed, with `expanded` as it leaves it. The chevron is drawn only while this is passed: under the logo collapsed, beside the wordmark expanded.",
               "args": "expanded: boolean",
               "changes": "expanded"
             },
@@ -20223,7 +20223,7 @@
             },
             "onPause": {
               "type": "event",
-              "description": "A choice was made: the chosen option's `key`. The Custom picker's Pause passes a second argument, `{ date, time }`, what its two fields held, so the app need not have tracked them through `onCustomDateChange` and `onCustomTimeChange` (MISSING_COMPONENTS row 198 and section 4, item 7).",
+              "description": "A choice was made: the chosen option's `key`. The Custom picker's Pause passes a second argument, `{ date, time }`, what its two fields held, so the app need not have tracked them through `onCustomDateChange` and `onCustomTimeChange`.",
               "args": "key: string, custom?: { date: string; time: string }"
             },
             "onPausedChange": {
@@ -25753,7 +25753,7 @@
         },
         {
           "name": "Tree",
-          "description": "Projects with their channels nested under a connector line (MISSING_COMPONENTS section 5).",
+          "description": "Projects with their channels nested under a connector line.",
           "props": {},
           "slots": ["children"]
         },
@@ -25771,13 +25771,13 @@
         },
         {
           "name": "Footer row",
-          "description": "A last row that is an action, not a conversation: 'Add channels' (MISSING_COMPONENTS section 5).",
+          "description": "A last row that is an action, not a conversation: 'Add channels'.",
           "props": {},
           "slots": ["children"]
         },
         {
           "name": "Custom leading mark",
-          "description": "A row whose mark is the product's own: a square Avatar for a project (MISSING_COMPONENTS section 8).",
+          "description": "A row whose mark is the product's own: a square Avatar for a project.",
           "props": {},
           "slots": ["children"]
         }
@@ -26484,7 +26484,7 @@
         { "name": "Phone, collapsed", "props": { "expanded": false, "unread": 4 }, "platforms": ["mobile"] },
         {
           "name": "Projects with channels",
-          "description": "A project row with its channels nested under a connector line (MISSING_COMPONENTS section 5).",
+          "description": "A project row with its channels nested under a connector line.",
           "props": {
             "label": "Projects",
             "divided": false,
@@ -26512,7 +26512,7 @@
         },
         {
           "name": "Footer row",
-          "description": "The section's last row is an action, not a conversation (MISSING_COMPONENTS section 5).",
+          "description": "The section's last row is an action, not a conversation.",
           "props": {
             "label": "Channels",
             "divided": false,
@@ -26525,7 +26525,7 @@
         },
         {
           "name": "Row menus",
-          "description": "A row takes its own actionsVisible: its ⋮ is always there on this row, and a row that has an onMenu of its own (or the section's onItemMenu) shows it on hover or focus (MISSING_COMPONENTS section 5).",
+          "description": "A row takes its own actionsVisible: its ⋮ is always there on this row, and a row that has an onMenu of its own (or the section's onItemMenu) shows it on hover or focus.",
           "props": {
             "label": "Channels",
             "divided": false,
@@ -26868,7 +26868,7 @@
       "level": "atom",
       "status": "draft",
       "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
-      "description": "A value, or a range, picked by dragging a thumb along a track: volume, zoom, a playback position. One thumb per value, so [40] is a slider and [20, 80] a range. The track and the thumb are the switch's colours, the filled part is the brand. Radix Slider on the web; the phone draws the same parts on the vendored rn-primitives Slider with a drag of its own. New in 2.0 (MISSING_COMPONENTS: the range slider and the base of a playback scrubber).",
+      "description": "A value, or a range, picked by dragging a thumb along a track: volume, zoom, a playback position. One thumb per value, so [40] is a slider and [20, 80] a range. The track and the thumb are the switch's colours, the filled part is the brand. Radix Slider on the web; the phone draws the same parts on the vendored rn-primitives Slider with a drag of its own. New in 2.0.",
       "files": {
         "react": "packages/react/src/components/inputs/slider.tsx",
         "reactNative": "packages/react-native/src/components/inputs/slider.tsx",
@@ -28394,7 +28394,7 @@
             "Use a switch only where the change applies immediately. In a form with a Save button, the same setting is a checkbox.",
             "Browser notifications: turning \"Show Notifications\" on is the moment to call Notification.requestPermission() — from the click, never on page load. If the browser says denied, the switch returns to off and the description says \"Your browser is blocking notifications for this site.\"",
             "Compose the row: <Field orientation=\"horizontal\" className=\"items-center\"><FieldContent><FieldLabel>…</FieldLabel><FieldDescription>…</FieldDescription></FieldContent><Switch /></Field>; a leading glyph is an <Icon> before the content. The field wires the label (pressing it flips the switch) and the description.",
-            "A persisted toggle (a ritual on or off) passes `loading` while it saves, or returns the save's promise from onCheckedChange: the switch stays where it was and is busy until the server answers. MISSING_COMPONENTS §7 (Switch loading).",
+            "A persisted toggle (a ritual on or off) passes `loading` while it saves, or returns the save's promise from onCheckedChange: the switch stays where it was and is busy until the server answers.",
             "Pressing toggles `checked` (through Radix, so the catalogue preview is interactive): the thumb slides by transform (track width − padding − thumb) over 180ms and the track colour fades with it."
           ],
           "keyboard": [
@@ -28948,7 +28948,7 @@
             "defaultValue": { "type": "string", "description": "The starting tab of tabs that hold their own." },
             "orientation": {
               "type": "enum",
-              "description": "horizontal is a strip with the bar under the chosen tab; the arrow keys are left and right (in right-to-left, the other way round). vertical is a column beside its panel with the bar at the end edge; the arrow keys are up and down (MISSING_COMPONENTS, Tabs, orientation).",
+              "description": "horizontal is a strip with the bar under the chosen tab; the arrow keys are left and right (in right-to-left, the other way round). vertical is a column beside its panel with the bar at the end edge; the arrow keys are up and down.",
               "default": "horizontal",
               "options": ["horizontal", "vertical"]
             },
@@ -28987,7 +28987,7 @@
           "slot": "tabs-trigger",
           "element": "button",
           "primitive": "radix-ui#Tabs.Trigger",
-          "description": "One tab (role tab, aria-selected): its words, an Icon before them and a TabsCount after; anything else after the words is a trailing slot (MISSING_COMPONENTS, Tabs, icon and trailing slot). Its name joins the count to the words (\"Files, 12\"). It draws the brand bar under itself (slot tabs-indicator) once it is chosen. Focus draws its ring inside the tab, since the list scrolls and a scroll box clips an outer ring (audit S2-13).",
+          "description": "One tab (role tab, aria-selected): its words, an Icon before them and a TabsCount after; anything else after the words is a trailing slot. Its name joins the count to the words (\"Files, 12\"). It draws the brand bar under itself (slot tabs-indicator) once it is chosen. Focus draws its ring inside the tab, since the list scrolls and a scroll box clips an outer ring (audit S2-13).",
           "required": true,
           "props": {
             "value": {
@@ -29780,7 +29780,7 @@
             "onExpandedChange": { "type": "event", "args": "expanded: boolean", "changes": "expanded" },
             "state": {
               "type": "enum",
-              "description": "thinking: the turn is in flight (the lattice ripples, the word rotates, the clock runs). done: it finished; the lattice rests, the word says \"Used 3 tools\", the clock holds how long it took and the steps are folded (MISSING_COMPONENTS: a finished-turn summary).",
+              "description": "thinking: the turn is in flight (the lattice ripples, the word rotates, the clock runs). done: it finished; the lattice rests, the word says \"Used 3 tools\", the clock holds how long it took and the steps are folded.",
               "default": "thinking",
               "options": ["thinking", "done"]
             },
@@ -30466,7 +30466,7 @@
             },
             "className": {
               "type": "string",
-              "description": "Classes over the root, merged over the toast's own. `max-w-none` lifts the 520px cap (MISSING_COMPONENTS section 7); on the phone, through Uniwind."
+              "description": "Classes over the root, merged over the toast's own. `max-w-none` lifts the 520px cap; on the phone, through Uniwind."
             }
           }
         },
@@ -30807,7 +30807,7 @@
       "level": "atom",
       "status": "draft",
       "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
-      "description": "A button that is on or off: bold in an editor, mute on a call, a filter. Off it is quiet; on it is washed and inked. It is the control a ToggleGroup's segments are, alone. Radix Toggle on the web, the vendored rn-primitives Toggle on the phone. New in 2.0 (MISSING_COMPONENTS).",
+      "description": "A button that is on or off: bold in an editor, mute on a call, a filter. Off it is quiet; on it is washed and inked. It is the control a ToggleGroup's segments are, alone. Radix Toggle on the web, the vendored rn-primitives Toggle on the phone. New in 2.0.",
       "files": {
         "react": "packages/react/src/components/inputs/toggle.tsx",
         "reactNative": "packages/react-native/src/components/inputs/toggle.tsx",
@@ -31155,7 +31155,7 @@
             "Web values are the desktop's (32px segments inside a 42px track). The web profile's taller controls do not apply: a strip is not a press target on its own row.",
             "When the group switches a routed view, pass the router's value to `value` and its setter to `onValueChange`, so the URL holds the choice and back/forward and a shared link land on the same segment.",
             "Pressing a segment sets `value`, and the one card slides under it by transform; under reduced motion it jumps there (the arrow keys also move focus without choosing, as Radix's radio groups do). Before the strip is measured (the server, the first paint) the chosen segment draws its own card in the same place.",
-            "An icon is an Icon child before the words (MISSING_COMPONENTS, section 6); an icon-only segment takes an aria-label."
+            "An icon is an Icon child before the words; an icon-only segment takes an aria-label."
           ],
           "keyboard": [
             {
@@ -32312,9 +32312,9 @@
             },
             "workspace": {
               "type": "string",
-              "description": "Names the banner and the ⋯ menu (\"GeekyAnts menu\"). Empty names the menu \"Menu\".",
+              "description": "Names the banner and the ⋯ menu (\"Ashgrove menu\"). Empty names the menu \"Menu\".",
               "default": "",
-              "sample": "GeekyAnts"
+              "sample": "Ashgrove"
             },
             "menuOpen": {
               "type": "boolean",
@@ -32519,9 +32519,9 @@
               "default": [],
               "sample": [
                 {
-                  "key": "geekyants",
-                  "name": "GeekyAnts",
-                  "host": "geekyants.antfabric.ai",
+                  "key": "ashgrove",
+                  "name": "Ashgrove",
+                  "host": "ashgrove.antfabric.ai",
                   "identity": "red",
                   "current": true,
                   "signedIn": true
@@ -32622,7 +32622,7 @@
         {
           "title": "Switching mid-task",
           "platforms": ["desktop", "mobile"],
-          "handling": "A switch is refused while a recording is running ('Stop the recording first — it belongs to GeekyAnts') and waits for uploads in flight. Drafts survive, as they survive sign-out today; they hold server ids that simply match nothing in another instance."
+          "handling": "A switch is refused while a recording is running ('Stop the recording first — it belongs to Ashgrove') and waits for uploads in flight. Drafts survive, as they survive sign-out today; they hold server ids that simply match nothing in another instance."
         },
         {
           "title": "A mention in another workspace while hidden in the tray",
@@ -32670,7 +32670,7 @@
           "notes": [
             "Today (desktop-onboarding, ADR-5553): the rail's workspace pill opens a menu — 'Workspaces', every one this device has used with the current one ticked, then 'Sign in to another workspace'. The profile menu carries 'Switch workspace' for the collapsed rail.",
             "This spec moves it to Slack's tile column, shown once two or more workspaces are signed in. With one, the rail keeps the pill.",
-            "⚠️ Only ONE workspace is signed in at a time today: session, shell snapshot, chat history, message cache and avatars are one slot each on the device. A switch is confirmed — 'Switch to Northwind Health?' / 'You'll be signed out of GeekyAnts on this device, then asked to sign in to Northwind Health.' — signs out, awaited, then reloads. Per-tile unread needs those stores keyed per origin (ADR-5553's follow-up); until then, other tiles show signed out with no count.",
+            "⚠️ Only ONE workspace is signed in at a time today: session, shell snapshot, chat history, message cache and avatars are one slot each on the device. A switch is confirmed — 'Switch to Northwind Health?' / 'You'll be signed out of Ashgrove on this device, then asked to sign in to Northwind Health.' — signs out, awaited, then reloads. Per-tile unread needs those stores keyed per origin (ADR-5553's follow-up); until then, other tiles show signed out with no count.",
             "The Dock / taskbar badge sums every signed-in workspace; an OS notification names its workspace in the title.",
             "Pressing a signed-in tile sets `current`: the ring moves to it and its left bar grows from 8 to 20px. A signed-out tile changes nothing here — it starts sign-in."
           ],

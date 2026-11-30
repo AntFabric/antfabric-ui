@@ -380,7 +380,7 @@ const docs: ComponentDocs = {
     },
     { name: "Collapsed", props: sidebarProps(group("Channels", [row({ name: "platform-eng", glyph: "#" }), row({ name: "release-train", glyph: "#", isActive: true })], { divided: false, expanded: false }, 12)), width: 248 },
     { name: "Row with a ⋮", description: "The row's ⋮ (web and desktop), laid over its end, with the room reserved so it never covers the count.", props: sidebarProps(group("Channels", [row({ name: "design-crit", glyph: "#", unread: true, mentions: 3, action: true })], { divided: false })), platforms: ["web", "desktop"], width: 248 },
-    { name: "Tree", description: "Projects with their channels nested under a connector line (MISSING_COMPONENTS section 5).", props: sidebarProps(TREE), width: 248 },
+    { name: "Tree", description: "Projects with their channels nested under a connector line.", props: sidebarProps(TREE), width: 248 },
     {
       name: "Empty group",
       description: "A group with a mark and no rows says what it is for.",
@@ -416,13 +416,13 @@ const docs: ComponentDocs = {
     },
     {
       name: "Footer row",
-      description: "A last row that is an action, not a conversation: 'Add channels' (MISSING_COMPONENTS section 5).",
+      description: "A last row that is an action, not a conversation: 'Add channels'.",
       props: sidebarProps(group("Channels", [row({ name: "platform-eng", glyph: "#" }), row({ name: "design-crit", glyph: "#" }), row({ name: "Add channels", icon: "plus" })], { divided: false })),
       width: 248,
     },
     {
       name: "Custom leading mark",
-      description: "A row whose mark is the product's own: a square Avatar for a project (MISSING_COMPONENTS section 8).",
+      description: "A row whose mark is the product's own: a square Avatar for a project.",
       props: sidebarProps(
         part("group", { label: "Projects" }, [
           part("groupContent", {}, [

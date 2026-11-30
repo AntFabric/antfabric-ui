@@ -9,7 +9,7 @@ import type { VariantSpec } from "../../variants";
  *   mark sits in. `agent-steps-dot`: a running step's coral dot, breathing on `animate-breathe`. `agent-steps-done`, `agent-steps-failed`: the tick (faint) and the
  *   cross (one step darker). `agent-steps-label`: what the step is, on one line that truncates (the muted ink; the body ink while `data-state="running"`).
  *   `agent-steps-source`: "via Directory", never shrinking.
- * - `agent-steps-summary`, `agent-steps-chevron`: a finished turn's "Used 3 tools" line, a bare button that folds the list (MISSING_COMPONENTS row 130). Its
+ * - `agent-steps-summary`, `agent-steps-chevron`: a finished turn's "Used 3 tools" line, a bare button that folds the list. Its
  *   caret turns over as it opens (`transition-turn`).
  *
  * The phone draws the same classes; a step's state ink is `agentStepsPhone`'s (a phone has no `data-` variants).

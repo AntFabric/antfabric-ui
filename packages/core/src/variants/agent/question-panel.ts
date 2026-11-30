@@ -6,12 +6,12 @@ import type { VariantSpec } from "../../variants";
  * the same slots.
  *
  * - `question-panel`: the card, at most 680 wide, 12 between its rows. Folded (`expanded` false) the same root is the bar: a row, the caret close to the end,
- *   the whole bar pressable. `question-panel-bar-label`: what the bar says; `question-panel-tool` also shows there (MISSING_COMPONENTS row 255), so a folded
+ *   the whole bar pressable. `question-panel-bar-label`: what the bar says; `question-panel-tool` also shows there, so a folded
  *   gated call still names its tool.
  * - `question-panel-header`: the title (`question-panel-title`) and the caret. `question-panel-body`: the tool chip, the details and the arguments, 6 apart.
  *   `question-panel-tool`: the tool's own name in the mono face. `question-panel-details`: what will happen, a scroll area (a tab stop with a ring while
  *   focused). `question-panel-args` (a two-column grid of `question-panel-arg-name` and `question-panel-arg-value`): the call's arguments, scrolling.
- * - `question-panel-rows`: the radiogroup. `question-panel-row`: one answer, 36 tall (7 over and under, the hairline inside: MISSING_COMPONENTS row 240), the
+ * - `question-panel-rows`: the radiogroup. `question-panel-row`: one answer, 36 tall (7 over and under, the hairline inside), the
  *   chosen one (`aria-checked`) on the soft brand fill and edge. `question-panel-row-text`, `-row-label`, `-row-detail`: its words; `question-panel-key`: the
  *   number key beside it (web and desktop; the phone draws none).
  * - `question-panel-field`: the typed answer. `question-panel-confirm`: type-to-confirm, hung off the guarded row by `question-panel-elbow`, with its

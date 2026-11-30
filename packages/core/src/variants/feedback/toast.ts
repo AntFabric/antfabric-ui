@@ -7,7 +7,7 @@ import type { VariantSpec } from "../../variants";
  *
  * - `toast`: the root, the pill. A row with a 12 by 11 inset, the card radius (1.2's 13px; the kit has no 13, and the banners beside it
  *   are the card's: audit's "different radii for the same job across Toast, the banners and the notification rows"), the ink fill and its text, the
- *   pill shadow, centred in its stack and capped at 520px (`max-w-130`: MISSING_COMPONENTS section 7; an app lifts it with `className`). It rises in
+ *   pill shadow, centred in its stack and capped at 520px (`max-w-130`; an app lifts it with `className`). It rises in
  *   (`animate-af-rise`) and, `dismissed`, fades and drops back (`opacity-clear translate-y-2`, `transition-leave`), inert. The phone's pill is
  *   tighter (`mobile:`), is not capped, and keeps 1.2's 8pt corner (a style: the kit has no 8), its entrance and exit being `Enter` and `Animated`.
  * - `toast-mark`, `toast-mark-icon`, `toast-mark-bang`: the web's 20px disc holding the tick or the info glyph (3px stroke), or a `!` for a danger.

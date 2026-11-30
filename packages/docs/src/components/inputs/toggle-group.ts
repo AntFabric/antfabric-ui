@@ -137,7 +137,7 @@ const docs: ComponentDocs = {
         "Web values are the desktop's (32px segments inside a 42px track). The web profile's taller controls do not apply: a strip is not a press target on its own row.",
         "When the group switches a routed view, pass the router's value to `value` and its setter to `onValueChange`, so the URL holds the choice and back/forward and a shared link land on the same segment.",
         "Pressing a segment sets `value`, and the one card slides under it by transform; under reduced motion it jumps there (the arrow keys also move focus without choosing, as Radix's radio groups do). Before the strip is measured (the server, the first paint) the chosen segment draws its own card in the same place.",
-        "An icon is an Icon child before the words (MISSING_COMPONENTS, section 6); an icon-only segment takes an aria-label.",
+        "An icon is an Icon child before the words; an icon-only segment takes an aria-label.",
       ],
       keyboard: [
         {

@@ -36,7 +36,7 @@ const docs: ComponentDocs = {
         summary: {
           type: "boolean",
           default: false,
-          description: "A finished turn: the list folds behind one line, \"Used 3 tools\", that opens to the steps (MISSING_COMPONENTS: a finished-turn summary). Closed until the caret is pressed or `expanded` says otherwise.",
+          description: "A finished turn: the list folds behind one line, \"Used 3 tools\", that opens to the steps. Closed until the caret is pressed or `expanded` says otherwise.",
         },
         expanded: { type: "boolean", default: false, description: "The summary's steps are unfolded. Only read with `summary`." },
         onExpandedChange: { type: "event", args: "expanded: boolean", changes: "expanded" },

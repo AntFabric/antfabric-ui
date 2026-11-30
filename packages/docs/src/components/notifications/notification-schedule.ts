@@ -83,7 +83,7 @@ const docs: ComponentDocs = {
         onPause: {
           type: "event",
           args: "key: string, custom?: { date: string; time: string }",
-          description: "A choice was made: the chosen option's `key`. The Custom picker's Pause passes a second argument, `{ date, time }`, what its two fields held, so the app need not have tracked them through `onCustomDateChange` and `onCustomTimeChange` (MISSING_COMPONENTS row 198 and section 4, item 7).",
+          description: "A choice was made: the chosen option's `key`. The Custom picker's Pause passes a second argument, `{ date, time }`, what its two fields held, so the app need not have tracked them through `onCustomDateChange` and `onCustomTimeChange`.",
         },
         onPausedChange: {
           type: "event",

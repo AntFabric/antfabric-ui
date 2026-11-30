@@ -52,7 +52,7 @@ export const APP_MENU_BAR_WEB_ITEMS = [
   { icon: "life-buoy", label: "Help", trailingIcon: "external-link" },
   { icon: "bug", label: "Report a problem…" },
   { type: "separator" },
-  { icon: "log-out", label: "Sign out of GeekyAnts" },
+  { icon: "log-out", label: "Sign out of Ashgrove" },
 ];
 
 /** Help, the web bar's last action and the desktop bar's only one. */
@@ -71,7 +71,7 @@ export const WEB_TOP_BAR_ACTIONS = [WEB_TOP_BAR_DESKTOP, WEB_TOP_BAR_HELP];
 export const TITLE_BAR_ACTIONS = [{ key: "help", icon: "circle-help", label: "Help" }];
 
 /** What the catalogue's `RailWindow` passes the web bar over a nav rail: the same as its docs' samples. */
-export const WEB_TOP_BAR_SAMPLE = { workspace: "GeekyAnts", history: true, search: true, actions: WEB_TOP_BAR_ACTIONS };
+export const WEB_TOP_BAR_SAMPLE = { workspace: "Ashgrove", history: true, search: true, actions: WEB_TOP_BAR_ACTIONS };
 
 /** What `RailWindow` passes the desktop bar over a nav rail: the same as its docs' samples. */
 export const TITLE_BAR_SAMPLE = { history: true, search: true, actions: TITLE_BAR_ACTIONS };
@@ -95,7 +95,7 @@ export const TAB_BAR_ACTION = { key: "fabric", icon: "sparkles", label: "Fabric"
 
 /** The workspaces a sample device has signed into: the current one, one with mentions, one with activity, one signed out. */
 export const WORKSPACES = [
-  { key: "geekyants", name: "GeekyAnts", host: "geekyants.antfabric.ai", identity: "red", current: true, signedIn: true },
+  { key: "ashgrove", name: "Ashgrove", host: "ashgrove.antfabric.ai", identity: "red", current: true, signedIn: true },
   { key: "northwind", name: "Northwind Health", host: "northwind.antfabric.ai", identity: "indigo", mentions: 3, signedIn: true },
   { key: "lumen", name: "Lumen Studio", host: "lumen.antfabric.ai", identity: "green", activity: true, signedIn: true },
   { key: "kestrel", name: "Kestrel Labs", host: "kestrel.antfabric.ai", identity: "ochre", signedIn: false },
@@ -326,7 +326,7 @@ export const NAV_RAIL_SAMPLE = {
   logo: "a",
   title: "AntFabric",
   home: "assistant",
-  workspace: "GeekyAnts",
+  workspace: "Ashgrove",
   destinations: NAV_RAIL_DESTINATIONS,
   search: true,
   utilities: NAV_RAIL_UTILITIES,

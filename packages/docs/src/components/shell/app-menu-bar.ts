@@ -39,14 +39,14 @@ const docs: ComponentDocs = {
     workspace: {
       type: "string",
       default: "",
-      sample: "GeekyAnts",
+      sample: "Ashgrove",
       platforms: ["web"],
       description: "Names the web menu and its ⋯ trigger. Empty draws no header row.",
     },
     host: {
       type: "string",
       default: "",
-      sample: "geekyants.antfabric.ai",
+      sample: "ashgrove.antfabric.ai",
       platforms: ["web"],
       description: "Under the workspace name in the header.",
     },

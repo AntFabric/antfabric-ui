@@ -8,7 +8,7 @@ const docs: ComponentDocs = {
   status: "draft",
   kind: "primitive",
   description:
-    "A value, or a range, picked by dragging a thumb along a track: volume, zoom, a playback position. One thumb per value, so [40] is a slider and [20, 80] a range. The track and the thumb are the switch's colours, the filled part is the brand. Radix Slider on the web; the phone draws the same parts on the vendored rn-primitives Slider with a drag of its own. New in 2.0 (MISSING_COMPONENTS: the range slider and the base of a playback scrubber).",
+    "A value, or a range, picked by dragging a thumb along a track: volume, zoom, a playback position. One thumb per value, so [40] is a slider and [20, 80] a range. The track and the thumb are the switch's colours, the filled part is the brand. Radix Slider on the web; the phone draws the same parts on the vendored rn-primitives Slider with a drag of its own. New in 2.0.",
   props: {},
   parts: {
     root: {

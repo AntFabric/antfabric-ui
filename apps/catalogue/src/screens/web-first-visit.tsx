@@ -47,7 +47,7 @@ function Sidebar() {
   return (
     <div style={s.sidebar}>
       <div style={s.sidebarHead}>
-        <span style={s.workspace}>GeekyAnts</span>
+        <span style={s.workspace}>Ashgrove</span>
         <Button size="icon-sm" variant="ghost" aria-label="New message">
           <Icon name="square-pen" />
         </Button>

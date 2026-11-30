@@ -393,7 +393,7 @@ const docs: ComponentDocs = {
     },
     {
       name: "Projects with channels",
-      description: "A project row with its channels nested under a connector line (MISSING_COMPONENTS section 5).",
+      description: "A project row with its channels nested under a connector line.",
       props: {
         label: "Projects",
         divided: false,
@@ -416,7 +416,7 @@ const docs: ComponentDocs = {
     },
     {
       name: "Footer row",
-      description: "The section's last row is an action, not a conversation (MISSING_COMPONENTS section 5).",
+      description: "The section's last row is an action, not a conversation.",
       props: {
         label: "Channels",
         divided: false,
@@ -430,7 +430,7 @@ const docs: ComponentDocs = {
     },
     {
       name: "Row menus",
-      description: "A row takes its own actionsVisible: its ⋮ is always there on this row, and a row that has an onMenu of its own (or the section's onItemMenu) shows it on hover or focus (MISSING_COMPONENTS section 5).",
+      description: "A row takes its own actionsVisible: its ⋮ is always there on this row, and a row that has an onMenu of its own (or the section's onItemMenu) shows it on hover or focus.",
       props: {
         label: "Channels",
         divided: false,

@@ -8,7 +8,7 @@ const docs: ComponentDocs = {
   status: "draft",
   kind: "primitive",
   description:
-    "A button that is on or off: bold in an editor, mute on a call, a filter. Off it is quiet; on it is washed and inked. It is the control a ToggleGroup's segments are, alone. Radix Toggle on the web, the vendored rn-primitives Toggle on the phone. New in 2.0 (MISSING_COMPONENTS).",
+    "A button that is on or off: bold in an editor, mute on a call, a filter. Off it is quiet; on it is washed and inked. It is the control a ToggleGroup's segments are, alone. Radix Toggle on the web, the vendored rn-primitives Toggle on the phone. New in 2.0.",
   props: {},
   parts: {
     root: {

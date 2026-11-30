@@ -2,7 +2,7 @@ import type { VariantSpec } from "../../variants";
 
 /**
  * Toggle: a button that is on or off (Radix Toggle on the web, the vendored rn-primitives Toggle on the phone): bold in an editor, mute on a call,
- * a filter. New in 2.0 (MISSING_COMPONENTS); it reads only roles that exist.
+ * a filter. New in 2.0; it reads only roles that exist.
  *
  * - `toggle`: the button. Off it is faint ink on nothing, under the pointer the hover wash and the muted ink; on it is the selected wash (`data-state`)
  *   under strong ink. Focus draws the ring. A segment of a ToggleGroup is the same control, so `md` is the segment's height and corner.

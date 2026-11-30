@@ -79,7 +79,7 @@ export const deltaTone = {
   defaultVariants: { badge: false },
 } as const satisfies VariantSpec;
 
-/** A Sparkline's width or height, a step of the 4px scale (MISSING_COMPONENTS, sizes as token lengths): "30" is `w-30`, 120px (points on the phone). */
+/** A Sparkline's width or height, a step of the 4px scale: "30" is `w-30`, 120px (points on the phone). */
 export const SPARK_STEPS = { "6": 6, "6.5": 6.5, "8": 8, "8.5": 8.5, "9": 9, "9.5": 9.5, "10": 10, "12": 12, "14": 14, "16": 16, "20": 20, "21": 21, "23": 23, "24": 24, "30": 30, "32": 32, "40": 40, "48": 48, "56": 56, "60": 60, "70": 70, "80": 80 } as const;
 export type SparkStep = keyof typeof SPARK_STEPS;
 /** A Sparkline's width: a step, or `full` (the box it sits in: a trend bled to a card's edges, which the Sparkline measures for its drawing). */

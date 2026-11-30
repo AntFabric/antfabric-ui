@@ -53,7 +53,7 @@ const docs: ComponentDocs = {
       default: true,
       description: "An icon beside the value in the caution (triangle) and critical (circle) states, so the state is not the ring's colour alone (WCAG 1.4.1), as Meter's `showState`. On by default; `false` leaves the colour and the summary to say it (\"84%, caution\"), for a product that prints the state beside the gauge itself.",
     },
-    size: { type: "enum", options: GAUGE_SIZES, description: "The half ring's width, a step of the 4px scale as Grid's gap is (MISSING_COMPONENTS: sizes as token lengths, not px): \"70\" is `w-70`, 280 (points on the phone); its height is half, and \"55\" is 220. Left out, `chart.gaugeWidth`: 280 on the web and desktop, 220 on the phone." },
+    size: { type: "enum", options: GAUGE_SIZES, description: "The half ring's width, a step of the 4px scale as Grid's gap is: \"70\" is `w-70`, 280 (points on the phone); its height is half, and \"55\" is 220. Left out, `chart.gaugeWidth`: 280 on the web and desktop, 220 on the phone." },
     empty: { ...empty, default: "No value yet", description: "The title of the empty state when the value is not a number." },
     emptyLine: { ...emptyLine, default: "It shows once there is a number to measure.", description: "One sentence under it: what to do about it." },
     loading,

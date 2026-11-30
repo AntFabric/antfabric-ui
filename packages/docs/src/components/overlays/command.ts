@@ -166,7 +166,7 @@ const docs: ComponentDocs = {
       base: "cmdk (cmdk#Command) behind the kit's primitives/command seam, drawn with Tailwind classes from the shared spec (packages/core/src/variants/overlays/command.ts); the palette is Radix's Dialog around it, so it is modal, traps focus and returns it. The field is role=combobox over a role=listbox of role=option rows; the highlight is aria-selected / data-selected, kept by cmdk",
       import: "import { CommandDialog, CommandInput, CommandList, CommandGroup, CommandItem } from \"@antfabric/ui-react\"",
       notes: [
-        "1.2's palette gets what MISSING_COMPONENTS (section 8) asked for: a press on the backdrop closes it, a modal mode, a top offset (overlayClassName), the ESC key cap reads ESC on a Mac, and the first result is highlighted.",
+        "1.2's palette gets what the apps asked for: a press on the backdrop closes it, a modal mode, a top offset (overlayClassName), the ESC key cap reads ESC on a Mac, and the first result is highlighted.",
         "The rows are the app's. With shouldFilter on, cmdk matches the field's text against each row's value and keywords and ranks them; with it off (a server search, as 1.2's palette was) the rows are shown as given and the app drives the field with value and onValueChange.",
         "Filter pills, the offline strip and the hints along the foot are not parts: the app composes them (a row of Buttons under the input, an Alert, a CommandFooter). 1.2's loading, offline and ask states are a CommandLoading, an Alert and a CommandItem with forceMount.",
         "Esc clears the field first and closes from an empty one. Enter chooses the highlighted row; with no row, the app's own handler on the field's keydown asks the agent.",

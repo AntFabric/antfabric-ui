@@ -36,7 +36,7 @@ const docs: ComponentDocs = {
           type: "enum",
           options: ["horizontal", "vertical"],
           default: "horizontal",
-          description: "horizontal is a strip with the bar under the chosen tab; the arrow keys are left and right (in right-to-left, the other way round). vertical is a column beside its panel with the bar at the end edge; the arrow keys are up and down (MISSING_COMPONENTS, Tabs, orientation).",
+          description: "horizontal is a strip with the bar under the chosen tab; the arrow keys are left and right (in right-to-left, the other way round). vertical is a column beside its panel with the bar at the end edge; the arrow keys are up and down.",
         },
         full: {
           type: "boolean",
@@ -77,7 +77,7 @@ const docs: ComponentDocs = {
       element: "button",
       primitive: "radix-ui#Tabs.Trigger",
       required: true,
-      description: "One tab (role tab, aria-selected): its words, an Icon before them and a TabsCount after; anything else after the words is a trailing slot (MISSING_COMPONENTS, Tabs, icon and trailing slot). Its name joins the count to the words (\"Files, 12\"). It draws the brand bar under itself (slot tabs-indicator) once it is chosen. Focus draws its ring inside the tab, since the list scrolls and a scroll box clips an outer ring (audit S2-13).",
+      description: "One tab (role tab, aria-selected): its words, an Icon before them and a TabsCount after; anything else after the words is a trailing slot. Its name joins the count to the words (\"Files, 12\"). It draws the brand bar under itself (slot tabs-indicator) once it is chosen. Focus draws its ring inside the tab, since the list scrolls and a scroll box clips an outer ring (audit S2-13).",
       props: {
         value: { type: "string", required: true, sample: "files", description: "The tab's key: the value of the TabsContent it opens, and what onValueChange reports." },
         children: { type: "node", sample: "Files", description: "Its words, an Icon before them and a TabsCount after." },

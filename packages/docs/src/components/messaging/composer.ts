@@ -201,7 +201,7 @@ const docs: ComponentDocs = {
         onEmoji: {
           type: "event",
           args: "anchor: HTMLElement",
-          description: "The Emoji button was pressed. Web and desktop call it with the button: the app opens its picker beside it (MISSING_COMPONENTS row 114). The phone calls it with nothing: its picker is a sheet.",
+          description: "The Emoji button was pressed. Web and desktop call it with the button: the app opens its picker beside it. The phone calls it with nothing: its picker is a sheet.",
         },
         onMention: {
           type: "event",
@@ -593,7 +593,7 @@ const docs: ComponentDocs = {
     {
       title: "Opening a picker beside its button",
       platforms: ["web", "desktop"],
-      handling: "onEmoji and onMention are called with the button that was pressed, and onFormat with the part of the draft ({ start, end, text }) it acts on, so the app can anchor a Popover on it and wrap the selection (MISSING_COMPONENTS row 114). The phone's pickers are sheets, so its callbacks take nothing.",
+      handling: "onEmoji and onMention are called with the button that was pressed, and onFormat with the part of the draft ({ start, end, text }) it acts on, so the app can anchor a Popover on it and wrap the selection. The phone's pickers are sheets, so its callbacks take nothing.",
     },
     {
       title: "Right-to-left",

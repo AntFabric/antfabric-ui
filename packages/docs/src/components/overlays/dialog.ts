@@ -163,7 +163,7 @@ const docs: ComponentDocs = {
       import: "import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogBody, DialogError, DialogFooter, DialogClose } from \"@antfabric/ui-react\"",
       notes: [
         "The backdrop blurs 3px. DialogContent is portalled to the document (under AntFabricRoot portal={false} it is drawn in place): the scrim covers the window, and while modal the page behind does not scroll, is inert and hidden from assistive tech, and focus stays in the panel; only the top dialog takes Esc and a press on the scrim.",
-        "A confirm is an AlertDialog. A form's action is the app's own Button (Mod+Enter, the Kbd beside its label, is the app's to bind), so a form that refuses its input keeps the dialog open with a DialogError, and nothing latches (MISSING_COMPONENTS §4 item 1).",
+        "A confirm is an AlertDialog. A form's action is the app's own Button (Mod+Enter, the Kbd beside its label, is the app's to bind), so a form that refuses its input keeps the dialog open with a DialogError, and nothing latches.",
         "Below 640px of viewport (a phone browser) the same component draws as the bottom sheet the phone app uses, buttons stacked full width.",
         "Closing a tab with a dirty form dialog fires beforeunload, so the browser asks with its own words; the app never invents a custom unload message.",
         "⌘W closes the tab, not the dialog — never advertise it as a dialog shortcut.",
@@ -281,7 +281,7 @@ const docs: ComponentDocs = {
     {
       title: "A dialog over a dialog (modal)",
       platforms: ["web", "desktop"],
-      handling: "Two modal dialogs open at once stack, as Radix's layers do: Esc and a press on the scrim close only the top one, focus stays in it, and the page's scroll comes back when the last one closes. There is no stand-in stack any more (1.2's stacked and behindTitle drew a dummy dialog underneath; MISSING_COMPONENTS §4 item 3).",
+      handling: "Two modal dialogs open at once stack, as Radix's layers do: Esc and a press on the scrim close only the top one, focus stays in it, and the page's scroll comes back when the last one closes. There is no stand-in stack any more (1.2's stacked and behindTitle drew a dummy dialog underneath;",
     },
     {
       title: "Must be answered (dismissible off)",

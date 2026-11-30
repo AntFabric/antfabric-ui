@@ -194,7 +194,7 @@ export const GAUGE_SIZES = ["40", "45", "50", "55", "60", "65", "70", "75", "80"
 /** A goal ring's size as a length on the scale. */
 export const RING_SIZES = ["40", "44", "47", "50", "55", "60"];
 
-/** A plot's height as a length on the scale, not px (MISSING_COMPONENTS: sizes as token lengths). */
+/** A plot's height as a length on the scale, not px. */
 export const chartHeightProp: PropDoc = {
   type: "enum",
   options: CHART_HEIGHTS,

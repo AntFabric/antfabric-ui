@@ -44,7 +44,7 @@ const docs: ComponentDocs = {
     format,
     valueLabel: { type: "string", sample: "Tickets", description: "The value column's name in \"View as table\". Default \"Value\"." },
     centerLabel: { type: "string", default: "Total", description: "What the hole says above the total. It says the focused segment's name instead while one is." },
-    size: { type: "enum", options: ["40", "50", "60"], default: "50", description: "The ring's width and height, a step of the 4px scale as Grid's gap is (MISSING_COMPONENTS: sizes as token lengths, not px): \"50\" is `size-50`, 200 (points on the phone), `chart.donutSize`; \"40\" is 160, \"60\" 240." },
+    size: { type: "enum", options: ["40", "50", "60"], default: "50", description: "The ring's width and height, a step of the 4px scale as Grid's gap is: \"50\" is `size-50`, 200 (points on the phone), `chart.donutSize`; \"40\" is 160, \"60\" 240." },
     ...chart2Props("donut-chart"),
     empty,
     emptyLine,

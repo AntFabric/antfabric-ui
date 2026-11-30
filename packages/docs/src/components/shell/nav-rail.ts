@@ -31,7 +31,7 @@ const docs: ComponentDocs = {
         bareLogo: {
           type: "boolean",
           default: false,
-          description: "The logo without its brand tile: the mark alone, with the tile's size and none of its fill (MISSING_COMPONENTS section 5). Left off, an element or a glyph sits on the brand tile.",
+          description: "The logo without its brand tile: the mark alone, with the tile's size and none of its fill. Left off, an element or a glyph sits on the brand tile.",
         },
         logo: {
           type: "node",
@@ -53,7 +53,7 @@ const docs: ComponentDocs = {
         workspace: {
           type: "string",
           default: "",
-          sample: "GeekyAnts",
+          sample: "Ashgrove",
           description: "The signed-in workspace, drawn under the lockup when expanded. It opens the workspace switcher. Empty draws no chip.",
         },
         active: {
@@ -121,7 +121,7 @@ const docs: ComponentDocs = {
         searchKeys: {
           type: "string",
           default: "Mod+K",
-          description: "The palette shortcut shown on the expanded search field and in its tooltip. Empty draws no keycap (MISSING_COMPONENTS section 5).",
+          description: "The palette shortcut shown on the expanded search field and in its tooltip. Empty draws no keycap.",
         },
         notice: {
           type: "node",
@@ -132,7 +132,7 @@ const docs: ComponentDocs = {
           type: "event",
           args: "expanded: boolean",
           changes: "expanded",
-          description: "The rail's own chevron was pressed, with `expanded` as it leaves it. The chevron is drawn only while this is passed: under the logo collapsed, beside the wordmark expanded (MISSING_COMPONENTS section 5).",
+          description: "The rail's own chevron was pressed, with `expanded` as it leaves it. The chevron is drawn only while this is passed: under the logo collapsed, beside the wordmark expanded.",
         },
         onActiveChange: {
           type: "event",

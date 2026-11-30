@@ -1769,23 +1769,23 @@
   },
   "size.layout.paneList": {
     "source": "proposal",
-    "note": "2.0 proposal: the list column apps sized from dialog.width (MISSING_COMPONENTS.md section 3, pane.wList, about 400)"
+    "note": "2.0 proposal: the list column apps sized from dialog.width"
   },
   "size.layout.paneAside": {
     "source": "proposal",
-    "note": "2.0 proposal: the side panel apps sized from dialog.width (MISSING_COMPONENTS.md, pane.wAside and the 360 side panel)"
+    "note": "2.0 proposal: the side panel apps sized from dialog.width"
   },
   "size.layout.contentReading": {
     "source": "proposal",
-    "note": "2.0 proposal: the reading column apps sized from questionPanel.maxWidth (MISSING_COMPONENTS.md, content.wReading, about 680)"
+    "note": "2.0 proposal: the reading column apps sized from questionPanel.maxWidth"
   },
   "size.layout.prose": {
     "source": "proposal",
-    "note": "2.0 proposal: the reading measure for running text (MISSING_COMPONENTS.md, prose.maxW, about 70ch at the body size)"
+    "note": "2.0 proposal: the reading measure for running text"
   },
   "size.layout.dialogAuth": {
     "source": "proposal",
-    "note": "2.0 proposal: the login column apps sized from dialog.width (MISSING_COMPONENTS.md, dialog.wAuth and the 480 login column)"
+    "note": "2.0 proposal: the login column apps sized from dialog.width"
   },
   "color.background.presence.active": {
     "source": "unmapped",

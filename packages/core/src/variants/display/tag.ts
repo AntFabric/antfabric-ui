@@ -10,7 +10,7 @@ import type { VariantSpec } from "../../variants";
  *   outline is a hairline in `transparent`: invisible until forced colours drop the fill, then it keeps the tag's shape (`-outline-offset-1`, inside the box).
  * - `tag-icon`: an `<Icon>` child, 12px, before the words.
  * - `tag-dot`: the colour marker (`color`, an identity colour: the one palette that names a person's or thing's colour). The words still say the
- *   meaning; the dot is never the only mark. New in 2.0 (MISSING_COMPONENTS: "a colour from the identity or label palette").
+ *   meaning; the dot is never the only mark. New in 2.0.
  */
 export const tagSpec = {
   slots: {
