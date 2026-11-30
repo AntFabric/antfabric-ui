@@ -12,6 +12,10 @@ themselves, live, in a **Web**, a **Desktop** and a **Mobile** tab, and shows ho
 
 ## What 2.0 is
 
+2.0 is a rebuild, not an upgrade of 1.x: the components are new parts with new names, the styling is compiled by your Tailwind (or Uniwind)
+build, and the 1.x `styles` prop, recipes and renamed token names are gone. An app on 1.x moves with [`MIGRATION-2.0.md`](MIGRATION-2.0.md),
+which lists every break and what to write instead; there is no compatibility layer.
+
 - **Web and desktop are built on Radix** (`radix-ui`, a dependency of the kit). A component is a set of parts (`Dialog`, `DialogContent`,
   `DialogTitle`), as shadcn's are, and each part is a real element: it takes `className`, `ref` and the element's own props.
 - **The phone is built on rn-primitives**, vendored inside the kit, and draws the same parts with the same names.
@@ -29,9 +33,12 @@ themselves, live, in a **Web**, a **Desktop** and a **Mobile** tab, and shows ho
 `@antfabric/ui-core`, `@antfabric/ui-react` and `@antfabric/ui-react-native` are published to npm, on one version:
 
 ```bash
-pnpm add @antfabric/ui-core @antfabric/ui-react lucide-react                                       # web and desktop, plus Tailwind v4
-pnpm add @antfabric/ui-core @antfabric/ui-react-native lucide-react-native react-native-svg uniwind@1.14.0  # Expo
+pnpm add @antfabric/ui-core @antfabric/ui-react lucide-react tailwindcss                                  # web and desktop
+pnpm add @antfabric/ui-core @antfabric/ui-react-native lucide-react-native react-native-svg uniwind@1.14.0 tailwindcss  # Expo
 ```
+
+The kits need React 19.1 or later (React Native 0.81 or later on the phone), Tailwind v4 in the app's build, and Uniwind at exactly 1.14.0 on
+the phone (Uniwind takes Tailwind as a peer, so the Expo app installs it too).
 
 The web build compiles the kit's classes:
 
@@ -55,14 +62,20 @@ the composer).
 
 ## Working on the library
 
+Node 26 (`.nvmrc`) and the pnpm version pinned in `package.json`.
+
 ```bash
 pnpm install
 pnpm dev        # the catalogue on http://localhost:4321
-pnpm check      # type-check, check the docs against the kits, render every case on every OS
+pnpm check      # the test suite (about three minutes): type-check, docs against kits, every case rendered on every OS and in two themes
 pnpm describe <id>                 # one component's props, parts, spec, examples and files
 pnpm frames <id> [platform] [os]   # where each flow frame's press lands
 pnpm build      # check + static build of the catalogue
+pnpm verify:packages  # pack the three packages, install them in a scratch app, render, type-check, hold the size budget
 ```
+
+`pnpm check` draws the phone kit through React Native Web, which misses some native behaviour (percentage heights, flex shrink, hit slop,
+letter spacing in `em`); check a phone change in an Expo app on a simulator or device too. [`CLAUDE.md`](CLAUDE.md) describes every check.
 
 Open decisions and bugs go in [GitHub issues](https://github.com/AntFabric/antfabric-ui/issues).
 
@@ -95,5 +108,5 @@ rn-primitives in `packages/react-native/src/primitives` keep their own MIT licen
 
 - The tokens are copied from AntFabric's desktop app and mobile app. The web token profile is a proposal, because there is no AntFabric web
   app to copy values from.
-- Neither app consumes the kits yet.
+- AntFabric's own apps move to 2.0 after 2.0.0 is released.
 - The phone has been run on the iOS Simulator; it has not been run on Android, and Tauri has not been run on Windows or Linux.

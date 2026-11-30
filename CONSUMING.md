@@ -19,7 +19,7 @@ Each kit also has three subpaths, in the same package: `./data` (charts, KPIs, p
 
 - **Node and pnpm.** The kits are built and tested on Node 26 with pnpm; npm and yarn work too, and the commands below are pnpm's.
 - **React 19.1 or later** (and React Native 0.81 or later on the phone).
-- **Tailwind v4** on the web and the desktop (Tailwind 4.1 is what the packed tarballs were checked with). On the phone, Uniwind brings Tailwind v4 with it.
+- **Tailwind v4** on the web and the desktop (Tailwind 4.1 is what the packed tarballs were checked with). On the phone too: Uniwind takes `tailwindcss` (v4) as a peer, so the Expo app installs it beside `uniwind`.
 
 ## 2. Install
 

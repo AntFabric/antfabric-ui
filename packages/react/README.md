@@ -3,7 +3,7 @@
 A generic, themeable component kit for React: the web and the desktop (Tauri). Built on Radix, with standard component and part names (`Dialog`, `DialogContent`, `DialogTitle`) as shadcn's are, and styled with Tailwind v4 over the token variables from [`@antfabric/ui-core`](https://www.npmjs.com/package/@antfabric/ui-core). The look is a theme passed to the root; one part is restyled with `className`. The props match [`@antfabric/ui-react-native`](https://www.npmjs.com/package/@antfabric/ui-react-native)'s.
 
 ```bash
-pnpm add @antfabric/ui-react @antfabric/ui-core lucide-react
+pnpm add @antfabric/ui-react @antfabric/ui-core lucide-react tailwindcss
 ```
 
 Peers: `react` and `react-dom` 19.1 or later, `lucide-react`, and Tailwind v4 in your build. Radix, tailwind-merge and the rest ship as the kit's own dependencies.

@@ -3,11 +3,11 @@
 A generic, themeable component kit for React Native and Expo. Built on rn-primitives (vendored inside the kit), with the same component and part names and the same props as [`@antfabric/ui-react`](https://www.npmjs.com/package/@antfabric/ui-react), and styled with Uniwind (Tailwind v4 for React Native) over the tokens from [`@antfabric/ui-core`](https://www.npmjs.com/package/@antfabric/ui-core). The look is a theme passed to `ThemeProvider`; one part is restyled with `className`.
 
 ```bash
-pnpm add @antfabric/ui-react-native @antfabric/ui-core lucide-react-native uniwind@1.14.0
+pnpm add @antfabric/ui-react-native @antfabric/ui-core lucide-react-native uniwind@1.14.0 tailwindcss
 npx expo install react-native-svg expo-font expo-glass-effect
 ```
 
-Peers: `react` 19.1 or later, `react-native` 0.81 or later, `react-native-svg`, `lucide-react-native`, `uniwind` exactly 1.14.0, and optionally `expo-glass-effect` (iOS 26's system glass; without it the kit draws its own) and `expo-linear-gradient` (needed by `./data`).
+Peers: `react` 19.1 or later, `react-native` 0.81 or later, `react-native-svg`, `lucide-react-native`, `uniwind` exactly 1.14.0 (with `tailwindcss` v4, its peer), and optionally `expo-glass-effect` (iOS 26's system glass; without it the kit draws its own) and `expo-linear-gradient` (needed by `./data`).
 
 Wrap your Metro config with `withUniwindConfig(config, { cssEntryFile: "./global.css" })` from `uniwind/metro`, and add the CSS entry:
 
