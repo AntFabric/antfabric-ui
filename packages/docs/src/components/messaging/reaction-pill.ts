@@ -108,8 +108,8 @@ const docs: ComponentDocs = {
       base: "The same <button aria-pressed> as web (one file, usePlatform), 22px from the desktop density tokens; the who-reacted card opens on a 500 ms hover or keyboard focus, or with showReactors.",
       import: "import { ReactionPill } from \"@antfabric/ui-react/chat\"",
       notes: [
-        "22px tall, 9 radius, 11/12px SemiBold — today's ReactionChip. Yours is brand/soft with the brand/soft edge.",
-        "The hover card is an inverse card with the emoji above the sentence, exactly as the desktop draws it today; the add pill is new in this spec.",
+        "22px tall, 9 radius, 11/12px SemiBold. Yours is brand/soft with the brand/soft edge.",
+        "The hover card is an inverse card with the emoji above the sentence.",
         "Pressing the pill toggles `mine` and moves `count` by one (optimistic): the coral fill fades in or out, and a pill that reaches 0 leaves the row. The pill pops in when it arrives.",
       ],
       keyboard: [
@@ -128,7 +128,7 @@ const docs: ComponentDocs = {
       base: "Pressable with onLongPress, StyleSheet over useTheme() tokens (32pt pill, 1pt edge); usePress for the pressed fill; pops in with <Enter motion=\"pop\">.",
       import: "import { ReactionPill } from \"@antfabric/ui-react-native/chat\"",
       notes: [
-        "A 32pt pill: \"👍 3\" as one 14pt SemiBold run in the text colour whoever reacted; yours is primarySoft with the borderBrand edge (V2 Figma).",
+        "A 32pt pill: \"👍 3\" as one 14pt SemiBold run in the text colour whoever reacted; yours is primarySoft with the borderBrand edge.",
         "No hover exists, so who reacted is the Reactions sheet on long-press, and the accessible name says so.",
         "Light haptic on toggle, played by the app's onPress (the kit has no haptics dependency). A pending (local echo) message ignores the tap rather than dimming the pill a second time.",
       ],
@@ -297,7 +297,7 @@ const docs: ComponentDocs = {
           kind: "data",
           title: "Each pill is one entry in the message's reactions",
           detail: "The pills come from the message in chMsgs. mine is set when your participant id is among the reactors, which is also how a reaction you made on the phone turns this pill coral.",
-          code: "reactions.map((r) => <ReactionChip key={r.e} reaction={r} onToggle={toggle(r.e)} />)",
+          code: "reactions.map((r) => <ReactionPill key={r.e} reaction={r} onToggle={toggle(r.e)} />)",
           platforms: ["desktop"],
         },
         {
@@ -336,7 +336,7 @@ const docs: ComponentDocs = {
           kind: "state",
           title: "The mutation flips it in the window and on the device",
           detail: "onMutate patches the row and the device cache, so the pill is still yours after leaving the channel and coming back. A refusal re-reads the channel instead of guessing.",
-          code: "onMutate: patchScope(client, scope, (pages) => patchMessage(pages, input.messageId, apply)); cachePatchMessage({ ownerId: selfId }, input.messageId, apply)",
+          code: "onMutate: patchScope(client, scope, (pages) => patchMessage(pages, input.messageId, apply))",
           platforms: ["mobile"],
         },
         {

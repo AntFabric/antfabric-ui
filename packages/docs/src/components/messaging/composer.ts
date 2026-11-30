@@ -311,10 +311,9 @@ const docs: ComponentDocs = {
       base: "The same file as web (one component): the textarea grows 22–220px, then scrolls; icon Button footer; ⌘ glyphs in the hints from usePlatform().os. The RichInput, EmojiPanel and MentionPicker are the app's.",
       import: "import { Composer } from \"@antfabric/ui-react/chat\"",
       notes: [
-        "Footer today: + Attach files, Insert emoji, Mention someone, Slash command, the silent-until-needed LengthCounter, and a Send that turns into a coral circle once there is something to send (ADR-8930).",
-        "The channel composer spans the pane today (padding 0 18 16); the clamp width is what Home and Fabric use. Confirm whether channels should adopt it.",
-        "Offline (ADR-0704): Enter is refused with \"You're offline. Your message wasn't sent. It's still here for when you're back.\" and the draft stays. The typing slot above says AntFabric is offline for as long as it is.",
-        "Drafts live in the SQLite cache per conversation and survive quitting the app and close-to-tray.",
+        "Footer: + Attach files, Insert emoji, Mention someone, Slash command, the silent-until-needed LengthCounter, and a Send that turns into a coral circle once there is something to send.",
+        "Offline: Enter is refused with \"You're offline. Your message wasn't sent. It's still here for when you're back.\" and the draft stays. The typing slot above says the app is offline for as long as it is.",
+        "Drafts are the app's to keep, per conversation, so they survive quitting the app.",
         "Uploads go up on pick, not on send, so a large file never makes Enter feel broken; Send waits (\"Waiting for the upload to finish\").",
         "In the catalogue, Send clears `value` when the draft is sendable (the coral circle goes back to a faint glyph), and the thread's 'Also send to' row toggles `alsoSend`. The editing and offline lines rise in above the box.",
       ],
@@ -355,7 +354,7 @@ const docs: ComponentDocs = {
       import: "import { Composer } from \"@antfabric/ui-react-native/chat\"",
       notes: [
         "Keyboard-aware: the composer rides the keyboard (useKeyboardInset), sits on the home-indicator inset when it is down, and tapping the timeline dismisses the keyboard without losing the draft.",
-        "Grows from one line to 112pt, then scrolls inside. Today's channel composer grows to 20% of the screen (4–8 lines, models/composerHeight.ts) and the Fabric composer stops at 112 — this spec uses 112 everywhere; confirm with design.",
+        "Grows from one line to 112pt, then scrolls inside.",
         "Return inserts a new line; only the Send button sends. With a hardware keyboard on iPad, Enter sends and Shift+Enter is a new line, as on desktop.",
         "The bar: + opens \"Add to your message\" (Upload File, Upload Image, Take Photo); Aa swaps the bar to the formatting face (B I U S, lists, link) with a 180 ms slide; ☺ emoji; @ mention; / commands; the mic records a voice note (new — the app has no voice notes yet).",
         "Idle Send is a bare faint glyph; only a sendable draft lights the coral circle. Editing swaps it for a check labelled Save.",
@@ -644,7 +643,7 @@ const docs: ComponentDocs = {
         {
           kind: "state",
           title: "The store checks the draft, then clears the box",
-          detail: "sendCh refuses in order: offline, a /command (run instead of posted), an upload still going, too long, a suspended DM, people who aren't in the channel. deliverCh then stops your typing signal and clears the draft and its files before the request, so a second Enter has nothing to send.",
+          detail: "The app's send handler refuses in order: offline, a /command (run instead of posted), an upload still going, too long, a suspended DM, people who aren't in the channel. It then stops your typing signal and clears the draft and its files before the request, so a second Enter has nothing to send.",
           code: "stopTypingHere(); set((s) => ({ chInput: '', drafts: { ...s.drafts, [key]: '' }, chFiles: { ...s.chFiles, [key]: [] } }))",
           platforms: ["web", "desktop"],
         },
@@ -658,7 +657,7 @@ const docs: ComponentDocs = {
         {
           kind: "effect",
           title: "The message is posted",
-          detail: "The phone has already drawn the message as sending, and posts it with its local id as client_message_id. Today's desktop adds the row when the answer comes back, or when the socket delivers it first.",
+          detail: "The phone has already drawn the message as sending, and posts it with its local id as client_message_id.",
           code: "backend.channels.postMessage(channelId, text, mentions, files)  ·  send.mutateAsync({ text, mentions, authorId, localId: newLocalId(), attachmentIds })",
         },
         {
@@ -1026,11 +1025,11 @@ const docs: ComponentDocs = {
         {
           kind: "trigger",
           title: "The person tries to send anyway",
-          detail: "Enter on web and desktop. Today's phone still takes a tap on Send and answers it; the spec dims Send, and Enter on an iPad keyboard gets the same answer.",
+          detail: "Enter on web and desktop. On the phone a tap on Send, and Enter on an iPad keyboard, get the same answer: Send dims.",
         },
         {
           kind: "state",
-          title: "sendCh refuses, and says so",
+          title: "The send handler refuses, and says so",
           detail: "The guard runs before anything is cleared, so the box is untouched.",
           code: "if ((get().connectivity ?? 'online') === 'offline') { showToast(OFFLINE_SEND_REFUSED, 'error'); return }",
           platforms: ["web", "desktop"],

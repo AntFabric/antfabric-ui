@@ -282,7 +282,7 @@ const docs: ComponentDocs = {
         {
           kind: "result",
           title: "Any press, key, scroll or switch of window hides it",
-          detail: "pointerdown, keydown, scroll, resize and window blur all hide it at once, so switching apps never leaves one floating. Today keydown also means keyboard users get none; this spec shows it on focus-visible and keeps Esc to hide it.",
+          detail: "pointerdown, keydown, scroll, resize and window blur all hide it at once, so switching apps never leaves one floating. It shows on focus-visible, and Esc hides it.",
           code: "document.addEventListener('pointerdown', hide, true); document.addEventListener('keydown', hide, true); window.addEventListener('blur', hide)",
         },
       ],

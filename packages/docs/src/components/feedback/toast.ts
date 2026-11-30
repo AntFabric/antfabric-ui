@@ -126,9 +126,9 @@ const docs: ComponentDocs = {
       base: "The same pill as web, at desktop density",
       import: "import { Toast, ToastTitle, ToastDescription, ToastAction, ToastClose } from \"@antfabric/ui-react\"",
       notes: [
-        "Today: one ink pill, bottom-centred, 5.2 s, Dismiss on the right. A second toast REPLACES the first (one timer).",
-        "The mark follows toastTone (ADR-4734): a failure no longer wears a tick. The announcement follows it too — polite for success, assertive for a refusal.",
-        "A progress toast (\"Refreshing…\", ADR-0783) has no timer and a 700 ms floor; finishing never wipes a different toast raised meanwhile.",
+        "One ink pill, bottom-centred, 5.2 s, Dismiss on the right. A second toast REPLACES the first (one timer).",
+        "The mark follows toastTone: a failure no longer wears a tick. The announcement follows it too — polite for success, assertive for a refusal.",
+        "A progress toast (\"Refreshing…\") has no timer and a 700 ms floor; finishing never wipes a different toast raised meanwhile.",
         "Dismiss's fill is derived from the toast's own ink, so it survives the inverse surface turning light in the dark themes.",
         "Copy rules live in toast-copy.ts: names cut to 32 characters on a word boundary, refusal codes mapped to plain sentences, log-line-shaped upstream messages never shown.",
         "It rises into place from the bottom; Dismiss, the × and Undo set `dismissed`, and it fades back down.",
@@ -148,7 +148,6 @@ const docs: ComponentDocs = {
         "At the TOP, at the safe-area inset + 8pt, 12pt from each side: at the bottom it sat over the channel composer and swallowed the tap meant for Send.",
         "A FIFO queue, one at a time, 4 s each; tapping the toast dismisses it. Mounted under the auth overlay, so a toast never covers sign-in.",
         "No Dismiss button and no hover; the action chip (Undo) takes its own tap and does not dismiss-then-act twice.",
-        "Before ToastHost existed, every toast() call went into an array nothing drew — a failed DM open said nothing at all.",
         "It drops in from the top; a tap anywhere on it (or on Undo) sets `dismissed`, and it fades back up.",
       ],
       gestures: [
@@ -390,7 +389,7 @@ const docs: ComponentDocs = {
         {
           kind: "state",
           title: "toast() joins a queue",
-          detail: "ToastHost draws the oldest, one at a time, each for 4 s.",
+          detail: "The toast host draws the oldest, one at a time, each for 4 s.",
           code: "toast: (message, tone = 'info') => set((s) => ({ toasts: [...s.toasts, { id: uid('toast'), message, tone }] }))",
           platforms: ["mobile"],
         },
@@ -404,7 +403,7 @@ const docs: ComponentDocs = {
         {
           kind: "motion",
           title: "It drops in at the top",
-          detail: "At the top, under the safe area, so it never covers Send. Today's ToastHost draws it in place without motion; this spec drops it in.",
+          detail: "At the top, under the safe area, so it never covers Send. It drops in.",
           enter: "drop",
           platforms: ["mobile"],
         },

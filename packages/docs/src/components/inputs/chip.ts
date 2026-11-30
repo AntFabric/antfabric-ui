@@ -132,10 +132,10 @@ const docs: ComponentDocs = {
       base: "The same two-button row as web, at desktop density (34px)",
       import: "import { Chip } from \"@antfabric/ui-react\"",
       notes: [
-        "suggestion is the search field's resting box, token for token: --border-subtle hairline, --radius-control, --shadow-hairline in every state. Hover moves the fill and nothing else — no coral, in hover or active (ADR-0322).",
+        "suggestion is the search field's resting box, token for token: --border-subtle hairline, --radius-control, --shadow-hairline in every state. Hover moves the fill and nothing else — no coral, in hover or active.",
         "Home's three suggestion chips share the row EQUALLY (flex 1 1 0, min-width fit-content), so a narrow row wraps instead of clipping. object chips do not take an equal share.",
         "object is coral-soft with a coral-200 edge in Light; in Dark it wears the suggestion's edge and keeps the coral in the fill and label.",
-        "Desktop has no filter chips today — the command palette's kind filter is ChoicePills (radio-group pills). Filter chips arrive with search filters (From:, In:).",
+        "Filter chips suit search filters (From:, In:); a command palette's kind filter is better as ChoicePills (radio-group pills).",
         "Pressing a filter toggles `selected` (150ms fill and ink cross-fade); the ✕ reports onRemove, and the caller drops the chip.",
       ],
       keyboard: [
@@ -155,7 +155,7 @@ const docs: ComponentDocs = {
       import: "import { Chip } from \"@antfabric/ui-react-native\"",
       notes: [
         "A 33pt pill: a 16pt glyph and a 14pt label 8 apart, 16 either side, and a 1pt Rim drawn over the edge so it takes no room.",
-        "Chosen is ink (surfaceInverse) with inverse ink; the rest are white with text.faint. Coral until the V2 Figma of 2026-10-16 (ADR-9406).",
+        "Chosen is ink (surfaceInverse) with inverse ink; the rest are white with text.faint.",
         "The fill does NOT travel between chips: the chosen chip fills itself at once and the tapped chip gives a small bounce. A sliding pill was tried and turned down (\"No smooth motion\").",
         "The row scrolls sideways (at 393pt the last chip runs off the edge) and choosing a chip scrolls it fully into view.",
         "Tapping a filter toggles `selected`, with the 0.96 press bounce; the ✕ reports onRemove and the chip stays until the app drops it.",
@@ -342,8 +342,8 @@ const docs: ComponentDocs = {
         {
           kind: "data",
           title: "The Messages tab owns the filter",
-          detail: "FilterChips holds no choice of its own: the tab passes the value down and takes changes back.",
-          code: "const [filter, setFilter] = useState<MessagesFilter>('all')  // <FilterChips value={filter} onChange={setFilter} />",
+          detail: "The chips hold no choice of their own: the tab passes the value down and takes changes back.",
+          code: "const [filter, setFilter] = useState<MessagesFilter>('all')  // <Chip selected={filter === id} onSelectedChange={() => setFilter(id)} />",
           platforms: ["mobile"],
         },
         {
@@ -362,7 +362,7 @@ const docs: ComponentDocs = {
           kind: "event",
           title: "onPress fires",
           detail: "Each chip reports only that it was pressed; the row turns that into the filter's id.",
-          code: "onPress?.()  // FilterChips: onPress={() => onChange(id)}",
+          code: "onPress?.()  // onPress={() => setFilter(id)}",
         },
         {
           kind: "state",

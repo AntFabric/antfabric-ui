@@ -58,7 +58,7 @@ const docs: ComponentDocs = {
     description: {
       slot: "empty-description",
       element: "p",
-      description: "What will be here and how it gets here. One sentence; never narrates a button that is already visible (ADR-0675).",
+      description: "What will be here and how it gets here. One sentence; never narrates a button that is already visible.",
       props: {
         children: { type: "node", sample: "Public channels in your organisation and the direct messages you start will appear here." },
         className: { type: "string", description: "Classes over the description, merged over its own." },
@@ -69,7 +69,7 @@ const docs: ComponentDocs = {
       element: "div",
       description: "The offered next step: a Button, only on surfaces where the thing is actually made. Leave the part out to hide it.",
       props: {
-        children: { type: "node", description: "A Button, secondary and size lg on the web and desktop, md on the phone. A labelled button carries no glyph (ADR-0381), except where it repeats a header CTA that has one." },
+        children: { type: "node", description: "A Button, secondary and size lg on the web and desktop, md on the phone. A labelled button carries no glyph, except where it repeats a header CTA that has one." },
         className: { type: "string", description: "Classes over the content, merged over its own." },
       },
     },
@@ -89,7 +89,7 @@ const docs: ComponentDocs = {
       base: "The same column as web, at desktop density",
       import: "import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription, EmptyContent } from \"@antfabric/ui-react\"",
       notes: [
-        "One empty state for every data surface (ADR-0298). No container: no fill and no dotted outline (owner, 2026-08-31) — a drawing and words centred on whatever it sits on.",
+        "One empty state for every data surface. No container: no fill and no dotted outline — a drawing and words centred on whatever it sits on.",
         "Eight drawings, one system: near-white objects with a hairline edge and a soft shadow, layered, real UI chrome, exactly one --fg-faint accent. Every colour is an --art-* role so the set retints per theme; this catalogue approximates them with surface/border tokens because tokens.json has no art.* roles yet.",
         "The action is TERTIARY (white with an outline, no lift) and size lg, only where the thing is made. Recordings has none (started from the tray); a channel has none (the composer is right below).",
         "PaneEmpty is the compact adapter the My Tasks and Rituals rails both call, so they cannot drift into two ideas of empty.",
@@ -101,7 +101,7 @@ const docs: ComponentDocs = {
       base: "A View with <Enter motion=\"fade\">: the drawing as absolutely placed Views (the page fold is a border triangle), or a glyph in a 64pt disc; a header Text; the kit's Button (secondary, md)",
       import: "import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription, EmptyContent } from \"@antfabric/ui-react-native\"",
       notes: [
-        "V2 (2026-10-15): a 20pt SemiBold title over a 14pt faint line as wide as the gutter allows; 56pt above and below.",
+        "A 20pt SemiBold title over a 14pt faint line as wide as the gutter allows; 56pt above and below.",
         "The action is centred (alignSelf: center) — Button defaults to flex-start, which left every empty-state action at the left edge.",
         "Error and refusal states use a glyph in a 64pt disc instead of a drawing.",
       ],
@@ -416,7 +416,7 @@ const docs: ComponentDocs = {
         {
           kind: "motion",
           title: "The scrim fades in and the dialog pops",
-          detail: "Focus moves into the form and stays there until it closes. Today's Scrim fades in (af-fade) and the centred card arrives with it, without a pop.",
+          detail: "Focus moves into the form and stays there until it closes. The scrim fades in and the centred card arrives with it, without a pop.",
           enter: "pop",
           platforms: ["web", "desktop"],
         },
@@ -708,7 +708,7 @@ const docs: ComponentDocs = {
         {
           kind: "motion",
           title: "It fades in",
-          detail: "A glyph in a disc instead of a drawing: this isn't a surface with nothing in it. Today's desktop still draws the projects picture here.",
+          detail: "A glyph in a disc instead of a drawing: this isn't a surface with nothing in it.",
           enter: "fade",
         },
         {

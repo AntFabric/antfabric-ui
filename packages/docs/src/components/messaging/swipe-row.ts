@@ -94,7 +94,7 @@ const docs: ComponentDocs = {
     },
     desktop: {
       status: "not-applicable",
-      alternative: "Hover actions, as today's notification rail: Mark as read and Clear appear on hover or keyboard focus at the row's trailing edge (Clear deletes on the server), with Mark all as read and Clear all in the header; chat history uses a ⋯ menu with Rename and Delete. Trackpad two-finger swipes are left to the OS and the app's history navigation.",
+      alternative: "Hover actions: Mark as read and Clear appear on hover or keyboard focus at the row's trailing edge, with Mark all as read and Clear all in the header; chat history uses a ⋯ menu with Rename and Delete. Trackpad two-finger swipes are left to the OS and the app's history navigation.",
     },
     mobile: {
       status: "ready",
@@ -104,7 +104,7 @@ const docs: ComponentDocs = {
         "Opens past 40pt at half drag speed (friction 2, a flick adding 0.05 s of its velocity, as gesture-handler's Swipeable does) and stops exactly at the buttons' width: 8 after the row, 88 per button, 8 between, 12 to the edge — 204 for two, 108 for one.",
         "The buttons ride the row's trailing edge (translateX = width + translation), so they slide in with it instead of fading in behind it, as iOS Mail's do.",
         "A tap on the row toggles `open` too (and closes an open row, as iOS Mail does), so the catalogue's previews stay pressable. Every action closes the row, except one with tone danger (Clear, Delete), which leaves it open behind the app's confirm. Mark read is the app's to apply: it sets `unread` false.",
-        "A closed row never takes a rightward drag, so a back swipe that starts on a row still goes back (ADR-9414); once open, 10pt to the right drags it shut. On Android a drag that starts in the 24dp system-gesture strip at the right edge is left to the OS.",
+        "A closed row never takes a rightward drag, so a back swipe that starts on a row still goes back; once open, 10pt to the right drags it shut. On Android a drag that starts in the 24dp system-gesture strip at the right edge is left to the OS.",
         "One row open at a time: onOpenChange(true) is where the list closes the previous one. Give the row a solid background — the unread tint is see-through and is laid on top of the solid fill.",
       ],
       gestures: [
@@ -288,7 +288,7 @@ const docs: ComponentDocs = {
         {
           kind: "effect",
           title: "The read is saved, then the inbox re-reads",
-          detail: "Not optimistic today: the tint goes when the re-read lands. If the request fails, a toast says \"Could not mark that notification read. Try again.\"",
+          detail: "Not optimistic: the tint goes when the re-read lands. If the request fails, a toast says \"Could not mark that notification read. Try again.\"",
           code: "markRead.mutate(n.id, { onError: () => toast('Could not mark that notification read. Try again.', 'error') })  // onSuccess: invalidateQueries(notificationKeys.all)",
         },
         {

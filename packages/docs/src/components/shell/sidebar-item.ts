@@ -6,7 +6,7 @@ const docs: ComponentDocs = {
   category: "shell",
   level: "molecule",
   status: "beta",
-  description: "One channel or conversation in the sidebar: a # or lock or a face, the name, and what it needs from you. Bold means unread, a coral count means someone asked for you, dimmed with a crossed bell means muted. Dense on desktop and web; on a phone it is a full-width row of one line, as V2 draws it today, with a second only while someone types.",
+  description: "One channel or conversation in the sidebar: a # or lock or a face, the name, and what it needs from you. Bold means unread, a coral count means someone asked for you, dimmed with a crossed bell means muted. Dense on desktop and web; on a phone it is a full-width row of one line, with a second only while someone types.",
   kind: "pattern",
   props: {},
   parts: {
@@ -176,7 +176,7 @@ const docs: ComponentDocs = {
       notes: [
         "Unread is asked first: a channel you have open can still gather unread (window in the background) and then it is bold AND selected.",
         "The ⋮ is a sibling button laid over the row's right end, never a button inside a button; the row reserves its room only while it is shown, so it never covers the count. The catalogue draws it with actionsVisible.",
-        "Muted and typing are new in this spec — today's sidebar has neither. Draft (pencil, fg.faint at 5.33:1, never an opacity) and the # / lock / face rules are today's.",
+        "Muted and typing are states of the row. Draft (pencil, fg.faint at 5.33:1, never an opacity) and the # / lock / face rules are fixed.",
         "The external-organisation glyph is new; it stays on even when the row is muted, because who can read the channel is not a notification preference.",
         "Pressing the row reports onClick (onPress on the phone); the app navigates and passes `active` (the grey selected fill fades in), so a row never claims to be current before the page is. Inside a sidebar-section the section's `selected` decides instead, through `selectedName`, so only one row is ever open.",
       ],
@@ -200,7 +200,7 @@ const docs: ComponentDocs = {
       base: "A full-bleed Pressable (accessibilityRole button, accessibilityState.selected, onLongPress) with inset content: Avatar, Badge, Icon and Text from the Sidebar parts through Uniwind, fonts by file. Swipe actions are not in the kit; the list wraps rows in swipe-row",
       import: "import { SidebarItem } from \"@antfabric/ui-react-native/shell\"",
       notes: [
-        "V2 today (owner, 2026-10-06) draws the name only — 44pt for a channel, 56pt for a DM — with no last message and no time, and so does the kit (2026-11-11): the last message and its time would need a backend change, so the row leaves them out. It grows to 64pt with a second line only while someone types.",
+        "The row draws the name only — 44pt for a channel, 56pt for a DM — with no last message and no time: those would need a backend change, so the row leaves them out. It grows to 64pt with a second line only while someone types.",
         "A draft is the desktop's pencil at the end of the name line, since there is no preview line to begin with 'Draft:'.",
         "There is no hover, so the ⋮ does not exist on a phone: long-press opens the row's action sheet and a swipe reveals the two commonest actions.",
         "Light haptic on press-in; selection haptic when the swipe crosses its threshold.",

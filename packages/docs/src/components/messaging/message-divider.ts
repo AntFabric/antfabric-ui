@@ -81,7 +81,7 @@ const docs: ComponentDocs = {
       import: "import { MessageDivider } from \"@antfabric/ui-react/chat\"",
       notes: [
         "\"New messages\" is a coral rule at 50% with the label at its end, and it sits above the first unread message so that message lands directly under the sticky day pill when the channel opens (data-first-unread).",
-        "Today the desktop writes the year on every date past the 6-day window; this spec drops it within the current year.",
+        "A date past the 6-day window carries the year only when it is not the current year.",
       ],
       keyboard: [
         {
@@ -95,7 +95,7 @@ const docs: ComponentDocs = {
       base: "View (accessibilityRole header for a day, role separator for New messages) with hairline Views either side of the Text, StyleSheet over useTheme(); the sticky pill is a translucent View, not a button",
       import: "import { MessageDivider } from \"@antfabric/ui-react-native/chat\"",
       notes: [
-        "Today's TimelineDivider: a hairline either side of a 12pt SemiBold faint label; \"New messages\" is the same shape in coral and is a header for VoiceOver.",
+        "A hairline either side of a 12pt SemiBold faint label; \"New messages\" is the same shape in coral and is a header for VoiceOver.",
         "Gap: the phone has no sticky day pill yet. Spec: while the list is scrolling, a translucent pill shows the topmost day and fades out 1.5 s after scrolling stops (no fade under Reduce Motion — it simply hides). It is not a button on mobile; the jump-to-day menu is desktop and web only.",
       ],
     },
@@ -452,13 +452,13 @@ const docs: ComponentDocs = {
         {
           kind: "event",
           title: "onJump() fires",
-          detail: "Today's DayBanner keeps the menu's open state itself, and calls its onJump once a day is chosen.",
-          code: "onJump?.()  // today: onClick={() => setOpen((v) => !v)}",
+          detail: "The day banner keeps the menu's open state itself, and calls its onJump once a day is chosen.",
+          code: "onJump?.()",
         },
         {
           kind: "motion",
           title: "The menu pops in under the pill",
-          detail: "244 wide on the shared menu surface. Today's surface draws a short rise; the spec pops it, like every menu.",
+          detail: "244 wide on the shared menu surface. The menu pops, like every menu.",
           enter: "pop",
         },
         {

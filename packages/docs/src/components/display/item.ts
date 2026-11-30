@@ -96,7 +96,7 @@ const docs: ComponentDocs = {
           type: "enum",
           options: ["default", "tile", "tile-sm"],
           default: "default",
-          description: "default holds what it is given as it is. tile is a 36 muted square around a glyph (the desktop file row's chip; every glyph on the phone); tile-sm is the 32 one with a smaller glyph (Settings, ADR-9419).",
+          description: "default holds what it is given as it is. tile is a 36 muted square around a glyph (a file row's chip; every glyph on the phone); tile-sm is the 32 one with a smaller glyph (a settings row).",
         },
         className: { type: "string", description: "Classes over the media box, merged over its own." },
       },
@@ -187,10 +187,10 @@ const docs: ComponentDocs = {
       base: "The same <div> as web, at desktop density (30px rows)",
       import: "import { Item, ItemMedia, ItemContent, ItemTitle, ItemDescription, ItemActions } from \"@antfabric/ui-react\"",
       notes: [
-        "Sidebar rows are 30px with a 7px radius fill; the ⋮ is a button in ItemActions, shown on hover and keyboard focus by the product (2026-10-06).",
-        "FileRow is the two-line, tiled case: <Item size=\"lg\" divider> with an ItemMedia variant=\"tile\" (a 36px chip), the name in semibold, middot-joined provenance (\"Figma · Nuthan · yesterday · 4.2 MB\") as the description, and the channel as the detail. Today's chip is coral-soft; this spec draws it grey because coral is reserved for \"needs you\" — owner to confirm. The tile's corners are 9px (radius.control): the old 10px has no role in the vocabulary — owner to confirm.",
+        "Sidebar rows are 30px with a 7px radius fill; the ⋮ is a button in ItemActions, shown on hover and keyboard focus by the app.",
+        "FileRow is the two-line, tiled case: <Item size=\"lg\" divider> with an ItemMedia variant=\"tile\" (a 36px chip), the name in semibold, middot-joined provenance (\"Figma · Nuthan · yesterday · 4.2 MB\") as the description, and the channel as the detail. The chip is grey, because coral is reserved for \"needs you\". The tile's corners are 9px (radius.control).",
         "Right-click opens the same menu as the ⋮ (native-feeling context menu, drawn in-app).",
-        "A selection row is a <label> around a Checkbox, as CreateChannel's invite list (ADR-0527) and ForwardMessage.",
+        "A selection row is a <label> around a Checkbox, as in a channel invite list or a forward-message list.",
       ],
       keyboard: [
         {
@@ -216,10 +216,10 @@ const docs: ComponentDocs = {
       base: "A View (or, with asChild, the one Pressable that holds the parts: a row that is one press dims to 60% under the finger); Uniwind classes from the same spec; every glyph in a tile; the kit's Avatar, Badge and Checkbox",
       import: "import { Item, ItemMedia, ItemContent, ItemTitle, ItemDescription, ItemActions } from \"@antfabric/ui-react-native\"",
       notes: [
-        "12pt on all four sides and a 12pt gap (owner, 2026-09-09); a row inside a sheet passes its own horizontal inset.",
-        "Every glyph sits in an ItemMedia tile: 36 by default, tile-sm (32) on Settings. The tile is the muted surface so it reads on both a white card and the page (ADR-8910).",
+        "12pt on all four sides and a 12pt gap; a row inside a sheet passes its own horizontal inset.",
+        "Every glyph sits in an ItemMedia tile: 36 by default, tile-sm (32) on a settings row. The tile is the muted surface so it reads on both a white card and the page.",
         "Title and description wrap to two lines rather than truncating to one — a phone row has the height.",
-        "A row with controls of its own makes its title the press: <ItemTitle asChild><Pressable onPress>, and the controls in ItemActions are their own Pressables. A row that is one press is <Item asChild><Pressable>, which dims. What desktop reveals on hover is on a swipe (SwipeRow) and on long-press; give the Pressable accessibilityActions so VoiceOver and TalkBack users reach them (ADR-9418).",
+        "A row with controls of its own makes its title the press: <ItemTitle asChild><Pressable onPress>, and the controls in ItemActions are their own Pressables. A row that is one press is <Item asChild><Pressable>, which dims. What desktop reveals on hover is on a swipe (SwipeRow) and on long-press; give the Pressable accessibilityActions so VoiceOver and TalkBack users reach them.",
         "A selection row is a Pressable around a Checkbox: the 20pt brand box fills and its tick pops in, and the whole row is the 44pt target.",
       ],
       gestures: [
@@ -460,7 +460,7 @@ const docs: ComponentDocs = {
     {
       title: "Offline and stale rows",
       platforms: ["desktop", "mobile"],
-      handling: "Rows draw from the desktop's SQLite cache and the phone's snapshot. A channel you were removed from on another device disappears on the next resync rather than staying with a stale count; opening a cached row while offline shows its cached messages with the pane's offline banner.",
+      handling: "Rows draw from an app's cache. A channel you were removed from on another device disappears on the next resync rather than staying with a stale count; opening a cached row while offline shows its cached messages with the pane's offline banner.",
     },
     {
       title: "Text scaled to 130%",
@@ -497,7 +497,7 @@ const docs: ComponentDocs = {
         {
           kind: "data",
           title: "The channels tab maps the list query to rows",
-          detail: "Today's row there is ChannelRow, the tab's own composite on this pattern; its title and count come from useChannelsQuery.",
+          detail: "A tab's own composite row built on this pattern takes its title and count from the app's query.",
           code: "unread: Math.max(0, c.unread_count ?? 0)",
           platforms: ["mobile"],
         },
@@ -827,7 +827,7 @@ const docs: ComponentDocs = {
         {
           kind: "motion",
           title: "The box fills and the tick pops in",
-          detail: "The box cross-fades to coral while the tick pops; unticking fades the fill back with no exit motion. Today's desktop row says it with aria-pressed and a SquareCheckMark; this spec makes it role=checkbox with aria-checked, as the phone's row already is.",
+          detail: "The box cross-fades to coral while the tick pops; unticking fades the fill back with no exit motion. The row is role=checkbox with aria-checked.",
           enter: "pop",
         },
         {

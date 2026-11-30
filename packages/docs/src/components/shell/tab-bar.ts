@@ -90,12 +90,12 @@ const docs: ComponentDocs = {
       import: "import { TabBar } from \"@antfabric/ui-react-native/shell\"",
       notes: [
         "Drawn over the screens (absolute), 12pt above the safe area on the 12pt gutter; a scrolling tab keeps bottomBarReserve free at its foot so the last row is never under the bar.",
-        "Nothing is laid out by React: positions come from two springs on the UI thread, so on a switch the capsule stretches toward the new tab and its back edge catches up ('liquid', owner 2026-10-15). The catalogue draws the resting state.",
-        "The capsule is the bar's tint (#FDE8E8, --brand-tint) with a coral icon and label (ADR-9406). The label is 12, the app's type floor, not the component set's 10.",
-        "Fabric is a pushed screen on the root stack (ADR-9414): it covers the bar, so the bar has no list of routes to hide on.",
-        "Today: only Messages is built (the other three are blank), and no tab has a badge. Per-tab badges are new in this spec, capped at 9+.",
+        "Nothing is laid out by React: positions come from two springs on the UI thread, so on a switch the capsule stretches toward the new tab and its back edge catches up ('liquid'). The catalogue draws the resting state.",
+        "The capsule is the bar's tint (#FDE8E8, --brand-tint) with a coral icon and label. The label is 12, the app's type floor, not the component set's 10.",
+        "An assistant screen is a pushed screen on the root stack: it covers the bar, so the bar has no list of routes to hide on.",
+        "Per-tab badges are capped at 9+.",
         "Light haptic on every tab press and on the Fabric disc.",
-        "iOS 26+: Liquid Glass — the surface is drawn through expo-glass-effect's GlassView (gated on its availability check; the material itself follows the device's Clear / Tinted, Reduce Transparency and Increase Contrast settings). iOS 18 and earlier keep today's blur/opaque look. The selected capsule keeps its tint on top of the glass; the Fabric disc stays brand-tinted, as a prominent control does on iOS 26.",
+        "iOS 26+: Liquid Glass — the surface is drawn through expo-glass-effect's GlassView (gated on its availability check; the material itself follows the device's Clear / Tinted, Reduce Transparency and Increase Contrast settings). iOS 18 and earlier keep the blur/opaque look. The selected capsule keeps its tint on top of the glass; the Fabric disc stays brand-tinted, as a prominent control does on iOS 26.",
         "Pressing a tab sets `active`: the capsule grows toward it (flex-grow spring) while the old one shrinks, and the label fades in. Pressing the squeezed circle expands the bar again. The bar keeps both itself until the app passes them back (useControllable), reporting through onActiveChange and onExpandedChange, so the catalogue preview is interactive.",
         "iOS 26+: the selection lens. Touching the bar lifts the selected capsule into a larger clear-glass lens (about 1.2×). Dragging moves it across the tabs, stretching with speed and magnifying the icon beneath. Releasing settles it into that tab with a spring and selects it. A tap does the same in one motion. In the kit: a PanResponder claims a sideways drag from the tabs and drives an Animated GlassSurface on the JS driver (its width and position are layout); a tap stays the tab's own press, so VoiceOver and Switch Control activate tabs as usual. The haptic on each tab crossed is the app's, since the kit has no expo-haptics. iOS 18 and Android keep the tinted capsule that flows to the pressed tab.",
       ],
@@ -330,7 +330,7 @@ const docs: ComponentDocs = {
         {
           kind: "data",
           title: "The bar reads the tab state expo-router hands it",
-          detail: "Tabs passes the navigator's state and navigation to the custom bar, and the bar finds the current tab's index in its own list. Badges are new in this spec; today no tab carries a count.",
+          detail: "Tabs passes the navigator's state and navigation to the custom bar, and the bar finds the current tab's index in its own list.",
           code: "const current = state.routes[state.index]?.name; const index = TABS.findIndex((t) => t.route === current)",
         },
         {
@@ -341,7 +341,7 @@ const docs: ComponentDocs = {
         {
           kind: "motion",
           title: "On iOS 26 the selection lifts into a glass lens",
-          detail: "While the finger is down the capsule becomes a clear-glass lens about 1.2× bigger, magnifying the icon under it, and dragging moves it tab to tab with a light haptic on each. Releasing settles it into Inbox. New in this spec: today's bar draws no glass. Earlier iOS and Android go straight to the capsule move.",
+          detail: "While the finger is down the capsule becomes a clear-glass lens about 1.2× bigger, magnifying the icon under it, and dragging moves it tab to tab with a light haptic on each. Releasing settles it into Inbox. Earlier iOS and Android go straight to the capsule move.",
         },
         {
           kind: "event",

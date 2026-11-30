@@ -65,7 +65,7 @@ const docs: ComponentDocs = {
       base: "A <div role=\"menu\"> that pops in (enter(\"pop\")): each workspace an <a href> (role=\"menuitemradio\") to its own origin with a square Avatar, then a 'Sign in to another workspace' <button role=\"menuitem\">; classes from the workspaceSwitcherSpec (data-slot per part), hover and focus from CSS. In the app it opens from the rail's workspace pill inside the menu primitive, which owns opening, Esc and arrow keys.",
       import: "import { WorkspaceSwitcher } from \"@antfabric/ui-react/shell\"",
       notes: [
-        "DECISION: one workspace per tab, switched from a menu — not a tile column. Every workspace is its own instance at its own origin (<org>.antfabric.ai, ADR-5552), with its own session cookie, so a tab can only ever be signed into the workspace in its address bar.",
+        "One workspace per tab, switched from a menu — not a tile column. Every workspace is its own instance at its own origin (<org>.antfabric.ai), with its own session cookie, so a tab can only ever be signed into the workspace in its address bar.",
         "Choosing a workspace navigates this tab there; ⌘-click or middle-click opens it in a new tab, which is how a person keeps two workspaces open in a browser.",
         "No unread counts for other workspaces: the page cannot read another origin's session or counts, and BroadcastChannel is same-origin only. A badge that could only ever say 0 would be a lie, so rows carry names and addresses only.",
         "No ⌘1–⌘9: in every browser those switch tabs. The list comes from this browser's history of sign-ins, kept on the account server once the account is linked, otherwise in localStorage.",
@@ -94,9 +94,9 @@ const docs: ComponentDocs = {
       base: "A role=\"list\" column, the rail's 64px width: each tile a <button> (title tooltip, aria-current, aria-keyshortcuts) around a square Avatar with a Badge for mentions, the left bar for current / activity, and a Kbd under it while ⌘ is held; a dashed + <button> to add one. Inline styles over `t`, hover / press / focus from useInteraction, `current` kept by the component unless the app controls it. The app confirms a switch with its ConfirmDialog.",
       import: "import { WorkspaceSwitcher } from \"@antfabric/ui-react/shell\"",
       notes: [
-        "Today (desktop-onboarding, ADR-5553): the rail's workspace pill opens a menu — 'Workspaces', every one this device has used with the current one ticked, then 'Sign in to another workspace'. The profile menu carries 'Switch workspace' for the collapsed rail.",
-        "This spec moves it to Slack's tile column, shown once two or more workspaces are signed in. With one, the rail keeps the pill.",
-        "⚠️ Only ONE workspace is signed in at a time today: session, shell snapshot, chat history, message cache and avatars are one slot each on the device. A switch is confirmed — 'Switch to Northwind Health?' / 'You'll be signed out of Ashgrove on this device, then asked to sign in to Northwind Health.' — signs out, awaited, then reloads. Per-tile unread needs those stores keyed per origin (ADR-5553's follow-up); until then, other tiles show signed out with no count.",
+        "On the desktop the rail's workspace pill opens a menu — 'Workspaces', every one this device has used with the current one ticked, then 'Sign in to another workspace'. The profile menu carries 'Switch workspace' for the collapsed rail.",
+        "Once two or more workspaces are signed in, the rail can show a tile column instead. With one, the rail keeps the pill.",
+        "⚠️ Where a device holds only ONE workspace session at a time (session, shell snapshot, chat history, message cache and avatars are one slot each), a switch is confirmed — 'Switch to Northwind Health?' / 'You'll be signed out of Ashgrove on this device, then asked to sign in to Northwind Health.' — signs out, awaited, then reloads. Per-tile unread needs those stores keyed per origin; until then, other tiles show signed out with no count.",
         "The Dock / taskbar badge sums every signed-in workspace; an OS notification names its workspace in the title.",
         "Pressing a signed-in tile sets `current`: the ring moves to it and its left bar grows from 8 to 20px. A signed-out tile changes nothing here — it starts sign-in.",
       ],
@@ -120,7 +120,7 @@ const docs: ComponentDocs = {
       base: "The sheet's panel as a View that slides up (<Enter motion=\"slide-up\">, accessibilityViewIsModal): a grabber, the title, and a Pressable row per workspace with a square Avatar, Badge (count or neutral dot) and a tick that pops in; StyleSheet over useTheme(), fonts by file, press from usePress. In the app it sits in the sheet host opened by long-pressing the header photo, which owns the scrim and the drag to dismiss.",
       import: "import { WorkspaceSwitcher } from \"@antfabric/ui-react-native/shell\"",
       notes: [
-        "The photo in the main header opens Settings on a tap (ADR-9419); a long-press, or 'Switch workspace' at the top of Settings, opens this sheet. With one workspace the sheet is never offered from the long-press.",
+        "The photo in the main header opens Settings on a tap; a long-press, or 'Switch workspace' at the top of Settings, opens this sheet. With one workspace the sheet is never offered from the long-press.",
         "Rows are 64pt with a 40pt tile; current is ticked, others carry their mention count once multi-sign-in exists.",
         "Push notifications are per workspace: tapping one from a workspace you are not in switches to it first, with a 'Switched to Northwind Health' toast.",
         "The sheet slides up; tapping a signed-in row sets `current` and the tick pops onto it.",
@@ -187,11 +187,11 @@ const docs: ComponentDocs = {
       },
     },
     {
-      title: "Only one workspace signed in at a time (today)",
+      title: "Only one workspace signed in at a time",
       platforms: ["desktop"],
-      handling: "Until per-origin stores land, only the current tile is live; every other tile is drawn signed out, without a count, and choosing it runs the confirm-sign-out-reload switch. The design is ready for counts; the data is not.",
+      handling: "While a device holds one session at a time, only the current tile is live; every other tile is drawn signed out, without a count, and choosing it runs the confirm-sign-out-reload switch. The design is ready for counts; the data is the app's.",
       example: {
-        name: "Today's one-slot device",
+        name: "One-slot device",
         props: {
           workspaces: [
             {
@@ -257,7 +257,7 @@ const docs: ComponentDocs = {
     {
       title: "Switching mid-task",
       platforms: ["desktop", "mobile"],
-      handling: "A switch is refused while a recording is running ('Stop the recording first — it belongs to Ashgrove') and waits for uploads in flight. Drafts survive, as they survive sign-out today; they hold server ids that simply match nothing in another instance.",
+      handling: "A switch is refused while a recording is running ('Stop the recording first — it belongs to Ashgrove') and waits for uploads in flight. Drafts survive, as they survive sign-out; they hold server ids that simply match nothing in another instance.",
     },
     {
       title: "A mention in another workspace while hidden in the tray",
@@ -314,9 +314,9 @@ const docs: ComponentDocs = {
       steps: [
         {
           kind: "data",
-          title: "Today the rail names one workspace",
-          detail: "The desktop is built for one backend (ADR-6070) and the rail's pill is a static Ashgrove badge. A rail menu listing every workspace used on the device was built in September (6d119f5c9) and removed a day later. This spec brings switching back as tiles once two workspaces are signed in.",
-          code: "const WORKSPACE = 'Ashgrove'",
+          title: "The rail names one workspace",
+          detail: "An app built for one backend draws the rail's pill as a static Ashgrove badge. Once two workspaces are signed in, switching is drawn as tiles.",
+          code: "const workspace = workspaces.find((w) => w.current)  // a static badge, no switching",
           platforms: ["desktop"],
         },
         {
@@ -328,8 +328,8 @@ const docs: ComponentDocs = {
         },
         {
           kind: "data",
-          title: "Not built yet: the phone signs into one workspace",
-          detail: "There is no list on the phone today. The sheet would open from a long-press on the header photo, or from Switch workspace at the top of Settings, and only once a second workspace is signed in.",
+          title: "The phone signs into one workspace until a second is added",
+          detail: "The sheet opens from a long-press on the header photo, or from Switch workspace at the top of Settings, and only once a second workspace is signed in.",
           platforms: ["mobile"],
         },
         {

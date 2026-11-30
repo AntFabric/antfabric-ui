@@ -197,7 +197,7 @@ const docs: ComponentDocs = {
         {
           kind: "result",
           title: "Every hint redraws in the OS's own glyphs",
-          detail: "Written once as Mod+Alt+P, it reads ⌘⌥P on a Mac and Ctrl+Alt+P on Windows and Linux. Today's desktop caps come from MOD_GLYPH, with Shift spelled out as a word in key boxes because ⇧ was misread as ↑.",
+          detail: "Written once as Mod+Alt+P, it reads ⌘⌥P on a Mac and Ctrl+Alt+P on Windows and Linux. Shift is spelled out as a word in key boxes because ⇧ is misread as ↑.",
         },
       ],
       replay: [

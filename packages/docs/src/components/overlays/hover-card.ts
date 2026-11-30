@@ -109,13 +109,13 @@ const docs: ComponentDocs = {
       base: "The same card as web at desktop density",
       import: "import { HoverCard, HoverCardTrigger, HoverCardContent } from \"@antfabric/ui-react\"",
       notes: [
-        "Today the mechanism is hand-rolled in parts/HoverCard.tsx and the panel is a sibling of the trigger. The 6px gap is padding on the panel's wrapper, never a margin on the panel, so the pointer never crosses a dead zone on the way in; the panel's own mouseenter cancels the pending close.",
+        "The 6px gap is padding on the panel's wrapper, never a margin on the panel, so the pointer never crosses a dead zone on the way in; the panel's own mouseenter cancels the pending close.",
         "Both timers are cleared on unmount: the message list unmounts rows as it scrolls, and a timer that fires afterwards is a leak nobody sees.",
         "z-index 80: above the menu panel layer (61) so a card opened over an open menu is readable, below the notification rail.",
         "The card pops in (a short scale and fade from its trigger side); the catalogue's Replay plays it.",
         "The status emoji does not go on the avatar here. Presence is a word on the line below, so the card never says the same thing twice.",
-        "Message and View profile are both secondary (ADR-9320). A card that opens because the pointer drifted has no commit action, so nothing in it is coral.",
-        "New in this spec: the job title and the local time. Today's card leaves both out because the platform serves no timezone; each line is drawn only when the profile carries it.",
+        "Message and View profile are both secondary. A card that opens because the pointer drifted has no commit action, so nothing in it is coral.",
+        "The job title and the local time are each drawn only when the profile carries them.",
         "The mention pill's card (overlays/MentionProfileCard.tsx) is mounted once per screen and uses the same HoverCardSurface, so the two cards cannot drift apart.",
       ],
       keyboard: [
@@ -246,7 +246,7 @@ const docs: ComponentDocs = {
     {
       title: "Offline, or presence and timezone not known",
       platforms: ["web", "desktop"],
-      handling: "While this device is offline, other people's presence is unknown, so the line shows the local time alone (worked out on this device from the cached timezone) rather than a stale Active. The desktop draws the name, title and status from its SQLite cache; an expired status is dropped when it is read, not shown with a past until. With no timezone on the profile, the time is left out and the presence word stands alone.",
+      handling: "While this device is offline, other people's presence is unknown, so the line shows the local time alone (worked out on this device from the cached timezone) rather than a stale Active. An app that keeps a cache can draw the name, title and status from it; an expired status is dropped when it is read, not shown with a past until. With no timezone on the profile, the time is left out and the presence word stands alone.",
       example: {
         name: "This device offline",
         props: { children: profileCardScene({ ...COLLEAGUE, presence: "unknown" }) },
@@ -290,7 +290,7 @@ const docs: ComponentDocs = {
         {
           kind: "motion",
           title: "The card pops in under the name",
-          detail: "6px below the trigger; the gap is padding on the card's wrapper, so the pointer never crosses dead space on the way in. Today's surface rises (af-rise); this spec pops it.",
+          detail: "6px below the trigger; the gap is padding on the card's wrapper, so the pointer never crosses dead space on the way in. The surface pops.",
           enter: "pop",
         },
         {

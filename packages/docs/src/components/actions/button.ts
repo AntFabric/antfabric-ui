@@ -131,7 +131,7 @@ const docs: ComponentDocs = {
       base: "The same <button> as the web, at desktop density; a <Kbd> child draws the shortcut with the OS's glyphs",
       import: "import { Button, Icon, Kbd } from \"@antfabric/ui-react\"",
       notes: [
-        "Today's desktop Button has no loading state; this spec adds one so a slow save no longer needs a separate spinner.",
+        "A slow save shows the Button's loading state, so it needs no separate spinner.",
         "Shortcut hints render with native glyphs: ⌘↩ on macOS, Ctrl+Enter on Windows and Linux.",
       ],
       keyboard: [
@@ -150,7 +150,7 @@ const docs: ComponentDocs = {
       base: "Pressable + Text over the Button spec, font(\"semibold\"), ActivityIndicator while loading; scales to 0.97 on press-in",
       import: "import { Button, Icon } from \"@antfabric/ui-react-native\"",
       notes: [
-        "md and lg are the 56pt call-to-action used on V2; sm (34pt) is for inline actions only and gets hitSlop to reach 44pt.",
+        "md and lg are the 56pt call-to-action; sm (34pt) is for inline actions only and gets hitSlop to reach 44pt.",
         "Light impact haptic on press-in, never on disabled.",
         "No hover state exists on a phone — the React Native kit has none.",
       ],
@@ -866,7 +866,7 @@ const docs: ComponentDocs = {
         {
           kind: "data",
           title: "The store holds the count and whether the rail is open",
-          detail: "unread feeds the badge (capped at 9+) and the accessible name; railOpen lights the bell and sets aria-pressed. Today the rail's NotifButton is its own <button>, drawn the way this spec draws a toggle icon button with a badge.",
+          detail: "unread feeds the badge (capped at 9+) and the accessible name; railOpen lights the bell and sets aria-pressed. It is a toggle icon button with a badge.",
           code: "aria-label={hasUnread ? `Notifications, ${s.unread} unread` : 'Notifications'}  aria-pressed={s.railOpen}",
           platforms: ["desktop"],
         },

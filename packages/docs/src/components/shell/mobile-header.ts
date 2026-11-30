@@ -64,7 +64,7 @@ const docs: ComponentDocs = {
           type: "enum",
           options: ["platform", "start", "center"],
           default: "platform",
-          description: "platform centres a pushed title on iOS and starts it on Android. V2 today draws start on both.",
+          description: "platform centres a pushed title on iOS and starts it on Android.",
         },
         statusBar: {
           type: "boolean",
@@ -118,10 +118,10 @@ const docs: ComponentDocs = {
       base: "Views and Text in StyleSheet over useTheme() tokens (fonts by file; the status bar's clock in the system face), icon Button for bell, back and actions, a Pressable around the Avatar, the kit's Spinner for Connecting…; title as accessibilityRole header. The drawn status bar is a stand-in: in the app the header sits in SafeAreaView edges={['top']} with expo-status-bar",
       import: "import { MobileHeader } from \"@antfabric/ui-react-native/shell\"",
       notes: [
-        "main is MainHeader today: the 28pt title is Geist, not the Heading face; the bell and photo are 40pt boxes 8pt apart, 12pt under the status bar on the 12pt gutter.",
-        "The bell pushes /notifications onto the root stack (ADR-9417) and rings on the tap; the photo pushes /profile (ADR-9419), named 'Settings' to VoiceOver. The unread badge on the bell is new in this spec — today the bell has no count.",
-        "pushed is Screen's header: 16 SemiBold title, 12 Medium faint subtitle, the row centred on the 40pt controls, and a 12pt gap under it (V2, 2026-10-15). A title somebody else named (a channel, a person) is held to one line.",
-        "iOS/Android: V2 today starts the title and uses Ionicons chevron-back on both. titleAlign 'platform' gives iOS's centred title and Android's left title with an arrow — the owner to choose.",
+        "main: the 28pt title is Geist, not the Heading face; the bell and photo are 40pt boxes 8pt apart, 12pt under the status bar on the 12pt gutter.",
+        "The bell pushes /notifications onto the root stack and rings on the tap; the photo pushes /profile, named 'Settings' to VoiceOver. The bell carries an unread badge.",
+        "pushed is Screen's header: 16 SemiBold title, 12 Medium faint subtitle, the row centred on the 40pt controls, and a 12pt gap under it. A title somebody else named (a channel, a person) is held to one line.",
+        "titleAlign 'platform' (the default) gives iOS's centred title and Android's left title with an arrow; 'start' starts the title on both and uses Ionicons chevron-back on both.",
         "Status-bar ink follows the theme (dark ink on light, light ink in dark mode) via expo-status-bar. Android 15 is edge-to-edge by force, so the header always pads by the top inset rather than trusting a translucent bar.",
       ],
       gestures: [
@@ -224,7 +224,7 @@ const docs: ComponentDocs = {
       width: 393,
     },
     {
-      name: "V2 today — start-aligned",
+      name: "Start-aligned",
       props: {
         variant: "pushed",
         title: "Pinned messages",
@@ -250,9 +250,9 @@ const docs: ComponentDocs = {
   states: ["pressed"],
   edgeCases: [
     {
-      title: "The bell has no count today",
+      title: "The bell's unread count",
       platforms: ["mobile"],
-      handling: "The spec adds the coral badge on the bell, capped at 9+, from the same server count as the desktop rail's Notifications. Reading a notification on any device lowers it; it is never cleared just by opening the inbox screen.",
+      handling: "The bell carries a coral badge, capped at 9+, from the same server count as the desktop rail's Notifications. Reading a notification on any device lowers it; it is never cleared just by opening the inbox screen.",
       example: {
         name: "27 unread",
         props: {
@@ -339,8 +339,8 @@ const docs: ComponentDocs = {
         {
           kind: "data",
           title: "The tab screen builds its header",
-          detail: "MainHeader takes the tab's title and your photo. The bell has no count today; the spec's count would come from useUnreadCountQuery, which already exists (one row per page, polled every minute) but nothing draws yet.",
-          code: "<MainHeader title=\"Messages\" me={me} />",
+          detail: "The main variant takes the tab's title and your photo. The bell's count comes from the app's unread-count query.",
+          code: "<MobileHeader variant=\"main\" title=\"Messages\" userName={me.name} />",
         },
         {
           kind: "trigger",
@@ -360,7 +360,7 @@ const docs: ComponentDocs = {
         {
           kind: "effect",
           title: "Notifications is pushed onto the root stack",
-          detail: "A stack screen, not a tab, so it covers the tab bar, and Back or a swipe from the left edge returns here (ADR-9417).",
+          detail: "A stack screen, not a tab, so it covers the tab bar, and Back or a swipe from the left edge returns here.",
           code: "router.push('/notifications')",
         },
         {

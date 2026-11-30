@@ -385,7 +385,7 @@ const docs: ComponentDocs = {
       base: "The same parts as the web — the kit's own list, never a native <select>; Escape closes the list only, not the pane behind",
       import: "import { Select, SelectContent, SelectItem, SelectItemDescription, SelectTrigger, SelectValue, Label } from \"@antfabric/ui-react\"",
       notes: [
-        "A native <select> cannot be styled: the OS draws its popup outside the page — a dark translucent menu on macOS, a flat white list on Windows. The owner: \"I want the dropdown to be like this.\"",
+        "A native <select> cannot be styled: the OS draws its popup outside the page — a dark translucent menu on macOS, a flat white list on Windows. The kit draws its own menu so it looks the same everywhere.",
         "The list is EXACTLY the trigger's width, left-aligned to it (\"MAKE THE DROPDOWN ALIGNED WITH THE SELECTOR WITH SAME WIDTH AS THE SELECTOR\"). Long options ellipsize. A link trigger's list gets a 200px floor.",
         "The chosen row gets a coral DOT, not a tick (\"instead of the tick icon, let's have a dot\"): a tick is the checkbox alphabet of the multi-select filter menu; one-of-many is a dot.",
         "The row under the keyboard carries the wash, and the pointer moves the same highlight, so two rows can never be highlighted at once.",
@@ -693,7 +693,7 @@ const docs: ComponentDocs = {
         {
           kind: "data",
           title: "The screen holds the value and the options",
-          detail: "The phone has no Select yet; screens push a list or use RadioGroup. The closest today is Messages' project filter, a sheet of rows that sets a value and closes, which is what this Select does.",
+          detail: "On the phone the Select opens a sheet of rows that sets a value and closes.",
           code: "const projects = useMemo(() => projectsOf(rows.channelRows), [rows])  // <ProjectFilterSheet projects={projects} selected={project} onSelect={setProject} />",
         },
         {

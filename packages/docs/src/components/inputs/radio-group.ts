@@ -87,7 +87,7 @@ const docs: ComponentDocs = {
           type: "enum",
           options: ["list", "pills", "cards"],
           default: "list",
-          description: "list is a ring and a label per row. pills is the desktop's ChoicePills — a wrapping row of short answers (Yes · No · Maybe); the phone draws them as the list. cards is a card per option, for a choice that needs a picture or a few more words (a layout, a plan): its RadioGroupCardPreview on top, its label with its tags, its description. The chosen card takes a 2px edge in the strong ink, not the brand, and draws no ring. Web and desktop lay the cards out in as many columns of at least 220px as fit; the phone stacks them one per row.",
+          description: "list is a ring and a label per row. pills is a wrapping row of short answers (Yes · No · Maybe); the phone draws them as the list. cards is a card per option, for a choice that needs a picture or a few more words (a layout, a plan): its RadioGroupCardPreview on top, its label with its tags, its description. The chosen card takes a 2px edge in the strong ink, not the brand, and draws no ring. Web and desktop lay the cards out in as many columns of at least 220px as fit; the phone stacks them one per row.",
         },
         disabled: {
           type: "boolean",
@@ -180,7 +180,7 @@ const docs: ComponentDocs = {
     },
     desktop: {
       status: "ready",
-      base: "The same radiogroup as web; appearance=\"pills\" draws the ChoicePills look (36px ink pills)",
+      base: "The same radiogroup as web; appearance=\"pills\" draws the pills look (36px ink pills)",
       import: "import { RadioGroup, RadioGroupItem } from \"@antfabric/ui-react\"",
       notes: [
         "pills: 36px, 14px padding, caption semibold. The chosen pill goes INK (surface.inverse), the design's one deliberate exception to coral selection — a wizard screen already has a coral primary button, and two corals cannot both mean \"commit\".",
@@ -206,7 +206,7 @@ const docs: ComponentDocs = {
       import: "import { RadioGroup, RadioGroupItem, Field, FieldContent, FieldLabel } from \"@antfabric/ui-react-native\"",
       notes: [
         "Each option is a 44pt row: a 20pt ring with a 1.5pt stroke, a 10pt dot when chosen, 12pt gap, a 16pt medium label. The chosen ring is primary; the rest are borderStrong (#DEDEDE).",
-        "Radio buttons, not tabs (owner, 2026-10-15: \"Tab isn't a right way to take the input\").",
+        "Radio buttons, not tabs: a choice that takes input is a radio group.",
         "Disabled dims the whole group to 45% and answers nothing; the person still reads the value.",
         "The ring scales to 0.9 while pressed — the phone's press feedback on every target. Selection haptic on change.",
         "Tapping a row sets `value`: the dot scales in from the centre while the previous one shrinks out.",
@@ -485,7 +485,7 @@ const docs: ComponentDocs = {
     {
       title: "Ring contrast",
       platforms: ["web", "desktop", "mobile"],
-      handling: "The unchosen ring is border.default on desktop and border.muted (#DEDEDE) on the phone — 1.6:1 and 1.3:1 on white, under WCAG 2.2's 3:1 for a control boundary. The label identifies each option, but the gap is recorded rather than hidden; proposed fix for the owner: text.placeholder (3.3:1) for the unchosen ring on both.",
+      handling: "The unchosen ring is border.default on desktop and border.muted (#DEDEDE) on the phone — 1.6:1 and 1.3:1 on white, under WCAG 2.2's 3:1 for a control boundary. The label identifies each option, but the gap is recorded rather than hidden; a fix would be text.placeholder (3.3:1) for the unchosen ring on both.",
     },
     {
       title: "Text scaled to 130%",
@@ -538,7 +538,7 @@ const docs: ComponentDocs = {
         {
           kind: "event",
           title: "onValueChange(key) fires",
-          detail: "The desktop's ChoicePills hands back the label and the screen maps it to Google's value; this spec hands back the option's key directly.",
+          detail: "The option's key is handed back directly, so the screen maps it to the value it needs, not the label.",
           code: "onValueChange?.(item.key)  // 'accepted'",
         },
         {
@@ -735,7 +735,7 @@ const docs: ComponentDocs = {
         {
           kind: "trigger",
           title: "Admins only is tapped",
-          detail: "Tapping the option already chosen fires nothing. Today's row has no press feedback; this spec scales the ring to 0.9 under the finger and adds a selection haptic.",
+          detail: "Tapping the option already chosen fires nothing. The ring scales to 0.9 under the finger and a selection haptic fires.",
           code: "onPress={() => { if (!chosen) onChange(option.value) }}",
         },
         {
@@ -752,7 +752,7 @@ const docs: ComponentDocs = {
         {
           kind: "motion",
           title: "The dot moves",
-          detail: "Today the dot appears at once on the next render. This spec scales the new dot in from the ring's centre while the old one shrinks out.",
+          detail: "The new dot scales in from the ring's centre while the old one shrinks out.",
         },
         {
           kind: "trigger",

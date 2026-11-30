@@ -92,7 +92,7 @@ const docs: ComponentDocs = {
       base: "A View over the vendored Progress primitive (role progressbar, accessibilityValue) with an Animated fill, drawn with Uniwind classes from the same spec: the width eases on Animated.timing, the indeterminate segment loops on Animated.loop and parks mid-track under Reduce Motion; the kit's icon Button for Cancel / Retry",
       import: "import { Progress } from \"@antfabric/ui-react-native\"",
       notes: [
-        "6pt track on surface.muted. Today's API is value 0–1; the kit keeps accepting that and maps it.",
+        "6pt track on surface.muted. The kit accepts value as 0–1 and maps it.",
         "Uploads run in a background URLSession (iOS) / WorkManager job (Android) so locking the phone does not stop them.",
       ],
       gestures: [
@@ -309,7 +309,7 @@ const docs: ComponentDocs = {
         {
           kind: "motion",
           title: "The fill moves forward",
-          detail: "It never moves on its own and never fakes progress: percentOf holds at 99 until the server has every byte. Today's desktop row eases the width over 120ms linear; the spec uses the slow motion token.",
+          detail: "It never moves on its own and never fakes progress: percentOf holds at 99 until the server has every byte. The width eases on the slow motion token.",
         },
         {
           kind: "trigger",
@@ -530,19 +530,19 @@ const docs: ComponentDocs = {
         {
           kind: "state",
           title: "onProgress writes the fraction",
-          detail: "In memory on every tick, and to AsyncStorage at most every 5%, so a long upload doesn't hammer storage. The kit takes 0–1; this spec's value is 0–100.",
+          detail: "In memory on every tick, and to AsyncStorage at most every 5%, so a long upload doesn't hammer storage. The kit takes 0–1; an app may keep 0–100 and divide.",
           code: "patchProgress(id, fraction)",
         },
         {
           kind: "motion",
           title: "The fill grows",
-          detail: "Today's phone sets the width directly; the spec eases it, and jumps instead under Reduce Motion.",
+          detail: "The width eases, and jumps instead under Reduce Motion.",
         },
         {
           kind: "trigger",
           title: "The connection drops at 72%",
           lane: "system",
-          detail: "The card turns to Retrying in amber. Today it hides the bar and shows a Retry now button under the card; this spec keeps the bar where it stopped, in red, with Retry.",
+          detail: "The card turns to Retrying in amber. The bar stays where it stopped, in red, with Retry.",
         },
         {
           kind: "event",
@@ -558,7 +558,7 @@ const docs: ComponentDocs = {
         {
           kind: "result",
           title: "It goes up, and the server takes it from there",
-          detail: "At 100% the card says Transcribing: nothing depends on the phone any more, so leaving the app is safe. Today the bar simply goes; this spec shows it as Uploaded for a moment first.",
+          detail: "At 100% the card says Transcribing: nothing depends on the phone any more, so leaving the app is safe. The bar shows as Uploaded for a moment first.",
         },
       ],
       replay: [

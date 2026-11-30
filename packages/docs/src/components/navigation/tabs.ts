@@ -140,9 +140,9 @@ const docs: ComponentDocs = {
       import: "import { Tabs, TabsList, TabsTrigger, TabsCount, TabsContent } from \"@antfabric/ui-react\"",
       notes: [
         "The bar is 2px tall and sits on the strip's hairline: it reads as a break in the rule, not a second line. The catalogue draws a bar under every tab, scaled to nothing except under the chosen one, so pressing a tab (it sets `value`) shrinks the old bar while the new one grows.",
-        "Underlined tabs have no horizontal padding, so the bar is exactly as wide as the word. Labels are semibold whether chosen or not, so nothing changes width while the bar is moving; only the ink changes (text.strong chosen, text.faint not, ADR-1097).",
-        "Two uses are sanctioned: a strip inside a pane a segmented strip already chose (Upcoming / Past, ADR-0664), and the channel shelf (ADR-1093). A segmented strip never goes inside a segmented strip; the inner one is always this.",
-        "Pass rule={false} when the container draws the divider: the channel shelf puts a + beside its tabs, so the band owns the one line (ADR-1096).",
+        "Underlined tabs have no horizontal padding, so the bar is exactly as wide as the word. Labels are semibold whether chosen or not, so nothing changes width while the bar is moving; only the ink changes (text.strong chosen, text.faint not).",
+        "Two uses are sanctioned: a strip inside a pane a segmented strip already chose (Upcoming / Past), and a shelf of tabs with its own control beside them. A segmented strip never goes inside a segmented strip; the inner one is always this.",
+        "Pass rule={false} when the container draws the divider: a shelf that puts a + beside its tabs lets the band own the one line.",
       ],
       keyboard: [
         {
@@ -162,9 +162,9 @@ const docs: ComponentDocs = {
       notes: [
         "Top tabs sit directly under a pushed screen's header: edge to edge, with the rule across the full width and the first label on the 16pt pane gutter.",
         "44pt tall, 14pt semibold labels, 16pt apart. The bar is under the word.",
-        "The bar does not slide on the phone. It moves to the chosen tab on the render after the tap, as V2's filter chips do (\"No smooth motion\").",
+        "The bar does not slide on the phone. It moves to the chosen tab on the render after the tap, with no smooth motion.",
         "The chosen label is ink, not the brand colour; the brand colour is the bar's alone, as on desktop.",
-        "Choosing a tab that is partly off screen scrolls it to the middle of the strip, as FilterChips does.",
+        "Choosing a tab that is partly off screen scrolls it to the middle of the strip.",
         "Pressing a tab in the catalogue sets `value`; the bar there shrinks and grows between tabs, which the kit does not do (it just moves on the next render).",
         "A vertical list is a column, not a scroll view; it sits beside its panel.",
       ],
@@ -320,7 +320,7 @@ const docs: ComponentDocs = {
     {
       title: "A huge count",
       platforms: ["web", "desktop", "mobile"],
-      handling: "The chip caps at 99+ so one tab cannot outgrow its neighbours; the exact number stays in the tab's accessible name. A count from a capped read (one page of 100) is drawn 100+ with `more` on its TabsCount, at least this many, never a bare 100 that reads as a fact (ADR-1026), and is announced as \"Assets, more than 100\".",
+      handling: "The chip caps at 99+ so one tab cannot outgrow its neighbours; the exact number stays in the tab's accessible name. A count from a capped read (one page of 100) is drawn 100+ with `more` on its TabsCount, at least this many, never a bare 100 that reads as a fact, and is announced as \"Assets, more than 100\".",
       example: {
         name: "Capped counts",
         props: {
@@ -337,12 +337,12 @@ const docs: ComponentDocs = {
     {
       title: "A count that arrives after the strip draws",
       platforms: ["web", "desktop"],
-      handling: "No chip until the count is known, never 0 and never a skeleton. When it arrives the tab widens, and the bar re-measures in the same frame: each tab is observed, not just the strip, because a tab can grow inside a strip that does not (ADR-9991, the Assets 334 bug). That re-measure only places the bar; a resize is never a journey.",
+      handling: "No chip until the count is known, never 0 and never a skeleton. When it arrives the tab widens, and the bar re-measures in the same frame: each tab is observed, not just the strip, because a tab can grow inside a strip that does not. That re-measure only places the bar; a resize is never a journey.",
     },
     {
       title: "No swipe between panels on the phone",
       platforms: ["mobile"],
-      handling: "Swiping the content left or right does not change tab. Horizontal swipes already belong to the rows (Notifications: swipe left for Mark read and Clear, ADR-9418) and to iOS's back gesture from the edge; a panel swipe would fight both. Tabs change by tapping the strip.",
+      handling: "Swiping the content left or right does not change tab. Horizontal swipes already belong to the rows (a notification row: swipe left for Mark read and Clear) and to iOS's back gesture from the edge; a panel swipe would fight both. Tabs change by tapping the strip.",
     },
     {
       title: "Text scaled to 130%",
@@ -469,7 +469,7 @@ const docs: ComponentDocs = {
         {
           kind: "event",
           title: "onValueChange fires with the tab's value",
-          detail: "Today's strip is hand-built and passes its index; on this component it passes the emoji.",
+          detail: "It passes the tab's value, here the emoji, not its index.",
           code: "onValueChange?.('👀')",
         },
         {
@@ -481,7 +481,7 @@ const docs: ComponentDocs = {
         {
           kind: "motion",
           title: "The bar is under 👀 on the next render",
-          detail: "No slide on the phone, as V2's filter chips. Today's strip also draws the chosen count in the brand colour; this spec keeps the brand colour for the bar alone.",
+          detail: "No slide on the phone. The chosen count is not drawn in the brand colour: the brand colour is kept for the bar alone.",
         },
         {
           kind: "result",

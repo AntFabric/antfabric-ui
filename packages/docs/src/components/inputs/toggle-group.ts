@@ -179,7 +179,7 @@ const docs: ComponentDocs = {
       base: "The vendored rn-primitives ToggleGroup: a View (radiogroup) of Pressable segments (accessibilityState.checked), in a horizontal ScrollView when scrollable; Uniwind classes from the same spec, the chosen segment fills itself at once; `value` through useControllable",
       import: "import { ToggleGroup, ToggleGroupItem, ToggleGroupCount } from \"@antfabric/ui-react-native\"",
       notes: [
-        "The fill does not travel on the phone: the chosen segment fills itself on the render after the tap, matching V2's FilterChips decision (\"No smooth motion\").",
+        "The fill does not travel on the phone: the chosen segment fills itself on the render after the tap, with no smooth motion.",
         "One size: 36pt tall (8 + 20 line + 8) with a 1pt edge on every segment, transparent when unchosen, so nothing moves when the choice does; each segment's touch area grows to 44pt without drawing more.",
         "A count chip is hidden when it is 0, as on the desktop: a chip reading 0 is a worse answer than no chip.",
         "On iOS 26, dragging across a strip that keeps one chosen and does not scroll lifts the chosen segment into a clear-glass lens that follows the finger and settles on the segment under it (1.2's selection lens, a GlassSurface scaled 1.15); a tap chooses the segment on every OS.",

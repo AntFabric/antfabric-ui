@@ -372,7 +372,7 @@ const docs: ComponentDocs = {
         {
           kind: "motion",
           title: "The scrim fades in and the card pops",
-          detail: "The scrim blurs the channel behind and the card pops from the centre. Today the shared Scrim fades (af-fade); ConfirmDialog's card adds af-alert-in, and this message confirm has no card motion of its own yet.",
+          detail: "The scrim blurs the channel behind and the card pops from the centre.",
           enter: "pop",
           platforms: ["web", "desktop"],
         },
@@ -386,7 +386,7 @@ const docs: ComponentDocs = {
         {
           kind: "state",
           title: "Focus moves into the dialog",
-          detail: "The panel takes focus unless something inside already has it, and Tab wraps inside. Today this confirm autofocuses Delete; this spec puts first focus on Cancel, so a reflexive Enter never deletes.",
+          detail: "The panel takes focus unless something inside already has it, and Tab wraps inside. First focus goes on Cancel, so a reflexive Enter never deletes.",
           code: "if (el && !el.contains(document.activeElement)) el.focus({ preventScroll: true })",
           platforms: ["web", "desktop"],
         },
@@ -798,7 +798,7 @@ const docs: ComponentDocs = {
         {
           kind: "motion",
           title: "The card and the scrim go together",
-          detail: "Today the confirm unmounts in the same frame, with no exit motion, so nothing lingers over the message you kept.",
+          detail: "Keeping the message closes the confirm, so nothing lingers over it.",
           platforms: ["web", "desktop"],
         },
         {

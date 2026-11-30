@@ -541,18 +541,18 @@ const docs: ComponentDocs = {
         {
           kind: "state",
           title: "A refusal fails it",
-          detail: "The chip turns crimson, Didn't upload, and the reason is said once in a sentence. The other files on the message stay sendable. Today's phone treats every failure this way.",
+          detail: "The chip turns crimson, Didn't upload, and the reason is said once in a sentence. The other files on the message stay sendable.",
           code: "this.emit('failed', refusalSentence(thrown, this.file.name), this.confirmedBytes)  ·  patch(item.key, { status: 'failed' })",
         },
         {
           kind: "trigger",
           title: "Retry is pressed",
-          detail: "Today's desktop row calls it Resume. A second press while it is starting is ignored.",
+          detail: "A second press while it is starting is ignored.",
         },
         {
           kind: "event",
           title: "onRetry() fires",
-          detail: "The upload resumes from the last chunk the server confirmed, under the same upload id, so it can't make a second copy. Today's phone has no retry: remove the file and pick it again.",
+          detail: "The upload resumes from the last chunk the server confirmed, under the same upload id, so it can't make a second copy.",
           code: "onRetry?.()  // a.resumeUpload(uploadId) → handleFor(uploadId)?.resume()",
         },
         {

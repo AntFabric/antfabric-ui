@@ -77,7 +77,7 @@ const docs: ComponentDocs = {
           type: "array",
           default: [],
           sample: NAV_RAIL_DESTINATIONS,
-          description: "{ key, label, icon, badge, max?, sections? } in rail order. max defaults to 9 (9+); the Inbox opts up to 999 because a mail backlog is measured in hundreds. Meetings and My tasks never badge: a schedule is not a backlog. sections, for the drill-in variant, are { key, label, icon, badge?, max? }: the Inbox's are the desktop app's mail folders without Unread (state/mail.ts, MAIL_FOLDERS), Channels' the workspace sidebar's sections (WorkspaceSidebar), and Meetings' Day and Week and My tasks' Due today and Done those panes' views; the rest are placeholders until the product names them.",
+          description: "{ key, label, icon, badge, max?, sections? } in rail order. max defaults to 9 (9+); the Inbox opts up to 999 because a mail backlog is measured in hundreds. Meetings and My tasks never badge: a schedule is not a backlog. sections, for the drill-in variant, are { key, label, icon, badge?, max? }, supplied by the app: the Inbox's mail folders, a channel sidebar's sections, Meetings' Day and Week, My tasks' Due today and Done.",
         },
         search: {
           type: "boolean",
@@ -225,16 +225,16 @@ const docs: ComponentDocs = {
       base: "The same @antfabric/ui-react component as the web: <button> rows over t with Badge, Kbd and Avatar, states from useInteraction; the width animates by a CSS transition and the labels fade in with enter(\"fade\"). Drill-in: the sections slide in with enter(\"slide-left\") and the destinations back with enter(\"slide-right\"), the tile pops in with enter(\"pop\"). The coral pill is drawn on the current row; the sliding indicator (useSlidingIndicator) and the destination icon's flight to the top are not in the kit yet",
       import: "import { NavRail } from \"@antfabric/ui-react/shell\"",
       notes: [
-        "Every row is 40px — a circle collapsed, a pill expanded (ADR-0300: the rail stays round; only the search field is squared).",
-        "The active pill is ONE element that slides between rows with a leading edge faster than its trailing edge, so it stretches toward the destination and settles (ADR-0517/0518). Rows paint nothing; the catalogue draws the pill on the active row because it cannot animate.",
-        "Colour: --brand-soft fill. Today's label is --brand, 3.11:1 on that fill, which fails AA; this spec uses --brand-active (the 'brand-strong' repair NavRail names, 5.40:1). Owner to confirm.",
+        "Every row is 40px — a circle collapsed, a pill expanded (the rail stays round; only the search field is squared).",
+        "The active pill is ONE element that slides between rows with a leading edge faster than its trailing edge, so it stretches toward the destination and settles. Rows paint nothing; the catalogue draws the pill on the active row because it cannot animate.",
+        "Colour: --brand-soft fill with a --brand-active label (the 'brand-strong' repair NavRail names, 5.40:1); --brand on that fill is 3.11:1, which fails AA.",
         "Badge caps come from the destination: 9+ for Channels and Recordings; the Inbox prints up to 999 and then '1k+', because the collapsed rail fits three glyphs and a fourth hangs over the seam.",
         "UpdateNotice mounts here and renders nothing unless a release is waiting (it was once mounted nowhere, and an offered update drew nothing).",
         "Pressing a destination sets `active` and the pill moves to it. The rail keeps it itself until the app passes it back (useControllable), and reports it through onActiveChange, so the catalogue preview is interactive.",
-        "The rail has no collapse control of its own: the sidebar button sits in the title bar, after the traffic lights (or ☰) and before Back, as shadcn's sidebar puts its trigger outside the sidebar. Its onSidebarToggle gives the app the width to pass as `expanded`, and the rail's width animates between 64px and 248px while the labels fade in. Today's desktop draws the button under the lockup (NavRail.tsx, a.toggleNav); this spec moves it.",
+        "The rail has no collapse control of its own: the sidebar button sits in the title bar, after the traffic lights (or ☰) and before Back, as shadcn's sidebar puts its trigger outside the sidebar. Its onSidebarToggle gives the app the width to pass as `expanded`, and the rail's width animates between 64px and 248px while the labels fade in.",
         "Drill-in (variant 2), which the desktop screens draw: pressing a destination that has sections moves its icon onto the coral tile where the logo was and lists its sections under it (`level` 'sections'); expanded, the wordmark becomes the destination's name and the workspace pill a Main menu chip. The tile (an arrow on hover or focus), the chip and Esc go back to the destinations (`level` 'menu'). Each destination reopens on the section last open there. A destination without sections opens directly, as in variant 1.",
-        "Drill-in on desktop is new in this spec: today's desktop rail is flat, and each destination's sections live in the pane beside it (WorkspaceSidebar for Channels, the Inbox's folder column).",
-        "The workspace pill opens the workspace switcher (desktop-onboarding, ADR-5553). Collapsed, the pill is hidden, so the profile menu carries 'Switch workspace'.",
+        "The drill-in variant puts a destination's sections in the rail itself; a flat rail leaves them in the pane beside it.",
+        "The workspace pill opens the workspace switcher. Collapsed, the pill is hidden, so the profile menu carries 'Switch workspace'.",
         "Window chrome: under the macOS traffic lights the rail starts below the 44px title bar (title-bar).",
       ],
       keyboard: [
@@ -598,7 +598,7 @@ const docs: ComponentDocs = {
     {
       title: "Offline",
       platforms: ["web", "desktop"],
-      handling: "Desktop draws the rail from its SQLite cache with the last known counts; the web keeps what it has in memory. The profile's presence dot is hidden — this device cannot know anyone's presence — and Report a bug queues the report until reconnect.",
+      handling: "An app that draws the rail from a cache shows the last known counts; the web keeps what it has in memory. The profile's presence dot is hidden — this device cannot know anyone's presence — and Report a bug queues the report until reconnect.",
     },
     {
       title: "Short window",
@@ -679,7 +679,7 @@ const docs: ComponentDocs = {
         {
           kind: "result",
           title: "The Inbox is open and its row is current",
-          detail: "aria-current moves to Inbox and the pane lists the 390 unread. Today's desktop also hides the count on the row you're on, because the pane already lists what it counted; this spec still draws it.",
+          detail: "aria-current moves to Inbox and the pane lists the 390 unread. The count is still drawn on the row you're on.",
           code: "const showBadge = badge > 0 && !isOn",
         },
       ],
@@ -720,7 +720,7 @@ const docs: ComponentDocs = {
         {
           kind: "data",
           title: "Whether it's open is one store field",
-          detail: "Today navOpen starts false on every launch. This spec remembers it per device.",
+          detail: "The app can remember the open state per device.",
           code: "const open = s.navOpen",
           platforms: ["desktop"],
         },
@@ -739,7 +739,7 @@ const docs: ComponentDocs = {
         {
           kind: "event",
           title: "The bar's onSidebarToggle(true) fires",
-          detail: "The title bar or the web top bar passes the width the rail is about to have, so the caller can save it without reading it back, and hands it to the rail as `expanded`. Today's desktop draws this button under the rail's lockup.",
+          detail: "The title bar or the web top bar passes the width the rail is about to have, so the caller can save it without reading it back, and hands it to the rail as `expanded`.",
           code: "<TitleBar sidebarExpanded={open} onSidebarToggle={setOpen} /> … <NavRail expanded={open} />",
         },
         {
@@ -763,7 +763,7 @@ const docs: ComponentDocs = {
         {
           kind: "state",
           title: "The destination opens and the rail puts itself away",
-          detail: "The owner's call (2026-09-25): once a place is chosen, the labels are only taking width from the pane that just opened.",
+          detail: "Once a place is chosen, the labels are only taking width from the pane that just opened.",
           code: "const go = (navigate) => () => { navigate(); if (s.navOpen) a.toggleNav() }",
         },
         {
@@ -823,7 +823,7 @@ const docs: ComponentDocs = {
     {
       id: "drill-into-a-destination",
       title: "Variant 2: open the Inbox's folders in the rail, and come back",
-      description: "The drill-in rail is one level deep at a time. A destination with sections takes the logo's place and lists them; the tile, the Main menu chip or Esc go back. New in this spec: no app draws it yet, so no step names today's code.",
+      description: "The drill-in rail is one level deep at a time. A destination with sections takes the logo's place and lists them; the tile, the Main menu chip or Esc go back.",
       platforms: ["web", "desktop"],
       steps: [
         {

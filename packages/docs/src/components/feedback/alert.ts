@@ -106,9 +106,9 @@ const docs: ComponentDocs = {
       base: "The same <div> as web, at desktop density",
       import: "import { Alert, AlertTitle, AlertDescription, AlertAction } from \"@antfabric/ui-react\"",
       notes: [
-        "Neutral is the WHITE card surface, not recessed (owner, 2026-09-03): on the warm page a cool recessed grey reads as a dirty patch, not a layer.",
+        "Neutral is the WHITE card surface, not recessed: on a warm page a cool recessed grey reads as a dirty patch, not a layer.",
         "Its rim is border.subtle, the same as Card's — a heavier rim on the one box that is a notice reads as emphasis nobody asked for.",
-        "warning and danger are new in this spec; the desktop has neutral and brand today.",
+        "warning and danger sit beside neutral and brand.",
         "Permission alerts open the OS page directly: x-apple.systempreferences:com.apple.Notifications-Settings on macOS, ms-settings:notifications on Windows.",
         "It fades in where it appears, and the × of a dismissible alert sets `dismissed`, which fades it out.",
       ],
@@ -118,8 +118,8 @@ const docs: ComponentDocs = {
       base: "A View with <Enter motion=\"fade\"> (its words announced with the screen reader's call, no live region); Uniwind classes from the same spec; the action under the words as the kit's Button (sm) and the kit's icon Button for Dismiss; dismissing fades it with Animated.timing",
       import: "import { Alert, AlertTitle, AlertDescription, AlertAction } from \"@antfabric/ui-react-native\"",
       notes: [
-        "Today's InfoBanner: a sunken strip (surface.muted), 12 × 8 padding, radius 8, a 16pt faint icon nudged 2pt down against the first line, one sentence and no heading. It has no bottom margin — the next SectionHeader owns the gap.",
-        "A title line is allowed for state alerts (ConnectivityBanner has one); footnote alerts leave it out.",
+        "A sunken strip (surface.muted), 12 × 8 padding, radius 8, a 16pt faint icon nudged 2pt down against the first line, one sentence and no heading. It has no bottom margin — the next SectionHeader owns the gap.",
+        "A title line is allowed for state alerts (a connection alert has one); footnote alerts leave it out.",
         "The action sits under the description, aligned with the text; a phone is too narrow for text and a button side by side.",
         "It fades in where it appears, and the × of a dismissible alert sets `dismissed`, which fades it out.",
       ],
@@ -527,7 +527,7 @@ const docs: ComponentDocs = {
         {
           kind: "trigger",
           title: "Enroll your voice is pressed",
-          detail: "The action sits under the sentence, aligned with the text. Today it is a separate small Button under the alert; this spec draws it inside.",
+          detail: "The action sits under the sentence, aligned with the text, inside the alert.",
         },
         {
           kind: "event",

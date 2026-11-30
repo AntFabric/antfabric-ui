@@ -109,9 +109,9 @@ const docs: ComponentDocs = {
       base: "The same <div> (or <button>) as web, at desktop density (22px faces)",
       import: "import { AvatarStack } from \"@antfabric/ui-react\"",
       notes: [
-        "Today's Facepile: 24px faces at −7px overlap with a 2px surface ring; every ring is the surface colour, including the lead's (ADR-0389 — a coral ring on the first face read as a badge on one person).",
+        "24px faces at −7px overlap with a 2px surface ring; every ring is the surface colour, including the lead's, because a coloured ring on the first face reads as a badge on one person.",
         "+N counts what is HIDDEN, never the total. ChannelPane's header shows the roster TOTAL beside three faces and is deliberately a different statement; it stays a separate count, not this chip.",
-        "Photos come from the Tauri app-data cache, so the stack draws offline.",
+        "An app that caches photos locally can draw the stack offline.",
       ],
     },
     mobile: {
@@ -119,7 +119,7 @@ const docs: ComponentDocs = {
       base: "A View (role group) of the kit's Avatars with ground-coloured rings and a start-margin overlap, and the +N chip, the web's spec through Uniwind; a Pressable (role button, 44pt hit slop, dimmed while pressed) when it takes onPress",
       import: "import { AvatarStack } from \"@antfabric/ui-react-native\"",
       notes: [
-        "Today's AvatarStack: 28pt faces overlapping by a third, default max 4. The +N is the face discs' own grey with muted SemiBold (owner, 2026-10-05, ADR-8910) — it was a beige disc with white Bold and read as a person.",
+        "28pt faces overlapping by a third, default max 4. The +N is the face discs' own grey with muted SemiBold, so it does not read as a person.",
         "Faces render with expo-image's memory+disk cache; a stack inside a FlatList row never re-fetches on scroll.",
       ],
       gestures: [
@@ -335,7 +335,7 @@ const docs: ComponentDocs = {
           kind: "result",
           title: "Four faces and +1, and the line names who's coming",
           detail: "The faces close the gap and +2 becomes +1 in place. The sentence beside the stack lists the invited names, so the faces are scannable and the names are checkable.",
-          code: "{faces.length > 0 && <Facepile people={faces} max={4} size={22} />}  ·  {guestSentence(form, names)}",
+          code: "{faces.length > 0 && <AvatarStack people={faces} max={4} size={22} />}  ·  {guestSentence(form, names)}",
         },
       ],
       replay: [

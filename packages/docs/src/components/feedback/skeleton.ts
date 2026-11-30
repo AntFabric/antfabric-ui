@@ -101,8 +101,8 @@ const docs: ComponentDocs = {
       base: "The same <div> as web, at desktop density",
       import: "import { Skeleton } from \"@antfabric/ui-react\"",
       notes: [
-        "Today's desktop kit: a 120px band of skeleton.sheen crosses each shape every 1.4 s; under prefers-reduced-motion the keyframes end on their last frame, which parks the band off the shape — a still grey shape.",
-        "Never drawn over data already on screen: the SQLite cache paints first, and a refresh is a quiet indicator, not a skeleton.",
+        "A 120px band of skeleton.sheen crosses each shape every 1.4 s; under prefers-reduced-motion the keyframes end on their last frame, which parks the band off the shape — a still grey shape.",
+        "Never drawn over data already on screen: a cache paints first, and a refresh is a quiet indicator, not a skeleton.",
       ],
     },
     mobile: {
@@ -272,7 +272,7 @@ const docs: ComponentDocs = {
     {
       title: "Reduced motion",
       platforms: ["web", "desktop", "mobile"],
-      handling: "The sweep stops and the shapes are still grey, exactly as Figma draws them. The fade-in (160 ms opacity) stays — it is not motion across the screen.",
+      handling: "The sweep stops and the shapes are still grey. The fade-in (160 ms opacity) stays — it is not motion across the screen.",
     },
     {
       title: "Screen reader",
@@ -321,7 +321,7 @@ const docs: ComponentDocs = {
         {
           kind: "data",
           title: "Nothing for this conversation is on the device",
-          detail: "A conversation painted from the SQLite cache is loaded from its first frame and never goes behind a skeleton; a refresh behind it stays quiet.",
+          detail: "A conversation painted from a cache is loaded from its first frame and never goes behind a skeleton; a refresh behind it stays quiet.",
           code: "const held = s.chMsgs[s.activeChannel]; const loaded = held !== undefined",
           platforms: ["desktop"],
         },

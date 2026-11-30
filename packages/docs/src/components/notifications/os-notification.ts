@@ -176,9 +176,9 @@ const docs: ComponentDocs = {
       import: "import { OsNotification } from \"@antfabric/ui-react/shell\"",
       notes: [
         "Raised only when the window is NOT focused (shouldToast) — so it is also what reaches you when AntFabric is closed to the tray. The rail entry is written either way.",
-        "Today the title is one line, \"Priya Raman · #platform-eng\"; this spec splits it — sender is the title, the channel is the macOS subtitle / Windows attribution — so the name is never the part that truncates.",
+        "The title is the sender; the channel is the macOS subtitle / Windows attribution — so the name is never the part that truncates.",
         "macOS: the request identifier IS the notification id, so a re-post replaces rather than duplicates, and a click returns that id through `notification:open` to the same openNotification the rail row runs.",
-        "Gap: no desktop banner has actions today. macOS needs a UNNotificationCategory `chat_message` with a UNTextInputNotificationAction `reply` and an action `mark_read` — the same identifiers the phone uses — handled in did_receive_response.",
+        "Banner actions need the OS to know them: on macOS a UNNotificationCategory `chat_message` with a UNTextInputNotificationAction `reply` and an action `mark_read`, the same identifiers the phone uses.",
         "Gap: Windows and Linux go through tauri-plugin-notification, which has no click or action callback on desktop at any layer. Clicks, Reply and Mark as read need a WinRT ToastNotification activation handler (with an AUMID and a Start-menu shortcut) and notify-rust's wait_for_action on Linux.",
         "The OS banner carries the OS sound; the in-app sound is throttled to one per 2.5 s on top of it (SOUND_THROTTLE_MS).",
         "macOS 26+ (Tahoe): banners are Liquid Glass, drawn by macOS. macOS 15 and earlier: the vibrancy blur card. Windows and Linux are unchanged.",
@@ -200,7 +200,6 @@ const docs: ComponentDocs = {
         "The payload is ids and a destination only; the title and body are the server's words, drawn and discarded. Nothing quotable is written to `content.data`, which the OS keeps.",
         "Gap: the sender's face needs a Notification Service Extension donating an INSendMessageIntent on iOS (communication notification), and a native module for Android's MessagingStyle / large icon — expo-notifications can set neither per notification. Until then iOS shows the app icon and Android shows no large icon.",
         "Android action labels are drawn as written (\"Reply\", \"Mark as read\") from Android 12; Android 7–11 upper-cases them (REPLY, MARK AS READ).",
-        "Today's Profile switch still says \"Notifications don't show content. Open the app to see it\" — no longer true since banners carry the server's words (2026-09-15). That subtitle needs rewriting.",
         "iOS 26+: notifications and the lock screen are Liquid Glass — drawn by iOS, so the app has nothing to build; this preview shows what people will see. iOS 18 and earlier: the blur card.",
         "Pressing the banner toggles `expanded`: on iOS the long-press menu pops in under it, on Android the chevron flips and the body opens. Reply opens the inline reply field. Both drop in from the top.",
       ],
@@ -472,7 +471,7 @@ const docs: ComponentDocs = {
     {
       title: "The destination has no screen on this device",
       platforms: ["mobile"],
-      handling: "Agent approvals, agent runs, work items and projects have no phone screen yet. The tap opens nothing and shows a toast with the app's existing sentence, e.g. \"Agent approvals are not available on the phone yet.\" The notification stays unread so it is still waiting on desktop. The phone deliberately does not say \"Open this on desktop\" today (it would be a claim about another app) — that wording is the owner's call.",
+      handling: "Agent approvals, agent runs, work items and projects have no phone screen here. The tap opens nothing and shows a toast with the app's own sentence, e.g. \"Agent approvals are not available on the phone yet.\" The notification stays unread so it is still waiting on desktop. The phone does not say \"Open this on desktop\", as that would be a claim about another app.",
     },
     {
       title: "Read somewhere else",
@@ -506,7 +505,7 @@ const docs: ComponentDocs = {
     {
       title: "Window hidden in the tray, tab in the background, app killed",
       platforms: ["web", "desktop", "mobile"],
-      handling: "Desktop: closing the window hides it, the socket stays up, document.hasFocus() is false, so the banner goes out (ADR-0379); clicking it reveals the window. Web: a background tab can raise one while it is open; with every tab closed only a Push API subscription can, and only while the browser itself runs. Mobile: APNs/FCM deliver with the app killed, and a cold-start tap is read once from getLastNotificationResponseAsync and then cleared, so it never replays.",
+      handling: "Desktop: closing the window hides it, the socket stays up, document.hasFocus() is false, so the banner goes out; clicking it reveals the window. Web: a background tab can raise one while it is open; with every tab closed only a Push API subscription can, and only while the browser itself runs. Mobile: APNs/FCM deliver with the app killed, and a cold-start tap is read once from getLastNotificationResponseAsync and then cleared, so it never replays.",
     },
     {
       title: "Windows: small taskbar buttons and badges",
@@ -571,14 +570,14 @@ const docs: ComponentDocs = {
           kind: "data",
           title: "The socket hands every event to the notification feed",
           detail: "A chat message addressed to you is announced from the live chat event; the server's notification for it lands about 0.6 s later carrying the row id. Whichever arrives first announces it, and only once.",
-          code: "realtime.onEvent((subject, envelope) => { …; notifyRef.current(subject, envelope) })  // → applyNotification",
+          code: "realtime.onEvent((subject, envelope) => { …; notifyRef.current(subject, envelope) })  // → the notification router",
           platforms: ["desktop"],
         },
         {
           kind: "data",
-          title: "A push from notification-service, or the socket while the app is open",
-          detail: "In the background, APNs or FCM delivers the server's push: ids and a destination, with the title and body to draw. While the app is open, the notification socket hands the frame to routeNotification, which raises the same banner on the phone.",
-          code: "sinks.banner({ notificationId: payload.notificationId, type: payload.type, destination }, notificationText(payload, people))",
+          title: "A push from the server, or the socket while the app is open",
+          detail: "In the background, APNs or FCM delivers the server's push: ids and a destination, with the title and body to draw. While the app is open, the notification socket hands the frame to the app's notification router, which raises the same banner on the phone.",
+          code: "banner({ notificationId: payload.notificationId, type: payload.type, destination }, notificationText(payload, people))",
           platforms: ["mobile"],
         },
         {
@@ -599,7 +598,7 @@ const docs: ComponentDocs = {
           kind: "effect",
           title: "The banner is posted with the row's id",
           detail: "On macOS it goes through UNUserNotificationCenter with the identifier antfabric:notification:<id>, so a re-post replaces rather than stacks and the click can say which row. Windows and Linux use tauri-plugin-notification, which has no click callback yet.",
-          code: "notifier.toast(entry.title, entry.snippet, routeIdOf(entry))  // → invoke('notify_show', { title, body, notificationId })",
+          code: "notifier.toast(entry.title, entry.snippet, routeIdOf(entry))  // → the shell's notification command",
           platforms: ["desktop"],
         },
         {
@@ -633,7 +632,7 @@ const docs: ComponentDocs = {
         {
           kind: "trigger",
           title: "The banner is clicked",
-          detail: "On the body, not Close or an action. On the desktop this routes on macOS today; a Windows or Linux banner can't be clicked through yet. On the phone, a tap.",
+          detail: "On the body, not Close or an action. On the desktop this routes on macOS; a Windows or Linux banner can't be clicked through yet. On the phone, a tap.",
         },
         {
           kind: "event",
@@ -1142,7 +1141,7 @@ const docs: ComponentDocs = {
         {
           kind: "result",
           title: "The notification goes, and the reply is in #platform-eng",
-          detail: "Removed from the tray and Notification Center, and the icon's count is one lower. This spec adds the failure line, Your reply wasn't sent. Open AntFabric to send it.; today a failed reply is only left to be tried again.",
+          detail: "Removed from the tray and Notification Center, and the icon's count is one lower. A failed reply adds the failure line, Your reply wasn't sent. Open AntFabric to send it.",
         },
       ],
       replay: [

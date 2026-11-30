@@ -69,7 +69,7 @@ const docs: ComponentDocs = {
     separator: {
       slot: "breadcrumb-separator",
       element: "li",
-      description: "The mark between two crumbs: a backslash by the owner's call (ADR-0197), not a chevron. It is hidden from assistive technology, because a spoken \"backslash\" between every crumb is noise.",
+      description: "The mark between two crumbs: a backslash, not a chevron. It is hidden from assistive technology, because a spoken \"backslash\" between every crumb is noise.",
       props: {
         children: { type: "node", description: "What sits between the crumbs. Left out, a backslash." },
         fold: { type: "enum", options: ["hide", "show"], description: "Goes with the crumb it leads to: hide leaves it out of a folded trail, show draws it only there." },
@@ -117,7 +117,7 @@ const docs: ComponentDocs = {
         "The trail comes from the route (each matched route's crumb, read with useMatches), so Back and Forward redraw it and a shared link lands with the right trail.",
         "Crumbs are real links (<a href>, or the router's Link under asChild), so middle-click and ⌘-click open that level in a new browser tab.",
         "The current page names the browser tab: document.title is \"#release-train · Release Train — AntFabric\", after any unread count.",
-        "No recording pill. A browser tab cannot run the recorder: capture is the desktop's Rust recorder, and outside Tauri the capture backend refuses everything, so the pill never has a state to show.",
+        "No recording pill. A browser tab cannot run the recorder, so the pill never has a state to show.",
       ],
       keyboard: [
         {
@@ -139,12 +139,12 @@ const docs: ComponentDocs = {
       base: "The same <nav> and <ol> as the web, in the desktop app, where the app puts its recording pill (a small Button) after the list",
       import: "import { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator, BreadcrumbEllipsis } from \"@antfabric/ui-react\"",
       notes: [
-        "Text and nothing else (ADR-0180): no search, no avatar, no menu. If a control is proposed for this strip, that is the old top bar being rebuilt one button at a time and needs its own decision.",
-        "The one exception is the recording pill (ADR-0437): a live microphone is a statement about the hardware and the person's privacy, not navigation chrome. The app composes it after the BreadcrumbList (a Button with margin-inline-start: auto): it renders nothing when idle, carries no Pause or Stop (ADR-1101), and clicking it opens Recordings, where those controls live. It is the only elapsed clock in the window, on every screen. It is 26px inside the 44px strip and must never grow it, or every pane below moves down.",
-        "Since ADR-5322 the strip spans the whole window, above the nav rail. The window's title bar, its traffic lights and its drag region are the TitleBar's now, drawn above this row, so the first crumb starts at 16px.",
+        "Text and nothing else: no search, no avatar, no menu. A control proposed for this strip would rebuild the old top bar one button at a time and needs its own decision.",
+        "The one exception is a recording pill: a live microphone is a statement about the hardware and the person's privacy, not navigation chrome. The app composes it after the BreadcrumbList (a Button with margin-inline-start: auto): it renders nothing when idle, carries no Pause or Stop, and clicking it opens Recordings, where those controls live. It is the only elapsed clock in the window, on every screen. It is 26px inside the 44px strip and must never grow it, or every pane below moves down.",
+        "The strip spans the whole window, above the nav rail. The window's title bar, its traffic lights and its drag region are the TitleBar's, drawn above this row, so the first crumb starts at 16px.",
         "The trail is worked out from where you are, in the same order as the screen switch (trailOf mirrors ActiveScreen); it is never stored. Channels, Projects, Meetings, My tasks, Recordings, Inbox and Assistant are roots; a DM sits under Channels \\ Direct messages.",
         "A private channel leads with a 12px lock at reduced opacity and a 6px gap, as the sidebar row draws it; a public channel's # is part of the label.",
-        "Folding the middle crumbs into … and the 200px cap on a mid-trail crumb are new in this spec. Today trails are at most three crumbs and never fold.",
+        "Folding the middle crumbs into … and the 200px cap on a mid-trail crumb keep a long trail on one line.",
         "In the catalogue, pressing … unfolds the trail (it sets `expanded`) so the hidden crumbs come back in place and focus moves to the first of them.",
       ],
       keyboard: [
@@ -257,7 +257,7 @@ const docs: ComponentDocs = {
     {
       title: "Nothing open",
       platforms: ["web", "desktop"],
-      handling: "An organisation with no channels, or the moment before the first list read answers, shows the root alone (ADR-4538), never Channels \\ # with a bare hash naming a channel that is not there. With no conversation open, the destination is where you are.",
+      handling: "An organisation with no channels, or the moment before the first list read answers, shows the root alone, never Channels \\ # with a bare hash naming a channel that is not there. With no conversation open, the destination is where you are.",
       example: {
         name: "Root only",
         props: {
@@ -286,7 +286,7 @@ const docs: ComponentDocs = {
     {
       title: "Renamed, moved or deleted elsewhere",
       platforms: ["web", "desktop"],
-      handling: "The trail is worked out from live state, so a channel renamed on someone's phone changes here in the same moment as the sidebar. A channel deleted or archived while open drops the trail to its root and the pane shows its own empty state. Offline, the desktop draws the trail from its SQLite cache, and crumbs to screens that need the network still go there and say so.",
+      handling: "The trail is worked out from live state, so a channel renamed on someone's phone changes here in the same moment as the sidebar. A channel deleted or archived while open drops the trail to its root and the pane shows its own empty state. Offline, an app can draw the trail from its cache, and crumbs to screens that need the network still go there and say so.",
     },
     {
       title: "Keyboard only and screen readers",
@@ -381,7 +381,7 @@ const docs: ComponentDocs = {
         {
           kind: "data",
           title: "The pill reads the recorder's own clock",
-          detail: "A snapshot from the Rust recorder carries the state and the elapsed time; the app composes the pill and never counts here. Idle draws nothing, and outside Tauri the backend refuses everything, so the pill never appears in a browser.",
+          detail: "A snapshot from the recorder carries the state and the elapsed time; the app composes the pill and never counts here. Idle draws nothing, and in a browser, where nothing records, the pill never appears.",
           code: "const { state, elapsedMs } = useIndicator().snapshot  // useRecorder(defaultCaptureBackend())",
         },
         {

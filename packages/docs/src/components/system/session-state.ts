@@ -100,10 +100,10 @@ const docs: ComponentDocs = {
       base: "The same card as web at desktop density, with the kit's Button (lg, full); Login with AntFabric turns it to waiting while the system browser handles SSO and returns through antfabric://auth/callback (tauri-plugin-deep-link); Escape inside the card calls onCancel",
       import: "import { SessionState } from \"@antfabric/ui-react\"",
       notes: [
-        "Staging builds register antfabric-staging:// (the committed default) and production passes VITE_DEEP_LINK_SCHEME=antfabric, so a staging and a production install on one Mac never steal each other's callbacks.",
+        "A product registers its own custom scheme per build, so two installs of one app on one Mac never steal each other's callbacks.",
         "Only the hand-off id rides the custom-scheme URL — never a token. A callback whose state does not match the sign-in this window started is refused.",
         "The reason line uses the gateway's refusal CODE, never its message: an ordinary expiry, account_suspended, or account_deleted.",
-        "\"Open the browser again\" and Cancel on the waiting card are new; today the Login screen says \"Signing you in…\" and waits.",
+        "The waiting card offers \"Open the browser again\" and Cancel.",
         "In the catalogue the card pops in, and Login with AntFabric (Sign in again on the web) spins until the app answers; the flows pass `state: \"waiting\"`, which is what the person sees while the browser has them.",
       ],
       keyboard: [
@@ -205,7 +205,7 @@ const docs: ComponentDocs = {
     {
       title: "One 401 is not a dead session",
       platforms: ["web", "desktop", "mobile"],
-      handling: "A route can answer 401 for its own reasons. The client asks GET /api/v1/auth/session once and shows this card only when the gateway itself refuses the handle (ADR-0210); otherwise the failing request reports its own error and the person stays signed in.",
+      handling: "A route can answer 401 for its own reasons. The client asks the session endpoint once and shows this card only when the gateway itself refuses the handle; otherwise the failing request reports its own error and the person stays signed in.",
     },
     {
       title: "The browser never comes back",
@@ -304,7 +304,7 @@ const docs: ComponentDocs = {
         {
           kind: "motion",
           title: "The card pops in",
-          detail: "Your session expired, and what Sign in will do. Today's desktop Login screen staggers its parts in with a short rise.",
+          detail: "Your session expired, and what Sign in will do.",
           enter: "pop",
         },
         {

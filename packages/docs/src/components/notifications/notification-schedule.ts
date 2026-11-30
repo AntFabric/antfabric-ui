@@ -129,9 +129,9 @@ const docs: ComponentDocs = {
       base: "The same menu and pill as web, at desktop density; the app hangs it under RailSettings (Notification sound, Show Notifications) and in the tray menu's Pause notifications ▸",
       import: "import { NotificationSchedule } from \"@antfabric/ui-react\"",
       notes: [
-        "New: today there is no Do-not-disturb UI in the desktop client at all, and quiet hours exist only on the server. This adds both the menu and the pill.",
+        "The component adds a Do-not-disturb menu and a pill; quiet hours themselves are applied by the app's server.",
         "Not the same switch as Show Notifications: that is per-machine and stops this window raising anything; Pause is per-person, server-side, and stops every device.",
-        "While paused the RailSettings button wears its 'not all on' tint, as it does today when a switch is off.",
+        "While paused the settings button wears its 'not all on' tint, as it does when a switch is off.",
         "In the catalogue, choosing a duration sets `paused` and an example `until` (counted from 9:41), and the 'Paused until' line fades in; Custom… toggles the picker; Resume clears `paused` in the menu and on the pill.",
       ],
       keyboard: [
@@ -248,7 +248,7 @@ const docs: ComponentDocs = {
     {
       title: "Someone needs you urgently",
       platforms: ["web", "desktop", "mobile"],
-      handling: "In this version nothing breaks through a pause — no \"notify anyway\", no exceptions for meetings or approvals. The sender sees the person's paused state on their profile. Whether a meeting you host or an approval may break through is an open decision for the owner.",
+      handling: "In this version nothing breaks through a pause — no \"notify anyway\", no exceptions for meetings or approvals. The sender sees the person's paused state on their profile. Whether a meeting you host or an approval may break through is left open.",
     },
     {
       title: "Custom time in the past or far away",
@@ -292,7 +292,7 @@ const docs: ComponentDocs = {
         {
           kind: "data",
           title: "Quiet hours already live on the server",
-          detail: "notification-service applies the person's quiet-hours window in its own time zone (routing/domain/quiet-hours.ts, applyQuietHours): inside it, deliveries are delayed to the window's end or dropped. Neither app can pause today: the rail's ⚙ has only Notification sound and Show notifications, and the phone has one Push notifications switch.",
+          detail: "The app's notification service applies the person's quiet-hours window in its own time zone: inside it, deliveries are delayed to the window's end or dropped.",
           code: "const evaluation = evaluateQuietHours(window, input.now); if (!evaluation.within) return [...decisions]",
         },
         {

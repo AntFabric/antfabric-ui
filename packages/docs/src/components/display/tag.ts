@@ -61,9 +61,9 @@ const docs: ComponentDocs = {
       base: "The same <span> as web, at desktop density",
       import: "import { Tag } from \"@antfabric/ui-react\"",
       notes: [
-        "Reads the tag's OWN colour roles (--tag-*, ADR-5325), not the status roles. Borrowing --success-soft drew Light's dark ink on a dark slab in the dark themes, at 1.9–2.8:1.",
-        "Semibold, not bold (owner, 2026-09-26) — the weight My Tasks and Rituals were already overriding every tag to.",
-        "One size today (2 × 8). The full label is the tooltip when the row truncates it.",
+        "Reads the tag's OWN colour roles (--tag-*), not the status roles. Borrowing --success-soft drew Light's dark ink on a dark slab in the dark themes, at 1.9–2.8:1.",
+        "Semibold, not bold.",
+        "One size (2 × 8). The full label is the tooltip when the row truncates it.",
         "No press and no entrance: a tag is read, not used. When a status moves on (In review → Shipped) the fill and ink cross-fade over 150ms instead of snapping.",
       ],
     },
@@ -72,8 +72,8 @@ const docs: ComponentDocs = {
       base: "View + Text (numberOfLines 1, maxFontSizeMultiplier 1.3) on the color.tag.* roles; Uniwind classes from the same spec",
       import: "import { Tag } from \"@antfabric/ui-react-native\"",
       notes: [
-        "Today's mobile component is called Badge and is this label. It is renamed Tag so that Badge means an unread count on every platform, as it does on the desktop.",
-        "The mobile Badge's `primary` (coral) and `accent` tones fold into brand (blue) and info (purple), following the desktop Tag (owner, 2026-10-01: \"update the components based on the desktop components\").",
+        "The phone's tag is called Tag, so that Badge means an unread count on every platform.",
+        "A tag's `primary` (coral) and `accent` tones fold into brand (blue) and info (purple).",
         "A status DOT keeps the status inks (StatusDot) — it is a signal, not a tag, and is not this component.",
         "Font scale is capped at 1.3× (maxFontSizeMultiplier), as everywhere in the app.",
       ],
@@ -287,7 +287,7 @@ const docs: ComponentDocs = {
         {
           kind: "motion",
           title: "The fill and the ink cross-fade",
-          detail: "No entrance: the tag was already there. Its background and colour transition over 150ms instead of snapping. Today's desktop Tag and the phone's Badge switch without a transition.",
+          detail: "No entrance: the tag was already there. Its background and colour transition over 150ms instead of snapping.",
         },
         {
           kind: "result",

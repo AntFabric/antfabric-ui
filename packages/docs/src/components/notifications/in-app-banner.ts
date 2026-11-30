@@ -180,9 +180,9 @@ const docs: ComponentDocs = {
       base: "The same card as web at desktop density; the app places it top-right under the title bar, above the content and never over the composer. Mod+Enter sends too (any Enter does)",
       import: "import { InAppBanner } from \"@antfabric/ui-react\"",
       notes: [
-        "New on desktop: today a focused window gets the rail entry and the sound, and no banner at all. The banner uses the same isOnScreen() test the sound and the OS banner already use: window focused, channel pane drawn, and the same channel — or, for a thread reply, the same thread panel open.",
+        "A focused window gets the banner as well as the rail entry and the sound. The banner uses the same on-screen test the sound and the OS banner use: window focused, channel pane drawn, and the same channel — or, for a thread reply, the same thread panel open.",
         "When the window is not focused the OS notification is raised instead (shouldToast), never both.",
-        "The sound still plays on every message, including the channel on screen — the owner's rule of 2026-09-03 (ADR-0574).",
+        "The sound still plays on every message, including the channel on screen.",
         "Slides in from the right edge of the window; × and Mark as read set `dismissed`, Reply toggles `replying`.",
       ],
       keyboard: [
@@ -205,11 +205,11 @@ const docs: ComponentDocs = {
       base: "A labelled View with a card that drops in with <Enter motion=\"drop\">, drawn on GlassSurface (Liquid Glass on iOS 26+); a PanResponder swipe up follows the finger and dismisses, the grabber stands in for it, and a Dismiss accessibilityAction and the iOS escape gesture do the same; the spec's phone sheet through Uniwind (`inAppBannerPhone`). The app hosts it over the root stack, with expo-notifications' handleNotification returning shouldShowBanner: false while the app is in front",
       import: "import { InAppBanner } from \"@antfabric/ui-react-native\"",
       notes: [
-        "Fixes a gap: today every foreground notification raises the OS banner (shouldShowBanner: true), including one for the channel you are reading. The handler now asks the router for the open channel / thread and stays silent for it; everything else draws this banner instead of the OS one.",
+        "The handler asks the router for the open channel / thread and stays silent for it; everything else draws this banner instead of the OS one.",
         "Sits below the status bar (safe-area top inset + 8pt), above the tab bar and the keyboard, and never moves the composer.",
         "No inline reply on the phone: a tap opens the conversation with the composer focused, which is the reply.",
         "Light haptic (selection) when it lands; no sound if the ringer switch is off.",
-        "iOS 26+: Liquid Glass — the surface is drawn through expo-glass-effect's GlassView (gated on its availability check; the material itself follows the device's Clear / Tinted, Reduce Transparency and Increase Contrast settings). iOS 18 and earlier keep today's blur/opaque look.",
+        "iOS 26+: Liquid Glass — the surface is drawn through expo-glass-effect's GlassView (gated on its availability check; the material itself follows the device's Clear / Tinted, Reduce Transparency and Increase Contrast settings). iOS 18 and earlier keep the blur/opaque look.",
         "Drops in from under the status bar. In the catalogue the grabber stands in for the swipe up and sets `dismissed`.",
       ],
       gestures: [
@@ -425,15 +425,15 @@ const docs: ComponentDocs = {
         {
           kind: "data",
           title: "The same feed that writes the rail",
-          detail: "The server's notification, or the live chat event just before it, reaches applyNotification while the window is focused. Today that gets the rail entry and the sound and no banner, because the OS banner is only for an unfocused window. This component is the planned in-window banner.",
-          code: "if (shouldToast(entry, ctx)) notifier.toast(…); else if (shouldPlaySound(entry, ctx)) notifier.playSound()",
+          detail: "The server's notification, or the live chat event just before it, reaches the app's notification handler while the window is focused. The OS banner is only for an unfocused window, so this component is the in-window banner.",
+          code: "if (shouldShowBanner(entry, ctx)) notifier.banner(entry)",
           platforms: ["desktop"],
         },
         {
           kind: "data",
-          title: "The socket raises a banner for everything",
-          detail: "Today, while the app is open, routeNotification presents an OS banner for every notification, the conversation on screen included. This spec replaces it with the in-app banner and drops it for the conversation you're reading.",
-          code: "banner: (signal, text) => void presentSignal(signal, text)  // handler: shouldShowBanner: true",
+          title: "The app decides which banner to raise",
+          detail: "While the app is open, the in-app banner replaces the OS banner, and is dropped for the conversation you're reading.",
+          code: "banner: (signal, text) => (isOnScreen(signal) ? undefined : presentInApp(signal, text))",
           platforms: ["mobile"],
         },
         {

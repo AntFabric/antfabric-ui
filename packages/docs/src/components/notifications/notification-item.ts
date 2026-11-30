@@ -151,10 +151,10 @@ const docs: ComponentDocs = {
       base: "The same row as web at desktop density; the hover actions mount while the pointer is on the row or focus is inside it (React state), drawn from its spec (packages/core/src/variants/notifications/notification-item.ts), absolutely positioned so they never reflow the text",
       import: "import { NotificationItem } from \"@antfabric/ui-react\"",
       notes: [
-        "Rows today lead with a 32px glyph tile (leading=\"tile\"). The avatar lead is new; the owner should pick one for both apps.",
+        "The lead is a 32px glyph tile (leading=\"tile\") or an avatar.",
         "Hover actions are mounted only while the pointer is on the row (React state, not CSS :hover), absolutely positioned so appearing never reflows the text. This spec adds focus-within as a second trigger.",
         "A thread reply leads its preview with \"Replied in a thread\" — read from the same parentMessageId the click uses, so what the row says and where it goes cannot disagree.",
-        "Approve / Decline in the row is new: agent approvals have no rail affordance today.",
+        "Approve / Decline in the row is for agent approvals.",
         "In the catalogue, pressing a row sets `read` (the tint and dot fade) and toggles `revealed`, so the hover actions fade in; Mark as read sets `read`, and Approve / Decline spin until the app answers (the flows pass `approval`, which swaps the buttons for the outcome line).",
       ],
       keyboard: [
@@ -180,7 +180,7 @@ const docs: ComponentDocs = {
         "No hover on a phone: the same two actions are a left swipe (Mark read, Clear — Clear is destructive and calls DELETE, not dismiss) and the accessibility actions menu.",
         "Opening one swipe closes any other row that is open.",
         "The unread tint runs edge to edge and fills the strip behind the swipe actions too, so the band stays one colour while the row is open.",
-        "A critical notification (priority=critical) swaps the coral tile and dot for the danger colour — today's behaviour, kept.",
+        "A critical notification (priority=critical) swaps the coral tile and dot for the danger colour.",
         "Approval rows have no phone screen yet; until they do the Approve / Decline buttons in the row are the only way to answer one on the phone.",
         "In the catalogue a tap sets `read`; Mark read in the swipe strip (slides in from the right when `revealed`) sets it too and closes the strip.",
       ],
@@ -317,7 +317,7 @@ const docs: ComponentDocs = {
       },
     },
     {
-      name: "Glyph tile (today's rows)",
+      name: "Glyph tile",
       width: 380,
       props: {
         leading: "tile",
