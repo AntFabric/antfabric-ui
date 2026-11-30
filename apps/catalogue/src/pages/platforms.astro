@@ -7,13 +7,13 @@ import { defaultsFor, iconSvg, OS_LABEL, registry, usedIds, type OS, type Platfo
 
 
 type Cell = [string, string];
-const MARK: Record<string, string> = { yes: "✓", partial: "◐", planned: "…", no: "–" };
+const MARK: Record<string, string> = { yes: "✓", partial: "◐", no: "–" };
 const cls = (s: string) => (s === "yes" ? "yes" : s === "no" ? "no" : "partial");
 
 // The shell, side by side per OS: the same component with the OS pinned on each preview.
 const chrome: { title: string; note: string; id: string; platform: Platform; os: OS; width: number }[] = [
-  { title: "macOS — native menu bar", note: "The application menu lives in the system menu bar. Our window starts with the traffic lights.", id: "app-menu-bar", platform: "desktop", os: "mac", width: 760 },
-  { title: "Windows — ☰ menu in our title bar", note: "No system menu bar, so the same menus open from ☰, as Slack does on Windows.", id: "app-menu-bar", platform: "desktop", os: "windows", width: 760 },
+  { title: "macOS — native menu bar", note: "The application menu lives in the system menu bar. The window starts with the traffic lights.", id: "app-menu-bar", platform: "desktop", os: "mac", width: 760 },
+  { title: "Windows — ☰ menu in the title bar", note: "No system menu bar, so the same menus open from ☰.", id: "app-menu-bar", platform: "desktop", os: "windows", width: 760 },
   { title: "Web — a ⋯ menu that only holds what a tab can do", note: "No Reload, Zoom or Quit: the browser already has them. Download and Open in desktop app are here instead.", id: "app-menu-bar", platform: "web", os: "browser", width: 760 },
   { title: "Desktop title bar · macOS", note: "Overlay title bar, 96px reserved for the traffic lights, history arrows and search.", id: "title-bar", platform: "desktop", os: "mac", width: 960 },
   { title: "Desktop title bar · Windows", note: "☰ app menu, then history and search, then minimise, maximise and close.", id: "title-bar", platform: "desktop", os: "windows", width: 960 },
@@ -30,7 +30,7 @@ const shown = chrome
     <div class="eyebrow">Platforms</div>
     <h1>Web vs desktop vs mobile</h1>
     <p class="lede">
-      Slack ships one product as a browser tab, a desktop app and a phone app. Each version gets what its host allows: the desktop app has a real menu bar, a tray, a Dock badge and keeps running when you close it, while the browser tab has to leave the browser's shortcuts and menus alone. This page does the same exercise for AntFabric, starting from today's desktop and mobile apps.
+      A product built with the kit can ship as a browser tab, a desktop app and a phone app. Each version gets what its host allows: the desktop app can have a real menu bar, a tray and a Dock badge, and keep running when you close it, while the browser tab has to leave the browser's shortcuts and menus alone. This page sets out what each platform allows and which kit component serves it.
     </p>
   </div>
 
@@ -122,17 +122,17 @@ const shown = chrome
         <ul class="notes" style="margin-top:10px">
           <li>Never bind ⌘W, ⌘T, ⌘N, ⌘L, ⌘R or ⌘1–9. The web alternative goes in the shortcut's hint.</li>
           <li>Every place is a URL. Back means the browser's back, and ⌘-click opens a new tab.</li>
-          <li>Several tabs are normal. One leader tab owns sound and notifications.</li>
+          <li>Several tabs are normal. Let one tab own sound and notifications.</li>
           <li>Never prompt for notifications on load. Ask in response to a click.</li>
         </ul>
       </div>
       <div class="card">
         <b style="color:var(--af-color-text-strong)">Desktop owns its window</b>
         <ul class="notes" style="margin-top:10px">
-          <li>macOS uses the system menu bar. Windows and Linux use ☰ in our title bar, with the same items.</li>
+          <li>macOS uses the system menu bar. Windows and Linux use ☰ in the title bar, with the same items.</li>
           <li>Close hides the window, so notifications keep arriving. Quit is explicit.</li>
           <li>The Dock or taskbar badge, the tray and launch at login belong here and nowhere else.</li>
-          <li>Links come in by <code class="mono">antfabric://</code>, and one running instance takes them.</li>
+          <li>Links come in by a custom URL scheme, and one running instance takes them.</li>
         </ul>
       </div>
       <div class="card">
@@ -141,7 +141,7 @@ const shown = chrome
           <li>Every hover affordance on desktop has a long-press, swipe or visible-button twin.</li>
           <li>Touch targets are at least 44pt, and the React Native kit has no hover styles.</li>
           <li>The OS owns the chrome: safe areas, the status bar, the home indicator and the back gesture.</li>
-          <li>Push is the only way in when the app is closed, so the payload is ids only and the device writes the text.</li>
+          <li>Push is the only way in when the app is closed, so the payload should be ids only and the device writes the text.</li>
         </ul>
       </div>
       <div class="card">
