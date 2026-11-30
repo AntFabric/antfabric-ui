@@ -49,7 +49,7 @@ const docs: ComponentDocs = {
           type: "string",
           default: "",
           sample: "Staging is green again. I'll cut the release branch at 4 and post the checklist in #release-train.",
-          description: "The rendered message text (markdown, mentions and channel links are drawn by the kit's RichText; the catalogue shows plain text).",
+          description: "The message text, plain: drawn as written (with `links`, its bare addresses as links). Words written in markdown, with mentions and channels, go in as children instead: `<RichText>{text}</RichText>`, from the same entry.",
         },
         avatarSize: {
           type: "enum",
@@ -59,7 +59,7 @@ const docs: ComponentDocs = {
         },
         children: {
           type: "node",
-          description: "The rich body, drawn under the author line and the plain `body` (the answer to an assistant's reply or a chat message with Markdown, a chart, an embed, a thumbnail or an inline editor). `body` stays the plain-string shortcut: with both, the words come first.",
+          description: "The rich body, drawn under the author line and the plain `body`: a message written in markdown as `<RichText>`, a chart, an embed, a thumbnail or an inline editor. `body` stays the plain-string shortcut: with both, the words come first.",
         },
         links: {
           type: "boolean",
@@ -313,7 +313,8 @@ const docs: ComponentDocs = {
         "Every message has a permalink (…/c/platform-eng/p/<id>); Copy link in ⋯ copies it, and opening it scrolls to and highlights the row.",
         "A background tab still receives messages; the tab title count and favicon dot change, the row does not animate in until the tab is visible.",
         "Pressing a reaction toggles yours (each pill keeps its own state), and Retry on a failed message goes busy until the app answers (the flows pass `status`). The row itself does not toggle `hovered` on a press: in an app that would leave a bar behind on a row the pointer has left, so hover, focus inside the row, or the prop draw it.",
-        "Not in the kit yet: Message has no events for the bar's quick reactions, Add a reaction, Forward or ⋯, nor for a reaction pill's toggle (the spec defines none), so those are inert or local inside Message; the body is plain text, not RichText.",
+        "Not in the kit yet: Message has no events for the bar's quick reactions, Add a reaction, Forward or ⋯, nor for a reaction pill's toggle (the spec defines none), so those are inert or local inside Message.",
+        "The words in `body` are plain. A message written in markdown, with @mentions and #channels, is drawn by RichText given as children (`<Message …><RichText>{text}</RichText></Message>`, `body` left empty).",
       ],
       keyboard: [
         {
@@ -607,6 +608,26 @@ const docs: ComponentDocs = {
       width: 600,
     },
     {
+      name: "Markdown body (RichText)",
+      props: {
+        author: "Kenji Watanabe",
+        identity: "ink",
+        time: "11:20 AM",
+        body: "",
+        reactions: [],
+        children: [
+          {
+            el: "component",
+            use: "rich-text",
+            props: {
+              children: "**Crit notes** for @[Mei Tanaka](u-mei), from #[design-crit](c-design-crit):\n\n- Keep the empty state, drop the ~~second~~ illustration\n- Tighten the `onboarding` copy\n\n> Ship the flow once the copy is in.",
+            },
+          },
+        ],
+      },
+      width: 600,
+    },
+    {
       name: "Highlighted (jumped to)",
       props: {
         highlighted: true,
@@ -720,7 +741,7 @@ const docs: ComponentDocs = {
       handling: "The unread wash is 5% coral on dark (3% on light) so it survives the darker surface; the mention and cursor bars keep full-strength coral edges.",
     },
   ],
-  related: ["message-divider", "typing-indicator", "composer", "context-menu", "thread-panel"],
+  related: ["message-divider", "typing-indicator", "composer", "rich-text", "context-menu", "thread-panel"],
   flows: [
     {
       id: "sending-then-sent",

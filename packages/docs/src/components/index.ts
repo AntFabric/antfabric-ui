@@ -55,6 +55,7 @@ import messageActionsDocs from "./messaging/message-actions";
 import messageDividerDocs from "./messaging/message-divider";
 import messageDocs from "./messaging/message";
 import reactionPillDocs from "./messaging/reaction-pill";
+import richTextDocs from "./messaging/rich-text";
 import swipeRowDocs from "./messaging/swipe-row";
 import threadSummaryDocs from "./messaging/thread-summary";
 import typingIndicatorDocs from "./messaging/typing-indicator";
@@ -176,6 +177,7 @@ export const docs = [
   messageActionsDocs,
   messageDividerDocs,
   messageDocs,
+  richTextDocs,
   reactionPillDocs,
   swipeRowDocs,
   threadSummaryDocs,

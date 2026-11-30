@@ -82,6 +82,16 @@ export const scrollAreaSpec = {
     "scroll-area": "flex flex-col box-border min-w-0 min-h-0 relative overflow-hidden",
     "scroll-area-viewport": "size-full mobile:h-auto min-h-0 rounded-[inherit] focus-visible:outline-none focus-visible:inset-ring focus-visible:inset-ring-ring",
   },
+  variants: {
+    // Radix wraps the viewport's content in `display: table; min-width: 100%` (an inline style, hence `!`), which grows to the widest row
+    // instead of the viewport's width, so a row's `truncate` never fires. Scrolling along y only lays that wrapper out as a block at the
+    // viewport's width; x and both leave it a table, which is what lets content grow wider than the viewport.
+    axis: {
+      y: { "scroll-area-viewport": "[&>div]:block!" },
+      x: {},
+      both: {},
+    },
+  },
 } as const satisfies VariantSpec;
 
 /**

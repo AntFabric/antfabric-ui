@@ -6,7 +6,6 @@ import { cn } from "../../lib/utils";
 export type ScrollAreaAxis = "y" | "x" | "both";
 
 const scrollArea = defineVariants(scrollAreaSpec, { merge: cn });
-const { "scroll-area": rootClass, "scroll-area-viewport": viewportClass } = scrollArea();
 const { scrollbar: barClass, thumb: thumbClass } = scrollAreaBars;
 
 export interface ScrollAreaProps extends ComponentProps<typeof ScrollAreaPrimitive.Root> {
@@ -28,6 +27,7 @@ export interface ScrollAreaProps extends ComponentProps<typeof ScrollAreaPrimiti
  *   <ScrollArea aria-label="Messages" className="h-64">…</ScrollArea>
  */
 export function ScrollArea({ axis = "y", className, children, "aria-label": label, ...props }: ScrollAreaProps) {
+  const { "scroll-area": rootClass, "scroll-area-viewport": viewportClass } = scrollArea({ axis });
   const viewport = useRef<HTMLDivElement>(null);
   const [scrolls, setScrolls] = useState(false);
   useEffect(() => {

@@ -6,6 +6,8 @@
  *            `changes` make sense; a `sample` is a valid value (an enum's option, an icon lucide has, never on an event); a matrix row
  *            of `cases` passes only declared props, under unique names, and never beside `values`. `pnpm check docs` also proves the two
  *            mechanisms on a Button fixture: `sample ?? default` and a cases row draw the very markup, count and order the plain docs do
+ *            It also runs RichText's parser table (fixtures/rich-text.ts: each markdown input and the tree it must give), as does
+ *            `pnpm check rich-text`
  *   tokens   every token in tokens.ts has an entry in packages/core/tokens.map.json (where it came
  *            from), and every entry names a token that exists; sources are well formed and an
  *            `unmapped` one says why
@@ -171,6 +173,7 @@ import { checkVariantSpec, classNameProbe, classRuleErrors } from "./class-check
 import { kitPhoneEngineEntry, prepareUniwind, takeUnruled } from "./uniwind/runner";
 import { applyUniwindOS } from "../src/preview/uniwind";
 import { runClassProofs } from "./fixtures/proofs";
+import { richTextProofs } from "./fixtures/rich-text";
 import type { AnySpec as VariantSpec } from "./class-checks";
 import { citedPaths, componentsJson, llmsTxt } from "./agent-surface";
 import { tokensJson, EXTENSION, REFERENCE } from "@antfabric/ui-core/dtcg";
@@ -4021,6 +4024,12 @@ for (const [key, slots] of slotsSeen) {
 // After every render a snapshot key holds, so its own drawings change neither a hash nor the count.
 if (!only.length || only.includes("docs")) checkDocsMechanics();
 if (!only.length || only.includes("docs")) checkDocsV2();
+// RichText's parser, on its table of inputs (fixtures/rich-text.ts): there is no unit framework, so each case is an input and the tree it gives.
+if (!only.length || only.includes("docs") || only.includes("rich-text")) {
+  const { cases, failures } = richTextProofs();
+  for (const f of failures) err("packages/core/src/rich-text.ts", f);
+  if (!quiet) console.log(`  rich-text parser: ${cases} cases`);
+}
 // The class pipeline's proofs on the fixtures (fixtures/proofs.tsx): each mechanism passes one case and fails another. After every render a
 // snapshot key holds, like the docs mechanics: the phone fixture draws through React Native Web, whose one class sheet feeds `canonical`.
 if (!only.length || only.includes("classes")) {

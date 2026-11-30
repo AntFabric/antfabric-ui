@@ -1,5 +1,17 @@
 # @antfabric/ui-react
 
+## 2.2.0
+
+A minor release: one component added and one fix, nothing an app wrote stops working.
+
+### Added
+
+- **`RichText`** (`./chat`): renders a message's or a comment's text from a markdown string. Bold, italic, `++underline++`, strike, inline code, links (written or bare), mentions `@[Name](id)` and channel references `#[name](id)`; paragraphs, line breaks, nested lists, fenced code blocks and quotes. Props `children`, `currentUserId` (that person's mentions are emphasised), `onLinkPress`, `onMentionPress`, `onChannelPress`, `className` and `classNames`. Raw HTML is never rendered. Message's docs show it as a message body.
+
+### Fixed
+
+- **`ScrollArea`**: vertical scrolling (`axis="y"`, the default) no longer lets its content grow to the widest row, so truncating rows keep their trailing parts in view.
+
 ## 2.1.0
 
 The app-shell design, built from the kit's own parts. A minor release: everything is added, nothing an app wrote stops working.
