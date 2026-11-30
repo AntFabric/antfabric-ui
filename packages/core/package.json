@@ -1,8 +1,8 @@
 {
   "name": "@antfabric/ui-core",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "type": "module",
-  "description": "What both kits share: the design tokens, the themes (defineTheme, themes), the CSS variables and React Native values they produce, shortcut formatting, the entrance motions and, from /chart, the formatters and scales behind every chart.",
+  "description": "What both kits share: the design tokens, theme.css (the Tailwind v4 vocabulary), the component specs, the themes (defineTheme, themes), the CSS variables and React Native values they produce, shortcut formatting, the entrance motions and, from /chart, the formatters and scales behind every chart.",
   "license": "MIT",
   "author": "GeekyAnts",
   "homepage": "https://github.com/AntFabric/antfabric-ui#readme",
@@ -29,7 +29,12 @@
     "./dtcg": "./src/dtcg.ts",
     "./chart": "./src/chart/index.ts",
     "./antfabric": "./src/antfabric.ts",
+    "./descriptions": "./src/descriptions.ts",
+    "./naming": "./src/naming.ts",
     "./tokens.json": "./tokens.json",
+    "./theme.css": "./theme.css",
+    "./native.css": "./native.css",
+    "./semantic.json": "./semantic.json",
     "./fonts.css": "./fonts/fonts.css",
     "./fonts/*": "./fonts/*",
     "./renames.json": "./renames.json",
@@ -42,8 +47,10 @@
   "files": [
     "dist",
     "tokens.json",
+    "theme.css",
+    "native.css",
+    "semantic.json",
     "fonts/fonts.css",
-    "fonts/Figtree-*",
     "fonts/Geist-*",
     "README.md",
     "CHANGELOG.md",
@@ -78,7 +85,20 @@
         "import": "./dist/antfabric.js",
         "default": "./dist/antfabric.js"
       },
+      "./descriptions": {
+        "types": "./dist/descriptions.d.ts",
+        "import": "./dist/descriptions.js",
+        "default": "./dist/descriptions.js"
+      },
+      "./naming": {
+        "types": "./dist/naming.d.ts",
+        "import": "./dist/naming.js",
+        "default": "./dist/naming.js"
+      },
       "./tokens.json": "./tokens.json",
+      "./theme.css": "./theme.css",
+      "./native.css": "./native.css",
+      "./semantic.json": "./semantic.json",
       "./fonts.css": "./fonts/fonts.css",
       "./fonts/*": "./fonts/*",
       "./renames.json": "./renames.json",

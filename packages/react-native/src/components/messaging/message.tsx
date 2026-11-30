@@ -1,19 +1,27 @@
-import { I18nManager, Pressable, Text, View, type AccessibilityActionEvent, type ViewStyle } from "react-native";
-import { recipes, usePending, useStrings, type Attachment, type KitStrings, type Person, type Reaction } from "@antfabric/ui-core";
-import { createStyles, useTheme } from "../../theme";
-import { useAnnounce } from "../../lib/a11y";
+import { Children, isValidElement, useState, type ReactNode } from "react";
+import { I18nManager, Linking, Pressable, Text, View, type AccessibilityActionEvent, type ViewStyle } from "react-native";
+import { defineVariants, messagePhone, usePending, useStrings, type Attachment, type KitStrings, type Person, type Reaction } from "@antfabric/ui-core";
+import { useTheme } from "../../theme";
+import { hitSlopTo, useAnnounce } from "../../lib/a11y";
+import { withClassNames } from "../../lib/class-names";
 import { Icon } from "../../lib/icon";
+import { PartClasses, slotProps } from "../../lib/part-classes";
 import { usePress } from "../../lib/press";
 import { rootProps, partId, type RootProps } from "../../lib/root-props";
 import { fontScale } from "../../lib/type";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
-import { Avatar, type AvatarIdentity } from "../display/avatar";
+import { nativeClasses, splitType } from "../../lib/utils";
+import { Avatar, type AvatarIdentity, type AvatarSize } from "../display/avatar";
 import { AttachmentCard } from "./attachment-card";
 import { ReactionPill } from "./reaction-pill";
 import { ThreadSummary } from "./thread-summary";
 
 export type MessageIdentity = Exclude<AvatarIdentity, "agent">;
 export type MessageStatus = "sent" | "sending" | "failed" | "queued" | "deleted";
+
+/** The part names a `classNames` entry is keyed by. */
+export type MessageSlot = keyof typeof messagePhone.slots;
+
+const message = defineVariants(messagePhone, { merge: nativeClasses });
 
 /** Drawn as a thread summary when count > 0. */
 export interface MessageThread {
@@ -30,12 +38,22 @@ export interface MessageProps extends RootProps {
   /** The author's fallback avatar colour. */
   identity?: MessageIdentity;
   avatarSrc?: string;
+  /** The avatar's size, and the gutter it stands in. */
+  avatarSize?: AvatarSize;
   /** The sent time in the reader's locale and clock (10:42 AM, 10:42). */
   time?: string;
-  /** The message text. */
+  /** The message text, plain. */
   body?: string;
+  /** The rich body, drawn under the author line and the plain `body`. */
+  children?: ReactNode;
+  /** Bare addresses in `body` (http://, https://, www.) are drawn as links, which open the system's browser. */
+  links?: boolean;
   /** Draws "(edited)" after the words. */
   edited?: boolean;
+  /** A "Forwarded from X" line over the words. */
+  forwardedFrom?: string;
+  /** A reply still arriving: a caret ends the words and a screen reader hears that it is in progress. */
+  streaming?: boolean;
   /** sending: dimmed with a clock. failed: Couldn't send · Retry · Delete. queued: held offline (desktop). deleted: the tombstone. */
   status?: MessageStatus;
   /** Sent by an AI agent: the agent avatar, the name in brand ink and an AI tag. */
@@ -65,6 +83,8 @@ export interface MessageProps extends RootProps {
   onReact?: (emoji: string) => void | Promise<unknown>;
   /** The add pill was pressed: open the emoji picker. */
   onAddReaction?: () => void;
+  /** The author's name was pressed. */
+  onAuthorPress?: () => void;
   /** Opens the message actions sheet. A message still sending ignores it. */
   onLongPress?: () => void;
   /** An attachment's card was pressed (the preview). */
@@ -75,59 +95,79 @@ export interface MessageProps extends RootProps {
   onAttachmentRetry?: (attachment: Attachment) => void;
   /** This message's built-in text (its accessible name, the status lines, the tombstone) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["message"]>;
-  /** Per-part styles over the theme: `{ root: {…}, author: {…}, body: {…}, statusLine: {…} }`. */
-  styles?: PartStyles<"message">;
+  /** Classes per part (`message-author`, `message-body`, …), merged over each part's own (through Uniwind). */
+  classNames?: Partial<Record<MessageSlot, string>>;
+  /** Classes over the row, merged over its own (through Uniwind). */
+  className?: string;
   style?: ViewStyle;
 }
 
-/** Layout no token decides; the colours, sizes and type are the recipe's (`message`). */
-const useStyles = createStyles((t) => ({
-  root: { flexDirection: "row", alignItems: "flex-start", width: "100%", minWidth: 0, paddingBottom: t.space.sm },
-  gutter: { flexShrink: 0, alignItems: "flex-end" },
-  content: { flex: 1, minWidth: 0, gap: t.space["2xs"] },
-  header: { flexDirection: "row", alignItems: "baseline", gap: t.space.sm, minWidth: 0 },
-  author: { flexShrink: 1 },
-  aiTag: { alignSelf: "center", height: 16, paddingHorizontal: 5, justifyContent: "center", flexShrink: 0 },
-  aiText: { fontSize: 10, lineHeight: 10, letterSpacing: 0.6 },
-  time: { flexShrink: 0, fontVariant: ["tabular-nums"] },
-  pinned: { flexDirection: "row", alignItems: "center", alignSelf: "center", gap: 3, flexShrink: 0 },
-  body: { maxWidth: "100%" },
-  tombstone: { fontStyle: "italic" },
-  attachments: { gap: t.space.xs, marginTop: t.space["2xs"], alignItems: "flex-start", maxWidth: "100%" },
-  reactions: { flexDirection: "row", flexWrap: "wrap", gap: t.space["2xs"], marginTop: t.space["2xs"], alignItems: "flex-end" },
-  statusLine: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: t.space["2xs"] },
-  words: { gap: t.space["2xs"], minWidth: 0 },
-  action: { justifyContent: "center" },
-  actionText: { textDecorationLine: "underline" },
-}));
+const URL = /\b((?:https?:\/\/|www\.)[^\s<]+[^\s<.,;:!?)\]'"])/g;
 
-/** An icon part's size is its width and height; what else `styles` sets on it goes on the glyph. */
-const iconOf = (view: ViewStyle) => {
-  const { width, height: _height, ...rest } = view;
-  return { size: width as number, style: Object.keys(rest).length ? rest : undefined };
-};
+/** `body` with its bare addresses drawn as links that open in the browser. */
+function linked(body: string, className: string): ReactNode {
+  const out: ReactNode[] = [];
+  let at = 0;
+  for (const m of body.matchAll(URL)) {
+    const i = m.index ?? 0;
+    if (i > at) out.push(body.slice(at, i));
+    const href = m[1]!.startsWith("www.") ? `https://${m[1]}` : m[1]!;
+    out.push(
+      <Text key={i} {...slotProps("message-link")} accessibilityRole="link" className={className} onPress={() => void Linking.openURL(href)}>
+        {m[1]}
+      </Text>,
+    );
+    at = i + m[1]!.length;
+  }
+  if (at === 0) return body;
+  if (at < body.length) out.push(body.slice(at));
+  return out;
+}
 
-function StatusAction({ label, children, color, busy = false, onPress, styles }: Pick<MessageProps, "styles"> & { label: string; children: string; color: string | undefined; busy?: boolean; onPress: () => void }) {
-  const s = useStyles();
+function StatusAction({ label, children, textClass, busy = false, onPress, c, testID }: { label: string; children: string; textClass: string; busy?: boolean; onPress: () => void; c: Record<MessageSlot, string>; testID?: string }) {
+  const { t } = useTheme();
   const press = usePress();
-  const r = useRecipe(recipes.message, { state: { focus: press.focused }, styles });
-  const action = partStyle(r, "action", { view: press.pressed ? { opacity: 0.6 } : undefined });
+  const force = press.pressed ? "active" : press.focused ? "focus-visible" : undefined;
+  // The words are a line tall: the touch area reaches 44pt without drawing more (1.2 had none, so Retry and Delete were about 17pt).
+  const [box, setBox] = useState<{ h: number; w: number } | null>(null);
   return (
-    <Pressable testID="message.action" accessibilityRole="button" accessibilityLabel={label} accessibilityState={busy ? { busy, disabled: busy } : undefined} disabled={busy} onPress={() => onPress()} {...press.handlers} style={[s.action, action.view]}>
-      <Text testID="message.actionText" style={[s.actionText, { color }, r.actionText.view, r.actionText.text]}>
+    <Pressable
+      testID={partId(testID, "message", "action")}
+      onLayout={(e) => setBox({ h: e.nativeEvent.layout.height, w: e.nativeEvent.layout.width })}
+      hitSlop={box ? hitSlopTo(t.size.target.min, box.h, box.w) : undefined}
+      {...slotProps("message-action")}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={busy ? { busy, disabled: busy } : undefined}
+      disabled={busy}
+      onPress={() => onPress()}
+      {...press.handlers}
+      className={c["message-action"]}
+      data-af-force={force}
+    >
+      <Text testID={partId(testID, "message", "actionText")} {...slotProps("message-action-text")} className={nativeClasses(c["message-action-text"], textClass)}>
         {children}
       </Text>
     </Pressable>
   );
 }
 
+/**
+ * The phone's Message: the same props as the web's, drawn from its own classes (`messagePhone`) through Uniwind. A long press opens the message actions
+ * sheet (the app's `onLongPress`); the words are one stop for a screen reader, with rotor actions for the sheet, Retry, Delete and the thread.
+ */
 export function Message({
   author,
   identity = "indigo",
   avatarSrc = "",
+  avatarSize = "md",
   time = "",
   body = "",
+  children,
+  links = false,
   edited = false,
+  forwardedFrom = "",
+  streaming = false,
   status: state = "sent",
   agent = false,
   compact = false,
@@ -145,18 +185,19 @@ export function Message({
   onOpenThread,
   onReact,
   onAddReaction,
+  onAuthorPress,
   onLongPress,
   onAttachmentOpen,
   onAttachmentCancel,
   onAttachmentRetry,
   strings,
-  styles,
+  classNames,
+  className,
   style,
   testID,
   ...rest
 }: MessageProps) {
   const { t } = useTheme();
-  const s = useStyles();
   const str = useStrings("message", strings);
   // Retry reports the request and goes busy until the app answers: the status is the app's, never moved here.
   const { pending: retrying, run } = usePending([state]);
@@ -171,21 +212,14 @@ export function Message({
     );
   const deleted = state === "deleted";
   const sent = state === "sent";
-  const r = useRecipe(recipes.message, { variants: { unread, mentionsYou, highlighted, status: state, agent }, styles });
-  // The status line's ink is its colour in each state: faint, or the danger / warning colour once it failed or was held offline.
-  const ink = r.statusLine.text.color;
+  const c = withClassNames(message({ compact, avatarSize, unread, mentionsYou, highlighted, status: state, agent }), classNames);
+  // The status line's type and ink go to its words; its ink alone to its icon.
+  const status = splitType(c["message-status-line"]);
+  const ink = state === "failed" ? "text-destructive-text" : state === "queued" ? "text-warning" : "text-foreground-faint";
   // The coral bar down the leading edge: an inset 3px (the row you were brought to) or 2px (it mentions you) shadow.
   // The leading edge is the right one in a right-to-left layout.
   const end = I18nManager.isRTL ? "-" : "";
-  const bar: ViewStyle | null = highlighted ? { boxShadow: `inset ${end}3px 0 0 0 ${t.color.background.brand.default}` } : mentionsYou ? { boxShadow: `inset ${end}2px 0 0 0 ${t.color.border.brand}` } : null;
-  const root = partStyle(r, "root", { view: [{ paddingTop: compact ? 0 : 8 }, bar] });
-  const authorStyle = partStyle(r, "author", { view: s.author, text: { lineHeight: Math.round((r.author.text.fontSize as number) * 1.25) } });
-  const aiText = partStyle(r, "aiText", { text: s.aiText });
-  const timeStyle = partStyle(r, "time", { text: s.time });
-  const bodyStyle = partStyle(r, "body", { view: s.body });
-  const tombstone = partStyle(r, "tombstone", { text: s.tombstone });
-  const pinIcon = iconOf(r.pinIcon.view);
-  const statusIcon = iconOf(r.statusIcon.view);
+  const bar: ViewStyle | undefined = highlighted ? { boxShadow: `inset ${end}3px 0 0 0 ${t.color.background.brand.default}` } : mentionsYou ? { boxShadow: `inset ${end}2px 0 0 0 ${t.color.border.brand}` } : undefined;
 
   // What a screen reader hears of the row's state, after who and when.
   const said = state === "sending" ? str("saidSending") : state === "failed" ? str("saidFailed") : state === "queued" ? str("saidQueued") : "";
@@ -195,7 +229,17 @@ export function Message({
   // it. Its reactions, attachments and thread are stops of their own after it, so each can be reached and used.
   const named = attachments.map((a) => a.name || a.title || a.domain || "").filter(Boolean).join(", ");
   const label = [
-    str("label", { author, ai: agent ? str("ai") : "", time, state: said, mention: mentionsYou ? str("mentionsYou") : "", unread: unread ? str("unread") : "", pinned: pinned ? str("pinned") : "" }),
+    str("label", {
+      author,
+      ai: agent ? str("ai") : "",
+      time,
+      state: said,
+      mention: mentionsYou ? str("mentionsYou") : "",
+      unread: unread ? str("unread") : "",
+      pinned: pinned ? str("pinned") : "",
+      forwarded: forwardedFrom ? str("saidForwarded", { from: forwardedFrom }) : "",
+      streaming: streaming ? str("saidStreaming") : "",
+    }),
     deleted ? str("deleted") : `${body}${edited && body ? str("saidEdited") : ""}`,
     !deleted && attachments.length > 0 ? str("attachments", { count: attachments.length, names: named }) : "",
     !deleted && reactions.length > 0 ? str("reactions", { count: reactions.length }) : "",
@@ -217,6 +261,20 @@ export function Message({
     else if (name === "delete") onDelete?.();
     else if (name === "thread") onOpenThread?.();
   };
+  const hasChildren = Children.toArray(children).some((x) => isValidElement(x) || typeof x === "string" || typeof x === "number");
+  const editedMark = edited ? (
+    <Text testID={partId(testID, "message", "edited")} {...slotProps("message-edited")} className={c["message-edited"]}>
+      {"  "}
+      {str("edited")}
+    </Text>
+  ) : null;
+  const caret = streaming ? <View {...slotProps("message-caret")} className={c["message-caret"]} /> : null;
+  const words = body && links ? linked(body, c["message-link"]) : body;
+  const name = (
+    <Text testID={partId(testID, "message", "author")} {...slotProps("message-author")} maxFontSizeMultiplier={fontScale.content} numberOfLines={1} className={c["message-author"]} style={{ lineHeight: Math.round(t.font.size.body * 1.25) }}>
+      {author}
+    </Text>
+  );
 
   return (
     <Pressable
@@ -227,54 +285,74 @@ export function Message({
       onLongPress={state === "sending" ? undefined : () => onLongPress?.()}
       delayLongPress={300}
       testID={partId(testID, "message", "root")}
-      style={[s.root, root.view, style]}
+      {...slotProps("message")}
+      className={nativeClasses(c.message, className)}
+      style={[bar, style]}
     >
-      <View testID={partId(testID, "message", "gutter")} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={[s.gutter, r.gutter.view]}>
-        {!compact ? <Avatar name={author} identity={agent ? "agent" : identity} src={avatarSrc} agent={agent} shape={agent ? "square" : "circle"} size="md" decorative /> : null}
+      <View testID={partId(testID, "message", "gutter")} {...slotProps("message-gutter")} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden className={c["message-gutter"]}>
+        {!compact ? <Avatar name={author} identity={agent ? "agent" : identity} src={avatarSrc} agent={agent} shape={agent ? "square" : "circle"} size={avatarSize} decorative /> : null}
       </View>
-      <View style={s.content}>
-        <View accessible accessibilityLabel={given ?? label} accessibilityHint={givenHint} accessibilityActions={actions} onAccessibilityAction={act} style={s.words}>
-        {!compact ? (
-          <View style={s.header}>
-            <Text testID={partId(testID, "message", "author")} maxFontSizeMultiplier={fontScale.content} numberOfLines={1} style={[authorStyle.view, authorStyle.text]}>
-              {author}
-            </Text>
-            {agent ? (
-              <View testID={partId(testID, "message", "aiTag")} accessibilityLabel={str("aiTagLabel")} style={[s.aiTag, r.aiTag.view]}>
-                <Text testID={partId(testID, "message", "aiText")} style={[aiText.view, aiText.text]}>
-                  {str("aiTag")}
-                </Text>
-              </View>
-            ) : null}
-            <Text testID={partId(testID, "message", "time")} maxFontSizeMultiplier={fontScale.content} style={[timeStyle.view, timeStyle.text]}>
-              {time}
-            </Text>
-            {pinned ? (
-              <View testID={partId(testID, "message", "pinned")} style={[s.pinned, r.pinned.view]}>
-                <Icon testID={partId(testID, "message", "pinIcon")} name="pin" {...pinIcon} color={r.pinned.text.color} />
-              </View>
-            ) : null}
-          </View>
-        ) : null}
-        {!deleted && body ? (
-          <Text testID={partId(testID, "message", "body")} maxFontSizeMultiplier={fontScale.content} style={[bodyStyle.view, bodyStyle.text]}>
-            {body}
-            {edited ? (
-              <Text testID={partId(testID, "message", "edited")} style={[r.edited.view, r.edited.text]}>
-                {"  "}
-                {str("edited")}
+      <View className="flex-1 mobile:min-w-0 gap-1">
+        <View accessible accessibilityLabel={given ?? label} accessibilityHint={givenHint} accessibilityActions={actions} onAccessibilityAction={act} className="mobile:min-w-0 gap-1">
+          {!compact ? (
+            <View className="flex-row items-baseline mobile:min-w-0 gap-2">
+              {onAuthorPress ? (
+                <Pressable {...slotProps("message-author-press")} accessibilityRole="button" onPress={() => onAuthorPress()} className={c["message-author-press"]}>
+                  {name}
+                </Pressable>
+              ) : (
+                name
+              )}
+              {agent ? (
+                <View testID={partId(testID, "message", "aiTag")} {...slotProps("message-ai-tag")} accessibilityLabel={str("aiTagLabel")} className={c["message-ai-tag"]}>
+                  <Text testID={partId(testID, "message", "aiText")} {...slotProps("message-ai-text")} className={c["message-ai-text"]} style={{ letterSpacing: 0.8 /* the caps role, 0.08em of the 10pt cap */ }}>
+                    {str("aiTag")}
+                  </Text>
+                </View>
+              ) : null}
+              <Text testID={partId(testID, "message", "time")} {...slotProps("message-time")} maxFontSizeMultiplier={fontScale.content} className={c["message-time"]} style={{ fontVariant: ["tabular-nums"] }}>
+                {time}
               </Text>
-            ) : null}
-          </Text>
-        ) : null}
-        {deleted ? (
-          <Text testID={partId(testID, "message", "tombstone")} maxFontSizeMultiplier={fontScale.content} style={[tombstone.view, tombstone.text]}>
-            {str("deleted")}
-          </Text>
-        ) : null}
+              {pinned ? (
+                <View testID={partId(testID, "message", "pinned")} {...slotProps("message-pinned")} className={c["message-pinned"]}>
+                  <PartClasses.Provider value={{ icon: { slot: "message-pin-icon", className: c["message-pin-icon"], colorClassName: "text-link", testID: partId(testID, "message", "pinIcon") } }}>
+                    <Icon name="pin" />
+                  </PartClasses.Provider>
+                </View>
+              ) : null}
+            </View>
+          ) : null}
+          {forwardedFrom && !deleted ? (
+            <View {...slotProps("message-forwarded")} className={splitType(c["message-forwarded"]).view}>
+              <PartClasses.Provider value={{ icon: { slot: "message-forwarded-icon", className: c["message-forwarded-icon"], colorClassName: splitType(c["message-forwarded"]).text } }}>
+                <Icon name="forward" />
+              </PartClasses.Provider>
+              <Text maxFontSizeMultiplier={fontScale.content} className={splitType(c["message-forwarded"]).text}>
+                {str("forwarded", { from: forwardedFrom })}
+              </Text>
+            </View>
+          ) : null}
+          {!deleted && body ? (
+            <Text testID={partId(testID, "message", "body")} {...slotProps("message-body")} maxFontSizeMultiplier={fontScale.content} className={c["message-body"]}>
+              {words}
+              {!hasChildren ? editedMark : null}
+            </Text>
+          ) : null}
+          {!deleted && hasChildren ? (
+            <View {...slotProps("message-content")} className={c["message-content"]}>
+              {children}
+              {!body ? <Text maxFontSizeMultiplier={fontScale.content}>{editedMark}</Text> : null}
+            </View>
+          ) : null}
+          {!deleted && streaming ? caret : null}
+          {deleted ? (
+            <Text testID={partId(testID, "message", "tombstone")} {...slotProps("message-tombstone")} maxFontSizeMultiplier={fontScale.content} className={c["message-tombstone"]}>
+              {str("deleted")}
+            </Text>
+          ) : null}
         </View>
         {attachments.length > 0 && !deleted ? (
-          <View style={s.attachments}>
+          <View className="gap-1.5 mt-1 items-start max-w-full">
             {attachments.map((a, i) => (
               <AttachmentCard
                 key={a.key ?? `${a.name ?? a.url ?? ""}-${i}`}
@@ -300,7 +378,7 @@ export function Message({
           </View>
         ) : null}
         {reactions.length > 0 && !deleted ? (
-          <View style={s.reactions}>
+          <View className="flex-row flex-wrap gap-1 mt-1 items-end">
             {reactions.map((x) => (
               <ReactionPill key={x.emoji} emoji={x.emoji} count={x.count} mine={x.mine ?? false} reactors={x.reactors ?? ""} disabled={!sent} onMineChange={onReact ? () => onReact(x.emoji) : undefined} />
             ))}
@@ -317,40 +395,34 @@ export function Message({
             onPress={() => onOpenThread?.()}
           />
         ) : null}
-        {state === "sending" ? (
-          <View testID={partId(testID, "message", "statusLine")} style={[s.statusLine, r.statusLine.view]}>
-            <Icon testID={partId(testID, "message", "statusIcon")} name="clock" {...statusIcon} color={ink} />
-            <Text maxFontSizeMultiplier={fontScale.content} style={r.statusLine.text}>{str("sending")}</Text>
-          </View>
-        ) : null}
-        {state === "failed" ? (
-          <View testID={partId(testID, "message", "statusLine")} style={[s.statusLine, r.statusLine.view]}>
-            <Icon testID={partId(testID, "message", "statusIcon")} name="circle-alert" {...statusIcon} color={ink} />
-            <Text maxFontSizeMultiplier={fontScale.content} style={r.statusLine.text}>{str("failed")}</Text>
-            <Text testID={partId(testID, "message", "statusSep")} style={[r.statusLine.text, r.statusSep.view, r.statusSep.text]}>
-              ·
+        {state === "sending" || state === "failed" || state === "queued" ? (
+          <View testID={partId(testID, "message", "statusLine")} {...slotProps("message-status-line")} className={status.view}>
+            <PartClasses.Provider value={{ icon: { slot: "message-status-icon", className: c["message-status-icon"], colorClassName: status.text, testID: partId(testID, "message", "statusIcon") } }}>
+              <Icon name={state === "sending" ? "clock" : state === "failed" ? "circle-alert" : "cloud-off"} />
+            </PartClasses.Provider>
+            <Text maxFontSizeMultiplier={fontScale.content} className={status.text}>
+              {state === "sending" ? str("sending") : state === "failed" ? str("failed") : str("queued")}
             </Text>
-            <StatusAction label={str("retryLabel")} color={ink} busy={retrying} onPress={retry} styles={styles}>
-              {str("retry")}
-            </StatusAction>
-            <Text testID={partId(testID, "message", "statusSep")} style={[r.statusLine.text, r.statusSep.view, r.statusSep.text]}>
-              ·
-            </Text>
-            <StatusAction label={str("deleteLabel")} color={ink} onPress={() => onDelete?.()} styles={styles}>
-              {str("delete")}
-            </StatusAction>
-          </View>
-        ) : null}
-        {state === "queued" ? (
-          <View testID={partId(testID, "message", "statusLine")} style={[s.statusLine, r.statusLine.view]}>
-            <Icon testID={partId(testID, "message", "statusIcon")} name="cloud-off" {...statusIcon} color={ink} />
-            <Text maxFontSizeMultiplier={fontScale.content} style={r.statusLine.text}>{str("queued")}</Text>
-            <Text testID={partId(testID, "message", "statusSep")} style={[r.statusLine.text, r.statusSep.view, r.statusSep.text]}>
-              ·
-            </Text>
-            <StatusAction label={str("deleteLabel")} color={ink} onPress={() => onDelete?.()} styles={styles}>
-              {str("delete")}
-            </StatusAction>
+            {state !== "sending" ? (
+              <>
+                {state === "failed" ? (
+                  <>
+                    <Text testID={partId(testID, "message", "statusSep")} {...slotProps("message-status-sep")} className={nativeClasses(status.text, c["message-status-sep"])}>
+                      ·
+                    </Text>
+                    <StatusAction label={str("retryLabel")} textClass={ink} busy={retrying} onPress={retry} c={c} testID={testID}>
+                      {str("retry")}
+                    </StatusAction>
+                  </>
+                ) : null}
+                <Text testID={partId(testID, "message", "statusSep")} {...slotProps("message-status-sep")} className={nativeClasses(status.text, c["message-status-sep"])}>
+                  ·
+                </Text>
+                <StatusAction label={str("deleteLabel")} textClass={ink} onPress={() => onDelete?.()} c={c} testID={testID}>
+                  {str("delete")}
+                </StatusAction>
+              </>
+            ) : null}
           </View>
         ) : null}
       </View>

@@ -32,6 +32,12 @@ const px = (v: string) => Math.min(parseFloat(v) || 0, 56);
           <tr id={r.cssVar.slice(2)} data-token={r.path} class={r.differs ? "differs" : undefined}>
             <th scope="row" class="tok-name">
               <code>{r.path}</code>
+              {r.utilities.length > 0 && (
+                <span class="tok-use" title={`Classes that name this token: ${r.utilities.join(", ")}`}>
+                  {r.utilities.slice(0, 2).join(" ")}
+                  {r.utilities.length > 2 && <span class="more"> +{r.utilities.length - 2}</span>}
+                </span>
+              )}
               <span class="tok-var">{r.cssVar}</span>
               <button type="button" class="tok-copy" data-copy-text={r.cssVar} aria-label={`Copy ${r.cssVar}`} />
             </th>

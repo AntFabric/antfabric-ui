@@ -6,14 +6,14 @@
  *
  * What it rewrites, from the list the packages ship (`@antfabric/ui-core/renames.json`, old path → new path):
  *   t.fg.muted                 → t.color.text.muted            (also `theme.t.…` and `tokens.themes.light.…`: any chain through `t`, `tokens` or `tokenSource`)
- *   "$fg.muted"                → "$color.text.muted"           (a token reference in a recipe override or a prop)
+ *   "$fg.muted"                → "$color.text.muted"           (a token reference in a 1.x recipe override or a prop)
  *   --af-fg-muted              → --af-color-text-muted         (CSS variables, in any file)
  *   --strings: "fg.muted"      → "color.text.muted"            (a quoted string that is exactly an old path: keys of a flat override map)
  *   --prose:   fg.muted        → color.text.muted              (a bare path in prose: for Markdown and comments only. In code it would
  *                                                                rewrite a variable of your own that happens to be called `brand.soft`)
  *
- * What it does not: a nested theme override (`tokens: { schemes: { light: { fg: { muted: … } } } }`). Those keep working until the next
- * major version (`defineTheme` warns once and names the new path); it lists the files where it sees one so you can move them by hand.
+ * What it does not: a nested theme override (`tokens: { schemes: { light: { fg: { muted: … } } } }`). Since 2.0 `defineTheme` throws on
+ * one, naming the new path; it lists the files where it sees one so you can move them by hand.
  *
  * `--dry` prints what would change and writes nothing; the exit code is 1 when anything would. Zero dependencies.
  */
@@ -88,6 +88,6 @@ if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith
     if (!flag("--dry")) writeFileSync(file, text);
   }
   console.log(`${total} name(s) ${flag("--dry") ? "to rewrite" : "rewritten"} (${Object.keys(renames).length} renames known).`);
-  if (byHand.length) console.log(`A theme's nested token overrides may still use old groups in: ${byHand.join(", ")}. They keep working until the next major version; move them by hand.`);
+  if (byHand.length) console.log(`A theme's nested token overrides may still use old groups in: ${byHand.join(", ")}. Since 2.0 defineTheme throws on an old path, naming the new one; move them by hand.`);
   process.exit(flag("--dry") && total ? 1 : 0);
 }

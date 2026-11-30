@@ -52,6 +52,7 @@ export const tokenSource = {
       none: 0,
       tag: "{primitives.raw.5}",
       row: "{primitives.raw.7}",
+      tile: "{primitives.raw.10}",
       control: "{primitives.raw.9}",
       input: "{primitives.raw.11}",
       card: "{primitives.raw.12}",
@@ -61,6 +62,9 @@ export const tokenSource = {
       tray: "{primitives.raw.22}",
       pill: "{primitives.radius.pill}",
       circle: "{primitives.radius.circle}",
+      action: ref.number("radius.pill"),
+      segment: ref.number("radius.pill"),
+      banner: ref.number("radius.pill"),
     },
     border: {
       width: {
@@ -98,6 +102,11 @@ export const tokenSource = {
       layout: {
         topBarSearchMax: 560,
         phoneCard: 361,
+        paneList: 400,
+        paneAside: 360,
+        contentReading: 680,
+        prose: 640,
+        dialogAuth: 480,
       },
     },
     sheet: {
@@ -110,10 +119,6 @@ export const tokenSource = {
     },
     fab: {
       markSize: "{primitives.raw.32}",
-    },
-    iconButton: {
-      badgeOffsetY: -2,
-      badgeOffsetX: -4,
     },
     segmentedControl: {
       countSize: "{primitives.raw.18}",
@@ -148,10 +153,10 @@ export const tokenSource = {
     },
     font: {
       family: {
-        sans: "\"Figtree Variable\", Figtree, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
-        display: "Satoshi, \"Figtree Variable\", Figtree, ui-sans-serif, system-ui, sans-serif",
-        accent: "\"Playfair Display\", Georgia, serif",
-        mono: "ui-monospace, \"SF Mono\", Menlo, Consolas, monospace",
+        sans: "\"Geist\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        display: "\"Geist\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        accent: "\"Geist\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        mono: "\"Geist Mono\", ui-monospace, \"SF Mono\", Menlo, Consolas, monospace",
       },
       weight: {
         normal: 400,
@@ -160,11 +165,17 @@ export const tokenSource = {
         semibold: "{primitives.fontWeight.semibold}",
         bold: "{primitives.fontWeight.bold}",
         black: "{primitives.fontWeight.black}",
+        action: ref.number("font.weight.semibold"),
       },
       letterSpacing: {
         tight: "{primitives.letterSpacing.tight}",
         normal: "{primitives.letterSpacing.normal}",
         caps: "{primitives.letterSpacing.caps}",
+        wide: "0.02em",
+      },
+      lineHeight: {
+        snug: "1.35",
+        relaxed: "1.55",
       },
     },
     motion: {
@@ -193,11 +204,16 @@ export const tokenSource = {
       disabled: 0.45,
       muted: 0.6,
       secondary: 0.7,
+      hint: ref.number("opacity.secondary"),
+      pending: ref.number("opacity.muted"),
     },
     effect: {
       glass: {
         blur: 16,
         saturate: "180%",
+      },
+      scrim: {
+        blur: 3,
       },
     },
     osBadge: {
@@ -492,7 +508,7 @@ export const tokenSource = {
       iconSize: "{primitives.raw.16}",
     },
     chart: {
-      fontFamily: "\"Geist\", \"Figtree Variable\", Figtree, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      fontFamily: ref.text("font.family.sans"),
       gridDash: 4,
       gridGap: 4,
       referenceDash: 5,
@@ -578,6 +594,8 @@ export const tokenSource = {
           unread: "{primitives.color.coral-alpha.3}",
           inverse: "{primitives.color.neutral.950}",
           inverseHover: "rgba(255,255,255,.16)",
+          inverseBrandHover: ref.text("color.background.brand.default"),
+          inverseSuccess: ref.text("color.background.brand.default"),
           inverseWash: "rgba(255,255,255,.12)",
           app: "#ffffff",
           overlay: "rgba(255,255,255,.86)",
@@ -668,6 +686,8 @@ export const tokenSource = {
           brand: "{primitives.color.coral.200}",
           inverse: "rgba(255,255,255,.18)",
           focus: "{primitives.other.ash-450}",
+          input: ref.text("color.border.subtle"),
+          entry: ref.text("color.border.muted"),
         },
         text: {
           success: "{primitives.color.success.aa}",
@@ -785,6 +805,8 @@ export const tokenSource = {
           unread: "{primitives.color.coral-alpha.5}",
           inverse: "{primitives.color.charcoal.50}",
           inverseHover: "{primitives.color.charcoal-950-alpha.16}",
+          inverseBrandHover: ref.text("color.background.brand.default"),
+          inverseSuccess: ref.text("color.background.brand.default"),
           inverseWash: "{primitives.color.charcoal-950-alpha.12}",
           app: "#161618",
           overlay: "rgba(34,33,36,.88)",
@@ -875,6 +897,8 @@ export const tokenSource = {
           brand: "{primitives.color.coral.800}",
           inverse: "{primitives.color.charcoal-950-alpha.16}",
           focus: "{primitives.color.charcoal.400}",
+          input: ref.text("color.border.subtle"),
+          entry: ref.text("color.border.muted"),
         },
         text: {
           success: "#85d3af",
@@ -981,7 +1005,7 @@ export const tokenSource = {
   },
   profiles: {
     web: {
-      $description: "TanStack Start + Base UI. No AntFabric web app exists to copy from; these are the desktop values with a 24px minimum target (WCAG 2.2 AA 2.5.8) and one step more height on controls, because a browser is also used on touch laptops and at 90% zoom. Confirmed by design on 24 November 2026.",
+      $description: "TanStack Start + Radix. No AntFabric web app exists to copy from; these are the desktop values with a 24px minimum target (WCAG 2.2 AA 2.5.8) and one step more height on controls, because a browser is also used on touch laptops and at 90% zoom. Confirmed by design on 24 November 2026.",
       size: {
         control: {
           xxs: 24,
@@ -993,6 +1017,11 @@ export const tokenSource = {
           lg: "{primitives.raw.36}",
           icon: 32,
           iconSm: 24,
+          actionSm: ref.number("size.control.xs"),
+          actionMd: ref.number("size.control.md"),
+          actionLg: ref.number("size.control.xl"),
+          fieldMd: ref.number("size.control.lg"),
+          actionInline: "{primitives.raw.22}",
         },
         target: {
           min: 24,
@@ -1167,6 +1196,11 @@ export const tokenSource = {
           lg: "{primitives.raw.36}",
           icon: "{primitives.raw.28}",
           iconSm: "{primitives.raw.24}",
+          actionSm: ref.number("size.control.xs"),
+          actionMd: ref.number("size.control.md"),
+          actionLg: ref.number("size.control.xl"),
+          fieldMd: ref.number("size.control.lg"),
+          actionInline: "{primitives.raw.22}",
         },
         target: {
           min: 24,
@@ -1341,6 +1375,11 @@ export const tokenSource = {
           lg: "{primitives.raw.40}",
           icon: "{primitives.raw.40}",
           iconSm: "{primitives.raw.32}",
+          actionSm: ref.number("size.control.xs"),
+          actionMd: ref.number("size.control.md"),
+          actionLg: ref.number("size.control.xl"),
+          fieldMd: ref.number("size.control.lg"),
+          actionInline: "{primitives.raw.22}",
         },
         target: {
           min: "{primitives.raw.44}",
@@ -1404,18 +1443,18 @@ export const tokenSource = {
         },
         file: {
           sans: {
-            regular: "Figtree-Regular",
-            medium: "Figtree-Medium",
-            semibold: "Figtree-SemiBold",
-            bold: "Figtree-Bold",
-            extrabold: "Figtree-ExtraBold",
+            regular: "Geist-Regular",
+            medium: "Geist-Medium",
+            semibold: "Geist-SemiBold",
+            bold: "Geist-Bold",
+            extrabold: "Geist-Bold",
           },
           display: {
-            regular: "Satoshi-Regular",
-            medium: "Satoshi-Medium",
-            semibold: "Satoshi-Medium",
-            bold: "Satoshi-Bold",
-            extrabold: "Satoshi-Black",
+            regular: "Geist-Regular",
+            medium: "Geist-Medium",
+            semibold: "Geist-Medium",
+            bold: "Geist-Bold",
+            extrabold: "Geist-Bold",
           },
         },
       },

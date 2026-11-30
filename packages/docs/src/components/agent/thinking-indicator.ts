@@ -17,18 +17,40 @@ const docs: ComponentDocs = {
   status: "draft",
   description:
     "An agent's turn in flight, where its answer will appear: a coral lattice rippling in the avatar's column, a word that changes every few seconds, how long it has been, and once it runs a tool, the steps folded underneath. It goes the moment the agent writes or asks.",
-  props: {
-    steps: { type: "array", default: [], description: "Every tool call this turn, oldest first, as AgentSteps draws them. Empty while the agent is only thinking: no caret, no fold." },
-    agentName: { type: "string", default: "", sample: "Fabric", description: "The agent's display name, for what a screen reader hears (\"Fabric is running Draft email\"). Empty names none: \"Thinking\", \"Running Draft email\"." },
-    words: { type: "array", default: [], sample: MOODS, description: "The word beside the lattice, rotating through these every few seconds. Empty shows the strings' word (\"Thinking\") and keeps it still." },
-    since: { type: "number", default: 0, description: "When this stretch began (epoch ms), from the app's state, so leaving the screen and coming back does not restart the clock. 0 counts from when it mounts." },
-    expanded: { type: "boolean", default: true, description: "The steps are unfolded. The caret folds them; only drawn once there is a step." },
-    onExpandedChange: { type: "event", args: "expanded: boolean", changes: "expanded" },
+  props: {},
+  kind: "pattern",
+  parts: {
+    root: {
+      slot: "thinking-indicator",
+      element: "div",
+      description: 'The column: the head (the lattice, the word and the clock, a button once there is a step to fold) over the steps. Drawn from its own data-slots (thinking-indicator-head, -toggle, -mark, -lattice, -cell, -word, -clock, -chevron, -trace).',
+      required: true,
+      props: {
+        steps: { type: "array", default: [], description: "Every tool call this turn, oldest first, as AgentSteps draws them. Empty while the agent is only thinking: no caret, no fold." },
+        agentName: { type: "string", default: "", sample: "Fabric", description: "The agent's display name, for what a screen reader hears (\"Fabric is running Draft email\"). Empty names none: \"Thinking\", \"Running Draft email\"." },
+        words: { type: "array", default: [], sample: MOODS, description: "The word beside the lattice, rotating through these every few seconds. Empty shows the strings' word (\"Thinking\") and keeps it still." },
+        since: { type: "number", default: 0, description: "When this stretch began (epoch ms), from the app's state, so leaving the screen and coming back does not restart the clock. 0 counts from when it mounts." },
+        expanded: { type: "boolean", description: "The steps are unfolded. The caret folds them; only drawn once there is a step. Left out it follows `state`: unfolded while thinking, folded once done." },
+        onExpandedChange: { type: "event", args: "expanded: boolean", changes: "expanded" },
+        state: {
+          type: "enum",
+          options: ["thinking", "done"],
+          default: "thinking",
+          description: "thinking: the turn is in flight (the lattice ripples, the word rotates, the clock runs). done: it finished; the lattice rests, the word says \"Used 3 tools\", the clock holds how long it took and the steps are folded.",
+        },
+        elapsed: { type: "number", default: 0, description: "How long a finished turn took, in ms, from the app's state. Only read when `state` is done; 0 draws no clock." },
+        classNames: {
+          type: "object",
+          description: "Classes per part, by data-slot, merged over each part's own: { thinking-indicator-head, thinking-indicator-word, thinking-indicator-clock, … }. `className` is the root.",
+        },
+        className: { type: "string", description: "Classes over the root, merged over its own. On the phone, through Uniwind." },
+      },
+    },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "A role=status row drawn from its recipe: the lattice on the kit's af-lattice (648 ms, each ring 135 ms later), the word clipped to an af-shimmer gradient, a clock painted every 100 ms without re-rendering; the fold is a grid-rows transition",
+      base: "A column drawn from its spec (packages/core/src/variants/agent/thinking-indicator.ts): the lattice on the kit's af-lattice (648 ms, each ring 135 ms later), the word clipped to an af-shimmer gradient, a clock painted every 100 ms without re-rendering; the fold is a grid-rows transition",
       import: 'import { ThinkingIndicator } from "@antfabric/ui-react"',
     },
     desktop: {
@@ -36,17 +58,17 @@ const docs: ComponentDocs = {
       base: "The same row, where Fabric's next message will start",
       import: 'import { ThinkingIndicator } from "@antfabric/ui-react"',
       notes: [
-        "Today's desktop gives each lit cell a soft coral glow; this kit leaves it out, as no shadow token says it yet.",
+        "Each lit cell has no glow, as no shadow token says one.",
         "It shows while a turn is in flight and nothing is written yet, comes back when Fabric goes to a tool after writing, and goes when Fabric asks a question (assistant-core's showsThinking).",
       ],
     },
     mobile: {
       status: "partial",
-      base: "Views on Animated's native driver: each cell's ripple, the word breathing between 45% and full, the clock re-rendered every 100 ms; the steps unfold without an animation",
+      base: "Views drawn from the phone's sheet of the same spec (thinkingIndicatorPhone) on Animated's native driver: each cell's ripple, the word breathing between 45% and full, the clock re-rendered every 100 ms; the steps unfold without an animation",
       import: 'import { ThinkingIndicator } from "@antfabric/ui-react-native"',
       notes: [
-        "Today's phone sweeps a gradient band across the word through an SVG mask (react-native-svg and Reanimated). This kit breathes the word instead, as it uses neither; the owner may want the sweep.",
-        "Today's phone restarts the clock when the screen remounts; since keeps it running.",
+        "The word breathes rather than sweeping a gradient band across it, so the phone kit needs neither react-native-svg nor Reanimated.",
+        "Since keeps the clock running when the screen remounts.",
         "The phone's word is 14pt against the desktop's 13, its mark column 30pt against 32, and it shows three steps, not five.",
       ],
     },
@@ -62,6 +84,12 @@ const docs: ComponentDocs = {
     { name: "Only thinking", props: {}, width: 420 },
     { name: "Running a tool", props: { steps }, width: 420 },
     { name: "Steps folded", props: { steps, expanded: false }, width: 420 },
+    {
+      name: "Finished turn",
+      description: "The turn is over: the lattice rests, the word says how many tools it used, the clock holds the time it took.",
+      props: { state: "done", steps: steps.map((s) => ({ ...s, state: "done" })), elapsed: 18400, expanded: true },
+      width: 420,
+    },
     {
       name: "A tool failed",
       props: {

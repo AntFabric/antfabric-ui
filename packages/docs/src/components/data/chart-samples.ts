@@ -184,3 +184,44 @@ export const headingLevelProp: PropDoc = {
   default: 3,
   description: "The heading level of the card's title, 1 to 6, so the chart keeps the page's heading order: a card under an h2 is an h3, one under an h1 is an h2. The phone has one kind of header and reads it for nothing. The card is not a landmark: the figure inside is named by the summary.",
 };
+
+/** The steps of the 4px scale a plot's height takes (`h-40` … `h-80`): what `ChartContainer`, BarChart and LineChart name their height by. */
+export const CHART_HEIGHTS = ["40", "45", "50", "55", "60", "65", "70", "75", "80"];
+
+/** The steps of the 4px scale a gauge's width takes (`w-40` … `w-80`). */
+export const GAUGE_SIZES = ["40", "45", "50", "55", "60", "65", "70", "75", "80"];
+
+/** A goal ring's size as a length on the scale. */
+export const RING_SIZES = ["40", "44", "47", "50", "55", "60"];
+
+/** A plot's height as a length on the scale, not px. */
+export const chartHeightProp: PropDoc = {
+  type: "enum",
+  options: CHART_HEIGHTS,
+  default: "60",
+  description:
+    "The plot's height, a step of the 4px scale as Grid's gap is: \"60\" is `h-60`, 240px (points on the phone); \"45\" is 180. The loading, empty and error states keep it. The card is as wide as the space it is given.",
+};
+
+/** The 2.0 props every ready-made chart adds to `commonProps`: the bare density, the error state and the classes per part. */
+export function chart2Props(id: string): Record<"config" | "bare" | "error" | "classNames" | "className", PropDoc> {
+  return {
+    config: {
+      type: "object",
+      description: "Each key's name and colour (shadcn's config, as `Chart` takes it): `{ fabric: { label: \"Fabric\", color: \"#…\" } }`, or a colour per scheme in `theme: { light, dark }`. A label here wins over `labels`, a colour over the palette's; a key with neither keeps the kit's.",
+    },
+    bare: {
+      type: "boolean",
+      default: false,
+      description:
+        "No Card frame, no inset and a smaller title (body-small): a chart inside a message, a reply or a panel that is already a surface. The title still names the figure, and the plot keeps its states, its legend and \"View as table\".",
+    },
+    error: {
+      type: "string",
+      description:
+        "The data failed: the error state (an alert icon, this title and \"Try again in a moment.\") in place of the plot, with no legend and no \"View as table\". `true` says the kit's words, \"This chart could not load\". Left out, there is none.",
+    },
+    classNames: { type: "object", description: `Classes per part, merged over each part's own: an object keyed by the part's slot (\`${id}-header\`, \`${id}-title\`, \`${id}-plot\`, …).` },
+    className: { type: "string", description: "Classes over the root, merged over its own. On the phone, through Uniwind." },
+  };
+}

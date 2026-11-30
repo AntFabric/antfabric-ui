@@ -1,5 +1,5 @@
 export const features = {
-  $description: "Where web and desktop (and mobile) deliberately differ. Slack ships one product as a browser tab, a desktop app and a phone app, and each gets the features its host makes possible; this is the same exercise for AntFabric. Each cell is [support, note]: yes | partial | no | planned. 'Today' notes come from the desktop app (develop-desktop-app-v7) and the mobile app (develop-mobile-app-v2).",
+  $description: "Where web, desktop and mobile deliberately differ, and what each platform allows a product built with the kit to do. Each cell is [support, note]: yes (the platform allows it, and the kit has what it needs) | partial (it works with limits, or a product has to add something) | no (the platform does not offer it; the note says what to do instead).",
   columns: [
     {
       id: "web",
@@ -36,7 +36,7 @@ export const features = {
     {
       id: "chrome",
       name: "Window and chrome",
-      description: "Who owns the frame. In a browser the browser does; on desktop we do; on a phone the OS does.",
+      description: "Who owns the frame. In a browser the browser does; on desktop the app does; on a phone the OS does.",
       features: [
         {
           name: "Application menu",
@@ -44,43 +44,43 @@ export const features = {
           support: {
             web: [
               "partial",
-              "A ⋯ menu in the top bar with what makes sense in a tab: Preferences, Keyboard shortcuts, Theme, Download the desktop app, Open in desktop app, Help, Sign out. No Reload, Zoom or Quit — the browser owns those.",
+              "A ⋯ menu in the top bar with what makes sense in a tab: preferences, keyboard shortcuts, theme, download the desktop app, help, sign out. No Reload, Zoom or Quit: the browser owns those.",
             ],
             mac: [
               "yes",
-              "The native menu bar: AntFabric, File, Edit, View, History, Window, Help. Today it is Tauri's default plus View → Reload / Zoom and Help → Report a Problem… ⌘⇧B.",
+              "The native menu bar: the app menu, File, Edit, View, Window and Help, with the standard items in their usual places.",
             ],
             windows: [
               "yes",
-              "A ☰ button at the left of our title bar opens the same menus, the way Slack does on Windows.",
+              "No system menu bar. A ☰ button at the left of the title bar opens the same menus.",
             ],
-            linux: ["yes", "Same ☰ menu as Windows. Global menus (Unity/KDE) are not targeted."],
+            linux: ["yes", "Same ☰ menu as Windows. Global menus (Unity, KDE) are not a target."],
             ios: [
               "no",
-              "Settings live on the profile screen. On iPad with a keyboard, holding ⌘ lists shortcuts.",
+              "Settings live on a profile or settings screen. On iPad with a keyboard, holding ⌘ lists shortcuts.",
             ],
-            android: ["no", "Settings live on the profile screen."],
+            android: ["no", "Settings live on a profile or settings screen."],
           },
         },
         {
           name: "Title bar and window controls",
           component: "title-bar",
           support: {
-            web: ["no", "The browser's tab and address bar. Our top bar starts below them."],
+            web: ["no", "The browser draws the tab strip and address bar. The product's top bar starts below them."],
             mac: [
               "yes",
-              "Overlay title bar: traffic lights at (16, 24) with a 96 px inset reserved, the rest is a drag region.",
+              "An overlay title bar: the traffic lights stay in place, the product reserves room for them, and the rest of the bar is a drag region.",
             ],
             windows: [
               "yes",
-              "Custom title bar: ☰, history arrows, search, then minimise / maximise / close. Close turns red on hover. Snap layouts on hover over maximise.",
+              "A custom title bar draws minimise, maximise and close. Close turns red on hover. Hovering maximise should open Windows snap layouts.",
             ],
             linux: [
               "yes",
-              "Custom title bar with GNOME-style round controls; respects the system button order where we can read it.",
+              "A custom title bar with GNOME-style round controls. Follow the system button order where the app can read it.",
             ],
             ios: ["no", "Status bar and safe areas only."],
-            android: ["no", "Status bar, edge-to-edge with insets."],
+            android: ["no", "Status bar, drawn edge to edge with insets."],
           },
         },
         {
@@ -89,19 +89,19 @@ export const features = {
           support: {
             web: [
               "no",
-              "Never. The browser can only fake it, and the convincing fake is Chrome-only and costly; web surfaces stay opaque.",
+              "Never. A browser can only imitate it, and the convincing imitation is Chrome-only and costly. Web surfaces stay opaque.",
             ],
             mac: [
               "yes",
-              "macOS 26 (Tahoe) and later: the menu bar, system menus, notifications, the tray menu and our title-bar controls are Liquid Glass, following the Mac's Clear/Tinted, Reduce Transparency and Increase Contrast settings. macOS 15 and earlier keep the vibrancy blur.",
+              "macOS 26 (Tahoe) and later: the menu bar, system menus, notifications and the title-bar controls are Liquid Glass. They follow the Mac's Clear/Tinted, Reduce Transparency and Increase Contrast settings. macOS 15 and earlier keep the vibrancy blur.",
             ],
-            windows: ["no", "No change — Windows keeps its own materials."],
-            linux: ["no", "No change."],
+            windows: ["no", "Windows keeps its own materials."],
+            linux: ["no", "No glass material."],
             ios: [
               "yes",
-              "iOS 26 and later: the tab bar, floating buttons, sheets, the in-app banner and notifications are Liquid Glass (GlassView). It follows the phone's own settings: Clear or Tinted, Reduce Transparency (frosted, nearly opaque) and Increase Contrast (an edge). iOS 18 and earlier keep today's blur and opaque look.",
+              "iOS 26 and later: the tab bar, floating buttons, sheets and the in-app banner can be Liquid Glass. It follows the phone's own settings: Clear or Tinted, Reduce Transparency (frosted, nearly opaque) and Increase Contrast (an edge). iOS 18 and earlier get a blur or an opaque surface.",
             ],
-            android: ["no", "No change — Material, not glass."],
+            android: ["no", "Android uses Material, not glass."],
           },
         },
         {
@@ -110,19 +110,22 @@ export const features = {
           support: {
             web: [
               "yes",
-              "Every place is a URL, so the browser's back works. Our ← → in the top bar call history.back/forward, never a separate stack.",
+              "Every place is a URL, so the browser's back works. The top bar's ← → should call history.back and history.forward, never keep a separate stack.",
             ],
             mac: [
               "yes",
-              "⌘[ / ⌘] today with no visible buttons; the spec adds ← → in the title bar, and two-finger swipe on the trackpad.",
+              "⌘[ and ⌘], ← → buttons in the title bar, and a two-finger swipe on the trackpad.",
             ],
-            windows: ["yes", "Alt+← / Alt+→ and the mouse back/forward buttons, plus ← → in the title bar."],
+            windows: ["yes", "Alt+← and Alt+→, the mouse back and forward buttons, and ← → in the title bar."],
             linux: ["yes", "As Windows."],
             ios: [
               "yes",
-              "Swipe from the left edge; the V2 swipe rows never capture a rightward drag so this always works.",
+              "Swipe from the left edge. A swipeable row should never capture a rightward drag, so the gesture always works.",
             ],
-            android: ["partial", "System back. Predictive back is switched off in app.json today."],
+            android: [
+              "partial",
+              "System back, and predictive back on Android 14 and later when the app opts in.",
+            ],
           },
         },
         {
@@ -130,36 +133,36 @@ export const features = {
           support: {
             web: [
               "no",
-              "Closing the tab stops sockets, sounds and in-tab notifications. Only Web Push (service worker) can still reach you.",
+              "Closing the tab stops sockets, sounds and in-tab notifications. Only Web Push (a service worker) can still reach the person.",
             ],
             mac: [
               "yes",
-              "Close hides the window; the app keeps running, receives messages and notifies. The Dock icon reopens it. ⌘Q quits.",
+              "Close can hide the window while the app keeps running, receives messages and notifies. The Dock icon reopens it. ⌘Q quits.",
             ],
             windows: [
               "yes",
-              "Close hides to the system tray (first time: a one-off toast explains where it went). Quit from the tray.",
+              "Close can hide the window to the system tray. Explain it once with a toast, and quit from the tray.",
             ],
             linux: [
               "partial",
-              "Hides to the tray where a tray exists (AppIndicator); on GNOME without the extension, close quits — we detect and say so in Settings.",
+              "Hides to the tray where one exists (AppIndicator). On GNOME without the extension there is no tray, so close has to quit. Detect that and say so in settings.",
             ],
-            ios: ["yes", "The OS suspends the app; push still arrives through APNs."],
-            android: ["yes", "The OS suspends the app; push still arrives through FCM."],
+            ios: ["yes", "The OS suspends the app. Push still arrives through APNs."],
+            android: ["yes", "The OS suspends the app. Push still arrives through FCM."],
           },
         },
         {
           name: "Launch at login",
           support: {
-            web: ["no", "—"],
+            web: ["no", "A page cannot start itself."],
             mac: [
               "yes",
-              "autostart plugin (LaunchAgent). Off by default, offered once after the first week.",
+              "A LaunchAgent. Keep it off by default and offer it once the app has proved useful.",
             ],
-            windows: ["yes", "autostart plugin (Run key)."],
-            linux: ["yes", "autostart plugin (.desktop in ~/.config/autostart)."],
-            ios: ["no", "—"],
-            android: ["no", "—"],
+            windows: ["yes", "A Run registry key."],
+            linux: ["yes", "A .desktop file in ~/.config/autostart."],
+            ios: ["no", "Apps cannot launch themselves."],
+            android: ["no", "Apps cannot launch themselves; a boot receiver is for system-level needs only."],
           },
         },
         {
@@ -167,16 +170,16 @@ export const features = {
           support: {
             web: [
               "yes",
-              "Browser zoom (⌘= / Ctrl+=). We never intercept it. Layout works from 80% to 200%.",
+              "Browser zoom (⌘= or Ctrl+=). Never intercept it. Layout should hold from 80% to 200%.",
             ],
             mac: [
               "yes",
-              "View → Zoom In ⌘= / Zoom Out ⌘- / Actual Size ⌘0, persisted (view_menu::load_zoom).",
+              "View → Zoom In ⌘=, Zoom Out ⌘-, Actual Size ⌘0. A product should persist the level.",
             ],
-            windows: ["yes", "Ctrl+= / Ctrl+- / Ctrl+0, persisted; also follows Windows text scaling."],
+            windows: ["yes", "Ctrl+=, Ctrl+- and Ctrl+0, persisted. Also follow Windows text scaling."],
             linux: ["yes", "As Windows."],
-            ios: ["yes", "Dynamic Type, capped at 1.3× (maxFontSizeMultiplier) as the app does today."],
-            android: ["yes", "Font scale, capped at 1.3×."],
+            ios: ["yes", "Dynamic Type. Cap the multiplier (for example at 1.3×) where a layout cannot grow further."],
+            android: ["yes", "Font scale, capped in the same way."],
           },
         },
         {
@@ -184,16 +187,16 @@ export const features = {
           support: {
             web: [
               "yes",
-              "Open a channel in a new tab (⌘-click). Every tab is a full client — see Multiple tabs.",
+              "Open a place in a new tab with ⌘-click. Every tab is a full client, so see Several copies open at once.",
             ],
             mac: [
-              "planned",
-              "Pop a thread, a canvas or a meeting out into its own window. single-instance keeps one app process.",
+              "yes",
+              "A product can open a thread, a document or a call in its own window. Keep one app process, with extra windows inside it.",
             ],
-            windows: ["planned", "As macOS."],
-            linux: ["planned", "As macOS."],
-            ios: ["no", "iPad split view later; phone never."],
-            android: ["no", "—"],
+            windows: ["yes", "As macOS."],
+            linux: ["yes", "As macOS."],
+            ios: ["partial", "iPad supports split view and multiple scenes. A phone shows one window."],
+            android: ["partial", "Split screen and desktop windowing on tablets. A phone shows one window."],
           },
         },
       ],
@@ -201,7 +204,7 @@ export const features = {
     {
       id: "input",
       name: "Input and navigation",
-      description: "Keyboard, pointer and touch. The web app is a guest in the browser and must leave its shortcuts alone.",
+      description: "Keyboard, pointer and touch. A web app is a guest in the browser and must leave the browser's shortcuts alone.",
       features: [
         {
           name: "Keyboard shortcuts",
@@ -209,28 +212,28 @@ export const features = {
           support: {
             web: [
               "partial",
-              "Everything except what the browser reserves: ⌘W, ⌘T, ⌘N, ⌘L, ⌘R, ⌘1–9 go to the browser. New message is Mod+Alt+N on the web.",
+              "Everything except what the browser reserves: ⌘W, ⌘T, ⌘N, ⌘L, ⌘R and ⌘1–9 go to the browser. Pick another chord for a web action such as new message (Mod+Alt+N).",
             ],
-            mac: ["yes", "The full set, including ⌘N, ⌘1–9 to switch workspaces, ⌘[ ⌘] history."],
-            windows: ["yes", "The full set with Ctrl; Alt+← → for history."],
+            mac: ["yes", "The full set, including ⌘N, ⌘1–9 and ⌘[ ⌘]."],
+            windows: ["yes", "The full set with Ctrl, and Alt+← → for history."],
             linux: ["yes", "As Windows."],
-            ios: ["partial", "Only with a hardware keyboard (iPad), as UIKeyCommands."],
+            ios: ["partial", "Only with a hardware keyboard (iPad), declared as key commands."],
             android: ["partial", "Only with a hardware keyboard."],
           },
         },
         {
-          name: "Search / command palette",
-          component: "command-palette",
+          name: "Search and command palette",
+          component: "command",
           support: {
             web: [
               "partial",
-              "Mod+K. On Windows and Linux, Chrome/Edge/Firefox send Ctrl+K to the address bar first in some states — so / also opens it, and the hint says so.",
+              "Mod+K. Some browsers send Ctrl+K to the address bar first on Windows and Linux, so also open it on / and say so in the hint.",
             ],
-            mac: ["yes", "⌘K from anywhere; the rail's search field opens it."],
+            mac: ["yes", "⌘K from anywhere."],
             windows: ["yes", "Ctrl+K."],
             linux: ["yes", "Ctrl+K."],
-            ios: ["no", "A Search screen instead."],
-            android: ["no", "A Search screen instead."],
+            ios: ["no", "Use a search screen or a search field at the top of a list."],
+            android: ["no", "Use a search screen or a search field at the top of a list."],
           },
         },
         {
@@ -239,16 +242,16 @@ export const features = {
           support: {
             web: [
               "yes",
-              "Our menu on messages, channels and files; the browser's menu everywhere else (text fields, links).",
+              "The product's menu on its own objects such as messages and files, and the browser's menu everywhere else (text fields, links).",
             ],
             mac: [
               "yes",
-              "Ours. Today the app suppresses the native menu (no-context-menu.ts); we keep Copy / Paste / Look Up in text fields.",
+              "The product's menu on its objects. Keep Copy, Paste and Look Up in text fields.",
             ],
-            windows: ["yes", "Ours, plus Shift+F10 and the Menu key."],
-            linux: ["yes", "Ours."],
-            ios: ["yes", "Long-press opens the actions sheet with quick reactions."],
-            android: ["yes", "Long-press opens the actions sheet."],
+            windows: ["yes", "The product's menu, plus Shift+F10 and the Menu key."],
+            linux: ["yes", "The product's menu."],
+            ios: ["yes", "Long-press opens an actions sheet, with quick reactions if the product has them."],
+            android: ["yes", "Long-press opens an actions sheet."],
           },
         },
         {
@@ -257,12 +260,12 @@ export const features = {
           support: {
             web: [
               "yes",
-              "Message toolbar, hover cards (380 ms), tooltips (320 ms). Touch laptops (pointer: coarse) get a visible ⋯ instead.",
+              "A row toolbar, hover cards and tooltips, each after a short delay. Touch laptops (pointer: coarse) get a visible ⋯ instead.",
             ],
             mac: ["yes", "As web."],
-            windows: ["yes", "As web; pen and touch get the visible ⋯."],
+            windows: ["yes", "As web. Pen and touch get the visible ⋯."],
             linux: ["yes", "As web."],
-            ios: ["no", "Nothing may depend on hover: long-press, swipe or a visible button instead."],
+            ios: ["no", "Nothing may depend on hover. Use long-press, swipe or a visible button."],
             android: ["no", "As iOS."],
           },
         },
@@ -270,15 +273,15 @@ export const features = {
           name: "Drop and paste files",
           component: "attachment-card",
           support: {
-            web: ["yes", "Drop on the channel, paste an image from the clipboard."],
+            web: ["yes", "Drop on a target, paste an image from the clipboard."],
             mac: [
               "yes",
-              "Drop from Finder, paste; Tauri file-drop events give real paths for large files.",
+              "Drop from Finder and paste. A Tauri app gets real file paths from file-drop events, which suits large files.",
             ],
-            windows: ["yes", "Drop from Explorer, paste."],
-            linux: ["yes", "Drop, paste."],
-            ios: ["yes", "Attach sheet: camera, photos, files; Share Sheet extension planned."],
-            android: ["yes", "Attach sheet; share intent planned."],
+            windows: ["yes", "Drop from Explorer and paste."],
+            linux: ["yes", "Drop and paste."],
+            ios: ["yes", "An attach sheet: camera, photos, files. A share extension takes files from other apps."],
+            android: ["yes", "An attach sheet. A share intent takes files from other apps."],
           },
         },
       ],
@@ -294,16 +297,16 @@ export const features = {
           support: {
             web: [
               "partial",
-              "Notification API while a tab is open (one leader tab notifies). Web Push through a service worker reaches you with every tab closed — planned.",
+              "The Notification API while a tab is open. Web Push through a service worker reaches the person with every tab closed, and needs a product backend.",
             ],
             mac: [
               "yes",
-              "Notification Center, only when the window is unfocused or hidden. Click opens the message (notify_click.rs).",
+              "Notification Center. Raise a banner only when the window is unfocused or hidden. A click should open the message.",
             ],
-            windows: ["yes", "Toast in Action Center; Focus Assist can hold them."],
+            windows: ["yes", "A toast in Action Center. Focus Assist can hold it."],
             linux: ["yes", "freedesktop notifications (libnotify)."],
-            ios: ["yes", "APNs; category chat_message with Reply and Mark as read."],
-            android: ["yes", "FCM; channel “Messages and alerts”, importance MAX."],
+            ios: ["yes", "APNs, with a notification category for actions such as Reply and Mark as read."],
+            android: ["yes", "FCM, with a notification channel whose importance the product chooses."],
           },
         },
         {
@@ -311,34 +314,34 @@ export const features = {
           support: {
             web: [
               "no",
-              "Browser notifications can carry buttons, not a text field. Click opens the thread with the composer focused.",
+              "Browser notifications can carry buttons, not a text field. A click should open the thread with the composer focused.",
             ],
             mac: [
-              "planned",
-              "Needs a native notification action handler beside the Tauri plugin; until then click → composer focused.",
+              "partial",
+              "Needs a native notification action handler beside the app's notification plugin. Without one, a click should focus the composer.",
             ],
-            windows: ["planned", "Toast with an input box and Send."],
-            linux: ["no", "Click → composer focused."],
+            windows: ["partial", "A toast can hold an input box and a Send button. Without one, a click should focus the composer."],
+            linux: ["no", "No standard text input. A click should focus the composer."],
             ios: [
               "yes",
-              "Reply action with text input; sent from the background with client_message_id so a retry can't post twice.",
+              "A reply action with text input. Send it from the background with a client-generated id so a retry cannot post twice.",
             ],
-            android: ["yes", "Inline reply action, same dedupe."],
+            android: ["yes", "An inline reply action, with the same de-duplication."],
           },
         },
         {
           name: "Unread badge outside the app",
           component: "app-badge",
           support: {
-            web: ["yes", "Tab title “(3) AntFabric” and a coral dot on the favicon."],
-            mac: ["yes", "Dock badge (setBadgeCount). Zero clears it."],
+            web: ["yes", "A count in the tab title, such as “(3) Ashgrove”, and a dot on the favicon."],
+            mac: ["yes", "The Dock badge. Zero clears it."],
             windows: [
               "partial",
-              "Taskbar overlay icon. Not supported by the app today; hidden by Windows when taskbar buttons are small.",
+              "A taskbar overlay icon. Windows hides it when taskbar buttons are small, so repeat the count in the tray tooltip.",
             ],
-            linux: ["partial", "Launcher count where the desktop supports it (Unity API); otherwise none."],
-            ios: ["yes", "Home-screen icon badge, set by the push payload and by the app."],
-            android: ["yes", "Launcher dot / count, launcher-dependent."],
+            linux: ["partial", "A launcher count where the desktop supports it (the Unity launcher API). Otherwise none."],
+            ios: ["yes", "The home-screen icon badge, set by the push payload and by the app."],
+            android: ["yes", "A launcher dot or count, depending on the launcher."],
           },
         },
         {
@@ -346,28 +349,28 @@ export const features = {
           support: {
             web: [
               "partial",
-              "Plays only after the page has had a user gesture, and only from the leader tab.",
+              "Plays only after the page has had a user gesture. Play it from one tab only.",
             ],
-            mac: ["yes", "notification.mp3, at most once every 2.5 s."],
+            mac: ["yes", "A sound file, throttled so a burst plays it once."],
             windows: ["yes", "As macOS."],
             linux: ["yes", "As macOS."],
-            ios: ["yes", "OS sound with the push; silenced by the ring switch and Focus."],
-            android: ["yes", "Channel sound; the user can change it in system settings."],
+            ios: ["yes", "The OS plays the sound with the push. The ring switch and Focus silence it."],
+            android: ["yes", "The channel's sound. The person can change it in system settings."],
           },
         },
         {
           name: "Do not disturb",
           component: "notification-schedule",
           support: {
-            web: ["yes", "Our pause menu. Quiet hours are server-side, so they hold on every device."],
-            mac: ["yes", "Our pause menu, and macOS Focus is respected by the OS."],
-            windows: ["yes", "Our pause menu; Focus Assist is respected by the OS."],
-            linux: ["yes", "Our pause menu."],
+            web: ["yes", "The product's own pause menu. Keep quiet hours on the server so they hold on every device."],
+            mac: ["yes", "The product's pause menu. macOS Focus is respected by the OS."],
+            windows: ["yes", "The product's pause menu. Focus Assist is respected by the OS."],
+            linux: ["yes", "The product's pause menu."],
             ios: [
               "yes",
-              "Our pause menu, plus iOS Focus; time-sensitive interruption level only for approvals and meetings starting.",
+              "The product's pause menu, plus iOS Focus. Use the time-sensitive interruption level only for things that cannot wait.",
             ],
-            android: ["yes", "Our pause menu, plus system DND."],
+            android: ["yes", "The product's pause menu, plus system Do Not Disturb."],
           },
         },
       ],
@@ -375,7 +378,7 @@ export const features = {
     {
       id: "data",
       name: "Connectivity and data",
-      description: "What still works on a train.",
+      description: "What can still work on a train.",
       features: [
         {
           name: "Read while offline",
@@ -383,12 +386,12 @@ export const features = {
           support: {
             web: [
               "partial",
-              "What's already in memory. IndexedDB cache is planned; until then a reload offline shows the offline page.",
+              "What is already in memory. An IndexedDB cache and a service worker extend it. Without them a reload offline shows the browser's offline page.",
             ],
-            mac: ["yes", "SQLite message cache (plugin-sql): “Showing what's on this device.”"],
+            mac: ["yes", "A local database lets the app show what is on the device, and say so."],
             windows: ["yes", "As macOS."],
             linux: ["yes", "As macOS."],
-            ios: ["yes", "Device message cache; channels are offline-first."],
+            ios: ["yes", "A device cache lets lists open offline."],
             android: ["yes", "As iOS."],
           },
         },
@@ -397,20 +400,20 @@ export const features = {
           component: "composer",
           support: {
             web: [
-              "no",
-              "Refused, draft kept: “You're offline, so this hasn't been sent. It's still here.”",
+              "partial",
+              "Refuse the send and keep the draft: “You're offline, so this hasn't been sent. It's still here.” A queue in IndexedDB can send on reconnect.",
             ],
             mac: [
-              "planned",
-              "Today: refused with the draft kept. Planned: an outbound queue that sends on reconnect, each message marked Queued.",
+              "partial",
+              "As web, or keep an outbound queue that sends on reconnect and marks each message as queued.",
             ],
-            windows: ["planned", "As macOS."],
-            linux: ["planned", "As macOS."],
+            windows: ["partial", "As macOS."],
+            linux: ["partial", "As macOS."],
             ios: [
-              "no",
-              "Refused, draft kept (no outbound chat queue today). Recordings ARE queued and retried 3×.",
+              "partial",
+              "Refuse and keep the draft, or queue the message on the device and retry with the same client-generated id.",
             ],
-            android: ["no", "As iOS."],
+            android: ["partial", "As iOS."],
           },
         },
         {
@@ -418,16 +421,16 @@ export const features = {
           support: {
             web: [
               "no",
-              "Only while a tab is open; background tabs are throttled, so the socket can lag ~1 min.",
+              "Only while a tab is open. Background tabs are throttled, so a socket can lag by about a minute.",
             ],
-            mac: ["yes", "Keeps running hidden in the tray/Dock; the recorder keeps recording."],
+            mac: ["yes", "The app keeps running hidden in the tray or Dock."],
             windows: ["yes", "As macOS."],
             linux: ["yes", "As macOS."],
             ios: [
               "partial",
-              "expo-background-task connector sync, at most every 5 min at the OS's discretion; background audio for recording.",
+              "Background tasks run at the OS's discretion, at most every few minutes. Background audio is allowed for recording.",
             ],
-            android: ["partial", "As iOS."],
+            android: ["partial", "As iOS. A foreground service keeps long work alive, with a visible notification."],
           },
         },
         {
@@ -435,11 +438,11 @@ export const features = {
           support: {
             web: [
               "yes",
-              "Many tabs. One becomes leader (Web Locks / BroadcastChannel): it alone plays sound and raises notifications; the others only update counts.",
+              "Many tabs. Elect one leader (Web Locks or BroadcastChannel) to play sound and raise notifications. The others only update counts.",
             ],
             mac: [
               "yes",
-              "single-instance: a second launch focuses the first window and hands it any deep link.",
+              "Allow a single instance: a second launch focuses the first window and hands it any deep link.",
             ],
             windows: ["yes", "As macOS."],
             linux: ["yes", "As macOS."],
@@ -460,19 +463,19 @@ export const features = {
           support: {
             web: [
               "yes",
-              "Always the latest. A banner offers Reload when a new build is deployed; never forced while you're typing; drafts survive.",
+              "Always the latest. A banner offers Reload when a new build is deployed. Never force it while someone is typing, and keep drafts.",
             ],
-            mac: ["yes", "Tauri updater: Update available → Downloading → Restart to update. No dismiss."],
+            mac: ["yes", "An updater: Update available, then Downloading, then Restart to update."],
             windows: ["yes", "As macOS."],
             linux: [
               "partial",
-              "AppImage self-updates; .deb/.rpm update through the package manager — the banner says so.",
+              "An AppImage can update itself. .deb and .rpm packages update through the package manager, and the banner should say so.",
             ],
             ios: [
               "yes",
-              "OTA (expo-updates) for JS; App Store for native changes. “Restart to apply update.”",
+              "Over-the-air updates for JavaScript where the framework allows it. The App Store for native changes.",
             ],
-            android: ["yes", "As iOS, via Play."],
+            android: ["yes", "As iOS, through Google Play."],
           },
         },
         {
@@ -480,42 +483,42 @@ export const features = {
           support: {
             web: [
               "yes",
-              "https://app.antfabric… — every place has a URL. “Open in desktop app” hands it to antfabric://.",
+              "Every place has an https URL. An “Open in desktop app” button can hand it to the app's custom scheme.",
             ],
             mac: [
               "yes",
-              "antfabric:// (antfabric-staging:// on staging) through plugin-deep-link; single-instance routes it to the open window.",
+              "A custom URL scheme, with a single instance routing the link to the open window.",
             ],
-            windows: ["yes", "As macOS (registered on install)."],
-            linux: ["yes", "As macOS (.desktop MimeType)."],
-            ios: ["yes", "antfabric:// and universal links on /open/…, routed by +native-intent."],
-            android: ["yes", "As iOS, App Links."],
+            windows: ["yes", "As macOS. The scheme is registered on install."],
+            linux: ["yes", "As macOS. The scheme is a MimeType in the .desktop file."],
+            ios: ["yes", "A custom scheme and universal links."],
+            android: ["yes", "As iOS, using App Links."],
           },
         },
         {
           name: "Sign-in and session",
           component: "session-state",
           support: {
-            web: ["yes", "Redirect to SSO and back to the same URL."],
+            web: ["yes", "Redirect to the identity provider and back to the same URL."],
             mac: [
               "yes",
-              "Opens the system browser for SSO and returns by deep link; sign in to an organisation by name.",
+              "Open the system browser for single sign-on and return by deep link.",
             ],
             windows: ["yes", "As macOS."],
             linux: ["yes", "As macOS."],
-            ios: ["yes", "expo-auth-session; Face ID unlock (“Unlock with Face ID” / “Use passcode”)."],
-            android: ["yes", "As iOS, with fingerprint/face unlock."],
+            ios: ["yes", "An auth session for sign-in, and Face ID or passcode to unlock a saved session."],
+            android: ["yes", "As iOS, with fingerprint or face unlock."],
           },
         },
         {
           name: "Several workspaces",
           component: "workspace-switcher",
           support: {
-            web: ["partial", "A switcher menu; each workspace can also live in its own tab."],
-            mac: ["yes", "Slack-style column in the rail, a badge per workspace, ⌘1–9."],
-            windows: ["yes", "As macOS with Ctrl+1–9."],
+            web: ["partial", "A switcher menu. Each workspace can also live in its own tab."],
+            mac: ["yes", "A column in the rail with a badge per workspace, and ⌘1–9."],
+            windows: ["yes", "As macOS, with Ctrl+1–9."],
             linux: ["yes", "As Windows."],
-            ios: ["yes", "Switcher sheet from the header photo; push for every signed-in workspace."],
+            ios: ["yes", "A switcher sheet. Send push for every signed-in workspace."],
             android: ["yes", "As iOS."],
           },
         },
@@ -524,46 +527,46 @@ export const features = {
     {
       id: "devices",
       name: "Devices and media",
-      description: "Mic, camera, screen and files — and the permission each one needs.",
+      description: "Mic, camera, screen and files, and the permission each one needs.",
       features: [
         {
           name: "Recording",
           component: "tray-menu",
           support: {
-            web: ["partial", "Mic via getUserMedia while the tab is open and visible."],
+            web: ["partial", "The microphone through getUserMedia, while the tab is open and visible."],
             mac: [
               "yes",
-              "Tray recorder: Start / Pause / Resume / Stop; menu-bar title shows “Recording 0:12”.",
+              "A tray control for Start, Pause, Resume and Stop, with the menu-bar title showing the time.",
             ],
-            windows: ["yes", "Tray recorder."],
-            linux: ["yes", "Tray recorder where a tray exists."],
-            ios: ["yes", "Recording tab; background audio permission."],
-            android: ["yes", "Recording tab; foreground service notification while recording."],
+            windows: ["yes", "A tray control."],
+            linux: ["yes", "A tray control where a tray exists."],
+            ios: ["yes", "Needs the microphone permission, and the background audio mode to keep recording."],
+            android: ["yes", "Needs the microphone permission, and a foreground service with a notification while recording."],
           },
         },
         {
           name: "Screen sharing",
           support: {
-            web: ["yes", "getDisplayMedia; the browser draws its own picker."],
+            web: ["yes", "getDisplayMedia. The browser draws its own picker."],
             mac: [
               "yes",
-              "Needs Screen Recording permission in System Settings — first use explains it and deep-links there.",
+              "Needs the Screen Recording permission in System Settings. Explain it on first use and link to the pane.",
             ],
             windows: ["yes", "No permission needed."],
-            linux: ["partial", "PipeWire portal on Wayland; X11 works directly."],
-            ios: ["no", "View only."],
-            android: ["no", "View only."],
+            linux: ["partial", "A PipeWire portal on Wayland. X11 works directly."],
+            ios: ["no", "A phone app can view a shared screen but not start one without a broadcast extension."],
+            android: ["partial", "MediaProjection, with a system prompt and a foreground service."],
           },
         },
         {
           name: "Downloads",
           support: {
             web: ["yes", "The browser's downloads."],
-            mac: ["yes", "Save dialog (plugin-dialog); “Open Recordings Folder” in the tray."],
+            mac: ["yes", "A native save dialog."],
             windows: ["yes", "As macOS."],
             linux: ["yes", "As macOS."],
-            ios: ["yes", "Share sheet → Save to Files."],
-            android: ["yes", "Share sheet / Downloads."],
+            ios: ["yes", "The share sheet, then Save to Files."],
+            android: ["yes", "The share sheet or the Downloads folder."],
           },
         },
       ],

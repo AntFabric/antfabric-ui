@@ -1,5 +1,5 @@
 import type { ComponentDocs } from "../../types";
-import { WEB_TOP_BAR_ACTIONS, WEB_TOP_BAR_DOWNLOAD, WEB_TOP_BAR_HELP } from "../../samples";
+import { WEB_TOP_BAR_ACTIONS, WEB_TOP_BAR_DOWNLOAD, WEB_TOP_BAR_HELP, dropdownMenuScene } from "../../samples";
 
 const docs: ComponentDocs = {
   id: "web-top-bar",
@@ -8,107 +8,125 @@ const docs: ComponentDocs = {
   level: "organism",
   status: "beta",
   description: "The strip across the top of AntFabric in a browser tab. Back, Forward and History drive the browser's own history, search opens the command palette, and on the right sit Help, a way into the desktop app, and the ⋯ app menu. No window controls and no drag region — the browser owns the frame.",
-  props: {
-    canGoBack: {
-      type: "boolean",
-      default: true,
-      description: "False at the first in-app entry of this tab, even when the browser could go further back (to a sign-in page, say).",
-    },
-    canGoForward: {
-      type: "boolean",
-      default: false,
-    },
-    history: {
-      type: "boolean",
-      default: false,
-      sample: true,
-      description: "Draws the Recent history button after Back and Forward.",
-    },
-    search: {
-      type: "boolean",
-      default: false,
-      sample: true,
-      description: "Draws the search field in the middle (its magnifier alone while `compact`).",
-    },
-    searchPlaceholder: {
-      type: "string",
-      default: "",
-      description: "The field's text, and its accessible name (and the compact magnifier's), so what the field shows is what it is called. Empty uses the `searchPlaceholder` string (\"Search\") on the field and the `searchLabel` string as its name; a product says what it searches.",
-    },
-    searchKeys: {
-      type: "string",
-      default: "Mod+K",
-      description: "The palette shortcut shown in the field. '/' is the fallback where the browser keeps Ctrl+K.",
-    },
-    compact: {
-      type: "boolean",
-      default: false,
-      description: "Search collapses to its magnifier, a labelled action to its icon and Recent history leaves the bar. The bar does this itself below 768px wide, so it fits a phone-width window; `compact` forces it at any width.",
-    },
-    actions: {
-      type: "array",
-      default: [],
-      sample: WEB_TOP_BAR_ACTIONS,
-      description: "WebTopBarAction: IconActionItem and `showLabel`: { key, label, icon, badge?, disabled?, showLabel? }. Buttons before the ⋯ menu: an icon button, or a ghost button with its label while the bar is not `compact` when `showLabel` is on.",
-    },
-    workspace: {
-      type: "string",
-      default: "",
-      sample: "GeekyAnts",
-      description: "Names the banner and the ⋯ menu (\"GeekyAnts menu\"). Empty names the menu \"Menu\".",
-    },
-    menuOpen: {
-      type: "boolean",
-      default: false,
-      description: "The ⋯ app menu is open (see app-menu-bar).",
-    },
-    sidebarExpanded: {
-      type: "boolean",
-      default: false,
-      description: "The nav rail is open (248px with labels). The sidebar button before Back draws panel-left-close then, panel-left-open otherwise, and its name says which way it goes.",
-    },
-    menu: {
-      type: "node",
-      description: "What the ⋯ button opens, drawn under it while `menuOpen`. Leave it out when the app draws its own popover.",
-    },
-    trailing: {
-      type: "node",
-      description: "Transient status at the end of the bar, before the actions.",
-    },
-    onSidebarExpandedChange: {
-      type: "event",
-      args: "sidebarExpanded: boolean",
-      changes: "sidebarExpanded",
-      description: "The sidebar button was pressed, with the width it leaves the rail: pass it to NavRail as `expanded`.",
-    },
-    onBack: {
-      type: "event",
-    },
-    onForward: {
-      type: "event",
-    },
-    onHistory: {
-      type: "event",
-    },
-    onSearch: {
-      type: "event",
-    },
-    onAction: {
-      type: "event",
-      args: "action: WebTopBarAction",
-      description: "An action button was pressed.",
-    },
-    onMenuOpenChange: {
-      type: "event",
-      args: "menuOpen: boolean",
-      changes: "menuOpen",
-      description: "⋯ was pressed, with `menuOpen` as it leaves it.",
+  props: {},
+  kind: "pattern",
+  parts: {
+    root: {
+      slot: "web-top-bar",
+      element: "header",
+      description: "The strip across the top of the app in a browser tab: history on the start side, a search launcher in the middle, the actions and the menu on the end side. Drawn from its own data-slots (web-top-bar-start, -end, -history, -search-slot, -search, -search-icon, -search-text, -menu, -menu-panel).",
+      required: true,
+      props: {
+        canGoBack: {
+          type: "boolean",
+          default: true,
+          description: "False at the first in-app entry of this tab, even when the browser could go further back (to a sign-in page, say).",
+        },
+        canGoForward: {
+          type: "boolean",
+          default: false,
+        },
+        history: {
+          type: "boolean",
+          default: false,
+          sample: true,
+          description: "Draws the Recent history button after Back and Forward.",
+        },
+        search: {
+          type: "boolean",
+          default: false,
+          sample: true,
+          description: "Draws the search field in the middle (its magnifier alone while `compact`).",
+        },
+        searchPlaceholder: {
+          type: "string",
+          default: "",
+          description: "The field's text, and its accessible name (and the compact magnifier's), so what the field shows is what it is called. Empty uses the `searchPlaceholder` string (\"Search\") on the field and the `searchLabel` string as its name; a product says what it searches.",
+        },
+        searchKeys: {
+          type: "string",
+          default: "Mod+K",
+          description: "The palette shortcut shown in the field. '/' is the fallback where the browser keeps Ctrl+K.",
+        },
+        compact: {
+          type: "boolean",
+          default: false,
+          description: "Search collapses to its magnifier, a labelled action to its icon and Recent history leaves the bar. The bar does this itself below 768px wide, so it fits a phone-width window; `compact` forces it at any width.",
+        },
+        actions: {
+          type: "array",
+          default: [],
+          sample: WEB_TOP_BAR_ACTIONS,
+          description: "WebTopBarAction: IconActionItem and `showLabel`: { key, label, icon, badge?, disabled?, showLabel? }. Buttons before the ⋯ menu: an icon button, or a ghost button with its label while the bar is not `compact` when `showLabel` is on.",
+        },
+        workspace: {
+          type: "string",
+          default: "",
+          sample: "Ashgrove",
+          description: "Names the banner and the ⋯ menu (\"Ashgrove menu\"). Empty names the menu \"Menu\".",
+        },
+        menuOpen: {
+          type: "boolean",
+          default: false,
+          description: "The ⋯ app menu is open (see app-menu-bar).",
+        },
+        sidebarExpanded: {
+          type: "boolean",
+          default: false,
+          description: "The nav rail is open (248px with labels). The sidebar button before Back draws panel-left-close then, panel-left-open otherwise, and its name says which way it goes.",
+        },
+        menu: {
+          type: "node",
+          description: "What the ⋯ button opens, drawn under it while `menuOpen`. Leave it out when the app draws its own popover.",
+        },
+        trailing: {
+          type: "node",
+          description: "Transient status at the end of the bar, before the actions.",
+        },
+        onSidebarExpandedChange: {
+          type: "event",
+          args: "sidebarExpanded: boolean",
+          changes: "sidebarExpanded",
+          description: "The sidebar button was pressed, with the width it leaves the rail: pass it to NavRail as `expanded`.",
+        },
+        onBack: {
+          type: "event",
+        },
+        onForward: {
+          type: "event",
+        },
+        onHistory: {
+          type: "event",
+        },
+        onSearch: {
+          type: "event",
+        },
+        onAction: {
+          type: "event",
+          args: "action: WebTopBarAction",
+          description: "An action button was pressed.",
+        },
+        onMenuOpenChange: {
+          type: "event",
+          args: "menuOpen: boolean",
+          changes: "menuOpen",
+          description: "⋯ was pressed, with `menuOpen` as it leaves it.",
+        },
+        className: {
+          type: "string",
+          description: "Classes over the banner, merged over its own.",
+        },
+        classNames: {
+          type: "object",
+          description: "Classes per part, by data-slot, merged over each part's own.",
+        },
+      },
     },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "A <header role=\"banner\">: IconButton for the sidebar button, Back / Forward / History, Help and ⋯; the search field is a <button> with a Kbd hint (an IconButton when compact); Button (ghost, sm) or IconButton for the desktop app. Inline styles over `t`, hover / press / focus from useInteraction, `menuOpen` and `sidebarExpanded` through useControllable. The app wires onBack / onForward to TanStack Router (router.history.back / forward, useCanGoBack).",
+      base: "A <header role=\"banner\">: icon Button for the sidebar button, Back / Forward / History, Help and ⋯; the search field is a <button> with a Kbd hint (an icon Button when compact); Button (ghost, sm) or icon Button for the desktop app. Classes from its spec (data-slot per part), `menuOpen` and `sidebarExpanded` through useControllable. The app wires onBack / onForward to TanStack Router (router.history.back / forward, useCanGoBack).",
       import: "import { WebTopBar } from \"@antfabric/ui-react/shell\"",
       notes: [
         "Back and Forward ARE the browser's history — every in-app navigation is a router push, so the buttons, the browser's own arrows, a mouse's side buttons and a trackpad swipe all walk one stack and can never disagree.",
@@ -268,7 +286,7 @@ const docs: ComponentDocs = {
     {
       title: "Desktop app not installed",
       platforms: ["web"],
-      handling: "The antfabric:// link fails silently in Chrome and Edge, so if the tab still has focus 1.5 s after 'Open in desktop app', the bar swaps to 'Get the desktop app'. Safari shows an error sheet for an unknown scheme, so on Safari the bar shows 'Get the desktop app' until one open has succeeded. A successful open is remembered per browser.",
+      handling: "A custom-scheme link fails silently in Chrome and Edge, so if the tab still has focus 1.5 s after 'Open in desktop app', the bar swaps to 'Get the desktop app'. Safari shows an error sheet for an unknown scheme, so on Safari the bar shows 'Get the desktop app' until one open has succeeded. A successful open is remembered per browser.",
     },
     {
       title: "Background tab",
@@ -286,7 +304,7 @@ const docs: ComponentDocs = {
       handling: "pointer: coarse raises every icon button to 40px and the bar to 52px. Keyboard users get the skip link first and a visible focus ring on every control; F6 is the browser's (address bar) and is never bound by the page.",
     },
   ],
-  related: ["title-bar", "app-menu-bar", "nav-rail", "command-palette", "tab-badge", "mobile-header"],
+  related: ["title-bar", "app-menu-bar", "nav-rail", "command", "tab-badge", "mobile-header"],
   flows: [
     {
       id: "back-through-history",
@@ -366,7 +384,7 @@ const docs: ComponentDocs = {
         {
           kind: "data",
           title: "The workspace comes from the route context",
-          detail: "A tab is signed into the workspace in its address, geekyants.antfabric.ai, so the root route's context names it and the ⋯ is called 'GeekyAnts menu'.",
+          detail: "A tab is signed into the workspace in its address, ashgrove.antfabric.ai, so the root route's context names it and the ⋯ is called 'Ashgrove menu'.",
           code: "const { workspace } = Route.useRouteContext()",
         },
         {
@@ -419,7 +437,7 @@ const docs: ComponentDocs = {
         },
         {
           step: 1,
-          press: "GeekyAnts menu",
+          press: "Ashgrove menu",
           hold: 900,
           scene: {
             el: "view",
@@ -457,62 +475,30 @@ const docs: ComponentDocs = {
               },
               {
                 el: "component",
-                use: "menu",
+                use: "dropdown-menu",
                 style: {
                   position: "absolute",
                   top: 46,
                   right: 8,
                 },
-                props: {
-                  label: "GeekyAnts menu",
+                props: { open: true },
+                children: dropdownMenuScene({
+                  label: "Ashgrove menu",
                   width: 264,
-                  items: [
-                    {
-                      label: "Preferences",
-                      icon: "settings",
-                      shortcut: "Mod+,",
-                    },
-                    {
-                      label: "Keyboard shortcuts",
-                      icon: "keyboard",
-                      shortcut: "Mod+/",
-                    },
-                    {
-                      label: "Theme",
-                      icon: "sun-moon",
-                      count: "System",
-                    },
-                    {
-                      type: "separator",
-                    },
-                    {
-                      label: "Open in desktop app",
-                      icon: "square-arrow-out-up-right",
-                    },
-                    {
-                      label: "Download the desktop app",
-                      icon: "monitor-down",
-                    },
-                    {
-                      type: "separator",
-                    },
-                    {
-                      label: "Help",
-                      icon: "life-buoy",
-                    },
-                    {
-                      label: "Report a problem…",
-                      icon: "bug",
-                    },
-                    {
-                      type: "separator",
-                    },
-                    {
-                      label: "Sign out of GeekyAnts",
-                      icon: "log-out",
-                    },
+                  rows: [
+                    { label: "Preferences", icon: "settings", shortcut: "Mod+," },
+                    { label: "Keyboard shortcuts", icon: "keyboard", shortcut: "Mod+/" },
+                    { label: "Theme", icon: "sun-moon", count: "System" },
+                    { type: "separator" },
+                    { label: "Open in desktop app", icon: "square-arrow-out-up-right" },
+                    { label: "Download the desktop app", icon: "monitor-down" },
+                    { type: "separator" },
+                    { label: "Help", icon: "life-buoy" },
+                    { label: "Report a problem…", icon: "bug" },
+                    { type: "separator" },
+                    { label: "Sign out of Ashgrove", icon: "log-out" },
                   ],
-                },
+                }),
               },
             ],
           },

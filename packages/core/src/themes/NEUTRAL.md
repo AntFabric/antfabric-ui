@@ -26,7 +26,7 @@ A shadcn-like look: zinc greys, a near-black primary, small radii, Geist, plain-
 Also: `switch.trackOffColor` (`#8f8f98` / `#71717a`), `skeleton.*`, `color.background.track`, `tag.neutral*` and `tag.brand*` (the "brand" tag is the shadcn default badge: ink fill, paper text), `scrim.*` (navy `rgba(14,24,40)` to `rgba(9,9,11)`), `color.border.glass`, `os.statusFg`, `table.headerColor` / `rowHover`, and every light shadow (`hairline` `card` `raise` `float` `pill` `menu` `modal` `tooltip` `glass` `glassContrast`: black at 5 to 12 per cent instead of navy; the dark ones were already black). The web and desktop switch's `thumbShadow` was navy; now black.
 
 - **Radius** (shared): tag 4, row 6, control 6, input 6, card 10, rail 10, panel 12, sheet 16, tray 12; `pill` and `circle` stay. The phone's own `radius.card` is set too (`profiles.mobile`: 16 to 12, still one step rounder than the desktop's 10). The layer rule means a shared `card` alone would not have reached it.
-- **Type**: Geist for `font.family.sans` and `font.family.display`. The web stack is `"Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif` (it ends in the system's, not Figtree); `fonts.css` already declares Geist at 400 / 500 / 600 / 700. The phone's files per weight are `Geist-Regular`, `-Medium`, `-SemiBold`, `-Bold`, and `extrabold` maps to `Geist-Bold` (Geist ships no ExtraBold). The app registers them with expo-font under those names. Mono is unchanged.
+- **Type**: Geist for `font.family.sans` and `font.family.display`. The web stack is `"Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif` (it ends in the system's); `fonts.css` already declares Geist at 400 / 500 / 600 / 700. The phone's files per weight are `Geist-Regular`, `-Medium`, `-SemiBold`, `-Bold`, and `extrabold` maps to `Geist-Bold` (Geist ships no ExtraBold). The app registers them with expo-font under those names. Mono is unchanged.
 - **Primary** is the only strong fill; hover and pressed move one step along zinc, so a primary that was coral now reads as ink. `color.background.brand.pressed` goes lighter in dark (as AntFabric's did) and darker in light.
 
 ## Left as they are, on purpose
@@ -96,26 +96,26 @@ look, so they are not fixed yet.
 
 The focused tab draws its ring inside (`tabs.tab` focus: `ring` instead of the outer `shadow`), because the strip scrolls and clips an outer ring (S2-13).
 
-## Recipe overrides neutral needs
+## Recipe overrides neutral needed (1.2)
 
-Written into `neutral.ts` under `recipes` (typed against each recipe, so a wrong part or value does not compile), except the ProjectMoveCard row (it left the kit at 1.0) and the optional icon-button change. NavRail's chip and rows are its `pill` and `row` parts. Paths are `<recipe>.<part>.<base|variant|state>.<property>`.
+2.0 removed recipes, and with them neutral's `recipes:` block: what the rows below asked for is drawn by the 2.0 specs from semantic roles and tokens neutral sets (`neutral.ts` names, beside each, the override it replaced). Kept as the record of why. In 1.2 these were written into `neutral.ts` under `recipes` (typed against each recipe, so a wrong part or value does not compile), except the ProjectMoveCard row (it left the kit at 1.0) and the optional icon-button change. NavRail's chip and rows are its `pill` and `row` parts. Paths are `<recipe>.<part>.<base|variant|state>.<property>`.
 
 Shape, pill to rounded rectangle:
 
 - `button.root.base.radius`: `$radius.pill` to `$radius.control`. Also `button.root.base.weight`: `$font.weight.semibold` to `$font.weight.medium` (shadcn buttons are medium; optional).
 - `button.root.variant.ink`: its hover is `bg: $color.background.brand.default`, which now equals the ink fill, so hover does nothing. Hover to `$color.background.brand.hover` (and `fg` to `$color.text.onBrand` follows), pressed stays `$color.background.brand.pressed`. Needed.
-- `segmented-control.track.base.radius` to `$radius.control`; `.tab.base.radius` and `.card.base.radius` to `$radius.tag` (nested inside the track by its padding).
+- (2.0) The segmented strip is ToggleGroup: its track radius is `radius.action` (6) and a segment's `radius.segment` (4, `radius.tag`'s, nested inside the track by its padding), roles each theme sets, no recipe override.
 - `radio-group.pill.base.radius` (the pill-shaped choice, field height): to `$radius.input`, so it matches a field.
 - `nav-rail.chip.base.radius` and `nav-rail.item.base.radius` to `$radius.control`. `nav-rail.profile` is an avatar and stays round.
-- `app-menu-bar.segment.base.radius` (the web theme switch's segments) to `$radius.control`, and `.themeTrack.base.radius` to `$radius.control` with it.
-- `command-palette.pill.base.radius` (filter pills, hXs) to `$radius.control`.
-- `in-app-banner.field.base.radius` (reply field, web and desktop) to `$radius.input`; `context-menu.search.base.radius` (phone search) to `$radius.input`.
+- (2.0) AppMenuBar's web theme switch (its track and segments) reads `rounded-action`, which is `radius.control` in neutral, no recipe override.
+- (Command has no filter pills now: they are the app's buttons.)
+- `in-app-banner.field.base.radius` (reply field, web and desktop) to `$radius.input`. (ContextMenu's phone emoji search is gone.)
 - `update-banner.banner.base.radius` (web inverse pill) to `$radius.card`; `connection-banner.retry.base.radius` to `$radius.control`.
 - `notification-schedule.resume`, `.resumeBordered` to `$radius.control` (small action buttons).
 - (removed at 1.0 with ProjectMoveCard) `project-move-card` mobile choice row (`radius.pill`) to `$radius.control`.
 - Optional: `icon-button.root.base.radius` is `$radius.circle` (its `shape: circle` variant); shadcn icon buttons are rounded squares, so set the base to `$radius.control` and keep the `square` variant.
 
-Kept pill, because the shape means pill: `text-field.tag`, `chip.root`, `badge`, `reaction-pill`, `message-divider` labels, `switch.track`, `progress-bar`, `meter`, `skeleton` lines, `attachment-card` tracks and voice card, `breadcrumbs.pill`, `delta` badge, `notification-schedule.pill`, `tab-bar` (the phone's floating bar, a platform idiom), `avatar-stack`, `app-badge`, grabbers and the island.
+Kept pill, because the shape means pill: `text-field.tag`, `chip.root`, `badge`, `reaction-pill`, `message-divider` labels, `switch.track`, `progress`, `meter`, `skeleton` lines, `attachment-card` tracks and voice card, `breadcrumbs.pill`, `delta` badge, `notification-schedule.pill`, `tab-bar` (the phone's floating bar, a platform idiom), `avatar-stack`, `app-badge`, grabbers and the island.
 
 Colour that collides under neutral, found by reading the recipes for `$color.background.brand.default` on or beside `$color.background.inverse`:
 

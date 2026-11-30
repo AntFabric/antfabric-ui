@@ -4,5 +4,5 @@
     "jsx": "react-jsx",
     "jsxImportSource": "react"
   },
-  "include": ["./**/*", "../src/**/*", "../../../packages/*/src/**/*"]
+  "include": ["./**/*", "../src/**/*", "../../../packages/*/src/**/*", "../../../node_modules/.pnpm/uniwind@*/node_modules/uniwind/src/**/*"]
 }

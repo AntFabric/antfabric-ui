@@ -1,19 +1,24 @@
-import { useEffect, useId, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { usePlatform } from "../../platform";
-import { ART_UPDATE, recipes, useDirection, usePending, useStrings, type KitStrings } from "@antfabric/ui-core";
+import { ART_UPDATE, defineVariants, updateBannerSpec, useDirection, usePending, useStrings, type KitStrings } from "@antfabric/ui-core";
 import { t } from "../../tokens";
 import { useFocusHandoff } from "../../lib/focus";
 import { announce } from "../../lib/announce";
 import { Icon, Spinner } from "../../lib/icon";
-import { useInteraction } from "../../lib/interaction";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
-import { rootProps, type RootProps } from "../../lib/root-props";
-import { box, css, enter, pressable, row, rtl, text, truncate } from "../../lib/style";
+import { PartClasses } from "../../lib/part-classes";
+import { mergeSlots } from "../../lib/slots";
+import { box, css, rtl } from "../../lib/style";
+import { cn } from "../../lib/utils";
 import { Button } from "../actions/button";
+
+const updateBanner = defineVariants(updateBannerSpec, { merge: cn });
 
 export type UpdateBannerStage = "available" | "downloading" | "installing" | "ready" | "failed" | "checking" | "latest" | "store-required";
 
-export interface UpdateBannerProps extends RootProps<HTMLDivElement> {
+/** The parts a product styles through `classNames`, by the `data-slot` each draws. */
+export type UpdateBannerSlot = Exclude<keyof typeof updateBannerSpec.slots, "update-banner">;
+
+export interface UpdateBannerProps extends Omit<ComponentProps<"div">, "children"> {
   /** Desktop: available → downloading → installing → ready (or failed). The web only knows available and failed. */
   stage?: UpdateBannerStage;
   version: string;
@@ -29,23 +34,29 @@ export interface UpdateBannerProps extends RootProps<HTMLDivElement> {
   onApply?: () => void | Promise<unknown>;
   /** Restart (desktop) or reload (web) onto the new version. */
   onRestart?: () => void;
-  /** Per-part styles over the theme: `{ root: {…}, card: {…}, banner: {…}, railIcon: {…} }`. */
-  styles?: PartStyles<"update-banner">;
+  /** Classes over the root, merged over its own. */
+  className?: string;
+  /** Classes per part, by `data-slot`, merged over each part's own. */
+  classNames?: Partial<Record<UpdateBannerSlot, string>>;
   /** This notice's built-in text (the stage words, the progress, the button names, the reload line) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["update-banner"]>;
   style?: CSSProperties;
 }
 
-/** A window with an arrow badge: the desktop's update glyph. Its geometry is `ART_UPDATE`; the recipe paints it. */
-function Art({ styles }: { styles?: PartStyles<"update-banner"> }) {
+type Slots = ReturnType<typeof slotsOf>;
+const slotsOf = (stage: UpdateBannerStage, classNames: UpdateBannerProps["classNames"]) => mergeSlots(updateBanner({ stage }), classNames, "update-banner");
+
+/**
+ * A window with an arrow badge: the desktop's update glyph. Its geometry is `ART_UPDATE` (drawing, not a role: the classes do not say it) and its colours are
+ * the kit's tokens.
+ */
+function Art() {
   const { window: win, bar, badge } = ART_UPDATE;
-  const r = useRecipe(recipes["update-banner"], { styles });
-  const dir = useDirection();
   const line = { height: bar.h, borderRadius: bar.radius };
+  const dir = useDirection();
   return (
     <div aria-hidden style={{ ...box, width: ART_UPDATE.size, height: ART_UPDATE.size, flexShrink: 0 }}>
       <div
-        data-af-part="artWindow"
         style={css(
           rtl(
             css(box, {
@@ -61,14 +72,13 @@ function Art({ styles }: { styles?: PartStyles<"update-banner"> }) {
             }),
             dir,
           ),
-          r.artWindow,
+          { background: t.color.background.card, borderWidth: t.border.width.hairline, borderStyle: "solid", borderColor: t.color.border.muted, boxShadow: t.elevation.shadow.hairline },
         )}
       >
-        <div data-af-part="artBarLong" style={css(line, { width: bar.long }, r.artBarLong)} />
-        <div data-af-part="artBarShort" style={css(line, { width: bar.short }, r.artBarShort)} />
+        <div style={css(line, { width: bar.long, background: t.color.text.faint })} />
+        <div style={css(line, { width: bar.short, background: t.color.border.muted })} />
       </div>
       <div
-        data-af-part="artBadge"
         style={css(
           rtl(
             css(box, {
@@ -84,7 +94,7 @@ function Art({ styles }: { styles?: PartStyles<"update-banner"> }) {
             }),
             dir,
           ),
-          r.artBadge,
+          { background: t.color.text.faint, borderWidth: t.border.width.thick, borderStyle: "solid", borderColor: t.color.background.raised, color: t.color.background.raised },
         )}
       >
         <Icon name="arrow-up" size={badge.arrow} style={{ strokeWidth: badge.stroke }} />
@@ -93,22 +103,13 @@ function Art({ styles }: { styles?: PartStyles<"update-banner"> }) {
   );
 }
 
-/** The layout and the motion no token decides; what the tokens decide (fill, edge, shadow, gap, block padding) is the recipe's. */
-const card: CSSProperties = {
-  ...row,
-  width: "100%",
-  paddingInline: t.updateBanner.cardPaddingX,
-  textAlign: "left",
-  transition: `background ${t.motion.duration.base}`,
-};
-
 function Card({
   stage,
   pending,
   version,
   progress,
   error,
-  styles,
+  c,
   strings,
   onPress,
 }: {
@@ -117,15 +118,12 @@ function Card({
   version: string;
   progress: number;
   error: string;
-  styles?: PartStyles<"update-banner">;
+  c: Slots;
   strings?: Partial<KitStrings["update-banner"]>;
   onPress: () => void;
 }) {
   const s = useStrings("update-banner", strings);
   const busy = stage === "downloading" || stage === "installing";
-  const ui = useInteraction({ disabled: busy });
-  const r = useRecipe(recipes["update-banner"], { variants: { stage }, state: { hover: ui.hovered, focus: ui.focused }, styles });
-  const dir = useDirection();
   const ids = useId();
   const title = stage === "downloading" ? s("downloading") : stage === "installing" ? s("installing") : stage === "ready" ? s("ready") : stage === "failed" ? s("failed") : s("available");
   const detail = stage === "downloading" ? (progress >= 0 ? s("downloadingPercent", { percent: progress }) : s("downloadingUnknown")) : stage === "failed" ? error : s("versionTag", { version });
@@ -134,29 +132,31 @@ function Card({
   const working = useFocusHandoff<HTMLDivElement>(busy);
   const children: ReactNode = (
     <>
-      <Art styles={styles} />
-      <div data-af-part="cardText" style={css(box, { flex: 1 }, r.cardText)}>
-        <span id={`${ids}-title`} data-af-part="cardTitle" style={css(text, truncate(1), { lineHeight: 1.45 }, r.cardTitle)}>
+      <Art />
+      <div data-slot="update-banner-card-text" className={c.cardText}>
+        <span id={`${ids}-title`} data-slot="update-banner-card-title" className={c.cardTitle}>
           {title}
         </span>
         {/* Truncated for sight only: the whole sentence is in the DOM and the tooltip. */}
-        <span id={`${ids}-detail`} data-af-part="cardDetail" title={detail} style={css(text, truncate(1), { lineHeight: 1.45 }, r.cardDetail)}>
+        <span id={`${ids}-detail`} data-slot="update-banner-card-detail" title={detail} className={c.cardDetail}>
           {detail}
         </span>
       </div>
-      {pending ? <Spinner part="cardIcon" decorative style={r.cardIcon} /> : <Icon part="cardIcon" name={stage === "ready" ? "arrow-right" : stage === "failed" ? "refresh-cw" : "download"} style={r.cardIcon} />}
+      <PartClasses.Provider value={{ icon: { slot: "update-banner-card-icon", className: c.cardIcon }, spinner: { slot: "update-banner-card-icon", className: c.cardIcon } }}>
+        {pending ? <Spinner decorative /> : <Icon name={stage === "ready" ? "arrow-right" : stage === "failed" ? "refresh-cw" : "download"} />}
+      </PartClasses.Provider>
     </>
   );
   // Not clickable while the updater is working: it says what is happening, and when.
   if (busy) {
     return (
-      <div ref={working} tabIndex={-1} aria-busy data-af-part="card" style={css(rtl(card, dir), partStyle(r, "card", enter("fade")))}>
+      <div ref={working} tabIndex={-1} aria-busy data-slot="update-banner-card" className={c.card}>
         {children}
       </div>
     );
   }
   return (
-    <div style={{ ...box, width: "100%" }}>
+    <div data-slot="update-banner-card-holder" className={c.cardHolder}>
       <button
         type="button"
         data-af-press
@@ -166,9 +166,8 @@ function Card({
         aria-busy={pending || undefined}
         aria-disabled={pending || undefined}
         onClick={() => !pending && onPress()}
-        {...ui.handlers}
-        data-af-part="card"
-        style={css(pressable, rtl(card, dir), partStyle(r, "card", enter("rise")))}
+        data-slot="update-banner-card"
+        className={c.card}
       >
         {children}
       </button>
@@ -176,14 +175,12 @@ function Card({
   );
 }
 
-function RailIcon({ stage, pending, styles, strings, onPress }: { stage: UpdateBannerStage; pending: boolean; styles?: PartStyles<"update-banner">; strings?: Partial<KitStrings["update-banner"]>; onPress: () => void }) {
+function RailIcon({ stage, pending, c, strings, onPress }: { stage: UpdateBannerStage; pending: boolean; c: Slots; strings?: Partial<KitStrings["update-banner"]>; onPress: () => void }) {
   const s = useStrings("update-banner", strings);
   const busy = stage === "downloading" || stage === "installing";
-  const ui = useInteraction({ disabled: busy });
   const dot = stage === "available" || stage === "ready" || stage === "failed";
-  // Busy, the icon stays in the tab order (aria-disabled, not disabled), so a keyboard press on it keeps its place.
-  const r = useRecipe(recipes["update-banner"], { variants: { stage }, state: { hover: ui.hovered, focus: ui.focused }, styles });
   const title = stage === "downloading" ? s("downloading") : stage === "installing" ? s("installing") : stage === "ready" ? s("ready") : stage === "failed" ? s("failed") : s("available");
+  // Busy, the icon stays in the tab order (aria-disabled, not disabled), so a keyboard press on it keeps its place.
   return (
     <button
       type="button"
@@ -193,22 +190,14 @@ function RailIcon({ stage, pending, styles, strings, onPress }: { stage: UpdateB
       aria-busy={pending || busy || undefined}
       aria-disabled={pending || busy || undefined}
       onClick={() => !pending && !busy && onPress()}
-      {...ui.handlers}
-      data-af-part="railIcon"
-      style={css(pressable, { alignItems: "center", justifyContent: "center" }, partStyle(r, "railIcon", ui.disabled && { cursor: "default" }))}
+      data-slot="update-banner-rail-icon"
+      className={c.railIcon}
     >
-      {pending ? <Spinner part="railGlyph" decorative style={r.railGlyph} /> : <Icon part="railGlyph" name={stage === "ready" ? "arrow-right" : stage === "failed" ? "refresh-cw" : "download"} style={r.railGlyph} />}
+      <PartClasses.Provider value={{ icon: { slot: "update-banner-rail-glyph", className: c.railGlyph }, spinner: { slot: "update-banner-rail-glyph", className: c.railGlyph } }}>
+        {pending ? <Spinner decorative /> : <Icon name={stage === "ready" ? "arrow-right" : stage === "failed" ? "refresh-cw" : "download"} />}
+      </PartClasses.Provider>
       {/* A dot, never a number: there is only ever one release waiting. */}
-      {dot && (
-        <span
-          aria-hidden
-          data-af-part="railDot"
-          style={css(
-            { position: "absolute", boxShadow: `0 0 0 2px ${t.color.background.chrome}` },
-            partStyle(r, "railDot", enter("pop")),
-          )}
-        />
-      )}
+      {dot && <span aria-hidden data-slot="update-banner-rail-dot" className={c.railDot} />}
     </button>
   );
 }
@@ -216,6 +205,13 @@ function RailIcon({ stage, pending, styles, strings, onPress }: { stage: UpdateB
 /** The stages that draw anything: the web and the desktop's card say a word for each. */
 const SHOWN: readonly UpdateBannerStage[] = ["available", "downloading", "installing", "ready", "failed"];
 
+/**
+ * What the app says about a new release. The web: an inverse pill with a sentence and Reload. The desktop: a card (a window glyph with an arrow badge, a
+ * title and a detail) that collapses to an icon with a dot on the rail. Install and Retry report the request and wait for the app to pass the new `stage`.
+ * `updateBannerSpec` draws it, composed with the kit's Button.
+ *
+ *   <UpdateBanner stage="available" version="4.12.0" onApply={…} />
+ */
 export function UpdateBanner({
   stage: current = "available",
   version,
@@ -225,15 +221,15 @@ export function UpdateBanner({
   onStageChange,
   onApply,
   onRestart,
-  styles,
+  classNames,
+  className,
   strings,
   style,
-  ...rest
+  ...props
 }: UpdateBannerProps) {
   const s = useStrings("update-banner", strings);
   const { platform } = usePlatform();
-  const r = useRecipe(recipes["update-banner"], { styles });
-  const dir = useDirection();
+  const c = slotsOf(current, classNames);
   // Install and Retry report the request and wait: the stage is the updater's, and moves only when the app passes it (or an `error`), or
   // when the promise a handler returns settles.
   const { pending, run } = usePending([current, error, progress]);
@@ -265,26 +261,25 @@ export function UpdateBanner({
   }, [current, platform]); // eslint-disable-line react-hooks/exhaustive-deps
   if (platform === "web") {
     return (
-      <div data-af-part="root" {...rootProps(rest)} style={css(box, { maxWidth: "100%" }, r.root, style)}>
+      <div data-slot="update-banner" {...props} className={cn(c.root, className)} style={style}>
         {shown && (
-          <div
-            data-af-part="banner"
-            style={css(row, rtl({ paddingBlock: t.space.xs, paddingLeft: t.space.md, paddingRight: t.space.xs }, dir), partStyle(r, "banner", enter("fade")))}
-          >
-            <Icon part="bannerIcon" name={current === "failed" ? "circle-alert" : "sparkles"} style={r.bannerIcon} />
-            <span data-af-part="bannerText" style={css(text, { flex: 1 }, r.bannerText)}>
+          <div data-slot="update-banner-banner" className={c.banner}>
+            <PartClasses.Provider value={{ icon: { slot: "update-banner-banner-icon", className: c.bannerIcon } }}>
+              <Icon name={current === "failed" ? "circle-alert" : "sparkles"} />
+            </PartClasses.Provider>
+            <span data-slot="update-banner-banner-text" className={c.bannerText}>
               {current === "failed" ? s("reloadFailed") : s("reloadAvailable")}
             </span>
-            <Button label={s("reload")} size="sm" variant="secondary" iconLeading="rotate-cw" onPress={() => onRestart?.()} />
+            <Button size="sm" variant="secondary" onClick={() => onRestart?.()}><Icon name="rotate-cw" />{s("reload")}</Button>
           </div>
         )}
       </div>
     );
   }
   return (
-    <div data-af-part="root" {...rootProps(rest)} style={css(box, { maxWidth: "100%" }, r.root, style)}>
-      {shown && expanded && <Card stage={current} pending={pending} version={version} progress={progress} error={error || s("errorDefault")} styles={styles} strings={strings} onPress={press} />}
-      {shown && !expanded && <RailIcon stage={current} pending={pending} styles={styles} strings={strings} onPress={press} />}
+    <div data-slot="update-banner" {...props} className={cn(c.root, "w-56", className)} style={style}>
+      {shown && expanded && <Card stage={current} pending={pending} version={version} progress={progress} error={error || s("errorDefault")} c={c} strings={strings} onPress={press} />}
+      {shown && !expanded && <RailIcon stage={current} pending={pending} c={c} strings={strings} onPress={press} />}
     </div>
   );
 }

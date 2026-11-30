@@ -8,65 +8,83 @@ const docs: ComponentDocs = {
   level: "molecule",
   status: "beta",
   description: "A phone list row that swipes left to reveal its actions: Mark read and Clear on a notification, Rename and Delete in chat history. The buttons slide in attached to the row's edge, and a closed row ignores rightward drags so the screen's swipe-back keeps working.",
-  props: {
-    open: {
-      type: "boolean",
-      default: false,
-      sample: true,
-      description: "Draws the row swiped open, resting at the buttons' width. A row with no actions to show never opens.",
-    },
-    unread: {
-      type: "boolean",
-      default: false,
-      sample: true,
-      description: "The row is tinted (unless `dense`), and the actions marked `unreadOnly` are shown. A read row offers one button fewer, so its tray is 96 narrower.",
-    },
-    dense: {
-      type: "boolean",
-      default: false,
-      description: "One 44pt line, the title only, never tinted: a list of conversations rather than of notifications.",
-    },
-    title: {
-      type: "string",
-      sample: "Marcus Chen mentioned you in #release-train",
+  props: {},
+  kind: "pattern",
+  parts: {
+    root: {
+      slot: "swipe-row",
+      element: "div",
+      description: "The clip the row slides in: the row (a notification with its tile, title, time and preview, or the dense one-line history row) over the tray of action buttons that ride its trailing edge. The swipe, its thresholds and the screen reader's actions are the kit's; every other part is its own data-slot (swipe-row-row, -tint, -tile, -title, -body, -actions, -action, -danger-action, \u2026). Phone only.",
       required: true,
+      props: {
+        open: {
+          type: "boolean",
+          default: false,
+          sample: true,
+          description: "Draws the row swiped open, resting at the buttons' width. A row with no actions to show never opens.",
+        },
+        unread: {
+          type: "boolean",
+          default: false,
+          sample: true,
+          description: "The row is tinted (unless `dense`), and the actions marked `unreadOnly` are shown. A read row offers one button fewer, so its tray is 96 narrower.",
+        },
+        dense: {
+          type: "boolean",
+          default: false,
+          description: "One 44pt line, the title only, never tinted: a list of conversations rather than of notifications.",
+        },
+        title: {
+          type: "string",
+          sample: "Marcus Chen mentioned you in #release-train",
+          required: true,
+        },
+        body: {
+          type: "string",
+          default: "",
+          sample: "@Aisha can you sanity-check the Android build before Priya cuts the branch?",
+          description: "Notification preview, two lines.",
+        },
+        time: {
+          type: "string",
+          default: "",
+          sample: "12m",
+        },
+        icon: {
+          type: "icon",
+          sample: "at-sign",
+          description: "The glyph on the row's tile (mention, reply, DM, reaction…). Left out, there is no tile.",
+        },
+        actions: {
+          type: "array",
+          default: [],
+          sample: swipeRowActions,
+          description: "The buttons, in order: SwipeRowAction { key, label, text?, tone?, unreadOnly? }. `label` is each button's accessible name and may hold `{title}`, filled with the row's title; `text` is what it draws. `tone: \"danger\"` is the destructive fill, and a press on it leaves the row open behind the product's confirm. `unreadOnly` shows it only while the row is unread. The tray is 96 wide per button shown and 12 more (108 for one, 204 for two); with none, the row does not swipe.",
+        },
+        onOpenChange: {
+          type: "event",
+          args: "open: boolean",
+          changes: "open",
+          description: "A swipe or a tap opened or closed the row. The list closes whichever row was open before (one open at a time).",
+        },
+        onPress: {
+          type: "event",
+          description: "The row itself was tapped, or activated by a screen reader: open the notification. Given it, a tap on a row with its tray open closes the tray; without it a tap toggles the tray.",
+        },
+        onAction: {
+          type: "event",
+          args: "action: SwipeRowAction",
+          description: "A button was pressed. The row closes first, unless the action's tone is danger. Called with the whole item, so the product switches on `action.key`: Mark read sets `unread` false, Clear deletes the notification on the server (no confirm: the source message is untouched), Delete asks to confirm first.",
+        },
+          className: {
+          type: "string",
+          description: "Classes over the row's root, merged over its own (through Uniwind).",
+        },
+        classNames: {
+          type: "object",
+          description: "Classes per part, by data-slot, merged over each part's own: { swipe-row-row, swipe-row-tint, swipe-row-tile, swipe-row-tile-icon, swipe-row-text, swipe-row-title-line, swipe-row-title, swipe-row-time, swipe-row-body, swipe-row-history, swipe-row-history-title, swipe-row-actions, swipe-row-action, swipe-row-action-label, swipe-row-danger-action, swipe-row-danger-label }.",
+        },
     },
-    body: {
-      type: "string",
-      default: "",
-      sample: "@Aisha can you sanity-check the Android build before Priya cuts the branch?",
-      description: "Notification preview, two lines.",
-    },
-    time: {
-      type: "string",
-      default: "",
-      sample: "12m",
-    },
-    icon: {
-      type: "icon",
-      sample: "at-sign",
-      description: "The glyph on the row's tile (mention, reply, DM, reaction…). Left out, there is no tile.",
-    },
-    actions: {
-      type: "array",
-      default: [],
-      sample: swipeRowActions,
-      description: "The buttons, in order: SwipeRowAction { key, label, text?, tone?, unreadOnly? }. `label` is each button's accessible name and may hold `{title}`, filled with the row's title; `text` is what it draws. `tone: \"danger\"` is the destructive fill, and a press on it leaves the row open behind the product's confirm. `unreadOnly` shows it only while the row is unread. The tray is 96 wide per button shown and 12 more (108 for one, 204 for two); with none, the row does not swipe.",
-    },
-    onOpenChange: {
-      type: "event",
-      args: "open: boolean",
-      changes: "open",
-      description: "A swipe or a tap opened or closed the row. The list closes whichever row was open before (one open at a time).",
-    },
-    onPress: {
-      type: "event",
-      description: "The row itself was tapped, or activated by a screen reader: open the notification. Given it, a tap on a row with its tray open closes the tray; without it a tap toggles the tray.",
-    },
-    onAction: {
-      type: "event",
-      args: "action: SwipeRowAction",
-      description: "A button was pressed. The row closes first, unless the action's tone is danger. Called with the whole item, so the product switches on `action.key`: Mark read sets `unread` false, Clear deletes the notification on the server (no confirm: the source message is untouched), Delete asks to confirm first.",
     },
   },
   platforms: {
@@ -76,17 +94,17 @@ const docs: ComponentDocs = {
     },
     desktop: {
       status: "not-applicable",
-      alternative: "Hover actions, as today's notification rail: Mark as read and Clear appear on hover or keyboard focus at the row's trailing edge (Clear deletes on the server), with Mark all as read and Clear all in the header; chat history uses a ⋯ menu with Rename and Delete. Trackpad two-finger swipes are left to the OS and the app's history navigation.",
+      alternative: "Hover actions: Mark as read and Clear appear on hover or keyboard focus at the row's trailing edge, with Mark all as read and Clear all in the header; chat history uses a ⋯ menu with Rename and Delete. Trackpad two-finger swipes are left to the OS and the app's history navigation.",
     },
     mobile: {
       status: "ready",
-      base: "PanResponder + Animated translateX over a Pressable row, StyleSheet over useTheme(); the buttons ride the row's trailing edge, `open` through useControllable, every action also an accessibility action",
+      base: "PanResponder + Animated translateX over a Pressable row, drawn from the spec (packages/core/src/variants/messaging/swipe-row.ts) through Uniwind; the buttons ride the row's trailing edge, `open` through useControllable, every action also an accessibility action",
       import: "import { SwipeRow } from \"@antfabric/ui-react-native\"",
       notes: [
         "Opens past 40pt at half drag speed (friction 2, a flick adding 0.05 s of its velocity, as gesture-handler's Swipeable does) and stops exactly at the buttons' width: 8 after the row, 88 per button, 8 between, 12 to the edge — 204 for two, 108 for one.",
         "The buttons ride the row's trailing edge (translateX = width + translation), so they slide in with it instead of fading in behind it, as iOS Mail's do.",
         "A tap on the row toggles `open` too (and closes an open row, as iOS Mail does), so the catalogue's previews stay pressable. Every action closes the row, except one with tone danger (Clear, Delete), which leaves it open behind the app's confirm. Mark read is the app's to apply: it sets `unread` false.",
-        "A closed row never takes a rightward drag, so a back swipe that starts on a row still goes back (ADR-9414); once open, 10pt to the right drags it shut. On Android a drag that starts in the 24dp system-gesture strip at the right edge is left to the OS.",
+        "A closed row never takes a rightward drag, so a back swipe that starts on a row still goes back; once open, 10pt to the right drags it shut. On Android a drag that starts in the 24dp system-gesture strip at the right edge is left to the OS.",
         "One row open at a time: onOpenChange(true) is where the list closes the previous one. Give the row a solid background — the unread tint is see-through and is laid on top of the solid fill.",
       ],
       gestures: [
@@ -224,7 +242,7 @@ const docs: ComponentDocs = {
       handling: "Mirrored: swipe right to reveal actions on the left, and the back gesture comes from the right edge, so the closed-row rule applies to leftward drags instead.",
     },
   ],
-  related: ["notification-row", "context-menu", "list-item"],
+  related: ["notification-row", "context-menu", "item"],
   flows: [
     {
       id: "swipe-to-mark-read",
@@ -270,7 +288,7 @@ const docs: ComponentDocs = {
         {
           kind: "effect",
           title: "The read is saved, then the inbox re-reads",
-          detail: "Not optimistic today: the tint goes when the re-read lands. If the request fails, a toast says \"Could not mark that notification read. Try again.\"",
+          detail: "Not optimistic: the tint goes when the re-read lands. If the request fails, a toast says \"Could not mark that notification read. Try again.\"",
           code: "markRead.mutate(n.id, { onError: () => toast('Could not mark that notification read. Try again.', 'error') })  // onSuccess: invalidateQueries(notificationKeys.all)",
         },
         {

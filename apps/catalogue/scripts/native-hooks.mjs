@@ -17,7 +17,14 @@ const STUBS = {
   "react-native-linear-gradient": new URL("../src/preview/stubs/linear-gradient.ts", import.meta.url).href,
 };
 
+/**
+ * Packages whose Node build is a server-only one that leaves out the DOM wiring (react-resizable-panels' `edge-light` build has no handle keys or
+ * aria values): the scripts draw a browser, so they take the package's `browser` build, as the catalogue's Vite does.
+ */
+const BROWSER_BUILD = new Set(["react-resizable-panels"]);
+
 export function resolve(specifier, context, next) {
+  if (BROWSER_BUILD.has(specifier)) return next(specifier, { ...context, conditions: [...(context.conditions ?? []), "browser"] });
   const to = ALIAS[specifier];
   if (to) return next(to, { ...context, parentURL: here });
   if (STUBS[specifier]) return { url: STUBS[specifier], shortCircuit: true };

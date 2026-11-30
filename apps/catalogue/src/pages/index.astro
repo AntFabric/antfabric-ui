@@ -35,16 +35,18 @@ const strip = showcase.map((s) => {
   };
 });
 
-const reactUse = `import { Button } from "@antfabric/ui-react";
+const reactUse = `import { Button, Icon, Kbd } from "@antfabric/ui-react";
 
 // The web app and the desktop app
-<Button label="Send invite" iconLeading="send"
-        shortcut="Mod+Enter" onPress={send} />`;
-const nativeUse = `import { Button } from "@antfabric/ui-react-native";
+<Button onClick={send}>
+  <Icon name="send" />Send invite<Kbd keys="Mod+Enter" />
+</Button>`;
+const nativeUse = `import { Button, Icon } from "@antfabric/ui-react-native";
 
 // The phone app
-<Button label="Send invite" iconLeading="send"
-        onPress={send} />`;
+<Button onPress={send}>
+  <Icon name="send" />Send invite
+</Button>`;
 ---
 
 <Base title="Overview">
@@ -134,7 +136,7 @@ const nativeUse = `import { Button } from "@antfabric/ui-react-native";
       </a>
       <a class="tile" href="/notifications">
         <div class="meta"><b>Notifications</b><Fragment set:html={iconSvg("bell-ring", 16)} /></div>
-        <p>Every surface that can tell someone something, the rules that decide which one fires, permission flows and the gaps in today's apps.</p>
+        <p>Every surface that can tell someone something, the rules that decide which one fires, and permission flows.</p>
       </a>
       <a class="tile" href="/foundations">
         <div class="meta"><b>Foundations</b><Fragment set:html={iconSvg("palette", 16)} /></div>
@@ -163,9 +165,9 @@ const nativeUse = `import { Button } from "@antfabric/ui-react-native";
       <div class="card">
         <b style="color:var(--af-color-text-strong)">In each kit</b>
         <ul class="notes" style="margin-top:10px">
-          <li><code class="mono">@antfabric/ui-react</code>: one file per component for the web app and the desktop app, styled inline over the token variables; the OS, density and Liquid Glass come from <code class="mono">usePlatform()</code></li>
-          <li><code class="mono">@antfabric/ui-react-native</code>: one file per component for the phone, StyleSheet over <code class="mono">useTheme()</code> tokens, fonts by file, motion with Animated</li>
-          <li>The same props on both, typed, with events that report what changed</li>
+          <li><code class="mono">@antfabric/ui-react</code>: one file per component for the web app and the desktop app, built on Radix and styled with Tailwind v4 classes over the token variables; the OS, density and Liquid Glass come from <code class="mono">usePlatform()</code></li>
+          <li><code class="mono">@antfabric/ui-react-native</code>: one file per component for the phone, built on rn-primitives and styled with the same classes through Uniwind, fonts by file, motion with Animated</li>
+          <li>The same component and part names and the same props on both, typed, with events that report what changed</li>
           <li>Interaction states, entrances, accessibility roles and labels</li>
         </ul>
       </div>

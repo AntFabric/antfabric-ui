@@ -1,8 +1,8 @@
 import { useState, type CSSProperties } from "react";
-import { ContextMenu, Icon, IconButton, t } from "@antfabric/ui-react";
+import { Button, ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuReaction, ContextMenuReactionMore, ContextMenuReactions, ContextMenuSeparator, ContextMenuTrigger, Icon, t } from "@antfabric/ui-react";
 import { Composer, Message, MessageDivider, TypingIndicator } from "@antfabric/ui-react/chat";
 import { NavRail, SidebarSection, TitleBar } from "@antfabric/ui-react/shell";
-import { composerTools, CONTEXT_MENU_SAMPLE, messageBar, NAV_RAIL_SAMPLE, TITLE_BAR_SAMPLE } from "@antfabric/ui-docs/samples";
+import { composerTools, messageBar, NAV_RAIL_SAMPLE, QUICK_REACTIONS, TITLE_BAR_SAMPLE } from "@antfabric/ui-docs/samples";
 
 const root: CSSProperties = {
   display: "flex",
@@ -41,8 +41,10 @@ function Sidebar() {
   return (
     <div style={sidebar}>
       <div style={{ ...line, justifyContent: "space-between", paddingInline: t.space.lg, paddingBottom: t.space.sm }}>
-        <span style={{ ...heading, fontFamily: t.font.family.display }}>GeekyAnts</span>
-        <IconButton icon="square-pen" label="New message" size="sm" />
+        <span style={{ ...heading, fontFamily: t.font.family.display }}>Ashgrove</span>
+        <Button size="icon-sm" variant="ghost" aria-label="New message">
+          <Icon name="square-pen" />
+        </Button>
       </div>
       <SidebarSection
         label="Starred"
@@ -106,9 +108,15 @@ export default function DesktopContextMenu() {
             >
               Builds, rollouts and the 3pm release train · 24 members
             </span>
-            <IconButton icon="pin" label="Pinned messages" />
-            <IconButton icon="users" label="Members" />
-            <IconButton icon="panel-right" label="Channel details" />
+            <Button size="icon" variant="ghost" aria-label="Pinned messages">
+              <Icon name="pin" />
+            </Button>
+            <Button size="icon" variant="ghost" aria-label="Members">
+              <Icon name="users" />
+            </Button>
+            <Button size="icon" variant="ghost" aria-label="Channel details">
+              <Icon name="panel-right" />
+            </Button>
           </div>
           <div style={{ ...col, flex: 1, minHeight: 0, justifyContent: "flex-end", gap: t.space["3xs"], paddingBlock: t.space.md, overflow: "hidden" }}>
             <MessageDivider kind="date" label="Yesterday" />
@@ -159,23 +167,25 @@ export default function DesktopContextMenu() {
       </div>
       {/* Opened at the pointer, over Marcus's message. */}
       <div style={{ position: "absolute", top: 300, left: 720, zIndex: t.zIndex.menu }}>
-        <ContextMenu
-          author="Marcus Chen"
-          identity="green"
-          time="6:12 PM"
-          body={ROLLOUT}
-          showTarget={false}
-          label={CONTEXT_MENU_SAMPLE.label}
-          quickReactions={["👍", "❤️", "😂", "🎉", "👀", "✅"]}
-          picked={["👍"]}
-          items={[
-            { label: "Reply in thread", icon: "message-square-reply" },
-            { label: "Copy text", icon: "copy" },
-            { label: "Forward", icon: "arrow-up-right" },
-            { label: "Pin to channel", icon: "pin" },
-            { label: "Mark as unread", icon: "mail-check" },
-          ]}
-        />
+        <ContextMenu open>
+          <ContextMenuTrigger asChild>
+            <span />
+          </ContextMenuTrigger>
+          <ContextMenuContent aria-label="Message actions" side="bottom" sideOffset={0}>
+            <ContextMenuReactions>
+              {QUICK_REACTIONS.map((emoji) => (
+                <ContextMenuReaction key={emoji} emoji={emoji} picked={emoji === "👍"} />
+              ))}
+              <ContextMenuReactionMore />
+            </ContextMenuReactions>
+            <ContextMenuSeparator />
+            <ContextMenuItem><Icon name="message-square-reply" />Reply in thread</ContextMenuItem>
+            <ContextMenuItem><Icon name="copy" />Copy text</ContextMenuItem>
+            <ContextMenuItem><Icon name="arrow-up-right" />Forward</ContextMenuItem>
+            <ContextMenuItem><Icon name="pin" />Pin to channel</ContextMenuItem>
+            <ContextMenuItem><Icon name="mail-check" />Mark as unread</ContextMenuItem>
+          </ContextMenuContent>
+        </ContextMenu>
       </div>
     </div>
   );

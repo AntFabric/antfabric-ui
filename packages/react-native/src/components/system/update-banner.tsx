@@ -1,16 +1,29 @@
 import { useEffect, useMemo, useRef } from "react";
 import { AccessibilityInfo, Animated, PanResponder, Platform, Text, View, findNodeHandle, type ViewStyle } from "react-native";
-import { recipes, useControllable, usePending, useStrings, type KitStrings } from "@antfabric/ui-core";
-import { createStyles, useTheme } from "../../theme";
+import { defineVariants, updateBannerPhone, useControllable, usePending, useStrings, type KitStrings } from "@antfabric/ui-core";
+import { withUniwind } from "uniwind";
+import { useTheme } from "../../theme";
 import { announce, useBackHandler } from "../../lib/a11y";
 import { Icon } from "../../lib/icon";
 import { Enter } from "../../lib/motion";
-import { useRecipe, type PartStyles } from "../../lib/recipe";
+import { PartClasses, slotProps } from "../../lib/part-classes";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
+import { mergeSlots } from "../../lib/slots";
 import { fontScale } from "../../lib/type";
+import { nativeClasses, shadowStyle } from "../../lib/utils";
 import { Button } from "../actions/button";
+import { stretch } from "../../lib/layout";
+
+/** The phone's own geometry (`updateBannerPhone`), over the web's slots, through Uniwind. */
+const updateBanner = defineVariants(updateBannerPhone, { merge: nativeClasses });
+
+/** The restart sheet is an Animated view Uniwind reads `className` on. */
+const Sheet = withUniwind(Animated.View);
 
 export type UpdateBannerStage = "available" | "downloading" | "installing" | "ready" | "failed" | "checking" | "latest" | "store-required";
+
+/** The parts a product styles through `classNames`, by the `data-slot` each draws. */
+export type UpdateBannerSlot = Exclude<keyof typeof updateBannerPhone.slots, "update-banner">;
 
 export interface UpdateBannerProps extends RootProps {
   /** The phone: checking → downloading → ready, or latest, failed, or store-required for a native change. */
@@ -30,8 +43,10 @@ export interface UpdateBannerProps extends RootProps {
   onRestart?: () => void;
   /** Check again: the button spins until the app answers with `stage` or `error`, or the promise settles. */
   onCheck?: () => void | Promise<unknown>;
-  /** Per-part styles over the theme: `{ root: {…}, card: {…}, versionRow: {…}, sheet: {…} }`. */
-  styles?: PartStyles<"update-banner">;
+  /** Classes over the root, merged over its own (through Uniwind). */
+  className?: string;
+  /** Classes per part, by `data-slot`, merged over each part's own (through Uniwind). */
+  classNames?: Partial<Record<UpdateBannerSlot, string>>;
   /** This card's built-in text (the version line, the notes, the buttons, the restart sheet) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["update-banner"]>;
   style?: ViewStyle;
@@ -39,23 +54,6 @@ export interface UpdateBannerProps extends RootProps {
 
 /** A drag down past this far (or a flick) puts the sheet away, as Later does. */
 const DISMISS = 80;
-
-/** Layout no token decides; what the tokens decide (fills, edges, type, the tile, the grabber, insets) is the recipe's. */
-const useStyles = createStyles((t) => ({
-  root: { maxWidth: "100%" },
-  versionRow: { flexDirection: "row", alignItems: "center" },
-  versionTile: { alignItems: "center", justifyContent: "center" },
-  versionText: { flex: 1 },
-  sheet: { paddingTop: t.space.xs, paddingBottom: t.space["2xl"] },
-  grabber: { alignSelf: "center", marginBottom: t.space.sm },
-  sheetBody: { marginBottom: t.space.md },
-}));
-
-/** An icon's size is its width and height (`size`); what else a part's style sets goes on the glyph. */
-const glyphBox = (view: ViewStyle) => {
-  const { width, height: _h, ...rest } = view;
-  return { size: width as number, rest: Object.keys(rest).length ? rest : undefined };
-};
 
 /** The sheet follows a downward drag and puts itself away past DISMISS, or springs back. */
 function useSwipeDown(onDismiss: () => void) {
@@ -77,6 +75,11 @@ function useSwipeDown(onDismiss: () => void) {
   return { y, handlers: pan.panHandlers };
 }
 
+/**
+ * What the app says about a new release, on the phone: a card with the version row, the failure or the note and the buttons (Check again, Restart to apply,
+ * the store), and the "Restart to apply?" sheet (a grabber that drags it away, Android's back button, the screen reader's escape). `updateBannerPhone`
+ * draws it through Uniwind, composed with the kit's Button.
+ */
 export function UpdateBanner({
   stage: current = "available",
   version,
@@ -87,16 +90,16 @@ export function UpdateBanner({
   onApply,
   onRestart,
   onCheck,
-  styles,
+  classNames,
+  className,
   strings,
   style,
   testID,
   ...rest
 }: UpdateBannerProps) {
-  const { os } = useTheme();
-  const s = useStyles();
+  const { os, t } = useTheme();
   const str = useStrings("update-banner", strings);
-  const r = useRecipe(recipes["update-banner"], { styles });
+  const c = mergeSlots(updateBanner(), classNames, "update-banner");
   // Check again reports the request and spins until the app answers (the stage is expo-updates'); Restart to apply opens the sheet and
   // Later puts it away, which is the card's own.
   const { pending, run } = usePending([current, error]);
@@ -104,7 +107,6 @@ export function UpdateBanner({
   const swipe = useSwipeDown(() => setConfirm(false));
   const busy = current === "checking" || current === "downloading" || current === "available";
   const store = os === "ios" ? str("storeApple") : str("storeGoogle");
-  const versionIcon = glyphBox(r.versionIcon.view);
   // iOS has no live regions: a failure, the latest-version note and the store notice are spoken when they appear (a failure cuts in).
   const said = current === "failed" ? error || str("errorDefault") : current === "latest" ? str("latest") : current === "store-required" ? str("storeRequired", { version, store }) : "";
   useEffect(() => {
@@ -119,35 +121,34 @@ export function UpdateBanner({
     if (node) AccessibilityInfo.setAccessibilityFocus(node);
   }, [confirm]);
   return (
-    <View {...rootProps(rest)} testID={partId(testID, "update-banner", "root")} style={[s.root, r.root.view, style]}>
-      <View testID={partId(testID, "update-banner", "card")} style={r.card.view}>
-        <View testID={partId(testID, "update-banner", "versionRow")} style={[s.versionRow, r.versionRow.view]}>
-          <View testID={partId(testID, "update-banner", "versionTile")} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={[s.versionTile, r.versionTile.view]}>
-            <Icon testID={partId(testID, "update-banner", "versionIcon")} name="smartphone" size={versionIcon.size} color={r.versionIcon.text.color} style={versionIcon.rest} />
+    <View {...rootProps(rest)} testID={partId(testID, "update-banner", "root")} {...slotProps("update-banner")} className={nativeClasses(c.root, className)} style={style}>
+      <View testID={partId(testID, "update-banner", "card")} {...slotProps("update-banner-card")} className={c.card}>
+        <View testID={partId(testID, "update-banner", "versionRow")} {...slotProps("update-banner-version-row")} className={c.versionRow}>
+          <View testID={partId(testID, "update-banner", "versionTile")} {...slotProps("update-banner-version-tile")} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden className={c.versionTile}>
+            <PartClasses.Provider value={{ icon: { slot: "update-banner-version-icon", className: c.versionIcon, colorClassName: c.versionIcon, testID: partId(testID, "update-banner", "versionIcon") } }}>
+              <Icon name="smartphone" />
+            </PartClasses.Provider>
           </View>
-          <Text testID={partId(testID, "update-banner", "versionText")} maxFontSizeMultiplier={fontScale.content} style={[s.versionText, r.versionText.view, r.versionText.text]}>{str.parts("appVersion", { version: appVersion })}</Text>
+          <Text testID={partId(testID, "update-banner", "versionText")} {...slotProps("update-banner-version-text")} maxFontSizeMultiplier={fontScale.content} className={c.versionText}>{str.parts("appVersion", { version: appVersion })}</Text>
         </View>
         {current === "failed" ? (
-          <Text testID={partId(testID, "update-banner", "error")} maxFontSizeMultiplier={fontScale.content} style={[r.error.view, r.error.text]}>
+          <Text testID={partId(testID, "update-banner", "error")} {...slotProps("update-banner-error")} maxFontSizeMultiplier={fontScale.content} className={c.error}>
             {error || str("errorDefault")}
           </Text>
         ) : null}
         {current === "latest" ? (
-          <Text testID={partId(testID, "update-banner", "note")} maxFontSizeMultiplier={fontScale.content} style={[r.note.view, r.note.text]}>
+          <Text testID={partId(testID, "update-banner", "note")} {...slotProps("update-banner-note")} maxFontSizeMultiplier={fontScale.content} className={c.note}>
             {str("latest")}
           </Text>
         ) : null}
-        {current === "store-required" ? <Text testID={partId(testID, "update-banner", "note")} maxFontSizeMultiplier={fontScale.content} style={[r.note.view, r.note.text]}>{str("storeRequired", { version, store })}</Text> : null}
+        {current === "store-required" ? <Text testID={partId(testID, "update-banner", "note")} {...slotProps("update-banner-note")} maxFontSizeMultiplier={fontScale.content} className={c.note}>{str("storeRequired", { version, store })}</Text> : null}
         {current === "ready" || current === "installing" ? (
-          <Button label={str("restartToApply")} full size="lg" iconLeading="refresh-cw" loading={current === "installing"} onPress={() => setConfirm(true)} />
+          <Button size="lg" loading={current === "installing"} onPress={() => setConfirm(true)} style={stretch}><Icon name="refresh-cw" />{str("restartToApply")}</Button>
         ) : null}
         {busy || current === "latest" || current === "failed" ? (
           <Button
-            label={str("check")}
-            full
             size="lg"
             variant="secondary"
-            iconLeading="cloud-download"
             loading={busy || pending}
             onPress={() =>
               run(
@@ -159,25 +160,29 @@ export function UpdateBanner({
                   : undefined,
               )
             }
-          />
+            style={stretch}
+          >
+            <Icon name="cloud-download" />
+            {str("check")}
+          </Button>
         ) : null}
         {current === "store-required" ? (
-          <Button label={os === "ios" ? str("openAppStore") : str("openGooglePlay")} full size="lg" iconTrailing="external-link" onPress={() => onApply?.()} />
+          <Button size="lg" onPress={() => onApply?.()} style={stretch}>{os === "ios" ? str("openAppStore") : str("openGooglePlay")}<Icon name="external-link" /></Button>
         ) : null}
       </View>
       {confirm ? (
         <Enter motion="slide-up" role="dialog" aria-modal accessibilityLabel={str("confirmTitle")} accessibilityViewIsModal onAccessibilityEscape={() => setConfirm(false)}>
-          <Animated.View testID={partId(testID, "update-banner", "sheet")} {...swipe.handlers} style={[s.sheet, r.sheet.view, { transform: [{ translateY: swipe.y }] }]}>
-            <View testID={partId(testID, "update-banner", "grabber")} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={[s.grabber, r.grabber.view]} />
-            <Text ref={sheetTitle} testID={partId(testID, "update-banner", "sheetTitle")} accessibilityRole="header" maxFontSizeMultiplier={fontScale.content} style={[r.sheetTitle.view, r.sheetTitle.text]}>
+          <Sheet testID={partId(testID, "update-banner", "sheet")} {...slotProps("update-banner-sheet")} {...swipe.handlers} className={c.sheet} style={[shadowStyle(t, "modal"), { transform: [{ translateY: swipe.y }] }]}>
+            <View testID={partId(testID, "update-banner", "grabber")} {...slotProps("update-banner-grabber")} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden className={c.grabber} />
+            <Text ref={sheetTitle} testID={partId(testID, "update-banner", "sheetTitle")} {...slotProps("update-banner-sheet-title")} accessibilityRole="header" maxFontSizeMultiplier={fontScale.content} className={c.sheetTitle}>
               {str("confirmTitle")}
             </Text>
-            <Text testID={partId(testID, "update-banner", "sheetBody")} maxFontSizeMultiplier={fontScale.content} style={[s.sheetBody, r.sheetBody.view, r.sheetBody.text]}>
+            <Text testID={partId(testID, "update-banner", "sheetBody")} {...slotProps("update-banner-sheet-body")} maxFontSizeMultiplier={fontScale.content} className={c.sheetBody}>
               {str("confirmBody")}
             </Text>
-            <Button label={str("restartNow")} full size="lg" onPress={() => onRestart?.()} />
-            <Button label={str("later")} full size="lg" variant="ghost" onPress={() => setConfirm(false)} />
-          </Animated.View>
+            <Button size="lg" onPress={() => onRestart?.()} style={stretch}>{str("restartNow")}</Button>
+            <Button size="lg" variant="ghost" onPress={() => setConfirm(false)} style={stretch}>{str("later")}</Button>
+          </Sheet>
         </Enter>
       ) : null}
     </View>

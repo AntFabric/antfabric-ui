@@ -7,60 +7,79 @@ const docs: ComponentDocs = {
   level: "atom",
   status: "beta",
   description: "One emoji reaction under a message: the emoji and how many people chose it. Yours wears the soft coral fill and edge, and pressing the pill toggles yours. The add variant opens the emoji picker.",
-  props: {
-    emoji: {
-      type: "string",
-      sample: "👍",
+  kind: "pattern",
+  props: {},
+  parts: {
+    root: {
+      slot: "reaction-pill",
+      element: "div",
+      description: "The box that holds the reaction pill and, above it, the who-reacted card.",
       required: true,
-    },
-    count: {
-      type: "number",
-      default: 1,
-      sample: 3,
-      description: "How many people reacted with this emoji. Server-owned; a pill at 0 is removed, never drawn.",
-    },
-    mine: {
-      type: "boolean",
-      default: false,
-      description: "You are one of the reactors. Soft coral fill and edge; sets aria-pressed.",
-    },
-    reactors: {
-      type: "string",
-      default: "",
-      sample: "Priya Raman, Marcus Chen and Aisha Bello reacted",
-      description: "Who reacted, as one sentence: up to 50 names, then \"and N others\". You are \"You\". It is the hover card on web and desktop and part of the accessible name everywhere.",
-    },
-    variant: {
-      type: "enum",
-      options: ["reaction", "add"],
-      default: "reaction",
-      description: "add is the smile-plus pill at the end of a reaction row that opens the emoji picker.",
-    },
-    showReactors: {
-      type: "boolean",
-      default: false,
-      platforms: ["web", "desktop"],
-      description: "Draws the who-reacted hover card open, above the pill. The catalogue cannot hover, so this is how the card is shown.",
-    },
-    disabled: {
-      type: "boolean",
-      default: false,
-      description: "The message is still sending or failed, so it has no server id to react to.",
-    },
-    onMineChange: {
-      type: "event",
-      args: "mine: boolean",
-      changes: "mine",
-      description: "Called with `mine` as the press leaves it: flipped, for a reaction (the add pill never calls it). Given `mine` too, the pill is controlled and this reports the request: it is busy (aria-busy) and shows the caller's `mine` and `count` until the app passes new ones (or the promise the handler returns settles), so a rejected reaction stays as it was. On its own it flips itself and moves its count by one.",
-    },
-    onPress: {
-      type: "event",
-      description: "The pill was pressed: a reaction toggles your reaction (through `onMineChange`), add opens the emoji picker.",
-    },
-    onLongPress: {
-      type: "event",
-      platforms: ["mobile"],
-      description: "Opens the Reactions sheet: who reacted, per emoji.",
+      props: {
+        emoji: {
+          type: "string",
+          sample: "👍",
+          required: true,
+        },
+        count: {
+          type: "number",
+          default: 1,
+          sample: 3,
+          description: "How many people reacted with this emoji. Server-owned; a pill at 0 is removed, never drawn.",
+        },
+        mine: {
+          type: "boolean",
+          default: false,
+          description: "You are one of the reactors. Soft coral fill and edge; sets aria-pressed.",
+        },
+        reactors: {
+          type: "string",
+          default: "",
+          sample: "Priya Raman, Marcus Chen and Aisha Bello reacted",
+          description: "Who reacted, as one sentence: up to 50 names, then \"and N others\". You are \"You\". It is the hover card on web and desktop and part of the accessible name everywhere.",
+        },
+        variant: {
+          type: "enum",
+          options: ["reaction", "add"],
+          default: "reaction",
+          description: "add is the smile-plus pill at the end of a reaction row that opens the emoji picker.",
+        },
+        showReactors: {
+          type: "boolean",
+          default: false,
+          platforms: ["web", "desktop"],
+          description: "Draws the who-reacted hover card open, above the pill. The catalogue cannot hover, so this is how the card is shown.",
+        },
+        disabled: {
+          type: "boolean",
+          default: false,
+          description: "The message is still sending or failed, so it has no server id to react to.",
+        },
+        onMineChange: {
+          type: "event",
+          args: "mine: boolean",
+          changes: "mine",
+          description: "Called with `mine` as the press leaves it: flipped, for a reaction (the add pill never calls it). Given `mine` too, the pill is controlled and this reports the request: it is busy (aria-busy) and shows the caller's `mine` and `count` until the app passes new ones (or the promise the handler returns settles), so a rejected reaction stays as it was. On its own it flips itself and moves its count by one.",
+        },
+        onClick: {
+          type: "event",
+          args: "event: MouseEvent<HTMLButtonElement>",
+          platforms: ["web", "desktop"],
+          description: "The pill was pressed: a reaction toggles your reaction (through `onMineChange`), add opens the emoji picker. Called with the click, so `event.currentTarget` is the pill the picker anchors to.",
+        },
+        onPress: {
+          type: "event",
+          platforms: ["mobile"],
+          description: "The pill was tapped: a reaction toggles your reaction (through `onMineChange`), add opens the emoji picker.",
+        },
+        className: { type: "string", description: "Classes over the root, merged over its own. On the phone, through Uniwind." },
+        classNames: { type: "object", description: "Classes per part, merged over each part's own: an object keyed by the part's slot (reaction-pill-pill, reaction-pill-emoji, reaction-pill-count, reaction-pill-icon, reaction-pill-card, reaction-pill-card-emoji)." },
+        onLongPress: {
+          type: "event",
+          platforms: ["mobile"],
+          description: "Opens the Reactions sheet: who reacted, per emoji.",
+        },
+      },
     },
   },
   platforms: {
@@ -89,8 +108,8 @@ const docs: ComponentDocs = {
       base: "The same <button aria-pressed> as web (one file, usePlatform), 22px from the desktop density tokens; the who-reacted card opens on a 500 ms hover or keyboard focus, or with showReactors.",
       import: "import { ReactionPill } from \"@antfabric/ui-react/chat\"",
       notes: [
-        "22px tall, 9 radius, 11/12px SemiBold — today's ReactionChip. Yours is brand/soft with the brand/soft edge.",
-        "The hover card is an inverse card with the emoji above the sentence, exactly as the desktop draws it today; the add pill is new in this spec.",
+        "22px tall, 9 radius, 11/12px SemiBold. Yours is brand/soft with the brand/soft edge.",
+        "The hover card is an inverse card with the emoji above the sentence.",
         "Pressing the pill toggles `mine` and moves `count` by one (optimistic): the coral fill fades in or out, and a pill that reaches 0 leaves the row. The pill pops in when it arrives.",
       ],
       keyboard: [
@@ -109,7 +128,7 @@ const docs: ComponentDocs = {
       base: "Pressable with onLongPress, StyleSheet over useTheme() tokens (32pt pill, 1pt edge); usePress for the pressed fill; pops in with <Enter motion=\"pop\">.",
       import: "import { ReactionPill } from \"@antfabric/ui-react-native/chat\"",
       notes: [
-        "A 32pt pill: \"👍 3\" as one 14pt SemiBold run in the text colour whoever reacted; yours is primarySoft with the borderBrand edge (V2 Figma).",
+        "A 32pt pill: \"👍 3\" as one 14pt SemiBold run in the text colour whoever reacted; yours is primarySoft with the borderBrand edge.",
         "No hover exists, so who reacted is the Reactions sheet on long-press, and the accessible name says so.",
         "Light haptic on toggle, played by the app's onPress (the kit has no haptics dependency). A pending (local echo) message ignores the tap rather than dimming the pill a second time.",
       ],
@@ -278,7 +297,7 @@ const docs: ComponentDocs = {
           kind: "data",
           title: "Each pill is one entry in the message's reactions",
           detail: "The pills come from the message in chMsgs. mine is set when your participant id is among the reactors, which is also how a reaction you made on the phone turns this pill coral.",
-          code: "reactions.map((r) => <ReactionChip key={r.e} reaction={r} onToggle={toggle(r.e)} />)",
+          code: "reactions.map((r) => <ReactionPill key={r.e} reaction={r} onToggle={toggle(r.e)} />)",
           platforms: ["desktop"],
         },
         {
@@ -317,7 +336,7 @@ const docs: ComponentDocs = {
           kind: "state",
           title: "The mutation flips it in the window and on the device",
           detail: "onMutate patches the row and the device cache, so the pill is still yours after leaving the channel and coming back. A refusal re-reads the channel instead of guessing.",
-          code: "onMutate: patchScope(client, scope, (pages) => patchMessage(pages, input.messageId, apply)); cachePatchMessage({ ownerId: selfId }, input.messageId, apply)",
+          code: "onMutate: patchScope(client, scope, (pages) => patchMessage(pages, input.messageId, apply))",
           platforms: ["mobile"],
         },
         {

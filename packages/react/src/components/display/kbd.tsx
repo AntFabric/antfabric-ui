@@ -1,34 +1,41 @@
-import { useMemo, type CSSProperties } from "react";
-import { formatShortcut, recipes, useStrings, type KitStrings, type OS } from "@antfabric/ui-core";
+import { useMemo, type ComponentProps, type ReactNode } from "react";
+import { defineVariants, formatShortcut, kbdSpec, useStrings, type KitStrings, type OS } from "@antfabric/ui-core";
 import { usePlatform } from "../../platform";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
-import { css, text, visuallyHidden } from "../../lib/style";
-import { rootProps, type RootProps } from "../../lib/root-props";
+import { visuallyHidden } from "../../lib/style";
+import { useChildPart } from "../../lib/part-classes";
+import { cn } from "../../lib/utils";
 
-export type KbdTone = "default" | "inverse" | "bare";
+export type KbdVariant = "default" | "inverse" | "bare";
+export type KbdSize = "sm" | "md";
 
-export interface KbdProps extends RootProps<HTMLElement> {
-  /** Written once, `Mod+Shift+K`; each OS draws its own glyphs. */
-  keys: string;
+const kbd = defineVariants(kbdSpec, { merge: cn });
+const { "kbd-group": GROUP_CLASS, "kbd-glyph": GLYPH } = kbd();
+
+export interface KbdProps extends Omit<ComponentProps<"kbd">, "children"> {
+  /** A shortcut written once, `Mod+Shift+K`: one cap, each OS drawing its own glyphs, named in words for a screen reader. Or give `children`. */
+  keys?: string;
+  /** What the cap holds when it is one key, `<Kbd>⌘</Kbd>`, or the words of a hint. Left out, the cap holds `keys`. */
+  children?: ReactNode;
   /** inverse sits on a dark tooltip; bare drops the key cap for a quiet hint in a row. */
-  tone?: KbdTone;
-  /** The recipe part this key cap is in another component (`data-af-part`), when it is one; its own is `root`. */
-  part?: string;
-  /** Per-part styles over the theme: `{ root: {…} }`. */
-  styles?: PartStyles<"kbd">;
-  /** Built-in text (the key names a screen reader says) for this instance. */
+  variant?: KbdVariant;
+  /** md is the standalone cap; sm is the smaller one inside a tooltip. */
+  size?: KbdSize;
+  /** Classes over the cap, merged over its own. */
+  className?: string;
+  /** Overrides the built-in text (the key names a screen reader says) for this instance. */
   strings?: Partial<KitStrings["kbd"]>;
-  style?: CSSProperties;
 }
 
-/** The layout no token decides; what the tokens decide (the cap's fill, edge, ink and type) is the recipe's. */
-const root: CSSProperties = { display: "flex", flexDirection: "row", alignItems: "center", alignSelf: "flex-start", flexShrink: 0, boxSizing: "border-box", height: 20, margin: 0 };
-
-/**
- * The bare tone has no key cap, so no edge and no padding; the recipe has no zero, so these are the kit's. The bottom style is named
- * here too, so the default tone's `border-bottom-style` is not removed on a rerender (React warns when a longhand goes beside a shorthand).
- */
-const BARE: CSSProperties = { borderWidth: 0, borderBottomStyle: "solid", borderBottomWidth: 0, paddingInline: 0 };
+export interface KbdGroupProps extends ComponentProps<"kbd"> {
+  /** A shortcut written once, `Mod+Shift+K`: the group draws one cap per key. Or give the caps as `children`. */
+  keys?: string;
+  /** The caps (`<Kbd>`) of a group that is not given `keys`. */
+  children?: ReactNode;
+  /** The variant of each cap drawn from `keys`. */
+  variant?: KbdVariant;
+  /** Classes over the group, merged over its own. */
+  className?: string;
+}
 
 function spoken(keys: string, os: OS, said: Record<string, [mac: string, other: string]>): string {
   return keys
@@ -64,7 +71,25 @@ export function ariaShortcut(keys: string, os: OS): string {
     .join("+");
 }
 
-export function Kbd({ keys, tone = "default", part = "root", styles, strings, style, ...rest }: KbdProps) {
+const keyList = (keys: string) => keys.split("+").map((k) => k.trim()).filter(Boolean);
+
+/**
+ * Several keys as one cap each: `<KbdGroup keys="Mod+Shift+K" />` is ⌘, ⇧, K on a Mac and Ctrl, Shift, K elsewhere, each in a cap of its own.
+ * The caps can also be given as children.
+ */
+export function KbdGroup({ keys, variant = "default", className, children, ...props }: KbdGroupProps) {
+  return (
+    <kbd data-slot="kbd-group" {...props} className={cn(GROUP_CLASS, className)}>
+      {keys ? keyList(keys).map((k, i) => <Kbd key={`${i}-${k}`} keys={k} variant={variant} />) : children}
+    </kbd>
+  );
+}
+
+/**
+ * A key cap: `<Kbd keys="Mod+K" />` draws a shortcut written once as ⌘K on a Mac and Ctrl+K elsewhere; `<Kbd>⌘</Kbd>` is a cap for one key.
+ * Inside a Button it is the button's own quiet hint (no cap, the button's ink and type).
+ */
+export function Kbd({ keys, variant = "default", size = "md", className, children, strings, ...props }: KbdProps) {
   const { shortcutOs } = usePlatform();
   const s = useStrings("kbd", strings);
   // How each key is said, on a Mac and elsewhere: the accessible name is words, not glyphs.
@@ -92,12 +117,25 @@ export function Kbd({ keys, tone = "default", part = "root", styles, strings, st
     }),
     [s],
   );
-  const r = useRecipe(recipes.kbd, { variants: { tone }, styles });
+  // A shortcut inside a 2.0 control (a Button's `<Kbd>` child) is that control's hint: no key cap, the control's own ink and type, its slot.
+  const within = useChildPart("kbd");
+  if (within)
+    return (
+      <span data-slot={within.slot} className={cn(within.className, className)}>
+        {keys ? formatShortcut(keys, shortcutOs) : children}
+      </span>
+    );
   return (
-    <kbd data-af-part={part} {...rootProps(rest)} style={css(root, partStyle(r, "root", tone === "bare" && BARE), style)}>
-      {/* The glyphs are for eyes; the words are what a screen reader reads (a <kbd> has no role to carry a name). */}
-      <span aria-hidden style={css(text, { lineHeight: 1, whiteSpace: "nowrap" })}>{formatShortcut(keys, shortcutOs)}</span>
-      <span style={visuallyHidden}>{spoken(keys, shortcutOs, said)}</span>
+    <kbd data-slot="kbd" {...props} className={cn(kbd({ variant, size }).kbd, className)}>
+      {keys ? (
+        <>
+          {/* The glyphs are for eyes; the words are what a screen reader reads (a <kbd> has no role to carry a name). */}
+          <span aria-hidden data-slot="kbd-glyph" className={GLYPH}>{formatShortcut(keys, shortcutOs)}</span>
+          <span style={visuallyHidden}>{spoken(keys, shortcutOs, said)}</span>
+        </>
+      ) : (
+        <span data-slot="kbd-glyph" className={GLYPH}>{children}</span>
+      )}
     </kbd>
   );
 }

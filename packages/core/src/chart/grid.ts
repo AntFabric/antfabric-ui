@@ -242,9 +242,9 @@ export function cellText(c: TableColumn, value: unknown, words: FormatWords, loc
 export const sparkRows = (value: unknown): Row[] => (Array.isArray(value) ? value.map((v, i) => ({ i, v })) : []);
 
 /** A falling trend (the last point below the first) is drawn in the loss colour; any other in the first series colour. */
-export function trendTone(value: unknown): "default" | "negative" {
+export function trendTone(value: unknown): "default" | "danger" {
   const points = Array.isArray(value) ? value.filter((v): v is number => typeof v === "number" && Number.isFinite(v)) : [];
-  return points.length > 1 && points[points.length - 1]! < points[0]! ? "negative" : "default";
+  return points.length > 1 && points[points.length - 1]! < points[0]! ? "danger" : "default";
 }
 
 /** The kit's Avatar identities a person's name is spread over, so one person keeps one colour wherever they appear. */
@@ -254,4 +254,21 @@ export function identityOf(name: string): (typeof IDENTITIES)[number] {
   let h = 0;
   for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return IDENTITIES[h % IDENTITIES.length]!;
+}
+
+/**
+ * Rows under their group: the rows that share a value of `field`, in the order each value first appears (the rows keep their own order inside
+ * a group). `at` holds each row's index in `rows`, so a caller can find its key. A blank value (null, undefined, "") is the group "".
+ */
+export function groupRows<T extends Row>(rows: readonly T[], field: string): { value: string; rows: T[]; at: number[] }[] {
+  const groups = new Map<string, { value: string; rows: T[]; at: number[] }>();
+  rows.forEach((row, i) => {
+    const v = row[field];
+    const value = v === null || v === undefined ? "" : String(v);
+    const group = groups.get(value) ?? { value, rows: [], at: [] };
+    groups.set(value, group);
+    group.rows.push(row);
+    group.at.push(i);
+  });
+  return [...groups.values()];
 }

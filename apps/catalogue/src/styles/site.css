@@ -6,11 +6,6 @@
    depends on a font CDN being reachable. One variable file each covers every weight. */
 @font-face { font-family: "Geist"; src: url("/fonts/geist/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
 @font-face { font-family: "Geist Mono"; src: url("/fonts/geist/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
-/* The library's own faces, for what previews draw: the components read them through --af-font-*. */
-@font-face { font-family: "Figtree"; src: url("/fonts/Figtree-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Figtree"; src: url("/fonts/Figtree-Medium.ttf") format("truetype"); font-weight: 450 500; font-display: swap; }
-@font-face { font-family: "Figtree"; src: url("/fonts/Figtree-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: swap; }
-@font-face { font-family: "Figtree"; src: url("/fonts/Figtree-Bold.ttf") format("truetype"); font-weight: 700 900; font-display: swap; }
 
 :root {
   --top: 56px;
@@ -248,7 +243,7 @@ html[data-platform="mobile"] .os-pick[data-for="mobile"] { display: inline-flex;
   padding: 20px 12px 48px 20px; scrollbar-width: thin; scrollbar-color: var(--doc-border) transparent;
 }
 /* A group: a header that folds it, and its rows hanging off one trunk with a curved branch into
-   each, the trunk ending in the last row's curve: the desktop app's SidebarSpine, drawn here with
+   each, the trunk ending in the last row's curve: the sidebar's spine, drawn here with
    borders on each row, so a long name that wraps to two lines grows its row and its branch with it
    (the branch meets the row's middle). Getting started is a plain list (`.flat`): its rows
    are the site's pages, not members of a group. */
@@ -403,8 +398,13 @@ table.t td.mono { overflow-wrap: anywhere; }
 table.props td:first-child { white-space: nowrap; }
 table.props code.prop { background: var(--doc-accent-soft); color: var(--doc-accent-ink); font-weight: 500; }
 table.props .req { color: var(--doc-red); margin-left: 3px; font-weight: 600; }
-table.props td.type { color: var(--hl-k); max-width: 260px; overflow-wrap: anywhere; }
+table.props td.type { color: var(--hl-k); max-width: 260px; overflow-wrap: break-word; }
 table.props td:last-child { color: var(--doc-fg-muted); min-width: 240px; }
+/* The Parts table: names, slots and primitives are read whole, so they never break; the description takes the rest (the wrapper scrolls on a phone). */
+table.parts td:first-child, table.parts td.mono { white-space: nowrap; overflow-wrap: normal; }
+table.parts code.prop { background: var(--doc-accent-soft); color: var(--doc-accent-ink); font-weight: 500; }
+table.parts .req { color: var(--doc-red); margin-left: 3px; font-weight: 600; }
+table.parts td:last-child { color: var(--doc-fg-muted); min-width: 280px; }
 
 /* ---------- code ---------- */
 .code { position: relative; border-radius: 12px; border: 1px solid var(--doc-border); background: var(--doc-code-bg); color: var(--doc-code-fg); overflow: hidden; }
@@ -1129,6 +1129,8 @@ table.tok tr:target > * { background: var(--doc-accent-soft); }
 .tok-name { font-weight: 400; white-space: nowrap; position: relative; padding-right: 40px !important; min-width: 190px; }
 .tok-name code { display: block; font-size: 12.5px; color: var(--doc-fg); font-weight: 600; }
 .tok-var { display: block; font: 400 12px/1.4 var(--doc-mono); color: var(--doc-fg-faint); }
+.tok-use { display: block; font: 600 12px/1.4 var(--doc-mono); color: var(--doc-accent-ink); margin-top: 2px; }
+.tok-use .more { font-weight: 400; color: var(--doc-fg-faint); }
 .tok-copy {
   position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; padding: 0; border: 1px solid transparent; border-radius: 8px;
   background: transparent; cursor: pointer; color: var(--doc-fg-faint);
@@ -1155,19 +1157,6 @@ table.tok tr:target > * { background: var(--doc-accent-soft); }
 .rd { flex: none; width: 28px; height: 20px; border: 2px solid var(--doc-border-strong); background: var(--doc-subtle); }
 .aa { flex: none; min-width: 28px; font-size: 16px; line-height: 20px; color: var(--doc-fg); }
 .spec { color: var(--doc-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
-
-/* Anatomy and tokens: a component's recipe as tables, one per part. */
-.anat h3 { font-size: 14px; margin: 22px 0 6px; display: flex; align-items: baseline; gap: 4px; }
-.anat h3:first-of-type { margin-top: 18px; }
-.anat .parts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; }
-.anat .parts b { font-size: 12px; color: var(--doc-fg-faint); margin-right: 4px; letter-spacing: .04em; text-transform: uppercase; }
-.anat .parts .chip { text-decoration: none; }
-.anat td a { text-decoration: none; }
-.anat td a:hover code { color: var(--doc-accent); }
-.anat table.t { table-layout: fixed; }
-.anat table.t th:nth-child(1) { width: 44%; }
-.anat table.t th:nth-child(2) { width: 22%; }
-.anat table.t td code { overflow-wrap: anywhere; }
 
 /* ---------- install guide (CONSUMING.md rendered by lib/install.ts) ---------- */
 .md p, .md ul, .md ol { max-width: 760px; margin: 0 0 12px; }

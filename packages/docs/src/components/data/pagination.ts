@@ -9,7 +9,15 @@ const docs: ComponentDocs = {
   status: "draft",
   description:
     "Where you are in a long list and the way to move: a summary of the rows on show, previous and next, and the page numbers, with the page you are on filled. A Table draws one under itself when it has more rows than a page; a list or a feed can use it alone.",
-  props: {
+  kind: "pattern",
+  props: {},
+  parts: {
+    root: {
+      slot: "pagination",
+      element: "nav",
+      required: true,
+      description: "The pattern: the pager as a row, the summary of the rows on show at its start and previous, the page numbers and next at its end (the kit's Button; a Select or Combobox for the page size and the page to go to). The summary may wrap: it shrinks on a long or translated text. The parts are `pagination-summary`, `-choice`, `-pages`, `-item` and `-gap`.",
+      props: {
     page: {
       type: "number",
       default: 1,
@@ -32,7 +40,7 @@ const docs: ComponentDocs = {
     jump: {
       type: "boolean",
       default: false,
-      description: "A labelled \"Go to page\" Select of every page, to go straight to one. Meant for up to a few hundred pages; past twelve it is searchable.",
+      description: "A labelled \"Go to page\" Select of every page, to go straight to one. Past twelve pages, on the web and the desktop, it is a Combobox: the page number is typed to narrow the list.",
     },
     onPageSizeChange: {
       type: "event",
@@ -51,11 +59,15 @@ const docs: ComponentDocs = {
       changes: "page",
       description: "A page button, previous or next was pressed. Called with the page it goes to, counted from 1. It is never called for the page already on show.",
     },
+    classNames: { type: "object", description: "Classes per part, merged over each part's own: an object keyed by the part's slot (`pagination-summary`, `pagination-choice`, `pagination-pages`, `pagination-item`, `pagination-gap`)." },
+    className: { type: "string", description: "Classes over the root, merged over its own. On the phone, through Uniwind." },
+      },
+    },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "A <nav> labelled \"Pages\" holding the summary and a list: the kit's IconButton for previous and next, its Button for each page (the current one soft)",
+      base: "A <nav> labelled \"Pages\" holding the summary and a list: the kit's icon Button for previous and next, its Button for each page (the current one soft)",
       import: "import { Pagination } from \"@antfabric/ui-react/data\"",
       notes: [
         "Seven page slots at most: past seven pages the first, the last and the neighbours of the current one are drawn with a gap between, so the pager is always the same width.",
@@ -77,7 +89,7 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "ready",
-      base: "A View holding the summary and the kit's IconButton and Button, at the phone's sizes",
+      base: "A View holding the summary and the kit's icon Button and Button, at the phone's sizes",
       import: "import { Pagination } from \"@antfabric/ui-react-native/data\"",
       notes: ["A phone has room for the summary and the two arrows: pass `compact`, as the phone's Table does. Page buttons are there for a tablet."],
     },
@@ -88,7 +100,7 @@ const docs: ComponentDocs = {
     notes: [
       "The summary is announced politely when it changes, so paging says \"Showing 6–10 of 48\" without moving focus; it is plain text, not a live region.",
       "On the first page previous is disabled, on the last next is. When the button a keyboard user pressed becomes disabled, focus moves to the current page button (or, in a compact pager, to the other arrow) so they keep their place.",
-      "`pageSizes` and `jump` are labelled Selects (\"Rows per page\", \"Go to page\").",
+      "`pageSizes` and `jump` are labelled Selects (\"Rows per page\", \"Go to page\"); a jump past twelve pages is a Combobox on the web and the desktop, so a page number can be typed.",
       "The gap between page numbers is hidden from screen readers.",
     ],
   },
@@ -98,6 +110,7 @@ const docs: ComponentDocs = {
     { name: "Compact", props: { page: 2, total: 48, pageSize: 5, compact: true }, width: 360 },
     { name: "Total not known", description: "A feed that only says how many pages there are.", props: { page: 3, pageCount: 7, total: undefined }, width: 560 },
     { name: "The last page", props: { page: 10, total: 48, pageSize: 5 }, width: 560 },
+    { name: "Many pages to jump to", description: "Past twelve pages the jump is searchable: a Combobox on the web and the desktop.", props: { page: 120, total: 2400, pageSize: 10, jump: true }, platforms: ["web", "desktop"], width: 560 },
     { name: "Page size and jump", description: "Rows per page and a Select to go straight to a page.", props: { page: 2, total: 240, pageSize: 25, pageSizes: [10, 25, 100], jump: true }, width: 760 },
   ],
   matrix: [{ prop: "compact", width: 560 }],
@@ -121,7 +134,7 @@ const docs: ComponentDocs = {
       example: { name: "A long list", props: { page: 120, total: 2400, pageSize: 10 }, width: 560 },
     },
   ],
-  related: ["table", "button", "icon-button"],
+  related: ["table", "button"],
   flows: [
     {
       id: "next-page",
@@ -139,7 +152,7 @@ const docs: ComponentDocs = {
         {
           kind: "trigger",
           title: "Next page is pressed",
-          detail: "An IconButton labelled \"Next page\", disabled on the last page.",
+          detail: "An icon Button labelled \"Next page\", disabled on the last page.",
         },
         {
           kind: "event",

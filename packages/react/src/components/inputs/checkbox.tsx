@@ -1,90 +1,95 @@
-import { useId, type CSSProperties } from "react";
-import { recipes, useControllable } from "@antfabric/ui-core";
+import { useState, type ComponentProps } from "react";
+import { checkboxBesideWords, checkboxSpec, defineVariants, useForcedState, type InteractionState } from "@antfabric/ui-core";
 import { t } from "../../tokens";
 import { Icon } from "../../lib/icon";
-import { useInteraction } from "../../lib/interaction";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
-import { rootProps, type RootProps } from "../../lib/root-props";
-import { box, css, enter, pressable, text } from "../../lib/style";
-import { joinIds, useFormField } from "./form-field";
+import { PartClasses } from "../../lib/part-classes";
+import { useRowBox } from "../../lib/row-toggle";
+import { cn } from "../../lib/utils";
+import { Checkbox as CheckboxPrimitive } from "../../primitives/checkbox";
+import { joinIds, useFormField } from "./field";
 
-export interface CheckboxProps extends RootProps<HTMLButtonElement> {
-  /** The accessible name, and the visible text unless hideLabel is set. */
-  label: string;
-  /** A second line under the label. Say what ticking it does, or why it cannot be changed. */
-  description?: string;
-  checked?: boolean;
-  /** Some but not all of the items this box stands for are ticked. Drawn as a dash; aria-checked="mixed". Ticking it ticks them all. */
-  indeterminate?: boolean;
-  /** Draw the box alone — the task table's done toggle. The label is still the accessible name and the tooltip. */
-  hideLabel?: boolean;
-  disabled?: boolean;
+const checkbox = defineVariants(checkboxSpec, { merge: cn });
+const { "checkbox-beside-words": BESIDE_WORDS } = defineVariants(checkboxBesideWords, { merge: cn })();
+
+/** A forced state by the name the variants match (`hover:`, `focus-visible:`, `disabled:` also match `[data-af-force~=…]`). */
+const FORCE: Record<InteractionState, string> = { hover: "hover", pressed: "active", focus: "focus-visible", disabled: "disabled" };
+
+/** What the box is: ticked, unticked, or mixed for a parent whose children disagree. */
+export type CheckboxState = boolean | "indeterminate";
+
+/** Every prop of Radix's `Checkbox.Root` (a `<button role="checkbox">`) passes through; the ones the docs name are spelt out here. */
+export interface CheckboxProps extends Omit<ComponentProps<typeof CheckboxPrimitive.Root>, "checked" | "defaultChecked" | "onCheckedChange"> {
+  /** Ticked, unticked, or `"indeterminate"` (a dash: some but not all of the items this box stands for are ticked). Left out, the box holds its own (start it with `defaultChecked`). */
+  checked?: CheckboxState;
+  /** The starting state of an uncontrolled box. */
+  defaultChecked?: CheckboxState;
+  /** Called with the value the press moves the box to: `true` or `false`. A mixed box becomes ticked, never unticked. */
   onCheckedChange?: (checked: boolean) => void;
-  /** Per-part styles over the theme: `{ root: {…}, box: {…} }`. */
-  styles?: PartStyles<"checkbox">;
-  style?: CSSProperties;
+  disabled?: boolean;
+  /** A form refuses to submit while the box is not ticked. */
+  required?: boolean;
+  /** The name a form posts the box under (a hidden native checkbox inside a `<form>` carries it). */
+  name?: string;
+  /** The id a `<Label htmlFor>` or a FieldLabel points at. Inside a Field it is the field's. */
+  id?: string;
+  /** Classes over the box, merged over its own. */
+  className?: string;
 }
 
-/** Layout and motion no token decides; what the tokens decide (sizes, colours, type) is the recipe's. */
-const root: CSSProperties = { ...pressable, flexDirection: "row", alignItems: "flex-start", alignSelf: "flex-start", textAlign: "start" };
-
-// One size on purpose: 15px, a 2px ring, a 9px tick. A bigger target grows the row, never the box.
-const square: CSSProperties = {
-  ...box,
-  flexShrink: 0,
-  alignItems: "center",
-  justifyContent: "center",
-  transition: `background ${t.motion.duration.base}, border-color ${t.motion.duration.base}, transform ${t.motion.duration.fast} ${t.motion.easing.out}`,
-};
-
-export function Checkbox({ label: name, description: detail = "", checked, indeterminate = false, hideLabel = false, disabled = false, onCheckedChange, styles, style, ...rest }: CheckboxProps) {
-  const ui = useInteraction({ disabled });
+/**
+ * The box: one rounded square, one size, brand-filled when ticked. It means "several of these can be on": a single choice among options is a
+ * radio. Its words are a horizontal Field around it, the field wiring the label to the box and the description to what it says:
+ *
+ *   <Field orientation="horizontal">
+ *     <Checkbox defaultChecked />
+ *     <FieldContent>
+ *       <FieldLabel>Private channel</FieldLabel>
+ *       <FieldDescription>Only members can find this channel.</FieldDescription>
+ *     </FieldContent>
+ *   </Field>
+ */
+export function Checkbox({ checked, defaultChecked, onCheckedChange, className, id, ref, ...props }: CheckboxProps) {
   const form = useFormField();
-  const descriptionId = `${useId()}-description`;
-  const [isChecked = false, setChecked] = useControllable(checked, onCheckedChange);
-  const [innerMixed, setMixed] = useControllable(indeterminate);
-  // While the app owns `checked` (the value and its handler) it owns the dash too: it clears it when it takes the change.
-  const mixed = checked !== undefined && onCheckedChange ? indeterminate : innerMixed;
-  const filled = isChecked || mixed;
-  const r = useRecipe(recipes.checkbox, { state: { on: filled, hover: ui.hovered, focus: ui.focused, disabled: ui.disabled }, styles });
+  // In an Item, a press on the row presses this box: the row holds its element.
+  const row = useRowBox();
+  // A catalogue or a check forcing a state (`ForceState`) forces it on the first control below it only.
+  const forced = useForcedState();
+  // The tick or the dash: which one is drawn follows the box's state, which Radix holds when the app does not.
+  const [own, setOwn] = useState<CheckboxState>(defaultChecked ?? false);
+  const state = checked ?? own;
+  const mixed = state === "indeterminate";
+  const { checkbox: boxClass, "checkbox-indicator": indicatorClass, "checkbox-icon": iconClass } = checkbox();
   return (
-    <button
-      type="button"
-      data-af-part="root"
+    <CheckboxPrimitive.Root
+      ref={(node: HTMLButtonElement | null) => {
+        if (row) row.current = node;
+        if (typeof ref === "function") ref(node);
+        else if (ref) ref.current = node;
+      }}
+      data-slot="checkbox"
       data-af-press
-      id={form?.id}
-      role="checkbox"
-      aria-checked={mixed ? "mixed" : isChecked}
-      aria-label={name}
-      aria-describedby={joinIds(!!detail && !hideLabel && descriptionId, form?.describedBy)}
+      data-af-force={forced ? FORCE[forced] : undefined}
+      id={id ?? form?.id}
+      checked={checked}
+      defaultChecked={defaultChecked}
+      onCheckedChange={(next) => {
+        setOwn(next);
+        onCheckedChange?.(next === true);
+      }}
       aria-invalid={form?.invalid || undefined}
       aria-required={form?.required || undefined}
-      title={hideLabel ? name : undefined}
-      disabled={ui.disabled}
-      onClick={() => {
-        setMixed(false);
-        setChecked(mixed || !isChecked);
-      }}
-      {...ui.handlers}
-      {...rootProps(rest)}
-      // A box drawn alone is centred in whatever target the theme gives the root.
-      style={css(root, partStyle(r, "root", hideLabel && { justifyContent: "center" }, ui.disabled && { cursor: "not-allowed" }), style)}
+      className={cn(boxClass, form?.orientation === "horizontal" && BESIDE_WORDS, className)}
+      {...props}
+      aria-describedby={joinIds(form?.describedBy, props["aria-describedby"])}
     >
-      <span aria-hidden data-af-part="box" style={css(square, partStyle(r, "box", { marginTop: hideLabel ? 0 : 0.5 }))}>
-        {filled && <Icon part="tick" key={mixed ? "minus" : "check"} name={mixed ? "minus" : "check"} style={partStyle(r, "tick", { strokeWidth: t.size.stroke.tick, ...enter("pop") })} />}
-      </span>
-      {!hideLabel && (
-        <span style={css(box, { gap: t.space["3xs"], flexShrink: 1 })}>
-          <span data-af-part="label" style={css(text, r.label)}>
-            {name}
-          </span>
-          {detail && (
-            <span id={descriptionId} data-af-part="description" style={css(text, r.description)}>
-              {detail}
-            </span>
-          )}
-        </span>
-      )}
-    </button>
+      <CheckboxPrimitive.Indicator data-slot="checkbox-indicator" className={indicatorClass}>
+        <PartClasses.Provider value={{ icon: { slot: "checkbox-icon", className: iconClass } }}>
+          <Icon key={mixed ? "minus" : "check"} name={mixed ? "minus" : "check"} strokeWidth={t.size.stroke.tick} />
+        </PartClasses.Provider>
+      </CheckboxPrimitive.Indicator>
+    </CheckboxPrimitive.Root>
   );
 }
+
+/** What a horizontal Field reads to lay out its row for this control. */
+Checkbox.fieldChoice = "checkbox" as const;

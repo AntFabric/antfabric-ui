@@ -1,15 +1,30 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { menuItemKey, recipes, useControllable, useDirection, useStrings, type KitStrings, type MenuItem } from "@antfabric/ui-core";
+import { useEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
+import { defineVariants, menuItemKey, trayMenuGlass, trayMenuGlyphFilled, trayMenuGlyphRecord, trayMenuMaterial, trayMenuSpec, useControllable, useDirection, useStrings, type KitStrings, type MenuItem } from "@antfabric/ui-core";
 import { useAutoFocus, usePlatform } from "../../platform";
-import { t } from "../../tokens";
 import { Icon } from "../../lib/icon";
 import { useInteraction } from "../../lib/interaction";
-import { partStyle, useRecipe, type PartStyles, type RecipeInput } from "../../lib/recipe";
+import { PartClasses } from "../../lib/part-classes";
 import { useRovingKeys } from "../../lib/roving";
-import { rootProps, type RootProps } from "../../lib/root-props";
-import { box, css, enter, glass, pressable, row, rtl, text, truncate } from "../../lib/style";
+import { mergeSlots, type SlotMap } from "../../lib/slots";
+import { cn } from "../../lib/utils";
 
-export type TrayMenuTone = "idle" | "live" | "paused" | "busy";
+
+/** The web's spec: the stage, the status bar, the sheet and its rows, the taskbar, each OS's values under its own variant. */
+const trayMenu = defineVariants(trayMenuSpec, { merge: cn });
+
+/** The parts a product styles through `classNames`, by the `data-slot` each draws. */
+export type TrayMenuSlot = Exclude<keyof typeof trayMenuSpec.slots, "tray-menu">;
+
+/** The classes of every part, by the part's name without `tray-menu-` (`menu`, `statusBar`, `item`). */
+type Classes = SlotMap<ReturnType<typeof trayMenu>, "tray-menu">;
+
+/** Names a child icon's slot and classes for the part it is (`PartClasses`). */
+function Glyph({ slot, className, children }: { slot: string; className: string; children: ReactNode }) {
+  return <PartClasses.Provider value={{ icon: { slot, className } }}>{children}</PartClasses.Provider>;
+}
+
+export type TrayMenuOs = "mac" | "windows" | "linux";
+export type TrayMenuStatus = "idle" | "live" | "paused" | "busy";
 
 /** A row of the menu. A `label` row is a dimmed readout, `count` the right-hand detail (read after the label), `danger` with `filled` the record glyph. */
 export interface TrayMenuItem extends MenuItem {
@@ -20,27 +35,31 @@ export interface TrayMenuItem extends MenuItem {
   submenu?: TrayMenuItem[];
 }
 
-export interface TrayMenuProps extends RootProps<HTMLDivElement> {
+export interface TrayMenuProps extends Omit<ComponentProps<"div">, "onSelect"> {
   /** The app's name: the menu's accessible name. */
   appName: string;
   /** Every row, in order. */
   items?: TrayMenuItem[];
   /** The tray icon: idle is the plain dot, live the red one, paused the amber, busy the blue. */
-  tone?: TrayMenuTone;
+  status?: TrayMenuStatus;
   /** Beside the macOS status item: "Recording 0:12". "" draws none. */
   statusText?: string;
   /** The picture's date: the macOS menu bar draws "date clock". */
   date?: string;
   /** The picture's clock: the macOS menu bar draws "date clock", the taskbar "clock". */
   clock?: string;
+  /** The OS whose menu is drawn. Left out, the platform's own (the web draws Windows'). The picture is a variant of its spec, so a product's `className` for a part wins over the OS's values. */
+  os?: TrayMenuOs;
   /** The key of the row whose submenu is open. "" is none. */
   openMenu?: string;
   /** A row was pressed (a row with a submenu opens it instead). */
   onSelect?: (item: TrayMenuItem) => void;
   /** A submenu opened or closed: the key of the open row, or "". */
   onOpenMenuChange?: (openMenu: string) => void;
-  /** Per-part styles over the theme: `{ root: {…}, menu: {…}, item: {…} }`. */
-  styles?: PartStyles<"tray-menu">;
+  /** Classes over the stage, merged over its own. */
+  className?: string;
+  /** Classes per part, by `data-slot`, merged over each part's own. */
+  classNames?: Partial<Record<TrayMenuSlot, string>>;
   /** Overrides the built-in text for this instance. */
   strings?: Partial<KitStrings["tray-menu"]>;
   style?: CSSProperties;
@@ -50,42 +69,16 @@ const SF = "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", sans-serif";
 const SEGOE = "\"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif";
 const ADWAITA = "\"Adwaita Sans\", Cantarell, \"Noto Sans\", Ubuntu, sans-serif";
 
-const label: CSSProperties = { ...text, ...truncate(1), flex: 1 };
-const filled: CSSProperties = { fill: "currentColor" };
 
-/** Layout no token decides; the OS's colours, radii and row sizes are the recipe's (`trayMenu`, under each OS). */
-type R = ReturnType<typeof useTrayRecipe>;
-const useTrayRecipe = (input: RecipeInput & { styles?: PartStyles<"tray-menu"> } = {}) => useRecipe(recipes["tray-menu"], input);
-
-/** A menu's sheet: its 0.5px (Mac) or hairline edge, and Liquid Glass over it (its transparent edge included). */
-function sheet(r: R, mac: boolean, liquid: boolean, ...inline: CSSProperties[]): CSSProperties {
-  return css(
-    box,
-    partStyle(
-      r,
-      "menu",
-      mac && { borderWidth: "0.5px", borderStyle: "solid", backdropFilter: "blur(40px)", WebkitBackdropFilter: "blur(40px)" },
-      liquid && css(glass(), { borderRadius: t.osTray.liquidRadius }),
-      ...inline,
-    ),
-  );
-}
-
-function Separator({ styles }: { styles?: PartStyles<"tray-menu"> }) {
-  const { os } = usePlatform();
-  const r = useTrayRecipe({ styles });
-  const mac = os === "mac";
-  return <div role="separator" data-af-part="separator" style={css({ flexShrink: 0, marginBlock: mac ? 5 : 4, marginInline: mac ? 10 : 8 }, r.separator)} />;
+function Separator({ c }: { c: Classes }) {
+  return <div role="separator" data-slot="tray-menu-separator" className={c.separator} />;
 }
 
 /** A dimmed row that only says something: how a native menu shows information. */
-function Readout({ children, styles }: { children: string; styles?: PartStyles<"tray-menu"> }) {
-  const { os } = usePlatform();
-  const r = useTrayRecipe({ styles });
-  const mac = os === "mac";
+function Readout({ children, c }: { children: string; c: Classes }) {
   return (
-    <div role="menuitem" aria-disabled="true" data-af-part="readout" style={css(row, { height: mac ? 22 : 30, flexShrink: 0, paddingInline: mac ? 10 : 12 }, r.readout)}>
-      <span style={label}>{children}</span>
+    <div role="menuitem" aria-disabled="true" data-slot="tray-menu-readout" className={c.readout}>
+      <span data-slot="tray-menu-item-label" className={c.itemLabel}>{children}</span>
     </div>
   );
 }
@@ -104,25 +97,25 @@ interface ItemProps {
   rowKey: string;
   /** The one row of this menu that is a Tab stop (the others are reached by the arrows). */
   tabbable: boolean;
-  styles?: PartStyles<"tray-menu">;
+  /** The row's classes: the spec's, the faint ink of a disabled row, the product's. */
+  itemClass: (disabled: boolean) => string;
+  c: Classes;
   strings?: Partial<KitStrings["tray-menu"]>;
   onPress?: () => void;
 }
 
-function Item({ label: name, glyph, detail, text: shown, disabled = false, submenu = false, open = false, rowKey, tabbable, styles, strings, onPress }: ItemProps) {
-  const { os } = usePlatform();
+function Item({ label: name, glyph, detail, text: shown, disabled = false, submenu = false, open = false, rowKey, tabbable, itemClass, c, strings, onPress }: ItemProps) {
   const dir = useDirection();
   const s = useStrings("tray-menu", strings);
   const ui = useInteraction({ disabled });
-  const mac = os === "mac";
   // macOS highlights in the accent with white text; Windows and GNOME in a grey wash.
   const lit = open || ui.hovered || ui.focused;
-  const r = useTrayRecipe({ state: { hover: lit, disabled: ui.disabled }, styles });
   return (
     <button
       type="button"
-      data-af-part="item"
+      data-slot="tray-menu-item"
       data-af-press
+      data-af-force={lit ? "hover" : undefined}
       role="menuitem"
       data-af-key={rowKey}
       tabIndex={tabbable ? 0 : -1}
@@ -132,16 +125,20 @@ function Item({ label: name, glyph, detail, text: shown, disabled = false, subme
       disabled={ui.disabled}
       onClick={() => onPress?.()}
       {...ui.handlers}
-      style={css(pressable, rtl({ flexDirection: "row", alignItems: "center", flexShrink: 0, textAlign: "left" }, dir), partStyle(r, "item", ui.disabled && { cursor: "default" }))}
+      className={itemClass(ui.disabled)}
     >
-      <span style={css(box, { width: mac ? 14 : 16, flexShrink: 0, alignItems: "center", justifyContent: "center" })}>{glyph}</span>
-      <span style={label}>{shown ?? name}</span>
+      <span data-slot="tray-menu-glyph-box" className={c.glyphBox}>{glyph}</span>
+      <span data-slot="tray-menu-item-label" className={c.itemLabel}>{shown ?? name}</span>
       {detail && (
-        <span data-af-part="itemDetail" style={{ ...text, fontVariantNumeric: "tabular-nums", ...r.itemDetail }}>
+        <span data-slot="tray-menu-item-detail" className={c.itemDetail}>
           {detail}
         </span>
       )}
-      {submenu && <Icon part="itemChevron" name={dir === "rtl" ? "chevron-left" : "chevron-right"} size={14} style={r.itemChevron} />}
+      {submenu && (
+        <Glyph slot="tray-menu-item-chevron" className={c.itemChevron}>
+          <Icon name={dir === "rtl" ? "chevron-left" : "chevron-right"} />
+        </Glyph>
+      )}
     </button>
   );
 }
@@ -161,14 +158,14 @@ function Submenu({
   focusIn,
   onClose,
   children,
-  style,
+  className,
 }: {
   label: string;
   /** Opened from the keyboard or a press: focus its first row. A submenu drawn open by a prop leaves focus alone. */
   focusIn: boolean;
   onClose: () => void;
   children: (cur: string) => ReactNode;
-  style: CSSProperties;
+  className: string;
 }) {
   const dir = useDirection();
   const allowed = useAutoFocus();
@@ -185,7 +182,7 @@ function Submenu({
       role="menu"
       aria-label={label}
       data-af-submenu
-      data-af-part="menu"
+      data-slot="tray-menu-menu"
       onFocus={(e) => {
         const k = (e.target as HTMLElement).getAttribute("data-af-key");
         if (k && (e.target as HTMLElement).closest("[role=menu]") === e.currentTarget) setCur(k);
@@ -199,21 +196,29 @@ function Submenu({
           onClose();
         }
       }}
-      style={style}
+      className={className}
     >
       {children(cur)}
     </div>
   );
 }
 
-export function TrayMenu({ appName, items = [], tone = "idle", statusText = "", date = "", clock = "", openMenu, onSelect, onOpenMenuChange, styles, strings, style, ...rest }: TrayMenuProps) {
-  const { os, glass: liquid } = usePlatform();
+export function TrayMenu({ os: osProp, appName, items = [], status = "idle", statusText = "", date = "", clock = "", openMenu, onSelect, onOpenMenuChange, className, classNames, strings, style, ...rest }: TrayMenuProps) {
+  const { os: platformOs, glass: liquid } = usePlatform();
+  const os: TrayMenuOs = osProp ?? (platformOs === "mac" || platformOs === "linux" ? platformOs : "windows");
   // A submenu opens and closes on its own; the app's next `openMenu` takes over when it comes.
   const [openKey = "", setOpen] = useControllable(openMenu, onOpenMenuChange);
   const mac = os === "mac";
   const linux = os === "linux";
-  const idle = tone === "idle";
-  const r = useTrayRecipe({ variants: { tone }, styles });
+  const idle = status === "idle";
+  // Liquid Glass is the Mac's: a menu drawn as another OS on a glass Mac stays flat. Its material (or, without it, the Mac's blur) goes before the product's classes, so its own still win.
+  const glassy = mac && liquid;
+  const raw = trayMenu({ os, status });
+  const material = (slot: string): string | undefined => (!mac ? undefined : glassy ? (trayMenuGlass as Record<string, string>)[slot] : (trayMenuMaterial as Record<string, string>)[slot]);
+  const c = mergeSlots(Object.fromEntries(Object.entries(raw).map(([slot, cls]) => [slot, cn(cls, material(slot))])) as typeof raw, classNames, "tray-menu");
+  const rawGlyph = raw["tray-menu-glyph"];
+  const itemClass = (disabled: boolean) => cn(raw["tray-menu-item"], disabled && "text-foreground-faint", classNames?.["tray-menu-item"]);
+  const menuClass = c.menu;
   const parent = items.find((i) => i.submenu && menuItemKey(i) === openKey);
   const open = !!parent;
   const dir = useDirection();
@@ -229,14 +234,16 @@ export function TrayMenu({ appName, items = [], tone = "idle", statusText = "", 
     // Compared as a value, so a key holding `"` or `\` is not a selector.
     Array.from(keys.ref.current?.querySelectorAll<HTMLElement>("[data-af-key]") ?? []).find((el) => el.dataset.afKey === key)?.focus();
   };
-  const trayIcon = <Icon part="trayIcon" name={idle ? "circle-dot" : "circle"} size={14} style={css(idle ? undefined : filled, r.trayIcon)} />;
+  const trayIcon = (
+    <Glyph slot="tray-menu-tray-icon" className={c.trayIcon}>
+      <Icon name={idle ? "circle-dot" : "circle"} />
+    </Glyph>
+  );
   const glyph = (item: TrayMenuItem) =>
     item.icon ? (
-      item.filled ? (
-        <Icon part={item.tone === "danger" ? "recordGlyph" : "glyph"} name={item.icon} size={12} style={css(filled, item.tone === "danger" ? r.recordGlyph : r.glyph)} />
-      ) : (
-        <Icon part="glyph" name={item.icon} size={14} style={r.glyph} />
-      )
+      <Glyph slot="tray-menu-glyph" className={item.filled ? cn(rawGlyph, item.tone === "danger" ? trayMenuGlyphRecord : trayMenuGlyphFilled, classNames?.["tray-menu-glyph"]) : c.glyph}>
+        <Icon name={item.icon} />
+      </Glyph>
     ) : null;
   const detail = (item: TrayMenuItem) => (item.count === undefined || item.count === "" ? undefined : String(item.count));
   const press = (item: TrayMenuItem) => {
@@ -252,19 +259,19 @@ export function TrayMenu({ appName, items = [], tone = "idle", statusText = "", 
     list.map((item, i) => {
       const key = menuItemKey(item) || `row-${i}`;
       const rowKey = menuItemKey(item) || `row-${i}-${list.slice(0, i + 1).filter((x) => x.type !== "separator" && x.type !== "label" && !x.disabled).length - 1}`;
-      if (item.type === "separator") return <Separator key={key} styles={styles} />;
-      if (item.type === "label") return <Readout key={key} styles={styles}>{item.label ?? ""}</Readout>;
-      const entry = <Item key={key} label={item.label ?? ""} text={item.text} detail={detail(item)} glyph={glyph(item)} disabled={item.disabled} submenu={!!item.submenu} open={item.submenu ? openKey === menuItemKey(item) : false} rowKey={rowKey} tabbable={tabStop(list, at) === rowKey} styles={styles} strings={strings} onPress={() => press(item)} />;
+      if (item.type === "separator") return <Separator key={key} c={c} />;
+      if (item.type === "label") return <Readout key={key} c={c}>{item.label ?? ""}</Readout>;
+      const entry = <Item key={key} label={item.label ?? ""} text={item.text} detail={detail(item)} glyph={glyph(item)} disabled={item.disabled} submenu={!!item.submenu} open={item.submenu ? openKey === menuItemKey(item) : false} rowKey={rowKey} tabbable={tabStop(list, at) === rowKey} itemClass={itemClass} c={c} strings={strings} onPress={() => press(item)} />;
       if (!item.submenu) return entry;
       return (
-        <div key={key} role="none" style={box}>
+        <div key={key} role="none" data-slot="tray-menu-group" className={c.group}>
           {entry}
           {openKey === menuItemKey(item) && (
             <Submenu
               label={item.label ?? ""}
               focusIn={focusSub.current}
               onClose={() => closeSub(rowKey)}
-              style={sheet(r, mac, liquid, rtl({ position: "absolute", top: t.osTray.submenuTop, left: "calc(100% + 6px)", width: t.osTray.sheetW, padding: mac ? 5 : 4, zIndex: 2 }, dir), enter("fade"))}
+              className={cn(menuClass, c.submenu)}
             >
               {(subCur) => rows(item.submenu ?? [], subCur)}
             </Submenu>
@@ -275,39 +282,33 @@ export function TrayMenu({ appName, items = [], tone = "idle", statusText = "", 
   const wall = [date, clock].filter(Boolean).join(" ");
   return (
     <div
-      data-af-part="root"
-      {...rootProps(rest)}
-      style={css(
-        box,
-        { alignSelf: "flex-start", alignItems: "flex-end", gap: t.space.xs },
-        mac && { paddingTop: t.space.sm, paddingBottom: t.space.sm, paddingLeft: t.space.sm, paddingRight: t.space.sm },
-        // Room for the submenu, which hangs off the menu's right edge.
-        partStyle(r, "root", open && rtl({ paddingRight: 216 }, dir)), /* structural: stage spacing that leaves room for the open submenu */
-        style,
-      )}
+      data-slot="tray-menu"
+      {...rest}
+      // Room for the submenu, which hangs off the menu's trailing edge.
+      className={cn(c.root, open && c.room, className)}
+      style={style}
     >
       {mac && (
         <div
           aria-hidden
-          data-af-part="statusBar"
-          style={css(
-            row,
-            { alignSelf: "stretch", justifyContent: "flex-end", fontFamily: SF },
-            // macOS 26's menu bar is transparent; the status item is a clear glass capsule on the wallpaper.
-            partStyle(r, "statusBar", liquid ? { background: "transparent" } : { backdropFilter: "blur(30px)", WebkitBackdropFilter: "blur(30px)" }),
-          )}
+          data-slot="tray-menu-status-bar"
+          className={c.statusBar}
+          // macOS 26's menu bar is transparent; the status item is a clear glass capsule on the wallpaper (the spec's `trayMenuGlass`).
+          style={{ fontFamily: SF }}
         >
-          <div data-af-part="statusItem" style={css(row, partStyle(r, "statusItem", liquid && css(glass("glass-clear"), { borderRadius: t.osTray.statusItemLiquidRadius })))}>
+          <div data-slot="tray-menu-status-item" className={c.statusItem}>
             {trayIcon}
             {statusText && (
-              <span data-af-part="statusText" style={{ ...text, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", ...r.statusText }}>
+              <span data-slot="tray-menu-status-text" className={c.statusText}>
                 {statusText}
               </span>
             )}
           </div>
-          <Icon part="statusGlyph" name="wifi" size={15} style={r.statusGlyph} />
+          <Glyph slot="tray-menu-status-glyph" className={c.statusGlyph}>
+            <Icon name="wifi" />
+          </Glyph>
           {wall && (
-            <span data-af-part="statusClock" style={{ ...text, whiteSpace: "nowrap", ...r.statusClock }}>
+            <span data-slot="tray-menu-status-clock" className={c.statusClock}>
               {wall}
             </span>
           )}
@@ -317,7 +318,7 @@ export function TrayMenu({ appName, items = [], tone = "idle", statusText = "", 
         ref={keys.ref}
         role="menu"
         aria-label={appName}
-        data-af-part="menu"
+        data-slot="tray-menu-menu"
         onFocus={(e) => {
           const k = (e.target as HTMLElement).getAttribute("data-af-key");
           if (k && (e.target as HTMLElement).closest("[role=menu]") === e.currentTarget) setCur(k);
@@ -332,20 +333,25 @@ export function TrayMenu({ appName, items = [], tone = "idle", statusText = "", 
             setOpen(at.getAttribute("data-af-key") ?? "");
           }
         }}
-        style={sheet(r, mac, liquid, { width: mac ? 250 : 260, padding: mac ? 5 : 4, fontFamily: mac ? SF : linux ? ADWAITA : SEGOE }, enter("fade"))}
+        className={menuClass}
+        style={{ fontFamily: mac ? SF : linux ? ADWAITA : SEGOE }}
       >
         {rows(items, cur)}
       </div>
       {(os === "windows" || linux) && (
-        <div aria-hidden data-af-part="taskbar" style={css(row, { fontFamily: SEGOE }, partStyle(r, "taskbar", linux && { borderRadius: 0, fontFamily: "\"Adwaita Sans\", Cantarell, sans-serif" }))}>
-          {os === "windows" && <Icon part="statusGlyph" name="chevron-up" size={15} style={r.statusGlyph} />}
-          <span data-af-part="trayChip" style={css(box, { flexShrink: 0, alignItems: "center", justifyContent: "center" }, r.trayChip)}>
+        <div aria-hidden data-slot="tray-menu-taskbar" className={c.taskbar} style={{ fontFamily: linux ? "\"Adwaita Sans\", Cantarell, sans-serif" : SEGOE }}>
+          <Glyph slot="tray-menu-status-glyph" className={c.statusGlyph}>
+            {os === "windows" && <Icon name="chevron-up" />}
+          </Glyph>
+          <span data-slot="tray-menu-tray-chip" className={c.trayChip}>
             {trayIcon}
           </span>
-          <Icon part="statusGlyph" name="wifi" size={15} style={r.statusGlyph} />
-          <Icon part="statusGlyph" name="volume-2" size={15} style={r.statusGlyph} />
+          <Glyph slot="tray-menu-status-glyph" className={c.statusGlyph}>
+            <Icon name="wifi" />
+            <Icon name="volume-2" />
+          </Glyph>
           {clock && (
-            <span data-af-part="taskbarClock" style={{ ...text, whiteSpace: "nowrap", ...r.taskbarClock }}>
+            <span data-slot="tray-menu-taskbar-clock" className={c.taskbarClock}>
               {clock}
             </span>
           )}

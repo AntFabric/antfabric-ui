@@ -8,100 +8,118 @@ const docs: ComponentDocs = {
   level: "molecule",
   status: "beta",
   description: "One row of the notification feed — the desktop NotificationRail and the phone's Notifications screen. Who, what, where and when on two lines; unread rows wear the warm tint, a coral tile and a dot; an agent asking for approval can be answered right in the row.",
-  props: {
-    title: {
-      type: "string",
+  props: {},
+  kind: "pattern",
+  parts: {
+    root: {
+      slot: "notification-item",
+      element: "div",
+      description: "A row of the notification list: a face (with a small kind badge) or a glyph tile, the title, the body with its lead, the time and the unread dot; the Approve and Decline buttons of a request and its outcome line; on the web and desktop the hover bar of row actions, on the phone the swipe actions. Its parts are its own data-slots (notification-item-hit, -face, -kind-badge, -kind-icon, -tile, -tile-icon, -text, -title, -body, -lead, -meta, -time, -dot, -approval, -decided, -decided-icon, -decided-text; on the web and desktop -actions and -row-action; on the phone -swipe, -swipe-action, -swipe-danger, -swipe-icon, -swipe-label). The buttons are the kit's Button and the face is the kit's Avatar.",
       required: true,
-      sample: "Priya Raman · #platform-eng",
-      description: "\"Who · #channel\", or just \"Who\" for a DM, rendered from ids so it reads right before the channel list has loaded.",
-    },
-    sender: {
-      type: "string",
-      default: "",
-      sample: "Priya Raman",
-      description: "Who did it — the face on the row.",
-    },
-    avatarSrc: {
-      type: "string",
-      default: "",
-      description: "The sender's photo.",
-    },
-    identity: {
-      type: "enum",
-      options: ["ink", "indigo", "green", "ochre", "red"],
-      default: "indigo",
-      description: "The colour of the sender's initials when there is no `avatarSrc`. An agent is always drawn as one.",
-    },
-    body: {
-      type: "string",
-      default: "",
-      sample: "@Arjun can you sanity-check the rollout plan before the 3pm train?",
-      description: "The server's bounded snippet. Two lines at most.",
-    },
-    time: {
-      type: "string",
-      default: "",
-      sample: "4m ago",
-      description: "\"just now\", \"4m ago\", \"3h ago\", \"2d ago\" — the apps' agoLabel.",
-    },
-    read: {
-      type: "boolean",
-      default: false,
-    },
-    leading: {
-      type: "enum",
-      options: ["avatar", "tile"],
-      default: "avatar",
-      description: "avatar: the sender's face with a small badge. tile: a 32px glyph squircle, for an event that has no one to show (a meeting, a recording).",
-    },
-    icon: {
-      type: "icon",
-      default: "",
-      sample: "at-sign",
-      description: "The badge on the face, or the tile's glyph. Left out, the face has no badge. The icon only: behaviour reads the server's `data.kind`, never the category.",
-    },
-    agent: {
-      type: "boolean",
-      default: false,
-      description: "The sender is an agent: its face, and no badge.",
-    },
-    lead: {
-      type: "string",
-      default: "",
-      description: "Words before the body: \"Replied in a thread\".",
-    },
-    revealed: {
-      type: "boolean",
-      default: false,
-      description: "The row's own actions are showing: on hover or keyboard focus (web, desktop), or swiped left (mobile).",
-    },
-    approval: {
-      type: "enum",
-      options: ["", "pending", "approving", "approved", "declined", "expired"],
-      default: "",
-      description: "\"\" is not a request. pending shows Approve / Decline in the row; the rest are its outcomes, and only the app sets them: a press spins until it does.",
-    },
-    decidedOn: {
-      type: "string",
-      default: "",
-      description: "Set when the approval was answered on another device, e.g. \"your phone\".",
-    },
-    onOpen: {
-      type: "event",
-    },
-    onMarkRead: {
-      type: "event",
-    },
-    onClear: {
-      type: "event",
-    },
-    onApprove: {
-      type: "event",
-      description: "Reports the request; Approve spins and Decline locks until the app answers with `approval` (approving, approved, declined, expired) or the promise the handler returns settles. A failure that leaves `approval` at pending brings both buttons back.",
-    },
-    onDecline: {
-      type: "event",
-      description: "Reports the request; Decline spins and Approve locks until the app answers with `approval`, or the promise the handler returns settles.",
+      props: {
+        title: {
+          type: "string",
+          required: true,
+          sample: "Priya Raman · #platform-eng",
+          description: "\"Who · #channel\", or just \"Who\" for a DM, rendered from ids so it reads right before the channel list has loaded.",
+        },
+        sender: {
+          type: "string",
+          default: "",
+          sample: "Priya Raman",
+          description: "Who did it — the face on the row.",
+        },
+        avatarSrc: {
+          type: "string",
+          default: "",
+          description: "The sender's photo.",
+        },
+        identity: {
+          type: "enum",
+          options: ["ink", "indigo", "green", "ochre", "red"],
+          default: "indigo",
+          description: "The colour of the sender's initials when there is no `avatarSrc`. An agent is always drawn as one.",
+        },
+        body: {
+          type: "string",
+          default: "",
+          sample: "@Arjun can you sanity-check the rollout plan before the 3pm train?",
+          description: "The server's bounded snippet. Two lines at most.",
+        },
+        time: {
+          type: "string",
+          default: "",
+          sample: "4m ago",
+          description: "\"just now\", \"4m ago\", \"3h ago\", \"2d ago\" — the apps' agoLabel.",
+        },
+        read: {
+          type: "boolean",
+          default: false,
+        },
+        leading: {
+          type: "enum",
+          options: ["avatar", "tile"],
+          default: "avatar",
+          description: "avatar: the sender's face with a small badge. tile: a 32px glyph squircle, for an event that has no one to show (a meeting, a recording).",
+        },
+        icon: {
+          type: "icon",
+          default: "",
+          sample: "at-sign",
+          description: "The badge on the face, or the tile's glyph. Left out, the face has no badge. The icon only: behaviour reads the server's `data.kind`, never the category.",
+        },
+        agent: {
+          type: "boolean",
+          default: false,
+          description: "The sender is an agent: its face, and no badge.",
+        },
+        lead: {
+          type: "string",
+          default: "",
+          description: "Words before the body: \"Replied in a thread\".",
+        },
+        revealed: {
+          type: "boolean",
+          default: false,
+          description: "The row's own actions are showing: on hover or keyboard focus (web, desktop), or swiped left (mobile).",
+        },
+        approval: {
+          type: "enum",
+          options: ["", "pending", "approving", "approved", "declined", "expired"],
+          default: "",
+          description: "\"\" is not a request. pending shows Approve / Decline in the row; the rest are its outcomes, and only the app sets them: a press spins until it does.",
+        },
+        decidedOn: {
+          type: "string",
+          default: "",
+          description: "Set when the approval was answered on another device, e.g. \"your phone\".",
+        },
+        onOpen: {
+          type: "event",
+        },
+        onMarkRead: {
+          type: "event",
+        },
+        onClear: {
+          type: "event",
+        },
+        onApprove: {
+          type: "event",
+          description: "Reports the request; Approve spins and Decline locks until the app answers with `approval` (approving, approved, declined, expired) or the promise the handler returns settles. A failure that leaves `approval` at pending brings both buttons back.",
+        },
+        onDecline: {
+          type: "event",
+          description: "Reports the request; Decline spins and Approve locks until the app answers with `approval`, or the promise the handler returns settles.",
+        },
+        className: {
+          type: "string",
+          description: "Classes over the row, merged over its own. On the phone, through Uniwind.",
+        },
+        classNames: {
+          type: "object",
+          description: "Classes per part, by data-slot, merged over each part's own: { notification-item-hit, notification-item-kind-badge, notification-item-tile, notification-item-tile-icon, notification-item-text, notification-item-title, notification-item-body, notification-item-lead, notification-item-meta, notification-item-time, notification-item-dot, notification-item-decided, notification-item-decided-icon, notification-item-decided-text } and, on the web and desktop, { notification-item-actions, notification-item-row-action }, on the phone { notification-item-swipe-action, notification-item-swipe-danger, notification-item-swipe-icon, notification-item-swipe-label }.",
+        },
+      },
     },
   },
   platforms: {
@@ -130,13 +148,13 @@ const docs: ComponentDocs = {
     },
     desktop: {
       status: "ready",
-      base: "The same row as web at desktop density; the hover actions mount while the pointer is on the row or focus is inside it (React state, not CSS :hover), absolutely positioned so they never reflow the text",
+      base: "The same row as web at desktop density; the hover actions mount while the pointer is on the row or focus is inside it (React state), drawn from its spec (packages/core/src/variants/notifications/notification-item.ts), absolutely positioned so they never reflow the text",
       import: "import { NotificationItem } from \"@antfabric/ui-react\"",
       notes: [
-        "Rows today lead with a 32px glyph tile (leading=\"tile\"). The avatar lead is new; the owner should pick one for both apps.",
+        "The lead is a 32px glyph tile (leading=\"tile\") or an avatar.",
         "Hover actions are mounted only while the pointer is on the row (React state, not CSS :hover), absolutely positioned so appearing never reflows the text. This spec adds focus-within as a second trigger.",
         "A thread reply leads its preview with \"Replied in a thread\" — read from the same parentMessageId the click uses, so what the row says and where it goes cannot disagree.",
-        "Approve / Decline in the row is new: agent approvals have no rail affordance today.",
+        "Approve / Decline in the row is for agent approvals.",
         "In the catalogue, pressing a row sets `read` (the tint and dot fade) and toggles `revealed`, so the hover actions fade in; Mark as read sets `read`, and Approve / Decline spin until the app answers (the flows pass `approval`, which swaps the buttons for the outcome line).",
       ],
       keyboard: [
@@ -162,7 +180,7 @@ const docs: ComponentDocs = {
         "No hover on a phone: the same two actions are a left swipe (Mark read, Clear — Clear is destructive and calls DELETE, not dismiss) and the accessibility actions menu.",
         "Opening one swipe closes any other row that is open.",
         "The unread tint runs edge to edge and fills the strip behind the swipe actions too, so the band stays one colour while the row is open.",
-        "A critical notification (priority=critical) swaps the coral tile and dot for the danger colour — today's behaviour, kept.",
+        "A critical notification (priority=critical) swaps the coral tile and dot for the danger colour.",
         "Approval rows have no phone screen yet; until they do the Approve / Decline buttons in the row are the only way to answer one on the phone.",
         "In the catalogue a tap sets `read`; Mark read in the swipe strip (slides in from the right when `revealed`) sets it too and closes the strip.",
       ],
@@ -299,7 +317,7 @@ const docs: ComponentDocs = {
       },
     },
     {
-      name: "Glyph tile (today's rows)",
+      name: "Glyph tile",
       width: 380,
       props: {
         leading: "tile",

@@ -3,8 +3,8 @@ import type { StringGroups } from "./index";
 /** Built-in text of the `feedback` components, keyed by component id. See `strings/index.ts`. */
 export const feedback = {
   // Dismiss is `common`'s: the × on a banner and the chip or hint on a toast read it through their own `s`.
-  "inline-banner": {},
-  "progress-bar": {
+  alert: {},
+  progress: {
     /** The bar's accessible name when the `label` prop is not given. */
     label: "Progress",
     /** The label of the × on an upload row while it moves. */
@@ -17,7 +17,7 @@ export const feedback = {
     loading: "Loading",
   },
   toast: {},
-  "toast-region": {
+  toaster: {
     /** The region's accessible name, as a landmark a screen reader can jump to. */
     label: "Notifications",
   },

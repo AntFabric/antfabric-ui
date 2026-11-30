@@ -2,7 +2,6 @@ export * from "./theme";
 export { Icon, Spinner, type IconComponent, type IconName } from "./lib/icon";
 export { registerIcons } from "./lib/icons";
 export { usePress } from "./lib/press";
-export type { PartStyles, RecipeId } from "./lib/recipe";
 export { ForceState, useControllable, useDirection, usePending, useForcedState, useLocale, useStrings, type Direction } from "@antfabric/ui-core";
 export type { RootProps } from "./lib/root-props";
 // The item shapes every list-taking component draws (`packages/core/src/items.ts`), as types.
@@ -17,6 +16,7 @@ export { GlassSurface, glassFallback } from "./lib/glass";
 export * from "./components/actions";
 export * from "./components/inputs";
 export * from "./components/display";
+export * from "./components/layout";
 export * from "./components/feedback";
 export * from "./components/overlays";
 export * from "./components/navigation";

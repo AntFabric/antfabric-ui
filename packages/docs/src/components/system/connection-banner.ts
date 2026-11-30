@@ -1,4 +1,6 @@
+import { toastProps } from "../../samples";
 import type { ComponentDocs } from "../../types";
+import { itemScene } from "../../item-scenes";
 
 const docs: ComponentDocs = {
   id: "connection-banner",
@@ -7,35 +9,50 @@ const docs: ComponentDocs = {
   level: "molecule",
   status: "stable",
   description: "Says what the connection is doing, quietly, for as long as it is true: the desktop's amber offline strip, the phone's offline / back-online / syncing card and Online pill, a reconnecting line with the attempt count, and the degraded-service note when names cannot be resolved.",
-  props: {
-    state: {
-      type: "enum",
-      options: ["offline", "reconnecting", "back-online", "syncing", "degraded"],
-      default: "offline",
-      description: "offline: this device has no network. reconnecting: the network is there but AntFabric is not answering. degraded: connected, but one service (the directory) is failing.",
-    },
-    surface: {
-      type: "enum",
-      options: ["banner", "pill"],
-      default: "banner",
-      description: "pill is the phone header's Online / Offline indicator; it is read-only.",
-    },
-    attempt: {
-      type: "number",
-      default: 1,
-      sample: 3,
-      description: "Reconnect attempt number. Shown from the second attempt.",
-    },
-    pending: {
-      type: "number",
-      default: 0,
-      platforms: ["mobile"],
-      description: "Things waiting to sync (AntFabric: recordings waiting to upload). Changes what offline and back-online say.",
-    },
-    onRetry: {
-      type: "event",
-      platforms: ["web", "desktop"],
-      description: "Try now was pressed: reconnect at once and reset the backoff. The phone has no Retry; its queue drains on the reconnect edge.",
+  props: {},
+  kind: "pattern",
+  parts: {
+    root: {
+      slot: "connection-banner",
+      element: "div",
+      description: 'The root: on the web and desktop the amber strip (a spinner while it works, the message, Try now) or a degraded-service note; on the phone a card (an icon, a title over a message); on every platform the read-only Online / Offline pill. Drawn from its own data-slots (connection-banner-strip, -spinner, -text, -retry, -degraded, -degraded-text, -pill, -dot, -pill-text; on the phone -card, -card-icon, -card-body, -card-title, -card-message).',
+      required: true,
+      props: {
+        state: {
+          type: "enum",
+          options: ["offline", "reconnecting", "back-online", "syncing", "degraded"],
+          default: "offline",
+          description: "offline: this device has no network. reconnecting: the network is there but AntFabric is not answering. degraded: connected, but one service (the directory) is failing.",
+        },
+        surface: {
+          type: "enum",
+          options: ["banner", "pill"],
+          default: "banner",
+          description: "pill is the phone header's Online / Offline indicator; it is read-only.",
+        },
+        attempt: {
+          type: "number",
+          default: 1,
+          sample: 3,
+          description: "Reconnect attempt number. Shown from the second attempt.",
+        },
+        pending: {
+          type: "number",
+          default: 0,
+          platforms: ["mobile"],
+          description: "Things waiting to sync (AntFabric: recordings waiting to upload). Changes what offline and back-online say.",
+        },
+        onRetry: {
+          type: "event",
+          platforms: ["web", "desktop"],
+          description: "Try now was pressed: reconnect at once and reset the backoff. The phone has no Retry; its queue drains on the reconnect edge.",
+        },
+        classNames: {
+          type: "object",
+          description: "Classes per part, by data-slot, merged over each part's own: { connection-banner-strip, connection-banner-retry, connection-banner-pill, … }. `className` is the root.",
+        },
+        className: { type: "string", description: "Classes over the root, merged over its own. On the phone, through Uniwind." },
+      },
     },
   },
   platforms: {
@@ -59,10 +76,10 @@ const docs: ComponentDocs = {
       base: "The same role=\"status\" strip as web, in warning.soft over a warning.border edge, for inside the content column (never across the rail); the degraded note is a recessed card for the sidebar above the conversation list",
       import: "import { ConnectionBanner } from \"@antfabric/ui-react\"",
       notes: [
-        "Amber and centred on purpose (owner, 2026-09-22): amber is degraded-but-working; not danger, because nothing failed; not coral, because the strip asks for no action.",
+        "Amber and centred on purpose: amber is degraded-but-working; not danger, because nothing failed; not coral, because the strip asks for no action.",
         "Dark themes wash the amber anchor at 10% with a 25% edge instead of the light ramp — the desktop's --banner-warning-* tokens carry both. Here warning.soft and warning.border carry both themes.",
         "Nothing is said on the way back: the strip going away is the signal.",
-        "Reconnecting with an attempt count and Try now is new; today the strip covers both cases with the offline sentence.",
+        "Reconnecting with an attempt count and Try now is a separate case from the offline sentence.",
         "The composer has its own line for this (OFFLINE_NOTICE, where \"X is typing…\" sits); this strip is for every other screen.",
         "The strip slides down into place when it appears. Try now starts a fresh attempt at once, so the count moves on (it sets `attempt` + 1 in the catalogue).",
       ],
@@ -172,7 +189,7 @@ const docs: ComponentDocs = {
     {
       title: "A blip is not offline",
       platforms: ["web", "desktop", "mobile"],
-      handling: "Nothing is shown for the first 5 s of a socket drop (OFFLINE_GRACE_MS). A dev server restart, a wake reconnect (250 ms) or a gateway redeploy never flashes the strip or raises the offline toast. Sends inside the grace still go over REST; the grace holds the announcement, never the work.",
+      handling: "Nothing is shown for the first 5 s of a socket drop (the grace period). A dev server restart, a wake reconnect (250 ms) or a gateway redeploy never flashes the strip or raises the offline toast. Sends inside the grace still go over REST; the grace holds the announcement, never the work.",
     },
     {
       title: "Coming back",
@@ -287,14 +304,14 @@ const docs: ComponentDocs = {
         {
           kind: "motion",
           title: "The strip slides down above the workspace",
-          detail: "Amber, one line, centred, and nothing beside it moves. Today's OfflineBar appears without motion; it takes this slide.",
+          detail: "Amber, one line, centred, and nothing beside it moves. It takes this slide.",
           enter: "slide-down",
           platforms: ["web", "desktop"],
         },
         {
           kind: "motion",
           title: "The card slides down at the top of the screen",
-          detail: "Offline, and what happens to a recording made now. Today's ConnectivityBanner is built but has no caller: the Recording screen hides it (owner, 2026-09-09) and the processing screen shows its own InfoBanner instead.",
+          detail: "Offline, and what happens to a recording made now. A screen that shows its own notice, such as a recording screen, can hide the banner.",
           enter: "slide-down",
           platforms: ["mobile"],
         },
@@ -447,11 +464,11 @@ const docs: ComponentDocs = {
                   bottom: 16,
                   alignSelf: "center",
                 },
-                props: {
+                props: toastProps({
                   message: "You're currently offline.",
                   tone: "info",
                   dismissible: false,
-                },
+                }),
               },
             ],
           },
@@ -502,28 +519,20 @@ const docs: ComponentDocs = {
               bg: "$color.background.card",
             },
             children: [
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+              itemScene({
                   title: "Design crit",
                   subtitle: "Recorded today · 42 min",
                   leading: "tile",
                   icon: "mic",
                   chevron: true,
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "Release train sync",
                   subtitle: "Yesterday · 18 min",
                   leading: "tile",
                   icon: "mic",
                   chevron: true,
-                },
-              },
+                }),
             ],
           },
         },
@@ -543,28 +552,20 @@ const docs: ComponentDocs = {
               bg: "$color.background.card",
             },
             children: [
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+              itemScene({
                   title: "Design crit",
                   subtitle: "Recorded today · 42 min",
                   leading: "tile",
                   icon: "mic",
                   chevron: true,
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "Release train sync",
                   subtitle: "Yesterday · 18 min",
                   leading: "tile",
                   icon: "mic",
                   chevron: true,
-                },
-              },
+                }),
               {
                 el: "component",
                 use: "connection-banner",
@@ -598,28 +599,20 @@ const docs: ComponentDocs = {
               bg: "$color.background.card",
             },
             children: [
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+              itemScene({
                   title: "Design crit",
                   subtitle: "Recorded today · 42 min",
                   leading: "tile",
                   icon: "mic",
                   chevron: true,
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "Release train sync",
                   subtitle: "Yesterday · 18 min",
                   leading: "tile",
                   icon: "mic",
                   chevron: true,
-                },
-              },
+                }),
               {
                 el: "component",
                 use: "connection-banner",
@@ -655,7 +648,7 @@ const docs: ComponentDocs = {
         {
           kind: "state",
           title: "The network is up, AntFabric isn't",
-          detail: "The browser says it's online but the socket keeps failing, so the strip says Can't reach AntFabric instead of You're offline. Today's desktop has the one offline strip for both; this spec splits them.",
+          detail: "The browser says it's online but the socket keeps failing, so the strip says Can't reach AntFabric instead of You're offline.",
           code: "state = navigator.onLine ? 'reconnecting' : 'offline'",
         },
         {

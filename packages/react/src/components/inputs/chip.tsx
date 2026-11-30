@@ -1,89 +1,102 @@
-import { useEffect, useRef, type CSSProperties } from "react";
-import { cap, recipes, useControllable, useStrings, type KitStrings } from "@antfabric/ui-core";
-import { t } from "../../tokens";
+import { Children, useEffect, useRef, type CSSProperties, type MouseEventHandler, type ReactNode } from "react";
+import { cap, chipSpec, defineVariants, textOf, useControllable, useForcedState, useStrings, type InteractionState, type KitStrings } from "@antfabric/ui-core";
 import { focusDropped } from "../../lib/focus";
-import { Icon, type IconName } from "../../lib/icon";
-import { useInteraction } from "../../lib/interaction";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
+import { Icon } from "../../lib/icon";
+import { PartClasses } from "../../lib/part-classes";
 import { splitRootProps, type RootProps } from "../../lib/root-props";
-import { css, pressable, row, text, truncate } from "../../lib/style";
+import { cn } from "../../lib/utils";
 
 export type ChipVariant = "filter" | "suggestion" | "object";
+export type ChipColor = "ink" | "indigo" | "green" | "ochre" | "red" | "agent";
+
+const chip = defineVariants(chipSpec, { merge: cn });
+
+/** A forced state by the name the variants match (`hover:`, `active:`, `focus-visible:` also match `[data-af-force~=…]`; the row carries it). */
+const FORCE: Record<InteractionState, string> = { hover: "hover", pressed: "active", focus: "focus-visible", disabled: "disabled" };
+
+/** The label's line, one step over its size: text children on one line, truncated. It names no part. */
+const LABEL = "block box-border m-0 min-w-0 wrap-anywhere truncate leading-[1.2]";
+
+/** The parts a product styles through `classNames`, by the `data-slot` each draws. */
+export type ChipSlot = "chip-main" | "chip-icon" | "chip-count" | "chip-dot" | "chip-remove" | "chip-remove-icon";
 
 /** `id`, `aria-*` and `ref` name the chip's button; `className` and `data-*` go on the root (`splitRootProps`). */
 export interface ChipProps extends RootProps<HTMLButtonElement> {
-  label: string;
-  icon?: IconName;
+  /** The content, in order: an `<Icon>` before the words, then the words (one line, truncated). */
+  children?: ReactNode;
+  /** The chip's accessible name and tooltip. Left out, it is the words in `children`; a chip of an icon alone needs one. */
+  label?: string;
   /** filter narrows what you are looking at. suggestion is a prompt under the composer. object is a saved thing (a project, a saved search) and is the only chip allowed the brand colour. */
   variant?: ChipVariant;
   /** filter: the chosen filter — ink fill. suggestion: the highlighted prompt — the hover look, never the brand colour. */
   selected?: boolean;
-  /** How many are in there — a quiet number after the label, never a brand-coloured badge. 0 draws nothing. */
+  /** How many are in there — a quiet number after the label, never a brand-coloured badge. 0 draws nothing unless `showZero`. */
   count?: number;
+  /** Draws a count of 0 too ("DMs 0"), for a row where nothing in it is an answer. Off, 0 draws nothing. */
+  showZero?: boolean;
+  /** A colour marker before the words, an identity colour (the palette for a person's or thing's colour). The words still say the meaning. */
+  color?: ChipColor;
   /** Adds a ✕ with its own label ("Remove From: Sam Lee") as a second target. */
   removable?: boolean;
   /** The chip has been removed and draws nothing. The ✕ only reports `onRemove`: the app drops the chip from its list, or sets this. */
   removed?: boolean;
   disabled?: boolean;
+  /** Classes over the row, merged over the chip's own. */
+  className?: string;
+  /** Classes per part, by `data-slot` (chip-main, chip-icon, chip-count, chip-dot, chip-remove, chip-remove-icon), merged over each part's own. */
+  classNames?: Partial<Record<ChipSlot, string>>;
   /** filter: called with `selected` as the press leaves it, flipped. A suggestion or object chip never changes `selected` itself. */
   onSelectedChange?: (selected: boolean) => void;
-  /** The chip was pressed. Its `selected` changes through `onSelectedChange`. */
-  onPress?: () => void;
+  /** The chip was clicked. Its `selected` changes through `onSelectedChange`. */
+  onClick?: MouseEventHandler<HTMLButtonElement>;
   onRemove?: () => void;
   /** This chip's built-in text (the ✕'s label, the count in its name) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["chip"]>;
-  /** Per-part styles over the theme: `{ root: {…}, remove: {…} }`. */
-  styles?: PartStyles<"chip">;
   style?: CSSProperties;
 }
 
-/** Layout and motion no token decides; what the tokens decide (size, fill, edge, ink, type) is the recipe's. */
-const root: CSSProperties = {
-  ...row,
-  alignSelf: "flex-start",
-  transition: `background ${t.motion.duration.base}, border-color ${t.motion.duration.base}, color ${t.motion.duration.base}, transform ${t.motion.duration.fast} ${t.motion.easing.out}`,
-};
-
-const main: CSSProperties = {
-  ...pressable,
-  flexDirection: "row",
-  alignItems: "center",
-  justifyContent: "center",
-  alignSelf: "stretch",
-  flexShrink: 1,
-  borderRadius: "inherit",
-  whiteSpace: "nowrap",
-};
-
-const remove: CSSProperties = {
-  ...pressable,
-  flexShrink: 0,
-  alignItems: "center",
-  justifyContent: "center",
-  opacity: 0.7,
-};
-
+/**
+ * A small labelled pill in three kinds: a filter that goes ink when chosen, a suggestion the app offers, an object that is a saved thing. Any can carry
+ * a count or a ✕. Its children are its content (an `<Icon>` before the words); the chip and its ✕ are two sibling buttons.
+ *
+ *   <Chip selected onSelectedChange={…}><Icon name="hash" />Channels</Chip>
+ */
 export function Chip({
+  children,
   label,
-  icon = "",
   variant = "filter",
   selected,
-  count = 0,
+  count,
+  showZero = false,
+  color,
   removable = false,
   removed = false,
   disabled = false,
+  className,
+  classNames,
   onSelectedChange,
-  onPress,
+  onClick,
   onRemove,
   strings,
-  styles,
   style,
   ...rest
 }: ChipProps) {
   const s = useStrings("chip", strings);
-  const ui = useInteraction({ disabled });
-  const x = useInteraction({ disabled });
+  // A catalogue or a check forcing a state (`ForceState`) forces it on the first control below it only: the row writes it on itself.
+  const forced = useForcedState();
+  const off = disabled || forced === "disabled";
   const [on = false, setOn] = useControllable(selected, onSelectedChange);
+  const base = chip({ variant, selected: on, removable, disabled: off, color });
+  const merged = (slot: keyof typeof base) => cn(base[slot], classNames?.[slot as ChipSlot]);
+  const { chip: rootClass, "chip-main": mainClass, "chip-icon": iconClass, "chip-count": countClass, "chip-dot": dotClass, "chip-remove": removeClass, "chip-remove-icon": removeIconClass } = {
+    chip: merged("chip"),
+    "chip-main": merged("chip-main"),
+    "chip-icon": merged("chip-icon"),
+    "chip-count": merged("chip-count"),
+    "chip-dot": merged("chip-dot"),
+    "chip-remove": merged("chip-remove"),
+    "chip-remove-icon": merged("chip-remove-icon"),
+  };
   const rootRef = useRef<HTMLDivElement>(null);
   // The ✕ only reports: the chip stays until the app drops it (unmounts it or sets `removed`). Where focus goes then is noted at the press,
   // while the neighbours are still there, and used once the chip has gone, only if focus fell to the page with it.
@@ -108,34 +121,31 @@ export function Chip({
       next.to.focus({ preventScroll: true });
     };
   }, [removed]);
-  // The root takes the hover and press of either target, as one chip.
-  const hovered = ui.hovered || x.hovered;
-  const pressed = ui.pressed || x.pressed;
-  // The recipe's `on` is a chosen chip, which keeps its fill under the pointer and a press.
-  const r = useRecipe(recipes.chip, {
-    variants: { variant, removable },
-    state: { hover: hovered && !on, pressed: pressed && !on, focus: ui.focused || x.focused, disabled: ui.disabled, on },
-    styles,
-  });
-  // The ✕ is its own target: its hover and focus are its own, though it sits on the chip's fill.
-  const rx = useRecipe(recipes.chip, { variants: { variant }, state: { hover: x.hovered, focus: x.focused, on }, styles });
   if (removed) return null;
   const pass = splitRootProps(rest);
+  const name = label ?? textOf(children);
+  const shown = count !== undefined && (count > 0 || (showZero && count === 0));
   return (
-    <div ref={rootRef} data-af-part="root" {...pass.root} style={css(root, r.root, style)}>
+    <div
+      ref={rootRef}
+      data-slot="chip"
+      data-af-force={forced && forced !== "disabled" ? FORCE[forced] : undefined}
+      {...pass.root}
+      className={cn(rootClass, className)}
+      style={style}
+    >
       <button
         type="button"
-        data-af-part="main"
+        data-slot="chip-main"
         data-af-press
-        data-af-focus={ui.focused || undefined}
         aria-pressed={variant === "filter" ? on : undefined}
-        aria-label={count > 0 ? s("labelWithCount", { label, count }) : label}
-        title={label}
-        disabled={ui.disabled}
-        onClick={() => {
+        aria-label={name ? (shown ? s("labelWithCount", { label: name, count: count as number }) : name) : undefined}
+        title={name || undefined}
+        disabled={off}
+        onClick={(e) => {
           // Only a filter toggles: a suggestion's or an object's `selected` is the app's highlight, never left on by a press.
           if (variant === "filter") setOn(!on);
-          onPress?.();
+          onClick?.(e);
         }}
         onKeyDown={(e) => {
           if (removable && (e.key === "Backspace" || e.key === "Delete")) {
@@ -144,32 +154,33 @@ export function Chip({
             if (!e.repeat) drop();
           }
         }}
-        {...ui.handlers}
         {...pass.control}
-        style={css(main, partStyle(r, "main", ui.disabled && { cursor: "not-allowed" }))}
+        className={mainClass}
       >
-        {icon && <Icon part="icon" name={icon} style={r.icon} />}
-        <span style={css(text, truncate(1), { lineHeight: 1.2 })}>{label}</span>
-        {count > 0 && (
-          <span aria-hidden data-af-part="count" style={css(text, partStyle(r, "count", { fontVariantNumeric: "tabular-nums" }))}>
-            {cap(count, 99)}
+        {color ? <span aria-hidden data-slot="chip-dot" className={dotClass} /> : null}
+        <PartClasses.Provider value={{ icon: { slot: "chip-icon", className: iconClass } }}>
+          {Children.map(children, (child) => (typeof child === "string" || typeof child === "number" ? <span className={LABEL}>{child}</span> : child))}
+        </PartClasses.Provider>
+        {shown ? (
+          <span aria-hidden data-slot="chip-count" className={countClass}>
+            {cap(count as number, 99)}
           </span>
-        )}
+        ) : null}
       </button>
       {removable && (
         <button
           type="button"
-          data-af-part="remove"
+          data-slot="chip-remove"
           data-af-press
-          data-af-focus={x.focused || undefined}
-          aria-label={s("remove", { label })}
+          aria-label={s("remove", { label: name })}
           title={s("removeTitle")}
-          disabled={x.disabled}
+          disabled={off}
           onClick={drop}
-          {...x.handlers}
-          style={css(remove, partStyle(rx, "remove", (x.hovered || x.focused) && { opacity: 1 }, x.disabled && { cursor: "not-allowed" }))}
+          className={removeClass}
         >
-          <Icon part="removeIcon" name="x" style={rx.removeIcon} />
+          <PartClasses.Provider value={{ icon: { slot: "chip-remove-icon", className: removeIconClass } }}>
+            <Icon name="x" />
+          </PartClasses.Provider>
         </button>
       )}
     </div>

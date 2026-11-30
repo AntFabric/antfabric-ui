@@ -1,13 +1,23 @@
-import { Text, View, type ViewStyle } from "react-native";
-import { recipes, useLocale, useStrings, type KitStrings } from "@antfabric/ui-core";
+import { StyleSheet, Text, View, type ViewStyle } from "react-native";
+import { useResolveClassNames } from "uniwind";
+import { defineVariants, meterPhone, meterSpec, meterTone, useLocale, useStrings, type KitStrings } from "@antfabric/ui-core";
+import { meterIcon, meterReading, meterTone as toneOf, type FormatSpec, type MeterKind, type MeterThresholds, type FormatWords } from "@antfabric/ui-core/chart";
 import { Icon } from "../../lib/icon";
-import { type RootProps, partId, rootProps } from "../../lib/root-props";
+import { PartClasses, slotProps } from "../../lib/part-classes";
+import { partId, rootProps, type RootProps } from "../../lib/root-props";
 import { fontScale } from "../../lib/type";
-import { meterReading, meterIcon, meterTone, type FormatSpec, type MeterKind, type MeterThresholds, type FormatWords } from "@antfabric/ui-core/chart";
-import { createStyles, useTheme } from "../../theme";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
+import { cn, nativeClasses, nativeText, splitType } from "../../lib/utils";
+import { useChartTokens } from "../../data/theme";
 
 export type { MeterKind, MeterThresholds };
+
+/** The web's spec, as the phone applies it (`nativeClasses`: what a view or a text already is left out). */
+const meter = defineVariants(meterSpec, { merge: nativeClasses });
+const tones = defineVariants(meterTone, { merge: nativeClasses });
+const phone = defineVariants(meterPhone, { merge: nativeClasses });
+
+/** The part names a `classNames` entry is keyed by. */
+export type MeterSlot = keyof typeof meterSpec.slots;
 
 export interface MeterProps extends RootProps {
   /** What there is, in the same unit as `max`. */
@@ -22,69 +32,85 @@ export interface MeterProps extends RootProps {
   format?: FormatSpec;
   /** The shares of `max` where the fill turns to the caution colour and then the loss colour. Default usage 0.75 and 0.9, score 0.6 and 0.4. */
   thresholds?: MeterThresholds;
-  /** Just a short track with the value beside it, for a row of a list that already names what it is. The label stays the track's accessible name. */
+  /** Just a short track with the value beside it, for a row of a table or a list that already names what it is. The label stays the track's accessible name. */
   compact?: boolean;
   /** An icon beside the value in the caution and critical states, so the state is not the fill's colour alone. On by default. The spoken value always says it. */
   showState?: boolean;
-  /** Per-part styles over the theme: `{ root: {…}, head: {…}, label: {…}, value: {…}, track: {…}, fill: {…} }`. */
-  styles?: PartStyles<"meter">;
+  /** Classes per part (`meter-track`, `meter-fill`, …), merged over each part's own (through Uniwind). */
+  classNames?: Partial<Record<MeterSlot, string>>;
+  /** Classes over the root, merged over its own (through Uniwind). */
+  className?: string;
   /** The built-in text, by key: the dash for a value that is not a number, and `value of max`. */
   strings?: Partial<KitStrings["meter"]>;
   style?: ViewStyle;
 }
 
-/** Layout no token decides; what the tokens decide (the track, the fill's radius and colour, the type, the gaps) is the recipe's. */
-const useStyles = createStyles((t) => ({
-  root: { alignSelf: "stretch" },
-  head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  track: { overflow: "hidden" },
-  compactRoot: { flexDirection: "row", alignItems: "center" },
-  fill: { position: "absolute", top: 0, bottom: 0, left: 0 },
-  valueRow: { flexDirection: "row", alignItems: "center" },
-  mark: { marginRight: t.space["2xs"] },
-}));
-
-export function Meter({ value, max = 1, label, kind = "usage", format = "percent", thresholds, compact = false, showState = true, styles, strings, testID, style, ...rest }: MeterProps) {
-  const s = useStyles();
-  const { t } = useTheme();
-  const r = useRecipe(recipes.meter, { variants: { kind }, styles });
+/**
+ * One value against a capacity or a target, as a bar that changes colour at its thresholds. The phone's Meter is the web's, from the same spec through
+ * Uniwind (there is no meter role on a phone: a progressbar with a value). The fill's width is the share, its colour the kind's until a threshold.
+ */
+export function Meter({ value, max = 1, label, kind = "usage", format = "percent", thresholds, compact = false, showState = true, strings, classNames, className, style, testID, ...rest }: MeterProps) {
+  const t = useChartTokens();
   const str = useStrings("meter", strings);
   const formatWords: FormatWords = { unavailable: str("unavailable"), points: ({ value }) => str("formatPoints", { value }), duration: ({ minutes, seconds }) => str("formatDuration", { minutes, seconds }) };
   const locale = useLocale();
   const known = Number.isFinite(value) && Number.isFinite(max) && max > 0;
   const share = known ? value / max : 0;
   // No value has no state: an empty score is not critical, in the fill, the icon or the words.
-  const tone = known ? meterTone(kind, share, thresholds) : "ok";
+  const tone = known ? toneOf(kind, share, thresholds) : "ok";
   const reading = meterReading(value, max, formatWords, format, locale);
   const shown = reading.kind === "unavailable" ? str("unavailable") : reading.kind === "of" ? str("valueOfMax", { value: reading.value, max: reading.max }) : reading.value;
-  const fill = tone === "warning" ? t.color.background.data.warning : tone === "danger" ? t.color.background.data.negative : null;
-  const root = partStyle(r, "root", { view: compact ? s.compactRoot : { minWidth: t.kpi.meterMinWidth } });
-  const value$ = partStyle(r, "value", { text: { fontVariant: ["tabular-nums"] } });
-  const track = partStyle(r, "track", { view: compact && { width: t.kpi.meterCompactWidth, flexShrink: 0 } });
-  const bar = partStyle(r, "fill", { view: [{ width: `${Math.min(1, Math.max(0, share)) * 100}%` }, fill !== null && { backgroundColor: fill }] });
   const said = tone === "warning" ? str("stateWarning", { value: shown }) : tone === "danger" ? str("stateDanger", { value: shown }) : shown;
   const icon = meterIcon(tone);
-  const mark = showState && icon ? <Icon name={icon} size={t.size.icon.md} color={fill ?? t.color.text.body} style={s.mark} /> : null;
-  const readout = <Text testID={partId(testID, "meter", "value")} maxFontSizeMultiplier={fontScale.chrome} style={[value$.view, value$.text]}>{shown}</Text>;
-  const valueText = mark ? <View style={s.valueRow}>{mark}{readout}</View> : readout;
+  // The state mark's row is the phone's own view (the web's value is the row), so the value's classes leave `marked` out.
+  const base = meter({ kind, compact });
+  const state = tones({ tone });
+  const c = Object.fromEntries(Object.entries(base).map(([slot, v]) => [slot, cn(v, state[slot as keyof typeof state], classNames?.[slot as MeterSlot])])) as typeof base;
+  const readoutClass = phone()["meter-readout"];
+  const rootClass = splitType(c.meter).view;
+  const valueClass = nativeText(c["meter-value"]);
+  const labelClass = nativeText(c["meter-label"]);
+  const mark = StyleSheet.flatten(useResolveClassNames(c["meter-icon"])) as ViewStyle;
+  const readout = (
+    <Text testID={partId(testID, "meter", "value")} {...slotProps("meter-value")} maxFontSizeMultiplier={fontScale.chrome} className={valueClass}>
+      {shown}
+    </Text>
+  );
+  const valueText =
+    showState && icon ? (
+      <View className={readoutClass}>
+        <PartClasses.Provider value={{ icon: { slot: "meter-icon", className: c["meter-icon"], colorClassName: c["meter-icon"], style: { marginRight: mark.marginRight } as ViewStyle } }}>
+          <Icon name={icon} />
+        </PartClasses.Provider>
+        {readout}
+      </View>
+    ) : (
+      readout
+    );
   return (
     <View
       testID={partId(testID, "meter", "root")}
+      {...slotProps("meter")}
       accessible
       accessibilityRole="progressbar"
       accessibilityLabel={label}
       accessibilityValue={known ? { min: 0, max, now: Math.min(max, Math.max(0, value)), text: said } : { text: shown }}
       {...rootProps(rest)}
-      style={[s.root, root.view, style]}
+      className={nativeClasses(rootClass, className)}
+      style={style}
     >
       {!compact ? (
-        <View testID={partId(testID, "meter", "head")} style={[s.head, r.head.view]}>
-          <Text testID={partId(testID, "meter", "label")} maxFontSizeMultiplier={fontScale.chrome} style={[r.label.view, r.label.text]}>{label}</Text>
+        <View testID={partId(testID, "meter", "head")} {...slotProps("meter-head")} className={c["meter-head"]}>
+          <Text testID={partId(testID, "meter", "label")} {...slotProps("meter-label")} maxFontSizeMultiplier={fontScale.chrome} className={labelClass}>
+            {label}
+          </Text>
           {valueText}
         </View>
       ) : null}
-      <View testID={partId(testID, "meter", "track")} style={[s.track, track.view]}>
-        <View testID={partId(testID, "meter", "fill")} style={[s.fill, bar.view]} />
+      {/* The track's colour is the chart's, which has no utility. */}
+      <View testID={partId(testID, "meter", "track")} {...slotProps("meter-track")} className={c["meter-track"]} style={{ backgroundColor: t.chart.trackColor }}>
+        {/* The web slides the fill out of the track by a transform; a phone sets its width, from the share (a style made as it draws, as 1.2's was). */}
+        <View testID={partId(testID, "meter", "fill")} {...slotProps("meter-fill")} className={c["meter-fill"]} style={StyleSheet.create({ fill: { width: `${Math.min(1, Math.max(0, share)) * 100}%` } }).fill} />
       </View>
       {compact ? valueText : null}
     </View>

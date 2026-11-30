@@ -1,3 +1,4 @@
+import { iconButtonScene, tooltipScene } from "../../samples";
 import type { ComponentDocs } from "../../types";
 
 const docs: ComponentDocs = {
@@ -7,59 +8,111 @@ const docs: ComponentDocs = {
   level: "atom",
   status: "stable",
   description: "The name of an icon-only control, in a small ink bubble, after a 320 ms rest on hover and at once on keyboard focus. It wraps the control it belongs to: the control is described by the bubble, and Esc, blur, a press and leaving close it.",
-  props: {
-    label: {
-      type: "string",
-      sample: "Mute notifications",
+  kind: "primitive",
+  props: {},
+  parts: {
+    provider: {
+      slot: "tooltip-provider",
+      element: "Fragment",
+      primitive: "radix-ui#Tooltip.Provider",
+      platforms: ["web", "desktop"],
+      description: "Groups the tooltips below it: once one bubble is open, moving to the next control opens its bubble at once. Optional: a lone Tooltip brings its own provider with the same delays.",
+      props: {
+        delayDuration: { type: "number", default: 320, description: "How long the pointer rests on a control before its bubble opens, in ms. Keyboard focus opens it at once." },
+        skipDelayDuration: { type: "number", default: 300, description: "Once one bubble is open, how long after it closed another opens at once (moving along a toolbar), in ms." },
+        children: { type: "node", required: true },
+      },
+    },
+    root: {
+      slot: "tooltip",
+      element: "Fragment",
+      primitive: "radix-ui#Tooltip.Root",
       required: true,
-      description: "The words the bubble says: the same as the control's accessible name when it has no visible text.",
+      platforms: ["web", "desktop"],
+      description: "Holds whether the bubble is open; it draws nothing of its own. A control's hover (after a rest) and keyboard focus open it; Esc, blur, a press and leaving close it.",
+      props: {
+        open: {
+          type: "boolean",
+          default: false,
+          sample: true,
+          description: "The bubble is showing. Hover and keyboard focus change it; set it to draw the bubble open (the catalogue does).",
+        },
+        defaultOpen: { type: "boolean", default: false, description: "Where an uncontrolled tooltip starts." },
+        onOpenChange: { type: "event", args: "open: boolean", changes: "open" },
+        delayDuration: { type: "number", default: 320, description: "The rest before hover opens this bubble, in ms (the group's, or 320)." },
+        shortcut: {
+          type: "string",
+          default: "",
+          description: "A shortcut written once as Mod+Shift+M: the trigger gets it as aria-keyshortcuts and a TooltipShortcut draws it, in each OS's glyphs, inside the bubble.",
+        },
+        children: {
+          type: "node",
+          required: true,
+          sample: tooltipScene({ label: "Mute notifications" }),
+          description: "The TooltipTrigger and the TooltipContent.",
+        },
+      },
+    },
+    trigger: {
+      slot: "tooltip-trigger",
+      element: "button",
+      primitive: "radix-ui#Tooltip.Trigger",
+      platforms: ["web", "desktop"],
+      description: "The control the bubble belongs to: aria-describedby the bubble while it is open, and aria-keyshortcuts its shortcut. With asChild it is drawn on its one child (an icon Button). A disabled control should use aria-disabled, so it still receives pointer events and its tooltip can say why.",
+      props: {
+        asChild: { type: "boolean", default: false },
+        children: { type: "node" },
+        className: { type: "string" },
+      },
+    },
+    portal: {
+      slot: "tooltip-portal",
+      element: "Fragment",
+      primitive: "radix-ui#Tooltip.Portal",
+      platforms: ["web", "desktop"],
+      description: "Moves the bubble to the end of the document, out of any overflow; drawn in place under AntFabricRoot portal={false}. TooltipContent draws its own.",
+      props: {
+        children: { type: "node" },
+        container: { type: "object", description: "Where the portal mounts (default: the document's body)." },
+      },
+    },
+    content: {
+      slot: "tooltip-content",
+      element: "div",
+      primitive: "radix-ui#Tooltip.Content",
+      required: true,
+      platforms: ["web", "desktop"],
+      description: "The bubble, on the inverse ink, up to 260 wide, role=tooltip. It opens after a 320 ms rest on hover and at once on keyboard focus, and is hoverable and dismissible (Esc).",
+      props: {
+        side: { type: "enum", options: ["top", "bottom", "left", "right"], default: "bottom", description: "Which side of its control the bubble hangs on. It flips at the window's edge." },
+        sideOffset: { type: "number", default: 4, description: "The gap between the control and the bubble, in px." },
+        "aria-label": { type: "string", description: "Replaces the words a screen reader reads as the description: set it when the control's own name already says the label, so it is not read twice." },
+        children: { type: "node", description: "The words, and a TooltipShortcut after them." },
+        className: { type: "string" },
+      },
     },
     shortcut: {
-      type: "string",
-      default: "",
-      description: "A shortcut drawn inside the bubble after the label, written once as Mod+Shift+M. The trigger also gets it as aria-keyshortcuts.",
-    },
-    side: {
-      type: "enum",
-      options: ["top", "bottom", "left", "right"],
-      default: "bottom",
-      description: "Which side of its control the bubble hangs on. The kit does not flip it at the window's edge: a product that needs that passes the side it computed.",
-    },
-    showTrigger: {
-      type: "boolean",
-      default: true,
-      description: "With no children: draws the icon button the tooltip belongs to, with the bubble in flow beside it, as the catalogue shows it.",
-    },
-    triggerIcon: {
-      type: "icon",
-      default: "bell-off",
-    },
-    children: {
-      type: "node",
-      description: "The control the tooltip belongs to. The bubble floats beside it, opens on its hover (after a short rest) and keyboard focus, and the control is aria-describedby it.",
-    },
-    open: {
-      type: "boolean",
-      default: false,
-      sample: true,
-      description: "The bubble is showing. Hover and keyboard focus change it; set it to draw the bubble open (the catalogue does).",
-    },
-    onOpenChange: {
-      type: "event",
-      args: "open: boolean",
-      changes: "open",
+      slot: "tooltip-shortcut",
+      element: "kbd",
+      platforms: ["web", "desktop"],
+      description: "The key cap after the bubble's words, on the inverse ink, 16px tall in 10px type. It draws the root's shortcut unless given its own.",
+      props: {
+        keys: { type: "string", description: "Written once, Mod+Shift+M. Left out, the Tooltip's shortcut." },
+        className: { type: "string" },
+      },
     },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "A <div> wrapping the control (`children`) with a role=\"tooltip\" bubble that the control is aria-describedby; it opens after a 320 ms rest on hover and at once on :focus-visible, closes on Esc, blur, press and leave, and the bubble itself is hoverable; inline styles over `t`, Kbd (inverse) for the shortcut; fades in with enter(\"fade\"); `open` through useControllable(open, onOpenChange). With no children it draws a built-in IconButton and the bubble in flow",
-      import: "import { Tooltip } from \"@antfabric/ui-react\"",
+      base: "Radix's Tooltip (radix-ui#Tooltip), drawn with Tailwind classes from the shared spec (packages/core/src/variants/overlays/tooltip.ts): a role=\"tooltip\" bubble in a portal that the control is aria-describedby; it opens after a 320 ms rest on hover and at once on keyboard focus, closes on Esc, blur, press and leave, and the bubble itself is hoverable; Kbd (inverse) for the shortcut; fades in",
+      import: "import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent, TooltipShortcut } from \"@antfabric/ui-react\"",
       notes: [
         "Hover opens it only where (hover: hover) holds and the pointer is not touch — a phone browser or a tap on a tablet never flashes one.",
         "The kit does not remove a `title` the control carries: leave it off a control that has a Tooltip, or the browser draws a second bubble.",
         "Shortcuts inside the bubble follow the web's alternatives, never a browser-reserved key.",
-        "The bubble floats flush to its control (no gap to cross, so it stays open while the pointer moves onto it) and does not flip at the window's edge.",
+        "The bubble keeps the pointer's way to it open (hoverable, WCAG 1.4.13) and flips at the window's edge. 1.2's catalogue picture set pointer-events: none on it; the bubble now takes pointer events.",
+        "1.2's label is the TooltipContent's children, showTrigger and triggerIcon are the app's own TooltipTrigger and icon Button, and side is on TooltipContent.",
       ],
       keyboard: [
         {
@@ -75,10 +128,10 @@ const docs: ComponentDocs = {
     desktop: {
       status: "ready",
       base: "The same bubble as web at desktop density, with ⌘ glyphs on macOS",
-      import: "import { Tooltip } from \"@antfabric/ui-react\"",
+      import: "import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent, TooltipShortcut } from \"@antfabric/ui-react\"",
       notes: [
-        "The trigger is the Tooltip's `children`: the first button, link, field or [role=button] in it takes aria-describedby and aria-keyshortcuts.",
-        "320 ms delay; labels wrap at the recipe's 260px max width with a 1.35 line height.",
+        "The trigger is the TooltipTrigger (asChild on the control): it takes aria-describedby and aria-keyshortcuts.",
+        "320 ms delay; labels wrap at a 260px max width with a 1.35 line height.",
         "The bubble fades in (no slide or scale: a label should not travel); the catalogue's Replay plays it.",
         "Hidden immediately on pointerdown, Esc and blur. The app's tooltip host (not built here) also hides on scroll, resize and window blur.",
         "z-index is the top of the stack (above toasts), so a tooltip is never under a dialog that is open.",
@@ -100,35 +153,25 @@ const docs: ComponentDocs = {
   examples: [
     {
       name: "Icon button",
+      props: { children: tooltipScene({ label: "Mute notifications" }) },
     },
     {
       name: "With a shortcut",
-      props: {
-        label: "Search",
-        triggerIcon: "search",
-        shortcut: "Mod+K",
-      },
+      props: { shortcut: "Mod+K", children: tooltipScene({ label: "Search", icon: "search", shortcut: true }) },
     },
     {
       name: "Above (lower part of the window)",
-      props: {
-        label: "Attach files",
-        triggerIcon: "paperclip",
-        side: "top",
-      },
+      props: { children: tooltipScene({ label: "Attach files", icon: "paperclip", side: "top" }) },
     },
     {
       name: "Bubble only",
-      props: {
-        showTrigger: false,
-        label: "Thread panel",
-        shortcut: "Mod+Shift+T",
-      },
+      props: { shortcut: "Mod+Shift+T", children: tooltipScene({ label: "Thread panel", icon: "", shortcut: true }) },
     },
   ],
   matrix: [
     {
       prop: "side",
+      cases: (["top", "bottom", "left", "right"] as const).map((side) => ({ name: side, props: { children: tooltipScene({ label: "Mute notifications", side }) } })),
     },
   ],
   edgeCases: [
@@ -138,10 +181,7 @@ const docs: ComponentDocs = {
       handling: "Over 34 characters the bubble wraps at 260px instead of growing across the window. Most labels are two or three words; a sentence belongs in data-tip only when the accessible name must be long and the tooltip short.",
       example: {
         name: "Wraps",
-        props: {
-          label: "Star your conversation with Kenji Watanabe so it stays at the top of your sidebar",
-          triggerIcon: "star",
-        },
+        props: { children: tooltipScene({ label: "Star your conversation with Kenji Watanabe so it stays at the top of your sidebar", icon: "star" }) },
       },
     },
     {
@@ -150,11 +190,7 @@ const docs: ComponentDocs = {
       handling: "If the preferred side does not fit, the opposite side is used; if neither fits, the preferred side stays. The bubble is then clamped 8px inside the window on the cross axis, so a control in the top-right corner gets a bubble below it that slides left.",
       example: {
         name: "Flipped left",
-        props: {
-          label: "Close the thread panel",
-          triggerIcon: "x",
-          side: "left",
-        },
+        props: { children: tooltipScene({ label: "Close the thread panel", icon: "x", side: "left" }) },
       },
     },
     {
@@ -173,10 +209,7 @@ const docs: ComponentDocs = {
       handling: "Native disabled buttons stop receiving pointer events in some engines, which would hide the one tooltip that matters. Controls use aria-disabled, and the tooltip says why: \"Only channel admins can archive #release-train\".",
       example: {
         name: "Says why",
-        props: {
-          label: "Only channel admins can archive #release-train",
-          triggerIcon: "archive",
-        },
+        props: { children: tooltipScene({ label: "Only channel admins can archive #release-train", icon: "archive" }) },
       },
     },
     {
@@ -195,7 +228,7 @@ const docs: ComponentDocs = {
       handling: "With reduced motion the 120 ms fade is dropped. In dark mode the ink bubble inverts to the light inverse surface with dark text, so it still reads as \"not part of the page\".",
     },
   ],
-  related: ["icon-button", "hover-card", "kbd"],
+  related: ["button", "hover-card", "kbd"],
   flows: [
     {
       id: "rest-on-an-icon-button",
@@ -249,7 +282,7 @@ const docs: ComponentDocs = {
         {
           kind: "result",
           title: "Any press, key, scroll or switch of window hides it",
-          detail: "pointerdown, keydown, scroll, resize and window blur all hide it at once, so switching apps never leaves one floating. Today keydown also means keyboard users get none; this spec shows it on focus-visible and keeps Esc to hide it.",
+          detail: "pointerdown, keydown, scroll, resize and window blur all hide it at once, so switching apps never leaves one floating. It shows on focus-visible, and Esc hides it.",
           code: "document.addEventListener('pointerdown', hide, true); document.addEventListener('keydown', hide, true); window.addEventListener('blur', hide)",
         },
       ],
@@ -267,15 +300,11 @@ const docs: ComponentDocs = {
               paddingTop: "$space.lg",
             },
             children: [
-              {
-                el: "component",
-                use: "icon-button",
-                props: {
+              iconButtonScene({
                   icon: "bell-off",
                   label: "Mute notifications",
                   variant: "soft",
-                },
-              },
+                }),
             ],
           },
         },
@@ -292,22 +321,15 @@ const docs: ComponentDocs = {
               paddingTop: "$space.lg",
             },
             children: [
-              {
-                el: "component",
-                use: "icon-button",
-                props: {
+              iconButtonScene({
                   icon: "bell-off",
                   label: "Mute notifications",
                   variant: "soft",
-                },
-              },
+                }),
               {
                 el: "component",
                 use: "tooltip",
-                props: {
-                  showTrigger: false,
-                  label: "Mute notifications",
-                },
+                props: { open: true, children: tooltipScene({ label: "Mute notifications", icon: "" }) },
               },
             ],
           },
@@ -326,22 +348,15 @@ const docs: ComponentDocs = {
               paddingTop: "$space.lg",
             },
             children: [
-              {
-                el: "component",
-                use: "icon-button",
-                props: {
+              iconButtonScene({
                   icon: "bell-off",
                   label: "Mute notifications",
                   variant: "soft",
-                },
-              },
+                }),
               {
                 el: "component",
                 use: "tooltip",
-                props: {
-                  showTrigger: false,
-                  label: "Mute notifications",
-                },
+                props: { open: true, children: tooltipScene({ label: "Mute notifications", icon: "" }) },
               },
             ],
           },
@@ -359,15 +374,11 @@ const docs: ComponentDocs = {
               paddingTop: "$space.lg",
             },
             children: [
-              {
-                el: "component",
-                use: "icon-button",
-                props: {
+              iconButtonScene({
                   icon: "bell-off",
                   label: "Mute notifications",
                   variant: "soft",
-                },
-              },
+                }),
             ],
           },
         },

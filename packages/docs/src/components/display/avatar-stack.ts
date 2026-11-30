@@ -1,4 +1,5 @@
 import type { ComponentDocs } from "../../types";
+import { checkboxField } from "../../choice-scenes";
 
 const docs: ComponentDocs = {
   id: "avatar-stack",
@@ -7,66 +8,94 @@ const docs: ComponentDocs = {
   level: "molecule",
   status: "stable",
   description: "Overlapping faces for the people in a channel, a thread or a meeting, with a +N chip for the ones that do not fit. Each face wears a ring in the colour of the ground it sits on, so a stack of photos still reads as separate people.",
-  props: {
-    people: {
-      type: "array",
-      sample: [
-        {
-          name: "Priya Raman",
-          identity: "indigo",
-        },
-        {
-          name: "Marcus Chen",
-          identity: "green",
-        },
-        {
-          name: "Aisha Bello",
-          identity: "ochre",
-        },
-        {
-          name: "Tomás Ortega",
-          identity: "red",
-        },
-        {
-          name: "Yuki Tanaka",
-          identity: "ink",
-        },
-      ],
-      description: "Resolved people, in order: [{ name, identity, src? }]. The first is the lead (the thread's author, the meeting's host) and is drawn on top.",
+  kind: "pattern",
+  props: {},
+  parts: {
+    root: {
+      slot: "avatar-stack",
+      element: "div",
+      description: "The row of overlapping faces: a <div role=\"group\"> named by the count, or one <button> when it takes onClick / onPress. Drawn from its own data-slots (avatar-stack-face, avatar-stack-more, avatar-stack-count).",
       required: true,
-    },
-    max: {
-      type: "enum",
-      options: [2, 3, 4, 5],
-      default: 3,
-      description: "Faces drawn before the rest collapse into +N. The desktop facepile draws 3, the mobile AvatarStack 4.",
-    },
-    total: {
-      type: "number",
-      default: 0,
-      description: "Everyone in the group when `people` is only a preview — a channel of 240 sends its first faces and a count. 0 means `people` is everyone.",
-    },
-    size: {
-      type: "enum",
-      options: ["xs", "sm", "md"],
-      default: "sm",
-      description: "Avatar sizes: sm is 22px on desktop (the facepile's 24 at web density) and 28pt on mobile.",
-    },
-    ground: {
-      type: "enum",
-      options: ["default", "sidebar", "recessed", "selected"],
-      default: "default",
-      description: "The surface the stack sits on. The ring is cut in that colour — always a surface, never an accent.",
+      props: {
+        people: {
+          type: "array",
+          sample: [
+            {
+              name: "Priya Raman",
+              identity: "indigo",
+            },
+            {
+              name: "Marcus Chen",
+              identity: "green",
+            },
+            {
+              name: "Aisha Bello",
+              identity: "ochre",
+            },
+            {
+              name: "Tomás Ortega",
+              identity: "red",
+            },
+            {
+              name: "Yuki Tanaka",
+              identity: "ink",
+            },
+          ],
+          description: "Resolved people, in order: [{ name, identity, src? }]. The first is the lead (the thread's author, the meeting's host) and is drawn on top.",
+          required: true,
+        },
+        max: {
+          type: "enum",
+          options: [2, 3, 4, 5],
+          default: 3,
+          description: "Faces drawn before the rest collapse into +N. The desktop facepile draws 3, the mobile AvatarStack 4.",
+        },
+        total: {
+          type: "number",
+          default: 0,
+          description: "Everyone in the group when `people` is only a preview — a channel of 240 sends its first faces and a count. 0 means `people` is everyone.",
+        },
+        size: {
+          type: "enum",
+          options: ["xs", "sm", "md"],
+          default: "sm",
+          description: "Avatar sizes: sm is 22px on desktop (the facepile's 24 at web density) and 28pt on mobile.",
+        },
+        ground: {
+          type: "enum",
+          options: ["default", "sidebar", "recessed", "selected"],
+          default: "default",
+          description: "The surface the stack sits on. The ring is cut in that colour — always a surface, never an accent.",
+        },
+        onClick: {
+          type: "event",
+          args: "event: MouseEvent<HTMLButtonElement>",
+          platforms: ["web", "desktop"],
+          description: "Makes the stack one button, named by the count: it opens the members list. Left out, the stack is a plain group.",
+        },
+        onPress: {
+          type: "event",
+          platforms: ["mobile"],
+          description: "Makes the stack one button (a 44pt target, dimmed while pressed): it opens the members sheet. Left out, the stack is a plain group.",
+        },
+        className: {
+          type: "string",
+          description: "Classes over the stack, merged over its own. On the phone, through Uniwind.",
+        },
+        classNames: {
+          type: "object",
+          description: "Classes per part, by data-slot, merged over each part's own: { avatar-stack-face, avatar-stack-more, avatar-stack-count }. `className` is the stack.",
+        },
+      },
     },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "A role=\"group\" <div> of the kit's Avatars, each ringed in the ground's surface colour and overlapping by a third (margin-inline-start), and a +N chip named in words; inline styles over `t`",
+      base: "A role=\"group\" <div> of the kit's Avatars (Radix), each ringed in the ground's surface colour and overlapping by a third (margin-inline-start), and a +N chip named in words, from the shared spec (packages/core/src/variants/display/avatar-stack.ts); a <button> instead when it takes onClick",
       import: "import { AvatarStack } from \"@antfabric/ui-react\"",
       notes: [
-        "Hovering a face opens that person's hover card; hovering +N lists the hidden names (up to 12, then \"and 40 more\").",
-        "When the stack is a link (a channel's members), the whole stack is one <a> with the group label — not one tab stop per face.",
+        "With onClick the whole stack is one <button> named by the count (\"5 people\"), with a focus ring around the faces: one tab stop, not one per face. A stack with no handler stays a plain group.",
       ],
       keyboard: [
         {
@@ -77,26 +106,26 @@ const docs: ComponentDocs = {
     },
     desktop: {
       status: "ready",
-      base: "The same <div> as web, at desktop density (22px faces)",
+      base: "The same <div> (or <button>) as web, at desktop density (22px faces)",
       import: "import { AvatarStack } from \"@antfabric/ui-react\"",
       notes: [
-        "Today's Facepile: 24px faces at −7px overlap with a 2px surface ring; every ring is the surface colour, including the lead's (ADR-0389 — a coral ring on the first face read as a badge on one person).",
+        "24px faces at −7px overlap with a 2px surface ring; every ring is the surface colour, including the lead's, because a coloured ring on the first face reads as a badge on one person.",
         "+N counts what is HIDDEN, never the total. ChannelPane's header shows the roster TOTAL beside three faces and is deliberately a different statement; it stays a separate count, not this chip.",
-        "Photos come from the Tauri app-data cache, so the stack draws offline.",
+        "An app that caches photos locally can draw the stack offline.",
       ],
     },
     mobile: {
       status: "ready",
-      base: "One accessible View (role group) of the kit's Avatars with ground-coloured rings and a marginStart overlap, and the +N chip; StyleSheet over useTheme()",
+      base: "A View (role group) of the kit's Avatars with ground-coloured rings and a start-margin overlap, and the +N chip, the web's spec through Uniwind; a Pressable (role button, 44pt hit slop, dimmed while pressed) when it takes onPress",
       import: "import { AvatarStack } from \"@antfabric/ui-react-native\"",
       notes: [
-        "Today's AvatarStack: 28pt faces overlapping by a third, default max 4. The +N is the face discs' own grey with muted SemiBold (owner, 2026-10-05, ADR-8910) — it was a beige disc with white Bold and read as a person.",
+        "28pt faces overlapping by a third, default max 4. The +N is the face discs' own grey with muted SemiBold, so it does not read as a person.",
         "Faces render with expo-image's memory+disk cache; a stack inside a FlatList row never re-fetches on scroll.",
       ],
       gestures: [
         {
           gesture: "Tap",
-          action: "Opens the member sheet (on surfaces where the stack is interactive)",
+          action: "Opens the member sheet when the stack takes onPress",
         },
       ],
     },
@@ -105,6 +134,7 @@ const docs: ComponentDocs = {
     role: "group",
     label: "5 people",
     notes: [
+      "With onClick / onPress the stack is a button with the same name (\"5 people\"); a screen reader reads a button's children as one control, so the faces' own names are reachable only in the plain group. Pass `aria-label` / `accessibilityLabel` to name what it opens (\"Members, 5 people\").",
       "A group named by the count (\"5 people\"); on both kits each drawn face is its own image named by the person (\"Priya Raman\"), so the names are reachable.",
       "The +N digits are hidden; the chip is an image named \"and 2 more\" in words.",
     ],
@@ -305,7 +335,7 @@ const docs: ComponentDocs = {
           kind: "result",
           title: "Four faces and +1, and the line names who's coming",
           detail: "The faces close the gap and +2 becomes +1 in place. The sentence beside the stack lists the invited names, so the faces are scannable and the names are checkable.",
-          code: "{faces.length > 0 && <Facepile people={faces} max={4} size={22} />}  ·  {guestSentence(form, names)}",
+          code: "{faces.length > 0 && <AvatarStack people={faces} max={4} size={22} />}  ·  {guestSentence(form, names)}",
         },
       ],
       replay: [
@@ -359,24 +389,8 @@ const docs: ComponentDocs = {
                   gap: "$space.2xs",
                 },
                 children: [
-                  {
-                    el: "component",
-                    use: "checkbox",
-                    props: {
-                      label: "Tomás Ortega",
-                      description: "",
-                      checked: true,
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "checkbox",
-                    props: {
-                      label: "Yuki Tanaka",
-                      description: "",
-                      checked: true,
-                    },
-                  },
+                  checkboxField({ label: "Tomás Ortega" }, { checked: true }),
+                  checkboxField({ label: "Yuki Tanaka" }, { checked: true }),
                 ],
               },
             ],
@@ -432,24 +446,8 @@ const docs: ComponentDocs = {
                   gap: "$space.2xs",
                 },
                 children: [
-                  {
-                    el: "component",
-                    use: "checkbox",
-                    props: {
-                      label: "Tomás Ortega",
-                      description: "",
-                      checked: true,
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "checkbox",
-                    props: {
-                      label: "Yuki Tanaka",
-                      description: "",
-                      checked: true,
-                    },
-                  },
+                  checkboxField({ label: "Tomás Ortega" }, { checked: true }),
+                  checkboxField({ label: "Yuki Tanaka" }, { checked: true }),
                 ],
               },
             ],
@@ -505,24 +503,8 @@ const docs: ComponentDocs = {
                   gap: "$space.2xs",
                 },
                 children: [
-                  {
-                    el: "component",
-                    use: "checkbox",
-                    props: {
-                      label: "Tomás Ortega",
-                      description: "",
-                      checked: true,
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "checkbox",
-                    props: {
-                      label: "Yuki Tanaka",
-                      description: "",
-                      checked: true,
-                    },
-                  },
+                  checkboxField({ label: "Tomás Ortega" }, { checked: true }),
+                  checkboxField({ label: "Yuki Tanaka" }, { checked: true }),
                 ],
               },
             ],
@@ -573,24 +555,8 @@ const docs: ComponentDocs = {
                   gap: "$space.2xs",
                 },
                 children: [
-                  {
-                    el: "component",
-                    use: "checkbox",
-                    props: {
-                      label: "Tomás Ortega",
-                      description: "",
-                      checked: false,
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "checkbox",
-                    props: {
-                      label: "Yuki Tanaka",
-                      description: "",
-                      checked: true,
-                    },
-                  },
+                  checkboxField({ label: "Tomás Ortega" }, { checked: false }),
+                  checkboxField({ label: "Yuki Tanaka" }, { checked: true }),
                 ],
               },
             ],
@@ -672,7 +638,7 @@ const docs: ComponentDocs = {
                       el: "component",
                       use: "tag",
                       props: {
-                        label: "Transcribing",
+                        children: "Transcribing",
                         tone: "info",
                         size: "sm",
                       },

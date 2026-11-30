@@ -1,5 +1,5 @@
 import type { ComponentDocs } from "../../types";
-import { BY_CATEGORY, CATEGORIES, DAILY, DAY, LONG, MONTH, MONTHS, REPLY, SEATS, TEAMS, commonProps, headingLevelProp } from "./chart-samples";
+import { BY_CATEGORY, CATEGORIES, DAILY, DAY, LONG, MONTH, MONTHS, REPLY, SEATS, TEAMS, chart2Props, chartHeightProp, commonProps, headingLevelProp } from "./chart-samples";
 
 const MINUTES = { type: "decimal", unit: " min" } as const;
 
@@ -15,7 +15,15 @@ const docs: ComponentDocs = {
   status: "draft",
   description:
     "Bars for comparing categories, in a card with a title, an optional headline number and a legend that turns series off. Series sit side by side, are stacked on one bar, or run left to right for long labels and ranked lists. Bars always start at zero: a bar's length is its value. A single series with a loss is coloured by sign, so a bar below zero reads as one.",
-  props: {
+  kind: "pattern",
+  props: {},
+  parts: {
+    root: {
+      slot: "bar-chart",
+      element: "div",
+      required: true,
+      description: "The pattern: the chart's chrome as a Card composition (the Card frame, unless `bare`; a title with CardTitle's look, the line under it, the legend and \"View as table\", an optional headline), and the plot in a ChartContainer, which holds its loading, empty and error states. The parts are `bar-chart-header`, `-titles`, `-title`, `-description`, `-actions`, `-headline`, `-meta`, `-period` and `-plot`; on the phone a horizontal single series is the ranked list (`bar-chart-rank`, `-rank-row`, `-rank-head`, `-rank-label`, `-rank-value`, `-rank-track`, `-rank-fill`).",
+      props: {
     headingLevel: headingLevelProp,
     data: {
       type: "array",
@@ -31,6 +39,8 @@ const docs: ComponentDocs = {
       description: "The field, or fields, that are the values: \"minutes\" or [\"fabric\", \"people\"]. More than one are grouped side by side, or stacked. A value that is not a number draws no bar.",
     },
     ...commonProps({ title: "Resolved this month by team", subtitle: "Grouped, October", labels: { fabric: "Fabric", people: "People" }, height: 240 }),
+    height: chartHeightProp,
+    ...chart2Props("bar-chart"),
     stacked: { type: "boolean", default: false, description: "Stack the series on one bar, in order, the last one carrying the rounded end. The tooltip adds a total. A stack's scale is its sums, positives and negatives apart." },
     horizontal: {
       type: "boolean",
@@ -43,11 +53,13 @@ const docs: ComponentDocs = {
       description:
         "Each series past the first is filled with a texture over its colour (lines rising at 45°, lines falling at 135°, both, dots: `seriesMark`), in the plot and in the legend's swatch, so two series are never told apart by hue alone (WCAG 1.4.1). Left out, it is on for two or more series and off for one; `false` keeps flat fills where the product labels the series another way. A single series coloured by sign is never textured.",
     },
+      },
+    },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "The kit's Card (pad none) around a <section>: the title, an optional headline, \"View as table\" (Button); a ChartFrame holding recharts' BarChart (`layout=\"vertical\"` for horizontal) with a Bar per series, Cells for the hover dim and the sign colours, and a LabelList for a horizontal bar's value; the Legend (toggle buttons) in the header beside the Button, as the reference dashboard has it",
+      base: "The kit's Card (pad none) around a <section>: the title, an optional headline, \"View as table\" (Button); a ChartContainer holding recharts' BarChart (`layout=\"vertical\"` for horizontal) with a Bar per series, Cells for the hover dim and the sign colours, and a LabelList for a horizontal bar's value; ChartLegendContent (toggle buttons) in the header beside the Button, as the reference dashboard has it",
       import: "import { BarChart } from \"@antfabric/ui-react/data\"",
       notes: [
         "Shipped from the data subpath: recharts is reached only from there. The chart is handed an explicit width and height.",
@@ -76,7 +88,7 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "ready",
-      base: "The kit's Card (pad none) around a View: the same header and Button, a ChartFrame holding react-native-gifted-charts' BarChart (`data` for grouped bars, `stackData` for stacked, `renderTooltip` for the card); a horizontal single series is a ranked list of Views instead;; the Legend's toggles above the plot",
+      base: "The kit's Card (pad none) around a View: the same header and Button, a ChartContainer holding react-native-gifted-charts' BarChart (`data` for grouped bars, `stackData` for stacked, `renderTooltip` for the card); a horizontal single series is a ranked list of Views instead;; ChartLegendContent's toggles above the plot",
       import: "import { BarChart } from \"@antfabric/ui-react-native/data\"",
       notes: [
         "`giftedTheme(useChartTokens())` is the chart tokens as gifted-charts' own props, exported beside the chart: `<BarChart {...theme.axis} barWidth={theme.bar.width} frontColor={theme.series[0]} />`.",
@@ -116,13 +128,13 @@ const docs: ComponentDocs = {
     {
       name: "First reply by channel",
       description: "Horizontal, one series: the value at the end of each bar and no value axis. On the phone it is a ranked list.",
-      props: { data: REPLY, x: "channel", y: "minutes", title: "Median first reply by channel", subtitle: "Horizontal, October", format: MINUTES, labels: { minutes: "First reply" }, horizontal: true, height: 220 },
+      props: { data: REPLY, x: "channel", y: "minutes", title: "Median first reply by channel", subtitle: "Horizontal, October", format: MINUTES, labels: { minutes: "First reply" }, horizontal: true, height: "55" },
       width: 560,
     },
     {
       name: "Net seats added",
       description: "One series with a loss: gains and losses take the data palette's positive and negative, and the zero rule is drawn.",
-      props: { data: SEATS, x: "month", y: "net", xFormat: MONTH, title: "Net seats added", subtitle: "Two months lost seats", labels: { net: "Seats" }, height: 220 },
+      props: { data: SEATS, x: "month", y: "net", xFormat: MONTH, title: "Net seats added", subtitle: "Two months lost seats", labels: { net: "Seats" }, height: "55" },
       width: 560,
     },
     { name: "A series turned off", description: "`hidden` is the legend's state: People is off, so the bars regroup and the scale re-fits to Fabric.", props: { data: TEAMS, x: "team", y: ["fabric", "people"], title: "Resolved this month by team", labels: { fabric: "Fabric", people: "People" }, hidden: ["people"] }, width: 560 },
@@ -134,52 +146,62 @@ const docs: ComponentDocs = {
       title: "No rows",
       platforms: ["web", "desktop", "mobile"],
       handling: "An empty `data` draws the kit's EmptyState in the plot's place and says why; the card keeps its header and has no \"View as table\" and no legend.",
-      example: { name: "Empty", props: { data: [], x: "team", y: "fabric", title: "Resolved in #billing", subtitle: "Empty", empty: "Nothing resolved in this period", emptyLine: "Try a longer period.", height: 180 }, width: 480 },
+      example: { name: "Empty", props: { data: [], x: "team", y: "fabric", title: "Resolved in #billing", subtitle: "Empty", empty: "Nothing resolved in this period", emptyLine: "Try a longer period.", height: "45" }, width: 480 },
     },
     {
       title: "One bar",
       platforms: ["web", "desktop", "mobile"],
       handling: "One category draws one bar, never wider than the bar maximum (so a lone bar is not a slab), centred in the plot.",
-      example: { name: "One bar", props: { data: TEAMS.slice(0, 1), x: "team", y: ["fabric", "people"], title: "Support, October", labels: { fabric: "Fabric", people: "People" }, height: 200 }, width: 480 },
+      example: { name: "One bar", props: { data: TEAMS.slice(0, 1), x: "team", y: ["fabric", "people"], title: "Support, October", labels: { fabric: "Fabric", people: "People" }, height: "50" }, width: 480 },
     },
     {
       title: "All zero",
       platforms: ["web", "desktop", "mobile"],
       handling: "A series that is zero everywhere has no range to fit, so the axis reads 0 to 1 and there are no bars to draw: the baseline stays, the labels stay, and the summary says what each is.",
-      example: { name: "All zero", props: { data: TEAMS.map((t) => ({ team: t.team, escalated: 0 })), x: "team", y: "escalated", title: "Escalated to engineering", subtitle: "Nothing escalated", labels: { escalated: "Escalated" }, height: 200 }, width: 480 },
+      example: { name: "All zero", props: { data: TEAMS.map((t) => ({ team: t.team, escalated: 0 })), x: "team", y: "escalated", title: "Escalated to engineering", subtitle: "Nothing escalated", labels: { escalated: "Escalated" }, height: "50" }, width: 480 },
     },
     {
       title: "Negative values",
       platforms: ["web", "desktop", "mobile"],
       handling: "Bars keep zero, so a negative bar hangs below the rule. One series with a loss is coloured by sign. Several series, or a stack, keep their own colours: the tooltip says the minus. The phone moves a negative bar's label under the bar.",
-      example: { name: "Negatives", props: { data: SEATS, x: "month", y: "net", xFormat: MONTH, title: "Net seats added", subtitle: "Negatives", labels: { net: "Seats" }, height: 200 }, width: 480 },
+      example: { name: "Negatives", props: { data: SEATS, x: "month", y: "net", xFormat: MONTH, title: "Net seats added", subtitle: "Negatives", labels: { net: "Seats" }, height: "50" }, width: 480 },
     },
     {
       title: "Very long labels",
       platforms: ["web", "desktop", "mobile"],
       handling: "A horizontal chart cuts a label to the room its axis has and ends it with an ellipsis; the tooltip has the whole name. Under vertical bars a long label is thinned like a crowded one (the web drops the ones that collide, the phone keeps one in a few).",
-      example: { name: "Long names", props: { data: LONG, x: "channel", y: "minutes", title: "First reply, long names", subtitle: "Labels truncate; the tooltip has the full name", format: MINUTES, labels: { minutes: "First reply" }, horizontal: true, height: 160 }, width: 480 },
+      example: { name: "Long names", props: { data: LONG, x: "channel", y: "minutes", title: "First reply, long names", subtitle: "Labels truncate; the tooltip has the full name", format: MINUTES, labels: { minutes: "First reply" }, horizontal: true, height: "40" }, width: 480 },
     },
     {
       title: "Many series",
       platforms: ["web", "desktop", "mobile"],
       handling: "Nine stacked series is one more than the palette has colours: the ninth reuses the first. The legend names every one and the tooltip lists them, so a repeated colour is never the only way to tell them apart. Past about six series, a table reads better; \"View as table\" is there.",
-      example: { name: "Nine series", props: { data: BY_CATEGORY, x: "month", y: CATEGORIES, xFormat: MONTH, title: "Tickets by category", subtitle: "Nine series wrap the palette", stacked: true, height: 260 }, width: 560 },
+      example: { name: "Nine series", props: { data: BY_CATEGORY, x: "month", y: CATEGORIES, xFormat: MONTH, title: "Tickets by category", subtitle: "Nine series wrap the palette", stacked: true, height: "65" }, width: 560 },
     },
     {
       title: "A long daily series",
       platforms: ["web", "desktop", "mobile"],
       handling: "Fourteen daily bars have more labels than a phone has room for. The web drops the labels that would collide; the phone draws one in every few, centred on its bar, and every bar is still in the tooltip and the table.",
-      example: { name: "A fortnight", props: { data: DAILY, x: "date", y: ["fabric", "people"], xFormat: DAY, title: "Resolved a day at a time", subtitle: "Oct 12 to 25", labels: { fabric: "Fabric", people: "People" }, stacked: true, height: 220 }, width: 480 },
+      example: { name: "A fortnight", props: { data: DAILY, x: "date", y: ["fabric", "people"], xFormat: DAY, title: "Resolved a day at a time", subtitle: "Oct 12 to 25", labels: { fabric: "Fabric", people: "People" }, stacked: true, height: "55" }, width: 480 },
+    },
+    {
+      title: "The data failed",
+      platforms: ["web", "desktop", "mobile"],
+      handling: "`error` draws the error state in the plot's place (an alert icon, the title the app gives, \"Try again in a moment.\"), and the card keeps its header with no legend and no \"View as table\". `true` says the kit's words. Loading wins over it, and it wins over an empty `data`.",
+    },
+    {
+      title: "In a message",
+      platforms: ["web", "desktop", "mobile"],
+      handling: "`bare` (a chart in a reply, a thread or a panel that is already a surface) draws no Card frame and no inset, and the title in body-small. The title still names the figure, and the legend, \"View as table\" and the plot's states stay.",
     },
     {
       title: "Loading",
       platforms: ["web", "desktop", "mobile"],
       handling: "Grey bars of uneven heights fill the plot and the card keeps its header. There is no legend, no table button and no summary yet.",
-      example: { name: "Loading", props: { data: TEAMS, x: "team", y: "fabric", title: "Loading", subtitle: "While the data is on its way", loading: true, height: 160 }, width: 480 },
+      example: { name: "Loading", props: { data: TEAMS, x: "team", y: "fabric", title: "Loading", subtitle: "While the data is on its way", loading: true, height: "40" }, width: 480 },
     },
   ],
-  related: ["line-chart", "combo-chart", "table", "sparkline", "spark-bars", "metric-value", "delta", "card", "button", "skeleton", "empty-state"],
+  related: ["line-chart", "combo-chart", "table", "sparkline", "spark-bars", "metric-value", "delta", "card", "button", "skeleton", "empty"],
   flows: [
     {
       id: "hover-a-team",

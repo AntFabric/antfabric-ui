@@ -1,18 +1,22 @@
-import { useEffect, useRef, type CSSProperties } from "react";
-import { recipes, usePending, useStrings, type KitStrings } from "@antfabric/ui-core";
+import { useEffect, useRef, type ComponentProps, type CSSProperties } from "react";
+import { defineVariants, sessionStateSpec, usePending, useStrings, type KitStrings } from "@antfabric/ui-core";
 import { usePlatform } from "../../platform";
-import { t } from "../../tokens";
 import { announce } from "../../lib/announce";
 import { useFocusHandoff } from "../../lib/focus";
 import { Icon, Spinner } from "../../lib/icon";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
-import { rootProps, type RootProps } from "../../lib/root-props";
-import { box, css, enter, row, text } from "../../lib/style";
+import { PartClasses } from "../../lib/part-classes";
+import { mergeSlots } from "../../lib/slots";
+import { cn } from "../../lib/utils";
 import { Button } from "../actions/button";
+
+const sessionState = defineVariants(sessionStateSpec, { merge: cn });
 
 export type SessionStateState = "expired" | "waiting" | "locked" | "suspended" | "signed-out";
 
-export interface SessionStateProps extends RootProps<HTMLDivElement> {
+/** The parts a product styles through `classNames`, by the `data-slot` each draws. */
+export type SessionStateSlot = Exclude<keyof typeof sessionStateSpec.slots, "session-state">;
+
+export interface SessionStateProps extends Omit<ComponentProps<"div">, "children"> {
   /** waiting = the SSO hand-off is in the browser. locked = the phone's app lock. */
   state?: SessionStateState;
   /** Where the web sends the person after sign-in: the URL they were on. */
@@ -25,8 +29,10 @@ export interface SessionStateProps extends RootProps<HTMLDivElement> {
   onSignIn?: () => void | Promise<unknown>;
   onCancel?: () => void;
   onSignOut?: () => void;
-  /** Per-part styles over the theme: `{ root: {…}, tile: {…}, title: {…}, actions: {…} }`. */
-  styles?: PartStyles<"session-state">;
+  /** Classes over the card, merged over its own. */
+  className?: string;
+  /** Classes per part, by `data-slot`, merged over each part's own. */
+  classNames?: Partial<Record<SessionStateSlot, string>>;
   /** This card's built-in text (the titles, the prose, the buttons) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["session-state"]>;
   style?: CSSProperties;
@@ -40,7 +46,13 @@ const ICON: Record<SessionStateState, string> = {
   "signed-out": "log-in",
 };
 
-export function SessionState({ state = "expired", returnTo = "", error = "", offline = false, onSignIn, onCancel, onSignOut, styles, strings, style, ...rest }: SessionStateProps) {
+/**
+ * A card that says where a session stands, with the sign-in actions under it: Sign in again (expired), the browser has them (waiting, with Open browser
+ * again and Cancel on the desktop), suspended (Use a different account). `sessionStateSpec` draws it, composed with the kit's Button.
+ *
+ *   <SessionState state="expired" onSignIn={…} />
+ */
+export function SessionState({ state = "expired", returnTo = "", error = "", offline = false, onSignIn, onCancel, onSignOut, classNames, className, strings, style, ...props }: SessionStateProps) {
   const s = useStrings("session-state", strings);
   const { platform } = usePlatform();
   const web = platform === "web";
@@ -61,7 +73,7 @@ export function SessionState({ state = "expired", returnTo = "", error = "", off
     suspended: s("bodySuspended"),
     "signed-out": s("bodySignedOut"),
   }[state];
-  const r = useRecipe(recipes["session-state"], { variants: { state }, styles });
+  const c = mergeSlots(sessionState({ state }), classNames, "session-state");
   const signIn = () => run(onSignIn);
   // Sign in turns into the waiting status: focus, which was on the button that went, moves to the status.
   const waitRef = useFocusHandoff<HTMLDivElement>(state === "waiting");
@@ -79,52 +91,52 @@ export function SessionState({ state = "expired", returnTo = "", error = "", off
   }, [note]);
   return (
     <div
-      data-af-part="root"
+      data-slot="session-state"
       role="region"
       aria-label={title}
-      {...rootProps(rest)}
+      {...props}
       onKeyDown={(e) => {
         if (e.key === "Escape" && state === "waiting" && !web) onCancel?.();
       }}
-      style={css(
-        box,
-        { maxWidth: "100%", alignItems: "center", paddingTop: t.space["2xl"], paddingBottom: t.space.xl, textAlign: "center" },
-        partStyle(r, "root", enter("pop")),
-        style,
-      )}
+      className={cn(c.root, className)}
+      style={style}
     >
-      <div
-        aria-hidden
-        data-af-part="tile"
-        style={css(box, { alignItems: "center", justifyContent: "center", flexShrink: 0, marginBottom: t.space.xs }, r.tile)}
-      >
-        <Icon part="tileIcon" name={ICON[state]} style={r.tileIcon} />
+      <div aria-hidden data-slot="session-state-tile" className={c.tile}>
+        <PartClasses.Provider value={{ icon: { slot: "session-state-tile-icon", className: c.tileIcon } }}>
+          <Icon name={ICON[state]} />
+        </PartClasses.Provider>
       </div>
-      <span role="heading" aria-level={2} data-af-part="title" style={css(text, r.title)}>
+      <span role="heading" aria-level={2} data-slot="session-state-title" className={c.title}>
         {title}
       </span>
-      <span data-af-part="body" style={css(text, r.body)}>{body}</span>
+      <span data-slot="session-state-body" className={c.body}>
+        {body}
+      </span>
       {state === "waiting" && (
-        <div ref={waitRef} tabIndex={-1} aria-busy data-af-part="wait" style={css(row, { marginTop: t.space["2xs"], outline: "none" }, r.wait)}>
-          <Spinner part="spinner" decorative style={r.spinner} />
-          <span data-af-part="waitText" style={css(text, r.waitText)}>{web ? s("redirecting") : s("waitingBrowser")}</span>
+        <div ref={waitRef} tabIndex={-1} aria-busy data-slot="session-state-wait" className={c.wait}>
+          <PartClasses.Provider value={{ spinner: { slot: "session-state-spinner", className: c.spinner } }}>
+            <Spinner decorative />
+          </PartClasses.Provider>
+          <span data-slot="session-state-wait-text" className={c.waitText}>
+            {web ? s("redirecting") : s("waitingBrowser")}
+          </span>
         </div>
       )}
       {offline ? (
-        <span data-af-part="note" style={css(text, r.note)}>
+        <span data-slot="session-state-note" className={c.note}>
           {s("offline")}
         </span>
       ) : error ? (
-        <span data-af-part="note" style={css(text, r.note)}>
+        <span data-slot="session-state-note" className={c.note}>
           {error}
         </span>
       ) : null}
-      <div data-af-part="actions" style={css(box, { alignSelf: "stretch", marginTop: t.space.md }, r.actions)}>
-        {state === "expired" && <Button label={web ? s("signInAgain") : s("signIn")} size="lg" full disabled={offline} loading={pending} onPress={signIn} />}
-        {state === "signed-out" && <Button label={s("signIn")} size="lg" full disabled={offline} loading={pending} onPress={signIn} />}
-        {state === "waiting" && !web && <Button label={s("openBrowserAgain")} variant="secondary" size="lg" full iconTrailing="external-link" onPress={() => onSignIn?.()} />}
-        {state === "waiting" && !web && <Button label={s("cancel")} variant="ghost" size="lg" full onPress={() => onCancel?.()} />}
-        {state === "suspended" && <Button label={s("useDifferentAccount")} variant="secondary" size="lg" full onPress={() => onSignOut?.()} />}
+      <div data-slot="session-state-actions" className={c.actions}>
+        {state === "expired" && <Button size="lg" disabled={offline} loading={pending} onClick={signIn} className="self-stretch w-full">{web ? s("signInAgain") : s("signIn")}</Button>}
+        {state === "signed-out" && <Button size="lg" disabled={offline} loading={pending} onClick={signIn} className="self-stretch w-full">{s("signIn")}</Button>}
+        {state === "waiting" && !web && <Button variant="secondary" size="lg" onClick={() => onSignIn?.()} className="self-stretch w-full">{s("openBrowserAgain")}<Icon name="external-link" /></Button>}
+        {state === "waiting" && !web && <Button variant="ghost" size="lg" onClick={() => onCancel?.()} className="self-stretch w-full">{s("cancel")}</Button>}
+        {state === "suspended" && <Button variant="secondary" size="lg" onClick={() => onSignOut?.()} className="self-stretch w-full">{s("useDifferentAccount")}</Button>}
       </div>
     </div>
   );

@@ -7,18 +7,36 @@ const docs: ComponentDocs = {
   level: "atom",
   status: "beta",
   description: "The line between the timeline and the composer that says who is writing right now: one name, two names, or \"Several people\". Three dots pulse beside it; under reduced motion they hold still.",
-  props: {
-    names: {
-      type: "array",
-      default: [],
-      sample: ["Priya"],
-      description: "First names of the people typing in THIS conversation (or this thread, in the thread panel), oldest first. Never includes you — not even from your other device.",
+  props: {},
+  kind: "pattern",
+  parts: {
+    root: {
+      slot: "typing-indicator",
+      element: "div",
+      description: "The row: three bouncing dots, the names and the verb, with the whole sentence read from a visually hidden span (a labelled View on the phone). Not a live region. Drawn from its own data-slots (typing-indicator-dots, -dot, -who, -verb).",
+      required: true,
+      props: {
+        names: {
+          type: "array",
+          default: [],
+          sample: ["Priya"],
+          description: "First names of the people typing in THIS conversation (or this thread, in the thread panel), oldest first. Never includes you — not even from your other device.",
+        },
+        classNames: {
+          type: "object",
+          description: "Classes per part, by data-slot, merged over each part's own: { typing-indicator-dots, typing-indicator-dot, typing-indicator-who, typing-indicator-verb }. `className` is the row.",
+        },
+        className: {
+          type: "string",
+          description: "Classes over the row, merged over its own. On the phone, through Uniwind.",
+        },
+      },
     },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "Plain flex row, inline styles over `t`; the dots are the kit's af-bounce keyframes (1.2 s, 160 ms stagger) and rest at .35 / .65 / 1 under reduced motion; the sentence is read from a visually hidden span, the dots and ellipsis are hidden",
+      base: "A flex row drawn from its spec (packages/core/src/variants/messaging/typing-indicator.ts); the dots are the kit's af-bounce keyframes (the animate-typing utility) (1.2 s, 160 ms stagger) and rest at .35 / .65 / 1 under reduced motion; the sentence is read from a visually hidden span, the dots and ellipsis are hidden",
       import: "import { TypingIndicator } from \"@antfabric/ui-react/chat\"",
       notes: [
         "A background tab still receives typing events but sends none; the dots animate only while the tab is visible (no work for a hidden tab).",
@@ -27,20 +45,20 @@ const docs: ComponentDocs = {
     },
     desktop: {
       status: "ready",
-      base: "The same row as web, inline styles over `t`, in the channel pane's status slot; dots on af-bounce",
+      base: "The same row as web, in the channel pane's status slot; dots on af-bounce",
       import: "import { TypingIndicator } from \"@antfabric/ui-react/chat\"",
       notes: [
-        "Today the desktop draws a static coral \"•••\" and the sentence in italic faint caption text; this spec animates the dots.",
+        "The dots animate; under reduced motion they hold still.",
         "A typer lapses 8 s after their last \"started\" (TYPING_TTL_MS); senders re-arm every 4 s and send \"stopped\" after 5 s idle, on send, or on blur.",
         "When the window is hidden in the tray nothing is drawn or animated; the slot is recomputed from live typers when it shows again, so a stale \"is typing…\" never greets you.",
       ],
     },
     mobile: {
       status: "planned",
-      base: "View labelled with the sentence, Text, StyleSheet over useTheme(); the dots with Animated.loop on the native driver, staggered 160 ms, held still under Reduce Motion",
+      base: "View labelled with the sentence and Text, the web's spec through Uniwind; the dots with Animated.loop on the native driver, staggered 160 ms, held still under Reduce Motion",
       import: "import { TypingIndicator } from \"@antfabric/ui-react-native/chat\"",
       notes: [
-        "The phone app does not show typing today. It sits directly above the composer, under the timeline, and does not push the list: it occupies a fixed 28pt slot that is always reserved, so the last message never jumps.",
+        "It sits directly above the composer, under the timeline, and does not push the list: it occupies a fixed 28pt slot that is always reserved, so the last message never jumps.",
         "The app only listens while the conversation screen is focused and in the foreground; backgrounding clears the list.",
       ],
     },
@@ -141,7 +159,7 @@ const docs: ComponentDocs = {
           kind: "trigger",
           title: "chat.typing.started arrives over the socket",
           lane: "system",
-          detail: "The gateway sends it to every socket on the channel, the sender's too, so your own is dropped on the way in. You never see yourself typing, not even from your phone.",
+          detail: "The server sends it to every socket on the channel, the sender's too, so your own is dropped on the way in. You never see yourself typing, not even from your phone.",
           code: "if (who === get().userId) return",
           platforms: ["web", "desktop"],
         },
@@ -162,14 +180,14 @@ const docs: ComponentDocs = {
         {
           kind: "data",
           title: "The phone doesn't listen for typing yet",
-          detail: "Its chat socket routes every chat.* event through applyChatEvent, which has no typing case today. The spec adds one, kept per channel with the same 8 s time-to-live, listened to only while the conversation is on screen.",
-          code: "socket.onEvent(({ subject, envelope }) => applyChatEvent(queryClient, subject, envelope, { selfId, activeChannelId, … }))",
+          detail: "The app's chat socket routes a typing event to the indicator, kept per channel with an 8 s time-to-live and listened to only while the conversation is on screen.",
+          code: "socket.onEvent(({ subject, envelope }) => onChatEvent(subject, envelope, { selfId, activeChannelId, … }))",
           platforms: ["mobile"],
         },
         {
           kind: "motion",
           title: "The dots pulse beside his name",
-          detail: "Three dots on a 1.2 s loop, 160 ms apart; under reduced motion they hold still. Today's desktop draws a static coral •••.",
+          detail: "Three dots on a 1.2 s loop, 160 ms apart; under reduced motion they hold still.",
         },
         {
           kind: "trigger",
@@ -179,8 +197,8 @@ const docs: ComponentDocs = {
         {
           kind: "state",
           title: "Kenji sends, and stops typing first",
-          detail: "deliverCh sends stopped before the message, so nobody sees him typing beside his own finished message. If a stopped never arrives, one timer repaints the pane when the oldest typer lapses.",
-          code: "stopTypingHere()  // deliverCh's first line  ·  setTimeout(() => setTypingTick((n) => n + 1), Math.max(1, lapseAt - Date.now()))",
+          detail: "The app sends stopped before the message, so nobody sees him typing beside his own finished message. If a stopped never arrives, one timer repaints the pane when the oldest typer lapses.",
+          code: "stopTypingHere()  // before the send  ·  setTimeout(() => setTypingTick((n) => n + 1), Math.max(1, lapseAt - Date.now()))",
         },
         {
           kind: "result",

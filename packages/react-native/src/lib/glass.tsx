@@ -2,6 +2,7 @@ import type { ComponentType, ReactNode } from "react";
 import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import type { NativeTokens } from "@antfabric/ui-core";
 import { useTheme } from "../theme";
+import { slotProps } from "./part-classes";
 
 /**
  * iOS 26's Liquid Glass. On an iPhone it is the system material, through expo-glass-effect's
@@ -38,24 +39,26 @@ export interface GlassSurfaceProps {
    */
   glassStyle?: StyleProp<ViewStyle>;
   clear?: boolean;
-  /** The recipe part this surface draws (`<id>.<part>`), when it is one. */
+  /** The `data-slot` a 2.0 component's part names (drawn on the web build only). */
+  slot?: string;
+  /** The part this surface draws (`<id>.<part>`), when it is one. */
   testID?: string;
   children?: ReactNode;
 }
 
 /** A View that becomes Liquid Glass on iOS 26+. */
-export function GlassSurface({ style, glassStyle, clear, testID, children }: GlassSurfaceProps) {
+export function GlassSurface({ style, glassStyle, clear, testID, slot, children }: GlassSurfaceProps) {
   const { glass, t } = useTheme();
-  if (!glass) return <View testID={testID} style={style}>{children}</View>;
+  if (!glass) return <View testID={testID} {...slotProps(slot)} style={style}>{children}</View>;
   if (GlassView) {
     // The system's material replaces the fill and the shadow, unless the caller set its own.
     const own = StyleSheet.flatten(glassStyle) ?? {};
     const material: ViewStyle = { backgroundColor: own.backgroundColor ?? "transparent", boxShadow: own.boxShadow };
     return (
-      <GlassView testID={testID} glassEffectStyle={clear ? "clear" : "regular"} style={[style, glassStyle, material]}>
+      <GlassView testID={testID} {...slotProps(slot)} glassEffectStyle={clear ? "clear" : "regular"} style={[style, glassStyle, material]}>
         {children}
       </GlassView>
     );
   }
-  return <View testID={testID} style={[style, glassFallback(t, clear), glassStyle]}>{children}</View>;
+  return <View testID={testID} {...slotProps(slot)} style={[style, glassFallback(t, clear), glassStyle]}>{children}</View>;
 }

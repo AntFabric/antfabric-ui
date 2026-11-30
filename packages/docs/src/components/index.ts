@@ -2,31 +2,53 @@
 
 import buttonDocs from "./actions/button";
 import fabDocs from "./actions/fab";
-import iconButtonDocs from "./actions/icon-button";
-import segmentedControlDocs from "./actions/segmented-control";
 import avatarStackDocs from "./display/avatar-stack";
 import avatarDocs from "./display/avatar";
 import badgeDocs from "./display/badge";
 import cardDocs from "./display/card";
-import dividerDocs from "./display/divider";
+import separatorDocs from "./display/separator";
+import accordionDocs from "./display/accordion";
+import aspectRatioDocs from "./display/aspect-ratio";
+import collapsibleDocs from "./display/collapsible";
+import carouselDocs from "./display/carousel";
+import resizableDocs from "./layout/resizable";
 import kbdDocs from "./display/kbd";
-import listItemDocs from "./display/list-item";
+import paneHeaderDocs from "./layout/pane-header";
+import paneDocs from "./layout/pane";
+import scrollAreaDocs from "./layout/scroll-area";
+import sideColumnDocs from "./layout/side-column";
+import textDocs from "./layout/text";
+import gridDocs from "./layout/grid";
+import rowDocs from "./layout/row";
+import spacerDocs from "./layout/spacer";
+import stackDocs from "./layout/stack";
+import surfaceDocs from "./layout/surface";
+import itemDocs from "./display/item";
 import tagDocs from "./display/tag";
-import emptyStateDocs from "./feedback/empty-state";
-import inlineBannerDocs from "./feedback/inline-banner";
-import progressBarDocs from "./feedback/progress-bar";
+import emptyDocs from "./feedback/empty";
+import alertDocs from "./feedback/alert";
+import progressDocs from "./feedback/progress";
 import skeletonDocs from "./feedback/skeleton";
 import toastDocs from "./feedback/toast";
-import toastRegionDocs from "./feedback/toast-region";
+import toasterDocs from "./feedback/toaster";
 import checkboxDocs from "./inputs/checkbox";
 import chipDocs from "./inputs/chip";
-import formFieldDocs from "./inputs/form-field";
+import fieldDocs from "./inputs/field";
+import inputDocs from "./inputs/input";
+import inputGroupDocs from "./inputs/input-group";
 import radioGroupDocs from "./inputs/radio-group";
 import searchFieldDocs from "./inputs/search-field";
 import selectDocs from "./inputs/select";
+import comboboxDocs from "./inputs/combobox";
+import calendarDocs from "./inputs/calendar";
+import datePickerDocs from "./inputs/date-picker";
+import inputOtpDocs from "./inputs/input-otp";
 import switchDocs from "./inputs/switch";
-import textAreaDocs from "./inputs/text-area";
-import textFieldDocs from "./inputs/text-field";
+import textareaDocs from "./inputs/textarea";
+import sliderDocs from "./inputs/slider";
+import toggleDocs from "./inputs/toggle";
+import toggleGroupDocs from "./inputs/toggle-group";
+import labelDocs from "./inputs/label";
 import attachmentCardDocs from "./messaging/attachment-card";
 import composerDocs from "./messaging/composer";
 import messageActionsDocs from "./messaging/message-actions";
@@ -36,7 +58,8 @@ import reactionPillDocs from "./messaging/reaction-pill";
 import swipeRowDocs from "./messaging/swipe-row";
 import threadSummaryDocs from "./messaging/thread-summary";
 import typingIndicatorDocs from "./messaging/typing-indicator";
-import breadcrumbsDocs from "./navigation/breadcrumbs";
+import breadcrumbDocs from "./navigation/breadcrumb";
+import navigationMenuDocs from "./navigation/navigation-menu";
 import tabsDocs from "./navigation/tabs";
 import appBadgeDocs from "./notifications/app-badge";
 import inAppBannerDocs from "./notifications/in-app-banner";
@@ -45,18 +68,22 @@ import notificationScheduleDocs from "./notifications/notification-schedule";
 import osNotificationDocs from "./notifications/os-notification";
 import permissionPromptDocs from "./notifications/permission-prompt";
 import trayMenuDocs from "./notifications/tray-menu";
-import bottomSheetDocs from "./overlays/bottom-sheet";
-import commandPaletteDocs from "./overlays/command-palette";
+import drawerDocs from "./overlays/drawer";
+import commandDocs from "./overlays/command";
+import alertDialogDocs from "./overlays/alert-dialog";
 import contextMenuDocs from "./overlays/context-menu";
 import dialogDocs from "./overlays/dialog";
 import hoverCardDocs from "./overlays/hover-card";
-import menuDocs from "./overlays/menu";
+import dropdownMenuDocs from "./overlays/dropdown-menu";
+import menubarDocs from "./overlays/menubar";
 import popoverDocs from "./overlays/popover";
+import emojiPickerDocs from "./overlays/emoji-picker";
 import sheetDocs from "./overlays/sheet";
 import tooltipDocs from "./overlays/tooltip";
 import appMenuBarDocs from "./shell/app-menu-bar";
 import mobileHeaderDocs from "./shell/mobile-header";
 import navRailDocs from "./shell/nav-rail";
+import sidebarDocs from "./shell/sidebar";
 import sidebarItemDocs from "./shell/sidebar-item";
 import sidebarSectionDocs from "./shell/sidebar-section";
 import tabBarDocs from "./shell/tab-bar";
@@ -72,6 +99,7 @@ import questionPanelDocs from "./agent/question-panel";
 import thinkingIndicatorDocs from "./agent/thinking-indicator";
 import barChartDocs from "./data/bar-chart";
 import breakdownDocs from "./data/breakdown";
+import chartDocs from "./data/chart";
 import comboChartDocs from "./data/combo-chart";
 import deltaDocs from "./data/delta";
 import donutChartDocs from "./data/donut-chart";
@@ -90,35 +118,58 @@ import sparkBarsDocs from "./data/spark-bars";
 import sparklineDocs from "./data/sparkline";
 import statTileDocs from "./data/stat-tile";
 import tableDocs from "./data/table";
+import dataTableDocs from "./data/data-table";
 
 export const docs = [
   buttonDocs,
   fabDocs,
-  iconButtonDocs,
-  segmentedControlDocs,
   avatarStackDocs,
   avatarDocs,
   badgeDocs,
   cardDocs,
-  dividerDocs,
+  separatorDocs,
+  accordionDocs,
+  aspectRatioDocs,
+  carouselDocs,
+  resizableDocs,
+  collapsibleDocs,
   kbdDocs,
-  listItemDocs,
+  stackDocs,
+  rowDocs,
+  gridDocs,
+  spacerDocs,
+  surfaceDocs,
+  textDocs,
+  scrollAreaDocs,
+  paneHeaderDocs,
+  paneDocs,
+  sideColumnDocs,
+  itemDocs,
   tagDocs,
-  emptyStateDocs,
-  inlineBannerDocs,
-  progressBarDocs,
+  emptyDocs,
+  alertDocs,
+  progressDocs,
   skeletonDocs,
   toastDocs,
-  toastRegionDocs,
+  toasterDocs,
   checkboxDocs,
   chipDocs,
-  formFieldDocs,
+  fieldDocs,
+  inputDocs,
+  inputGroupDocs,
   radioGroupDocs,
   searchFieldDocs,
   selectDocs,
+  comboboxDocs,
+  calendarDocs,
+  datePickerDocs,
+  inputOtpDocs,
   switchDocs,
-  textAreaDocs,
-  textFieldDocs,
+  textareaDocs,
+  sliderDocs,
+  toggleDocs,
+  toggleGroupDocs,
+  labelDocs,
   attachmentCardDocs,
   composerDocs,
   messageActionsDocs,
@@ -128,7 +179,8 @@ export const docs = [
   swipeRowDocs,
   threadSummaryDocs,
   typingIndicatorDocs,
-  breadcrumbsDocs,
+  breadcrumbDocs,
+  navigationMenuDocs,
   tabsDocs,
   appBadgeDocs,
   inAppBannerDocs,
@@ -137,18 +189,22 @@ export const docs = [
   osNotificationDocs,
   permissionPromptDocs,
   trayMenuDocs,
-  bottomSheetDocs,
-  commandPaletteDocs,
+  drawerDocs,
+  commandDocs,
   contextMenuDocs,
   dialogDocs,
+  alertDialogDocs,
   hoverCardDocs,
-  menuDocs,
+  dropdownMenuDocs,
+  menubarDocs,
   popoverDocs,
+  emojiPickerDocs,
   sheetDocs,
   tooltipDocs,
   appMenuBarDocs,
   mobileHeaderDocs,
   navRailDocs,
+  sidebarDocs,
   sidebarItemDocs,
   sidebarSectionDocs,
   tabBarDocs,
@@ -164,6 +220,7 @@ export const docs = [
   thinkingIndicatorDocs,
   barChartDocs,
   breakdownDocs,
+  chartDocs,
   comboChartDocs,
   deltaDocs,
   donutChartDocs,
@@ -182,4 +239,5 @@ export const docs = [
   sparklineDocs,
   statTileDocs,
   tableDocs,
+  dataTableDocs,
 ];

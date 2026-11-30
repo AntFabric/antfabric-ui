@@ -1,8 +1,8 @@
 import type { ComponentDocs } from "../../types";
-import { QUALITY, commonProps, headingLevelProp } from "./chart-samples";
+import { QUALITY, chart2Props, chartHeightProp, commonProps, headingLevelProp } from "./chart-samples";
 
 /** The props every ready-made chart takes alike, less the ones that mean a date. */
-const { title, subtitle, headline, format, labels, height, empty, emptyLine, loading, hidden, onHiddenChange } = commonProps({ title: "Fabric's answer quality", subtitle: "Reviewer scores out of 100, by quarter", labels: { q4: "Q4 2026", q3: "Q3 2026" }, height: 280 });
+const { title, subtitle, headline, format, labels, empty, emptyLine, loading, hidden, onHiddenChange } = commonProps({ title: "Fabric's answer quality", subtitle: "Reviewer scores out of 100, by quarter", labels: { q4: "Q4 2026", q3: "Q3 2026" }, height: 280 });
 
 /** Fabric's answers, scored by reviewers each quarter: Q4 against Q3 on six areas. */
 const quality = { data: QUALITY, x: "area", y: ["q4", "q3"], labels: { q4: "Q4 2026", q3: "Q3 2026" }, title: "Fabric's answer quality", subtitle: "Reviewer scores out of 100, by quarter" };
@@ -16,7 +16,15 @@ const docs: ComponentDocs = {
   status: "draft",
   description:
     "Several scores on shared axes, one polygon per series: how one thing does on six measures, and how it did last quarter. The grid is the scale (the outer ring is `max`), each polygon is a flat fill and a line in its series colour, the legend turns series off, and the tooltip lists every series on the axis it is on. For a few categories and one measure, a BarChart reads more exactly; \"View as table\" has the numbers.",
-  props: {
+  kind: "pattern",
+  props: {},
+  parts: {
+    root: {
+      slot: "radar-chart",
+      element: "div",
+      required: true,
+      description: "The pattern: the chart's chrome as a Card composition (the Card frame, unless `bare`; a title with CardTitle's look, the line under it, the legend and \"View as table\", an optional headline), and the plot in a ChartContainer, which holds its loading, empty and error states. The parts are `radar-chart-header`, `-titles`, `-title`, `-description`, `-actions`, `-headline`, `-meta`, `-period` and `-plot`.",
+      props: {
     headingLevel: headingLevelProp,
     data: {
       type: "array",
@@ -38,17 +46,20 @@ const docs: ComponentDocs = {
     format,
     labels,
     marks: { type: "boolean", description: "Each series gets its own dash pattern and marker shape besides its colour, the line chart's (`seriesMark`): in its outline, at each axis and in the legend's key, so two series are never told apart by hue alone (WCAG 1.4.1). Left out, it is on for two or more series and off for one; `false` keeps plain outlines where the product labels the series another way." },
-    height,
+    height: { ...chartHeightProp, default: "70" },
+    ...chart2Props("radar-chart"),
     empty,
     emptyLine,
     loading,
     hidden,
     onHiddenChange,
+      },
+    },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "The kit's Card (pad none) around a <section>: the title, an optional headline, \"View as table\" (Button); a ChartFrame holding recharts' RadarChart (PolarGrid, PolarAngleAxis, a hidden PolarRadiusAxis, a Radar per series); the Legend (toggle buttons) in the header beside the Button, as the reference dashboard has it",
+      base: "The kit's Card (pad none) around a <section>: the title, an optional headline, \"View as table\" (Button); a ChartContainer holding recharts' RadarChart (PolarGrid, PolarAngleAxis, a hidden PolarRadiusAxis, a Radar per series); the Legend (toggle buttons) in the header beside the Button, as the reference dashboard has it",
       import: "import { RadarChart } from \"@antfabric/ui-react/data\"",
       notes: [
         "Shipped from the data subpath: recharts is reached only from there. The chart is handed an explicit width and height.",
@@ -73,7 +84,7 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "ready",
-      base: "The kit's Card (pad none) around a View: the same header and Button, a ChartFrame holding react-native-gifted-charts' RadarChart with `dataSet` and a `polygonConfigArray`; the Legend's toggles above the plot",
+      base: "The kit's Card (pad none) around a View: the same header and Button, a ChartContainer holding react-native-gifted-charts' RadarChart with `dataSet` and a `polygonConfigArray`; the Legend's toggles above the plot",
       import: "import { RadarChart } from \"@antfabric/ui-react-native/data\"",
       notes: [
         "Shipped from the data subpath: gifted-charts and react-native-svg are reached only from there.",
@@ -116,7 +127,7 @@ const docs: ComponentDocs = {
       title: "No rows",
       platforms: ["web", "desktop", "mobile"],
       handling: "An empty `data` draws the kit's EmptyState in the plot's place and says why (the title and line are props); the card keeps its header and has no \"View as table\" and no legend, since there is nothing to show or toggle.",
-      example: { name: "Empty", props: { data: [], x: "area", y: ["q4", "q3"], title: "Fabric's answer quality", subtitle: "Empty", empty: "No reviews yet this quarter", emptyLine: "Scores appear once a reviewer has scored a sample.", height: 220 }, width: 480 },
+      example: { name: "Empty", props: { data: [], x: "area", y: ["q4", "q3"], title: "Fabric's answer quality", subtitle: "Empty", empty: "No reviews yet this quarter", emptyLine: "Scores appear once a reviewer has scored a sample.", height: "55" }, width: 480 },
     },
     {
       title: "A score over the scale",
@@ -128,7 +139,7 @@ const docs: ComponentDocs = {
       title: "All zero",
       platforms: ["web", "desktop", "mobile"],
       handling: "A series that scored nothing everywhere is a polygon of no area at the centre: the grid is there, the legend still names it and the summary says its highest and lowest are 0.",
-      example: { name: "All zero", props: { ...quality, data: QUALITY.map((r) => ({ area: r.area, q4: 0 })), y: ["q4"], labels: { q4: "Q4 2026" }, subtitle: "Nothing scored yet", height: 240 }, width: 480 },
+      example: { name: "All zero", props: { ...quality, data: QUALITY.map((r) => ({ area: r.area, q4: 0 })), y: ["q4"], labels: { q4: "Q4 2026" }, subtitle: "Nothing scored yet", height: "60" }, width: 480 },
     },
     {
       title: "More than five series",
@@ -136,7 +147,7 @@ const docs: ComponentDocs = {
       handling: "A radar draws the first five, on both kits: more are a tangle that no legend untangles. The legend and the table hold the same five. A sixth is a different chart: a table, or a BarChart.",
       example: {
         name: "Six fields",
-        props: { ...quality, data: QUALITY.map((r) => ({ ...r, q2: r.q3 - 4, q1: r.q3 - 9, q0: r.q3 - 14, q9: r.q3 - 19 })), y: ["q4", "q3", "q2", "q1", "q0", "q9"], labels: { q4: "Q4 2026", q3: "Q3 2026", q2: "Q2 2026", q1: "Q1 2026", q0: "Q4 2025", q9: "Q3 2025" }, subtitle: "The sixth is not drawn", height: 300 },
+        props: { ...quality, data: QUALITY.map((r) => ({ ...r, q2: r.q3 - 4, q1: r.q3 - 9, q0: r.q3 - 14, q9: r.q3 - 19 })), y: ["q4", "q3", "q2", "q1", "q0", "q9"], labels: { q4: "Q4 2026", q3: "Q3 2026", q2: "Q2 2026", q1: "Q1 2026", q0: "Q4 2025", q9: "Q3 2025" }, subtitle: "The sixth is not drawn", height: "75" },
         width: 520,
       },
     },
@@ -150,10 +161,10 @@ const docs: ComponentDocs = {
       title: "Loading",
       platforms: ["web", "desktop", "mobile"],
       handling: "Grey bars of uneven heights fill the plot and the card keeps its header. There is no legend, no table button and no summary yet. A screen reader hears \"Loading chart\" once.",
-      example: { name: "Loading", props: { ...quality, loading: true, height: 220 }, width: 480 },
+      example: { name: "Loading", props: { ...quality, loading: true, height: "55" }, width: 480 },
     },
   ],
-  related: ["bar-chart", "line-chart", "donut-chart", "gauge-chart", "table", "metric-value", "delta", "card", "button", "skeleton", "empty-state"],
+  related: ["bar-chart", "line-chart", "donut-chart", "gauge-chart", "table", "metric-value", "delta", "card", "button", "skeleton", "empty"],
   flows: [
     {
       id: "read-an-axis",

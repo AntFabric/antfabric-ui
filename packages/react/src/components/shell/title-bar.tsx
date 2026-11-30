@@ -1,17 +1,22 @@
-import type { CSSProperties, ReactNode } from "react";
-import { formatShortcut, recipes, useControllable, useDirection, useStrings, type IconActionItem, type KitStrings } from "@antfabric/ui-core";
+import type { ComponentProps, ReactNode } from "react";
+import { buttonBadgeClass, defineVariants, formatShortcut, titleBarGlass, titleBarSpec, useControllable, useDirection, useStrings, type IconActionItem, type KitStrings } from "@antfabric/ui-core";
 import { usePlatform } from "../../platform";
 import { t } from "../../tokens";
 import { Icon, type IconName } from "../../lib/icon";
-import { useInteraction } from "../../lib/interaction";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
-import { box, css, glass, pressable, row, rtl, text, truncate } from "../../lib/style";
-import { IconButton } from "../actions/icon-button";
+import { PartClasses } from "../../lib/part-classes";
+import { cn } from "../../lib/utils";
+import { Button } from "../actions/button";
 import { Kbd } from "../display/kbd";
-import { rootProps, type RootProps } from "../../lib/root-props";
 import { MenuButton } from "./menu-button";
+import { Badge } from "../display/badge";
 
-export interface TitleBarProps extends RootProps<HTMLDivElement> {
+const titleBar = defineVariants(titleBarSpec, { merge: cn });
+
+/** The parts a product styles through `classNames`, by the `data-slot` each draws. */
+export type TitleBarSlot = keyof typeof titleBarSpec.slots;
+type Classes = Record<TitleBarSlot, string>;
+
+export interface TitleBarProps extends Omit<ComponentProps<"div">, "children"> {
   /** False at the first place visited this session. */
   canGoBack?: boolean;
   canGoForward?: boolean;
@@ -49,111 +54,36 @@ export interface TitleBarProps extends RootProps<HTMLDivElement> {
   /** Maximise, or restore when `maximized`. */
   onMaximize?: () => void;
   onClose?: () => void;
-  /** Per-part styles over the theme: `{ root: {…}, search: {…}, caption: {…} }`. */
-  styles?: PartStyles<"title-bar">;
+  /** Classes over the banner, merged over its own. */
+  className?: string;
+  /** Classes per part, by data-slot, merged over each part's own. */
+  classNames?: Partial<Record<TitleBarSlot, string>>;
   /** Overrides the built-in text for this instance. */
   strings?: Partial<KitStrings["title-bar"]>;
-  style?: CSSProperties;
 }
 
 /** Every empty pixel of the bar drags the window; controls do not carry it, so a click is never a drag. */
 const drag = { "data-tauri-drag-region": "" };
 
-const ROOT_OS: Record<string, CSSProperties> = {
-  mac: {},
-  windows: { paddingLeft: t.space.xs, paddingRight: 0 },
-  linux: { paddingLeft: t.space.xs, paddingRight: t.space.sm },
-};
-
-/** The layout no token decides; what the tokens decide is the recipe's. */
-const root: CSSProperties = {
-  ...row,
-  // Three columns, the sides equal: the search field is centred in the window however wide the controls on one side are. A side is never
-  // narrower than its controls, so in a narrow window the field gives way first.
-  display: "grid",
-  gridTemplateColumns: `minmax(max-content, 1fr) minmax(${t.size.layout.topBarSearchMin}, ${t.size.layout.topBarSearchMax}) minmax(max-content, 1fr)`,
-  width: "100%",
-  flexShrink: 0,
-  paddingLeft: t.space.lg,
-  paddingRight: t.space.sm,
-  gap: t.space.md,
-  userSelect: "none",
-};
-
-/** Each side is never narrower than its controls (lights or ☰, the sidebar button, history; the actions and the window controls): in a narrow window the search field gives way first. */
-const side: CSSProperties = { ...row, gap: t.space["2xs"], alignSelf: "stretch", minWidth: "max-content" };
-
-const search: CSSProperties = {
-  ...pressable,
-  flexDirection: "row",
-  alignItems: "center",
-  gap: t.space.sm,
-  width: "100%",
-  paddingLeft: t.space.md,
-  paddingRight: t.space["2xs"],
-  transition: `border-color ${t.motion.duration.fast}, background ${t.motion.duration.fast}`,
-};
-
-function Search({ placeholder, keys, label, hint, onPress, styles }: { placeholder: string; keys: string; label: string; hint: string; onPress: () => void; styles?: PartStyles<"title-bar"> }) {
-  const { glass: isGlass } = usePlatform();
-  const dir = useDirection();
-  const ui = useInteraction();
-  const r = useRecipe(recipes["title-bar"], { state: { hover: ui.hovered, focus: ui.focused }, styles });
-  return (
-    <button
-      type="button"
-      data-af-part="search"
-      data-af-press
-      aria-label={label}
-      aria-haspopup="dialog"
-      title={hint}
-      onClick={() => onPress()}
-      {...ui.handlers}
-      style={css(
-        rtl(search, dir),
-        partStyle(
-          r,
-          "search",
-          // macOS 26: a Liquid Glass capsule floating over the content.
-          isGlass && css(glass(), { borderRadius: t.radius.pill, borderWidth: 0 }),
-          isGlass && ui.focused && { boxShadow: t.elevation.shadow.focus },
-        ),
-      )}
-    >
-      <Icon part="searchIcon" name="search" size={r.searchIcon.width} style={r.searchIcon} />
-      <span style={rtl(css(text, truncate(1), { flex: 1, textAlign: "left" }), dir)}>{placeholder}</span>
-      <Kbd keys={keys} style={{ alignSelf: "center" }} />
-    </button>
-  );
-}
-
 type Caption = "windows" | "linux";
 
-const CAPTION: Record<Caption, { rest: CSSProperties; glyph: CSSProperties }> = {
-  // Windows 11's caption buttons: the full height of the bar. GNOME (Adwaita): small round buttons on a grey disc.
-  windows: { rest: { alignSelf: "stretch", transition: `background ${t.motion.duration.fast}, color ${t.motion.duration.fast}` }, glyph: { strokeWidth: t.size.stroke.thin } },
-  linux: { rest: { transition: `background ${t.motion.duration.fast}` }, glyph: { strokeWidth: t.size.stroke.bold } },
-};
-
-function CaptionButton({ kind, label, icon, close = false, onPress, styles }: { kind: Caption; label: string; icon: IconName; close?: boolean; onPress: () => void; styles?: PartStyles<"title-bar"> }) {
-  const ui = useInteraction();
-  const r = useRecipe(recipes["title-bar"], { state: { hover: ui.hovered, pressed: ui.pressed, focus: ui.focused }, styles });
-  const look = CAPTION[kind];
-  const part = close ? "captionClose" : "caption";
+function CaptionButton({ kind, label, icon, close = false, onPress, p }: { kind: Caption; label: string; icon: IconName; close?: boolean; onPress: () => void; p: Classes }) {
+  const slot = close ? "title-bar-caption-close" : "title-bar-caption";
   return (
     <button
       type="button"
-      data-af-part={part}
-      data-af-press
+      data-slot={slot}
       aria-label={label}
       title={label}
       // Not tab stops, as the native caption buttons are not; Alt+Space opens the window menu instead.
       tabIndex={-1}
       onClick={() => onPress()}
-      {...ui.handlers}
-      style={css(pressable, { alignItems: "center", justifyContent: "center", flexShrink: 0 }, look.rest, r[part])}
+      className={p[slot]}
     >
-      <Icon part="captionIcon" name={icon} size={r.captionIcon.width} style={partStyle(r, "captionIcon", look.glyph)} />
+      <PartClasses.Provider value={{ icon: { slot: "title-bar-caption-icon", className: p["title-bar-caption-icon"] } }}>
+        {/* Windows 11 draws its glyphs thin, GNOME's are bold. */}
+        <Icon name={icon} strokeWidth={kind === "windows" ? t.size.stroke.thin : t.size.stroke.bold} />
+      </PartClasses.Provider>
     </button>
   );
 }
@@ -182,16 +112,15 @@ export function TitleBar({
   onMinimize,
   onMaximize,
   onClose,
-  styles,
+  className,
+  classNames,
   strings,
-  style,
   ...rest
 }: TitleBarProps) {
   const s = useStrings("title-bar", strings);
   const { os, glass: isGlass, shortcutOs } = usePlatform();
   // macOS moves the lights to the right and Windows its caption buttons to the left in a right-to-left tree: the insets follow them.
   const dir = useDirection();
-  const r = useRecipe(recipes["title-bar"], { variants: { focused }, styles });
   const [open = false, setOpen] = useControllable(menuOpen, onMenuOpenChange);
   const [sidebar = false, setSidebar] = useControllable(sidebarExpanded, onSidebarExpandedChange);
   const caption: Caption | null = os === "windows" ? "windows" : os === "linux" ? "linux" : null;
@@ -199,84 +128,77 @@ export function TitleBar({
   const placeholder = searchPlaceholder || s("searchPlaceholder");
   // A product's own placeholder says what the field searches, so it is the name too: the words on the field are in its name (WCAG 2.5.3).
   const searchName = searchPlaceholder || s("searchLabel");
-  const light = (part: "lightClose" | "lightMin" | "lightMax"): CSSProperties =>
-    css({ flexShrink: 0, borderWidth: "0.5px", borderStyle: "solid", borderColor: t.os.macLightEdge, boxSizing: "border-box" }, r[part]);
+  const c = titleBar({ focused });
+  /** Each part's classes with the product's over them; macOS 26's glass capsules between the kit's and the product's. */
+  const p = Object.fromEntries(
+    (Object.keys(c) as TitleBarSlot[]).map((slot) => [slot, cn(c[slot], isGlass && slot in titleBarGlass && titleBarGlass[slot as keyof typeof titleBarGlass], classNames?.[slot])]),
+  ) as Classes;
+  /** The two button groups are glass capsules on macOS 26. */
+  const glassGroup = isGlass && titleBarGlass.group;
+  const hint = s("searchHint", { placeholder, keys: formatShortcut(searchKeys, shortcutOs) });
   return (
     <div
       role="banner"
       aria-label={s("windowTitleBar")}
-      data-af-part="root"
+      data-slot="title-bar"
       {...drag}
-      {...rootProps(rest)}
-      style={css(rtl(root, dir), partStyle(r, "root", rtl(ROOT_OS[os] ?? {}, dir), isGlass && { background: "transparent", borderBottomWidth: 0 }), style)}
+      {...rest}
+      className={cn(p["title-bar"], className)}
     >
-      <div {...drag} style={side}>
+      <div {...drag} data-slot="title-bar-start" className={p["title-bar-start"]}>
         {os === "mac" && !fullscreen && (
           // Drawn by macOS over the bar; this is where they sit, hidden from the page's accessibility tree.
-          <div aria-hidden data-af-part="lights" style={css(row, { gap: t.space.sm, flexShrink: 0 }, r.lights)}>
-            <span data-af-part="lightClose" style={light("lightClose")} />
-            <span data-af-part="lightMin" style={light("lightMin")} />
-            <span data-af-part="lightMax" style={light("lightMax")} />
+          <div aria-hidden data-slot="title-bar-lights" className={p["title-bar-lights"]}>
+            <span data-slot="title-bar-light-close" className={p["title-bar-light-close"]} />
+            <span data-slot="title-bar-light-min" className={p["title-bar-light-min"]} />
+            <span data-slot="title-bar-light-max" className={p["title-bar-light-max"]} />
           </div>
         )}
-        {caption && (
-          <MenuButton
-            icon="menu"
-            label={s("applicationMenu")}
-            shape={caption === "linux" ? "circle" : "square"}
-            open={open}
-            onPress={() => setOpen(!open)}
-            style={rtl({ marginRight: t.space["2xs"] }, dir)}
-          />
-        )}
+        {caption && <MenuButton icon="menu" label={s("applicationMenu")} shape={caption === "linux" ? "circle" : "square"} open={open} onClick={() => setOpen(!open)} className="me-1" />}
         {/* The nav rail's own toggle lives here, outside the rail, where shadcn's sidebar puts its trigger. */}
-        <div style={css(row, { gap: t.space["3xs"] }, isGlass && css(glass(), { borderRadius: t.radius.pill, paddingInline: t.space["3xs"] }))}>
-          <IconButton
-            icon={sidebar ? "panel-left-close" : "panel-left-open"}
-            label={sidebar ? s("collapseSidebar") : s("expandSidebar")}
-            size="sm"
-            onPress={() => setSidebar(!sidebar)}
-          />
+        <div data-slot="title-bar-sidebar" className={cn(c["title-bar-sidebar"], glassGroup, classNames?.["title-bar-sidebar"])}>
+          <Button size="icon-sm" variant="ghost" aria-label={sidebar ? s("collapseSidebar") : s("expandSidebar")} onClick={() => setSidebar(!sidebar)}>
+            <Icon name={sidebar ? "panel-left-close" : "panel-left-open"} />
+          </Button>
         </div>
-        <div
-          role="group"
-          aria-label={s("history")}
-          style={css(row, { gap: t.space["3xs"] }, isGlass && css(glass(), { borderRadius: t.radius.pill, paddingInline: t.space["3xs"] }))}
-        >
-          <IconButton icon={dir === "rtl" ? "arrow-right" : "arrow-left"} label={s("back")} size="sm" disabled={!canGoBack} onPress={() => onBack?.()} />
-          <IconButton icon={dir === "rtl" ? "arrow-left" : "arrow-right"} label={s("forward")} size="sm" disabled={!canGoForward} onPress={() => onForward?.()} />
-          {history ? <IconButton icon="clock" label={s("recentHistory")} size="sm" onPress={() => onHistory?.()} /> : null}
+        <div role="group" aria-label={s("history")} data-slot="title-bar-history" className={cn(c["title-bar-history"], glassGroup, classNames?.["title-bar-history"])}>
+          <Button size="icon-sm" variant="ghost" aria-label={s("back")} onClick={() => onBack?.()} disabled={!canGoBack}>
+            <Icon name={dir === "rtl" ? "arrow-right" : "arrow-left"} />
+          </Button>
+          <Button size="icon-sm" variant="ghost" aria-label={s("forward")} onClick={() => onForward?.()} disabled={!canGoForward}>
+            <Icon name={dir === "rtl" ? "arrow-left" : "arrow-right"} />
+          </Button>
+          {history ? (
+            <Button size="icon-sm" variant="ghost" aria-label={s("recentHistory")} onClick={() => onHistory?.()}>
+              <Icon name="clock" />
+            </Button>
+          ) : null}
         </div>
       </div>
-      <div {...drag} data-af-part="searchSlot" style={css(row, { justifyContent: "center", alignSelf: "stretch" }, r.searchSlot)}>
+      <div {...drag} data-slot="title-bar-search-slot" className={p["title-bar-search-slot"]}>
         {showSearch ? (
-          <Search
-            placeholder={placeholder}
-            keys={searchKeys}
-            label={searchName}
-            hint={s("searchHint", { placeholder, keys: formatShortcut(searchKeys, shortcutOs) })}
-            onPress={() => onSearch?.()}
-            styles={styles}
-          />
+          <button type="button" data-slot="title-bar-search" aria-label={searchName} aria-haspopup="dialog" title={hint} onClick={() => onSearch?.()} className={p["title-bar-search"]}>
+            <PartClasses.Provider value={{ icon: { slot: "title-bar-search-icon", className: p["title-bar-search-icon"] } }}>
+              <Icon name="search" />
+            </PartClasses.Provider>
+            <span data-slot="title-bar-search-text" className={cn(p["title-bar-search-text"], dir === "rtl" && "text-right")}>{placeholder}</span>
+            <Kbd keys={searchKeys} className="self-center" />
+          </button>
         ) : null}
       </div>
-      <div {...drag} style={css(side, { justifyContent: "flex-end" })}>
-        {trailing ? <div data-af-part="trailing" style={css(row, rtl({ marginRight: t.space["2xs"] }, dir), { whiteSpace: "nowrap" }, r.trailing)}>{trailing}</div> : null}
+      <div {...drag} data-slot="title-bar-end" className={p["title-bar-end"]}>
+        {trailing ? <div data-slot="title-bar-trailing" className={p["title-bar-trailing"]}>{trailing}</div> : null}
         {actions.map((a) => (
-          <IconButton key={a.key} icon={a.icon} label={a.label} size="sm" badge={a.badge} disabled={a.disabled} onPress={() => onAction?.(a)} />
+          <Button size="icon-sm" variant="ghost" aria-label={a.badge ? s("labelWithUnread", { label: a.label, count: a.badge }) : a.label} onClick={() => onAction?.(a)} key={a.key} disabled={a.disabled}>
+            <Icon name={a.icon} />
+            <Badge count={a.badge} max={9} className={buttonBadgeClass} />
+          </Button>
         ))}
-        {caption === "windows" && (
-          <div data-af-part="captions" style={css(box, { flexDirection: "row", alignSelf: "stretch" }, rtl({ marginLeft: t.space.sm }, dir), r.captions)}>
-            <CaptionButton kind="windows" label={s("minimise")} icon="minus" onPress={() => onMinimize?.()} styles={styles} />
-            <CaptionButton kind="windows" label={maximized ? restore : s("maximise")} icon={maximized ? "copy" : "square"} onPress={() => onMaximize?.()} styles={styles} />
-            <CaptionButton kind="windows" label={s("close")} icon="x" close onPress={() => onClose?.()} styles={styles} />
-          </div>
-        )}
-        {caption === "linux" && (
-          <div data-af-part="captions" style={css(row, { gap: t.space.md }, rtl({ marginLeft: t.space.md }, dir), r.captions)}>
-            <CaptionButton kind="linux" label={s("minimise")} icon="minus" onPress={() => onMinimize?.()} styles={styles} />
-            <CaptionButton kind="linux" label={maximized ? restore : s("maximise")} icon={maximized ? "copy" : "square"} onPress={() => onMaximize?.()} styles={styles} />
-            <CaptionButton kind="linux" label={s("close")} icon="x" onPress={() => onClose?.()} styles={styles} />
+        {caption && (
+          <div data-slot="title-bar-captions" className={p["title-bar-captions"]}>
+            <CaptionButton kind={caption} label={s("minimise")} icon="minus" onPress={() => onMinimize?.()} p={p} />
+            <CaptionButton kind={caption} label={maximized ? restore : s("maximise")} icon={maximized ? "copy" : "square"} onPress={() => onMaximize?.()} p={p} />
+            <CaptionButton kind={caption} label={s("close")} icon="x" close={caption === "windows"} onPress={() => onClose?.()} p={p} />
           </div>
         )}
       </div>

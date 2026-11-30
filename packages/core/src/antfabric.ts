@@ -96,12 +96,8 @@ export const antfabricStrings: StringsOverrides = {
   },
 
   // Overlays: the palette searches AntFabric's people, channels and projects.
-  "hover-card": { messageSelf: "Open your space" },
-  "command-palette": {
+  command: {
     placeholder: "Search people, channels, projects, or DM someone…",
-    offline: "You're offline. Showing people and channels on this device.",
-    loadingText: "Searching people…",
-    prompt: "Type a name, a #channel or a project",
   },
 
   // Messaging: a channel is AntFabric's idea.
@@ -123,6 +119,5 @@ export const antfabricStrings: StringsOverrides = {
 
   // Base components: what a count badge counts in a chat product, and what a placeholder holds.
   badge: { countUnread: "{count} unread mentions" },
-  "list-item": { withUnreadCount: { one: "{label}, {count} mention", other: "{label}, {count} mentions" } },
   skeleton: { loading: "Loading messages" },
 };

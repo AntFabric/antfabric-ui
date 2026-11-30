@@ -2,11 +2,14 @@
  * The token reference on `/foundations`: one row per token, built from the same data as everything
  * else. The leaves come from `scripts/token-leaves.ts` (what counts as one token), the resolved values
  * from `tokenValues()` (so a leaf that becomes a `{reference}` still shows what it resolves to), the
- * descriptions from `packages/core/src/descriptions.ts`. Nothing here is typed by hand but the
- * grouping into sections, and `rowCount()` fails the build if a token lands in none of them.
+ * descriptions from `packages/core/src/descriptions.ts`, and the Tailwind names a class writes for a
+ * token from `semanticEntries()` (`packages/core/src/semantic.ts`, the table `theme.css` is generated
+ * from). Nothing here is typed by hand but the grouping into sections, and `rowCount()` fails the
+ * build if a token lands in none of them.
  */
 
-import { cssVarName, descriptions, tokenMeta, tokenRegistry, tokenValues, type TokenNote, type TokenPath, type TokenSection } from "@antfabric/ui-core";
+import { cssVarName, semanticEntries, tokenMeta, tokenRegistry, tokenValues, type SemanticEntry, type TokenPath, type TokenSection } from "@antfabric/ui-core";
+import { descriptions, type TokenNote } from "@antfabric/ui-core/descriptions";
 import { tokenLeaves, type Context, type Leaf } from "../../scripts/token-leaves";
 
 export type Platform = "web" | "desktop" | "mobile";
@@ -32,6 +35,8 @@ export interface Row {
   path: string;
   /** `--af-color-text-muted`: the CSS variable. */
   cssVar: string;
+  /** The classes a component writes for it (`text-muted-foreground`): every Tailwind name `theme.css` gives the token. Empty when it has none, so no class can name it. */
+  utilities: string[];
   kind: RowKind;
   look: Look;
   cells: Cell[];
@@ -51,6 +56,30 @@ const values = Object.fromEntries(PLATFORMS.map((p) => [p, Object.fromEntries(TH
 
 /** The phone's values with Android's set on top: where it differs from the mobile cell, the cell says so. */
 const android = tokenValues("mobile", "light", "android");
+
+/**
+ * The class a token's name is written as. A colour is registered once and works under any colour utility, so it is shown under the one its
+ * role means (a text colour as `text-…`, an edge as `border-…`, a fill as `bg-…`); a size works under any spacing utility (`h-`, `w-`, `p-`,
+ * `gap-`, `size-`), shown as the one it is mostly written with. The rest are the entry's own utility.
+ */
+function classOf(e: SemanticEntry): string {
+  if (e.kind === "color") {
+    const role = e.source.split(".")[1];
+    return `${role === "text" ? "text" : role === "border" ? "border" : "bg"}-${e.name}`;
+  }
+  if (e.kind === "size") return `${/^(icon|avatar|dot|control-icon|target)/.test(e.name) ? "size" : /^gutter/.test(e.name) ? "p" : "h"}-${e.name}`;
+  return e.utility;
+}
+
+/** Token path → the classes that name it, from the 2.0 vocabulary (a type role's line height is the same class as its size). */
+const utilitiesByPath = new Map<string, string[]>();
+for (const e of semanticEntries()) {
+  if (e.kind === "lineHeight") continue;
+  const list = utilitiesByPath.get(e.source) ?? [];
+  const cls = classOf(e);
+  if (!list.includes(cls)) list.push(cls);
+  utilitiesByPath.set(e.source, list);
+}
 
 const isRef = (v: unknown): v is string => typeof v === "string" && /^\{[^}]+\}$/.test(v);
 const COLOUR = /^(#|rgb|hsl|color\(|linear-gradient|radial-gradient|transparent)/;
@@ -97,6 +126,7 @@ const build = (path: string, leaf: Leaf): Row => {
   return {
     path,
     cssVar,
+    utilities: utilitiesByPath.get(path) ?? [],
     kind,
     look: lookOf(path, kind, cells[0]!.value),
     cells,
@@ -168,4 +198,9 @@ export function rowCount(): number {
 
 /** Row lookup for the specimens, which draw a token's value but are not rows. */
 export const valueOf = (path: string, platform: Platform, theme: Scheme = "light"): string => values[platform][theme][cssVarName(path)] ?? "";
+/** How many documented tokens of a section a class can name, of how many it has. */
+export const namedIn = (key: Section): { named: number; total: number } => {
+  const rows = all.filter((r) => sectionOf(r) === key);
+  return { named: rows.filter((r) => r.utilities.length).length, total: rows.length };
+};
 export const refCount = (): number => all.filter((r) => r.cells.some((c) => c.ref)).length;

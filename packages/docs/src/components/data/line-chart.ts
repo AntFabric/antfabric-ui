@@ -1,5 +1,5 @@
 import type { ComponentDocs } from "../../types";
-import { MONEY, MONTH, MONTHS, SEATS, commonProps, headingLevelProp } from "./chart-samples";
+import { MONEY, MONTH, MONTHS, SEATS, chart2Props, chartHeightProp, commonProps, headingLevelProp } from "./chart-samples";
 
 /** The same rows two ways: an `x` and a `y` for the chart, and the headline above it. */
 const opened = { data: MONTHS, x: "month", y: ["opened", "resolved"], xFormat: MONTH, labels: { opened: "Opened", resolved: "Resolved" } };
@@ -16,7 +16,15 @@ const docs: ComponentDocs = {
   status: "draft",
   description:
     "One to five series as lines over time, in a card with a title, an optional headline number and a legend that turns series off. An optional flat fill under the first series, and a target line. The value axis follows the data (it does not start at zero), the tooltip follows the pointer or the finger, and \"View as table\" shows the same rows in Table.",
-  props: {
+  kind: "pattern",
+  props: {},
+  parts: {
+    root: {
+      slot: "line-chart",
+      element: "div",
+      required: true,
+      description: "The pattern: the chart's chrome as a Card composition (the Card frame, unless `bare`; a title with CardTitle's look, the line under it, the legend and \"View as table\", an optional headline), and the plot in a ChartContainer, which holds its loading, empty and error states. The parts are `line-chart-header`, `-titles`, `-title`, `-description`, `-actions`, `-headline`, `-meta`, `-period` and `-plot`.",
+      props: {
     headingLevel: headingLevelProp,
     data: {
       type: "array",
@@ -32,15 +40,19 @@ const docs: ComponentDocs = {
       description: "The field, or fields, that are the values: \"mrr\" or [\"opened\", \"resolved\"]. One to five; a sixth and after are not drawn , though \"View as table\" keeps every field. A value that is not a number leaves a gap.",
     },
     ...commonProps({ title: "Tickets opened and resolved", subtitle: "All channels, May to October 2026", labels: { opened: "Opened", resolved: "Resolved" }, height: 240, xFormat: MONTH }),
+    height: chartHeightProp,
+    ...chart2Props("line-chart"),
     area: { type: "boolean", default: false, description: "A flat fill under the first series: its colour at one opacity, never a gradient. Only the first is filled: two fills over each other mix into a colour neither series has." },
     marks: { type: "boolean", description: "Each series gets its own dash pattern and marker shape besides its colour, in the plot and in the legend's key, so two series are never told apart by hue alone (WCAG 1.4.1). Markers are left off past 40 points. Left out, it is on for two or more series and off for one; `false` keeps plain lines where the product labels the series another way." },
     target: { type: "number", description: "A reference line at this value: a goal, a limit. The value axis takes it in, so a target outside the data still shows." },
     targetLabel: { type: "string", default: "", description: "What the target line says, at its right end: \"Q4 target $180K\". Empty draws a line with no words." },
+      },
+    },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "The kit's Card (pad none) around a <section>: the title, an optional headline (MetricValue, Delta), the kit's Button for \"View as table\"; a ChartFrame (width measured, a fixed default on the server) holding recharts' ComposedChart with an Area for the fill and a Line per series; the Legend (toggle buttons) in the header beside the Button, as the reference dashboard has it",
+      base: "The kit's Card (pad none) around a <section>: the title, an optional headline (MetricValue, Delta), the kit's Button for \"View as table\"; a ChartContainer (width measured, a fixed default on the server) holding recharts' ComposedChart with an Area for the fill and a Line per series; ChartLegendContent (toggle buttons) in the header beside the Button, as the reference dashboard has it",
       import: "import { LineChart } from \"@antfabric/ui-react/data\"",
       notes: [
         "Shipped from the data subpath: recharts is a dependency of the React kit and is reached only from there. The chart is handed an explicit width and height, never a responsive container.",
@@ -69,7 +81,7 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "ready",
-      base: "The kit's Card (pad none) around a View: the same header and Button, a ChartFrame measured by onLayout holding react-native-gifted-charts' LineChart (`data` to `data5`, `areaChart1` for the fill, `pointerConfig` for the tooltip); the Legend's toggles above the plot",
+      base: "The kit's Card (pad none) around a View: the same header and Button, a ChartFrame measured by onLayout holding react-native-gifted-charts' LineChart (`data` to `data5`, `areaChart1` for the fill, `pointerConfig` for the tooltip); ChartLegendContent's toggles above the plot",
       import: "import { LineChart } from \"@antfabric/ui-react-native/data\"",
       notes: [
         "Shipped from the data subpath: gifted-charts and react-native-svg are reached only from there. The kit adds `expo-linear-gradient` as a peer, which gifted-charts loads at import.",
@@ -124,7 +136,7 @@ const docs: ComponentDocs = {
     {
       name: "Five series",
       description: "The most a line chart draws. Each has its own colour from the palette, and the legend names every one.",
-      props: { data: five, x: "month", y: ["opened", "resolved", "fabric", "people", "escalated"], xFormat: MONTH, title: "Where tickets went", subtitle: "Five series", labels: { opened: "Opened", resolved: "Resolved", fabric: "By Fabric", people: "By people", escalated: "Escalated" }, height: 260 },
+      props: { data: five, x: "month", y: ["opened", "resolved", "fabric", "people", "escalated"], xFormat: MONTH, title: "Where tickets went", subtitle: "Five series", labels: { opened: "Opened", resolved: "Resolved", fabric: "By Fabric", people: "By people", escalated: "Escalated" }, height: "65" },
       width: 560,
     },
     {
@@ -141,31 +153,31 @@ const docs: ComponentDocs = {
       title: "No rows",
       platforms: ["web", "desktop", "mobile"],
       handling: "An empty `data` draws the kit's EmptyState in the plot's place and says why (the title and line are props); the card keeps its header and has no \"View as table\" and no legend, since there is nothing to show or toggle. The figure's label says there is no data.",
-      example: { name: "Empty", props: { data: [], x: "month", y: "opened", title: "Tickets in #billing", subtitle: "Empty", empty: "No tickets in this period", emptyLine: "Try a longer period, or another channel.", height: 180 }, width: 480 },
+      example: { name: "Empty", props: { data: [], x: "month", y: "opened", title: "Tickets in #billing", subtitle: "Empty", empty: "No tickets in this period", emptyLine: "Try a longer period, or another channel.", height: "45" }, width: 480 },
     },
     {
       title: "One point",
       platforms: ["web", "desktop", "mobile"],
       handling: "One row has no line to draw, so it is a dot (ringed in the card's colour, on the web; the phone's pointer still finds it). The summary says \"Runs is 455\": one value has no trend.",
-      example: { name: "One point", props: { data: MONTHS.slice(-1), x: "month", y: "fabric", xFormat: MONTH, title: "Fabric runs", subtitle: "One point", labels: { fabric: "Runs" }, height: 180 }, width: 480 },
+      example: { name: "One point", props: { data: MONTHS.slice(-1), x: "month", y: "fabric", xFormat: MONTH, title: "Fabric runs", subtitle: "One point", labels: { fabric: "Runs" }, height: "45" }, width: 480 },
     },
     {
       title: "All zero",
       platforms: ["web", "desktop", "mobile"],
       handling: "A series that never leaves zero has no range to fit, so the axis reads 0 to 1 and the line lies along the bottom, not through the middle of a made-up scale. The summary says it held at 0.",
-      example: { name: "All zero", props: { data: MONTHS.map((m) => ({ month: m.month, escalated: 0 })), x: "month", y: "escalated", xFormat: MONTH, title: "Escalated to engineering", subtitle: "Nothing escalated", labels: { escalated: "Escalated" }, height: 200 }, width: 480 },
+      example: { name: "All zero", props: { data: MONTHS.map((m) => ({ month: m.month, escalated: 0 })), x: "month", y: "escalated", xFormat: MONTH, title: "Escalated to engineering", subtitle: "Nothing escalated", labels: { escalated: "Escalated" }, height: "50" }, width: 480 },
     },
     {
       title: "Negative values",
       platforms: ["web", "desktop", "mobile"],
       handling: "A line may cross zero: the value axis runs under it and draws the zero rule with the others. A line of positive values never gets a negative axis, whatever air the scale adds.",
-      example: { name: "Seats", props: { data: SEATS, x: "month", y: "net", xFormat: MONTH, title: "Net seats added", subtitle: "Two months lost seats", labels: { net: "Seats" }, height: 200 }, width: 480 },
+      example: { name: "Seats", props: { data: SEATS, x: "month", y: "net", xFormat: MONTH, title: "Net seats added", subtitle: "Two months lost seats", labels: { net: "Seats" }, height: "50" }, width: 480 },
     },
     {
       title: "More than five series",
       platforms: ["web", "desktop", "mobile"],
       handling: "A line chart draws the first five, on both kits (the phone's library draws five). The legend and the table hold the same five. A sixth is a different chart: a table, or a BarChart.",
-      example: { name: "Six fields", props: { data: five.map((r) => ({ ...r, backlog: 150 })), x: "month", y: ["opened", "resolved", "fabric", "people", "escalated", "backlog"], xFormat: MONTH, title: "Six fields", subtitle: "The sixth is not drawn", height: 240 }, width: 560 },
+      example: { name: "Six fields", props: { data: five.map((r) => ({ ...r, backlog: 150 })), x: "month", y: ["opened", "resolved", "fabric", "people", "escalated", "backlog"], xFormat: MONTH, title: "Six fields", subtitle: "The sixth is not drawn", height: "60" }, width: 560 },
     },
     {
       title: "A long series name",
@@ -177,16 +189,26 @@ const docs: ComponentDocs = {
       title: "A target outside the data",
       platforms: ["web", "desktop", "mobile"],
       handling: "The value axis takes the target in, so a goal above every point still draws, with the line well under it, and the label stays inside the plot.",
-      example: { name: "Far target", props: { data: MONTHS, x: "month", y: "mrr", xFormat: MONTH, title: "Monthly recurring revenue", format: MONEY, labels: { mrr: "MRR" }, target: 250000, targetLabel: "2027 goal $250K", height: 220 }, width: 520 },
+      example: { name: "Far target", props: { data: MONTHS, x: "month", y: "mrr", xFormat: MONTH, title: "Monthly recurring revenue", format: MONEY, labels: { mrr: "MRR" }, target: 250000, targetLabel: "2027 goal $250K", height: "55" }, width: 520 },
+    },
+    {
+      title: "The data failed",
+      platforms: ["web", "desktop", "mobile"],
+      handling: "`error` draws the error state in the plot's place (an alert icon, the title the app gives, \"Try again in a moment.\"), and the card keeps its header with no legend and no \"View as table\". `true` says the kit's words. Loading wins over it, and it wins over an empty `data`.",
+    },
+    {
+      title: "In a message",
+      platforms: ["web", "desktop", "mobile"],
+      handling: "`bare` (a chart in a reply, a thread or a panel that is already a surface) draws no Card frame and no inset, and the title in body-small. The title still names the figure, and the legend, \"View as table\" and the plot's states stay.",
     },
     {
       title: "Loading",
       platforms: ["web", "desktop", "mobile"],
       handling: "Grey bars of uneven heights fill the plot and the card keeps its header. There is no legend, no table button and no summary yet. A screen reader hears \"Loading chart\" once.",
-      example: { name: "Loading", props: { ...opened, loading: true, height: 180 }, width: 480 },
+      example: { name: "Loading", props: { ...opened, loading: true, height: "45" }, width: 480 },
     },
   ],
-  related: ["bar-chart", "combo-chart", "sparkline", "table", "metric-value", "delta", "card", "button", "skeleton", "empty-state"],
+  related: ["bar-chart", "combo-chart", "sparkline", "table", "metric-value", "delta", "card", "button", "skeleton", "empty"],
   flows: [
     {
       id: "read-a-point",

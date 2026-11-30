@@ -82,7 +82,8 @@
     "effect": {
       "is": "A material's filter values.",
       "properties": {
-        "glass": "Liquid Glass: blur and saturation."
+        "glass": "Liquid Glass: blur and saturation.",
+        "scrim": "The dim layer behind a modal: its blur."
       }
     }
   },
@@ -168,6 +169,166 @@
       "android"
     ]
   },
+  "vocabulary": {
+    "grammar": {
+      "color": "role[-qualifier…][-soft|-text|-tint|-border][-hover|-active][-foreground]",
+      "size": "role[-step…]",
+      "width": "role[-qualifier]",
+      "other": "one kebab-case role"
+    },
+    "colorRoles": {
+      "background": "The page.",
+      "foreground": "Body text and icons.",
+      "placeholder": "A field's placeholder.",
+      "link": "A link.",
+      "card": "A card.",
+      "popover": "A menu, a popover.",
+      "raised": "A surface lifted over the page.",
+      "chrome": "The window's own bars.",
+      "recessed": "A surface set into the page.",
+      "app": "Behind everything in the window.",
+      "primary": "The brand.",
+      "unread": "An unread row's wash.",
+      "secondary": "A secondary control.",
+      "muted": "A quiet fill.",
+      "accent": "The hover wash (the standard's accent).",
+      "highlight": "AntFabric's lavender (1.2's accent).",
+      "destructive": "A destructive action.",
+      "success": "Success.",
+      "warning": "A warning.",
+      "info": "Information.",
+      "border": "An edge.",
+      "input": "A field's edge.",
+      "ring": "The focus ring.",
+      "overlay": "A translucent bar over content.",
+      "scrim": "The dim layer behind a modal.",
+      "inverse": "The inverted surface (a dark toast on a light page).",
+      "track": "A track under a fill.",
+      "skeleton": "A loading placeholder.",
+      "glass": "Liquid Glass.",
+      "sidebar": "The sidebar set, as the standard names it.",
+      "chart": "A chart series.",
+      "data": "A data component's palette.",
+      "tag": "A tag's tone.",
+      "presence": "A presence dot.",
+      "identity": "A person's or an agent's colour."
+    },
+    "colorQualifiers": [
+      "strong",
+      "subtle",
+      "faint",
+      "muted",
+      "emphasis",
+      "selected",
+      "primary",
+      "accent",
+      "ring",
+      "clear",
+      "tinted",
+      "solid",
+      "sheen",
+      "neutral",
+      "brand",
+      "success",
+      "warning",
+      "danger",
+      "info",
+      "positive",
+      "negative",
+      "away",
+      "offline",
+      "dnd",
+      "ink",
+      "indigo",
+      "green",
+      "ochre",
+      "red",
+      "agent",
+      "off",
+      "thumb",
+      "entry",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "forms": {
+      "soft": "A pale wash of the role.",
+      "text": "The role as text on the page, where it differs from the fill.",
+      "tint": "A tint of the role for a large area.",
+      "border": "The role's edge.",
+      "strong": "The role at its strongest."
+    },
+    "roleStates": {
+      "hover": "Under the pointer.",
+      "active": "Held down, or the current one."
+    },
+    "foreground": "The text and icon colour that reads on the role: `primary-foreground` on `primary`.",
+    "sizeRoles": {
+      "control": "A control's height.",
+      "action": "An action's height (a button's) at a size name, which a theme may set apart from control's.",
+      "field": "A field's height (a select's trigger) at a size name, which a theme may set apart from control's.",
+      "icon": "An icon's side.",
+      "avatar": "An avatar's side.",
+      "row": "A list row's height.",
+      "target": "The least a target is.",
+      "dot": "A status dot.",
+      "gutter": "The space between panes and around a page.",
+      "top-bar": "The window's top bar.",
+      "breadcrumbs": "The breadcrumb bar.",
+      "tab-bar": "The phone's tab bar.",
+      "status-bar": "The phone's status bar.",
+      "home-indicator": "The phone's home indicator inset.",
+      "segment": "A segment's height (a toggle group's, and a medium toggle's), which a theme may set apart from control's.",
+      "choice": "The row around a choice (a checkbox, a radio, a switch): the gap between its control and its words, and its padding."
+    },
+    "sizeSteps": [
+      "xxs",
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl",
+      "input",
+      "icon",
+      "default",
+      "min",
+      "pane",
+      "page",
+      "tag",
+      "prefix",
+      "trailing",
+      "gap",
+      "padding",
+      "inline"
+    ],
+    "widthRoles": {
+      "sidebar": "The navigation column.",
+      "rail": "The icon rail.",
+      "pane": "A pane beside the content.",
+      "content": "A reading column.",
+      "dialog": "A dialog.",
+      "sheet": "A side sheet's panel.",
+      "search": "The search slot in the top bar.",
+      "tooltip": "A tooltip's bubble.",
+      "hover-card": "A hover card."
+    },
+    "widthQualifiers": [
+      "list",
+      "aside",
+      "reading",
+      "prose",
+      "sm",
+      "md",
+      "auth",
+      "min",
+      "max"
+    ]
+  },
   "groups": {
     "color": {
       "tier": "semantic"
@@ -228,15 +389,16 @@
     "table": {
       "tier": "component",
       "components": [
+        "data-table",
         "table"
       ]
     },
     "sheet": {
       "tier": "component",
       "components": [
-        "bottom-sheet",
         "context-menu",
         "dialog",
+        "drawer",
         "in-app-banner",
         "notification-schedule",
         "permission-prompt",
@@ -261,23 +423,20 @@
       "components": [
         "checkbox",
         "composer",
-        "list-item",
-        "menu"
+        "context-menu"
       ]
     },
     "textField": {
       "tier": "component",
       "components": [
-        "form-field",
-        "text-area",
-        "text-field"
+        "field",
+        "input-group"
       ]
     },
     "menu": {
       "tier": "component",
       "components": [
-        "context-menu",
-        "menu"
+        "context-menu"
       ]
     },
     "kpi": {
@@ -318,16 +477,11 @@
         "fab"
       ]
     },
-    "iconButton": {
-      "tier": "component",
-      "components": [
-        "icon-button"
-      ]
-    },
     "segmentedControl": {
       "tier": "component",
       "components": [
-        "segmented-control"
+        "toggle",
+        "toggle-group"
       ]
     },
     "radioGroup": {
@@ -381,7 +535,7 @@
     "breadcrumbs": {
       "tier": "component",
       "components": [
-        "breadcrumbs"
+        "breadcrumb"
       ]
     },
     "tabs": {
@@ -411,7 +565,7 @@
     "commandPalette": {
       "tier": "component",
       "components": [
-        "command-palette"
+        "command"
       ]
     },
     "contextMenu": {
@@ -505,7 +659,7 @@
     "osWindow": {
       "tier": "component",
       "components": [
-        "breadcrumbs",
+        "breadcrumb",
         "title-bar"
       ],
       "visibility": "internal"

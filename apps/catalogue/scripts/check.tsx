@@ -17,6 +17,9 @@
  *   tokens.json  packages/core/tokens.json (the W3C Design Tokens file, `pnpm tokens:build`) equals what `tokensJson()` writes now,
  *            every token has a `$type` (its own or its group's), a `$value` of the shape that type needs and a description, no key is
  *            neither a `$` key nor a group, and its tokens are exactly the leaves of tokens.map.json
+ *   semantic  the 2.0 vocabulary (part of `tokens`; `checkSemantic` says what it holds): theme.css, semantic.json and the tailwind-merge
+ *            extension are current, each name is its 1.2 token in every cascade (a nested theme included) and in `semanticVars`, theme.css
+ *            compiles with Tailwind to exactly the vocabulary and its variants, and `cn()` and `defineVariants` behave
  *   palette  the chart palette (part of `tokens`; `pnpm check tokens` runs it): for each theme the eight series against `color.background.card` hold OKLCH
  *            lightness in a band (light 0.43–0.77, dark 0.48–0.67), chroma of at least 0.10, neighbours at least 8 apart under protan and
  *            deutan vision (OKLab ΔE × 100, Machado–Oliveira–Fernandes 2009 at severity 1) and at least 15 apart in normal vision. A series
@@ -25,8 +28,8 @@
  *   chart    the shared chart engine, `@antfabric/ui-core/chart` (`pnpm check chart`): a table of inputs and the outputs expected of the
  *            formatters, `valueDomain`, `niceScale`, `summarize`, `chartTable`, `tipRows`, `prepare` and `lttb`
  *   agent    the files an agent reads (`pnpm check agent`): packages/docs/components.json and llms.txt equal what `pnpm tokens:build` writes now
- *            (so a docs, recipe or token change that was not rebuilt shows), they parse, every component is in components.json with its
- *            props and recipe, and every path components.json cites exists
+ *            (so a docs or token change that was not rebuilt shows), they parse, every component is in components.json with its
+ *            props, and every path components.json cites exists
  *   architecture  the Architecture page can read the repository: `scan()` (the one `pnpm report` prints, so
  *            the page's totals equal the report's) runs and finds both kits, every `file:line` the
  *            page or a finding cites names a real line, a finding's counts resolve, and each h2
@@ -44,13 +47,9 @@
  *            collected by strings/index.ts: the named kit reads it, the other must not). Components that break one are in `stringsTodo` in
  *            reports/generic.json, their reasons printed, and the list only shrinks. The reader and the rules are tested on source written
  *            in `checkStrings`
- *   recipes  every component with a recipe in packages/core/src/recipes: each `$token` exists (for the platforms that read it), only
- *            vocabulary keys are used, every variant prop and value is a documented prop's option, every part is drawn (a
- *            `data-af-part` on the web, a `testID` of `<id>.<part>` on the phone, in at least one render), and each kit file reads
- *            no token the recipe does not grant (its entries for that kit, its `reads`, and the structural allowance: `space.*`,
- *            `duration.*`, `ease.*`). `pnpm check recipes` renders and checks just the components that have one. A theme's recipe
- *            overrides: `recipeFor` changes exactly the fixture's cells in every context, keeps identity, gives the recipe itself
- *            without an override, and `defineTheme` throws on every kind of bad override (`scripts/recipe-override.types.ts` is the types' half)
+ *   variants  (also `pnpm check recipes`, its 1.2 name) every component whose spec is in core's `variantSpecs`: drawn, then held by
+ *            the variants check (class-checks.ts) to its docs, its slots and the semantic vocabulary. 1.2's recipes and their checks left in 2.0;
+ *            `defineTheme` refuses a recipe override by name (part of `themes`)
  *   helpers  no file under packages/react/src/lib is byte-identical to one under packages/react-native/src/lib (a fix would land in one
  *            copy only), and no kit declares a function or component that core also exports under the same name: a kit may re-export
  *            core's binding, not write its own. `pnpm check helpers` runs just this
@@ -79,16 +78,8 @@
  *            each kit's `./shell` (`src/shell/index.ts`): no kit file outside src/shell/ imports that entry, or a file it re-exports (a
  *            category's every file when it re-exports the category's index), so the root and `./data` never reach it; the same of `./chat`
  *            (`src/chat/index.ts`, the conversation idiom), which neither the root, `./data` nor `./shell` reaches
- *   generic  the per-part `styles` prop (`pnpm check generic`, and part of `code`): a component that declares `styles` types it exactly
- *            `PartStyles<"<its id>">`, passes it to `useRecipe`, and does not document it (it is universal); a component with a recipe that
- *            does not declare it in every kit it has is listed in `stylesTodo` in reports/generic.json (sorted ids), and a listed one that
- *            now declares it must be taken off: the list only shrinks. Also a proof on Button: `styles` changes the part it names and
- *            nothing else, in both kits; `partStyle` (the recipe, the kit's inline styles, then `styles[part]`) on a table; and a probe over
- *            every component that declares `styles`: each drawing is drawn with `styles` giving every part a declaration no kit writes and
- *            every size, spacing, radius, colour, opacity and cursor it already had set to another value, and every part that appears must
- *            carry them (`styles` wins over the kit's own inline styles). A component that fails is in `stylesProofTodo` with its parts
- *            The probe also fails a component whose recipe has a `root` part when a drawing shows its parts and no root of its own
- *            (the web: its outermost part is not `root`; the phone: a part of it with no `<id>.root`); today's are in `stylesProofTodo` as `<kit>:root`.
+ *   generic  `pnpm check generic`, and part of `code` (1.2's per-part `styles` prop and its probes left with the recipes in 2.0; a product
+ *            restyles a part with `className` / `classNames`, which the className probe holds).
  *            And the pass-through props: every drawing of every component, in both kits, drawn with an `id` and an `aria-label` (the phone's
  *            `nativeID` and `accessibilityLabel`), must carry both, once, on the element they name (a single-control composite's control, a
  *            sheet's dialog, else the root; `PASS_THROUGH_TARGET`), the product's name over the kit's; what fails is `passThroughTodo`
@@ -122,14 +113,23 @@
  *            parity key whose id is not accepted, and names the file to edit. Without git history for the commit (a shallow clone) the
  *            comparisons are skipped with a warning
  *
+ *   cascade  every render goes through the cascade engine (css-cascade.ts) over the kit's Tailwind entry before `normalise()`: a class the
+ *            sheet knows is hashed as its declarations; a render with none (every 1.2 one) takes the fast path, unchanged
+ *   look     `<id>/<platform>~look` (look.ts) for a component that draws `data-slot`: its parts' declarations through the lenient rules, held to
+ *            reports/look-1.2.json unless parity.json accepts it; `--capture-look <id…>` writes a 1.2 component's look there before conversion
+ *   classes  the class pipeline's proofs on the fixtures (fixtures/proofs.tsx): cascade hash, forced state, ~look, class scanner, variants
+ *            check, className probe and Uniwind render, each with a case it must pass and one it must fail (the focus proof: rerender.tsx).
+ *            `literals` also holds the class rules (scan.ts `classFindings`, and every class compiling); the variants check and the className
+ *            probe (class-checks.ts) run on real components once they draw `data-slot`
+ *
  * Components a kit does not have yet are counted, not failed.
  */
 
 // First, before either kit loads: the phone's reduced-motion answer is the run's, not the clock's (reduced-motion.ts says why).
-import { setReducedMotion } from "./reduced-motion";
+import { reducedMotion, setReducedMotion } from "./reduced-motion";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { createElement, type ReactNode } from "react";
@@ -138,8 +138,9 @@ import { renderToString } from "react-dom/server";
 import { dirname, join } from "node:path";
 import { parseHTML } from "linkedom";
 import { icons as lucide } from "lucide";
-import { BRAND_FONT_PATHS, BRAND_PATHS, OS_VERSIONS, defaultStrings, formatParts, formatString, mergeStrings, stringsFor, stringsKey, PLATFORM_OS, PLATFORMS, STYLE_KEYS, antfabric, themes, brandValues, cssVarName, defineTheme, resolveTokens, tokens, tokensCss, themeCss, pascal, isReference, isTokenReference, tokenReferencePath, resolveAliases, primitiveAt, primitiveMeta, primitiveValue, primitiveVar, primitives, primitivesFrom, platformOf, recipeEntries, recipeFor, recipeLayers, mergeLayers, recipes, referencedPrimitives, referencePath, tokenMeta, tokenOf, tokenRegistry, tokenSource, tokenValues, type InteractionState, type OS, type Platform, type Recipe, type RecipeContext, type Scheme, type StateKey, type StyleKey, type StyleValue, type Theme, type ThemeInput } from "@antfabric/ui-core";
+import { BRAND_FONT_PATHS, BRAND_PATHS, OS_VERSIONS, defaultStrings, formatParts, formatString, mergeStrings, stringsFor, stringsKey, PLATFORM_OS, PLATFORMS, antfabric, themes, brandValues, cssVarName, defineTheme, resolveTokens, tokens, tokensCss, themeCss, pascal, isReference, isTokenReference, tokenReferencePath, resolveAliases, primitiveAt, primitiveMeta, primitiveValue, primitiveVar, primitives, primitivesFrom, platformOf, referencedPrimitives, referencePath, tokenMeta, tokenRegistry, tokenSource, tokenValues, type InteractionState, type OS, type Platform, type Scheme, type Theme, type ThemeInput } from "@antfabric/ui-core";
 import * as Core from "@antfabric/ui-core";
+import * as Naming from "@antfabric/ui-core/naming";
 import * as ReactKit from "@antfabric/ui-react";
 import * as NativeKit from "@antfabric/ui-react-native";
 import * as ReactData from "@antfabric/ui-react/data";
@@ -148,8 +149,8 @@ import * as ReactShell from "@antfabric/ui-react/shell";
 import * as NativeShell from "@antfabric/ui-react-native/shell";
 import * as ReactChat from "@antfabric/ui-react/chat";
 import * as NativeChat from "@antfabric/ui-react-native/chat";
-import { components, registry, screens, shownValue, type ComponentDocs, type Scene } from "@antfabric/ui-docs";
-import { DefaultsProvider, SceneNode, Stage, Thing, kitComponent, resolveProps } from "../src/preview/kit";
+import { components, ownProps, partExport, registry, screens, shownValue, type ComponentDocs, type PropDoc, type Scene } from "@antfabric/ui-docs";
+import { DefaultsProvider, STAGE_TODAY, SceneNode, Stage, Thing, kitComponent, resolveProps } from "../src/preview/kit";
 import { pressTarget } from "../src/preview/press";
 import { casesFor, defaultsFor, matrixCases, usedIds, withDefaults } from "../src/lib/library";
 import { BRAND_SAMPLE, SAMPLE_TENANT } from "../src/lib/brand";
@@ -158,19 +159,26 @@ import { FINDINGS } from "../src/lib/findings";
 import { brokenFindingRefs, citedRefs, countOf } from "../src/lib/architecture";
 import { slug } from "../src/lib/search";
 import { sourceFile } from "./sources";
-import * as ReactRecipe from "../../../packages/react/src/lib/recipe";
-import * as NativeRecipe from "../../../packages/react-native/src/lib/recipe";
+import { missingPart, undeclaredPartProp, validDocsV2 } from "./fixtures/docs-v2";
 import { placeholdersOf, readStrings, type FileStrings } from "./strings-ast";
 import { readControllable } from "./controllable-ast";
 import { readIconNames, readIconRegistry } from "./icons-ast";
 import { platformOnly, type PlatformOnly, type StringTemplate } from "../../../packages/core/src/strings";
-import { PART_MARKS, canonical, normalise, unknownVars, type DrawnIn } from "./snapshot-hash";
+import { canonical, normalise, unknownVars, type DrawnIn } from "./snapshot-hash";
+import { engineFor, kitEntry } from "./css-cascade";
+import { LookRecorder, compareLooks, lookEntries, lookScope, readLookFile, writeLookFile } from "./look";
+import { checkVariantSpec, classNameProbe, classRuleErrors } from "./class-checks";
+import { kitPhoneEngineEntry, prepareUniwind, takeUnruled } from "./uniwind/runner";
+import { applyUniwindOS } from "../src/preview/uniwind";
+import { runClassProofs } from "./fixtures/proofs";
+import type { AnySpec as VariantSpec } from "./class-checks";
 import { citedPaths, componentsJson, llmsTxt } from "./agent-surface";
 import { tokensJson, EXTENSION, REFERENCE } from "@antfabric/ui-core/dtcg";
 import { tokenLeaves, tokenPaths } from "./token-leaves";
 import { aliasTable, followAliases } from "../../../packages/core/src/alias";
 import { flatten as flattenCss } from "../../../packages/core/src/css";
 import { DEPRECATED_GEN, RENAMES_FILE, deprecatedGen, readRenames } from "./deprecated-gen";
+import { renamedTo } from "../../../packages/core/src/deprecated";
 import { rewrite as rewriteRenames } from "../../../packages/core/codemod/rename-tokens.mjs";
 import { API_LOCK, apiDiff, apiSurface, breaking, major, readLock, type ApiSurface } from "./api-surface";
 import { barLayout, barScale, bySign, chartTable, clampScore, easeFn, cellText as coreCellText, fitLabel, fmt as coreFmt, gaugeState, labelWidth, lineScale, goalsOf, lttb, meterReading as coreMeterReading, meterShown, meterTone, moved as coreMoved, nearestAxis, niceScale, onHalfRing, pickState, prepare as corePrepare, rowIds, segmentAt, segmentsOf, shareOf, sortRows, sparseLabels, summarize as coreSummarize, summarizeCompare as coreSummarizeCompare, summarizeGauge as coreSummarizeGauge, summarizeGoals as coreSummarizeGoals, summarizeSegments as coreSummarizeSegments, tipRows as coreTipRows, toggleRow, totalOf, valueDomain, valueParts as coreValueParts, whenOf, withAlpha, withoutSign, type CompareWords, type FormatSpec, type FormatWords, type GaugeWords, type GoalWords, type SegmentWords, type SummaryWords } from "@antfabric/ui-core/chart";
@@ -208,6 +216,13 @@ let renders = 0;
 let neutralRenders = 0;
 let bareRenders = 0;
 const waiting = new Map<string, number>();
+/**
+ * The cascade engine over the kit's Tailwind entry (`kitEntry()`, css-cascade.ts), compiled once for the run. Every render goes through it
+ * before `normalise()`; a render with no class the sheet knows (every 1.2 render) takes its fast path and comes back as it was.
+ */
+const kitEngine = await engineFor(kitEntry());
+/** `--capture-look <id…>`: write the named components' current (1.2) looks into reports/look-1.2.json, from this run's renders. */
+const captureLook = process.argv.includes("--capture-look");
 const err = (at: string, m: string) => {
   errors++;
   console.error(`  ✗ ${at}: ${m}`);
@@ -252,8 +267,7 @@ function checkTokenMap() {
 // A primitives.ts that was hand-edited or half generated (a path with no variable, a value that is an object, two paths that become one `--af-p-…`) breaks every reference to it without the product being involved.
 /**
  * `packages/core/src/token-registry.ts` against the tokens and the docs: every top-level group of `tokens.ts` is declared and every declared
- * group has a token; a component group names its owners, each a component the docs have, and a semantic group names none; and every
- * component that reads a component group in its recipe is one of that group's owners, so the list says who a change reaches.
+ * group has a token; a component group names its owners, each a component the docs have, and a semantic group names none.
  */
 function checkRegistry() {
   const at = "packages/core/src/token-registry.ts";
@@ -271,14 +285,6 @@ function checkRegistry() {
     if (g.internal && g.visibility === "internal") err(at, `"${name}" is internal as a whole and also lists internal keys`);
   }
   for (const p of tokenPaths()) if (p.split(".")[0]! in tokenRegistry) tokenMeta(p);
-  for (const [id, recipe] of Object.entries(recipes)) {
-    const read = new Set<string>();
-    JSON.stringify(recipe, (_, v) => (typeof v === "string" && v.startsWith("$") ? (read.add(v.slice(1).split(".")[0]!), v) : v));
-    for (const g of read) {
-      const entry = tokenRegistry[g];
-      if (entry?.tier === "component" && !entry.owners?.includes(id)) err(at, `recipe ${id} reads the component group "${g}" and is not one of its owners (${entry.owners?.join(", ")})`);
-    }
-  }
 }
 
 /**
@@ -307,6 +313,36 @@ function checkApi() {
   const [x, y] = now.version.split(".");
   if (broke.length) err("api", `${broke.length} breaking change(s) since ${tag} was released (${list(broke)}): the next push would publish them as a patch. Raise the version to ${major(now.version) + 1}.0.0 in packages/*/package.json`);
   else if (since.added.length) err("api", `${since.added.length} public name(s) were added since ${tag} was released (${list(since.added)}): the next push would publish them as a patch. Raise the version to ${x}.${Number(y) + 1}.0 in packages/*/package.json`);
+}
+
+/**
+ * Every documented part is a real import: on each platform its component is drawn on, the part's kit exports exactly its `partExport` name
+ * (core's `pascal`, so `input-otp` is `InputOTP`) from one of its entries, the name the catalogue's Parts table and usage snippet print. A part
+ * marked `internal` (drawn inside its component, ToggleGroup's sliding card) is exported by neither kit.
+ */
+function checkPartExports() {
+  const surface = apiSurface();
+  const names = (pkg: string) => new Set(Object.entries(surface.exports).filter(([k]) => k === pkg || k.startsWith(`${pkg}/`)).flatMap(([, v]) => v));
+  const kit = { react: names("@antfabric/ui-react"), native: names("@antfabric/ui-react-native") };
+  for (const doc of components) {
+    if (!doc.parts) continue;
+    const at = `packages/docs/src/components/${doc.category}/${doc.id}.ts`;
+    for (const platform of PLATFORMS) {
+      if (doc.platforms[platform].status === "not-applicable") continue;
+      const exported = platform === "mobile" ? kit.native : kit.react;
+      const pkg = platform === "mobile" ? "@antfabric/ui-react-native" : "@antfabric/ui-react";
+      for (const [name, part] of Object.entries(doc.parts)) {
+        if (part.platforms && !part.platforms.includes(platform)) continue;
+        const want = partExport(doc, name);
+        if (part.internal) {
+          if (exported.has(want)) err(at, `part "${name}" is internal, but ${pkg} exports ${want}: drop \`internal\` or the export`);
+        } else if (!exported.has(want)) {
+          const near = [...exported].find((n) => n.toLowerCase() === want.toLowerCase());
+          err(at, `part "${name}" on ${platform} is ${want}, which ${pkg} does not export${near ? ` (it exports ${near}: add the acronym to \`ACRONYMS\` in packages/core/src/format.ts)` : ": export it, or mark the part `internal: true` if the component draws it inside itself"}`);
+        }
+      }
+    }
+  }
 }
 
 /**
@@ -415,7 +451,7 @@ function checkAliases() {
       },
     } } } });
     expect("tokenValues follows a theme's target", tokenValues("web", "light", undefined, moved)[cssVarName("chart.gridColor")], "#123456");
-    expect("resolveTokens follows a theme's target", resolveTokens("mobile", "light", { theme: moved }).chart.grid, "#123456");
+    expect("resolveTokens follows a theme's target", resolveTokens("mobile", "light", { theme: moved }).chart.gridColor, "#123456");
     expect("the other scheme is left alone", tokenValues("web", "dark", undefined, moved)[cssVarName("chart.gridColor")], tokenValues("web", "dark")[cssVarName("color.border.subtle")]);
     const held = defineTheme({ name: "alias held", extends: null, tokens: { schemes: { light: {
       color: {
@@ -427,19 +463,20 @@ function checkAliases() {
         gridColor: "#654321",
       },
     } } } });
-    expect("a theme that sets the alias too keeps it", [tokenValues("web", "light", undefined, held)[cssVarName("chart.gridColor")], resolveTokens("mobile", "light", { theme: held }).chart.grid], ["#654321", "#654321"]);
+    expect("a theme that sets the alias too keeps it", [tokenValues("web", "light", undefined, held)[cssVarName("chart.gridColor")], resolveTokens("mobile", "light", { theme: held }).chart.gridColor], ["#654321", "#654321"]);
     if (!themeCss(moved).includes("--af-color-border-subtle:#123456") || themeCss(moved).includes("--af-chart-grid-color")) err(eng, `themeCss sets the target and leaves the alias to follow: ${themeCss(moved)}`);
   }
   if (!quiet) console.log(`  aliases: ${count} in tokens.ts`);
 }
 
 /**
- * Renamed tokens (`packages/core/renames.json`, `packages/core/src/deprecated.ts`):
+ * Renamed tokens (`packages/core/renames.json`, `packages/core/src/deprecated.ts`). The 1.1 and 1.2 renames kept the old names working until the
+ * next major version; 2.0 is that version, so:
  *   - the generated file is what the list gives; each old path is gone from `tokens.ts` and each new one is a token there; no new path is
- *     itself an old one (a chain); an old path and a current one never need the same key to be a value and a group at once, so `t` can hold both;
- *   - no two names, old or new, become one CSS variable;
- *   - the old name still works where a consumer can have written it: the sheet declares its variable as the new one's, `t` holds it in
- *     both kits, a theme may set it, and `tokens.json` lists it as a deprecated alias;
+ *     itself an old one (a chain); no two names, old or new, become one CSS variable;
+ *   - no old name is shipped: the sheet declares no old variable, `t` has no old key in either kit, `tokens.json` has no old leaf and no
+ *     `$deprecated`, and `defineTheme` given an old path throws, naming the new one;
+ *   - the codemod (`af-tokens-codemod`) still maps every old path, in every spelling, to its new one, and leaves every current name alone;
  *   - nothing in this repository still reads one: the codemod, run dry over the packages, the catalogue and the docs, finds nothing.
  */
 function checkDeprecated() {
@@ -447,36 +484,48 @@ function checkDeprecated() {
   const map = readRenames();
   if (readFileSync(join(repoRoot(), DEPRECATED_GEN), "utf8") !== deprecatedGen(map)) err(DEPRECATED_GEN, "is not what packages/core/renames.json gives: run `pnpm tokens:build`");
   const live = new Set(tokenPaths());
-  const groupsOf = (paths: Iterable<string>) => new Set([...paths].flatMap((p) => p.split(".").slice(0, -1).map((_, i, a) => a.slice(0, i + 1).join("."))));
-  const [liveGroups, oldGroups] = [groupsOf(live), groupsOf(Object.keys(map))];
   const vars = new Map<string, string>([...live].map((p) => [cssVarName(p), p]));
   for (const [old, now] of Object.entries(map)) {
     if (live.has(old)) err(at, `${old} is renamed and is still a token in tokens.ts`);
     if (!live.has(now)) err(at, `${old} is renamed to ${now}, which is not a token`);
     if (now in map) err(at, `${old} is renamed to ${now}, which is itself renamed: name the last one`);
-    if (liveGroups.has(old)) err(at, `the old name ${old} is a group of current tokens, so t.${old} cannot be a value`);
-    if (oldGroups.has(now)) err(at, `${now} is a group of old names, so t.${now} cannot be a value while they are kept`);
     // A rename that only moved a dot keeps its variable (`font.weightBold` and `font.weight.bold` are both `--af-font-weight-bold`): that is one name, not two.
     const name = cssVarName(old);
     if (vars.has(name) && vars.get(name) !== now) err(at, `${old} and ${vars.get(name)} are both ${name}`);
     vars.set(name, old);
   }
-  const n = Object.keys(map).length;
-  if (n) {
-    const [old, now] = Object.entries(map)[0]!;
-    const sheet = tokensCss();
-    const bare = tokensCss({ deprecated: false });
-    for (const [o, w] of Object.entries(map)) {
-      if (cssVarName(o) === cssVarName(w)) continue;
-      if (!sheet.includes(`${cssVarName(o)}:var(${cssVarName(w)})`)) err(at, `tokensCss() does not declare ${cssVarName(o)} as ${cssVarName(w)}`);
-      if (bare.includes(`${cssVarName(o)}:`)) err(at, `tokensCss({ deprecated: false }) still declares ${cssVarName(o)}`);
+  // Not shipped: the sheet, `t` in both kits, tokens.json.
+  const sheet = tokensCss();
+  const read = (tree: unknown, path: string) => path.split(".").reduce<unknown>((x, k) => (x as Record<string, unknown> | undefined)?.[k], tree);
+  const phone = resolveTokens("mobile", "light");
+  const doc = JSON.parse(readFileSync(join(repoRoot(), "packages/core/tokens.json"), "utf8")) as unknown;
+  for (const [o, w] of Object.entries(map)) {
+    if (cssVarName(o) !== cssVarName(w) && sheet.includes(`${cssVarName(o)}:`)) err(at, `tokensCss() still declares ${cssVarName(o)} (renamed to ${cssVarName(w)})`);
+    // A rename that only moved a dot is the same path to `t` only when the old key is a group of the new one's; any value at the old path is an old key.
+    const web = read(ReactKit.t, o);
+    if (web !== undefined && typeof web !== "object") err(at, `t.${o} is still on the React kit's t (renamed to t.${w})`);
+    const native = read(phone, o);
+    if (native !== undefined && typeof native !== "object") err(at, `t.${o} is still on the phone's t (renamed to t.${w})`);
+    const leaf = read(doc, o);
+    if (leaf && typeof leaf === "object" && "$value" in leaf) err(at, `tokens.json still has ${o} (renamed to ${w})`);
+  }
+  if (readFileSync(join(repoRoot(), "packages/core/tokens.json"), "utf8").includes('"$deprecated"')) err(at, "tokens.json has a $deprecated token: 2.0 ships no deprecated alias");
+  // A theme given an old path throws, naming the path it became.
+  for (const [someOld, someNew] of Object.entries(map).slice(0, 3)) {
+    const tree = someOld.split(".").reduceRight<unknown>((inner, k) => ({ [k]: inner }), 1);
+    try {
+      defineTheme({ name: "Old names", extends: null, tokens: { shared: tree as never } });
+      err(at, `defineTheme accepted the old path ${someOld}: it must throw, naming ${someNew}`);
+    } catch (e) {
+      const m = e instanceof Error ? e.message : String(e);
+      if (!m.includes(someOld) || !m.includes(someNew)) err(at, `defineTheme given the old path ${someOld} threw "${m}", which does not name both it and ${someNew}`);
     }
-    const read = (tree: unknown, path: string) => path.split(".").reduce<unknown>((x, k) => (x as Record<string, unknown> | undefined)?.[k], tree);
-    for (const [o, w] of Object.entries(map)) {
-      if (read(ReactKit.t, w) !== undefined && read(ReactKit.t, o) !== read(ReactKit.t, w)) err(at, `t.${o} is not t.${w} in the React kit`);
-      const phone = resolveTokens("mobile", "light");
-      if (read(phone, w) !== undefined && read(phone, o) !== read(phone, w)) err(at, `t.${o} is not t.${w} on the phone`);
-    }
+  }
+  // The codemod maps every old path to its new one, in each way a 1.x app wrote it.
+  for (const [o, w] of Object.entries(map)) {
+    const written = `t.${o} "$${o}" ${cssVarName(o)}`;
+    const want = `t.${w} "$${w}" ${cssVarName(w)}`;
+    if (rewriteRenames(written, { strings: true }).text !== want) err(at, `the codemod does not rewrite ${o} to ${w} (t., $ and the CSS variable)`);
   }
   // The codemod leaves every current name alone, however it is written, so running it twice is running it once.
   const current = [...live].map((p) => `t.${p} tokens.themes.light.${p} "$${p}" ${cssVarName(p)} "${p}"`).join("\n");
@@ -484,12 +533,19 @@ function checkDeprecated() {
   // Nothing here reads an old name. The files that are about the old names are left out.
   const SKIP = /(^|\/)(node_modules|dist|\.astro)\/|deprecated(\.gen)?\.ts$|primitives\.ts$|renames\.json$|CHANGELOG\.md$|MIGRATION\.md$|codemod\/|\.snapshot\.json$|components\.json$|tokens\.json$|tokens\.map\.json$/;
   const walk = (dir: string): string[] => readdirSync(dir).flatMap((f) => { const p = `${dir}/${f}`; return SKIP.test(p) ? [] : statSync(p).isDirectory() ? walk(p) : /\.(tsx?|mts|mjs|astro|css|md)$/.test(f) ? [p] : []; });
-  if (n)
+  if (Object.keys(map).length)
     for (const dir of ["packages/core/src", "packages/react/src", "packages/react-native/src", "packages/docs/src", "apps/catalogue/src"])
       for (const file of walk(join(repoRoot(), dir))) {
         const before = readFileSync(file, "utf8");
         const { count, text } = rewriteRenames(before);
         if (count && text !== before) err(file.slice(repoRoot().length + 1), `reads ${count} renamed token name(s): run \`node packages/core/codemod/rename-tokens.mjs ${dir}\``);
+        // A read through the chart tokens (`const tk = useChartTokens()`, then `tk.kpi.loadS`) is a read of `t` the codemod's `t.` root does not see: spelt as `t.` here, it is found the same way.
+        for (const name of new Set([...[...before.matchAll(/\b(?:const|let)\s+([A-Za-z_$][\w$]*)\s*=\s*useChartTokens\(\)/g)].map((m) => m[1]!), ...[...before.matchAll(/\b([A-Za-z_$][\w$]*)\??:\s*ChartTokens\b/g)].map((m) => m[1]!)]).values()) {
+          if (name === "t") continue;
+          const spelt = before.replace(new RegExp(`(?<![\\w$.])${name.replace(/\$/g, "\\$")}\\.`, "g"), "t.");
+          const hit = rewriteRenames(spelt).count;
+          if (hit) err(file.slice(repoRoot().length + 1), `reads ${hit} renamed token name(s) through \`${name} = useChartTokens()\`: run the codemod with a root of \`${name}\`, or rename them by hand (\`${name}.kpi.loadS\` is \`${name}.kpi.loadWidthSm\`)`);
+        }
       }
 }
 
@@ -503,8 +559,8 @@ function checkNames() {
   const at = "names";
   const file = "reports/names.allow.json";
   const allowed = JSON.parse(readFileSync(join(repoRoot(), file), "utf8")) as Record<string, string[]>;
-  if (readFileSync(join(repoRoot(), "packages/core/naming.json"), "utf8") !== Core.namingJson()) err("packages/core/naming.json", "is stale: run `pnpm tokens:build`");
-  if (readFileSync(join(repoRoot(), "GLOSSARY.md"), "utf8") !== Core.glossaryMd()) err("GLOSSARY.md", "is stale: run `pnpm tokens:build`");
+  if (readFileSync(join(repoRoot(), "packages/core/naming.json"), "utf8") !== Naming.namingJson()) err("packages/core/naming.json", "is stale: run `pnpm tokens:build`");
+  if (readFileSync(join(repoRoot(), "GLOSSARY.md"), "utf8") !== Naming.glossaryMd()) err("GLOSSARY.md", "is stale: run `pnpm tokens:build`");
   // tokens.json against tokens.schema.json: every token's extension holds only what the schema declares, of the kind it declares.
   const schema = JSON.parse(readFileSync(join(repoRoot(), "packages/core/tokens.schema.json"), "utf8")) as { required: string[]; properties: Record<string, { enum?: unknown[]; const?: unknown; type?: string; pattern?: string }> };
   const visit = (node: Record<string, unknown>, path: string) => {
@@ -525,9 +581,11 @@ function checkNames() {
     }
   };
   visit(JSON.parse(readFileSync(join(repoRoot(), "packages/core/tokens.json"), "utf8")) as Record<string, unknown>, "");
+  // The 2.0 vocabulary (semantic.ts) against its grammar (`naming.vocabulary`): no exceptions.
+  for (const [kind, names] of Object.entries(Core.semantic)) for (const name of Object.keys(names)) for (const p of Naming.semanticNameProblems(kind, name)) err("packages/core/src/semantic.ts", `${kind} "${name}": ${p}`);
   const found: Record<string, string[]> = {};
   for (const path of tokenPaths()) {
-    const problems = Core.tokenNameProblems(path);
+    const problems = Naming.tokenNameProblems(path);
     if (problems.length) found[path] = problems;
   }
   if (process.env.AF_TODO_WRITE === "1") return void writeFileSync(join(repoRoot(), file), `${JSON.stringify(found, null, 2)}\n`);
@@ -567,7 +625,7 @@ function checkPrimitives() {
     vars.set(name, path);
   }
   for (const path of Object.keys(primitiveMeta)) if (!flat.has(path)) err(at, `primitiveMeta has "${path}" but primitives has no such value`);
-  if (!/^\d+\.\d+\.\d+/.test(primitivesFrom.version) || !primitivesFrom.commit) err(at, `primitivesFrom does not say where the mirror came from: ${JSON.stringify(primitivesFrom)}`);
+  if (typeof primitivesFrom.clean !== "boolean") err(at, `primitivesFrom does not say whether the mirror was clean: ${JSON.stringify(primitivesFrom)}`);
 
   // A reference that names nothing (a typo, a primitive the product dropped) reaches a component as `undefined` or `never`.
   const refs = (node: object, where: string) => {
@@ -661,9 +719,9 @@ function checkTokensJson() {
         for (const [m, v] of Object.entries(modes)) if (!valid(type, v)) err(at, `${where}: mode ${m} is not ${SHAPES[type]![0]}`);
       }
       for (const v of [node.$value, ...(isObj(modes) ? Object.values(modes) : [])]) if (typeof v === "string" && REFERENCE.test(v)) pointedAt.add(v.slice(1, -1));
-      // A renamed token's old path stays as a deprecated alias (the format's `$deprecated`); it has no map entry of its own.
-      if ("$deprecated" in node) renamed.add(where);
-      for (const k of Object.keys(node)) if (!["$type", "$value", "$description", "$extensions", "$deprecated"].includes(k)) err(at, `${where} has "${k}", which a token does not`);
+      // A renamed token's old name left in 2.0: tokens.json holds the new one only.
+      if ("$deprecated" in node || renamedTo(where) !== undefined) renamed.add(where);
+      for (const k of Object.keys(node)) if (!["$type", "$value", "$description", "$extensions"].includes(k)) err(at, `${where} has "${k}", which a token does not`);
       return;
     }
     for (const [k, child] of Object.entries(node)) {
@@ -673,7 +731,7 @@ function checkTokensJson() {
     }
   };
   walk(doc, "", undefined);
-  for (const [old, now] of Object.entries(readRenames())) if (!renamed.has(old)) err(at, `${old} was renamed to ${now} and tokens.json does not keep it as a deprecated alias`);
+  for (const old of renamed) err(at, `${old} is an old (1.x) token name or a $deprecated alias: 2.0 ships the new names only (${renamedTo(old) ?? "see renames.json"})`);
 
   // The `primitives` group is the product's, not a leaf of tokens.ts, so it has no map entry; what points into it must exist.
   const mapped = new Set(Object.keys(JSON.parse(readFileSync(fileURLToPath(new URL("../../../packages/core/tokens.map.json", import.meta.url)), "utf8"))).filter((k) => !k.startsWith("$")));
@@ -682,7 +740,7 @@ function checkTokensJson() {
   for (const p of ours) if (!mapped.has(p)) err(at, `"${p}" is in tokens.json but not in tokens.map.json`);
   for (const p of pointedAt) if (!found.has(p)) err(at, `a token points at {${p}}, which tokens.json does not declare`);
 }
-// A components.json or llms.txt that was not rebuilt after the docs, a recipe or a token changed hands an agent a component that is no longer there, a prop that moved, or a path that 404s.
+// A components.json or llms.txt that was not rebuilt after the docs or a token changed hands an agent a component that is no longer there, a prop that moved, or a path that 404s.
 function checkAgent() {
   const root = fileURLToPath(new URL("../../../", import.meta.url));
   const saved = (path: string) => (existsSync(root + path) ? readFileSync(root + path, "utf8") : "");
@@ -698,7 +756,7 @@ function checkAgent() {
     const have = saved(path);
     if (have !== built) err(path, `${have ? "is stale" : "is missing"}: run \`pnpm tokens:build\` and commit ${path}`);
   }
-  let doc: { components?: Record<string, { props?: object; recipe?: object | null }> };
+  let doc: { components?: Record<string, { props?: object }> };
   try {
     doc = JSON.parse(json);
   } catch (e) {
@@ -707,7 +765,7 @@ function checkAgent() {
   for (const c of components) {
     const entry = doc.components?.[c.id];
     if (!entry) err(`components.json ${c.id}`, "is missing");
-    else if (!entry.props || ((recipes as Record<string, Recipe>)[c.id] && !entry.recipe)) err(`components.json ${c.id}`, "has no props or no recipe");
+    else if (!entry.props) err(`components.json ${c.id}`, "has no props");
   }
   for (const { id, path } of citedPaths(json)) if (!existsSync(root + path)) err(`components.json ${id}`, `cites ${path}, which does not exist`);
   // llms.txt names the files to copy, and where the data and the templates are: each backticked path that looks like one must be there.
@@ -759,9 +817,18 @@ function checkArchitecture() {
 }
 
 // A component that takes a new colour or size literal where a token should be read (or any file whose count rose above its allowance) lets the debt grow while the burn-down is under way.
-function checkLiterals() {
+async function checkLiterals() {
   const root = repoRoot();
   const result = scan(root);
+  // Class strings (2.0): the rules the text breaks, every class compiling, and none compiling to color-mix() over a variable. The phone kit's
+  // classes compile against Uniwind's entry, built only when a phone file has any.
+  for (const kit of result.kits) {
+    const phone = kit.kit.endsWith("react-native");
+    const withClasses = kit.files.filter((f) => f.classes.length);
+    if (!withClasses.length) continue;
+    const engine = phone ? await engineFor(kitPhoneEngineEntry()) : kitEngine;
+    for (const f of withClasses) for (const e of classRuleErrors(f.classes, engine, { phone })) err(f.file, e);
+  }
   for (const kit of result.kits) {
     const allow = readAllowance(root, kit.kit);
     const at = `literals ${kit.kit.replace("packages/", "")}`;
@@ -851,6 +918,24 @@ function checkContrast() {
         else if (listed) rows.push(`${key} ${r.toFixed(2)}:1`);
       }
     }
+  // The 2.0 vocabulary's pairs: every colour `X` that has an `X-foreground`, in both presets and schemes. Measured and reported, not held:
+  // a pair under 4.5:1 is a warning (P1 changes no value; reports/2.0/semantic-tokens.md lists them).
+  const colours = Core.semantic.color as Record<string, string>;
+  const under: string[] = [];
+  for (const [name, theme] of [["antfabric", antfabric], ["neutral", themes.neutral]] as const)
+    for (const scheme of ["light", "dark"] as const) {
+      const values = tokenValues("web", scheme, undefined, theme);
+      const get = (path: string) => parse(values[cssVarName(path)]!);
+      const page = over(get("color.background.page"), scheme === "light" ? [255, 255, 255, 1] : [0, 0, 0, 1]);
+      for (const [role, source] of Object.entries(colours)) {
+        const fg = colours[`${role}-foreground`];
+        if (!fg) continue;
+        const ground = over(get(source), page);
+        const r = ratio(over(get(fg), ground), ground);
+        if (r + 0.005 < 4.5) under.push(`${name}/${scheme}: ${role}-foreground on ${role} ${r.toFixed(2)}:1`);
+      }
+    }
+  if (under.length) warn(at, `(2.0 pairs under 4.5:1, reported only) ${under.join("; ")}`);
   const keys = Object.keys(todo);
   if (keys.some((k, i) => i > 0 && keys[i - 1]! >= k)) err(GENERIC_AT, "contrastTodo is not sorted");
   for (const [k, why] of Object.entries(todo)) {
@@ -1305,18 +1390,55 @@ const scenesIn = (v: unknown, out: Scene[] = []): Scene[] => {
 
 /* ---------- docs ---------- */
 
+const SLOT = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
+const PRIMITIVE = /^[A-Za-z@][\w@./-]*#[A-Za-z][\w.]*$/;
+
+/** Docs schema v2, the parts themselves: slots are unique kebab-case and start with the component id, `primitive` reads `pkg#Name`. */
+function checkDocsParts(doc: ComponentDocs, fail: (at: string, msg: string) => void) {
+  const slots = new Map<string, string>();
+  for (const [name, p] of Object.entries(doc.parts ?? {})) {
+    const where = `parts.${name}`;
+    if (!/^[a-z][A-Za-z0-9]*$/.test(name)) fail(doc.id, `${where}: a part's name is camelCase, starting lower-case`);
+    if (!SLOT.test(p.slot)) fail(doc.id, `${where}.slot "${p.slot}" is not kebab-case`);
+    else if (p.slot !== doc.id && !p.slot.startsWith(`${doc.id}-`)) fail(doc.id, `${where}.slot "${p.slot}" does not start with the component id "${doc.id}"`);
+    const other = slots.get(p.slot);
+    if (other) fail(doc.id, `${where}.slot "${p.slot}" is also the slot of parts.${other}`);
+    slots.set(p.slot, name);
+    if (!p.element) fail(doc.id, `${where}.element is empty (name the element, or "Fragment")`);
+    if (p.primitive !== undefined && !PRIMITIVE.test(p.primitive)) fail(doc.id, `${where}.primitive "${p.primitive}" is not of the form pkg#Name`);
+  }
+}
+
+/**
+ * A scene that draws a part (`use: "<id>.<part>"`, or the bare id of a component that has parts, which is its `root`): the part is one
+ * the component declares, and every prop the scene passes is declared on that part. A plain v1 `use` (a component without parts) is not read here.
+ */
+function checkScenePart(doc: ComponentDocs, s: Scene, fail: (at: string, msg: string) => void) {
+  const [id = "", part] = (s.use ?? "").split(".");
+  const target = id === doc.id ? doc : registry[id];
+  if (part === undefined && !target?.parts) return;
+  if (!target) return void fail(doc.id, `a scene uses "${s.use}": no component "${id}"`);
+  const name = part ?? "root";
+  const p = target.parts?.[name];
+  if (!p) return void fail(doc.id, `a scene uses part "${s.use}", which ${id} does not declare (it has ${Object.keys(target.parts ?? {}).join(", ") || "no parts"})`);
+  for (const k of Object.keys(s.props ?? {})) if (!p.props[k]) fail(doc.id, `a scene passes undeclared prop "${k}" to part "${id}.${name}"`);
+}
+
 /** Checks one component's docs. `fail` is where a problem goes: the run's `err`, or a list (the mechanics fixture reads what it says). */
 function checkDocs(doc: ComponentDocs, fail: (at: string, msg: string) => void = err) {
   const at = doc.id;
+  // A v2 component (`parts`) lists its props per part: what an example, edge case or frame passes to the component itself is the root part's.
+  const ownProps = doc.parts ? (doc.parts.root?.props ?? {}) : doc.props;
   const declared = (props: Record<string, unknown> | undefined, where: string) => {
-    for (const k of Object.keys(props ?? {})) if (!doc.props[k]) fail(at, `${where} passes undeclared prop "${k}"`);
+    for (const k of Object.keys(props ?? {})) if (!ownProps[k]) fail(at, `${where} passes undeclared prop "${k}"`);
   };
+  checkDocsParts(doc, fail);
   doc.examples.forEach((e) => declared(e.props, `example "${e.name}"`));
   doc.edgeCases?.forEach((e) => declared(e.example?.props, `edge case "${e.title}"`));
   for (const m of doc.matrix ?? []) {
     // A row of `cases` is headed by `prop` (a removed `kind` still names its row), so only its cases' props must be declared.
     if (!m.cases) {
-      if (!doc.props[m.prop]) fail(at, `matrix prop "${m.prop}" is not declared`);
+      if (!ownProps[m.prop]) fail(at, `matrix prop "${m.prop}" is not declared`);
       continue;
     }
     if (m.values) fail(at, `matrix "${m.prop}": give values or cases, not both`);
@@ -1329,21 +1451,27 @@ function checkDocs(doc: ComponentDocs, fail: (at: string, msg: string) => void =
       declared(c.props, `matrix "${m.prop}" case "${c.name}"`);
     }
   }
-  for (const [k, d] of Object.entries(doc.props)) {
-    if (d.args && d.type !== "event") fail(at, `props.${k}.args: only events take args`);
-    if (d.changes && d.type !== "event") fail(at, `props.${k}.changes: only events report changes`);
-    if (d.changes && !doc.props[d.changes]) fail(at, `props.${k}.changes: no prop "${d.changes}"`);
-    if (d.sample !== undefined && d.type === "event") fail(at, `props.${k}.sample: an event has no sample (the docs pass data, never a handler)`);
-    for (const field of ["default", "sample"] as const) {
-      const v = d[field];
-      if (d.type === "enum" && v !== undefined && v !== "" && !d.options?.includes(v as string)) fail(at, `props.${k}.${field} is not one of its options`);
-      if (d.type === "icon" && typeof v === "string" && v && !hasIcon(v)) fail(at, `props.${k}${field === "sample" ? ".sample" : ""}: lucide has no icon "${v}"`);
+  // The component's own props, then each part's (reported as `parts.<part>.props.<prop>`).
+  const propSets: [string, Record<string, PropDoc>][] = [["props", doc.props], ...Object.entries(doc.parts ?? {}).map(([name, p]): [string, Record<string, PropDoc>] => [`parts.${name}.props`, p.props])];
+  for (const [prefix, set] of propSets) {
+    for (const [k, d] of Object.entries(set)) {
+      const here = `${prefix}.${k}`;
+      if (d.args && d.type !== "event") fail(at, `${here}.args: only events take args`);
+      if (d.changes && d.type !== "event") fail(at, `${here}.changes: only events report changes`);
+      if (d.changes && !set[d.changes]) fail(at, `${here}.changes: no prop "${d.changes}"`);
+      if (d.sample !== undefined && d.type === "event") fail(at, `${here}.sample: an event has no sample (the docs pass data, never a handler)`);
+      for (const field of ["default", "sample"] as const) {
+        const v = d[field];
+        if (d.type === "enum" && v !== undefined && v !== "" && !d.options?.includes(v as string)) fail(at, `${here}.${field} is not one of its options`);
+        if (d.type === "icon" && typeof v === "string" && v && !hasIcon(v)) fail(at, `${here}${field === "sample" ? ".sample" : ""}: lucide has no icon "${v}"`);
+      }
     }
   }
   const text = JSON.stringify(doc);
   for (const m of text.matchAll(/\$([a-z][a-z0-9]*(?:\.[a-z0-9][a-z0-9-]*)+)/gi)) if (!TOKENS.has(m[1]!)) fail(at, `unknown token $${m[1]}`);
   for (const s of scenesIn(doc)) {
-    if (s.el === "component" && !registry[s.use ?? ""]) fail(at, `a scene uses unknown component "${s.use}"`);
+    if (s.el === "component" && !s.use?.includes(".") && !registry[s.use ?? ""] && s.use !== doc.id) fail(at, `a scene uses unknown component "${s.use}"`);
+    if (s.el === "component" && s.use) checkScenePart(doc, s, fail);
     if (s.el === "icon" && s.icon && !hasIcon(s.icon)) fail(at, `lucide has no icon "${s.icon}"`);
   }
   for (const r of doc.related ?? []) if (!registry[r]) warn(at, `related "${r}" is not in the library yet`);
@@ -1375,10 +1503,12 @@ function checkDocs(doc: ComponentDocs, fail: (at: string, msg: string) => void =
  */
 function checkDocsMechanics() {
   const at = "docs mechanics";
-  const real = registry.button!;
+  // Fab's docs with their props as a v1 file wrote them (Button is docs v2 since 2.0, and so is Fab): the mechanisms are the props' own, and the drawing is the real Fab's.
+  const fabDocs = registry["fab"]!;
+  const real: ComponentDocs = { ...fabDocs, kind: undefined, parts: undefined, props: ownProps(fabDocs) };
   const label = real.props.label!;
   const variant = real.props.variant!;
-  if (variant.type !== "enum" || !variant.options?.length) return err(at, "the fixture expects Button's `variant` to be an enum with options");
+  if (variant.type !== "enum" || !variant.options?.length) return err(at, "the fixture expects Fab's `variant` to be an enum with options");
   // The real label is a `sample` (a required prop has no `default`); the fixture gives it a generic default beneath it: what a chrome prop's AntFabric value does in W7–W9.
   const sampled: ComponentDocs = {
     ...real,
@@ -1396,24 +1526,24 @@ function checkDocsMechanics() {
   same("withDefaults takes the sample over the default", withDefaults(sampled), withDefaults({ ...real, matrix: [{ prop: "variant" }] }));
   same("withDefaults: a later prop wins over the sample", withDefaults(sampled, { label: "Save" }).label, "Save");
   same("withDefaults leaves events out", Object.keys(withDefaults(sampled)).filter((k) => sampled.props[k]?.type === "event"), []);
-  same("defaultsFor is withDefaults on the platform", defaultsFor(["button"], "web").button, Object.fromEntries(Object.entries(withDefaults(real)).filter(([k]) => !real.props[k]?.platforms || real.props[k]!.platforms!.includes("web"))));
+  same("defaultsFor is withDefaults on the platform", defaultsFor(["fab"], "desktop")["fab"], Object.fromEntries(Object.entries(withDefaults(real)).filter(([k]) => !real.props[k]?.platforms || real.props[k]!.platforms!.includes("desktop"))));
 
   // A plain row is one case per value, captioned with it; a cases row is its cases, as written.
-  const plain = casesFor(sampled, "web").matrix[0]!;
+  const plain = casesFor(sampled, "desktop").matrix[0]!;
   same("a plain row's cases", plain.cases, variant.options.filter((v) => v !== "").map((v) => ({ name: String(v), props: { variant: v } })));
-  const viaCases = casesFor(bundled, "web").matrix[0]!;
+  const viaCases = casesFor(bundled, "desktop").matrix[0]!;
   same("a cases row's heading", viaCases.prop, "look");
   same("a cases row's cases are as written", viaCases.cases, bundled.matrix![0]!.cases);
   same("a boolean row is false, then true", matrixCases({ ...real, props: { ...real.props, full: { type: "boolean" } } }, { prop: "full" }).map((c) => c.name), ["false", "true"]);
 
   // Drawn as checkRenders draws them (the same Stage, theme and defaults), the three docs give one markup, render for render.
   const drawAll = (doc: ComponentDocs) => {
-    const defaults = { button: withDefaults(doc) };
+    const defaults = { fab: withDefaults(doc) };
     const out: string[] = [];
     const one = (props?: Record<string, unknown>) =>
-      out.push(renderToString(createElement(DefaultsProvider, { value: defaults }, createElement(Stage, { platform: "web", os: "browser", scheme: "light", theme: antfabric, children: createElement(Thing, { id: "button", platform: "web", props }) }))));
+      out.push(renderToString(createElement(DefaultsProvider, { value: defaults }, createElement(Stage, { platform: "desktop", os: "mac", scheme: "light", theme: antfabric, children: createElement(Thing, { id: "fab", platform: "desktop", props }) }))));
     one();
-    for (const m of casesFor(doc, "web").matrix) for (const c of m.cases) one(c.props);
+    for (const m of casesFor(doc, "desktop").matrix) for (const c of m.cases) one(c.props);
     return out;
   };
   const before = drawAll({ ...real, matrix: [{ prop: "variant" }] });
@@ -1434,7 +1564,7 @@ function checkDocsMechanics() {
   same("the docs check on the sample fixture", said(sampled), []);
   same("the docs check on the cases fixture", said(bundled), []);
   const wrong = (what: string, doc: ComponentDocs, want: string) => !said(doc).includes(want) && err(at, `the docs check does not say "${want}" for ${what} (it says ${JSON.stringify(said(doc))})`);
-  wrong("an undeclared prop in a case", { ...bundled, matrix: [{ prop: "look", cases: [{ name: "x", props: { tone: "brand" } }] }] }, `matrix "look" case "x" passes undeclared prop "tone"`);
+  wrong("an undeclared prop in a case", { ...bundled, matrix: [{ prop: "look", cases: [{ name: "x", props: { flavour: "brand" } }] }] }, `matrix "look" case "x" passes undeclared prop "flavour"`);
   wrong("values beside cases", { ...bundled, matrix: [{ prop: "look", values: ["a"], cases: [{ name: "x", props: {} }] }] }, `matrix "look": give values or cases, not both`);
   wrong("two cases with one name", { ...bundled, matrix: [{ prop: "look", cases: [{ name: "x", props: {} }, { name: "x", props: {} }] }] }, `matrix "look": two cases are named "x"`);
   wrong("an empty cases row", { ...bundled, matrix: [{ prop: "look", cases: [] }] }, `matrix "look": cases is empty`);
@@ -1445,14 +1575,42 @@ function checkDocsMechanics() {
   if (!quiet) console.log(`  docs mechanics: sample and cases draw ${before.length} renders each, as the plain docs do`);
 }
 
+/**
+ * Docs schema v2 proved on a fixture (`fixtures/docs-v2.ts`, a two-part component no kit ships): the valid docs pass the docs check, and each
+ * mistake is named: a `use:` of a part the component does not declare, a prop a scene passes to a part that does not declare it, a slot that
+ * repeats or does not start with the component id, a `primitive` that is not `pkg#Name`. Docs only, nothing drawn.
+ */
+function checkDocsV2() {
+  const at = "docs v2";
+  const said = (doc: ComponentDocs) => {
+    const out: string[] = [];
+    checkDocs(doc, (_, msg) => out.push(msg));
+    return out;
+  };
+  const clean = said(validDocsV2);
+  if (clean.length) err(at, `the valid v2 fixture is not clean: ${JSON.stringify(clean)}`);
+  const wrong = (what: string, doc: ComponentDocs, want: string) => !said(doc).includes(want) && err(at, `the docs check does not say "${want}" for ${what} (it says ${JSON.stringify(said(doc))})`);
+  wrong("an undeclared part prop", undeclaredPartProp, `a scene passes undeclared prop "padding" to part "panel.body"`);
+  wrong("a use: of a missing part", missingPart, `a scene uses part "panel.footer", which panel does not declare (it has root, body)`);
+  const { body, root } = validDocsV2.parts!;
+  const withParts = (parts: NonNullable<ComponentDocs["parts"]>): ComponentDocs => ({ ...validDocsV2, parts });
+  wrong("a slot that repeats", withParts({ root: root!, body: { ...body!, slot: "panel" } }), `parts.body.slot "panel" is also the slot of parts.root`);
+  wrong("a slot of another component", withParts({ root: root!, body: { ...body!, slot: "dialog-body" } }), `parts.body.slot "dialog-body" does not start with the component id "panel"`);
+  wrong("a slot that is not kebab-case", withParts({ root: root!, body: { ...body!, slot: "panel_body" } }), `parts.body.slot "panel_body" is not kebab-case`);
+  wrong("a primitive without #", withParts({ root: root!, body: { ...body!, primitive: "radix-ui" } }), `parts.body.primitive "radix-ui" is not of the form pkg#Name`);
+  // Every fixture that must fail, does (a clean answer to an invalid doc is as wrong as a crash).
+  for (const [what, doc] of [["undeclaredPartProp", undeclaredPartProp], ["missingPart", missingPart]] as const) if (!said(doc).length) err(at, `${what} passes the docs check`);
+  if (!quiet) console.log("  docs v2: the parts fixture passes, and 6 mistakes are named");
+}
+
 /* ---------- code ---------- */
 
 /**
- * `testID` (React Native) and `part` (the web) name the recipe part a shared piece draws inside another component: instrumentation, not an API.
+ * `testID` (React Native) and `part` (the web) name the part a shared piece draws inside another component: instrumentation, not an API.
  * `id`, `className`, `ref`, `nativeID` and the phone's `accessibilityLabel` / `accessibilityHint` are the pass-through props (`RootProps` in each
  * kit's `lib/root-props.ts`), universal like `style`: a kit that declares one by name is not adding an API the docs must list.
  */
-const ALWAYS_OK = new Set(["style", "styles", "strings", "children", "className", "testID", "part", "id", "ref", "nativeID", "accessibilityLabel", "accessibilityHint"]);
+const ALWAYS_OK = new Set(["style", "strings", "children", "className", "testID", "part", "id", "ref", "nativeID", "accessibilityLabel", "accessibilityHint"]);
 
 /** Top-level members of `export interface XProps { … }`. */
 function propsOf(src: string, name: string): string[] | null {
@@ -1467,8 +1625,9 @@ function propsOf(src: string, name: string): string[] | null {
     if (c === "{" || c === "(" || c === "[" || c === "<") depth++;
     else if (c === "}" || c === ")" || c === "]" || (c === ">" && src[i - 1] !== "=")) depth--;
     if (c === "\n") {
-      const m = /^\s*(?:readonly\s+)?([A-Za-z_][A-Za-z0-9_]*)\??\s*:/.exec(line);
-      if (m && line.startsWith(" ".repeat(2)) && !line.startsWith(" ".repeat(3))) out.push(m[1]!);
+      // A quoted member is a prop too (`"aria-label"?: string`, a part that documents the name it takes).
+      const m = /^\s*(?:readonly\s+)?(?:([A-Za-z_][A-Za-z0-9_]*)|"([a-z][a-z0-9-]*)")\??\s*:/.exec(line);
+      if (m && line.startsWith(" ".repeat(2)) && !line.startsWith(" ".repeat(3))) out.push((m[1] ?? m[2])!);
       line = "";
     } else if (depth === 1 || c !== "}") line += c;
   }
@@ -1481,21 +1640,27 @@ function checkCode(doc: ComponentDocs, platform: Platform) {
   if (!file) return;
   const at = `${doc.id} (${kit})`;
   const src = readFileSync(file, "utf8");
+  const kitPlatforms: Platform[] = platform === "mobile" ? ["mobile"] : ["web", "desktop"];
+  // Docs schema v2: each part the kit draws exports `<Id><Part>Props` holding the part's documented props (names only). An `internal` part is
+  // drawn inside its component and exported by neither kit (checkPartExports), so it has no props type either.
+  if (doc.parts) {
+    for (const [name, part] of Object.entries(doc.parts)) {
+      if (part.internal) continue;
+      if (part.platforms && !part.platforms.some((p) => kitPlatforms.includes(p))) continue;
+      const type = pascal(doc.id) + (name === "root" ? "" : pascal(name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)));
+      const has = propsOf(src, type);
+      if (!has) {
+        err(at, `no exported ${type}Props interface for part "${name}"`);
+        continue;
+      }
+      for (const [k, d] of Object.entries(part.props)) if ((!d.platforms || d.platforms.some((p) => kitPlatforms.includes(p))) && !has.includes(k)) err(at, `documented prop "${k}" of part "${name}" is not in ${type}Props`);
+    }
+    return;
+  }
   const members = propsOf(src, pascal(doc.id));
   if (!members) return err(at, `no exported ${pascal(doc.id)}Props interface`);
-  const kitPlatforms: Platform[] = platform === "mobile" ? ["mobile"] : ["web", "desktop"];
   const documented = Object.entries(doc.props).filter(([, d]) => !d.platforms || d.platforms.some((p) => kitPlatforms.includes(p) && doc.platforms[p].status !== "not-applicable"));
   for (const [k] of documented) if (!members.includes(k)) err(at, `documented prop "${k}" is not in ${pascal(doc.id)}Props`);
-  if (members.includes("styles")) {
-    if (doc.props.styles) err(at, "props.styles: `styles` is a universal prop and is not documented per component");
-    const decl = new RegExp(`export interface ${pascal(doc.id)}Props\\b[^{]*\\{(?:(?!\\n\\}\\n)[\\s\\S])*?\\n  styles(\\??):\\s*([^;\\n]+);`).exec(src);
-    if (!decl) err(at, `${pascal(doc.id)}Props.styles: could not read its declaration`);
-    else {
-      if (decl[1] !== "?") err(at, `${pascal(doc.id)}Props.styles is required: make it optional (\`styles?:\`)`);
-      if (decl[2]!.trim() !== `PartStyles<"${doc.id}">`) err(at, `${pascal(doc.id)}Props.styles is typed \`${decl[2]!.trim()}\`, not \`PartStyles<"${doc.id}">\``);
-    }
-    if (!/\buseRecipe\([^;]*\bstyles\b[^;]*\);/.test(src)) err(at, "declares `styles` but no useRecipe(…) call is passed it");
-  }
   for (const m of members) if (!doc.props[m] && !ALWAYS_OK.has(m)) err(at, `${pascal(doc.id)}Props.${m} is not documented`);
   for (const m of src.matchAll(/\bon(?:Click|Press|PointerDown|KeyDown)=\{(on[A-Z][A-Za-z0-9]*)\}/g)) {
     err(at, `${m[0]} hands the app the DOM or native event — call it with its documented args: () => ${m[1]}?.(…)`);
@@ -1537,7 +1702,7 @@ function conventionViolations(doc: ComponentDocs): string[] {
   }
   if (declared.has("onChange")) out.add("no-onChange: onChange");
   if (declared.has("collapsed")) out.add("no-collapsed: collapsed");
-  for (const [name, d] of Object.entries(doc.props)) {
+  for (const [name, d] of Object.entries(ownProps(doc))) {
     if (d.required && d.default !== undefined) out.add(`required-no-default: ${name}`);
     if (d.changes !== undefined && name !== `on${upperFirst(d.changes)}Change`) out.add(`change-event-name: ${name} should be on${upperFirst(d.changes)}Change`);
   }
@@ -1565,15 +1730,12 @@ function checkConventions() {
   }
 }
 
-// `styles` on every recipe-backed component, a sweep at a time: `reports/generic.json`'s `stylesTodo` is the ratchet. A component is done when
-// it declares `styles` in every kit it has; in one kit alone the two kits would take different props.
+// The ratchet lists in `reports/generic.json`: each only shrinks.
 const GENERIC_FILE = fileURLToPath(new URL("../../../reports/generic.json", import.meta.url));
 const GENERIC_AT = "reports/generic.json";
 /** The ratchet lists: each holds the ids (or `<id>.<prop>`, or `<id>: <parts>`) that break a rule today, sorted, and only ever shrinks. */
 interface Generic {
-  stylesTodo?: string[];
   stringsTodo?: string[];
-  stylesProofTodo?: Record<string, string[]>;
   defaultsTodo?: string[];
   /** `{ "<id>": ["<rule>: <detail>", …] }`: the API conventions (reports/api/conventions.md) a component still breaks. */
   conventionsTodo?: Record<string, string[]>;
@@ -1585,120 +1747,8 @@ interface Generic {
   liveTodo?: string[];
 }
 const readGeneric = () => JSON.parse(readFileSync(GENERIC_FILE, "utf8")) as Generic;
-function checkStyles() {
-  const at = GENERIC_AT;
-  const todo = readGeneric().stylesTodo ?? [];
-  if (todo.some((id, i) => i > 0 && todo[i - 1]! >= id)) err(at, "stylesTodo is not sorted, one id each");
-  const ids = recipes as Record<string, Recipe>;
-  for (const id of todo) if (!ids[id]) err(at, `stylesTodo: "${id}" has no recipe`);
-  for (const id of Object.keys(ids).sort()) {
-    const kits = (["react", "react-native"] as const).flatMap((kit) => {
-      const file = sourceFile(kit, id);
-      return file ? [{ kit, has: propsOf(readFileSync(file, "utf8"), pascal(id))?.includes("styles") ?? false }] : [];
-    });
-    if (kits.some((k) => k.has) && !kits.every((k) => k.has)) err(id, `declares \`styles\` in ${kits.filter((k) => k.has).map((k) => k.kit).join(", ")} and not in ${kits.filter((k) => !k.has).map((k) => k.kit).join(", ")}: the kits take the same props`);
-    const declares = kits.length > 0 && kits.every((k) => k.has);
-    if (declares && todo.includes(id)) err(at, `stylesTodo lists "${id}", which now declares \`styles\`: remove it`);
-    if (!declares && !todo.includes(id)) err(id, `has a recipe and does not declare \`styles?: PartStyles<"${id}">\` in every kit: add it, or list "${id}" in stylesTodo in reports/generic.json`);
-  }
-}
-
-// `styles` over Button's root changes what it names in both kits and nothing else: the root's other declarations and the rest of the markup are the same.
-// Three cases: the key the recipe writes (`borderRadius`), a longhand of a shorthand the recipe writes (`borderTopLeftRadius` beside its `borderRadius`, and
-// `backgroundColor` beside its `background`: the other three corners and the rest of the background stay the recipe's), and every other part's whole style
-// (`styles.icon.opacity` reaches the icon, `styles.spinner.opacity` the spinner).
-function checkStylesProof() {
-  const at = "styles proof";
-  const rootOf = (html: string, mark: string): string | undefined => html.match(new RegExp(`<[a-zA-Z]+[^<>]*${mark}[^<>]*>`))?.[0];
-  const decls = (tag: string): Map<string, string> => new Map((/ style="([^"]*)"/.exec(tag)?.[1] ?? "").split(";").filter(Boolean).map((d) => [d.slice(0, d.indexOf(":")), d.slice(d.indexOf(":") + 1)]));
-  const CORNERS = ["border-top-left-radius", "border-top-right-radius", "border-bottom-right-radius", "border-bottom-left-radius"];
-  // `sets`: what the part must come out as (a phone writes `red` as `rgba(255,0,0,1.00)`); `moves`: declarations that change with it and nothing else does (the
-  // recipe's `background` becomes the longhand `backgroundColor`, so the `background: none` the button resets with is what the shorthand then reads).
-  const cases: { name: string; styles: object; sets: Record<string, string | string[]>; moves?: string[] }[] = [
-    { name: "borderRadius", styles: { root: { borderRadius: 2 } }, sets: Object.fromEntries(CORNERS.map((c) => [c, "2px"])) },
-    { name: "borderTopLeftRadius", styles: { root: { borderTopLeftRadius: 2 } }, sets: { "border-top-left-radius": "2px" } },
-    { name: "backgroundColor", styles: { root: { backgroundColor: "red" } }, sets: { "background-color": ["red", "rgba(255,0,0,1.00)"] }, moves: ["background"] },
-  ];
-  for (const [platform, os, mark, Button] of [["web", "browser", 'data-af-part="root"', ReactKit.Button], ["mobile", "ios", 'data-testid="button.root"', NativeKit.Button]] as const) {
-    const of = (styles?: object, props?: object) => draw(`${at} ${platform}`, createElement(Stage, { platform, os, scheme: "light", theme: antfabric, children: createElement(Button as never, { label: "Save", ...props, ...(styles ? { styles } : {}) }) }));
-    const plain = of();
-    if (plain === null) continue;
-    // `canonical` is what the snapshot hashes: classes and inline declarations as one computed style, shorthands expanded.
-    const a = canonical(plain);
-    const ra = rootOf(a, mark);
-    if (!ra) {
-      err(`${at} ${platform}`, `no element marked ${mark} in Button's markup`);
-      continue;
-    }
-    for (const c of cases) {
-      const styled = of(c.styles);
-      if (styled === null) continue;
-      const b = canonical(styled);
-      const rb = rootOf(b, mark);
-      if (!rb) {
-        err(`${at} ${platform}`, `no element marked ${mark} in Button's markup with styles.root.${c.name}`);
-        continue;
-      }
-      const [da, db] = [decls(ra), decls(rb)];
-      for (const [prop, wants] of Object.entries(c.sets)) {
-        const want = [wants].flat();
-        if (!want.includes(db.get(prop) ?? "")) err(`${at} ${platform}`, `styles.root.${c.name} left the root's ${prop} as ${db.get(prop)}, not ${want.join(" or ")}`);
-        if (want.includes(da.get(prop) ?? "")) err(`${at} ${platform}`, `Button without \`styles\` already has ${prop} ${want[0]}: the proof proves nothing`);
-        da.delete(prop);
-        db.delete(prop);
-      }
-      for (const prop of c.moves ?? []) {
-        da.delete(prop);
-        db.delete(prop);
-      }
-      if ([...da].map((e) => e.join(":")).join(";") !== [...db].map((e) => e.join(":")).join(";")) err(`${at} ${platform}`, `styles.root.${c.name} moved another declaration of the root`);
-      if (a.replace(ra, "") !== b.replace(rb, "")) err(`${at} ${platform}`, `styles on the root (${c.name}) changed something outside the root`);
-    }
-    // The other parts: an icon and the spinner take their whole style, so a key nobody reads for the size still reaches them.
-    for (const [part, props] of [["icon", { iconLeading: "plus" }], ["spinner", { loading: true }]] as const) {
-      const mark2 = platform === "web" ? `data-af-part="${part}"` : `data-testid="button.${part}"`;
-      const base = of(undefined, props);
-      const styled = of({ [part]: { opacity: 0.5 } }, props);
-      if (base === null || styled === null) continue;
-      const y = rootOf(canonical(styled), mark2);
-      if (!rootOf(canonical(base), mark2) || !y) {
-        err(`${at} ${platform}`, `no element marked ${mark2} in Button's markup (${part})`);
-        continue;
-      }
-      if (decls(y).get("opacity") !== "0.5") err(`${at} ${platform}`, `styles.${part}.opacity 0.5 did not reach Button's ${part}: its opacity is ${decls(y).get("opacity")}`);
-    }
-  }
-}
-
-// `partStyle` is the order the library promises: the recipe, the kit's inline styles, then `styles[part]`. Without `styles` it is what `css(r.part, …inline)` was.
-function checkPartStyle() {
-  const at = "partStyle";
-  const said = (what: string, got: unknown, want: unknown) => JSON.stringify(got) !== JSON.stringify(want) && err(`${at} ${what}`, `expected ${JSON.stringify(want)}, got ${JSON.stringify(got)}`);
-  const ctx = { variants: { variant: "primary", size: "md" } };
-  // The web.
-  const web = (styles?: object) => ReactRecipe.recipeStyles(recipes.button, { platform: "web", os: "browser", ...ctx }, styles as never);
-  const plain = web();
-  said("web: with no styles it is css(r.part, …inline)", ReactRecipe.partStyle(plain, "root", { cursor: "progress" }, false, { opacity: 0.5 }), { ...plain.root, cursor: "progress", opacity: 0.5 });
-  said("web: with no inline and no styles it is the part", ReactRecipe.partStyle(plain, "root"), plain.root);
-  const given = web({ root: { cursor: "help", paddingLeft: 3 } });
-  said("web: styles beat the kit's inline", [ReactRecipe.partStyle(given, "root", { cursor: "progress" }).cursor, ReactRecipe.partStyle(given, "root", { paddingLeft: 9 }).paddingLeft], ["help", 3]);
-  said("web: an inline the styles do not name stays", ReactRecipe.partStyle(given, "root", { opacity: 0.5 }).opacity, 0.5);
-  said("web: the recipe's own keys are what styles refine", ReactRecipe.partStyle(web({ root: { borderTopLeftRadius: 2 } }), "root", {}).borderTopLeftRadius, 2);
-  said("web: r.part already holds styles", given.root.cursor, "help");
-  said("web: a part of another recipe's result has none to add", ReactRecipe.partStyle({ root: { cursor: "x" } }, "root", { opacity: 1 }), { cursor: "x", opacity: 1 });
-  // The phone.
-  const t = resolveTokens("mobile", "light", { os: "ios", theme: antfabric });
-  const phone = (styles?: object) => NativeRecipe.recipeStyles(recipes.button, { platform: "mobile", os: "ios", ...ctx }, t, styles as never);
-  const bare = phone();
-  said("phone: with no styles it is the recipe's view and text under the inline", [NativeRecipe.partStyle(bare, "root", { view: { opacity: 0.5 }, text: { fontSize: 99 } })].map((p) => [{ ...p.view }, p.text.fontSize]), [[{ ...bare.root.view, opacity: 0.5 }, 99]]);
-  said("phone: with no inline and no styles it is the part itself", NativeRecipe.partStyle(bare, "root") === bare.root, true);
-  const over = phone({ root: { opacity: 0.77, fontSize: 31 } });
-  const both = NativeRecipe.partStyle(over, "root", { view: { opacity: 0.5 }, text: { fontSize: 99 } });
-  said("phone: styles beat the kit's inline, text keys on the text", [both.view.opacity, both.text.fontSize], [0.77, 31]);
-  said("phone: an inline the styles do not name stays", NativeRecipe.partStyle(over, "root", { view: { margin: 4 } }).view.margin, 4);
-  said("phone: r.part already holds styles", over.root.view.opacity, 0.77);
-}
-
+/** A 2.0 component: its spec is in core's `variantSpecs`. */
+const isSpecced = (id: string) => id in (((Core as Record<string, unknown>).variantSpecs ?? {}) as Record<string, unknown>);
 /**
  * What a component draws for one tree, for the checks below that only read the markup: no snapshot record, no failure. `ok` is false when it threw or
  * React or React Native Web warned (a different markup may be the reason, and the caller says so in its own words).
@@ -1742,6 +1792,26 @@ function propSets(doc: ComponentDocs, platform: Platform): { name: string; props
 // its first render, with its reason (none today). What fails is `liveTodo` in reports/generic.json (`"<id>/<platform>: <region>"`), which only shrinks.
 const LIVE = '[aria-live]:not([aria-live="off"]), [role="status"], [role="alert"], [role="log"]';
 const LIVE_EXCEPTIONS: Record<string, string> = {};
+/** A description placed inside a header is drawn on the phone, under the title (it was once dropped: AlertDialog's words vanished). */
+function checkHeaderDescription() {
+  const N = NativeKit as unknown as Record<string, any>;
+  const words = "Header description words";
+  const cases: [string, ReactNode][] = [
+    [
+      "alert-dialog",
+      createElement(N.AlertDialog, { open: true }, createElement(N.AlertDialogContent, null, createElement(N.AlertDialogHeader, null, createElement(N.AlertDialogTitle, null, "Title"), createElement(N.AlertDialogDescription, null, words)))),
+    ],
+    [
+      "dialog",
+      createElement(N.Dialog, { open: true }, createElement(N.DialogContent, null, createElement(N.DialogHeader, null, createElement(N.DialogTitle, null, "Title"), createElement(N.DialogDescription, null, words)))),
+    ],
+  ];
+  for (const [id, node] of cases) {
+    const html = renderToString(createElement(Stage, { platform: "mobile", os: "ios", scheme: "light", theme: antfabric, children: node }));
+    if (!html.includes(words)) err(`header description: ${id}/mobile`, "a description inside a header is not drawn");
+  }
+}
+
 function checkLiveRegions() {
   const at = "live regions";
   setReducedMotion(true);
@@ -1781,226 +1851,6 @@ function checkLiveRegions() {
   for (const key of todo) if (ids.has(key.split("/")[0]!) && !found.has(key)) err(GENERIC_AT, `liveTodo lists "${key}", which no longer mounts a live region with its text: take it off`);
 }
 
-// `styles` reaches every part, and it wins over everything the kit computes for it (the precedence in AUTHORING.md: recipe, theme override, the kit's own inline
-// styles, `styles[part]`, then `style` on the root). Each recipe-backed component that declares `styles` is drawn through each of its drawings (the rest, the examples,
-// the edge cases, each matrix value), on web, desktop and the phone's two OSes, twice: as it is, and with `styles` giving every part
-//   reach       a probe no kit, recipe or entrance writes (`mix-blend-mode`, and on the phone `text-decoration-color` for a `Text`), so it can only have come from
-//               `styles`: every element of every part that appears must carry it (a part drawn once per row is judged row by row). The web finds a part by
-//               `data-af-part="<part>"`, the phone by `testID="<id>.<part>"` (the prefix is the component's, so another component's parts are never read); a
-//               part the drawing does not draw is not looked for. On the web a component drawn inside this one names its parts alike ("root", "icon"): only this
-//               component's own elements are judged, the ones outside every nested root (`ownWebParts`).
-//   precedence  every size, spacing, radius, colour, opacity and cursor the part had in the first drawing, set again to a value of the probe's: the part must come
-//               out with the probe's value for each, so a kit's inline style written after the recipe's cannot beat `styles`.
-// On the phone a part's view takes the view keys and its `Text` the text keys (the reader sends text keys to `text`, the rest to `view`), so each element is held to
-// the one it can take. A component that fails is in `stylesProofTodo` in reports/generic.json with its parts (`<kit>:<part>`), and the list only shrinks.
-const PROBE_VIEW = { mixBlendMode: "multiply" } as const;
-const PROBE_TEXT = { textDecorationColor: "rgb(7, 77, 177)" } as const;
-const LENGTH = /^(?:width|height|min-width|min-height|max-width|max-height|top|right|bottom|left|gap|row-gap|column-gap|font-size|letter-spacing|margin(?:-(?:top|right|bottom|left|inline|block)(?:-(?:start|end))?)?|padding(?:-(?:top|right|bottom|left|inline|block)(?:-(?:start|end))?)?|border-(?:top|right|bottom|left)-width|border-(?:top|bottom)-(?:left|right)-radius)$/;
-const COLOUR = /^(?:color|background-color|border-(?:top|right|bottom|left)-color|outline-color)$/;
-/** What a probe sets a declaration to, and what the renderer then writes. A number is `7.77px` on both kits; `background` (a shorthand) is probed as its `background-color`. */
-function probeFor(prop: string, value: string, mobile: boolean): { key: string; value: string | number; want: RegExp } | null {
-  const key = (p: string) => p.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
-  if (prop === "background") return { key: "backgroundColor", value: "rgb(7, 77, 177)", want: /^rgba?\(7,\s*77,\s*177/ };
-  // React Native Web writes `gap` as both `row-gap` and `column-gap`, and orders a longhand and its shorthand by its own sheet, so the phone's gap is not probed.
-  if (mobile && /gap$/.test(prop)) return null;
-  if (LENGTH.test(prop)) return { key: key(prop), value: 7.77, want: /^7\.77px$/ };
-  if (COLOUR.test(prop)) return { key: key(prop), value: "rgb(7, 77, 177)", want: /^rgba?\(7,\s*77,\s*177/ };
-  // An opacity of exactly 0 or 1 is an entrance, a fade or a visibility the component owns, not an appearance: it is not probed.
-  if (prop === "opacity") return value === "0" || value === "1" ? null : { key: "opacity", value: 0.77, want: /^0\.77$/ };
-  if (prop === "cursor" && !mobile) return { key: "cursor", value: "help", want: /^help$/ };
-  return null;
-}
-const tagsOf = (html: string, mark: string) => html.match(new RegExp(`<[a-zA-Z]+[^<>]*${mark}[^<>]*>`, "g")) ?? [];
-/** Void elements: no closing tag, so they never hold a child. */
-const VOID_TAGS = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"]);
-/** An element of a web drawing that names a part (`data-af-part`): its opening tag, the nearest part-bearing element above it (`up`, -1 for none) and the last part-bearing element inside it (`last`, itself if none). */
-interface WebPart { tag: string; part: string; up: number; last: number }
-/** Every element of a web drawing that names a part, in document order. */
-function webParts(html: string): WebPart[] {
-  const out: WebPart[] = [];
-  const stack: { name: string; at: number; self: number }[] = [];
-  const re = /<(\/?)([a-zA-Z][a-zA-Z0-9-]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>/g;
-  const close = (to: number) => {
-    for (let i = stack.length - 1; i >= to; i--) if (stack[i]!.self >= 0) out[stack[i]!.self]!.last = out.length - 1;
-    stack.length = to;
-  };
-  for (let m = re.exec(html); m; m = re.exec(html)) {
-    const name = m[2]!.toLowerCase();
-    if (m[1]) {
-      for (let i = stack.length - 1; i >= 0; i--) if (stack[i]!.name === name) { close(i); break; }
-      continue;
-    }
-    const part = /\sdata-af-part="([^"]*)"/.exec(m[3]!)?.[1];
-    const up = stack.length ? stack[stack.length - 1]!.at : -1;
-    const self = part ? out.push({ tag: m[0], part, up, last: out.length }) - 1 : -1;
-    if (VOID_TAGS.has(name) || m[3]!.endsWith("/")) continue;
-    stack.push({ name, at: self >= 0 ? self : up, self });
-    // A stylesheet's or a script's text is not markup.
-    if (name === "style" || name === "script") {
-      const end = html.indexOf(`</${name}`, re.lastIndex);
-      if (end < 0) break;
-      re.lastIndex = end;
-    }
-  }
-  close(0);
-  return out;
-}
-/**
- * Which of a web drawing's part elements are the component's own. A kit component draws every part of its own under its own `root`, so a component drawn inside
- * it (an IconButton, an Icon, a ListItem, the TitleBar and WebTopBar the catalogue's RailWindow draws around a NavRail) is a nested `root` with its parts below it,
- * named like this one's ("root", "icon"). `styles` is not passed to it, so it is not held to it. The component's own elements are the ones under no nested root and
- * the ones under a root that took the probe; when no root took it and several are drawn, the component's own is the one that failed and nothing tells which (`lost`).
- * A component with no `root` part (Menu's is its `panel`) is a nested root by its outermost part, when something below it is a part of that component this one does not
- * draw (a ContextMenu's Menu has `row`, `label`; its own `panel` has neither). `ownParts` are the recipe's parts, `others` the other recipes'.
- */
-function ownWebParts(els: WebPart[], ownParts: readonly string[], others: Record<string, Recipe>, carries: (e: WebPart) => boolean): { own: boolean[]; lost: boolean } {
-  // For each outermost part of a recipe without `root`: the parts of it that this component does not draw.
-  const foreign = new Map<string, Set<string>>();
-  for (const x of Object.values(others)) {
-    const outer = x.parts[0];
-    if (x.parts.includes("root") || !outer) continue;
-    const set = foreign.get(outer) ?? foreign.set(outer, new Set()).get(outer)!;
-    for (const q of x.parts) if (!ownParts.includes(q)) set.add(q);
-  }
-  const isRoot = (i: number) => {
-    const e = els[i]!;
-    if (e.part === "root") return true;
-    const f = foreign.get(e.part);
-    return !!f && els.slice(i + 1, e.last + 1).some((d) => f.has(d.part));
-  };
-  const scope = (i: number) => {
-    for (let j = i; j >= 0; j = els[j]!.up) if (isRoot(j)) return j;
-    return -1;
-  };
-  const scopes = els.map((_, i) => scope(i));
-  const roots = els.flatMap((e, i) => (e.part === "root" ? [i] : []));
-  const mine = new Set(roots.filter((i) => carries(els[i]!)));
-  // A component's own root is its outermost part: a root with a part above it is a nested component's (QuestionPanel's collapsed bar
-  // draws an IconButton, whose root is the only root on the page), so only an outermost root can stand in for an own root that lost.
-  const outermost = roots.filter((i) => els[i]!.up === -1);
-  if (ownParts.includes("root") && !mine.size && outermost.length === 1) mine.add(outermost[0]!);
-  return { own: scopes.map((sc) => sc === -1 || mine.has(sc)), lost: ownParts.includes("root") && !mine.size && outermost.length > 1 };
-}
-const declsOf = (tag: string): Map<string, string> => new Map((/ style="([^"]*)"/.exec(tag)?.[1] ?? "").split(";").filter(Boolean).map((d) => [d.slice(0, d.indexOf(":")), d.slice(d.indexOf(":") + 1)]));
-
-function checkStylesProbe() {
-  const at = "styles probe";
-  // Entrances drawn finished: an entrance's first frame (`opacity: 0`) is the kit's own, not something `styles` is held to.
-  setReducedMotion(true);
-  const todo = readGeneric().stylesProofTodo ?? {};
-  const unconverted = new Set(readGeneric().stylesTodo ?? []);
-  const failed = new Map<string, Map<string, Set<string>>>();
-  const fail = (id: string, label: string, why: string) => {
-    const byLabel = failed.get(id) ?? failed.set(id, new Map()).get(id)!;
-    (byLabel.get(label) ?? byLabel.set(label, new Set()).get(label)!).add(why);
-  };
-  const ids = Object.keys(recipes as Record<string, Recipe>).sort();
-  const targets: { kit: "react" | "react-native"; platform: Platform; os: OS }[] = [
-    { kit: "react", platform: "web", os: "browser" },
-    { kit: "react", platform: "desktop", os: "mac" },
-    { kit: "react-native", platform: "mobile", os: "ios" },
-    { kit: "react-native", platform: "mobile", os: "android" },
-  ];
-  for (const id of ids) {
-    const doc = registry[id];
-    if (!doc || unconverted.has(id)) continue;
-    const recipe = (recipes as Record<string, Recipe>)[id]!;
-    const otherRecipes = Object.fromEntries(Object.entries(recipes as Record<string, Recipe>).filter(([other]) => other !== id));
-    for (const { kit, platform, os } of targets) {
-      if (doc.platforms[platform].status === "not-applicable" || !kitComponent(id, platform)) continue;
-      const mobile = platform === "mobile";
-      const defaults = defaultsFor(usedIds(doc), platform);
-      const mark = (part: string) => (mobile ? `data-testid="${id}\\.${part}"` : `data-af-part="${part}"`);
-      const render = (props: Record<string, unknown>, state?: InteractionState) => {
-        const drawn = drawQuiet(createElement(DefaultsProvider, { value: defaults }, createElement(Stage, { platform, os, scheme: "light", theme: antfabric, state, children: createElement(Thing, { id, platform, props }) })));
-        return drawn.html === null || waitingFor(drawn.html) ? null : canonical(drawn.html);
-      };
-      for (const c of propSets(doc, platform)) {
-        if (c.os && c.os !== os) continue;
-        const plain = render(c.props, c.state);
-        if (plain === null) continue;
-        // What the kit wrote on each part, as the probe's overrides.
-        const styles: Record<string, Record<string, string | number>> = {};
-        const expected = new Map<string, { part: string; prop: string; want: RegExp }[][]>();
-        for (const part of recipe.parts) {
-          const own: Record<string, string | number> = mobile ? { ...PROBE_VIEW, ...PROBE_TEXT } : { ...PROBE_VIEW };
-          const perTag = (mobile ? tagsOf(plain, mark(part)) : webParts(plain).filter((e) => e.part === part).map((e) => e.tag)).map((tag) => {
-            const wants: { part: string; prop: string; want: RegExp }[] = [];
-            for (const [prop, was] of declsOf(tag)) {
-              const p = probeFor(prop, was, mobile);
-              if (!p) continue;
-              own[p.key] = p.value;
-              wants.push({ part, prop: p.key === "backgroundColor" ? "background-color" : prop, want: p.want });
-            }
-            return wants;
-          });
-          styles[part] = own;
-          expected.set(part, perTag);
-        }
-        const styledHtml = render({ ...c.props, styles }, c.state);
-        if (styledHtml === null) continue;
-        // The web's own elements (ownWebParts): a component drawn inside this one has a root and parts named like this one's, and `styles` is not passed to it.
-        const drawn = mobile ? [] : webParts(styledHtml);
-        const carries = (e: { tag: string }) => /mix-blend-mode:multiply/.test(e.tag);
-        const { own, lost } = mobile ? { own: [], lost: false } : ownWebParts(drawn, recipe.parts, otherRecipes, carries);
-        const rootCount = drawn.filter((e) => e.part === "root").length;
-        // A recipe with a `root` part draws it: a drawing whose outermost element is one of the component's parts and has no root (QuestionPanel's collapsed
-        // bar: its only `root` is the IconButton's, inside the bar) has a part that `styles.root` and `style` cannot reach. The web judges the outermost
-        // part-bearing elements; the phone has no nesting to read, so any part of the component with no `<id>.root` beside it. Nothing drawn (a component
-        // that returns null) is not judged.
-        if (recipe.parts.includes("root")) {
-          const top = mobile ? [] : drawn.filter((e) => e.up === -1);
-          const parts = mobile ? recipe.parts.filter((q) => tagsOf(styledHtml, mark(q)).length) : top.filter((e) => recipe.parts.includes(e.part)).map((e) => e.part);
-          const ownRoot = mobile ? tagsOf(styledHtml, mark("root")).length > 0 : top.some((e) => e.part === "root");
-          if (parts.length && !ownRoot) fail(id, `${kit}:root`, `no root of its own is drawn, only ${[...new Set(parts)].join(", ")} (${c.name})`);
-        }
-        for (const part of recipe.parts) {
-          const label = `${kit}:${part}`;
-          const all = mobile ? [] : drawn.flatMap((e, i) => (e.part === part ? [{ ...e, mine: own[i]! }] : []));
-          const tags = mobile ? tagsOf(styledHtml, mark(part)) : all.map((e) => e.tag);
-          if (mobile) {
-            const view = (tag: string) => /mix-blend-mode:multiply/.test(tag);
-            const text = (tag: string) => /text-decoration-color:rgba?\(7,\s*77,\s*177/.test(tag);
-            const textual = (tag: string) => /class="[^"]*css-text-/.test(tag);
-            const input = (tag: string) => /class="[^"]*css-textinput-/.test(tag);
-            for (const tag of tags) if (textual(tag) ? !text(tag) : input(tag) ? !(text(tag) || view(tag)) : !view(tag)) fail(id, label, `${textual(tag) ? "a Text" : "a View"} did not carry the probe (${c.name})`);
-          } else {
-            if (part === "root" && lost) fail(id, label, `none of the ${rootCount} roots carried the probe (${c.name})`);
-            else for (const e of all) if (e.mine && !carries(e)) fail(id, label, `${all.filter((q) => q.mine).length > 1 ? "an element of the part" : "the element"} did not carry the probe (${c.name})`);
-          }
-          // Precedence: the part's elements, paired with the first drawing's in order; only the ones that took the probe are this component's.
-          const before = expected.get(part) ?? [];
-          if (before.length !== tags.length) continue;
-          tags.forEach((tag, i) => {
-            if (!mobile && !(all[i]!.mine && carries(all[i]!))) return;
-            const after = declsOf(tag);
-            for (const w of before[i] ?? []) if (!w.want.test(after.get(w.prop) ?? "")) fail(id, label, `${w.prop} stayed ${after.get(w.prop) ?? "unset"}, not the probe's (${c.name})`);
-          });
-        }
-      }
-    }
-  }
-  setReducedMotion(false);
-  // The ratchet: what fails today is listed with its parts, exactly.
-  if (Object.keys(todo).some((id, i, all) => i > 0 && all[i - 1]! >= id)) err(GENERIC_AT, "stylesProofTodo is not sorted, one id each");
-  for (const id of Object.keys(todo)) {
-    if (!(recipes as Record<string, Recipe>)[id]) err(GENERIC_AT, `stylesProofTodo: "${id}" has no recipe`);
-    else if (unconverted.has(id)) err(GENERIC_AT, `stylesProofTodo lists "${id}", which does not declare \`styles\` yet (stylesTodo): list it in one place only`);
-  }
-  for (const id of ids) {
-    const byLabel = failed.get(id) ?? new Map<string, Set<string>>();
-    const now = [...byLabel.keys()].sort();
-    const listed = todo[id] ?? [];
-    if (listed.some((p, i) => i > 0 && listed[i - 1]! >= p)) err(GENERIC_AT, `stylesProofTodo["${id}"] is not sorted`);
-    const reasons = (labels: string[]) => labels.map((l) => `${l}: ${[...(byLabel.get(l) ?? [])].slice(0, 3).join("; ")}`).join(" | ");
-    const fresh = now.filter((p) => !listed.includes(p));
-    const gone = listed.filter((p) => !now.includes(p));
-    if (fresh.length) err(`${at} ${id}`, `\`styles\` does not win on ${reasons(fresh)}. A part carries whatever \`styles[part]\` gives it, over the recipe and over the kit's own inline styles (partStyle, AUTHORING.md "Per-part styles"). Fix it${listed.length ? "" : `, or list "${id}" in stylesProofTodo in reports/generic.json`}`);
-    if (gone.length) err(GENERIC_AT, `stylesProofTodo["${id}"] lists ${gone.join(", ")}, which now carry \`styles\`: take ${gone.length === listed.length ? `"${id}"` : "them"} off the list`);
-    if (!fresh.length && !gone.length && now.length) warn(`${at} ${id}`, `(stylesProofTodo) \`styles\` does not win on ${reasons(now)}`);
-  }
-}
-
 // The pass-through props reach the element they name, and the product's name beats the kit's (AUTHORING.md "Pass-through"). Every component is drawn through each of
 // its drawings (the rest, the examples, the edge cases, each matrix value) on web, desktop and the phone's two OSes with `id="probe-id"` and `aria-label="Probe name"`
 // (the phone: `nativeID` and `accessibilityLabel`, which React Native Web writes as `id` and `aria-label`). Both must land on one element, once:
@@ -2013,10 +1863,8 @@ const PASS_THROUGH_TARGET: Record<string, { select?: string; kit?: "react" | "re
   // to its first invalid field and an `aria-describedby` must reach (AUTHORING.md "Pass-through").
   ...(
     [
-      ["text-field", "input"],
       ["text-area", "textarea"],
-      ["search-field", 'input, [data-af-part="launcher"]'],
-      ["select", '[role="combobox"], [role="button"]'],
+      ["search-field", 'input, [data-slot="search-field-launcher"]'],
       ["chip", 'button, [role="button"], [role="togglebutton"]'],
       ["checkbox", '[role="checkbox"]'],
       ["switch", '[role="switch"]'],
@@ -2024,17 +1872,21 @@ const PASS_THROUGH_TARGET: Record<string, { select?: string; kit?: "react" | "re
       ["segmented-control", '[role="tablist"]'],
     ] as const
   ).map(([id, select]) => [id, { select, why: "a single-control composite: the control, not its wrapper" }]),
+  ["input-otp", { select: "input", why: "one hidden input holds the code: the control, not the row of cells drawn from it" }],
   ["menu", { select: '[role="menu"]', why: "the root lays the trigger out beside the panel; the menu is the panel" }],
   ...["bar-chart", "breakdown", "combo-chart", "donut-chart", "gauge-chart", "goal-rings", "kpi-card", "line-chart", "metric-tabs", "period-compare", "radar-chart", "stat-tile"].map((id) => [
     id,
-    { select: `[data-af-part="root"], [data-testid="${id}.root"]`, why: "a ready-made chart sits in the kit's Card: the chart's own root inside it (ChartCard's `root`)" },
+    { why: "a ready-made chart (2.0): its root is the Card frame (the body inside it unless bare), so the product's props name the outermost element" },
   ]),
   ["nav-rail", { select: "nav", why: "the catalogue draws the rail in a window (RailWindow); the rail is its <nav>" }],
-  ["inline-banner", { select: '[data-testid="inline-banner.root"]', kit: "react-native", why: "the phone's root is an entrance wrapper around the banner, which is its own root part" }],
+  ["alert", { select: '[data-testid="alert.root"]', kit: "react-native", why: "the phone's root is an entrance wrapper around the alert, which is its own root part" }],
   // No selector: the root, though a dialog is drawn inside it.
   ["popover", { why: "the root holds the trigger and the panel, which mounts only while open: the pass-through names the popover, not the panel" }],
   ["update-banner", { why: "the confirm it raises is a Dialog of its own: the pass-through names the banner" }],
+  ["command", { why: "the root is the Command (field and list); a CommandDialog drawn inside it is named by its own aria-label, and the pass-through names the Command" }],
 ]);
+/** Patterns whose root wraps their body (a ready-made chart's Card frame): a passed className must reach that outermost element. */
+const ROOT_CLASS_PATTERNS = new Set(["bar-chart", "breakdown", "combo-chart", "donut-chart", "gauge-chart", "goal-rings", "kpi-card", "line-chart", "metric-tabs", "period-compare", "radar-chart", "stat-tile", "pagination"]);
 /** `"<id>/<kit>: <what>"` the check would report, kept on purpose, with the reason. Unlike `passThroughTodo`, these are not meant to go. */
 const PASS_THROUGH_EXCEPT: Record<string, string> = {
   "message/react-native: aria-label lands on a <div>, not the root":
@@ -2058,6 +1910,10 @@ function checkPassThrough() {
     const { id } = doc;
     for (const { kit, platform, os } of targets) {
       if (doc.platforms[platform].status === "not-applicable" || !kitComponent(id, platform)) continue;
+      // A 2.0 compound component whose root draws no element (Select: Radix's `Select.Root`) has nothing to name: each part spreads its own
+      // element's props, and the app names the part that is the control (`<SelectTrigger id aria-label>`), as the docs' scenes do.
+      const rootPart = doc.parts?.root;
+      if (kit === "react" && rootPart?.element === "Fragment" && (!rootPart.platforms || rootPart.platforms.includes(platform))) continue;
       const mobile = platform === "mobile";
       const probe = mobile ? { nativeID: ID, accessibilityLabel: NAME } : { id: ID, "aria-label": NAME };
       const defaults = defaultsFor(usedIds(doc), platform);
@@ -2087,6 +1943,13 @@ function checkPassThrough() {
           const elsewhere = document.querySelector(`[aria-label="${NAME}"]`);
           fail(elsewhere ? `aria-label lands on a <${elsewhere.tagName.toLowerCase()}>, not the ${where}` : named ? `the kit's aria-label wins on the ${where}` : `aria-label is dropped`);
         }
+        // A pattern whose root is a frame around its body (a ready-made chart's Card) takes the product's className on that frame, where a grid span or a width acts.
+        if (kit === "react" && ROOT_CLASS_PATTERNS.has(id)) {
+          const classed = drawQuiet(createElement(DefaultsProvider, { value: defaults }, createElement(Stage, { platform, os, scheme: "light", theme: antfabric, state: c.state, children: createElement(Thing, { id, platform, props: { ...c.props, className: "af-probe-root" } }) })));
+          const first = classed.html && parseHTML(`<!doctype html><html><body>${classed.html}</body></html>`).document.querySelector("[data-af-platform]");
+          const outer = first ? [...first.children].find((e) => !/^(?:STYLE|SCRIPT)$/.test(e.tagName)) : null;
+          if (outer && !outer.classList.contains("af-probe-root")) fail("className does not land on the root");
+        }
       }
     }
   }
@@ -2111,7 +1974,7 @@ function checkDefaults() {
     for (const [platform, os] of [["web", "browser"], ["mobile", "ios"]] as const) {
       if (doc.platforms[platform].status === "not-applicable" || !kitComponent(doc.id, platform)) continue;
       const applies = (d: { platforms?: Platform[] }) => !d.platforms || d.platforms.some((p) => (p === "mobile") === (platform === "mobile") && doc.platforms[p].status !== "not-applicable");
-      const all = Object.fromEntries(Object.entries(doc.props).filter(([, d]) => d.type !== "event" && d.default !== undefined && !d.required && applies(d)).map(([k, d]) => [k, d.default]));
+      const all = Object.fromEntries(Object.entries(ownProps(doc)).filter(([, d]) => d.type !== "event" && d.default !== undefined && !d.required && applies(d)).map(([k, d]) => [k, d.default]));
       if (!Object.keys(all).length) continue;
       const drawWith = (given: Record<string, unknown>) => {
         const drawn = drawQuiet(createElement(DefaultsProvider, { value: { [doc.id]: given } }, createElement(Stage, { platform, os, scheme: "light", theme: antfabric, children: createElement(Thing, { id: doc.id, platform }) })));
@@ -2148,6 +2011,14 @@ const ONLY_UNDER: { pkg: RegExp; under: string | string[]; why: string }[] = [
   // Named imports of the icons the kit draws, in one file, so a bundler keeps those and drops the rest of lucide (`checkIconRegistry`).
   { pkg: /^lucide-react(?:\/|$)/, under: "packages/react/src/lib/icons.ts", why: "the kit's icons are its registry's, imported one by one" },
   { pkg: /^lucide-react-native(?:\/|$)/, under: "packages/react-native/src/lib/icons.ts", why: "the kit's icons are its registry's, imported one by one" },
+  { pkg: /^(?:radix-ui|@radix-ui\/)/, under: "packages/react/src/primitives/", why: "the web kit's primitives are the one seam over Radix" },
+  { pkg: /^cmdk$/, under: "packages/react/src/primitives/", why: "the web kit's command palette is the one seam over cmdk" },
+  { pkg: /^@rn-primitives\//, under: "packages/react-native/src/primitives/", why: "the phone's primitives are vendored there, never a dependency" },
+  { pkg: /^cmdk$/, under: "packages/react/src/primitives/", why: "the web kit's command list is the one seam over cmdk" },
+  { pkg: /^react-day-picker$/, under: "packages/react/src/primitives/", why: "the web kit's calendar grid is the one seam over react-day-picker" },
+  { pkg: /^react-resizable-panels$/, under: "packages/react/src/primitives/", why: "the web kit's resizable panels are the one seam over react-resizable-panels" },
+  { pkg: /^embla-carousel(-react)?$/, under: "packages/react/src/primitives/", why: "the web kit's carousel is the one seam over embla-carousel-react" },
+  { pkg: /^input-otp$/, under: "packages/react/src/primitives/", why: "the web kit's one-time-code input is the one seam over input-otp" },
 ];
 
 /** Every module a file names: `from "x"`, `import "x"`, `import("x")`, `require("x")`, with comments blanked first. */
@@ -2212,6 +2083,10 @@ function checkImports() {
           const under = [rule.under].flat();
           if (rule.pkg.test(spec) && !under.some((u) => at.startsWith(u))) err(where, `imports "${spec}", allowed only under ${under.join(" and ")} (${rule.why})`);
         }
+        if (spec.startsWith(".") && !at.startsWith("packages/react-native/src/")) {
+          const target = resolveSource(file, spec);
+          if (target && relative(target).startsWith("packages/react-native/src/primitives/")) err(where, `imports "${spec}": the vendored phone primitives are imported only by files under packages/react-native/src/`);
+        }
         const bare = !spec.startsWith(".") && !spec.startsWith("/");
         if (inChart && bare && !/^(?:react|react-native|@antfabric\/ui-[a-z-]+)(?:\/|$)/.test(spec)) err(where, `imports "${spec}": core's chart/ engine imports nothing third-party`);
         if (!kit) continue;
@@ -2242,7 +2117,7 @@ function Row({ tone, glyph = "pin" }) {
       {meta("pencil")}
       <Icon name={glyph} />
       <Icon name={tone === "danger" ? "triangle-alert" : MAP[tone]} />
-      {LIST.map((t) => (t === "rule" ? null : <IconButton icon={t[1]} label={t[0]} />))}
+      {LIST.map((t) => (t === "rule" ? null : <Fab icon={t[1]} label={t[0]} />))}
       <Button iconLeading={\`chevron-\${tone}\`} />
     </div>
   );
@@ -2368,9 +2243,9 @@ function checkStrings() {
   said("parts", formatParts("{current}/{max}", { current: 3, max: 80 }), ["3", "/", "80"]);
   said("parts escaped", formatParts("a {{b}} {c} d", { c: "x" }), ["a {b} ", "x", " d"]);
   said("parts join to the string", formatParts("{n} of {m}", { n: 1, m: 2 }).join(""), formatString("{n} of {m}", { n: 1, m: 2 }));
-  const over = mergeStrings({ "text-field": { required: "A", copied: "B" } }, { "text-field": { required: "C" } });
-  said("nested providers merge key by key", over, { "text-field": { required: "C", copied: "B" } });
-  said("instance over tree over default", [stringsFor("text-field", over, { required: "I" })("required"), stringsFor("text-field", over, undefined)("required"), stringsFor("text-field", over, undefined)("copied"), stringsFor("text-field", undefined, undefined)("copied")], ["I", "C", "B", "Copied"]);
+  const over = mergeStrings({ "field": { required: "A", limitReached: "B" } }, { "field": { required: "C" } });
+  said("nested providers merge key by key", over, { "field": { required: "C", limitReached: "B" } });
+  said("instance over tree over default", [stringsFor("field", over, { required: "I" })("required"), stringsFor("field", over, undefined)("required"), stringsFor("field", over, undefined)("limitReached"), stringsFor("field", undefined, undefined)("limitReached")], ["I", "C", "B", "Character limit reached"]);
   said("content key ignores order", stringsKey({ b: 1, a: { d: 1, c: 2 } }), stringsKey({ a: { c: 2, d: 1 }, b: 1 }));
   const dictionary = defaultStrings as unknown as Record<string, Record<string, StringTemplate>>;
   for (const id of Object.keys(dictionary)) if (id !== "common" && !registry[id]) err(`strings ${id}`, "is in defaultStrings but no component has this docs id: strings are keyed by docs id");
@@ -2490,6 +2365,8 @@ const osVariants = (platform: Platform): { os: OS; osVersion?: number }[] =>
     return v ? [{ os, osVersion: v.glass }, { os, osVersion: v.before }] : [{ os }];
   });
 
+/** The phone classes with no rule already reported, by `<id> <platform> <class>`. */
+const unruledSeen = new Set<string>();
 /** Draws one tree on the server and returns its HTML, failing on any warning React or React Native Web prints. */
 function draw(at: string, node: ReactNode): string | null {
   const logged: string[] = [];
@@ -2498,6 +2375,7 @@ function draw(at: string, node: ReactNode): string | null {
   console.warn = (...a: unknown[]) => logged.push(a.map(String).join(" "));
   let html: string | null = null;
   let thrown: Error | null = null;
+  takeUnruled();
   try {
     renders++;
     html = renderToString(node);
@@ -2512,6 +2390,14 @@ function draw(at: string, node: ReactNode): string | null {
   // An icon name neither lucide package can draw leaves an empty box; name it.
   for (const m of new Set((html ?? "").match(/data-af-missing-icon="[^"]+"|data-testid="missing-icon:[^"]+"/g) ?? [])) err(at, `no icon ${m.replace(/^.*?="(missing-icon:)?/, "").replace(/"$/, "")}`);
   for (const l of new Set(logged)) err(at, l.split("\n")[0]!.slice(0, 220));
+  // A class the phone was given that its Uniwind stylesheet has no rule for draws nothing there (the web compiles whatever a render holds):
+  // named once per component, platform and class (scripts/uniwind/runner.ts, `takeUnruled`; `UNRULED_OK` holds the classes meant to be absent).
+  const where = at.split(" ").slice(0, 2).join(" ").replace(/\/(ios|android).*$/, "");
+  for (const c of takeUnruled()) {
+    if (unruledSeen.has(`${where} ${c}`)) continue;
+    unruledSeen.add(`${where} ${c}`);
+    err(at, `class "${c}" reaches the phone with no rule in its Uniwind stylesheet, so it draws nothing there (compile it: a docs class goes in through \`docsClasses()\`, scripts/uniwind/docs-classes.ts)`);
+  }
   return html;
 }
 
@@ -2536,9 +2422,9 @@ function checkRenders(doc: ComponentDocs, platform: Platform, theme: Theme = ant
   const defaults = defaultsFor(usedIds(doc), platform);
   const cases = casesFor(doc, platform);
   const first = suffix === "";
-  const shot = (at: string, os: { os: OS; osVersion?: number }, body: ReactNode, state?: InteractionState) => {
+  const shot = (at: string, os: { os: OS; osVersion?: number }, body: ReactNode, state?: InteractionState, ownLook = true) => {
     const html = draw(`${doc.id} ${platform}/${os.os}${os.osVersion ? `@${os.osVersion}` : ""} ${at}${first ? "" : ` (${theme.name})`}`, createElement(DefaultsProvider, { value: defaults }, createElement(Stage, { platform, ...os, scheme: "light", theme, state, children: body })));
-    record(`${doc.id}/${platform}${suffix}`, html, platform, "light", { os: os.os, theme });
+    record(`${doc.id}/${platform}${suffix}`, html, platform, "light", { os: os.os, theme }, ownLook);
     return html;
   };
   const thing = (props?: Record<string, unknown>) => createElement(Thing, { id: doc.id, platform, props });
@@ -2555,7 +2441,8 @@ function checkRenders(doc: ComponentDocs, platform: Platform, theme: Theme = ant
         if (fr.platforms && !fr.platforms.includes(platform)) return;
         const at = `flow "${flow.id}" frame ${n}`;
         if (first && !shown.some(({ i }) => i === fr.step)) warn(`${doc.id} ${platform}`, `${at}: its step is not shown on this platform`);
-        const html = shot(at, os, fr.scene ? createElement(SceneNode, { scene: fr.scene, platform }) : thing(fr.props));
+        // A frame drawn as a scene composes other components: their parts are theirs, so it is left out of this one's `~look`.
+        const html = shot(at, os, fr.scene ? createElement(SceneNode, { scene: fr.scene, platform }) : thing(fr.props), undefined, !fr.scene);
         if (!first || html === null || fr.press === undefined || waitingFor(html)) return;
         const { document } = parseHTML(`<!doctype html><html><body>${html}</body></html>`);
         if (!pressTarget(document.body, fr.press)) err(`${doc.id} ${platform}/${os.os} ${at}`, `press ${JSON.stringify(fr.press)} lands on nothing (try \`pnpm frames ${doc.id} ${platform} ${os.os}\`)`);
@@ -2574,10 +2461,12 @@ function checkBare(doc: ComponentDocs, platform: Platform) {
   const C = kitComponent(doc.id, platform);
   if (!C) return;
   const required = Object.fromEntries(
-    Object.entries(doc.props).flatMap(([k, d]) => (d.required && d.type !== "event" && shownValue(d) !== undefined && (!d.platforms || d.platforms.includes(platform)) ? [[k, shownValue(d)] as const] : [])),
+    Object.entries(ownProps(doc)).flatMap(([k, d]) => (d.required && d.type !== "event" && shownValue(d) !== undefined && (!d.platforms || d.platforms.includes(platform)) ? [[k, shownValue(d)] as const] : [])),
   );
-  const body = createElement(C, resolveProps(required, platform));
+  // Today is pinned here too (the other passes get it from Stage), so a calendar's bare render does not move with the clock.
+  const body = createElement(Core.TodayProvider, { today: STAGE_TODAY, children: createElement(C, resolveProps(required, platform)) });
   for (const os of osVariants(platform)) {
+    if (platform === "mobile") applyUniwindOS(os.os === "android" ? "android" : "ios");
     const stage =
       platform === "mobile"
         ? createElement(NativeKit.ThemeProvider, { scheme: "light", os: os.os === "android" ? "android" : "ios", osVersion: os.osVersion, theme: themes.neutral, children: createElement(View, { style: { alignSelf: "stretch" }, children: body }) })
@@ -2587,220 +2476,26 @@ function checkBare(doc: ComponentDocs, platform: Platform) {
   }
 }
 
-/* ---------- recipes ---------- */
+/* ---------- recipes (removed in 2.0) ---------- */
 
-/** What a kit file may read with no recipe entry: the gaps that lay parts out (`space`) and how things move (`duration`, `ease`). Written here, not per recipe, so it stays small. */
-const STRUCTURAL = new RegExp(`^(${Object.entries(tokenRegistry).filter(([, g]) => g.structural).map(([name]) => name).join("|")})\\.`);
-const KIT_KEYS: Record<"react" | "react-native", Set<string>> = {
-  react: new Set(["web", "desktop", "browser", "mac", "windows", "linux"]),
-  "react-native": new Set(["mobile", "ios", "android"]),
-};
-
-// A recipe that names a token no platform has, a variant the docs do not offer, or a part no kit draws, or a kit that still reads a
-// token the recipe does not grant (a style that crept back into the component), leaves the recipe describing a component that is not
-// the one drawn. The anatomy table on the component's page is only true while this passes.
-let recipeScan: ReturnType<typeof scan> | undefined;
-function checkRecipes(id: string, recipe: Recipe) {
-  const at = `recipe ${id}`;
-  const doc = registry[id];
-  if (!doc) return err(at, "no component with this id in the docs");
-  const leaves = tokenLeaves();
-  const parts = new Set(recipe.parts);
-  if (parts.size !== recipe.parts.length) err(at, "a part is listed twice");
-  for (const p of Object.keys(recipe.styles)) if (!parts.has(p)) err(at, `styles name "${p}", which is not in parts`);
-
-  const onPart = (part: string): Platform[] => (recipe.styles as Record<string, { on?: Platform[] } | undefined>)[part]?.on ?? PLATFORMS;
-  const granted: Record<"react" | "react-native", Set<string>> = { react: new Set(), "react-native": new Set() };
-  const exists = (path: string, platform: Platform) => {
-    const leaf = leaves.get(path);
-    return !!leaf && (leaf.shared !== undefined || leaf.light !== undefined || leaf[platform] !== undefined);
-  };
-  for (const e of recipeEntries(recipe)) {
-    const where = `${e.part}${e.prop ? ` ${e.prop}=${e.value}` : ""}${e.state ? ` ${e.state}` : ""}${e.platform ? ` on ${e.platform}` : ""} ${e.key}`;
-    if (!(STYLE_KEYS as readonly string[]).includes(e.key)) err(at, `${where}: "${e.key}" is not in the style vocabulary`);
-    const path = tokenOf(e.style);
-    if (!path) {
-      if (e.style !== "transparent" && e.style !== "none") err(at, `${where}: "${e.style}" is neither a $token, "transparent" nor "none"`);
-      continue;
-    }
-    const platforms = e.platform ? [(PLATFORMS as string[]).includes(e.platform) ? (e.platform as Platform) : platformOf(e.platform as OS)] : onPart(e.part);
-    for (const p of platforms) if (!exists(path, p)) err(at, `${where}: $${path} does not exist for ${p}`);
-    for (const kit of ["react", "react-native"] as const) if (!e.platform || KIT_KEYS[kit].has(e.platform)) granted[kit].add(path);
-  }
-  for (const ref of recipe.reads ?? []) {
-    if (!leaves.has(ref.slice(1))) err(at, `reads: ${ref} does not exist`);
-    for (const kit of ["react", "react-native"] as const) granted[kit].add(ref.slice(1));
-  }
-
-  // Every variant prop and value is one the docs list.
-  const variantProps = new Map<string, Set<string>>();
-  const seeVariants = (variants: Record<string, Record<string, unknown>> | undefined) => {
-    for (const [prop, values] of Object.entries(variants ?? {})) for (const v of Object.keys(values)) (variantProps.get(prop) ?? variantProps.set(prop, new Set()).get(prop)!).add(v);
-  };
-  for (const part of Object.values(recipe.styles) as { variants?: Record<string, Record<string, unknown>>; platforms?: Record<string, { variants?: Record<string, Record<string, unknown>> }> }[]) {
-    seeVariants(part.variants);
-    for (const l of Object.values(part.platforms ?? {})) seeVariants(l.variants);
-  }
-  for (const [prop, values] of variantProps) {
-    const d = doc.props[prop];
-    if (!d) err(at, `variant prop "${prop}" is not a documented prop`);
-    else {
-      const options = d.type === "boolean" ? ["true", "false"] : (d.options ?? []).map(String);
-      if (!options.length) err(at, `variant prop "${prop}" has no documented options to compare with`);
-      for (const v of values) if (!options.includes(v)) err(at, `variant "${prop}=${v}" is not one of the documented options (${options.join(", ")})`);
-    }
-  }
-
-  // Every part is drawn: on the web by a `data-af-part`, on the phone by a `testID`, in at least one render of every platform that draws it.
-  for (const platform of PLATFORMS) {
-    if (doc.platforms[platform].status === "not-applicable" || !kitComponent(id, platform)) continue;
-    const seen = partsSeen.get(`${id}/${platform}`);
-    if (!seen) continue; // the component was not rendered in this run
-    for (const part of recipe.parts) {
-      if (!onPart(part).includes(platform)) continue;
-      if (!seen.has(platform === "mobile" ? `${id}.${part}` : part)) err(at, `part "${part}" is in no ${platform} render (${platform === "mobile" ? `testID "${id}.${part}"` : `data-af-part="${part}"`}); draw it, or add an example that shows it`);
-    }
-  }
-
-  // The kit files read nothing the recipe does not grant.
-  recipeScan ??= scan(repoRoot());
-  for (const kit of recipeScan.kits) {
-    const name = kit.kit === "packages/react" ? "react" : "react-native";
-    const file = kit.files.find((f) => f.id === id);
-    if (!file) continue;
-    for (const path of Object.keys(file.tokenPaths)) if (!granted[name].has(path) && !STRUCTURAL.test(path)) err(file.file, `reads t.${path}, which recipe ${id} does not grant to ${name} (add it to the recipe, or it is a style that belongs there)`);
-    for (const d of Object.keys(file.dynamic)) if (!STRUCTURAL.test(d.replace(/^\./, "")) && !file.dynamicReach[d]?.every((p) => granted[name].has(p) || STRUCTURAL.test(p))) err(file.file, `reads t.${d} by a computed key: the recipe cannot say what it grants`);
-  }
-}
-
-// A theme's recipe overrides (`pnpm check recipes`, and `themes`): `recipeFor` lays a theme's cells over a recipe and changes nothing
-// else, in every context a kit can pass; the empty theme and a recipe with no override give the recipe itself; a merged recipe keeps
-// its identity; a child's cell beats its parent's; the order an override is written in changes neither the id nor the result; and
-// `defineTheme` throws on every kind of bad override, naming the theme, the recipe and where. The type-level half is
-// `scripts/recipe-override.types.ts` (`pnpm typecheck`).
-function checkRecipeOverrides() {
-  const at = "recipe overrides";
-  const button = recipes.button;
-  const input: ThemeInput = {
-    name: "Recipe fixture",
-    extends: null,
-    recipes: {
-      button: {
-        root: {
-          base: { radius: "$radius.card", font: "none" }, // one cell replaced, one removed
-          variants: { variant: { primary: { bg: "$color.background.brand.hover", states: { hover: { bg: "$color.background.brand.pressed" } } } } }, // a variant's cell and a state inside it
-          platforms: { mobile: { base: { gap: "$space.sm" } } }, // a platform entry the recipe does not have
-        },
-      },
-    },
-  };
-  const fixture = defineTheme(input);
-  const merged = recipeFor(fixture, button);
-  if (merged === button) err(at, "recipeFor(fixture, recipes.button) is the recipe itself");
-
-  // What the fixture should move, as the merged style says it: part → key → value, for one context.
-  const expected = (part: string, ctx: RecipeContext): Partial<Record<StyleKey, StyleValue>> => {
-    if (part !== "root") return {};
-    const out: Partial<Record<StyleKey, StyleValue>> = { radius: "$radius.card", font: "none" };
-    if (ctx.variants?.variant === "primary") {
-      const hover = ctx.state?.hover && ctx.platform !== "mobile";
-      out.bg = ctx.state?.pressed ? "$color.background.brand.pressed" : hover ? "$color.background.brand.pressed" : "$color.background.brand.hover"; // the recipe's own pressed comes after hover
-    }
-    if (ctx.platform === "mobile") out.gap = "$space.sm";
-    return out;
-  };
-  const states: StateKey[] = ["hover", "pressed", "focus", "disabled"];
-  const variantValues = [undefined, "primary", "secondary", "ghost", "soft", "ink", "danger"];
-  const sizes = [undefined, "sm", "md", "lg"];
-  let contexts = 0;
-  for (const platform of PLATFORMS)
-    for (const os of PLATFORM_OS[platform])
-      for (const variant of variantValues)
-        for (const size of sizes)
-          for (let mask = 0; mask < 1 << states.length; mask++) {
-            const ctx: RecipeContext = { platform, os, variants: { variant, size }, state: Object.fromEntries(states.map((s, i) => [s, !!(mask & (1 << i))])) };
-            contexts++;
-            for (const part of button.parts) {
-              const was = mergeLayers(recipeLayers(button.styles[part], ctx)) as Record<string, StyleValue>;
-              const now = mergeLayers(recipeLayers(merged.styles[part], ctx)) as Record<string, StyleValue>;
-              const want: Record<string, StyleValue> = { ...was, ...expected(part, ctx) };
-              const wrong = Object.keys({ ...now, ...want }).filter((k) => now[k] !== want[k]);
-              if (wrong.length) {
-                err(at, `button ${part} on ${platform}/${os} ${JSON.stringify(ctx.variants)} ${states.filter((s) => ctx.state?.[s]).join("+") || "rest"}: ${wrong.map((k) => `${k} is ${now[k]}, expected ${want[k]}`).join("; ")}`);
-                return;
-              }
-            }
-          }
-  if (contexts < 1000) err(at, `only ${contexts} contexts were compared`);
-
-  // The recipe is untouched, parts the override does not name are the recipe's own objects, and `"none"` stays a cell for the readers to drop.
-  if (button.styles.root.base.radius !== "$radius.pill" || button.styles.root.base.font !== "$font.family.sans") err(at, "recipeFor changed recipes.button itself");
-  if (merged.styles.icon !== button.styles.icon || merged.styles.shortcut !== button.styles.shortcut) err(at, "a part the override does not name is not the recipe's own object");
-  if (merged.parts !== button.parts) err(at, "the merged recipe's parts are not the recipe's");
-
-  // Identity: the same object across calls and for the same theme built twice; the recipe itself where there is nothing to lay over.
-  if (recipeFor(fixture, button) !== merged) err(at, "recipeFor(fixture, recipes.button) gave a new object on a second call");
-  if (recipeFor(defineTheme(input), button) !== merged) err(at, "the same theme built twice gave another merged recipe (it is cached by theme id)");
-  for (const [id, r] of Object.entries(recipes as Record<string, Recipe>)) {
-    if (recipeFor(antfabric, r) !== r) err(at, `recipeFor(antfabric, recipes["${id}"]) is not the recipe itself`);
-    if (recipeFor(undefined, r) !== r) err(at, `recipeFor(undefined, recipes["${id}"]) is not the recipe itself`);
-    if (id !== "button" && recipeFor(fixture, r) !== r) err(at, `recipeFor(fixture, recipes["${id}"]) is not the recipe itself, and the fixture has no override for it`);
-  }
-  if (recipeFor(fixture, merged) !== merged) err(at, "recipeFor on a merged recipe merged it again");
-
-  // A child's cell replaces its parent's; the parent's other cells stay; recipes are part of the id.
-  const child = defineTheme({ name: "Recipe child", extends: fixture, recipes: { button: { root: { base: { radius: "$radius.control" } }, icon: { base: { fg: "$color.text.muted" } } } } });
-  const kid = recipeFor(child, button);
-  const kidRoot = kid.styles.root as { base?: Record<string, string>; variants?: Record<string, Record<string, Record<string, unknown>>> };
-  if (kidRoot.base?.radius !== "$radius.control") err(at, `a child's radius is ${kidRoot.base?.radius}, not its own $radius.control`);
-  if (kidRoot.base?.font !== "none" || kidRoot.variants?.variant?.primary?.bg !== "$color.background.brand.hover") err(at, "a child theme dropped its parent's recipe cells");
-  if ((kid.styles.icon as { base?: Record<string, string> }).base?.fg !== "$color.text.muted") err(at, "a child's own part override is missing");
-  if (child.id === fixture.id) err(at, "a child with its own recipe cells has its parent's id");
-
-  // Written in another order: the same id and the same merged order (a state the recipe lacks is added in STATE_KEYS order).
-  const a = defineTheme({ name: "Order", extends: null, recipes: { button: { icon: { states: { pressed: { fg: "$color.text.strong" }, hover: { fg: "$color.text.body" } } } } } });
-  const b = defineTheme({ name: "Order", extends: null, recipes: { button: { icon: { states: { hover: { fg: "$color.text.body" }, pressed: { fg: "$color.text.strong" } } } } } });
-  if (a.id !== b.id) err(at, "the same overrides written in another order have another id");
-  const order = (t: Theme) => Object.keys((recipeFor(t, button).styles.icon as { states?: object }).states ?? {}).join(",");
-  if (order(a) !== "hover,pressed" || order(b) !== "hover,pressed") err(at, `added states merge in the order written (${order(a)} / ${order(b)}), not hover,pressed`);
-  if (recipeFor(a, button) !== recipeFor(b, button)) err(at, "two themes with one id gave two merged recipes");
-
-  // Every kind of bad override throws, naming the theme, the recipe and where.
-  const throws = (what: string, recipesInput: unknown, mention: string[]) => {
-    try {
-      defineTheme({ name: "Bad recipes", extends: null, recipes: recipesInput as never });
-      err(at, `${what} was accepted`);
-    } catch (e) {
-      const m = e instanceof Error ? e.message : String(e);
-      const missing = ["Bad recipes", ...mention].filter((x) => !m.includes(x));
-      if (missing.length) err(at, `${what}: the error "${m}" does not name ${missing.join(", ")}`);
-    }
-  };
-  throws("recipes that are not an object", ["button"], ["recipes"]);
-  throws("an unknown recipe id", { buton: { root: {} } }, ["buton"]);
-  throws("an unknown part", { button: { label: { base: { fg: "$color.text.body" } } } }, ["button.label"]);
-  throws("an unknown layer", { button: { root: { on: ["web"] } } }, ["button.root.on"]);
-  throws("a platforms entry inside a platform", { button: { root: { platforms: { mobile: { platforms: {} } } } } }, ["button.root.platforms.mobile.platforms"]);
-  throws("an unknown variant prop", { button: { root: { variants: { tone: { brand: { bg: "$color.background.brand.default" } } } } } }, ["button.root.variants.tone"]);
-  throws("an unknown variant value", { button: { root: { variants: { variant: { brand: { bg: "$color.background.brand.default" } } } } } }, ["button.root.variants.variant.brand"]);
-  throws("a variant prop on a recipe with none", { "tab-bar": { bar: { variants: { size: { sm: {} } } } } }, ["tab-bar.bar.variants.size"]);
-  throws("an unknown state", { button: { root: { states: { hovered: { bg: "$color.background.brand.hover" } } } } }, ["button.root.states.hovered"]);
-  throws("three states joined", { button: { root: { states: { "hover+pressed+focus": { bg: "$color.background.brand.hover" } } } } }, ["button.root.states.hover+pressed+focus"]);
-  throws("an unknown state inside a variant", { button: { root: { variants: { variant: { primary: { states: { active: { bg: "$color.background.brand.hover" } } } } } } } }, ["button.root.variants.variant.primary.states.active"]);
-  throws("an unknown platform key", { button: { root: { platforms: { tablet: { base: { gap: "$space.sm" } } } } } }, ["button.root.platforms.tablet"]);
-  throws("an unknown style key", { button: { root: { base: { colour: "$color.text.body" } } } }, ["button.root.base.colour"]);
-  throws("a literal value", { button: { root: { base: { bg: "#ffffff" } } } }, ["button.root.base.bg", "#ffffff"]);
-  throws("a token the tokens do not have", { button: { root: { base: { radius: "$radius.nope" } } } }, ["button.root.base.radius", "$radius.nope"]);
-  throws("a number", { button: { root: { platforms: { android: { base: { radius: 4 } } } } } }, ["button.root.platforms.android.base.radius"]);
-  throws("a style that is not an object", { button: { root: { base: "$radius.card" } } }, ["button.root.base"]);
-  // A parent built elsewhere (not by defineTheme here) is checked too, named as the parent.
+// 1.x themes could carry per-component recipe overrides. 2.0 removed them, so `defineTheme` refuses one by name instead of ignoring it (a theme
+// stored as JSON keeps working only when it held none), and a theme carries no `recipes` key.
+function checkRecipesGone() {
+  const at = "themes (recipes removed)";
   try {
-    defineTheme({ name: "Child of a stranger", extends: { id: "stranger-00000000", name: "Stranger", sets: { shared: {}, schemes: {}, profiles: {}, os: {} }, recipes: { button: { label: {} } } as never } });
-    err(at, "a parent's bad recipe override was accepted");
+    defineTheme({ name: "Legacy recipes", extends: null, recipes: { button: { root: { base: { radius: "$radius.card" } } } } } as never);
+    err(at, "defineTheme accepted a recipe override: 2.0 has none, so it would do nothing");
   } catch (e) {
     const m = e instanceof Error ? e.message : String(e);
-    if (!m.includes("Stranger") || !m.includes("button.label")) err(at, `a parent's bad recipe override: the error "${m}" does not name the parent and where`);
+    if (!m.includes("Legacy recipes") || !m.includes("recipes") || !m.includes("className")) err(at, `the error "${m}" does not name the theme, \`recipes\` and what to use instead`);
   }
+  try {
+    const empty = defineTheme({ name: "Empty recipes", extends: null, recipes: {} } as never);
+    if (empty.id !== "") err(at, `a theme with an empty recipes object and nothing else has the id "${empty.id}", not ""`);
+  } catch (e) {
+    err(at, `an empty recipes object (a 1.x theme stored as JSON) threw: ${e instanceof Error ? e.message : String(e)}`);
+  }
+  for (const t of [antfabric, themes.neutral, defineTheme({ name: "Anything" })]) if ("recipes" in t) err(at, `theme "${t.name}" still carries a recipes key`);
 }
 
 /* ---------- snapshot ---------- */
@@ -2831,20 +2526,49 @@ let mounted: Record<string, SnapshotEntry> = {};
 let mountedRan = false;
 const isMounted = (key: string) => /@mounted(?:#[\w-]+)?$/.test(key);
 
-/** Per "id/platform": the recipe parts its renders drew (`data-af-part="root"` on the web, `data-testid="button.root"` on the phone). */
-const partsSeen = new Map<string, Set<string>>();
+/** Per "id/platform": the `data-slot`s its renders drew (a class-styled, 2.0 component), for the variants check and the className probe. */
+const slotsSeen = new Map<string, Set<string>>();
+/** `<id>/<platform>~look` (look.ts): what this run's data-slot components look like, and the 1.2 looks `--capture-look` takes. */
+const looks = new LookRecorder();
+const captured = new LookRecorder();
+/** The 1.2 baselines as they stand at the start of the run: which ids' looks count the 1.2 parts still drawn inside them (`withParts`). */
+const lookFile = readLookFile();
 
 
 // A refactor that was meant to change no pixels but changed one is invisible to the render check, which only looks for warnings.
-function record(key: string, html: string | null, platform: Platform, scheme: "light" | "dark", drawnIn?: DrawnIn) {
+function record(key: string, html: string | null, platform: Platform, scheme: "light" | "dark", drawnIn?: DrawnIn, ownLook = true) {
   const entry = drawn.get(key) ?? { hash: createHash("sha256"), renders: 0, failed: false };
   drawn.set(key, entry);
   if (html === null) entry.failed = true;
   else {
-    const seen = partsSeen.get(key) ?? new Set<string>();
-    partsSeen.set(key, seen);
-    for (const m of html.matchAll(PART_MARKS)) seen.add(m[0].slice(1).replace(/^data-af-part="|^data-testid="|"$/g, ""));
-    entry.hash.update(`${normalise(html, platform, scheme, drawnIn)}\n\u0000\n`);
+    // Classes the kit's sheet knows are read back as declarations (css-cascade.ts); anything else, every 1.2 render, is left as it is.
+    // `spell12`: a class written the way 1.2 wrote the same declaration inline hashes as 1.2 did, so a 1.2 parent drawing a 2.0 part keeps its hash.
+    const cascaded = kitEngine.apply(html, { reducedMotion: reducedMotion(), theme: drawnIn?.theme, spell12: true });
+    const hashed = normalise(cascaded, platform, scheme, drawnIn);
+    if (process.env.AF_DUMP && key === process.env.AF_DUMP) appendFileSync(process.env.AF_DUMP_FILE!, `${hashed}\n`);
+    entry.hash.update(`${hashed}\n\u0000\n`);
+    // The `~look` key: a 2.0 component (docs v2, `kind`) that names its parts with `data-slot`, in the `antfabric` pass; or a 1.2 one being
+    // captured. A 1.2 component that draws a 2.0 part inside (a Dialog's Button) is not a 2.0 one: its slots are the part's, not its own.
+    if (ownLook && !key.includes("#") && !key.startsWith("screen/")) {
+      const id = key.slice(0, key.indexOf("/"));
+      // Its own slots: `<id>` or `<id>-…` (a Button drawn inside is the Button's, as a 1.2 component's own recipe parts are its own).
+      // A slot of another component whose id starts with this one's (`message-actions` inside a Message) is that component's.
+      const other = Object.keys(registry).filter((o) => o !== id && o.startsWith(`${id}-`));
+      const ownSlot = (slot: string) => (slot === id || slot.startsWith(`${id}-`)) && !other.some((o) => slot === o || slot.startsWith(`${o}-`));
+      const hasSlots = registry[id]?.kind !== undefined && [...html.matchAll(/ data-slot="([^"]+)"/g)].some((m) => ownSlot(m[1]!));
+      if (hasSlots) {
+        const slots = slotsSeen.get(key) ?? new Set<string>();
+        slotsSeen.set(key, slots);
+        for (const m of html.matchAll(/ data-slot="([^"]+)"/g)) if (ownSlot(m[1]!)) slots.add(m[1]!);
+        const scope = lookScope(lookFile, id);
+        looks.add(`${key}~look`, lookEntries(cascaded, "slot", id, platform, drawnIn, scope).filter(([part]) => scope || ownSlot(part)));
+      } else if (captureLook && only.includes(id)) {
+        // 1.2's marks (`data-af-part`, `<id>.<part>`). The recipes that named a component's own parts left with 2.0, so every part mark the
+        // drawing has counts. `AF_LOOK_ALSO=<id,…>` adds those components' marks: a 2.0 component that took over a 1.2 one's drawings (a Field
+        // draws what a FormField and a TextField drew) is held to the look of all of them.
+        captured.add(`${key}~look`, lookEntries(cascaded, "part", [id, ...(process.env.AF_LOOK_ALSO?.split(",") ?? [])].join("|"), platform, drawnIn));
+      }
+    }
   }
   entry.renders++;
 }
@@ -2972,7 +2696,9 @@ function checkParity() {
   // An accepted entry names a render the commit had (an id, or one of its keys), and says why. Prefer the key when only one moved.
   const ids = new Set(Object.keys(base.was).map(parityIdOf));
   for (const [id, why] of Object.entries(PARITY.accepted)) {
-    if (!id.startsWith(TOKEN_ACCEPT) && !ids.has(id) && !(id in base.was)) warn("reports/parity.json", `accepted: ${id} is neither an id nor a snapshot key the commit ${paritySha()} had`);
+    // A look (`select/web~look`, `select~look`) is accepted by the key or id it is the look of.
+    const of = id.endsWith("~look") ? id.slice(0, -"~look".length) : id;
+    if (!id.startsWith(TOKEN_ACCEPT) && !ids.has(of) && !(of in base.was)) warn("reports/parity.json", `accepted: ${id} is neither an id nor a snapshot key the commit ${paritySha()} had`);
     if (!why.trim()) err("reports/parity.json", `accepted: ${id} has no reason`);
   }
 
@@ -2999,9 +2725,10 @@ function checkParity() {
   // Compared as resolved: both files' references are followed in their own document, so a literal turned into an alias of the same value, or an
   // alias retargeted at a token of the same value, is no change. The `primitives` group lists only the primitives some token points at, so one
   // that is no longer listed is not a token that went away; one still listed keeps its value.
+  // A token renamed in 1.x is held under its new name (`renames.json`): 2.0 removed the old names, not what they resolved to.
   for (const [path, wasRaw] of before) {
     if (tokenAccepted(path)) continue;
-    const isRaw = after.get(path);
+    const isRaw = after.get(path) ?? after.get(renamedTo(path) ?? path);
     if (!isRaw) {
       if (!path.startsWith("primitives.")) err(tokensFile, `${path}: a token the parity commit ${paritySha()} had is gone`);
       continue;
@@ -3085,7 +2812,7 @@ function checkNesting() {
   const Probe = () => (seen.push(ReactKit.usePlatform()), null);
   const chart: ReturnType<typeof ReactData.useChartTokens>[] = [];
   const ChartProbe = () => (chart.push(ReactData.useChartTokens()), null);
-  const inner = (children: ReactNode) => createElement(ReactKit.AntFabricProvider, { strings: { "text-field": { required: "Obligatoire" } }, children });
+  const inner = (children: ReactNode) => createElement(ReactKit.AntFabricProvider, { strings: { "field": { required: "Obligatoire" } }, children });
   renderToString(
     createElement(ReactKit.AntFabricRoot, { platform: "desktop", os: "windows", scheme: "dark", theme: antfabric, children: inner([createElement(Probe, { key: "p" }), createElement(ChartProbe, { key: "c" })]) }),
   );
@@ -3094,7 +2821,7 @@ function checkNesting() {
     err(at, `an AntFabricProvider nested in a dark Windows desktop root reads ${got ? `${got.platform}/${got.os}/${got.scheme}/${got.theme.name}` : "nothing"}, not desktop/windows/dark/AntFabric`);
   const dark = resolveTokens("desktop", "dark", { web: true, os: "windows", theme: antfabric });
   const light = resolveTokens("desktop", "light", { web: true, os: "windows", theme: antfabric });
-  if (chart[0] !== dark || dark.chart.grid === light.chart.grid) err(at, "a chart under an AntFabricProvider nested in a dark root resolves other tokens than the dark root's (its colours go light)");
+  if (chart[0] !== dark || dark.chart.gridColor === light.chart.gridColor) err(at, "a chart under an AntFabricProvider nested in a dark root resolves other tokens than the dark root's (its colours go light)");
   // A version and a platform carry over; a platform given that the parent does not have takes its own OS; the top is web, browser, light.
   seen.length = 0;
   renderToString(
@@ -3122,7 +2849,7 @@ function checkNesting() {
       scheme: "dark",
       os: "android",
       theme: antfabric,
-      children: createElement(NativeKit.ThemeProvider, { strings: { "text-field": { required: "Obligatoire" } }, children: createElement(NativeProbe) }),
+      children: createElement(NativeKit.ThemeProvider, { strings: { "field": { required: "Obligatoire" } }, children: createElement(NativeProbe) }),
     }),
   );
   const phone = native[0];
@@ -3133,9 +2860,8 @@ function checkNesting() {
 // A tenant's colours over the defaults: only the brand family moves, nothing moves without a brand, and both kits draw it.
 function checkBrand() {
   const at = "themes";
-  // Current names only: a renamed token's old key is still on `t`, holding the same value, and is held by `pnpm check deprecated`.
   const flat = (v: unknown, path = ""): Record<string, unknown> =>
-    typeof v === "object" && v !== null ? Object.assign({}, ...Object.entries(v).map(([k, x]) => flat(x, path ? `${path}.${k}` : k))) : Core.isDeprecatedPath(path) ? {} : { [path]: v };
+    typeof v === "object" && v !== null ? Object.assign({}, ...Object.entries(v).map(([k, x]) => flat(x, path ? `${path}.${k}` : k))) : { [path]: v };
   const moved = (a: object, b: object) => {
     const fa = flat(a);
     const fb = flat(b);
@@ -3188,7 +2914,8 @@ function checkBrand() {
     if (!Object.isFrozen(plain) || !Object.isFrozen(branded)) err(at, `${where}: resolved tokens are shared, so they must be frozen`);
     // Fonts move the two families and, where the phone is drawn, its file names: nothing else, and a colour brand moves none of them.
     const fonts = (f: Partial<typeof brand>["fonts"]) => through({ fonts: f });
-    const fontPaths = BRAND_FONT_PATHS.filter((p) => profile === "mobile" || !p.startsWith("font.file")).sort();
+    // `chart.fontFamily` is an alias of font.family.sans (a chart's text and the labels around it share a face), so it follows the brand's sans.
+    const fontPaths = [...BRAND_FONT_PATHS.filter((p) => profile === "mobile" || !p.startsWith("font.file")), "chart.fontFamily"].sort();
     same(moved(plain, fonts({ sans: "Inter", display: "Inter" })), [...fontPaths], `${where} fonts`);
     const faces = flat(fonts({ sans: "Inter", display: { family: "Fraunces", files: { semibold: "Fraunces-Medium" } } })) as Record<string, string>;
     if (faces["font.family.sans"] !== "Inter") err(at, `${where}: a branded font.sans is ${faces["font.family.sans"]}, not the family alone`);
@@ -3224,7 +2951,9 @@ function checkBrand() {
     const known = tokenValues("web", scheme);
     const vars = tokenValues("web", scheme, undefined, withBrand(brand));
     const changed = Object.keys(vars).filter((n) => vars[n] !== known[n]).sort();
-    same(changed, Object.keys(values).map(cssVarName).sort(), `the web's variables under a brand theme (${scheme})`);
+    // …and the aliases of what it moves (an ink control's hover follows the brand fill).
+    const follows = values["color.background.brand.default"] !== undefined ? ["color.background.inverseBrandHover", "color.background.inverseSuccess"] : [];
+    same(changed, [...Object.keys(values), ...follows].map(cssVarName).sort(), `the web's variables under a brand theme (${scheme})`);
     for (const [path, v] of Object.entries(values)) {
       const name = cssVarName(path);
       if (!(name in known)) err(at, `brandValues sets ${path}, whose variable ${name} is not a token variable`);
@@ -3235,7 +2964,7 @@ function checkBrand() {
   if (themeCss(withBrand({})) !== "") err(at, "an empty brand has a sheet");
   const fontTheme = withBrand({ fonts: { sans: "Inter", display: "Inter" } });
   const fontVars = tokenValues("web", "light", undefined, fontTheme);
-  same(Object.keys(fontVars).filter((n) => fontVars[n] !== tokenValues("web", "light")[n]).sort(), ["--af-font-family-display", "--af-font-family-sans"], "the web's variables under a fonts-only brand theme");
+  same(Object.keys(fontVars).filter((n) => fontVars[n] !== tokenValues("web", "light")[n]).sort(), ["--af-chart-font-family", "--af-font-family-display", "--af-font-family-sans"], "the web's variables under a fonts-only brand theme");
 
   // Both kits draw the sample tenant's theme (`extends: antfabric`: the brand over AntFabric's own look) on every OS, in both schemes; the web root
   // carries `data-af-theme-id` and the theme's sheet holds the brand.
@@ -3264,9 +2993,8 @@ function checkBrand() {
 // through all three readers (the web's values, the web's sheet as a browser cascades it, the phone's resolved tokens).
 function checkThemes() {
   const at = "themes";
-  // Current names only: a renamed token's old key is still on `t`, holding the same value, and is held by `pnpm check deprecated`.
   const flat = (v: unknown, path = ""): Record<string, unknown> =>
-    typeof v === "object" && v !== null ? Object.assign({}, ...Object.entries(v).map(([k, x]) => flat(x, path ? `${path}.${k}` : k))) : Core.isDeprecatedPath(path) ? {} : { [path]: v };
+    typeof v === "object" && v !== null ? Object.assign({}, ...Object.entries(v).map(([k, x]) => flat(x, path ? `${path}.${k}` : k))) : { [path]: v };
   const schemes: Scheme[] = ["light", "dark"];
   const contexts = PLATFORMS.flatMap((platform) => schemes.flatMap((scheme) => [undefined, ...PLATFORM_OS[platform]].map((os) => ({ platform, scheme, os }))));
   const where = (c: { platform: Platform; scheme: Scheme; os?: OS }) => `${c.platform}/${c.scheme}/${c.os ?? "-"}`;
@@ -3288,8 +3016,6 @@ function checkThemes() {
 
   // The browser's answer for one element: every rule of the sheet whose selector matches its attributes, the most specific and
   // then the last winning each variable, `var(--af-p-…)` replaced by the primitive's value on the same element.
-  // The renamed tokens' old variables are in the sheet too (each the new one's); `tokenValues` names current tokens, so they are left out here.
-  const OLD_VARS = new Set(Object.entries(Core.renames as Record<string, string>).filter(([o, n]) => cssVarName(o) !== cssVarName(n)).map(([o]) => cssVarName(o)));
   const cascade = (css: string, attrs: Record<string, string>) => {
     const won = new Map<string, { spec: number; value: string }>();
     for (const [, selectors, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
@@ -3311,7 +3037,7 @@ function checkThemes() {
     const out: Record<string, string> = {};
     // A reference is its primitive's variable and an alias its target's, both declared on the same element: followed to a value, as the browser does.
     const followed = (value: string, depth = 0): string => value.replace(/var\((--af-[\w-]+)\)/g, (all, p: string) => (won.has(p) && depth < 8 ? followed(won.get(p)!.value, depth + 1) : all));
-    for (const [name, { value }] of won) if (!name.startsWith("--af-p-") && !OLD_VARS.has(name)) out[name] = followed(value);
+    for (const [name, { value }] of won) if (!name.startsWith("--af-p-")) out[name] = followed(value);
     return out;
   };
   const attrsOf = (c: { platform: Platform; scheme?: Scheme; os?: OS }, id?: string): Record<string, string> => ({
@@ -3325,7 +3051,7 @@ function checkThemes() {
   // AntFabric is the empty theme: no id, no sheet, and resolving with it is resolving without one (the same frozen object).
   if (antfabric.id !== "") err(at, `the antfabric preset's id is "${antfabric.id}", not ""`);
   if (themeCss(antfabric) !== "") err(at, "themeCss(antfabric) is not empty");
-  if (defineTheme({ name: "Anything", extends: null }).id !== "") err(at, "a theme with no overrides and no recipes has an id");
+  if (defineTheme({ name: "Anything", extends: null }).id !== "") err(at, "a theme with no overrides has an id");
   // `extends` left out is `themes.neutral`; `extends: null` is the schema (`tokens.ts`); `themes.antfabric` is the schema's own look and stays the empty theme.
   {
     const left = defineTheme({ name: "Left out", brand: SAMPLE_TENANT.brand });
@@ -3333,11 +3059,9 @@ function checkThemes() {
     const schema = defineTheme({ name: "Left out", extends: null, brand: SAMPLE_TENANT.brand });
     const bare = defineTheme({ name: "Schema", extends: null });
     if (left.id !== named.id || left === named || left.id === schema.id) err(at, `a theme with no extends has id ${left.id}; extends neutral gives ${named.id} and extends null ${schema.id}`);
-    if (defineTheme({ name: "Anything" }).id === "" || defineTheme({ name: "Anything" }).id !== defineTheme({ name: "Anything", extends: themes.neutral }).id) err(at, "a bare theme with no extends is not the same as one extending neutral (it carries neutral's sets and recipes, so it has an id)");
+    if (defineTheme({ name: "Anything" }).id === "" || defineTheme({ name: "Anything" }).id !== defineTheme({ name: "Anything", extends: themes.neutral }).id) err(at, "a bare theme with no extends is not the same as one extending neutral (it carries neutral's sets, so it has an id)");
     if (defineTheme({ name: "Left out", extends: antfabric, brand: SAMPLE_TENANT.brand }).id !== schema.id) err(at, "a theme extending antfabric is not the one that starts from the schema (antfabric is the empty theme)");
     if (bare.id !== "" || themeCss(bare) !== "") err(at, "a theme that extends null and has nothing else has an id or a sheet");
-    if (left.recipes.button === undefined) err(at, "a theme with no extends has none of neutral's recipes");
-    if (schema.recipes.button !== undefined) err(at, "a theme that extends null has recipes it did not write");
     for (const c of contexts) {
       const o = { ...(c.os ? { os: c.os } : {}), web: true };
       if (resolveTokens(c.platform, c.scheme, { ...o, theme: left }) !== resolveTokens(c.platform, c.scheme, { ...o, theme: named })) err(at, `${where(c)}: resolveTokens with no extends is not the object it gives with extends: neutral`);
@@ -3418,7 +3142,6 @@ function checkThemes() {
         },
       } },
     },
-    recipes: { button: { root: { base: { radius: "$radius.pill" } } } },
   };
   const fixture = defineTheme(fixtureInput);
   const brand = fixtureInput.brand!;
@@ -3444,9 +3167,14 @@ function checkThemes() {
     out["font.family.sans"] = stack ? `"Inter", ${tokens.shared.font.family.sans}` : "Inter";
     out["font.family.display"] = stack ? `"Fraunces", ${tokens.shared.font.family.display}` : "Fraunces";
     out["font.family.mono"] = stack ? `"JetBrains Mono", ${tokens.shared.font.family.mono}` : "JetBrains Mono";
+    // Aliases follow their target: an ink control's hover is the brand, a medium action is a medium control, a chart's text is the sans.
+    out["chart.fontFamily"] = out["font.family.sans"]!;
+    if (out["color.background.brand.default"] !== undefined) out["color.background.inverseBrandHover"] = out["color.background.brand.default"]!;
+    if (out["color.background.brand.default"] !== undefined) out["color.background.inverseSuccess"] = out["color.background.brand.default"]!;
     if (c.platform === "mobile") {
       Object.assign(out, files);
       out["size.control.md"] = { px: 48 };
+      out["size.control.actionMd"] = { px: 48 };
       if (c.os !== "android") out["switch.trackWidth"] = { px: 40 }; // Android's own switch beats the theme's mobile leaf
       if (c.os === "android") out["switch.thumbSize"] = { px: 22 };
     }
@@ -3485,7 +3213,6 @@ function checkThemes() {
   for (const decl of ["--af-radius-card:4px", "--af-size-control-md:48px", "--af-switch-thumb-size:22px", `--af-color-background-brand-default:${brand.primary}`, "--af-font-file-display-bold:;", "--af-switch-track-width:36px"])
     if (!sheet.includes(decl)) err(at, `themeCss(fixture) does not hold ${decl}`);
   if (spare && !sheet.includes(`${primitiveVar(spare)}:${String(primitiveValue(spare))}`)) err(at, `themeCss(fixture) does not declare ${primitiveVar(spare)}, which its radius.control reads and the base sheet does not declare`);
-  if (themeCss(defineTheme({ name: "Recipes only", extends: null, recipes: fixtureInput.recipes })) !== "") err(at, "a theme with recipes and no tokens has a sheet");
 
   // The web root: a theme writes `data-af-theme-id` on the root and its sheet next to the kit's, the empty one neither, and
   // a provider with no theme of its own inside a themed root draws in the root's.
@@ -3574,7 +3301,6 @@ function checkThemes() {
       card: 5,
     },
   } } }).id === fixture.id) err(at, "a changed value kept the fixture's id");
-  if (defineTheme({ ...fixtureInput, recipes: { button: { root: { base: { radius: "$radius.card" } } } } }).id === fixture.id) err(at, "a changed recipe kept the fixture's id");
   // Pinned, so a change to the hash or the canonical form shows: an id must not move between runs, machines or releases.
   const pinned = defineTheme({ name: "Pinned", extends: null, tokens: { shared: {
     radius: {
@@ -3614,12 +3340,11 @@ function checkThemes() {
     } } } }).sets.schemes.light?.["color.text.onBrand"];
     if (got !== want) err(at, `brand.default ${fill} gives fg.onBrand ${String(got)}, not ${want}`);
   }
-  if ((child.recipes as Record<string, unknown>).button === undefined) err(at, "a child theme dropped its parent's recipes");
 
   // Frozen all the way down, without freezing what the caller passed.
   const frozen = (v: unknown): boolean => typeof v !== "object" || v === null || (Object.isFrozen(v) && Object.values(v).every(frozen));
   if (!frozen(fixture)) err(at, "the fixture theme is not frozen all the way down");
-  if (Object.isFrozen(fixtureInput.recipes) || Object.isFrozen(fixtureInput.tokens)) err(at, "defineTheme froze its input");
+  if (Object.isFrozen(fixtureInput.tokens)) err(at, "defineTheme froze its input");
 
   // A path the schema does not have throws, naming the theme, the layer and the path.
   throws("a misspelt shared path", () => defineTheme({ name: "Typo", extends: null, tokens: { shared: {
@@ -3751,7 +3476,7 @@ function checkThemes() {
     ["tokenValues", () => tokenValues("web", "light", undefined, forged)],
     ["resolveTokens", () => resolveTokens("web", "light", { theme: forged })],
     ["themeCss of a copy of a built theme", () => themeCss({ ...fixture })],
-    ["themeCss of an empty id by hand", () => themeCss({ id: "", name: "x", sets: { shared: {}, schemes: {}, profiles: {}, os: {} }, recipes: {} })],
+    ["themeCss of an empty id by hand", () => themeCss({ id: "", name: "x", sets: { shared: {}, schemes: {}, profiles: {}, os: {} } })],
   ] as const)
     throws(`${what} given a theme defineTheme did not build`, call, ["defineTheme"]);
 
@@ -3837,14 +3562,286 @@ function checkThemes() {
         if ("fontFamily" in f || f.fontWeight !== n) err(at, `font("${weight}", "${face}") with a system-font theme is ${JSON.stringify(f)}, not no family and fontWeight ${n}`);
       }
     const kit = NativeKit.font("semibold", "sans", antfabricProbe.t);
-    if (kit.fontFamily !== "Figtree-SemiBold" || "fontWeight" in kit) err(at, `font("semibold") with the antfabric theme is ${JSON.stringify(kit)}, not Figtree-SemiBold`);
+    if (kit.fontFamily !== "Geist-SemiBold" || "fontWeight" in kit) err(at, `font("semibold") with the antfabric theme is ${JSON.stringify(kit)}, not Geist-SemiBold`);
     const geist = NativeKit.font("semibold", "sans", plain.t);
     if (geist.fontFamily !== "Geist-SemiBold" || "fontWeight" in geist) err(at, `font("semibold") with no theme is ${JSON.stringify(geist)}, not Geist-SemiBold (neutral's)`);
   });
 }
 
+/* ---------- the 2.0 vocabulary ---------- */
+
+/**
+ * The 2.0 vocabulary (`packages/core/src/semantic.ts`) and what is generated from it (`pnpm check semantic`, and part of `tokens`):
+ *   - theme.css, semantic.json and tw-merge-config.ts equal what `pnpm tokens:build` writes now;
+ *   - every name maps to a current token (not a renamed one), and no two names are one variable;
+ *   - semantic.json's references all name a token in tokens.json;
+ *   - the base sheet, a preset's `themeCss` and the aliases, cascaded for every element the kit draws, give each name its 1.2 token's value
+ *     (`tokenValues`), and a `neutral` root nested in an `antfabric` one gives `--primary` neutral's value (with a control: the same aliases
+ *     declared only on the outer root carry antfabric's coral in, which is the bug this guards against);
+ *   - `semanticVars` equals `resolveTokens` for every name on every profile × scheme × OS × theme (antfabric, neutral, a brand), and the
+ *     web's values agree with the sheet's;
+ *   - theme.css compiles with Tailwind: each name's utility exists and reads its variable, Tailwind's default palette and scales do not,
+ *     and every variant matches its attribute (and the forced states their `data-af-force`);
+ *   - `cn()` in both kits merges the vocabulary's classes, and `defineVariants` draws and refuses as `variants.ts` says.
+ */
+async function checkSemantic() {
+  const at = "semantic";
+  const root = repoRoot();
+  const read = (p: string) => (existsSync(join(root, p)) ? readFileSync(join(root, p), "utf8") : "");
+  const Dtcg = await import("@antfabric/ui-core/dtcg");
+  for (const [path, text] of [
+    ["packages/core/theme.css", Dtcg.themeCssText()],
+    ["packages/core/native.css", Dtcg.nativeCssText()],
+    ["packages/core/semantic.json", Dtcg.semanticJsonText()],
+    ["packages/core/src/tw-merge-config.ts", Dtcg.twMergeConfigText()],
+  ] as const)
+    if (read(path) !== text) err(path, `${read(path) ? "is stale" : "is missing"}: run \`pnpm tokens:build\` and commit it`);
+
+  const entries = Core.semanticEntries();
+  const vars = new Set<string>();
+  for (const e of entries) {
+    if (!TOKENS.has(e.source)) err(at, `${e.cssVar} is ${e.source}, which is not a token`);
+    if (renamedTo(e.source) !== undefined) err(at, `${e.cssVar} is ${e.source}, a renamed token: name ${renamedTo(e.source)}`);
+    if (vars.has(e.cssVar)) err(at, `${e.cssVar} is declared twice`);
+    vars.add(e.cssVar);
+  }
+  {
+    const doc = JSON.parse(read("packages/core/tokens.json")) as Record<string, unknown>;
+    const has = (path: string) => path.split(".").reduce<unknown>((n, k) => (n && typeof n === "object" ? (n as Record<string, unknown>)[k] : undefined), doc);
+    const sem = JSON.parse(read("packages/core/semantic.json") || "{}") as Record<string, Record<string, { $value?: string }>>;
+    for (const [group, leaves] of Object.entries(sem)) {
+      if (group.startsWith("$")) continue;
+      for (const [name, leaf] of Object.entries(leaves)) {
+        const ref = typeof leaf.$value === "string" ? /^\{(.+)\}$/.exec(leaf.$value)?.[1] : undefined;
+        const target = ref ? has(ref) : undefined;
+        if (!target || typeof target !== "object" || !("$value" in target)) err("packages/core/semantic.json", `${group}.${name} points at ${leaf.$value}, which tokens.json does not declare`);
+      }
+    }
+  }
+
+  // The browser's answer down a chain of elements, outermost first: each element's own declarations (most specific, then last, wins),
+  // a `var()` in one worked out with that element's values, everything else inherited from its parent.
+  type Rule = { sels: { attrs: [string, string | undefined][]; spec: number }[]; decls: [string, string][] };
+  const parse = (css: string): Rule[] =>
+    [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selectors, body]) => ({
+      sels: selectors!.split(",").map((sel) => {
+        const parts = [...sel.trim().matchAll(/\[([\w-]+)(?:="([^"]*)")?\]/g)];
+        if (parts.map((m) => m[0]).join("") !== sel.trim()) throw new Error(`cascade: cannot read the selector ${sel}`);
+        return { attrs: parts.map(([, k, v]) => [k!, v] as [string, string | undefined]), spec: parts.length };
+      }),
+      decls: body!.split(";").filter((d) => d.includes(":")).map((d) => [d.slice(0, d.indexOf(":")), d.slice(d.indexOf(":") + 1)] as [string, string]),
+    }));
+  const chain = (rules: Rule[], elements: Record<string, string>[]): Map<string, string> => {
+    let parent = new Map<string, string>();
+    for (const attrs of elements) {
+      const won = new Map<string, { spec: number; value: string }>();
+      for (const rule of rules) {
+        const spec = Math.max(-1, ...rule.sels.map((s) => (s.attrs.every(([k, v]) => k in attrs && (v === undefined || attrs[k] === v)) ? s.spec : -1)));
+        if (spec < 0) continue;
+        for (const [name, value] of rule.decls) if (spec >= (won.get(name)?.spec ?? -1)) won.set(name, { spec, value });
+      }
+      const inherited = parent;
+      const done = new Map<string, string>();
+      const value = (name: string, depth: number): string | undefined => {
+        if (done.has(name)) return done.get(name);
+        const own = won.get(name);
+        if (!own) return inherited.get(name);
+        const v = depth > 12 ? own.value : own.value.replace(/var\((--[\w-]+)\)/g, (all, ref: string) => value(ref, depth + 1) ?? all);
+        done.set(name, v);
+        return v;
+      };
+      const out = new Map(inherited);
+      for (const name of won.keys()) out.set(name, value(name, 0)!);
+      parent = out;
+    }
+    return parent;
+  };
+  const schemes: Scheme[] = ["light", "dark"];
+  const contexts = PLATFORMS.flatMap((platform) => schemes.flatMap((scheme) => [undefined, ...PLATFORM_OS[platform]].map((os) => ({ platform, scheme, os }))));
+  const attrsOf = (c: { platform: Platform; scheme: Scheme; os?: OS }, id?: string): Record<string, string> => ({
+    "data-af-platform": c.platform,
+    "data-af-theme": c.scheme,
+    ...(c.os ? { "data-af-os": c.os } : {}),
+    ...(id ? { "data-af-theme-id": id } : {}),
+  });
+  const aliases = Core.semanticCss();
+  const base = tokensCss();
+  const brand = defineTheme({ name: "Semantic check brand", brand: { primary: "#0f766e" } });
+  const probes: [string, Theme][] = [["antfabric", antfabric], ["neutral", themes.neutral], ["brand", brand]];
+  for (const [name, theme] of probes) {
+    const rules = parse(`${base}\n${themeCss(theme)}\n${aliases}`);
+    for (const c of contexts) {
+      const got = chain(rules, [attrsOf(c, theme.id)]);
+      const want = tokenValues(c.platform, c.scheme, c.os, theme);
+      const wrong = entries.filter((e) => got.get(e.cssVar) !== want[cssVarName(e.source)]).map((e) => `${e.cssVar} is ${got.get(e.cssVar)}, ${e.source} is ${want[cssVarName(e.source)]}`);
+      if (wrong.length) err(at, `${name} ${c.platform}/${c.scheme}/${c.os ?? "-"}: the sheet cascades to ${wrong.slice(0, 3).join("; ")}`);
+    }
+  }
+  {
+    // A neutral root inside an antfabric one: the aliases are worked out again on the inner root.
+    const rules = parse(`${base}\n${themeCss(themes.neutral)}\n${aliases}`);
+    const outer = attrsOf({ platform: "web", scheme: "light" });
+    const inner = attrsOf({ platform: "web", scheme: "light" }, themes.neutral.id);
+    const want = tokenValues("web", "light", undefined, themes.neutral)[cssVarName("color.background.brand.default")];
+    const coral = tokenValues("web", "light")[cssVarName("color.background.brand.default")];
+    const got = chain(rules, [outer, inner]).get("--primary");
+    if (want === coral) err(at, "the nested-theme test is void: neutral's primary is antfabric's");
+    if (got !== want) err(at, `a neutral root nested in an antfabric one gives --primary ${got}, not neutral's ${want}`);
+    // The control: the aliases declared on the outer root only (as `:root` would) carry the outer value in, and the test sees it.
+    const rootOnly = parse(`${base}\n${themeCss(themes.neutral)}\n${aliases.replace(Core.SEMANTIC_SCOPE, "[data-af-outer]")}`);
+    const leaked = chain(rootOnly, [{ ...outer, "data-af-outer": "" }, inner]).get("--primary");
+    if (leaked !== coral) err(at, `the control did not leak: aliases on the outer root only give the nested root --primary ${leaked}, expected antfabric's ${coral}`);
+  }
+
+  // The phone's values, and the web's against the sheet.
+  for (const [name, theme] of probes)
+    for (const c of contexts) {
+      const opts = { ...(c.os ? { os: c.os } : {}), theme };
+      const sv = Core.semanticVars(c.platform, c.scheme, opts);
+      const t = resolveTokens(c.platform, c.scheme, opts) as unknown as Record<string, unknown>;
+      const css = tokenValues(c.platform, c.scheme, c.os, theme);
+      const webVars = Core.semanticVars(c.platform, c.scheme, { ...opts, web: true });
+      for (const e of entries) {
+        const want = e.source.split(".").reduce<unknown>((n, k) => (n && typeof n === "object" ? (n as Record<string, unknown>)[k] : undefined), t);
+        if (sv[e.cssVar] !== want) err(at, `${name} ${c.platform}/${c.scheme}/${c.os ?? "-"}: semanticVars gives ${e.cssVar} ${String(sv[e.cssVar])}, resolveTokens ${String(want)}`);
+        const w = webVars[e.cssVar]!;
+        const sheet = css[cssVarName(e.source)]!;
+        if (typeof w === "number" ? w !== (sheet === "50%" ? 9999 : parseFloat(sheet)) : w !== sheet) err(at, `${name} ${c.platform}/${c.scheme}/${c.os ?? "-"}: semanticVars (web) gives ${e.cssVar} ${w}, the sheet ${sheet}`);
+      }
+    }
+
+  // Tailwind: the vocabulary compiles, and nothing else does.
+  const { compile } = await import("@tailwindcss/node");
+  const entry = `@import "tailwindcss/theme.css" layer(theme);\n@import "tailwindcss/utilities.css" layer(utilities);\n${read("packages/core/theme.css")}`;
+  const compiler = await compile(entry, { base: fileURLToPath(new URL("../", import.meta.url)), onDependency: () => {} });
+  const want = new Map<string, string>();
+  for (const e of entries) {
+    const v = e.theme ? e.theme[1] : `var(${e.cssVar})`;
+    want.set(e.utility, `${want.get(e.utility) ?? ""}|${v}`);
+    if (e.kind === "width") want.set(`max-w-${e.name}`, `|var(${e.cssVar})`);
+    if (e.kind === "color") (want.set(`text-${e.name}`, `|var(${e.cssVar})`), want.set(`border-${e.name}`, `|var(${e.cssVar})`));
+    if (e.kind === "size") want.set(`size-${e.name}`, `|var(${e.cssVar})`);
+  }
+  const absent = ["bg-red-500", "text-zinc-900", "text-sm", "font-serif", "shadow-lg", "rounded-lg", "ease-in", "max-w-md", "sm:p-2", "blur-sm", "leading-tight", "animate-spin", "max-w-prose-x"];
+  const variantProbe = Object.keys(Dtcg.VARIANTS).map((v) => `${v}:bg-primary`);
+  const out = compiler.build([...want.keys(), ...absent, ...variantProbe]);
+  // Every rule whose selector names the class, with its selector, joined: Tailwind 4.1 nested a variant's selectors inside the class's rule,
+  // 4.3 writes them flat (`[data-af-platform="desktop"] .desktop\:bg-primary, .desktop\:bg-primary[…] {`) and splits `hover:` in two rules.
+  const blockOf = (cls: string) => {
+    const name = `.${cls.replace(/[:]/g, "\\:")}`;
+    const blocks: string[] = [];
+    for (let i = out.indexOf(name); i >= 0; i = out.indexOf(name, i + name.length)) {
+      const next = out[i + name.length];
+      if (next !== undefined && /[\w-]/.test(next)) continue;
+      const open = out.indexOf("{", i);
+      if (open < 0) break;
+      const start = Math.max(out.lastIndexOf("}", i), out.lastIndexOf("{", i)) + 1;
+      let depth = 0;
+      for (let j = open; j < out.length; j++) {
+        if (out[j] === "{") depth++;
+        else if (out[j] === "}" && --depth === 0) {
+          blocks.push(out.slice(start, j + 1).trim());
+          i = j;
+          break;
+        }
+      }
+    }
+    return blocks.length ? blocks.join("\n") : undefined;
+  };
+  for (const [cls, needs] of want) {
+    const block = blockOf(cls);
+    if (!block) err(at, `theme.css does not compile ${cls}`);
+    else for (const v of needs.split("|").filter(Boolean)) if (!block.includes(v)) err(at, `${cls} compiles without ${v}: ${block.replace(/\s+/g, " ").slice(0, 140)}`);
+    if (block && (out.split(`.${cls.replace(/[:]/g, "\\:")} {`).length - 1) > 1) err(at, `${cls} is also a utility Tailwind has of its own, which wins: rename it`);
+  }
+  for (const cls of absent) if (blockOf(cls)) err(at, `${cls} compiles: Tailwind's defaults are not all reset`);
+  const attr: Record<string, string> = { web: 'data-af-platform="web"', desktop: 'data-af-platform="desktop"', mobile: 'data-af-platform="mobile"', dark: 'data-af-theme="dark"', hover: 'data-af-force~="hover"', active: 'data-af-force~="active"', "focus-visible": 'data-af-force~="focus-visible"', disabled: 'data-af-force~="disabled"', "focus-within": 'data-af-force~="focus-visible"' };
+  for (const v of Object.keys(Dtcg.VARIANTS)) {
+    const block = blockOf(`${v}:bg-primary`);
+    const needs = attr[v] ?? `data-af-os="${v}"`;
+    if (!block || !block.includes(needs)) err(at, `the ${v}: variant does not match ${needs}`);
+    if (block && ["hover", "active", "focus-visible", "disabled", "focus-within"].includes(v) && !block.includes(`:${v}`)) err(at, `the ${v}: variant no longer matches the real :${v}`);
+  }
+
+  // cn() in both kits.
+  const { cn: cnWeb } = await import("../../../packages/react/src/lib/utils");
+  const { cn: cnPhone } = await import("../../../packages/react-native/src/lib/utils");
+  const merges: [string[], string][] = [
+    [["h-control-md", "h-control-lg"], "h-control-lg"],
+    [["bg-primary", "bg-muted"], "bg-muted"],
+    [["text-body", "text-caption"], "text-caption"],
+    [["rounded-card", "rounded-control"], "rounded-control"],
+    [["text-body", "text-primary"], "text-body text-primary"],
+    [["text-primary", "text-muted-foreground"], "text-muted-foreground"],
+    [["shadow-card", "shadow-menu"], "shadow-menu"],
+    [["shadow-menu", "shadow-glass"], "shadow-glass"],
+    [["font-control", "font-sans"], "font-control font-sans"],
+    [["font-medium", "font-control"], "font-control"],
+    [["w-sidebar", "w-pane-list"], "w-pane-list"],
+    [["max-w-content-reading", "max-w-dialog-sm"], "max-w-dialog-sm"],
+    [["tracking-caps", "tracking-tight"], "tracking-tight"],
+    [["ease-standard", "ease-out"], "ease-out"],
+    [["duration-fast", "duration-slow"], "duration-slow"],
+    [["z-modal", "z-toast"], "z-toast"],
+    [["opacity-disabled", "opacity-muted"], "opacity-muted"],
+    [["hover:bg-primary", "hover:bg-primary-hover"], "hover:bg-primary-hover"],
+    [["desktop:h-control-sm", "desktop:h-control-md", "h-control-lg"], "desktop:h-control-md h-control-lg"],
+    [["size-icon-sm", "size-icon-lg"], "size-icon-lg"],
+  ];
+  for (const [kit, cn] of [["react", cnWeb], ["react-native", cnPhone]] as const)
+    for (const [input, expected] of merges) {
+      const got = cn(...input);
+      if (got !== expected) err(`packages/${kit}/src/lib/utils.ts`, `cn(${input.map((x) => JSON.stringify(x)).join(", ")}) is "${got}", expected "${expected}"`);
+    }
+
+  // defineVariants.
+  {
+    const spec = {
+      slots: { root: "inline-flex rounded-control", icon: "size-icon-md" },
+      variants: {
+        variant: { primary: { root: "bg-primary text-primary-foreground" }, ghost: { root: "bg-transparent" } },
+        size: { sm: { root: "h-control-sm", icon: "size-icon-sm" }, md: { root: "h-control-md" } },
+        loading: { true: { root: "pointer-events-none" }, false: {} },
+      },
+      compoundVariants: [{ when: { variant: "ghost", size: ["sm", "md"] }, class: { root: "px-2" } }],
+      defaultVariants: { variant: "primary", size: "md" },
+    } as const satisfies Core.VariantSpec;
+    const button = Core.defineVariants(spec);
+    const cases: [Parameters<typeof button>[0], { root: string; icon: string }][] = [
+      [undefined, { root: "inline-flex rounded-control bg-primary text-primary-foreground h-control-md", icon: "size-icon-md" }],
+      [{ size: "sm" }, { root: "inline-flex rounded-control bg-primary text-primary-foreground h-control-sm", icon: "size-icon-md size-icon-sm" }],
+      [{ variant: "ghost", size: "sm", loading: true }, { root: "inline-flex rounded-control bg-transparent h-control-sm pointer-events-none px-2", icon: "size-icon-md size-icon-sm" }],
+      [{ variant: "ghost", size: undefined }, { root: "inline-flex rounded-control bg-transparent h-control-md px-2", icon: "size-icon-md" }],
+    ];
+    for (const [props, expected] of cases) {
+      const got = button(props);
+      if (JSON.stringify(got) !== JSON.stringify(expected)) err("packages/core/src/variants.ts", `${JSON.stringify(props)} gives ${JSON.stringify(got)}, expected ${JSON.stringify(expected)}`);
+    }
+    const merged = Core.defineVariants(spec, { merge: cnWeb })({ size: "sm" });
+    if (merged.icon !== "size-icon-sm") err("packages/core/src/variants.ts", `with merge, the sm icon is "${merged.icon}", not "size-icon-sm"`);
+    if (button.spec !== spec) err("packages/core/src/variants.ts", "the result does not carry its spec");
+    const refuses = (what: string, s: Core.VariantSpec, mention: string) => {
+      try {
+        Core.defineVariants(s);
+        err("packages/core/src/variants.ts", `${what} was accepted`);
+      } catch (e) {
+        if (!String(e instanceof Error ? e.message : e).includes(mention)) err("packages/core/src/variants.ts", `${what}: the error does not name ${mention}`);
+      }
+    };
+    refuses("a variant styling a slot that does not exist", { slots: { root: "" }, variants: { size: { sm: { label: "x" } } } }, "label");
+    refuses("a default naming a value that does not exist", { slots: { root: "" }, variants: { size: { sm: {} } }, defaultVariants: { size: "lg" } }, "lg");
+    refuses("a compound naming a variant that does not exist", { slots: { root: "" }, variants: { size: { sm: {} } }, compoundVariants: [{ when: { tone: "x" }, class: { root: "y" } }] }, "tone");
+    refuses("a spec with no slot", { slots: {} }, "slot");
+  }
+}
+
 /* ---------- run ---------- */
 
+// The phone kit's Uniwind stylesheets, compiled once and handed to `Stage` before anything draws the phone (scripts/uniwind/runner.ts).
+const uniwindMs = await prepareUniwind();
+if (process.argv.includes("--timing")) console.log(`  uniwind: stylesheets compiled in ${uniwindMs.toFixed(0)} ms`);
+
+if (!only.length || only.includes("tokens") || only.includes("semantic")) await checkSemantic();
 if (!only.length || only.includes("tokens")) checkTokenMap();
 if (!only.length || only.includes("tokens")) checkRegistry();
 if (!only.length || only.includes("tokens") || only.includes("primitives")) checkPrimitives();
@@ -3869,34 +3866,34 @@ if (!only.length || only.includes("api")) checkApi();
 if (!only.length || only.includes("tokens") || only.includes("names")) checkNames();
 if (!only.length || only.includes("tokens") || only.includes("deprecated")) checkDeprecated();
 if (!only.length || only.includes("architecture")) checkArchitecture();
-if (!only.length || only.includes("literals")) checkLiterals();
+if (!only.length || only.includes("literals")) await checkLiterals();
 if (!only.length || only.includes("helpers")) checkHelpers();
 // `brand` is the section's old name, kept so `pnpm check brand` still runs it.
 if (!only.length || only.includes("themes") || only.includes("brand")) {
   checkBrand();
   checkThemes();
   checkNesting();
+  checkRecipesGone();
 }
 if (!only.length || only.includes("code")) {
   checkImports();
   checkIconRegistry();
 }
+if (!only.length || only.includes("code")) checkPartExports();
 if (!only.length || only.includes("code") || only.includes("conventions")) checkConventions();
 if (!only.length || only.includes("code") || only.includes("generic")) {
-  checkStyles();
-  checkStylesProof();
-  checkPartStyle();
-  timed("styles probe", checkStylesProbe);
   timed("pass-through", checkPassThrough);
   timed("live regions", checkLiveRegions);
+  checkHeaderDescription();
 }
 if (!only.length || only.includes("strings")) timed("strings", checkStrings);
 if (!only.length || only.includes("defaults")) timed("defaults", checkDefaults);
 
 const ported: Record<"react" | "react-native", number> = { react: 0, "react-native": 0 };
-const recipeById = recipes as Record<string, Recipe>;
+// `pnpm check variants` (or its old name, `recipes`) draws the components that have a spec, so the variants check below has their slots.
+const variantsRun = only.includes("variants") || only.includes("recipes");
 for (const doc of components) {
-  if (only.length && !parityRun && !only.includes(doc.id) && !(only.includes("recipes") && recipeById[doc.id])) continue;
+  if (only.length && !parityRun && !only.includes(doc.id) && !(variantsRun && isSpecced(doc.id))) continue;
   checkDocs(doc);
   if (kitComponent(doc.id, "web")) ported.react++;
   if (kitComponent(doc.id, "mobile")) ported["react-native"]++;
@@ -3925,8 +3922,55 @@ for (const s of screens) {
     if (html) waitingFor(html);
   }
 }
-for (const [id, recipe] of Object.entries(recipeById)) if (!only.length || only.includes(id) || only.includes("recipes")) checkRecipes(id, recipe);
-if (!only.length || only.includes("recipes") || only.includes("themes") || only.includes("button")) checkRecipeOverrides();
+// The pictures of native surfaces ship from each kit's `./shell` entry but live in the notifications category: they may read the shell's private `--af-os-*` variables.
+const SHELL_PICTURES = new Set(["app-badge", "os-notification", "tray-menu"]);
+// PermissionPrompt ships from the root, so it is no shell picture as a whole: only the three slots that draw Chromium's address bar (the blocked-tab hint) may read the browser's
+// private `--af-os-browser-*`, an imitation of another product's chrome, not an AntFabric surface.
+const SHELL_PICTURE_SLOTS: Record<string, { slots: string[]; vars: RegExp }> = {
+  "permission-prompt": { slots: ["permission-prompt-hint", "permission-prompt-address-chip", "permission-prompt-tab-chip"], vars: /^--af-os-browser-(?:chrome|tab)$/ },
+};
+// The variants check, for every component whose spec core exports (`variantSpecs`, `{ [id]: defineVariants(…) }`; the fixtures prove the check
+// itself in `pnpm check classes`).
+{
+  const specs = ((Core as Record<string, unknown>).variantSpecs ?? {}) as Record<string, VariantSpec>;
+  for (const [id, spec] of Object.entries(specs)) {
+    if (only.length && !only.includes(id) && !variantsRun) continue;
+    const doc = registry[id];
+    if (!doc) {
+      err(`variants ${id}`, "no component with this id in the docs");
+      continue;
+    }
+    // Every kit draws the spec's classes: web and desktop with Tailwind, the phone with Uniwind (its `data-slot` is React Native Web's `dataSet`).
+    // A slot that only exists once something has loaded (Avatar's photo: Radix draws `Avatar.Image` after the image loads, never on the server)
+    // cannot be in a server render: LAZY_SLOTS names it, with the reason (an Item's group and separator are drawn by the list frames of its flows, which a render leaves out of the component's own slots; a DataTable's row button and actions box need the app's `onRowPress` and `renderActions`, which the docs cannot pass, and its wrapped text needs a column with `wrap`, which would change the 1.2 cells' white-space). An OsNotification's `os-notification-actions-enter` (the fade an expanded banner's buttons arrive with) merges onto `os-notification-actions`. A TrayMenu's `tray-menu-room` (the stage while a submenu is open) and `tray-menu-submenu` (what an open submenu adds to its `tray-menu-menu`) merge onto those parts. An AppBadge's `app-badge-badge-dot` is the Windows badge with no count, which merges onto `app-badge-badge` (a slot has one `data-slot`). An InAppBanner's `in-app-banner-dismiss` is the kit's Button (it keeps `data-slot="button"`; the slot only positions it over the card's corner, and merges onto the Button). A Composer's `composer-field` and `composer-footer` are drawn only with `inline` and `footer`, which no 1.2 example passes (a new example would add renders to the held keys); its toolbar, tool and Send buttons are the kit's Button, which keeps its own `data-slot="button"` (the part is named in `classNames`, its classes merge onto the Button), since a Button's `[font-size:inherit]` and `disabled:opacity-disabled` are the Button's own and the className probe would meet them on a slot of the composer.
+    // A Message's author and avatar buttons, forwarded line, links, streaming caret and rich body are drawn only for props the docs' examples do not set
+    // (`onAuthorClick`, `authorCard`, `forwardedFrom`, `links`, `streaming`, `children`): a new example would move the held keys.
+    const LAZY_SLOTS: Record<string, string[]> = { "os-notification": ["os-notification-actions-enter"], "tray-menu": ["tray-menu-room", "tray-menu-submenu"], "app-badge": ["app-badge-badge-dot", "app-badge-initial"], "in-app-banner": ["in-app-banner-dismiss"], composer: ["composer-field", "composer-footer", "composer-toolbar-button", "composer-action", "composer-send"], avatar: ["avatar-image"], item: ["item-group", "item-separator"], "data-table": ["data-table-link", "data-table-actions", "data-table-wrap"], message: ["message-author-press", "message-avatar-press", "message-forwarded", "message-forwarded-icon", "message-link", "message-caret", "message-content"] };
+    const drawnSlots = new Set([...(["web", "desktop", "mobile"] as Platform[]).flatMap((p) => [...(slotsSeen.get(`${id}/${p}`) ?? [])]), ...(LAZY_SLOTS[id] ?? [])]);
+    // A variant is the documented prop of the part that takes it: the root's, or another part's in a compound component (SelectTrigger's `size`). The root's wins a name
+    // two parts share (an Alert's `variant` and its AlertAction's).
+    const partProps = doc.parts ? Object.assign({}, ...Object.entries(doc.parts).sort(([a], [b]) => Number(a === "root") - Number(b === "root")).map(([, p]) => p.props)) : ownProps(doc);
+    checkVariantSpec(id, spec, { props: partProps }, slotsSeen.size ? drawnSlots : undefined, kitEngine, err, { shell: doc.category === "shell" || SHELL_PICTURES.has(id) ? true : SHELL_PICTURE_SLOTS[id] });
+  }
+}
+// The className probe, for every component a web or desktop render drew with `data-slot` (none yet: the fixtures prove it in `pnpm check classes`).
+// The root's classes come in `className`, every other part's in `classNames`.
+for (const [key, slots] of slotsSeen) {
+  const [id, platform] = key.split("/") as [string, Platform];
+  if (platform === "mobile") continue;
+  const doc = registry[id];
+  if (!doc) continue;
+  const os = PLATFORM_OS[platform][0]!;
+  // The root part's slot takes `className`. A primitive's other slots are its children's (an Icon, a Kbd: each takes its own className) or
+  // drawn inside it from the spec (a separator's rule), so only the root is probed; a pattern's other parts take `classNames`.
+  const rootSlot = doc.parts?.root?.slot ?? "root";
+  const probed = doc.kind === "primitive" ? [...slots].filter((sl) => sl === rootSlot) : [...slots];
+  classNameProbe(id, probed, (classNames) => {
+    const { [rootSlot]: root, ...rest } = classNames;
+    const props: Record<string, unknown> = { ...(root ? { className: root } : {}), ...(Object.keys(rest).length ? { classNames: rest } : {}) };
+    return renderToString(createElement(DefaultsProvider, { value: defaultsFor(usedIds(doc), platform) }, createElement(Stage, { platform, os, scheme: "light", theme: antfabric, children: createElement(Thing, { id, platform, props }) })));
+  }, kitEngine, err);
+}
 // The same renders again under `neutral`, after every `antfabric` one: the kits draw `neutral` when no theme is given, and a product that extends
 // it must not meet a component that only ever drew in AntFabric's look. React Native Web's class sheet is global and its order feeds `canonical`,
 // so these go after all the keys parity holds, never between them.
@@ -3936,7 +3980,7 @@ if (!only.length || only.includes("recipes") || only.includes("themes") || only.
   const suffix = `#${NEUTRAL.name}`;
   setReducedMotion(false);
   for (const doc of components) {
-    if (only.length && !parityRun && !only.includes(doc.id) && !(only.includes("recipes") && recipeById[doc.id])) continue;
+    if (only.length && !parityRun && !only.includes(doc.id) && !(variantsRun && isSpecced(doc.id))) continue;
     for (const platform of PLATFORMS) {
       if (doc.platforms[platform].status === "not-applicable") continue;
       if (!kitComponent(doc.id, platform)) continue;
@@ -3963,7 +4007,7 @@ if (!only.length || only.includes("recipes") || only.includes("themes") || only.
   setReducedMotion(false);
   timed("bare pass", () => {
     for (const doc of components) {
-      if (only.length && !parityRun && !only.includes(doc.id) && !(only.includes("recipes") && recipeById[doc.id])) continue;
+      if (only.length && !parityRun && !only.includes(doc.id) && !(variantsRun && isSpecced(doc.id))) continue;
       for (const platform of PLATFORMS) {
         if (doc.platforms[platform].status === "not-applicable") continue;
         if (!kitComponent(doc.id, platform)) continue;
@@ -3976,6 +4020,20 @@ if (!only.length || only.includes("recipes") || only.includes("themes") || only.
 }
 // After every render a snapshot key holds, so its own drawings change neither a hash nor the count.
 if (!only.length || only.includes("docs")) checkDocsMechanics();
+if (!only.length || only.includes("docs")) checkDocsV2();
+// The class pipeline's proofs on the fixtures (fixtures/proofs.tsx): each mechanism passes one case and fails another. After every render a
+// snapshot key holds, like the docs mechanics: the phone fixture draws through React Native Web, whose one class sheet feeds `canonical`.
+if (!only.length || only.includes("classes")) {
+  const from = performance.now();
+  try {
+    const lines = await runClassProofs({ err, warn });
+    if (!quiet) for (const l of lines) console.log(`  classes ${l}`);
+  } catch (e) {
+    err("classes", e instanceof Error ? (e.stack ?? e.message).split("\n").slice(0, 4).join("\n    ") : String(e));
+  }
+  if (process.argv.includes("--timing")) console.log(`  classes: ${((performance.now() - from) / 1000).toFixed(1)}s`);
+}
+
 // The second pass needs a DOM, which would change how React Native Web renders here: its own process. It runs before the snapshot is read
 // because it hashes the mounted markup of the data components (`@mounted` keys) into a file; its own output is shown after the summary.
 const skipRerender = process.argv.includes("--no-rerender");
@@ -3991,6 +4049,26 @@ if (!skipRerender) {
 }
 checkSnapshot();
 if (!only.length || parityRun) checkParity();
+// `~look` (look.ts): each data-slot component against its 1.2 look, unless reports/parity.json accepts it; then `--capture-look` writes the ids asked for.
+// A look is accepted only by name (`button/web~look`, or `button~look` for every platform): an id accepted for its snapshot keys (a 1.2 fix that
+// moved its hash) says nothing about a conversion, which must still draw what 1.2 drew.
+const lookAccepted = (key: string) => key in PARITY.accepted || `${key.slice(0, key.indexOf("/"))}~look` in PARITY.accepted;
+compareLooks(looks, readLookFile(), lookAccepted, err, (at, m) => warn(at, m));
+// `AF_LOOK_DUMP=<file>`: this run's looks as JSON, to compare a split or renamed component part by part outside the check.
+if (process.env.AF_LOOK_DUMP) writeFileSync(process.env.AF_LOOK_DUMP, JSON.stringify(Object.fromEntries(looks.keys().map((k) => [k, looks.get(k)])), null, 1));
+if (captureLook) {
+  const ids = only.filter((id) => registry[id]);
+  for (const id of only) if (!registry[id]) err("--capture-look", `${id} is not a component id`);
+  if (!ids.length) err("--capture-look", "name the components to capture: pnpm check --capture-look <id…>");
+  else if (errors) err("--capture-look", "not written while the run has errors");
+  else {
+    const file = readLookFile();
+    for (const key of captured.keys()) file.looks[key] = captured.get(key)!;
+    for (const id of ids) if (!captured.keys().some((k) => k.startsWith(`${id}/`))) err("--capture-look", `${id} drew no part marks (data-af-part, testID "${id}.<part>") or already draws data-slot: nothing to capture`);
+    writeLookFile(file);
+    console.log(`look: captured ${captured.keys().join(", ")} into reports/look-1.2.json`);
+  }
+}
 if (unknownVars.size && !quiet) console.log(`snapshot: left as they are, not tokens: ${[...unknownVars].sort().join(", ")}`);
 
 const scope = only.length && !parityRun ? only.length : components.length;

@@ -1,0 +1,9 @@
+The files in this folder are vendored from rn-primitives (https://github.com/roninoss/rn-primitives),
+commit 1bebe66b12e7ddd3c313226e0bc2ee02b6e78ab4, packages: slot, portal, dialog, alert-dialog, popover, dropdown-menu, context-menu, select, tooltip,
+hover-card, tabs, radio-group, checkbox, switch, slider, toggle, toggle-group, accordion, collapsible, separator,
+label, avatar, progress, hooks, types, utils.
+
+Only the native implementations are kept (the .web.tsx variants and every @radix-ui import are removed).
+Changes from upstream: the portal's zustand store is replaced by a small external store; Popover, Select and
+DropdownMenu take a controlled `open` / `onOpenChange` beside `defaultOpen`; imports are rewritten to relative
+paths and typed for this repository's strict tsconfig. rn-primitives is licensed MIT; its licence is in LICENSE.

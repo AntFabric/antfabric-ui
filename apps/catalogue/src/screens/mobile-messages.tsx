@@ -22,7 +22,9 @@ export default function MobileMessages() {
 
       <View style={{ flexDirection: "row", gap: t.space.sm, paddingHorizontal: t.space.lg, paddingVertical: t.space.sm, overflow: "hidden" }}>
         {FILTERS.map((f) => (
-          <Chip key={f.label} label={f.label} count={f.count} selected={filter === f.label} onPress={() => setFilter(f.label)} />
+          <Chip key={f.label} count={f.count} selected={filter === f.label} onPress={() => setFilter(f.label)}>
+            {f.label}
+          </Chip>
         ))}
       </View>
 

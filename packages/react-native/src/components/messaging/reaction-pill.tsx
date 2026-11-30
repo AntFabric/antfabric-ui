@@ -1,15 +1,22 @@
 import { Pressable, Text, View, type ViewStyle } from "react-native";
-import { cap, recipes, useControllable, usePending, useStrings, type KitStrings } from "@antfabric/ui-core";
-import { createStyles, useTheme } from "../../theme";
+import { cap, defineVariants, reactionPillPhone, useControllable, usePending, useStrings, type KitStrings } from "@antfabric/ui-core";
+import { useTheme } from "../../theme";
 import { Icon } from "../../lib/icon";
 import { hitSlopTo } from "../../lib/a11y";
+import { withClassNames } from "../../lib/class-names";
+import { PartClasses, slotProps } from "../../lib/part-classes";
 import { rootProps, partId, type RootProps } from "../../lib/root-props";
 import { fontScale } from "../../lib/type";
 import { Enter } from "../../lib/motion";
 import { usePress } from "../../lib/press";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
+import { nativeClasses, shadowStyle, splitType } from "../../lib/utils";
 
 export type ReactionPillVariant = "reaction" | "add";
+
+/** The part names a `classNames` entry is keyed by. */
+export type ReactionPillSlot = keyof typeof reactionPillPhone.slots;
+
+const reaction = defineVariants(reactionPillPhone, { merge: nativeClasses });
 
 export interface ReactionPillProps extends RootProps {
   emoji: string;
@@ -34,22 +41,16 @@ export interface ReactionPillProps extends RootProps {
   onLongPress?: () => void;
   /** This pill's built-in text (its accessible name, the add pill's label) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["reaction-pill"]>;
-  /** Per-part styles over the theme: `{ root: {…}, pill: {…}, emoji: {…}, count: {…} }`. */
-  styles?: PartStyles<"reaction-pill">;
+  /** Classes per part (`reaction-pill-pill`, `reaction-pill-count`, …), merged over each part's own (through Uniwind). */
+  classNames?: Partial<Record<ReactionPillSlot, string>>;
+  /** Classes over the root, merged over its own (through Uniwind). */
+  className?: string;
   style?: ViewStyle;
 }
 
-/** Layout no token decides; the colours, sizes and type are the recipe's (`reactionPill`). */
-const useStyles = createStyles((t) => ({
-  root: { alignSelf: "flex-start", alignItems: "flex-start" },
-  // A minimum, so a larger Dynamic Type size grows the pill instead of clipping its emoji.
-  pill: { flexDirection: "row", alignItems: "center", minHeight: t.size.control.iconSm },
-  count: { fontVariant: ["tabular-nums"] },
-}));
-
-export function ReactionPill({ emoji, count = 1, mine: mineProp, variant = "reaction", disabled = false, onMineChange, onPress, onLongPress, strings, styles, style, testID, ...rest }: ReactionPillProps) {
+/** One emoji reaction under a message and how many people chose it, drawn from the web's spec through Uniwind; a long press opens the Reactions sheet. */
+export function ReactionPill({ emoji, count = 1, mine: mineProp, variant = "reaction", disabled = false, onMineChange, onPress, onLongPress, strings, classNames, className, style, testID, ...rest }: ReactionPillProps) {
   const { t } = useTheme();
-  const s = useStyles();
   const str = useStrings("reaction-pill", strings);
   const press = usePress({ disabled });
   const [on = false, setOn] = useControllable(mineProp, onMineChange);
@@ -72,20 +73,18 @@ export function ReactionPill({ emoji, count = 1, mine: mineProp, variant = "reac
   };
   const n = count + (on === mine ? 0 : on ? 1 : -1);
   const add = variant === "add";
-  const r = useRecipe(recipes["reaction-pill"], { variants: { variant }, state: { on: on && !add, pressed: press.pressed, focus: press.focused, disabled: press.disabled }, styles });
-  // One 14pt run in the body colour whoever reacted; yours is told by the fill and edge.
-  const ink = r.pill.text.color;
-  const pill = partStyle(r, "pill", { view: press.pressed ? { opacity: 0.85 } : undefined });
-  const box = [s.pill, pill.view];
-  // An icon's size is its width and height; what else `styles` sets on it goes on the glyph.
-  const { width: iconSize, height: _iconHeight, ...iconRest } = r.icon.view;
+  const c = withClassNames(reaction({ variant, mine: on && !add }), classNames);
+  // One run of type in the body colour whoever reacted; yours is told by the fill and edge (the pill's own type classes go on its `Text`s).
+  const pill = splitType(c["reaction-pill-pill"]);
+  const force = press.pressed ? "active" : press.focused ? "focus-visible" : press.disabled ? "disabled" : undefined;
 
   return (
-    <View testID={partId(testID, "reaction-pill", "root")} {...rootProps(rest)} style={[s.root, r.root.view, style]}>
+    <View testID={partId(testID, "reaction-pill", "root")} {...slotProps("reaction-pill")} {...rootProps(rest)} className={nativeClasses(c["reaction-pill"], className)} style={style}>
       {!add && n > 0 ? (
         <Enter motion="pop">
           <Pressable
             testID={partId(testID, "reaction-pill", "pill")}
+            {...slotProps("reaction-pill-pill")}
             hitSlop={hitSlopTo(t.size.target.min, t.size.control.iconSm, 0)}
             accessibilityRole="button"
             accessibilityLabel={str("labelPhone", { emoji, count: n, mine: on ? str("youReacted") : "" })}
@@ -94,12 +93,20 @@ export function ReactionPill({ emoji, count = 1, mine: mineProp, variant = "reac
             onPress={() => toggle()}
             onLongPress={() => onLongPress?.()}
             {...press.handlers}
-            style={box}
+            className={pill.view}
+            data-af-force={force}
+            style={press.focused ? shadowStyle(t, "focus") : undefined}
           >
-            <Text testID={partId(testID, "reaction-pill", "emoji")} maxFontSizeMultiplier={fontScale.chrome} style={[pill.text, r.emoji.view, r.emoji.text]}>
+            <Text testID={partId(testID, "reaction-pill", "emoji")} {...slotProps("reaction-pill-emoji")} maxFontSizeMultiplier={fontScale.chrome} className={nativeClasses(pill.text, c["reaction-pill-emoji"])}>
               {emoji}
             </Text>
-            <Text testID={partId(testID, "reaction-pill", "count")} maxFontSizeMultiplier={fontScale.chrome} style={[pill.text, s.count, r.count.view, r.count.text]}>
+            <Text
+              testID={partId(testID, "reaction-pill", "count")}
+              {...slotProps("reaction-pill-count")}
+              maxFontSizeMultiplier={fontScale.chrome}
+              className={nativeClasses(pill.text, c["reaction-pill-count"])}
+              style={{ fontVariant: ["tabular-nums"] }}
+            >
               {cap(n, 999)}
             </Text>
           </Pressable>
@@ -108,6 +115,7 @@ export function ReactionPill({ emoji, count = 1, mine: mineProp, variant = "reac
       {add ? (
         <Pressable
           testID={partId(testID, "reaction-pill", "pill")}
+          {...slotProps("reaction-pill-pill")}
           hitSlop={hitSlopTo(t.size.target.min, t.size.control.iconSm, t.size.control.iconSm)}
           accessibilityRole="button"
           accessibilityLabel={str("add")}
@@ -115,9 +123,13 @@ export function ReactionPill({ emoji, count = 1, mine: mineProp, variant = "reac
           disabled={press.disabled}
           onPress={() => onPress?.()}
           {...press.handlers}
-          style={box}
+          className={pill.view}
+          data-af-force={force}
+          style={press.focused ? shadowStyle(t, "focus") : undefined}
         >
-          <Icon testID={partId(testID, "reaction-pill", "icon")} name="smile-plus" size={iconSize as number} color={ink} style={Object.keys(iconRest).length ? iconRest : undefined} />
+          <PartClasses.Provider value={{ icon: { slot: "reaction-pill-icon", className: c["reaction-pill-icon"], colorClassName: pill.text, force, testID: partId(testID, "reaction-pill", "icon") } }}>
+            <Icon name="smile-plus" />
+          </PartClasses.Provider>
         </Pressable>
       ) : null}
     </View>

@@ -1,20 +1,24 @@
 import { useId, useState } from "react";
 import { useLocale } from "@antfabric/ui-core";
-import { Bar, BarChart as RBarChart, Cell, LabelList, ReferenceLine, Tooltip } from "recharts";
+import { Bar, BarChart as RBarChart, Cell, LabelList, ReferenceLine } from "recharts";
 import { DIMMED, bySign, fitLabel, fmt, labelWidth, seriesMark, tipRows, type FormatSpec, type FormatWords, type PreparedRow, type Row, type Scale, type Series } from "@antfabric/ui-core/chart";
 import type { Interaction } from "../lib/interaction";
 import { box, css } from "../lib/style";
 import { cartesianAxes } from "./axes";
 import { rechartsTheme, type ChartTokens } from "./theme";
 import { TexturePattern } from "./texture";
-import { ChartTooltip, hoveredRow, type TipContentArgs } from "./tooltip";
+import { hoveredRow, type TipContentArgs } from "./tooltip";
+import { ChartTooltip, ChartTooltipContent } from "../components/data/chart";
 
 export interface RechartsBarsProps {
   tk: ChartTokens;
   theme: ReturnType<typeof rechartsTheme>;
-  /** The plot's keyboard focus: the chart's own `useInteraction`, and the recipe's `plot` style (its focus edge). */
-  ui: Interaction;
-  plot: React.CSSProperties;
+  /** The plot's keyboard focus: the chart's own `useInteraction`, and the plot's focus edge. */
+  ui?: Interaction;
+  plot?: React.CSSProperties;
+  /** A 2.0 chart's plot: its slot and classes (the focus edge is `focus-within:`), in place of `ui` and `plot`. */
+  plotSlot?: string;
+  plotClassName?: string;
   /** What a screen reader hears when keyboard focus lands on the plot: the chart's name, then how to read it (the chart's `arrowKeys` string). */
   hint: string;
   /** The data the rows were made from: whether a single series has a loss is read from it. */
@@ -56,7 +60,7 @@ const indexOf = (state: { activeTooltipIndex?: number | string | null }): number
  * back, value labels at the ends of a single horizontal series, a colour by sign for a single series with a loss. A bar's fill eases to a new colour, and
  * the same bars tween to new heights when the rows change under the same data key.
  */
-export function RechartsBars({ tk, theme, ui, plot, hint, data, rows, keys, fields, s, labels, format, formatWords, scale, stacked = false, totalLabel, horizontal = false, easeColor = false, marks = false, width, height }: RechartsBarsProps) {
+export function RechartsBars({ tk, theme, ui, plot, plotSlot, plotClassName, hint, data, rows, keys, fields, s, labels, format, formatWords, scale, stacked = false, totalLabel, horizontal = false, easeColor = false, marks = false, width, height }: RechartsBarsProps) {
   const locale = useLocale();
   const [active, setActive] = useState<number | null>(null);
   // A single series with a loss colours each bar by its sign, so a bar below zero reads as a loss.
@@ -66,7 +70,7 @@ export function RechartsBars({ tk, theme, ui, plot, hint, data, rows, keys, fiel
   const last = s.visible[s.visible.length - 1];
   const radius = theme.bar.radius;
   // One bar to a category (a single series showing, or a stack) has the room to itself, so it grows wider than a grouped one.
-  const maxBarSize = horizontal ? tk.chart.barH : stacked || s.visible.length === 1 ? theme.bar.soloMaxBarSize : theme.bar.maxBarSize;
+  const maxBarSize = horizontal ? tk.chart.barHeight : stacked || s.visible.length === 1 ? theme.bar.soloMaxBarSize : theme.bar.maxBarSize;
   const radiusOf = (f: string): number | [number, number, number, number] => {
     if (signed) return tk.chart.signedRadius;
     if (stacked && f !== last) return 0;
@@ -80,15 +84,14 @@ export function RechartsBars({ tk, theme, ui, plot, hint, data, rows, keys, fiel
   const patternOf = (f: string) => `af-chart-${uid}t${s.fields.indexOf(f)}`;
   const fillOf = (f: string) => (easeColor ? "currentColor" : textureOf(f) !== "none" ? `url(#${patternOf(f)})` : s.colorOf(f));
   const shown = horizontal ? rows.map((row) => ({ ...row, __x: fitLabel(row.__x, catWidth - tk.space.md, tk.chart.labelSize), __full: row.__x })) : rows;
-  return (
-    <div data-af-part="plot" data-af-plot onFocus={ui.handlers.onFocus} onBlur={ui.handlers.onBlur} style={css(box, plot)}>
+  const chart = (
       <RBarChart
         aria-label={hint}
         width={width}
         height={height}
         data={shown}
         layout={horizontal ? "vertical" : "horizontal"}
-        margin={{ top: tk.space.smMd, right: endLabels ? tk.chart.endLabelRoom : tk.space.md, bottom: 0, left: 0 }}
+        margin={{ top: tk.space.smMd, right: endLabels ? tk.chart.endLabelWidth : tk.space.md, bottom: 0, left: 0 }}
         barCategoryGap={horizontal ? GROUP_GAP.horizontal : GROUP_GAP.vertical}
         barGap={theme.bar.gap}
         style={{ display: "block" }}
@@ -101,15 +104,14 @@ export function RechartsBars({ tk, theme, ui, plot, hint, data, rows, keys, fiel
           </defs>
         ) : null}
         {cartesianAxes({ tk, theme, scale, format, formatWords, locale, horizontal, catWidth, hideValues: endLabels })}
-        {scale.min < 0 ? <ReferenceLine {...(horizontal ? { x: 0 } : { y: 0 })} stroke={tk.chart.axis} /> : null}
-        <Tooltip
-          {...theme.tooltip}
+        {scale.min < 0 ? <ReferenceLine {...(horizontal ? { x: 0 } : { y: 0 })} stroke={tk.chart.axisColor} /> : null}
+        <ChartTooltip
           cursor={theme.cursor.bar}
           content={(args: TipContentArgs) => {
             const row = hoveredRow(args);
             if (!row) return null;
             const full = (row.__full as string | undefined) ?? (row.__x as string);
-            return <ChartTooltip totalLabel={totalLabel} tip={tipRows({ ...row, __x: full }, { fields: s.visible, labels, colorOf: s.colorOf, format, formatWords, locale, stacked, signColors: signed ? { positive: tk.data.positive, negative: tk.data.negative } : undefined })} />;
+            return <ChartTooltipContent totalLabel={totalLabel} tip={tipRows({ ...row, __x: full }, { fields: s.visible, labels, colorOf: s.colorOf, format, formatWords, locale, stacked, signColors: signed ? { positive: tk.color.background.data.positive, negative: tk.color.background.data.negative } : undefined })} />;
           }}
         />
         {s.visible.map((f) => (
@@ -128,15 +130,23 @@ export function RechartsBars({ tk, theme, ui, plot, hint, data, rows, keys, fiel
             {shown.map((row, i) => (
               <Cell
                 key={i}
-                fill={signed ? (((row as Row)[f] as number) < 0 ? tk.data.negative : tk.data.positive) : fillOf(f)}
+                fill={signed ? (((row as Row)[f] as number) < 0 ? tk.color.background.data.negative : tk.color.background.data.positive) : fillOf(f)}
                 fillOpacity={active === null || active === i ? 1 : DIMMED}
-                style={{ transition: `fill-opacity ${tk.duration.base}, fill ${tk.duration.slow}` }}
+                style={{ transition: `fill-opacity ${tk.motion.duration.base}, fill ${tk.motion.duration.slow}` }}
               />
             ))}
-            {endLabels ? <LabelList dataKey={f} position="right" offset={tk.space.sm} formatter={(v: unknown) => fmt(format, v, formatWords, locale)} style={{ fill: tk.fg.body, fontSize: tk.text.caption, fontWeight: tk.font.weightSemibold, fontFamily: theme.font, fontVariantNumeric: "tabular-nums" }} /> : null}
+            {endLabels ? <LabelList dataKey={f} position="right" offset={tk.space.sm} formatter={(v: unknown) => fmt(format, v, formatWords, locale)} style={{ fill: tk.color.text.body, fontSize: tk.font.size.caption, fontWeight: tk.font.weight.semibold, fontFamily: theme.font, fontVariantNumeric: "tabular-nums" }} /> : null}
           </Bar>
         ))}
       </RBarChart>
+  );
+  return plotClassName !== undefined ? (
+    <div data-slot={plotSlot} data-af-plot className={plotClassName}>
+      {chart}
+    </div>
+  ) : (
+    <div data-af-part="plot" data-af-plot onFocus={ui?.handlers.onFocus} onBlur={ui?.handlers.onBlur} style={css(box, plot)}>
+      {chart}
     </div>
   );
 }

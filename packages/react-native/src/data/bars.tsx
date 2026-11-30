@@ -5,7 +5,7 @@ import { BarChart as GiftedBarChart } from "react-native-gifted-charts";
 import { DIMMED, labelWidth, seriesMark, sparseLabels, tipRows, type FormatSpec, type FormatWords, type PreparedRow, type Scale, type Series } from "@antfabric/ui-core/chart";
 import { giftedAxis, labelScale, plotHeight, plotWidth } from "./axis";
 import { Texture } from "./texture";
-import { ChartTooltip } from "./tooltip";
+import { ChartTooltipContent } from "../components/data/chart";
 import { giftedTheme, type ChartTokens } from "./theme";
 
 /** How much of a category's slot its bars fill: the rest is the air between categories. */
@@ -15,7 +15,7 @@ const LABEL_SHARE = 0.8;
 /** And it is pulled back by two fifths of the air, so it sits under its bars and not to the right of them. */
 const LABEL_SHIFT = 0.4;
 
-/** The card over a stack is laid on the plot's top edge, centred in the room the chart reserves for it (`chart.tipWidth`), and never takes a touch. */
+/** The card over a stack is laid on the plot's top edge, centred in the room the chart reserves for it (`chart.tipWidth`), and never takes a touch. It takes the width its rows need, never less than that room. */
 const overlay: ViewStyle = { position: "absolute", top: 0, alignItems: "center" };
 
 export interface GiftedBarsProps {
@@ -63,7 +63,7 @@ export function GiftedBars({ tk, theme, rows, s, fields, labels, format, formatW
     const texture = marks && !signed && !barsOff ? seriesMark(s.fields.indexOf(f)).texture : "none";
     return texture === "none" ? null : () => <Texture id={`af-chart-${uid}t${at}`} texture={texture} ink={theme.card} />;
   };
-  // The bar (or stack) last pressed, as gifted-charts numbers it.
+  // The category last pressed, by row (not by gifted-charts' bar number, which moves when the legend turns a series off or on).
   const [hit, setHit] = useState<number | null>(null);
   const axis = giftedAxis({ tk, theme, scale, format, formatWords, locale });
   const plotW = plotWidth(tk, width, axis);
@@ -71,46 +71,55 @@ export function GiftedBars({ tk, theme, rows, s, fields, labels, format, formatW
   const group = plotW / rows.length;
   const inner = theme.bar.gap;
   // One bar to a category (a single series, a stack, ComboChart's bars) has the room to itself, so it grows wider than a grouped one.
-  const barW = Math.max(tk.chart.barMinW, Math.min(per === 1 ? theme.bar.soloWidth : theme.bar.width, (group * FILL - (per - 1) * inner) / per));
+  const barW = Math.max(tk.chart.barMinWidth, Math.min(per === 1 ? theme.bar.soloWidth : theme.bar.width, (group * FILL - (per - 1) * inner) / per));
   const span = per * barW + (per - 1) * inner;
   const gap = group - span;
-  // A long series has more labels than room: one in every few, drawn wider than its bar and centred on it.
-  const thin = sparseLabels(rows.map((r) => r.__x), group, tk.chart.labelSize * labelScale());
+  // A long series has more labels than room. A category whose longest word fits its slot wraps to two lines, so every category is named; only a series with a
+  // word wider than its slot is thinned to one in every few, drawn wider than its bar and centred on it, and kept inside the plot's ends.
+  const size = tk.chart.labelSize * labelScale();
+  const thin = sparseLabels(rows.map((r) => r.__x), group, size);
   const crowded = thin.some((l, i) => l !== rows[i]!.__x);
-  const tick = labelWidth(rows.map((r) => r.__x), tk.chart.labelSize * labelScale());
-  const labelOf = (row: PreparedRow, i: number) =>
-    crowded
-      ? { label: thin[i]!, labelWidth: tick, labelTextStyle: theme.text("regular", { textAlign: "center", marginLeft: -(tick - span) / 2 }) }
-      : { label: row.__x, labelWidth: span + gap * LABEL_SHARE, labelTextStyle: theme.text("regular", { textAlign: "center", marginLeft: -gap * LABEL_SHIFT }) };
-  const signColors = signed ? { positive: tk.data.positive, negative: tk.data.negative } : undefined;
+  const wraps = crowded && Math.max(...rows.flatMap((r) => r.__x.split(/\s+/).map((w) => w.length))) * size * 0.55 <= group;
+  const tick = labelWidth(rows.map((r) => r.__x), size);
+  const labelOf = (row: PreparedRow, i: number) => {
+    if (crowded && !wraps) {
+      const centre = gap / 2 + i * group + span / 2;
+      const nudge = Math.max(0, tick / 2 - centre) - Math.max(0, centre + tick / 2 - plotW);
+      return { label: thin[i]!, labelWidth: tick, labelTextStyle: theme.text("regular", { textAlign: "center", marginLeft: -(tick - span) / 2 + nudge }) };
+    }
+    // Broken at its spaces to the slot's width (gifted-charts' label does not wrap to its own width), at most two lines.
+    const fit = Math.floor((span + gap * LABEL_SHARE) / (size * 0.55));
+    const text = wraps ? row.__x.split(/\s+/).reduce((lines, w) => (lines.length && lines[lines.length - 1]!.length + 1 + w.length <= fit ? [...lines.slice(0, -1), `${lines[lines.length - 1]} ${w}`] : [...lines, w]), [] as string[]).join("\n") : row.__x;
+    return { label: text, labelWidth: span + gap * LABEL_SHARE, labelTextStyle: theme.text("regular", { textAlign: "center", marginLeft: -gap * LABEL_SHIFT }) };
+  };
+  const signColors = signed ? { positive: tk.color.background.data.positive, negative: tk.color.background.data.negative } : undefined;
   const tipOf = (i: number) => tipRows(rows[i]!, { fields: tipFields ?? fields, labels, colorOf: s.colorOf, format, formatWords, locale, stacked, signColors });
   const rowOf = (index: number) => (stacked ? index : Math.floor(index / fields.length));
-  // New data with fewer rows (or series) than the press was made on: nothing is pressed any more.
-  const pressed = hit !== null && rowOf(hit) < rows.length ? hit : null;
-  if (pressed !== hit) setHit(null);
-  const active = pressed === null ? null : rowOf(pressed);
+  // New data with fewer rows than the press was made on: nothing is pressed any more.
+  const active = hit !== null && hit < rows.length ? hit : null;
+  if (active !== hit) setHit(null);
   // The category last pressed keeps its colour and the rest step back, as the web's hovered one does. Pressing the same bar again, or the
   // plot beside the bars, lets go.
   const press = () => ({
-    onPress: (_item: unknown, index: number) => setHit(index === pressed ? null : index),
+    onPress: (_item: unknown, index: number) => setHit(rowOf(index) === active ? null : rowOf(index)),
     onBackgroundPress: () => setHit(null),
     highlightEnabled: true,
     lowlightOpacity: DIMMED,
     // The bars of the pressed category: a group's (an array), or a stack (a number: gifted-charts compares a stack's with `===`). `-1` is none, which leaves every bar as it is.
     highlightedBarIndex: stacked ? (active ?? -1) : active === null ? [-1] : fields.map((_, j) => active * fields.length + j),
   });
-  const tooltip = () => ({
-    ...press(),
-    // gifted-charts' own card follows this rather than its own state, so a second press or a press beside the bars takes it away.
-    focusedBarIndex: pressed ?? -1,
-    renderTooltip: (_item: unknown, index: number) => (
-      <View style={{ marginBottom: tk.space.xs, marginLeft: -(theme.tooltip.width / 2 - barW / 2) }}>
-        <ChartTooltip totalLabel={totalLabel} tip={tipOf(rowOf(index))} />
+  // gifted-charts' own card is drawn inside the plot, which clips it at the top and never saw the legend change; the card is drawn here instead, over the plot's top edge
+  // and above the pressed category (kept inside the chart's width), from the category pressed. `lead` is where the first category's bars start from the axis.
+  const card = (lead: number) => {
+    if (active === null) return null;
+    const centre = axis.yAxisLabelWidth + lead + active * group + span / 2;
+    const left = Math.min(Math.max(0, centre - theme.tooltip.width / 2), Math.max(0, width - theme.tooltip.width));
+    return (
+      <View pointerEvents="none" style={[overlay, { left, minWidth: theme.tooltip.width, maxWidth: Math.max(theme.tooltip.width, width - left) }]}>
+        <ChartTooltipContent totalLabel={totalLabel} tip={tipOf(active)} />
       </View>
-    ),
-    leftShiftForTooltip: 0,
-    autoCenterTooltip: true,
-  });
+    );
+  };
   const below = axis.noOfSectionsBelowXAxis ?? 0;
   const common = {
     ...axis,
@@ -120,9 +129,11 @@ export function GiftedBars({ tk, theme, rows, s, fields, labels, format, formatW
     height: plotHeight(tk, height, axis),
     barWidth: barW,
     initialSpacing: gap / 2,
-    endSpacing: 0,
+    // gifted-charts draws a combo chart's line inside the width the bars take, so its last point (and the dashes up to it) was cut off at the last bar's left edge: the room past the last bar is given back.
+    endSpacing: line?.field != null ? group * 0.4 : 0,
     xAxisLabelsVerticalShift: tk.space["3xs"],
     autoShiftLabels: below > 0,
+    xAxisTextNumberOfLines: wraps ? 2 : 1,
   };
   if (stacked) {
     const stackData = rows.map((row, i) => ({
@@ -133,18 +144,11 @@ export function GiftedBars({ tk, theme, rows, s, fields, labels, format, formatW
         return { value: +(row[f] as number) || 0, color: s.colorOf(f), marginBottom: j ? tk.chart.stackGap : 0, ...(inner ? { innerBarComponent: inner } : {}) };
       }),
     }));
-    // gifted-charts compares a stack's selection with `===` against an array, so its own tooltip never opens on a stack: the card is drawn here, above the pressed stack.
     // A stack's own spacing is applied before it as well as the chart's initial spacing, so the first stack stands a whole gap in from the axis, not half of one.
-    const centre = axis.yAxisLabelWidth + gap + (active ?? 0) * group + span / 2;
-    const left = Math.min(Math.max(0, centre - theme.tooltip.width / 2), Math.max(0, width - theme.tooltip.width));
     return (
       <View>
         <GiftedBarChart {...common} stackData={stackData} stackBorderTopLeftRadius={theme.bar.radius} stackBorderTopRightRadius={theme.bar.radius} {...press()} />
-        {active !== null ? (
-          <View pointerEvents="none" style={[overlay, { left, width: theme.tooltip.width }]}>
-            <ChartTooltip totalLabel={totalLabel} tip={tipOf(active)} />
-          </View>
-        ) : null}
+        {card(gap)}
       </View>
     );
   }
@@ -153,7 +157,7 @@ export function GiftedBars({ tk, theme, rows, s, fields, labels, format, formatW
       const texture = textured(f, `${i}x${j}`);
       return {
         value: +(row[f] as number) || 0,
-        frontColor: barsOff ? "transparent" : signed ? ((row[f] as number) < 0 ? tk.data.negative : tk.data.positive) : s.colorOf(f),
+        frontColor: barsOff ? "transparent" : signed ? ((row[f] as number) < 0 ? tk.color.background.data.negative : tk.color.background.data.positive) : s.colorOf(f),
         spacing: j === fields.length - 1 ? gap : inner,
         ...(texture ? { texture } : {}),
         ...(j === 0 ? labelOf(row, i) : {}),
@@ -171,13 +175,14 @@ export function GiftedBars({ tk, theme, rows, s, fields, labels, format, formatW
           showLine: true,
           // The line, drawn as PeriodCompare's last period is (thinner, dashed), with a disc of the card under each point.
           lineData,
-          lineConfig: { ...lineAt, color: line.color, thickness: tk.chart.previousW, strokeDashArray: theme.line.seriesDash, dataPointsColor: theme.card, dataPointsRadius: dot + tk.border.wThick },
+          lineConfig: { ...lineAt, color: line.color, thickness: tk.chart.previousWidth, strokeDashArray: theme.line.seriesDash, dataPointsColor: theme.card, dataPointsRadius: dot + tk.border.width.thick },
           // The dots, on those discs: gifted-charts draws a point as one circle with no stroke, so the card's ring around it is the first line's point.
           lineData2: lineData,
           lineConfig2: { ...lineAt, color: "transparent", thickness: 0, dataPointsColor: line.color, dataPointsRadius: dot },
         }
       : {};
   return (
+    <View>
     <GiftedBarChart
       {...common}
       {...lineProps}
@@ -189,8 +194,10 @@ export function GiftedBars({ tk, theme, rows, s, fields, labels, format, formatW
       {...(signed ? { barBorderBottomLeftRadius: radius, barBorderBottomRightRadius: radius } : {})}
       showReferenceLine1={target !== undefined}
       referenceLine1Position={target ?? 0}
-      referenceLine1Config={{ ...theme.reference, labelText: targetLabel, labelTextStyle: theme.text("semibold", { color: tk.fg.muted, position: "absolute", left: tk.space.xs, top: -tk.space.lg }) }}
-      {...tooltip()}
+      referenceLine1Config={{ ...theme.reference, labelText: targetLabel, labelTextStyle: theme.text("semibold", { color: tk.color.text.muted, position: "absolute", left: tk.space.xs, top: -tk.space.lg }) }}
+      {...press()}
     />
+    {card(gap / 2)}
+    </View>
   );
 }

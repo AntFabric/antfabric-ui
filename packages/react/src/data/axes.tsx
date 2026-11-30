@@ -34,8 +34,8 @@ export function cartesianAxes({ tk, theme, scale, format, formatWords, locale, h
   return horizontal
     ? [
         hideValues ? null : grid,
-        <XAxis key="x" {...value} height={tk.chart.axisH} tickMargin={tk.space.xs} hide={hideValues} />,
-        <YAxis key="y" {...category} width={catWidth} interval={0} tickSize={0} tickMargin={tk.space.xs} tick={{ ...theme.axis.tick, fill: tk.fg.body }} />,
+        <XAxis key="x" {...value} height={tk.chart.axisHeight} tickMargin={tk.space.xs} hide={hideValues} />,
+        <YAxis key="y" {...category} width={catWidth} interval={0} tickSize={0} tickMargin={tk.space.xs} tick={{ ...theme.axis.tick, fill: tk.color.text.body }} />,
       ]
-    : [grid, <XAxis key="x" {...category} height={tk.chart.axisH} tickMargin={tk.space.sm} />, <YAxis key="y" {...value} width={valueW} tickSize={0} tickMargin={tk.space.xs} />];
+    : [grid, <XAxis key="x" {...category} height={tk.chart.axisHeight} tickMargin={tk.space.sm} />, <YAxis key="y" {...value} width={valueW} tickSize={0} tickMargin={tk.space.xs} />];
 }

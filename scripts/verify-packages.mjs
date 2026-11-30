@@ -1,7 +1,7 @@
 /**
  * Proves the three packages work as consumers get them: builds, `pnpm pack`s the tarballs, installs them into
  * a throwaway project outside the repository, then
- *   (a) server-renders `<AntFabricRoot><Button/></AntFabricRoot>` from `@antfabric/ui-react`,
+ *   (a) server-renders `<AntFabricRoot><Button>Send</Button></AntFabricRoot>` from `@antfabric/ui-react`,
  *   (b) loads `@antfabric/ui-core`, `@antfabric/ui-core/dtcg`, `@antfabric/ui-core/chart`, `@antfabric/ui-core/tokens.json` and the fonts `fonts.css` names,
  *   (c) type-checks a small consumer file against each package's published `.d.ts`, under `moduleResolution` bundler and nodenext; checks
  *       that every file of the kits starts with `"use client"` and none of core's does, that every `.js` has its source map, and which of
@@ -14,7 +14,7 @@
  *       `./shell` bundles each one it exports (TitleBar with its `data-tauri-drag-region`, TabBar with its pill), and NavRail, once
  *       it is there, renders from `/shell` with its current destination marked. While an entry is empty, its half says so and passes,
  *   (f) proves the same of the chat subpaths: the published `exports` carry `./chat`; everything each kit's root exports, bundled, holds no
- *       `dist/chat/` file and none of the components `./chat` exports (nor the Composer's own marks, the web's `fieldSizing` and the phone's
+ *       `dist/chat/` file and none of the components `./chat` exports (nor the Composer's own marks, the web and phone `composer-also-send`, and the
  *       `composer.alsoSend`); a consumer of `./chat` bundles each one it exports, and Message, once it is there, renders from `/chat` as
  *       an `article`. While an entry is empty, its half says so and passes,
  *   (g) proves AntFabric's copy is opt-in: core's published `exports` carry `./antfabric` with its types; the subpath resolves in Node and
@@ -23,6 +23,12 @@
  *       copy has), and a consumer of `./antfabric` does bundle them, so the proof is not an empty one,
  *   (h) proves an app pays for the kit's icons, not lucide's: `import { Button }` from `@antfabric/ui-react`, bundled minified with
  *       lucide-react inside (only react external), holds at most `ICON_CEILING` lucide icons and stays under `BUTTON_CEILING` bytes.
+ *   (i) proves the token descriptions (80 KB of prose for docs and tools) are reachable only through `@antfabric/ui-core/descriptions`
+ *       (and the naming grammar through `./naming`): everything the roots of core, react and react-native export, bundled, holds neither file
+ *       nor a sentence of them, and a consumer of the subpath does,
+ *   (j) enforces the pilot gate's size budget, per component (owner decision, 28 November 2026): what an app imports (`Button` alone and a
+ *       typical screen's set), bundled minified, gzip -9, must stay within +15% of the same import from 1.2.0 (`BUDGET`). Whole-entry sizes
+ *       are printed, not failed.
  *
  *   pnpm verify:packages
  *
@@ -32,6 +38,7 @@
  */
 import { execFileSync, spawnSync } from "node:child_process";
 import { build } from "esbuild";
+import { gzipSync } from "node:zlib";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -80,8 +87,8 @@ for (const name of NAMES) {
   if (name !== "core" && !String(manifest.exports?.["./chat"]?.types ?? "").startsWith("./dist/chat/")) fail(`${name}: packed exports have no ./chat types in dist/chat`);
   if (JSON.stringify(manifest).includes("workspace:")) fail(`${name}: packed package.json still has a workspace: range`);
   if (list.some((f) => f.includes("/src/") || f.endsWith(".tsx"))) fail(`${name}: source in the tarball`);
-  // Figtree and Geist (OFL) ship with core; Satoshi's licence does not let its files be passed on, so it never may.
-  if (name === "core" && !["fonts/fonts.css", "fonts/Figtree-Regular.ttf", "fonts/Figtree-OFL.txt", "fonts/Geist-Variable.woff2", "fonts/Geist-Regular.woff2", "fonts/Geist-Regular.ttf", "fonts/Geist-OFL.txt"].every((f) => list.includes(`package/${f}`))) fail("core: the Figtree or Geist fonts or fonts.css are missing from the tarball");
+  // Geist (OFL) ships with core; Satoshi's licence does not let its files be passed on, so it never may.
+  if (name === "core" && !["fonts/fonts.css", "fonts/Geist-Variable.woff2", "fonts/Geist-Regular.woff2", "fonts/Geist-Regular.ttf", "fonts/Geist-OFL.txt"].every((f) => list.includes(`package/${f}`))) fail("core: the Geist fonts or fonts.css are missing from the tarball");
   if (list.some((f) => /satoshi/i.test(f))) fail(`${name}: Satoshi's files are in the tarball`);
   if (!list.includes("package/LICENSE")) fail(`${name}: no LICENSE in the tarball`);
   if (manifest.license !== "MIT") fail(`${name}: license is ${manifest.license}, not MIT`);
@@ -91,7 +98,7 @@ for (const name of NAMES) {
 // The consumer: the versions the kits are developed against, plus the three tarballs (core also stands in for the `^<version>` the kits ask for).
 const dev = { ...read(join(root, "packages/react-native/package.json")).devDependencies, ...read(join(root, "packages/react/package.json")).devDependencies };
 const deps = Object.fromEntries(
-  ["react", "react-dom", "react-native", "react-native-svg", "lucide-react", "lucide-react-native", "@types/react", "@types/react-dom", "typescript"].map((n) => [n, dev[n]]),
+  ["react", "react-dom", "react-native", "react-native-svg", "lucide-react", "lucide-react-native", "uniwind", "@types/react", "@types/react-dom", "typescript"].map((n) => [n, dev[n]]),
 );
 writeFileSync(
   join(app, "package.json"),
@@ -120,10 +127,11 @@ import shipped from "@antfabric/ui-core/tokens.json" with { type: "json" };
 import { fmt, niceScale, lttb } from "@antfabric/ui-core/chart";
 import { antfabric, antfabricStrings } from "@antfabric/ui-core/antfabric";
 
-const html = renderToStaticMarkup(createElement(AntFabricRoot, { platform: "web", scheme: "light" }, createElement(Button, { label: "Send" })));
+const html = renderToStaticMarkup(createElement(AntFabricRoot, { platform: "web", scheme: "light" }, createElement(Button, null, "Send")));
 if (!html.includes("<button")) throw new Error("no <button> in: " + html.slice(0, 400));
 if (!html.includes("Send")) throw new Error("no label in: " + html.slice(0, 400));
-if (!html.includes("data-af-part=")) throw new Error("no data-af-part in: " + html.slice(0, 400));
+// A 2.0 part names itself with data-slot (and is drawn with the kit's classes).
+if (!html.includes('data-slot="button"') || !/class="[^"]*bg-primary/.test(html)) throw new Error("no data-slot or class in: " + html.slice(0, 400));
 if (!html.includes('data-af-platform="web"') || !html.includes("--af-")) throw new Error("no root attributes or token variables in: " + html.slice(0, 400));
 // The kit's sheet is named with the published version, so a host and a plugin on two versions do not share the first one's.
 const kitVersion = JSON.parse(readFileSync("node_modules/@antfabric/ui-react/package.json", "utf8")).version;
@@ -139,21 +147,20 @@ const hostAttrs = rootAttrs({ platform: "web", os: "browser", scheme: "dark", th
 if (hostAttrs["data-af-theme"] !== "dark" || hostAttrs["data-af-theme-id"] !== core.themes.neutral.id || hostAttrs["data-af-os"] !== "browser") throw new Error("rootAttrs() is " + JSON.stringify(hostAttrs));
 if (!core.themeCss(core.themes.neutral).includes(core.themes.neutral.id)) throw new Error("themeCss(neutral) does not name neutral's id");
 
-for (const key of ["tokensCss", "resolveTokens", "recipes", "formatShortcut"]) if (typeof core[key] === "undefined") throw new Error("core." + key + " is missing");
+for (const key of ["tokensCss", "resolveTokens", "defineVariants", "variantSpecs", "formatShortcut"]) if (typeof core[key] === "undefined") throw new Error("core." + key + " is missing");
 if (!core.tokensCss().includes("--af-")) throw new Error("tokensCss() has no variables");
 const doc = tokensDtcg();
-if (!doc.primitives || !doc.fg) throw new Error("tokensDtcg() has no primitives or fg group");
+if (!doc.primitives || !doc.color) throw new Error("tokensDtcg() has no primitives or color group");
 if (JSON.stringify(shipped) !== JSON.stringify(JSON.parse(tokensJson()))) throw new Error("tokens.json is not what tokensJson() writes");
 if (!readFileSync(new URL(import.meta.resolve("@antfabric/ui-core/tokens.json")), "utf8").includes("$description")) throw new Error("tokens.json has no descriptions");
 // The font export resolves, and each file fonts.css names is beside it.
 const fontsCss = new URL(import.meta.resolve("@antfabric/ui-core/fonts.css"));
 for (const [, file] of readFileSync(fontsCss, "utf8").matchAll(/url\\("\\.\\/([^"]+)"\\)/g)) readFileSync(new URL(file, fontsCss));
-readFileSync(new URL(import.meta.resolve("@antfabric/ui-core/fonts/Figtree-SemiBold.ttf")));
 readFileSync(new URL(import.meta.resolve("@antfabric/ui-core/fonts/Geist-SemiBold.ttf")));
 
 // The antfabric subpath loads: AntFabric's look (the very preset the root exports) and its copy, keyed by component id.
 if (antfabric !== core.themes.antfabric || antfabric.id !== "") throw new Error("@antfabric/ui-core/antfabric's antfabric is not themes.antfabric, or its id is not empty");
-if (antfabricStrings["session-state"]?.titleLocked !== "AntFabric is locked" || antfabricStrings["list-item"]?.withUnreadCount?.one !== "{label}, {count} mention") throw new Error("@antfabric/ui-core/antfabric's antfabricStrings is not AntFabric's copy");
+if (antfabricStrings["session-state"]?.titleLocked !== "AntFabric is locked") throw new Error("@antfabric/ui-core/antfabric's antfabricStrings is not AntFabric's copy");
 if (Object.keys(core).includes("antfabricStrings")) throw new Error("core's root exports antfabricStrings; it belongs to ./antfabric only");
 const lockedHtml = renderToStaticMarkup(createElement(AntFabricRoot, { platform: "web", scheme: "light", theme: antfabric, strings: antfabricStrings }, createElement("p", null, "ok")));
 if (!lockedHtml.includes("data-af-platform")) throw new Error("AntFabricRoot with antfabric and antfabricStrings does not draw: " + lockedHtml.slice(0, 200));
@@ -188,7 +195,7 @@ if (chat.Message) {
   chatNote = "chat: Message draws an article";
 }
 
-const parts = [...html.matchAll(/data-af-part="([^"]+)"/g)].map((m) => m[1]);
+const parts = [...html.matchAll(/data-slot="([^"]+)"/g)].map((m) => m[1]);
 console.log(JSON.stringify({ htmlBytes: html.length, parts, tokenGroups: Object.keys(doc).length, shippedBytes: JSON.stringify(shipped).length, shell: shellNote, chat: chatNote }));
 `,
 );
@@ -209,9 +216,9 @@ import { tokensDtcg } from "@antfabric/ui-core/dtcg";
 import { fmt, niceScale, type FormatSpec, type Scale } from "@antfabric/ui-core/chart";
 import tokens from "@antfabric/ui-core/tokens.json" with { type: "json" };
 
-const props: ButtonProps = { label: "Send", variant: "primary", onPress: () => {} };
+const props: ButtonProps = { children: "Send", variant: "primary", onClick: () => {} };
 // @ts-expect-error variant is a closed union
-const bad: ButtonProps = { label: "Send", variant: "nope" };
+const bad: ButtonProps = { children: "Send", variant: "nope" };
 const scheme: Scheme = "dark";
 const acme = defineTheme({ name: "Acme", extends: themes.neutral, brand: { primary: "#4f46e5" } });
 export const element = (
@@ -284,9 +291,9 @@ import * as Chat from "@antfabric/ui-react-native/chat";
 import { resolveTokens } from "@antfabric/ui-core";
 import { antfabric, antfabricStrings } from "@antfabric/ui-core/antfabric";
 
-const props: ButtonProps = { label: "Send", variant: "primary", onPress: () => {} };
+const props: ButtonProps = { children: "Send", variant: "primary", onPress: () => {} };
 // @ts-expect-error variant is a closed union
-const bad: ButtonProps = { label: "Send", variant: "nope" };
+const bad: ButtonProps = { children: "Send", variant: "nope" };
 export const screen = (
   <ThemeProvider scheme="dark">
     <View>
@@ -363,8 +370,10 @@ console.log(`  server: every react and react-native dist file starts with "use c
 // The published .d.ts files reference only the package itself, its dependency and its peers.
 const allowed = {
   core: ["react"],
-  react: ["react", "react-dom", "@antfabric/ui-core", "lucide-react", "recharts"],
-  "react-native": ["react", "react-native", "react-native-svg", "expo-glass-effect", "@antfabric/ui-core", "lucide-react-native", "react-native-gifted-charts", "gifted-charts-core"],
+  react: ["react", "react-dom", "@antfabric/ui-core", "lucide-react", "recharts", "radix-ui", "clsx", "tailwind-merge", "cmdk", "input-otp"],
+  react: ["react", "react-dom", "@antfabric/ui-core", "lucide-react", "recharts", "radix-ui", "clsx", "cmdk", "tailwind-merge"],
+  react: ["react", "react-dom", "@antfabric/ui-core", "lucide-react", "recharts", "radix-ui", "clsx", "tailwind-merge", "cmdk", "input-otp", "react-day-picker", "react-resizable-panels", "embla-carousel-react", "embla-carousel"],
+  "react-native": ["react", "react-native", "react-native-svg", "expo-glass-effect", "@antfabric/ui-core", "lucide-react-native", "react-native-gifted-charts", "gifted-charts-core", "clsx", "tailwind-merge", "uniwind"],
 };
 for (const name of NAMES) {
   const dist = join(app, "node_modules/@antfabric", `ui-${name}`, "dist");
@@ -384,7 +393,7 @@ if (!readdirSync(nativeDist, { recursive: true }).some((f) => String(f).endsWith
 // (d) The chart libraries are reachable only through the data subpaths. Bundle what an app that never charts imports (each kit's root
 // entry, plus core) and list every file that went in; then what an app that charts imports, to show the list can hold them.
 const CHART_LIBS = /node_modules\/(?:\.pnpm\/[^/]+\/node_modules\/)?(?:recharts|react-native-gifted-charts|gifted-charts-core|d3-[\w-]+|victory-vendor|@reduxjs\/toolkit|react-redux)\//;
-const THIRD_PARTY_EXTERNAL = ["react", "react-dom", "react/jsx-runtime", "react-native", "react-native-svg", "lucide-react", "lucide-react-native", "expo-glass-effect", "expo-linear-gradient", "react-native-linear-gradient"];
+const THIRD_PARTY_EXTERNAL = ["react", "react-dom", "react/jsx-runtime", "react-native", "react-native-svg", "lucide-react", "lucide-react-native", "expo-glass-effect", "expo-linear-gradient", "react-native-linear-gradient", "uniwind"];
 const bundled = async (name, source) => {
   writeFileSync(join(app, `${name}.mjs`), source);
   const { metafile } = await build({ absWorkingDir: app, entryPoints: [`${name}.mjs`], bundle: true, write: false, metafile: true, format: "esm", platform: "neutral", mainFields: ["module", "main"], conditions: ["import"], external: THIRD_PARTY_EXTERNAL, logLevel: "silent" });
@@ -409,7 +418,7 @@ const bundledText = async (name, source) => {
   return { inputs: Object.keys(metafile.inputs), exports: out?.exports ?? [], text: outputFiles.map((f) => f.text).join("\n") };
 };
 // TabBar names its parts through partId(testID, "tab-bar", part), so its mark is the call's arguments, as the bundle writes them.
-const MARKS = { TitleBar: "data-tauri-drag-region", TabBar: '"tab-bar", "pill"', Composer: { react: "fieldSizing", "react-native": '"composer.alsoSend"' } };
+const MARKS = { TitleBar: "data-tauri-drag-region", TabBar: '"tab-bar", "pill"', Composer: { react: "composer-also-send", "react-native": "composer-also-send" } };
 const declared = (text, name) => new RegExp(`\\bfunction ${name}\\d*\\(`).test(text);
 // The marks only these two draw, so the root's bundle must not hold them (TitleBar's drag region is drawn by other shell parts too).
 const ONLY_THEIRS = new Set(["TabBar", "Composer"]);
@@ -464,6 +473,49 @@ const buttonIcons = Object.entries(Object.values(button.metafile.outputs)[0].inp
 if (buttonIcons > ICON_CEILING) fail(`a consumer of Button bundles ${buttonIcons} lucide icons (ceiling ${ICON_CEILING}): something imports lucide as a whole again`);
 if (buttonBytes > BUTTON_CEILING) fail(`a consumer of Button bundles ${(buttonBytes / 1024).toFixed(0)} KB minified, over the ${BUTTON_CEILING / 1024} KB ceiling`);
 console.log(`  bundle: Button alone, minified with lucide-react inside, is ${(buttonBytes / 1024).toFixed(0)} KB (ceiling ${BUTTON_CEILING / 1024} KB) with ${buttonIcons} lucide icons (ceiling ${ICON_CEILING})`);
+
+// (i) The token descriptions and the naming grammar are for docs and tools: no root pulls them in.
+const DESCRIPTION_WORDS = ["Lavender wash behind the notification schedule", "Ground the panes sit on"];
+const withDescriptions = await bundledText("with-descriptions", 'export * from "@antfabric/ui-core/descriptions";\nexport * from "@antfabric/ui-core/naming";\n');
+if (!withDescriptions.inputs.some((f) => /@antfabric\/ui-core\/dist\/descriptions\.js$/.test(f))) fail("a consumer of ./descriptions does not bundle dist/descriptions.js");
+if (!withDescriptions.inputs.some((f) => /@antfabric\/ui-core\/dist\/naming\.js$/.test(f))) fail("a consumer of ./naming does not bundle dist/naming.js");
+for (const w of DESCRIPTION_WORDS) if (!withDescriptions.text.includes(w)) fail(`a consumer of ./descriptions does not bundle "${w}": the proof below would be an empty one`);
+for (const name of NAMES) {
+  const everything = await bundledText(`root-descriptions-${name}`, `export * from "@antfabric/ui-${name}";\n`);
+  if (everything.inputs.some((f) => /\/dist\/(descriptions|naming)\.js$/.test(f))) fail(`${name}: everything the root exports, bundled, takes in dist/descriptions.js or dist/naming.js`);
+  for (const w of DESCRIPTION_WORDS) if (everything.text.includes(w)) fail(`${name}: everything the root exports, bundled, holds token descriptions ("${w}"), which ship from core/descriptions only`);
+  if (everything.exports.includes("descriptions") || everything.exports.includes("namingJson")) fail(`${name}: the root exports descriptions or namingJson`);
+}
+console.log("  bundle: the token descriptions and the naming grammar ship from core/descriptions and core/naming only; the roots of core, react and react-native, bundled, hold neither");
+
+// (j) The size budget is read per component, not per whole entry (owner decision, 28 November 2026). `measure` bundles what an app imports,
+// minified with react, react-native and lucide external (Uniwind stays inside the phone's, since an app installs it anyway), and gzips it at
+// level 9. The same measurement of 1.2.0, installed once from npm into a scratch directory (`measure.mjs`, with 1.2.0's names:
+// `TextField` and `Menu` for `Input` and `DropdownMenu`), gave the numbers in `V12`; `BUDGET` is each +15%. The gate is: within that.
+const SCREEN = { react: ["Button", "Input", "Dialog", "Select", "Card", "Avatar", "Badge", "DropdownMenu"], "react-native": ["Button", "Input", "Dialog", "Select", "Card", "Avatar", "Badge", "DropdownMenu"] };
+const V12 = { // gzip KB of 1.2.0
+  react: { button: 96.2, screen: 109.1, root: 145.7 },
+  "react-native": { button: 89.9, screen: 98.8, root: 129.8 },
+};
+const BUDGET_RATIO = 1.15;
+const SIZE_EXTERNAL = THIRD_PARTY_EXTERNAL.filter((n) => n !== "uniwind");
+const measure = async (kit, names) => {
+  const contents = names ? `export { ${names.join(", ")} } from "@antfabric/ui-${kit}";\n` : `export * from "@antfabric/ui-${kit}";\n`;
+  const r = await build({ absWorkingDir: app, stdin: { contents, resolveDir: app, loader: "js" }, bundle: true, write: false, minify: true, format: "esm", platform: "neutral", mainFields: ["module", "main"], conditions: ["import"], external: SIZE_EXTERNAL, define: { "process.env.NODE_ENV": '"production"' }, logLevel: "silent" });
+  return gzipSync(r.outputFiles[0].contents, { level: 9 }).length / 1024;
+};
+const over = [];
+for (const kit of ["react", "react-native"]) {
+  const sizes = { button: await measure(kit, ["Button"]), screen: await measure(kit, SCREEN[kit]), root: await measure(kit, null) };
+  for (const [what, label] of [["button", "Button alone"], ["screen", `screen set (${SCREEN[kit].join(", ")})`]]) {
+    const ceiling = V12[kit][what] * BUDGET_RATIO;
+    const pct = (sizes[what] / V12[kit][what] - 1) * 100;
+    console.log(`  size: ${kit} ${label}: ${sizes[what].toFixed(1)} KB gzip, 1.2.0 ${V12[kit][what]} KB (${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%), ceiling ${ceiling.toFixed(1)} KB`);
+    if (sizes[what] > ceiling) over.push(`${kit} ${label} is ${sizes[what].toFixed(1)} KB gzip, over the ${ceiling.toFixed(1)} KB ceiling (1.2.0's ${V12[kit][what]} KB + 15%)`);
+  }
+  console.log(`  size: ${kit} whole root: ${sizes.root.toFixed(1)} KB gzip, 1.2.0 ${V12[kit].root} KB (${((sizes.root / V12[kit].root - 1) * 100).toFixed(1)}%), reported, not failed`);
+}
+if (over.length) fail("over the per-component size budget:\n  " + over.join("\n  "));
 
 rmSync(scratch, { recursive: true, force: true });
 console.log("verify:packages: ok");

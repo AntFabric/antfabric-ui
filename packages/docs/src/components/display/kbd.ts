@@ -7,22 +7,58 @@ const docs: ComponentDocs = {
   level: "atom",
   status: "stable",
   description: "A shortcut, written once as Mod+Shift+K and drawn the way each OS writes it: ⌘⇧K on a Mac, Ctrl+Shift+K on Windows and Linux.",
-  props: {
-    keys: {
-      type: "string",
-      sample: "Mod+K",
+  kind: "primitive",
+  props: {},
+  parts: {
+    root: {
+      slot: "kbd",
+      element: "kbd",
+      description: "A key cap: a <kbd> that holds a shortcut (keys) in the OS's glyphs, or one key as its children. Web and desktop only.",
       required: true,
+      props: {
+          keys: {
+            type: "string",
+            sample: "Mod+K",
+            description: "A shortcut written once, Mod+Shift+K: one cap holding it in the OS's glyphs (⌘⇧K, Ctrl+Shift+K), named in words for a screen reader. Or give children.",
+          },
+          children: {
+            type: "node",
+            description: "What the cap holds when it is one key (⌘) or the words of a hint. Left out, the cap holds keys.",
+          },
+          className: {
+            type: "string",
+            description: "Classes over the cap, merged over its own.",
+          },
+          variant: {
+            type: "enum",
+            options: ["default", "inverse", "bare"],
+            default: "default",
+          },
+          size: {
+            type: "enum",
+            options: ["sm", "md"],
+            default: "md",
+            description: "md is the standalone cap (20 tall); sm is the smaller cap a tooltip draws (16 tall).",
+          },
+        },
     },
-    tone: {
-      type: "enum",
-      options: ["default", "inverse", "bare"],
-      default: "default",
+    group: {
+      slot: "kbd-group",
+      element: "kbd",
+      description: "The row of caps for several keys: `keys` draws one cap per key (⌘, ⇧, K), or it holds `<Kbd>` children of its own.",
+      platforms: ["web", "desktop"],
+      props: {
+        keys: { type: "string", sample: "Mod+Shift+K", description: "A shortcut written once, Mod+Shift+K: one cap per key, in the OS's glyphs." },
+        variant: { type: "enum", options: ["default", "inverse", "bare"], default: "default", description: "The variant of each cap drawn from `keys`." },
+        children: { type: "node", description: "The caps (<Kbd>) of a group that is not given `keys`." },
+        className: { type: "string", description: "Classes over the group, merged over its own." },
+      },
     },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "<kbd>, inline styles over `t`; glyphs from formatShortcut for the OS in usePlatform(), accessible name in words",
+      base: "<kbd> drawn with Tailwind classes from the shared spec (packages/core/src/variants/display/kbd.ts); glyphs from formatShortcut for the OS in usePlatform(), accessible name in words",
       import: "import { Kbd } from \"@antfabric/ui-react\"",
       notes: [
         "OS comes from navigator.userAgentData.platform (fallback navigator.platform). iPadOS reports as Mac — correct, its keyboards have ⌘.",
@@ -30,7 +66,7 @@ const docs: ComponentDocs = {
     },
     desktop: {
       status: "ready",
-      base: "The same <kbd> as web; ⌘⇧K glyphs with caps tracking on macOS, Ctrl+Shift+K on Windows and Linux",
+      base: "The same <kbd> as web (KbdGroup too); ⌘⇧K glyphs with caps tracking on macOS, Ctrl+Shift+K on Windows and Linux",
       import: "import { Kbd } from \"@antfabric/ui-react\"",
       notes: ["OS comes from Tauri's @tauri-apps/plugin-os platform(), not the user agent."],
     },
@@ -68,13 +104,13 @@ const docs: ComponentDocs = {
       name: "On a dark tooltip",
       props: {
         keys: "Mod+Enter",
-        tone: "inverse",
+        variant: "inverse",
       },
     },
   ],
   matrix: [
     {
-      prop: "tone",
+      prop: "variant",
     },
   ],
   edgeCases: [
@@ -104,6 +140,19 @@ const docs: ComponentDocs = {
       title: "Non-US keyboard layouts",
       platforms: ["web", "desktop"],
       handling: "Shortcuts bind to KeyboardEvent.code for letters, so ⌘K works on AZERTY; punctuation shortcuts ([ ] /) bind to key, and Settings lets a person rebind them.",
+    },
+    {
+      title: "One cap per key",
+      platforms: ["web", "desktop"],
+      handling: "A hint that reads as separate keys (a Settings row, a keyboard cheat sheet) is a KbdGroup: given Mod+Shift+K it draws ⌘, ⇧ and K on a Mac, and Ctrl, Shift and K elsewhere, each in a cap of its own. The example wraps the group in a bare Kbd, which draws nothing of its own.",
+      example: {
+        name: "KbdGroup",
+        props: {
+          keys: "",
+          variant: "bare",
+          children: [{ el: "component", use: "kbd.group", props: { keys: "Mod+Shift+K" } }],
+        },
+      },
     },
   ],
   flows: [
@@ -148,7 +197,7 @@ const docs: ComponentDocs = {
         {
           kind: "result",
           title: "Every hint redraws in the OS's own glyphs",
-          detail: "Written once as Mod+Alt+P, it reads ⌘⌥P on a Mac and Ctrl+Alt+P on Windows and Linux. Today's desktop caps come from MOD_GLYPH, with Shift spelled out as a word in key boxes because ⇧ was misread as ↑.",
+          detail: "Written once as Mod+Alt+P, it reads ⌘⌥P on a Mac and Ctrl+Alt+P on Windows and Linux. Shift is spelled out as a word in key boxes because ⇧ is misread as ↑.",
         },
       ],
       replay: [

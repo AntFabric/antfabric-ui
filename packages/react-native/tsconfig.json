@@ -12,7 +12,7 @@
     "skipLibCheck": true,
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
-    "types": ["react-native"]
+    "types": ["react-native", "uniwind/types"]
   },
-  "include": ["src", "TEMPLATE.tsx"]
+  "include": ["src"]
 }

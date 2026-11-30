@@ -1,0 +1,25 @@
+/*
+ * The phone fixtures' utility table (the P0 spike's `global.css`). `uniwind/runner.ts` puts Tailwind, Uniwind and the variables from the tokens
+ * in front of it and compiles the whole once per platform. `@theme inline`, so a utility writes `var(--primary)` and a theme or a brand only has
+ * to move the variable.
+ */
+@theme inline {
+  --spacing: 4px;
+  --color-*: initial;
+  --color-background: var(--background);
+  --color-primary: var(--primary);
+  --color-primary-active: var(--primary-active);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-active: var(--secondary-active);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-destructive-active: var(--destructive-active);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --spacing-control-xs: var(--control-xs);
+  --spacing-control-md: var(--control-md);
+  --spacing-control-xl: var(--control-xl);
+  --text-control: var(--text-control-size);
+  --radius-control: var(--control-radius);
+}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FocusEvent, type PointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FocusEvent, type PointerEvent } from "react";
 import { useForcedState } from "@antfabric/ui-core";
 
 export interface Interaction {
@@ -78,19 +78,4 @@ export function useInteraction({ disabled = false }: { disabled?: boolean } = {}
     disabled: off,
     handlers,
   };
-}
-
-const COARSE = "(pointer: coarse)";
-// jsdom (a consumer's Jest or Vitest) has no `matchMedia`: there the pointer is a fine one, as on the server.
-const hasMedia = () => typeof matchMedia === "function";
-const onCoarseChange = (notify: () => void) => {
-  if (!hasMedia()) return () => {};
-  const query = matchMedia(COARSE);
-  query.addEventListener?.("change", notify);
-  return () => query.removeEventListener?.("change", notify);
-};
-
-/** A touch screen (a touch laptop, an iPad running the web app): controls grow to a finger's size. */
-export function useCoarsePointer(): boolean {
-  return useSyncExternalStore(onCoarseChange, () => hasMedia() && matchMedia(COARSE).matches, () => false);
 }

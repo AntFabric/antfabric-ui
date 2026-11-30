@@ -13,10 +13,16 @@
 import type { StringsOverrides } from "@antfabric/ui-core";
 import { antfabricStrings } from "@antfabric/ui-core/antfabric";
 
+export * from "./actions";
+export * from "./display";
+export * from "./feedback";
+export * from "./layout";
 export * from "./messaging";
+export * from "./navigation";
 export * from "./notifications";
 export * from "./overlays";
 export * from "./shell";
 
 /** AntFabric's copy for every component that has some: core's `antfabricStrings`, which the catalogue sets at its root. */
 export const ANTFABRIC_STRINGS: StringsOverrides = antfabricStrings;
+export * from "./toggle-group";

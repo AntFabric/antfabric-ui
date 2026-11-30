@@ -1,21 +1,26 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type PointerEvent } from "react";
-import { recipes, useControllable, usePending, useDirection, useStrings, type IconActionItem, type Attachment, type KitStrings, type Person, type Reaction } from "@antfabric/ui-core";
-import { t } from "../../tokens";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type FocusEvent, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react";
+import { defineVariants, messageSpec, usePending, useStrings, type Attachment, type IconActionItem, type KitStrings, type MenuItem, type Person, type Reaction } from "@antfabric/ui-core";
 import { useAnnounce } from "../../lib/announce";
+import { withClassNames } from "../../lib/class-names";
 import { Icon } from "../../lib/icon";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
 import { useInteraction } from "../../lib/interaction";
-import { box, css, pressable, row, rtl, text, truncate } from "../../lib/style";
-import { rootProps, setRef, type RootProps } from "../../lib/root-props";
-import { Avatar, type AvatarIdentity } from "../display/avatar";
+import { PartClasses } from "../../lib/part-classes";
+import { setRef } from "../../lib/root-props";
+import { cn } from "../../lib/utils";
+import { Avatar, type AvatarIdentity, type AvatarSize } from "../display/avatar";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "../overlays/hover-card";
 import { AttachmentCard } from "./attachment-card";
 import { MessageActions } from "./message-actions";
 import { ReactionPill } from "./reaction-pill";
 import { ThreadSummary } from "./thread-summary";
 
-
 export type MessageIdentity = Exclude<AvatarIdentity, "agent">;
 export type MessageStatus = "sent" | "sending" | "failed" | "queued" | "deleted";
+
+/** The part names a `classNames` entry is keyed by. */
+export type MessageSlot = keyof typeof messageSpec.slots;
+
+const message = defineVariants(messageSpec, { merge: cn });
 
 /** Drawn as a thread summary when count > 0. */
 export interface MessageThread {
@@ -26,20 +31,30 @@ export interface MessageThread {
   following?: boolean;
 }
 
-export interface MessageProps extends RootProps<HTMLDivElement> {
+export interface MessageProps extends Omit<ComponentProps<"div">, "children"> {
   /** Display name. For an agent, the agent's name. */
   author: string;
   /** The author's fallback avatar colour. */
   identity?: MessageIdentity;
   avatarSrc?: string;
+  /** The avatar's size, and the gutter it stands in. */
+  avatarSize?: AvatarSize;
   /** The sent time in the reader's locale and clock (10:42 AM, 10:42). */
   time?: string;
   /** The compact row's hover time, without AM/PM, so it fits the gutter. The full time is its title. */
   gutterTime?: string;
-  /** The message text. */
+  /** The message text, plain. Left alone, it is drawn as written. */
   body?: string;
+  /** The rich body, drawn under the author line and the plain `body`: Markdown, a chart, an embed, a thumbnail, an inline editor. */
+  children?: ReactNode;
+  /** Bare addresses in `body` (http://, https://, www.) are drawn as links. */
+  links?: boolean;
   /** Draws "(edited)" after the words. */
   edited?: boolean;
+  /** A "Forwarded from X" line over the words: who the message came from. */
+  forwardedFrom?: string;
+  /** A reply still arriving, token by token: the row is `aria-busy` and a caret ends the words. */
+  streaming?: boolean;
   /** sending: dimmed with a clock. failed: Couldn't send · Retry · Delete. queued: held offline (desktop). deleted: the tombstone. */
   status?: MessageStatus;
   /** Sent by an AI agent: the agent avatar, the name in brand ink and an AI tag. */
@@ -71,8 +86,12 @@ export interface MessageProps extends RootProps<HTMLDivElement> {
   actions?: IconActionItem[];
   /** The bar's ⋯. */
   more?: boolean;
+  /** The rows of the ⋯ menu, drawn as a DropdownMenu from the ⋯ button. */
+  menuItems?: MenuItem[];
   /** The ⋯ menu is open: the bar's button stays pressed. */
   menuOpen?: boolean;
+  /** What hangs from the author's name and face on hover or focus (a person's card): the content of a HoverCard. The name and face become buttons. */
+  authorCard?: ReactNode;
   /** Reports the request Retry makes (sending). The row waits for the app to pass the new `status`; it never moves it. */
   onStatusChange?: (status: MessageStatus) => void;
   /** Retry was pressed on a failed message: the app posts it again. Retry spins until the app answers with `status`, or the promise settles. */
@@ -82,13 +101,18 @@ export interface MessageProps extends RootProps<HTMLDivElement> {
   onOpenThread?: () => void;
   /** A quick reaction or a reaction pill was pressed: toggle yours with this emoji. The server owns the counts: the pill is busy until the app passes the new `reactions`, or the promise settles. */
   onReact?: (emoji: string) => void | Promise<unknown>;
-  /** The add pill or the bar's smile-plus was pressed: open the emoji picker. */
-  onAddReaction?: () => void;
-  onForward?: () => void;
-  /** A product action on the bar was pressed. */
-  onAction?: (action: IconActionItem) => void;
-  /** Called with `menuOpen` as the press on ⋯ leaves it. */
-  onMenuOpenChange?: (menuOpen: boolean) => void;
+  /** The add pill or the bar's smile-plus was pressed: open the emoji picker at `anchor`, the button pressed. */
+  onAddReaction?: (anchor: HTMLElement) => void;
+  /** The bar's Forward was pressed; `anchor` is its button. */
+  onForward?: (anchor: HTMLElement) => void;
+  /** A product action on the bar was pressed, with `anchor`, its button. */
+  onAction?: (action: IconActionItem, anchor: HTMLElement) => void;
+  /** A row of the ⋯ menu was chosen (`menuItems`). */
+  onMenuSelect?: (item: MenuItem) => void;
+  /** Called with `menuOpen` as the press on ⋯ leaves it, and `anchor`, the ⋯ button. */
+  onMenuOpenChange?: (menuOpen: boolean, anchor?: HTMLElement) => void;
+  /** The author's name or face was clicked. Called with the click event: `event.currentTarget` is the one clicked, to anchor a card or menu to. */
+  onAuthorClick?: (event: MouseEvent<HTMLButtonElement>) => void;
   /** An attachment's card was pressed (the preview). */
   onAttachmentOpen?: (attachment: Attachment) => void;
   /** An attachment's download was pressed. */
@@ -99,45 +123,78 @@ export interface MessageProps extends RootProps<HTMLDivElement> {
   onAttachmentRetry?: (attachment: Attachment) => void;
   /** This message's built-in text (its accessible name, the status lines, the tombstone) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["message"]>;
-  /** Per-part styles over the theme: `{ root: {…}, author: {…}, body: {…}, statusLine: {…} }`. */
-  styles?: PartStyles<"message">;
+  /** Classes per part (`message-author`, `message-body`, `message-status-line`, …), merged over each part's own. */
+  classNames?: Partial<Record<MessageSlot, string>>;
+  /** Classes over the row, merged over its own. */
+  className?: string;
   style?: CSSProperties;
 }
 
 /** How long a finger rests on a row before the actions bar opens: the platform's long press. */
 const LONG_PRESS = 450;
 
-/** Layout no token decides; the colours, sizes and type are the recipe's (`message`). */
-const statusLine: CSSProperties = { ...row, flexWrap: "wrap", gap: t.space["2xs"] };
+/** The words a status line holds that are not a part (1.2's `text` helper). */
+const WORDS = "block box-border m-0 min-w-0 wrap-anywhere";
 
-function StatusAction({ label, children, busy = false, onPress, styles }: Pick<MessageProps, "styles"> & { label: string; children: string; busy?: boolean; onPress: () => void }) {
-  const ui = useInteraction();
-  const r = useRecipe(recipes.message, { state: { hover: ui.hovered, focus: ui.focused }, styles });
+/** The aiText's tracking, which no role says. */
+
+const URL = /\b((?:https?:\/\/|www\.)[^\s<]+[^\s<.,;:!?)\]'"])/g;
+
+/** `body` with its bare addresses drawn as links. */
+function linked(body: string, className: string): ReactNode {
+  const out: ReactNode[] = [];
+  let at = 0;
+  for (const m of body.matchAll(URL)) {
+    const i = m.index ?? 0;
+    if (i > at) out.push(body.slice(at, i));
+    const href = m[1]!.startsWith("www.") ? `https://${m[1]}` : m[1]!;
+    out.push(
+      <a key={i} data-slot="message-link" href={href} target="_blank" rel="noopener noreferrer" className={className}>
+        {m[1]}
+      </a>,
+    );
+    at = i + m[1]!.length;
+  }
+  if (at === 0) return body;
+  if (at < body.length) out.push(body.slice(at));
+  return out;
+}
+
+function StatusAction({ label, children, busy = false, onPress, classes }: { label: string; children: string; busy?: boolean; onPress: () => void; classes: Record<MessageSlot, string> }) {
   return (
     <button
       type="button"
-      data-af-part="action"
+      data-slot="message-action"
       data-af-press
       aria-label={label}
       aria-busy={busy || undefined}
       aria-disabled={busy || undefined}
       onClick={() => !busy && onPress()}
-      {...ui.handlers}
-      style={css(pressable, { textDecoration: "underline", textUnderlineOffset: "2px" }, r.action, busy && { cursor: "progress" })}
+      className={classes["message-action"]}
     >
       {children}
     </button>
   );
 }
 
+/**
+ * One message in a channel, thread or DM: the author's face and name, the time, the words (plain, or a rich body as children), and whatever it carries:
+ * attachments, reactions, a thread. It says when it is still sending, did not send, is waiting for the network, was deleted, or is still arriving, and marks an
+ * agent's messages as AI. On hover, focus in the row or a long press it shows its actions bar.
+ */
 export function Message({
   author,
   identity = "indigo",
   avatarSrc = "",
+  avatarSize = "md",
   time = "",
   gutterTime = "",
   body = "",
+  children,
+  links = false,
   edited = false,
+  forwardedFrom = "",
+  streaming = false,
   status: state = "sent",
   agent = false,
   compact = false,
@@ -155,7 +212,9 @@ export function Message({
   forward = false,
   actions = [],
   more = false,
+  menuItems = [],
   menuOpen,
+  authorCard,
   onStatusChange,
   onRetry,
   onDelete,
@@ -164,18 +223,22 @@ export function Message({
   onAddReaction,
   onForward,
   onAction,
+  onMenuSelect,
   onMenuOpenChange,
+  onAuthorClick,
   onAttachmentOpen,
   onAttachmentDownload,
   onAttachmentCancel,
   onAttachmentRetry,
   strings,
-  styles,
+  classNames,
+  className,
   style,
   ref: rootRef,
-  ...rest
+  ...props
 }: MessageProps) {
   const s = useStrings("message", strings);
+  // The pointer's hover is tracked here, not styled by CSS: the row, the gutter time and the bar all follow one `hot` state.
   const ui = useInteraction();
   // Retry reports the request and goes busy until the app answers: the status is the app's, never moved here.
   const { pending: retrying, run } = usePending([state]);
@@ -192,11 +255,11 @@ export function Message({
   // after a long press or the context-menu key (`opened`), which is how touch and Shift+F10 reach it.
   const [within, setWithin] = useState(false);
   const [opened, setOpened] = useState(false);
-  const dir = useDirection();
   const press = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(press.current), []);
   // The ⋯ menu is anchored to the bar: while it is open the bar stays, wherever the pointer and focus have gone (into the menu).
-  const [menu = false, setMenu] = useControllable(menuOpen, onMenuOpenChange);
+  const [menuOwn, setMenuOwn] = useState(false);
+  const menu = menuOpen ?? menuOwn;
   // A long press opens the bar on this row only: a press anywhere else puts it away, so a finger never leaves bars open on several rows.
   const self = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
@@ -213,10 +276,7 @@ export function Message({
   // A bar with nothing on it is not drawn.
   const hasBar = quickReactions.length > 0 || addReaction || replyInThread || forward || actions.length > 0 || more;
 
-  const r = useRecipe(recipes.message, { variants: { hovered: hot, unread, mentionsYou, highlighted, status: state, agent }, state: { hover: hot }, styles });
-  // The coral bar down the leading edge: an inset 3px (the row you were brought to) or 2px (it mentions you) shadow.
-  const end = dir === "rtl" ? "-" : "";
-  const bar = highlighted ? { boxShadow: `inset ${end}3px 0 0 0 ${t.color.background.brand.default}` } : mentionsYou ? { boxShadow: `inset ${end}2px 0 0 0 ${t.color.border.brand}` } : null;
+  const c = withClassNames(message({ compact, avatarSize, hovered: hot, unread, mentionsYou, highlighted, status: state, agent }), classNames);
   // What a screen reader hears of the row's state, after who and when.
   const said = state === "sending" ? s("saidSending") : state === "failed" ? s("saidFailed") : state === "queued" ? s("saidQueued") : "";
   // A send that fails, or waits for the connection, is said when it happens (the status line is plain text): not for a message that came
@@ -262,35 +322,99 @@ export function Message({
     [reactions, sent, canReact, react],
   );
 
+  // A pressable author: the name and the face become buttons, and with `authorCard` a HoverCard hangs from each.
+  const pressable = !!onAuthorClick || authorCard !== undefined;
+  const wrap = (node: ReactNode, slot: "message-author-press" | "message-avatar-press") => {
+    if (!pressable) return node;
+    const button = (
+      <button
+        type="button"
+        data-slot={slot}
+        data-af-press
+        aria-label={slot === "message-avatar-press" ? author : undefined}
+        tabIndex={slot === "message-avatar-press" ? -1 : undefined}
+        onClick={(e: MouseEvent<HTMLButtonElement>) => onAuthorClick?.(e)}
+        className={c[slot]}
+      >
+        {node}
+      </button>
+    );
+    return authorCard === undefined ? (
+      button
+    ) : (
+      <HoverCard>
+        <HoverCardTrigger asChild>{button}</HoverCardTrigger>
+        <HoverCardContent aria-label={author}>{authorCard}</HoverCardContent>
+      </HoverCard>
+    );
+  };
+  const name = (
+    <span data-slot="message-author" className={c["message-author"]}>
+      {author}
+    </span>
+  );
+  const words = body && links ? linked(body, c["message-link"]) : body;
+  const editedMark = edited ? (
+    <span data-slot="message-edited" className={c["message-edited"]}>
+      {s("edited")}
+    </span>
+  ) : null;
+  const caret = streaming ? <span aria-hidden data-slot="message-caret" className={c["message-caret"]} /> : null;
+  const hasChildren = children !== undefined && children !== null && children !== false;
+
   return (
     <div
       role="article"
-      data-af-part="root"
+      data-slot="message"
       tabIndex={0}
-      aria-label={s("label", { author, ai: agent ? s("ai") : "", time, state: said, mention: mentionsYou ? s("mentionsYou") : "", unread: unread ? s("unread") : "", pinned: pinned ? s("pinned") : "" })}
-      {...rootProps(rest)}
+      aria-busy={streaming || undefined}
+      aria-label={s("label", {
+        author,
+        ai: agent ? s("ai") : "",
+        time,
+        state: said,
+        mention: mentionsYou ? s("mentionsYou") : "",
+        unread: unread ? s("unread") : "",
+        pinned: pinned ? s("pinned") : "",
+        forwarded: forwardedFrom ? s("saidForwarded", { from: forwardedFrom }) : "",
+        streaming: streaming ? s("saidStreaming") : "",
+      })}
+      {...props}
       ref={(el: HTMLDivElement | null) => {
         self.current = el;
         setRef(rootRef, el);
       }}
       // A finger "enters" on every tap, which would flash the bar: touch gets it by long press instead.
       onPointerEnter={(e: PointerEvent<HTMLDivElement>) => {
+        props.onPointerEnter?.(e);
         if (e.pointerType !== "touch") ui.handlers.onPointerEnter();
       }}
-      onPointerLeave={ui.handlers.onPointerLeave}
+      onPointerLeave={(e: PointerEvent<HTMLDivElement>) => {
+        props.onPointerLeave?.(e);
+        ui.handlers.onPointerLeave();
+      }}
       onPointerDown={(e: PointerEvent<HTMLDivElement>) => {
+        props.onPointerDown?.(e);
         if (e.pointerType !== "touch" || !sent) return;
         clearTimeout(press.current);
         press.current = setTimeout(() => setOpened(true), LONG_PRESS);
       }}
-      onPointerUp={() => clearTimeout(press.current)}
-      onPointerCancel={() => clearTimeout(press.current)}
-      onContextMenu={(e) => {
+      onPointerUp={(e: PointerEvent<HTMLDivElement>) => {
+        props.onPointerUp?.(e);
+        clearTimeout(press.current);
+      }}
+      onPointerCancel={(e: PointerEvent<HTMLDivElement>) => {
+        props.onPointerCancel?.(e);
+        clearTimeout(press.current);
+      }}
+      onContextMenu={(e: MouseEvent<HTMLDivElement>) => {
+        props.onContextMenu?.(e);
         if (!sent || !hasBar) return;
         e.preventDefault();
         setOpened(true);
       }}
       onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => {
+        props.onKeyDown?.(e);
         if (e.key === "Escape" && opened) {
           e.stopPropagation();
           setOpened(false);
@@ -300,82 +424,84 @@ export function Message({
           setOpened(true);
         }
       }}
-      onFocus={() => setWithin(true)}
+      onFocus={(e: FocusEvent<HTMLDivElement>) => {
+        props.onFocus?.(e);
+        setWithin(true);
+      }}
       onBlur={(e: FocusEvent<HTMLDivElement>) => {
+        props.onBlur?.(e);
         const inside = e.currentTarget.contains(e.relatedTarget as Node | null);
         setWithin(inside);
         if (!inside) setOpened(false);
       }}
-      style={css(
-        row,
-        // The 18px gutter is `space.lgXl` on both sides, so it needs no mirroring; the compact row's 1px is an optical nudge.
-        { alignItems: "flex-start", width: "100%", paddingTop: compact ? 1 /* structural: the compact row's optical nudge */ : t.space.sm, paddingRight: t.space.lgXl, paddingBottom: t.space["3xs"], paddingLeft: t.space.lgXl, transition: `background ${t.motion.duration.base} ${t.motion.easing.standard}` },
-        partStyle(r, "root", bar),
-        style,
-      )}
+      className={cn(c.message, className)}
+      style={style}
     >
-      <div data-af-part="gutter" style={css(box, { flexShrink: 0, alignItems: "flex-end" }, r.gutter)}>
-        {!compact && <Avatar name={author} identity={agent ? "agent" : identity} src={avatarSrc} agent={agent} shape={agent ? "square" : "circle"} size="md" decorative />}
+      <div data-slot="message-gutter" className={c["message-gutter"]}>
+        {!compact && wrap(<Avatar name={author} identity={agent ? "agent" : identity} src={avatarSrc} agent={agent} shape={agent ? "square" : "circle"} size={avatarSize} decorative />, "message-avatar-press")}
         {compact && hot && (
-          <span
-            aria-hidden
-            title={time}
-            data-af-part="gutterTime"
-            style={css(text, rtl({ paddingRight: t.space["2xs"] }, dir), { whiteSpace: "nowrap", userSelect: "none" }, r.gutterTime)}
-          >
+          <span aria-hidden title={time} data-slot="message-gutter-time" className={c["message-gutter-time"]}>
             {gutterTime}
           </span>
         )}
       </div>
-      <div style={css(box, { flex: 1, gap: t.space["3xs"] })}>
+      <div className="flex flex-col box-border min-w-0 relative flex-1 gap-0.5">
         {!compact && (
-          <div style={css(row, { alignItems: "baseline", gap: t.space.sm })}>
-            <span data-af-part="author" style={css(text, truncate(1), { flexShrink: 1 }, r.author)}>
-              {author}
-            </span>
+          <div className="flex flex-row items-baseline box-border min-w-0 relative gap-2">
+            {wrap(name, "message-author-press")}
             {agent && (
-              <span
-                role="img"
-                aria-label={s("aiTagLabel")}
-                data-af-part="aiTag"
-                style={css(box, { alignSelf: "center", height: 16, paddingInline: 5, justifyContent: "center", flexShrink: 0 }, r.aiTag)}
-              >
-                <span aria-hidden data-af-part="aiText" style={css(text, { fontSize: 10, lineHeight: 1, letterSpacing: "0.06em" }, r.aiText)}>
+              <span role="img" aria-label={s("aiTagLabel")} data-slot="message-ai-tag" className={c["message-ai-tag"]}>
+                <span aria-hidden data-slot="message-ai-text" className={c["message-ai-text"]}>
                   {s("aiTag")}
                 </span>
               </span>
             )}
-            <span data-af-part="time" style={css(text, { whiteSpace: "nowrap", flexShrink: 0, fontVariantNumeric: "tabular-nums" }, r.time)}>
+            <span data-slot="message-time" className={c["message-time"]}>
               {time}
             </span>
             {pinned && (
-              <span title={s("pinnedTitle")} data-af-part="pinned" style={css(row, { alignSelf: "center", gap: 3, flexShrink: 0 }, r.pinned)}>
-                <Icon part="pinIcon" name="pin" size={r.pinIcon.width} style={r.pinIcon} />
-                <span style={css(text, { whiteSpace: "nowrap" })}>{s("pinnedTag")}</span>
+              <span title={s("pinnedTitle")} data-slot="message-pinned" className={c["message-pinned"]}>
+                <PartClasses.Provider value={{ icon: { slot: "message-pin-icon", className: c["message-pin-icon"] } }}>
+                  <Icon name="pin" />
+                </PartClasses.Provider>
+                <span className={cn(WORDS, "whitespace-nowrap")}>{s("pinnedTag")}</span>
               </span>
             )}
           </div>
         )}
+        {forwardedFrom && !deleted && (
+          <div data-slot="message-forwarded" className={c["message-forwarded"]}>
+            <PartClasses.Provider value={{ icon: { slot: "message-forwarded-icon", className: c["message-forwarded-icon"] } }}>
+              <Icon name="forward" />
+            </PartClasses.Provider>
+            <span className={WORDS}>{s("forwarded", { from: forwardedFrom })}</span>
+          </div>
+        )}
         {!deleted && body && (
-          <p dir="auto" data-af-part="body" style={css(text, { maxWidth: "100%", whiteSpace: "pre-wrap" }, r.body)}>
-            {body}
-            {edited && (
-              <span data-af-part="edited" style={{ ...rtl({ marginLeft: 5 }, dir), whiteSpace: "nowrap", ...r.edited }}>
-                {s("edited")}
-              </span>
-            )}
+          <p dir="auto" data-slot="message-body" className={c["message-body"]}>
+            {words}
+            {!hasChildren && editedMark}
+            {!hasChildren && caret}
           </p>
         )}
+        {!deleted && hasChildren && (
+          <div data-slot="message-content" className={c["message-content"]}>
+            {children}
+            {!body && editedMark}
+            {caret}
+          </div>
+        )}
+        {!deleted && !body && !hasChildren && streaming && <div className={WORDS}>{caret}</div>}
         {deleted && (
-          <p data-af-part="tombstone" style={css(text, { fontStyle: "italic" }, r.tombstone)}>
+          <p data-slot="message-tombstone" className={c["message-tombstone"]}>
             {s("deleted")}
           </p>
         )}
-        {attachments.length > 0 && !deleted && <div style={css(box, { gap: t.space.xs, marginTop: t.space["2xs"], alignItems: "flex-start", maxWidth: "100%" })}>{attachmentCards}</div>}
+        {attachments.length > 0 && !deleted && <div className="flex flex-col box-border min-w-0 relative gap-1.5 mt-1 items-start max-w-full">{attachmentCards}</div>}
         {reactions.length > 0 && !deleted && (
-          <div style={css(row, { flexWrap: "wrap", gap: t.space["2xs"], marginTop: t.space["2xs"], alignItems: "flex-end" })}>
+          <div className="flex flex-row box-border min-w-0 relative flex-wrap gap-1 mt-1 items-end">
             {reactionPills}
-            {addReaction && sent && hot && <ReactionPill emoji="" variant="add" onPress={() => on.current.onAddReaction?.()} />}
+            {addReaction && sent && hot && <ReactionPill emoji="" variant="add" onClick={(e) => on.current.onAddReaction?.(e.currentTarget)} />}
           </div>
         )}
         {thread.count > 0 && (
@@ -385,42 +511,38 @@ export function Message({
             participants={thread.participants ?? []}
             unreadCount={thread.unread ?? 0}
             following={thread.following ?? false}
-            onPress={() => onOpenThread?.()}
-            style={{ marginTop: t.space["3xs"], ...rtl({ marginLeft: -7 }, dir) }}
+            onClick={() => onOpenThread?.()}
+            className="mt-0.5 -ms-1.75"
           />
         )}
         {state === "sending" && (
-          <div data-af-part="statusLine" style={css(statusLine, r.statusLine)}>
-            <Icon part="statusIcon" name="clock" size={r.statusIcon.width} style={r.statusIcon} />
-            <span style={text}>{s("sending")}</span>
+          <div data-slot="message-status-line" className={c["message-status-line"]}>
+            <PartClasses.Provider value={{ icon: { slot: "message-status-icon", className: c["message-status-icon"] } }}>
+              <Icon name="clock" />
+            </PartClasses.Provider>
+            <span className={WORDS}>{s("sending")}</span>
           </div>
         )}
-        {state === "failed" && (
-          <div data-af-part="statusLine" style={css(statusLine, r.statusLine)}>
-            <Icon part="statusIcon" name="circle-alert" size={r.statusIcon.width} style={r.statusIcon} />
-            <span style={text}>{s("failed")}</span>
-            <span aria-hidden data-af-part="statusSep" style={css(text, r.statusSep)}>
+        {(state === "failed" || state === "queued") && (
+          <div data-slot="message-status-line" className={c["message-status-line"]}>
+            <PartClasses.Provider value={{ icon: { slot: "message-status-icon", className: c["message-status-icon"] } }}>
+              <Icon name={state === "failed" ? "circle-alert" : "cloud-off"} />
+            </PartClasses.Provider>
+            <span className={WORDS}>{state === "failed" ? s("failed") : s("queued")}</span>
+            {state === "failed" && (
+              <Fragment>
+                <span aria-hidden data-slot="message-status-sep" className={c["message-status-sep"]}>
+                  ·
+                </span>
+                <StatusAction label={s("retryLabel")} busy={retrying} onPress={retry} classes={c}>
+                  {s("retry")}
+                </StatusAction>
+              </Fragment>
+            )}
+            <span aria-hidden data-slot="message-status-sep" className={c["message-status-sep"]}>
               ·
             </span>
-            <StatusAction label={s("retryLabel")} busy={retrying} onPress={retry} styles={styles}>
-              {s("retry")}
-            </StatusAction>
-            <span aria-hidden data-af-part="statusSep" style={css(text, r.statusSep)}>
-              ·
-            </span>
-            <StatusAction label={s("deleteLabel")} onPress={() => onDelete?.()} styles={styles}>
-              {s("delete")}
-            </StatusAction>
-          </div>
-        )}
-        {state === "queued" && (
-          <div data-af-part="statusLine" style={css(statusLine, r.statusLine)}>
-            <Icon part="statusIcon" name="cloud-off" size={r.statusIcon.width} style={r.statusIcon} />
-            <span style={text}>{s("queued")}</span>
-            <span aria-hidden data-af-part="statusSep" style={css(text, r.statusSep)}>
-              ·
-            </span>
-            <StatusAction label={s("deleteLabel")} onPress={() => onDelete?.()} styles={styles}>
+            <StatusAction label={s("deleteLabel")} onPress={() => onDelete?.()} classes={c}>
               {s("delete")}
             </StatusAction>
           </div>
@@ -434,14 +556,19 @@ export function Message({
           forward={forward}
           actions={actions}
           more={more}
+          menuItems={menuItems}
           menuOpen={menu}
           onReact={(emoji) => onReact?.(emoji)}
-          onAddReaction={() => onAddReaction?.()}
+          onAddReaction={(anchor) => onAddReaction?.(anchor)}
           onReplyInThread={() => onOpenThread?.()}
-          onForward={() => onForward?.()}
-          onAction={(action) => onAction?.(action)}
-          onMenuOpenChange={setMenu}
-          style={{ position: "absolute", top: t.space["3xs"], ...rtl({ right: t.space.mdLg }, dir) }}
+          onForward={(anchor) => onForward?.(anchor)}
+          onAction={(action, anchor) => onAction?.(action, anchor)}
+          onMenuSelect={onMenuSelect}
+          onMenuOpenChange={(open, anchor) => {
+            if (menuOpen === undefined) setMenuOwn(open);
+            onMenuOpenChange?.(open, anchor);
+          }}
+          className="absolute top-0.5 end-3.5"
         />
       )}
     </div>

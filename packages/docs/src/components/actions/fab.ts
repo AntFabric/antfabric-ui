@@ -1,4 +1,6 @@
+import { drawerProps } from "../../samples";
 import type { ComponentDocs } from "../../types";
+import { itemScene } from "../../item-scenes";
 
 const docs: ComponentDocs = {
   id: "fab",
@@ -7,41 +9,62 @@ const docs: ComponentDocs = {
   level: "atom",
   status: "stable",
   description: "A disc that floats over a screen for its one standing action. On the phone: the 56pt ink New message button over Messages, and the 56pt Fabric disc beside the bottom bar. On the desktop: the 40px white help disc in Home's corner. Its caller only positions it.",
-  props: {
-    variant: {
-      type: "enum",
-      options: ["ink", "tint", "raised"],
-      default: "ink",
-      description: "ink is the inverse-surface disc, a product's primary action (AntFabric's New message). tint is the brand-tint disc, the one prominent action (AntFabric's Fabric disc). raised is the card-filled disc with a hairline and the float shadow — the one icon button that keeps a container (AntFabric's desktop help disc; ADR-5911's exception).",
-    },
-    icon: {
-      type: "icon",
-      sample: "square-pen",
+  kind: "primitive",
+  props: {},
+  parts: {
+    root: {
+      slot: "fab",
+      element: "button",
+      description: "The disc: a <button> named by `label` (and its native tooltip). On the phone it is the frame (the 56pt size, the press scale, the focus ring, the disabled fade) around the disc (slot fab-disc: the fill, the hairline and the float shadow of the variant; Liquid Glass on iOS 26 for ink and raised); the glyph is slot fab-icon, and `src` draws the 32 brand mark in its place.",
       required: true,
-    },
-    label: {
-      type: "string",
-      sample: "New message",
-      required: true,
-      description: "The accessible name, and the tooltip on desktop. Never optional — the disc has no text.",
-    },
-    src: {
-      type: "string",
-      default: "",
-      description: "An image drawn instead of the icon — a brand mark (32pt) on the tint disc.",
-    },
-    disabled: {
-      type: "boolean",
-      default: false,
-    },
-    wiggle: {
-      type: "boolean",
-      default: false,
-      platforms: ["mobile"],
-      description: "A press wiggles the glyph for 0.8 s and onPress fires when the wiggle ends, because the sheet it opens covers the disc. One pending press at a time; at once under Reduce Motion. Disabled during the wiggle, it drops the press and does not fire.",
-    },
-    onPress: {
-      type: "event",
+      props: {
+        variant: {
+          type: "enum",
+          options: ["ink", "tint", "raised"],
+          default: "ink",
+          description: "ink is the inverse-surface disc, a product's primary action (a New message button). tint is the brand-tint disc, the one prominent action (an assistant's disc). raised is the card-filled disc with a hairline and the float shadow — the one icon button that keeps a container (a help disc).",
+        },
+        icon: {
+          type: "icon",
+          sample: "square-pen",
+          required: true,
+        },
+        label: {
+          type: "string",
+          sample: "New message",
+          required: true,
+          description: "The accessible name, and the tooltip on desktop. Never optional — the disc has no text.",
+        },
+        src: {
+          type: "string",
+          default: "",
+          description: "An image drawn instead of the icon — a brand mark (32pt) on the tint disc.",
+        },
+        disabled: {
+          type: "boolean",
+          default: false,
+        },
+        wiggle: {
+          type: "boolean",
+          default: false,
+          platforms: ["mobile"],
+          description: "A press wiggles the glyph for 0.8 s and onPress fires when the wiggle ends, because the sheet it opens covers the disc. One pending press at a time; at once under Reduce Motion. Disabled during the wiggle, it drops the press and does not fire.",
+        },
+        onClick: {
+          type: "event",
+          args: "event: MouseEvent<HTMLButtonElement>",
+          platforms: ["web", "desktop"],
+          description: "The press: a click, Enter or Space. (Called onPress in 1.2.)",
+        },
+        onPress: {
+          type: "event",
+          platforms: ["mobile"],
+        },
+        className: {
+          type: "string",
+          description: "Classes over the disc (the button on the desktop, the frame on the phone), merged over its own. On the phone, through Uniwind.",
+        },
+      },
     },
   },
   platforms: {
@@ -51,7 +74,7 @@ const docs: ComponentDocs = {
     },
     desktop: {
       status: "ready",
-      base: "<button> with the label as aria-label and native title tooltip, inline styles over `t`; hover, press and focus from useInteraction; on macOS 26 ink and raised draw glass() and swell under a press",
+      base: "<button> with the label as aria-label and native title tooltip, Tailwind classes from the shared spec (packages/core/src/variants/actions/fab.ts); hover, active and focus-visible are CSS variants; on macOS 26 ink and raised draw the glass classes (fabGlass) and swell under a press",
       import: "import { Fab } from \"@antfabric/ui-react\"",
       notes: [
         "Desktop draws only raised: Home's \"What can Fabric do?\" disc, position fixed 20px from the window's right and bottom edges (the WINDOW, not the centre column), z-index 50 — above the panes, below every scrim, so the card it opens covers it.",
@@ -72,14 +95,14 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "ready",
-      base: "Pressable over a StyleSheet from useTheme(), scaling to 0.94 while pressed; GlassSurface on iOS 26 for ink and raised; with `wiggle` the glyph wiggles with Animated (0.8 s) and onPress fires when it ends, one pending open at a time, at once under Reduce Motion. The bottom-bar squeeze and the haptic are the caller's",
+      base: "Pressable frame over a disc, the web's spec through Uniwind (scale 0.94 while pressed); GlassSurface on iOS 26 for ink and raised; with `wiggle` the glyph wiggles with Animated (0.8 s) and onPress fires when it ends, one pending open at a time, at once under Reduce Motion. The bottom-bar squeeze and the haptic are the caller's",
       import: "import { Fab } from \"@antfabric/ui-react-native\"",
       notes: [
-        "ink: 56pt ink disc (surface.inverse, ink-on-inverse 20pt pen), right on the 12pt gutter, 12pt above the bottom bar. Coral until the V2 Figma of 2026-10-16 (ADR-9406).",
+        "ink: 56pt ink disc (surface.inverse, ink-on-inverse 20pt pen), right on the 12pt gutter, 12pt above the bottom bar.",
         "A tap wiggles the pen (0.8 s) and opens New message when the wiggle ENDS, because the sheet covers the button. Reduce Motion plays nothing and opens at once.",
         "tint: 56pt disc in brand.tint (#FDE8E8 / #382525) holding the 32pt AntFabric mark, 8pt right of the bottom bar. A light impact haptic, then the assistant is pushed as a stack screen.",
-        "No shadow on either phone disc — the V2 Figma draws them flat.",
-        "iOS 26+: Liquid Glass — the surface is drawn through expo-glass-effect's GlassView (gated on its availability check; the material itself follows the device's Clear / Tinted, Reduce Transparency and Increase Contrast settings). iOS 18 and earlier keep today's blur/opaque look. Compose and Help become glass discs with ink glyphs; the Fabric disc stays tinted, because it is the one prominent action.",
+        "No shadow on either phone disc: they are drawn flat.",
+        "iOS 26+: Liquid Glass — the surface is drawn through expo-glass-effect's GlassView (gated on its availability check; the material itself follows the device's Clear / Tinted, Reduce Transparency and Increase Contrast settings). iOS 18 and earlier keep the blur/opaque look. Compose and Help become glass discs with ink glyphs; the Fabric disc stays tinted, because it is the one prominent action.",
       ],
       gestures: [
         {
@@ -182,7 +205,7 @@ const docs: ComponentDocs = {
       handling: "The glass follows the iPhone's own settings with no work from us, because the kit draws it with the system material (GlassView): Clear or Tinted (Settings → Display & Brightness → Liquid Glass) changes how much shows through, Reduce Transparency makes it frosted and nearly opaque while keeping its shape, and Increase Contrast adds a contrasting edge. The app subscribes to AccessibilityInfo 'reduceTransparencyChanged' only to adjust what it draws around the glass. iOS before 26 keeps the blur look. This happens live in the app as the person changes the setting.",
     },
   ],
-  related: ["icon-button", "button", "bottom-bar"],
+  related: ["button", "bottom-bar"],
   flows: [
     {
       id: "help-opens-card",
@@ -203,9 +226,9 @@ const docs: ComponentDocs = {
         },
         {
           kind: "event",
-          title: "onPress fires",
+          title: "onClick fires",
           detail: "The disc knows nothing about help; Home's handler names which help to open.",
-          code: "onPress?.()  // onClick={() => a.openAssistantHelp('workspace')}",
+          code: "onClick?.(event)  // onClick={() => a.openAssistantHelp('workspace')}",
         },
         {
           kind: "state",
@@ -216,7 +239,7 @@ const docs: ComponentDocs = {
         {
           kind: "motion",
           title: "The scrim fades and the card pops over the disc",
-          detail: "The card sits at z-index 95, above the disc's 50, so it covers the disc instead of leaving it floating over its own dialog. Today the scrim fades (af-fade) and the Dialog rises (af-rise); the library's dialog pops.",
+          detail: "The card sits at z-index 95, above the disc's 50, so it covers the disc instead of leaving it floating over its own dialog. The dialog pops.",
           enter: "pop",
         },
         {
@@ -328,7 +351,7 @@ const docs: ComponentDocs = {
                       width: 360,
                     },
                     props: {
-                      elevate: "float",
+                      shadow: "float",
                       children: [
                         {
                           el: "text",
@@ -347,31 +370,19 @@ const docs: ComponentDocs = {
                             color: "$color.text.muted",
                           },
                         },
-                        {
-                          el: "component",
-                          use: "list-item",
-                          props: {
+                        itemScene({
                             title: "Projects and tickets",
                             icon: "folder-kanban",
-                          },
-                        },
-                        {
-                          el: "component",
-                          use: "list-item",
-                          props: {
+                          }),
+                        itemScene({
                             title: "Channels and messages",
                             icon: "hash",
-                          },
-                        },
-                        {
-                          el: "component",
-                          use: "list-item",
-                          props: {
+                          }),
+                        itemScene({
                             title: "Calendar",
                             icon: "calendar",
                             detail: "Needs Google sign-in",
-                          },
-                        },
+                          }),
                       ],
                     },
                   },
@@ -460,35 +471,23 @@ const docs: ComponentDocs = {
                   wiggle: true,
                 },
               },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+              itemScene({
                   title: "platform-eng",
                   icon: "hash",
                   count: 2,
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "design-crit",
                   icon: "hash",
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "Kenji Watanabe",
                   leading: "avatar",
                   avatar: {
                     name: "Kenji Watanabe",
                     identity: "indigo",
                   },
-                },
-              },
+                }),
             ],
           },
         },
@@ -517,35 +516,23 @@ const docs: ComponentDocs = {
                   wiggle: true,
                 },
               },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+              itemScene({
                   title: "platform-eng",
                   icon: "hash",
                   count: 2,
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "design-crit",
                   icon: "hash",
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "Kenji Watanabe",
                   leading: "avatar",
                   avatar: {
                     name: "Kenji Watanabe",
                     identity: "indigo",
                   },
-                },
-              },
+                }),
             ],
           },
         },
@@ -573,43 +560,31 @@ const docs: ComponentDocs = {
                   wiggle: true,
                 },
               },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+              itemScene({
                   title: "platform-eng",
                   icon: "hash",
                   count: 2,
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "design-crit",
                   icon: "hash",
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "Kenji Watanabe",
                   leading: "avatar",
                   avatar: {
                     name: "Kenji Watanabe",
                     identity: "indigo",
                   },
-                },
-              },
+                }),
               {
                 el: "component",
-                use: "bottom-sheet",
+                use: "drawer",
                 style: {
                   position: "absolute",
                   inset: 0,
                 },
-                props: {
+                props: drawerProps({
                   title: "New message",
                   largeTitle: true,
                   children: [
@@ -715,7 +690,7 @@ const docs: ComponentDocs = {
                       ],
                     },
                   ],
-                },
+                }),
               },
             ],
           },

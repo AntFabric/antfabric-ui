@@ -1,0 +1,82 @@
+/*
+ * The check's fixture Tailwind entry (the P0 spike's, apps/catalogue/scripts/css-cascade.ts `fixtureEntry()`): the 1.2 Button's own sizes, which
+ * the kit's real vocabulary (packages/core/theme.css, `kitEntry()`) has no names for, so the fixtures can be held to the 1.2 Button exactly. Utilities only (no preflight: the 1.2 hash never held a browser reset), and a `@theme inline`
+ * that maps utility names onto the 1.2 `--af-*` variables, so a class compiles to `var(--af-…)` and `normalise()` resolves it per platform,
+ * scheme and theme exactly as it resolves the 1.2 inline styles. `--*: initial` drops Tailwind's defaults, so the default palette does not compile.
+ */
+@layer theme, base, components, utilities;
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@theme inline {
+  --*: initial;
+  --spacing: 4px;
+
+  /* fills */
+  --color-brand: var(--af-color-background-brand-default);
+  --color-brand-hover: var(--af-color-background-brand-hover);
+  --color-brand-pressed: var(--af-color-background-brand-pressed);
+  --color-brand-soft: var(--af-color-background-brand-soft);
+  --color-brand-soft-hover: var(--af-color-background-brand-soft-hover);
+  --color-card: var(--af-color-background-card);
+  --color-hover: var(--af-color-background-hover);
+  --color-selected: var(--af-color-background-selected);
+  --color-inverse: var(--af-color-background-inverse);
+  --color-danger: var(--af-color-background-danger-default);
+  --color-danger-hover: var(--af-color-background-danger-hover);
+  /* ink */
+  --color-on-brand: var(--af-color-text-on-brand);
+  --color-on-brand-soft: var(--af-color-text-on-brand-soft);
+  --color-on-inverse: var(--af-color-text-on-inverse);
+  --color-on-danger: var(--af-color-text-on-danger);
+  --color-strong: var(--af-color-text-strong);
+  --color-body: var(--af-color-text-body);
+  /* lines */
+  --color-border-muted: var(--af-color-border-muted);
+
+  /* per-platform sizes live in the spacing namespace: h-control-md is 36px on web and 34px on desktop through the variable */
+  --spacing-control-xs: var(--af-size-control-xs);
+  --spacing-control-md: var(--af-size-control-md);
+  --spacing-control-xl: var(--af-size-control-xl);
+  --spacing-3xs: var(--af-space-3xs);
+  --spacing-2xs: var(--af-space-2xs);
+  --spacing-xs: var(--af-space-xs);
+  --spacing-md: var(--af-space-md);
+  --spacing-lg: var(--af-space-lg);
+  --spacing-xl: var(--af-space-xl);
+  --spacing-btn-icon-sm: var(--af-button-icon-size-sm);
+  --spacing-btn-icon-md: var(--af-button-icon-size-md);
+  --spacing-btn-icon-lg: var(--af-button-icon-size-lg);
+
+  --radius-pill: var(--af-radius-pill);
+  --font-sans: var(--af-font-family-sans);
+  --font-weight-medium: var(--af-font-weight-medium);
+  --font-weight-semibold: var(--af-font-weight-semibold);
+  --text-btn-sm: var(--af-button-label-font-size-sm);
+  --text-btn-md: var(--af-button-label-font-size-md);
+  --text-btn-lg: var(--af-button-label-font-size-lg);
+  --text-caption: var(--af-font-size-caption);
+  --shadow-focus: var(--af-elevation-shadow-focus);
+  --opacity-disabled: var(--af-opacity-disabled);
+  --opacity-secondary: var(--af-opacity-secondary);
+  --border-width-hairline: var(--af-border-width-hairline);
+  --ease-standard: var(--af-motion-easing-standard);
+  --leading-tight: 1.2;
+  --tracking-hint: 0.02em;
+}
+
+/* 1.2's motion as the kit's own utilities, not Tailwind's defaults, so a converted component moves exactly as it did (plan, P0 outcomes). */
+@utility transition-control {
+  transition: background var(--af-motion-duration-fast) var(--af-motion-easing-standard), color var(--af-motion-duration-fast), transform var(--af-motion-duration-fast);
+}
+@utility duration-fast {
+  transition-duration: var(--af-motion-duration-fast);
+}
+@utility stroke-default {
+  stroke-width: var(--af-size-stroke-default);
+}
+
+/* Forced states: Stage sets data-af-force on the root, so a snapshot can draw hover, press, keyboard focus and disabled. */
+@custom-variant hover (&:hover, [data-af-force~=hover] &);
+@custom-variant active (&:active, [data-af-force~=active] &);
+@custom-variant focus-visible (&:focus-visible, [data-af-force~=focus-visible] &);
+@custom-variant disabled (&:disabled, [data-af-force~=disabled] &);

@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from "react";
-import { ConnectionBanner, Icon, IconButton, t } from "@antfabric/ui-react";
+import { Button, ConnectionBanner, Icon, t } from "@antfabric/ui-react";
 import { Composer, Message, MessageDivider } from "@antfabric/ui-react/chat";
 import { NavRail, SidebarSection, TitleBar } from "@antfabric/ui-react/shell";
 import { composerTools, messageBar, NAV_RAIL_SAMPLE, TITLE_BAR_SAMPLE } from "@antfabric/ui-docs/samples";
@@ -42,8 +42,10 @@ function Sidebar() {
   return (
     <div style={sidebar}>
       <div style={{ ...line, justifyContent: "space-between", paddingInline: t.space.lg, paddingBottom: t.space.sm }}>
-        <span style={{ ...heading, fontFamily: t.font.family.display }}>GeekyAnts</span>
-        <IconButton icon="square-pen" label="New message" size="sm" />
+        <span style={{ ...heading, fontFamily: t.font.family.display }}>Ashgrove</span>
+        <Button size="icon-sm" variant="ghost" aria-label="New message">
+          <Icon name="square-pen" />
+        </Button>
       </div>
       <SidebarSection
         label="Starred"
@@ -109,9 +111,15 @@ export default function DesktopOffline() {
                 >
                   Builds, rollouts and the 3pm release train · 24 members
                 </span>
-                <IconButton icon="pin" label="Pinned messages" />
-                <IconButton icon="users" label="Members" />
-                <IconButton icon="panel-right" label="Channel details" />
+                <Button size="icon" variant="ghost" aria-label="Pinned messages">
+                  <Icon name="pin" />
+                </Button>
+                <Button size="icon" variant="ghost" aria-label="Members">
+                  <Icon name="users" />
+                </Button>
+                <Button size="icon" variant="ghost" aria-label="Channel details">
+                  <Icon name="panel-right" />
+                </Button>
               </div>
               <div style={{ ...col, flex: 1, minHeight: 0, justifyContent: "flex-end", gap: t.space["3xs"], paddingBlock: t.space.md, overflow: "hidden" }}>
                 <MessageDivider kind="date" label="Yesterday" />

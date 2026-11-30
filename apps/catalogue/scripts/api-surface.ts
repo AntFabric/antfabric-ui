@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
-import { renames, tokenMeta } from "@antfabric/ui-core";
+import { tokenMeta } from "@antfabric/ui-core";
 import { tokenPaths } from "./token-leaves";
 
 export interface ApiSurface {
@@ -54,8 +54,6 @@ export function apiSurface(): ApiSurface {
     const m = tokenMeta(path);
     tokens[path] = `${m.type} ${m.tier}${m.visibility === "public" ? "" : ` ${m.visibility}`}`;
   }
-  // A renamed token's old path is still part of the surface until it is removed: it reads `deprecated → <new path>`.
-  for (const [old, now] of Object.entries(renames as Record<string, string>)) tokens[old] = `deprecated → ${now}`;
   return { version: packageJson("core").version, tokens: Object.fromEntries(Object.entries(tokens).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))), exports: Object.assign({}, ...PACKAGES.map(exportsOf)) };
 }
 

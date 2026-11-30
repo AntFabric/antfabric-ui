@@ -22,6 +22,11 @@
  *                counted: a number that starts an expression (`8 * 2`, `4 + t.space.sm`), and a number
  *                inside a ternary (`padding: wide ? 16 : 12` is not seen at all: only a number straight
  *                after the colon is).
+ *  - classes:    a 2.0 file's class strings (`classStrings`: `cn`, `cva`, `defineVariants`, `className`…) count too: an arbitrary pixel value
+ *                (`h-[13px]`, `[padding:7px]`) is a dimension, an arbitrary colour a colour (`bg-[#fff]`, already a hex above; `bg-[oklch(…)]`).
+ *                The class rules the text can break (`classFindings`: opacity modifiers, colour functions over variables, the default palette,
+ *                container queries, Uniwind Pro's `group-active:` / `group-focus:` on the phone) are errors in `pnpm check literals`, which also
+ *                compiles every class (React Native Web's `r-*` and lucide's classes allowed)
  *  - text:       fixed words (JSX text, a string given to `aria-label`, `title`, `label` and the like), banned beyond the file's allowance like
  *                the two above: a component reads its words from `useStrings`. What counts, exactly, is `fixedText` below.
  *  - ratios:     a unitless multiplier, which no size token can name: `lineHeight` below 4 (`1.2`), a numeric
@@ -29,9 +34,6 @@
  *                `opacity: live ? 1 : 0.5`, `scale: 0.97`, `transform: "scale(.97)"`). 0 and 1 are the
  *                identity or "hidden", so structural. Decided: reported and listed on the Architecture
  *                page, never banned, because the tokens have `opacity.*` but no scale or line-height ratio.
- *
- * A token a recipe names (`packages/core/src/recipes`, `"$color.text.body"`) counts as read, as if each kit wrote `t.color.text.body` itself: the kits read
- * those through `useRecipe`, so the files that moved their styles into a recipe do not make their tokens look unread.
  *
  * A computed token key (`t.avatar[size]`, `t.tag[`${tone}Bg`]`, `t[accent].default`) may read any
  * leaf under its group, so every leaf there counts as read, with one narrowing: when the key is a
@@ -46,7 +48,8 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import ts from "typescript";
 import { registry } from "@antfabric/ui-docs";
-import { descriptions as tokenDescriptions, isReference, primitiveMeta, recipeEntries, recipes, referencedPrimitives, tokenOf, tokens, tokenSource, type Recipe, type TokenNote } from "@antfabric/ui-core";
+import { isReference, primitiveMeta, referencedPrimitives, tokens, tokenSource, type TokenNote } from "@antfabric/ui-core";
+import { descriptions as tokenDescriptions } from "@antfabric/ui-core/descriptions";
 
 // --- What is counted -------------------------------------------------------------------------
 
@@ -119,6 +122,10 @@ export type FileScan = {
   ratios: Literal[];
   platformBranches: { line: number; text: string }[];
   usesPlatform: boolean;
+  /** Every class the file writes (`classStrings`): what makes a file class-styled (2.0), and what `pnpm check literals` compiles. */
+  classes: Literal[];
+  /** The class rules the text breaks (`classFindings`): each is an error in `pnpm check literals`. */
+  classFindings: ClassFinding[];
 };
 export type KitScan = {
   kit: string;
@@ -407,6 +414,154 @@ export function fixedText(raw: string): Literal[] {
   return out.sort((a, b) => a.line - b.line || (a.value < b.value ? -1 : 1));
 }
 
+// --- Class strings (2.0: Tailwind classes) --------------------------------------------------
+
+/** Calls whose string arguments are class lists (at any depth, object values included: a `defineVariants` spec's slots and variants). */
+const CLASS_CALLS = /^(?:cn|cva|clsx|cx|tv|twMerge|twJoin|defineVariants)$/;
+/** JSX attributes and object keys whose string is a class list. */
+const CLASS_PROPS = /^(?:className|class|classNames|\w+ClassName)$/;
+
+/**
+ * Every class a file writes, one entry per class token, from the class strings the syntax tree shows: the string arguments of `cn`, `cva`,
+ * `clsx`, `tv`, `twMerge` and `defineVariants` (and every string inside them, an object's values too, never its keys), and the strings given to
+ * `className`, `classNames` and `*ClassName` (as `className="…"`, `className={cond ? "…" : "…"}`, or an object key). A constant those read
+ * (`const root = { base: "…", variant: { … } }` passed as `cn(root.base, root.variant[v])`) is read too. A template literal's fixed pieces count;
+ * what it interpolates does not. A spec's `defaultVariants` and a compound's `when` hold variant values, not classes.
+ */
+export function classStrings(raw: string): Literal[] {
+  const sf = ts.createSourceFile("component.tsx", raw, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const out: Literal[] = [];
+  /** Identifiers a class call or attribute reads: a constant of that name holds class strings too. */
+  const read = new Set<string>();
+  const NOT_CLASSES = /^(?:defaultVariants|when)$/;
+  const add = (node: ts.Node, text: string) => {
+    const line = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;
+    for (const c of text.split(/\s+/)) if (c) out.push({ line, value: c });
+  };
+  // Every string an expression can hold, through ternaries, `&&` / `||` / `??`, arrays, objects' values, calls' arguments and templates.
+  const strings = (node: ts.Node): void => {
+    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) return add(node, node.text);
+    if (ts.isTemplateExpression(node)) {
+      add(node.head, node.head.text);
+      for (const s of node.templateSpans) {
+        add(s.literal, s.literal.text);
+        if (ts.isIdentifier(s.expression)) read.add(s.expression.text); // `${PRESSABLE} …`: the constant it reads
+      }
+      return;
+    }
+    if (ts.isPropertyAssignment(node)) return NOT_CLASSES.test(node.name.getText(sf)) ? undefined : strings(node.initializer);
+    if (ts.isIdentifier(node)) return void read.add(node.text);
+    if (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) {
+      let root: ts.Expression = node;
+      while (ts.isPropertyAccessExpression(root) || ts.isElementAccessExpression(root)) {
+        // A literal key (`classes["message-author"]`) names a slot, not a class.
+        if (ts.isElementAccessExpression(root) && !ts.isStringLiteral(root.argumentExpression)) strings(root.argumentExpression);
+        root = root.expression;
+      }
+      if (ts.isIdentifier(root)) read.add(root.text);
+      return;
+    }
+    if (ts.isShorthandPropertyAssignment(node) || ts.isComputedPropertyName(node)) return;
+    if (ts.isBinaryExpression(node) && /^(?:===|!==|==|!=|<|>|<=|>=|in|instanceof)$/.test(node.operatorToken.getText(sf))) return; // a comparison is not a class
+    ts.forEachChild(node, strings);
+  };
+  const visit = (node: ts.Node): void => {
+    if (ts.isCallExpression(node) && CLASS_CALLS.test(node.expression.getText(sf).replace(/^.*\./, ""))) {
+      for (const a of node.arguments) strings(a);
+      return;
+    }
+    if (ts.isJsxAttribute(node) && CLASS_PROPS.test(node.name.getText(sf)) && node.initializer) {
+      if (ts.isStringLiteral(node.initializer)) add(node.initializer, node.initializer.text);
+      else if (ts.isJsxExpression(node.initializer) && node.initializer.expression) strings(node.initializer.expression);
+      return;
+    }
+    if (ts.isPropertyAssignment(node) && CLASS_PROPS.test(ts.isStringLiteral(node.name) ? node.name.text : node.name.getText(sf))) return strings(node.initializer);
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  // The constants those read, until no new name turns up (a constant built from another: `ROOT = \`${PRESSABLE} …\``).
+  const done = new Set<string>();
+  for (let more = true; more; ) {
+    more = false;
+    const visitDecl = (node: ts.Node): void => {
+      if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer && read.has(node.name.text) && !done.has(node.name.text)) {
+        done.add(node.name.text);
+        more = true;
+        const init = ts.isAsExpression(node.initializer) || ts.isSatisfiesExpression(node.initializer) ? node.initializer.expression : node.initializer;
+        if (ts.isObjectLiteralExpression(init) || ts.isStringLiteral(init) || ts.isNoSubstitutionTemplateLiteral(init) || ts.isTemplateExpression(init) || ts.isArrayLiteralExpression(init)) strings(init);
+      }
+      ts.forEachChild(node, visitDecl);
+    };
+    visitDecl(sf);
+  }
+  const unique = new Map(out.map((l) => [`${l.line}\u0000${l.value}`, l] as const));
+  return [...unique.values()].sort((a, b) => a.line - b.line || (a.value < b.value ? -1 : 1));
+}
+
+/** A class with its variants (`hover:`, `desktop:`, `group-active:`) and important mark taken off: the utility itself. */
+export function utilityOf(cls: string): { variants: string[]; utility: string } {
+  const parts: string[] = [];
+  let depth = 0;
+  let cur = "";
+  for (const ch of cls) {
+    if (ch === "[" || ch === "(") depth++;
+    if (ch === "]" || ch === ")") depth--;
+    if (ch === ":" && depth === 0) { parts.push(cur); cur = ""; } else cur += ch;
+  }
+  return { variants: parts, utility: cur.replace(/^!|!$/g, "") };
+}
+
+const PX_VALUE = /^-?(?:\d+\.?\d*|\.\d+)px$/;
+const COLOUR_VALUE = /^(?:#[0-9a-fA-F]{3,8}|(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color)\(.*\))$/;
+/**
+ * A literal written into a class: an arbitrary value or property holding a pixel length or a colour (`h-[13px]`, `p-[7px_11px]`,
+ * `bg-[#fff]`, `text-[rgb(0_0_0)]`, `[padding:7px]`). Counted with the file's dimensions and colours, so the literal ratchet holds classes as it
+ * holds inline styles. A token read in brackets (`bg-(--x)`, `h-[var(--x)]`) is not a literal.
+ */
+export function classLiteral(cls: string): { kind: "dimensions" | "colours"; value: string } | null {
+  const { utility } = utilityOf(cls);
+  const m = /\[([^\]]*)\]/.exec(utility);
+  if (!m) return null;
+  const inner = m[1]!.replace(/^[\w-]+:(?!\/\/)/, ""); // `[padding:7px]` → `7px`; `[color:#fff]` → `#fff`
+  const words = inner.split("_").filter(Boolean);
+  const unwrapped = words.map((w) => w.replace(/^length:|^color:/, ""));
+  if (unwrapped.some((w) => COLOUR_VALUE.test(w))) return { kind: "colours", value: cls };
+  if (unwrapped.some((w) => PX_VALUE.test(w) && Number.parseFloat(w) !== 0)) return { kind: "dimensions", value: cls };
+  return null;
+}
+
+/** Tailwind's default palette, which the kit's entry does not define (and so does not compile): a colour reads a semantic utility. */
+const DEFAULT_PALETTE = /(?:^|-)(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|mauve|olive|mist|taupe)-(?:50|[1-9]00|950)(?:\/|$)|^(?:bg|text|border|ring|outline|fill|stroke|from|via|to|shadow|decoration|accent|caret|divide|placeholder)-(?:black|white)(?:\/|$)/;
+/** Colour utilities: a `/` modifier on one is an opacity modifier, which compiles to `color-mix()` over the variable. */
+const COLOUR_UTILITY = /^-?(?:bg|border(?:-[xytrblse])?|ring|ring-offset|outline|fill|stroke|from|via|to|shadow|inset-shadow|drop-shadow|text-shadow|decoration|accent|caret|divide|placeholder)-.+\/[\w.[\]()%-]+$/;
+const COLOUR_FUNCTION_OVER_VAR = /color-mix\(|(?:^|[_(,\s])from[_\s]+var\(|(?:rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\(from[_\s]/;
+
+export type ClassFinding = Literal & { rule: "opacity-modifier" | "colour-function" | "default-palette" | "container-query" | "pro-variant" };
+
+/**
+ * The class rules a machine can read from the text alone (the plan's scanner, `reports/spikes/tauri-webviews.md` and `uniwind.md`):
+ *  - `opacity-modifier`: no `/50` on a colour utility (`bg-primary/50` compiles to `color-mix()` over the variable, which WebKitGTK 2.40 and
+ *    Safari 16.4 do not resolve and the snapshot cannot evaluate; a translucent colour is a token);
+ *  - `colour-function`: no `color-mix()` and no relative colour (`rgb(from var(--x) …)`) written into a class;
+ *  - `default-palette`: no Tailwind default palette colour (`bg-red-500`, `text-white`): colours are semantic utilities;
+ *  - `container-query`: no `@container` and no `@sm:` / `@[…]:` variants (a server render has no container size; platforms are attribute variants);
+ *  - `pro-variant`: on the phone, no `group-active:` / `group-focus:` (Uniwind Pro only: in the free version they never apply).
+ * Whether a class compiles at all, and an opacity modifier on `text-*` (a size's line height uses `/` too), are told by the compiled CSS in
+ * `pnpm check literals` (the cascade engine).
+ */
+export function classFindings(classes: Literal[], opts: { phone: boolean }): ClassFinding[] {
+  const out: ClassFinding[] = [];
+  for (const c of classes) {
+    const { variants, utility } = utilityOf(c.value);
+    if (COLOUR_UTILITY.test(utility)) out.push({ ...c, rule: "opacity-modifier" });
+    if (COLOUR_FUNCTION_OVER_VAR.test(c.value)) out.push({ ...c, rule: "colour-function" });
+    if (DEFAULT_PALETTE.test(utility)) out.push({ ...c, rule: "default-palette" });
+    if (/^@container\b/.test(utility) || variants.some((v) => v.startsWith("@"))) out.push({ ...c, rule: "container-query" });
+    if (opts.phone && variants.some((v) => /^group-(?:active|focus)(?:-[\w-]+)?(?:\/[\w-]+)?$/.test(v))) out.push({ ...c, rule: "pro-variant" });
+  }
+  return out;
+}
+
 function scanFile(root: string, kitDir: string, file: string): FileScan {
   const id = file.slice(file.lastIndexOf("/") + 1).replace(/\.tsx?$/, "");
   const raw = readFileSync(join(root, file), "utf8");
@@ -455,16 +610,24 @@ function scanFile(root: string, kitDir: string, file: string): FileScan {
     else (unresolved[`t[${tail[1]}]`] ??= []).push(at(m.index!));
   }
 
-  const allColours: Literal[] = [...src.matchAll(HEX), ...src.matchAll(RGB)]
-    .filter((m) => !m[0].includes("${"))
-    .map((m) => ({ line: at(m.index!), value: m[0] }))
-    .sort((a, b) => a.line - b.line || (a.value < b.value ? -1 : 1));
+  // Class strings (2.0): each class, its literals (a hex or rgb() in a class is already a colour above; an arbitrary px is a dimension, another
+  // colour function a colour) and the rules the text alone can break.
+  const classes = classStrings(raw);
+  const classLiterals = classes.flatMap((c) => {
+    const l = classLiteral(c.value);
+    return l && !(l.kind === "colours" && /#|rgba?\(/.test(c.value)) ? [{ ...l, line: c.line }] : [];
+  });
+  const allColours: Literal[] = [
+    ...[...src.matchAll(HEX), ...src.matchAll(RGB)].filter((m) => !m[0].includes("${")).map((m) => ({ line: at(m.index!), value: m[0] })),
+    ...classLiterals.filter((l) => l.kind === "colours").map((l) => ({ line: l.line, prop: "class", value: l.value })),
+  ].sort((a, b) => a.line - b.line || (a.value < b.value ? -1 : 1));
   const sizes = [...src.matchAll(DIMENSION)].filter((m) => Number(m[2]) !== 0);
   const isRatio = (m: RegExpMatchArray) => m[1] === "lineHeight" && Math.abs(Number(m[2])) < RATIO_BELOW;
   const stringSizes = [...src.matchAll(STRING_PX)].filter((m) => !m[3]!.includes("${"));
   const allDimensions: Literal[] = [
     ...sizes.filter((m) => !isRatio(m)).map((m) => ({ line: at(m.index!), prop: m[1]!, value: m[2]! })),
     ...stringSizes.map((m) => ({ line: at(m.index!), prop: m[1]!, value: `"${m[3]!}"` })),
+    ...classLiterals.filter((l) => l.kind === "dimensions").map((l) => ({ line: l.line, prop: "class", value: l.value })),
   ].sort((a, b) => a.line - b.line);
   const allText = fixedText(raw);
   const colours = allColours.filter((l) => !structural.has(l.line));
@@ -500,6 +663,8 @@ function scanFile(root: string, kitDir: string, file: string): FileScan {
     annotated,
     ratios,
     platformBranches,
+    classes,
+    classFindings: classFindings(classes, { phone: kitDir.endsWith("react-native") }),
     usesPlatform: USE_PLATFORM.test(src),
   };
 }
@@ -512,7 +677,7 @@ function walk(dir: string): string[] {
 
 /** Scan both kits' component files under `root` (the repository root) and the tokens. */
 /**
- * Tokens that are read, but not as a `t.<path>` chain or a recipe's `$path`, which is all the scan follows. Listed with who reads them, so
+ * Tokens that are read, but not as a `t.<path>` chain, which is all the scan follows. Listed with who reads them, so
  * "read by no component" means it:
  *   - the chart palette: `seriesColors()` in `packages/core/src/chart/series.ts` takes the eight series colours off the resolved tokens;
  *   - the phone's font files: `font()` in `packages/react-native/src/lib/type.ts` picks `f.file[face][weight]`;
@@ -524,14 +689,6 @@ export function scan(root: string): Scan {
   const read = new Set<string>();
   const dynamic = new Set<string>();
   const reached = new Set<string>();
-  // A token a recipe names is read by every kit that reads the recipe: the kits no longer write `t.…` for it.
-  for (const recipe of Object.values(recipes) as Recipe[]) {
-    for (const e of recipeEntries(recipe)) {
-      const path = tokenOf(e.style);
-      if (path) read.add(path);
-    }
-    for (const ref of recipe.reads ?? []) read.add(ref.slice(1));
-  }
   const kits = ["packages/react", "packages/react-native"].map((kit): KitScan => {
     const all = walk(join(root, kit, "src"))
       .filter((f) => /\.tsx?$/.test(f) && !/\/index\.ts$/.test(f))

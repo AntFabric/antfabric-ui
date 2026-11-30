@@ -7,53 +7,95 @@ const docs: ComponentDocs = {
   level: "atom",
   status: "stable",
   description: "A person or an agent, as a photo or initials, with an optional presence dot. The fallback colour is chosen from the name so the same person is the same colour on every device.",
-  props: {
-    name: {
-      type: "string",
-      sample: "Priya Raman",
+  kind: "primitive",
+  props: {},
+  parts: {
+    root: {
+      slot: "avatar",
+      element: "span",
+      description: "The disc: a <span role=\"img\"> (Radix Avatar.Root; a View on the phone) named by the person, and by the presence word or \"AI agent\" when it shows them. With no children it draws the src over the initials of the name; presence and the agent sparkle are drawn inside it (slots avatar-presence, avatar-agent).",
       required: true,
+      props: {
+        name: {
+          type: "string",
+          sample: "Priya Raman",
+          required: true,
+        },
+        src: {
+          type: "string",
+          default: "",
+          description: "Photo URL. A broken or slow image falls back to initials — never an empty circle.",
+        },
+        size: {
+          type: "enum",
+          options: ["xs", "sm", "md", "lg", "xl"],
+          default: "md",
+        },
+        shape: {
+          type: "enum",
+          options: ["circle", "square"],
+          default: "circle",
+          description: "square is for channels, projects and bots; people are circles.",
+        },
+        identity: {
+          type: "enum",
+          options: ["ink", "indigo", "green", "ochre", "red", "agent"],
+          default: "indigo",
+        },
+        presence: {
+          type: "enum",
+          options: ["none", "active", "away", "dnd", "offline"],
+          default: "none",
+        },
+        agent: {
+          type: "boolean",
+          default: false,
+          description: "Marks an AI agent: a sparkle badge, so a person never mistakes an agent's message for a colleague's. Its accessible name says it too: 'Fabric, AI agent'.",
+        },
+        decorative: {
+          type: "boolean",
+          default: false,
+          description: "Beside the person's name drawn as text (a message, a list row, a hover card): the face is hidden from assistive tech, so the name is not read twice.",
+        },
+        children: {
+      type: "node",
+      description: "The parts, to compose yourself: an AvatarImage and an AvatarFallback. Left out, the avatar draws its src and the initials of its name.",
     },
-    src: {
+    className: {
       type: "string",
-      default: "",
-      description: "Photo URL. A broken or slow image falls back to initials — never an empty circle.",
+      description: "Classes over the disc, merged over the avatar's own. On the phone, through Uniwind.",
     },
-    size: {
-      type: "enum",
-      options: ["xs", "sm", "md", "lg", "xl"],
-      default: "md",
+    style: {
+      type: "object",
+      description: "Inline style over the disc (a size the avatar scale has no step for, a ring): beats every class.",
     },
-    shape: {
-      type: "enum",
-      options: ["circle", "square"],
-      default: "circle",
-      description: "square is for channels, projects and bots; people are circles.",
+      },
     },
-    identity: {
-      type: "enum",
-      options: ["ink", "indigo", "green", "ochre", "red", "agent"],
-      default: "indigo",
+    image: {
+      slot: "avatar-image",
+      element: "img",
+      primitive: "radix-ui#Avatar.Image",
+      description: "The photo, over the initials: drawn only once it has loaded, fading in, so a slow or broken one leaves the fallback (never an empty circle). Decorative: the disc carries the name. The phone's is an Image over rn-primitives' avatar.",
+      props: {
+        src: { type: "string", description: "The photo URL." },
+        className: { type: "string", description: "Classes over the image, merged over its own." },
+      },
     },
-    presence: {
-      type: "enum",
-      options: ["none", "active", "away", "dnd", "offline"],
-      default: "none",
-    },
-    agent: {
-      type: "boolean",
-      default: false,
-      description: "Marks an AI agent: a sparkle badge, so a person never mistakes an agent's message for a colleague's. Its accessible name says it too: 'Fabric, AI agent'.",
-    },
-    decorative: {
-      type: "boolean",
-      default: false,
-      description: "Beside the person's name drawn as text (a message, a list row, a hover card): the face is hidden from assistive tech, so the name is not read twice.",
+    fallback: {
+      slot: "avatar-fallback",
+      element: "span",
+      primitive: "radix-ui#Avatar.Fallback",
+      description: "What shows until the photo has loaded, or when there is none: the initials of the name (a Text on the phone).",
+      props: {
+        children: { type: "node", description: "Something else to show: an icon, a glyph. Left out, the initials of the avatar's name." },
+        className: { type: "string", description: "Classes over the fallback, merged over its own." },
+      },
     },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "<span role=\"img\"> named by the person (and presence, in words), inline styles over `t`; initials always drawn, a lazy <img> fading in over them and dropped on error",
+      base: "<span role=\"img\"> named by the person (and presence, in words), Radix Avatar with Tailwind classes from the shared spec (packages/core/src/variants/display/avatar.ts); the initials are the fallback, a lazy <img> fades in over them once loaded",
       import: "import { Avatar } from \"@antfabric/ui-react\"",
       notes: [
         "Images are lazy-loaded with an explicit width and height so the row never reflows when the photo arrives.",
@@ -61,10 +103,10 @@ const docs: ComponentDocs = {
     },
     desktop: {
       status: "ready",
-      base: "The same <span role=\"img\"> as web, at desktop density; initials under a lazy <img> that fades in and is dropped on error",
+      base: "The same <span role=\"img\"> as web, at desktop density; initials as the fallback under a lazy <img> that fades in once loaded",
       import: "import { Avatar } from \"@antfabric/ui-react\"",
       notes: [
-        "Photos are cached in the Tauri app data folder so the sidebar draws offline.",
+        "An app that caches photos locally can draw the sidebar offline.",
         "Hovering an avatar opens the person's hover card after 380 ms (existing desktop timing).",
       ],
     },
@@ -219,7 +261,7 @@ const docs: ComponentDocs = {
         {
           kind: "effect",
           title: "expo-image loads the photo over the fallback",
-          detail: "The fallback is always drawn and the photo is laid on top of it, so a slow, stalled or undecodable photo still leaves a face, never an empty circle. Today's fallback for a person is their generated Notionists face; initials are kept for what isn't a person.",
+          detail: "The fallback is always drawn and the photo is laid on top of it, so a slow, stalled or undecodable photo still leaves a face, never an empty circle. An app can pass a generated face for a person; initials suit what isn't a person.",
           code: "<Image key={photo} source={{ uri: photo, headers }} style={StyleSheet.absoluteFill} contentFit=\"cover\" />",
           platforms: ["mobile"],
         },
@@ -246,7 +288,7 @@ const docs: ComponentDocs = {
         {
           kind: "motion",
           title: "The photo fades in over the initials",
-          detail: "The circle keeps its size and colour, so the row doesn't move. Today's desktop swaps the <img> in without a fade and the phone's expo-image draws it with no transition; this spec fades it.",
+          detail: "The circle keeps its size and colour, so the row doesn't move. The photo fades in over it.",
           enter: "fade",
         },
         {

@@ -2,7 +2,7 @@ import { ScrollView, View } from "react-native";
 import { useTheme } from "@antfabric/ui-react-native";
 import { Composer, Message, MessageDivider } from "@antfabric/ui-react-native/chat";
 import { MobileHeader } from "@antfabric/ui-react-native/shell";
-import { composerTools, messageBar } from "@antfabric/ui-docs/samples";
+import { composerToolsMobile, messageBar } from "@antfabric/ui-docs/samples";
 
 /** A channel on the train: the header says it's offline, messages come from the device cache, the draft stays. */
 export default function MobileOffline() {
@@ -33,7 +33,7 @@ export default function MobileOffline() {
       </ScrollView>
 
       <View style={{ paddingHorizontal: t.space.sm, paddingBottom: t.space.sm }}>
-        <Composer {...composerTools} mode="offline" value="Landing in 10 — will pick this up from the train." placeholder="Message #platform-eng" />
+        <Composer {...composerToolsMobile} mode="offline" value="Landing in 10 — will pick this up from the train." placeholder="Message #platform-eng" />
       </View>
     </View>
   );

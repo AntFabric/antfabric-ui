@@ -7,34 +7,49 @@ const docs: ComponentDocs = {
   level: "atom",
   status: "stable",
   description: "A small square-cornered label for metadata — a status, a priority, a kind. The corner is the meaning: pills are actions and counts, a 5px tag is a fact about the row it sits in, so it never reads as clickable.",
-  props: {
-    label: {
-      type: "string",
-      sample: "In review",
+  kind: "primitive",
+  props: {},
+  parts: {
+    root: {
+      slot: "tag",
+      element: "span",
+      description: "The tag: a <span> with no role, not focusable, whose words are read as part of its row's text. Every prop of a <span> passes through; the full words are its title tooltip. The phone's is a View with a Text.",
       required: true,
-    },
-    tone: {
-      type: "enum",
-      options: ["neutral", "brand", "success", "warning", "danger", "info"],
-      default: "neutral",
-      description: "One colour family per tone in every theme: grey, BLUE, green, amber, red, purple. brand is blue, not coral — coral is the brand fill and means it needs you; a status tag is neither.",
-    },
-    icon: {
-      type: "icon",
-      default: "",
-      description: "Optional leading glyph, 12px. Use it when the word alone is ambiguous at a glance (lock for Private), not as decoration.",
-    },
-    size: {
-      type: "enum",
-      options: ["sm", "md"],
-      default: "md",
-      description: "md is the platform's own tag: 2 × 8 on web and desktop, 4 × 8 on mobile so it sits in a 44pt row. sm is 2 × 8 everywhere, for the phone's densest rows.",
+      props: {
+        children: {
+          type: "node",
+          sample: "In review",
+          required: true,
+          description: "The content, in order: an <Icon> before the words (a lock for Private), then the words, on one line and truncated. Use an icon when the word alone is ambiguous at a glance, not as decoration.",
+        },
+        tone: {
+          type: "enum",
+          options: ["neutral", "brand", "success", "warning", "danger", "info"],
+          default: "neutral",
+          description: "One colour family per tone in every theme: grey, BLUE, green, amber, red, purple. brand is blue, not coral — coral is the brand fill and means it needs you; a status tag is neither.",
+        },
+        size: {
+          type: "enum",
+          options: ["sm", "md"],
+          default: "md",
+          description: "md is the platform's own tag: 2 × 8 on web and desktop, 4 × 8 on mobile so it sits in a 44pt row. sm is 2 × 8 everywhere, for the phone's densest rows.",
+        },
+        color: {
+          type: "enum",
+          options: ["ink", "indigo", "green", "ochre", "red", "agent"],
+          description: "A colour marker (a dot) before the words, an identity colour: the palette that already names a person's or thing's colour (a label's, a project's). The words still say the meaning, the dot never does alone. Left out, no dot.",
+        },
+        className: {
+          type: "string",
+          description: "Classes over the tag, merged over its own. On the phone, through Uniwind.",
+        },
+      },
     },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "A <span> (no role, not focusable) with the full label as its title tooltip, on the color.tag.* roles; a transparent outline becomes its shape under forced colours; inline styles over `t`",
+      base: "A <span> (no role, not focusable) with the full label as its title tooltip, on the color.tag.* roles; a transparent outline becomes its shape under forced colours; Tailwind classes from the shared spec (packages/core/src/variants/display/tag.ts)",
       import: "import { Tag } from \"@antfabric/ui-react\"",
       notes: [
         "Not a button and not focusable. A tag that filters a list is a Chip (a pill that takes a press), never a pressable Tag.",
@@ -46,19 +61,19 @@ const docs: ComponentDocs = {
       base: "The same <span> as web, at desktop density",
       import: "import { Tag } from \"@antfabric/ui-react\"",
       notes: [
-        "Reads the tag's OWN colour roles (--tag-*, ADR-5325), not the status roles. Borrowing --success-soft drew Light's dark ink on a dark slab in the dark themes, at 1.9–2.8:1.",
-        "Semibold, not bold (owner, 2026-09-26) — the weight My Tasks and Rituals were already overriding every tag to.",
-        "One size today (2 × 8). The full label is the tooltip when the row truncates it.",
+        "Reads the tag's OWN colour roles (--tag-*), not the status roles. Borrowing --success-soft drew Light's dark ink on a dark slab in the dark themes, at 1.9–2.8:1.",
+        "Semibold, not bold.",
+        "One size (2 × 8). The full label is the tooltip when the row truncates it.",
         "No press and no entrance: a tag is read, not used. When a status moves on (In review → Shipped) the fill and ink cross-fade over 150ms instead of snapping.",
       ],
     },
     mobile: {
       status: "ready",
-      base: "View + Text (numberOfLines 1, maxFontSizeMultiplier 1.3) on the color.tag.* roles; StyleSheet over useTheme()",
+      base: "View + Text (numberOfLines 1, maxFontSizeMultiplier 1.3) on the color.tag.* roles; Uniwind classes from the same spec",
       import: "import { Tag } from \"@antfabric/ui-react-native\"",
       notes: [
-        "Today's mobile component is called Badge and is this label. It is renamed Tag so that Badge means an unread count on every platform, as it does on the desktop.",
-        "The mobile Badge's `primary` (coral) and `accent` tones fold into brand (blue) and info (purple), following the desktop Tag (owner, 2026-10-01: \"update the components based on the desktop components\").",
+        "The phone's tag is called Tag, so that Badge means an unread count on every platform.",
+        "A tag's `primary` (coral) and `accent` tones fold into brand (blue) and info (purple).",
         "A status DOT keeps the status inks (StatusDot) — it is a signal, not a tag, and is not this component.",
         "Font scale is capped at 1.3× (maxFontSizeMultiplier), as everywhere in the app.",
       ],
@@ -74,56 +89,61 @@ const docs: ComponentDocs = {
     {
       name: "Neutral",
       props: {
-        label: "Draft",
+        children: "Draft",
       },
     },
     {
       name: "Brand (blue)",
       props: {
-        label: "Design",
+        children: "Design",
         tone: "brand",
       },
     },
     {
       name: "Success",
       props: {
-        label: "Shipped",
+        children: "Shipped",
         tone: "success",
       },
     },
     {
       name: "Warning",
       props: {
-        label: "Due Friday",
+        children: "Due Friday",
         tone: "warning",
       },
     },
     {
       name: "Danger",
       props: {
-        label: "Blocked",
+        children: "Blocked",
         tone: "danger",
       },
     },
     {
       name: "Info",
       props: {
-        label: "Fabric draft",
+        children: [{ el: "icon", icon: "sparkles" }, "Fabric draft"],
         tone: "info",
-        icon: "sparkles",
       },
     },
     {
       name: "With icon",
       props: {
-        label: "Private",
-        icon: "lock",
+        children: [{ el: "icon", icon: "lock" }, "Private"],
+      },
+    },
+    {
+      name: "Label colour",
+      props: {
+        children: "Design",
+        color: "indigo",
       },
     },
     {
       name: "Dense mobile row",
       props: {
-        label: "P1",
+        children: "P1",
         tone: "danger",
         size: "sm",
       },
@@ -146,7 +166,7 @@ const docs: ComponentDocs = {
       example: {
         name: "Truncated",
         props: {
-          label: "Waiting on legal review from Contracts",
+          children: "Waiting on legal review from Contracts",
           tone: "warning",
         },
         width: 140,
@@ -159,9 +179,8 @@ const docs: ComponentDocs = {
       example: {
         name: "Words carry it",
         props: {
-          label: "Blocked",
+          children: [{ el: "icon", icon: "octagon-alert" }, "Blocked"],
           tone: "danger",
-          icon: "octagon-alert",
         },
       },
     },
@@ -177,7 +196,7 @@ const docs: ComponentDocs = {
       example: {
         name: "Static",
         props: {
-          label: "Platform",
+          children: "Platform",
           tone: "brand",
         },
         state: "hover",
@@ -190,14 +209,14 @@ const docs: ComponentDocs = {
       example: {
         name: "Overflow tag",
         props: {
-          label: "+3",
+          children: "+3",
         },
       },
     },
     {
       title: "Text scaled to 130%",
       platforms: ["mobile"],
-      handling: "The tag grows with the type (padding stays 4 × 8). In a ListItem the tags wrap under the title rather than squeezing the title to one truncated word.",
+      handling: "The tag grows with the type (padding stays 4 × 8). In an Item the tags wrap under the title rather than squeezing the title to one truncated word.",
     },
     {
       title: "Right-to-left",
@@ -205,7 +224,7 @@ const docs: ComponentDocs = {
       handling: "The icon leads on the right. Directional glyphs mirror; the lock and the sparkle do not.",
     },
   ],
-  related: ["badge", "chip", "list-item", "status-dot"],
+  related: ["badge", "chip", "item", "status-dot"],
   flows: [
     {
       id: "status-moves-on",
@@ -268,7 +287,7 @@ const docs: ComponentDocs = {
         {
           kind: "motion",
           title: "The fill and the ink cross-fade",
-          detail: "No entrance: the tag was already there. Its background and colour transition over 150ms instead of snapping. Today's desktop Tag and the phone's Badge switch without a transition.",
+          detail: "No entrance: the tag was already there. Its background and colour transition over 150ms instead of snapping.",
         },
         {
           kind: "result",
@@ -307,7 +326,7 @@ const docs: ComponentDocs = {
                 el: "component",
                 use: "tag",
                 props: {
-                  label: "Highest",
+                  children: "Highest",
                   tone: "danger",
                 },
               },
@@ -344,7 +363,7 @@ const docs: ComponentDocs = {
                 el: "component",
                 use: "tag",
                 props: {
-                  label: "Retrying",
+                  children: "Retrying",
                   tone: "warning",
                   size: "sm",
                 },
@@ -382,7 +401,7 @@ const docs: ComponentDocs = {
                 el: "component",
                 use: "tag",
                 props: {
-                  label: "Highest",
+                  children: "Highest",
                   tone: "danger",
                 },
               },
@@ -419,7 +438,7 @@ const docs: ComponentDocs = {
                 el: "component",
                 use: "tag",
                 props: {
-                  label: "Done",
+                  children: "Done",
                   tone: "success",
                 },
               },
@@ -456,7 +475,7 @@ const docs: ComponentDocs = {
                 el: "component",
                 use: "tag",
                 props: {
-                  label: "Uploading",
+                  children: "Uploading",
                   tone: "info",
                   size: "sm",
                 },

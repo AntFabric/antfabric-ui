@@ -8,130 +8,153 @@ const docs: ComponentDocs = {
   level: "molecule",
   status: "beta",
   description: "A notification as the operating system draws it — macOS banner, Windows toast, GNOME card, the browser's own frame, iOS banner and Android heads-up — from one payload. We do not draw these; this spec is what we send, and what the person will see, on every surface.",
-  props: {
-    appName: {
-      type: "string",
+  props: {},
+  kind: "pattern",
+  parts: {
+    root: {
+      slot: "os-notification",
+      element: "div",
+      description: "A notification as the OS draws it, from one payload. The OS decides the look, so each part carries its values under the OS that draws it (mac, windows, linux, browser, ios, android); the parts are its own data-slots (os-notification-card, -header, -face, -content, -head, -reply, -status, -stack, -close-icon, -send-icon, -spinner, -actions-enter, -small-icon, -source, -close-button, -hit, -badge, -app-icon, -mark, -mac-mark, -title, -subtitle, -time, -body, -lead, -small, -context, -actions, -action, -action-text, -reply-field, -send-button, -status-icon, -status-text, -menu, -menu-sheet, -menu-row, -menu-text, -sliver, -sliver-far; on the phone also -enter, -row, -chevron-icon, -menu-icon, -badge-mark, -app-icon-mark, -menu-row-last).",
       required: true,
-      sample: "AntFabric",
-      description: "The app's name, which the OS draws in its header (the browser's, Windows', GNOME's, Android's); its first letter is the small mark.",
-    },
-    origin: {
-      type: "string",
-      default: "",
-      sample: "app.antfabric.com",
-      platforms: ["web"],
-      description: "The web origin a browser names beside the app. \"\" names none.",
-    },
-    title: {
-      type: "string",
-      required: true,
-      sample: "Priya Raman",
-      description: "The bold line. For chat it is the sender's name; for a meeting or an agent it is the event (\"Design crit starts in 5 min\").",
-    },
-    body: {
-      type: "string",
-      default: "",
-      sample: "Can someone sanity-check the rollout plan before the 3pm train? Staging is green.",
-      description: "The server's bounded preview (140 characters, never the whole message).",
-    },
-    sender: {
-      type: "string",
-      default: "",
-      sample: "Priya Raman",
-      description: "Whose face goes on the banner (iOS/macOS communication notification, Android/Windows/web large icon).",
-    },
-    avatarSrc: {
-      type: "string",
-      default: "",
-      description: "The sender's photo.",
-    },
-    identity: {
-      type: "enum",
-      options: ["ink", "indigo", "green", "ochre", "red"],
-      default: "indigo",
-      description: "The colour of the sender's initials when there is no `avatarSrc`. An agent is always drawn as one.",
-    },
-    context: {
-      type: "string",
-      default: "",
-      sample: "#platform-eng",
-      description: "macOS/iOS subtitle, Android sub-text, Windows attribution. Empty for a DM.",
-    },
-    time: {
-      type: "string",
-      default: "",
-      sample: "now",
-    },
-    leading: {
-      type: "enum",
-      options: ["avatar", "tile"],
-      default: "avatar",
-      description: "avatar is the sender's face. tile is the app's own icon, for an event that has no one to show (a meeting).",
-    },
-    agent: {
-      type: "boolean",
-      default: false,
-      description: "The sender is an agent: its face, and no badge.",
-    },
-    lead: {
-      type: "string",
-      default: "",
-      description: "Words before the body: \"Replied in a thread\".",
-    },
-    actions: {
-      type: "array",
-      default: [],
-      sample: OS_NOTIFICATION_ACTIONS,
-      description: "The banner's buttons, at most two: `{ key, label, icon?, reply?, rest?, disabled? }`. `disabled` dims a button and it takes no press; `badge` is not drawn (an OS banner's buttons carry no count). The one with `reply` opens the inline reply and its text comes back with the press (Windows always shows that field); in the browser, which has no inline reply, it reports the press with no text and the app opens the conversation. `rest` marks the ones the OS shows before the banner is expanded: Windows always, the browser once expanded; macOS and GNOME show them all when expanded, and iOS lists them in the long-press menu with their `icon`.",
-    },
-    preview: {
-      type: "boolean",
-      default: true,
-      description: "false is the person's \"Hide message previews\" setting: the server sends \"New message\" and no body, sender or channel.",
-    },
-    grouped: {
-      type: "number",
-      default: 0,
-      description: "How many more are stacked under this one from the same conversation (iOS threadIdentifier, Android group, Windows group, web tag).",
-    },
-    expanded: {
-      type: "boolean",
-      default: false,
-      description: "The state the OS reveals the actions in: hover on macOS, long-press on iOS, the expand chevron on Android and GNOME, the notification centre on the web.",
-    },
-    reply: {
-      type: "enum",
-      options: ["none", "typing", "sending", "failed"],
-      default: "none",
-      description: "An inline reply typed into the notification itself.",
-    },
-    replyText: {
-      type: "string",
-      default: "",
-      description: "What the person has typed into the inline reply.",
-    },
-    onOpen: {
-      type: "event",
-    },
-    onClose: {
-      type: "event",
-      platforms: ["web", "desktop"],
-      description: "The banner's close button: the Mac's (drawn once the banner is expanded) and the × on Windows, Linux and the browser.",
-    },
-    onSettings: {
-      type: "event",
-      platforms: ["desktop"],
-      description: "Windows: the ⋯ button, the app's notification settings.",
-    },
-    onAction: {
-      type: "event",
-      args: "action: OsNotificationAction, text?: string",
+      props: {
+        os: {
+          type: "enum",
+          options: ["browser", "mac", "windows", "linux", "ios", "android"],
+          description: "The OS whose banner is drawn: the browser's own frame, the macOS banner, the Windows toast, the GNOME card, the iOS banner or the Android heads-up. Left out, the platform's own (a web or desktop OS that is not mac, windows or linux draws the browser's; the phone draws iOS's or Android's). The picture is a variant of its spec, so a product's `className` for a part wins over the OS's values.",
+        },
+        appName: {
+          type: "string",
+          required: true,
+          sample: "AntFabric",
+          description: "The app's name, which the OS draws in its header (the browser's, Windows', GNOME's, Android's); its first letter is the small mark.",
+        },
+        origin: {
+          type: "string",
+          default: "",
+          sample: "app.antfabric.com",
+          platforms: ["web"],
+          description: "The web origin a browser names beside the app. \"\" names none.",
+        },
+        title: {
+          type: "string",
+          required: true,
+          sample: "Priya Raman",
+          description: "The bold line. For chat it is the sender's name; for a meeting or an agent it is the event (\"Design crit starts in 5 min\").",
+        },
+        body: {
+          type: "string",
+          default: "",
+          sample: "Can someone sanity-check the rollout plan before the 3pm train? Staging is green.",
+          description: "The server's bounded preview (140 characters, never the whole message).",
+        },
+        sender: {
+          type: "string",
+          default: "",
+          sample: "Priya Raman",
+          description: "Whose face goes on the banner (iOS/macOS communication notification, Android/Windows/web large icon).",
+        },
+        avatarSrc: {
+          type: "string",
+          default: "",
+          description: "The sender's photo.",
+        },
+        identity: {
+          type: "enum",
+          options: ["ink", "indigo", "green", "ochre", "red"],
+          default: "indigo",
+          description: "The colour of the sender's initials when there is no `avatarSrc`. An agent is always drawn as one.",
+        },
+        context: {
+          type: "string",
+          default: "",
+          sample: "#platform-eng",
+          description: "macOS/iOS subtitle, Android sub-text, Windows attribution. Empty for a DM.",
+        },
+        time: {
+          type: "string",
+          default: "",
+          sample: "now",
+        },
+        leading: {
+          type: "enum",
+          options: ["avatar", "tile"],
+          default: "avatar",
+          description: "avatar is the sender's face. tile is the app's own icon, for an event that has no one to show (a meeting).",
+        },
+        agent: {
+          type: "boolean",
+          default: false,
+          description: "The sender is an agent: its face, and no badge.",
+        },
+        lead: {
+          type: "string",
+          default: "",
+          description: "Words before the body: \"Replied in a thread\".",
+        },
+        actions: {
+          type: "array",
+          default: [],
+          sample: OS_NOTIFICATION_ACTIONS,
+          description: "The banner's buttons, at most two: `{ key, label, icon?, reply?, rest?, disabled? }`. `disabled` dims a button and it takes no press; `badge` is not drawn (an OS banner's buttons carry no count). The one with `reply` opens the inline reply and its text comes back with the press (Windows always shows that field); in the browser, which has no inline reply, it reports the press with no text and the app opens the conversation. `rest` marks the ones the OS shows before the banner is expanded: Windows always, the browser once expanded; macOS and GNOME show them all when expanded, and iOS lists them in the long-press menu with their `icon`.",
+        },
+        preview: {
+          type: "boolean",
+          default: true,
+          description: "false is the person's \"Hide message previews\" setting: the server sends \"New message\" and no body, sender or channel.",
+        },
+        grouped: {
+          type: "number",
+          default: 0,
+          description: "How many more are stacked under this one from the same conversation (iOS threadIdentifier, Android group, Windows group, web tag).",
+        },
+        expanded: {
+          type: "boolean",
+          default: false,
+          description: "The state the OS reveals the actions in: hover on macOS, long-press on iOS, the expand chevron on Android and GNOME, the notification centre on the web.",
+        },
+        reply: {
+          type: "enum",
+          options: ["none", "typing", "sending", "failed"],
+          default: "none",
+          description: "An inline reply typed into the notification itself.",
+        },
+        replyText: {
+          type: "string",
+          default: "",
+          description: "What the person has typed into the inline reply.",
+        },
+        onOpen: {
+          type: "event",
+        },
+        onClose: {
+          type: "event",
+          platforms: ["web", "desktop"],
+          description: "The banner's close button: the Mac's (drawn once the banner is expanded) and the × on Windows, Linux and the browser.",
+        },
+        onSettings: {
+          type: "event",
+          platforms: ["desktop"],
+          description: "Windows: the ⋯ button, the app's notification settings.",
+        },
+        onAction: {
+          type: "event",
+          args: "action: OsNotificationAction, text?: string",
+        },
+        className: {
+          type: "string",
+          description: "Classes over the root, merged over its own. On the phone, through Uniwind.",
+        },
+        classNames: {
+          type: "object",
+          description: "Classes per part, by data-slot, merged over each part's own: { os-notification-card, -header, -face, -content, -head, -reply, -status, -stack, -close-icon, -send-icon, -spinner, -actions-enter, -small-icon, -source, -close-button, -hit, -badge, -app-icon, -mark, -mac-mark, -title, -subtitle, -time, -body, -lead, -small, -context, -actions, -action, -action-text, -reply-field, -send-button, -status-icon, -status-text, -menu, -menu-sheet, -menu-row, -menu-text, -sliver, -sliver-far; on the phone also -enter, -row, -chevron-icon, -menu-icon, -badge-mark, -app-icon-mark, -menu-row-last } (each prefixed os-notification).",
+        },
+      },
     },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "A drawing of Chrome's own notification frame: a `<button>` for the banner and one per action, inline styles over `t`, the face from Avatar, hover and focus from useInteraction, rising in with enter(\"rise\"). What the app uses is the Web Notifications API — ServiceWorkerRegistration.showNotification() for pushes (Push API + VAPID), new Notification() only while a tab is open — and the browser draws it.",
+      base: "A drawing of Chrome's own notification frame: a `<button>` for the banner and one per action, drawn from its spec (packages/core/src/variants/notifications/os-notification.ts), the face from Avatar, rising in with enter(\"rise\"). What the app uses is the Web Notifications API — ServiceWorkerRegistration.showNotification() for pushes (Push API + VAPID), new Notification() only while a tab is open — and the browser draws it.",
       import: "import { OsNotification } from \"@antfabric/ui-react/shell\"",
       notes: [
         "Chrome, Edge and Safari on macOS and Windows hand the notification to the OS, so there it looks like the macOS banner or Windows toast with the browser's icon and \"app.antfabric.com\" underneath. This frame is what Chrome draws itself (Linux, ChromeOS, and macOS with native notifications off).",
@@ -149,14 +172,14 @@ const docs: ComponentDocs = {
     },
     desktop: {
       status: "partial",
-      base: "A drawing of the macOS banner, the Windows toast or the GNOME card, picked by usePlatform().os: `<button>`s for the banner, close and actions, an `<input data-af-input>` for the inline reply, inline styles over `t`, the face from Avatar, hover and focus from useInteraction, Liquid Glass through glass() on macOS 26, sliding in with enter(\"slide-left\"). What the app calls is the Tauri `notify_show` command → UNUserNotificationCenter on macOS (src-tauri/src/notify_click.rs), and tauri-plugin-notification (WinRT toast on Windows, notify-rust / libnotify on Linux) elsewhere.",
+      base: "A drawing of the macOS banner, the Windows toast or the GNOME card, picked by usePlatform().os: `<button>`s for the banner, close and actions, an `<input data-af-input>` for the inline reply, drawn from its spec (packages/core/src/variants/notifications/os-notification.ts), the face from Avatar, Liquid Glass through glass() on macOS 26, sliding in with enter(\"slide-left\"). The real banner is the OS's: an app posts it through UNUserNotificationCenter on macOS, and through Tauri's notification plugin (WinRT toast on Windows, notify-rust / libnotify on Linux) elsewhere.",
       import: "import { OsNotification } from \"@antfabric/ui-react/shell\"",
       notes: [
         "Raised only when the window is NOT focused (shouldToast) — so it is also what reaches you when AntFabric is closed to the tray. The rail entry is written either way.",
-        "Today the title is one line, \"Priya Raman · #platform-eng\"; this spec splits it — sender is the title, the channel is the macOS subtitle / Windows attribution — so the name is never the part that truncates.",
+        "The title is the sender; the channel is the macOS subtitle / Windows attribution — so the name is never the part that truncates.",
         "macOS: the request identifier IS the notification id, so a re-post replaces rather than duplicates, and a click returns that id through `notification:open` to the same openNotification the rail row runs.",
-        "Gap: no desktop banner has actions today. macOS needs a UNNotificationCategory `chat_message` with a UNTextInputNotificationAction `reply` and an action `mark_read` — the same identifiers the phone uses — handled in did_receive_response.",
-        "Gap: Windows and Linux go through tauri-plugin-notification, which has no click or action callback on desktop at any layer. Clicks, Reply and Mark as read need a WinRT ToastNotification activation handler (with an AUMID and a Start-menu shortcut) and notify-rust's wait_for_action on Linux.",
+        "Banner actions need the OS to know them: on macOS a UNNotificationCategory `chat_message` with a UNTextInputNotificationAction `reply` and an action `mark_read`, the same identifiers the phone uses.",
+        "On Windows and Linux, Tauri's notification plugin has no click or action callback. Clicks, Reply and Mark as read need a WinRT ToastNotification activation handler (with an AUMID and a Start-menu shortcut) and notify-rust's wait_for_action on Linux.",
         "The OS banner carries the OS sound; the in-app sound is throttled to one per 2.5 s on top of it (SOUND_THROTTLE_MS).",
         "macOS 26+ (Tahoe): banners are Liquid Glass, drawn by macOS. macOS 15 and earlier: the vibrancy blur card. Windows and Linux are unchanged.",
         "In the catalogue, pressing a banner toggles `expanded` — the body opens to eight lines and, on macOS and GNOME, the actions fade in (Windows always shows them). Reply opens the inline reply field and Send fires onAction(reply, text). Banners slide in from the right edge of the screen.",
@@ -170,14 +193,13 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "partial",
-      base: "A drawing of the iOS banner (with its long-press menu) or the Android heads-up, picked by useTheme().os: Pressables for the banner and actions, a TextInput for the inline reply, StyleSheet over useTheme() tokens in the system face, the face from Avatar, GlassSurface on iOS 26, dropping in with <Enter motion=\"drop\">. What the app uses is expo-notifications — APNs / FCM push from notification-service, category `chat_message` (Reply with text input, Mark as read), Android channel `default` = \"Messages and alerts\", importance MAX, lock-screen PUBLIC.",
+      base: "A drawing of the iOS banner (with its long-press menu) or the Android heads-up, picked by useTheme().os: Pressables for the banner and actions, a TextInput for the inline reply, the web spec through Uniwind in the system face, the face from Avatar, GlassSurface on iOS 26, dropping in with <Enter motion=\"drop\">. What the app uses is expo-notifications — APNs / FCM push from notification-service, category `chat_message` (Reply with text input, Mark as read), Android channel `default` = \"Messages and alerts\", importance MAX, lock-screen PUBLIC.",
       import: "import { OsNotification } from \"@antfabric/ui-react-native/shell\"",
       notes: [
         "Both actions are `opensAppToForeground: false`: iOS wakes the app in the background, Android runs the headless task `antfabric-notification-action` even with the app killed (services/notificationActions.ts).",
         "The payload is ids and a destination only; the title and body are the server's words, drawn and discarded. Nothing quotable is written to `content.data`, which the OS keeps.",
         "Gap: the sender's face needs a Notification Service Extension donating an INSendMessageIntent on iOS (communication notification), and a native module for Android's MessagingStyle / large icon — expo-notifications can set neither per notification. Until then iOS shows the app icon and Android shows no large icon.",
         "Android action labels are drawn as written (\"Reply\", \"Mark as read\") from Android 12; Android 7–11 upper-cases them (REPLY, MARK AS READ).",
-        "Today's Profile switch still says \"Notifications don't show content. Open the app to see it\" — no longer true since banners carry the server's words (2026-09-15). That subtitle needs rewriting.",
         "iOS 26+: notifications and the lock screen are Liquid Glass — drawn by iOS, so the app has nothing to build; this preview shows what people will see. iOS 18 and earlier: the blur card.",
         "Pressing the banner toggles `expanded`: on iOS the long-press menu pops in under it, on Android the chevron flips and the body opens. Reply opens the inline reply field. Both drop in from the top.",
       ],
@@ -449,7 +471,7 @@ const docs: ComponentDocs = {
     {
       title: "The destination has no screen on this device",
       platforms: ["mobile"],
-      handling: "Agent approvals, agent runs, work items and projects have no phone screen yet. The tap opens nothing and shows a toast with the app's existing sentence, e.g. \"Agent approvals are not available on the phone yet.\" The notification stays unread so it is still waiting on desktop. The phone deliberately does not say \"Open this on desktop\" today (it would be a claim about another app) — that wording is the owner's call.",
+      handling: "Agent approvals, agent runs, work items and projects have no phone screen here. The tap opens nothing and shows a toast with the app's own sentence, e.g. \"Agent approvals are not available on the phone yet.\" The notification stays unread so it is still waiting on desktop. The phone does not say \"Open this on desktop\", as that would be a claim about another app.",
     },
     {
       title: "Read somewhere else",
@@ -483,7 +505,7 @@ const docs: ComponentDocs = {
     {
       title: "Window hidden in the tray, tab in the background, app killed",
       platforms: ["web", "desktop", "mobile"],
-      handling: "Desktop: closing the window hides it, the socket stays up, document.hasFocus() is false, so the banner goes out (ADR-0379); clicking it reveals the window. Web: a background tab can raise one while it is open; with every tab closed only a Push API subscription can, and only while the browser itself runs. Mobile: APNs/FCM deliver with the app killed, and a cold-start tap is read once from getLastNotificationResponseAsync and then cleared, so it never replays.",
+      handling: "Desktop: closing the window hides it, the socket stays up, document.hasFocus() is false, so the banner goes out; clicking it reveals the window. Web: a background tab can raise one while it is open; with every tab closed only a Push API subscription can, and only while the browser itself runs. Mobile: APNs/FCM deliver with the app killed, and a cold-start tap is read once from getLastNotificationResponseAsync and then cleared, so it never replays.",
     },
     {
       title: "Windows: small taskbar buttons and badges",
@@ -548,14 +570,14 @@ const docs: ComponentDocs = {
           kind: "data",
           title: "The socket hands every event to the notification feed",
           detail: "A chat message addressed to you is announced from the live chat event; the server's notification for it lands about 0.6 s later carrying the row id. Whichever arrives first announces it, and only once.",
-          code: "realtime.onEvent((subject, envelope) => { …; notifyRef.current(subject, envelope) })  // → applyNotification",
+          code: "realtime.onEvent((subject, envelope) => { …; notifyRef.current(subject, envelope) })  // → the notification router",
           platforms: ["desktop"],
         },
         {
           kind: "data",
-          title: "A push from notification-service, or the socket while the app is open",
-          detail: "In the background, APNs or FCM delivers the server's push: ids and a destination, with the title and body to draw. While the app is open, the notification socket hands the frame to routeNotification, which raises the same banner on the phone.",
-          code: "sinks.banner({ notificationId: payload.notificationId, type: payload.type, destination }, notificationText(payload, people))",
+          title: "A push from the server, or the socket while the app is open",
+          detail: "In the background, APNs or FCM delivers the server's push: ids and a destination, with the title and body to draw. While the app is open, the notification socket hands the frame to the app's notification router, which raises the same banner on the phone.",
+          code: "banner({ notificationId: payload.notificationId, type: payload.type, destination }, notificationText(payload, people))",
           platforms: ["mobile"],
         },
         {
@@ -575,8 +597,8 @@ const docs: ComponentDocs = {
         {
           kind: "effect",
           title: "The banner is posted with the row's id",
-          detail: "On macOS it goes through UNUserNotificationCenter with the identifier antfabric:notification:<id>, so a re-post replaces rather than stacks and the click can say which row. Windows and Linux use tauri-plugin-notification, which has no click callback yet.",
-          code: "notifier.toast(entry.title, entry.snippet, routeIdOf(entry))  // → invoke('notify_show', { title, body, notificationId })",
+          detail: "On macOS it goes through UNUserNotificationCenter with one identifier per notification, so a re-post replaces rather than stacks and the click can say which row. Windows and Linux use tauri-plugin-notification, which has no click callback yet.",
+          code: "notifier.toast(entry.title, entry.snippet, routeIdOf(entry))  // → the shell's notification command",
           platforms: ["desktop"],
         },
         {
@@ -610,7 +632,7 @@ const docs: ComponentDocs = {
         {
           kind: "trigger",
           title: "The banner is clicked",
-          detail: "On the body, not Close or an action. On the desktop this routes on macOS today; a Windows or Linux banner can't be clicked through yet. On the phone, a tap.",
+          detail: "On the body, not Close or an action. On the phone, a tap.",
         },
         {
           kind: "event",
@@ -1119,7 +1141,7 @@ const docs: ComponentDocs = {
         {
           kind: "result",
           title: "The notification goes, and the reply is in #platform-eng",
-          detail: "Removed from the tray and Notification Center, and the icon's count is one lower. This spec adds the failure line, Your reply wasn't sent. Open AntFabric to send it.; today a failed reply is only left to be tried again.",
+          detail: "Removed from the tray and Notification Center, and the icon's count is one lower. A failed reply adds the failure line, Your reply wasn't sent. Open AntFabric to send it.",
         },
       ],
       replay: [

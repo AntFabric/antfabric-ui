@@ -1,5 +1,5 @@
 import type { ComponentDocs } from "../../types";
-import { TITLE_BAR_ACTIONS } from "../../samples";
+import { TITLE_BAR_ACTIONS, COMMAND_SAMPLE } from "../../samples";
 
 const docs: ComponentDocs = {
   id: "title-bar",
@@ -8,115 +8,133 @@ const docs: ComponentDocs = {
   level: "organism",
   status: "beta",
   description: "The desktop window's top strip, drawn by the app rather than the OS. macOS floats the traffic lights over it; Windows and Linux get a ☰ application menu on the left and their own window controls on the right. In between: visible Back / Forward / History buttons and a search field that opens the command palette.",
-  props: {
-    canGoBack: {
-      type: "boolean",
-      default: true,
-      description: "False at the first place visited this session. The history is in memory and starts empty on every launch.",
-    },
-    canGoForward: {
-      type: "boolean",
-      default: false,
-    },
-    history: {
-      type: "boolean",
-      default: false,
-      sample: true,
-      description: "Draws the Recent history button after Back and Forward.",
-    },
-    search: {
-      type: "boolean",
-      default: false,
-      sample: true,
-      description: "Draws the search field in the middle.",
-    },
-    searchPlaceholder: {
-      type: "string",
-      default: "",
-      description: "The field's text, and its accessible name, so what the field shows is what it is called. Empty uses the `searchPlaceholder` string (\"Search\") on the field and the `searchLabel` string as its name; a product says what it searches.",
-    },
-    searchKeys: {
-      type: "string",
-      default: "Mod+K",
-      description: "The palette shortcut, drawn per OS: ⌘K on macOS, Ctrl+K on Windows and Linux.",
-    },
-    fullscreen: {
-      type: "boolean",
-      default: false,
-      description: "macOS full screen. The system hides the traffic lights, so the 96px inset drops back to 16.",
-    },
-    maximized: {
-      type: "boolean",
-      default: false,
-      description: "Windows and Linux. The maximise glyph becomes restore.",
-    },
-    focused: {
-      type: "boolean",
-      default: true,
-      description: "False while another app's window is in front. macOS greys the traffic lights; Windows and Linux dim the caption glyphs.",
-    },
-    menuOpen: {
-      type: "boolean",
-      default: false,
-      description: "Windows and Linux: the ☰ application menu is open (see app-menu-bar).",
-    },
-    sidebarExpanded: {
-      type: "boolean",
-      default: false,
-      description: "The nav rail is open (248px with labels). The sidebar button before Back draws panel-left-close then, panel-left-open otherwise, and its name says which way it goes.",
-    },
-    actions: {
-      type: "array",
-      default: [],
-      sample: TITLE_BAR_ACTIONS,
-      description: "IconActionItem: { key, label, icon, badge?, disabled? }. Icon buttons before the window controls, after `trailing`; `label` is the accessible name.",
-    },
-    trailing: {
-      type: "node",
-      default: "",
-      description: "Transient status before the actions — the recording indicator while the microphone is live. Empty the rest of the time.",
-    },
-    onSidebarExpandedChange: {
-      type: "event",
-      args: "sidebarExpanded: boolean",
-      changes: "sidebarExpanded",
-      description: "The sidebar button was pressed, with the width it leaves the rail: pass it to NavRail as `expanded`.",
-    },
-    onBack: {
-      type: "event",
-    },
-    onForward: {
-      type: "event",
-    },
-    onHistory: {
-      type: "event",
-    },
-    onSearch: {
-      type: "event",
-      description: "The search field was pressed: open the command palette.",
-    },
-    onMenuOpenChange: {
-      type: "event",
-      args: "menuOpen: boolean",
-      changes: "menuOpen",
-      description: "Windows and Linux: ☰ was pressed, with `menuOpen` as it leaves it.",
-    },
-    onAction: {
-      type: "event",
-      args: "action: IconActionItem",
-      description: "An action button was pressed.",
-    },
-    onMinimize: {
-      type: "event",
-      description: "Windows and Linux caption button. macOS draws its own traffic lights.",
-    },
-    onMaximize: {
-      type: "event",
-      description: "Windows and Linux: Maximise, or Restore when `maximized`.",
-    },
-    onClose: {
-      type: "event",
-      description: "Windows and Linux: Close, which hides the window to the tray (ADR-0379).",
+  props: {},
+  kind: "pattern",
+  parts: {
+    root: {
+      slot: "title-bar",
+      element: "div",
+      description: "The window's own bar: history on the start side, a search launcher in the middle, the actions and the window controls on the end side. Drawn from its own data-slots (title-bar-start, -end, -sidebar, -history, -lights, -light-close, -light-min, -light-max, -search-slot, -search, -search-icon, -search-text, -trailing, -captions, -caption, -caption-close, -caption-icon).",
+      required: true,
+      props: {
+        canGoBack: {
+          type: "boolean",
+          default: true,
+          description: "False at the first place visited this session. The history is in memory and starts empty on every launch.",
+        },
+        canGoForward: {
+          type: "boolean",
+          default: false,
+        },
+        history: {
+          type: "boolean",
+          default: false,
+          sample: true,
+          description: "Draws the Recent history button after Back and Forward.",
+        },
+        search: {
+          type: "boolean",
+          default: false,
+          sample: true,
+          description: "Draws the search field in the middle.",
+        },
+        searchPlaceholder: {
+          type: "string",
+          default: "",
+          description: "The field's text, and its accessible name, so what the field shows is what it is called. Empty uses the `searchPlaceholder` string (\"Search\") on the field and the `searchLabel` string as its name; a product says what it searches.",
+        },
+        searchKeys: {
+          type: "string",
+          default: "Mod+K",
+          description: "The palette shortcut, drawn per OS: ⌘K on macOS, Ctrl+K on Windows and Linux.",
+        },
+        fullscreen: {
+          type: "boolean",
+          default: false,
+          description: "macOS full screen. The system hides the traffic lights, so the 96px inset drops back to 16.",
+        },
+        maximized: {
+          type: "boolean",
+          default: false,
+          description: "Windows and Linux. The maximise glyph becomes restore.",
+        },
+        focused: {
+          type: "boolean",
+          default: true,
+          description: "False while another app's window is in front. macOS greys the traffic lights; Windows and Linux dim the caption glyphs.",
+        },
+        menuOpen: {
+          type: "boolean",
+          default: false,
+          description: "Windows and Linux: the ☰ application menu is open (see app-menu-bar).",
+        },
+        sidebarExpanded: {
+          type: "boolean",
+          default: false,
+          description: "The nav rail is open (248px with labels). The sidebar button before Back draws panel-left-close then, panel-left-open otherwise, and its name says which way it goes.",
+        },
+        actions: {
+          type: "array",
+          default: [],
+          sample: TITLE_BAR_ACTIONS,
+          description: "IconActionItem: { key, label, icon, badge?, disabled? }. Icon buttons before the window controls, after `trailing`; `label` is the accessible name.",
+        },
+        trailing: {
+          type: "node",
+          default: "",
+          description: "Transient status before the actions — the recording indicator while the microphone is live. Empty the rest of the time.",
+        },
+        onSidebarExpandedChange: {
+          type: "event",
+          args: "sidebarExpanded: boolean",
+          changes: "sidebarExpanded",
+          description: "The sidebar button was pressed, with the width it leaves the rail: pass it to NavRail as `expanded`.",
+        },
+        onBack: {
+          type: "event",
+        },
+        onForward: {
+          type: "event",
+        },
+        onHistory: {
+          type: "event",
+        },
+        onSearch: {
+          type: "event",
+          description: "The search field was pressed: open the command palette.",
+        },
+        onMenuOpenChange: {
+          type: "event",
+          args: "menuOpen: boolean",
+          changes: "menuOpen",
+          description: "Windows and Linux: ☰ was pressed, with `menuOpen` as it leaves it.",
+        },
+        onAction: {
+          type: "event",
+          args: "action: IconActionItem",
+          description: "An action button was pressed.",
+        },
+        onMinimize: {
+          type: "event",
+          description: "Windows and Linux caption button. macOS draws its own traffic lights.",
+        },
+        onMaximize: {
+          type: "event",
+          description: "Windows and Linux: Maximise, or Restore when `maximized`.",
+        },
+        onClose: {
+          type: "event",
+          description: "Windows and Linux: Close, which hides the window to the tray.",
+        },
+        className: {
+          type: "string",
+          description: "Classes over the root, merged over its own.",
+        },
+        classNames: {
+          type: "object",
+          description: "Classes per part, by data-slot, merged over each part's own.",
+        },
+      },
     },
   },
   platforms: {
@@ -126,18 +144,18 @@ const docs: ComponentDocs = {
     },
     desktop: {
       status: "partial",
-      base: "A <div role=\"banner\"> whose empty strips carry data-tauri-drag-region, for Tauri 2's window chrome (macOS: titleBarStyle \"Overlay\", trafficLightPosition {x:16, y:24}; Windows/Linux: decorations false + shadow true). IconButton for ☰, the sidebar button, Back / Forward / History and Help; the search field is a <button> with a Kbd hint; the macOS lights are drawn in place (aria-hidden), Windows' caption buttons and GNOME's round ones are <button tabIndex=-1>. Inline styles over `t`, hover / press / focus from useInteraction, `menuOpen` and `sidebarExpanded` through useControllable; on macOS 26 the bar goes transparent and the sidebar button, history and search become glass() capsules.",
+      base: "A <div role=\"banner\"> whose empty strips carry data-tauri-drag-region, for Tauri 2's window chrome (macOS: titleBarStyle \"Overlay\", trafficLightPosition {x:16, y:24}; Windows/Linux: decorations false + shadow true). icon Button for ☰, the sidebar button, Back / Forward / History and Help; the search field is a <button> with a Kbd hint; the macOS lights are drawn in place (aria-hidden), Windows' caption buttons and GNOME's round ones are <button tabIndex=-1>. Inline styles over `t`, hover / press / focus from useInteraction, `menuOpen` and `sidebarExpanded` through useControllable; on macOS 26 the bar goes transparent and the sidebar button, history and search become glass() capsules.",
       import: "import { TitleBar } from \"@antfabric/ui-react/shell\"",
       notes: [
-        "Today: macOS overlays the traffic lights on the breadcrumb row with a 96px left inset (TRAFFIC_LIGHT_INSET, ADR-5322) and Windows/Linux keep the native title bar and native menu bar. The ☰ button, the custom Windows/Linux bar and the visible Back / Forward / History buttons are new in this spec — today history is only ⌘[ / ⌘] (ADR-6130) with nothing on screen.",
-        "The 96px inset follows trafficLightPosition.x (16) plus three 12px buttons 20px apart. Change tauri.conf.json, tauri.staging.conf.json and this inset together.",
+        "macOS overlays the traffic lights on the breadcrumb row with a 96px left inset; Windows and Linux can keep the native title bar and native menu bar. The ☰ button, the custom Windows/Linux bar and the visible Back / Forward / History buttons are optional: history is also ⌘[ / ⌘].",
+        "The 96px inset follows trafficLightPosition.x (16) plus three 12px buttons 20px apart. Change the Tauri window config and this inset together.",
         "Every empty pixel of the bar carries data-tauri-drag-region; every control does not, so a click on a button is never a drag. Double-click on empty bar zooms (macOS, per System Settings › Desktop & Dock › 'Double-click a window's title bar to') or maximises (Windows, Linux).",
         "The search field is a button that opens the command palette (a modal search over people, channels and projects), not an input — the same decision NavRail's SearchControl records.",
         "Windows: decorations false loses the Windows 11 Snap Layouts flyout on the maximise button. Ship it with the tauri-plugin-decorum hit-test (HTMAXBUTTON) or accept the gap; Win+Z still opens Snap Layouts. shadow: true keeps the 1px border, drop shadow and resize edges.",
         "Linux: controls follow GNOME's org.gnome.desktop.wm.preferences button-layout — stock GNOME draws only Close, Ubuntu draws all three, and a layout like 'close,minimize,maximize:' puts them on the left. Tiling compositors (Sway, Hyprland, i3) get no controls at all.",
         "Window controls are not tab stops on Windows, matching the native caption buttons; Alt+Space opens the system window menu instead.",
         "Windows and Linux: pressing ☰ toggles `menuOpen`, so the button holds its pressed look while the application menu (app-menu-bar) is open.",
-        "The sidebar button opens and closes the nav rail. It sits after the traffic lights (or ☰) and before Back, outside the rail, where shadcn's sidebar puts its trigger and macOS apps put theirs; the rail holds only navigation. onSidebarExpandedChange hands the app the width for NavRail's `expanded`. Today's desktop draws this button under the rail's lockup (NavRail.tsx); this spec moves it here.",
+        "The sidebar button opens and closes the nav rail. It sits after the traffic lights (or ☰) and before Back, outside the rail, where shadcn's sidebar puts its trigger and macOS apps put theirs; the rail holds only navigation. onSidebarExpandedChange hands the app the width for NavRail's `expanded`.",
         "In a narrow window the two sides keep their controls (the lights or ☰, the sidebar button and history; Help and the window controls) and the search field narrows first, down to its minimum.",
         "macOS 26+ (Tahoe): the toolbar has no bar of its own — the history arrows and the search field float as Liquid Glass capsules over the content, as Tahoe's own apps do. Built with Tauri's macOS window effects; if the platform can't draw glass, it falls back to the macOS 15 look. Windows and Linux are unchanged.",
       ],
@@ -344,19 +362,19 @@ const docs: ComponentDocs = {
     {
       title: "Hidden in the tray, then reopened",
       platforms: ["desktop"],
-      handling: "Close hides the window (ADR-0379) and leaves full screen first (ADR-0811). Reopening from the tray or the Dock restores the same history, so Back still works after a hide; only Quit empties it.",
+      handling: "Close hides the window and leaves full screen first. Reopening from the tray or the Dock restores the same history, so Back still works after a hide; only Quit empties it.",
     },
     {
       title: "Liquid Glass and earlier macOS",
       platforms: ["desktop"],
-      handling: "On macOS 26+ the title bar loses its fill and divider and the controls become glass capsules; on 15 and earlier it is today's solid chrome bar. macOS 26's own glass follows the Mac's settings by itself. Our title-bar capsules are drawn in the web view, so the Tauri shell reads NSWorkspace's accessibilityDisplayShouldReduceTransparency and accessibilityDisplayShouldIncreaseContrast, listens for the display-options-changed notification, and passes both to the page, which switches the capsules to the tinted, solid or high-contrast material (glass.tinted, glass.solid, shadow.glassContrast), live, as the setting changes (prefers-contrast is the fallback). Reduce Transparency makes the capsules frosted and nearly opaque; Increase Contrast adds an edge. macOS before 26 keeps today's solid bar.",
+      handling: "On macOS 26+ the title bar loses its fill and divider and the controls become glass capsules; on 15 and earlier it is a solid chrome bar. macOS 26's own glass follows the Mac's settings by itself. The title-bar capsules are drawn in the web view, so the Tauri shell reads NSWorkspace's accessibilityDisplayShouldReduceTransparency and accessibilityDisplayShouldIncreaseContrast, listens for the display-options-changed notification, and passes both to the page, which switches the capsules to the tinted, solid or high-contrast material (glass.tinted, glass.solid, shadow.glassContrast), live, as the setting changes (prefers-contrast is the fallback). Reduce Transparency makes the capsules frosted and nearly opaque; Increase Contrast adds an edge. macOS before 26 keeps the solid bar.",
     },
   ],
   related: [
     "app-menu-bar",
     "web-top-bar",
     "nav-rail",
-    "command-palette",
+    "command",
     "recording-indicator",
     "offline-bar",
   ],
@@ -371,7 +389,7 @@ const docs: ComponentDocs = {
         {
           kind: "data",
           title: "The field shows the palette's chord for this OS",
-          detail: "searchKeys is written once as Mod+K and drawn ⌘K on macOS, Ctrl+K on Windows and Linux. The field holds no query of its own. Today the same control sits at the top of the rail; this bar is new in this spec.",
+          detail: "searchKeys is written once as Mod+K and drawn ⌘K on macOS, Ctrl+K on Windows and Linux. The field holds no query of its own.",
         },
         {
           kind: "trigger",
@@ -392,7 +410,7 @@ const docs: ComponentDocs = {
         {
           kind: "motion",
           title: "The scrim fades and the palette pops in under the bar",
-          detail: "Focus goes to the query. Today's palette rises in instead (af-rise, 200ms); this spec moves it to the shared pop.",
+          detail: "Focus goes to the query. The palette pops in.",
           enter: "pop",
         },
         {
@@ -458,61 +476,9 @@ const docs: ComponentDocs = {
                 props: {},
               },
               {
-                el: "component",
-                use: "command-palette",
-                style: {
-                  position: "absolute",
-                  inset: 0,
-                  alignSelf: "stretch",
-                },
-                props: {
-                  groups: [
-                    {
-                      label: "Recent",
-                      items: [
-                        {
-                          key: "channel:release-train",
-                          icon: "hash",
-                          label: "release-train",
-                          hint: "Channel",
-                          selected: true,
-                        },
-                        {
-                          key: "person:kenji-watanabe",
-                          avatar: true,
-                          label: "Kenji Watanabe",
-                          identity: "indigo",
-                          presence: "active",
-                          status: "🚆 Release captain this week",
-                          hint: "Message",
-                        },
-                        {
-                          key: "project:atlas-mobile",
-                          icon: "folder-kanban",
-                          label: "Atlas Mobile",
-                          hint: "Project",
-                        },
-                      ],
-                    },
-                    {
-                      label: "Channels",
-                      items: [
-                        {
-                          key: "channel:platform-eng",
-                          icon: "hash",
-                          label: "platform-eng",
-                          hint: "Channel",
-                        },
-                        {
-                          key: "channel:design-crit",
-                          icon: "lock",
-                          label: "design-crit",
-                          hint: "Private channel",
-                        },
-                      ],
-                    },
-                  ],
-                },
+                el: "view",
+                style: { position: "absolute", inset: 0 },
+                children: [{ el: "component", use: "command.dialog", props: { open: true, shouldFilter: false }, children: COMMAND_SAMPLE({ footer: true }) }],
               },
             ],
           },
@@ -522,7 +488,7 @@ const docs: ComponentDocs = {
     {
       id: "back-and-forward",
       title: "Back returns to where you just were",
-      description: "The bar's Back and Forward walk one line of places visited this session, the same line ⌘[ and ⌘] walk today. Going back puts you back; it doesn't replay whatever got you there.",
+      description: "The bar's Back and Forward walk one line of places visited this session, the same line ⌘[ and ⌘] walk. Going back puts you back; it doesn't replay whatever got you there.",
       platforms: ["desktop"],
       width: 1100,
       steps: [
@@ -535,7 +501,7 @@ const docs: ComponentDocs = {
         {
           kind: "data",
           title: "canGoBack and canGoForward are read off it",
-          detail: "Whether there is a place behind or ahead of the current one. Nothing on screen reads them today: the buttons are new in this spec, and ⌘[ / ⌘] are the only way back.",
+          detail: "Whether there is a place behind or ahead of the current one; the buttons read them.",
           code: "canGoBack = navBackTarget(s.navHistory) !== null",
         },
         {

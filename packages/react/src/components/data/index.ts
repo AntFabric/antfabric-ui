@@ -1,6 +1,8 @@
 export * from "./bar-chart";
 export * from "./breakdown";
+export * from "./chart";
 export * from "./combo-chart";
+export * from "./data-table";
 export * from "./delta";
 export * from "./donut-chart";
 export * from "./gauge-chart";
@@ -14,7 +16,7 @@ export * from "./pagination";
 export * from "./period-compare";
 export * from "./progress-ring";
 export * from "./radar-chart";
-export * from "./spark-bars";
-export * from "./sparkline";
+export { SparkBars, type SparkBarsProps, type SparkBarsTone } from "./spark-bars";
+export { Sparkline, type SparklineHeight, type SparklineProps, type SparklineTone, type SparklineWidth } from "./sparkline";
 export * from "./stat-tile";
 export * from "./table";

@@ -1,3 +1,4 @@
+import { breadcrumbScene, COLLEAGUE, profileCardScene } from "../../samples";
 import type { ComponentDocs } from "../../types";
 
 const docs: ComponentDocs = {
@@ -6,124 +7,86 @@ const docs: ComponentDocs = {
   category: "overlays",
   level: "molecule",
   status: "beta",
-  description: "Who someone is, without leaving the conversation: rest the pointer on a name or an avatar (360 ms in the kit; the app's own is 380) or tab to it and a 260px card shows their face, name, title, presence, local time and status, with Message and View profile. The card sits flush with its trigger, so the pointer can move into it without closing it.",
-  props: {
-    name: {
-      type: "string",
-      sample: "Kenji Watanabe",
+  description: "A card that says what is behind a name, an avatar or a link without leaving the page: rest the pointer on its trigger (360 ms) or tab to it and a 260px card opens beside it, and stays open while the pointer moves into it. Composed from HoverCardTrigger and HoverCardContent; what the card says is the app's own composition (a person's card here: face, name, title, presence, local time, status, Message and View profile; a channel's or a group's is built the same way).",
+  kind: "primitive",
+  props: {},
+  parts: {
+    root: {
+      slot: "hover-card",
+      element: "Fragment",
+      primitive: "radix-ui#HoverCard.Root",
       required: true,
-      description: "From the one profile source. Never an id: \"Unknown user\" when nothing resolves it.",
+      platforms: ["web", "desktop"],
+      description: "Holds whether the card is open; it draws nothing of its own. Hover (after a rest) and keyboard focus open it; Esc, blur and leaving close it, and the card is hoverable.",
+      props: {
+        open: {
+          type: "boolean",
+          default: false,
+          sample: true,
+          description: "The card is showing. Hover and keyboard focus change it; set it to draw the card open (the catalogue does).",
+        },
+        defaultOpen: { type: "boolean", default: false, description: "Where an uncontrolled card starts." },
+        onOpenChange: { type: "event", args: "open: boolean", changes: "open" },
+        openDelay: { type: "number", default: 360, description: "The rest before hover opens the card, in ms: the motion tokens' drop, so a tooltip (320) on the same control arrives first. Keyboard focus opens it at once." },
+        closeDelay: { type: "number", default: 150, description: "How long the card waits to close once the pointer has left the trigger and the card, in ms: long enough to cross the gap between them." },
+        children: {
+          type: "node",
+          required: true,
+          sample: profileCardScene(COLLEAGUE),
+          description: "The HoverCardTrigger and the HoverCardContent.",
+        },
+      },
     },
-    src: {
-      type: "string",
-      default: "",
-      description: "Photo URL. Initials until it decodes.",
+    trigger: {
+      slot: "hover-card-trigger",
+      element: "a",
+      primitive: "radix-ui#HoverCard.Trigger",
+      platforms: ["web", "desktop"],
+      description: "What the card hangs from. Pass a real link or button with asChild: it takes the keyboard focus that opens the card. The trigger is described by the card while it is open (aria-describedby), not marked aria-haspopup: this is a description, not a menu. Only a keyboard focus opens the card, not a click.",
+      props: {
+        asChild: { type: "boolean", default: false },
+        children: { type: "node" },
+        className: { type: "string" },
+      },
     },
-    identity: {
-      type: "enum",
-      options: ["ink", "indigo", "green", "ochre", "red", "agent"],
-      default: "indigo",
+    portal: {
+      slot: "hover-card-portal",
+      element: "Fragment",
+      primitive: "radix-ui#HoverCard.Portal",
+      platforms: ["web", "desktop"],
+      description: "Moves the card to the end of the document, out of any overflow; drawn in place under AntFabricRoot portal={false}. HoverCardContent draws its own.",
+      props: {
+        children: { type: "node" },
+        container: { type: "object", description: "Where the portal mounts (default: the document's body)." },
+      },
     },
-    title: {
-      type: "string",
-      default: "",
-      sample: "Staff Engineer · Platform",
-      description: "Job title and team from the HR directory. Empty draws no line.",
-    },
-    presence: {
-      type: "enum",
-      options: ["active", "away", "offline", "unknown"],
-      default: "active",
-      description: "Spelled out as a word beside a 9px dot. Away and offline use the same hollow dot on purpose; the word tells them apart. unknown is while this device is offline: no dot and no word, rather than a stale one.",
-    },
-    localTime: {
-      type: "string",
-      default: "",
-      sample: "4:12 pm local time",
-      description: "Their wall-clock time, in your time format. Empty when the profile has no timezone, and the line then reads presence alone.",
-    },
-    statusEmoji: {
-      type: "string",
-      default: "",
-      sample: "🗓️",
-    },
-    statusText: {
-      type: "string",
-      default: "",
-      sample: "In a meeting",
-      description: "Their own status. Empty draws no line at all, not a placeholder.",
-    },
-    statusUntil: {
-      type: "string",
-      default: "",
-      sample: "until 4:30 pm",
-      description: "The expiry, appended after a middle dot. Comes from expiryLabel so it reads the same as the sidebar's.",
-    },
-    agent: {
-      type: "boolean",
-      default: false,
-      description: "An AI agent such as Fabric: the sparkle badge, the word Agent on a coral dot, no local time and no profile button.",
-    },
-    guest: {
-      type: "boolean",
-      default: false,
-      description: "Someone from outside the organisation. A square Guest tag after the name.",
-    },
-    self: {
-      type: "boolean",
-      default: false,
-      description: "Your own card. Message becomes Message yourself (AntFabric's copy says Open your space).",
-    },
-    deleted: {
-      type: "boolean",
-      default: false,
-      description: "A deleted account. The card still opens (their old messages are on screen) but offers no Message, because that DM would be dropped by the next sidebar refresh.",
-    },
-    placement: {
-      type: "enum",
-      options: ["down", "up"],
-      default: "down",
-      description: "Set by the caller, not measured: up for a trigger near the bottom of a list.",
-    },
-    showTrigger: {
-      type: "boolean",
-      default: true,
-      description: "With no children: draws the name the card was opened from, above or below the card.",
-    },
-    children: {
-      type: "node",
-      description: "What the card hangs from (a name, an avatar, an @mention). The card floats beside it, opens on its hover after a short rest and on keyboard focus, closes on Esc, blur and leave, and the trigger is aria-describedby it while it is open.",
-    },
-    open: {
-      type: "boolean",
-      default: false,
-      sample: true,
-      description: "The card is showing. Hover and keyboard focus change it; set it to draw the card open (the catalogue does).",
-    },
-    onOpenChange: {
-      type: "event",
-      args: "open: boolean",
-      changes: "open",
-    },
-    onMessage: {
-      type: "event",
-    },
-    onViewProfile: {
-      type: "event",
-    },
-    onClose: {
-      type: "event",
+    content: {
+      slot: "hover-card-content",
+      element: "div",
+      primitive: "radix-ui#HoverCard.Content",
+      required: true,
+      platforms: ["web", "desktop"],
+      description: "The card: 260 wide, the raised surface with its edge and shadow, role=group. It pops in from its trigger. Esc closes it at once and stops there, so the dialog or panel behind stays open; with focus inside the card (on its Message button), focus goes back to the trigger.",
+      props: {
+        side: { type: "enum", options: ["top", "bottom", "left", "right"], default: "bottom", description: "Which side of the trigger the card hangs on. It flips where there is no room (1.2's placement: up is side top)." },
+        align: { type: "enum", options: ["start", "center", "end"], default: "start", description: "Which edge of the trigger the card lines up with." },
+        sideOffset: { type: "number", default: 4, description: "The gap between the trigger and the card, in px." },
+        "aria-label": { type: "string", description: "The card's accessible name (a labelled group): the person's name." },
+        children: { type: "node", description: "What the card says: for a person, an Avatar, the name and title, a presence line, the status and two Buttons." },
+        className: { type: "string", description: "Classes over the card, merged over its own (260 wide, 12 of room)." },
+      },
     },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "A labelled role=\"group\" card that the trigger points at with aria-describedby: Avatar and two secondary Buttons, inline styles over `t`; pops in with enter(\"pop\"); Esc calls onClose and stops there. The open and close delays are the app's",
-      import: "import { HoverCard } from \"@antfabric/ui-react\"",
+      base: "Radix's HoverCard (radix-ui#HoverCard), drawn with Tailwind classes from the shared spec (packages/core/src/variants/overlays/hover-card.ts): a labelled role=\"group\" card in a portal that the trigger points at with aria-describedby; pops in; Esc stops there. Opens after 360 ms and at once on keyboard focus",
+      import: "import { HoverCard, HoverCardTrigger, HoverCardContent } from \"@antfabric/ui-react\"",
       notes: [
         "Same card, same timings and the same two buttons as desktop.",
         "Opens on hover only where (hover: hover) and (pointer: fine). Under pointer: coarse (a touch laptop, a tablet with a trackpad detached) a tap on the name or avatar opens it at once, a tap outside closes it, and a second tap on the trigger follows its own action (opens the profile).",
-        "The Positioner flips and shifts to stay 8px inside the viewport, so the web does not need the caller's placement; the prop is kept for parity and as the preferred side.",
+        "Radix flips and shifts the card to stay inside the window, so the app does not measure for it: 1.2's placement=\"up\" is side=\"top\", a preference.",
+        "1.2's person card (name, presence, status, Message and View profile) is a composition in HoverCardContent, as the examples show, and the same parts draw a channel's or a group's card. 1.2's showTrigger is the app's own HoverCardTrigger.",
         "View profile is a real link (<a href=\"/people/…\">), so ⌘-click and middle-click open the profile in a new tab.",
       ],
       keyboard: [
@@ -144,15 +107,15 @@ const docs: ComponentDocs = {
     desktop: {
       status: "ready",
       base: "The same card as web at desktop density",
-      import: "import { HoverCard } from \"@antfabric/ui-react\"",
+      import: "import { HoverCard, HoverCardTrigger, HoverCardContent } from \"@antfabric/ui-react\"",
       notes: [
-        "Today the mechanism is hand-rolled in parts/HoverCard.tsx and the panel is a sibling of the trigger. The 6px gap is padding on the panel's wrapper, never a margin on the panel, so the pointer never crosses a dead zone on the way in; the panel's own mouseenter cancels the pending close.",
+        "The 6px gap is padding on the panel's wrapper, never a margin on the panel, so the pointer never crosses a dead zone on the way in; the panel's own mouseenter cancels the pending close.",
         "Both timers are cleared on unmount: the message list unmounts rows as it scrolls, and a timer that fires afterwards is a leak nobody sees.",
         "z-index 80: above the menu panel layer (61) so a card opened over an open menu is readable, below the notification rail.",
         "The card pops in (a short scale and fade from its trigger side); the catalogue's Replay plays it.",
         "The status emoji does not go on the avatar here. Presence is a word on the line below, so the card never says the same thing twice.",
-        "Message and View profile are both secondary (ADR-9320). A card that opens because the pointer drifted has no commit action, so nothing in it is coral.",
-        "New in this spec: the job title and the local time. Today's card leaves both out because the platform serves no timezone; each line is drawn only when the profile carries it.",
+        "Message and View profile are both secondary. A card that opens because the pointer drifted has no commit action, so nothing in it is coral.",
+        "The job title and the local time are each drawn only when the profile carries them.",
         "The mention pill's card (overlays/MentionProfileCard.tsx) is mounted once per screen and uses the same HoverCardSurface, so the two cards cannot drift apart.",
       ],
       keyboard: [
@@ -188,60 +151,35 @@ const docs: ComponentDocs = {
   examples: [
     {
       name: "Colleague in a meeting",
+      props: { children: profileCardScene(COLLEAGUE) },
     },
     {
       name: "No status, away",
-      props: {
-        name: "Mei Lin",
-        identity: "red",
-        title: "QA Lead · Release Train",
-        presence: "away",
-        localTime: "9:42 am local time",
-        statusText: "",
-      },
+      props: { children: profileCardScene({ name: "Mei Lin", identity: "red", title: "QA Lead · Release Train", presence: "away", localTime: "9:42 am local time" }) },
     },
     {
       name: "Agent",
-      props: {
-        name: "Fabric",
-        identity: "agent",
-        agent: true,
-        title: "AI agent · answers from your workspace",
-        statusText: "",
-      },
+      props: { children: profileCardScene({ name: "Fabric", identity: "agent", agent: true, title: "AI agent · answers from your workspace" }) },
     },
     {
       name: "Guest",
       props: {
-        name: "Lucía Ortega",
-        identity: "green",
-        guest: true,
-        title: "Contractor · Brightline Studio",
-        presence: "active",
-        localTime: "11:12 am local time",
-        statusEmoji: "🎨",
-        statusText: "Reviewing #design-crit",
+        children: profileCardScene({ name: "Lucía Ortega", identity: "green", guest: true, title: "Contractor · Brightline Studio", presence: "active", localTime: "11:12 am local time", statusEmoji: "🎨", statusText: "Reviewing #design-crit" }),
       },
     },
     {
       name: "Card only",
-      props: {
-        showTrigger: false,
-        name: "Aisha Bello",
-        identity: "ochre",
-        title: "Product Designer",
-        statusEmoji: "🌴",
-        statusText: "Out until Monday",
-        statusUntil: "",
-      },
+      props: { children: profileCardScene({ trigger: false, name: "Aisha Bello", identity: "ochre", title: "Product Designer", statusEmoji: "🌴", statusText: "Out until Monday" }) },
     },
   ],
   matrix: [
     {
       prop: "presence",
+      cases: (["active", "away", "offline", "unknown"] as const).map((presence) => ({ name: presence, props: { children: profileCardScene({ ...COLLEAGUE, presence }) } })),
     },
     {
       prop: "placement",
+      cases: (["down", "up"] as const).map((placement) => ({ name: placement, props: { children: profileCardScene({ ...COLLEAGUE, placement }) } })),
     },
   ],
   edgeCases: [
@@ -256,9 +194,7 @@ const docs: ComponentDocs = {
       handling: "The desktop caller passes placement=\"up\", because flipping automatically needs the panel's height before it renders, and guessing is how a card ends up half off-screen the other way. The web's Positioner flips on its own and treats the prop as the preferred side.",
       example: {
         name: "Opens upward",
-        props: {
-          placement: "up",
-        },
+        props: { children: profileCardScene({ ...COLLEAGUE, placement: "up" }) },
       },
     },
     {
@@ -268,12 +204,14 @@ const docs: ComponentDocs = {
       example: {
         name: "Everything long",
         props: {
-          name: "Oluwaseun Adebayo-Fitzgerald",
-          identity: "green",
-          title: "Principal Engineer, Payments Reliability and Incident Response",
-          statusEmoji: "✈️",
-          statusText: "Travelling to the Bangalore office for the quarterly planning week, slow to reply",
-          statusUntil: "until Fri 6:00 pm",
+          children: profileCardScene({
+            name: "Oluwaseun Adebayo-Fitzgerald",
+            identity: "green",
+            title: "Principal Engineer, Payments Reliability and Incident Response",
+            statusEmoji: "✈️",
+            statusText: "Travelling to the Bangalore office for the quarterly planning week, slow to reply",
+            statusUntil: "until Fri 6:00 pm",
+          }),
         },
       },
     },
@@ -283,13 +221,7 @@ const docs: ComponentDocs = {
       handling: "Hovering your own name on a message you wrote opens your card. Message reads Open your space, which opens your notes-to-self conversation; View profile goes to your own profile.",
       example: {
         name: "Yourself",
-        props: {
-          self: true,
-          name: "Priya Raman",
-          identity: "indigo",
-          title: "Engineering Manager · Platform",
-          statusText: "",
-        },
+        props: { children: profileCardScene({ self: true, name: "Priya Raman", identity: "indigo", title: "Engineering Manager · Platform" }) },
       },
     },
     {
@@ -298,10 +230,7 @@ const docs: ComponentDocs = {
       handling: "Their old messages are still on screen, so the card still opens, reading Deleted user in the neutral ink colour with no presence, status or time. There is no Message button: the sidebar drops a DM with a deleted account on its next refresh, so the button would create a conversation and lose it a moment later.",
       example: {
         name: "Deleted user",
-        props: {
-          deleted: true,
-          name: "Former Member",
-        },
+        props: { children: profileCardScene({ deleted: true, name: "Former Member" }) },
       },
     },
     {
@@ -317,16 +246,14 @@ const docs: ComponentDocs = {
     {
       title: "Offline, or presence and timezone not known",
       platforms: ["web", "desktop"],
-      handling: "While this device is offline, other people's presence is unknown, so the line shows the local time alone (worked out on this device from the cached timezone) rather than a stale Active. The desktop draws the name, title and status from its SQLite cache; an expired status is dropped when it is read, not shown with a past until. With no timezone on the profile, the time is left out and the presence word stands alone.",
+      handling: "While this device is offline, other people's presence is unknown, so the line shows the local time alone (worked out on this device from the cached timezone) rather than a stale Active. An app that keeps a cache can draw the name, title and status from it; an expired status is dropped when it is read, not shown with a past until. With no timezone on the profile, the time is left out and the presence word stands alone.",
       example: {
         name: "This device offline",
-        props: {
-          presence: "unknown",
-        },
+        props: { children: profileCardScene({ ...COLLEAGUE, presence: "unknown" }) },
       },
     },
   ],
-  related: ["avatar", "tooltip", "bottom-sheet", "menu"],
+  related: ["avatar", "tooltip", "drawer", "dropdown-menu"],
   flows: [
     {
       id: "rest-on-a-name",
@@ -352,7 +279,7 @@ const docs: ComponentDocs = {
           kind: "trigger",
           title: "The pointer rests on Kenji Watanabe's name",
           detail: "Or Tab lands on it. The face and the name on every message are each wrapped in a HoverCard; a click on the name opens their profile instead.",
-          code: "<HoverCard card={<ProfileHoverCard userId={m.authorId} />}>",
+          code: "<HoverCard><HoverCardTrigger asChild>…</HoverCardTrigger><HoverCardContent><ProfileCard userId={m.authorId} /></HoverCardContent></HoverCard>",
         },
         {
           kind: "state",
@@ -363,7 +290,7 @@ const docs: ComponentDocs = {
         {
           kind: "motion",
           title: "The card pops in under the name",
-          detail: "6px below the trigger; the gap is padding on the card's wrapper, so the pointer never crosses dead space on the way in. Today's surface rises (af-rise); this spec pops it.",
+          detail: "6px below the trigger; the gap is padding on the card's wrapper, so the pointer never crosses dead space on the way in. The surface pops.",
           enter: "pop",
         },
         {
@@ -409,19 +336,8 @@ const docs: ComponentDocs = {
             children: [
               {
                 el: "component",
-                use: "breadcrumbs",
-                props: {
-                  items: [
-                    {
-                      key: "channels",
-                      label: "Channels",
-                    },
-                    {
-                      key: "release-train",
-                      label: "#release-train",
-                    },
-                  ],
-                },
+                use: "breadcrumb",
+                props: { children: breadcrumbScene([{ label: "Channels" }, { label: "#release-train" }]) },
               },
               {
                 el: "component",
@@ -451,19 +367,8 @@ const docs: ComponentDocs = {
             children: [
               {
                 el: "component",
-                use: "breadcrumbs",
-                props: {
-                  items: [
-                    {
-                      key: "channels",
-                      label: "Channels",
-                    },
-                    {
-                      key: "release-train",
-                      label: "#release-train",
-                    },
-                  ],
-                },
+                use: "breadcrumb",
+                props: { children: breadcrumbScene([{ label: "Channels" }, { label: "#release-train" }]) },
               },
               {
                 el: "component",
@@ -484,17 +389,7 @@ const docs: ComponentDocs = {
                   top: 86,
                   left: 60,
                 },
-                props: {
-                  showTrigger: false,
-                  name: "Kenji Watanabe",
-                  identity: "indigo",
-                  title: "Staff Engineer · Platform",
-                  presence: "active",
-                  localTime: "4:12 pm local time",
-                  statusEmoji: "🚆",
-                  statusText: "Release captain this week",
-                  statusUntil: "",
-                },
+                props: { open: true, children: profileCardScene({ trigger: false, name: "Kenji Watanabe", identity: "indigo", title: "Staff Engineer · Platform", presence: "active", localTime: "4:12 pm local time", statusEmoji: "🚆", statusText: "Release captain this week" }) },
               },
             ],
           },
@@ -514,19 +409,8 @@ const docs: ComponentDocs = {
             children: [
               {
                 el: "component",
-                use: "breadcrumbs",
-                props: {
-                  items: [
-                    {
-                      key: "channels",
-                      label: "Channels",
-                    },
-                    {
-                      key: "release-train",
-                      label: "#release-train",
-                    },
-                  ],
-                },
+                use: "breadcrumb",
+                props: { children: breadcrumbScene([{ label: "Channels" }, { label: "#release-train" }]) },
               },
               {
                 el: "component",
@@ -547,17 +431,7 @@ const docs: ComponentDocs = {
                   top: 86,
                   left: 60,
                 },
-                props: {
-                  showTrigger: false,
-                  name: "Kenji Watanabe",
-                  identity: "indigo",
-                  title: "Staff Engineer · Platform",
-                  presence: "active",
-                  localTime: "4:12 pm local time",
-                  statusEmoji: "🚆",
-                  statusText: "Release captain this week",
-                  statusUntil: "",
-                },
+                props: { open: true, children: profileCardScene({ trigger: false, name: "Kenji Watanabe", identity: "indigo", title: "Staff Engineer · Platform", presence: "active", localTime: "4:12 pm local time", statusEmoji: "🚆", statusText: "Release captain this week" }) },
               },
             ],
           },
@@ -576,23 +450,8 @@ const docs: ComponentDocs = {
             children: [
               {
                 el: "component",
-                use: "breadcrumbs",
-                props: {
-                  items: [
-                    {
-                      key: "channels",
-                      label: "Channels",
-                    },
-                    {
-                      key: "direct-messages",
-                      label: "Direct messages",
-                    },
-                    {
-                      key: "kenji-watanabe",
-                      label: "Kenji Watanabe",
-                    },
-                  ],
-                },
+                use: "breadcrumb",
+                props: { children: breadcrumbScene([{ label: "Channels" }, { label: "Direct messages" }, { label: "Kenji Watanabe" }]) },
               },
             ],
           },

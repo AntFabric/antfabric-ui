@@ -1,6 +1,7 @@
 ---
 import "../styles/site.css";
 import { byDataGroup, byLevel, dataSection, iconSvg, kitStyles, PAGES, type ComponentDocs } from "../lib/library";
+import { kitClassCss } from "../lib/kit-classes";
 
 interface Props {
   title: string;
@@ -16,7 +17,7 @@ const dataGroups = byDataGroup();
 const current = (href: string) => (path === href ? "page" : undefined);
 /** The top bar's sections; a component page counts as Components. */
 const TOP = [
-  { href: "/", label: "Docs", on: path === "/" || path === "/install" || path === "/migrate" || path === "/architecture" || path === "/platforms" || path === "/notifications" },
+  { href: "/", label: "Docs", on: path === "/" || path === "/install" || path === "/architecture" || path === "/platforms" || path === "/notifications" },
   { href: "/components", label: "Components", on: path.startsWith("/components") },
   { href: "/foundations", label: "Foundations", on: path === "/foundations" },
   { href: "/theming", label: "Theming", on: path === "/theming" },
@@ -56,6 +57,7 @@ const SIDE = [
       } catch (e) {}
     </script>
     <style is:inline set:html={kitStyles}></style>
+    <style is:inline set:html={kitClassCss}></style>
     <link rel="preload" href="/fonts/geist/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body data-af-platform="web" data-af-theme="light">

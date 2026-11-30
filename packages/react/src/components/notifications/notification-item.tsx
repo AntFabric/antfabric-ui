@@ -1,19 +1,25 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { recipes, useControllable, useDirection, usePending, useStrings, type KitStrings } from "@antfabric/ui-core";
+import { useEffect, useRef, useState, type ComponentProps, type CSSProperties } from "react";
+import { defineVariants, notificationItemSpec, useControllable, usePending, useStrings, type KitStrings } from "@antfabric/ui-core";
 import { t } from "../../tokens";
 import { announce } from "../../lib/announce";
 import { Icon, type IconName } from "../../lib/icon";
 import { useInteraction } from "../../lib/interaction";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
-import { rootProps, type RootProps } from "../../lib/root-props";
-import { box, css, enter, neg, pressable, row, rtl, text, truncate } from "../../lib/style";
+import { PartClasses } from "../../lib/part-classes";
+import { mergeSlots } from "../../lib/slots";
+import { cn } from "../../lib/utils";
 import { Button } from "../actions/button";
 import { Avatar, type AvatarIdentity } from "../display/avatar";
+
+/** The web's spec: the row, its hit area, the face's badge, the tile, the text and meta columns, the outcome line and the hover actions. */
+const notificationItem = defineVariants(notificationItemSpec, { merge: cn });
+
+/** The parts a product styles through `classNames`, by the `data-slot` each draws. */
+export type NotificationItemSlot = Exclude<keyof typeof notificationItemSpec.slots, "notification-item">;
 
 export type NotificationItemLeading = "avatar" | "tile";
 export type NotificationItemApproval = "pending" | "approving" | "approved" | "declined" | "expired";
 
-export interface NotificationItemProps extends RootProps<HTMLDivElement> {
+export interface NotificationItemProps extends ComponentProps<"div"> {
   /** "Who · #channel", or just "Who" for a DM. */
   title: string;
   /** Who did it — the face on the row. */
@@ -50,41 +56,14 @@ export interface NotificationItemProps extends RootProps<HTMLDivElement> {
   onDecline?: () => void | Promise<unknown>;
   /** This row's built-in text (its accessible name, Approve and Decline, the outcome line, the row actions) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["notification-item"]>;
-  /** Per-part styles over the theme: `{ root: {…}, title: {…} }`. */
-  styles?: PartStyles<"notification-item">;
+  /** Classes over the row, merged over its own. */
+  className?: string;
+  /** Classes per part, by `data-slot`, merged over each part's own. */
+  classNames?: Partial<Record<NotificationItemSlot, string>>;
   style?: CSSProperties;
 }
 
-/** Layout and motion no token decides; the colours, sizes and type are the recipe's (`notificationItem`). */
-const hit: CSSProperties = {
-  ...pressable,
-  flexDirection: "row",
-  alignItems: "center",
-  padding: `14px ${t.space.lg}`,
-  textAlign: "left",
-  width: "100%",
-  transition: `background ${t.motion.duration.fast}`,
-};
-
-const kindBadge: CSSProperties = { ...box, position: "absolute", right: neg(t.space["2xs"]), bottom: neg(t.space["2xs"]), alignItems: "center", justifyContent: "center" };
-
-const tile: CSSProperties = { ...box, flexShrink: 0, alignSelf: "flex-start", marginTop: t.space["3xs"], alignItems: "center", justifyContent: "center" };
-
-// Under the text column: past the padding, the face and the gap.
-const indent: CSSProperties = { paddingLeft: `calc(${t.space.lg} + ${t.size.avatar.md} + ${t.space.md})`, paddingRight: t.space.lg, paddingBottom: t.space.mdLg };
-
 const DECIDED: Record<"approved" | "declined" | "expired", string> = { approved: "circle-check", declined: "circle-x", expired: "clock" };
-
-const hoverActions: CSSProperties = {
-  ...row,
-  position: "absolute",
-  right: t.space.sm,
-  top: "50%",
-  transform: "translateY(-50%)",
-  gap: t.space["2xs"],
-  padding: t.space["3xs"],
-  ...enter("fade"),
-};
 
 export function NotificationItem({
   title,
@@ -106,8 +85,9 @@ export function NotificationItem({
   onClear,
   onApprove,
   onDecline,
+  className,
+  classNames,
   strings,
-  styles,
   style,
   ...rest
 }: NotificationItemProps) {
@@ -129,8 +109,9 @@ export function NotificationItem({
   const actions = open || pointer || within || ui.hovered || ui.focused;
   const outcome = decision === "approved" || decision === "declined" || decision === "expired" ? decision : null;
   const where = decidedOn ? s("on", { device: decidedOn }) : "";
-  const r = useRecipe(recipes["notification-item"], { variants: { read: isRead, approval: outcome }, state: { hover: ui.hovered }, styles });
-  const dir = useDirection();
+  const c = mergeSlots(notificationItem({ read: isRead, approval: outcome ?? "" }), classNames, "notification-item");
+  // The hit area's hover wash and focus ring are the spec's `hover:` and `focus-visible:`; the kit writes them for a forced state and for the one it tracks.
+  const force = [ui.hovered ? "hover" : "", ui.focused ? "focus-visible" : ""].filter(Boolean).join(" ") || undefined;
   // Approve and Decline go when the request is answered: the outcome is said through the page's announcer (a status that mounts holding
   // its text is not read), and focus, which was on the button that went, moves to the outcome line.
   const decidedRef = useRef<HTMLDivElement | null>(null);
@@ -146,20 +127,32 @@ export function NotificationItem({
   return (
     <div
       role="listitem"
-      data-af-part="root"
-      {...rootProps(rest)}
-      onPointerEnter={() => setPointer(true)}
-      onPointerLeave={() => setPointer(false)}
-      onFocus={() => setWithin(true)}
+      data-slot="notification-item"
+      {...rest}
+      onPointerEnter={(e) => {
+        rest.onPointerEnter?.(e);
+        setPointer(true);
+      }}
+      onPointerLeave={(e) => {
+        rest.onPointerLeave?.(e);
+        setPointer(false);
+      }}
+      onFocus={(e) => {
+        rest.onFocus?.(e);
+        setWithin(true);
+      }}
       onBlur={(e) => {
+        rest.onBlur?.(e);
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setWithin(false);
       }}
-      style={css(box, { overflow: "hidden" }, r.root, style)}
+      className={cn(c.root, className)}
+      style={style}
     >
       <button
         type="button"
-        data-af-part="hit"
+        data-slot="notification-item-hit"
         data-af-press
+        data-af-force={force}
         aria-label={[isRead ? "" : s("unread"), s("sentence", { text: title }), body ? s("sentence", { text: body }) : "", time].filter(Boolean).reduce((first, second) => s("followedBy", { first, second }))}
         onClick={() => {
           setRead(true);
@@ -167,109 +160,108 @@ export function NotificationItem({
           onOpen?.();
         }}
         {...ui.handlers}
-        style={css(rtl(hit, dir), partStyle(r, "hit", ui.focused && { boxShadow: `inset 0 0 0 2px ${t.color.border.focus}` }))}
+        className={c.hit}
       >
         {face ? (
-          <div style={css(box, { flexShrink: 0, alignSelf: "flex-start", marginTop: t.space["3xs"] })}>
+          <div data-slot="notification-item-face" className={c.face}>
             <Avatar name={sender} src={avatarSrc} size="md" identity={agent ? "agent" : identity} agent={agent} />
             {!agent && icon && (
-              <div aria-hidden data-af-part="kindBadge" style={css(rtl(kindBadge, dir), r.kindBadge)}>
-                <Icon name={icon} size={10} style={{ strokeWidth: t.size.stroke.bold }} />
+              <div aria-hidden data-slot="notification-item-kind-badge" className={c.kindBadge}>
+                <PartClasses.Provider value={{ icon: { slot: "notification-item-kind-icon", className: c.kindIcon } }}>
+                  <Icon name={icon} strokeWidth={t.size.stroke.bold} />
+                </PartClasses.Provider>
               </div>
             )}
           </div>
         ) : (
-          <div aria-hidden data-af-part="tile" style={css(tile, r.tile)}>
-            {icon && <Icon part="tileIcon" name={icon} size={r.tileIcon.width} style={r.tileIcon} />}
+          <div aria-hidden data-slot="notification-item-tile" className={c.tile}>
+            {icon && (
+              <PartClasses.Provider value={{ icon: { slot: "notification-item-tile-icon", className: c.tileIcon } }}>
+                <Icon name={icon} />
+              </PartClasses.Provider>
+            )}
           </div>
         )}
-        <div data-af-part="text" style={css(box, { flex: 1 }, r.text)}>
-          <span data-af-part="title" style={css(text, truncate(1), r.title)}>
+        <div data-slot="notification-item-text" className={c.text}>
+          <span data-slot="notification-item-title" className={c.title}>
             {title}
           </span>
           {body ? (
-            <span data-af-part="body" style={css(text, truncate(2), r.body)}>
-              {lead && <span data-af-part="lead" style={r.lead}>{s("leadSuffix", { lead })}</span>}
+            <span data-slot="notification-item-body" className={c.body}>
+              {lead && <span data-slot="notification-item-lead" className={c.lead}>{s("leadSuffix", { lead })}</span>}
               {body}
             </span>
           ) : null}
         </div>
-        <div data-af-part="meta" style={css(box, { flexShrink: 0, alignSelf: "flex-start", alignItems: "flex-end", paddingTop: t.space["3xs"] }, r.meta)}>
-          <span data-af-part="time" style={css(text, { lineHeight: "16px", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }, r.time)}>
+        <div data-slot="notification-item-meta" className={c.meta}>
+          <span data-slot="notification-item-time" className={c.time}>
             {time}
           </span>
-          {!isRead && <span aria-hidden data-af-part="dot" style={r.dot} />}
+          {!isRead && <span aria-hidden data-slot="notification-item-dot" className={c.dot} />}
         </div>
       </button>
       {approval !== "" && !outcome && (
-        <div style={css(row, rtl(indent, dir), { gap: t.space.xs, marginTop: neg(t.space.xs) })}>
+        <div data-slot="notification-item-approval" className={c.approval}>
           <Button
-            label={s("approve")}
             variant="ink"
             size="sm"
-            iconLeading="check"
             loading={decision === "approving" || (pending && asked === "approve")}
             disabled={pending && asked === "decline"}
-            onPress={() => {
+            onClick={() => {
               setAsked("approve");
               run(onApprove);
             }}
-          />
+          >
+            <Icon name="check" />
+            {s("approve")}
+          </Button>
           <Button
-            label={s("decline")}
             variant="secondary"
             size="sm"
             loading={pending && asked === "decline"}
             disabled={waiting && !(pending && asked === "decline")}
-            onPress={() => {
+            onClick={() => {
               setAsked("decline");
               run(onDecline);
             }}
-          />
+          >
+            {s("decline")}
+          </Button>
         </div>
       )}
       {approval !== "" && outcome && (
-        <div ref={decidedRef} tabIndex={-1} data-af-part="decided" style={css(row, rtl(indent, dir), { marginTop: neg(t.space.sm), outline: "none" }, partStyle(r, "decided", enter("fade")))}>
-          <Icon part="decidedIcon" name={DECIDED[outcome]} size={r.decidedIcon.width} style={r.decidedIcon} />
-          <span data-af-part="decidedText" style={css(text, r.decidedText)}>
+        <div ref={decidedRef} tabIndex={-1} data-slot="notification-item-decided" className={c.decided}>
+          <PartClasses.Provider value={{ icon: { slot: "notification-item-decided-icon", className: c.decidedIcon } }}>
+            <Icon name={DECIDED[outcome]} />
+          </PartClasses.Provider>
+          <span data-slot="notification-item-decided-text" className={c.decidedText}>
             {outcome === "approved" ? s("approved", { where }) : outcome === "declined" ? s("declined", { where }) : s("expired")}
           </span>
         </div>
       )}
       {actions && (
-        <div data-af-part="actions" style={css(rtl(hoverActions, dir), r.actions)}>
+        <div data-slot="notification-item-actions" className={c.actions}>
           {!isRead && (
             <RowAction
               label={s("markReadLabel", { title })}
               text={s("markAsRead")}
-              styles={styles}
+              className={c.rowAction}
               onPress={() => {
                 setRead(true);
                 onMarkRead?.();
               }}
             />
           )}
-          <RowAction label={s("clearLabel", { title })} text={s("clear")} styles={styles} onPress={() => onClear?.()} />
+          <RowAction label={s("clearLabel", { title })} text={s("clear")} className={c.rowAction} onPress={() => onClear?.()} />
         </div>
       )}
     </div>
   );
 }
 
-function RowAction({ label, text: shown, styles, onPress }: { label: string; text: string; styles?: PartStyles<"notification-item">; onPress: () => void }) {
-  const ui = useInteraction();
-  const r = useRecipe(recipes["notification-item"], { state: { hover: ui.hovered, focus: ui.focused }, styles });
+function RowAction({ label, text: shown, className, onPress }: { label: string; text: string; className: string; onPress: () => void }) {
   return (
-    <button
-      type="button"
-      data-af-part="rowAction"
-      data-af-press
-      aria-label={label}
-      title={shown}
-      onClick={() => onPress()}
-      {...ui.handlers}
-      style={css(pressable, { padding: "3px 7px", whiteSpace: "nowrap" }, r.rowAction)}
-    >
+    <button type="button" data-slot="notification-item-row-action" data-af-press aria-label={label} title={shown} onClick={() => onPress()} className={className}>
       {shown}
     </button>
   );

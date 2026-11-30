@@ -2,6 +2,8 @@
  * What a component is built with on each platform, read from its kit file's imports when the site
  * builds, so the page cannot drift from the code: the app it runs in, how it is styled, what gives
  * it behaviour, the libraries and primitives it reaches for, and the components it composes.
+ * A 2.0 file is styled by a spec of classes (Tailwind on the web, Uniwind on the phone) over Radix
+ * or rn-primitives; a file not yet moved still styles inline or with a StyleSheet.
  */
 
 import { registry, type Platform } from "./library";
@@ -68,25 +70,36 @@ export function stackOf(id: string, platform: Platform, src: string): StackRow[]
   const has = (end: string, name?: string) => helper(imports, end).some((n) => !name || n === name);
   const rows: StackRow[] = [{ label: "App", items: PLATFORM_SHELL[platform] }];
 
+  const core = imports.get("@antfabric/ui-core") ?? [];
+  // The names a file takes from core that are its styling, not its behaviour: the spec, the phone's and sheet's extras, and defineVariants.
+  const stylingNames = (n: string) => n === "defineVariants" || /(Spec|Phone|Sheet|Glass|Chrome|Pressable|Borders)$/.test(n);
+  const specs = core.filter((n) => stylingNames(n) && n !== "defineVariants");
+
   const styling: StackItem[] = [];
-  if (has("/lib/recipe", "useRecipe")) styling.push({ name: "Recipe", note: "useRecipe over the shared recipe in @antfabric/ui-core" });
+  if (core.includes("defineVariants"))
+    styling.push(
+      native
+        ? { name: "Uniwind classes", note: `${specs.join(", ") || "a spec"}, over the semantic roles, through nativeClasses()` }
+        : { name: "Tailwind classes", note: `${specs.join(", ") || "a spec"}, over the semantic roles, merged by cn()` },
+    );
   if (native) {
-    if (has("/theme", "createStyles")) styling.push({ name: "StyleSheet", note: "createStyles() over useTheme() tokens" });
+    if (has("/theme", "createStyles")) styling.push({ name: "StyleSheet", note: "createStyles() over useTheme() tokens, for what the classes do not say" });
     else if (has("/theme", "useTheme")) styling.push({ name: "useTheme()", note: "resolved tokens" });
     if (has("/theme", "font")) styling.push({ name: "font()", note: "a font file per weight" });
   } else {
-    if (has("/tokens")) styling.push({ name: "Inline styles", note: "every token a var(--af-…)" });
-    if (has("/lib/style")) styling.push({ name: "Layout helpers", note: "lib/style" });
+    if (has("/tokens")) styling.push({ name: "Token variables", note: "t.…, a var(--af-…) read in code" });
+    if (has("/lib/style")) styling.push({ name: "Layout helpers", note: "lib/style, for styles written in code" });
   }
   rows.push({ label: "Styling", items: styling });
 
   const behaviour: StackItem[] = [];
-  if (has("/lib/interaction", "useInteraction")) behaviour.push({ name: "useInteraction", note: "hover, press and focus as state" });
+  const primitives = [...imports.keys()].flatMap((from) => /\/primitives\/([\w-]+)$/.exec(from)?.[1] ?? []);
+  for (const name of primitives) behaviour.push({ name, note: native ? "rn-primitives, vendored in the kit" : "Radix, through the kit's primitives/" });
+  if (has("/lib/interaction", "useInteraction")) behaviour.push({ name: "useInteraction", note: "hover, press and focus as state, for what a class cannot see" });
   if (has("/platform", "usePlatform")) behaviour.push({ name: "usePlatform", note: "OS, version and Liquid Glass" });
-  if (has("/lib/press", "usePress")) behaviour.push({ name: "usePress", note: "press state and scale" });
+  if (has("/lib/press", "usePress")) behaviour.push({ name: "usePress", note: "press state, for the ink a child follows" });
   if (has("/lib/motion", "Enter") || has("/lib/motion", "useEnter")) behaviour.push({ name: "Enter", note: "Animated entrances" });
-  const core = (imports.get("@antfabric/ui-core") ?? []).filter((n) => n !== "recipes");
-  for (const n of core) behaviour.push({ name: n, note: "@antfabric/ui-core" });
+  for (const n of core) if (!stylingNames(n)) behaviour.push({ name: n, note: "@antfabric/ui-core" });
   rows.push({ label: "Behaviour", items: behaviour });
 
   const libs: StackItem[] = [];

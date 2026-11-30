@@ -1,6 +1,8 @@
 import { createContext, useContext, useInsertionEffect, useMemo, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { hasGlass, kitCss, StringsProvider, themeCss, themes, tokensCss, type Direction, type OS, type Scheme, type StringsOverrides, type Theme } from "@antfabric/ui-core";
 import { t } from "./tokens";
+import { Direction as RadixDirection } from "./primitives/direction";
+import { NonceContext, PortalModeContext } from "./primitives/portal-mode";
 
 /**
  * Where a component is drawn. The same component serves the web app and the desktop app; what
@@ -58,7 +60,7 @@ export interface AntFabricProviderProps {
    */
   theme?: Theme;
   /**
-   * Built-in text over the English defaults: per component id, any of its keys, each a template (`{ "text-field": { required: "Obligatoire" } }`).
+   * Built-in text over the English defaults: per component id, any of its keys, each a template (`{ "field": { required: "Obligatoire" } }`).
    * A provider inside another merges its own over its parent's, key by key. One instance overrides its own through the component's `strings` prop.
    */
   strings?: StringsOverrides;
@@ -87,11 +89,11 @@ export function useAutoFocus(): boolean {
  */
 const ChosenContext = createContext(false);
 
-/** A theme from `defineTheme` (or a preset): an object with an id, a name, token sets and recipes. A string (`"dark"`) is a scheme, passed to the wrong prop. */
+/** A theme from `defineTheme` (or a preset): an object with an id, a name and token sets. A string (`"dark"`) is a scheme, passed to the wrong prop. */
 function assertTheme(theme: unknown, where: string): void {
   if (theme === undefined || theme === null) return;
   const t = theme as Partial<Theme>;
-  if (typeof theme !== "object" || typeof t.id !== "string" || typeof t.name !== "string" || typeof t.sets !== "object" || t.sets === null || typeof t.recipes !== "object")
+  if (typeof theme !== "object" || typeof t.id !== "string" || typeof t.name !== "string" || typeof t.sets !== "object" || t.sets === null)
     throw new Error(`${where}: theme takes a theme from defineTheme; light or dark is \`scheme\` (got ${typeof theme === "string" ? JSON.stringify(theme) : typeof theme})`);
 }
 
@@ -160,6 +162,18 @@ export interface AntFabricRootProps extends AntFabricProviderProps {
    * sheet should come with the tree (the catalogue, any host drawing several themes side by side).
    */
   css?: boolean | "theme";
+  /**
+   * Whether overlays (dialog, popover, menu, select, tooltip) render through a portal (default: the parent root's, else `true`). `false`
+   * draws them where they stand and writes `data-af-portal="inline"`: a catalogue or a server render shows an open overlay in place.
+   */
+  portal?: boolean;
+  /** The Content Security Policy nonce, for the parts that inject a style or script (default: the parent root's). */
+  nonce?: string;
+  /**
+   * Draws the forced-state variants (`hover:`, `active:`, `focus-visible:`, `disabled:`) as if the state were on, written as `data-af-force` on the root:
+   * a catalogue shows a control pressed or focused without a pointer. Left out, nothing is forced.
+   */
+  force?: "hover" | "active" | "focus-visible" | "disabled" | (string)[];
 }
 
 /**
@@ -167,7 +181,7 @@ export interface AntFabricRootProps extends AntFabricProviderProps {
  * `data-af-theme` for the scheme, `data-af-os`, and `data-af-theme-id` for any theme but the empty one), and the kit's stylesheet
  * with the theme's. A tenant's brand is part of a theme (`defineTheme({ name, extends, brand })`), passed as `theme`.
  */
-export function AntFabricRoot({ platform: givenPlatform, os: givenOs, osVersion, scheme: givenScheme, theme, strings, locale, dir, autoFocus, style, css = true, children }: AntFabricRootProps) {
+export function AntFabricRoot({ platform: givenPlatform, os: givenOs, osVersion, scheme: givenScheme, theme, strings, locale, dir, autoFocus, style, css = true, portal, nonce, force, children }: AntFabricRootProps) {
   assertTheme(theme, "AntFabricRoot");
   const parent = useContext(PlatformContext);
   const chosen = useContext(ChosenContext);
@@ -180,6 +194,11 @@ export function AntFabricRoot({ platform: givenPlatform, os: givenOs, osVersion,
   const platform = givenPlatform ?? parent.platform;
   const scheme = givenScheme ?? parent.scheme;
   const os = givenOs ?? (parent !== TOP && platform === parent.platform ? parent.os : undefined);
+  const parentPortal = useContext(PortalModeContext);
+  const parentNonce = useContext(NonceContext);
+  const portalOn = portal ?? parentPortal;
+  const nonceHere = nonce ?? parentNonce;
+  const forced = force === undefined ? undefined : typeof force === "string" ? force : force.join(" ");
   const themeSheetHere = drawn.id !== "" && css !== false;
   // On the server (and while hydrating) the theme's sheet is a `<style href precedence>` React hoists, which it never takes out of the page;
   // once mounted the root holds the sheet itself, counted by theme id, and the last root drawing a theme takes its sheet out.
@@ -187,7 +206,7 @@ export function AntFabricRoot({ platform: givenPlatform, os: givenOs, osVersion,
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `drawn.id` is `drawn`'s content
   useInsertionEffect(() => (mounted && themeSheetHere ? holdThemeSheet(drawn) : undefined), [mounted, themeSheetHere, drawn.id]);
   return (
-    <div {...rootAttrs({ platform, os, scheme, theme: drawn })} dir={dir} style={{ fontFamily: t.font.family.sans, color: t.color.text.body, ...ROOT_TEXT, ...style }}>
+    <div {...rootAttrs({ platform, os, scheme, theme: drawn })} {...(portalOn ? {} : { "data-af-portal": "inline" })} {...(forced ? { "data-af-force": forced } : {})} dir={dir} style={{ fontFamily: t.font.family.sans, color: t.color.text.body, ...ROOT_TEXT, ...style }}>
       {/* One slot for both sheets: a sibling more would shift the ids `useId` gives everything inside (the tree's shape is part of them). */}
       {(css === true || (css === "theme" && drawn.id !== "")) && (
         <>
@@ -204,7 +223,9 @@ export function AntFabricRoot({ platform: givenPlatform, os: givenOs, osVersion,
         </>
       )}
       <AntFabricProvider platform={platform} os={os} osVersion={osVersion} scheme={scheme} theme={drawn} strings={strings} locale={locale} dir={dir} autoFocus={autoFocus}>
-        {children}
+        <PortalModeContext.Provider value={portalOn}>
+          <NonceContext.Provider value={nonceHere}>{dir === undefined ? children : <RadixDirection.Provider dir={dir}>{children}</RadixDirection.Provider>}</NonceContext.Provider>
+        </PortalModeContext.Provider>
       </AntFabricProvider>
     </div>
   );
@@ -256,7 +277,7 @@ function holdThemeSheet(theme: Theme): (() => void) | undefined {
 /**
  * How the root's text is drawn (web and desktop; the phone kit draws its own text). Grayscale antialiasing on macOS, as AntFabric's
  * desktop app draws it: without it Safari, Chrome and Tauri's WebKit keep their default (subpixel) smoothing, and every weight
- * reads a step heavier than the same face there. These are rendering keywords, not values a token or recipe holds, so they sit here
+ * reads a step heavier than the same face there. These are rendering keywords, not values a token holds, so they sit here
  * beside the root's font and colour, inherited by everything in the tree; `style` on the root still wins.
  */
 const ROOT_TEXT: CSSProperties = { WebkitFontSmoothing: "antialiased", MozOsxFontSmoothing: "grayscale", textRendering: "optimizeLegibility" };

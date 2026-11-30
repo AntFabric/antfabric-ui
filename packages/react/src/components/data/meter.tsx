@@ -1,15 +1,20 @@
-import type { CSSProperties } from "react";
-import { recipes, useLocale, useStrings, type KitStrings } from "@antfabric/ui-core";
-import { meterIcon, meterReading, meterTone, type FormatSpec, type MeterKind, type MeterThresholds, type FormatWords } from "@antfabric/ui-core/chart";
+import type { ComponentProps } from "react";
+import { defineVariants, meterSpec, meterTone, useLocale, useStrings, type KitStrings } from "@antfabric/ui-core";
+import { meterIcon, meterReading, meterTone as toneOf, type FormatSpec, type MeterKind, type MeterThresholds, type FormatWords } from "@antfabric/ui-core/chart";
 import { t } from "../../tokens";
 import { Icon } from "../../lib/icon";
-import { type RootProps, rootProps } from "../../lib/root-props";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
-import { box, css, row, text } from "../../lib/style";
+import { PartClasses } from "../../lib/part-classes";
+import { cn } from "../../lib/utils";
 
 export type { MeterKind, MeterThresholds };
 
-export interface MeterProps extends RootProps<HTMLDivElement> {
+const meter = defineVariants(meterSpec, { merge: cn });
+const tones = defineVariants(meterTone, { merge: cn });
+
+/** The part names a `classNames` entry is keyed by. */
+export type MeterSlot = keyof typeof meterSpec.slots;
+
+export interface MeterProps extends Omit<ComponentProps<"div">, "children"> {
   /** What there is, in the same unit as `max`. */
   value: number;
   /** The capacity or target the value is measured against: 1 when the value is already a share. */
@@ -26,35 +31,53 @@ export interface MeterProps extends RootProps<HTMLDivElement> {
   compact?: boolean;
   /** An icon beside the value in the caution and critical states, so the state is not the fill's colour alone. On by default. The spoken value always says it. */
   showState?: boolean;
-  /** Per-part styles over the theme: `{ root: {…}, head: {…}, label: {…}, value: {…}, track: {…}, fill: {…} }`. */
-  styles?: PartStyles<"meter">;
+  /** Classes per part (`meter-track`, `meter-fill`, …), merged over each part's own. */
+  classNames?: Partial<Record<MeterSlot, string>>;
+  /** Classes over the root, merged over its own. */
+  className?: string;
   /** The built-in text, by key: the dash for a value that is not a number, and `value of max`. */
   strings?: Partial<KitStrings["meter"]>;
-  style?: CSSProperties;
 }
 
-export function Meter({ value, max = 1, label, kind = "usage", format = "percent", thresholds, compact = false, showState = true, styles, strings, style, ...rest }: MeterProps) {
-  const r = useRecipe(recipes.meter, { variants: { kind }, styles });
+/**
+ * One value against a capacity or a target, as a bar that changes colour at its thresholds (`usage` turns as it fills, `score` as it falls). The value
+ * is printed beside the label and is the meter's text, so the colour is never the only signal; a state mark and the spoken value ("78%, caution") say
+ * the rest. A value that is not a number is a named image, not a meter missing its value.
+ *
+ *   <Meter value={0.78} label="Plan runs used this month" />
+ */
+export function Meter({ value, max = 1, label, kind = "usage", format = "percent", thresholds, compact = false, showState = true, strings, classNames, className, ...props }: MeterProps) {
   const s = useStrings("meter", strings);
   const formatWords: FormatWords = { unavailable: s("unavailable"), points: ({ value }) => s("formatPoints", { value }), duration: ({ minutes, seconds }) => s("formatDuration", { minutes, seconds }) };
   const locale = useLocale();
   const known = Number.isFinite(value) && Number.isFinite(max) && max > 0;
   const share = known ? value / max : 0;
   // No value has no state: an empty score is not critical, in the fill, the icon or the words.
-  const tone = known ? meterTone(kind, share, thresholds) : "ok";
+  const tone = known ? toneOf(kind, share, thresholds) : "ok";
   const reading = meterReading(value, max, formatWords, format, locale);
   const shown = reading.kind === "unavailable" ? s("unavailable") : reading.kind === "of" ? s("valueOfMax", { value: reading.value, max: reading.max }) : reading.value;
-  const fill = tone === "warning" ? t.color.background.data.warning : tone === "danger" ? t.color.background.data.negative : null;
   // The state is spoken as well as drawn: the fill's colour is never the only signal.
   const said = tone === "warning" ? s("stateWarning", { value: shown }) : tone === "danger" ? s("stateDanger", { value: shown }) : shown;
   const icon = meterIcon(tone);
-  const mark = showState && icon ? <Icon name={icon} size={t.size.icon.md} color={fill ?? undefined} style={{ marginRight: t.space["2xs"] }} /> : null;
-  const valueText = <span data-af-part="value" style={css(text, partStyle(r, "value", { fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", ...(mark ? { display: "inline-flex", alignItems: "center" } : {}) }))}>{mark}{shown}</span>;
+  const marked = showState && Boolean(icon);
+  const base = meter({ kind, compact });
+  const state = tones({ tone, marked });
+  const c = Object.fromEntries(Object.entries(base).map(([slot, v]) => [slot, cn(v, state[slot as keyof typeof state], classNames?.[slot as MeterSlot])])) as typeof base;
+  const valueText = (
+    <span data-slot="meter-value" className={c["meter-value"]}>
+      {marked && icon ? (
+        <PartClasses.Provider value={{ icon: { slot: "meter-icon", className: c["meter-icon"] } }}>
+          <Icon name={icon} />
+        </PartClasses.Provider>
+      ) : null}
+      {shown}
+    </span>
+  );
   return (
-    <div data-af-part="root" {...rootProps(rest)} style={css(box, partStyle(r, "root", { alignSelf: "stretch" }, compact ? { flexDirection: "row", alignItems: "center" } : { minWidth: t.kpi.meterMinWidth }), style)}>
+    <div data-slot="meter" {...props} className={cn(c.meter, className)}>
       {!compact ? (
-        <div data-af-part="head" style={css(row, { justifyContent: "space-between" }, r.head)}>
-          <span data-af-part="label" style={css(text, r.label)}>{label}</span>
+        <div data-slot="meter-head" className={c["meter-head"]}>
+          <span data-slot="meter-label" className={c["meter-label"]}>{label}</span>
           {valueText}
         </div>
       ) : null}
@@ -66,11 +89,13 @@ export function Meter({ value, max = 1, label, kind = "usage", format = "percent
         aria-valuemax={known ? max : undefined}
         aria-valuenow={known ? Math.min(max, Math.max(0, value)) : undefined}
         aria-valuetext={known ? said : undefined}
-        data-af-part="track"
-        style={css(box, partStyle(r, "track", { overflow: "hidden" }, compact && { width: t.kpi.meterCompactWidth, flexShrink: 0 }))}
+        data-slot="meter-track"
+        className={c["meter-track"]}
+        // The track's colour is the chart's, which has no utility.
+        style={{ background: t.chart.trackColor }}
       >
         {/* The fill is the track's whole width, slid left by what is unfilled: a transform moves on the compositor, where a width would lay the page out every frame. The track clips it. */}
-        <div data-af-part="fill" style={partStyle(r, "fill", { position: "absolute", top: 0, bottom: 0, left: 0, width: "100%", transform: `translateX(${-(1 - Math.min(1, Math.max(0, share))) * 100}%)`, transition: `transform ${t.motion.duration.slow} ${t.motion.easing.out}` }, fill !== null && { background: fill })} />
+        <div data-slot="meter-fill" className={c["meter-fill"]} style={{ transform: `translateX(${-(1 - Math.min(1, Math.max(0, share))) * 100}%)` }} />
       </div>
       {compact ? valueText : null}
     </div>

@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from "react";
-import { Icon, IconButton, t } from "@antfabric/ui-react";
+import { Button, Icon, t } from "@antfabric/ui-react";
 import { Composer, Message, MessageDivider, TypingIndicator } from "@antfabric/ui-react/chat";
 import { NavRail, SidebarSection, TitleBar } from "@antfabric/ui-react/shell";
 import { composerTools, messageBar, NAV_RAIL_SAMPLE, TITLE_BAR_SAMPLE } from "@antfabric/ui-docs/samples";
@@ -35,8 +35,10 @@ export default function DesktopThread() {
           }}
         >
           <div style={{ ...row, justifyContent: "space-between", paddingInline: t.space.lg, paddingBottom: t.space.sm }}>
-            <span style={{ ...heading, fontFamily: t.font.family.display }}>GeekyAnts</span>
-            <IconButton icon="square-pen" label="New message" size="sm" />
+            <span style={{ ...heading, fontFamily: t.font.family.display }}>Ashgrove</span>
+            <Button size="icon-sm" variant="ghost" aria-label="New message">
+              <Icon name="square-pen" />
+            </Button>
           </div>
           <SidebarSection
             label="Starred"
@@ -87,9 +89,15 @@ export default function DesktopThread() {
             >
               Builds, rollouts and the 3pm release train · 24 members
             </span>
-            <IconButton icon="pin" label="Pinned messages" />
-            <IconButton icon="users" label="Members" />
-            <IconButton icon="panel-right" label="Channel details" />
+            <Button size="icon" variant="ghost" aria-label="Pinned messages">
+              <Icon name="pin" />
+            </Button>
+            <Button size="icon" variant="ghost" aria-label="Members">
+              <Icon name="users" />
+            </Button>
+            <Button size="icon" variant="ghost" aria-label="Channel details">
+              <Icon name="panel-right" />
+            </Button>
           </div>
 
           <div style={{ ...view, flex: 1, minHeight: 0, justifyContent: "flex-end", gap: t.space["3xs"], paddingBlock: t.space.md, overflow: "hidden" }}>
@@ -143,8 +151,12 @@ export default function DesktopThread() {
           <div style={{ ...head, paddingLeft: t.space.xl, paddingRight: t.space.md }}>
             <span style={heading}>Thread</span>
             <span style={{ ...text, flex: 1, fontSize: t.font.size.bodySm, color: t.color.text.faint }}>#platform-eng</span>
-            <IconButton icon="bell-ring" label="Following — turn off thread notifications" active size="sm" />
-            <IconButton icon="x" label="Close thread" size="sm" />
+            <Button size="icon-sm" variant="ghost" aria-label="Following — turn off thread notifications" aria-pressed>
+              <Icon name="bell-ring" />
+            </Button>
+            <Button size="icon-sm" variant="ghost" aria-label="Close thread">
+              <Icon name="x" />
+            </Button>
           </div>
 
           <div style={{ ...view, flex: 1, minHeight: 0, gap: t.space["3xs"], paddingBlock: t.space.md, overflow: "hidden" }}>

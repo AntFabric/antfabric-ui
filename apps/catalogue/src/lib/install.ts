@@ -1,13 +1,12 @@
 /**
- * The two guides, read from `CONSUMING.md` (`/install`) and `MIGRATION.md` (`/migrate`) at the repository
- * root when the site builds. The pages and the search index both read them through here, so a heading
- * is the same everywhere: each `##` is a step, its anchor is `slug(text)` (the one search and
- * `search-box.ts` use), and a link to a file in the repository points at GitHub instead of at a path the
- * site doesn't have (`CONSUMING.md` and `MIGRATION.md` point at their own pages).
+ * The install guide, read from `CONSUMING.md` at the repository root when the site builds (`/install`).
+ * The page and the search index both read it through here, so a heading is the same everywhere: each `##`
+ * is a step, its anchor is `slug(text)` (the one search and `search-box.ts` use), and a link to a file in
+ * the repository points at GitHub instead of at a path the site doesn't have (`CONSUMING.md` points at its
+ * own page; the migration guides, `MIGRATION-2.0.md` and `MIGRATION.md`, are files on GitHub).
  */
 
 import { compiledContent } from "../../../../CONSUMING.md";
-import { compiledContent as migrationContent } from "../../../../MIGRATION.md";
 import { slug } from "./search";
 
 /** Where a repository file is on GitHub, for the guide's relative links. */
@@ -41,7 +40,6 @@ function rewriteLinks(html: string) {
   return html.replace(/(<a\b[^>]*?\shref=)"([^"]*)"/g, (all, head: string, href: string) => {
     if (/^([a-z][a-z0-9+.-]*:|\/|#)/i.test(href)) return all;
     if (href === "CONSUMING.md") return `${head}"/install"`;
-    if (href === "MIGRATION.md") return `${head}"/migrate"`;
     const path = href.replace(/^\.\//, "");
     return `${head}"${path.endsWith("/") ? REPO_TREE : REPO_BLOB}/${path}"`;
   });
@@ -71,13 +69,8 @@ async function read(compiled: () => Promise<string>, fallback: string): Promise<
 }
 
 let loaded: Promise<Install> | undefined;
-let migration: Promise<Install> | undefined;
 
 export function install(): Promise<Install> {
   return (loaded ??= read(compiledContent, "Install"));
 }
 
-/** `MIGRATION.md`: the 0.1 to 1.0 guide. */
-export function migrate(): Promise<Install> {
-  return (migration ??= read(migrationContent, "Migrating to 1.0"));
-}

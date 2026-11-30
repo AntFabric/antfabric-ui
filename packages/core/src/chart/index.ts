@@ -4,6 +4,7 @@
  * subpaths read it; it is not part of the root entry, so an app that never charts does not carry it.
  */
 
+export * from "./config";
 export * from "./format";
 export * from "./grid";
 export * from "./lttb";

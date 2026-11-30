@@ -1,4 +1,5 @@
 import type { ComponentDocs } from "../../types";
+import { itemScene } from "../../item-scenes";
 
 const docs: ComponentDocs = {
   id: "badge",
@@ -7,47 +8,70 @@ const docs: ComponentDocs = {
   level: "atom",
   status: "stable",
   description: "An unread count or a dot. Coral means it needs you (a mention, a DM); neutral means there is something new but nobody asked for you.",
-  props: {
-    count: {
-      type: "number",
-      default: 0,
-      sample: 3,
-    },
-    max: {
-      type: "number",
-      default: 99,
-      description: "Above this the badge reads max+. The desktop rail uses 9 to keep its 64px column.",
-    },
-    dot: {
-      type: "boolean",
-      default: false,
-      description: "A dot instead of a number — activity without a mention.",
-    },
-    tone: {
-      type: "enum",
-      options: ["brand", "neutral", "inverse"],
-      default: "brand",
-    },
-    label: {
-      type: "string",
-      sample: "unread mentions",
-      description: "What the number counts, for the accessible name.",
-    },
-    unread: {
-      type: "boolean",
-      default: false,
-      description: "The count is of unread things: with no `label`, the name says \"3 unread\". Off, a bare count is named by its number alone.",
-    },
-    live: {
-      type: "boolean",
-      default: false,
-      description: "A change of the count is announced politely. Off by default: a sidebar of badges should not each speak.",
+  kind: "primitive",
+  props: {},
+  parts: {
+    root: {
+      slot: "badge",
+      element: "span",
+      description: "The pill: a <span role=img> named by its count and what it counts, or with asChild its one child. The phone's is an Animated View.",
+      required: true,
+      props: {
+          count: {
+            type: "number",
+            default: 0,
+            sample: 3,
+          },
+          max: {
+            type: "number",
+            default: 99,
+            description: "Above this the badge reads max+. The desktop rail uses 9 to keep its 64px column.",
+          },
+          dot: {
+            type: "boolean",
+            default: false,
+            description: "A dot instead of a number — activity without a mention.",
+          },
+          variant: {
+            type: "enum",
+            options: ["brand", "neutral", "inverse"],
+            default: "brand",
+          },
+          label: {
+            type: "string",
+            sample: "unread mentions",
+            description: "What the number counts, for the accessible name.",
+          },
+          unread: {
+            type: "boolean",
+            default: false,
+            description: "The count is of unread things: with no `label`, the name says \"3 unread\". Off, a bare count is named by its number alone.",
+          },
+          live: {
+            type: "boolean",
+            default: false,
+            description: "A change of the count is announced politely. Off by default: a sidebar of badges should not each speak.",
+          },
+          asChild: {
+            type: "boolean",
+            default: false,
+            description: "Draws the badge's look on its one child, which brings its own content: a link or a router Link that looks like a badge.",
+          },
+          children: {
+            type: "node",
+            description: "The content of an asChild badge: its one child. A plain badge draws its count.",
+          },
+          className: {
+            type: "string",
+            description: "Classes over the pill, merged over the badge's own. On the phone, through Uniwind.",
+          },
+        },
     },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "<span role=\"img\"> named by the count and what it counts, inline styles over `t`; pops in with enter(\"pop\")",
+      base: "<span role=\"img\"> (or its one child, with asChild) named by the count and what it counts, drawn with Tailwind classes from the shared spec (packages/core/src/variants/display/badge.ts); pops in with animate-pop",
       import: "import { Badge } from \"@antfabric/ui-react\"",
       notes: [
         "The same total also drives the tab title, \"(3) AntFabric\", and the favicon dot — see Tab badge.",
@@ -56,7 +80,7 @@ const docs: ComponentDocs = {
     },
     desktop: {
       status: "ready",
-      base: "The same <span role=\"img\"> as web, inline styles over `t`; pops in with enter(\"pop\")",
+      base: "The same <span role=\"img\"> as web, at desktop density; pops in with animate-pop",
       import: "import { Badge } from \"@antfabric/ui-react\"",
       notes: [
         "The app-wide total also goes to the Dock (macOS) or taskbar overlay (Windows) — see App icon badge.",
@@ -65,7 +89,7 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "ready",
-      base: "<Enter motion=\"pop\"> (an Animated.View; `live` announces a change of its count), StyleSheet over useTheme()",
+      base: "<Enter motion=\"pop\"> (an Animated.View; `live` announces a change of its count) drawn with Uniwind classes from the same spec",
       import: "import { Badge } from \"@antfabric/ui-react-native\"",
       notes: [
         "The same total is the home-screen icon badge, set with expo-notifications setBadgeCountAsync and kept in step by the server's push payload.",
@@ -110,14 +134,14 @@ const docs: ComponentDocs = {
       name: "Neutral total",
       props: {
         count: 24,
-        tone: "neutral",
+        variant: "neutral",
         label: "messages",
       },
     },
   ],
   matrix: [
     {
-      prop: "tone",
+      prop: "variant",
     },
   ],
   edgeCases: [
@@ -148,7 +172,7 @@ const docs: ComponentDocs = {
           kind: "data",
           title: "The sidebar row reads its count from the store",
           detail: "channelUnread starts as the server's own count from the channel-list read. Zero draws nothing.",
-          code: "const n = s.channelUnread[id] ?? 0  // {n > 0 && <UnreadPill n={n} />}",
+          code: "const n = unread[id] ?? 0  // {n > 0 && <Badge count={n} />}",
           platforms: ["desktop"],
         },
         {
@@ -195,7 +219,7 @@ const docs: ComponentDocs = {
         {
           kind: "motion",
           title: "The badge pops in",
-          detail: "A badge that wasn't there pops: a fade and a 0.94 → 1 scale over 220ms. Today's desktop UnreadPill and the phone's ChannelRow badge appear without motion.",
+          detail: "A badge that wasn't there pops: a fade and a 0.94 → 1 scale over 220ms.",
           enter: "pop",
         },
         {
@@ -222,28 +246,16 @@ const docs: ComponentDocs = {
               width: 248,
             },
             children: [
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+              itemScene({
                   title: "platform-eng",
                   selected: true,
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "design-crit",
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "release-train",
-                },
-              },
+                }),
             ],
           },
         },
@@ -258,27 +270,15 @@ const docs: ComponentDocs = {
               width: 343,
             },
             children: [
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+              itemScene({
                   title: "platform-eng",
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "design-crit",
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "release-train",
-                },
-              },
+                }),
             ],
           },
         },
@@ -293,28 +293,16 @@ const docs: ComponentDocs = {
               width: 248,
             },
             children: [
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+              itemScene({
                   title: "platform-eng",
                   selected: true,
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "design-crit",
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "release-train",
-                },
-              },
+                }),
             ],
           },
         },
@@ -329,30 +317,18 @@ const docs: ComponentDocs = {
               width: 248,
             },
             children: [
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+              itemScene({
                   title: "platform-eng",
                   selected: true,
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "design-crit",
                   unread: true,
                   count: 1,
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "release-train",
-                },
-              },
+                }),
             ],
           },
         },
@@ -367,29 +343,17 @@ const docs: ComponentDocs = {
               width: 343,
             },
             children: [
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+              itemScene({
                   title: "platform-eng",
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "design-crit",
                   unread: true,
                   count: 1,
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "release-train",
-                },
-              },
+                }),
             ],
           },
         },
@@ -404,30 +368,18 @@ const docs: ComponentDocs = {
               width: 248,
             },
             children: [
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+              itemScene({
                   title: "platform-eng",
                   selected: true,
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "design-crit",
                   unread: true,
                   count: 2,
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "release-train",
-                },
-              },
+                }),
             ],
           },
         },
@@ -442,29 +394,17 @@ const docs: ComponentDocs = {
               width: 343,
             },
             children: [
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+              itemScene({
                   title: "platform-eng",
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "design-crit",
                   unread: true,
                   count: 2,
-                },
-              },
-              {
-                el: "component",
-                use: "list-item",
-                props: {
+                }),
+              itemScene({
                   title: "release-train",
-                },
-              },
+                }),
             ],
           },
         },

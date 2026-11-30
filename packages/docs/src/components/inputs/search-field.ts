@@ -1,4 +1,6 @@
+import { COMMAND_SAMPLE } from "../../samples";
 import type { ComponentDocs } from "../../types";
+import { itemScene } from "../../item-scenes";
 
 const docs: ComponentDocs = {
   id: "search-field",
@@ -7,80 +9,94 @@ const docs: ComponentDocs = {
   level: "molecule",
   status: "stable",
   description: "The app's one search box: a recessed field with the glass at the start and one trailing slot that is either a clear button or a keyboard hint, never both. A slow search turns the glass into a spinner so the clear button stays put. The desktop rail's search is this field drawn as a button that opens the command palette.",
-  props: {
-    value: {
-      type: "string",
-      default: "",
-      description: "Controlled when the caller passes onValueChange: the field shows `value` and asks for every change, and clearing is the caller's job (the ✕ reports onValueChange(\"\") then onClear()). Given no onValueChange, the field keeps its own text.",
-    },
-    placeholder: {
-      type: "string",
-      default: "",
-      sample: "Search channels and DMs",
-      description: "Say what is searched, not \"Search\" — the field is the only hint of what a screen holds.",
-    },
-    label: {
-      type: "string",
-      default: "",
-      description: "Accessible name when it should differ from the placeholder. Falls back to a FormField's label, then the placeholder.",
-    },
-    shortcut: {
-      type: "string",
-      default: "",
-      platforms: ["web", "desktop"],
-      description: "A key that focuses or opens this search, written once as Mod+K or /. Drawn as a key in the trailing slot, hidden at rest and while there is text to clear.",
-    },
-    busy: {
-      type: "boolean",
-      default: false,
-      description: "A search is in flight: the glass becomes a spinner. Off for instant filtering — a spinner that flickers on every keystroke is worse than none.",
-    },
-    accent: {
-      type: "boolean",
-      default: false,
-      description: "Mark the edge while the field holds text — for a box narrowing a list you can see, where \"why is this list short\" is a real question.",
-    },
-    launcher: {
-      type: "boolean",
-      default: false,
-      platforms: ["web", "desktop"],
-      description: "Draw the field as a button that opens the command palette, like the desktop nav rail. A real input there would have to duplicate the palette's filtering or throw its first keystroke away.",
-    },
-    focused: {
-      type: "boolean",
-      default: false,
-      description: "Draws the focused look (edge and shortcut hint) without real focus — for the catalogue and screenshots.",
-    },
-    disabled: {
-      type: "boolean",
-      default: false,
-    },
-    onValueChange: {
-      type: "event",
-      args: "value: string",
-      changes: "value",
-    },
-    onClear: {
-      type: "event",
-      description: "The ✕ was pressed (or Escape with text in the box), after onValueChange(\"\").",
-    },
-    onSubmit: {
-      type: "event",
-      description: "Enter on web and desktop; the keyboard's Search key on the phone.",
-    },
-    onPress: {
-      type: "event",
-      platforms: ["web", "desktop"],
-      description: "launcher only — opens the command palette.",
+  kind: "pattern",
+  props: {},
+  parts: {
+    root: {
+      slot: "search-field",
+      element: "div",
+      description: "The box: a glass (or a spinner while loading), the input, and a trailing slot that is a clear button or a key hint. Drawn from the Icon, Spinner, Button and Kbd parts inside a box of its own. With launcher it is a button laid over the box, not an input.",
+      required: true,
+      props: {
+        value: {
+          type: "string",
+          default: "",
+          description: "Controlled when the caller passes onValueChange: the field shows `value` and asks for every change, and clearing is the caller's job (the ✕ reports onValueChange(\"\") then onClear()). Given no onValueChange, the field keeps its own text.",
+        },
+        placeholder: {
+          type: "string",
+          default: "",
+          sample: "Search channels and DMs",
+          description: "Say what is searched, not \"Search\" — the field is the only hint of what a screen holds.",
+        },
+        label: {
+          type: "string",
+          default: "",
+          description: "Accessible name when it should differ from the placeholder. Falls back to a Field's label, then the placeholder.",
+        },
+        shortcut: {
+          type: "string",
+          default: "",
+          platforms: ["web", "desktop"],
+          description: "A key that focuses or opens this search, written once as Mod+K or /. Drawn as a key in the trailing slot, hidden at rest and while there is text to clear.",
+        },
+        loading: {
+          type: "boolean",
+          default: false,
+          description: "A search is in flight: the glass becomes a spinner. Off for instant filtering — a spinner that flickers on every keystroke is worse than none.",
+        },
+        accent: {
+          type: "boolean",
+          default: false,
+          description: "Mark the edge while the field holds text — for a box narrowing a list you can see, where \"why is this list short\" is a real question.",
+        },
+        launcher: {
+          type: "boolean",
+          default: false,
+          platforms: ["web", "desktop"],
+          description: "Draw the field as a button that opens the command palette, like the desktop nav rail. A real input there would have to duplicate the palette's filtering or throw its first keystroke away.",
+        },
+        focused: {
+          type: "boolean",
+          default: false,
+          description: "Draws the focused look (edge and shortcut hint) without real focus — for the catalogue and screenshots.",
+        },
+        disabled: {
+          type: "boolean",
+          default: false,
+        },
+        onValueChange: {
+          type: "event",
+          args: "value: string",
+          changes: "value",
+        },
+        onClear: {
+          type: "event",
+          description: "The ✕ was pressed (or Escape with text in the box), after onValueChange(\"\").",
+        },
+        onSubmit: {
+          type: "event",
+          description: "Enter on web and desktop; the keyboard's Search key on the phone.",
+        },
+        onClick: {
+          type: "event",
+          platforms: ["web", "desktop"],
+          description: "launcher only — opens the command palette.",
+        },
+        classNames: {
+          type: "object",
+          description: "Classes per part, by data-slot, merged over each part's own: { search-field-icon, search-field-spinner, search-field-input, search-field-clear, search-field-shortcut, search-field-launcher-label, search-field-launcher }. `className` is the box.",
+        },
+      },
     },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "<input type=\"text\" role=\"searchbox\" data-af-input> in a drawn box, inline styles over `t`; hover and focus-within from useInteraction; the ✕ is IconButton and the hint is Kbd, faded in on hover and focus while it holds its box; Escape clears then blurs, Enter calls onSubmit; launcher is a <button aria-haspopup=\"dialog\"> laid over the whole field; `value` through useControllable",
+      base: "<input type=\"text\" role=\"searchbox\" data-af-input> in a drawn box, inline styles over `t`; hover and focus-within from useInteraction; the ✕ is icon Button and the hint is Kbd, faded in on hover and focus while it holds its box; Escape clears then blurs, Enter calls onSubmit; launcher is a <button aria-haspopup=\"dialog\"> laid over the whole field; `value` through useControllable",
       import: "import { SearchField } from \"@antfabric/ui-react\"",
       notes: [
-        "type=\"text\" with role=\"searchbox\", NOT type=\"search\": WebKit draws its own cancel ✕ beside ours as a shadow pseudo-element the kit cannot style (the owner: \"I see two close icons\").",
+        "type=\"text\" with role=\"searchbox\", NOT type=\"search\": WebKit draws its own cancel ✕ beside ours as a shadow pseudo-element the kit cannot style, which shows two close icons.",
         "Mod+K is not browser-reserved — a page may claim it, as Slack, GitHub and Linear do — so the web keeps ⌘K/Ctrl+K. It only works while the page has focus; from the address bar the browser keeps it.",
         "Offline, the web has no local index: the results area says \"You're offline. Search needs a connection.\" and the field stays usable for when it returns.",
         "Pressing the field sets `focused` (the edge fades in, and the shortcut hint shows when there is one); pressing the ✕ sets `value` to \"\". Both are `on.press` actions, so the catalogue preview is interactive.",
@@ -113,11 +129,11 @@ const docs: ComponentDocs = {
       base: "The same field as web, one geometry (36px, --radius-control); the rail launcher is the same <button> drawn as this field",
       import: "import { SearchField } from \"@antfabric/ui-react\"",
       notes: [
-        "ONE geometry since 2026-09-25 (owner: \"All the search field should have same height and same bg fill\"): 36px, --radius-control, 16px glass inset 12px, 13px medium text. The old sm/lg sizes resolve to it.",
-        "Rest is --hover-surface and hover LIFTS to --surface-raised (the owner swapped them the same day). Focus is a 2px border.active edge and no halo; the hairline shadow is under every state, so the field never appears to lift on focus.",
+        "ONE geometry: 36px, --radius-control, 16px glass inset 12px, 13px medium text. The old sm/lg sizes resolve to it.",
+        "Rest is --hover-surface and hover LIFTS to --surface-raised. Focus is a 2px border.active edge and no halo; the hairline shadow is under every state, so the field never appears to lift on focus.",
         "The ⌘K hint is hidden at rest and fades in (opacity, 120ms) on hover or focus, holding its box so the placeholder never stretches into the space. The catalogue draws it when focused is set.",
         "accent + text gives a 1px border.active edge — one step under focus's 2px. Width is the only thing separating the two now the halo is gone; do not give accent the thick edge.",
-        "Offline, desktop searches its SQLite cache and the results header says \"Showing results on this device.\"",
+        "Offline, an app that keeps a local cache can search it, with a results header such as \"Showing results on this device.\"",
         "The nav rail's Search is launcher: a button titled \"Search people, channels, projects (⌘K)\" opening the palette. Collapsed, the rail shows it as a bare glass icon button.",
         "Pressing the field sets `focused` and the border.active edge fades in over 150ms; the ✕ clears `value`. The launcher has no catalogue action: it opens the palette.",
       ],
@@ -138,11 +154,11 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "ready",
-      base: "TextInput with returnKeyType=\"search\" (onSubmitEditing → onSubmit) in a View over a StyleSheet from useTheme(); focus is a 1pt inset boxShadow ring over the 1pt edge; the ✕ is IconButton; `value` through useControllable. No shortcut hint or launcher on the phone",
+      base: "TextInput with returnKeyType=\"search\" (onSubmitEditing → onSubmit) in a View over a StyleSheet from useTheme(); focus is a 1pt inset boxShadow ring over the 1pt edge; the ✕ is icon Button; `value` through useControllable. No shortcut hint or launcher on the phone",
       import: "import { SearchField } from \"@antfabric/ui-react-native\"",
       notes: [
-        "V2's search box: 44pt, 12pt corners, a hairline Rim and NO shadow, filled surface.hover; a 20pt glass in text.faint; 16pt medium text. Focus is the same 2pt border.active edge.",
-        "This spec adds the clear ✕ on the phone (32pt box with hitSlop to 44pt) — today's SearchInput has none.",
+        "A 44pt box, 12pt corners, a hairline Rim and NO shadow, filled surface.hover; a 20pt glass in text.faint; 16pt medium text. Focus is the same 2pt border.active edge.",
+        "The phone has the clear ✕ too (32pt box with hitSlop to 44pt).",
         "Used as a screen subheader through SearchBar: outside the scroll view, so it stays put while the list moves under it. A filter button sits BESIDE the field, never inside — inside reads as a clear button.",
         "No shortcut hint on the phone. On iPad with a keyboard, ⌘F focuses it through a UIKeyCommand.",
         "Tapping the field sets `focused` (the 2pt edge fades in); tapping the ✕ clears `value` and keeps the keyboard up.",
@@ -161,11 +177,11 @@ const docs: ComponentDocs = {
   },
   a11y: {
     role: "searchbox",
-    label: "{label || FormField label || placeholder}",
+    label: "{label || Field label || placeholder}",
     notes: [
       "The glass is decoration. While busy it becomes a progressbar named by strings.search-field.loading (\"Loading\"; a product that wants \"Searching\" sets it).",
       "Enter submits and Escape clears the text, then blurs on the second press. When the clear button goes away with the text, focus moves to the field.",
-      "Inside a FormField with no label of its own, the field's visible label names it (never the placeholder, WCAG 2.5.3), and it takes the field's description, error, aria-invalid and aria-required. Result counts are the product's to announce.",
+      "Inside a Field with no label of its own, the field's visible label names it (never the placeholder, WCAG 2.5.3), and it takes the field's description, error, aria-invalid and aria-required. Result counts are the product's to announce.",
     ],
   },
   examples: [
@@ -207,7 +223,7 @@ const docs: ComponentDocs = {
       props: {
         placeholder: "Search messages",
         value: "Q4 roadmap",
-        busy: true,
+        loading: true,
       },
       width: 280,
     },
@@ -245,7 +261,7 @@ const docs: ComponentDocs = {
   ],
   matrix: [
     {
-      prop: "busy",
+      prop: "loading",
     },
     {
       prop: "accent",
@@ -256,13 +272,13 @@ const docs: ComponentDocs = {
     {
       title: "A slow search",
       platforms: ["web", "desktop", "mobile"],
-      handling: "busy is set only for searches that go to the server, after 300 ms, and held at least 400 ms. The GLASS becomes the spinner, not the trailing slot, so the ✕ stays where it is — a search taking eleven seconds is exactly the one somebody wants to cancel. Still busy after 8 s, the results area says \"Still searching…\"; a failure says \"Search didn't finish. Try again.\" with a Retry.",
+      handling: "loading is set only for searches that go to the server, after 300 ms, and held at least 400 ms. The GLASS becomes the spinner, not the trailing slot, so the ✕ stays where it is — a search taking eleven seconds is exactly the one somebody wants to cancel. Still busy after 8 s, the results area says \"Still searching…\"; a failure says \"Search didn't finish. Try again.\" with a Retry.",
       example: {
         name: "Busy",
         props: {
           placeholder: "Search messages",
           value: "incident 4471 postmortem",
-          busy: true,
+          loading: true,
         },
         width: 300,
       },
@@ -275,7 +291,7 @@ const docs: ComponentDocs = {
     {
       title: "Offline",
       platforms: ["web", "desktop", "mobile"],
-      handling: "Desktop searches its local SQLite cache and labels the results \"Showing results on this device.\" The phone filters what is already loaded and says so in the same words. The web has no cache and says \"You're offline. Search needs a connection.\" The field itself never disables — what was typed runs when the connection returns.",
+      handling: "An app that keeps a local cache can search it and label the results \"Showing results on this device.\" The phone filters what is already loaded and says so in the same words. With no cache, the web says \"You're offline. Search needs a connection.\" The field itself never disables — what was typed runs when the connection returns.",
     },
     {
       title: "IME composition",
@@ -311,7 +327,7 @@ const docs: ComponentDocs = {
       handling: "The count is announced once typing pauses, never per keystroke. Clearing returns focus to the field and announces \"Search cleared\".",
     },
   ],
-  related: ["text-field", "command-palette", "select"],
+  related: ["input", "command", "select"],
   flows: [
     {
       id: "narrow-a-list",
@@ -354,7 +370,7 @@ const docs: ComponentDocs = {
         {
           kind: "state",
           title: "The list is filtered where it is",
-          detail: "No request per keystroke: both apps filter what they already hold, so busy stays off and no spinner flickers.",
+          detail: "No request per keystroke: both apps filter what they already hold, so loading stays off and no spinner flickers.",
           code: "searchRows(filterRows(rows, filter), query)  ·  messagesSections(channelRows, dmRows, filter, project, query)",
         },
         {
@@ -366,7 +382,7 @@ const docs: ComponentDocs = {
         {
           kind: "trigger",
           title: "✕ is pressed",
-          detail: "The ✕ shows only while there is text. Today's phone SearchInput has none, so clearing means deleting; this spec adds it.",
+          detail: "The ✕ shows only while there is text, so clearing never means deleting character by character.",
         },
         {
           kind: "event",
@@ -404,33 +420,21 @@ const docs: ComponentDocs = {
               {
                 el: "view",
                 children: [
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                  itemScene({
                       title: "Design crit",
                       subtitle: "Tue 28 Oct · Desktop · Transcribed",
                       icon: "mic",
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "Release train standup",
                       subtitle: "Mon 27 Oct · Mobile · Transcribed",
                       icon: "mic",
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "1:1 with Kwame",
                       subtitle: "Fri 24 Oct · Desktop · Not transcribed",
                       icon: "mic",
-                    },
-                  },
+                    }),
                 ],
               },
             ],
@@ -459,33 +463,21 @@ const docs: ComponentDocs = {
               {
                 el: "view",
                 children: [
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                  itemScene({
                       title: "Design crit",
                       subtitle: "Tue 28 Oct · Desktop · Transcribed",
                       icon: "mic",
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "Release train standup",
                       subtitle: "Mon 27 Oct · Mobile · Transcribed",
                       icon: "mic",
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "1:1 with Kwame",
                       subtitle: "Fri 24 Oct · Desktop · Not transcribed",
                       icon: "mic",
-                    },
-                  },
+                    }),
                 ],
               },
             ],
@@ -516,24 +508,16 @@ const docs: ComponentDocs = {
               {
                 el: "view",
                 children: [
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                  itemScene({
                       title: "Design crit",
                       subtitle: "Tue 28 Oct · Desktop · Transcribed",
                       icon: "mic",
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "1:1 with Kwame",
                       subtitle: "Fri 24 Oct · Desktop · Not transcribed",
                       icon: "mic",
-                    },
-                  },
+                    }),
                 ],
               },
             ],
@@ -565,24 +549,16 @@ const docs: ComponentDocs = {
               {
                 el: "view",
                 children: [
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                  itemScene({
                       title: "Design crit",
                       subtitle: "Tue 28 Oct · Desktop · Transcribed",
                       icon: "mic",
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "1:1 with Kwame",
                       subtitle: "Fri 24 Oct · Desktop · Not transcribed",
                       icon: "mic",
-                    },
-                  },
+                    }),
                 ],
               },
             ],
@@ -612,33 +588,21 @@ const docs: ComponentDocs = {
               {
                 el: "view",
                 children: [
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                  itemScene({
                       title: "Design crit",
                       subtitle: "Tue 28 Oct · Desktop · Transcribed",
                       icon: "mic",
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "Release train standup",
                       subtitle: "Mon 27 Oct · Mobile · Transcribed",
                       icon: "mic",
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "1:1 with Kwame",
                       subtitle: "Fri 24 Oct · Desktop · Not transcribed",
                       icon: "mic",
-                    },
-                  },
+                    }),
                 ],
               },
             ],
@@ -667,35 +631,23 @@ const docs: ComponentDocs = {
               {
                 el: "view",
                 children: [
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                  itemScene({
                       title: "platform-eng",
                       icon: "hash",
                       count: 2,
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "Kwame Mensah",
                       leading: "avatar",
                       avatar: {
                         name: "Kwame Mensah",
                         identity: "green",
                       },
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "design-crit",
                       icon: "hash",
-                    },
-                  },
+                    }),
                 ],
               },
             ],
@@ -725,18 +677,14 @@ const docs: ComponentDocs = {
               {
                 el: "view",
                 children: [
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                  itemScene({
                       title: "Kwame Mensah",
                       leading: "avatar",
                       avatar: {
                         name: "Kwame Mensah",
                         identity: "green",
                       },
-                    },
-                  },
+                    }),
                 ],
               },
             ],
@@ -767,18 +715,14 @@ const docs: ComponentDocs = {
               {
                 el: "view",
                 children: [
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                  itemScene({
                       title: "Kwame Mensah",
                       leading: "avatar",
                       avatar: {
                         name: "Kwame Mensah",
                         identity: "green",
                       },
-                    },
-                  },
+                    }),
                 ],
               },
             ],
@@ -808,35 +752,23 @@ const docs: ComponentDocs = {
               {
                 el: "view",
                 children: [
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                  itemScene({
                       title: "platform-eng",
                       icon: "hash",
                       count: 2,
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "Kwame Mensah",
                       leading: "avatar",
                       avatar: {
                         name: "Kwame Mensah",
                         identity: "green",
                       },
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "design-crit",
                       icon: "hash",
-                    },
-                  },
+                    }),
                 ],
               },
             ],
@@ -865,8 +797,8 @@ const docs: ComponentDocs = {
         },
         {
           kind: "event",
-          title: "onPress fires",
-          code: "onPress?.()  // onClick={a.openPalette}",
+          title: "onClick fires",
+          code: "onClick?.()  // onClick={a.openPalette}",
         },
         {
           kind: "state",
@@ -877,7 +809,7 @@ const docs: ComponentDocs = {
         {
           kind: "motion",
           title: "The scrim blurs and the palette pops in",
-          detail: "Today the blurred scrim and the panel rise together (af-rise, base duration); the library's palette pops. Focus goes straight to its search box.",
+          detail: "The blurred scrim and the panel rise together (base duration). Focus goes straight to its search box.",
           enter: "pop",
         },
         {
@@ -971,13 +903,9 @@ const docs: ComponentDocs = {
                 },
               },
               {
-                el: "component",
-                use: "command-palette",
-                style: {
-                  position: "absolute",
-                  inset: 0,
-                },
-                props: {},
+                el: "view",
+                style: { position: "absolute", inset: 0 },
+                children: [{ el: "component", use: "command.dialog", props: { open: true, shouldFilter: false }, children: COMMAND_SAMPLE({ footer: true }) }],
               },
             ],
           },

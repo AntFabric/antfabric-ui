@@ -5,7 +5,6 @@ import VersionPick from "../components/VersionPick.astro";
 import { notifications as n } from "@antfabric/ui-docs";
 import { defaultsFor, iconSvg, OS_LABEL, PLATFORM_META, registry, usedIds, type OS, type Platform } from "../lib/library";
 
-
 const osRow: { platform: Platform; os: OS }[] = [
   { platform: "desktop", os: "mac" },
   { platform: "desktop", os: "windows" },
@@ -34,7 +33,7 @@ const surfaceIcon: Record<string, string> = { os: "bell-ring", "in-app": "panel-
     <div class="eyebrow">Notifications</div>
     <h1>Reaching someone who isn't looking</h1>
     <p class="lede">
-      A notification can surface in six places: an OS banner, an in-app banner, the activity feed, a badge, a sound or an email. Each platform offers a different set of those places, with different rules. This page covers which surface fires, when, and how it looks on each OS. All of it is in <code class="mono">packages/docs/src/platforms/notifications.ts</code>, and the previews are the notification components themselves.
+      A notification can surface in six places: an OS banner, an in-app banner, the activity feed, a badge, a sound or an email. Each platform offers a different set of those places, with different rules. This page covers which surface should fire, when, and how it looks on each OS. The previews are the notification components themselves.
     </p>
   </div>
 
@@ -125,7 +124,7 @@ const surfaceIcon: Record<string, string> = { os: "bell-ring", "in-app": "panel-
 
   <section class="section">
     <h2>Which surface fires</h2>
-    <p class="sub">The server resolves recipients and preferences, then routes. The first rule that matches wins.</p>
+    <p class="sub">A product's server should resolve recipients and preferences, then route. The first rule that matches wins.</p>
     <ol class="steps">
       {
         n.routing.map((r) => (
@@ -151,7 +150,7 @@ const surfaceIcon: Record<string, string> = { os: "bell-ring", "in-app": "panel-
     inApp.some((x) => x.html) && (
       <section class="section">
         <h2>While the app is open</h2>
-        <p class="sub">The in-app banner replaces the OS banner when AntFabric is focused. It is suppressed for the conversation already on screen.</p>
+        <p class="sub">The in-app banner replaces the OS banner when the app is focused. It is suppressed for the conversation already on screen.</p>
         <div class="grid c3">
           {inApp.map((x) =>
             x.html ? (
@@ -300,32 +299,4 @@ const surfaceIcon: Record<string, string> = { os: "bell-ring", "in-app": "panel-
     </div>
   </section>
 
-  <section class="section">
-    <h2>Gaps in today's apps</h2>
-    <p class="sub">Found while reading the current desktop and mobile apps. Each one is fixed by a component or rule in this library.</p>
-    <div class="card" style="padding:4px 6px">
-      <table class="t">
-        <thead>
-          <tr>
-            <th style="width:90px">App</th>
-            <th>Today</th>
-            <th>In this library</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            n.gaps.map((g) => (
-              <tr>
-                <td>
-                  <span class="chip">{g.where}</span>
-                </td>
-                <td>{g.what}</td>
-                <td class="muted">{g.fix}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
-    </div>
-  </section>
 </Base>

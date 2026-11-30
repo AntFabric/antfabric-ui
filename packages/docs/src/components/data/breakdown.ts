@@ -1,8 +1,10 @@
 import type { ComponentDocs } from "../../types";
-import { CHANNELS, CHANNELS_MANY, commonProps } from "./chart-samples";
+import { CHANNELS, CHANNELS_MANY, chart2Props, chartHeightProp, commonProps, headingLevelProp } from "./chart-samples";
 
 /** The props every ready-made chart takes alike, less the ones that mean a plot's axes or a legend. */
 const { title, subtitle, format, empty, emptyLine } = commonProps({ title: "Where October's tickets came from", subtitle: "By channel", labels: {}, height: 0 });
+
+const chart2 = chart2Props("breakdown");
 
 /** October's tickets by where they came in: the same rows a donut, a table and a stat can be fed. */
 const channels = { data: CHANNELS, name: "channel", value: "tickets", valueLabel: "Tickets", title: "Where October's tickets came from", subtitle: "By channel" };
@@ -16,7 +18,15 @@ const docs: ComponentDocs = {
   status: "draft",
   description:
     "A whole split into its parts: one bar with a thin gap of the card between the parts, the total as the card's headline (with an optional change badge), and the parts listed under it, each with its colour, name, value and share. Pointing at a part, or at its row, lights it and steps the rest back. Past eight parts the rest fold into one called \"Other\". Drawn with plain views, no chart library. \"View as table\" shows every row, unfolded.",
-  props: {
+  kind: "pattern",
+  props: {},
+  parts: {
+    root: {
+      slot: "breakdown",
+      element: "div",
+      required: true,
+      description: "The pattern: the chart's chrome as a Card composition (the Card frame, unless `bare`; a title with CardTitle's look, the line under it, the legend and \"View as table\", an optional headline), and the plot in a ChartContainer, which holds its loading, empty and error states. The parts are `breakdown-header`, `-titles`, `-title`, `-description`, `-actions`, `-headline`, `-meta`, `-period`, `-bar`, `-segment`, `-list`, `-entry`, `-part`, `-swatch`, `-label`, `-figures`, `-value` and `-share`.",
+      props: {
     data: {
       type: "array",
       sample: CHANNELS,
@@ -43,15 +53,22 @@ const docs: ComponentDocs = {
       changes: "selected",
       description: "A segment of the bar or a row was pressed. Called with the part's name, or with null when it was already the one picked.",
     },
-    height: { type: "number", default: 160, description: "The height of the loading and empty states, in px (points on the phone). The bar and the list take what they need." },
+    headingLevel: headingLevelProp,
+    height: { ...chartHeightProp, default: "40", description: "The height of the loading, empty and error states, a step of the 4px scale: \"40\" is `h-40`, 160px (points on the phone). The bar and the list take what they need." },
+    bare: chart2.bare,
+    error: chart2.error,
+    classNames: chart2.classNames,
+    className: chart2.className,
     empty,
     emptyLine,
     loading: { type: "boolean", default: false, description: "Grey bars of uneven heights in place of the bar and the list, from the kit's Skeleton, and no \"View as table\". The header stays, so the card does not jump when the data arrives. Screen readers hear it once." },
+      },
+    },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "The kit's Card (pad none) around a <section>: the title, the total as a headline (MetricValue, Delta) and \"View as table\" (Button); a ChartFrame holding a flex row of <span> segments (flex set to each part's value, `chart.splitGap` apart) and a <ul> of <button> rows (aria-pressed) laid out in columns",
+      base: "The kit's Card (pad none) around a <section>: the title, the total as a headline (MetricValue, Delta) and \"View as table\" (Button); a ChartContainer holding a flex row of <span> segments (flex set to each part's value, `chart.splitGap` apart) and a <ul> of <button> rows (aria-pressed) laid out in columns",
       import: "import { Breakdown } from \"@antfabric/ui-react/data\"",
       notes: [
         "No chart library: the bar is views, so it reads the same on every platform and costs nothing. Each segment's width is its share of the whole; a part that is a sliver of it is held to `chart.splitMinWidth` so it still shows, and a part of 0 is in the list only.",
@@ -77,7 +94,7 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "ready",
-      base: "The kit's Card (pad none) around a View: the same header, headline and Button; a ChartFrame holding an Animated row of Pressable segments and, below it, one Pressable row per part (a swatch, the name, the value and the share), each at least 44pt tall",
+      base: "The kit's Card (pad none) around a View: the same header, headline and Button; a ChartContainer holding an Animated row of Pressable segments and, below it, one Pressable row per part (a swatch, the name, the value and the share), each at least 44pt tall",
       import: "import { Breakdown } from \"@antfabric/ui-react-native/data\"",
       notes: [
         "No chart library: the bar is views, the same as the web's. The list is one column, full width, each part on one line (the web's two-line cell does not fit a phone's rows).",
@@ -151,7 +168,7 @@ const docs: ComponentDocs = {
       example: { name: "Loading", props: { ...channels, loading: true }, width: 520 },
     },
   ],
-  related: ["donut-chart", "bar-chart", "goal-rings", "stat-tile", "metric-value", "delta", "table", "card", "button", "skeleton", "empty-state"],
+  related: ["donut-chart", "bar-chart", "goal-rings", "stat-tile", "metric-value", "delta", "table", "card", "button", "skeleton", "empty"],
   flows: [
     {
       id: "look-at-a-channel",

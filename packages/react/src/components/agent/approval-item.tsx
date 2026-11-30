@@ -1,18 +1,22 @@
-import { useEffect, useId, useRef, type CSSProperties, type MutableRefObject, type ReactNode } from "react";
-import { recipes, useControllable, useStrings, type Approval, type KitStrings } from "@antfabric/ui-core";
-import { useRecipe, type PartStyles } from "../../lib/recipe";
-import { box, css, pressable, row, text, truncate } from "../../lib/style";
+import { useEffect, useId, useRef, type ComponentProps, type CSSProperties, type ReactNode } from "react";
+import { approvalItemSpec, defineVariants, useControllable, useStrings, type Approval, type KitStrings } from "@antfabric/ui-core";
 import { announce } from "../../lib/announce";
 import { useFocusHandoff } from "../../lib/focus";
-import { rootProps, type RootProps } from "../../lib/root-props";
+import { Icon } from "../../lib/icon";
+import { mergeSlots } from "../../lib/slots";
+import { cn } from "../../lib/utils";
 import { Button } from "../actions/button";
 import { Tag } from "../display/tag";
+
+const approvalItem = defineVariants(approvalItemSpec, { merge: cn });
 
 /** `expired` is a request nobody decided in time; `failed` is a decision that could not be committed (a retry is offered). */
 export type ApprovalItemStatus = NonNullable<Approval["status"]> | "expired" | "failed";
 
-export interface ApprovalItemProps extends Omit<Approval, "key" | "status">, Omit<RootProps<HTMLElement>, "ref"> {
-  ref?: RootProps<HTMLElement>["ref"];
+/** The parts a product styles through `classNames`, by the `data-slot` each draws. */
+export type ApprovalItemSlot = Exclude<keyof typeof approvalItemSpec.slots, "approval-item">;
+
+export interface ApprovalItemProps extends Omit<Approval, "key" | "status">, Omit<ComponentProps<"article">, "children" | "title"> {
   /** The tag's words: "Agent", "Purchase orders", "Jira". Empty draws no tag. */
   source?: string;
   /** An agent proposed it: the tag takes the brand tone. */
@@ -33,10 +37,10 @@ export interface ApprovalItemProps extends Omit<Approval, "key" | "status">, Omi
   status?: ApprovalItemStatus;
   /** Who decided, when it is decided. */
   decidedBy?: string;
-  /** Pending: deciding asks the person to confirm it is them. Decided: the decision was confirmed that way. */
+  /** Pending: loading asks the person to confirm it is them. Decided: the decision was confirmed that way. */
   verify?: boolean;
   /** A decision is on its way: the actions lock and Approve spins. The card is `aria-busy`. */
-  deciding?: boolean;
+  loading?: boolean;
   /** The context is shown in full instead of clamped to two lines. A button under a long context flips it. */
   expanded?: boolean;
   /** Called with `expanded` as the press on Show more / Show less leaves it. */
@@ -46,10 +50,12 @@ export interface ApprovalItemProps extends Omit<Approval, "key" | "status">, Omi
   onApprove?: () => void;
   onReject?: () => void;
   onAnswer?: () => void;
+  /** Classes over the card, merged over its own. */
+  className?: string;
+  /** Classes per part, by `data-slot`, merged over each part's own. */
+  classNames?: Partial<Record<ApprovalItemSlot, string>>;
   /** This item's built-in text (the outcome words, "Needs you", Approve, Reject and Answer) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["approval-item"]>;
-  /** Per-part styles over the theme: `{ root: {…}, subject: {…} }`. */
-  styles?: PartStyles<"approval-item">;
   style?: CSSProperties;
 }
 
@@ -72,6 +78,13 @@ function Named({ name, children }: { name: string; children: ReactNode }) {
 /** About two lines of context at the card's width: past it, the context may be hiding something and offers Show more. */
 const LONG_CONTEXT = 120;
 
+/**
+ * One decision routed to a person, from an agent, a plugin or an external ticket: what is asked, what is at stake, who asked, and Reject or Approve, or
+ * Answer when an agent asked a question instead. Decided, it says who decided and whether they confirmed it was them. `approvalItemSpec` draws it,
+ * composed from the kit's Tag and Button.
+ *
+ *   <ApprovalItem subject="Send renewal proposal to Acme Corp" status="pending" onApprove={…} onReject={…} />
+ */
 export function ApprovalItem({
   source = "",
   agent = false,
@@ -84,22 +97,22 @@ export function ApprovalItem({
   status = "pending",
   decidedBy = "",
   verify = false,
-  deciding = false,
+  loading = false,
   expanded,
   onExpandedChange,
   onRetry,
   onApprove,
   onReject,
   onAnswer,
+  classNames,
+  className,
   strings,
-  styles,
   style,
-  ref: rootRef,
-  ...rest
+  ...props
 }: ApprovalItemProps) {
   const s = useStrings("approval-item", strings);
-  const r = useRecipe(recipes["approval-item"], { styles });
   const [more = false, setMore] = useControllable(expanded, onExpandedChange);
+  const c = mergeSlots(approvalItem({ expanded: more }), classNames, "approval-item");
   const contextId = useId();
   const open = status === "pending" || status === "question";
   const decided = status === "approved" || status === "rejected";
@@ -118,88 +131,96 @@ export function ApprovalItem({
     // Said when the status changes, not as its words are retyped.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status]);
-  const setRef = (el: HTMLElement | null) => {
-    if (typeof rootRef === "function") rootRef(el);
-    else if (rootRef) (rootRef as MutableRefObject<HTMLElement | null>).current = el;
-  };
   return (
-    <article ref={setRef} aria-label={subject} aria-busy={deciding || undefined} data-af-part="root" {...rootProps(rest)} style={css(box, { alignSelf: "stretch" }, r.root, style)}>
-      <div data-af-part="head" style={css(row, r.head)}>
-        {source && <Tag label={source} size="sm" tone={agent ? "brand" : "neutral"} />}
+    <article aria-label={subject} aria-busy={loading || undefined} data-slot="approval-item" {...props} className={cn(c.root, className)} style={style}>
+      <div data-slot="approval-item-head" className={c.head}>
+        {source && (
+          <Tag size="sm" tone={agent ? "brand" : "neutral"}>
+            {source}
+          </Tag>
+        )}
         {reference && (
-          <span data-af-part="reference" style={css(text, r.reference)}>
+          <span data-slot="approval-item-reference" className={c.reference}>
             {reference}
           </span>
         )}
-        {status === "question" && <Tag label={s("question")} size="sm" tone="warning" />}
-        {closed && <Tag label={outcomeLabel} size="sm" tone={status === "approved" ? "success" : status === "expired" ? "neutral" : "danger"} />}
-        <span style={{ flex: 1 }} />
+        {status === "question" && (
+          <Tag size="sm" tone="warning">
+            {s("question")}
+          </Tag>
+        )}
+        {closed && (
+          <Tag size="sm" tone={status === "approved" ? "success" : status === "expired" ? "neutral" : "danger"}>
+            {outcomeLabel}
+          </Tag>
+        )}
+        <span data-slot="approval-item-spacer" className={c.spacer} />
         {time && (
-          <span data-af-part="time" style={css(text, { whiteSpace: "nowrap" }, r.time)}>
+          <span data-slot="approval-item-time" className={c.time}>
             {time}
           </span>
         )}
-        {open && <span aria-label={s("needsYou")} role="img" data-af-part="dot" style={css({ flex: "none" }, r.dot)} />}
+        {open && <span aria-label={s("needsYou")} role="img" data-slot="approval-item-dot" className={c.dot} />}
       </div>
-      <span data-af-part="subject" style={css(text, r.subject)}>
+      <span data-slot="approval-item-subject" className={c.subject}>
         {subject}
       </span>
       {context && (
-        <span id={contextId} data-af-part="context" style={css(text, more ? {} : truncate(2), r.context)}>
+        <span id={contextId} data-slot="approval-item-context" className={c.context}>
           {context}
         </span>
       )}
       {context.length > LONG_CONTEXT && (
-        <button type="button" data-af-part="more" aria-expanded={more} aria-controls={contextId} onClick={() => setMore(!more)} style={css(pressable, text, { alignSelf: "flex-start", textDecoration: "underline" }, r.more)}>
+        <button type="button" data-slot="approval-item-more" aria-expanded={more} aria-controls={contextId} onClick={() => setMore(!more)} className={c.more}>
           {more ? s("showLess") : s("showMore")}
         </button>
       )}
       {(amount || requestedBy) && (
-        <div data-af-part="meta" style={css(row, { flexWrap: "wrap" }, r.meta)}>
+        <div data-slot="approval-item-meta" className={c.meta}>
           {amount && (
-            <span data-af-part="amount" style={css(text, r.amount)}>
+            <span data-slot="approval-item-amount" className={c.amount}>
               {amount}
             </span>
           )}
           {requestedBy && (
-            <span data-af-part="from" style={css(text, r.from)}>
+            <span data-slot="approval-item-from" className={c.from}>
               {s.parts("from", { name: requestedBy })}
             </span>
           )}
         </div>
       )}
       {status === "pending" && verify && (
-        <span data-af-part="note" style={css(text, r.note)}>
+        <span data-slot="approval-item-note" className={c.note}>
           {s("verifyNote")}
         </span>
       )}
       {open && (
-        <div data-af-part="actions" style={css(row, { justifyContent: "flex-end" }, r.actions)}>
+        <div data-slot="approval-item-actions" className={c.actions}>
           {status === "question" ? (
             <Named name={s("answerSubject", { subject })}>
-              <Button label={s("answer")} variant="primary" size="sm" onPress={() => onAnswer?.()} />
+              <Button variant="primary" size="sm" onClick={() => onAnswer?.()}>{s("answer")}</Button>
             </Named>
           ) : (
             <>
               <Named name={s("rejectSubject", { subject })}>
-                <Button label={s("reject")} variant="secondary" size="sm" disabled={deciding} onPress={() => onReject?.()} />
+                <Button variant="secondary" size="sm" disabled={loading} onClick={() => onReject?.()}>{s("reject")}</Button>
               </Named>
               <Named name={s("approveSubject", { subject })}>
-                <Button label={s("approve")} variant="primary" size="sm" iconLeading={verify ? "fingerprint" : undefined} loading={deciding} onPress={() => onApprove?.()} />
+                <Button variant="primary" size="sm" loading={loading} onClick={() => onApprove?.()}>{verify ? <Icon name="fingerprint" /> : null}{s("approve")}</Button>
               </Named>
             </>
           )}
         </div>
       )}
       {status === "failed" && (
-        <div data-af-part="actions" style={css(row, { justifyContent: "flex-end" }, r.actions)}>
+        <div data-slot="approval-item-actions" className={c.actions}>
           <Named name={s("retrySubject", { subject })}>
-            <Button label={s("retry")} variant="secondary" size="sm" iconLeading="rotate-ccw" onPress={() => onRetry?.()} />
+            <Button variant="secondary" size="sm" onClick={() => onRetry?.()}><Icon name="rotate-ccw" />{s("retry")}</Button>
           </Named>
         </div>
       )}
       {closed && (
-        <span ref={outcome} tabIndex={-1} data-af-part="outcome" style={css(text, { outline: "none" }, r.outcome)}>
+        <span ref={outcome} tabIndex={-1} data-slot="approval-item-outcome" className={c.outcome}>
           {outcomeText}
         </span>
       )}

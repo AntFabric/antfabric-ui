@@ -12,16 +12,13 @@
  * `table.rowSelectedColor`), the status family except `danger` (which moves to a plain red), the presence dots and the OS imitation
  * colours (`os.*`, `glass.bg/clear/tinted/solid`).
  *
- * The recipe overrides (Button's radius and weight, the pills that become rounded rectangles, Toast's success mark) are at the end,
- * with their reasons in NEUTRAL.md.
- *
  * This file is the theme's input, not the theme: `neutralTheme()` in `theme.ts` builds it (so `defineTheme` can start from it without an import
  * cycle) and `themes/index.ts` exports it as `neutral`. It starts from the schema (`extends: null`), like the other preset.
  */
 
 import type { ThemeInput } from "../theme";
 
-/** Geist for the web (the stack ends in the system's, not in Figtree) and for the phone (a file per weight; Geist has no ExtraBold, so it takes Bold). */
+/** Geist for the web (the stack ends in the system's) and for the phone (a file per weight; Geist has no ExtraBold, so it takes Bold). */
 const GEIST_STACK = '"Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif';
 const GEIST = {
   family: "Geist",
@@ -39,6 +36,8 @@ export const neutralInput: ThemeInput = {
           sans: GEIST_STACK,
           display: GEIST_STACK,
         },
+        // An action's label is medium, as shadcn's (it was the Button recipe's weight).
+        weight: { action: 500 },
       },
       radius: {
         // shadcn's scale: 4 / 6 / 6 / 10 / 12 / 16. `pill` and `circle` stay: a tag, an avatar and a switch mean round.
@@ -51,7 +50,16 @@ export const neutralInput: ThemeInput = {
         panel: 12,
         sheet: 16,
         tray: 12,
+        // A button and the other actions are rounded rectangles, not pills (it was the Button recipe's radius).
+        action: 6,
+        // A segment of a toggle group, and a toggle: nested inside the track's `action` corner by its padding (it was the segmented-control recipe's tab and card radius: `radius.tag`).
+        segment: 4,
+        // The update notice's inverse pill is a card-cornered banner here (it was the update-banner recipe's banner radius).
+        banner: 10,
       },
+      // A shortcut hint inside a control is drawn at full ink: at 0.7 it fell under 4.5:1 on the danger fill (X-06; it was the recipe's opacity: none).
+      // A message still sending is drawn at full ink: at 0.6 its time fell under 4.5:1 (X-06; it was the message recipe's opacity: none).
+      opacity: { hint: 1, pending: 1 },
       osMenu: {
         // The desktop's macOS menu bar rows and titles were 22px: 24, WCAG 2.2's minimum target (X-05).
         macItemH: 24,
@@ -88,6 +96,10 @@ export const neutralInput: ThemeInput = {
             unread: "rgba(9,9,11,.03)",
             inverse: "#18181b",
             hover: "#f4f4f5",
+            // Ink's hover was the brand (coral); here the brand is the ink itself, so an ink control steps to the brand's hover (it was the Button recipe's).
+            inverseBrandHover: "#27272a",
+            // The success mark was a brand disc; on the toast the brand is the ink itself, so the disc would vanish: it is the success ink (it was the Toast recipe's).
+            inverseSuccess: "#16694a",
             brand: {
               default: "#18181b",
               hover: "#27272a",
@@ -149,6 +161,10 @@ export const neutralInput: ThemeInput = {
             brand: "#d4d4d8",
             focus: "#71717a",
             glass: "rgba(9,9,11,.42)",
+            // A field's edge (a Select's trigger) is `color.border.default`, 3:1 against the page: it replaces the select recipe's borderColor override.
+            input: "#8f8f98",
+            // A typed entry inside a panel (QuestionPanel's fields) is `color.border.default` as well: it replaces the question-panel recipe's borderColor override.
+            entry: "#8f8f98",
           },
         },
         switch: {
@@ -210,6 +226,8 @@ export const neutralInput: ThemeInput = {
             app: "#09090b",
             overlay: "rgba(9,9,11,.88)",
             hover: "#27272a",
+            inverseBrandHover: "#e4e4e7",
+            inverseSuccess: "#85d3af",
             brand: {
               default: "#fafafa",
               hover: "#e4e4e7",
@@ -264,6 +282,8 @@ export const neutralInput: ThemeInput = {
             selected: "#a1a1aa",
             brand: "#3f3f46",
             focus: "#a1a1aa",
+            input: "#71717a",
+            entry: "#71717a",
           },
         },
         switch: {
@@ -292,6 +312,10 @@ export const neutralInput: ThemeInput = {
         size: {
           control: {
             lg: 48,
+            actionSm: 40,
+            actionLg: 48,
+            // A field's medium height is `size.control.md` here (it was the select recipe's height override; AntFabric's is `size.control.lg`).
+            fieldMd: 44,
           },
         },
         segmentedControl: {
@@ -302,6 +326,17 @@ export const neutralInput: ThemeInput = {
       web: {
         switch: {
           thumbShadow: "0 1px 2px rgba(0,0,0,.18)",
+        },
+        // One height per size name across the controls: an action's sm is `size.control.sm` and its lg `size.control.input` (they were the
+        // Button recipe's heights; AntFabric's are `xs` and `xl`). The values are those tokens' on each profile.
+        size: {
+          control: {
+            actionSm: 32,
+            actionLg: 44,
+            fieldMd: 36,
+            // An inline text action (the connection banner's Try now) is 24, `size.target.min` (WCAG 2.2 2.5.8): it replaces the connection-banner recipe's height override.
+            actionInline: 24,
+          },
         },
         segmentedControl: {
           height: 26,
@@ -315,6 +350,10 @@ export const neutralInput: ThemeInput = {
         size: {
           control: {
             xxs: 24,
+            actionSm: 32,
+            actionLg: 44,
+            fieldMd: 34,
+            actionInline: 24,
           },
         },
         segmentedControl: {
@@ -322,53 +361,5 @@ export const neutralInput: ThemeInput = {
         },
       },
     },
-  },
-  // What the tokens cannot say, because the recipe names the shape or the colour (NEUTRAL.md, "Recipe overrides"): controls that were
-  // pills become rounded rectangles; shapes that mean round (tags, chips, badges, switches, progress, grabbers) stay pills.
-  recipes: {
-    // Medium weight, as shadcn's; ink's hover was the brand (coral), which here is the ink itself, so it steps to the brand's hover.
-    // One height per size name across Button, Select, TextField and SearchField: sm is `size.control.sm`, md `size.control.md`, lg `size.control.input`
-    // (the button's sm was hXs and its lg hXl, the select's md and the search field were hLg).
-    button: {
-      shortcut: { base: { opacity: "none" } },
-      root: {
-        base: { radius: "$radius.control", weight: "$font.weight.medium" },
-        variants: {
-          size: { sm: { height: "$size.control.sm" }, lg: { height: "$size.control.input" } },
-          variant: { ink: { states: { hover: { bg: "$color.background.brand.hover", fg: "$color.text.onBrand" } } } },
-        },
-      },
-    },
-    // A field's edge is `color.border.default`, 3:1 or more against the page and the card in both schemes (WCAG 1.4.11); it was `color.border.subtle`
-    // or `color.border.muted`, 1.2 to 1.5:1, the look shadcn has and the one the contrast table in NEUTRAL.md flagged.
-    "text-field": { field: { base: { borderColor: "$color.border.default" } } },
-    select: { trigger: { base: { height: "$size.control.md", borderColor: "$color.border.default" } } },
-    "search-field": { root: { base: { height: "$size.control.md", borderColor: "$color.border.default" } } },
-    dialog: { field: { base: { borderColor: "$color.border.default" } } },
-    "question-panel": { field: { base: { borderColor: "$color.border.default" } } },
-    // 24px targets on the web and the desktop (WCAG 2.2 2.5.8, X-05): a radio row and the connection banner's retry were under 24px. The
-    // phone reaches 44pt by hitSlop and is left as it is. (A label-less checkbox, a chip's ✕ and a notification row's actions are 24 in the schema since B10.)
-    chip: { count: { base: { opacity: "none" } } },
-    // Text that faded to 0.7 or 0.6 over its own ink fell under 4.5:1 (X-06): a chip's count (2.89:1), the shortcut on a danger button
-    // (2.98:1) and a sending message's time (2.38:1). Neutral draws them at full ink; the status line still says "Sending…".
-    message: { root: { variants: { status: { sending: { opacity: "none" } } } } },
-    // The tab strip scrolls and clips an outer ring: the focused tab draws its ring inside (S2-13).
-    tabs: { tab: { states: { focus: { shadow: "none", ring: "$color.border.strong" } } } },
-    "segmented-control": { track: { base: { radius: "$radius.control" } }, card: { base: { radius: "$radius.tag" } }, tab: { base: { radius: "$radius.tag" } } },
-    "radio-group": {
-      pill: { base: { radius: "$radius.input", borderColor: "$color.border.default" } },
-      option: { platforms: { web: { base: { minHeight: "$size.target.min" } }, desktop: { base: { minHeight: "$size.target.min" } } } },
-    },
-    // The "Main menu" chip (`pill`) and the destination rows (`row`).
-    "nav-rail": { pill: { base: { radius: "$radius.control" } }, row: { base: { radius: "$radius.control" } } },
-    "app-menu-bar": { segment: { base: { radius: "$radius.control" } }, themeTrack: { base: { radius: "$radius.control" } } },
-    "command-palette": { pill: { base: { radius: "$radius.control" } } },
-    "in-app-banner": { field: { base: { radius: "$radius.input", borderColor: "$color.border.default" } } },
-    "context-menu": { search: { base: { radius: "$radius.input" } } },
-    "update-banner": { banner: { base: { radius: "$radius.card" } } },
-    "connection-banner": { retry: { base: { radius: "$radius.control", height: "$size.target.min" } } },
-    "notification-schedule": { resume: { base: { radius: "$radius.control" } }, resumeBordered: { base: { radius: "$radius.control" } } },
-    // The success mark was a brand disc; on the light toast the brand is the toast's own ink, so the disc would vanish.
-    toast: { mark: { variants: { tone: { success: { bg: "$color.text.success" } } } } },
   },
 };

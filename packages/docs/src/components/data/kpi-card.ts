@@ -18,7 +18,15 @@ const docs: ComponentDocs = {
   group: "kpi",
   status: "draft",
   description: "The headline KPI that leads a dashboard: its label and a Delta badge on top, the number large, a sentence saying what moved (\"Up 4.4% on September\") with a trending arrow, a note, and a trend bled into the card's foot, edge to edge. Several in a row make a dashboard's top; the compact version for a grid is a StatTile.",
-  props: {
+  kind: "pattern",
+  props: {},
+  parts: {
+    root: {
+      slot: "kpi-card",
+      element: "div",
+      required: true,
+      description: "The pattern: a Card (pad none, so the trend runs to its edges) that is the labelled group, its inset (`kpi-card-body`) holding the label and a Delta badge (`kpi-card-top`, `-label`), the number's box (`-figure`) with MetricValue, the sentence about the change with its arrow (`-foot`, `-moved`, `-moved-icon`) and a `-note`, and the trend bled into the foot (`-trend`, a flush Sparkline as wide as the card).",
+      props: {
     label: { type: "string", sample: "Monthly recurring revenue", required: true, description: "What the headline number is. It is the card's accessible name." },
     value: { type: "number", sample: 184200, required: true, description: "The number, drawn by MetricValue at its lg size. It eases to a new value." },
     format: {
@@ -45,11 +53,15 @@ const docs: ComponentDocs = {
       default: false,
       description: "Grey lines the size of the label, the value and the note, from the kit's Skeleton, in place of the numbers. Screen readers hear \"Loading Monthly recurring revenue\" once.",
     },
+    className: { type: "string", description: "Classes over the root (the Card), merged over its own. On the phone, through Uniwind." },
+    classNames: { type: "object", description: "Classes per part, merged over each part's own: an object keyed by the part's slot (`kpi-card-body`, `kpi-card-top`, `kpi-card-label`, `kpi-card-figure`, `kpi-card-foot`, `kpi-card-moved`, `kpi-card-moved-icon`, `kpi-card-note`, `kpi-card-trend`). On the phone, through Uniwind." },
+      },
+    },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "The kit's Card (pad none) around a <section> drawn from the recipe: the label, Delta (badge), MetricValue (lg), a sentence with the trending Icon, a note; then a flush Sparkline in a measured <div>, outside the section's padding; Skeleton while loading",
+      base: "The kit's Card (pad none) around a <section> drawn from its spec: the label, Delta (badge), MetricValue (lg), a sentence with the trending Icon, a note; then a flush Sparkline in a measured <div>, outside the section's padding; Skeleton while loading",
       import: "import { KpiCard } from \"@antfabric/ui-react/data\"",
       notes: [
         "Shipped from the data subpath. The trend is measured (a ResizeObserver) and drawn at the card's width: recharts takes a number, not a percentage.",
@@ -67,7 +79,7 @@ const docs: ComponentDocs = {
       import: "import { KpiCard } from \"@antfabric/ui-react-native/data\"",
       notes: [
         "On the phone a row of KpiCards is a sideways snap row, each card about 82% of the screen so the next one peeks in. That is the screen's layout, not the card's: put the cards in a horizontal ScrollView with snapToInterval and the kit's own gap.",
-        "The Card is flat on the phone: the hairline border separates it, and `elevate` does not apply.",
+        "The Card is flat on the phone: the hairline border separates it, and `shadow` does not apply.",
       ],
     },
   },

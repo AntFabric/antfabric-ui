@@ -1,4 +1,7 @@
 import type { ComponentDocs } from "../../types";
+import { switchField } from "../../choice-scenes";
+
+const web = ["web", "desktop"] as ("web" | "desktop")[];
 
 const docs: ComponentDocs = {
   id: "switch",
@@ -6,53 +9,53 @@ const docs: ComponentDocs = {
   category: "inputs",
   level: "atom",
   status: "stable",
-  description: "An on/off setting that takes effect the moment it flips — no Save. On is the tenant's brand colour, never green: both states are fine, and a switch reports a choice, not an outcome. On the phone it is the platform's own switch, shaped like iOS on iPhone and like Material on Android.",
-  props: {
-    checked: {
-      type: "boolean",
-      default: false,
-      sample: true,
-    },
-    label: {
-      type: "string",
-      sample: "Notification sound",
+  kind: "primitive",
+  description: "An on/off setting that takes effect the moment it flips — no Save. On is the tenant's brand colour, never green: both states are fine, and a switch reports a choice, not an outcome. On the phone it is the platform's own switch, shaped like iOS on iPhone and like Material on Android. It is the track and thumb alone, on Radix Switch: its label, description and glyph are a horizontal Field around it, which wires the label to the switch and the description to what it says.",
+  props: {},
+  parts: {
+    root: {
+      slot: "switch",
+      element: "button",
+      primitive: "radix-ui#Switch.Root",
       required: true,
-    },
-    description: {
-      type: "string",
-      default: "",
-      description: "What on means, or why it cannot be turned on right now.",
-    },
-    icon: {
-      type: "icon",
-      default: "",
-      sample: "volume-2",
-      description: "A leading glyph saying what the setting is about. The switch says whether it is on.",
-    },
-    hideLabel: {
-      type: "boolean",
-      default: false,
-      description: "Draw the switch alone, when the row it sits in shows the label. The label stays the accessible name.",
-    },
-    disabled: {
-      type: "boolean",
-      default: false,
-    },
-    onCheckedChange: {
-      type: "event",
-      args: "checked: boolean",
-      changes: "checked",
+      description:
+        "The track: a role=switch <button> on the web (every prop of Radix's Switch.Root passes through), a Pressable on the phone (rn-primitives#switch.Root). Name it with a FieldLabel in a horizontal Field, a Label with htmlFor, or aria-label.",
+      props: {
+        checked: {
+          type: "boolean",
+          description: "On or off. Pass it with onCheckedChange to control the switch; left out, the switch holds its own (start it with defaultChecked).",
+        },
+        defaultChecked: { type: "boolean", description: "The starting state of an uncontrolled switch." },
+        loading: {
+          type: "boolean",
+          default: false,
+          description: "The app is saving the last change: the switch keeps its place, is dimmed and says it is busy (aria-busy), and presses do nothing until it clears. Controlled, a press is a request: the switch is busy until the app answers with `checked`, or the handler's promise settles, and never shows the result before then.",
+        },
+        disabled: { type: "boolean", default: false },
+        required: { type: "boolean", default: false, description: "A form refuses to submit while the switch is off (the phone reads it after the name)." },
+        name: { type: "string", platforms: web, description: "The name a form posts the switch under: a hidden native checkbox inside a <form> carries it." },
+        id: { type: "string", platforms: web, description: "The id a Label's htmlFor or a FieldLabel points at. Inside a Field it is the field's." },
+        onCheckedChange: {
+          type: "event",
+          args: "checked: boolean",
+          changes: "checked",
+          description: "Called with the value the press moves the switch to. Given `checked` too, it reports a request, answered by `checked` changing or the returned promise settling.",
+        },
+        className: { type: "string", description: "Classes over the track, merged over its own." },
+      },
     },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "<button role=\"switch\"> with aria-checked, inline styles over `t`; the thumb slides by a CSS transform transition; hover and focus from useInteraction; `checked` through useControllable",
-      import: "import { Switch } from \"@antfabric/ui-react\"",
+      base: "Radix Switch (packages/react/src/primitives/switch.ts): a <button role=\"switch\"> drawn with Tailwind classes from the shared spec (packages/core/src/variants/inputs/switch.ts); on is Radix's data-state, the thumb slides by a transform transition, hover and focus are CSS states",
+      import: "import { Switch, Field, FieldContent, FieldLabel, FieldDescription } from \"@antfabric/ui-react\"",
       notes: [
         "Use a switch only where the change applies immediately. In a form with a Save button, the same setting is a checkbox.",
         "Browser notifications: turning \"Show Notifications\" on is the moment to call Notification.requestPermission() — from the click, never on page load. If the browser says denied, the switch returns to off and the description says \"Your browser is blocking notifications for this site.\"",
-        "Pressing toggles `checked` (an `on.press` action, so the catalogue preview is interactive): the thumb slides by transform (track width − padding − thumb) over 180ms and the track colour fades with it.",
+        "Compose the row: <Field orientation=\"horizontal\" className=\"items-center\"><FieldContent><FieldLabel>…</FieldLabel><FieldDescription>…</FieldDescription></FieldContent><Switch /></Field>; a leading glyph is an <Icon> before the content. The field wires the label (pressing it flips the switch) and the description.",
+        "A persisted toggle (a ritual on or off) passes `loading` while it saves, or returns the save's promise from onCheckedChange: the switch stays where it was and is busy until the server answers.",
+        "Pressing toggles `checked` (through Radix, so the catalogue preview is interactive): the thumb slides by transform (track width − padding − thumb) over 180ms and the track colour fades with it.",
       ],
       keyboard: [
         {
@@ -68,9 +71,9 @@ const docs: ComponentDocs = {
     desktop: {
       status: "partial",
       base: "The same <button role=\"switch\"> as web: a 30×18 track with a 14px thumb that slides 12px",
-      import: "import { Switch } from \"@antfabric/ui-react\"",
+      import: "import { Switch, Field, FieldContent, FieldLabel, FieldDescription } from \"@antfabric/ui-react\"",
       notes: [
-        "Desktop has no switch today. The notification rail's ⚙ menu holds its two settings, Notification sound and Show Notifications, as menuitemcheckbox rows with the square check, and that stays: ARIA has no menu-item switch, and inside a menu the tick IS the control.",
+        "A menu of settings, such as notification sound or showing notifications, keeps menuitemcheckbox rows with the square check rather than a switch: ARIA has no menu-item switch, and inside a menu the tick IS the control.",
         "This switch is for settings screens and rows outside menus (Preferences → Notifications), where the same two settings appear with the same labels.",
         "While either notification setting is off, the rail's ⚙ button stays loud (surface.muted under text.body) so a mute is never invisible.",
         "Notification sound and Show Notifications are device settings (lib/notify-prefs.ts) — they do not sync to the phone.",
@@ -85,8 +88,8 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "ready",
-      base: "Pressable (accessibilityRole switch) drawing each OS's own shape — UISwitch's 51×31 on iOS, Material's 36×14 track under a 20dp thumb on Android — not RN's Switch, so the catalogue and the app match; the thumb slides with Animated.timing; `checked` through useControllable",
-      import: "import { Switch } from \"@antfabric/ui-react-native\"",
+      base: "The vendored rn-primitives Switch (packages/react-native/src/primitives/switch.tsx) drawn with Uniwind from the same spec, each OS's own shape — UISwitch's 51×31 on iOS, Material's 36×14 track under a 20dp thumb on Android — not RN's Switch, so the catalogue and the app match; the thumb slides with Animated.timing; `checked` is the switch's own state unless the app passes it",
+      import: "import { Switch, Field, FieldContent, FieldLabel, FieldDescription } from \"@antfabric/ui-react-native\"",
       notes: [
         "On track is colors.primary — the tenant's primary — never a literal, so a white-labelled build keeps its own brand.",
         "Off track is switchTrackOff and the thumb is switchThumb (white in both themes), the nearest roles to UISwitch's own; surfaceSunken vanished on a dark card.",
@@ -108,60 +111,28 @@ const docs: ComponentDocs = {
   },
   a11y: {
     role: "switch",
-    label: "{label}",
+    label: "{FieldLabel || aria-label}",
     notes: [
       "role=switch with aria-checked; announced \"Notification sound, switch, on\". The track is hidden: the state is in aria-checked.",
-      "The description is the control's aria-describedby (the phone: its accessibilityHint); inside a FormField the field's description and error follow it, and on the web and desktop the switch takes its aria-invalid and aria-required.",
+      "The description is the control's aria-describedby (the phone: its accessibilityHint); inside a Field the field's description and error follow it, and on the web and desktop the switch takes its aria-invalid and aria-required.",
       "The thumb travels toward the end edge, so it moves the other way in a right-to-left tree. The on state is brand-coloured against a grey off track, and keyboard focus draws a ring on the track.",
     ],
   },
   examples: [
-    {
-      name: "Notification sound",
-      props: {},
-      width: 280,
-    },
-    {
-      name: "Show Notifications, off",
-      props: {
-        label: "Show Notifications",
-        icon: "bell",
-        checked: false,
-      },
-      width: 280,
-    },
-    {
-      name: "Push notifications",
-      props: {
-        label: "Push notifications",
-        icon: "",
-        description: "Mentions, DMs and replies in threads you follow.",
-      },
-      platforms: ["mobile"],
-      width: 360,
-    },
-    {
-      name: "Switch alone",
-      props: {
-        hideLabel: true,
-        label: "Bluetooth proximity",
-      },
-    },
-    {
-      name: "Locked on",
-      props: {
-        label: "Private channel",
-        icon: "lock",
-        description: "A channel filed under a project stays private.",
-        disabled: true,
-      },
-      width: 320,
-    },
+    { name: "On", props: { defaultChecked: true } },
+    { name: "Off", props: { defaultChecked: false } },
+    { name: "Saving", description: "The app is persisting the last change: the switch keeps its place, is dimmed and aria-busy, and takes no presses until it clears.", props: { defaultChecked: true, loading: true } },
+    { name: "Locked on", props: { defaultChecked: true, disabled: true } },
   ],
   matrix: [
     {
       prop: "checked",
+      cases: [
+        { name: "true", props: { defaultChecked: true } },
+        { name: "false", props: { defaultChecked: false } },
+      ],
     },
+    { prop: "loading" },
   ],
   states: ["hover", "pressed", "focus", "disabled"],
   edgeCases: [
@@ -169,16 +140,6 @@ const docs: ComponentDocs = {
       title: "The OS has notifications turned off",
       platforms: ["web", "desktop", "mobile"],
       handling: "Turning a notification switch on asks for permission the first time. If permission is denied the switch returns to off and the description names the fix, per OS: iPhone \"Turn them on in Settings → AntFabric → Notifications.\" Android \"Allow notifications for AntFabric in Settings → Apps.\" macOS \"Allow AntFabric in System Settings → Notifications.\" Windows \"Turn on notifications for AntFabric in Settings → System → Notifications.\" Browser \"Your browser is blocking notifications for this site.\" Each with an Open Settings action where the OS allows deep-linking.",
-      example: {
-        name: "Permission denied",
-        props: {
-          label: "Push notifications",
-          icon: "bell-off",
-          checked: false,
-          description: "Notifications are off for AntFabric. Turn them on in Settings → AntFabric → Notifications.",
-        },
-        width: 360,
-      },
     },
     {
       title: "A server-backed change fails",
@@ -211,7 +172,7 @@ const docs: ComponentDocs = {
       handling: "The label and description wrap; the switch stays the platform size and is centred on the row. The whole row stays the tap target.",
     },
   ],
-  related: ["checkbox", "menu", "settings-row"],
+  related: ["checkbox", "radio-group", "field", "label", "dropdown-menu", "settings-row"],
   flows: [
     {
       id: "push-notifications",
@@ -234,7 +195,7 @@ const docs: ComponentDocs = {
         {
           kind: "event",
           title: "onCheckedChange(true) fires",
-          code: "onCheckedChange?.(!checked)  // onValueChange={togglePush}",
+          code: "onCheckedChange?.(true)  // onCheckedChange={togglePush}",
         },
         {
           kind: "effect",
@@ -261,37 +222,9 @@ const docs: ComponentDocs = {
         },
       ],
       replay: [
-        {
-          step: 0,
-          hold: 1300,
-          props: {
-            label: "Push notifications",
-            icon: "bell",
-            description: "Notifications don't show content. Open the app to see it",
-            checked: false,
-          },
-        },
-        {
-          step: 1,
-          press: 0,
-          hold: 900,
-          props: {
-            label: "Push notifications",
-            icon: "bell",
-            description: "Notifications don't show content. Open the app to see it",
-            checked: false,
-          },
-        },
-        {
-          step: 5,
-          hold: 1800,
-          props: {
-            label: "Push notifications",
-            icon: "bell",
-            description: "Notifications don't show content. Open the app to see it",
-            checked: true,
-          },
-        },
+        { step: 0, hold: 1300, scene: switchField({ label: "Push notifications", icon: "bell", description: "Notifications don't show content. Open the app to see it" }, { checked: false }) },
+        { step: 1, press: 0, hold: 900, scene: switchField({ label: "Push notifications", icon: "bell", description: "Notifications don't show content. Open the app to see it" }, { checked: false }) },
+        { step: 5, hold: 1800, scene: switchField({ label: "Push notifications", icon: "bell", description: "Notifications don't show content. Open the app to see it" }, { checked: true }) },
       ],
     },
     {
@@ -304,7 +237,7 @@ const docs: ComponentDocs = {
         {
           kind: "data",
           title: "The setting is a device preference",
-          detail: "Loaded from notify-prefs at mount and never synced to the phone. Today the desktop shows it as a ticked row in the notification rail's ⚙ menu; this switch is for Preferences → Notifications, with the same label.",
+          detail: "Loaded when the page mounts. An app can show the same setting as a ticked row in a menu; this switch is for a preferences page, with the same label.",
           code: "checked={s.notifSoundEnabled}",
           platforms: ["desktop"],
         },
@@ -323,7 +256,7 @@ const docs: ComponentDocs = {
         {
           kind: "event",
           title: "onCheckedChange(false) fires",
-          code: "onCheckedChange?.(!checked)  // false",
+          code: "onCheckedChange?.(false)",
         },
         {
           kind: "state",
@@ -344,45 +277,10 @@ const docs: ComponentDocs = {
         },
       ],
       replay: [
-        {
-          step: 0,
-          hold: 1300,
-          platforms: ["desktop"],
-          props: {
-            label: "Notification sound",
-            icon: "volume-2",
-            checked: true,
-          },
-        },
-        {
-          step: 1,
-          hold: 1300,
-          platforms: ["web"],
-          props: {
-            label: "Notification sound",
-            icon: "volume-2",
-            checked: true,
-          },
-        },
-        {
-          step: 2,
-          press: 0,
-          hold: 900,
-          props: {
-            label: "Notification sound",
-            icon: "volume-2",
-            checked: true,
-          },
-        },
-        {
-          step: 5,
-          hold: 1800,
-          props: {
-            label: "Notification sound",
-            icon: "volume-2",
-            checked: false,
-          },
-        },
+        { step: 0, hold: 1300, platforms: ["desktop"], scene: switchField({ label: "Notification sound", icon: "volume-2" }, { checked: true }) },
+        { step: 1, hold: 1300, platforms: ["web"], scene: switchField({ label: "Notification sound", icon: "volume-2" }, { checked: true }) },
+        { step: 2, press: 0, hold: 900, scene: switchField({ label: "Notification sound", icon: "volume-2" }, { checked: true }) },
+        { step: 5, hold: 1800, scene: switchField({ label: "Notification sound", icon: "volume-2" }, { checked: false }) },
       ],
     },
   ],

@@ -1,5 +1,154 @@
 # @antfabric/ui-react
 
+## 2.0.0
+
+**A major release: one break, made once.** Every component is rebuilt on standard parts with the standard names: Radix on the web and the desktop, vendored rn-primitives on the phone, styled by one spec of Tailwind v4 classes per component (Uniwind 1.14 on the phone) over the same tokens, so AntFabric's look and `neutral` draw what 1.2 drew. There is no compatibility layer: **[`MIGRATION-2.0.md`](../../MIGRATION-2.0.md) lists every break and what to write instead**, with a checklist.
+
+In this package: compound parts (`Dialog`, `DialogContent`…) that take `className` and their element's own props; patterns take `classNames` by `data-slot` in place of `styles`; a press on the web and the desktop is `onClick(event)`; `IconButton`, `InlineBanner`, `ProgressBar`, `EmptyState`, `TextField`, `Menu`, `Divider` and the rest become `Button size="icon"`, `Alert`, `Progress`, `Empty`, `Input`, `DropdownMenu`, `Separator`; `useRecipe`, `PartStyles` and the old token keys on `t` are removed. The app's Tailwind v4 build compiles the kit's classes (`@import "@antfabric/ui-core/theme.css"` and `@source` the packages).
+
+The sections below are the record of each change, in the order it landed.
+
+- `Button` and `AlertDialogAction` `variant="danger"` is `"destructive"`; `Chip` takes `onClick(event)` where it took `onPress()`.
+
+### Changed (web events)
+
+- **A web press is a DOM event.** `SidebarItem` `onPress()` is `onClick(event)`, `DataTable` `onRowPress(key, row)` is `onRowClick(key, row, event)` and `Message` `onAuthorPress(anchor)` is `onAuthorClick(event)` (`event.currentTarget` is the anchor). `SidebarSection` rows take `onClick` where they were `Omit`ted `onPress`. The phone keeps `onPress()`.
+- The shell's internal `MenuButton` takes `onClick(event)`. `SidebarSection`'s `footer.onPress` is unchanged (the item shape is shared with the phone).
+
+### Added
+
+- **`Text` takes `caps`**: capitals with the caps role's letter spacing (`uppercase tracking-caps`), for a section label. The words stay as written, so a screen reader reads them as words.
+- **`Input` takes `size="md"`**: the 34px field (`h-control-md`) of Button md and Select md, with Select's padding, radius and type. `lg` stays the default.
+
+### Changed (vocabulary renames)
+
+- **`ApprovalItem` `deciding` is `loading`.**
+- **`QuestionPanel` `sending` is `loading`.**
+- **`Composer` `uploading` is `attachmentsLoading`.**
+- **`ProgressRing`, `Sparkline` and `SparkBars` `tone="negative"` is `"danger"`.** (`Toast`'s `variant` is already `"danger"`, no `"error"`.)
+- **`TrayMenu` `tone` is `status`** (idle, live, paused, busy; the per-row `tone: "danger"` stays).
+### Removed (the 1.1 and 1.2 token names)
+- **`t` has no renamed token names any more** (`t.fg.muted` is `t.color.text.muted`, and the rest of `@antfabric/ui-core/renames.json`). Run `npx af-tokens-codemod <dir>` to rewrite an app.
+### Removed (the 1.2 recipe engine)
+- **`useRecipe`, `PartStyles` and `partStyle` are gone**, with `lib/recipe.ts`, the `RecipeId` type and the `styles` prop they served (and core's `defineTheme({ recipes })`, `ThemeRecipes`, `recipes` and `defineRecipe`). A theme restyles through its semantic roles and tokens, a product per part through `className` / `classNames`. `TEMPLATE.tsx` (a 1.2 recipe component) is removed: start from Button and `AUTHORING.md`.
+
+### Changed (wave 3: Fab, AvatarStack, NavRail, ThinkingIndicator, AgentSteps)
+
+- **Fab's event is `onClick(event)`** on the web and desktop (1.2: `onPress()`), as every web press is; the phone's stays `onPress()`.
+- **AvatarStack takes `onClick(event)`** (the phone: `onPress()`): the stack becomes one button named by the count. Left out, it is a plain group.
+- **NavRail takes `onExpandedChange(expanded)`** (the rail draws its own chevron while it is passed) and **`bareLogo`** (the mark without its brand tile).
+- **ThinkingIndicator takes `state="done"` and `elapsed`**: a finished turn rests the lattice, says "Used N tools", holds the time it took and starts folded. **AgentSteps takes `summary`**: the list folds behind "Used N tools" (`expanded` / `onExpandedChange`).
+- The `web:` variant is removed (nothing read it). Utility renames, all hash-neutral, are in core's CHANGELOG. `reports/2.0/p4-wave3-api.md` is the ledger for MIGRATION-2.0.
+
+### Changed (P4 notifications: OsNotification)
+
+- **OsNotification** (from `./shell`) is a pattern drawn from its spec through `data-slot` (`os-notification-*`): `styles` is `classNames` (by slot), `className` is the root. Its look is unchanged.
+- **OsNotification takes `os`** (`"mac" | "windows" | "linux" | "browser"`; left out, the platform's own; an iOS or Android platform draws the browser's): the OS's banner is a variant of the spec, so a product's `className` for a part wins over the OS's values.
+
+### Changed (P4 KPI composites)
+
+- **KpiCard, StatTile, GaugeChart, GoalRings, MetricTabs and PeriodCompare** are 2.0 patterns on specs (`variants/data`): `styles` is `classNames` (by slot, e.g. `kpi-card-trend`, `gauge-chart-ring`), `className` and native props are on the root, which is the Card (KpiCard and StatTile are the labelled group; a passed `id` and `aria-label` name it). The four charts are `ChartChrome` compositions (`bare`, `error`, `headingLevel`); MetricTabs' tabs are Radix Tabs.
+- **Sizes are steps of the scale**: GaugeChart `size` ("70" is 280), GoalRings `size` (new, "47" is 188), PeriodCompare and MetricTabs `height` ("50" is 200, "55" is 220). Sparkline and SparkBars take `width="full"` (the box they sit in, measured) and the steps 6.5, 8.5, 9.5, 21 and 23.
+- **`SparklineAt` and `SparkBarsAt` are gone**: KpiCard and StatTile draw their trends with the leaves, and DataTable's trend cell is a `Sparkline` (`width="21" height="6.5"`).
+
+### Changed (P4 notifications: AppBadge, PermissionPrompt, NotificationSchedule)
+
+- **AppBadge** (from `./shell`), **PermissionPrompt** and **NotificationSchedule** are patterns drawn from specs through `data-slot` (`app-badge-*`, `permission-prompt-*`, `notification-schedule-*`): `styles` is `classNames` (by slot), `className` is the root. Their look is unchanged.
+- **AppBadge takes `os`** (`"mac" | "windows" | "linux" | "browser"`; left out, the platform's own): the OS's picture is a variant of the spec, so a product's `className` for a part wins over the OS's values.
+- **Notifications (review)**: AppBadge, InAppBanner, NotificationItem, NotificationSchedule, OsNotification, PermissionPrompt and TrayMenu take the root element's native props (`...rest` on the root; `RootProps` is gone) and draw every box as a slot `classNames` reaches (the wrappers that were inline layout: `in-app-banner-content`, `-head`, `-actions`, `-reply`; `notification-item-face`, `-approval`; `os-notification-header`, `-face`, `-content`, `-reply`, `-status`, `-stack`; `tray-menu-group`, `-glyph-box`, `-item-label`; and so on). AppBadge's vector mark takes its colour from the part (`fill="currentColor"`, `text-primary` on `app-badge-mark`), so a product's colour on that slot recolours it. TrayMenu and OsNotification apply Liquid Glass to a Mac picture only (an `os="windows"` picture on a glass Mac stays flat). PermissionPrompt keeps reading the browser chrome's `--af-os-browser-*` for the blocked-tab picture only (three slots, named in the checks), not as a shell picture as a whole. The classes `ps-avatar-text-*`, `backdrop-blur-step-*` and `font-heavy` are new structural utilities (core).
+
+### Changed (P4 notifications: InAppBanner, NotificationItem, TrayMenu)
+
+- **InAppBanner**, **NotificationItem** and **TrayMenu** (from `./shell`) are patterns drawn from specs through `data-slot` (`in-app-banner-*`, `notification-item-*`, `tray-menu-*`): `styles` is `classNames` (by slot), `className` is the root. Their look is unchanged.
+- **TrayMenu takes `os`** (`"mac" | "windows" | "linux"`; left out, the platform's own, the web's Windows): the OS's menu is a variant of the spec, so a product's `className` for a part wins over the OS's values.
+- **NotificationSchedule `onPause(key, custom?)`**: the Custom picker's Pause passes `{ date, time }`, what its two fields held, so the app need not track them through `onCustomDateChange` and `onCustomTimeChange`. The other choices call it with the key alone, as before.
+
+### Changed (P4 ComboChart, RadarChart, Breakdown, Pagination)
+
+- **ComboChart, RadarChart and Breakdown** are Card compositions on the chart vocabulary (`ChartChrome` around a `Chart`), as BarChart and LineChart are: `styles` is `classNames` (by slot, e.g. `combo-chart-plot`), `className` is the Card; `height` is a step of the 4px scale (`"65"`, not `260`; a new `"75"` step), and `bare`, `error` and `config` (not Breakdown) are new. Breakdown's list is a key like DonutChart's (`breakdown-part`, `-swatch`, `-label`, `-value`, `-share`).
+- **Pagination** is a pattern: `styles` is `classNames` (`pagination-summary`, `-pages`, `-gap`, `-item`, `-choice`), `className` is the root.
+
+### Changed (P4 Composer)
+
+- **Composer `onAttachmentDownload` is removed** (it never fired: a staged file has no download; deprecated in 1.x, gone at 2.0).
+- **Composer** is a pattern drawn from the 2.0 parts through `data-slot`: `styles` is `classNames` (by slot, e.g. `composer-toolbar`), `className` is the root and `max-w-none` lifts the width cap; native props spread onto the root. New: `streaming` and `onStop` (Send becomes Stop), `size="hero"` with a `footer`, `inline` (one row), `keyHint` (hide the new-line hint). `onEmoji` and `onMention` are called with the pressed button, and `onFormat` with `{ start, end, text }` of the draft. Same look as 1.2.
+
+### Added (P4 data: the chart vocabulary)
+
+- **Chart** (new, from `./data`), after shadcn's chart API: `Chart` (also `ChartContainer`; `config`, `height` a step of the 4px scale, `label`, `loading`, `empty`, `error`, `emptyTitle`, `emptyLine`, `errorLine`, children as a function of the measured size), `ChartTooltip` (recharts' Tooltip with the kit's glide, crosshair and card), `ChartTooltipContent` (`tip`, or recharts' `payload` through the config), `ChartLegend` and `ChartLegendContent` (the series toggles, from `series` or the config), and `useChart()`. The config's colours are `--color-<key>` on the figure.
+
+### Changed (P4 KPI figures)
+
+- **MetricValue, Delta, Sparkline, SparkBars, Meter and ProgressRing** are drawn from specs (`metric-value`, `metric-value-unit`, `delta`, `-icon`, `-value`, `sparkline`, `spark-bars`, `meter`, `-head`, `-label`, `-value`, `-track`, `-fill`, `-icon`, `progress-ring`, `-center` slots) with the same look and the same markup, names and spoken text. `styles` is `classNames` (by slot); `className` is the root. Sizes are steps of the 4px scale, not px: Sparkline and SparkBars `width` and `height` (`"30"` is 120, `"8"` is 32; SparkBars `"24"` and `"9"`), ProgressRing `size` (`"14"` is 56; left out it is the kit's 56, or 48 on the phone). A card or tile that measures a trend itself (KpiCard, StatTile, DataTable) draws it in pixels through `SparklineAt` and `SparkBarsAt`, which stay internal until those components are converted.
+
+### Changed (P4 data)
+
+- **BarChart, LineChart, DonutChart** are drawn from the vocabulary and a Card composition, from specs (`bar-chart-*`, `line-chart-*`, `donut-chart-*` slots). DonutChart's `size` is a step of the 4px scale (`"50"` is 200), not px. `height` is a step of the 4px scale (`"60"` is 240), not px. New: `bare` (no Card frame, a smaller title: a chart in a message), `error` (the error state in place of the plot), `classNames` and `className`. `styles` is gone.
+- **Removed from `./data`:** `ChartFrame`, `Legend` and the card `ChartTooltip` (now `ChartContainer`, `ChartLegendContent` and `ChartTooltipContent`; `ChartTooltip` is the recharts Tooltip).
+### Changed (P4 IconButton and SearchField)
+- **`IconButton` is removed: it is `Button` with `size="icon"`** (`icon`: 32px on the web, 28 on the desktop; `icon-sm`: 24; `icon-lg`, new: the large button's height as a square). 1.2's `md` is `icon` and its `sm` is `icon-sm`, the same boxes. `<IconButton icon="x" label="Close" onPress={…} />` is `<Button size="icon" variant="ghost" aria-label="Close" onClick={…}><Icon name="x" /></Button>`; `aria-label` is also the tooltip. `solid` is `variant="primary"`, `outline` is `secondary`, `soft` is `ghost` with `className="bg-muted text-foreground"`, `shape="square"` is `className="rounded-control"`, `active` / `toggle` is `aria-pressed` (the coral wash; `aria-expanded` lights it too), `badge` / `dot` is a `<Badge>` child and `avatar` is an `<Avatar decorative className="size-full">` child. The coarse-pointer box is `pointer-coarse:` in the spec, so nothing calls `matchMedia`. Token `iconButton.badgeOffsetY` and `iconButton.badgeOffsetX`, the `icon-button` strings and the `useCoarsePointer` hook are gone. An icon size does not set `align-self: flex-start` (1.2's IconButton never did); a words size still does. Composer, MessageActions, TitleBar and WebTopBar name an action with a count "{label}, {count} unread" (`labelWithUnread`).
+- **SearchField is a pattern drawn from the 2.0 parts** (Icon, Spinner, Button, Kbd) in a box of its own, with the same look. `busy` is `loading`, the launcher's `onPress` is `onClick`, and `styles` is `classNames` by `data-slot` (`className` is the box).
+
+### Added (P3 layout and display)
+
+- **Resizable** (new, web and desktop): `ResizablePanelGroup` (`direction`, `onLayout`, `autoSaveId`; also exported as `Resizable`), `ResizablePanel` (`defaultSize`, `minSize`, `maxSize`, `collapsible`) and `ResizableHandle` (`withHandle`, `disabled`), on `react-resizable-panels` 3.0.6 (a dependency, behind `primitives/resizable`). The handle is a focusable separator moved by the arrow keys, Home and End, with the kit's focus ring.
+- **Carousel** (new): `Carousel` (`orientation`, `opts`, `onSlideChange`), `CarouselContent`, `CarouselItem`, `CarouselPrevious` and `CarouselNext`, on `embla-carousel-react` 8.6.0 (a dependency, behind `primitives/carousel`). Arrow keys move the slide while focus is inside, each change is said through `announce()` ("Slide 2 of 4"), and reduced motion jumps instead of gliding.
+### Added (EmojiPicker)
+- **EmojiPicker** (new, web and desktop; owner decision, 27 November 2026): `EmojiPicker` (`onEmojiSelect(emoji)`, `recent`, `skinTone`, `searchable`, `emojis`, `categories`), `EmojiPickerSearch`, `EmojiPickerCategories`, `EmojiPickerList` (the grid: one tab stop, arrow keys, Home and End, Ctrl for the grid's ends; each emoji is a button named by its name) and `EmojiPickerEmpty`. It is the panel an app puts in a `Popover` (`bare`); the kit holds no recents and never closes itself. It replaces the emoji panel 1.2's phone ContextMenu drew and 2.0's dropped; `ContextMenuReactionMore` is where an app opens it.
+### Changed (P4 shell: Sidebar parts)
+- **Sidebar parts** (`@antfabric/ui-react/shell`), replacing 1.2's SidebarItem and SidebarSection internals: `Sidebar`, `SidebarGroup` (`label`, `divided`, `expanded` / `onExpandedChange`), `SidebarGroupHeader`, `SidebarGroupLabel` (`icon`, `unread`; ← and → fold it, the chevron turns), `SidebarGroupAction` (`showOnHover`), `SidebarGroupContent` (`peek`), `SidebarGroupEmpty`, `SidebarMenu` (↑ ↓ Home End move between the buttons), `SidebarMenuItem` (`onMenu`: right click, Shift+F10), `SidebarMenuButton` (`glyph`, `icon`, `isActive`, `unread`, `muted`, `hasAction`, `asChild`), `SidebarMenuLabel`, `SidebarMenuTyping`, `SidebarMenuAction` (`showOnHover`), `SidebarMenuBadge`, `SidebarMenuSub`, `SidebarMenuSubItem` and `SidebarMenuSubButton` (a project's nested channels under a connector line). One spec, `sidebarSpec`, for both kits.
+- **`SidebarItem` and `SidebarSection` stay as patterns** built from the parts, with every 1.2 prop and behaviour. They lose `styles` for `classNames`. New: a section's `footer` row ("Add channels"), nested `items` under a row, a row's own `onMenu` and `actionsVisible` inside a section, and a row's `mark` and `children`.
+### Changed (P3 data: Table)
+- **Table is the standard parts, and 1.2's data-driven Table is `DataTable`** (both from `@antfabric/ui-react/data`). `Table` (a scroll region and the `<table>` in it: `label`, `dense`, `maxHeight`, `className`, `containerClassName`), `TableHeader`, `TableBody`, `TableFooter`, `TableCaption`, `TableRow` (`selected`, `last`), `TableHead` (`align`, `check`, and a `sort` / `onSortChange` / `firstDirection` that make it a sort button with `aria-sort`) and `TableCell` (`align`, `check`, `wrap`) are drawn from one spec (`tableSpec`). `DataTable` takes what `Table` took (`columns`, `rows`, `sort`, `selectable`, `pageSize`, `total`, `renderCell`, `renderActions`, `onRowPress`, `narrow`, `dense`, `maxHeight`, `loading`, `empty`, …) and draws it from the parts, with `classNames` (by slot) in place of `styles`; it also exports `DataTableContent`. The strings key `table` is `data-table`. The grid, the cards, the sort bar, the memoised rows, the announcements and every string are kept. `TableNarrow` is `DataTableNarrow`.
+- **DataTable groups its rows** (`groupBy`, `renderGroup`; Core adds `groupRows` and the string `groupCount`.
+- **A row press ignores clicks inside any control**: `[role=button]`, `[role=switch]` and `[role=combobox]` join the buttons, links, inputs, labels, selects and checkboxes `onRowPress` already skipped.
+- In neutral, a table's row rule is `border-border` (`#e4e4e7` light, `#27272a` dark), where neutral's own `table.dividerColor` was `#e7e7e7` / `#2c2c2f`. AntFabric's look is unchanged.
+
+### Changed (P3 overlays 3)
+
+- **ContextMenu is parts, on Radix ContextMenu**: `ContextMenu`, `ContextMenuTrigger`, `ContextMenuPortal`, `ContextMenuContent`, `ContextMenuGroup`, `ContextMenuLabel`, `ContextMenuItem`, `ContextMenuItemDescription`, `ContextMenuShortcut`, `ContextMenuCheckboxItem`, `ContextMenuRadioGroup`, `ContextMenuRadioItem`, `ContextMenuSeparator`, `ContextMenuSub`, `ContextMenuSubTrigger`, `ContextMenuSubContent` (DropdownMenu's rows), and the quick reactions: `ContextMenuReactions`, `ContextMenuReaction` (`emoji`, `picked`, `onSelect`) and `ContextMenuReactionMore` (a real `onSelect`). `open` / `defaultOpen` hang the menu from its trigger instead of the pointer. The `items`, `quickReactions`, `picked`, `showTarget`, `author`, `time`, `body`, `onReact`, `onMoreReactions` and `onClose` props, the `ContextMenuItem` type and `MenuRows` are gone. A disabled row is now skipped by the arrow keys (Radix).
+- **CommandPalette is `Command`, on cmdk** (behind `primitives/command`; `cmdk` 1.1.1 is a dependency): `Command`, `CommandDialog` (backdrop press closes, `modal`, `overlayClassName` for the top offset, Esc clears the field first), `CommandInput` (the ESC key cap reads ESC on every platform), `CommandList`, `CommandEmpty`, `CommandGroup`, `CommandItem`, `CommandItemStatus`, `CommandShortcut`, `CommandSeparator`, `CommandLoading`, `CommandFooter`. The first result is highlighted. `CommandPalette`, `CommandPaletteItem` and `CommandPaletteGroup` are gone.
+- **Menubar** (new, web and desktop): `Menubar`, `MenubarMenu`, `MenubarTrigger`, `MenubarPortal`, `MenubarContent` and DropdownMenu's row parts, on Radix Menubar.
+
+### Added (P1)
+
+- `clsx` 2.1.1 and `tailwind-merge` 3.7.0 as dependencies, for `cn()` in `src/lib/utils.ts` (tailwind-merge extended with core's `twMergeConfig`). Internal for now: no component uses it and it is not exported.
+
+### Changed (P3 display 3b: Toast and Toaster)
+
+- **Toast is parts, built in-house on `announce()`** (Radix's Toast draws a live region of its own, which the live-region rule forbids): `Toast` (`variant`: `success | danger | info`, where 1.2's `tone` was `success | error | info`; `dismissed`, `dismissible`, `duration`, `onDismiss`, `onPauseChange`), `ToastTitle` (1.2's `message`), `ToastDescription` (new), `ToastAction` (`onClick`; 1.2's `actionLabel` and `onAction`), `ToastClose`. The stack, the clock that stops on hover and focus, the focus hand-off and the announcement are kept. The pill is 12px for 13px and capped at 520px by a class (`max-w-none` lifts it).
+- **`ToastRegion` is `Toaster`** (`side`, `align`, `max`); its landmark name is the `toaster` string.
+### Added (P3 forms 3b: Calendar and DatePicker)
+- **Calendar** (new): `mode` (`single` | `range`), `selected` / `onSelectedChange` (ISO date strings, or `{ from, to }`), `month` / `onMonthChange`, `min`, `max`, `disabled` (a list of days or a function), `weekStartsOn` (from the locale by default), `modifiers` (`marked` draws a dot; any other name adds `modifiersClassNames[name]`). `react-day-picker` 9.14.0 behind `src/primitives/calendar.ts`: its grid, roving focus and keys (arrows, Home and End, Page Up and Page Down); the month, weekday names and day labels come from `Intl` in the tree's locale, so no locale data is bundled; the month buttons and chevrons mirror in right-to-left.
+- **DatePicker** (new, parts): `DatePicker` (`value` / `onValueChange` as an ISO date, `open` / `onOpenChange`, `min`, `max`, `clearable`, `name`, `disabled`), `DatePickerTrigger`, `DatePickerContent` and `DatePickerPresets` (`{ key, label, value }`). A Popover around a Calendar; focus opens on the picked day and returns to the trigger. `mode="datetime"` is not part of this version.
+
+### Added (P3 forms 3a: Combobox and InputOTP)
+
+- **Combobox** (new, parts): `Combobox` (`value` / `onValueChange`, `open` / `onOpenChange`, `inputValue` / `onInputValueChange`, `multiple`, `shouldFilter`, `name`, `disabled`), `ComboboxTrigger`, `ComboboxValue`, `ComboboxContent`, `ComboboxInput`, `ComboboxList`, `ComboboxEmpty`, `ComboboxGroup`, `ComboboxSeparator`, `ComboboxItem`, `ComboboxItemDescription`. A Popover around `cmdk`'s command list (`cmdk` 1.1.1, behind `src/primitives/command.ts`): the search box keeps focus while the arrow keys move the highlight. `multiple` takes `value: string[]`, toggles rows and stays open; chips in the field with free-typed tokens are not part of this version. Brings back the search the 2.0 Select lost.
+- **InputOTP** (new, parts): `InputOTP` (`maxLength`, `value` / `onValueChange`, `onComplete`, `pattern`, `inputMode`, `invalid`), `InputOTPGroup`, `InputOTPSlot`, `InputOTPSeparator`, on the `input-otp` library (1.4.2, behind `src/primitives/input-otp.ts`): one real input holds the code.
+- **Pagination**: a `jump` past twelve pages is a Combobox, so a page number can be typed.
+
+### Changed (pilot: Dialog and AlertDialog, web and desktop)
+
+- **Dialog is parts, on Radix Dialog**: `Dialog` (`open` / `defaultOpen` / `onOpenChange`, `modal`), `DialogTrigger`, `DialogPortal`, `DialogOverlay`, `DialogContent` (`size: "sm" | "md"` on the semantic dialog widths, `showCloseButton`, `dismissible`), `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogBody`, `DialogError`, `DialogFooter`, `DialogClose`. Every part draws `data-slot` and takes `className`; the root's `id` and `aria-*` name the panel.
+- **`kind="confirm"` is `AlertDialog`**: `AlertDialog`, `AlertDialogTrigger`, `AlertDialogPortal`, `AlertDialogOverlay`, `AlertDialogContent` (`dismissible`), `AlertDialogHeader`, `AlertDialogMedia` (the glyph tile), `AlertDialogTitle`, `AlertDialogBody`, `AlertDialogDescription`, `AlertDialogError`, `AlertDialogFooter`, `AlertDialogCancel`, `AlertDialogAction`.
+- **The app confirms first, without the latch**: `AlertDialogAction`'s `onClick` may return a promise (it spins, `aria-busy`, announced, until it settles; then the dialog closes unless it resolved to `false`) or `false` (stays open). A refused promise returns it to idle. Cancel stays live.
+- **Esc and the scrim only close** (`onOpenChange(false)`); Cancel is its own button. `dismissible={false}` on the content turns both off.
+- Removed: `kind`, `title`, `subtitle`, `body`, `icon`, `tone`, `confirmLabel`, `cancelLabel`, `loading`, `error`, `onConfirm`, `onCancel`, `stacked`, `behindTitle` (compose the parts; two modal dialogs stack on their own), and the `DialogKind` / `DialogTone` types. The phone's `Dialog` keeps the 1.2 props until its parts land.
+
+### Changed (overlays: Popover, Tooltip, HoverCard)
+
+- **Popover is parts, on Radix Popover**: `Popover` (`open` / `defaultOpen` / `onOpenChange`, `modal`), `PopoverTrigger`, `PopoverAnchor`, `PopoverPortal`, `PopoverContent` (`side`, `align`, `sideOffset`, `bare`), `PopoverClose`. **`PopoverAnchor` anchors the popover to an element the caller does not render**: wrap an element the popover does not draw (a message's actions bar), or pass `virtualRef` (anything with `getBoundingClientRect()`), and open the panel with `open`. Removed: `content` (the `PopoverContent`'s children), `label` (`aria-label` on the content), `width` (`className="w-72"`), `matchTrigger` (`className="w-(--radix-popover-trigger-width)"`), `showTrigger`, `triggerLabel` (your own `PopoverTrigger` and Button).
+- **Tooltip is parts, on Radix Tooltip**, and now a behaviour: it opens on hover (after 320 ms) and keyboard focus, closes on Esc, blur and a press, and the bubble is hoverable. `TooltipProvider` (optional group delay), `Tooltip` (`shortcut`, `delayDuration`), `TooltipTrigger`, `TooltipPortal`, `TooltipContent` (`side`, `sideOffset`), `TooltipShortcut`. Removed: `label` (the content's words), `showTrigger`, `triggerIcon`, `side` on the root.
+- **HoverCard is parts, on Radix HoverCard**: `HoverCard` (`openDelay`, `closeDelay`), `HoverCardTrigger`, `HoverCardPortal`, `HoverCardContent` (`side`, `align`, `sideOffset`). The person card is a composition in the content (the catalogue shows it), as a channel's or a group's would be: removed `name`, `src`, `identity`, `title`, `presence`, `localTime`, `statusEmoji`, `statusText`, `statusUntil`, `agent`, `guest`, `self`, `deleted`, `placement` (`side="top"`), `showTrigger`, `onMessage`, `onViewProfile`, `onClose`, the `HoverCardPresence` and `HoverCardPlacement` types and the `hover-card` strings.
+
+### Changed (overlays: DropdownMenu)
+
+- **Menu is `DropdownMenu`, parts on Radix DropdownMenu**: `DropdownMenu` (`open` / `defaultOpen` / `onOpenChange`, `modal`), `DropdownMenuTrigger` (`asChild` on an IconButton or a Button: the menu button), `DropdownMenuPortal`, `DropdownMenuContent` (`side`, `align`, `sideOffset`, `onOpenAutoFocus`: `preventDefault()` leaves focus where it was), `DropdownMenuGroup`, `DropdownMenuLabel`, `DropdownMenuItem` (`variant="destructive"`, `inset`, `disabled`, `onSelect`), `DropdownMenuItemDescription`, `DropdownMenuShortcut`, `DropdownMenuCheckboxItem`, `DropdownMenuRadioGroup`, `DropdownMenuRadioItem` (a trailing check, filled while on), `DropdownMenuSeparator`, `DropdownMenuSub`, `DropdownMenuSubTrigger`, `DropdownMenuSubContent`. Avatar rows are an item's children; submenus, a trailing check and a menu-button composition are new. Rows keep 1.2's 32px height.
+- **The panel is placed by Radix**: it flips where there is no room, scrolls inside the room measured, grows its pop from the trigger's side, and gives focus back to the trigger. Opened from a pointer, focus is on the panel; from the keyboard, on the first row. A disabled row is skipped by the arrows (Radix's choice): say why in its description.
+- Removed: `Menu`, `MenuProps`, `MenuPlacement`, `MenuRowItem`, and the `items`, `label`, `width`, `showTrigger`, `triggerIcon`, `triggerLabel`, `placement`, `bare`, `toggled`, `onClose` and `autoFocus` props (the rows are parts, `label` is `aria-label`, `width` is `className="w-48"`, `placement` is `side="top"`, `onClose` is `onOpenChange(false)`, `autoFocus={false}` is `onOpenAutoFocus`). The `menu` strings (the ⋮'s name) are the app's own trigger's.
+- `ContextMenu` keeps its own rows (no longer through `Menu`) until it converts; its recipe holds their parts (`rows`, `row`, `rowDanger`, …).
+
 ## 1.2.0
 
 ### Changed

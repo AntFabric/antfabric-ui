@@ -1,15 +1,23 @@
 import { useEffect, useRef } from "react";
 import { Animated, Easing, Image, Platform, Pressable, View, type ViewStyle } from "react-native";
-import { recipes } from "@antfabric/ui-core";
-import { createStyles, useTheme } from "../../theme";
+import { defineVariants, fabPhone, fabSpec } from "@antfabric/ui-core";
+import { withUniwind } from "uniwind";
+import { useTheme } from "../../theme";
 import { GlassSurface } from "../../lib/glass";
 import { Icon, type IconName } from "../../lib/icon";
-import { usePress } from "../../lib/press";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
 import { reducedMotion } from "../../lib/motion";
+import { PartClasses, slotProps } from "../../lib/part-classes";
+import { usePress } from "../../lib/press";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
+import { nativeClasses, shadowStyle, splitType } from "../../lib/utils";
 
 export type FabVariant = "ink" | "tint" | "raised";
+
+/** The web's spec, as the phone applies it (`nativeClasses`: what a view already is left out), and the phone's own frame. */
+const fab = defineVariants(fabSpec, { merge: nativeClasses });
+const frame = defineVariants(fabPhone, { merge: nativeClasses });
+/** The glass material takes the disc's `className` as its style, as a view does. */
+const Glass = withUniwind(GlassSurface);
 
 export interface FabProps extends RootProps {
   /** ink is the inverse-surface disc, a product's primary action. tint is the brand-tint disc, the one prominent action. raised is the card-filled disc with a hairline and the float shadow. */
@@ -23,32 +31,29 @@ export interface FabProps extends RootProps {
   /** A press wiggles the glyph (0.8 s) and `onPress` fires when the wiggle ENDS, because the sheet it opens covers the disc. One pending press at a time; at once under Reduce Motion. */
   wiggle?: boolean;
   onPress?: () => void;
-  /** Per-part styles over the theme: `{ root: {…}, disc: {…}, icon: {…} }`. */
-  styles?: PartStyles<"fab">;
+  /** Classes over the frame, merged over its own (through Uniwind). */
+  className?: string;
   style?: ViewStyle;
 }
 
 const WIGGLE_MS = 800;
 
-/** Layout no token decides; the size, fill, edge and shadow are the recipe's (ink and tint are flat on the phone: the V2 Figma draws no shadow). */
-const useStyles = createStyles((t) => ({
-  disc: { alignItems: "center", justifyContent: "center" },
-  mark: { width: t.fab.markSize, height: t.fab.markSize },
-}));
-
-export function Fab({ variant = "ink", icon, label, src = "", disabled = false, wiggle = false, onPress, styles, style, testID, ...rest }: FabProps) {
+/**
+ * The phone's Fab: the same props and parts as the web's, from the same spec through Uniwind. A frame (the press scale, the focus ring, the disabled fade)
+ * around the disc (the fill, the hairline, the float shadow as a style). On iOS 26 ink and raised are Liquid Glass with an ink glyph. With `wiggle` the
+ * glyph wiggles for 0.8 s and `onPress` fires when it ends.
+ */
+export function Fab({ variant = "ink", icon, label, src = "", disabled = false, wiggle = false, onPress, className, style, testID, ...rest }: FabProps) {
   const { t, glass } = useTheme();
-  const s = useStyles();
   const press = usePress({ disabled });
   // iOS 26: ink and raised are glass discs with ink glyphs; the tint disc stays tinted, the one prominent action.
   const isGlass = glass && variant !== "tint";
-  // A phone has no hover, and a press only scales the disc, so the recipe is read with no pressed fill.
-  const r = useRecipe(recipes.fab, { variants: { variant }, state: { focus: press.focused, disabled: press.disabled }, styles });
-  const disc = partStyle(r, "disc", { view: s.disc, text: isGlass ? { color: t.color.text.strong } : undefined });
-  const ink = disc.text.color;
-  // The icon's size is its width and height (`size`); what else `styles.icon` sets goes on the glyph.
-  const { width: iconSize, height: _h, ...iconRest } = r.icon.view;
-  const iconStyle = Object.keys(iconRest).length ? iconRest : undefined;
+  const classes = fab({ variant });
+  const frameClass = frame({ glass: isGlass }).fab;
+  const disc = splitType(nativeClasses(classes["fab-disc"], frame({ glass: isGlass })["fab-disc"]));
+  // Glass takes the system's material; the raised disc's float shadow is a style, as Uniwind 1.14 writes none.
+  const lift = variant === "raised" && !isGlass ? shadowStyle(t, "float") : undefined;
+  const force = press.pressed ? "active" : press.focused ? "focus-visible" : undefined;
 
   // `wiggle` wiggles the glyph and fires when the wiggle ends; one pending open at a time, cleared on unmount.
   const swing = useRef(new Animated.Value(0)).current;
@@ -87,12 +92,11 @@ export function Fab({ variant = "ink", icon, label, src = "", disabled = false, 
     ],
   };
 
-  const Surface = isGlass ? GlassSurface : View;
-  // The glass material replaces the disc's fill and edge, and `styles.disc` stays after it.
-  const glassOver = isGlass ? styles?.disc : undefined;
+  const Surface = isGlass ? Glass : View;
   return (
     <Pressable
       testID={partId(testID, "fab", "root")}
+      {...slotProps("fab")}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled: press.disabled }}
@@ -100,14 +104,18 @@ export function Fab({ variant = "ink", icon, label, src = "", disabled = false, 
       onPress={() => activate()}
       {...press.handlers}
       {...rootProps(rest)}
-      style={[partStyle(r, "root", { view: press.pressed && { transform: [{ scale: 0.94 }] } }).view, style]}
+      className={nativeClasses(frameClass, className)}
+      data-af-force={force}
+      style={[press.focused ? shadowStyle(t, "focus") : undefined, style]}
     >
-      <Surface testID={partId(testID, "fab", "disc")} style={disc.view} glassStyle={glassOver}>
+      <Surface testID={partId(testID, "fab", "disc")} {...(isGlass ? { slot: "fab-disc" } : slotProps("fab-disc"))} className={disc.view} style={lift}>
         {src ? (
-          <Image source={{ uri: src }} accessibilityIgnoresInvertColors style={s.mark} />
+          <Image source={{ uri: src }} accessibilityIgnoresInvertColors className="size-8" />
         ) : (
           <Animated.View style={glyph}>
-            <Icon testID={partId(testID, "fab", "icon")} name={icon} size={iconSize as number} color={ink} style={iconStyle} />
+            <PartClasses.Provider value={{ icon: { slot: "fab-icon", className: classes["fab-icon"], colorClassName: disc.text, force, testID: partId(testID, "fab", "icon") } }}>
+              <Icon name={icon} />
+            </PartClasses.Provider>
           </Animated.View>
         )}
       </Surface>

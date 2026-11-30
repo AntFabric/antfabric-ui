@@ -1,17 +1,29 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Animated, PanResponder, Platform, Pressable, Text, View, type ViewStyle } from "react-native";
-import { recipes, useControllable, usePending, useStrings, type KitStrings } from "@antfabric/ui-core";
-import { createStyles, useTheme } from "../../theme";
+import { defineVariants, notificationItemSheet, useControllable, usePending, useStrings, type KitStrings } from "@antfabric/ui-core";
+import { withUniwind } from "uniwind";
+import { useTheme } from "../../theme";
 import { announce } from "../../lib/a11y";
 import { Icon, type IconName } from "../../lib/icon";
-import { Enter } from "../../lib/motion";
+import { Enter as Entering } from "../../lib/motion";
+import { PartClasses, slotProps } from "../../lib/part-classes";
 import { usePress } from "../../lib/press";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
+import { mergeSlots } from "../../lib/slots";
 import { fontScale } from "../../lib/type";
+import { nativeClasses, nativeText, splitType } from "../../lib/utils";
 import { Button } from "../actions/button";
 import { Avatar, type AvatarIdentity } from "../display/avatar";
 import { bezier } from "../../lib/motion";
+
+/** The outcome line's and the swipe tray's entrances, with Uniwind reading the outcome line's `className`. */
+const Enter = withUniwind(Entering);
+
+/** The phone's sheet of classes: the row, its hit area, the badge, the tile, the text and meta columns, the outcome line and the swipe actions. */
+const notificationItem = defineVariants(notificationItemSheet, { merge: nativeClasses });
+
+/** The parts a product styles through `classNames`, by the `data-slot` each draws. */
+export type NotificationItemSlot = Exclude<keyof typeof notificationItemSheet.slots, "notification-item">;
 
 export type NotificationItemLeading = "avatar" | "tile";
 export type NotificationItemApproval = "pending" | "approving" | "approved" | "declined" | "expired";
@@ -53,8 +65,10 @@ export interface NotificationItemProps extends RootProps {
   onDecline?: () => void | Promise<unknown>;
   /** This row's built-in text (its accessible name, Approve and Decline, the outcome line, the swipe actions) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["notification-item"]>;
-  /** Per-part styles over the theme: `{ root: {…}, title: {…} }`. */
-  styles?: PartStyles<"notification-item">;
+  /** Classes over the row, merged over its own (through Uniwind). */
+  className?: string;
+  /** Classes per part, by `data-slot`, merged over each part's own (through Uniwind). */
+  classNames?: Partial<Record<NotificationItemSlot, string>>;
   style?: ViewStyle;
 }
 
@@ -62,27 +76,7 @@ export interface NotificationItemProps extends RootProps {
 const ACTION = 76;
 const NATIVE = Platform.OS !== "web";
 
-/** Layout no token decides; the colours, sizes and type are the recipe's (`notificationItem`). */
-const useStyles = createStyles((t) => {
-  // Under the text column: past the gutter, the face and the gap.
-  const indent = { paddingLeft: t.space.gutter.pane + t.size.avatar.md + t.space.md, paddingRight: t.space.lg, paddingBottom: t.space.mdLg };
-  return {
-    root: { overflow: "hidden" },
-    hit: { flexDirection: "row", alignItems: "center", paddingVertical: t.space.md },
-    face: { flexShrink: 0, alignSelf: "flex-start", marginTop: t.space["3xs"] },
-    kindBadge: { position: "absolute", right: -t.space["2xs"], bottom: -t.space["2xs"], alignItems: "center", justifyContent: "center" },
-    tile: { alignItems: "center", justifyContent: "center", alignSelf: "flex-start", marginTop: t.space["3xs"] },
-    main: { flex: 1, minWidth: 0 },
-    meta: { flexShrink: 0, alignSelf: "flex-start", alignItems: "flex-end", paddingTop: t.space["3xs"] },
-    time: { fontVariant: ["tabular-nums"] },
-    approval: { ...indent, flexDirection: "row", gap: t.space.xs, marginTop: -t.space.xs },
-    decided: { ...indent, flexDirection: "row", alignItems: "center", marginTop: -t.space.sm },
-    decidedText: { flexShrink: 1 },
-    swipe: { position: "absolute", top: 0, right: 0, bottom: 0, flexDirection: "row" },
-    swipeAction: { width: ACTION, alignItems: "center", justifyContent: "center", gap: t.space["2xs"] },
-  };
-});
-
+/** What no class says: the indent under the text column (a sum of tokens) and the swipe tray's place. */
 export function NotificationItem({
   title,
   sender = "",
@@ -103,14 +97,14 @@ export function NotificationItem({
   onClear,
   onApprove,
   onDecline,
+  className,
+  classNames,
   strings,
-  styles,
   style,
   testID,
   ...rest
 }: NotificationItemProps) {
   const { t } = useTheme();
-  const s = useStyles();
   const str = useStrings("notification-item", strings);
   const press = usePress();
   // Read and revealed are the row's own look and show at once; the app's next props take over when they come.
@@ -125,12 +119,12 @@ export function NotificationItem({
   const face = leading === "avatar";
   const outcome = decision === "approved" || decision === "declined" || decision === "expired" ? decision : null;
   const where = decidedOn ? str("on", { device: decidedOn }) : "";
-  const r = useRecipe(recipes["notification-item"], { variants: { read: isRead, approval: outcome }, state: { pressed: press.pressed }, styles });
-  const hit = partStyle(r, "hit", { view: press.focused ? { boxShadow: `inset 0 0 0 2px ${t.color.border.focus}` } : undefined });
-  const decidedText = partStyle(r, "decidedText", { text: { color: r.decided.text.color } });
-  // An icon's size is its width and height; what else `styles` sets on it goes on the glyph.
-  const { width: tileIconSize, height: _tileIconHeight, ...tileIconRest } = r.tileIcon.view;
-  const { width: decidedIconSize, height: _decidedIconHeight, ...decidedIconRest } = r.decidedIcon.view;
+  const c = mergeSlots(notificationItem({ read: isRead, approval: outcome ?? "" }), classNames, "notification-item");
+  // React Native has no inherited type: the row's family goes on each `Text`, and the tile's and the outcome's ink on their icons.
+  const row = splitType(c.root);
+  const tile = splitType(c.tile);
+  const decided = splitType(c.decided);
+  const force = press.pressed ? "active" : press.focused ? "focus-visible" : undefined;
 
   // iOS has no live regions: the answer to an approval is spoken when it arrives.
   const was = useRef(outcome);
@@ -148,7 +142,7 @@ export function NotificationItem({
     const run = Animated.timing(x, { toValue: target, duration: t.motion.duration.slow, easing: bezier(t.motion.easing.out), useNativeDriver: NATIVE });
     run.start();
     return () => run.stop();
-  }, [target, x, t.duration, t.ease]);
+  }, [target, x, t.motion.duration, t.motion.easing]);
   const markRead = () => {
     setRead(true);
     setOpen(false);
@@ -173,7 +167,7 @@ export function NotificationItem({
   );
 
   return (
-    <View {...rootProps(rest)} testID={partId(testID, "notification-item", "root")} role="listitem" style={[s.root, r.root.view, style]}>
+    <View {...rootProps(rest)} testID={partId(testID, "notification-item", "root")} {...slotProps("notification-item")} role="listitem" className={nativeClasses(row.view, className)} style={style}>
       <Animated.View {...pan.panHandlers} style={{ transform: [{ translateX: x }] }}>
         <Pressable
           accessibilityRole="button"
@@ -187,59 +181,66 @@ export function NotificationItem({
           }}
           {...press.handlers}
           testID={partId(testID, "notification-item", "hit")}
-          style={[s.hit, hit.view]}
+          {...slotProps("notification-item-hit")}
+          className={c.hit}
+          data-af-force={force}
+          style={press.focused ? { boxShadow: `inset 0 0 0 2px ${t.color.border.focus}` } : undefined}
         >
           {face ? (
-            <View style={s.face}>
+            <View testID={partId(testID, "notification-item", "face")} {...slotProps("notification-item-face")} className={c.face}>
               <Avatar name={sender} src={avatarSrc} size="md" identity={agent ? "agent" : identity} agent={agent} />
               {!agent && icon ? (
-                <View testID={partId(testID, "notification-item", "kindBadge")} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[s.kindBadge, r.kindBadge.view]}>
-                  <Icon name={icon} size={10} strokeWidth={2.5} color={r.kindBadge.text.color} />
+                <View testID={partId(testID, "notification-item", "kindBadge")} {...slotProps("notification-item-kind-badge")} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" className={splitType(c.kindBadge).view}>
+                  <Icon name={icon} size={10} strokeWidth={2.5} color={isRead ? t.color.text.muted : t.color.text.onBrand} />
                 </View>
               ) : null}
             </View>
           ) : (
-            <View testID={partId(testID, "notification-item", "tile")} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[s.tile, r.tile.view]}>
-              {icon ? <Icon testID={partId(testID, "notification-item", "tileIcon")} name={icon} size={tileIconSize as number} color={r.tile.text.color} style={Object.keys(tileIconRest).length ? tileIconRest : undefined} /> : null}
+            <View testID={partId(testID, "notification-item", "tile")} {...slotProps("notification-item-tile")} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" className={tile.view}>
+              {icon ? (
+                <PartClasses.Provider value={{ icon: { slot: "notification-item-tile-icon", className: c.tileIcon, colorClassName: tile.text, testID: partId(testID, "notification-item", "tileIcon") } }}>
+                  <Icon name={icon} />
+                </PartClasses.Provider>
+              ) : null}
             </View>
           )}
-          <View testID={partId(testID, "notification-item", "text")} style={[s.main, r.text.view]}>
-            <Text testID={partId(testID, "notification-item", "title")} maxFontSizeMultiplier={fontScale.content} numberOfLines={1} style={[r.title.view, r.title.text]}>
+          <View testID={partId(testID, "notification-item", "text")} {...slotProps("notification-item-text")} className={c.text}>
+            <Text testID={partId(testID, "notification-item", "title")} {...slotProps("notification-item-title")} maxFontSizeMultiplier={fontScale.content} numberOfLines={1} className={nativeText(row.text, c.title)}>
               {title}
             </Text>
             {body ? (
-              <Text testID={partId(testID, "notification-item", "body")} maxFontSizeMultiplier={fontScale.content} numberOfLines={2} style={[r.body.view, r.body.text]}>
+              <Text testID={partId(testID, "notification-item", "body")} {...slotProps("notification-item-body")} maxFontSizeMultiplier={fontScale.content} numberOfLines={2} className={nativeText(row.text, c.body)}>
                 {lead ? (
-                  <Text testID={partId(testID, "notification-item", "lead")} maxFontSizeMultiplier={fontScale.content} style={[r.lead.view, r.body.text, r.lead.text]}>{str("leadSuffix", { lead })}</Text>
+                  <Text testID={partId(testID, "notification-item", "lead")} {...slotProps("notification-item-lead")} maxFontSizeMultiplier={fontScale.content} className={nativeText(row.text, c.body, c.lead)}>{str("leadSuffix", { lead })}</Text>
                 ) : null}
                 {body}
               </Text>
             ) : null}
           </View>
-          <View testID={partId(testID, "notification-item", "meta")} style={[s.meta, r.meta.view]}>
-            <Text testID={partId(testID, "notification-item", "time")} maxFontSizeMultiplier={fontScale.content} numberOfLines={1} style={[s.time, r.time.view, r.time.text]}>
+          <View testID={partId(testID, "notification-item", "meta")} {...slotProps("notification-item-meta")} className={c.meta}>
+            <Text testID={partId(testID, "notification-item", "time")} {...slotProps("notification-item-time")} maxFontSizeMultiplier={fontScale.content} numberOfLines={1} className={nativeText(row.text, c.time)}>
               {time}
             </Text>
-            {!isRead ? <View testID={partId(testID, "notification-item", "dot")} style={r.dot.view} /> : null}
+            {!isRead ? <View testID={partId(testID, "notification-item", "dot")} {...slotProps("notification-item-dot")} className={c.dot} /> : null}
           </View>
         </Pressable>
       </Animated.View>
       {approval !== "" && !outcome ? (
-        <View style={s.approval}>
+        <View testID={partId(testID, "notification-item", "approval")} {...slotProps("notification-item-approval")} className={c.approval}>
           <Button
-            label={str("approve")}
             variant="ink"
             size="sm"
-            iconLeading="check"
             loading={decision === "approving" || (pending && asked === "approve")}
             disabled={pending && asked === "decline"}
             onPress={() => {
               setAsked("approve");
               run(onApprove);
             }}
-          />
+          >
+            <Icon name="check" />
+            {str("approve")}
+          </Button>
           <Button
-            label={str("decline")}
             variant="secondary"
             size="sm"
             loading={pending && asked === "decline"}
@@ -248,46 +249,43 @@ export function NotificationItem({
               setAsked("decline");
               run(onDecline);
             }}
-          />
+          >
+            {str("decline")}
+          </Button>
         </View>
       ) : null}
       {approval !== "" && outcome ? (
-        <Enter motion="fade" testID={partId(testID, "notification-item", "decided")} style={[s.decided, r.decided.view]}>
-          <Icon
-            testID={partId(testID, "notification-item", "decidedIcon")}
-            name={outcome === "approved" ? "circle-check" : outcome === "declined" ? "circle-x" : "clock"}
-            size={decidedIconSize as number}
-            color={r.decided.text.color}
-            style={Object.keys(decidedIconRest).length ? decidedIconRest : undefined}
-          />
-          <Text testID={partId(testID, "notification-item", "decidedText")} maxFontSizeMultiplier={fontScale.content} style={[s.decidedText, decidedText.view, decidedText.text]}>
+        <Enter motion="fade" testID={partId(testID, "notification-item", "decided")} {...slotProps("notification-item-decided")} className={decided.view}>
+          <PartClasses.Provider value={{ icon: { slot: "notification-item-decided-icon", className: c.decidedIcon, colorClassName: decided.text, testID: partId(testID, "notification-item", "decidedIcon") } }}>
+            <Icon name={outcome === "approved" ? "circle-check" : outcome === "declined" ? "circle-x" : "clock"} />
+          </PartClasses.Provider>
+          <Text testID={partId(testID, "notification-item", "decidedText")} {...slotProps("notification-item-decided-text")} maxFontSizeMultiplier={fontScale.content} className={nativeText(row.text, decided.text, c.decidedText)}>
             {outcome === "approved" ? str("approved", { where }) : outcome === "declined" ? str("declined", { where }) : str("expired")}
           </Text>
         </Enter>
       ) : null}
       {open ? (
-        <Enter motion="slide-left" style={s.swipe}>
-          {!isRead ? <SwipeAction testID={testID} label={str("markReadShortLabel", { title })} icon="check" text={str("markReadShort")} styles={styles} onPress={markRead} /> : null}
-          <SwipeAction testID={testID} label={str("clearShortLabel", { title })} icon="trash-2" text={str("clear")} destructive styles={styles} onPress={() => onClear?.()} />
+        <Enter motion="slide-left" testID={partId(testID, "notification-item", "swipe")} {...slotProps("notification-item-swipe")} className={c.swipe}>
+          {!isRead ? <SwipeAction testID={testID} label={str("markReadShortLabel", { title })} icon="check" text={str("markReadShort")} classes={c} onPress={markRead} /> : null}
+          <SwipeAction testID={testID} label={str("clearShortLabel", { title })} icon="trash-2" text={str("clear")} destructive classes={c} onPress={() => onClear?.()} />
         </Enter>
       ) : null}
     </View>
   );
 }
 
-function SwipeAction({ testID, label, icon, text, destructive, styles, onPress }: { testID?: string; label: string; icon: string; text: string; destructive?: boolean; styles?: PartStyles<"notification-item">; onPress: () => void }) {
-  const s = useStyles();
+function SwipeAction({ testID, label, icon, text, destructive, classes, onPress }: { testID?: string; label: string; icon: string; text: string; destructive?: boolean; classes: { swipeAction: string; swipeDanger: string; swipeIcon: string; swipeLabel: string }; onPress: () => void }) {
   const press = usePress();
-  const r = useRecipe(recipes["notification-item"], { state: { pressed: press.pressed }, styles });
   const part = destructive ? "swipeDanger" : "swipeAction";
-  const action = partStyle(r, part, { view: press.pressed && !destructive ? { opacity: 0.8 } : undefined });
-  const swipeLabel = partStyle(r, "swipeLabel", { text: { color: r[part].text.color } });
-  // An icon's size is its width and height; what else `styles` sets on it goes on the glyph.
-  const { width: swipeIconSize, height: _swipeIconHeight, ...swipeIconRest } = r.swipeIcon.view;
+  // The action's ink is its label's and icon's: React Native has no inherited colour.
+  const action = splitType(classes[part]);
+  const force = press.pressed ? "active" : press.focused ? "focus-visible" : undefined;
   return (
-    <Pressable testID={partId(testID, "notification-item", part)} accessibilityRole="button" accessibilityLabel={label} onPress={() => onPress()} {...press.handlers} style={[s.swipeAction, action.view]}>
-      <Icon testID={partId(testID, "notification-item", "swipeIcon")} name={icon} size={swipeIconSize as number} color={r[part].text.color} style={Object.keys(swipeIconRest).length ? swipeIconRest : undefined} />
-      <Text testID={partId(testID, "notification-item", "swipeLabel")} numberOfLines={1} maxFontSizeMultiplier={fontScale.chrome} style={[swipeLabel.view, swipeLabel.text]}>
+    <Pressable testID={partId(testID, "notification-item", part)} {...slotProps(destructive ? "notification-item-swipe-danger" : "notification-item-swipe-action")} accessibilityRole="button" accessibilityLabel={label} onPress={() => onPress()} {...press.handlers} className={action.view} data-af-force={force}>
+      <PartClasses.Provider value={{ icon: { slot: "notification-item-swipe-icon", className: classes.swipeIcon, colorClassName: action.text, testID: partId(testID, "notification-item", "swipeIcon") } }}>
+        <Icon name={icon} />
+      </PartClasses.Provider>
+      <Text testID={partId(testID, "notification-item", "swipeLabel")} {...slotProps("notification-item-swipe-label")} numberOfLines={1} maxFontSizeMultiplier={fontScale.chrome} className={nativeText(action.text, classes.swipeLabel)}>
         {text}
       </Text>
     </Pressable>

@@ -2,7 +2,7 @@
   "$description": "Where each token in src/tokens.ts came from. Keyed by leaf path (the path inside shared, themes.light|dark or profiles.web|desktop|mobile, so a colour in both themes and a size on every platform are one entry). source: the product's Tier 2 name (--fg-body); mobile:<path> for a token in the phone's tokens.ts; proposal; or unmapped. mobile: the phone's own token for the mobile profile or palette when it differs from source. The source of a profile leaf is the desktop's; the web profile is a proposal for every leaf. Drafted by apps/catalogue/scripts/tokens-map.mts and hand-checked; drift against the product is printed by tokens-map.mts --drift.",
   "color.background.accent.default": {
     "source": "unmapped",
-    "note": "the product has one accent, coral (--brand); desktop.css refuses `--accent` as a name. Ours is a lavender, used by the notification-schedule component"
+    "note": "the product has one accent, coral (--brand); the product refuses `--accent` as a name. Ours is a lavender, used by the notification-schedule component"
   },
   "color.background.accent.soft": {
     "source": "unmapped",
@@ -95,7 +95,7 @@
   },
   "size.layout.breadcrumbs": {
     "source": "--breadcrumb-h",
-    "note": "44. The product's --topbar-h is 68 and has no consumer (the desktop has no top bar since ADR-0177); its only horizontal chrome is the 44px --breadcrumb-h strip. A role judgement"
+    "note": "44, the height of the product's --breadcrumb-h strip. A role judgement"
   },
   "breadcrumbs.crumbMaxWidth": {
     "source": "unmapped",
@@ -513,7 +513,7 @@
   },
   "size.control.sm": {
     "source": "--control-h-sm",
-    "note": "32, the toolbar button and the 32px input (desktop.css, --radius-control)"
+    "note": "32, the toolbar button and the 32px input (the product's --radius-control)"
   },
   "size.control.xl": {
     "source": "--control-h-xl",
@@ -550,7 +550,7 @@
   "color.background.danger.default": {
     "source": "--danger",
     "mobile": "mobile:palette.buttonDestructiveBg",
-    "note": "the solid destructive fill (ADR-0302); the product has no separate token and its --danger does not change in dark"
+    "note": "the solid destructive fill; the product has no separate token and its --danger does not change in dark"
   },
   "color.background.danger.hover": {
     "source": "--danger-hover"
@@ -771,7 +771,7 @@
   },
   "font.weight.normal": {
     "source": "mobile:fontWeight.regular",
-    "note": "400, was weight.regular. The product's --font-weight-regular is 450 (Book, an owner decision in desktop.css) and is font.weightRegular here; its Tier 1 --af-weight-regular is 400."
+    "note": "400, was weight.regular. The product's --font-weight-regular is 450 (Book, an owner decision) and is font.weightRegular here; its Tier 1 --af-weight-regular is 400."
   },
   "font.weight.regular": {
     "source": "--font-weight-regular",
@@ -815,7 +815,7 @@
   "space.gutter.pane": {
     "source": "--gutter-pane",
     "mobile": "mobile:gutter",
-    "note": "12 on desktop and phone. The product's --gutter-pane is 10 (desktop.css chose 10 from the design's 9-10); the phone's gutter is 12"
+    "note": "12 on desktop and phone. The product's --gutter-pane is 10 (chosen from the design's 9-10); the phone's gutter is 12"
   },
   "size.layout.homeIndicator": {
     "source": "unmapped",
@@ -884,14 +884,6 @@
   "size.stroke.tick": {
     "source": "unmapped",
     "note": "ours: the checkbox tick's heavy stroke, 3.4 on web and desktop, 3 on the phone; the product has one icon stroke only on the phone"
-  },
-  "iconButton.badgeOffsetX": {
-    "source": "unmapped",
-    "note": "ours: the count badge's hang past an icon button; the product has no icon-button tokens"
-  },
-  "iconButton.badgeOffsetY": {
-    "source": "unmapped",
-    "note": "ours: the count badge's hang above an icon button; the product has no icon-button tokens"
   },
   "color.background.identity.agent": {
     "source": "--identity-agent"
@@ -1775,6 +1767,26 @@
     "source": "unmapped",
     "note": "ours: width of a card on the phone: a 393pt screen less 16 each side"
   },
+  "size.layout.paneList": {
+    "source": "proposal",
+    "note": "2.0 proposal: the list column apps sized from dialog.width"
+  },
+  "size.layout.paneAside": {
+    "source": "proposal",
+    "note": "2.0 proposal: the side panel apps sized from dialog.width"
+  },
+  "size.layout.contentReading": {
+    "source": "proposal",
+    "note": "2.0 proposal: the reading column apps sized from questionPanel.maxWidth"
+  },
+  "size.layout.prose": {
+    "source": "proposal",
+    "note": "2.0 proposal: the reading measure for running text"
+  },
+  "size.layout.dialogAuth": {
+    "source": "proposal",
+    "note": "2.0 proposal: the login column apps sized from dialog.width"
+  },
   "color.background.presence.active": {
     "source": "unmapped",
     "note": "no presence (online/away/offline) tokens in the product or the phone"
@@ -1830,6 +1842,10 @@
   "radioGroup.cardMinWidth": {
     "source": "unmapped",
     "note": "ours, confirmed by design on 24 November 2026: 220, a card wide enough for a small preview picture and a label with a tag"
+  },
+  "radius.tile": {
+    "source": "proposal",
+    "note": "2.0 proposal (owner decision, 28 November 2026): the 10px corner MessageActions' bar and AttachmentCard's chip drew inline in 1.2, read by both; no theme sets it apart (reports/2.0/semantic-tokens.md)"
   },
   "radius.card": {
     "source": "--radius-card",
@@ -2510,7 +2526,7 @@
   },
   "size.layout.topBar": {
     "source": "unmapped",
-    "note": "ours: the window top bar (title bar, app menu bar, web top bar), 44 like the product's --breadcrumb-h strip. The product's --topbar-h is 68 and has no consumer (ADR-0177). Split from breadcrumb.h on 2026-11-03"
+    "note": "ours: the window top bar (title bar, app menu bar, web top bar), 44 like the product's --breadcrumb-h strip. Split from breadcrumb.h"
   },
   "size.layout.topBarSearchMax": {
     "source": "unmapped",
@@ -2633,5 +2649,81 @@
   "color.text.brand": {
     "source": "unmapped",
     "note": "ours (24 November 2026): the brand's colour as text, split from color.background.brand.pressed, which the nav rail and a notification's action read as text; the pressed fill then lightened so the ink on it passes 4.5:1"
+  },
+  "radius.segment": {
+    "source": "proposal",
+    "note": "2.0 proposal: a semantic role two themes set differently, replacing a neutral recipe override (segmented-control tab and card radius; reports/2.0/semantic-tokens.md, 'Roles the themes set')"
+  },
+  "size.control.actionInline": {
+    "source": "proposal",
+    "note": "2.0 proposal: a semantic role two themes set differently, replacing the neutral connection-banner recipe override (reports/2.0/semantic-tokens.md, 'Roles the themes set')"
+  },
+  "radius.banner": {
+    "source": "proposal",
+    "note": "2.0 proposal: a semantic role two themes set differently, replacing the neutral update-banner recipe override (reports/2.0/semantic-tokens.md, 'Roles the themes set')"
+  },
+  "radius.action": {
+    "source": "proposal",
+    "note": "2.0 proposal: a semantic role two themes set differently, replacing a neutral recipe override (reports/2.0/semantic-tokens.md, 'Roles the themes set')"
+  },
+  "font.weight.action": {
+    "source": "proposal",
+    "note": "2.0 proposal: a semantic role two themes set differently, replacing a neutral recipe override (reports/2.0/semantic-tokens.md, 'Roles the themes set')"
+  },
+  "opacity.pending": {
+    "source": "proposal",
+    "note": "2.0 proposal: a semantic role two themes set differently, replacing a neutral recipe override (reports/2.0/semantic-tokens.md, 'Roles the themes set')"
+  },
+  "opacity.hint": {
+    "source": "proposal",
+    "note": "2.0 proposal: a semantic role two themes set differently, replacing a neutral recipe override (reports/2.0/semantic-tokens.md, 'Roles the themes set')"
+  },
+  "color.background.inverseBrandHover": {
+    "source": "proposal",
+    "note": "2.0 proposal: a semantic role two themes set differently, replacing a neutral recipe override (reports/2.0/semantic-tokens.md, 'Roles the themes set')"
+  },
+  "color.background.inverseSuccess": {
+    "source": "proposal",
+    "note": "2.0 proposal: a semantic role two themes set differently, replacing a neutral recipe override (reports/2.0/semantic-tokens.md, 'Roles the themes set')"
+  },
+  "size.control.actionSm": {
+    "source": "proposal",
+    "note": "2.0 proposal: a semantic role two themes set differently, replacing a neutral recipe override (reports/2.0/semantic-tokens.md, 'Roles the themes set')"
+  },
+  "size.control.actionMd": {
+    "source": "proposal",
+    "note": "2.0 proposal: a semantic role two themes set differently, replacing a neutral recipe override (reports/2.0/semantic-tokens.md, 'Roles the themes set')"
+  },
+  "size.control.actionLg": {
+    "source": "proposal",
+    "note": "2.0 proposal: a semantic role two themes set differently, replacing a neutral recipe override (reports/2.0/semantic-tokens.md, 'Roles the themes set')"
+  },
+  "font.letterSpacing.wide": {
+    "source": "proposal",
+    "note": "2.0 proposal: the 0.02em three 1.2 components wrote inline (Button's shortcut, AttachmentCard's file type, MessageDivider's New), as a role so a class can read it"
+  },
+  "effect.scrim.blur": {
+    "source": "proposal",
+    "note": "2.0 proposal: the 3px blur 1.2's Dialog wrote inline behind its scrim (Dialog and AlertDialog's overlay), as a role so a class can read it"
+  },
+  "font.lineHeight.snug": {
+    "source": "proposal",
+    "note": "2.0 proposal: the unitless 1.35 1.2's Tooltip wrote inline on its bubble, as a role (leading-snug) so a class can read it"
+  },
+  "font.lineHeight.relaxed": {
+    "source": "proposal",
+    "note": "2.0 proposal: the unitless 1.55 1.2's Dialog wrote inline on its body, as a role (leading-relaxed) so a class can read it"
+  },
+  "size.control.fieldMd": {
+    "source": "proposal",
+    "note": "2.0 proposal: a semantic role two themes set differently, replacing a neutral recipe override (reports/2.0/semantic-tokens.md, 'Roles the themes set')"
+  },
+  "color.border.entry": {
+    "source": "proposal",
+    "note": "2.0 proposal: a semantic role two themes set differently, replacing the neutral question-panel recipe override (reports/2.0/semantic-tokens.md, 'Roles the themes set')"
+  },
+  "color.border.input": {
+    "source": "proposal",
+    "note": "2.0 proposal: a semantic role two themes set differently, replacing a neutral recipe override (reports/2.0/semantic-tokens.md, 'Roles the themes set')"
   }
 }

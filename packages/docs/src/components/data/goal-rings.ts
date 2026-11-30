@@ -1,7 +1,8 @@
 import type { ComponentDocs } from "../../types";
-import { GOALS, commonProps, headingLevelProp } from "./chart-samples";
+import { GOALS, RING_SIZES, chart2Props, commonProps, headingLevelProp } from "./chart-samples";
 
 /** The props every ready-made chart takes alike, less the ones that mean a plot's axes or a legend. */
+const { bare, error, classNames, className } = chart2Props("goal-rings");
 const { title, subtitle, format, empty, emptyLine } = commonProps({ title: "Fabric's Q4 goals", subtitle: "As of October 31", labels: {}, height: 0 });
 
 /** Fabric's Q4 goals: the same rows a table can be fed. */
@@ -16,7 +17,15 @@ const docs: ComponentDocs = {
   status: "draft",
   description:
     "Up to three goals as nested rings, each filled as far as it has got, with the overall share in the middle and every goal listed beside the rings (below them on the phone) with what is done of its target and what is left, or \"Goal met\". Pointing at a goal (or its ring) lights it and pressing it picks it: the others step back and the middle eases to that goal's own share. \"View as table\" shows each goal's done and target in Table.",
-  props: {
+  kind: "pattern",
+  props: {},
+  parts: {
+    root: {
+      slot: "goal-rings",
+      element: "div",
+      required: true,
+      description: "The pattern: the chart's chrome as a Card composition (the Card frame, unless `bare`; a title with CardTitle's look, the line under it, \"View as table\"), and the plot in a ChartFrame, which holds its loading, empty and error states. The parts are `goal-rings-header`, `-titles`, `-title`, `-description`, `-actions`, `-plot`, `-rings`, `-ring`, `-center` (with `-center-label`), `-list` and, for each goal, `-entry`, `-goal` (the button, with `-head`, `-swatch` and `-label` over `-figures`, `-of`, `-done` and `-left`).",
+      props: {
     headingLevel: headingLevelProp,
     data: {
       type: "array",
@@ -33,6 +42,7 @@ const docs: ComponentDocs = {
     valueLabel: { type: "string", default: "Done", description: "The done column's name in \"View as table\"." },
     goalLabel: { type: "string", default: "Target", description: "The target column's name in \"View as table\"." },
     centerLabel: { type: "string", default: "Completed", description: "What the middle says above the overall share. It says \"This goal\" while a goal is lit." },
+    size: { type: "enum", options: RING_SIZES, description: "The rings' width and height, a step of the 4px scale as Grid's gap is: \"47\" is `size-47`, 188 (points on the phone), \"50\" is 200. Left out, `chart.ringSize`: 188 on the web and desktop, 200 on the phone." },
     selected: {
       type: "string",
       description: "The goal that is picked, by its name (`name#2` for the second of two rows with one name): the middle shows its share and the other rings and goals step back until it is picked again. Pointing at a goal or tabbing to it lights it too, for as long as the pointer or the keyboard is there. Left out, the chart keeps its own, starting with none. Controlled when the app passes it with `onSelectedChange`.",
@@ -46,6 +56,12 @@ const docs: ComponentDocs = {
     empty: { ...empty, default: "No goals yet" },
     emptyLine: { ...emptyLine, default: "Add a goal to see how far along it is." },
     loading: { type: "boolean", default: false, description: "Grey bars in place of the rings and the list, from the kit's Skeleton, and no \"View as table\". The header stays, so the card does not jump when the data arrives. Screen readers hear it once." },
+    bare,
+    error,
+    classNames,
+    className,
+      },
+    },
   },
   platforms: {
     web: {
@@ -151,7 +167,7 @@ const docs: ComponentDocs = {
       example: { name: "Loading", props: { ...goals, loading: true }, width: 560 },
     },
   ],
-  related: ["donut-chart", "gauge-chart", "progress-ring", "meter", "metric-value", "table", "card", "button", "skeleton", "empty-state"],
+  related: ["donut-chart", "gauge-chart", "progress-ring", "meter", "metric-value", "table", "card", "button", "skeleton", "empty"],
   flows: [
     {
       id: "look-at-a-goal",

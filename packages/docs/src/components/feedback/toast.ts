@@ -1,4 +1,6 @@
+import { toastProps, toastScene } from "../../samples";
 import type { ComponentDocs } from "../../types";
+import { textFieldAtRest } from "../../field-scenes";
 
 const docs: ComponentDocs = {
   id: "toast",
@@ -7,60 +9,105 @@ const docs: ComponentDocs = {
   level: "molecule",
   status: "stable",
   description: "A short sentence about something that just happened, on an ink pill that leaves by itself. One at a time. The mark agrees with the sentence — a tick for done, an exclamation for a refusal — and an optional action (Undo) lets you take it back.",
-  props: {
-    message: {
-      type: "string",
-      sample: "Moved to Done",
+  kind: "primitive",
+  props: {},
+  parts: {
+    root: {
+      slot: "toast",
+      element: "div",
       required: true,
-      description: "Past tense for a confirmation, imperative for a fixable refusal, \"what failed + whether to retry\" for a failure. Never an identifier, a status code, a path or a service name.",
+      description: "The pill: a <div> (an Animated Pressable on the phone, where the whole toast is the dismiss target) holding a mark (a disc on the web, a bare glyph on the phone), a body with the title and the description, the action and the ×. It rises in where it appears and, dismissed, fades and drops back, inert. It is not a live region: its words are said through announce() when it appears or they change. It is built in-house: Radix's Toast draws a live region of its own, which the kit's live-region rule forbids.",
+      props: {
+        children: {
+          type: "node",
+          required: true,
+          sample: toastScene({ message: "Moved to Done" }),
+          description: "A ToastTitle (the message), an optional ToastDescription, a ToastAction and a ToastClose. The mark agrees with `variant`; the action sits after the words and the × (or Dismiss) at the end.",
+        },
+        variant: {
+          type: "enum",
+          options: ["success", "danger", "info"],
+          default: "success",
+          description: "success: a tick on the brand disc. danger: an exclamation on the danger disc, announced assertively (1.2's `error`). info: a neutral mark, for state (offline, refreshing).",
+        },
+        dismissed: {
+          type: "boolean",
+          default: false,
+          description: "Gone: the pill has left (faded and slid back the way it came). What Dismiss, the ×, Undo and, on the phone, a tap on the toast do in the catalogue; in the app the toast unmounts and onDismiss fires.",
+        },
+        dismissible: {
+          type: "boolean",
+          default: true,
+          platforms: ["web", "desktop"],
+          description: "Draws Dismiss (a chip), or the × beside an action, when no ToastClose is composed. Off for a progress toast. On mobile the whole toast is the dismiss target (tap it).",
+        },
+        duration: {
+          type: "number",
+          default: 0,
+          description: "How long the toast stays, in milliseconds, before it dismisses itself and fires onDismiss. 0 keeps it until it is dismissed. The clock stops while the pointer is on the toast or focus is inside it (web and desktop) and runs twice as long while a screen reader is on (phone).",
+        },
+        onDismiss: {
+          type: "event",
+          description: "The toast went: Dismiss, the ×, its duration running out, or its action (after the action's own handler). The app unmounts it, which frees its slot.",
+        },
+        onPauseChange: {
+          type: "event",
+          args: "paused: boolean",
+          platforms: ["web", "desktop"],
+          description: "The pointer or focus entered the toast (true) or both left (false): for an app that keeps its own timer.",
+        },
+        className: {
+          type: "string",
+          description: "Classes over the root, merged over the toast's own. `max-w-none` lifts the 520px cap; on the phone, through Uniwind.",
+        },
+      },
     },
-    tone: {
-      type: "enum",
-      options: ["success", "error", "info"],
-      default: "success",
-      description: "success: a tick on the brand disc. error: an exclamation on the danger disc, announced assertively. info: a neutral mark, for state (offline, refreshing).",
+    title: {
+      slot: "toast-title",
+      element: "div",
+      description: "The message: past tense for a confirmation, imperative for a fixable refusal, \"what failed + whether to retry\" for a failure. Never an identifier, a status code, a path or a service name. Two lines at most.",
+      props: {
+        children: { type: "node", sample: "Moved to Done" },
+        className: { type: "string", description: "Classes over the title, merged over its own." },
+      },
     },
-    actionLabel: {
-      type: "string",
-      default: "",
-      description: "One verb, usually Undo. With an action Dismiss shrinks to a ×; give `duration` a longer value for it than for a plain toast.",
+    description: {
+      slot: "toast-description",
+      element: "div",
+      description: "A second line under the message, quieter: what to do next. New in 2.0; a toast with one sentence leaves it out.",
+      props: {
+        children: { type: "node", sample: "Open the board to see it." },
+        className: { type: "string", description: "Classes over the description, merged over its own." },
+      },
     },
-    dismissed: {
-      type: "boolean",
-      default: false,
-      description: "Gone: the pill has left (faded and slid back the way it came). What Dismiss, the ×, Undo and, on the phone, a tap on the toast do in the catalogue; in the app the toast unmounts and onDismiss fires.",
+    action: {
+      slot: "toast-action",
+      element: "button",
+      description: "The one action, a word on a chip of the toast's ink (usually Undo). It takes its own press, and the toast goes with it, so onDismiss follows.",
+      props: {
+        children: { type: "node", sample: "Undo" },
+        onClick: { type: "event", args: "event: MouseEvent<HTMLButtonElement>", platforms: ["web", "desktop"], description: "The action (Undo, View) was pressed. The toast goes too." },
+        onPress: { type: "event", platforms: ["mobile"], description: "The action was tapped. The toast goes too." },
+        className: { type: "string", description: "Classes over the chip, merged over its own." },
+      },
     },
-    dismissible: {
-      type: "boolean",
-      default: true,
+    close: {
+      slot: "toast-close",
+      element: "button",
       platforms: ["web", "desktop"],
-      description: "Draws Dismiss. On mobile the whole toast is the dismiss target (tap it).",
-    },
-    duration: {
-      type: "number",
-      default: 0,
-      description: "How long the toast stays, in milliseconds, before it dismisses itself and fires onDismiss. 0 keeps it until it is dismissed. The clock stops while the pointer is on the toast or focus is inside it (web and desktop) and runs twice as long while a screen reader is on (phone).",
-    },
-    onAction: {
-      type: "event",
-      description: "The action (Undo, View) was pressed. The toast goes too, so onDismiss follows it.",
-    },
-    onDismiss: {
-      type: "event",
-      description: "The toast went: Dismiss, the ×, its duration running out, or its action (after onAction). The app unmounts it, which frees its slot.",
-    },
-    onPauseChange: {
-      type: "event",
-      args: "paused: boolean",
-      platforms: ["web", "desktop"],
-      description: "The pointer or focus entered the toast (true) or both left (false): for an app that keeps its own timer.",
+      description: "Dismisses the toast: the × beside an action, or, given words, the chip that says Dismiss (a toast with no action). Left out, the toast draws one itself while `dismissible`. On the phone the whole toast is the dismiss target.",
+      props: {
+        children: { type: "node", description: "Words for the chip (Dismiss). Left out, the × named \"Dismiss\"." },
+        onClick: { type: "event", args: "event: MouseEvent<HTMLButtonElement>", platforms: ["web", "desktop"], description: "The press: a click, Enter or Space." },
+        className: { type: "string", description: "Classes over the button, merged over its own." },
+      },
     },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "The ink pill: a <div> (its message said through the page's announcer, never a live region of its own), rising in with enter(\"rise\"); Undo, Dismiss and the × are <button>s with hover and focus from useInteraction. Pressing one keeps `dismissed` inside and fades it back down; placement and the timer are the app's",
-      import: "import { Toast } from \"@antfabric/ui-react\"",
+      base: "The ink pill: a <div> (its message said through the page's announcer, never a live region of its own), rising in with animate-af-rise; Undo, Dismiss and the × are <button>s with hover and focus from the spec's CSS states; Tailwind classes from the shared spec (packages/core/src/variants/feedback/toast.ts). Pressing one keeps `dismissed` inside and fades it back down; placement and the timer are the app's",
+      import: "import { Toast, ToastTitle, ToastDescription, ToastAction, ToastClose } from \"@antfabric/ui-react\"",
       notes: [
         "Bottom-centre, 24px up, one at a time. The fixed viewport is pointer-events: none and only the pill takes clicks, so the strip never eats the composer's clicks.",
         "`duration` is the kit's timer: it pauses while the pointer is on the toast or focus is inside it and resumes with the time that was left. Starting it when the tab is visible, and queuing, are the app's.",
@@ -77,11 +124,11 @@ const docs: ComponentDocs = {
     desktop: {
       status: "ready",
       base: "The same pill as web, at desktop density",
-      import: "import { Toast } from \"@antfabric/ui-react\"",
+      import: "import { Toast, ToastTitle, ToastDescription, ToastAction, ToastClose } from \"@antfabric/ui-react\"",
       notes: [
-        "Today: one ink pill, bottom-centred, 5.2 s, Dismiss on the right. A second toast REPLACES the first (one timer).",
-        "The mark follows toastTone (ADR-4734): a failure no longer wears a tick. The announcement follows it too — polite for success, assertive for a refusal.",
-        "A progress toast (\"Refreshing…\", ADR-0783) has no timer and a 700 ms floor; finishing never wipes a different toast raised meanwhile.",
+        "One ink pill, bottom-centred, 5.2 s, Dismiss on the right. A second toast REPLACES the first (one timer).",
+        "The mark follows toastTone: a failure no longer wears a tick. The announcement follows it too — polite for success, assertive for a refusal.",
+        "A progress toast (\"Refreshing…\") has no timer and a 700 ms floor; finishing never wipes a different toast raised meanwhile.",
         "Dismiss's fill is derived from the toast's own ink, so it survives the inverse surface turning light in the dark themes.",
         "Copy rules live in toast-copy.ts: names cut to 32 characters on a word boundary, refusal codes mapped to plain sentences, log-line-shaped upstream messages never shown.",
         "It rises into place from the bottom; Dismiss, the × and Undo set `dismissed`, and it fades back down.",
@@ -95,13 +142,12 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "ready",
-      base: "A Pressable pill (the whole toast dismisses) that drops in with <Enter motion=\"drop\"> and fades back up with Animated.timing; Undo is its own Pressable and an accessibility action; placement, the queue and the timer are the app's",
-      import: "import { Toast } from \"@antfabric/ui-react-native\"",
+      base: "A Pressable pill (the whole toast dismisses) that drops in with <Enter motion=\"drop\"> and fades back up with Animated.timing; Uniwind classes from the same spec; Undo is its own Pressable and an accessibility action; placement, the queue and the timer are the app's",
+      import: "import { Toast, ToastTitle, ToastDescription, ToastAction } from \"@antfabric/ui-react-native\"",
       notes: [
         "At the TOP, at the safe-area inset + 8pt, 12pt from each side: at the bottom it sat over the channel composer and swallowed the tap meant for Send.",
         "A FIFO queue, one at a time, 4 s each; tapping the toast dismisses it. Mounted under the auth overlay, so a toast never covers sign-in.",
         "No Dismiss button and no hover; the action chip (Undo) takes its own tap and does not dismiss-then-act twice.",
-        "Before ToastHost existed, every toast() call went into an array nothing drew — a failed DM open said nothing at all.",
         "It drops in from the top; a tap anywhere on it (or on Undo) sets `dismissed`, and it fades back up.",
       ],
       gestures: [
@@ -135,66 +181,73 @@ const docs: ComponentDocs = {
     },
     {
       name: "Refusal",
-      props: {
+      props: toastProps({
         message: "Your message did not send. Try again.",
-        tone: "error",
-      },
+        tone: "danger",
+      }),
     },
     {
       name: "With Undo",
-      props: {
+      props: toastProps({
         message: "Muted #design-crit",
         actionLabel: "Undo",
-      },
+      }),
     },
     {
       name: "Progress (no timer)",
-      props: {
+      props: toastProps({
         message: "Refreshing…",
         tone: "info",
         dismissible: false,
-      },
+      }),
       platforms: ["web", "desktop"],
     },
     {
+      name: "With a description",
+      props: toastProps({
+        message: "Role saved",
+        description: "Grace Hopper can now manage this channel.",
+      }),
+    },
+    {
       name: "Phone — confirmation",
-      props: {
+      props: toastProps({
         message: "Link copied",
-      },
+      }),
       platforms: ["mobile"],
       width: 351,
     },
     {
       name: "Phone — refusal",
-      props: {
+      props: toastProps({
         message: "Couldn't open the conversation. Try again.",
-        tone: "error",
-      },
+        tone: "danger",
+      }),
       platforms: ["mobile"],
       width: 351,
     },
     {
       name: "Phone — Undo",
-      props: {
+      props: toastProps({
         message: "Marked 14 conversations as read",
         actionLabel: "Undo",
-      },
+      }),
       platforms: ["mobile"],
       width: 351,
     },
     {
       name: "Phone — info",
-      props: {
+      props: toastProps({
         message: "You're offline. Showing what's on this device.",
         tone: "info",
-      },
+      }),
       platforms: ["mobile"],
       width: 351,
     },
   ],
   matrix: [
     {
-      prop: "tone",
+      prop: "variant",
     },
   ],
   edgeCases: [
@@ -206,7 +259,7 @@ const docs: ComponentDocs = {
     {
       title: "A theme's ink in another colour form",
       platforms: ["mobile"],
-      handling: "The Undo and Dismiss chips are the pill's ink at a low alpha; the ink may be #rgb, #rrggbb (with or without alpha), rgb() or hsl(), and a colour name leaves the chips unfilled rather than drawing a wrong colour.",
+      handling: "The Undo and Dismiss chips are the inverse wash (inverse-soft, a token of its own in every theme and form), so no colour parsing is left in the kit.",
     },
     {
       title: "Several toasts at once",
@@ -219,10 +272,10 @@ const docs: ComponentDocs = {
       handling: "Announced once, politely for success and info, assertively for errors, without moving focus. With `duration` set, the clock pauses while the toast is focused and, on the phone, doubles while a screen reader is on. Undo is also an accessibility action on mobile (VoiceOver rotor / TalkBack actions menu).",
       example: {
         name: "Assertive refusal",
-        props: {
+        props: toastProps({
           message: "Only an owner or admin can add someone to a private channel. Ask one of them.",
-          tone: "error",
-        },
+          tone: "danger",
+        }),
       },
     },
     {
@@ -231,10 +284,10 @@ const docs: ComponentDocs = {
       handling: "An Undo toast should be given a long `duration` (8 s is the product's); the clock pauses on hover and focus (WCAG 2.2.1). The action happens immediately and Undo reverses it — the toast is never a confirmation dialog in disguise. After it leaves, the action is final; Undo never appears for something that cannot be reversed (sending a message).",
       example: {
         name: "Undo, focused",
-        props: {
+        props: toastProps({
           message: "Left #release-train",
           actionLabel: "Undo",
-        },
+        }),
         state: "focus",
         platforms: ["web", "desktop"],
       },
@@ -245,10 +298,10 @@ const docs: ComponentDocs = {
       handling: "Connectivity is said once by the connection banner, not by a toast per failed request. Desktop sends while offline go to the outbox without a toast. The phone refuses a send while offline and says so once, as info: \"You're offline. Showing what's on this device.\" A burst of failures on reconnect is collapsed to one sentence.",
       example: {
         name: "Offline, once",
-        props: {
+        props: toastProps({
           message: "You're offline. Showing what's on this device.",
           tone: "info",
-        },
+        }),
         width: 351,
         platforms: ["mobile"],
       },
@@ -274,10 +327,10 @@ const docs: ComponentDocs = {
       handling: "Two lines at most, then an ellipsis. Names inside are cut to 32 characters on a word boundary; an upstream error that reads like a log line (a path, a uuid, an HTTP status, \"the chat service\") is replaced by the caller's plain sentence and sent to the console.",
       example: {
         name: "Two lines",
-        props: {
+        props: toastProps({
           message: "Somebody you mentioned is no longer in this channel. Add them again, or remove the mention.",
-          tone: "error",
-        },
+          tone: "danger",
+        }),
         platforms: ["web", "desktop"],
       },
     },
@@ -289,7 +342,7 @@ const docs: ComponentDocs = {
     {
       title: "Dark mode",
       platforms: ["web", "desktop", "mobile"],
-      handling: "The inverse surface turns LIGHT in the dark themes, so the pill becomes light with dark text. The chips are mixed from the toast's own ink rather than white, so Dismiss never disappears. The marks sit on solid brand and danger discs, which keep their contrast on either pill; the phone's bare error glyph must take the light-theme danger ink on that light pill, not the dark theme's pale red.",
+      handling: "The inverse surface turns LIGHT in the dark themes, so the pill becomes light with dark text. The chips are the inverse wash and hover tokens, which flip with the pill, so Dismiss never disappears. The marks sit on solid brand and danger discs, which keep their contrast on either pill; the phone's bare error glyph must take the light-theme danger ink on that light pill, not the dark theme's pale red.",
     },
     {
       title: "Reduced motion",
@@ -297,7 +350,7 @@ const docs: ComponentDocs = {
       handling: "No slide: the toast fades in and out (150 ms). Timers are unchanged.",
     },
   ],
-  related: ["inline-banner", "os-notification", "connection-banner"],
+  related: ["alert", "os-notification", "connection-banner"],
   flows: [
     {
       id: "confirm-with-toast",
@@ -336,7 +389,7 @@ const docs: ComponentDocs = {
         {
           kind: "state",
           title: "toast() joins a queue",
-          detail: "ToastHost draws the oldest, one at a time, each for 4 s.",
+          detail: "The toast host draws the oldest, one at a time, each for 4 s.",
           code: "toast: (message, tone = 'info') => set((s) => ({ toasts: [...s.toasts, { id: uid('toast'), message, tone }] }))",
           platforms: ["mobile"],
         },
@@ -350,7 +403,7 @@ const docs: ComponentDocs = {
         {
           kind: "motion",
           title: "It drops in at the top",
-          detail: "At the top, under the safe area, so it never covers Send. Today's ToastHost draws it in place without motion; this spec drops it in.",
+          detail: "At the top, under the safe area, so it never covers Send. It drops in.",
           enter: "drop",
           platforms: ["mobile"],
         },
@@ -392,7 +445,7 @@ const docs: ComponentDocs = {
                   width: 340,
                 },
                 props: {
-                  level: "inner",
+                  radius: "card",
                   children: [
                     {
                       el: "view",
@@ -417,7 +470,7 @@ const docs: ComponentDocs = {
                           el: "component",
                           use: "tag",
                           props: {
-                            label: "In review",
+                            children: "In review",
                             tone: "brand",
                           },
                         },
@@ -465,23 +518,15 @@ const docs: ComponentDocs = {
                   {
                     el: "component",
                     use: "button",
-                    props: {
-                      label: "Save",
-                      variant: "ghost",
-                      size: "sm",
-                    },
+                    props: { children: "Save", variant: "ghost", size: "sm" },
                   },
                 ],
               },
-              {
-                el: "component",
-                use: "text-field",
-                props: {
+              textFieldAtRest({
                   label: "Channel name",
                   value: "release-train",
                   helper: "",
-                },
-              },
+                }),
             ],
           },
         },
@@ -506,7 +551,7 @@ const docs: ComponentDocs = {
                   width: 340,
                 },
                 props: {
-                  level: "inner",
+                  radius: "card",
                   children: [
                     {
                       el: "view",
@@ -531,7 +576,7 @@ const docs: ComponentDocs = {
                           el: "component",
                           use: "tag",
                           props: {
-                            label: "In review",
+                            children: "In review",
                             tone: "brand",
                           },
                         },
@@ -564,7 +609,7 @@ const docs: ComponentDocs = {
                   width: 340,
                 },
                 props: {
-                  level: "inner",
+                  radius: "card",
                   children: [
                     {
                       el: "view",
@@ -589,7 +634,7 @@ const docs: ComponentDocs = {
                           el: "component",
                           use: "tag",
                           props: {
-                            label: "Done",
+                            children: "Done",
                             tone: "success",
                           },
                         },
@@ -605,10 +650,10 @@ const docs: ComponentDocs = {
                   position: "absolute",
                   bottom: 16,
                 },
-                props: {
+                props: toastProps({
                   message: "Moved to Done",
                   dismissed: false,
-                },
+                }),
               },
             ],
           },
@@ -648,23 +693,15 @@ const docs: ComponentDocs = {
                   {
                     el: "component",
                     use: "button",
-                    props: {
-                      label: "Save",
-                      variant: "ghost",
-                      size: "sm",
-                    },
+                    props: { children: "Save", variant: "ghost", size: "sm" },
                   },
                 ],
               },
-              {
-                el: "component",
-                use: "text-field",
-                props: {
+              textFieldAtRest({
                   label: "Channel name",
                   value: "release-train",
                   helper: "",
-                },
-              },
+                }),
               {
                 el: "component",
                 use: "toast",
@@ -674,10 +711,10 @@ const docs: ComponentDocs = {
                   left: 12,
                   right: 12,
                 },
-                props: {
+                props: toastProps({
                   message: "Channel updated",
                   dismissed: false,
-                },
+                }),
               },
             ],
           },
@@ -704,7 +741,7 @@ const docs: ComponentDocs = {
                   width: 340,
                 },
                 props: {
-                  level: "inner",
+                  radius: "card",
                   children: [
                     {
                       el: "view",
@@ -729,7 +766,7 @@ const docs: ComponentDocs = {
                           el: "component",
                           use: "tag",
                           props: {
-                            label: "Done",
+                            children: "Done",
                             tone: "success",
                           },
                         },
@@ -745,10 +782,10 @@ const docs: ComponentDocs = {
                   position: "absolute",
                   bottom: 16,
                 },
-                props: {
+                props: toastProps({
                   message: "Moved to Done",
                   dismissed: false,
-                },
+                }),
               },
             ],
           },
@@ -789,23 +826,15 @@ const docs: ComponentDocs = {
                   {
                     el: "component",
                     use: "button",
-                    props: {
-                      label: "Save",
-                      variant: "ghost",
-                      size: "sm",
-                    },
+                    props: { children: "Save", variant: "ghost", size: "sm" },
                   },
                 ],
               },
-              {
-                el: "component",
-                use: "text-field",
-                props: {
+              textFieldAtRest({
                   label: "Channel name",
                   value: "release-train",
                   helper: "",
-                },
-              },
+                }),
               {
                 el: "component",
                 use: "toast",
@@ -815,10 +844,10 @@ const docs: ComponentDocs = {
                   left: 12,
                   right: 12,
                 },
-                props: {
+                props: toastProps({
                   message: "Channel updated",
                   dismissed: false,
-                },
+                }),
               },
             ],
           },
@@ -844,7 +873,7 @@ const docs: ComponentDocs = {
                   width: 340,
                 },
                 props: {
-                  level: "inner",
+                  radius: "card",
                   children: [
                     {
                       el: "view",
@@ -869,7 +898,7 @@ const docs: ComponentDocs = {
                           el: "component",
                           use: "tag",
                           props: {
-                            label: "Done",
+                            children: "Done",
                             tone: "success",
                           },
                         },
@@ -885,10 +914,10 @@ const docs: ComponentDocs = {
                   position: "absolute",
                   bottom: 16,
                 },
-                props: {
+                props: toastProps({
                   message: "Moved to Done",
                   dismissed: true,
-                },
+                }),
               },
             ],
           },
@@ -928,23 +957,15 @@ const docs: ComponentDocs = {
                   {
                     el: "component",
                     use: "button",
-                    props: {
-                      label: "Save",
-                      variant: "ghost",
-                      size: "sm",
-                    },
+                    props: { children: "Save", variant: "ghost", size: "sm" },
                   },
                 ],
               },
-              {
-                el: "component",
-                use: "text-field",
-                props: {
+              textFieldAtRest({
                   label: "Channel name",
                   value: "release-train",
                   helper: "",
-                },
-              },
+                }),
               {
                 el: "component",
                 use: "toast",
@@ -954,10 +975,10 @@ const docs: ComponentDocs = {
                   left: 12,
                   right: 12,
                 },
-                props: {
+                props: toastProps({
                   message: "Channel updated",
                   dismissed: true,
-                },
+                }),
               },
             ],
           },

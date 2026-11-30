@@ -5,12 +5,14 @@
  *   pnpm build:packages react      # one (core, react, react-native)
  *
  * The workspace keeps importing `src`; only the packed tarball points at `dist` (`publishConfig`).
- * Peers and dependencies stay external (`packages: "external"`); relative imports are bundled, which
- * also inlines the JSON `core/dtcg` reads. Every package is split into shared chunks so its entries do not carry two copies of
- * what they share: core's `index` and `dtcg` of the tokens, and a kit's root, `data`, `shell` and `chat` entries of the platform context and
- * the components the data, shell and chat ones draw with (a second copy of `AntFabricRoot`'s context would not see the root's). `chart`
- * (core's `./chart` subpath) imports nothing of it and stays its own file. `antfabric` (core's `./antfabric` subpath, AntFabric's copy) is an
- * entry of its own on purpose: the root never imports it, so a product that does not name it carries none of AntFabric's wording. A kit's `data` entry is the only one that reaches recharts or
+ * Peers and dependencies stay external (`packages: "external"`). Every source file is its own module in `dist/` (the modules are kept,
+ * not bundled together): a relative import stays an import, of the `.js` beside it, and only the JSON `core/dtcg` reads is inlined. With
+ * `"sideEffects": false` an app's bundler then drops every module it does not reach, so `import { Button }` carries no Dialog: one bundled
+ * file would keep every module-level statement of the kit (a style object over `t`, a `defineVariants`, an `inlinePortal(...)`), since a
+ * bundler cannot prove a call or a property read pure, and with them what they import (Radix Dialog, core's specs and descriptions). One
+ * copy of each module also means one copy of `AntFabricRoot`'s context for the root, `data`, `shell` and `chat` entries. `antfabric`
+ * (core's `./antfabric` subpath, AntFabric's copy) is a module the root never imports, so a product that does not name it carries none of
+ * AntFabric's wording. A kit's `data` entry is the only one that reaches recharts or
  * gifted-charts, which are dependencies, so they stay external there and nowhere else; its `shell` entry (the app frame and the
  * pictures of native surfaces) is the only one that reaches the shell components, and its `chat` entry (the conversation idiom) the only one
  * that reaches Message and the rest of the chat components.
@@ -22,7 +24,7 @@
  */
 import { build } from "esbuild";
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -30,9 +32,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const tsc = join(root, "node_modules/.bin/tsc");
 
 const PACKAGES = {
-  core: { entries: ["src/index.ts", "src/dtcg.ts", "src/chart/index.ts", "src/antfabric.ts"], splitting: true },
-  react: { entries: ["src/index.ts", "src/data/index.ts", "src/shell/index.ts", "src/chat/index.ts"], splitting: true, useClient: true },
-  "react-native": { entries: ["src/index.ts", "src/data/index.ts", "src/shell/index.ts", "src/chat/index.ts"], splitting: true, useClient: true, keepRequire: ["expo-glass-effect"] },
+  core: {},
+  react: { useClient: true },
+  "react-native": { useClient: true, keepRequire: ["expo-glass-effect"] },
 };
 
 // `from "./x"`, `import("./x")` and `import "./x"` in a .d.ts, relative only: "./x" becomes "./x.js" or "./x/index.js", ".." "../index.js".
@@ -55,6 +57,24 @@ function fixDeclarations(dist, name) {
   return count;
 }
 
+/** Every module of a package's `src` (not a declaration file): each is an entry, so `dist/` keeps them apart. */
+const modulesOf = (dir) => readdirSync(join(dir, "src"), { recursive: true }).filter((f) => /\.tsx?$/.test(f) && !f.endsWith(".d.ts")).map((f) => join("src", f));
+
+/** A relative import of a module stays an import, of the `.js` the module becomes (`./x` → `./x.js`, `./dir` → `./dir/index.js`); JSON is inlined. */
+const keepModules = {
+  name: "keep-modules",
+  setup(b) {
+    b.onResolve({ filter: /^\.\.?(\/|$)/ }, (args) => {
+      if (args.kind === "entry-point" || /\.json$/.test(args.path)) return undefined;
+      const at = join(args.resolveDir, args.path);
+      const ext = [".ts", ".tsx"].find((e) => existsSync(at + e));
+      if (ext) return { path: `${args.path}.js`, external: true };
+      if (existsSync(at) && statSync(at).isDirectory() && [".ts", ".tsx"].some((e) => existsSync(join(at, `index${e}`)))) return { path: `${args.path.replace(/\/$/, "")}/index.js`, external: true };
+      return undefined;
+    });
+  },
+};
+
 const wanted = process.argv.slice(2);
 for (const name of wanted) if (!PACKAGES[name]) throw new Error(`unknown package "${name}" (core, react, react-native)`);
 
@@ -65,16 +85,16 @@ for (const [name, opts] of Object.entries(PACKAGES)) {
 
   await build({
     absWorkingDir: dir,
-    entryPoints: opts.entries,
+    entryPoints: modulesOf(dir),
+    outbase: "src",
     outdir: "dist",
     bundle: true,
+    plugins: [keepModules],
     packages: "external",
     format: "esm",
     platform: "neutral",
     target: "es2022",
     jsx: "automatic",
-    splitting: opts.splitting ?? false,
-    chunkNames: "chunks/[name]-[hash]",
     sourcemap: true,
     banner: opts.useClient ? { js: '"use client";' } : undefined,
     // The version release-version.mjs wrote: the web kit names its stylesheet with it, so two versions on one page keep two sheets.

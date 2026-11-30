@@ -1,17 +1,48 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Pressable, Text, TextInput, View, type ViewStyle } from "react-native";
-import { recipes, useControllable, useStrings, type KitStrings } from "@antfabric/ui-core";
-import { createStyles } from "../../theme";
+import { defineVariants, notificationScheduleSheet, useControllable, useStrings, type KitStrings } from "@antfabric/ui-core";
+import { withUniwind } from "uniwind";
+import { useTheme } from "../../theme";
 import { announce } from "../../lib/a11y";
 import { Icon } from "../../lib/icon";
-import { Enter } from "../../lib/motion";
+import { Enter as Entering } from "../../lib/motion";
+import { PartClasses, slotProps } from "../../lib/part-classes";
 import { usePress } from "../../lib/press";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
+import { mergeSlots } from "../../lib/slots";
 import { fontScale } from "../../lib/type";
+import { nativeClasses, nativeText, shadowStyle, splitType } from "../../lib/utils";
 import { Button } from "../actions/button";
 
+/** The root and the paused line arrive with an entrance, with Uniwind reading their `className`. */
+const Enter = withUniwind(Entering);
+
+/** The phone's sheet of classes: the menu is a bottom sheet with a grabber, a large heading and bigger rows. */
+const notificationSchedule = defineVariants(notificationScheduleSheet, { merge: nativeClasses });
+
 export type NotificationScheduleSurface = "menu" | "pill";
+
+/** The parts a product styles through `classNames`, by the `data-slot` each draws. */
+export type NotificationScheduleSlot =
+  | "notification-schedule-menu"
+  | "notification-schedule-grabber"
+  | "notification-schedule-heading"
+  | "notification-schedule-active"
+  | "notification-schedule-active-icon"
+  | "notification-schedule-active-text"
+  | "notification-schedule-divider"
+  | "notification-schedule-option"
+  | "notification-schedule-option-label"
+  | "notification-schedule-option-detail"
+  | "notification-schedule-field"
+  | "notification-schedule-note-icon"
+  | "notification-schedule-note-text"
+  | "notification-schedule-pill"
+  | "notification-schedule-pill-icon"
+  | "notification-schedule-pill-text"
+  | "notification-schedule-resume"
+  | "notification-schedule-resume-bordered"
+  | "notification-schedule-resume-text";
 
 /** One way to pause: a row of the menu. */
 export interface NotificationScheduleOption {
@@ -27,6 +58,12 @@ export interface NotificationScheduleOption {
   until?: string;
   /** Choosing it opens the picker (the date and time fields) instead of pausing. */
   custom?: boolean;
+}
+
+/** What the Custom picker held when Pause was pressed. */
+export interface NotificationScheduleCustom {
+  date: string;
+  time: string;
 }
 
 export interface NotificationScheduleProps extends RootProps {
@@ -51,46 +88,21 @@ export interface NotificationScheduleProps extends RootProps {
   onCustomDateChange?: (date: string) => void;
   /** The time field changed: what was typed. Give `customTime` too to control it. */
   onCustomTimeChange?: (time: string) => void;
-  /** A choice was made: its `key`. */
-  onPause?: (key: string) => void;
+  /** A choice was made: its `key`, and for the Custom picker's Pause the date and time it held. */
+  onPause?: (key: string, custom?: NotificationScheduleCustom) => void;
   /** Called with `paused` as a choice or Resume leaves it. */
   onPausedChange?: (paused: boolean) => void;
   onResume?: () => void;
+  /** Classes over the root, merged over its own (through Uniwind). */
+  className?: string;
+  /** Classes per part, by `data-slot`, merged over each part's own (through Uniwind). */
+  classNames?: Partial<Record<NotificationScheduleSlot, string>>;
   /** This sheet's built-in text (headings, the paused line, Resume) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["notification-schedule"]>;
-  /** Per-part styles over the theme: `{ root: {…}, option: {…} }`. */
-  styles?: PartStyles<"notification-schedule">;
   style?: ViewStyle;
 }
 
-/** Layout no token decides; the colours, sizes and type are the recipe's (`notificationSchedule`). */
-const useStyles = createStyles((t) => ({
-  root: { alignSelf: "flex-start" },
-  // On a phone the menu is a sheet: wider, rounder, with a grabber.
-  menu: {
-    paddingTop: t.space["2xs"],
-    paddingHorizontal: t.space.sm,
-    paddingBottom: t.space.lg,
-    gap: 1, /* structural: 1px optical gap between the menu rows */
-  },
-  grabber: { alignSelf: "center", marginTop: t.space["2xs"], marginBottom: t.space.sm },
-  heading: { paddingHorizontal: t.space.sm, paddingTop: t.space.xs, paddingBottom: t.space.sm },
-  active: { flexDirection: "row", alignItems: "center", margin: t.space["2xs"], paddingHorizontal: t.space.sm, paddingVertical: t.space.md },
-  activeText: { flex: 1 },
-  divider: { marginVertical: t.space["2xs"], marginHorizontal: t.space.sm },
-  option: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  optionLabel: { flexShrink: 1 },
-  optionDetail: { fontVariant: ["tabular-nums"] },
-  customRow: { flexDirection: "row", alignItems: "center", gap: t.space.xs, paddingHorizontal: t.space.sm, paddingVertical: t.space.xs },
-  field: { flex: 1, minWidth: 0 },
-  note: { flexDirection: "row", alignItems: "flex-start", gap: t.space.xs, paddingHorizontal: t.space.sm, paddingVertical: t.space.xs },
-  noteIcon: { marginTop: t.space["3xs"] },
-  noteText: { flex: 1 },
-  pill: { flexDirection: "row", alignItems: "center" },
-  pillText: { flexShrink: 1 },
-  resume: { flexShrink: 0, justifyContent: "center" },
-}));
-
+/** Layout and drawing no class says: the rows' tabular figures, and the wrapper rows that are not parts. */
 export function NotificationSchedule({
   surface = "menu",
   paused,
@@ -106,13 +118,14 @@ export function NotificationSchedule({
   onPause,
   onPausedChange,
   onResume,
+  className,
+  classNames,
   strings,
-  styles,
   style,
   testID,
   ...rest
 }: NotificationScheduleProps) {
-  const s = useStyles();
+  const { t } = useTheme();
   const str = useStrings("notification-schedule", strings);
   // A choice shows its result at once; the app's next props (from the server) take over when they come.
   const [isPaused = false, setPaused] = useControllable(paused, onPausedChange);
@@ -121,11 +134,13 @@ export function NotificationSchedule({
   // What is typed in the picker is what Pause uses, and is reported as it changes.
   const [date = "", setDate] = useControllable(customDate, onCustomDateChange);
   const [time = "", setTime] = useControllable(customTime, onCustomTimeChange);
-  const pause = (key: string, at: string) => {
+  const pause = (key: string, at: string, typed?: NotificationScheduleCustom) => {
     if (!isPaused) setPaused(true);
     setEnd(at);
     setPicking(false);
-    onPause?.(key);
+    // The Custom picker's Pause reports what it held, so the app need not have tracked the fields through their change callbacks.
+    if (typed) onPause?.(key, typed);
+    else onPause?.(key);
   };
   const choose = (o: NotificationScheduleOption) => (o.custom ? setPicking(!picking) : pause(o.key, o.until ?? ""));
   const picker = options.find((o) => o.custom);
@@ -133,15 +148,11 @@ export function NotificationSchedule({
     setPaused(false);
     onResume?.();
   };
-  const r = useRecipe(recipes["notification-schedule"], { variants: { paused: isPaused }, styles });
-  // The heading's letter spacing is -2% of its size; the sheet's padding on the heading, the line's colour on its text and the pill's on its.
-  const heading = partStyle(r, "heading", { view: s.heading, text: { letterSpacing: (r.heading.text.fontSize as number) * -0.02 } });
-  const activeText = partStyle(r, "activeText", { view: s.activeText, text: { color: r.active.text.color } });
-  const pillText = partStyle(r, "pillText", { view: s.pillText, text: { color: r.pill.text.color } });
-  // An icon's size is its width and height; what else `styles` sets on it goes on the glyph.
-  const { width: activeIconSize, height: _ah, ...activeIconRest } = r.activeIcon.view;
-  const { width: noteIconSize, height: _nh, ...noteIconRest } = r.noteIcon.view;
-  const { width: pillIconSize, height: _ph, ...pillIconRest } = r.pillIcon.view;
+  const c = mergeSlots(notificationSchedule({ paused: isPaused }), classNames, "notification-schedule");
+  const type = splitType(c.root);
+  // The paused line's and the pill's ink is their text's: React Native has no inherited colour.
+  const active = splitType(c.active);
+  const pill = splitType(c.pill);
   const status = isPaused ? str("status", { until: end }) : str("on");
   // iOS has no live regions: a pause starting, its end moving or a resume is spoken (not on first draw).
   const said = status;
@@ -150,46 +161,60 @@ export function NotificationSchedule({
     if (said && said !== was.current) announce(said);
     was.current = said;
   }, [said]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The heading's letter spacing is -2% of its size, which the class cannot say: it reads the heading's resolved size.
+  const headingSize = t.font.size.lead;
+
+  const resume = (bordered: boolean) => (
+    <Resume testID={testID} bordered={bordered} label={str("resumeLabel")} text={str("resume")} className={bordered ? c.resumeBordered : c.resume} textClassName={nativeText(type.text, c.resumeText)} onPress={resumeAll} />
+  );
+  const icon = (slot: string, testPart: string, className: string, name: string, iconStyle?: ViewStyle) => (
+    <PartClasses.Provider value={{ icon: { slot, className, colorClassName: className, testID: partId(testID, "notification-schedule", testPart), style: iconStyle } }}>
+      <Icon name={name} />
+    </PartClasses.Provider>
+  );
 
   return (
-    <Enter key={surface} motion={surface === "menu" ? "pop" : "fade"} {...rootProps(rest)} testID={partId(testID, "notification-schedule", "root")} style={[s.root, r.root.view, style]}>
+    <Enter key={surface} motion={surface === "menu" ? "pop" : "fade"} {...rootProps(rest)} testID={partId(testID, "notification-schedule", "root")} {...slotProps("notification-schedule")} className={nativeClasses(type.view, className)} style={style}>
       {surface === "menu" ? (
-        <View testID={partId(testID, "notification-schedule", "menu")} role="group" accessibilityLabel={str("pause")} style={[s.menu, r.menu.view]}>
-          <View testID={partId(testID, "notification-schedule", "grabber")} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={[s.grabber, r.grabber.view]} />
-          <Text testID={partId(testID, "notification-schedule", "heading")} accessibilityRole="header" maxFontSizeMultiplier={fontScale.content} style={[heading.view, heading.text]}>
+        <View testID={partId(testID, "notification-schedule", "menu")} {...slotProps("notification-schedule-menu")} role="group" accessibilityLabel={str("pause")} className={c.menu} style={shadowStyle(t, "modal")}>
+          <View testID={partId(testID, "notification-schedule", "grabber")} {...slotProps("notification-schedule-grabber")} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden className={c.grabber} />
+          <Text testID={partId(testID, "notification-schedule", "heading")} {...slotProps("notification-schedule-heading")} accessibilityRole="header" maxFontSizeMultiplier={fontScale.content} className={nativeText(type.text, c.heading)} style={{ letterSpacing: headingSize * -0.02 }}>
             {str("pause")}
           </Text>
           {isPaused ? (
-            <Enter motion="fade" testID={partId(testID, "notification-schedule", "active")} style={[s.active, r.active.view]}>
-              <Icon testID={partId(testID, "notification-schedule", "activeIcon")} name="moon" size={activeIconSize as number} color={r.activeIcon.text.color} style={Object.keys(activeIconRest).length ? activeIconRest : undefined} />
-              <Text testID={partId(testID, "notification-schedule", "activeText")} numberOfLines={1} maxFontSizeMultiplier={fontScale.content} style={[activeText.view, activeText.text]}>
+            <Enter motion="fade" testID={partId(testID, "notification-schedule", "active")} {...slotProps("notification-schedule-active")} className={active.view}>
+              {icon("notification-schedule-active-icon", "activeIcon", c.activeIcon, "moon")}
+              <Text testID={partId(testID, "notification-schedule", "activeText")} {...slotProps("notification-schedule-active-text")} numberOfLines={1} maxFontSizeMultiplier={fontScale.content} className={nativeText(type.text, c.activeText)}>
                 {str.parts("pausedUntil", { until: end })}
               </Text>
-              <Resume bordered testID={testID} onPress={resumeAll} strings={strings} styles={styles} />
+              {resume(true)}
             </Enter>
           ) : null}
-          {isPaused ? <View testID={partId(testID, "notification-schedule", "divider")} accessibilityElementsHidden importantForAccessibility="no" style={[s.divider, r.divider.view]} /> : null}
+          {isPaused ? <View testID={partId(testID, "notification-schedule", "divider")} {...slotProps("notification-schedule-divider")} accessibilityElementsHidden importantForAccessibility="no" className={c.divider} /> : null}
           {options.map((o) => (
-            <Option testID={testID} key={o.key} label={o.detail ? str("withDetail", { label: o.label, detail: o.detail }) : o.label} text={o.text ?? o.label} detail={o.detail} expanded={o.custom ? picking : undefined} styles={styles} onPress={() => choose(o)} />
+            <Option
+              testID={testID}
+              key={o.key}
+              label={o.detail ? str("withDetail", { label: o.label, detail: o.detail }) : o.label}
+              text={o.text ?? o.label}
+              detail={o.detail}
+              expanded={o.custom ? picking : undefined}
+              c={{ option: c.option, label: nativeText(type.text, c.optionLabel), detail: nativeText(type.text, c.optionDetail) }}
+              onPress={() => choose(o)}
+            />
           ))}
           {picking ? (
-            <Enter motion="fade" style={s.customRow}>
-              <Field testID={testID} label={str("pauseUntilDate")} value={date} onValue={setDate} styles={styles} />
-              <Field testID={testID} label={str("pauseUntilTime")} value={time} onValue={setTime} styles={styles} />
-              <Button label={str("pauseButton")} size="sm" variant="ink" disabled={!picker?.until && (!date.trim() || !time.trim())} onPress={() => pause(picker?.key ?? "custom", picker?.until ?? str("untilCustom", { date, time }))} />
+            <Enter motion="fade" testID={partId(testID, "notification-schedule", "picker")} {...slotProps("notification-schedule-picker")} className={c.picker}>
+              <Field testID={testID} label={str("pauseUntilDate")} value={date} onValue={setDate} className={nativeText(type.text, c.field)} />
+              <Field testID={testID} label={str("pauseUntilTime")} value={time} onValue={setTime} className={nativeText(type.text, c.field)} />
+              <Button size="sm" variant="ink" disabled={!picker?.until && (!date.trim() || !time.trim())} onPress={() => pause(picker?.key ?? "custom", picker?.until ?? str("untilCustom", { date, time }), { date, time })}>{str("pauseButton")}</Button>
             </Enter>
           ) : null}
-          {note || quietHours ? <View testID={partId(testID, "notification-schedule", "divider")} accessibilityElementsHidden importantForAccessibility="no" style={[s.divider, r.divider.view]} /> : null}
+          {note || quietHours ? <View testID={partId(testID, "notification-schedule", "divider")} {...slotProps("notification-schedule-divider")} accessibilityElementsHidden importantForAccessibility="no" className={c.divider} /> : null}
           {note || quietHours ? (
-            <View style={s.note}>
-              <Icon
-                testID={partId(testID, "notification-schedule", "noteIcon")}
-                name="clock"
-                size={noteIconSize as number}
-                color={r.noteIcon.text.color}
-                style={{ ...s.noteIcon, ...noteIconRest }}
-              />
-              <Text testID={partId(testID, "notification-schedule", "noteText")} maxFontSizeMultiplier={fontScale.content} style={[s.noteText, r.noteText.text]}>
+            <View testID={partId(testID, "notification-schedule", "note")} {...slotProps("notification-schedule-note")} className={c.note}>
+              {icon("notification-schedule-note-icon", "noteIcon", c.noteIcon, "clock", { marginTop: t.space["3xs"] })}
+              <Text testID={partId(testID, "notification-schedule", "noteText")} {...slotProps("notification-schedule-note-text")} maxFontSizeMultiplier={fontScale.content} className={nativeText(type.text, c.noteText)}>
                 {quietHours ? str("quietHours", { hours: quietHours }) : ""}
                 {note}
               </Text>
@@ -197,37 +222,38 @@ export function NotificationSchedule({
           ) : null}
         </View>
       ) : (
-        <View testID={partId(testID, "notification-schedule", "pill")} accessibilityLabel={status} style={[s.pill, r.pill.view]}>
-          <Icon testID={partId(testID, "notification-schedule", "pillIcon")} name={isPaused ? "moon" : "bell"} size={pillIconSize as number} color={r.pillIcon.text.color} style={Object.keys(pillIconRest).length ? pillIconRest : undefined} />
-          <Text testID={partId(testID, "notification-schedule", "pillText")} numberOfLines={1} maxFontSizeMultiplier={fontScale.content} style={[pillText.view, pillText.text]}>
+        <View testID={partId(testID, "notification-schedule", "pill")} {...slotProps("notification-schedule-pill")} accessibilityLabel={status} className={pill.view}>
+          {icon("notification-schedule-pill-icon", "pillIcon", c.pillIcon, isPaused ? "moon" : "bell")}
+          <Text testID={partId(testID, "notification-schedule", "pillText")} {...slotProps("notification-schedule-pill-text")} numberOfLines={1} maxFontSizeMultiplier={fontScale.content} className={nativeText(type.text, c.pillText)}>
             {status}
           </Text>
-          {isPaused ? <Resume testID={testID} onPress={resumeAll} strings={strings} styles={styles} /> : null}
+          {isPaused ? resume(false) : null}
         </View>
       )}
     </Enter>
   );
 }
 
-function Option({ testID, label, text = label, detail, expanded, styles, onPress }: { testID?: string; label: string; text?: string; detail?: string; expanded?: boolean; styles?: PartStyles<"notification-schedule">; onPress: () => void }) {
-  const s = useStyles();
+function Option({ testID, label, text, detail, expanded, c, onPress }: { testID?: string; label: string; text: string; detail?: string; expanded?: boolean; c: { option: string; label: string; detail: string }; onPress: () => void }) {
   const press = usePress();
-  const r = useRecipe(recipes["notification-schedule"], { state: { focus: press.focused, pressed: press.pressed }, styles });
+  const force = press.pressed ? "active" : press.focused ? "focus-visible" : undefined;
   return (
     <Pressable
       testID={partId(testID, "notification-schedule", "option")}
+      {...slotProps("notification-schedule-option")}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={expanded === undefined ? undefined : { expanded }}
       onPress={() => onPress()}
       {...press.handlers}
-      style={[s.option, r.option.view]}
+      className={c.option}
+      data-af-force={force}
     >
-      <Text testID={partId(testID, "notification-schedule", "optionLabel")} numberOfLines={1} maxFontSizeMultiplier={fontScale.control} style={[s.optionLabel, r.optionLabel.view, r.optionLabel.text]}>
+      <Text testID={partId(testID, "notification-schedule", "optionLabel")} {...slotProps("notification-schedule-option-label")} numberOfLines={1} maxFontSizeMultiplier={fontScale.control} className={c.label}>
         {text}
       </Text>
       {detail ? (
-        <Text testID={partId(testID, "notification-schedule", "optionDetail")} maxFontSizeMultiplier={fontScale.control} style={[s.optionDetail, r.optionDetail.text]}>
+        <Text testID={partId(testID, "notification-schedule", "optionDetail")} {...slotProps("notification-schedule-option-detail")} maxFontSizeMultiplier={fontScale.control} className={c.detail}>
           {detail}
         </Text>
       ) : null}
@@ -235,42 +261,46 @@ function Option({ testID, label, text = label, detail, expanded, styles, onPress
   );
 }
 
-function Resume({ testID, bordered = false, strings, styles, onPress }: { testID?: string; bordered?: boolean; strings?: Partial<KitStrings["notification-schedule"]>; styles?: PartStyles<"notification-schedule">; onPress: () => void }) {
-  const s = useStyles();
-  const str = useStrings("notification-schedule", strings);
+function Resume({ testID, bordered, label, text, className, textClassName, onPress }: { testID?: string; bordered: boolean; label: string; text: string; className: string; textClassName: string; onPress: () => void }) {
+  const { t } = useTheme();
   const press = usePress();
-  const r = useRecipe(recipes["notification-schedule"], { state: { pressed: press.pressed, focus: press.focused }, styles });
+  const force = press.pressed ? "active" : press.focused ? "focus-visible" : undefined;
   const part = bordered ? "resumeBordered" : "resume";
   return (
     <Pressable
       testID={partId(testID, "notification-schedule", part)}
+      {...slotProps(bordered ? "notification-schedule-resume-bordered" : "notification-schedule-resume")}
       accessibilityRole="button"
-      accessibilityLabel={str("resumeLabel")}
+      accessibilityLabel={label}
       onPress={() => onPress()}
       {...press.handlers}
-      style={[s.resume, r[part].view]}
+      className={className}
+      data-af-force={force}
+      style={press.focused ? shadowStyle(t, "focus") : undefined}
     >
-      <Text testID={partId(testID, "notification-schedule", "resumeText")} numberOfLines={1} maxFontSizeMultiplier={fontScale.control} style={[r.resumeText.view, r.resumeText.text]}>
-        {str("resume")}
+      <Text testID={partId(testID, "notification-schedule", "resumeText")} {...slotProps("notification-schedule-resume-text")} numberOfLines={1} maxFontSizeMultiplier={fontScale.control} className={textClassName}>
+        {text}
       </Text>
     </Pressable>
   );
 }
 
-function Field({ testID, label, value, onValue, styles }: { testID?: string; label: string; value: string; onValue: (value: string) => void; styles?: PartStyles<"notification-schedule"> }) {
-  const s = useStyles();
-  const [focused, setFocused] = useState(false);
-  const r = useRecipe(recipes["notification-schedule"], { state: { focus: focused }, styles });
+function Field({ testID, label, value, onValue, className }: { testID?: string; label: string; value: string; onValue: (value: string) => void; className: string }) {
+  const { t } = useTheme();
+  const press = usePress();
   return (
     <TextInput
       testID={partId(testID, "notification-schedule", "field")}
+      {...slotProps("notification-schedule-field")}
       accessibilityLabel={label}
       value={value}
       onChangeText={onValue}
       maxFontSizeMultiplier={fontScale.control}
-      onFocus={() => setFocused(true)}
-      onBlur={() => setFocused(false)}
-      style={[s.field, r.field.view, r.field.text]}
+      onFocus={press.handlers.onFocus}
+      onBlur={press.handlers.onBlur}
+      className={className}
+      data-af-force={press.focused ? "focus-visible" : undefined}
+      style={press.focused ? [{ borderColor: t.color.border.strong }, shadowStyle(t, "focus")] : undefined}
     />
   );
 }

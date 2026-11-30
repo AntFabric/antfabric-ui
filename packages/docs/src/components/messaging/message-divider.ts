@@ -1,3 +1,4 @@
+import { dropdownMenuScene } from "../../samples";
 import type { ComponentDocs } from "../../types";
 
 const docs: ComponentDocs = {
@@ -7,39 +8,51 @@ const docs: ComponentDocs = {
   level: "atom",
   status: "beta",
   description: "A rule across the timeline: the day a run of messages was sent (\"Today\", \"Yesterday\", \"Monday\", \"Monday, 27 October\") or the coral \"New messages\" line where your unread starts. While scrolling, the current day rides at the top as a sticky pill.",
-  props: {
-    kind: {
-      type: "enum",
-      options: ["date", "new"],
-      default: "date",
-      description: "date marks a day boundary; new marks the first message you have not read.",
-    },
-    label: {
-      type: "string",
-      default: "",
-      sample: "Today",
-      description: "For date: \"Today\", \"Yesterday\", a weekday within the last 6 days (\"Monday\"), else \"Monday, 27 October\" — with the year only when it is not this year (\"Friday, 13 December 2024\"). Formatted in the reader's locale and time zone. Ignored for new.",
-    },
-    sticky: {
-      type: "boolean",
-      default: false,
-      description: "The floating day pill pinned to the top of the scroller. On web and desktop it is a button that opens the jump-to-day menu (Today, Yesterday, Last week, a calendar).",
-    },
-    onJump: {
-      type: "event",
-      platforms: ["web", "desktop"],
-      description: "The sticky pill was pressed: open the jump-to-day menu.",
-    },
-    expanded: {
-      type: "boolean",
-      platforms: ["web", "desktop"],
-      description: "The jump-to-day menu the sticky pill opens is open: the pill reports it through aria-expanded. Left out, the pill says nothing about the menu's state.",
-    },
-    level: {
-      type: "number",
-      default: 3,
-      platforms: ["web", "desktop"],
-      description: "The heading level of a day divider, so a timeline fits the page's outline.",
+  kind: "pattern",
+  props: {},
+  parts: {
+    root: {
+      slot: "message-divider",
+      element: "div",
+      description: "The rule itself: a row that holds the day's pill or the New messages label between two hairlines.",
+      required: true,
+      props: {
+        className: { type: "string", description: "Classes over the row, merged over its own. On the phone, through Uniwind." },
+        classNames: { type: "object", description: "Classes per part, merged over each part's own: an object keyed by the part's slot (message-divider-rule, message-divider-pill, message-divider-label, message-divider-new-label, message-divider-sticky-pill, message-divider-icon)." },
+        kind: {
+          type: "enum",
+          options: ["date", "new"],
+          default: "date",
+          description: "date marks a day boundary; new marks the first message you have not read.",
+        },
+        label: {
+          type: "string",
+          default: "",
+          sample: "Today",
+          description: "For date: \"Today\", \"Yesterday\", a weekday within the last 6 days (\"Monday\"), else \"Monday, 27 October\" — with the year only when it is not this year (\"Friday, 13 December 2024\"). Formatted in the reader's locale and time zone. Ignored for new.",
+        },
+        sticky: {
+          type: "boolean",
+          default: false,
+          description: "The floating day pill pinned to the top of the scroller. On web and desktop it is a button that opens the jump-to-day menu (Today, Yesterday, Last week, a calendar).",
+        },
+        onJump: {
+          type: "event",
+          platforms: ["web", "desktop"],
+          description: "The sticky pill was pressed: open the jump-to-day menu.",
+        },
+        expanded: {
+          type: "boolean",
+          platforms: ["web", "desktop"],
+          description: "The jump-to-day menu the sticky pill opens is open: the pill reports it through aria-expanded. Left out, the pill says nothing about the menu's state.",
+        },
+        level: {
+          type: "number",
+          default: 3,
+          platforms: ["web", "desktop"],
+          description: "The heading level of a day divider, so a timeline fits the page's outline.",
+        },
+      },
     },
   },
   platforms: {
@@ -68,7 +81,7 @@ const docs: ComponentDocs = {
       import: "import { MessageDivider } from \"@antfabric/ui-react/chat\"",
       notes: [
         "\"New messages\" is a coral rule at 50% with the label at its end, and it sits above the first unread message so that message lands directly under the sticky day pill when the channel opens (data-first-unread).",
-        "Today the desktop writes the year on every date past the 6-day window; this spec drops it within the current year.",
+        "A date past the 6-day window carries the year only when it is not the current year.",
       ],
       keyboard: [
         {
@@ -82,7 +95,7 @@ const docs: ComponentDocs = {
       base: "View (accessibilityRole header for a day, role separator for New messages) with hairline Views either side of the Text, StyleSheet over useTheme(); the sticky pill is a translucent View, not a button",
       import: "import { MessageDivider } from \"@antfabric/ui-react-native/chat\"",
       notes: [
-        "Today's TimelineDivider: a hairline either side of a 12pt SemiBold faint label; \"New messages\" is the same shape in coral and is a header for VoiceOver.",
+        "A hairline either side of a 12pt SemiBold faint label; \"New messages\" is the same shape in coral and is a header for VoiceOver.",
         "Gap: the phone has no sticky day pill yet. Spec: while the list is scrolling, a translucent pill shows the topmost day and fades out 1.5 s after scrolling stops (no fade under Reduce Motion — it simply hides). It is not a button on mobile; the jump-to-day menu is desktop and web only.",
       ],
     },
@@ -187,7 +200,7 @@ const docs: ComponentDocs = {
       handling: "Jumping to a day scrolls instantly instead of smoothly; the mobile scroll pill appears and disappears without a fade.",
     },
   ],
-  related: ["message", "typing-indicator", "menu"],
+  related: ["message", "typing-indicator", "dropdown-menu"],
   flows: [
     {
       id: "open-at-first-unread",
@@ -439,13 +452,13 @@ const docs: ComponentDocs = {
         {
           kind: "event",
           title: "onJump() fires",
-          detail: "Today's DayBanner keeps the menu's open state itself, and calls its onJump once a day is chosen.",
-          code: "onJump?.()  // today: onClick={() => setOpen((v) => !v)}",
+          detail: "The day banner keeps the menu's open state itself, and calls its onJump once a day is chosen.",
+          code: "onJump?.()",
         },
         {
           kind: "motion",
           title: "The menu pops in under the pill",
-          detail: "244 wide on the shared menu surface. Today's surface draws a short rise; the spec pops it, like every menu.",
+          detail: "244 wide on the shared menu surface. The menu pops, like every menu.",
           enter: "pop",
         },
         {
@@ -618,34 +631,24 @@ const docs: ComponentDocs = {
               },
               {
                 el: "component",
-                use: "menu",
+                use: "dropdown-menu",
                 style: {
                   position: "absolute",
                   top: 40,
                   alignSelf: "center",
                 },
-                props: {
+                props: { open: true },
+                children: dropdownMenuScene({
                   label: "Jump to a day",
                   width: 244,
-                  items: [
-                    {
-                      label: "Today",
-                    },
-                    {
-                      label: "Yesterday",
-                    },
-                    {
-                      label: "Last week",
-                    },
-                    {
-                      type: "separator",
-                    },
-                    {
-                      label: "Jump to a specific date",
-                      icon: "calendar",
-                    },
+                  rows: [
+                    { label: "Today" },
+                    { label: "Yesterday" },
+                    { label: "Last week" },
+                    { type: "separator" },
+                    { label: "Jump to a specific date", icon: "calendar" },
                   ],
-                },
+                }),
               },
             ],
           },
@@ -699,34 +702,24 @@ const docs: ComponentDocs = {
               },
               {
                 el: "component",
-                use: "menu",
+                use: "dropdown-menu",
                 style: {
                   position: "absolute",
                   top: 40,
                   alignSelf: "center",
                 },
-                props: {
+                props: { open: true },
+                children: dropdownMenuScene({
                   label: "Jump to a day",
                   width: 244,
-                  items: [
-                    {
-                      label: "Today",
-                    },
-                    {
-                      label: "Yesterday",
-                    },
-                    {
-                      label: "Last week",
-                    },
-                    {
-                      type: "separator",
-                    },
-                    {
-                      label: "Jump to a specific date",
-                      icon: "calendar",
-                    },
+                  rows: [
+                    { label: "Today" },
+                    { label: "Yesterday" },
+                    { label: "Last week" },
+                    { type: "separator" },
+                    { label: "Jump to a specific date", icon: "calendar" },
                   ],
-                },
+                }),
               },
             ],
           },

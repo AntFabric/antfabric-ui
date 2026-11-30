@@ -1,190 +1,264 @@
-import { useId, useRef, type CSSProperties, type ReactNode } from "react";
-import { recipes, useControllable, useStrings, type KitStrings } from "@antfabric/ui-core";
-import { t } from "../../tokens";
-import { useOverlayFocus } from "../../lib/focus";
-import { OverlayLayer, useLayerHost, useLayerStack } from "../../lib/layer";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
-import { box, css, enter, row, text, truncate } from "../../lib/style";
-import { setRef, splitRootProps, type RootProps } from "../../lib/root-props";
-import { IconButton } from "../actions/icon-button";
+import { useContext, useRef, type ComponentProps, type CSSProperties, type ReactNode } from "react";
+import { defineVariants, sheetSpec, useStrings, type KitStrings } from "@antfabric/ui-core";
+import { Dialog as DialogPrimitive } from "../../primitives/dialog";
+import { inlinePortal } from "../../primitives/portal-mode";
+import { CloseContext, ModalContentContext, ModalShellContext, Scrim, useFocusReturn, useModalShell, useModalState, wantsEscape, type DialogNaming } from "../../lib/modal";
+import { setRef } from "../../lib/root-props";
+import { cn } from "../../lib/utils";
+import { Button } from "../actions/button";
+import { Icon } from "../../lib/icon";
 
-export type SheetSide = "start" | "end";
+export type SheetSide = "top" | "right" | "bottom" | "left";
 
-/** `id`, `aria-*` and `ref` name the dialog (the panel); `className` and `data-*` go on the root, the scrim (`splitRootProps`). */
-export interface SheetProps extends RootProps<HTMLDivElement> {
-  /** The sheet is showing. ✕, Esc and a press on the scrim close it (unless `dismissible` is off). */
+const sheet = defineVariants(sheetSpec, { merge: cn });
+/** The parts whose classes no variant changes. */
+const {
+  "sheet-header": headerClass,
+  "sheet-title": titleClass,
+  "sheet-description": descriptionClass,
+  "sheet-body": bodyClass,
+  "sheet-footer": footerClass,
+} = sheet();
+
+/** Drawn in place (a catalogue's picture), the scrim is a small window the panel slides into. */
+const WINDOW = "self-start w-160 h-105 overflow-hidden";
+
+/** Radix's portal, drawn in place under `AntFabricRoot portal={false}` (a catalogue, a server render). */
+const Portal = inlinePortal(DialogPrimitive.Portal);
+
+export interface SheetProps extends DialogNaming {
+  /** Open, when the app holds it (with `onOpenChange`). Left out, the sheet holds its own, starting from `defaultOpen`. */
   open?: boolean;
-  /** The sheet opened or closed: from ✕, Esc, a press on the scrim, or the caller. */
+  /** Where an uncontrolled sheet starts. */
+  defaultOpen?: boolean;
+  /** Reports every open and close: the trigger, the close button, a `SheetClose`, Esc and a press on the scrim. */
   onOpenChange?: (open: boolean) => void;
-  /** Which edge of the window it slides in from: end (the right in a left-to-right page) for details, start for a navigation drawer. */
-  side?: SheetSide;
-  /** The panel's width in pixels; 0 is the `sheet.width` token. A window narrower than that draws it full width. */
-  width?: number;
-  /** The header's title. Empty draws no title (a drawer names itself with `label`). */
-  title?: string;
-  /** A line under the title. */
-  subtitle?: string;
-  /** The body, which scrolls when it is taller than the window. */
+  /** The page behind is inert and does not scroll, and focus stays inside. */
+  modal?: boolean;
+  /** The trigger and the content. */
   children?: ReactNode;
-  /** The actions under the body (Buttons), parted from it by a hairline. Empty draws no footer. */
-  footer?: ReactNode;
-  /** Draws the ✕ in the header. */
-  showClose?: boolean;
-  /** The sheet's accessible name when it has no title. */
-  label?: string;
-  /** ✕, Esc and a press on the scrim close it. Off while something must be finished first. */
-  dismissible?: boolean;
-  /** Per-part styles over the theme: `{ panel: {…}, header: {…}, footer: {…} }`. */
-  styles?: PartStyles<"sheet">;
-  /** This sheet's built-in text (its fallback name, the ✕'s name) over the tree's and the English defaults. */
+  /** This sheet's built-in text (the close button's name) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["sheet"]>;
-  style?: CSSProperties;
 }
 
 /**
- * A panel that slides in from the side of the window over a scrim: a record's details, a short form, a navigation drawer. It is always
- * modal: it is drawn in the overlay layer of its AntFabricRoot, the page behind does not scroll and is out of reach, Tab stays inside,
- * and ✕, Esc and a press on the scrim close it, giving focus back. On the server, and in the catalogue's pictures, it is drawn in place
- * in a stage the size of a small window.
+ * A panel that slides in from an edge of the window over a scrim: a record's details, a short form, a navigation drawer. Compose it
+ * from its parts:
+ *
+ *   <Sheet open={open} onOpenChange={setOpen}>
+ *     <SheetContent side="right">
+ *       <SheetHeader><SheetTitle>Grace Hopper</SheetTitle><SheetDescription>grace@demo.test</SheetDescription></SheetHeader>
+ *       <SheetBody>…</SheetBody>
+ *       <SheetFooter><SheetClose asChild><Button variant="secondary">Close</Button></SheetClose></SheetFooter>
+ *     </SheetContent>
+ *   </Sheet>
+ *
+ * Always modal in an app; drawn in place (a picture) in the catalogue, where it slides into a small window.
  */
-export function Sheet({
-  open,
-  onOpenChange,
-  side = "end",
-  width = 0,
-  title = "",
-  subtitle = "",
-  children,
-  footer,
-  showClose = true,
-  label = "",
-  dismissible = true,
-  styles,
-  strings,
-  style,
-  ...rest
-}: SheetProps) {
+export function Sheet({ open, defaultOpen, onOpenChange, modal = true, children, strings, ...naming }: SheetProps) {
   const s = useStrings("sheet", strings);
-  const r = useRecipe(recipes.sheet, { styles });
-  const [shown = false, setShown] = useControllable(open, onOpenChange);
-  const marker = useRef<HTMLSpanElement | null>(null);
-  const layer = useLayerHost(marker, shown);
-  const floating = shown && !layer.inPlace && !!layer.host;
-  if (!shown) return null;
-
-  const drawn = (
-    <SheetPanel
-      side={side}
-      width={width}
-      title={title}
-      subtitle={subtitle}
-      footer={footer}
-      showClose={showClose}
-      label={label || s("label")}
-      closeLabel={s("close")}
-      dismissible={dismissible}
-      floating={floating}
-      r={r}
-      rootRest={rest}
-      style={style}
-      onClose={() => setShown(false)}
-    >
-      {children}
-    </SheetPanel>
-  );
+  const shell = useModalState(open, defaultOpen, onOpenChange, modal, s("close"), naming);
   return (
-    <>
-      <span ref={marker} hidden />
-      {floating && layer.host ? (
-        <OverlayLayer host={layer.host} zIndex={t.zIndex.modal} modal near={marker}>
-          {drawn}
-        </OverlayLayer>
-      ) : (
-        drawn
-      )}
-    </>
+    <DialogPrimitive.Root open={shell.open} onOpenChange={shell.setOpen} modal={shell.modal}>
+      <ModalShellContext.Provider value={shell}>{children}</ModalShellContext.Provider>
+    </DialogPrimitive.Root>
   );
 }
 
-interface PanelProps {
-  side: SheetSide;
-  width: number;
-  title: string;
-  subtitle: string;
-  footer: ReactNode;
-  showClose: boolean;
-  label: string;
-  closeLabel: string;
-  dismissible: boolean;
-  floating: boolean;
-  r: ReturnType<typeof useRecipe<"root" | "panel" | "header" | "title" | "subtitle" | "close" | "body" | "footer">>;
-  rootRest: RootProps<HTMLDivElement>;
+export interface SheetTriggerProps extends ComponentProps<typeof DialogPrimitive.Trigger> {
+  /** Draws the trigger on its one child (a Button) instead of a button of its own. */
+  asChild?: boolean;
+  children?: ReactNode;
+  className?: string;
+}
+
+/** The control that opens the sheet; focus comes back to it when the sheet closes. */
+export function SheetTrigger(props: SheetTriggerProps) {
+  const shell = useModalShell("SheetTrigger");
+  return <DialogPrimitive.Trigger data-slot="sheet-trigger" {...(shell.naming.id ? { "aria-controls": shell.naming.id } : {})} {...props} />;
+}
+
+export interface SheetPortalProps {
+  children?: ReactNode;
+  /** Where the portal mounts (default: the document's body). Ignored when the root draws overlays in place. */
+  container?: HTMLElement | null;
+}
+
+/** Moves the overlay to the end of the document, out of any overflow; drawn in place under `AntFabricRoot portal={false}`. */
+export function SheetPortal({ children, container }: SheetPortalProps) {
+  return <Portal container={container ?? undefined}>{children}</Portal>;
+}
+
+export interface SheetOverlayProps extends ComponentProps<"div"> {
+  /** The panel, at the scrim's edge. */
+  children?: ReactNode;
+  className?: string;
   style?: CSSProperties;
-  onClose: () => void;
-  children: ReactNode;
+  /** The edge the panel sits at. */
+  side?: SheetSide;
 }
 
-/** The scrim and the panel, mounted while open: focus moves in when it opens and back when it closes. */
-function SheetPanel({ side, width, title, subtitle, footer, showClose, label, closeLabel, dismissible, floating, r, rootRest, style, onClose, children }: PanelProps) {
-  const id = useId();
-  const close = () => dismissible && onClose();
-  // In the layer, Esc is the stack's (after the controls inside, to the top overlay only); drawn in place, the panel's own.
-  const focus = useOverlayFocus<HTMLDivElement>({ trap: true, onEscape: dismissible && !floating ? onClose : undefined, initial: "first" });
-  useLayerStack(floating, () => [focus.ref.current], { onEscape: close, onOutside: close });
-  const end = side === "end";
-  const pass = splitRootProps(rootRest);
-  const { ref, ...named } = pass.control as Pick<RootProps<HTMLDivElement>, "ref"> & Record<string, unknown>;
+/** The scrim. SheetContent draws its own; this is the part a theme restyles (`[data-slot="sheet-overlay"]`). */
+export function SheetOverlay({ className, style, children, side = "right", ...props }: SheetOverlayProps) {
+  const shell = useModalShell("SheetOverlay");
+  const { "sheet-overlay": overlayClass } = sheet({ side });
   return (
-    <div
-      data-af-part="root"
-      {...pass.root}
-      style={css(
-        row,
-        { alignItems: "stretch", justifyContent: end ? "flex-end" : "flex-start", ...enter("fade") },
-        floating
-          ? { alignSelf: "stretch", flex: 1, pointerEvents: "auto" }
-          : { alignSelf: "flex-start", width: 640, height: 420, overflow: "hidden" } /* structural: stage: a small window the sheet slides into */,
-        r.root,
-        style,
-      )}
-    >
-      <div
-        ref={(el) => {
-          focus.ref.current = el;
-          setRef(ref, el);
-        }}
-        role="dialog"
-        aria-modal
-        aria-labelledby={title ? `${id}-title` : undefined}
-        aria-label={title ? undefined : label}
-        tabIndex={-1}
-        onKeyDown={focus.onKeyDown}
-        {...named}
-        data-af-part="panel"
-        style={css(box, { height: "100%", maxWidth: "100%", outline: "none", ...enter(end ? "slide-left" : "slide-right") }, partStyle(r, "panel", width ? { width } : undefined))}
+    <Scrim slot="sheet-overlay" spec={overlayClass} className={cn(!shell.portalled && WINDOW, className)} style={style} {...props}>
+      {children}
+    </Scrim>
+  );
+}
+
+export interface SheetContentProps extends ComponentProps<typeof DialogPrimitive.Content> {
+  /** The edge it slides in from: right (the default) for details and forms, left for a navigation drawer, top and bottom for a tray. */
+  side?: SheetSide;
+  /** Draws the close button at the end of the SheetHeader. */
+  showCloseButton?: boolean;
+  /** Esc and a press on the scrim close it. Off while something must be finished first. */
+  dismissible?: boolean;
+  /** The panel's accessible name when it has no title. */
+  "aria-label"?: string;
+  /** The phone's sheet name; on the web the SheetTitle names the panel (or `aria-label`). */
+  accessibilityLabel?: string;
+  /** The header, the body and the footer. */
+  children?: ReactNode;
+  /** Classes over the panel, merged over its own: `w-sheet` is the default width, any other is the product's. */
+  className?: string;
+  style?: CSSProperties;
+}
+
+/** The panel, drawn on its scrim in the portal. Focus moves in when it opens, Tab stays inside, and focus goes back when it closes. */
+export function SheetContent({ side = "right", showCloseButton = true, dismissible = true, accessibilityLabel: _phoneName, className, children, ref, onEscapeKeyDown, onPointerDownOutside, onInteractOutside, onOpenAutoFocus, onCloseAutoFocus, ...props }: SheetContentProps) {
+  const shell = useModalShell("SheetContent");
+  const panel = useRef<HTMLDivElement | null>(null);
+  const restore = useFocusReturn(panel, shell.open, shell.picture);
+  const { "sheet-content": contentClass } = sheet({ side });
+  return (
+    <SheetPortal>
+      <ModalContentContext.Provider value={{ dismissible }}>
+        <CloseContext.Provider value={showCloseButton}>
+          <SheetOverlay side={side}>
+            <DialogPrimitive.Content
+              data-slot="sheet-content"
+              aria-modal={shell.modal || undefined}
+              {...shell.naming}
+              className={cn(contentClass, className)}
+              ref={(el: HTMLDivElement | null) => {
+                panel.current = el;
+                setRef(ref, el);
+              }}
+              onEscapeKeyDown={(e) => {
+                onEscapeKeyDown?.(e);
+                if (!dismissible || shell.picture || wantsEscape(e)) e.preventDefault();
+              }}
+              // The scrim decides a press outside (down and up on it); a picture is never closed from the page around it.
+              onPointerDownOutside={(e) => {
+                onPointerDownOutside?.(e);
+                e.preventDefault();
+              }}
+              onInteractOutside={(e) => {
+                onInteractOutside?.(e);
+                if (shell.picture || !dismissible) e.preventDefault();
+              }}
+              onOpenAutoFocus={(e) => {
+                onOpenAutoFocus?.(e);
+                if (!e.defaultPrevented && shell.picture) e.preventDefault();
+              }}
+              onCloseAutoFocus={(e) => {
+                onCloseAutoFocus?.(e);
+                if (!e.defaultPrevented) restore(e);
+              }}
+              {...props}
+            >
+              {children}
+            </DialogPrimitive.Content>
+          </SheetOverlay>
+        </CloseContext.Provider>
+      </ModalContentContext.Provider>
+    </SheetPortal>
+  );
+}
+
+export interface SheetHeaderProps extends ComponentProps<"div"> {
+  /** The SheetTitle and the SheetDescription. */
+  children?: ReactNode;
+  className?: string;
+}
+
+/** The title strip, parted from the body by a hairline, with the close button at its end (SheetContent's `showCloseButton`). */
+export function SheetHeader({ className, children, ...props }: SheetHeaderProps) {
+  const shell = useModalShell("SheetHeader");
+  const close = useContext(CloseContext);
+  const { dismissible } = useContext(ModalContentContext);
+  return (
+    <div data-slot="sheet-header" className={cn(headerClass, className)} {...props}>
+      <div className="flex flex-col box-border min-w-0 relative flex-1">{children}</div>
+      {close ? <Button
+        size="icon"
+        variant="ghost"
+        aria-label={shell.closeLabel}
+        onClick={() => shell.setOpen(false)}
+        data-slot="sheet-close"
+        disabled={!dismissible}
       >
-        {(title || showClose) && (
-          <div data-af-part="header" style={css(row, { gap: t.space.md, flexShrink: 0 }, r.header)}>
-            <div style={css(box, { flex: 1 })}>
-              {title && (
-                <h2 id={`${id}-title`} data-af-part="title" style={css(text, { margin: 0 }, partStyle(r, "title", truncate(1)))}>
-                  {title}
-                </h2>
-              )}
-              {subtitle && <span data-af-part="subtitle" style={css(text, truncate(1), r.subtitle)}>{subtitle}</span>}
-            </div>
-            {showClose && <IconButton part="close" icon="x" label={closeLabel} disabled={!dismissible} onPress={() => close()} style={r.close} />}
-          </div>
-        )}
-        <div data-af-scroll data-af-part="body" style={css(box, { flex: 1, minHeight: 0, overflowY: "auto", gap: t.space.md }, r.body)}>
-          {children}
-        </div>
-        {footer ? (
-          <div data-af-part="footer" style={css(row, { justifyContent: "flex-end", gap: t.space.sm, flexShrink: 0 }, r.footer)}>
-            {footer}
-          </div>
-        ) : null}
-      </div>
+        <Icon name="x" />
+      </Button> : null}
     </div>
   );
+}
+
+export interface SheetTitleProps extends ComponentProps<typeof DialogPrimitive.Title> {
+  /** The sheet's name, on one line. */
+  children?: ReactNode;
+  className?: string;
+}
+
+/** The sheet's name: its accessible name too. */
+export function SheetTitle({ className, ...props }: SheetTitleProps) {
+  return <DialogPrimitive.Title data-slot="sheet-title" className={cn(titleClass, className)} {...props} />;
+}
+
+export interface SheetDescriptionProps extends ComponentProps<typeof DialogPrimitive.Description> {
+  /** A line under the title (1.2's subtitle). */
+  children?: ReactNode;
+  className?: string;
+}
+
+/** A line under the title; a screen reader reads it after the name. */
+export function SheetDescription({ className, ...props }: SheetDescriptionProps) {
+  return <DialogPrimitive.Description data-slot="sheet-description" className={cn(descriptionClass, className)} {...props} />;
+}
+
+export interface SheetBodyProps extends ComponentProps<"div"> {
+  /** Whatever the sheet is for: fields, a record's details. */
+  children?: ReactNode;
+  className?: string;
+}
+
+/** What sits between the header and the footer; it scrolls when it is taller than the window, so the header and the footer stay. */
+export function SheetBody({ className, ...props }: SheetBodyProps) {
+  return <div data-slot="sheet-body" data-af-scroll className={cn(bodyClass, className)} {...props} />;
+}
+
+export interface SheetFooterProps extends ComponentProps<"div"> {
+  /** The actions (Buttons), at the end of the row. */
+  children?: ReactNode;
+  className?: string;
+}
+
+/** The actions under the body, parted from it by a hairline. */
+export function SheetFooter({ className, ...props }: SheetFooterProps) {
+  return <div data-slot="sheet-footer" className={cn(footerClass, className)} {...props} />;
+}
+
+export interface SheetCloseProps extends ComponentProps<typeof DialogPrimitive.Close> {
+  /** Draws on its one child (a Button) instead of a button of its own. */
+  asChild?: boolean;
+  children?: ReactNode;
+  className?: string;
+}
+
+/** Closes the sheet when pressed (`onOpenChange(false)`). */
+export function SheetClose(props: SheetCloseProps) {
+  return <DialogPrimitive.Close data-slot="sheet-close" {...props} />;
 }

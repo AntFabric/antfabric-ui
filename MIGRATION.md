@@ -78,7 +78,8 @@ Three accessibility fixes change AntFabric's own look in three states (`neutral`
 - **Tabs with a `value` no tab has (or none) choose no tab** and draw no bar; they used to select the first tab. Pass the key of the tab you want chosen.
 - **Defaults that turn on:** `LineChart` `marks` is on for two or more series (pass `marks={false}` for plain lines); `Meter` `showState` is `true` (pass `showState={false}`); on the phone `BarChart` and `RadarChart` take `marks` the same way, and `GaugeChart` takes `showState`.
 - **`GaugeChart` with the default `percent` format** prints a share of `max` (58 of 100 is 58%). Before, 58 printed as 5,800%.
-- **Deprecated, kept through 1.x:** ThreadSummary `onFollowingChange` (never called; `following` is the app's) and Composer `onAttachmentDownload` (a staged file has no download).
+- **Deprecated, kept through 1.x:** ThreadSummary `onFollowingChange` (never called; `following` is the app's).
+- **Removed in 2.0:** Composer `onAttachmentDownload` (deprecated since 1.x: a staged file has no download, so it never fired). Delete the prop.
 - **Events that report a request.** `onStageChange` (UpdateBanner) and `onStatusChange` (Message, AttachmentCard) keep their names but no longer declare `changes`: the app passes `stage` and `status`. Toast's action also fires `onDismiss`. AttachmentCard's voice note reports through the new `onPlayingChange`.
 - **ListItem and SidebarItem never mark themselves current.** Pass `selected` / `active` (a SidebarSection's `selected` wins).
 - **ToastRegion:** give each Toast a `key` (the notification's id); toasts are held by key, not by place.
@@ -205,7 +206,7 @@ Why it breaks once: a library that names a thing three ways cannot be made gener
 
 These change what is drawn or announced, not what compiles.
 
-- **The default look is neutral.** Without `theme`, coral becomes ink, Figtree becomes Geist, and radii shrink. Step 4 fixes it.
+- **The default look is neutral.** Without `theme`, coral becomes ink and radii shrink (the font is Geist either way). Step 4 fixes it.
 - **Default text is generic.** The English is the same unless an item below says otherwise; the sample content is gone. `ProgressBar` with no `label` is named "Progress" (it was "Uploading Q4 roadmap.pdf"); `Skeleton` with no `label` is "Loading" (it was "Loading messages"); `Badge` with a count and no `label` reads "3 unread" (it was "3 unread mentions").
 - **`defineTheme`'s `extends` defaults to `themes.neutral`.** A theme built in 0.1-style code with no `extends` used to start from AntFabric's values; it now starts from neutral, and compiles the same. Write `extends: themes.antfabric` to keep AntFabric's look. `extends: null` is the raw schema, and only the presets need it.
 - **AntFabric's wording is opt-in.** Text that was AntFabric's phrasing by default is generic now. An AntFabric app passes `strings={antfabricStrings}` (from `@antfabric/ui-core/antfabric`) beside `theme={themes.antfabric}` to keep 0.1's wording. Nothing fails without it; a test that looks for the old text does.
@@ -375,7 +376,7 @@ AppBadge, OsNotification and TrayMenu import from `/shell`; the rest stay in the
 
 | 0.1 | 1.0 | |
 |---|---|---|
-| HoverCard | no prop change; "Message yourself" is `strings["hover-card"].messageSelf` | None |
+| HoverCard | the person card is composed in `HoverCardContent` (see the examples); `strings["hover-card"].messageSelf` is gone, so the button on your own card is a `Button` whose words the app passes ("Message yourself" or "Open your space") | Manual |
 | Breadcrumbs `recording="recording" elapsed="4:31" onOpenRecordings={f}` | `status="live" statusLabel="Recording" statusDetail="4:31" statusAction="Open Recordings" onStatus={f}`; `paused` stays; `stopping` becomes `busy`; idle is `""`; recipe variant `recording` becomes `status` | Manual |
 | Breadcrumbs `collapsed` | `expanded` (default `true`), new `onExpandedChange(expanded)`; every item takes `key` | Codemod for `collapsed`; manual for the items' `key` |
 | ConnectionBanner phone `queued={n}` | `pending={n}`; copy through `strings["connection-banner"]` | Codemod |
@@ -403,7 +404,7 @@ Message, MessageActions, Composer, ReactionPill, ThreadSummary, TypingIndicator 
 | SwipeRow `context="notification" onMarkRead onClear` | `icon="at-sign" actions={[{ key: "read", label: "Mark {title} read", text: "Mark read", unreadOnly: true }, { key: "clear", label: "Clear {title}", text: "Clear", tone: "danger" }]} onAction`; `context="history"` becomes `dense` plus Rename and Delete items; `glyph` becomes `icon`; `open` and `unread` default `false`; a danger action leaves the row open | Manual |
 | Composer `value`, `onChange` | `value`, `onValueChange` | Codemod |
 | Composer `showFormatting` | `formatting` (off by default); the old tool row is `tools` (`IconActionItem[]`, icon required) with `attach emoji mention commands` (and `record` on the phone); new `onEmoji`, `onMention`, `onCommands`, `onFormat`, `onFormatting` | Manual |
-| Composer attachments | `ComposerAttachment` becomes `Attachment`; every field reaches AttachmentCard; new `onAttachmentOpen`, `onAttachmentDownload` (web, desktop), `onAttachmentCancel`, `onAttachmentRetry` | Codemod (the type) |
+| Composer attachments | `ComposerAttachment` becomes `Attachment`; every field reaches AttachmentCard; new `onAttachmentOpen`, `onAttachmentCancel`, `onAttachmentRetry` | Codemod (the type) |
 | Composer `placeholder`, `alsoSendTo` defaults | `""`, from `strings`; locked notices through `strings.composer` | Manual |
 
 ### Agent
@@ -436,7 +437,7 @@ One per step. Each says what you should see.
 1. **Install.** `pnpm ls @antfabric/ui-core @antfabric/ui-react @antfabric/ui-react-native` lists `1.0.x` for each and nothing at `0.1.0`. **Check:** `grep -n "antfabric-ui.*0\.1\.0" pnpm-lock.yaml` prints nothing, and `pnpm why @antfabric/ui-core` shows one version.
 2. **Imports.** **Check:** `grep -rn "@antfabric-ui/" src` prints nothing.
 3. **Renames.** **Check:** your typecheck reports no renamed prop or type from the Codemod items, and `git status --short` is clean after the commit.
-4. **Keep the look.** **Check:** the root carries `data-af-platform` and, with `themes.antfabric`, no `data-af-theme-id`; the primary `Button` is coral and `getComputedStyle(root).getPropertyValue("--af-font-sans")` starts with `Figtree`. With a branded theme the root carries `data-af-theme-id` and `--af-brand-default` is your primary.
+4. **Keep the look.** **Check:** the root carries `data-af-platform` and, with `themes.antfabric`, no `data-af-theme-id`; the primary `Button` is coral and `getComputedStyle(root).getPropertyValue("--af-font-sans")` starts with `"Geist"`. With a branded theme the root carries `data-af-theme-id` and `--af-brand-default` is your primary.
 5. **Manual list.** Search your source folders for the names the kit dropped:
 
    ```bash

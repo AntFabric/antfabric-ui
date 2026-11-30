@@ -5,7 +5,7 @@
 
 import { icons as allIcons } from "lucide";
 import { kitCss, tokensCss, OS_VERSIONS, PLATFORM_OS, PLATFORMS, type InteractionState, type OS, type Platform } from "@antfabric/ui-core";
-import { categories, components, dataGroups, levels, registry, screens, withDefaults, type ComponentDocs, type DataGroup, type Level, type MatrixCase, type MatrixDoc, type ScreenDocs } from "@antfabric/ui-docs";
+import { categories, components, dataGroups, levels, ownProps, registry, screens, withDefaults, type ComponentDocs, type DataGroup, type Level, type MatrixCase, type MatrixDoc, type ScreenDocs } from "@antfabric/ui-docs";
 
 export { categories, components, dataGroups, levels, registry, screens, withDefaults, PLATFORMS, PLATFORM_OS, OS_VERSIONS };
 export type { DataGroup, Level, MatrixCase, MatrixDoc };
@@ -17,16 +17,15 @@ const icons = allIcons as unknown as Record<string, IconNode>;
 export const DEFAULT_OS: Record<Platform, OS> = { web: "browser", desktop: "mac", mobile: "ios" };
 
 export const PLATFORM_META: Record<Platform, { label: string; stack: string; kit: string; icon: string }> = {
-  web: { label: "Web", stack: "React · TanStack Start · inline styles over token variables", kit: "@antfabric/ui-react", icon: "globe" },
-  desktop: { label: "Desktop", stack: "React · Tauri 2 · inline styles over token variables", kit: "@antfabric/ui-react", icon: "monitor" },
-  mobile: { label: "Mobile", stack: "React Native · Expo · StyleSheet over useTheme()", kit: "@antfabric/ui-react-native", icon: "smartphone" },
+  web: { label: "Web", stack: "React · TanStack Start · Radix · Tailwind v4 over token variables", kit: "@antfabric/ui-react", icon: "globe" },
+  desktop: { label: "Desktop", stack: "React · Tauri 2 · Radix · Tailwind v4 over token variables", kit: "@antfabric/ui-react", icon: "monitor" },
+  mobile: { label: "Mobile", stack: "React Native · Expo · rn-primitives · Uniwind over token variables", kit: "@antfabric/ui-react-native", icon: "smartphone" },
 };
 
 /** The catalogue's own pages, as the sidebar lists them. `file` is the page's source under `src/pages`, which search reads for its section headings. */
 export const PAGES = [
   { href: "/", label: "Overview", icon: "layout-grid", file: "index" },
   { href: "/install", label: "Install", icon: "download", file: "install" },
-  { href: "/migrate", label: "Migrate to 1.0", icon: "arrow-right-left", file: "migrate" },
   { href: "/foundations", label: "Foundations", icon: "palette", file: "foundations" },
   { href: "/theming", label: "Theming", icon: "swatch-book", file: "theming" },
   { href: "/architecture", label: "Architecture", icon: "network", file: "architecture" },
@@ -65,7 +64,8 @@ export function defaultsFor(ids: string[], platform: Platform): Record<string, R
   for (const id of ids) {
     const doc = registry[id];
     if (!doc) continue;
-    out[id] = Object.fromEntries(Object.entries(withDefaults(doc)).filter(([k]) => !doc.props[k]?.platforms || doc.props[k]!.platforms!.includes(platform)));
+    const own = ownProps(doc);
+    out[id] = Object.fromEntries(Object.entries(withDefaults(doc)).filter(([k]) => !own[k]?.platforms || own[k]!.platforms!.includes(platform)));
   }
   return out;
 }
@@ -74,7 +74,7 @@ const pascal = (n: string) =>
   n
     .split(/[-_ ]/)
     .filter(Boolean)
-    .map((w) => w[0]!.toUpperCase() + w.slice(1))
+    .map((w) => (w === "otp" ? "OTP" : w[0]!.toUpperCase() + w.slice(1)))
     .join("");
 
 /** Icons the playground offers for `icon` props, on top of the one the docs default to. */
@@ -140,7 +140,7 @@ export interface MatrixRow {
  */
 export function matrixCases(doc: ComponentDocs, m: MatrixDoc): MatrixCase[] {
   if (m.cases) return m.cases;
-  const def = doc.props[m.prop];
+  const def = ownProps(doc)[m.prop];
   const values = m.values ?? def?.options ?? (def?.type === "boolean" ? [false, true] : []);
   return values.filter((v) => v !== "").map((v) => ({ name: String(v), props: { [m.prop]: v } }));
 }
@@ -149,7 +149,7 @@ export function matrixCases(doc: ComponentDocs, m: MatrixDoc): MatrixCase[] {
 export function casesFor(doc: ComponentDocs, platform: Platform) {
   const applies = (p?: Platform[]) => !p || p.includes(platform);
   const examples = doc.examples.filter((e) => applies(e.platforms));
-  const matrix: MatrixRow[] = (doc.matrix ?? []).map((m) => ({ prop: m.prop, cases: matrixCases(doc, m), width: m.width }));
+  const matrix: MatrixRow[] = (doc.matrix ?? []).filter((m) => applies(m.platforms)).map((m) => ({ prop: m.prop, cases: matrixCases(doc, m), width: m.width }));
   const states = (doc.states ?? []).filter((s) => !(s === "hover" && platform === "mobile"));
   const edge = (doc.edgeCases ?? []).filter((e) => e.platforms.includes(platform));
   return { examples, matrix, states, edge };

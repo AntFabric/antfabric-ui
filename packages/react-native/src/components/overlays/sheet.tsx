@@ -1,64 +1,174 @@
-import type { ReactNode } from "react";
-import { Text, View, type ViewStyle } from "react-native";
-import { recipes, useControllable, useStrings, type KitStrings } from "@antfabric/ui-core";
-import { createStyles } from "../../theme";
-import { useRecipe, type PartStyles } from "../../lib/recipe";
-import { partId, rootProps, type RootProps } from "../../lib/root-props";
-import { BottomSheet } from "./bottom-sheet";
+import { Fragment, useContext, type ReactNode } from "react";
+import { type ViewStyle } from "react-native";
+import { useStrings, type KitStrings } from "@antfabric/ui-core";
+import { PortalHostContext } from "../../theme";
+import { Close, Portal, RootProvider, Trigger } from "../../primitives/dialog";
+import { Enter } from "../../lib/motion";
+import {
+  SheetBody as BodyPart,
+  SheetContent as ContentPart,
+  SheetDescription as DescriptionPart,
+  SheetFooter as FooterPart,
+  SheetHeader as HeaderPart,
+  SheetIdContext,
+  SheetNamingContext,
+  SheetTitle as TitlePart,
+  SheetWordsContext,
+  markDescription,
+  markTitle,
+  type SheetNaming,
+} from "../../lib/modal";
+import { slotProps } from "../../lib/part-classes";
 
-export type SheetSide = "start" | "end";
+export type SheetSide = "top" | "right" | "bottom" | "left";
 
-/** `nativeID`, the accessibility label and hint, and `ref` name the dialog; `testID` and `style` stay on the root. */
-export interface SheetProps extends RootProps {
-  /** The sheet is showing. ✕, the handle, a drag down and Android's back close it (unless `dismissible` is off). */
+export interface SheetProps extends SheetNaming {
+  /** Open, when the app holds it (with `onOpenChange`). Left out, the sheet holds its own, starting from `defaultOpen`. */
   open?: boolean;
+  defaultOpen?: boolean;
+  /** Every open and close: the trigger, the close button, a SheetClose, the handle, a drag down, Android's back and the screen reader's escape. */
   onOpenChange?: (open: boolean) => void;
-  /** The web's side; the phone always rises from the bottom. */
-  side?: SheetSide;
-  /** The web's width; the phone's sheet is the screen's width. */
-  width?: number;
-  title?: string;
-  /** A line under the title (the phone draws it at the top of the body). */
-  subtitle?: string;
+  /** The web's modality; the phone's sheet is always a modal sheet. */
+  modal?: boolean;
+  /** The trigger and the content. */
   children?: ReactNode;
-  /** The actions under the body. */
-  footer?: ReactNode;
-  showClose?: boolean;
-  /** The sheet's accessibility label when it has no title. */
-  label?: string;
-  dismissible?: boolean;
-  /** Per-part styles over the theme: `{ root: {…} }` (the sheet itself is the BottomSheet's). */
-  styles?: PartStyles<"sheet">;
+  /** This sheet's built-in text (the close button's name) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["sheet"]>;
-  style?: ViewStyle;
 }
 
-/** The layout no token decides; what the tokens decide is the recipe's. */
-const useStyles = createStyles((t) => ({
-  body: { gap: t.space.md },
-  footer: { gap: t.space.sm, paddingTop: t.space.md },
-}));
-
 /**
- * The phone's Sheet is the BottomSheet: the same job (a record's details, a short form) in the phone's idiom, rising from the bottom.
- * Like the BottomSheet it is drawn where it is mounted; the app presents it (a Modal or its navigator's sheet).
+ * The phone's Sheet is the bottom sheet: the same job (a record's details, a short form) in the phone's idiom, rising from the bottom
+ * and dragged down to dismiss. The app presents it (a `ThemeProvider portalHost`) or it is drawn where it is mounted.
  */
-export function Sheet({ open, onOpenChange, side: _side = "end", width: _width = 0, title = "", subtitle = "", children, footer, showClose = true, label = "", dismissible = true, styles, strings, style, testID, ...rest }: SheetProps) {
-  const s = useStyles();
-  const str = useStrings("sheet", strings);
-  const r = useRecipe(recipes.sheet, { styles });
-  const [shown = false, setShown] = useControllable(open, onOpenChange);
-  if (!shown) return null;
+export function Sheet({ open, defaultOpen, onOpenChange, modal: _modal, children, strings, nativeID, accessibilityLabel }: SheetProps) {
+  const s = useStrings("sheet", strings);
   return (
-    <View testID={partId(testID, "sheet", "root")} style={[r.root.view, style]}>
-      {/* With no title, the dialog is named by `label`: the BottomSheet puts its pass-through on the dialog. */}
-      <BottomSheet title={title} showClose={showClose} dismissible={dismissible} onClose={() => setShown(false)} accessibilityLabel={title ? undefined : label || str("label")} {...rootProps(rest)}>
-        <View style={s.body}>
-          {subtitle ? <Text testID={partId(testID, "sheet", "subtitle")} style={[r.subtitle.view, r.subtitle.text]}>{subtitle}</Text> : null}
-          {children}
-          {footer ? <View style={s.footer}>{footer}</View> : null}
-        </View>
-      </BottomSheet>
-    </View>
+    <RootProvider open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
+      <SheetIdContext.Provider value="sheet">
+        <SheetWordsContext.Provider value={{ close: s("close"), dismiss: s("dismiss"), keyboard: "" }}>
+          <SheetNamingContext.Provider value={{ nativeID, accessibilityLabel }}>{children}</SheetNamingContext.Provider>
+        </SheetWordsContext.Provider>
+      </SheetIdContext.Provider>
+    </RootProvider>
   );
+}
+
+export interface SheetTriggerProps {
+  /** Draws the trigger on its one child (a Button) instead of a Pressable of its own. */
+  asChild?: boolean;
+  children?: ReactNode;
+  className?: string;
+  onPress?: () => void;
+}
+
+/** The control that opens the sheet. */
+export function SheetTrigger({ onPress, ...props }: SheetTriggerProps) {
+  return <Trigger {...slotProps("sheet-trigger")} {...props} onPress={() => onPress?.()} />;
+}
+
+export interface SheetPortalProps {
+  children?: ReactNode;
+  /** Ignored on the phone: the host is the one `ThemeProvider portalHost` mounts. */
+  container?: unknown;
+}
+
+/** Into the vendored PortalHost when a `ThemeProvider portalHost` is above; in place otherwise. SheetContent draws its own. */
+export function SheetPortal({ children }: SheetPortalProps) {
+  const hosted = useContext(PortalHostContext);
+  return hosted ? <Portal>{children}</Portal> : <Fragment>{children}</Fragment>;
+}
+
+export interface SheetOverlayProps {
+  children?: ReactNode;
+  className?: string;
+  style?: ViewStyle;
+  /** The web's edge; the phone's sheet always rises from the bottom. */
+  side?: SheetSide;
+}
+
+/** The scrim, fading in. SheetContent draws its own; this one is for a composition of the app's. */
+export function SheetOverlay({ children, style }: SheetOverlayProps) {
+  return (
+    <Enter {...slotProps("sheet-overlay")} motion="fade" style={style}>
+      {children}
+    </Enter>
+  );
+}
+
+export interface SheetContentProps {
+  /** The web's edge; the phone's sheet always rises from the bottom. */
+  side?: SheetSide;
+  /** The handle, the backdrop, a drag down, Android's back and the screen reader's escape close it. Off while something must be finished first. */
+  dismissible?: boolean;
+  /** The web's close button setting; the phone's header draws its ✕ while the sheet may be dismissed. */
+  showCloseButton?: boolean;
+  /** The sheet's accessible name; left out, its title's words. */
+  accessibilityLabel?: string;
+  children?: ReactNode;
+  className?: string;
+  style?: ViewStyle;
+  testID?: string;
+}
+
+/** The bottom sheet, rising above the keyboard. */
+export function SheetContent({ side: _side, dismissible = true, showCloseButton: _close, ...rest }: SheetContentProps) {
+  return <ContentPart role="dialog" lift dismissible={dismissible} keyboard={false} {...rest} />;
+}
+
+export interface SheetHeaderProps {
+  children?: ReactNode;
+  className?: string;
+}
+/** The title row, the close button at its end while the sheet may be dismissed; dragging it drags the sheet. */
+export function SheetHeader({ children }: SheetHeaderProps) {
+  return <HeaderPart>{children}</HeaderPart>;
+}
+
+export interface SheetTitleProps {
+  children?: ReactNode;
+  className?: string;
+}
+/** The sheet's title; a screen reader starts here when it opens. */
+export const SheetTitle = markTitle(function SheetTitle({ children }: SheetTitleProps) {
+  return <TitlePart>{children}</TitlePart>;
+});
+
+export interface SheetDescriptionProps {
+  children?: ReactNode;
+  className?: string;
+}
+/** A line under the title row (1.2's subtitle). */
+export const SheetDescription = markDescription(function SheetDescription({ children }: SheetDescriptionProps) {
+  return <DescriptionPart>{children}</DescriptionPart>;
+});
+
+export interface SheetBodyProps {
+  children?: ReactNode;
+  className?: string;
+}
+/** The scrolling area between the title and the actions. */
+export function SheetBody({ children }: SheetBodyProps) {
+  return <BodyPart>{children}</BodyPart>;
+}
+
+export interface SheetFooterProps {
+  children?: ReactNode;
+  className?: string;
+}
+/** The actions under the body. */
+export function SheetFooter({ children }: SheetFooterProps) {
+  return <FooterPart>{children}</FooterPart>;
+}
+
+export interface SheetCloseProps {
+  /** Draws on its one child (a Button) instead of a Pressable of its own. */
+  asChild?: boolean;
+  children?: ReactNode;
+  className?: string;
+  onPress?: () => void;
+  style?: ViewStyle;
+}
+/** Closes the sheet when pressed (`onOpenChange(false)`). */
+export function SheetClose({ onPress, ...props }: SheetCloseProps) {
+  return <Close {...slotProps("sheet-close")} {...props} onPress={() => onPress?.()} />;
 }

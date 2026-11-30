@@ -31,7 +31,7 @@ export const messaging = {
   },
   message: {
     /** The row's accessible name: who, whether an agent, when, then the state and flags. One template, so a locale can reorder it. */
-    label: "{author}{ai}, {time}{state}{mention}{unread}{pinned}",
+    label: "{author}{ai}, {time}{state}{mention}{unread}{pinned}{forwarded}{streaming}",
     /** The pieces of `label`, each with its leading comma. */
     ai: ", AI",
     saidSending: ", sending",
@@ -40,6 +40,11 @@ export const messaging = {
     mentionsYou: ", mentions you",
     unread: ", unread",
     pinned: ", pinned",
+    /** A forwarded message's header line, and its piece of `label`. */
+    forwarded: "Forwarded from {from}",
+    saidForwarded: ", forwarded from {from}",
+    /** A reply still arriving: its piece of `label`. */
+    saidStreaming: ", reply in progress",
     /** The phone's row label, after the words: an edited message. */
     saidEdited: ", edited",
     /** The phone's row label: how many files and which. */
@@ -68,6 +73,8 @@ export const messaging = {
     openThread: "Open thread",
   },
   composer: {
+    /** An action button's accessible name when a count is drawn on its corner: the action's label, then the count. */
+    labelWithUnread: "{label}, {count} unread",
     /** The field's placeholder when `placeholder` is empty. */
     placeholder: "Message",
     /** The field's accessible name, by mode. */
@@ -109,6 +116,8 @@ export const messaging = {
     commandsPhone: "Commands",
     record: "Record a voice note",
     sendMessage: "Send message",
+    /** Send's name while `streaming`: it becomes Stop, which ends the answer in progress. */
+    stop: "Stop generating",
     /** The thread's checkbox: "Also send to #platform-eng". */
     alsoSendTo: "Also send to {to}",
     /** Where the reply would also go, when `alsoSendTo` is empty. */
@@ -120,6 +129,8 @@ export const messaging = {
     modSend: "{send} to send · {newline} for a new line",
   },
   "message-actions": {
+    /** An action button's accessible name when a count is drawn on its corner: the action's label, then the count. */
+    labelWithUnread: "{label}, {count} unread",
     /** The toolbar's accessible name. */
     label: "Message actions",
     /** A quick reaction's accessible name and tooltip. */

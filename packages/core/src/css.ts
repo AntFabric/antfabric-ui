@@ -18,7 +18,6 @@
 
 import { primitiveMeta } from "./primitives";
 import { followAliases } from "./alias";
-import { renames } from "./deprecated";
 import { isReference, isTokenReference, primitiveValue, primitiveVar, referencePath, tokenReferencePath } from "./refs";
 import type { Theme } from "./theme";
 import { assertBuilt } from "./theme-built";
@@ -73,7 +72,7 @@ const block = (selector: string, vars: [string, string][]) => `${selector}{${var
  * emitted on any element that carries either attribute, because a `var()` is substituted where the property is declared,
  * so a primitive must be visible there.
  */
-export function tokensCss(options: { deprecated?: boolean } = {}): string {
+export function tokensCss(): string {
   const used = new Set<string>();
   const parts: string[] = [];
   parts.push(block("[data-af-platform]", flatten(tokenSource.shared, "", [], used)));
@@ -95,19 +94,7 @@ export function tokensCss(options: { deprecated?: boolean } = {}): string {
       const v = primitiveValue(path);
       return [primitiveVar(path), typeof v === "number" ? String(v) : v];
     });
-  const old = options.deprecated === false ? "" : deprecatedCss();
-  return [block("[data-af-platform],[data-af-theme],[data-af-os]", primitives), ...parts, ...(old ? [old] : [])].join("\n");
-}
-
-/**
- * The renamed tokens' old variables, each the new one's: `--af-color-text-muted:var(--af-color-text-muted)`. On every element that carries one
- * of the attributes, as the primitives are, so it follows the theme and the platform there. `tokensCss()` ends with it unless told
- * `{ deprecated: false }`; `""` when nothing is renamed. It leaves in the next major version.
- */
-export function deprecatedCss(): string {
-  // A rename that only moved a dot (`font.weightBold` to `font.weight.bold`) is the same variable: there is nothing to declare.
-  const vars = Object.entries(renames as Record<string, string>).flatMap(([old, now]): [string, string][] => (cssVarName(old) === cssVarName(now) ? [] : [[cssVarName(old), `var(${cssVarName(now)})`]]));
-  return vars.length ? block("[data-af-platform],[data-af-theme],[data-af-os]", vars) : "";
+  return [block("[data-af-platform],[data-af-theme],[data-af-os]", primitives), ...parts].join("\n");
 }
 
 /** The primitives some token points at, by dotted path: the ones `tokensCss()` emits. */
@@ -173,6 +160,10 @@ export function tokenValues(platform: keyof typeof tokens.profiles, scheme: Sche
  * so in forced colours a focused field showed only its caret. The forced-colours rule is the more specific (`[data-af-platform]` in front),
  * so it wins there and the field gets its CanvasText outline; outside forced colours the kit's own ring is the focus. A scroll region a keyboard
  * reaches (Table's) is the same: `[data-af-scroll]:focus`, never inline, so forced colours outline it.
+ *
+ * A Select's list is its trigger's width wherever Radix positions it: its popper wrapper is `min-width: max-content` and fixed, so the list's
+ * own `w-full` would be as wide as its longest row. The width Radix measures (`--radix-select-trigger-width`) is set here, a variable no class
+ * may read; a link trigger's list is as wide as it needs (its `min-w-50` floor stays).
  */
 export const kitCss = `
 @keyframes af-spin{to{transform:rotate(360deg)}}
@@ -193,12 +184,16 @@ export const kitCss = `
 @keyframes af-in-slide-left{from{opacity:0;transform:translateX(24px)}}
 @keyframes af-in-slide-right{from{opacity:0;transform:translateX(-24px)}}
 @keyframes af-in-grow-x{from{opacity:0;transform:scaleX(.4)}}
+@keyframes af-out-slide-down{to{transform:translateY(100%)}}
 [data-af-input]::placeholder{color:var(--af-color-text-placeholder);opacity:1}
 [data-af-input]:focus{outline:none}
 [data-af-press]{-webkit-tap-highlight-color:transparent}
 [data-af-press]:focus{outline:none}
 [data-af-scroll]{scrollbar-width:thin}
 [data-af-scroll]:focus{outline:none}
+[data-af-portal=inline] [data-radix-popper-content-wrapper]{position:static!important;transform:none!important}
+[data-radix-popper-content-wrapper]>[data-slot=select-content]{width:var(--radix-select-trigger-width,100%)}
+[data-radix-popper-content-wrapper]>[data-slot=select-content][data-variant=link]{width:auto}
 [data-af-plot] .recharts-wrapper:focus,[data-af-plot] .recharts-surface:focus{outline:none}
 @media (forced-colors:active){[data-af-platform] :focus-visible,[data-af-platform] [data-af-input]:focus{outline:2px solid CanvasText;outline-offset:2px}[data-af-platform] [aria-current]:not([aria-current="false"]),[data-af-platform] [aria-selected="true"],[data-af-platform] [aria-checked="true"],[data-af-platform] [aria-pressed="true"]{outline:1px solid Highlight;outline-offset:-1px}}
 @media (prefers-reduced-motion:reduce){[data-af-platform] *{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}[data-af-platform] [data-af-spinner]{animation-duration:2.4s!important;animation-iteration-count:infinite!important}}

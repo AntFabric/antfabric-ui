@@ -7,55 +7,73 @@ const docs: ComponentDocs = {
   level: "molecule",
   status: "beta",
   description: "The soft-ask before the operating system's own permission dialog, and what to say after it. It explains why, asks from a click, and when the answer was no it says exactly where the switch is on this OS — because most platforms only ask once.",
-  props: {
-    permission: {
-      type: "enum",
-      options: ["default", "granted", "denied", "unsupported"],
-      default: "default",
-      description: "The OS's answer. default = never asked. Windows and Linux have no prompt, so default there reads as on.",
-    },
-    origin: {
-      type: "string",
-      default: "",
-      sample: "app.antfabric.com",
-      platforms: ["web"],
-      description: "The site the browser's permission prompt names, drawn in the address-bar picture of a blocked tab. \"\" draws none.",
-    },
-    presentation: {
-      type: "enum",
-      options: ["card", "sheet"],
-      default: "card",
-      platforms: ["mobile"],
-      description: "card is the prompt on its own (a settings row, a banner in a pane). sheet is how the phone presents the soft-ask: the prompt IS the bottom sheet — full width, top corners rounded, a grab handle — never a card inside another sheet.",
-    },
-    onAllow: {
-      type: "event",
-      description: "Runs the OS request, from this click, never on load. Reports the request: Turn on spins until the app passes the OS's answer as `permission` (or the promise the handler returns settles). A dismissed OS prompt leaves `permission` as it was, and the prompt returns to asking; it never says on before the OS does.",
-    },
-    onLater: {
-      type: "event",
-    },
-    onQuiet: {
-      type: "event",
-      platforms: ["mobile"],
-      description: "iOS provisional authorisation: deliver quietly to Notification Center without asking.",
-    },
-    onOpenSettings: {
-      type: "event",
-    },
-    onTest: {
-      type: "event",
-    },
-    onCheckAgain: {
-      type: "event",
-      platforms: ["web"],
-      description: "\"Check again\" in a tab whose notifications are blocked: the app re-reads Notification.permission and passes the new `permission`.",
+  props: {},
+  kind: "pattern",
+  parts: {
+    root: {
+      slot: "permission-prompt",
+      element: "div",
+      description: "The soft-ask card: a bell tile tinted by the OS's answer, a title, the explanation, and the buttons that fit this OS and this answer. Its parts are its own data-slots (permission-prompt-head, -tile, -tile-icon, -title, -body, -actions, -foot; on the web the blocked-tab hint's -hint, -address-chip, -lock, -lock-icon, -chip-url, -arrow-icon, -tab-chip, -chip-icon, -chip-label, -chip-allow; on the phone -card and -handle (and -head and -actions, which both draw)). The buttons are the kit's Button.",
+      required: true,
+      props: {
+        permission: {
+          type: "enum",
+          options: ["default", "granted", "denied", "unsupported"],
+          default: "default",
+          description: "The OS's answer. default = never asked. Windows and Linux have no prompt, so default there reads as on.",
+        },
+        origin: {
+          type: "string",
+          default: "",
+          sample: "app.antfabric.com",
+          platforms: ["web"],
+          description: "The site the browser's permission prompt names, drawn in the address-bar picture of a blocked tab. \"\" draws none.",
+        },
+        presentation: {
+          type: "enum",
+          options: ["card", "sheet"],
+          default: "card",
+          platforms: ["mobile"],
+          description: "card is the prompt on its own (a settings row, a banner in a pane). sheet is how the phone presents the soft-ask: the prompt IS the bottom sheet — full width, top corners rounded, a grab handle — never a card inside another sheet.",
+        },
+        onAllow: {
+          type: "event",
+          description: "Runs the OS request, from this click, never on load. Reports the request: Turn on spins until the app passes the OS's answer as `permission` (or the promise the handler returns settles). A dismissed OS prompt leaves `permission` as it was, and the prompt returns to asking; it never says on before the OS does.",
+        },
+        onLater: {
+          type: "event",
+        },
+        onQuiet: {
+          type: "event",
+          platforms: ["mobile"],
+          description: "iOS provisional authorisation: deliver quietly to Notification Center without asking.",
+        },
+        onOpenSettings: {
+          type: "event",
+        },
+        onTest: {
+          type: "event",
+        },
+        onCheckAgain: {
+          type: "event",
+          platforms: ["web"],
+          description: "\"Check again\" in a tab whose notifications are blocked: the app re-reads Notification.permission and passes the new `permission`.",
+        },
+        className: {
+          type: "string",
+          description: "Classes over the prompt's root, merged over its own. On the phone, through Uniwind.",
+        },
+        classNames: {
+          type: "object",
+          description: "Classes per part, by data-slot, merged over each part's own: { permission-prompt-tile, permission-prompt-tile-icon, permission-prompt-title, permission-prompt-body, permission-prompt-foot, permission-prompt-hint, permission-prompt-address-chip, permission-prompt-lock, permission-prompt-chip-url, permission-prompt-arrow-icon, permission-prompt-tab-chip, permission-prompt-chip-label, permission-prompt-chip-allow } on the web and desktop; { permission-prompt-card, permission-prompt-handle, permission-prompt-tile, permission-prompt-tile-icon, permission-prompt-title, permission-prompt-body, permission-prompt-foot } on the phone.",
+        },
+      },
     },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "<div role=\"region\"> card with an <h2> title, inline styles over `t`; Button actions; `permission` is the app's (the OS's answer): Turn on spins (usePending) until it arrives, and the new title is said only then; pops in with enter(); the blocked-in-browser hint is drawn aria-hidden. The app runs Notification.requestPermission() inside onAllow and watches navigator.permissions.query({ name: 'notifications' })",
+      base: "<div role=\"region\"> card with an <h2> title, drawn from its spec (packages/core/src/variants/notifications/permission-prompt.ts); Button actions; `permission` is the app's (the OS's answer): Turn on spins (usePending) until it arrives, and the new title is said only then; pops in with `animate-pop`; the blocked-in-browser hint is drawn aria-hidden. The app runs Notification.requestPermission() inside onAllow and watches navigator.permissions.query({ name: 'notifications' })",
       import: "import { PermissionPrompt } from \"@antfabric/ui-react\"",
       notes: [
         "Shown in the notification rail and once as a dismissible card on the home screen after the first DM or mention arrives — never as a prompt on page load.",
@@ -75,7 +93,7 @@ const docs: ComponentDocs = {
       base: "The same card as web at desktop density, its copy and actions per OS from usePlatform() (macOS asks; Windows and Linux read as on). The app runs UNUserNotificationCenter requestAuthorization (macOS) or tauri-plugin-notification inside onAllow, and opens x-apple.systempreferences:com.apple.Notifications-Settings.extension / ms-settings:notifications from onOpenSettings",
       import: "import { PermissionPrompt } from \"@antfabric/ui-react\"",
       notes: [
-        "Today macOS asks at startup with no explanation, and the answer is cached; this card moves that ask behind the soft-ask on first launch, because macOS also asks only once.",
+        "This card puts macOS's ask behind a soft-ask on first launch, because macOS asks only once and the answer is cached.",
         "Windows: unpackaged apps are allowed by default; there is nothing to ask. The card only appears in Settings, as \"Notifications are on\" with a test button.",
         "Linux: no permission model. If no notification server is running (some tiling setups), notify-rust fails silently; the test button is how a person finds out.",
         "Linux has no settings page to open, so when notifications are off there the card offers Send a test notification instead of a settings button.",
@@ -91,14 +109,14 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "partial",
-      base: "View (role region) over GlassSurface (Liquid Glass for the sheet on iOS 26+), StyleSheet over useTheme(); full-width Buttons in a column; <Enter> slides the sheet up and pops the card. The app calls expo-notifications requestPermissionsAsync({ ios: { allowProvisional } }) from onAllow / onQuiet and Linking.openSettings() from onOpenSettings",
+      base: "View (role region) over GlassSurface (Liquid Glass for the sheet on iOS 26+), the spec's phone sheet through Uniwind (`permissionPromptSheet`); full-width Buttons in a column; <Enter> slides the sheet up and pops the card. The app calls expo-notifications requestPermissionsAsync({ ios: { allowProvisional } }) from onAllow / onQuiet and Linking.openSettings() from onOpenSettings",
       import: "import { PermissionPrompt } from \"@antfabric/ui-react-native\"",
       notes: [
-        "Today the phone asks the OS the moment the notification socket first connects, with no soft-ask. This sheet goes in front of that ask, once per install.",
-        "Keep the rule from 2026-09-28: a foreground resume only READS the permission (registerPushDevice({ ask: false })), never asks. Asking on resume pauses and resumes the app, which is the resume event — it looped 59 times in 7.6 s and jammed Expo's permission queue.",
+        "This sheet goes in front of the OS ask, once per install.",
+        "A foreground resume only READS the permission (registerPushDevice({ ask: false })), never asks. Asking on resume pauses and resumes the app, which is the resume event: it loops and jams the permission queue.",
         "Android 13+ needs the POST_NOTIFICATIONS runtime permission; Android 12 and earlier are allowed by default, so the sheet skips straight to granted there.",
         "Coming back from Settings with notifications allowed turns the Profile switch on without a second tap (awaitingSettings).",
-        "iOS 26+: Liquid Glass — the surface is drawn through expo-glass-effect's GlassView (gated on its availability check; the material itself follows the device's Clear / Tinted, Reduce Transparency and Increase Contrast settings). iOS 18 and earlier keep today's blur/opaque look. Only the sheet presentation takes glass; the card stays opaque so the explanation reads cleanly wherever it sits.",
+        "iOS 26+: Liquid Glass — the surface is drawn through expo-glass-effect's GlassView (gated on its availability check; the material itself follows the device's Clear / Tinted, Reduce Transparency and Increase Contrast settings). iOS 18 and earlier keep the blur/opaque look. Only the sheet presentation takes glass; the card stays opaque so the explanation reads cleanly wherever it sits.",
         "Turn on notifications spins until the app passes the OS's answer (the flows pass granted). The card pops in; the sheet presentation pops too, because one template root carries one entrance — the kit slides the sheet up.",
       ],
       gestures: [
@@ -215,7 +233,7 @@ const docs: ComponentDocs = {
     {
       title: "Android: denied twice is denied for good",
       platforms: ["mobile"],
-      handling: "After a second refusal Android stops showing its dialog (canAskAgain = false) and a request answers denied instantly. nextPushStep() then returns settings: the card swaps Turn on for Open Settings, and coming back with notifications allowed turns them on without another tap.",
+      handling: "After a second refusal Android stops showing its dialog (canAskAgain = false) and a request answers denied instantly. the app's permission check then answers settings: the card swaps Turn on for Open Settings, and coming back with notifications allowed turns them on without another tap.",
       example: {
         name: "Android, permanently denied",
         os: "android",
@@ -273,7 +291,7 @@ const docs: ComponentDocs = {
     {
       title: "Soft-ask nested inside another sheet",
       platforms: ["mobile"],
-      handling: "Never put the card inside a BottomSheet: two surfaces, two sets of corners, and a fixed-width card that overflows the sheet's gutter. Use presentation: \"sheet\", which makes the prompt the sheet — full width, top corners only, its own grab handle — and leaves the home-indicator space to the screen.",
+      handling: "Never put the card inside a Drawer: two surfaces, two sets of corners, and a fixed-width card that overflows the sheet's gutter. Use presentation: \"sheet\", which makes the prompt the sheet — full width, top corners only, its own grab handle — and leaves the home-indicator space to the screen.",
       example: {
         name: "As the sheet",
         props: {
@@ -301,13 +319,13 @@ const docs: ComponentDocs = {
           kind: "data",
           title: "The OS's answer, read without asking",
           detail: "Reading never shows the system prompt, so it runs on every return to the app. canAskAgain says whether the OS will still ask at all.",
-          code: "const snapshot = await readPushPermission(); nextPushStep(snapshot)  // 'granted' | 'ask' | 'settings'",
+          code: "const step = await pushPermissionStep()  // 'granted' | 'ask' | 'settings'",
           platforms: ["mobile"],
         },
         {
           kind: "data",
           title: "Asked once, when the workspace goes live",
-          detail: "Today there's no soft-ask: the app asks at sign-in rather than at launch, because a prompt before the person has seen the app is one they dismiss. The macOS click path also asks UNUserNotificationCenter at startup, which answers from the same per-app switch.",
+          detail: "An app without the soft-ask asks at sign-in rather than at launch, because a prompt before the person has seen the app is one they dismiss.",
           code: "useEffect(() => { if (mode !== 'live') return; notifier.requestPermission() }, [mode])",
           platforms: ["desktop"],
         },
@@ -365,8 +383,8 @@ const docs: ComponentDocs = {
         {
           kind: "state",
           title: "Granted, and this phone registers for pushes",
-          detail: "The device token goes to the gateway with this installation's id, so notification-service can reach it while the app is closed.",
-          code: "await gatewayRequest('/notification-devices', { method: 'POST', body: JSON.stringify({ installationId, platform, provider, token }) })",
+          detail: "The device token goes to the app's server with this installation's id, so the notification service can reach it while the app is closed.",
+          code: "await registerDevice({ platform, token })",
           platforms: ["mobile"],
         },
         {
@@ -458,14 +476,14 @@ const docs: ComponentDocs = {
         {
           kind: "data",
           title: "The OS won't ask again",
-          detail: "Once notifications are off in Settings, a request answers denied at once and the switch could never move. nextPushStep says to send the person to Settings instead.",
+          detail: "Once notifications are off in Settings, a request answers denied at once and the switch could never move. the app's permission check says to send the person to Settings instead.",
           code: "if (snapshot.status === 'denied' && !snapshot.canAskAgain) return 'settings'",
           platforms: ["mobile"],
         },
         {
           kind: "data",
           title: "macOS says the switch is off",
-          detail: "Today a refusal is only logged: banners fall back to the plugin path, which the same switch silences, and nothing in the app says so. This card is the missing sentence.",
+          detail: "A refusal is easy to miss: banners fall back to a path the same switch silences, and nothing in the app says so. This card is the missing sentence.",
           code: "STATE.store(if usable { USABLE } else { UNUSABLE }, Ordering::Release)  // [notify] clickable banners: off",
           platforms: ["desktop"],
         },

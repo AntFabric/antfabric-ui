@@ -98,6 +98,13 @@ export const roundCoords = (html: string) =>
   html.replace(/-?\d+(?:\.\d+)?e[-+]?\d+|-?\d+\.\d{4,}/gi, (n) => String(Number(Number(n).toFixed(3)) || 0));
 
 export const PART_MARKS = / data-af-part="[^"]*"| data-testid="[a-z][a-z0-9-]*\.[A-Za-z0-9]+"/g;
+/**
+ * The marks of a class-styled (2.0) component that are not drawing: `data-slot` names a part (as `data-af-part` does, read by the `~look` key
+ * and the variants check instead), `data-af-force` is the state Stage forces (the cascade reads it), `data-af-focused` the focus check's mark,
+ * `data-af-portal="inline"` the overlay mode Stage draws in (what it changes, the cascade reads from the rule that matches it). No 1.2 render
+ * carried any of them before Stage wrote the last three on its root, so leaving them out moves no frozen hash.
+ */
+export const INSTRUMENT_MARKS = / data-slot="[^"]*"| data-af-force="[^"]*"| data-af-focused(?:="[^"]*")?| data-af-portal="[^"]*"/g;
 
 /** React Native Web's atomic classes (`.r-height-1ugchlj{height:44px;}`) from the sheet it has built so far, with their place in the sheet (a later rule wins), to read a class back as its declarations. */
 const classRules = new Map<string, { at: number; decls: string[] }>();
@@ -215,8 +222,20 @@ function declaration(raw: string): [string, string][] {
   if (i < 0) return [];
   const prop = raw.slice(0, i).trim().toLowerCase();
   const value = raw.slice(i + 1).replace(/\s*!important\s*$/i, "").trim();
-  return expand(prop, value).map(([k, v]) => [k, LENGTH_PROP.test(k) && v === "0" ? "0px" : v]);
+  return expand(prop, value).map(([k, v]) => [k, LENGTH_PROP.test(k) && v === "0" ? "0px" : k === "box-shadow" ? shadowAsWritten(v) : k === "transform" ? transformAsWritten(v) : v]);
 }
+
+/**
+ * The same pixels written two ways by the phone's two styling paths, folded to 1.2's spelling (no frozen render held either form, so no key
+ * moves). Uniwind writes a shadow with a unit on every length (`0px 0px 0px 1px`) and keeps Tailwind's empty layers (`0px 0px #00000000`),
+ * and a scale as its two axes (`scaleX(0.97) scaleY(0.97)`); 1.2's inline styles wrote `0 0 0 1px` and `scale(0.97)`.
+ */
+function shadowAsWritten(v: string): string {
+  const layers = v.split(/,(?![^(]*\))/).map((l) => l.trim());
+  const drawn = layers.filter((l) => !/^0px 0px #00000000$/.test(l));
+  return (drawn.length ? drawn : layers).map((l) => l.replace(/(^|\s)0px(?=\s|$)/g, "$10")).join(", ");
+}
+const transformAsWritten = (v: string) => v.replace(/scaleX\(([^)]+)\) scaleY\(\1\)/g, "scale($1)");
 
 /**
  * The same markup with every element's styling as a browser computes it: its React Native Web classes (in sheet order) then
@@ -236,7 +255,9 @@ export function canonical(html: string): string {
     const classes: string[] = [];
     const rest: string[] = [];
     for (const [name, value] of found) {
-      if (name === "style") inline.push(...(value ?? "").split(";").map((d) => d.trim()).filter(Boolean));
+      // A chart's config colours (ChartContainer's `--color-<key>`) are left out: the kit hands the library the same colours as values, so the
+      // hash reads them where they are drawn; the variables are there for a product's own drawing, which no render here holds.
+      if (name === "style") inline.push(...(value ?? "").split(";").map((d) => d.trim()).filter((d) => d && !/^--color-[\w-]+\s*:/.test(d)));
       else if (name === "class") {
         for (const c of (value ?? "").split(/\s+/).filter(Boolean)) {
           const rule = classRules.get(c);
@@ -277,6 +298,6 @@ export function normalise(html: string, platform: Platform, scheme: "light" | "d
   const theme = drawnIn?.theme?.id ? drawnIn.theme : undefined;
   const tableKey = `${platform}/${scheme}${theme ? `/${theme.id}/${drawnIn?.os ?? ""}` : ""}`;
   if (!tokenTables.has(tableKey)) tokenTables.set(tableKey, tokenValues(platform, scheme, theme ? drawnIn?.os : undefined, theme));
-  const bare = html.replace(PART_MARKS, "").replace(THEME_SHEET, "").replace(THEME_MARK, "");
+  const bare = html.replace(PART_MARKS, "").replace(INSTRUMENT_MARKS, "").replace(THEME_SHEET, "").replace(THEME_MARK, "");
   return canonical(evalCalc(resolveVars(foldIds(bare), tokenTables.get(tableKey)!)));
 }

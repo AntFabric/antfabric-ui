@@ -13,7 +13,15 @@ const docs: ComponentDocs = {
   group: "kpi",
   status: "draft",
   description: "The compact KPI: an optional icon, a label and a period on top; the value with its change under it; and at most one visual, a sparkline or bars at the end, or a ring at the start. A dashboard holds many of them; the one headline number that leads a page is a KpiCard.",
-  props: {
+  kind: "pattern",
+  props: {},
+  parts: {
+    root: {
+      slot: "stat-tile",
+      element: "div",
+      required: true,
+      description: "The pattern: a Card (pad none) that is the labelled group, its inset (`stat-tile-body`) holding the top row (`-top`: the icon chip `-chip` with its `-icon`, the `-label`, an `-aside`) and the value's row (`-row`: `-main` with MetricValue and its `-foot` of a Delta and the `-period`, beside a Sparkline or SparkBars, or a ProgressRing at the start; on the phone the visual sits in `-visual`, under the figure).",
+      props: {
     label: {
       type: "string",
       sample: "Fabric runs",
@@ -64,11 +72,15 @@ const docs: ComponentDocs = {
       default: false,
       description: "Grey lines the size of the label, the value and the change, from the kit's Skeleton, in place of the numbers. Screen readers hear \"Loading Open tickets\" once.",
     },
+    className: { type: "string", description: "Classes over the root (the Card), merged over its own. On the phone, through Uniwind." },
+    classNames: { type: "object", description: "Classes per part, merged over each part's own: an object keyed by the part's slot (`stat-tile-body`, `stat-tile-top`, `stat-tile-chip`, `stat-tile-icon`, `stat-tile-label`, `stat-tile-aside`, `stat-tile-row`, `stat-tile-main`, `stat-tile-foot`, `stat-tile-period`, `stat-tile-visual`). On the phone, through Uniwind." },
+      },
+    },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "The kit's Card (pad none) around a <section> drawn from the recipe: the Icon in a soft chip, MetricValue, Delta (badge, sm), and one of Sparkline, SparkBars or ProgressRing; Skeleton while loading",
+      base: "The kit's Card (pad none) around a <section> drawn from its spec: the Icon in a soft chip, MetricValue, Delta (badge, sm), and one of Sparkline, SparkBars or ProgressRing; Skeleton while loading",
       import: "import { StatTile } from \"@antfabric/ui-react/data\"",
       notes: ["Shipped from the data subpath. The visual at the end is a fixed size (92px for a line, 84px for bars); the tile around it takes whatever width its parent gives."],
     },
@@ -83,7 +95,7 @@ const docs: ComponentDocs = {
       import: "import { StatTile } from \"@antfabric/ui-react-native/data\"",
       notes: [
         "The phone stacks a sparkline or bars under the value and stretches them to the tile; a ring stays beside it.",
-        "The Card is flat on the phone: the hairline border separates it, and `elevate` does not apply.",
+        "The Card is flat on the phone: the hairline border separates it, and `shadow` does not apply.",
         "On the phone a dashboard lays two tiles to a row.",
       ],
     },

@@ -1,461 +1,523 @@
 # Writing a component
 
-Every component exists twice, one file per kit, and one recipe that both kits read for its styles:
+How an AntFabric UI 2.0 component is written, from the reference slice: Button, Separator and Label. Copy those files; this page says why they
+are the way they are. Every component has one spec of classes in `@antfabric/ui-core` that both kits read: the web and desktop kit draws it
+with Tailwind v4 over Radix, the phone kit draws it with Uniwind over vendored rn-primitives. Both kits take the same props and draw the same
+parts with the same names.
 
-| Platform | Kit | File |
-| --- | --- | --- |
-| Web (TanStack Start) and desktop (Tauri) | `@antfabric/ui-react` | `packages/react/src/components/<category>/<id>.tsx` |
-| Mobile (Expo) | `@antfabric/ui-react-native` | `packages/react-native/src/components/<category>/<id>.tsx` |
-| Both (the styles) | `@antfabric/ui-core` | `packages/core/src/recipes/<category>/<id>.ts`, see Recipes |
+`pnpm describe button` is the finished example in one read: its props, parts, spec, a11y notes and file paths. `pnpm describe <id>` does the
+same for any component, and `pnpm describe tokens <group>` prints a token group with its variables, values per mode and descriptions. Add
+`--json` to any of them for data.
 
-What the catalogue says about it (props as documented, examples, edge cases, platform notes, flows)
-is `packages/docs/src/components/<category>/<id>.ts`. Both kits share one props API: the docs'
-`props`, minus the ones limited to the other kit's platforms.
+`pnpm check <id>` must pass before a component is done (section 9). `pnpm frames <id> [platform] [os]` shows where each flow frame's `press`
+lands.
 
-Every docs file names the component's `level`, in atomic design's terms, and the catalogue lists
-components by it, smallest first. An `atom` is one control or mark that does not break down further
-(Button, Badge, Tooltip); a `molecule` is a few atoms doing one job together (Search field, List
-item, Menu); an `organism` is a whole region of a screen (Dialog, Composer, Nav rail). A component
-may import only components at its own level or below: `pnpm check` reads each kit file's imports
-and fails when, say, an atom draws a molecule. The folder is still the category; the level is how
-big it is.
+## 1. Files
 
-`pnpm check <id>` must pass before a component is done. It type-checks both kits, checks the docs
-and the recipe, checks that each kit's `XProps` matches the documented props, and renders every
-example, variant, state, edge case and flow frame on every OS on the server, failing on any React or
-React Native warning. `pnpm frames <id> [platform] [os]` shows where each flow frame's `press` lands.
+| What | Where | Reference |
+|---|---|---|
+| The spec (one per component, both kits read it) | `packages/core/src/variants/<category>/<id>.ts`, listed in `packages/core/src/variants/index.ts` (`variantSpecs`) and exported from `packages/core/src/index.ts` | `variants/actions/button.ts` |
+| Web and desktop | `packages/react/src/components/<category>/<id>.tsx`, exported from the category `index.ts` | `actions/button.tsx` |
+| Phone | `packages/react-native/src/components/<category>/<id>.tsx`, same exports | `actions/button.tsx` |
+| Behaviour | Radix only through `packages/react/src/primitives/<name>.ts`; rn-primitives only through `packages/react-native/src/primitives/` (vendored, with its `LICENSE` and `NOTICE`) | `primitives/slot.ts`, `separator.ts`, `label.ts` |
+| Docs | `packages/docs/src/components/<category>/<id>.ts` (schema v2, section 6), listed in `packages/docs/src/components/index.ts` | `actions/button.ts` |
 
-## Start from the template
+One component per file, named `PascalCase(id)` (`alert-dialog` → `AlertDialog`), with an exported `<Id>Props` interface and one
+`<Id><Part>Props` per part (`DialogContentProps`). Export any type a prop uses. A renamed component deletes the old files, spec, docs and
+exports in the same change; there are no aliases. Every kit file that drew the old API moves to the new one in that change too
+(`grep -rn "<Button\b" packages/*/src`).
 
-Copy `packages/react/TEMPLATE.tsx` and `packages/react-native/TEMPLATE.tsx`. Each is a small, complete
-component (a `Notice`, named `Example`) that follows every rule below once: a recipe, a `tone` variant,
-state from the interaction hook, a controllable prop with its event, a plain event, a composed sibling,
-an entrance. Their comments say what to rename and what `pnpm check` enforces; the docs file's shape is at
-the bottom of the React one. Both are type-checked with their kit, so they cannot drift, and neither is
-exported or in the catalogue.
+**Which entry.** A component ships from its kit's root, except a data component (`./data`, section 12), the app frame and the pictures of
+native surfaces (`./shell`: its line goes in `src/shell/index.ts`), and the conversation idiom (`./chat`: Message, Composer, ReactionPill,
+ThreadSummary, TypingIndicator, MessageDivider, and MessageActions on the web; its line goes in `src/chat/index.ts`). The line is then taken
+out of the category's `index.ts`, and `pnpm check code` fails when anything outside the subpath's folder imports its entry or a file it
+re-exports.
 
-### Adding a component: the checklist
+**Level.** Every docs file names the component's `level`, in atomic design's terms, and the catalogue lists components by it, smallest
+first. An `atom` is one control or mark (Button, Badge, Tooltip); a `molecule` is a few atoms doing one job (Item, DropdownMenu); an
+`organism` is a whole region of a screen (Dialog, Composer, NavRail). A component may import only components at its own level or below:
+`pnpm check` reads each kit file's imports and fails when an atom draws a molecule. Import siblings from their files (`../actions/button`),
+never from the kit's index.
 
-In this order (`<id>` is the docs id, `kebab-case`; `<Id>` its PascalCase):
-
-1. Copy both `TEMPLATE.tsx` files to `packages/<kit>/src/components/<category>/<id>.tsx`; rename `Example` to `<Id>`; change the `./src/` imports to `../../`.
-2. Recipe: move the inline recipe to `packages/core/src/recipes/<category>/<id>.ts` and add its line to that category's `index.ts` there (shape under Recipes, "The recipe file").
-3. Docs: write `packages/docs/src/components/<category>/<id>.ts`, with its `level`, and add its line to `packages/docs/src/components/index.ts`.
-4. Kit exports: export `<Id>` and `<Id>Props` (and any prop type) from each kit's category `index.ts`.
-5. `pnpm tokens:build`: regenerates `packages/core/tokens.json`, `packages/docs/components.json` and `llms.txt` (all three are committed; `pnpm check agent` fails when one is stale).
-6. `pnpm check <id>` until it passes.
-7. `pnpm check --update-snapshot`: accepts the render-snapshot keys for the new component in `reports/renders.snapshot.json`. Read the diff: only new keys for `<id>` should appear. Never use it to hide a change to another component.
-8. The full `pnpm check`: it must be green with the snapshot written.
-
-### A static component
-
-A divider, a spacer, a heading or a badge has no hover, press or focus. Start from the same template and drop what it does not use:
-
-- No `useInteraction` (React) or `usePress` (React Native), no `{...ui.handlers}`, no `data-af-press`, no `Pressable` or `<button>`.
-- No `states` in the recipe, and no `state:` in `useRecipe(...)`: pass only `{ variants }` (or nothing). No `useControllable` and no `onX` props, unless the docs declare them.
-- It still marks every part (`data-af-part="<part>"` on the web, `testID="<id>.<part>"` on the phone), still takes `style` on the root, and still needs a docs file with examples, a recipe and the `pnpm check <id>` run. `states` in the docs is left out (a static component has none to force).
-- Accessibility for something decorative or a separator:
-  - **Web and desktop:** a separator between groups is `role="separator"` (add `aria-orientation="vertical"` when it is vertical; a horizontal one is the default); a purely decorative element is `aria-hidden`, or `role="presentation"` on a wrapper with no meaning. `<hr>` carries the separator role by itself.
-  - **Phone:** `accessibilityRole` has no `"separator"` value (React Native's `accessibilityRole` type lists `none`, `image`, `header`, `text` and the like). A divider that only draws a line is hidden from screen readers: `accessibilityElementsHidden` (iOS) and `importantForAccessibility="no-hide-descendants"` (Android) on the `View`. Group meaning comes from the containers around it (`accessibilityRole="header"`, `"list"`), not from the line.
-  - Say in the docs' `a11y` which of these the component does.
-
-`pnpm describe button` is the canonical finished example: its props, parts, recipe table, a11y notes and
-the four file paths in one screen. `pnpm describe <id>` does the same for any component, and
-`pnpm describe tokens <group>` prints a token group with its variables, values per mode and descriptions.
-Add `--json` to any of them for data.
-
-## Recipes
-
-Read this before you write any style. A component's styling decisions (colour, size, radius, type,
-shadow, edge) are written once, as data, in `packages/core/src/recipes/<category>/<id>.ts`, and both
-kits read them. Every component has one; `actions/button.ts` is the short one to read first. The kits
-keep behaviour (hover, press, `Animated`, roles) and layout no token decides (flex direction,
-alignment, `cursor`, a press scale).
+## 2. The spec
 
 ```ts
-export const switchRecipe = defineRecipe({
-  parts: ["root", "track", "thumb"],                 // each is drawn with data-af-part / testID
-  styles: {
-    track: {
-      base: { width: "$switch.trackWidth", radius: "$radius.pill", bg: "$switch.trackOffColor" },
-      variants: { size: { sm: { height: "$size.control.sm" } } },     // prop → value → style (the docs' options)
-      states: { on: { bg: "$color.background.brand.default" }, "hover+on": { bg: "$color.background.brand.hover" } },
-      platforms: { mobile: { base: { padding: "$space.sm" } } },  // where the phone differs
-    },
-  },
-  reads: ["$switch.thumbTravel"],                    // tokens the kit reads for behaviour, not style
-});
+export const buttonSpec = {
+  slots: { button: "…", "button-icon": "…", "button-spinner": "…", "button-shortcut": "…" },
+  variants: { variant: { primary: { button: "…" }, … }, size: { sm: { button: "…", "button-icon": "…" }, … } },
+  defaultVariants: { variant: "primary", size: "md" },
+} as const satisfies VariantSpec;
 ```
 
-- **The recipe file** is `packages/core/src/recipes/<category>/<id>.ts`, and its shape never varies:
+- A slot's key is the `data-slot` it draws. The root's is the component id (`button`); every other is `<id>-<part>` (`button-icon`).
+- Variant names and values equal the documented `enum` / `boolean` props of the part that takes them exactly (`pnpm check variants` holds
+  it). A style that depends on two props together is a `compoundVariants` entry (`{ when: { variant, size }, class: { <slot>: "…" } }`).
+- **Semantic utilities and the 4px scale only.** No arbitrary value (`h-[13px]`, `[background:var(--x)]`); the only brackets allowed hold a
+  CSS-wide keyword (`leading-[inherit]`, `[font-style:inherit]`) or one of `none`, `auto` and `transparent` (`[background:none]`,
+  `[outline:none]`: the reset a native `<button>` or `<input>` needs; `KEYWORD` in `class-checks.ts` is the rule). If no utility says it,
+  the vocabulary is missing a role: see section 7.
+- Platform and OS differences are variants, never code: `desktop:` `mobile:` `mac:` `windows:` `linux:` `ios:` `android:`, and `dark:`.
+- States are CSS variants: `hover:` `active:` `focus-visible:` `disabled:` (each also matches `[data-af-force~=<state>]`, which `Stage`
+  writes to force a state), plus Tailwind's attribute ones (`aria-busy:`, `data-[state=open]:`).
+- Motion is the kit's: `transition-control` (the pressable transition), `duration-*`, `ease-*`. Never Tailwind's `transition` defaults.
+- A size without its line height is `text-size-<role>` (`text-size-caption`); `text-<role>` sets both.
+- Never `bg-x/50`, `color-mix`, the default palette, `@container` or `sm:` breakpoints (`pnpm check literals` fails them). `theme.css`
+  empties Tailwind's default scales, so they would draw nothing anyway.
 
-  ```ts
-  // packages/core/src/recipes/actions/icon-button.ts
-  import { defineRecipe } from "../../recipe";           // always this path, from two folders down
+The kit turns it into classes once: `const button = defineVariants(buttonSpec, { merge: cn })`, then `button({ variant, size })` gives a
+string per slot. `cn()` (`src/lib/utils.ts`) is clsx with tailwind-merge, extended with the kit's vocabulary
+(`packages/core/src/tw-merge-config.ts`, generated by `pnpm tokens:build`).
 
-  export const iconButton = defineRecipe({ parts: ["root", "icon"], styles: { /* … */ } });
-  ```
+## 3. Parts and `data-slot`
 
-  The export is the **camelCase of the id** (`icon-button` → `iconButton`, `segmented-control` → `segmentedControl`, `button` →
-  `button`); a name that is a reserved word takes a `Recipe` suffix (`switch` → `switchRecipe`). The category's `index.ts` imports it
-  and lists it under the **docs id** as the key: `import { iconButton } from "./icon-button";` and
-  `export const actions = { button, "icon-button": iconButton, … } as const;` (a one-word id is shorthand, `button`; a reserved
-  word is `switch: switchRecipe`). A kit never imports the file: it reads
-  `import { recipes } from "@antfabric/ui-core"` and then `useRecipe(recipes["icon-button"], …)` (`recipes.button` for a one-word id).
-- **Compound variants are not expressible.** A part's `variants` are chosen one prop at a time and combine only by layering, so a
-  style that depends on two props together (an inset that is `paddingX` for `orientation="horizontal"` and `paddingY` for
-  `"vertical"`, only while `inset` is on) cannot be one entry. `states` take a compound key (`"invalid+focus"`), but that joins
-  *states*, not variant values, and `pnpm check recipes` requires every variant prop and value to be one of the docs' options, so
-  a made-up prop to carry the combination fails. Workaround, in order of preference: (a) split the part so each prop styles its own
-  part and the two never meet (a `rule` part drawn by `orientation`, an `inset` wrapper part drawn by `inset`, one of them
-  reading each axis); (b) keep the one combined value in the kit, using `t.space` (the kit may read `space.*`), with a comment. If none fits, open a GitHub issue naming the component. The type
-  is not extended for this yet.
-- **Values are `"$group.leaf"` token references**, `"transparent"` or `"none"`, typed against `TokenPath`, so a typo
-  fails `pnpm typecheck`. No literal, no `calc`, no ratio (`lineHeight: 1.2` stays in the kit). The keys are a small
-  vocabulary, documented with what each becomes in CSS and in React Native at the top of `packages/core/src/recipe.ts`.
-  `"none"` removes a key an earlier layer set (for `weight`, it leaves the phone's font weight unset).
+- Every element that is a part draws `data-slot="<slot>"`. A wrapper that is not a part (a label span, a Radix wrapper) draws none.
+- Parts the app passes as children (an `<Icon>`, a `<Kbd>`) are styled through `PartClasses` (`src/lib/part-classes.tsx` in each kit):
+  the component provides `{ icon: { slot, className } }` and the child reads it. A child outside such a component draws as it would alone.
+- On the phone `data-slot` is `slotProps(slot)` (`dataSet` on React Native Web, nothing on a device), and each part's `testID` is
+  `partId(testID, "<id>", "<part>")`.
 
-  | Group | Keys |
-  | --- | --- |
-  | Colour | `bg`, `fg`, `placeholder`, `opacity` |
-  | Size | `width`, `height`, `square`, `minWidth`, `maxWidth`, `minHeight`, `maxHeight` |
-  | Space | `padding`, `paddingX`, `paddingY`, `paddingTop` / `Right` / `Bottom` / `Left`; `margin`, `marginX`, `marginY`, `marginTop` / `Right` / `Bottom` / `Left`; `gap` |
-  | Position | `top`, `right`, `bottom`, `left`, `inset`, `zIndex` (the kit says `position`) |
-  | Corners | `radius`; `radiusTop`, `radiusBottom`; `radiusTopLeft` / `TopRight` / `BottomRight` / `BottomLeft` |
-  | Edges | `borderWidth`, `borderColor`; one edge: `borderTopWidth` / `Right` / `Bottom` / `Left`, and `…Color` |
-  | Outline (web and desktop only; the phone drops it) | `outlineWidth`, `outlineColor`, `outlineOffset` |
-  | Type | `font`, `weight`, `size`, `line`, `tracking` |
-  | Shadows | `shadow`, `ring`, `halo` |
+## 4. Props
 
-  Shadows stack by one rule, top first: `halo` (a second shadow token), then `ring` (an inset hairline in a colour), then
-  `shadow`, joined into one `boxShadow`; `none` leaves one out. A single edge or corner is laid over `borderWidth` /
-  `radius`, whichever layer wrote which (the web writes shorthands first). A reader that cannot say a thing (a `calc`, a
-  `color-mix`, a ratio) is a gap: the kit keeps that value, and the recipe grants the token through `reads` with a comment.
-- **Precedence, one rule:** base, then each variant prop in the order listed (its value's style, then that value's own
-  `states`), then `states` in the order listed (`"invalid+focus"` applies when both are on), then the platform's entries
-  (`web` / `desktop` / `mobile`, then the OS), each laid out the same way. Later wins. Hover is ignored on the phone;
-  `ios` / `android` never apply on the web. Where the kits genuinely differ, keep both with `platforms.mobile` and say why
-  in a comment; the difference goes to the owner (a GitHub issue), the recipe does not pick.
-- **Per-part styles.** Every recipe-backed component takes `styles?: PartStyles<"<its id>">` (from `lib/recipe`, in both kits) and passes it
-  to `useRecipe(recipe, { variants, state, styles })`. It is the per-instance escape hatch, one entry per recipe part:
-  `<Button styles={{ root: { borderRadius: 2 }, icon: { opacity: 0.5 } }} />`. The web's values are `CSSProperties`; the phone's are
-  `ViewStyle & TextStyle`, and the reader sends the text keys (`color`, `fontSize`, `lineHeight`…) to the part's `text` and the rest to its
-  `view`.
-  - **Precedence, decided.** For one part, last wins:
-    1. the recipe;
-    2. the theme's recipe override;
-    3. the kit's own inline styles for the part (what a prop or a state makes it write: `full`'s width, a disabled cursor, a size that
-       follows `size`, a bar's width that follows its value);
-    4. `styles[part]`;
-    5. `style`, on the root.
+Web root:
 
-    `styles` is the escape hatch, so it beats anything the kit computes for the part, including its own inline styles; `style` is the
-    root's and beats everything. The kit never keeps a key out of `styles`' reach.
-  - **How to write it.** `r.<part>` is steps 1 and 2 and also `styles[part]`, so a part the kit styles no further is drawn from it as it is
-    (`style={r.icon}`). A part the kit also styles inline is drawn with `partStyle(r, part, …inline)` (`lib/recipe`, both kits), which puts
-    `styles[part]` after the inline: web `style={css(pressable, partStyle(r, "root", full && { width: "100%" }, disabled && { cursor: "not-allowed" }), style)}`;
-    phone `const root = partStyle(r, "root", { view: full && { width: "100%" } })` then `style={[root.view, style]}` and `style={root.text}` on the
-    `Text`. Never `css(r.root, inline)` or `[r.root.view, inline]` for a part that takes `styles`: the inline would win. Given no `styles`,
-    `partStyle` draws what `css(r.part, …inline)` drew, so converting a part moves no pixel.
-  - **Shorthands.** On the web a longhand in `styles` refines the recipe's shorthand (`overlayCss` writes the shorthand as its longhands
-    first, so a state change never resets it) and a shorthand replaces the recipe's longhands (`padding` over `paddingTop`); the phone does
-    the same. Every part a component draws applies its whole `r.<part>` (the web as `style={r.icon}`, the phone through its `view` and `text`:
-    the size, the rest of the view style, the colour), so `styles` reaches it, not only the keys the component reads for a size. Never a
-    `className`.
-  - **A root, in every drawing.** A recipe with a `root` part draws it in every state: the outermost element of a drawing is the `root`, never
-    only its other parts around a nested component's root (a collapsed bar that draws `bar` and an IconButton, a phone sheet that draws
-    `sheet` and no `root`). The probe fails a drawing whose outermost part is not the root; today's are in `stylesProofTodo`.
-  - **What `pnpm check` holds** (`pnpm check generic`; `styles` is universal, so the docs file does not list it): `pnpm check code` requires the exact type
-    `PartStyles<"<id>">`, the pass-through to `useRecipe`, and the same prop in both kits; a component that does not declare it yet is in
-    `stylesTodo` in `reports/generic.json`, and its id comes off the list in the commit that adds the prop. Then, for every component that
-    does declare it, a probe draws each of its examples, edge cases and matrix values (web, desktop, the phone's two OSes) with `styles`
-    giving every part a declaration no kit writes (`mix-blend-mode`; on the phone also `text-decoration-color` for a `Text`) and every
-    declaration the part already had set to a different value (sizes, spacing, radii, colours, opacity other than 0 or 1, cursor). The part
-    must carry them all. A part that does not is listed with its parts, `"<kit>:<part>"`, in `stylesProofTodo`; the check prints which
-    declaration lost and in which example. Fix it by routing the part through `partStyle`, then take the entry off the list (the check fails
-    until you do).
-- **Add the recipe to its category's `index.ts`** (`recipes/<category>/index.ts`), not to a shared file. `recipes.<id>` is typed.
-- **React:** `const r = useRecipe(recipes.button, { variants: { variant, size }, state: { hover: ui.hovered, pressed: ui.pressed, focus: ui.focused, disabled: ui.disabled } })`
-  gives a `CSSProperties` per part: `style={css(pressable, r.root, style)}`. Draw every part with `data-af-part="<part>"`
-  (an `Icon` or `Spinner` takes `part`). Put the kit's own layout before the recipe's style; what a prop or a state adds goes through
-  `partStyle(r, "root", …inline)`, never after `r.root` in `css(…)`, so `styles` stays after it (see "Per-part styles").
-- **React Native:** `useRecipe` from `lib/recipe` gives `{ view, text }` per part: `view` for the `View`, `text` for the `Text`
-  (the typography keys, with the font file for the weight; a `Text` inherits nothing, so a part's type goes where the
-  words are, and an icon's colour is `r.root.text.color`). Give every drawn part `testID="<id>.<part>"`.
-- **State flags are the kit's call:** a hover that must not apply to an invalid field is `hover: ui.hovered && !invalid`.
-- **`pnpm check recipes`** (also part of `pnpm check <id>` and the full run) enforces: every `$token` exists for the
-  platforms that read it; only vocabulary keys; every variant prop and value is one of the documented prop's `options`;
-  every part is drawn (a `data-af-part` on the web, the `testID` on the phone, in at least one render of each platform
-  that draws it; `on: ["web", "desktop"]` on a part says it is not on the phone); and each kit file reads no token the
-  recipe does not grant. Granted = the recipe's entries for that kit (`mobile`, `ios`, `android` entries are the phone's)
-  plus its `reads`; the structural allowance is `space.*`, `duration.*` and `ease.*`, which lay parts out and move
-  them. A style that creeps back into a component as `t.something` fails there.
-- **The component's page** draws the recipe as "Anatomy and tokens": a table per part (when, property, token), each token
-  linking to its row on Foundations.
-- **The render snapshot** (`reports/renders.snapshot.json`) hashes each element's declarations, not how they were written
-  (the order of a style, `border` longhands against a shorthand, a class against inline style). A value that moves between
-  the recipe and the kit changes no hash unless the value does. `data-af-part` and the `<id>.<part>` `testID` are not hashed.
-  Besides the keys the catalogue draws (`<id>/<platform>`, and `#neutral` for the second theme) there is `<id>/<platform>#bare`: the
-  rest render with the kit's defaults only (a `required` prop takes its `sample`), the English strings and the `neutral` theme, which
-  is what a product gets before it passes anything. A kit default that changes, or a built-in string that is reworded, moves it.
+```tsx
+export interface ButtonProps extends ComponentProps<"button"> {
+  children?: ReactNode; variant?: ButtonVariant; size?: ButtonSize; asChild?: boolean; loading?: boolean;
+  disabled?: boolean; type?: "button" | "submit" | "reset"; className?: string; style?: CSSProperties;
+  onClick?: MouseEventHandler<HTMLButtonElement>; strings?: Partial<KitStrings["button"]>;
+}
+```
 
-## Tokens: which one, and what to call a new one
+- **Native props spread.** On the web, extend the element's (`ComponentProps<"button">`) or the primitive's
+  (`ComponentProps<typeof Primitive.Root>`) props and spread `...props` onto the root last but one. There is no `styles` prop.
+- **Redeclare every documented prop** in the interface body, even when the base has it: `pnpm check code` reads the body only.
+- **`asChild`** where the root is one element: `const Comp = asChild ? Slot.Root : "button"`, and with `asChild` pass `children` through
+  untouched (no label span, no spinner). Phone: `Slot` from `primitives/slot`.
+- **`className` per part**: the root merges `cn(classes.<root slot>, className)`. A primitive's other parts take their own `className`
+  (they are children) or none (drawn inside from the spec). Only pattern components take `classNames`, keyed by slot and merged with
+  `withClassNames(classes, classNames)` (`src/lib/class-names.ts`).
+- **Events per platform**: the web's are the DOM's (`onClick`, called with the event); the phone's are React Native's (`onPress`, called with
+  no args). Document each with `platforms`. Never pass a handler straight through (`onClick={onPress}`): wrap it.
+- **Text is `children`**; icons are `<Icon>` children; a shortcut is a `<Kbd keys>` child; a stretched control is
+  `className="self-stretch w-full"`.
+- **Defaults** in the destructuring match the docs' `default`. `pnpm check defaults` draws each component with all its documented defaults
+  and again with each one left out, and fails when the markup differs.
+- Kit behaviour stays the kit's: `loading` keeps `aria-busy`, `aria-disabled`, `announce(s("loading"))` and the blocked click.
 
-A size or a colour in a component reads a token. Go down this list and stop at the first that fits.
+**Pass-through on the phone.** The phone has no element props to extend, so its props extend `RootProps` (`lib/root-props.ts`): `testID`
+(the prefix of its parts' ids), `nativeID`, the accessibility label and hint, and `ref`. Spread `rootProps(rest)` on the root, or on the
+element that carries the role when the root wraps it (a field's input, a sheet's dialog panel). On the web, when the root wraps the one
+element with the role, `id`, `aria-*` and `ref` go to that element and `className`, `data-*` and `style` stay on the root
+(`splitRootProps`). A product's `aria-describedby` (`accessibilityHint`) is joined after the kit's, never in place of it; an element with a
+ref of its own merges the product's with `setRef(ref, el)`. `pnpm check generic` holds it: every drawing with an `id` and an `aria-label`
+passed carries both on one element (`passThroughTodo` in `reports/generic.json` is the ratchet).
 
-1. **A semantic token whose role fits.** Read it: `$color.text.muted`, `$space.md`, `$size.control.md`, `$radius.card`. Most styles end here.
-2. **The same role, but a theme should be able to retarget it for this component alone.** Add a component token that is an alias of the semantic one: `gridColor: ref.text("color.border.subtle")` under `chart` in `tokens.ts`. It follows the role until a theme sets it.
-3. **A value of this component's own that a theme may reasonably change** (a part's height, padding, radius). Add a component token: `<componentId>.<part><Property><Variant>`, one camelCase key in whole words that ends in what the value is: `chip.removeSize`, `select.panelMaxHeight`, `dialog.widthForm`.
-4. **Private geometry** (a nudge, an overhang, a loading placeholder's width, a picture of OS chrome). Still a token, so the literal ratchet holds, in a group marked `visibility: "internal"` in `packages/core/src/token-registry.ts`.
+## 5. Strings and icons
 
-Naming rules, held by `pnpm check names` (`packages/core/src/naming.ts`, served at `/naming.json`):
+**Built-in text.** A component has no fixed words of its own (aria labels, "Not now", "Required", a counter): it reads them from the
+dictionary in `packages/core/src/strings/<category>.ts`, keyed by its docs id. A product overrides them per tree (`strings` on
+`AntFabricRoot`, `AntFabricProvider` or `ThemeProvider`, with `locale`) or per instance (the component's `strings` prop).
 
-- A semantic token is `category.property.role`. The categories and their properties are fixed: `color.text | background | border`, `font.family | size | lineHeight | weight | letterSpacing | file`, `size.control | icon | stroke | dot | row | avatar | target | layout`, `motion.duration | easing`, `elevation.shadow`, `border.width`, and `space`, `radius`, `zIndex`, `opacity` with no property level. A new category or property is the owner's decision: open an issue.
-- A component token's group is the camelCase of the component's docs id, or a family several components share and the registry declares (`chart`, `kpi`, `choice`, `sheet`). Its owners are listed in the registry, and a recipe that reads a component group it does not own fails `pnpm check tokens`.
-- Whole words: `Height`, `Width`, `PaddingX`, never `H`, `W`, `Pad`.
-- Never a mode in a name. Light and dark, and web, desktop, mobile and Android, are values of one token.
-- An alias points down the tiers: a component token at a semantic one, or at one of its own group; a semantic one at another semantic one.
-- A description says what the token is for. If it would say "the same value as X", make it an alias of X instead.
+- A key is named for what it says, not where it sits (`required`, `copied`, `characterCount`), and is one template: `"Reply to {name}"`, or
+  `{ one: "{count} reply", other: "{count} replies" }`, where `count` picks the form. Words several components share ("Close") go in
+  `common.ts`.
+- In the file: `strings?: Partial<KitStrings["<id>"]>` in the props, then `const s = useStrings("<id>", strings)`, and `s("key", { name })`
+  wherever the text is drawn, in `aria-label`s and announcements too. Where JSX would write `{n} mentions` (two text nodes), the web kit
+  draws `{s.parts("mentions", { n })}`. `pnpm check literals` counts the fixed text left in a file (`text` in `literals.allow.json`): run
+  `pnpm literals:tighten` when it falls.
+- **What `pnpm check strings` holds**, read from each kit file's syntax tree: every key is read by every kit that draws the component, unless
+  it is declared platform-only next to the keys (`export const displayOnly = { card: { select: ["mobile"] } } as const satisfies
+  OnlyOn<typeof display>`; only the named kit reads it, and the other must not). A call whose result is thrown away (`void s("select")`) is
+  an error. The variables are the template's placeholders (and `count` for a plural). An unknown key is an error. `stringsTodo` in
+  `reports/generic.json` lists what breaks a rule (empty) and only shrinks.
 
-To rename a token, add the old and new path to `packages/core/renames.json` and follow "Renaming a token" in `CLAUDE.md`: the old name keeps working until the next major version.
+**Icons.** `Icon` takes a lucide name in kebab case or the icon component, and `className`. Inside a part it reads its slot and classes from
+`PartClasses` and writes only `stroke-width` (and `color`) inline. A name is drawn from the kit's registry, `src/lib/icons.ts`, which imports
+exactly the lucide icons the kit draws, one by one. A name you add to kit code goes in the registry in the same change (`pnpm check code`
+fails both ways), spelled out where it is drawn (`tone === "danger" ? "circle-alert" : "info"`, never `` `chevron-${dir}` ``). No other kit
+file imports lucide. An app adds names with `registerIcons`.
 
-## Both kits
+**Shortcuts** are written once (`Mod+Enter`) and drawn with `formatShortcut(keys, os)` from `@antfabric/ui-core`, or as a `<Kbd keys>`.
 
-- **Styles** come from the recipe, never from the kit file: the recipe says which token each part reads.
-  A size or colour with no token gets one before the component reads it, and `pnpm check literals` names any
-  new literal. Unitless ratios (`lineHeight: 1.2`, `scale: 0.97`) stay in the kit.
-- **One component per file**, named `PascalCase(id)` (`icon-button` → `IconButton`), with an
-  exported `IconButtonProps` interface. Export any type a prop uses (`MenuItem`, `Person`;
-  an array prop's item type is `<Component><Singular prop>`). Add the export to the category's
-  `index.ts`.
-- **Props:** exactly the documented ones for the kit's platforms, plus `style` on the root. Defaults
-  in the destructuring match the docs' `default`, except demo text (a required `label`'s default is
-  the catalogue's sample, not the component's). `pnpm check defaults` holds it: for each documented non-event prop with a `default` (and
-  not `required`), in each kit that draws it, the component drawn with all its documented defaults and again with that one prop left out must
-  draw the same markup. A difference means the docs say a default the component does not have; fix the docs (or move a demo value to the
-  prop's `sample`) or the kit, then take `<id>.<prop>` off `defaultsTodo` in `reports/generic.json`.
-- **Events** are props named `onX`, called with the documented `args` and nothing else: write
-  `onClick={() => onPress?.()}`, never `onClick={onPress}`, which would hand the app a DOM event.
-  A prop that a press changes (`checked`, `open`, `value`, `active`) goes through
-  `useControllable(value, onEvent)`, and its event is declared in the docs with `changes: "<prop>"`.
-  That makes it controlled when an app passes both and keeps its own state otherwise, so the
-  catalogue's previews stay pressable. Never default that prop in the destructuring (the event alone would then hold it at
-  the default); default the result: `const [on = false, setOn] = useControllable(checked, onCheckedChange)`
-  (`pnpm check conventions`, rule `controllable-default`).
-- **A request is not a result.** A press that asks the app for something (send, retry, approve, sign in, turn on) never shows the
-  outcome itself: it runs the handler through `usePending(answer)` (`const { pending, run } = usePending([status, error])`, then
-  `run(onRetry)`), shows `pending` on the pressed control (a spinner, aria-busy, no second press), and draws the outcome only from the props
-  the app passes. Pending ends when a value in `answer` changes or the promise the handler returns settles, so a failure that leaves the
-  props as they were comes back by itself; Cancel, Close and Escape stay live meanwhile. The event's type is `() => void | Promise<unknown>`.
-  Only pure UI state (expanded, revealed, hovered, a selection row's tick) may move on its own.
-- **Built-in text:** a component has no fixed words of its own (aria labels, "Not now", "Required", a counter): it reads them from the
-  dictionary in `packages/core/src/strings/<category>.ts`, keyed by its docs id, and a product overrides them per tree (`strings` on
-  `AntFabricRoot` / `AntFabricProvider` / `ThemeProvider`, with `locale`) or per instance (the component's `strings` prop).
-  - The English default equals the text the component always had, so no render changes. A key is named for what it says, not where it
-    sits (`required`, `copied`, `characterCount`; not `tag2` or `footerRight`), and is one template: `"Reply to {name}"`, or
-    `{ one: "{count} reply", other: "{count} replies" }`, where the variable `count` picks the form. Words several components share
-    ("Close") go in `common.ts` and a component reads them with no key of its own by that name.
-  - In the file: `strings?: Partial<KitStrings["<id>"]>` in `XProps`, then `const s = useStrings("<id>", strings)` (on the phone, where `s`
-    is the stylesheet, `const str = …`), and `s("key", { name })` wherever the text is drawn, in `aria-label`s and announcements too.
-    `pnpm check literals` counts the fixed text left in a file (`text` in `literals.allow.json`): run `pnpm literals:tighten` when it falls.
-  - **What `pnpm check strings` holds**, read from each kit file's syntax tree, not its text:
-    - Every `useStrings("<id>", strings)` binding (`s`, `str`, any name) and every call of it (`s(…)`, `s.parts(…)`). A key is a literal, a
-      conditional of literals, a template (`` s(`tab${k}`) `` names every key that starts `tab`), or a `const` of literal keys; one it cannot
-      follow, or a binding handed to a function (`useSaid(s)`), is an error: call it where the text is drawn.
-    - **Every key is read by every kit that draws the component.** A key only one kit has a use for (the phone's long-press label, a desktop
-      shortcut hint) is declared platform-only, next to the keys, in the category file:
-      `export const displayOnly = { card: { select: ["mobile"] } } as const satisfies OnlyOn<typeof display>;`, `"web"` for the React kit (web
-      and desktop) and `"mobile"` for the phone's. Only the named kit reads it, and the other must not (`strings/index.ts` collects every
-      `<category>Only`). Never read a key and throw the result away (`void s("select")`) to satisfy the check: a call whose result is
-      discarded is an error.
-    - **The variables are the template's placeholders**, and `count` for a plural: `s("reply", { name })` for `"Reply to {name}"`, `{ count }` for
-      `{ one: …, other: … }`; a placeholder left out, or a variable no placeholder uses, is an error. A key the dictionary and `common` do not
-      have is an error.
-    - A component that breaks one of these is listed in `stringsTodo` in `reports/generic.json`, with the reasons printed by the check; take it
-      off in the commit that fixes it (the check fails until you do).
-  - Markup does not change: where JSX wrote `{n} mentions` (two text nodes), the React kit draws `{s.parts("mentions", { n })}`, which
-    cuts the text at its variables the same way; `s("mentions", { n })` is for an attribute, a string and the phone.
-- **Pass-through:** every component's props extend the kit's `RootProps` (`lib/root-props.ts`): `id`, `className`, `data-*`, `aria-*` and
-  `ref` on the web, `testID`, `nativeID`, the accessibility label and hint and `ref` on the phone. Destructure `...rest` and spread
-  `{...rootProps(rest)}` on the root after the kit's own attributes (an `aria-label` the kit writes after the spread drops the product's)
-  and before `style`; on the phone the root's `testID` is `partId(testID, "<id>", "root")` and each part's `partId(testID, "<id>", "<part>")`,
-  in every helper the file draws parts with. They are universal props: the docs do not list them.
-  - **The element with the role.** When the root wraps the one element that carries the component's role (a field's input, a select's
-    trigger, a chip's button, a segmented control's tab list, a sheet's `role="dialog"` panel), `id`, `aria-*` and `ref` go to that element
-    and `className`, `data-*` and `style` stay on the root: `splitRootProps(rest)` on the web gives `{ root, control }`; on the phone spread
-    `rootProps(rest)` on the control and nothing on the root. Type the props `RootProps<TheControl>`. A kit `useId` the label points at
-    takes a passed `id` instead (`form?.id ?? passed ?? own`), and a product's `aria-describedby` (`accessibilityHint`) is joined after the
-    kit's, never in place of it. An element with a ref of its own merges the product's with `setRef(ref, el)` (both kits), after the spread.
-  - `pnpm check generic` holds it: every drawing, in both kits, with an `id` and an `aria-label` passed (the phone's `nativeID` and
-    `accessibilityLabel`) must carry both on one element (the one `PASS_THROUGH_TARGET` in `scripts/check.tsx` names, else a drawn
-    `role="dialog"`, else the root), the product's name over the kit's. `passThroughTodo` in `reports/generic.json` is the ratchet.
-- **Locale and direction:** numbers, dates, currency and sorting use `useLocale()` (never a hard-coded `"en-US"`); a style that names a
-  side (`paddingLeft`, `left`, a corner) goes through `rtl(style, useDirection())` on the web (recipes are mirrored for you) and a
-  transform or swipe direction reads `I18nManager.isRTL` on the phone. Keep physical properties: a left-to-right render must not move.
-- **Keyboard and focus** (WAI-ARIA APG), held by the rerender pass for every control on the web and the desktop:
-  - Every control a keyboard reaches draws a focus state (its recipe's `focus` state from `useInteraction`); `kitCss` outlines it in
-    Windows High Contrast. `focusTodo` in `reports/generic.json` lists the ones that do not yet.
-  - A composite group (menu, menubar, toolbar, tablist, radiogroup, listbox) is one tab stop and moves with the arrows:
-    `useRovingKeys` from `lib/roving.ts`. A listbox driven from a field moves `aria-activedescendant`. `keysTodo` lists the ones that do not.
-  - An overlay keeps `useOverlayFocus` from `lib/focus.ts`: focus in when it opens (unless the tree says `autoFocus={false}`), Tab trapped
-    when modal, Escape, focus back to the opener when it closes (an overlay drawn sliding away before the app unmounts it passes `open`).
-    A focused control that is replaced by something else hands focus on (`useFocusHandoff`); a busy control stays focusable
-    (`aria-disabled`, Button's `loading`), never `disabled`; a control whose own part goes with it (a dismissed toast or banner) hands
-    focus to the nearest control that stays (`focusNear`). The re-render pass presses each such control from the keyboard and fails when
-    focus falls to the page (`focusTodo`).
-  - Escape goes to the innermost handler that uses it: a handler that consumes Escape (or Enter) calls `e.preventDefault()`, and returns
-    first when `isComposing(e)` (`lib/keys.ts`), since an IME's keys are its own. An overlay drawn in the layer (`useLayerStack`) takes
-    Escape from the stack, which reads only what nothing inside prevented and gives it to the top overlay; it passes no `onEscape` to
-    `useOverlayFocus` while it floats.
-  - A status that appears is announced: `announce()` from `lib/announce.ts` on the web (never a live region mounted with its text) and
-    from `lib/a11y.ts` on the phone (iOS has no live regions). A status that changes in place is `useAnnounce(text)` (both kits): said
-    on each new text, not on the first render unless `initial`. The text stays plain: no component draws `aria-live`, `role="status"`,
-    `role="alert"` or `accessibilityLiveRegion` with text in it, and `pnpm check generic` fails on one in any first render (`liveTodo`).
-- **Composition:** import sibling components from their files (`../actions/button`), never from the
-  kit's index.
-- **Icons** are lucide names in kebab case, drawn with the kit's `<Icon name>`; every icon prop is an `IconName`,
-  which also takes the icon component. A name is drawn from the kit's registry, `src/lib/icons.ts`, which imports
-  exactly the lucide icons the kit draws, one by one, so an app's bundle holds those and not all of lucide. A name
-  you add to kit code goes in the registry in the same change (`pnpm check code` fails both ways: a drawn name not
-  registered, a registered name not drawn), spelled out where it is drawn (`tone === "danger" ? "circle-alert" :
-  "info"`, never `` `chevron-${dir}` ``). No other kit file imports lucide. Items carry no functions, except a
-  component icon: an item's `icon` may be one, for an app that has not registered the name.
-- **Shortcuts** are written once (`Mod+Enter`) and drawn with `formatShortcut(keys, os)` from
-  `@antfabric/ui-core`.
-- **Entrances** (menus and dialogs pop, sheets slide up, banners drop, toasts rise) play on mount,
-  with the names in `MOTION` (`@antfabric/ui-core`). Reduced motion turns them off.
-- **Liquid Glass** is on for iOS 26+ (`useTheme().glass`) and macOS 26+ (`usePlatform().glass`), never
-  elsewhere. Only the control layer gets glass: bars, floating buttons, sheets, menus, banners.
-- **Sample data** is AntFabric's own: `#platform-eng`, `#design-crit`, real-sounding names from many
-  cultures, AI agents called "Fabric". Copy is plain and specific. Coral means it needs you; one
-  primary action per view. Every icon-only control has an accessible label.
-
-## The React kit (web and desktop)
-
-The same file serves the browser and the desktop app. What differs comes from `usePlatform()`:
-`platform` (`"web"` or `"desktop"`), `os` (`browser`, `mac`, `windows`, `linux`), `osVersion`, and
-`glass`.
-
-- **Styles come from the recipe** (see Recipes). The kit writes what the recipe leaves out: layout,
-  and `cursor`. Its own inline styles read `t` only for `t.space`, `t.duration` and `t.ease`, as
-  `var(--af-…)` strings (`t.space.md`; `t.space["2xs"]` uses brackets, as a key that starts with a digit
-  must). The theme and the platform's density come from the `data-af-theme` / `data-af-platform`
-  attributes above.
-- **Layout helpers** in `lib/style.ts`: `box` (a flex column that may shrink, like a React Native
-  view), `row`, `pressable` (a `<button>` with the browser's look removed), `text`, `input`,
-  `truncate(lines)`, `glass(kind)`, `enter(name)`, and `css(...parts)` to join style objects,
-  skipping falsy ones.
-- **Interaction** comes from `useInteraction({ disabled })`: `hovered`, `pressed`, `focused`
-  (keyboard only), `disabled`, and `handlers` to spread on the element. The catalogue forces these
-  for its state snapshots, so draw states from this hook, never from `:hover` CSS.
-- **Borders are longhands** (`borderWidth`, `borderStyle`, `borderColor`), never the `border`
-  shorthand. The recipe's reader writes them this way, and the kit's own inline styles do too:
-  React warns when a hover or a variant changes `borderColor` under `border`. The same goes for any
-  shorthand a state changes part of. `pnpm check` re-renders every component through its states and
-  fails on these warnings.
-- **Pressables** are `<button type="button">` (or `<a href>` for a link), with `data-af-press`.
-  Inputs carry `data-af-input`, which styles their placeholder.
-- **Keyframes** in the kit stylesheet: `af-spin`, `af-sheen` (skeleton sweep), `af-indeterminate`,
-  `af-pulse`, `af-bounce` (typing dot), `af-ring`, `af-step-pulse` (a running step's dot), `af-lattice` (the
-  thinking mark's cells), `af-shimmer` (the thinking word's sheen), and the `af-in-*` entrances behind `enter()`.
-
-## The React Native kit (mobile)
-
-- **Styles come from the recipe** (see Recipes). `useRecipe` from `lib/recipe` gives `{ view, text }`
-  per part. `createStyles((t) => ({ … }))`, built from the phone's resolved tokens once per scheme,
-  holds the layout the recipe leaves out, with `t.space` for gaps. A layout that depends on a prop or
-  a press state goes inline over it. `useTheme()` gives `t`, `scheme`, `os` (`ios` / `android`),
-  `osVersion` and `glass`.
-- **Fonts by file.** A recipe's `weight` becomes the weight's font file through `font(weight)`, never
-  `fontWeight`. The app loads one font file per weight. Code outside a recipe calls `font("semibold")`
-  (Figtree; `font("bold", "display")` for Satoshi headlines).
-- **Text never inherits.** Every `<Text>` takes the type its part's recipe gives it (`r.<part>.text`),
-  and every `<Icon>` gets a `color`, the recipe's `text.color` for that part.
-- **Never `{value && <X />}` with a string or number value**: an empty string becomes a text node
-  inside a View, which React Native rejects. Use `{value ? <X /> : null}`.
-- **Press** comes from `usePress({ disabled })`: `pressed`, `focused`, `disabled`, and `handlers` for
-  the `Pressable`. There is no hover on a phone.
-- **Accessibility:** `accessibilityRole`, `accessibilityLabel`, `accessibilityState`. A control drawn under 44pt gets
-  `hitSlop={hitSlopTo(t.size.target.min, height, width)}` (`lib/a11y.ts`); an overlay closes on Android's back (`useBackHandler`).
-- **Dynamic Type:** each `Text` takes `maxFontSizeMultiplier={fontScale.content | control | chrome}` (`lib/type.ts`), and a control that
-  holds a label has a `minHeight`, not a fixed `height`, so the grown label fits.
-- **Reduce Motion** is `useReducedMotion()` (state that follows Settings) or `reducedMotion()` outside render, from `lib/motion.tsx`:
-  never read once at import.
-- **Truncation** is `numberOfLines`.
-- **Motion** is React Native's `Animated` (on the native driver): `<Enter motion="pop">` for an
-  entrance, `useEnter`, and `Animated` / `PanResponder` for gestures (swipe rows, sheet drags, the
-  iOS 26 tab-bar lens). No Reanimated.
-- **Glass:** `<GlassSurface style glassStyle>` draws iOS 26's system material through
-  expo-glass-effect when the app has it, and an approximation elsewhere. `glassStyle` comes after the material (a
-  background or shadow it sets replaces the system's and the approximation's), so a glass part passes its per-part
-  `styles` there (`glassStyle={[shape, styles?.pill]}`) and puts its `testID` on the `GlassSurface`.
-
-## The docs file
+## 6. The docs file
 
 ```ts
 const docs: ComponentDocs = {
-  id, name, category, status, description,
-  props: { label: { type: "string", default: "Send invite", required: true }, onPress: { type: "event" }, … },
+  id: "button", name: "Button", category: "actions", level: "atom", status: "stable", kind: "primitive",
+  description: "…", props: {},
+  parts: { root: { slot: "button", element: "button", primitive: "radix-ui#Slot.Root", required: true, description: "…",
+    props: { children: { type: "node", sample: "Send invite", required: true }, variant: { … },
+      onClick: { type: "event", platforms: ["web", "desktop"] }, onPress: { type: "event", platforms: ["mobile"] } } } },
   platforms: { web: { status, base, import, notes, keyboard }, desktop: { … }, mobile: { … } },
   a11y, examples, matrix, states, edgeCases, related, flows,
 };
 ```
 
-- **`default` and `sample`.** A prop's `default` is the component's own: what a product gets when it passes nothing, generic, often
-  empty. Where the catalogue should show AntFabric's content instead (its destinations, its workspace, its menus), that value is the
-  prop's `sample`: every render, the playground and the usage code start from `sample ?? default`. Shared sample data lives in
-  `packages/docs/src/samples/<category>.ts`; AntFabric's copy lives in core's opt-in `@antfabric/ui-core/antfabric` (`antfabricStrings`,
-  `packages/core/src/antfabric.ts`), re-exported as `ANTFABRIC_STRINGS` and set at the root by the catalogue's `Stage`.
-- **`matrix`** draws one prop across its values (`{ prop }`, or `{ prop, values }`). A row over something that is not one prop's
-  value (a removed `kind` and the props it implied) is `{ prop, cases: [{ name, props }] }`: each case drawn with `props`, captioned
-  `name`, in order. `prop` then only heads the row; every prop a case passes must be declared.
-- **Which entry.** A component ships from its kit's root, except a data component (`./data`), the app frame and pictures of native
-  surfaces (`./shell`), whose line goes in `src/shell/index.ts`, and the conversation idiom (`./chat`:
-  Message, Composer, ReactionPill, ThreadSummary, TypingIndicator, MessageDivider, and MessageActions on the
-  web), whose line goes in `src/chat/index.ts`. In each case the line is taken out of the category's `index.ts` (the root's, for a
-  shell component), and `pnpm check code` fails when anything outside the subpath's folder imports its entry or a file it re-exports.
-- **API conventions** (`reports/api/conventions.md`; `pnpm check conventions`). Four rules to know before you name a prop:
-  1. A prop a component can change is reported by `on<Prop>Change(next)`, declared `changes: "<prop>"` in the docs and run through
-     `useControllable`. There is no `onChange`; `open` / `onOpenChange` is only for overlays.
-  2. An item in a list is named by `key: string`, and a prop that names an item (`value`, `selected`, `active`, `current`) holds a key.
-  3. A panel, section, rail or bar that opens and closes takes `expanded` / `onExpandedChange`: positive, default what it drew
-     before. No `collapsed`.
+- `kind: "primitive"` for one element with behaviour; `"pattern"` composes primitives. `props` is `{}`; each part holds its own props
+  (`parts.root` the root's). A part's `slot` is kebab-case, starts with the component id and repeats no other part's; `primitive` is
+  `pkg#Name` (`pnpm check docs` holds these).
+- `className` and `style` are documented on the root when an example or a scene passes them. `strings` and the pass-through props are
+  universal: the docs do not list them.
+- **`default` and `sample`.** A prop's `default` is the component's own: what a product gets when it passes nothing, generic, often empty.
+  Where the catalogue should show AntFabric's content, that value is the prop's `sample`: every render, the playground and the usage code
+  start from `sample ?? default`. A `required` prop has no `default`; the catalogue draws it with its `sample`. Shared sample data lives in
+  `packages/docs/src/samples/<category>.ts`; AntFabric's copy lives in core's opt-in `@antfabric/ui-core/antfabric` (`antfabricStrings`),
+  which the catalogue's `Stage` passes as `strings`.
+- **Examples, edge cases and flow frames** pass props by name. Children are a list of text and scenes:
+  `children: [{ el: "icon", icon: "send" }, "Send invite"]`; a component among the words is `{ el: "component", use: "kbd", props: { keys:
+  "Mod+Enter" } }`, and a part is `use: "<id>.<part>"`. A scene is `{ el: "view" | "text" | "icon" | "component", use, props, style,
+  children }`, drawn with either kit. Other docs' scenes that draw a component move with its API.
+- **`matrix`** draws one prop across its values (`{ prop }`, or `{ prop, values }`). A row over something that is not one prop's value is
+  `{ prop, cases: [{ name, props }] }`: each case drawn with `props`, captioned `name`.
+- **`platforms.<p>.base`** says what the component is built on in its kit, honestly ("Radix Dialog; the look from its spec").
+- **Two statuses.** The component's own `status` is `"stable"`, `"beta"` or `"draft"` (a new one is `"draft"`; the owner moves it up). Each
+  platform's `platforms.<p>.status` is `"ready"`, `"partial"` (gaps in `notes`), `"planned"` or `"not-applicable"` (with an `alternative`).
+- **`keyboard`** keys are written `Mod+K`; the page draws them per OS. **`gestures`** are mostly the phone's.
+- **API conventions** (`reports/api/conventions.md`; `pnpm check conventions`):
+  1. A prop a component can change is reported by `on<Prop>Change(next)`, declared `changes: "<prop>"` and run through `useControllable`.
+     There is no `onChange` (except an `Input`'s or a `Textarea`'s own DOM event); `open` / `onOpenChange` is only for overlays.
+  2. An item in a list is named by `key: string` (or Radix's `value`), and a prop that names an item holds one.
+  3. A panel, section, rail or bar that opens and closes takes `expanded` / `onExpandedChange`, positive. No `collapsed`.
   4. An axis chart reads `x` and `y`; a part-of-whole chart reads `name` and `value`. `label` is only ever the accessible name.
 
-  A `required` prop has no docs `default`: the catalogue draws it with its `sample`. A rename goes in `reports/migration/` before → after.
-- **`platforms.<p>.base`** says what the component is built on in its kit, honestly ("`<button>`
-  drawn from its recipe; hover and focus from useInteraction").
-- **Two different statuses.** The component's own `status` is `"stable"`, `"beta"` or `"draft"` (`ComponentDocs.status` in
-  `packages/docs/src/types.ts`); set `"draft"` on a new component and the owner moves it up. Each platform's
-  `platforms.<p>.status` is `"ready"`, `"partial"` (gaps in `notes`), `"planned"` or `"not-applicable"` (with an
-  `alternative`). `pnpm describe <id>` prints both, labelled.
-- **`keyboard`** keys are written `Mod+K`; the page draws them per OS. **`gestures`** are mostly
-  mobile.
-- **Examples, edge cases and flow frames** pass props by name. A slot prop (`type: "node"`) takes a
-  scene: `{ el: "view" | "text" | "icon" | "component", use, props, style, children }`, with a
-  small style vocabulary (`bg`, `paddingX`, `radius`, `direction`, `align`, `justify`, `truncate`,
-  `$token.refs`) that the catalogue draws with either kit.
+  `variant` is a component's look, `tone` a surface colour, `status` a state the app reports; one concept keeps one name across components
+  (`tone`, `radius`, `shadow` as Surface spells them). A rename goes in `reports/migration/`, before → after.
+- **Item shapes** (`packages/core/src/items.ts`): `MenuItem`, `NavItem`, `ActionItem` and `AppMark`. A component that needs more extends one in
+  its own file. Items carry no functions, except an `icon` that is an icon component.
 
-## Flows
+## 7. Tokens and semantic roles
 
-A flow shows how a component works inside the apps, one step at a time: where its data comes from,
-what the person does, which event fires, whose state changes, what moves, and what they see after.
-The component page draws it as a swimlane flowchart (Person, the component, App state, Server · OS),
-one node per step with its `code`, and plays it on a live stage drawn by the kit.
+A colour, size, radius, shadow or motion in a spec is a semantic utility over a token (`bg-primary`, `h-control-md`, `rounded-card`). The
+utilities are `packages/core/src/semantic.ts`, each an alias of one token path in `tokens.ts`; `pnpm tokens:build` writes them into
+`theme.css` (web), `native.css` (phone), `semantic.json` and the tailwind-merge config. `reports/2.0/semantic-tokens.md` lists them.
 
-- **Step kinds**, in the order they usually come: `data` (where the props come from), `trigger`
-  (what the person does, or what arrives), `event` (the callback and its payload), `state` (what
-  changes and who owns it), `effect` (a request, navigation, an OS call), `motion` (what moves, with
-  `enter` naming the entrance), and `result` (what they see after).
-- **The lane follows the kind**: `trigger` and `result` are the person's, `event` and `motion` the
-  component's, `data` and `state` the app's, `effect` the server's or the OS's. A trigger that arrives
-  rather than being done (a socket event, the connection dropping) says `lane: "system"`.
+**Fixed geometry is a scale class in the spec, not a role.** A size, width, offset or radius that one component draws is written with the 4px
+scale, fractions allowed (`size-3.75`, `w-7.5 h-4.5 p-0.5`, `translate-x-3`, `min-w-55`); a platform difference is a `mobile:` class. Never add
+a component token for it.
+
+**A theme's look is a semantic role.** Where the two shipped themes (`antfabric` and `neutral`) must draw a component differently, add a
+role each theme sets, never a component token:
+
+1. a token in `tokens.ts`, an alias of AntFabric's value (`radius.action: ref.number("radius.pill")`), with its description
+   (`descriptions.ts`) and a `"proposal"` entry (`tokens.map.json`);
+2. neutral's value in `themes/neutral.ts`;
+3. the utility in `semantic.ts`, then `pnpm tokens:build`; list it in `reports/2.0/semantic-tokens.md`.
+
+A new role needs **two or more components** that read it, and a name made of whole words (no `w`, `h`, `p`, `py` steps). A one-to-one
+mapping onto one component's value is a component tier by another name and is refused in review. Roles so far: `rounded-action`,
+`font-action`, `h-action-sm|md|lg`, `h-field-md`, `border-input`, `rounded-segment`, `h-segment`, `opacity-hint`, `bg-inverse-primary-hover`,
+`rounded-tile`, `tracking-wide`.
+
+**The single-reader exceptions** (owner decisions, 27 and 28 November 2026): `track-off`, `track-thumb`, `radius-checkbox` and
+`shadow-switch-thumb` (a colour, a radius and a shadow no scale class spells; Slider and Toggle reuse the track roles); `bg-inverse-success`
+(Toast's success mark); `opacity-pending` (a row still being sent; a generic "pending" fade others reuse); `border-entry` (a typed entry inside
+a panel); `h-action-inline` (an inline text action, 22 in antfabric, 24 in neutral); `rounded-banner` (UpdateBanner's inverse pill). Add
+nothing to this list without the owner. If a look cannot be kept without a component token, stop and ask.
+
+**A structural `@utility`** (`theme.css`, registered in `semantic-build.ts`) is allowed only when no stock or scale class spells the
+declaration without an arbitrary value. It reads only `--spacing`, existing variables, motion tokens and unitless ratios or `em` values. It is
+named by behaviour, never by component, and its comment names its readers. Before adding one, merge into an existing utility that differs only
+in duration or curve; when that merge would move a held hash, keep both, and the comment names its twin and why
+(`transition-fill-out` / `transition-fill`, `transition-dim` / `transition-dismiss`, `text-size-affix`, `mx-affix`, `leading-figure`).
+
+**Naming** (`packages/core/src/naming.ts`, `pnpm check names`): a semantic token is `category.property.role` (`color.text.muted`,
+`size.control.md`, `font.size.bodySm`), with fixed categories and properties (a new one is the owner's decision: open an issue); whole words
+(`Height`, `PaddingX`, never `H`, `Pad`); never a mode in a name (light and dark, web and mobile are values of one token); an alias points down
+the tiers. The token groups `tokens.ts` still holds for components (`chart`, `kpi`, the OS pictures) are declared in
+`packages/core/src/token-registry.ts`; new work does not add to them. A description says what the token is for.
+
+**Tokens in code** only where no class can say it: a touch area (`hitSlopTo(t.size.target.min, drawn)`), a chart library's plain colours
+(section 12), a value the phone must hand React Native as a style. The web reads `t` (every token as `var(--af-…)`), the phone `useTheme().t`.
+
+## 8. Proving the look
+
+`pnpm check` hashes every render of every component (each example, variant, state, edge case and flow frame, on every OS) into
+`reports/renders.snapshot.json`, over what is drawn, not how it is written: each class is read back through a CSS cascade over the kit's
+Tailwind entry, each `var(--af-…)` is resolved, and the declarations are compared, not their order or spelling. So "no pixel moved" is
+provable.
+
+- **A new component** adds keys. Accept them with `pnpm check <id> --update-snapshot` and read the diff: only new keys for `<id>`.
+- **A change to an existing component** must keep its keys, and every parent's, unless the change is meant. When one moves, diff the render
+  (`AF_DUMP=<key> AF_DUMP_FILE=<file>` before and after) and fix the cause.
+- **A meant change** goes in `reports/parity.json` `accepted`, keyed by snapshot key (`"button/web"`, `"button/web#neutral"`), with a reason:
+  an audit finding id, an owner decision, an issue, or a pure rename ("rename" only when no declaration moves). Then
+  `pnpm check <ids> --update-snapshot` and commit both files. `--update-snapshot` does not rewrite a key parity holds until it is accepted.
+- **The `~look`** (`reports/look-1.2.json`): each component that draws `data-slot` is also compared, part by part, with the look 1.2 drew
+  (captured before it was converted; `slotNames` maps a 1.2 part to its slot, `renamedFrom` a renamed id). A look is accepted only by its own
+  key in `parity.json` (`"button/web~look"` or `"button~look"`). A component with no baseline is named, not failed.
+- **Keep what a component does.** A change keeps every behaviour the component had: Liquid Glass, entrance and exit motion, gestures and hit
+  slop, `useBackHandler`, keyboard avoidance, accessibility actions and focus moves, `announce()` calls, `textContentType` / `autoComplete` /
+  `maxLength`, and every string. A `parity.json` reason never says "gone", "dropped" or "deferred" without a source (an audit finding, an
+  issue, the owner).
+
+## 9. Checks to run
+
+```bash
+pnpm check <id> <parent ids…> --no-rerender   # while iterating: docs, code, variants, className probe, look, snapshot
+pnpm check <id>                                # the same with the re-render pass: focus, keys, handler-only, pending, @mounted keys
+pnpm check                                     # once, everything
+pnpm rerender [id…]                            # only the re-render pass: zero new todos in reports/generic.json
+pnpm api:lock                                  # the public surface moved: commit reports/api.lock.json
+pnpm build:packages && pnpm verify:packages    # before a pull request
+```
+
+## 10. Checklist
+
+In this order (`<id>` is the docs id, kebab-case):
+
+- [ ] Spec in `packages/core/src/variants/<category>/<id>.ts`, in `variantSpecs`, exported from core's index; semantic utilities and the
+      scale only; slot keys are the `data-slot` values.
+- [ ] Docs in `packages/docs/src/components/<category>/<id>.ts` with its `level` and `kind`, `parts.root` holding the props, per-platform
+      events; its line in `packages/docs/src/components/index.ts`.
+- [ ] Web file: element or primitive props extended and spread, documented props redeclared, `asChild` where it makes sense, `cn()` on the
+      root's `className`, `data-slot` on every part, no inline style but dynamic CSS variables.
+- [ ] Phone file (section 11): same props and names, `onPress`, the spec through `defineVariants(spec, { merge: nativeClasses })`,
+      `className` on every part, type on the `Text` (`splitType`), state through `data-af-force`, `slotProps` on every part, vendored
+      primitive.
+- [ ] Exports: the component and its props types from each kit's category `index.ts` (or the `./data`, `./shell` or `./chat` entry).
+- [ ] A theme difference is a semantic role (section 7), listed in `reports/2.0/semantic-tokens.md`.
+- [ ] `pnpm tokens:build`: regenerates `tokens.json`, `theme.css`, `native.css`, `semantic.json`, `components.json` and `llms.txt`
+      (committed; `pnpm check` fails when one is stale).
+- [ ] `pnpm check <id>` until it passes, then `--update-snapshot` for the new keys only.
+- [ ] `pnpm typecheck`, `pnpm check`, `pnpm api:lock`, `pnpm build:packages`, `pnpm verify:packages`.
+
+## 11. The phone: the same spec through Uniwind
+
+The phone kit draws the web's spec with Uniwind (Tailwind v4 for React Native, pinned at 1.14.0, a peer of the kit). Uniwind's native runtime
+turns `className` into React Native style objects. Reference files: `packages/react-native/src/components/actions/button.tsx`,
+`display/separator.tsx`, `inputs/label.tsx`.
+
+### What an app sets up (and the catalogue and the check do the same)
+
+- Uniwind's Metro plugin (`withUniwindConfig` in `metro.config.js`): it routes every `react-native` import, the kit's included, to Uniwind's
+  className wrappers, and compiles the CSS entry per platform.
+- A CSS entry (`global.css`, the plugin's `cssEntryFile`):
+
+  ```css
+  @import "tailwindcss";
+  @import "uniwind";
+  @import "@antfabric/ui-core/theme.css";
+  @import "@antfabric/ui-core/native.css";
+  @source "../node_modules/@antfabric/ui-core/dist";
+  @source "../node_modules/@antfabric/ui-react-native/dist";
+  ```
+
+  `theme.css` is the vocabulary; `native.css` (generated beside it) redeclares the variants for the phone, maps weights to font files and
+  writes shadows as one declaration. The `@source` lines are where the classes are (Uniwind compiles only the classes it finds).
+- The kit's `ThemeProvider` around the app. It gives its subtree the values (`ScopedVariables`: `semanticVars` plus the font files) and the
+  scheme (`ScopedTheme`), for its theme, scheme and OS; nothing else is needed (no `Uniwind.updateCSSVariables`).
+
+In the repository the same three are `apps/catalogue/scripts/uniwind/`: `hooks.mjs` routes the phone kit's `react-native` to the wrappers (the
+check, under tsx), `vite-plugin.mjs` does it for the catalogue's phone tab, `compile.mjs` compiles the kit's entry (`kitEntry()`) per OS
+with Uniwind's own Metro transformer, and `Stage` applies the OS's stylesheet (`src/preview/uniwind.ts`) before it draws the phone.
+
+### Variants on the phone (`native.css`)
+
+| Write | On the phone |
+|---|---|
+| `mobile:` | always (`@media native`) |
+| `desktop:` `mac:` `windows:` `linux:` | never |
+| `ios:` `android:` | Uniwind's, folded per platform stylesheet |
+| `dark:` | the provider's scheme |
+| `active:` | the Pressable's press, or `data-af-force="active"` on the element |
+| `focus-visible:` | the Pressable's focus, or `data-af-force="focus-visible"` |
+| `disabled:` | the element's `disabled` prop, or `data-af-force="disabled"` |
+| `hover:` `peer-*` `group-*` `aria-*:` | never (Uniwind's free version has no `group-active:` or `group-focus:`: do not write them) |
+
+**One way for each phone concern:**
+
+- The phone always reads the shared spec through `defineVariants`. Phone-only parts are a `VariantSpec` sheet beside the web spec
+  (`gridSheet`'s shape), never a bag of plain strings.
+- Shadows on the phone go through one place: `nativeClasses` drops every `shadow-*` class, and `shadowStyle(t, role)` in
+  `packages/react-native/src/lib/utils.ts` writes the token shadow as a style (Uniwind 1.14 writes `px` inside `rgba()`, which a device draws
+  as none).
+- Classes for an element that is not a part still live in the spec (add the slot), never as a constant in the kit file.
+- Overlays pass `modal` through (`aria-modal={modal}`); none hard-codes it.
+- A percentage height (`h-full`, `size-full`, `min-h-full`) on a slot also sets a `mobile:` height that is not a percentage, or is listed in
+  `PERCENT_HEIGHT_BOUNDED` (`scripts/class-checks.ts`) with why its parent is bounded: Yoga takes a percentage of an auto-height parent, so
+  inside a ScrollView the box grows to the viewport.
+
+### The file
+
+```tsx
+import { Pressable, Text } from "react-native";          // Uniwind's wrappers, by the app's (or the check's) resolver
+import { buttonSpec, defineVariants } from "@antfabric/ui-core";
+import { nativeClasses, splitType } from "../../lib/utils";
+
+const button = defineVariants(buttonSpec, { merge: nativeClasses });
+
+export function Button({ variant = "primary", size = "md", disabled = false, className, style, testID, children, ...rest }: ButtonProps) {
+  const press = usePress({ disabled });                    // real press and focus, and a forced state (`ForceState`)
+  const classes = button({ variant, size });
+  const root = splitType(classes.button);                  // { view, text }
+  const force = press.pressed ? "active" : press.focused ? "focus-visible" : undefined;
+  return (
+    <Pressable testID={partId(testID, "button", "root")} {...slotProps("button")} disabled={press.disabled} {...press.handlers}
+      className={nativeClasses(root.view, className)} data-af-force={force} style={style}>
+      <PartClasses.Provider value={{ icon: { slot: "button-icon", className: classes["button-icon"], colorClassName: root.text, force } }}>
+        <Text maxFontSizeMultiplier={fontScale.control} className={root.text} data-af-force={force}>{children}</Text>
+      </PartClasses.Provider>
+    </Pressable>
+  );
+}
+```
+
+- **The spec, once.** `defineVariants(spec, { merge: nativeClasses })`: `cn()`, then the classes a React Native view or text already is left
+  out (`nativeClasses` in `src/lib/utils.ts`: a `<button>`'s reset, `flex`, `flex-col`, `block`, `border-0` with its `border-transparent`,
+  `cursor-*`, `select-*`, `transition-*`, `duration-*`, `ease-*`). A part that must still say one on the phone writes it under `mobile:`
+  (`mobile:flex-col`, `mobile:flex-row`), which is never dropped and never applies on the web. Phone-only looks go the same way
+  (`mobile:active:scale-97`, `mobile:min-h-action-md`).
+- **`className` per part.** Every element that is a part takes its slot's classes; the root merges the product's `className` last
+  (`nativeClasses(classes.<slot>, className)`), so tailwind-merge resolves the conflict (Uniwind applies conflicting classes in stylesheet
+  order, not string order). `style` still beats every class.
+- **Type goes on the `Text`.** React Native has no inherited type: a web part that sets its words' colour, size and weight on itself (a
+  Button's root) is split with `splitType(classes)` into `view` (the Pressable) and `text` (its `Text`). A part that is only text takes its
+  slot's classes as they are. Every `Text` keeps `maxFontSizeMultiplier={fontScale.<kind>}` (Dynamic Type), and a control that holds a label
+  has a minimum height, not a fixed one.
+- **Weights are font files.** `font-sans font-semibold` draws `Geist-SemiBold` on a device, with no `fontWeight` (Android would fake a bold),
+  and the face's CSS stack with weight 600 on React Native Web: `native.css` maps each weight to `--font-file-<weight>`, and the provider gives
+  those variables from `font()`'s table (`fontVars`, `src/lib/type.ts`). Never write a family name in a class.
+- **States.** A Pressable's `active:` / `focus-visible:` / `disabled:` are Uniwind's own. Every other part learns its control's state
+  through `data-af-force`: pass the same value to each part, computed from `usePress` so `ForceState` reaches it. A blocked but not greyed
+  state (a loading Button) leaves the `disabled:` classes out of the root instead of dropping `disabled`.
+- **Icons with colour.** An icon takes a size and a colour, never a style. Inside a part, `Icon` and `Spinner` read
+  `{ slot, className, colorClassName, force }` from `PartClasses` and resolve their size from `className`'s width (`size-icon-md`) and their
+  colour from `colorClassName`'s `color`. An icon outside a part still needs `color`.
+- **Never `{value && <X />}` with a string or number**: an empty string becomes a text node inside a View, which React Native rejects. Use
+  `{value ? <X /> : null}`.
+- **Portals.** Overlay content renders into the vendored `PortalHost` (`src/primitives/portal.tsx`), which `ThemeProvider portalHost` mounts
+  inside its `ScopedVariables`, so portalled parts get the same values. It is opt-in, on the app's outermost provider; the catalogue and the
+  check draw overlays in place.
+- **Accessibility.** `accessibilityRole`, `accessibilityLabel`, `accessibilityState`. A control drawn under 44pt gets
+  `hitSlop={hitSlopTo(t.size.target.min, height, width)}` (`lib/a11y.ts`); an overlay closes on Android's back (`useBackHandler`).
+- **Motion** is React Native's `Animated` on the native driver: `<Enter motion="pop">` for an entrance, `useEnter`, and `Animated` /
+  `PanResponder` for gestures. No Reanimated. Reduce Motion is `useReducedMotion()` (`lib/motion.tsx`), never read once at import.
+- **Glass:** `<GlassSurface>` draws iOS 26's system material through expo-glass-effect when the app has it, and an approximation elsewhere.
+- **Wrapping and data-driven views.** A wrapping row (`flexWrap`) and a view whose values are the data's (a ranked bar's width) stay
+  `StyleSheet` styles (`createStyles`), as their hashes were taken that way.
+
+### Proving it
+
+- The hash reads Uniwind's output; `canonical()` folds the two spellings Uniwind adds (a shadow's `0px` and empty layers,
+  `scaleX(a) scaleY(a)`). Run `pnpm check <id> <every phone parent> --no-rerender`: the phone keys must not move. When one does,
+  `AF_DUMP=<id>/mobile AF_DUMP_FILE=<file>` before and after, and fix the class (a restated default to drop, a declaration to add under
+  `mobile:`), not the hash.
+- Every class a phone render asks for must have a rule in that OS's stylesheet; `UNRULED_OK` in `apps/catalogue/scripts/uniwind/runner.ts`
+  lists what is meant to be absent, with why.
+- `pnpm rerender <id>` mounts the phone through Uniwind too (presses reach `active:` through the Pressable and `data-af-force`).
+
+## 12. Data components
+
+The chart pattern, from BarChart and LineChart; copy those two files per kit. A data component ships from each kit's `./data` subpath only:
+recharts lives under `packages/react/src/data/` and `packages/react/src/components/data/`, gifted-charts under the same two folders of the
+phone kit, and nothing of either reaches a root entry (`pnpm verify:packages` bundles a root-only consumer to prove it).
+
+### The vocabulary (`chart`, shadcn's chart API)
+
+| Part | Web and desktop | Phone |
+|---|---|---|
+| `Chart` (also `ChartContainer`) | the figure (`role="figure"`, named by `label`), measured width, `height` a step of the 4px scale (`"60"` is `h-60`, 240), `config`, and the loading, empty and error states | one image (`accessibilityRole="image"`), `onLayout` width, the same props, `interactive` for a plot of controls |
+| `ChartTooltip` | recharts' `Tooltip` with the kit's glide, crosshair and card | none: hand the card to gifted-charts' `renderTooltip` / `pointerLabelComponent` |
+| `ChartTooltipContent` | the card (`chart-tooltip-content`, `className`), from `tip` (`tipRows`) or recharts' `payload` through the config (`nameKey`, `labelKey`, shadcn's `formatter`) | the same card in Views and Texts |
+| `ChartLegend` | recharts' `Legend`, for a key inside the plot | none |
+| `ChartLegendContent` | the series toggles (`aria-pressed`, struck through when off), from `series` or the config | the same toggles (`selected`) |
+| `useChart()` | `{ config, colors, labels, width, height }` inside a Chart | the same |
+
+- **`config`** names and colours each series key (`{ fabric: { label: "Fabric", color?, theme?: { light, dark } } }`): a key with no colour
+  takes its scheme's (`theme`), else the palette's at its place (`chartColors`, core's `chart/config.ts`). The web writes `--color-<key>` on
+  the figure for a product's own drawing; a library is always handed `useChart().colors[key]`, a plain colour.
+- **Where the files go.** The spec is `packages/core/src/variants/data/chart.ts` (`chartSpec`, and each chart's spec beside it), registered
+  in `variantSpecs` by id. The vocabulary is `components/data/chart.tsx` in each kit; what the charts share stays in `src/data/`
+  (`frame.tsx` the Chart's drawing, `legend.tsx` and `tooltip.tsx` the key and the card, `bars.tsx` / `lines.tsx` the plots, `theme.ts` the
+  tokens as the libraries' props, `chrome.tsx` the ready-made card).
+- **A tooltip's rows are found by key as shadcn finds them** (`payloadKey`): the row's `nameKey` field, else the item's `dataKey` when the
+  config has it, else its name. A pie's tooltip passes `nameKey` (or keys its config by segment name).
+- **Chart colours have no utility.** The plot, the tooltip card and the legend's keys are drawn in `chart.*` and `data.*` (never `brand.*`,
+  `success.*`, `danger.*`, `warning.*`), read as resolved tokens (`useChartTokens()`), as the libraries need plain colours. Only the frame,
+  the body, the state box, the key's row and the chrome are classes. What a chart's own geometry needs and no utility spells is a structural
+  `@utility` (section 7).
+
+### A ready-made chart
+
+- **The chrome is a Card composition, the states are the Chart's.** `ChartChrome` (`src/data/chrome.tsx`) draws the Card frame as the chart's
+  root: it carries `data-slot="<id>"`, the product's `className`, `style` and native props, so a grid span or a width acts on the frame; the
+  inset is `<id>-body` inside it. A bare chart's root is its body. Inside: the header (title, description, the legend and "View as table"),
+  the optional headline and, in place of the plot, DataTable. The plot's loading, empty and error states belong to `Chart`.
+- **The spec.** `chartChrome("<id>")` gives the chrome's slots by the chart's id (`<id>`, `-body`, `-header`, `-titles`, `-title`,
+  `-description`, `-actions`, `-headline`, `-meta`, `-period`). Add the chart's own slots (`<id>-plot`, and its parts), and `bare` as a
+  variant. The phone reads `chartChromeSheet("<id>")` and a sheet of its own parts (`barChartPhone`).
+- **Props.** `height` a scale step (`chartHeightProp`, never px), `config`, `bare`, `error`, `classNames` keyed by the chart's slots and
+  `className`. Native props spread onto the Card. A plot that grows with its content passes `grow`.
+- **The plot** is the shared helper with the spec's plot classes (`plotSlot`, `plotClassName`): the focus edge is `focus-within:`.
+
+### The phone (gifted-charts)
+
+- gifted-charts takes numbers and plain colours: widths from the Chart's measured width, heights from the scale step, colours from
+  `useChart().colors`. It draws only once mounted, with its animation off under React Native Web (`giftedAnimated`).
+- A `Text` whose figures are tabular sets `fontVariant` as a style. Tracking is points on a phone: `parseFloat(letterSpacing) * fontSize`.
+- A position computed from a part's classes reads them back with Uniwind's `useResolveClassNames(className)`, so a product's `classNames`
+  moves it too.
+
+### Proving it
+
+The server render of a chart is only its frame. `pnpm check <id> --no-rerender` holds the server keys and the `~look`; `pnpm check <id>` holds
+the `@mounted` keys too, which hash the libraries' geometry after mount. When one moves, dump it before and after
+(`AF_DUMP=<id>/mobile@mounted AF_DUMP_FILE=<file> pnpm rerender <id>`) and diff.
+
+## 13. Behaviour both kits keep
+
+- **Controlled or not.** A prop a press changes (`checked`, `open`, `value`) goes through `useControllable(value, onEvent)`, and the docs
+  declare the event with `changes: "<prop>"`. Never default that prop in the destructuring; default the result:
+  `const [on = false, setOn] = useControllable(checked, onCheckedChange)` (`pnpm check conventions`, rule `controllable-default`). The
+  re-render pass mounts each with only the handler and checks a press changes what is drawn (`controlTodo`).
+- **A request is not a result.** A press that asks the app for something (send, retry, approve, sign in) never shows the outcome itself: it
+  runs the handler through `usePending(answer)` (`const { pending, run } = usePending([status, error])`, then `run(onRetry)`), shows `pending`
+  on the pressed control (a spinner, `aria-busy`, no second press), and draws the outcome only from the props the app passes. Pending ends
+  when a value in `answer` changes or the handler's promise settles. Only pure UI state (expanded, a hover, a selection tick) moves on its
+  own. `PENDING_CASES` in `scripts/rerender.tsx` holds it (`pendingTodo`).
+- **Keyboard and focus** (WAI-ARIA APG), held by the re-render pass on the web and the desktop:
+  - Every control a keyboard reaches draws a focus state (`focus-visible:` in its spec); `kitCss` outlines it in Windows High Contrast.
+  - A composite group (menu, menubar, toolbar, tablist, radiogroup, listbox) is one tab stop and moves with the arrows: Radix does this for
+    its primitives; a kit-drawn group uses `useRovingKeys` (`lib/roving.ts`).
+  - An overlay takes focus when it opens, traps Tab when modal, closes on Escape and gives focus back to its opener (Radix, or
+    `useOverlayFocus` in `lib/focus.ts` for one the kit draws). A focused control that is replaced or goes away hands focus on
+    (`useFocusHandoff`, `focusNear`); a busy control stays focusable (`aria-disabled`), never `disabled`.
+  - A handler that consumes Escape or Enter calls `e.preventDefault()`, and returns first when `isComposing(e)` (`lib/keys.ts`).
+  - `focusTodo` and `keysTodo` in `reports/generic.json` are the ratchets (empty).
+- **Status is announced, not a live region.** `announce()` (`lib/announce.ts` on the web, `lib/a11y.ts` on the phone) for a status that
+  appears; `useAnnounce(text)` for one that changes in place. No component draws `aria-live`, `role="status"`, `role="alert"` or
+  `accessibilityLiveRegion` with text in it (`pnpm check generic`, `liveTodo`).
+- **Locale and direction.** Numbers, dates, currency and sorting use `useLocale()`, never a hard-coded `"en-US"`. A side in a class is
+  logical where it should mirror (`ps-*`, `me-*`); the web's inline styles go through `rtl(style, useDirection())`; a transform or swipe
+  direction reads `I18nManager.isRTL` on the phone.
+- **Entrances** (menus and dialogs pop, sheets slide up, banners drop, toasts rise) play on mount, with the names in `MOTION`
+  (`@antfabric/ui-core`). Reduced motion turns them off.
+- **Liquid Glass** is on for iOS 26+ (`useTheme().glass`) and macOS 26+ (`usePlatform().glass`), never elsewhere. Only the control layer gets
+  glass: bars, floating buttons, sheets, menus, banners.
+- **Static components** (a separator, a heading) have no handlers but still mark their parts. A separator is `role="separator"` on the web
+  (Radix's Separator, `decorative` for `role="none"`); on the phone, where `accessibilityRole` has no separator value, a line that only
+  draws is hidden with `accessibilityElementsHidden` and `importantForAccessibility="no-hide-descendants"`. Say which in the docs' `a11y`.
+- **Generic, not AntFabric.** No product content in kit code (no fixed menus, product names, "Fabric", desktop-app actions): a product passes
+  it through props and children. Sample data is AntFabric's own, in the docs (`#platform-eng`, `#design-crit`, real-sounding names from
+  many cultures, AI agents called "Fabric"), never lorem ipsum. Copy is plain and specific. Coral means it needs you; one primary action per
+  view. Every icon-only control has an accessible label.
+
+## 14. Flows
+
+A flow shows how a component works inside the apps, one step at a time: where its data comes from, what the person does, which event fires,
+whose state changes, what moves, and what they see after. The component page draws it as a swimlane flowchart (Person, the component, App
+state, Server · OS), one node per step with its `code`, and plays it on a live stage drawn by the kit.
+
+- **Step kinds**, in the order they usually come: `data` (where the props come from), `trigger` (what the person does, or what arrives),
+  `event` (the callback and its payload), `state` (what changes and who owns it), `effect` (a request, navigation, an OS call), `motion`
+  (what moves, with `enter` naming the entrance), and `result` (what they see after).
+- **The lane follows the kind**: `trigger` and `result` are the person's, `event` and `motion` the component's, `data` and `state` the app's,
+  `effect` the server's or the OS's. A trigger that arrives rather than being done (a socket event, the connection dropping) says
+  `lane: "system"`.
 - **A step that differs per platform is two steps**, each with its own `platforms`.
-- **`replay` frames** draw the component with `props`, or a `scene` composed from components (the
-  CTA and the dialog it opens). Each frame names the `step` it starts at and holds for `hold` ms; a
-  step with no frame keeps the frame before it. Keep a scene's structure the same between frames and
-  only add or remove children: a component that appears plays its entrance.
-- **`press`** draws a tap on the nth pressable of the frame (from 0, outermost pressables in document
-  order), on the root of the component it names, or on the control whose label or text it is
-  (`"press": "Back"`). Prefer the label: it survives a control added before it (Windows and Linux
-  add a ☰ to the title bar). `pnpm frames <id> desktop windows` shows where each press lands.
+- **`replay` frames** draw the component with `props`, or a `scene` composed from components (the CTA and the dialog it opens). Each frame
+  names the `step` it starts at and holds for `hold` ms; a step with no frame keeps the frame before it. Keep a scene's structure the same
+  between frames and only add or remove children: a component that appears plays its entrance.
+- **`press`** draws a tap on the nth pressable of the frame (from 0, outermost pressables in document order), on the root of the component it
+  names, or on the control whose label or text it is (`"press": "Back"`). Prefer the label: it survives a control added before it (Windows
+  and Linux add a ☰ to the title bar). `pnpm frames <id> desktop windows` shows where each press lands.

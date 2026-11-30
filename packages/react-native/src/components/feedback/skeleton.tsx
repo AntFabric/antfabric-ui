@@ -1,16 +1,21 @@
 import { useEffect, useState } from "react";
 import { Animated, Easing, Platform, View, type DimensionValue, type ViewStyle } from "react-native";
-import type { PartStyle, PartStyles } from "../../lib/recipe";
-import { partStyle } from "../../lib/recipe";
-import { recipes, useStrings, type KitStrings } from "@antfabric/ui-core";
-import { createStyles } from "../../theme";
+import { defineVariants, skeletonSpec, useStrings, type KitStrings } from "@antfabric/ui-core";
+import { withUniwind } from "uniwind";
 import { announce } from "../../lib/a11y";
-import { Enter, useReducedMotion } from "../../lib/motion";
+import { Enter as Entering, useReducedMotion } from "../../lib/motion";
+import { slotProps } from "../../lib/part-classes";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
-import { useRecipe } from "../../lib/recipe";
+import { nativeClasses } from "../../lib/utils";
 
 export type SkeletonShape = "line" | "block" | "circle" | "tag" | "panel" | "row";
 export type SkeletonLead = "face" | "tile" | "none";
+
+/** The entrance, with Uniwind reading its `className` (the root is an Animated view). */
+const Enter = withUniwind(Entering);
+
+/** The web's spec, as the phone applies it (`nativeClasses`: what a view already is left out, and the web's sheen, which the phone draws as slices). */
+const skeleton = defineVariants(skeletonSpec, { merge: nativeClasses });
 
 export interface SkeletonRow {
   /** Title bar width, pt. */
@@ -38,8 +43,8 @@ export interface SkeletonProps extends RootProps {
   trailing?: boolean;
   /** Row preset: one entry per row, with its bar widths. Vary them so a column never reads as one stamp. */
   rows?: SkeletonRow[];
-  /** Per-part styles over the theme: `{ shape: {…}, bar: {…} }`. */
-  styles?: PartStyles<"skeleton">;
+  /** Classes over the root, merged over the skeleton's own (through Uniwind). */
+  className?: string;
   /** This placeholder's built-in text (the default announcement) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["skeleton"]>;
   style?: ViewStyle;
@@ -70,30 +75,17 @@ function useSweep(on: boolean, reduceMotion: boolean) {
 /** The band's soft edges, as slices of the sheen colour: React Native draws no gradient of its own. */
 const BAND = [0.2, 0.5, 0.85, 1, 0.85, 0.5, 0.2];
 
-/** Layout no token decides; what the tokens decide (fill, band colour, radius, gap, line heights) is the recipe's. */
-const useStyles = createStyles((t) => ({
-  fill: { overflow: "hidden", maxWidth: "100%" },
-  band: { position: "absolute", top: 0, bottom: 0, left: 0, width: 120, flexDirection: "row" },
-  slice: { flex: 1 },
-  // The row's 12pt inset is a StyleSheet `padding` (see the recipe).
-  row: { flexDirection: "row", alignItems: "center", padding: t.space.md },
-  lines: { flex: 1, minWidth: 0, gap: 1 },
-  titleBox: { justifyContent: "center" },
-  subBox: { justifyContent: "center", flexShrink: 0 },
-}));
-
-/** A grey shape with the sheen crossing it, from 160 before its leading edge to past its trailing one. The part's fill is `bg` and the band's colour its `fg`. */
-function Shape({ part, look, testID }: { part: string; look: PartStyle; testID?: string }) {
-  const s = useStyles();
+/** A grey shape with the sheen crossing it, from 160 before its leading edge to past its trailing one. The spec's `bg-skeleton` is the fill, `bg-skeleton-sheen` the band's colour. */
+function Shape({ slot, className, style, testID, part }: { slot: string; className: string; style: ViewStyle; testID?: string; part: string }) {
   const reduceMotion = useReducedMotion();
   const [w, setW] = useState(0);
   const x = phase.interpolate({ inputRange: [0, 1], outputRange: [-160, w + 40] });
   return (
-    <View testID={partId(testID, "skeleton", part)} onLayout={(e) => setW(e.nativeEvent.layout.width)} style={[s.fill, look.view]}>
+    <View testID={partId(testID, "skeleton", part)} {...slotProps(slot)} onLayout={(e) => setW(e.nativeEvent.layout.width)} className={nativeClasses(className, "overflow-hidden max-w-full")} style={style}>
       {reduceMotion ? null : (
-        <Animated.View style={[s.band, { transform: [{ translateX: x }] }]}>
+        <Animated.View style={[{ position: "absolute", top: 0, bottom: 0, left: 0, width: 120, flexDirection: "row" }, { transform: [{ translateX: x }] }]}>
           {BAND.map((o, i) => (
-            <View key={i} style={[s.slice, { backgroundColor: look.text.color, opacity: o }]} />
+            <View key={i} className="flex-1 bg-skeleton-sheen" style={{ opacity: o }} />
           ))}
         </Animated.View>
       )}
@@ -104,6 +96,13 @@ function Shape({ part, look, testID }: { part: string; look: PartStyle; testID?:
 /** "160px" → 160; a percentage stays a percentage. */
 const length = (v: string): DimensionValue => (v.trim().endsWith("%") ? (v.trim() as DimensionValue) : parseFloat(v) || 0);
 
+/** The rows when the app passes none: widths that vary, so a column never reads as one stamp. */
+const ROWS: SkeletonRow[] = [
+  { title: 148, subtitle: 196 },
+  { title: 96, subtitle: 140 },
+  { title: 132, subtitle: 180 },
+];
+
 export function Skeleton({
   shape = "line",
   width = "160px",
@@ -113,34 +112,32 @@ export function Skeleton({
   lead = "face",
   lines = 2,
   trailing = false,
-  rows = [
-    { title: 148, subtitle: 196 },
-    { title: 96, subtitle: 140 },
-    { title: 132, subtitle: 180 },
-  ],
-  styles,
+  rows = ROWS,
+  className,
   strings,
   style,
   testID,
   ...rest
 }: SkeletonProps) {
-  const s = useStyles();
   const str = useStrings("skeleton", strings);
-  const r = useRecipe(recipes.skeleton, { variants: { shape, lead }, styles });
+  const classes = skeleton({ shape, lead, visible });
+  const { "skeleton-bar": skeletonBarClass, "skeleton-lead": skeletonLeadClass, "skeleton-row": skeletonRowClass, "skeleton-shape": skeletonShapeClass, "skeleton-subtitle": skeletonSubtitleClass, "skeleton-title": skeletonTitleClass } = classes;
   // An invisible skeleton does not run the loop.
   const reduceMotion = useReducedMotion();
   useSweep(visible, reduceMotion);
   const name = label ?? str("loading");
   // A one-line row has a small lead, as the web's does.
-  const leadSize = lines === 1 ? 20 : 36;
+  const leadSize = lines === 1 ? "size-5" : "size-9";
   // iOS has no live regions: the placeholder is spoken once, when it appears.
   useEffect(() => {
     if (visible) announce(name);
   }, [name, visible]);
+  const bar = (w: number, h: "h-2.5" | "h-2", part = "bar") => <Shape slot="skeleton-bar" part={part} testID={testID} className={nativeClasses(skeletonBarClass, h)} style={{ width: w }} />;
   return (
     <Enter
       // Laid out but invisible until `visible`; then it fades in.
       testID={partId(testID, "skeleton", "root")}
+      {...slotProps("skeleton")}
       key={visible ? "on" : "off"}
       motion={visible ? "fade" : false}
       // Invisible for its first moments: nothing is said, and nothing is there to find.
@@ -151,32 +148,33 @@ export function Skeleton({
       accessibilityLabel={name}
       accessibilityState={{ busy: true }}
       {...rootProps(rest)}
-      style={[{ alignSelf: shape === "row" ? "stretch" : "flex-start", maxWidth: "100%" }, partStyle(r, "root", { view: !visible && { opacity: 0 } }).view, style]}
+      className={nativeClasses(classes.skeleton, className)}
+      style={style}
     >
       {shape !== "row" ? (
-        <Shape part="shape" testID={testID} look={partStyle(r, "shape", { view: { width: length(width), height: length(height) } })} />
+        <Shape slot="skeleton-shape" part="shape" testID={testID} className={skeletonShapeClass} style={{ width: length(width), height: length(height) }} />
       ) : (
         rows.map((spec, i) => (
-          <View key={i} testID={partId(testID, "skeleton", "row")} importantForAccessibility="no-hide-descendants" style={[s.row, r.row.view]}>
-            {lead !== "none" ? <Shape part="lead" testID={testID} look={partStyle(r, "lead", { view: { width: leadSize, height: leadSize, ...(lead === "tile" && { borderRadius: lines === 1 ? 6 : 10 }) } })} /> : null}
-            <View style={s.lines}>
-              <View testID={partId(testID, "skeleton", "titleBox")} style={[s.titleBox, r.titleBox.view]}>
-                <Shape part="bar" testID={testID} look={partStyle(r, "bar", { view: { width: spec.title, height: 10 } })} />
+          <View key={i} testID={partId(testID, "skeleton", "row")} {...slotProps("skeleton-row")} importantForAccessibility="no-hide-descendants" className={skeletonRowClass}>
+            {lead !== "none" ? <Shape slot="skeleton-lead" part="lead" testID={testID} className={nativeClasses(skeletonLeadClass.replace(/(^| )shrink-0(?= |$)/, ""), leadSize)} style={lead === "tile" ? { borderRadius: lines === 1 ? 6 : 10 } : {}} /> : null}
+            <View className="flex-1 min-w-0 gap-px">
+              <View testID={partId(testID, "skeleton", "titleBox")} {...slotProps("skeleton-title")} className={skeletonTitleClass}>
+                {bar(spec.title, "h-2.5")}
               </View>
               {lines >= 2 ? (
-                <View testID={partId(testID, "skeleton", "subBox")} style={[s.subBox, r.subBox.view]}>
-                  <Shape part="bar" testID={testID} look={partStyle(r, "bar", { view: { width: spec.subtitle, height: 8 } })} />
+                <View testID={partId(testID, "skeleton", "subBox")} {...slotProps("skeleton-subtitle")} className={skeletonSubtitleClass}>
+                  {bar(spec.subtitle, "h-2")}
                 </View>
               ) : null}
               {lines === 3 ? (
-                <View testID={partId(testID, "skeleton", "subBox")} style={[s.subBox, r.subBox.view]}>
-                  <Shape part="bar" testID={testID} look={partStyle(r, "bar", { view: { width: 168, height: 8 } })} />
+                <View testID={partId(testID, "skeleton", "subBox")} {...slotProps("skeleton-subtitle")} className={skeletonSubtitleClass}>
+                  {bar(168, "h-2")}
                 </View>
               ) : null}
             </View>
             {trailing ? (
-              <View testID={partId(testID, "skeleton", "subBox")} style={[s.subBox, r.subBox.view]}>
-                <Shape part="bar" testID={testID} look={partStyle(r, "bar", { view: { width: 32, height: 8 } })} />
+              <View testID={partId(testID, "skeleton", "subBox")} {...slotProps("skeleton-subtitle")} className={skeletonSubtitleClass}>
+                {bar(32, "h-2")}
               </View>
             ) : null}
           </View>

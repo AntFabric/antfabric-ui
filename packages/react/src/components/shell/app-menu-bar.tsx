@@ -1,16 +1,44 @@
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MutableRefObject, type ReactNode } from "react";
-import { menuItemKey, recipes, useControllable, useDirection, useStrings, type KitStrings, type MenuItem } from "@antfabric/ui-core";
+import { useCallback, useEffect, useRef, type ComponentProps, type KeyboardEvent, type MutableRefObject, type ReactNode } from "react";
+import {
+  appMenuBarGlass,
+  appMenuBarOs,
+  appMenuBarSpec,
+  appMenuBarVibrancy,
+  defineVariants,
+  menuItemKey,
+  useControllable,
+  useDirection,
+  useForcedState,
+  useStrings,
+  type InteractionState,
+  type KitStrings,
+  type MenuItem,
+} from "@antfabric/ui-core";
 import { usePlatform } from "../../platform";
-import { t } from "../../tokens";
+import { Menubar as MenubarPrimitive } from "../../primitives/menubar";
+import { inlinePortal } from "../../primitives/portal-mode";
 import { Icon, type IconName } from "../../lib/icon";
-import { useInteraction } from "../../lib/interaction";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
-import { box, css, enter, glass, pressable, row, rtl, text, truncate } from "../../lib/style";
-import { IconButton } from "../actions/icon-button";
-import { Avatar, type AvatarIdentity } from "../display/avatar";
-import { Kbd } from "../display/kbd";
+import { PartClasses } from "../../lib/part-classes";
+import { usePicture } from "../../lib/picture";
 import { useRovingKeys } from "../../lib/roving";
-import { rootProps, type RootProps } from "../../lib/root-props";
+import { cn } from "../../lib/utils";
+import { Avatar, type AvatarIdentity } from "../display/avatar";
+import { ariaShortcut, Kbd } from "../display/kbd";
+import { MenuButton } from "./menu-button";
+
+const appMenuBar = defineVariants(appMenuBarSpec, { merge: cn });
+
+/** The parts a product styles through `classNames`, by the `data-slot` each draws. */
+export type AppMenuBarSlot = keyof typeof appMenuBarSpec.slots;
+/** What a part is drawn with the one slot, but not always the same way: a tick is shown or hidden, a chevron is dimmer, the Apple mark has air around it. */
+interface Variants {
+  tickOff: string;
+  tickOn: string;
+  chevron: string;
+  apple: string;
+}
+/** A part's classes: the kit's (and its desk's, and the macOS material's), then the product's `classNames`. */
+type Classes = Record<AppMenuBarSlot, string> & Variants;
 
 /** An entry in a desktop menu: a `MenuItem` (its `submenu` is drawn only as a chevron). `os` limits it to macOS (`mac`) or to Windows and Linux (`other`). */
 export interface AppMenuBarItem extends MenuItem {
@@ -31,10 +59,10 @@ export type AppMenuBarWebItem = Omit<MenuItem, "type"> & { type?: MenuItem["type
 
 export type AppMenuBarColorScheme = "light" | "dark" | "system";
 
-export interface AppMenuBarProps extends RootProps<HTMLDivElement> {
+export interface AppMenuBarProps extends Omit<ComponentProps<"div">, "children" | "onSelect"> {
   /** Menus, left to right. The first is the app menu on macOS and names the bar; Windows and Linux skip it. */
   menus?: AppMenuBarMenu[];
-  /** The key of the menu drawn open. Empty: none on macOS and Windows, the main list on Linux. */
+  /** The key of the menu drawn open. Empty closes it on macOS and Windows; on Linux it shows the popover's main list. */
   openMenu?: string;
   /** The key (else the label) of the entry under the pointer or keyboard focus, for a static snapshot. */
   highlight?: string;
@@ -50,39 +78,15 @@ export interface AppMenuBarProps extends RootProps<HTMLDivElement> {
   onSelect?: (item: AppMenuBarItem | AppMenuBarWebItem) => void;
   onOpenMenuChange?: (openMenu: string) => void;
   onColorSchemeChange?: (colorScheme: AppMenuBarColorScheme) => void;
-  /** Per-part styles over the theme: `{ row: {…}, dropdown: {…}, webItem: {…} }`. */
-  styles?: PartStyles<"app-menu-bar">;
+  /** Classes over the root, merged over its own. */
+  className?: string;
+  /** Classes per part, by data-slot, merged over each part's own. */
+  classNames?: Partial<Record<AppMenuBarSlot, string>>;
   /** Overrides the built-in text for this instance. */
   strings?: Partial<KitStrings["app-menu-bar"]>;
-  style?: CSSProperties;
 }
 
 type Desk = "mac" | "windows" | "linux";
-
-const ROOT_OS: Record<string, CSSProperties> = {
-  mac: { minHeight: 300 }, /* structural: stage height that lets the open menu show */
-  windows: { minHeight: 330 }, /* structural: stage height that lets the open menu show */
-  linux: { minHeight: 330 }, /* structural: stage height that lets the open menu show */
-  browser: { minHeight: 470, alignItems: "flex-end" }, /* structural: stage height that lets the open menu show */
-};
-
-/** The layout no token decides; what the tokens decide is the recipe's. */
-const separator: CSSProperties = { flexShrink: 0, marginBlock: t.space["2xs"], marginInline: t.space.xs };
-
-/* ---------- desktop rows: the macOS dropdown, the Windows ☰ panel and cascade, the GNOME popover ---------- */
-
-const ROW_OS: Record<Desk, CSSProperties> = {
-  mac: { paddingInline: t.space.xs },
-  windows: { paddingInline: t.space.sm },
-  linux: { paddingInline: t.space.sm },
-};
-
-const rowBase: CSSProperties = { ...pressable, flexDirection: "row", alignItems: "center", flexShrink: 0, gap: t.space.xs, width: "100%", whiteSpace: "nowrap" };
-
-const itemLabel: CSSProperties = css(text, truncate(1), { flex: 1, textAlign: "left" });
-
-/** A long menu scrolls inside the window instead of running off it. */
-const scrolls: CSSProperties = { maxHeight: "80vh", overflowY: "auto" };
 
 /** Where focus goes when a menu has just opened, or when one closes: the app moves it so a keyboard user is not left on the page. */
 type Focus = { focus: "first" | "last" } | { focus: "entry"; key: string };
@@ -90,7 +94,17 @@ type Pending = MutableRefObject<Focus | null>;
 
 const ROWS = '[role="menuitem"], [role="menuitemcheckbox"]';
 const NESTED_ROWS = '[role="menu"] [role="menu"] [role="menuitem"], [role="menu"] [role="menu"] [role="menuitemcheckbox"]';
-const TITLES = '[data-af-part="title"], [data-af-part="appTitle"]';
+const ROW = '[data-slot="app-menu-bar-row"]';
+const CASCADE = '[data-slot="app-menu-bar-cascade"]';
+
+/** A forced state by the name the variants match (`hover:`, `focus-visible:` also match `[data-af-force~=…]`). */
+const FORCE: Record<InteractionState, string> = { hover: "hover", pressed: "active", focus: "focus-visible", disabled: "disabled" };
+
+/** What Radix's focus scope dispatches on the panel as it mounts; a listener that prevents it keeps focus where it is. */
+const AUTOFOCUS_ON_MOUNT = "focusScope.autoFocusOnMount";
+
+/** Radix's portal, drawn in place under `AntFabricRoot portal={false}` (a catalogue, a server render). */
+const Portal = inlinePortal(MenubarPrimitive.Portal);
 
 /** The element under `root` matching `selector` whose `data-af-menu` is `key`, compared as a value, so a key holding `"` or `\` is not a selector. */
 function byMenuKey(root: HTMLElement | null, selector: string, key: string): HTMLElement | undefined {
@@ -99,13 +113,188 @@ function byMenuKey(root: HTMLElement | null, selector: string, key: string): HTM
 
 /** Focus the first or last entry of the open menu `key` (the entries of its own menu, not of one nested in it). */
 function focusRows(root: HTMLElement | null, key: string, how: "first" | "last"): void {
-  const menu = byMenuKey(root, '[role="menu"][data-af-menu]', key) ?? root?.querySelector<HTMLElement>('[data-af-part="panel"]');
+  const menu = byMenuKey(root, '[role="menu"][data-af-menu]', key) ?? root?.querySelector<HTMLElement>('[data-slot="app-menu-bar-panel"]');
   const rows = Array.from(menu?.querySelectorAll<HTMLElement>(ROWS) ?? []);
   (how === "first" ? rows[0] : rows[rows.length - 1])?.focus();
 }
 
+/** What a row's children read: a shortcut is the row's hint. */
+function RowParts({ p, children }: { p: Classes; children: ReactNode }) {
+  return <PartClasses.Provider value={{ kbd: { slot: "app-menu-bar-row-shortcut", className: p["app-menu-bar-row-shortcut"] } }}>{children}</PartClasses.Provider>;
+}
+
+/** The tick (its room kept while it is off) and the chevron of a row: the entry icon, faded to say what it is. */
+function EntryIcon({ name, look, p }: { name: IconName; look: "tickOff" | "tickOn" | "chevron"; p: Classes }) {
+  return (
+    <PartClasses.Provider value={{ icon: { slot: "app-menu-bar-entry-icon", className: p[look] } }}>
+      <Icon name={name} />
+    </PartClasses.Provider>
+  );
+}
+
+/** The inside of a desktop entry: the tick (its room kept while it is off), the words, the shortcut and a submenu's chevron. */
+function EntryContent({ item, p }: { item: AppMenuBarItem; p: Classes }) {
+  const dir = useDirection();
+  return (
+    <RowParts p={p}>
+      <EntryIcon name="check" look={item.checked ? "tickOn" : "tickOff"} p={p} />
+      <span data-slot="app-menu-bar-row-label" className={cn(p["app-menu-bar-row-label"], dir === "rtl" && "text-right")}>{item.label}</span>
+      {item.shortcut ? <Kbd keys={item.shortcut} variant="bare" /> : null}
+      {item.submenu && <EntryIcon name={dir === "rtl" ? "chevron-left" : "chevron-right"} look="chevron" p={p} />}
+    </RowParts>
+  );
+}
+
+/** The entries a desk draws: a heading row has no place in a system menu, and `os` limits an entry to one family of systems. */
+function shown(items: AppMenuBarItem[], mac: boolean): AppMenuBarItem[] {
+  return items.filter((item) => item.type !== "label" && (!item.os || (item.os === "mac") === mac));
+}
+
+/* ---------- macOS: a picture of the system menu bar, drawn by Radix's Menubar ---------- */
+
+function MacTitle({ menu, first, p }: { menu: AppMenuBarMenu; first: boolean; p: Classes }) {
+  const forced = useForcedState();
+  const slot = first ? "app-menu-bar-app-title" : "app-menu-bar-title";
+  return (
+    <MenubarPrimitive.Trigger data-slot={slot} data-af-force={forced ? FORCE[forced] : undefined} className={p[slot]}>
+      {menu.label}
+    </MenubarPrimitive.Trigger>
+  );
+}
+
+function MacRow({ item, lit, choose, p }: { item: AppMenuBarItem; lit: boolean; choose: (item: AppMenuBarItem) => void; p: Classes }) {
+  const forced = useForcedState();
+  const { shortcutOs } = usePlatform();
+  const toggle = item.checked !== undefined;
+  const Row = toggle ? MenubarPrimitive.CheckboxItem : MenubarPrimitive.Item;
+  const label = item.label ?? "";
+  return (
+    <Row
+      data-slot="app-menu-bar-row"
+      data-lit={lit ? "" : undefined}
+      data-af-force={forced ? FORCE[forced] : undefined}
+      // Disabled entries stay focusable and are announced as dimmed, as the system's own are; choosing one does nothing and keeps the menu open.
+      aria-label={label}
+      aria-disabled={item.disabled || undefined}
+      data-disabled={item.disabled ? "" : undefined}
+      aria-keyshortcuts={item.shortcut ? ariaShortcut(item.shortcut, shortcutOs) : undefined}
+      textValue={label}
+      className={p["app-menu-bar-row"]}
+      {...(toggle && { checked: item.checked })}
+      onSelect={(e: Event) => {
+        if (item.disabled) e.preventDefault();
+        else choose(item);
+      }}
+    >
+      <EntryContent item={item} p={p} />
+    </Row>
+  );
+}
+
+/** The panel of one menu: Radix places it under its title (in place, hanging from it, in a picture), and moves focus into it and back. */
+function MacDropdown({ menu, highlight, choose, p }: { menu: AppMenuBarMenu; highlight: string; choose: (item: AppMenuBarItem) => void; p: Classes }) {
+  const picture = usePicture();
+  // A picture moves no focus and no press elsewhere on the page closes it; Radix's menu offers no way to say no to the focus it moves in, so its
+  // focus scope's announcement is heard first (a prevented one never reaches Radix's own listener).
+  const opening = useRef<(e: Event) => void>(undefined);
+  opening.current = (e) => {
+    if (picture) e.preventDefault();
+  };
+  const listen = useCallback((node: HTMLDivElement | null) => {
+    if (!node) return;
+    const heard = (e: Event) => {
+      opening.current?.(e);
+      if (e.defaultPrevented) e.stopImmediatePropagation();
+    };
+    node.addEventListener(AUTOFOCUS_ON_MOUNT, heard);
+    return () => node.removeEventListener(AUTOFOCUS_ON_MOUNT, heard);
+  }, []);
+  const items = shown(menu.items ?? [], true);
+  return (
+    <Portal>
+      <MenubarPrimitive.Content
+        ref={(node) => listen(node)}
+        data-slot="app-menu-bar-dropdown"
+        side="bottom"
+        align="start"
+        sideOffset={2}
+        alignOffset={0}
+        loop
+        className={p["app-menu-bar-dropdown"]}
+        // The room Radix measured (a long menu scrolls inside it) and where the fade grows from; a class cannot read either.
+        style={{ maxHeight: "var(--radix-menubar-content-available-height, 80vh)" }}
+        onInteractOutside={(e) => {
+          if (picture) e.preventDefault();
+        }}
+      >
+        {items.map((item, i) =>
+          item.type === "separator" ? (
+            <MenubarPrimitive.Separator key={i} data-slot="app-menu-bar-separator" className={p["app-menu-bar-separator"]} />
+          ) : (
+            <MacRow key={i} item={item} lit={menuItemKey(item) === highlight} choose={choose} p={p} />
+          ),
+        )}
+      </MenubarPrimitive.Content>
+    </Portal>
+  );
+}
+
+interface DeskProps {
+  menus: AppMenuBarMenu[];
+  open: string;
+  setOpen: (menu: string) => void;
+  highlight: string;
+  choose: (item: AppMenuBarItem) => void;
+  p: Classes;
+  strings?: Partial<KitStrings["app-menu-bar"]>;
+  /** Where focus goes next, set by a key and read once the menu has rendered. */
+  pending: Pending;
+}
+
+function MacBar({ menus, open, setOpen, highlight, choose, clock, p, strings }: Omit<DeskProps, "pending"> & { clock: string }) {
+  const s = useStrings("app-menu-bar", strings);
+  const dir = useDirection();
+  return (
+    <div data-slot="app-menu-bar-screen" className={p["app-menu-bar-screen"]}>
+      {/* Left and Right move along the titles (and open the neighbour while a menu is open), Down and Up open a menu, Escape closes it and returns focus to its title: Radix's keys. */}
+      <MenubarPrimitive.Root
+        data-slot="app-menu-bar-bar"
+        aria-label={menus[0] ? s("menuBar", { app: menus[0].label }) : s("menuBarPlain")}
+        value={open}
+        onValueChange={setOpen}
+        dir={dir}
+        loop
+        className={p["app-menu-bar-bar"]}
+      >
+        <PartClasses.Provider value={{ icon: { slot: "app-menu-bar-sys-icon", className: p.apple } }}>
+          <Icon name="apple" />
+        </PartClasses.Provider>
+        <PartClasses.Provider value={{ icon: { slot: "app-menu-bar-sys-icon", className: p["app-menu-bar-sys-icon"] } }}>
+          {menus.map((menu, i) => (
+            <MenubarPrimitive.Menu key={menu.key} value={menu.key}>
+              <div data-slot="app-menu-bar-menu" className={p["app-menu-bar-menu"]}>
+                <MacTitle menu={menu} first={i === 0} p={p} />
+                <MacDropdown menu={menu} highlight={highlight} choose={choose} p={p} />
+              </div>
+            </MenubarPrimitive.Menu>
+          ))}
+          <div data-slot="app-menu-bar-spacer" className={p["app-menu-bar-spacer"]} />
+          <div aria-hidden data-slot="app-menu-bar-status" className={p["app-menu-bar-status"]}>
+            <Icon name="circle-dot" />
+            <Icon name="wifi" />
+            <Icon name="battery-full" />
+            {clock ? <span data-slot="app-menu-bar-clock" className={p["app-menu-bar-clock"]}>{clock}</span> : null}
+          </div>
+        </PartClasses.Provider>
+      </MenubarPrimitive.Root>
+    </div>
+  );
+}
+
+/* ---------- Windows and Linux: the ☰ menu off the title bar ---------- */
+
 interface RowProps {
-  desk: Desk;
+  p: Classes;
   label: string;
   /** Drawn under the pointer: the `highlight` snapshot, or the open entry of a cascade. */
   lit?: boolean;
@@ -119,295 +308,67 @@ interface RowProps {
   tab?: boolean;
   /** A toggle (`checked` true or false): a `menuitemcheckbox` that says whether it is on. */
   checked?: boolean;
+  shortcut?: string;
   /** `byKeyboard` is true when Enter or Space made the press, so the menu it opens can take focus. */
   onPress: (byKeyboard: boolean) => void;
-  styles?: PartStyles<"app-menu-bar">;
-  children: (lit: boolean) => ReactNode;
+  children: ReactNode;
 }
 
-function MenuRow({ desk, label, lit = false, disabled = false, popup = false, expanded, menuKey, tab = false, checked, onPress, styles, children }: RowProps) {
-  const ui = useInteraction({ disabled });
-  const dir = useDirection();
-  // A menu highlights the entry under the pointer and the one keyboard focus is on alike.
-  const on = !ui.disabled && (lit || ui.hovered || ui.focused);
-  const r = useRecipe(recipes["app-menu-bar"], { state: { on, pressed: ui.pressed, disabled: ui.disabled, focus: ui.focused }, styles });
+function MenuRow({ p, label, lit = false, disabled = false, popup = false, expanded, menuKey, tab = false, checked, shortcut, onPress, children }: RowProps) {
+  const forced = useForcedState();
+  const { shortcutOs } = usePlatform();
   return (
     <button
       type="button"
-      data-af-part="row"
+      data-slot="app-menu-bar-row"
       data-af-menu={menuKey}
-      data-af-press
+      data-lit={lit ? "" : undefined}
+      data-af-force={forced ? FORCE[forced] : undefined}
       role={checked === undefined ? "menuitem" : "menuitemcheckbox"}
       aria-checked={checked}
       tabIndex={tab ? 0 : -1}
       aria-label={label}
       aria-haspopup={popup ? "menu" : undefined}
       aria-expanded={popup ? expanded : undefined}
+      aria-keyshortcuts={shortcut ? ariaShortcut(shortcut, shortcutOs) : undefined}
       // Disabled entries stay focusable and are announced as dimmed.
-      aria-disabled={ui.disabled || undefined}
-      onClick={(e) => !ui.disabled && onPress(e.detail === 0)}
-      {...ui.handlers}
-      style={css(rtl(rowBase, dir), ROW_OS[desk], partStyle(r, "row", ui.disabled && { cursor: "default" }))}
+      aria-disabled={disabled || undefined}
+      data-disabled={disabled ? "" : undefined}
+      onClick={(e) => !disabled && onPress(e.detail === 0)}
+      className={p["app-menu-bar-row"]}
     >
-      {children(on)}
+      {children}
     </button>
   );
 }
 
-function Entries({ desk, items, highlight, onChoose, styles, tabFirst = false }: { desk: Desk; items: AppMenuBarItem[]; highlight: string; onChoose: (item: AppMenuBarItem) => void; styles?: PartStyles<"app-menu-bar">; tabFirst?: boolean }) {
-  const mac = desk === "mac";
-  const dir = useDirection();
-  const r = useRecipe(recipes["app-menu-bar"], { styles });
-  return items
-    // A heading row (`type: "label"`) has no place in a system menu.
-    .filter((item) => item.type !== "label" && (!item.os || (item.os === "mac") === mac))
-    .map((item, i) =>
-      item.type === "separator" ? (
-        <div key={i} role="separator" data-af-part="separator" style={css(separator, r.separator)} />
-      ) : (
-        <MenuRow key={i} desk={desk} label={item.label ?? ""} lit={menuItemKey(item) === highlight} disabled={item.disabled} checked={item.checked} tab={tabFirst && i === 0} onPress={() => onChoose(item)} styles={styles}>
-          {(on) => (
-            <>
-              <Icon part="entryIcon" name="check" size={r.entryIcon.width} style={partStyle(r, "entryIcon", { opacity: item.checked ? 1 : 0 })} />
-              <span style={rtl(itemLabel, dir)}>{item.label}</span>
-              {item.shortcut ? <Kbd keys={item.shortcut} tone="bare" style={css({ alignSelf: "center" }, mac && on && { color: t.os.onFill })} /> : null}
-              {item.submenu && <Icon part="entryIcon" name={dir === "rtl" ? "chevron-left" : "chevron-right"} size={r.entryIcon.width} style={partStyle(r, "entryIcon", { opacity: 0.7 })} />}
-            </>
-          )}
-        </MenuRow>
-      ),
-    );
-}
-
-/* ---------- macOS: a picture of the system menu bar ---------- */
-
-const macScreen: CSSProperties = {
-  ...box,
-  width: "100%",
-  overflow: "visible",
-  paddingBottom: t.space.md,
-  minHeight: 236, /* structural: stage height that lets the open menu show */
-};
-
-const macBar: CSSProperties = {
-  ...row,
-  paddingInline: t.space.md,
-  gap: t.space["3xs"],
-  backdropFilter: "blur(30px)",
-  WebkitBackdropFilter: "blur(30px)",
-  borderBottom: `0.5px solid ${t.color.border.subtle}`,
-};
-
-// macOS 26 draws the bar transparent over the wallpaper.
-const macBarGlass: CSSProperties = { background: "transparent", backdropFilter: "none", WebkitBackdropFilter: "none", boxShadow: "none" };
-
-const macTitle: CSSProperties = { ...pressable, justifyContent: "center", whiteSpace: "nowrap" };
-
-const macDropdown: CSSProperties = {
-  ...box,
-  position: "absolute",
-  left: 0,
-  backdropFilter: "blur(40px)",
-  WebkitBackdropFilter: "blur(40px)",
-  border: `0.5px solid ${t.color.border.default}`,
-  ...enter("fade"),
-  ...scrolls,
-};
-
-function MacTitle({ title, menuKey, first, open, tab, onPress, styles }: { title: string; menuKey: string; first: boolean; open: boolean; tab: boolean; onPress: (byKeyboard: boolean) => void; styles?: PartStyles<"app-menu-bar"> }) {
-  const ui = useInteraction();
-  const r = useRecipe(recipes["app-menu-bar"], { state: { on: open, focus: ui.focused }, styles });
-  const part = first ? "appTitle" : "title";
-  return (
-    <button
-      type="button"
-      data-af-part={part}
-      data-af-menu={menuKey}
-      data-af-press
-      role="menuitem"
-      // The bar is one tab stop; Left and Right move along it.
-      tabIndex={tab ? 0 : -1}
-      aria-haspopup="menu"
-      aria-expanded={open}
-      onClick={(e) => onPress(e.detail === 0)}
-      {...ui.handlers}
-      style={css(macTitle, r[part])}
-    >
-      <span style={css(text, { lineHeight: 1.2 })}>{title}</span>
-    </button>
+function Entries({ desk, items, highlight, onChoose, p, tabFirst = false }: { desk: Desk; items: AppMenuBarItem[]; highlight: string; onChoose: (item: AppMenuBarItem) => void; p: Classes; tabFirst?: boolean }) {
+  return shown(items, desk === "mac").map((item, i) =>
+    item.type === "separator" ? (
+      <div key={i} role="separator" data-slot="app-menu-bar-separator" className={p["app-menu-bar-separator"]} />
+    ) : (
+      <MenuRow key={i} p={p} label={item.label ?? ""} lit={menuItemKey(item) === highlight} disabled={item.disabled} checked={item.checked} shortcut={item.shortcut} tab={tabFirst && i === 0} onPress={() => onChoose(item)}>
+        <EntryContent item={item} p={p} />
+      </MenuRow>
+    ),
   );
 }
 
-/** One menu of the macOS bar, with the keys of a menu: Up and Down between the entries, Left and Right to the neighbouring menu, Escape back to the title. */
-function MacDropdown({ menu, highlight, choose, styles, onClose, onSibling }: { menu: AppMenuBarMenu; highlight: string; choose: (item: AppMenuBarItem) => void; styles?: PartStyles<"app-menu-bar">; onClose: () => void; onSibling: (delta: 1 | -1) => void }) {
-  const { glass: isGlass } = usePlatform();
-  const dir = useDirection();
-  const r = useRecipe(recipes["app-menu-bar"], { styles });
-  const keys = useRovingKeys<HTMLDivElement>({ items: ROWS, orientation: "vertical", typeahead: true });
-  const forward = dir === "rtl" ? "ArrowLeft" : "ArrowRight";
-  const back = dir === "rtl" ? "ArrowRight" : "ArrowLeft";
-  const onKeyDown = (e: KeyboardEvent) => {
-    if (keys.onKeyDown(e)) return;
-    if (e.key === "Escape") {
-      e.preventDefault();
-      e.stopPropagation();
-      onClose();
-    } else if (e.key === forward || e.key === back) {
-      e.preventDefault();
-      e.stopPropagation();
-      onSibling(e.key === forward ? 1 : -1);
-    }
-  };
-  return (
-    <div
-      ref={keys.ref}
-      role="menu"
-      aria-label={menu.label}
-      data-af-menu={menu.key}
-      data-af-part="dropdown"
-      onKeyDown={(e) => onKeyDown(e)}
-      style={css(rtl(macDropdown, dir), partStyle(r, "dropdown", isGlass && glass(), isGlass && { borderRadius: t.osMenu.macGlassRadius }))}
-    >
-      <Entries desk="mac" items={menu.items ?? []} highlight={highlight} onChoose={choose} styles={styles} tabFirst={false} />
-    </div>
-  );
-}
-
-function MacBar({ menus, open, setOpen, highlight, choose, clock, styles, strings, pending }: DeskProps & { clock: string }) {
-  const s = useStrings("app-menu-bar", strings);
-  const dir = useDirection();
-  const { glass: isGlass } = usePlatform();
-  const r = useRecipe(recipes["app-menu-bar"], { styles });
-  // The title that holds the bar's tab stop: the open menu's, else the one last reached.
-  const [stop, setStop] = useState("");
-  const tabKey = open && menus.some((m) => m.key === open) ? open : menus.some((m) => m.key === stop) ? stop : (menus[0]?.key ?? "");
-  const bar = useRovingKeys<HTMLDivElement>({
-    items: TITLES,
-    orientation: "horizontal",
-    onMove: (el) => {
-      const key = el.dataset.afMenu ?? "";
-      setStop(key);
-      // With a menu open, moving along the bar opens the neighbour.
-      if (open) setOpen(key);
-    },
-  });
-  const openBy = (key: string, how: "first" | "last") => {
-    pending.current = { focus: how };
-    if (key === open) focusRows(bar.ref.current, key, how);
-    else setOpen(key);
-  };
-  const onBarKeyDown = (e: KeyboardEvent) => {
-    const at = (e.target as HTMLElement).closest<HTMLElement>(TITLES);
-    if (!at || at !== e.target) return;
-    if (bar.onKeyDown(e)) return;
-    const key = at.dataset.afMenu ?? "";
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-      e.preventDefault();
-      openBy(key, e.key === "ArrowDown" ? "first" : "last");
-    } else if (e.key === "Escape" && open) {
-      e.preventDefault();
-      setOpen("");
-    }
-  };
-  const near = (from: string, delta: 1 | -1) => {
-    const i = menus.findIndex((m) => m.key === from);
-    return menus[(i + delta + menus.length) % menus.length]?.key ?? from;
-  };
-  return (
-    <div data-af-part="screen" style={css(macScreen, r.screen)}>
-      <div ref={bar.ref} role="menubar" aria-label={menus[0] ? s("menuBar", { app: menus[0].label }) : s("menuBarPlain")} data-af-part="bar" onKeyDown={(e) => onBarKeyDown(e)} style={css(macBar, partStyle(r, "bar", isGlass && macBarGlass))}>
-        <Icon part="sysIcon" name="apple" size={r.sysIcon.width} style={partStyle(r, "sysIcon", rtl({ marginRight: t.space.sm, marginLeft: t.space["2xs"] }, dir))} />
-        {menus.map((menu, i) => (
-          <div key={menu.key} style={{ ...box, position: "relative" }}>
-            <MacTitle
-              title={menu.label}
-              menuKey={menu.key}
-              first={i === 0}
-              open={menu.key === open}
-              tab={menu.key === tabKey}
-              onPress={(byKeyboard) => {
-                setStop(menu.key);
-                if (menu.key === open) setOpen("");
-                else if (byKeyboard) openBy(menu.key, "first");
-                else setOpen(menu.key);
-              }}
-              styles={styles}
-            />
-            {menu.key === open && (
-              <MacDropdown
-                menu={menu}
-                highlight={highlight}
-                choose={choose}
-                styles={styles}
-                onClose={() => {
-                  pending.current = { focus: "entry", key: menu.key };
-                  setOpen("");
-                }}
-                onSibling={(delta) => {
-                  const next = near(menu.key, delta);
-                  setStop(next);
-                  openBy(next, "first");
-                }}
-              />
-            )}
-          </div>
-        ))}
-        <div style={{ flex: 1 }} />
-        <div aria-hidden style={css(row, { gap: t.space.md, whiteSpace: "nowrap" })}>
-          <Icon part="sysIcon" name="circle-dot" size={r.sysIcon.width} style={r.sysIcon} />
-          <Icon part="sysIcon" name="wifi" size={r.sysIcon.width} style={r.sysIcon} />
-          <Icon part="sysIcon" name="battery-full" size={r.sysIcon.width} style={r.sysIcon} />
-          {clock ? <span style={text}>{clock}</span> : null}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ---------- Windows and Linux: the ☰ menu off the title bar ---------- */
-
-const strip: CSSProperties = { ...row, width: "100%", paddingInline: t.space.xs };
-
-const panel: CSSProperties = { ...box, marginTop: t.space["2xs"], marginLeft: t.space.xs, ...enter("pop"), ...scrolls };
-
-const cascade: CSSProperties = {
-  ...box,
-  position: "absolute",
-  ...enter("fade"),
-  ...scrolls,
-};
-
-interface DeskProps {
-  menus: AppMenuBarMenu[];
-  open: string;
-  setOpen: (menu: string) => void;
-  highlight: string;
-  choose: (item: AppMenuBarItem) => void;
-  styles?: PartStyles<"app-menu-bar">;
-  strings?: Partial<KitStrings["app-menu-bar"]>;
-  /** Where focus goes next, set by a key and read once the menu has rendered. */
-  pending: Pending;
-}
-
-function MenuEntry({ desk, menuKey, title, open, tab, onPress, styles }: { desk: Desk; menuKey: string; title: string; open: boolean; tab: boolean; onPress: (byKeyboard: boolean) => void; styles?: PartStyles<"app-menu-bar"> }) {
-  const r = useRecipe(recipes["app-menu-bar"], { styles });
+function MenuEntry({ p, menuKey, title, open, tab, onPress }: { p: Classes; menuKey: string; title: string; open: boolean; tab: boolean; onPress: (byKeyboard: boolean) => void }) {
   const dir = useDirection();
   return (
-    <MenuRow desk={desk} label={title} lit={open} popup expanded={open} menuKey={menuKey} tab={tab} onPress={(byKeyboard) => onPress(byKeyboard)} styles={styles}>
-      {() => (
-        <>
-          <span style={rtl(itemLabel, dir)}>{title}</span>
-          <Icon part="entryIcon" name={dir === "rtl" ? "chevron-left" : "chevron-right"} size={r.entryIcon.width} style={partStyle(r, "entryIcon", { opacity: 0.7 })} />
-        </>
-      )}
+    <MenuRow p={p} label={title} lit={open} popup expanded={open} menuKey={menuKey} tab={tab} onPress={(byKeyboard) => onPress(byKeyboard)}>
+      <RowParts p={p}>
+        <span data-slot="app-menu-bar-row-label" className={cn(p["app-menu-bar-row-label"], dir === "rtl" && "text-right")}>{title}</span>
+        <EntryIcon name={dir === "rtl" ? "chevron-left" : "chevron-right"} look="chevron" p={p} />
+      </RowParts>
     </MenuRow>
   );
 }
 
 /** The flyout of a Windows entry: Up and Down between its entries, Left or Escape back to the entry that opened it. */
-function Cascade({ menu, highlight, choose, styles, onClose }: { menu: AppMenuBarMenu; highlight: string; choose: (item: AppMenuBarItem) => void; styles?: PartStyles<"app-menu-bar">; onClose: () => void }) {
+function Cascade({ menu, highlight, choose, p, onClose }: { menu: AppMenuBarMenu; highlight: string; choose: (item: AppMenuBarItem) => void; p: Classes; onClose: () => void }) {
   const dir = useDirection();
-  const r = useRecipe(recipes["app-menu-bar"], { styles });
   const keys = useRovingKeys<HTMLDivElement>({ items: ROWS, orientation: "vertical", typeahead: true });
   const back = dir === "rtl" ? "ArrowRight" : "ArrowLeft";
   return (
@@ -416,7 +377,7 @@ function Cascade({ menu, highlight, choose, styles, onClose }: { menu: AppMenuBa
       role="menu"
       aria-label={menu.label}
       data-af-menu={menu.key}
-      data-af-part="cascade"
+      data-slot="app-menu-bar-cascade"
       onKeyDown={(e) => {
         if (keys.onKeyDown(e)) return;
         if (e.key === "Escape" || e.key === back) {
@@ -425,21 +386,21 @@ function Cascade({ menu, highlight, choose, styles, onClose }: { menu: AppMenuBa
           onClose();
         }
       }}
-      style={css(rtl(cascade, dir), r.cascade)}
+      style={{ maxHeight: "80vh" }}
+      className={p["app-menu-bar-cascade"]}
     >
-      <Entries desk="windows" items={menu.items ?? []} highlight={highlight} onChoose={choose} styles={styles} />
+      <Entries desk="windows" items={menu.items ?? []} highlight={highlight} onChoose={choose} p={p} />
     </div>
   );
 }
 
-function WindowsMenu({ menus, open, setOpen, highlight, choose, styles, strings, pending }: DeskProps) {
+function WindowsMenu({ menus, open, setOpen, highlight, choose, p, strings, pending }: DeskProps) {
   const s = useStrings("app-menu-bar", strings);
   const dir = useDirection();
-  const r = useRecipe(recipes["app-menu-bar"], { styles });
   const keys = useRovingKeys<HTMLDivElement>({ items: ROWS, skip: NESTED_ROWS, orientation: "vertical", typeahead: true });
   const forward = dir === "rtl" ? "ArrowLeft" : "ArrowRight";
-  const shown = menus.slice(1);
-  const tabKey = shown.some((m) => m.key === open) ? open : (shown[0]?.key ?? "");
+  const listed = menus.slice(1);
+  const tabKey = listed.some((m) => m.key === open) ? open : (listed[0]?.key ?? "");
   const openBy = (key: string) => {
     pending.current = { focus: "first" };
     if (key === open) focusRows(keys.ref.current, key, "first");
@@ -450,12 +411,12 @@ function WindowsMenu({ menus, open, setOpen, highlight, choose, styles, strings,
       ref={keys.ref}
       role="menu"
       aria-label={s("applicationMenu")}
-      data-af-part="panel"
+      data-slot="app-menu-bar-panel"
       onKeyDown={(e) => {
         // A flyout's keys are its own.
-        if ((e.target as HTMLElement).closest('[data-af-part="cascade"]')) return;
+        if ((e.target as HTMLElement).closest(CASCADE)) return;
         if (keys.onKeyDown(e)) return;
-        const at = (e.target as HTMLElement).closest<HTMLElement>('[data-af-part="row"]');
+        const at = (e.target as HTMLElement).closest<HTMLElement>(ROW);
         const key = at?.dataset.afMenu;
         if (key && e.key === forward) {
           e.preventDefault();
@@ -467,13 +428,14 @@ function WindowsMenu({ menus, open, setOpen, highlight, choose, styles, strings,
           setOpen("");
         }
       }}
-      style={css(rtl(panel, dir), r.panel)}
+      style={{ maxHeight: "80vh" }}
+      className={p["app-menu-bar-panel"]}
     >
       {/* Windows carries About and Quit under Help and File, so the app menu is skipped. */}
-      {shown.map((menu) => (
-        <div key={menu.key} style={{ ...box, position: "relative" }}>
+      {listed.map((menu) => (
+        <div key={menu.key} data-slot="app-menu-bar-menu" className={p["app-menu-bar-menu"]}>
           <MenuEntry
-            desk="windows"
+            p={p}
             menuKey={menu.key}
             title={menu.label}
             open={menu.key === open}
@@ -483,14 +445,13 @@ function WindowsMenu({ menus, open, setOpen, highlight, choose, styles, strings,
               else if (byKeyboard) openBy(menu.key);
               else setOpen(menu.key);
             }}
-            styles={styles}
           />
           {menu.key === open && (
             <Cascade
               menu={menu}
               highlight={highlight}
               choose={choose}
-              styles={styles}
+              p={p}
               onClose={() => {
                 pending.current = { focus: "entry", key: menu.key };
                 setOpen("");
@@ -504,59 +465,57 @@ function WindowsMenu({ menus, open, setOpen, highlight, choose, styles, strings,
 }
 
 /** GNOME's popover menu: a submenu slides in place over the main list, with a ‹ row back to it. */
-function GnomeMenu({ menus, open, setOpen, highlight, choose, styles, strings, pending }: DeskProps) {
+function GnomeMenu({ menus, open, setOpen, highlight, choose, p, strings, pending }: DeskProps) {
   const s = useStrings("app-menu-bar", strings);
   const dir = useDirection();
-  const r = useRecipe(recipes["app-menu-bar"], { styles });
   const keys = useRovingKeys<HTMLDivElement>({ items: ROWS, orientation: "vertical", typeahead: true });
-  const shown = menus.find((menu) => menu.key === open);
+  const current = menus.find((menu) => menu.key === open);
   const forward = dir === "rtl" ? "ArrowLeft" : "ArrowRight";
   const back = dir === "rtl" ? "ArrowRight" : "ArrowLeft";
   const goBack = () => {
-    if (!shown) return;
-    pending.current = { focus: "entry", key: shown.key };
+    if (!current) return;
+    pending.current = { focus: "entry", key: current.key };
     setOpen("");
   };
   return (
     <div
       ref={keys.ref}
       role="menu"
-      aria-label={shown ? shown.label : s("applicationMenu")}
-      data-af-part="panel"
+      aria-label={current ? current.label : s("applicationMenu")}
+      data-slot="app-menu-bar-panel"
       onKeyDown={(e) => {
         if (keys.onKeyDown(e)) return;
-        if (shown && (e.key === "Escape" || e.key === back)) {
+        if (current && (e.key === "Escape" || e.key === back)) {
           e.preventDefault();
           e.stopPropagation();
           goBack();
-        } else if (!shown && e.key === forward) {
-          const key = (e.target as HTMLElement).closest<HTMLElement>('[data-af-part="row"]')?.dataset.afMenu;
+        } else if (!current && e.key === forward) {
+          const key = (e.target as HTMLElement).closest<HTMLElement>(ROW)?.dataset.afMenu;
           if (!key) return;
           e.preventDefault();
           pending.current = { focus: "first" };
           setOpen(key);
         }
       }}
-      style={css(rtl(panel, dir), r.panel)}
+      style={{ maxHeight: "80vh" }}
+      className={p["app-menu-bar-panel"]}
     >
-      {shown ? (
-        <div key={shown.key} style={css(box, enter("slide-left"))}>
-          <MenuRow desk="linux" label={s("backToMain")} tab onPress={() => goBack()} styles={styles}>
-            {() => (
-              <>
-                <Icon part="backIcon" name={dir === "rtl" ? "chevron-right" : "chevron-left"} size={r.backIcon.width} style={r.backIcon} />
-                <span data-af-part="backLabel" style={css(text, { flex: 1, textAlign: "center", paddingRight: t.space.xl }, r.backLabel)}>{shown.label}</span>
-              </>
-            )}
+      {current ? (
+        <div key={current.key} data-slot="app-menu-bar-slide" className={p["app-menu-bar-slide"]}>
+          <MenuRow p={p} label={s("backToMain")} tab onPress={() => goBack()}>
+            <PartClasses.Provider value={{ icon: { slot: "app-menu-bar-back-icon", className: p["app-menu-bar-back-icon"] } }}>
+              <Icon name={dir === "rtl" ? "chevron-right" : "chevron-left"} />
+            </PartClasses.Provider>
+            <span data-slot="app-menu-bar-back-label" className={p["app-menu-bar-back-label"]}>{current.label}</span>
           </MenuRow>
-          <div role="separator" data-af-part="separator" style={css(separator, r.separator)} />
-          <Entries desk="linux" items={shown.items ?? []} highlight={highlight} onChoose={choose} styles={styles} />
+          <div role="separator" data-slot="app-menu-bar-separator" className={p["app-menu-bar-separator"]} />
+          <Entries desk="linux" items={current.items ?? []} highlight={highlight} onChoose={choose} p={p} />
         </div>
       ) : (
         menus.slice(1).map((menu, i) => (
           <MenuEntry
             key={menu.key}
-            desk="linux"
+            p={p}
             menuKey={menu.key}
             title={menu.label}
             open={false}
@@ -565,7 +524,6 @@ function GnomeMenu({ menus, open, setOpen, highlight, choose, styles, strings, p
               if (byKeyboard) pending.current = { focus: "first" };
               setOpen(menu.key);
             }}
-            styles={styles}
           />
         ))
       )}
@@ -575,45 +533,52 @@ function GnomeMenu({ menus, open, setOpen, highlight, choose, styles, strings, p
 
 /* ---------- web: the ⋯ menu, holding only what a tab can do ---------- */
 
-const webMenu: CSSProperties = { ...box, ...enter("pop"), ...scrolls };
-
-const webItem: CSSProperties = { ...rowBase, gap: t.space.sm, paddingInline: t.space.sm };
-
-function WebRow({ item, lit, tab, onPress, styles }: { item: AppMenuBarWebItem; lit: boolean; tab: boolean; onPress: () => void; styles?: PartStyles<"app-menu-bar"> }) {
-  const ui = useInteraction({ disabled: item.disabled });
+function WebRow({ item, lit, tab, onPress, p }: { item: AppMenuBarWebItem; lit: boolean; tab: boolean; onPress: () => void; p: Classes }) {
+  const forced = useForcedState();
   const dir = useDirection();
-  const r = useRecipe(recipes["app-menu-bar"], { state: { on: (lit || ui.hovered || ui.focused) && !ui.disabled, pressed: ui.pressed, disabled: ui.disabled, focus: ui.focused }, styles });
+  const { shortcutOs } = usePlatform();
   // The browser owns some desktop shortcuts: a web entry may say what it draws instead.
   const keys = item.webShortcut ?? item.shortcut;
   return (
     <button
       type="button"
-      data-af-part="webItem"
-      data-af-press
+      data-slot="app-menu-bar-web-item"
+      data-lit={lit ? "" : undefined}
+      data-af-force={forced ? FORCE[forced] : undefined}
       role="menuitem"
       tabIndex={tab ? 0 : -1}
       aria-label={item.label}
-      aria-disabled={ui.disabled || undefined}
-      onClick={() => !ui.disabled && onPress()}
-      {...ui.handlers}
-      style={css(rtl(webItem, dir), partStyle(r, "webItem", ui.disabled && { cursor: "default" }))}
+      aria-keyshortcuts={keys ? ariaShortcut(keys, shortcutOs) : undefined}
+      aria-disabled={item.disabled || undefined}
+      data-disabled={item.disabled ? "" : undefined}
+      onClick={() => !item.disabled && onPress()}
+      className={p["app-menu-bar-web-item"]}
     >
-      {item.icon ? <Icon part="webIcon" name={item.icon} size={r.webIcon.width} style={r.webIcon} /> : null}
-      <span style={rtl(itemLabel, dir)}>{item.label}</span>
-      {keys ? <Kbd keys={keys} tone="bare" style={{ alignSelf: "center" }} /> : null}
-      {item.trailingIcon ? <Icon part="webTrailing" name={item.trailingIcon} size={r.webTrailing.width} style={r.webTrailing} /> : null}
+      <PartClasses.Provider value={{ kbd: { slot: "app-menu-bar-row-shortcut", className: p["app-menu-bar-row-shortcut"] } }}>
+        {item.icon ? (
+          <PartClasses.Provider value={{ icon: { slot: "app-menu-bar-web-icon", className: p["app-menu-bar-web-icon"] } }}>
+            <Icon name={item.icon} />
+          </PartClasses.Provider>
+        ) : null}
+        <span data-slot="app-menu-bar-row-label" className={cn(p["app-menu-bar-row-label"], dir === "rtl" && "text-right")}>{item.label}</span>
+        {keys ? <Kbd keys={keys} variant="bare" /> : null}
+        {item.trailingIcon ? (
+          <PartClasses.Provider value={{ icon: { slot: "app-menu-bar-web-trailing", className: p["app-menu-bar-web-trailing"] } }}>
+            <Icon name={item.trailingIcon} />
+          </PartClasses.Provider>
+        ) : null}
+      </PartClasses.Provider>
     </button>
   );
 }
 
-function Segment({ label, icon, checked, onPress, styles }: { label: string; icon: IconName; checked: boolean; onPress: () => void; styles?: PartStyles<"app-menu-bar"> }) {
-  const ui = useInteraction();
-  const r = useRecipe(recipes["app-menu-bar"], { state: { hover: ui.hovered, on: checked, focus: ui.focused }, styles });
+function Segment({ label, icon, checked, onPress, p }: { label: string; icon: IconName; checked: boolean; onPress: () => void; p: Classes }) {
+  const forced = useForcedState();
   return (
     <button
       type="button"
-      data-af-part="segment"
-      data-af-press
+      data-slot="app-menu-bar-segment"
+      data-af-force={forced ? FORCE[forced] : undefined}
       role="radio"
       // The group is one tab stop: the checked option. The arrows move between the options and check the one they reach.
       tabIndex={checked ? 0 : -1}
@@ -621,19 +586,11 @@ function Segment({ label, icon, checked, onPress, styles }: { label: string; ico
       aria-label={label}
       title={label}
       onClick={() => onPress()}
-      {...ui.handlers}
-      style={css(
-        pressable,
-        {
-          flexShrink: 0,
-          alignItems: "center",
-          justifyContent: "center",
-          transition: `background ${t.motion.duration.fast}, color ${t.motion.duration.fast}, box-shadow ${t.motion.duration.fast}`,
-        },
-        r.segment,
-      )}
+      className={p["app-menu-bar-segment"]}
     >
-      <Icon part="segmentIcon" name={icon} size={r.segmentIcon.width} style={r.segmentIcon} />
+      <PartClasses.Provider value={{ icon: { slot: "app-menu-bar-segment-icon", className: p["app-menu-bar-segment-icon"] } }}>
+        <Icon name={icon} />
+      </PartClasses.Provider>
     </button>
   );
 }
@@ -666,7 +623,7 @@ function WebMenu({
   scheme,
   setScheme,
   choose,
-  styles,
+  p,
   strings,
 }: {
   workspace: string;
@@ -677,12 +634,11 @@ function WebMenu({
   scheme: AppMenuBarColorScheme;
   setScheme: (next: AppMenuBarColorScheme) => void;
   choose: (item: AppMenuBarWebItem) => void;
-  styles?: PartStyles<"app-menu-bar">;
+  p: Classes;
   strings?: Partial<KitStrings["app-menu-bar"]>;
 }) {
   const s = useStrings("app-menu-bar", strings);
   const dir = useDirection();
-  const r = useRecipe(recipes["app-menu-bar"], { styles });
   // Up and Down go through the rows; the Theme row is one stop in that order (its checked option), and Left and Right inside it change the theme.
   const keys = useRovingKeys<HTMLDivElement>({ items: `${ROWS}, [role="radio"][aria-checked="true"]`, orientation: "vertical", typeahead: true });
   const named = workspace ? s("workspaceMenu", { name: workspace }) : s("menu");
@@ -694,41 +650,58 @@ function WebMenu({
   // The menu's tab stop: its first row, unless a Theme row comes first (then its checked option is it).
   const firstRow = items.findIndex((item) => item.type !== "separator" && item.type !== "scheme" && !!item.label);
   return (
-    <div style={css(box, { alignItems: "flex-end", gap: t.space.xs })}>
-      <IconButton icon="ellipsis" label={named} active />
-      <div ref={keys.ref} role="menu" aria-label={named} data-af-part="webMenu" onKeyDown={(e) => void keys.onKeyDown(e)} style={css(webMenu, r.webMenu)}>
+    <div data-slot="app-menu-bar-web" className={p["app-menu-bar-web"]}>
+      <MenuButton icon="ellipsis" label={named} open onClick={() => {}} />
+      <div ref={keys.ref} role="menu" aria-label={named} data-slot="app-menu-bar-web-menu" onKeyDown={(e) => void keys.onKeyDown(e)} style={{ maxHeight: "80vh" }} className={p["app-menu-bar-web-menu"]}>
         {workspace ? (
           <>
-            <div style={css(row, { gap: t.space.sm, padding: t.space.xs })}>
+            <div data-slot="app-menu-bar-header" className={p["app-menu-bar-header"]}>
               <Avatar name={workspace} shape="square" identity={identity} size="md" />
-              <div style={css(box, { flex: 1 })}>
-                <span data-af-part="workspaceName" style={css(text, truncate(1), r.workspaceName)}>{workspace}</span>
-                <span data-af-part="host" style={css(text, truncate(1), r.host)}>{host}</span>
+              <div data-slot="app-menu-bar-header-text" className={p["app-menu-bar-header-text"]}>
+                <span data-slot="app-menu-bar-workspace-name" className={p["app-menu-bar-workspace-name"]}>{workspace}</span>
+                <span data-slot="app-menu-bar-host" className={p["app-menu-bar-host"]}>{host}</span>
               </div>
             </div>
-            <div data-af-part="separator" style={css(separator, r.separator)} />
+            <div data-slot="app-menu-bar-separator" className={p["app-menu-bar-separator"]} />
           </>
         ) : null}
         {items.map((item, i) =>
           item.type === "separator" ? (
-            <div key={i} role="separator" data-af-part="separator" style={css(separator, r.separator)} />
+            <div key={i} role="separator" data-slot="app-menu-bar-separator" className={p["app-menu-bar-separator"]} />
           ) : item.type === "scheme" ? (
-            <div key={i} role="group" aria-label={s("theme")} data-af-part="themeRow" style={css(row, { gap: t.space.sm, paddingInline: t.space.sm }, r.themeRow)}>
-              <Icon part="webIcon" name="sun-moon" size={r.webIcon.width} style={r.webIcon} />
-              <span style={rtl(itemLabel, dir)}>{s("theme")}</span>
-              <div role="radiogroup" aria-label={s("theme")} data-af-part="themeTrack" onKeyDown={(e) => themeKeys(e, schemes.map((o) => o.value), scheme, setScheme, dir)} style={css(row, { gap: t.space["3xs"], padding: t.space["3xs"] }, r.themeTrack)}>
+            <div key={i} role="group" aria-label={s("theme")} data-slot="app-menu-bar-theme-row" className={p["app-menu-bar-theme-row"]}>
+              <PartClasses.Provider value={{ icon: { slot: "app-menu-bar-web-icon", className: p["app-menu-bar-web-icon"] } }}>
+                <Icon name="sun-moon" />
+              </PartClasses.Provider>
+              <span data-slot="app-menu-bar-row-label" className={cn(p["app-menu-bar-row-label"], dir === "rtl" && "text-right")}>{s("theme")}</span>
+              <div role="radiogroup" aria-label={s("theme")} data-slot="app-menu-bar-theme-track" onKeyDown={(e) => themeKeys(e, schemes.map((o) => o.value), scheme, setScheme, dir)} className={p["app-menu-bar-theme-track"]}>
                 {schemes.map((o) => (
-                  <Segment key={o.value} label={o.label} icon={o.icon} checked={scheme === o.value} onPress={() => setScheme(o.value)} styles={styles} />
+                  <Segment key={o.value} label={o.label} icon={o.icon} checked={scheme === o.value} onPress={() => setScheme(o.value)} p={p} />
                 ))}
               </div>
             </div>
           ) : item.label ? (
-            <WebRow key={i} item={item} lit={(item.key ?? item.label) === highlight} tab={i === firstRow} onPress={() => choose(item)} styles={styles} />
+            <WebRow key={i} item={item} lit={(item.key ?? item.label) === highlight} tab={i === firstRow} onPress={() => choose(item)} p={p} />
           ) : null,
         )}
       </div>
     </div>
   );
+}
+
+/** Every part's classes: the kit's, its desk's and the macOS material's, then the product's `classNames`; and the few parts that are drawn more than one way. */
+function partClasses(c: Record<AppMenuBarSlot, string>, desk: Desk | "web", isGlass: boolean, classNames: AppMenuBarProps["classNames"]): Classes {
+  const own = appMenuBarOs[desk] as Partial<Record<AppMenuBarSlot, string>>;
+  const material = (isGlass ? appMenuBarGlass : appMenuBarVibrancy) as Partial<Record<AppMenuBarSlot, string>>;
+  const make = (slot: AppMenuBarSlot, ...extra: string[]) => cn(c[slot], own[slot], material[slot], ...extra, classNames?.[slot]);
+  const bySlot = Object.fromEntries((Object.keys(c) as AppMenuBarSlot[]).map((slot) => [slot, make(slot)])) as Record<AppMenuBarSlot, string>;
+  return {
+    ...bySlot,
+    tickOff: make("app-menu-bar-entry-icon", "opacity-0"),
+    tickOn: make("app-menu-bar-entry-icon", "opacity-100"),
+    chevron: make("app-menu-bar-entry-icon", "opacity-secondary"),
+    apple: make("app-menu-bar-sys-icon", "ms-1 me-2"),
+  };
 }
 
 export function AppMenuBar({
@@ -744,14 +717,14 @@ export function AppMenuBar({
   onSelect,
   onOpenMenuChange,
   onColorSchemeChange,
-  styles,
+  className,
+  classNames,
   strings,
-  style,
   ref: givenRef,
   ...rest
 }: AppMenuBarProps) {
   const s = useStrings("app-menu-bar", strings);
-  const { platform, os } = usePlatform();
+  const { platform, os, glass: isGlass } = usePlatform();
   const rootRef = useRef<HTMLDivElement | null>(null);
   const pending = useRef<Focus | null>(null);
   const [open = "", setOpen] = useControllable(openMenu, onOpenMenuChange);
@@ -761,8 +734,10 @@ export function AppMenuBar({
     onSelect?.(item);
     setOpen("");
   };
-  const desk: DeskProps = { menus, open, setOpen, highlight, choose, styles, strings, pending };
-  const r = useRecipe(recipes["app-menu-bar"], { styles });
+  const c = appMenuBar();
+  const desk = platform === "web" ? "web" : os === "mac" ? "mac" : os === "linux" ? "linux" : "windows";
+  const p = partClasses(c, desk, isGlass, classNames);
+  const props: DeskProps = { menus, open, setOpen, highlight, choose, p, strings, pending };
   // A key opened or closed a menu: focus goes into it, or back to the entry that opened it, once it has rendered.
   useEffect(() => {
     const want = pending.current;
@@ -780,30 +755,20 @@ export function AppMenuBar({
         if (typeof givenRef === "function") givenRef(el);
         else if (givenRef) (givenRef as { current: HTMLDivElement | null }).current = el;
       }}
-      data-af-part="root"
-      {...rootProps(rest)}
-      style={css(box, { width: "100%" }, partStyle(r, "root", ROOT_OS[platform === "web" ? "browser" : os]), style)}>
+      data-slot="app-menu-bar"
+      {...rest}
+      className={cn(p["app-menu-bar"], className)}
+    >
       {platform === "web" ? (
-        <WebMenu
-          workspace={workspace}
-          host={host}
-          identity={workspaceIdentity}
-          items={webItems}
-          highlight={highlight}
-          scheme={scheme}
-          setScheme={setScheme}
-          choose={(item) => onSelect?.(item)}
-          styles={styles}
-          strings={strings}
-        />
+        <WebMenu workspace={workspace} host={host} identity={workspaceIdentity} items={webItems} highlight={highlight} scheme={scheme} setScheme={setScheme} choose={(item) => onSelect?.(item)} p={p} strings={strings} />
       ) : os === "mac" ? (
-        <MacBar {...desk} clock={clock} />
+        <MacBar {...props} clock={clock} />
       ) : (
-        <div style={css(box, { alignItems: "flex-start", width: "100%" })}>
-          <div data-af-part="strip" style={css(strip, r.strip)}>
-            <IconButton icon="menu" label={s("applicationMenu")} active shape={os === "linux" ? "circle" : "square"} />
+        <div data-slot="app-menu-bar-desk" className={p["app-menu-bar-desk"]}>
+          <div data-slot="app-menu-bar-strip" className={p["app-menu-bar-strip"]}>
+            <MenuButton icon="menu" label={s("applicationMenu")} shape={os === "linux" ? "circle" : "square"} open onClick={() => {}} />
           </div>
-          {os === "linux" ? <GnomeMenu {...desk} /> : <WindowsMenu {...desk} />}
+          {os === "linux" ? <GnomeMenu {...props} /> : <WindowsMenu {...props} />}
         </div>
       )}
     </div>

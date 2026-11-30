@@ -8,7 +8,15 @@ const docs: ComponentDocs = {
   level: "organism",
   status: "beta",
   description: "Where the app's own commands live. On macOS it is the system menu bar at the top of the screen; on Windows and Linux it hangs off the ☰ button in the title bar; in a browser tab it is a small ⋯ menu holding only what makes sense in a tab — never Reload, Zoom or Quit, which the browser owns.",
-  props: {
+  props: {},
+  kind: "pattern",
+  parts: {
+    root: {
+      slot: "app-menu-bar",
+      element: "div",
+      description: "The application menu as the OS draws it: macOS's menu bar (a Menubar, so its keys, panel and focus are Radix's), Windows' ☰ panel with its flyout, GNOME's popover with its sliding submenu, and the browser's ⋯ menu. Drawn from its own data-slots (app-menu-bar-screen, -bar, -sys-icon, -menu, -title, -app-title, -dropdown, -spacer, -status, -clock, -desk, -strip, -panel, -cascade, -slide, -row, -row-label, -row-shortcut, -entry-icon, -back-icon, -back-label, -separator, -web, -web-menu, -header, -header-text, -workspace-name, -host, -web-item, -web-icon, -web-trailing, -theme-row, -theme-track, -segment, -segment-icon).",
+      required: true,
+      props: {
     menus: {
       type: "array",
       default: [],
@@ -31,14 +39,14 @@ const docs: ComponentDocs = {
     workspace: {
       type: "string",
       default: "",
-      sample: "GeekyAnts",
+      sample: "Ashgrove",
       platforms: ["web"],
       description: "Names the web menu and its ⋯ trigger. Empty draws no header row.",
     },
     host: {
       type: "string",
       default: "",
-      sample: "geekyants.antfabric.ai",
+      sample: "ashgrove.antfabric.ai",
       platforms: ["web"],
       description: "Under the workspace name in the header.",
     },
@@ -89,16 +97,26 @@ const docs: ComponentDocs = {
       platforms: ["web"],
       description: "Light, Dark or System was pressed in the Theme row. The menu stays open.",
     },
+        className: {
+          type: "string",
+          description: "Classes over the root, merged over its own.",
+        },
+        classNames: {
+          type: "object",
+          description: "Classes per part, by data-slot, merged over each part's own.",
+        },
+      },
+    },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "The ⋯ IconButton over a <div role=\"menu\"> that pops in (enter(\"pop\")): an Avatar header, <button role=\"menuitem\"> rows with Kbd hints, and a role=\"radiogroup\" Theme row of <button role=\"radio\"> segments; inline styles over `t`, hover / press / focus from useInteraction, `colorScheme` through useControllable. The kit draws the menu open; opening it from the top bar, Esc and arrow-key movement belong to the menu primitive the app wraps it in.",
+      base: "The ⋯ icon Button over a <div role=\"menu\"> that pops in (enter(\"pop\")): an Avatar header, <button role=\"menuitem\"> rows with Kbd hints, and a role=\"radiogroup\" Theme row of <button role=\"radio\"> segments; classes from the `app-menu-bar` spec on every part (`data-slot`), `colorScheme` through useControllable. The kit draws the menu open; opening it from the top bar, Esc and arrow-key movement belong to the menu primitive the app wraps it in.",
       import: "import { AppMenuBar } from \"@antfabric/ui-react/shell\"",
       notes: [
         "Deliberately NOT here: Reload, Force Reload, Zoom, Full Screen, Close Window, Quit. The browser owns every one of them and its own shortcuts (⌘R, ⌘+, ⌘W, ⌘Q) reach the browser before the page. Offering them twice teaches people a command that sometimes does something different.",
         "No History menu either: the top bar's Back / Forward are the browser's own history, so a second copy here would be a third place for one command.",
-        "'Open in desktop app' fires the antfabric:// deep link for the current location; 'Download the desktop app' opens the download page. Both show whether or not the app is installed — the browser cannot tell — see the edge case.",
+        "'Open in desktop app' fires the desktop app's deep link (its custom URL scheme) for the current location; 'Download the desktop app' opens the download page. Both show whether or not the app is installed — the browser cannot tell — see the edge case.",
         "Help opens the help centre in a new tab (target=_blank, the external-link glyph says so).",
         "The menu pops in from the ⋯; pressing Light, Dark or System sets `colorScheme` and the selected segment moves without closing the menu.",
       ],
@@ -131,12 +149,12 @@ const docs: ComponentDocs = {
     },
     desktop: {
       status: "partial",
-      base: "macOS: a picture of the system menu bar over the wallpaper (role=\"menubar\", <button role=\"menuitem\"> titles, a dropdown that fades in; glass() on macOS 26) — in the app the real bar is Tauri's native Menu. Windows: the ☰ IconButton over a panel that pops in, each menu a row whose cascade fades in beside it. Linux: the same panel as a GNOME popover, the submenu sliding in place (enter(\"slide-left\")) with a ‹ back row. Rows are <button role=\"menuitem\"> with Kbd hints; inline styles over `t`, hover / press / focus from useInteraction, `openMenu` through useControllable.",
+      base: "macOS: a picture of the system menu bar over the wallpaper, a Radix Menubar (role=\"menubar\", <button role=\"menuitem\"> titles, a dropdown that fades in; Liquid Glass classes on macOS 26) — in the app the real bar is Tauri's native Menu. Windows: the ☰ icon Button over a panel that pops in, each menu a row whose cascade fades in beside it. Linux: the same panel as a GNOME popover, the submenu sliding in place (enter(\"slide-left\")) with a ‹ back row. Rows are <button role=\"menuitem\"> with Kbd hints; classes from the `app-menu-bar` spec on every part (`data-slot`), `openMenu` through useControllable.",
       import: "import { AppMenuBar } from \"@antfabric/ui-react/shell\"",
       notes: [
-        "Today: Tauri's Menu::default (AntFabric, File, Edit, View, Window, Help) with five items prepended into View (view_menu.rs) and Report a Problem… appended to Help (help_menu.rs). On Windows and Linux that default renders as a native menu strip under the native title bar.",
-        "New in this spec: a History menu (Back ⌘[, Forward ⌘]) and AntFabric › Settings… ⌘, on macOS; the ☰ menu on Windows and Linux, which needs decorations: false (see title-bar).",
-        "⌘R is Reload = the data refresh (refreshWorkspace, ADR-0759) and keeps drafts and scroll; ⌘⇧R is Force Reload = WebviewWindow::reload(). Force Reload is handled in Rust, never in the page, because a page that needs it may not be listening.",
+        "On a Tauri desktop the default menu (the app's name, File, Edit, View, Window, Help) takes the app's items in View and Report a Problem… in Help. On Windows and Linux that default renders as a native menu strip under the native title bar.",
+        "A History menu (Back ⌘[, Forward ⌘]) and AntFabric › Settings… ⌘, on macOS; the ☰ menu on Windows and Linux, which needs decorations: false (see title-bar).",
+        "⌘R is Reload = the data refresh, which keeps drafts and scroll; ⌘⇧R is Force Reload = reloading the webview. Force Reload is handled natively, never in the page, because a page that needs it may not be listening.",
         "Zoom steps through Chromium's eleven stops (50%–200%), is applied to every webview and remembered in settings.json under viewZoom.",
         "Windows/Linux: the native menu stays attached and hidden (window.hide_menu()) so its accelerators — Ctrl+Shift+R above all — still fire when the page is dead. Verify muda keeps the accelerator table after hide_menu on Windows; if it does not, register Force Reload natively.",
         "Linux draws GNOME's popover-menu convention: a submenu slides in place with a ‹ back row instead of cascading sideways.",
@@ -362,7 +380,7 @@ const docs: ComponentDocs = {
     {
       title: "Zoom at its limits",
       platforms: ["desktop"],
-      handling: "At 200% Zoom In is greyed, at 50% Zoom Out is greyed, and Actual Size is greyed at 100%. Today the items stay enabled and the step pins at the end stop, which reads as a broken shortcut; the spec greys them so the menu says why nothing happened.",
+      handling: "At 200% Zoom In is greyed, at 50% Zoom Out is greyed, and Actual Size is greyed at 100%. An enabled item that pins at the end stop reads as a broken shortcut; greying it says why nothing happened.",
       example: {
         name: "Zoomed to 200%",
         props: {
@@ -440,7 +458,7 @@ const docs: ComponentDocs = {
     {
       title: "Window closed to the tray",
       platforms: ["desktop"],
-      handling: "macOS keeps the app active with no window: View and History items are greyed (there is nothing to reload or zoom), Window › AntFabric and a Dock click bring the window back (ADR-0811). On Windows and Linux there is no menu while the window is hidden; the tray menu is the way back.",
+      handling: "macOS keeps the app active with no window: View and History items are greyed (there is nothing to reload or zoom), Window › AntFabric and a Dock click bring the window back. On Windows and Linux there is no menu while the window is hidden; the tray menu is the way back.",
     },
     {
       title: "Report a Problem in a build without a report service",
@@ -450,7 +468,7 @@ const docs: ComponentDocs = {
     {
       title: "Desktop app may not be installed",
       platforms: ["web"],
-      handling: "Chrome and Edge drop an unknown antfabric:// link silently: if the page still has focus 1.5 s later, the menu's next open puts 'Download the desktop app' first. Safari shows its own 'cannot open the page' sheet, so on Safari 'Open in desktop app' appears only after one open has succeeded on this browser (remembered locally).",
+      handling: "Chrome and Edge drop a link to an unknown custom scheme silently: if the page still has focus 1.5 s later, the menu's next open puts 'Download the desktop app' first. Safari shows its own 'cannot open the page' sheet, so on Safari 'Open in desktop app' appears only after one open has succeeded on this browser (remembered locally).",
     },
     {
       title: "Signed out or SSO expired",
@@ -520,25 +538,25 @@ const docs: ComponentDocs = {
       handling: "macOS draws the menu bar and its menus, so Clear or Tinted, Reduce Transparency and Increase Contrast apply by themselves. Our items and shortcuts don't change.",
     },
   ],
-  related: ["title-bar", "web-top-bar", "tray-menu", "command-palette", "keyboard-shortcuts"],
+  related: ["title-bar", "web-top-bar", "tray-menu", "command", "keyboard-shortcuts"],
   flows: [
     {
       id: "reload-from-view",
       title: "View › Reload refreshes the workspace",
-      description: "The menu is a model Rust builds at launch. Choosing an item goes to Rust first, which either acts itself (Force Reload, Zoom) or tells the page (Reload). Reload re-reads the data; it never reloads the page.",
+      description: "The menu is a model the native side builds at launch. Choosing an item goes to the native side first, which either acts itself (Force Reload, Zoom) or tells the page (Reload). Reload re-reads the data; it never reloads the page.",
       platforms: ["desktop"],
       width: 760,
       steps: [
         {
           kind: "data",
-          title: "The menu model is built in Rust at launch",
-          detail: "Tauri's default menu, with Reload, Force Reload and the three zoom items put at the top of View and Report a Problem… added to Help. Shortcuts come from the model, so macOS orders the modifiers its own way (⇧⌘R).",
-          code: "let menu = Menu::default(app)?; … view.prepend(*item)?",
+          title: "The menu model is built natively at launch",
+          detail: "The default menu, with Reload, Force Reload and the three zoom items put at the top of View and Report a Problem… added to Help. Shortcuts come from the model, so macOS orders the modifiers its own way (⇧⌘R).",
+          code: "menu.prepend(viewItems)  // Reload, Force Reload, zoom",
         },
         {
           kind: "trigger",
           title: "View is clicked",
-          detail: "On macOS in the system's own bar at the top of the screen. On Windows and Linux in the ☰ menu off the title bar, which is new in this spec; today they get a native menu strip.",
+          detail: "On macOS in the system's own bar at the top of the screen. On Windows and Linux in the ☰ menu off the title bar.",
         },
         {
           kind: "motion",
@@ -554,14 +572,14 @@ const docs: ComponentDocs = {
         {
           kind: "event",
           title: "onSelect(item) fires",
-          detail: "In the app this is Tauri's menu event, carrying the item's id to Rust.",
+          detail: "In the app this is the shell's menu event, carrying the item's id to the native side.",
           code: "onSelect?.(item)  // { label: \"Reload\", shortcut: \"Mod+R\" }",
         },
         {
           kind: "effect",
-          title: "Rust tells the page to refresh",
-          detail: "Reload emits view:reload to the page. Force Reload is the one that reloads the webview, and it runs in Rust because a page that needs it may not be listening. Zoom is applied to every webview and saved as viewZoom.",
-          code: "RELOAD_ID => { let _ = app.emit(RELOAD_EVENT, ()); }",
+          title: "The native side tells the page to refresh",
+          detail: "Reload emits view:reload to the page. Force Reload is the one that reloads the webview, and it runs natively because a page that needs it may not be listening. Zoom is applied to every webview and saved as viewZoom.",
+          code: "onMenu(id) { if (id === RELOAD_ID) emit(RELOAD_EVENT) }",
         },
         {
           kind: "state",

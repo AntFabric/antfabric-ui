@@ -1,16 +1,19 @@
-import type { CSSProperties } from "react";
-import { recipes } from "@antfabric/ui-core";
+import type { ComponentProps, CSSProperties, MouseEventHandler } from "react";
+import { defineVariants, fabGlass, fabSpec, useForcedState } from "@antfabric/ui-core";
 import { usePlatform } from "../../platform";
-import { t } from "../../tokens";
 import { Icon, type IconName } from "../../lib/icon";
-import { useInteraction } from "../../lib/interaction";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
-import { rootProps, type RootProps } from "../../lib/root-props";
-import { css, glass, pressable } from "../../lib/style";
+import { PartClasses } from "../../lib/part-classes";
+import { cn } from "../../lib/utils";
 
 export type FabVariant = "ink" | "tint" | "raised";
 
-export interface FabProps extends RootProps<HTMLButtonElement> {
+const fab = defineVariants(fabSpec, { merge: cn });
+const glassClasses = defineVariants(fabGlass, { merge: cn });
+
+/** A forced state by the name the variants match (`hover:`, `active:`, `focus-visible:`, `disabled:` also match `[data-af-force~=…]`). */
+const FORCE = { hover: "hover", pressed: "active", focus: "focus-visible", disabled: "disabled" } as const;
+
+export interface FabProps extends Omit<ComponentProps<"button">, "onClick"> {
   /** ink is the inverse-surface disc, a product's primary action. tint is the brand-tint disc, the one prominent action. raised is the card-filled disc with a hairline and the float shadow. */
   variant?: FabVariant;
   icon: IconName;
@@ -19,60 +22,49 @@ export interface FabProps extends RootProps<HTMLButtonElement> {
   /** An image drawn instead of the icon — a brand mark (32px) on the tint disc. */
   src?: string;
   disabled?: boolean;
-  onPress?: () => void;
-  /** Per-part styles over the theme: `{ root: {…}, icon: {…} }`. */
-  styles?: PartStyles<"fab">;
+  /** The press: a click, Enter or Space. */
+  onClick?: MouseEventHandler<HTMLButtonElement>;
+  /** Classes over the disc, merged over its own. */
+  className?: string;
   style?: CSSProperties;
 }
 
-/** The layout and the motion no token decides; what the tokens decide (size, fill, edge, shadow) is the recipe's. */
-const root: CSSProperties = {
-  ...pressable,
-  flexShrink: 0,
-  alignItems: "center",
-  justifyContent: "center",
-  borderStyle: "solid",
-  borderWidth: 0,
-  borderColor: "transparent",
-  transition: `background ${t.motion.duration.base} ${t.motion.easing.standard}, color ${t.motion.duration.base}, transform ${t.motion.duration.fast} ${t.motion.easing.out}`,
-};
-
-export function Fab({ variant = "ink", icon, label, src = "", disabled = false, onPress, styles, style, ...rest }: FabProps) {
-  const { glass: glassOn } = usePlatform();
-  const ui = useInteraction({ disabled });
-  // macOS 26: ink and raised become glass discs with ink glyphs; the tint disc stays tinted, the one prominent action.
-  const isGlass = glassOn && variant !== "tint";
-  // Glass keeps its material under the pointer, and swells under a press instead of changing fill.
-  const r = useRecipe(recipes.fab, {
-    variants: { variant },
-    state: { hover: ui.hovered && !isGlass, pressed: ui.pressed && !isGlass, focus: ui.focused, disabled: ui.disabled },
-    styles,
-  });
+/**
+ * A disc that floats over a screen for its one standing action: one `<button>` named by `label` (its tooltip too), from `fabSpec`. On macOS 26 ink and
+ * raised are glass discs with ink glyphs; the tint disc stays tinted, the one prominent action. The caller only positions it.
+ *
+ *   <Fab variant="raised" icon="circle-help" label="What can this do?" onClick={openHelp} />
+ */
+export function Fab({ variant = "ink", icon, label, src = "", disabled = false, onClick, className, style, ...props }: FabProps) {
+  const { glass } = usePlatform();
+  // A catalogue or a check forcing a state (`ForceState`) forces it on the first control below it only: this one writes it on itself when it is that one.
+  const forced = useForcedState();
+  // macOS 26: ink and raised become glass discs with ink glyphs; the tint disc stays tinted.
+  const isGlass = glass && variant !== "tint";
+  const classes = fab({ variant });
+  const { fab: rootClass, "fab-icon": iconClass } = classes;
   return (
     <button
       type="button"
-      data-af-part="root"
+      data-slot="fab"
       data-af-press
+      data-af-force={forced ? FORCE[forced] : undefined}
       aria-label={label}
       title={label}
-      disabled={ui.disabled}
-      onClick={() => onPress?.()}
-      {...ui.handlers}
-      {...rootProps(rest)}
-      style={css(
-        root,
-        partStyle(
-          r,
-          "root",
-          isGlass && css(glass("glass"), { color: t.color.text.strong }),
-          ui.pressed && isGlass && { transform: "scale(1.06)" },
-          ui.focused && isGlass && { boxShadow: `${t.elevation.shadow.glass}, ${t.elevation.shadow.focus}` },
-          ui.disabled && { cursor: "not-allowed" },
-        ),
-        style,
-      )}
+      // A forced disabled state is a really disabled button, as 1.2 drew it (the phone's `usePress` does the same).
+      disabled={disabled || forced === "disabled"}
+      onClick={(event) => onClick?.(event)}
+      {...props}
+      className={cn(rootClass, isGlass && glassClasses({ variant }).fab, className)}
+      style={style}
     >
-      {src ? <img src={src} alt="" style={{ width: t.fab.markSize, height: t.fab.markSize, display: "block", flexShrink: 0 }} /> : <Icon part="icon" name={icon} size={r.icon.width} style={r.icon} />}
+      {src ? (
+        <img src={src} alt="" className="block shrink-0 size-8" />
+      ) : (
+        <PartClasses.Provider value={{ icon: { slot: "fab-icon", className: iconClass } }}>
+          <Icon name={icon} />
+        </PartClasses.Provider>
+      )}
     </button>
   );
 }

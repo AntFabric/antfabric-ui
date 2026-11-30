@@ -8,10 +8,11 @@ import {
   EXAMPLE_COMPONENT,
   README_NOTE,
   buttonDifferences,
-  compareComponent,
+  compareSpec,
   componentFiles,
   countOf,
   ecosystemSvg,
+  findingRefs,
   helpers,
   kitMatrix,
   packages,
@@ -19,6 +20,7 @@ import {
   refOf,
   tokenPath,
   tokenStructure,
+  vocabulary,
 } from "../lib/architecture";
 
 // Everything on this page is computed here, at build, from the repository: the same `scan()` that
@@ -33,11 +35,13 @@ const prov = provenance(root);
 const pkgs = packages(root);
 const path = tokenPath(root);
 const help = helpers(root, s);
-const matrix = kitMatrix(s);
-const button = compareComponent(s, EXAMPLE_COMPONENT);
+const matrix = kitMatrix(root, s);
+const vocab = vocabulary();
+const button = compareSpec(root, s, EXAMPLE_COMPONENT);
 const differences = buttonDifferences(root);
 const example = componentFiles(root, s, EXAMPLE_COMPONENT);
 const readme = refOf(root, README_NOTE);
+const specFile = refOf(root, { file: "packages/core/src/variants/actions/button.ts" });
 
 const t = s.tokens;
 const nameList = (xs: string[]) => xs.join(", ");
@@ -45,8 +49,10 @@ const svg = ecosystemSvg({
   tokenLeaves: t.total,
   themes: structure.themes.length,
   profiles: structure.profiles.length,
-  react: { components: reactKit!.totals.files, refs: reactKit!.totals.tokenRefs },
-  native: { components: nativeKit!.totals.files, refs: nativeKit!.totals.tokenRefs },
+  react: { components: reactKit!.totals.files, onSpecs: matrix.summary.spec.react },
+  native: { components: nativeKit!.totals.files, onSpecs: matrix.summary.spec.native },
+  names: vocab.names,
+  specs: vocab.specs,
   docs: components.length,
   screens: screens.length,
 });
@@ -55,41 +61,39 @@ const svg = ecosystemSvg({
 const words = [
   {
     word: "Token",
-    def: "A named design decision with a value, a type and a description.",
-    today: `${t.total} leaves in tokens.ts. ${structure.references} of its ${t.tiers.values} values point at a primitive of the product's Tier 1 and ${t.tiers.literals} are literals. ${t.total - t.withoutDescription.length} leaves have a description, kept in descriptions.ts.`,
+    def: "A named design decision with a value, a type and a description. A public one has a name, a CSS variable and, mostly, a class.",
+    today: `${t.total} leaves in tokens.ts. ${structure.references} of its ${t.tiers.values} values point at a primitive of the product's Tier 1 and ${t.tiers.literals} are literals. ${t.total - t.withoutDescription.length} leaves have a description, kept in descriptions.ts. ${vocab.names} class names (bg-primary, h-control-md) each alias one of them.`,
     target: "Every token has a value, a type, a description and a recorded source.",
   },
   {
     word: "Tier",
-    def: "How far a token is from a raw value: primitives, roles, component tokens.",
-    today: `Two tiers: ${t.tiers.primitivesReferenced} of the product's ${t.tiers.primitivesMirrored} primitives (mirrored in primitives.ts) are pointed at by a leaf and no component reads one; components read the leaves, and ${t.total - t.unread.length} of the ${t.total} are read by at least one.`,
-    target: "Primitives that no component reads, semantic roles that components read, and component tokens such as switch.track.width.",
+    def: "How far a token is from a raw value: primitives, then the public tokens over them.",
+    today: `Two tiers: ${t.tiers.primitivesReferenced} of the product's ${t.tiers.primitivesMirrored} primitives (mirrored in primitives.ts) are pointed at by a leaf, and no component or class reads one. The public tokens are what a class or a theme names. The 1.2 component-tier tokens are still in the file, and ${vocab.componentAliases} class names alias one.`,
+    target: "Primitives that nothing reads, and roles that components read. A decision one component makes is a step of the 4px scale in its spec, not a token.",
   },
   {
     word: "Mode",
     def: "The condition a token's value depends on.",
-    today: `Theme (${nameList(structure.themes)}) and platform profile (${nameList(structure.profiles)}). ${t.inThemes} leaves vary by theme, ${t.inProfiles} by profile, and ${t.sameLightDark.length + t.sameInDarkByDesign.length} are identical in light and dark (${t.sameInDarkByDesign.length} marked as deliberate).`,
+    today: `Theme (${nameList(structure.themes)}) and platform profile (${nameList(structure.profiles)}). ${t.inThemes} leaves vary by theme, ${t.inProfiles} by profile, and ${t.sameLightDark.length + t.sameInDarkByDesign.length} are identical in light and dark (${t.sameInDarkByDesign.length} marked as deliberate). A class that differs by platform or OS says so with a variant: desktop:, mobile:, mac:, ios:.`,
     target: "The same two axes, named in the file instead of implied by where a leaf sits.",
   },
   {
     word: "Part",
-    def: "A named piece of a component: root, label, track, thumb.",
-    today: "Not modelled. A part is whatever a component's style object calls it in that file.",
+    def: "A named piece of a component: root, icon, spinner, shortcut. Each is a slot of the spec and draws data-slot.",
+    today: `${vocab.slots} slots across ${vocab.specs} specs. A primitive's part takes className; a pattern takes className for its root and classNames, keyed by slot, for the rest. The docs name each part's slot, element and primitive.`,
     target: "Each component names its parts once, and both kits use the same names.",
   },
   {
-    word: "Recipe",
-    def: "Which token each style property of each part reads, by variant, state and platform.",
-    today: `Written twice, by hand. ${matrix.summary.both} components are in both kits, each with its own mapping, and Button's already differ (see Kit comparison).`,
-    target: "One recipe per component, read by both kits and checked against both.",
+    word: "Spec",
+    def: "Which classes each slot of a component draws, by variant, written over the roles with defineVariants().",
+    today: `One spec per component in packages/core/src/variants/, read by both kits: the web through Tailwind, the phone through Uniwind. ${matrix.summary.spec.react} of ${reactKit!.totals.files} React files and ${matrix.summary.spec.native} of ${nativeKit!.totals.files} phone files call defineVariants(); ${matrix.summary.both} documented components are in both kits.`,
+    target: "One spec per component, read by both kits and checked against the docs.",
   },
 ];
 
 const px = (v: string) => (/^-?\d+(\.\d+)?$/.test(v) ? `${v}px` : v);
 const label = (set: string) => (set === "shared" ? "shared" : set === "themes" ? "themes" : "profiles");
 
-// Which kit uses which token in the Button's group table.
-const kitTag = (r: boolean, n: boolean) => (r && n ? "" : r ? "React only" : "React Native only");
 
 const topics = [
   { id: "packages", name: "Packages" },
@@ -115,7 +119,7 @@ const confirmed = counted.filter((f) => countNow(f) === f.count!.claimed).length
 
   <section class="section">
     <h2 id="five-words">Five words</h2>
-    <p class="sub">The design system is described in five words: token, tier, mode, part, recipe. Below, each one with what the repository has today and where it is going.</p>
+    <p class="sub">The design system is described in five words: token, tier, mode, part, spec. Below, each one with what the repository has today and where it is going.</p>
     <div class="src-row"><span class="src scanned">Scanned at build</span><span class="src hand">Written by hand: the definitions and targets</span></div>
     <div class="grid c3 words">
       {
@@ -145,7 +149,7 @@ const confirmed = counted.filter((f) => countNow(f) === f.count!.claimed).length
     <div class="src-row"><span class="src scanned">Scanned at build: the counts in each box</span><span class="src hand">Written by hand: the boxes and arrows</span></div>
     <div class="card eco-wrap" set:html={svg} />
     <p class="muted" style="margin-top:12px;font-size:13px">
-      Nothing outside this repository consumes the kits yet, and the catalogue is the only reader. <code class="mono">{readme}</code>
+      The catalogue is the only reader of the kits in this repository; the product apps are outside it, and the README says where they stand. <code class="mono">{readme}</code>
     </p>
   </section>
 
@@ -204,8 +208,9 @@ const confirmed = counted.filter((f) => countNow(f) === f.count!.claimed).length
     <h2 id="tokens">Tokens</h2>
     <p class="sub">
       <code class="mono">packages/core/src/tokens.ts</code> is one object with three sets: <b>shared</b> (the same everywhere), <b>themes</b> (colour and shadow, by light or dark) and <b>profiles</b> (size and type, by platform). A leaf that is in both themes, or on all three profiles, counts once: {t.total} leaves in all, {t.inShared} shared, {t.inThemes} by theme and {t.inProfiles} by profile.
+      A component does not read the object. <code class="mono">packages/core/src/semantic.ts</code> gives {vocab.names} of its leaves a class name, <code class="mono">theme.css</code> registers those names as Tailwind's theme, and a component writes the class.
     </p>
-    <div class="src-row"><span class="src scanned">Scanned at build: structure, counts, provenance</span><span class="src hand">Written by hand: the two routes to an element</span></div>
+    <div class="src-row"><span class="src scanned">Scanned at build: structure, counts, provenance, the example</span><span class="src hand">Written by hand: the two routes to an element</span></div>
 
     <h3>Structure</h3>
     <div class="card" style="padding:6px 8px;overflow-x:auto">
@@ -240,14 +245,14 @@ const confirmed = counted.filter((f) => countNow(f) === f.count!.claimed).length
     </div>
     <h3>From tokens.ts to an element</h3>
     <p class="sub">
-      Both kits start from the same object and end at a component's style, by different routes. As an example, <code class="mono">{path.example.path}</code> is
-      <code class="mono">{path.example.react}</code> to the React kit, and{" "}
-      {Object.entries(path.example.css).map(([name, value], i) => <><code class="mono">{px(value)}</code> on {name}{i < 2 ? ", " : ""}</>)}{" "}
-      once the browser resolves it. The React Native kit receives <code class="mono">{path.example.native}</code> directly.
+      Both kits start from the same object and end at a component's style, by different routes. As an example, <code class="mono">{path.example.path}</code> is written
+      <code class="mono">{path.example.className}</code> in a class. That name is an alias, <code class="mono">{path.example.alias}</code>, of <code class="mono">{path.example.variable}</code>, which the browser resolves to{" "}
+      {Object.entries(path.example.css).map(([name, value], i) => <><code class="mono">{px(value)}</code> on {name}{i < 2 ? ", " : ""}</>)}.
+      The phone gets <code class="mono">{path.example.nativeVar}</code> for <code class="mono">{path.example.alias}</code> from <code class="mono">semanticVars()</code>, and <code class="mono">resolveTokens()</code> gives <code class="mono">{path.example.native}</code> for the path itself.
     </p>
     <div class="grid c2">
       <div class="card">
-        <div class="cap" style="margin:0 0 14px"><b>React: web and desktop</b><span class="faint">CSS variables, resolved by the browser</span></div>
+        <div class="cap" style="margin:0 0 14px"><b>React: web and desktop</b><span class="faint">CSS variables and classes, resolved by the browser</span></div>
         <ol class="trail">
           {
             path.react.map((st) => (
@@ -261,7 +266,7 @@ const confirmed = counted.filter((f) => countNow(f) === f.count!.claimed).length
         </ol>
       </div>
       <div class="card">
-        <div class="cap" style="margin:0 0 14px"><b>React Native: mobile</b><span class="faint">plain values, resolved at module load</span></div>
+        <div class="cap" style="margin:0 0 14px"><b>React Native: mobile</b><span class="faint">plain values, handed to Uniwind</span></div>
         <ol class="trail">
           {
             path.native.map((st) => (
@@ -280,7 +285,7 @@ const confirmed = counted.filter((f) => countNow(f) === f.count!.claimed).length
   <section class="section">
     <h2 id="components">Components</h2>
     <p class="sub">
-      A component is three files and one line in each kit's category index: the React file, the React Native file and its docs. Props are documented once, and <code class="mono">pnpm check</code> fails when either kit's props differ from the docs. Everything else, the styles and the states, is written separately in each kit.
+      A component is a spec in core, a file in each kit and its docs, and one line in each kit's category index. The spec says which classes each slot draws, by variant. Props are documented once, and <code class="mono">pnpm check</code> fails when either kit's props differ from the docs or a spec's variants differ from the documented options. The behaviour (keys, focus, overlays) comes from Radix on the web and from the vendored rn-primitives on the phone.
     </p>
     <div class="src-row"><span class="src scanned">Scanned at build: helper use, files</span><span class="src hand">Written by hand: the helper descriptions</span></div>
 
@@ -288,7 +293,8 @@ const confirmed = counted.filter((f) => countNow(f) === f.count!.claimed).length
       <div class="cap" style="margin:0 0 10px"><b>The files of one component: {EXAMPLE_COMPONENT}</b><span class="faint">found by scan</span></div>
       <table class="t">
         <tbody>
-          <tr><td style="width:150px">React kit</td><td><code>{example.react}</code></td></tr>
+          <tr><td style="width:150px">Spec (core)</td><td><code>{specFile}</code></td></tr>
+          <tr><td>React kit</td><td><code>{example.react}</code></td></tr>
           <tr><td>React Native kit</td><td><code>{example.native}</code></td></tr>
           <tr><td>Docs</td><td><code>{example.docs}</code></td></tr>
           <tr><td>Exported from</td><td><code>{example.reactIndex}</code> and <code>{example.nativeIndex}</code></td></tr>
@@ -302,9 +308,9 @@ const confirmed = counted.filter((f) => countNow(f) === f.count!.claimed).length
           <tr>
             <th>What a component needs</th>
             <th>React</th>
-            <th class="num">Files of {help.files.react}</th>
+            <th class="num">Used in, of {help.files.react} files</th>
             <th>React Native</th>
-            <th class="num">Files of {help.files.native}</th>
+            <th class="num">Used in, of {help.files.native} files</th>
           </tr>
         </thead>
         <tbody>
@@ -313,9 +319,9 @@ const confirmed = counted.filter((f) => countNow(f) === f.count!.claimed).length
               <tr>
                 <td>{r.what}</td>
                 <td>{r.react ? <><code>{r.react.name}</code><div class="ref">{r.react.ref}</div></> : <span class="faint">not needed</span>}</td>
-                <td class={`num${r.react ? "" : " zero"}`}>{r.react ? r.react.files : "–"}</td>
+                <td class={`num${r.react ? "" : " zero"}`}>{r.react ? `${r.react.files}${r.react.unit === "specs" ? " specs" : ""}` : "–"}</td>
                 <td>{r.native ? <><code>{r.native.name}</code><div class="ref">{r.native.ref}</div></> : <span class="faint">not needed</span>}</td>
-                <td class={`num${r.native ? "" : " zero"}`}>{r.native ? r.native.files : "–"}</td>
+                <td class={`num${r.native ? "" : " zero"}`}>{r.native ? `${r.native.files}${r.native.unit === "specs" ? " specs" : ""}` : "–"}</td>
               </tr>
             ))
           }
@@ -327,30 +333,30 @@ const confirmed = counted.filter((f) => countNow(f) === f.count!.claimed).length
       <div class="card">
         <b style="color:var(--af-color-text-strong)">The React kit</b>
         <ul class="notes" style="margin-top:10px">
-          <li>Every value is read as <code class="mono">t.…</code>, which is a CSS variable, so density and theme come from the attributes above the component.</li>
-          <li>Styles are inline objects, so hover, press and focus are state from <code class="mono">useInteraction()</code>, never CSS <code class="mono">:hover</code>.</li>
-          <li>Web and desktop share the file. What differs by OS comes from <code class="mono">usePlatform()</code>.</li>
+          <li>A part draws its spec's classes through <code class="mono">cn()</code>, so a caller's <code class="mono">className</code> replaces the kit's class for the same property. The value behind a class is a CSS variable, so density and theme come from the attributes above the component.</li>
+          <li>Hover, press, focus and disabled are variants in the spec (<code class="mono">hover:</code>, <code class="mono">focus-visible:</code>), not state. A few components keep state in code with <code class="mono">useInteraction()</code>, for what a class cannot see.</li>
+          <li>Web and desktop share the file. What differs by OS is a class variant (<code class="mono">mac:</code>, <code class="mono">windows:</code>) or comes from <code class="mono">usePlatform()</code>.</li>
         </ul>
       </div>
       <div class="card">
         <b style="color:var(--af-color-text-strong)">The React Native kit</b>
         <ul class="notes" style="margin-top:10px">
-          <li>Every value is read from <code class="mono">t</code> as a number or colour, once per scheme, through <code class="mono">createStyles()</code>.</li>
-          <li>There is no hover, so state is pressed and focused from <code class="mono">usePress()</code>.</li>
-          <li>Every <code class="mono">Text</code> sets its own colour, size and <code class="mono">font()</code>, because nothing is inherited.</li>
+          <li>The same spec, through <code class="mono">nativeClasses()</code> and Uniwind. <code class="mono">ThemeProvider</code> gives Uniwind the values for the scheme, OS and theme; a class becomes a style object with a number in it.</li>
+          <li>There is no hover, so a press is Uniwind's <code class="mono">active:</code>, and <code class="mono">usePress()</code> adds the state a child's ink follows.</li>
+          <li>Every <code class="mono">Text</code> still gets its own colour, size and font, because nothing is inherited: the kit splits the type classes onto the text (<code class="mono">splitType</code>). The components not yet on a spec still use <code class="mono">createStyles()</code> and <code class="mono">font()</code>.</li>
         </ul>
       </div>
     </div>
 
     <h3>Worked example</h3>
-    <p class="sub">Pick any component to see what each kit's file reads: token paths by group, the literal colours and sizes with the line they are on, the platform branches and the files it imports. This is read from the same scan, so it never disagrees with the matrix below.</p>
+    <p class="sub">Pick any component to see what each kit's file reads: the token paths it still reads as values, the literal colours and sizes with the line they are on, the platform branches and the modules it imports (its spec, its primitives). This is read from the same scan, so it never disagrees with the matrix below.</p>
     <ComponentInspector client:only="react" src="/inspector.json" initial="button" />
   </section>
 
   <section class="section">
     <h2 id="kit-comparison">Kit comparison</h2>
     <p class="sub">
-      Every documented component against both kits: whether the kit has it, how many token references its file holds, and the colour and size literals and platform branches in it. Of {matrix.summary.documented} documented components, {matrix.summary.both} are in both kits, {matrix.summary.onlyReact} are only in React and {matrix.summary.onlyNative} only in React Native. Rows tinted amber are in one kit only.
+      Every documented component against both kits: whether the kit has it, whether its file draws from a spec, whether it is built on a primitive (Radix on the web, rn-primitives on the phone), and how many token reads and platform branches the file holds. Of {matrix.summary.documented} documented components, {matrix.summary.both} are in both kits, {matrix.summary.onlyReact} are only in React and {matrix.summary.onlyNative} only in React Native. Rows tinted amber are in one kit only.
     </p>
     <div class="src-row"><span class="src scanned">Scanned at build: every number in this section</span><span class="src hand">Written by hand: the Button differences</span></div>
     <div class="card" style="padding:6px 8px;overflow-x:auto">
@@ -362,8 +368,8 @@ const confirmed = counted.filter((f) => countNow(f) === f.count!.claimed).length
             <th class="grp" colspan="5">React Native (mobile)</th>
           </tr>
           <tr>
-            <th>In kit</th><th class="num">Token refs</th><th class="num">Colours</th><th class="num">Sizes</th><th class="num">Branches</th>
-            <th>In kit</th><th class="num">Token refs</th><th class="num">Colours</th><th class="num">Sizes</th><th class="num">Branches</th>
+            <th>In kit</th><th>Spec</th><th>Primitive</th><th class="num">Token reads</th><th class="num">Branches</th>
+            <th>In kit</th><th>Spec</th><th>Primitive</th><th class="num">Token reads</th><th class="num">Branches</th>
           </tr>
         </thead>
         <tbody>
@@ -372,14 +378,14 @@ const confirmed = counted.filter((f) => countNow(f) === f.count!.claimed).length
               <tr class={r.react.present !== r.native.present ? "one-kit" : undefined}>
                 <td>
                   <a href={`/components/${r.id}`} style="color:var(--af-color-text-strong);font-weight:600;text-decoration:none">{r.name}</a>
-                  <div class="faint" style="font-size:11.5px">{r.category}</div>
+                  <div class="faint" style="font-size:11.5px">{r.category}{r.kind ? ` · ${r.kind}` : ""}</div>
                 </td>
                 {[r.react, r.native].map((c) => (
                   <>
                     <td>{c.present ? <span class="mark yes" title="present">✓</span> : c.na ? <span class="faint" title="not applicable on these platforms">n/a</span> : <span class="mark no" title="not written yet">–</span>}</td>
-                    <td class={`num${c.present ? "" : " zero"}`}>{c.present ? c.refs : "–"}</td>
-                    <td class={`num${c.present && c.colours ? "" : " zero"}`}>{c.present ? c.colours : "–"}</td>
-                    <td class={`num${c.present && c.dimensions ? "" : " zero"}`}>{c.present ? c.dimensions : "–"}</td>
+                    <td>{c.present ? (c.spec ? <span class="mark yes" title="draws its classes from a spec">✓</span> : <span class="faint">–</span>) : <span class="faint">–</span>}</td>
+                    <td>{c.present ? (c.primitive ? <span class="mark yes" title="imports a primitive">✓</span> : <span class="faint">–</span>) : <span class="faint">–</span>}</td>
+                    <td class={`num${c.present && c.refs ? "" : " zero"}`}>{c.present ? c.refs : "–"}</td>
                     <td class={`num${c.present && c.branches ? "" : " zero"}`}>{c.present ? c.branches : "–"}</td>
                   </>
                 ))}
@@ -391,26 +397,36 @@ const confirmed = counted.filter((f) => countNow(f) === f.count!.claimed).length
           <tr>
             <td>Total</td>
             <td class="num">{reactKit!.totals.files}</td>
+            <td class="num">{matrix.summary.spec.react}</td>
+            <td class="num">{matrix.rows.filter((r) => r.react.primitive).length}</td>
             <td class="num">{reactKit!.totals.tokenRefs}</td>
-            <td class="num">{reactKit!.totals.colours}</td>
-            <td class="num">{reactKit!.totals.dimensions}</td>
             <td class="num">{reactKit!.totals.platformBranches}</td>
             <td class="num">{nativeKit!.totals.files}</td>
+            <td class="num">{matrix.summary.spec.native}</td>
+            <td class="num">{matrix.rows.filter((r) => r.native.primitive).length}</td>
             <td class="num">{nativeKit!.totals.tokenRefs}</td>
-            <td class="num">{nativeKit!.totals.colours}</td>
-            <td class="num">{nativeKit!.totals.dimensions}</td>
             <td class="num">{nativeKit!.totals.platformBranches}</td>
           </tr>
         </tfoot>
       </table>
     </div>
     <p class="sub" style="margin-top:8px">
-      Not in the Colours and Sizes columns: {reactKit!.totals.annotated} in React and {nativeKit!.totals.annotated} in React Native sit on a line marked <code>/* structural: why */</code>,
-      a demo stage's size or a 1px optical nudge. <code>pnpm report --json</code> lists each one with its reason.
+      Token reads are <code>t.…</code> in a file: a number a class cannot say (a shadow, a chart's geometry), and 1.2's way in a component not yet on a spec. Colour and size literals are counted by the ratchet, not here: {reactKit!.totals.colours} colours and {reactKit!.totals.dimensions} sizes in React, {nativeKit!.totals.colours} and {nativeKit!.totals.dimensions} in React Native; {reactKit!.totals.annotated} and {nativeKit!.totals.annotated} more sit on a line marked <code>/* structural: why */</code>, a demo stage's size or a 1px optical nudge. <code>pnpm report --json</code> lists each one with its reason.
     </p>
 
     <h3>Button, side by side</h3>
-    <p class="sub">The same component, with the same props, written twice. The token paths each file reads are below, grouped; a path only one kit reads is marked.</p>
+    <p class="sub">The same component, with the same props, written twice over one spec. The spec's slots and variants are first; below them, what each kit's file does with it.</p>
+    <div class="card" style="padding:6px 8px;overflow-x:auto;margin-bottom:14px">
+      <table class="t" style="min-width:760px">
+        <thead>
+          <tr><th style="width:150px">Slot</th><th>Classes it always has</th></tr>
+        </thead>
+        <tbody>
+          {button.slots.map((sl) => <tr><td><code>{sl.slot}</code></td><td class="mono" style="font-size:12px;overflow-wrap:anywhere">{sl.classes}</td></tr>)}
+          {button.variants.map((v) => <tr><td><code>{v.name}</code></td><td><div class="tags">{v.values.map((x) => <span class="tag-chip">{x}</span>)}</div></td></tr>)}
+        </tbody>
+      </table>
+    </div>
     <div class="diff-cols" style="margin-bottom:14px">
       {
         ([["React", button.react], ["React Native", button.native]] as const).map(([name, b]) => (
@@ -418,58 +434,27 @@ const confirmed = counted.filter((f) => countNow(f) === f.count!.claimed).length
             <div class="cap" style="margin:0 0 10px"><b>{name}</b><span class="faint mono">{b?.file.replace(/^packages\//, "")}</span></div>
             {
               b && (
-                <>
-                  <table class="t">
-                    <tbody>
-                      <tr><td>Token references</td><td class="num">{b.refs}</td></tr>
-                      <tr><td>Distinct token paths</td><td class="num">{b.distinct}</td></tr>
-                      <tr><td>Colour literals</td><td class="num">{b.colours.length}</td></tr>
-                      <tr><td>Size literals</td><td class="num">{b.dimensions.length}</td></tr>
-                      <tr><td>Platform branches</td><td class="num">{b.branches}</td></tr>
-                    </tbody>
-                  </table>
-                  <ul class="lits" style="margin-top:10px">
-                    {b.colours.map((l) => <li><span>line {l.line}</span> colour {l.value}</li>)}
-                    {b.dimensions.map((l) => <li><span>line {l.line}</span> {l.prop}: {l.value}</li>)}
-                  </ul>
-                </>
+                <table class="t">
+                  <tbody>
+                    <tr><td>Lines</td><td class="num">{b.lines}</td></tr>
+                    <tr><td>Spec read</td><td class="num mono">{b.spec}</td></tr>
+                    <tr><td>Classes merged by</td><td class="num mono">{b.merge}()</td></tr>
+                    <tr><td>Primitives imported</td><td class="num mono">{b.primitives.length ? b.primitives.join(", ") : "none"}</td></tr>
+                    <tr><td>State in code</td><td class="num mono">{b.stateHook ?? "none"}</td></tr>
+                    <tr><td>Class strings in the file</td><td class="num">{b.classStrings}</td></tr>
+                    <tr><td>Token reads</td><td class="num">{b.refs}</td></tr>
+                    <tr><td>Platform branches</td><td class="num">{b.branches}</td></tr>
+                  </tbody>
+                </table>
               )
             }
           </div>
         ))
       }
     </div>
-    <div class="card" style="padding:6px 8px;overflow-x:auto">
-      <table class="t">
-        <thead>
-          <tr><th style="width:130px">Token group</th><th>Paths read by the Button file</th></tr>
-        </thead>
-        <tbody>
-          {
-            button.rows.map((g) => (
-              <tr>
-                <td><code>{g.group}</code></td>
-                <td>
-                  <div class="tags">
-                    {
-                      g.tokens.map((k) => (
-                        <span class={`tag-chip${k.react && k.native ? "" : " only"}`} title={kitTag(k.react, k.native) || "both kits"}>
-                          {k.path.slice(g.group.length + (k.path === g.group ? 0 : 1)) || k.path}
-                          {!(k.react && k.native) && <> · {k.react ? "React" : "RN"}</>}
-                        </span>
-                      ))
-                    }
-                  </div>
-                </td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
-    </div>
 
     <h3>Where the two Buttons differ</h3>
-    <p class="sub">Each row is a place the two files make a different decision. The values in the sentences are read from the token file for each platform profile.</p>
+    <p class="sub">Each row is a place the two kits make a different decision, most of them one platform variant in the shared spec. The values in the sentences are read from the token file for each platform profile.</p>
     <div class="card" style="padding:6px 8px;overflow-x:auto">
       <table class="t" style="min-width:760px">
         <thead>
@@ -522,7 +507,7 @@ const confirmed = counted.filter((f) => countNow(f) === f.count!.claimed).length
                           }
                         </div>
                         <p>{f.text}</p>
-                        <div class="refs">{f.refs.map((r) => <code class="ref">{r}</code>)}</div>
+                        <div class="refs">{findingRefs(root, f).map((r) => <code class="ref">{r}</code>)}</div>
                       </div>
                     );
                   })

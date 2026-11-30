@@ -6,6 +6,8 @@ import Playground from "../../islands/Playground";
 import Flows from "../../islands/Flows";
 import Gallery from "../../islands/Gallery";
 import { usage } from "../../lib/usage";
+import { ownProps, partExport } from "@antfabric/ui-docs";
+import apiLock from "../../../../../reports/api.lock.json";
 import {
   casesFor,
   categories,
@@ -27,7 +29,6 @@ import {
   type Platform,
 } from "../../lib/library";
 import { formatShortcut, pascal } from "@antfabric/ui-core";
-import { anatomyOf } from "../../lib/anatomy";
 import { stackOf, stackSummary } from "../../lib/stack";
 import { logoSvg } from "../../lib/logos";
 
@@ -43,6 +44,10 @@ const sourceOf = (all: Record<string, string>, id: string) => {
   return hit ? { path: hit[0].replace(/^(\.\.\/)+/, ""), code: hit[1] } : null;
 };
 
+/** The entry each kit exports a component from: its root, or `/data`, `/shell` or `/chat`, read from the public API lock. */
+const lockedExports = (apiLock as { exports: Record<string, string[]> }).exports;
+const entryFor = (kit: string, name: string) => ["", "/data", "/shell", "/chat"].map((e) => `${kit}${e}`).find((e) => lockedExports[e]?.includes(name)) ?? kit;
+
 const { id } = Astro.params as { id: string };
 const doc = registry[id]!;
 const category = categories.find((c) => c.id === doc.category)!;
@@ -52,7 +57,7 @@ const pascalName = pascal(doc.id);
 const panels = PLATFORMS.map((p) => {
   const ps = doc.platforms[p];
   if (ps.status === "not-applicable") return { p, ps, na: true as const };
-  const initial = Object.fromEntries(Object.entries(withDefaults(doc)).filter(([k]) => !doc.props[k]?.platforms || doc.props[k]!.platforms!.includes(p)));
+  const initial = Object.fromEntries(Object.entries(withDefaults(doc)).filter(([k]) => !ownProps(doc)[k]?.platforms || ownProps(doc)[k]!.platforms!.includes(p)));
   const cases = casesFor(doc, p);
   const flows = (doc.flows ?? []).filter((f) => f.platforms.includes(p));
   return {
@@ -72,7 +77,6 @@ const panels = PLATFORMS.map((p) => {
   };
 });
 
-const anatomy = anatomyOf(doc.id, doc.category);
 const level = levels.find((l) => l.id === doc.level)!;
 // The sidebar's order: atoms, then molecules, then organisms, then the Data section's groups.
 const order = listingOrder();
@@ -81,10 +85,32 @@ const prev = order[at - 1];
 const next = order[at + 1];
 const installCmd = (p: Platform) =>
   p === "mobile"
-    ? `pnpm add @antfabric/ui-react-native @antfabric/ui-core lucide-react-native${doc.category === "data" ? " react-native-svg expo-linear-gradient" : ""}`
-    : "pnpm add @antfabric/ui-react @antfabric/ui-core lucide-react";
+    ? `pnpm add @antfabric/ui-react-native @antfabric/ui-core lucide-react-native uniwind@1.14.0 tailwindcss\nnpx expo install react-native-svg${doc.category === "data" ? " expo-linear-gradient" : ""}`
+    : "pnpm add @antfabric/ui-react @antfabric/ui-core lucide-react tailwindcss";
 const keys = (k: string) => (k.includes("Mod") ? `${formatShortcut(k, "mac")}  ·  ${formatShortcut(k, "windows")}` : k);
-const playgroundDoc = { id: doc.id, name: doc.name, props: doc.props, platforms: doc.platforms };
+const entry = { react: entryFor("@antfabric/ui-react", pascalName), native: entryFor("@antfabric/ui-react-native", pascalName) };
+// `props` is the root part's, what the controls edit; `parts`, `category` and `entry` are what the usage snippet composes its parts and import from.
+const playgroundDoc = { id: doc.id, name: doc.name, category: doc.category, props: ownProps(doc), parts: doc.parts, platforms: doc.platforms, entry };
+
+/** Every part of a v2 component, root first, each under the name the kits export it as; a v1 component is its one root. */
+const partList = doc.parts
+  ? Object.entries(doc.parts)
+      .map(([name, part]) => ({ name, part, export: partExport(doc, name), props: part.props }))
+      .sort((a, b) => (a.name === "root" ? -1 : b.name === "root" ? 1 : 0))
+  : [{ name: "root", part: undefined, export: pascalName, props: doc.props }];
+const composed = partList.length > 1;
+/** Props every part takes, so a part with no others of its own is listed in one line. */
+const COMMON = ["children", "className", "asChild", "style"];
+const ownOf = (props: Record<string, unknown>) => Object.keys(props).filter((k) => !COMMON.includes(k));
+const BUILT_ON: Record<string, string> = { "radix-ui": "Radix", "rn-primitives": "rn-primitives" };
+const builtOn = (primitive?: string) => {
+  if (!primitive) return "—";
+  const [pkg = "", name = ""] = primitive.split("#");
+  return `${BUILT_ON[pkg] ?? pkg} ${name}`;
+};
+const PLATFORM_NAME: Record<Platform, string> = { web: "web", desktop: "desktop", mobile: "phone" };
+const typeOf = (d: { type: string; options?: string[]; args?: string }) =>
+  d.type === "enum" ? d.options!.map((o) => `"${o}"`).join(" | ") : d.type === "event" ? `(${d.args ?? ""}) => void` : d.type === "node" ? "ReactNode" : d.type;
 
 /**
  * The height each client-only island takes once drawn, near enough, so its placeholder holds the
@@ -93,7 +119,7 @@ const playgroundDoc = { id: doc.id, name: doc.name, props: doc.props, platforms:
  */
 const EDITABLE = ["string", "number", "boolean", "enum", "icon"];
 const holdPlayground = (p: Platform) => {
-  const n = Object.values(doc.props).filter((d) => EDITABLE.includes(d.type) && (!d.platforms || d.platforms.includes(p))).length;
+  const n = Object.values(ownProps(doc)).filter((d) => EDITABLE.includes(d.type) && (!d.platforms || d.platforms.includes(p))).length;
   return 44 + 382 + (n ? 16 + 50 + 24 + Math.ceil(n / 3) * 50 - 8 : 0);
 };
 const holdGallery = (c: ReturnType<typeof casesFor>) =>
@@ -195,14 +221,14 @@ const holdFlows = (flows: { steps: unknown[] }[]) => (flows.length > 1 ? 50 : 0)
               <h2>Installation</h2>
               <p class="sub">
                 {panel.p === "mobile" ? "The phone kit, for the Expo app." : "The React kit serves the web app and the desktop app."} The packages are on npm: <a href="/install">Install</a> sets up the
-                root once per app.
+                stylesheet (Tailwind on the web, Uniwind on the phone) and the root once per app.
               </p>
               <Code code={installCmd(panel.p)} title="Terminal" />
             </div>
 
             <div class="section">
               <h2>Usage</h2>
-              <Code code={usage(doc, panel.initial, panel.p)} title={`${pascalName}.tsx`} />
+              <Code code={usage({ ...doc, entry }, panel.initial, panel.p)} title={`${pascalName}.tsx`} />
             </div>
 
             <Gallery
@@ -336,104 +362,110 @@ const holdFlows = (flows: { steps: unknown[] }[]) => (flows.length > 1 ? 50 : 0)
     ))
   }
 
+  {
+    composed && (
+      <div class="section">
+        <h2>Parts</h2>
+        <p class="sub">
+          {doc.name} is composed: you write the parts you need, each imported by its own name from the same entry. Every part draws a <code>data-slot</code> you can target, and takes <code>className</code>.
+        </p>
+        <div class="table-wrap">
+          <table class="t parts">
+            <thead>
+              <tr>
+                <th>Part</th>
+                <th>data-slot</th>
+                <th>Element</th>
+                <th>Built on</th>
+                <th>What it is</th>
+              </tr>
+            </thead>
+            <tbody>
+              {partList.map((r) => (
+                <tr>
+                  <td>
+                    {r.part?.internal ? <span class="faint">Drawn by {pascalName}</span> : <code class="prop">{r.export}</code>}
+                    {r.part?.required && <span class="req" title="Required: a composition without it is wrong">*</span>}
+                  </td>
+                  <td class="mono">{r.part?.slot}</td>
+                  <td class="mono">{r.part?.element === "Fragment" ? "none" : `<${r.part?.element}>`}</td>
+                  <td class="mono">{builtOn(r.part?.primitive)}</td>
+                  <td>
+                    {r.part?.description}
+                    {r.part?.platforms && <span class="faint"> Only on {r.part.platforms.map((p) => PLATFORM_NAME[p]).join(", ")}.</span>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="hint">
+          <span class="req">*</span> marks a part a composition needs. "none" is a part that draws no element of its own.
+          {partList.some((r) => r.part?.internal) && <> "Drawn by {pascalName}" is a part the component draws inside itself: it is not exported, and only its <code>data-slot</code> is yours to target.</>}
+        </p>
+      </div>
+    )
+  }
+
   <div class="section">
     <h2>API reference</h2>
-    <p class="sub">One API on every platform. A prop limited to some platforms is not in the other kit's props.</p>
-    <div class="table-wrap">
-      <table class="t props">
-        <thead>
-          <tr>
-            <th>Prop</th>
-            <th>Type</th>
-            <th>Default</th>
-            <th>Description</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            Object.entries(doc.props).map(([name, d]) => (
-              <tr>
-                <td>
-                  <code class="prop">{name}</code>
-                  {d.required && <span class="req" title="Required">*</span>}
-                </td>
-                <td class="mono type">{d.type === "enum" ? d.options!.map((o) => `"${o}"`).join(" | ") : d.type === "event" ? `(${d.args ?? ""}) => void` : d.type === "node" ? "ReactNode" : d.type}</td>
-                <td class="mono">{d.default === undefined || d.default === "" ? "—" : JSON.stringify(d.default).slice(0, 40)}</td>
-                <td>
-                  {d.description ?? ""}
-                  {d.platforms && <span class="faint"> Only on {d.platforms.join(", ")}.</span>}
-                  {d.sample !== undefined && d.type !== "node" && <span class="faint"> The previews here pass <code class="mono">{JSON.stringify(d.sample).slice(0, 60)}</code>.</span>}
-                </td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  {
-    anatomy && (
-      <div class="section" id="anatomy">
-        <h2>Anatomy and tokens</h2>
-        <p class="sub">
-          The parts <code class="mono">{doc.id}</code> is drawn from, and every token each part reads, written once in <code class="mono">{anatomy.file}</code> and read by both kits. Each row says when it applies: always,
-          for one value of a prop, in a state, or on one platform where the phone differs from the web. A part's own state wins over a variant's, and a platform's entry over both. Each token links to its row on Foundations. The kit
-          also reads <code class="mono">space</code>, <code class="mono">duration</code> and <code class="mono">ease</code> tokens to lay parts out and move them.
-        </p>
-        <div class="card anat">
-          <p class="parts">
-            <b>Parts</b>
-            {anatomy.parts.map((p) => (
-              <a class="chip mono" href={`#anatomy-${p.name}`}>{p.name}</a>
-            ))}
-          </p>
-          {anatomy.parts.map((p) => (
-            <>
-              <h3 id={`anatomy-${p.name}`} data-toc="off">
-                <code>{p.name}</code>
-                {p.only && <span class="faint"> · only on {p.only.map((x) => PLATFORM_META[x].label).join(" and ")}</span>}
+    <p class="sub">
+      One API on every platform. A prop limited to some platforms is not in the other kit's props.
+      {doc.parts && <> Every part takes <code>className</code>, merged over the kit's own classes.</>}
+      {doc.kind === "pattern" && <> A pattern also takes <code>classNames</code>, keyed by <code>data-slot</code>, for its other parts.</>}
+    </p>
+    {
+      partList.filter((r) => !r.part?.internal).map((r) => {
+        const common = Object.keys(r.props).filter((k) => COMMON.includes(k));
+        return (
+          <>
+            {composed && (
+              <h3 id={`api-${r.name}`}>
+                <code class="prop">{r.export}</code>
+                {r.part?.required && <span class="req" title="Required">*</span>}
               </h3>
-              {p.rows.length ? (
-                <table class="t">
-                  <caption class="sr-only">{`${doc.name}: tokens read by the ${p.name} part`}</caption>
+            )}
+            {composed && r.name !== "root" && !ownOf(r.props).length ? (
+              <p class="sub">
+                No props of its own{common.length ? `, beyond ${common.join(", ")}` : ""}.
+                {r.part?.platforms && <span class="faint"> Only on {r.part.platforms.map((p) => PLATFORM_NAME[p]).join(", ")}.</span>}
+              </p>
+            ) : (
+              <div class="table-wrap">
+                <table class="t props">
                   <thead>
                     <tr>
-                      <th scope="col">When</th>
-                      <th scope="col">Property</th>
-                      <th scope="col">Token</th>
+                      <th>Prop</th>
+                      <th>Type</th>
+                      <th>Default</th>
+                      <th>Description</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {p.rows.map((r) => (
+                    {Object.entries(r.props).map(([name, d]) => (
                       <tr>
-                        <td>{r.when}</td>
-                        <td><code>{r.key}</code></td>
-                        <td>{r.href ? <a href={r.href}><code>{r.value}</code></a> : <code>{r.value}</code>}</td>
+                        <td>
+                          <code class="prop">{name}</code>
+                          {d.required && <span class="req" title="Required">*</span>}
+                        </td>
+                        <td class="mono type">{typeOf(d)}</td>
+                        <td class="mono">{d.default === undefined || d.default === "" ? "—" : JSON.stringify(d.default).slice(0, 40)}</td>
+                        <td>
+                          {d.description ?? ""}
+                          {d.platforms && <span class="faint"> Only on {d.platforms.join(", ")}.</span>}
+                          {d.sample !== undefined && d.type !== "node" && <span class="faint"> The previews here pass <code class="mono">{JSON.stringify(d.sample).slice(0, 60)}</code>.</span>}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
-              ) : (
-                <p class="muted">Layout only: no token decides anything on this part.</p>
-              )}
-            </>
-          ))}
-          {anatomy.reads.length > 0 && (
-            <>
-              <h3 data-toc="off">Read for behaviour</h3>
-              <p class="muted">Not a style: the kit reads these to move a part.</p>
-              <p class="parts">
-                {anatomy.reads.map((r) => (
-                  <a class="chip mono" href={r.href}>{r.value}</a>
-                ))}
-              </p>
-            </>
-          )}
-        </div>
-      </div>
-    )
-  }
+              </div>
+            )}
+          </>
+        );
+      })
+    }
+  </div>
 
   {
     doc.a11y && (

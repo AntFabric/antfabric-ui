@@ -1,5 +1,94 @@
 # @antfabric/ui-core
 
+## 2.0.0
+
+**A major release: one break, made once.** Every component is rebuilt on standard parts with the standard names: Radix on the web and the desktop, vendored rn-primitives on the phone, styled by one spec of Tailwind v4 classes per component (Uniwind 1.14 on the phone) over the same tokens, so AntFabric's look and `neutral` draw what 1.2 drew. There is no compatibility layer: **[`MIGRATION-2.0.md`](../../MIGRATION-2.0.md) lists every break and what to write instead**, with a checklist.
+
+In this package: the specs (`packages/core/src/variants/`) and `defineVariants`; `theme.css` and `native.css`, the Tailwind and Uniwind vocabulary over the tokens (`@antfabric/ui-core/theme.css`, `/native.css`, `/semantic.json`); the 1.2 recipe engine and `defineTheme({ recipes })` are removed; the 428 token names renamed in 1.1 and 1.2 are no longer shipped (`npx af-tokens-codemod` rewrites an app); `descriptions` and the naming tools moved to `/descriptions` and `/naming`.
+
+The sections below are the record of each change, in the order it landed.
+
+### Added
+
+- **`inputSpec` has `size: md`** (`h-control-md ps-3 pe-2.5 rounded-control text-size-body-sm`), beside `lg` (default) and `sm`.
+
+### Removed (the 1.1 and 1.2 token names)
+
+- **The renamed token names are gone.** The 428 names renamed in 1.1 and 1.2 (`packages/core/renames.json`) kept working through 1.x; 2.0 ships none of them: no `--af-<old-name>` variable (`deprecatedCss()` and `tokensCss({ deprecated })` are removed), no old key on `t` in either kit, no `$deprecated` alias leaf in `tokens.json`, and `DeprecatedTokens`, `DeprecatedTokenPath`, `renames`, `canonicalPath`, `isDeprecatedPath` and `DEPRECATED_SINCE` left the root. `defineTheme` given an old path throws, naming the new one. Run `npx af-tokens-codemod <dir>` to rewrite an app (`@antfabric/ui-core/renames.json` is still shipped for it). Theme ids do not move: they are still hashed over the names tokens had when ids were first made.
+
+### Removed (the 1.2 recipe engine)
+
+- **Recipes are gone.** `defineTheme({ recipes })`, `ThemeRecipes`, `Theme.recipes`, `recipes`, `defineRecipe`, `recipeFor`, `RecipeOverride` and the rest of `recipe.ts` (`STYLE_KEYS`, `recipeLayers`, `mergeLayers`, `recipeEntries`, `tokenOf`, …) are removed, with neutral's `recipes:` block. Every component draws from its `defineVariants` spec (`packages/core/src/variants/`); a theme restyles through its semantic roles and tokens, a product per part through `className` / `classNames`. `defineTheme` given a non-empty `recipes` throws, naming it; an empty one (a 1.x theme stored as JSON) is accepted. A theme with no recipe overrides keeps its id; one that had them (neutral, and every theme extending it) gets a new one. `TokenMeta.structural` (only the recipe check read it) is gone too.
+
+### Changed (bundle size)
+
+- **`descriptions` and the naming functions left core's root.** Import `descriptions` from `@antfabric/ui-core/descriptions` and `naming`, `namingJson`, `glossaryMd`, `semanticNameProblems`, `tokenNameProblems` from `@antfabric/ui-core/naming` (the types `TokenNote` and `TokenPath` stay in the root). Docs and tools read them; the kits do not, and `checkOverrides` now walks the tokens' own leaf paths instead of `descriptions`, so a kit root drops about 22 KB gzip (react 273 to 251 KB, react-native 191 to 169 KB, whole root).
+
+### Changed (wave-3 utilities)
+
+- **Structural utilities merged into the scale** (no declaration moves): `text-size-cap-xs` and `-cap-sm` are `text-size-step-2.25` and `-2.5`; `rounded-badge` is `rounded-step-1.5`; `rounded-half` is `rounded-circle`; `rounded-bl-elbow` is the new functional `rounded-bl-step-<n>` (`rounded-bl-step-1.5`); `backdrop-blur-bar` and `-menu` are `backdrop-blur-step-7.5` and `-10`; `ps-stack-<xs|sm|md>` and `ms-stack-<xs|sm|md>` are two functional utilities over the avatar sizes (same names, no longer six static entries).
+- **Renamed for what they do**: `grid-cols-title-bar` is `grid-cols-flanked` (three columns, a bounded centre), and `animate-pulse` is `animate-breathe` (it is not Tailwind's stock `animate-pulse`).
+- **`w-full-minus-<n>`** sits in `@supports selector(div > div)` (a browser applies it; Uniwind skips it, where it logged "Invalid calc" for a percentage less a length on a phone that has no NavRail), and joins tailwind-merge's width group (`FULL_MINUS_STEPS`), so a product's `w-full` replaces it.
+- **Removed**: the `web:` variant (nothing read it). `font-heavy` and `ps-avatar-text-<n>` stay as structural utilities: no stock or scale class spells an 800 weight or the avatar's width plus its gap.
+
+### Changed (notifications review)
+
+- **Structural utilities** `ps-avatar-text-<n>` (the start padding that clears a medium avatar and its 12px gap, plus n steps), `backdrop-blur-step-<n>` (a blur of n steps; the macOS bar's 30px and menu's 40px are its 7.5 and 10, where 2.0's earlier `backdrop-blur-bar` and `-menu` were) and `font-heavy` (800, the app mark in a picture of an OS); `text-size-step-*` and `rounded-step-*` know the steps the notifications use. New exports `trayMenuMaterial`, `trayMenuGlass`, `osNotificationMaterial` and `osNotificationGlass` (the Mac's blur and Liquid Glass as classes); the specs gain the slots for the boxes that were inline layout.
+
+### Changed (P4 notifications: OsNotification)
+
+- **New specs**: `osNotificationSpec` (the web and desktop banners, a variant per OS) and `osNotificationSheet` (the phone's iOS and Android); its recipe is gone, and the notifications recipe set is empty.
+
+### Changed (P4 notifications: AppBadge, PermissionPrompt, NotificationSchedule)
+
+- **New specs**: `appBadgeSpec`, `permissionPromptSpec` / `permissionPromptSheet` and `notificationScheduleSpec` / `notificationScheduleSheet`; their recipes are removed (so is neutral's `notification-schedule` recipe override: Resume's corner is the `radius.action` role).
+
+### Changed (P4 notifications: InAppBanner, NotificationItem, TrayMenu)
+
+- **New specs**: `inAppBannerSpec` / `inAppBannerPhone`, `notificationItemSpec` / `notificationItemSheet` and `trayMenuSpec` (with `trayMenuGlyphFilled` and `trayMenuGlyphRecord`); their recipes are gone (so is neutral's `in-app-banner` field override: the reply field draws antfabric's pill and muted edge in neutral until the owner decides a role for it).
+- **New utilities**: `rounded-nub` (a 1.5px corner, 0.375 of a step of the scale) and `float-center-y` (a bar centred on its row's height, `top: 50%` with `translateY(-50%)`).
+
+- Button's `danger` variant is `destructive` (the standard name; the same look), `AlertDialogAction` with it; Chip's web event is `onClick` (the phone's stays `onPress`); `buttonBadgeClass` (the corner an icon button's Badge child sits in); the phone's `shadowStyle` takes a stack of layers. Wave-1 review follow-ups.
+
+- Chart vocabulary (P4): `chartSpec`, `chartChrome(id)`, `chartChromeSheet(id)`, `barChartSpec`, `barChartPhone`, `lineChartSpec`, `lineChartPhone`, `CHART_HEIGHT_STEPS`, `SCALE_STEP` and the `ChartHeight` type; `chart/config.ts` (`ChartConfig`, `chartColors`, `chartLabels`, `chartVars`, `payloadTip`); a `chart` strings group (`empty`, `emptyLine`, `loadingChart`, `error`, `errorLine`). The `bar-chart` and `line-chart` recipes are gone.
+- Composer (P4): `composerSpec` and `composerSheet` (the phone's own parts); a `stop` string; the utilities `transition-edge` and `max-w-fluid-reading` (a card's edge over `duration-quick`; the composer's fluid reading column, which `max-w-none` lifts). The `composer` recipe is gone.
+
+### Changed (P4 IconButton and SearchField)
+
+- **Button's spec gains `size`: `icon`, `icon-sm`, `icon-lg`** (IconButton's md and sm, and a larger one), `buttonPhone` (an icon size's phone-only press and toggled-on look) and the motion utility `transition-press`; `searchFieldSpec` and the motion utilities `transition-edge-fill` and `transition-fade` are new. The recipes `icon-button` and `search-field`, the strings `icon-button` (the unread name is now Composer's, MessageActions', TitleBar's, WebTopBar's and MobileHeader's `labelWithUnread`) and the tokens `iconButton.badgeOffsetY` and `iconButton.badgeOffsetX` (with their deprecated 1.2 names) are removed.
+- Chart vocabulary (P4): `chartSpec`, `chartChrome(id)`, `chartChromeSheet(id)`, `barChartSpec`, `barChartPhone`, `lineChartSpec`, `lineChartPhone`, `donutChartSpec`, `donutChartKeys`, `donutChartPhone`, the `grid-cols-chart-key`, `grid-cols-chart-keys` and `inset-chart-key-toggle` utilities, `CHART_HEIGHT_STEPS`, `SCALE_STEP` and the `ChartHeight` type; `chart/config.ts` (`ChartConfig`, `chartColors`, `chartLabels`, `chartVars`, `payloadTip`); a `chart` strings group (`empty`, `emptyLine`, `loadingChart`, `error`, `errorLine`). The `bar-chart`, `line-chart` and `donut-chart` recipes are gone; `donut-chart` strings add `error` and `errorLine`.
+- Resizable and Carousel (new): `resizableSpec` (group, panel, handle, grip) and `carouselSpec` (viewport, content, item, previous, next, icon), both read from existing roles only; `carousel` strings (`previous`, `next`, `slide` for the announcer, and the web's two `aria-roledescription` words).
+- EmojiPicker (new): `emoji.ts` (`EMOJI`, `EMOJI_CATEGORIES`, `EMOJI_FREQUENT`, `emojiSections`, `matchEmoji`, `toneEmoji`, `emojiGridMove` and the `EmojiItem`, `EmojiCategory`, `EmojiSection`, `EmojiSkinTone` types: a small built-in emoji set with names and categories, the search over it, the sections and the grid's key steps, no dependency), `emojiPickerSpec` and `emojiPickerSheet` (the phone's sheet), and the `emoji-picker` strings (`searchEmoji`, `frequent` and `smileys` are the phone panel 1.2 had).
+- ContextMenu, Command and Menubar are 2.0 parts: `contextMenuSpec` and `contextMenuSheet` (the phone's sheet), `commandSpec` and `menubarSpec`; the `context-menu` and `command-palette` recipes are gone, `command-palette` strings are `command` (`label`, `placeholder`, `results`, `empty`, `escape`: "ESC"), and the context menu's phone-only emoji panel strings are gone. `menuRow` and `menuPanel` are exported from the DropdownMenu spec for the menus that share its rows.
+- `date.ts`: days as ISO strings (`parseDay`, `addDays`, `addMonths`, `monthWeeks`, `weekStartOf`, `dayLabel`, `selectDay`, …) and `TodayProvider` / `useToday` (pins the day a tree draws as today). `calendarSpec`, `calendarSheet`, `datePickerSpec`, `datePickerSheet` and the `calendar` and `date-picker` strings.
+- Geist is the only typeface (sans, display, accent; Geist Mono for mono); Figtree's files are no longer shipped.
+- `neutral`: a table's row rule is the shared `border` colour (#e4e4e7 light, #27272a dark), where 1.2 drew #e7e7e7 / #2c2c2f (owner decision, 27 November 2026). `antfabric` is unchanged.
+- Popover, Tooltip and HoverCard are 2.0 parts: `popoverSpec`, `popoverSheet` (the phone's panel), `tooltipSpec` and `hoverCardSpec`; their 1.2 recipes and the `hover-card` strings (and AntFabric's `hover-card` copy) are gone. New roles: `leading-snug` (`font.lineHeight.snug`, 1.35), `max-w-tooltip-max` and `w-hover-card` (`tooltip.maxWidth`, `hoverCard.width`).
+- Combobox and InputOTP are 2.0 parts: `comboboxSpec`, `comboboxSheet` (the phone's sheet), `inputOtpSpec` and `inputOtpSheet` (the phone's hidden input), and the `combobox` strings (`searchPlaceholder`, `emptyFiltered`, `empty`, `selectedCount`, `close`, `done`).
+- Toast and Toaster are 2.0 parts: `toastSpec` and `toasterSpec`, a `toaster` string group (1.2's `toast-region`), the `transition-leave` utility and a new role `bg-inverse-success` (`color.background.inverseSuccess`: the brand in AntFabric's look, the success ink in neutral, so the mark no longer needs a recipe override). The 1.2 `toast` and `toast-region` recipes are gone.
+
+### Added (P1, token layer)
+
+- **The 2.0 vocabulary, beside the 1.2 tokens.** `semantic` (from `semantic.ts`) maps 264 standard names (`--primary`, `--muted-foreground`, `--ring`, `--control-md`, `--width-sidebar`, `--text-body`, `--radius-card`, `--shadow-menu`, `--z-modal` and the rest) to the token each one is, so a name that takes over a 1.2 token keeps its 1.2 values in every theme, scheme, profile and OS. `semanticEntries()`, `semanticCss()`, `SEMANTIC_SCOPE`, and `semanticVars(profile, scheme, { os, theme })` (plain values for the phone's Uniwind). `reports/2.0/semantic-tokens.md` lists them.
+- **`@antfabric/ui-core/theme.css`**: those variables plus Tailwind v4's `@theme inline` (default scales reset), `@utility` roles, and the variants `desktop:` `mobile:` `mac:` `windows:` `linux:` `ios:` `android:` `dark:`, with `hover:` `active:` `focus-visible:` also matching `[data-af-force~=…]`. Not in the root's injected sheet yet.
+- **`@antfabric/ui-core/semantic.json`**: the vocabulary as W3C Design Tokens, each a reference into `tokens.json`, with `cssVar`, `utility` and `source`.
+- **`twMergeConfig`** (tailwind-merge's extension for the vocabulary) and **`defineVariants`** (slots, variants, compound variants, defaults; no dependency) with the types `VariantSpec`, `Variants`, `VariantProps`, `VariantSelection`, `CompoundVariant`.
+- **Five layout widths** (proposals): `size.layout.paneList` (400), `paneAside` (360), `contentReading` (680), `prose` (640), `dialogAuth` (480).
+- `naming.vocabulary` and `semanticNameProblems` (the 2.0 grammar). From `./dtcg`: `themeCssText`, `semanticJsonText`, `twMergeConfigText`, `twMergeConfigData`, `VARIANTS`.
+
+### Added (pilot: the phone pattern)
+
+- **`@antfabric/ui-core/native.css`** (generated with `theme.css`): the variants again for Uniwind on the phone (`mobile:` always, `desktop:` never, `ios:` / `android:` / `dark:` / `active:` / `focus-visible:` / `disabled:` from Uniwind's runtime or `data-af-force`), weights drawn as font files (`--font-file-<weight>`), and shadows as one declaration. From `./dtcg`: `nativeCssText`, `NATIVE_VARIANTS`.
+- `semanticVars` also gives the 1.2 variables `@theme inline` registers directly (`--af-font-size-body`, `--af-radius-card`, `--af-font-weight-action`), which Uniwind resolves `text-body` and `rounded-card` through.
+- The Button, Separator and Label specs say what the phone must draw under `mobile:` (a press scale and a height floor on the Button, a vertical separator's column, a label's row and disabled ink). Nothing on the web changes.
+
+### Added (pilot: Dialog and AlertDialog)
+
+- `dialogSpec` and `alertDialogSpec` in `variantSpecs`.
+- Two tokens, proposals, and their 2.0 roles: `effect.scrim.blur` (3px, `--blur-scrim`, `backdrop-blur-scrim`) and `font.lineHeight.relaxed` (1.55, unitless, `--leading-relaxed`, `leading-relaxed`; `leading` is a new kind of the vocabulary).
+- `theme.css` registers the entrances as Tailwind's `animate-*` keys from `MOTION` (`animate-af-pop`, `animate-af-fade`, …), listed in tailwind-merge's `animate` key.
+- The dialog recipe loses the stacked stand-in's parts (`dim`, `underlay`, `field`), and neutral its `dialog.field` override.
+
 ## 1.2.0
 
 ### Added
@@ -163,3 +252,8 @@ The first release on npm. The packages are renamed from `@antfabric-ui/core`, `r
 - 1.0: the kit is a generic base. With no theme every component draws `themes.neutral`; AntFabric's look is `themes.antfabric`, passed once as `theme` on `AntFabricRoot` or `ThemeProvider`. Light or dark is `scheme` (`Theme` is now the theme object; `brand` is part of a theme made with `defineTheme`). Every component takes `styles` (per part) and `strings` (the text the kit draws), and both roots take `strings` and `locale`. Containers take children instead of `content`. App chrome is `./shell` and the conversation is `./chat`, on both kits. One set of names across all 85 components: a changed value is `on<Prop>Change` (`onChange` is gone), an item is named by `key`, open or closed is `expanded`. `AppBadge` takes your product's `mark`; core no longer exports `ANTFABRIC_MARK`. `ProjectMoveCard` is removed.
 
   This breaks every consumer once, on purpose. `MIGRATION.md` has the short path (install 1.0, run the codemod `pnpm migrate:1`, keep AntFabric's look with `themes.antfabric`), and every break by area.
+
+### Changed (P4 KPI figures)
+
+- **MetricValue, Delta, Sparkline, SparkBars, Meter and ProgressRing** are drawn from specs (`metric-value`, `metric-value-unit`, `delta`, `-icon`, `-value`, `sparkline`, `spark-bars`, `meter`, `-head`, `-label`, `-value`, `-track`, `-fill`, `-icon`, `progress-ring`, `-center` slots) with the same look and the same markup, names and spoken text. `styles` is `classNames` (by slot); `className` is the root. Sizes are steps of the 4px scale, not px: Sparkline and SparkBars `width` and `height` (`"30"` is 120, `"8"` is 32; SparkBars `"24"` and `"9"`), ProgressRing `size` (`"14"` is 56; left out it is the kit's 56, or 48 on the phone). A card or tile that measures a trend itself (KpiCard, StatTile, DataTable) draws it in pixels through `SparklineAt` and `SparkBarsAt`, which stay internal until those components are converted.
+

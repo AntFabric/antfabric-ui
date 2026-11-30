@@ -8,53 +8,71 @@ const docs: ComponentDocs = {
   level: "organism",
   status: "beta",
   description: "The phone's navigation: a floating 56pt pill of four tabs and, beside it, the Fabric disc that opens the assistant. The chosen tab is a 100pt tinted capsule with its icon over its label; the others are icons alone. Scrolling a list squeezes the bar down to a 42pt circle holding the current tab, and it steps aside while the keyboard is up.",
-  props: {
-    tabs: {
-      type: "array",
-      default: [],
-      sample: TAB_BAR_TABS,
-      description: "NavItem: { key, label, icon, badge?, max?, badgeLabel? } left to right. Meetings never badges — a schedule is not a backlog.",
-    },
-    active: {
-      type: "string",
-      default: "",
-      sample: "messages",
-      description: "The key of the open tab. A key no tab has (\"none\" while a pushed screen is on top) draws no capsule: the tabs share the width evenly.",
-    },
-    expanded: {
-      type: "boolean",
-      default: true,
-      description: "The tabs are shown. Left (false) is the bar squeezed by scrolling down: a 42pt circle (a 44pt touch area) with the current tab's icon, or a chevron when no tab is open. Scrolling up or a tap opens it again.",
-    },
-    keyboardUp: {
-      type: "boolean",
-      default: false,
-      description: "The bar is not drawn while the keyboard is up.",
-    },
-    safeArea: {
-      type: "boolean",
-      default: false,
-      sample: true,
-      description: "Draws a picture of the home indicator (iOS) or gesture handle (Android) beneath, to show the bar sits 12pt above the safe area. A real app has the system's own: leave it off.",
-    },
-    action: {
-      type: "object",
-      sample: TAB_BAR_ACTION,
-      description: "ActionItem: { key, label, icon?, badge?, disabled? }. The floating round button beside the bar; its `label` is its accessible name, with the `badge` count after it ('Fabric, 2 new'). `badge` draws a count on its corner; `disabled` dims it and takes no press. Leave it out for none.",
-    },
-    onActiveChange: {
-      type: "event",
-      args: "active: string",
-      changes: "active",
-    },
-    onExpandedChange: {
-      type: "event",
-      args: "expanded: boolean",
-      changes: "expanded",
-    },
-    onAction: {
-      type: "event",
-      args: "action: ActionItem",
+  props: {},
+  kind: "pattern",
+  parts: {
+    root: {
+      slot: "tab-bar",
+      element: "div",
+      description: "The bar: the floating pill of tabs and the round action beside it, squeezed to one disc by scrolling, over the picture of the home indicator. Drawn from its own data-slots (tab-bar-bar, -track, -pill, -tab, -capsule, -icon, -label, -squeezed, -squeezed-surface, -disc, -disc-icon, -action, -action-icon, -safe-area, -home) and the Badge and Icon parts.",
+      required: true,
+      props: {
+        tabs: {
+          type: "array",
+          default: [],
+          sample: TAB_BAR_TABS,
+          description: "NavItem: { key, label, icon, badge?, max?, badgeLabel? } left to right. Meetings never badges — a schedule is not a backlog.",
+        },
+        active: {
+          type: "string",
+          default: "",
+          sample: "messages",
+          description: "The key of the open tab. A key no tab has (\"none\" while a pushed screen is on top) draws no capsule: the tabs share the width evenly.",
+        },
+        expanded: {
+          type: "boolean",
+          default: true,
+          description: "The tabs are shown. Left (false) is the bar squeezed by scrolling down: a 42pt circle (a 44pt touch area) with the current tab's icon, or a chevron when no tab is open. Scrolling up or a tap opens it again.",
+        },
+        keyboardUp: {
+          type: "boolean",
+          default: false,
+          description: "The bar is not drawn while the keyboard is up.",
+        },
+        safeArea: {
+          type: "boolean",
+          default: false,
+          sample: true,
+          description: "Draws a picture of the home indicator (iOS) or gesture handle (Android) beneath, to show the bar sits 12pt above the safe area. A real app has the system's own: leave it off.",
+        },
+        action: {
+          type: "object",
+          sample: TAB_BAR_ACTION,
+          description: "ActionItem: { key, label, icon?, badge?, disabled? }. The floating round button beside the bar; its `label` is its accessible name, with the `badge` count after it ('Fabric, 2 new'). `badge` draws a count on its corner; `disabled` dims it and takes no press. Leave it out for none.",
+        },
+        onActiveChange: {
+          type: "event",
+          args: "active: string",
+          changes: "active",
+        },
+        onExpandedChange: {
+          type: "event",
+          args: "expanded: boolean",
+          changes: "expanded",
+        },
+        onAction: {
+          type: "event",
+          args: "action: ActionItem",
+        },
+        className: {
+          type: "string",
+          description: "Classes over the root, merged over its own.",
+        },
+        classNames: {
+          type: "object",
+          description: "Classes per part, by data-slot, merged over each part's own.",
+        },
+      },
     },
   },
   platforms: {
@@ -72,12 +90,12 @@ const docs: ComponentDocs = {
       import: "import { TabBar } from \"@antfabric/ui-react-native/shell\"",
       notes: [
         "Drawn over the screens (absolute), 12pt above the safe area on the 12pt gutter; a scrolling tab keeps bottomBarReserve free at its foot so the last row is never under the bar.",
-        "Nothing is laid out by React: positions come from two springs on the UI thread, so on a switch the capsule stretches toward the new tab and its back edge catches up ('liquid', owner 2026-10-15). The catalogue draws the resting state.",
-        "The capsule is the bar's tint (#FDE8E8, --brand-tint) with a coral icon and label (ADR-9406). The label is 12, the app's type floor, not the component set's 10.",
-        "Fabric is a pushed screen on the root stack (ADR-9414): it covers the bar, so the bar has no list of routes to hide on.",
-        "Today: only Messages is built (the other three are blank), and no tab has a badge. Per-tab badges are new in this spec, capped at 9+.",
+        "Nothing is laid out by React: positions come from two springs on the UI thread, so on a switch the capsule stretches toward the new tab and its back edge catches up ('liquid'). The catalogue draws the resting state.",
+        "The capsule is the bar's tint (#FDE8E8, --brand-tint) with a coral icon and label. The label is 12, the app's type floor, not the component set's 10.",
+        "An assistant screen is a pushed screen on the root stack: it covers the bar, so the bar has no list of routes to hide on.",
+        "Per-tab badges are capped at 9+.",
         "Light haptic on every tab press and on the Fabric disc.",
-        "iOS 26+: Liquid Glass — the surface is drawn through expo-glass-effect's GlassView (gated on its availability check; the material itself follows the device's Clear / Tinted, Reduce Transparency and Increase Contrast settings). iOS 18 and earlier keep today's blur/opaque look. The selected capsule keeps its tint on top of the glass; the Fabric disc stays brand-tinted, as a prominent control does on iOS 26.",
+        "iOS 26+: Liquid Glass — the surface is drawn through expo-glass-effect's GlassView (gated on its availability check; the material itself follows the device's Clear / Tinted, Reduce Transparency and Increase Contrast settings). iOS 18 and earlier keep the blur/opaque look. The selected capsule keeps its tint on top of the glass; the Fabric disc stays brand-tinted, as a prominent control does on iOS 26.",
         "Pressing a tab sets `active`: the capsule grows toward it (flex-grow spring) while the old one shrinks, and the label fades in. Pressing the squeezed circle expands the bar again. The bar keeps both itself until the app passes them back (useControllable), reporting through onActiveChange and onExpandedChange, so the catalogue preview is interactive.",
         "iOS 26+: the selection lens. Touching the bar lifts the selected capsule into a larger clear-glass lens (about 1.2×). Dragging moves it across the tabs, stretching with speed and magnifying the icon beneath. Releasing settles it into that tab with a spring and selects it. A tap does the same in one motion. In the kit: a PanResponder claims a sideways drag from the tabs and drives an Animated GlassSurface on the JS driver (its width and position are layout); a tap stays the tab's own press, so VoiceOver and Switch Control activate tabs as usual. The haptic on each tab crossed is the app's, since the kit has no expo-haptics. iOS 18 and Android keep the tinted capsule that flows to the pressed tab.",
       ],
@@ -312,7 +330,7 @@ const docs: ComponentDocs = {
         {
           kind: "data",
           title: "The bar reads the tab state expo-router hands it",
-          detail: "Tabs passes the navigator's state and navigation to the custom bar, and the bar finds the current tab's index in its own list. Badges are new in this spec; today no tab carries a count.",
+          detail: "Tabs passes the navigator's state and navigation to the custom bar, and the bar finds the current tab's index in its own list.",
           code: "const current = state.routes[state.index]?.name; const index = TABS.findIndex((t) => t.route === current)",
         },
         {
@@ -323,7 +341,7 @@ const docs: ComponentDocs = {
         {
           kind: "motion",
           title: "On iOS 26 the selection lifts into a glass lens",
-          detail: "While the finger is down the capsule becomes a clear-glass lens about 1.2× bigger, magnifying the icon under it, and dragging moves it tab to tab with a light haptic on each. Releasing settles it into Inbox. New in this spec: today's bar draws no glass. Earlier iOS and Android go straight to the capsule move.",
+          detail: "While the finger is down the capsule becomes a clear-glass lens about 1.2× bigger, magnifying the icon under it, and dragging moves it tab to tab with a light haptic on each. Releasing settles it into Inbox. Earlier iOS and Android go straight to the capsule move.",
         },
         {
           kind: "event",

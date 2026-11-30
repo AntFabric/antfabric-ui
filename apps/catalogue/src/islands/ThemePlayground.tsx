@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react";
 import { View } from "react-native";
 import { defineTheme, themes, type Platform, type ThemeInput } from "@antfabric/ui-core";
-import type { Scene } from "@antfabric/ui-docs";
+import { textFieldAtRest, type Scene } from "@antfabric/ui-docs";
+import { alertProps } from "@antfabric/ui-docs/samples";
 import { osOf, usePrefs } from "../lib/prefs";
-import { DefaultsProvider, Stage, Thing } from "../preview/kit";
+import { DefaultsProvider, SceneNode, Stage, Thing } from "../preview/kit";
 import { Canvas, CodeBlock } from "../preview/ui";
 
 /** What the playground draws, and the documented defaults it needs for each (the page computes them per kit). */
@@ -21,12 +22,16 @@ const PRIMARIES = [
 ];
 
 type Radius = "sharp" | "default" | "round";
-type Font = "geist" | "figtree" | "system";
+type Font = "geist" | "system";
 
-/** Neutral's scale is 4 / 6 / 6 / 10 / 12 / 16 (and the phone's card 12). `default` leaves it alone, so it writes nothing. */
+/**
+ * Neutral's scale is 4 / 6 / 6 / 10 / 12 / 16 (and the phone's card 12). `default` leaves it alone, so it writes nothing. A button, a toggle
+ * group's segment, a banner and a tile have a radius role each (`rounded-action`, `-segment`, `-banner`, `-tile`): a radius scale that left
+ * them out would leave buttons as they were.
+ */
 const RADII: Record<Exclude<Radius, "default">, { scale: Record<string, number>; card: number }> = {
-  sharp: { scale: { tag: 0, row: 0, control: 0, input: 0, card: 0, rail: 0, panel: 0, sheet: 0, tray: 0 }, card: 0 },
-  round: { scale: { tag: 8, row: 12, control: 12, input: 12, card: 20, rail: 20, panel: 24, sheet: 28, tray: 24 }, card: 24 },
+  sharp: { scale: { tag: 0, row: 0, control: 0, input: 0, card: 0, rail: 0, panel: 0, sheet: 0, tray: 0, action: 0, segment: 0, banner: 0, tile: 0 }, card: 0 },
+  round: { scale: { tag: 8, row: 12, control: 12, input: 12, card: 20, rail: 20, panel: 24, sheet: 28, tray: 24, action: 12, segment: 8, banner: 16, tile: 14 }, card: 24 },
 };
 
 const SYSTEM_STACK = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif';
@@ -36,10 +41,7 @@ const NO_FILES = { regular: "", medium: "", semibold: "", bold: "", extrabold: "
 function build(primary: string, radius: Radius, font: Font) {
   const input: ThemeInput = { name: "playground", extends: themes.neutral, brand: { primary } };
   const code = ["export const playground = defineTheme({", '  name: "playground",', "  extends: themes.neutral,", `  brand: { primary: "${primary}" },`];
-  if (font === "figtree") {
-    input.fonts = { sans: "Figtree", display: "Figtree" };
-    code.push('  fonts: { sans: "Figtree", display: "Figtree" },');
-  } else if (font === "system") {
+  if (font === "system") {
     input.fonts = { sans: { family: "system-ui", files: NO_FILES }, display: { family: "system-ui", files: NO_FILES } };
     code.push(
       "  // The system font: no file on the phone, and the platform's own stack on the web.",
@@ -57,7 +59,7 @@ function build(primary: string, radius: Radius, font: Font) {
     tokens.shared = { radius: scale };
     tokens.profiles = { mobile: { radius: { card } } };
     const keys = Object.entries(scale).map(([k, v]) => `${k}: ${v}`);
-    shared.push("radius: {", `        ${keys.slice(0, 4).join(", ")},`, `        ${keys.slice(4).join(", ")},`, "      },");
+    shared.push("radius: {", ...Array.from({ length: Math.ceil(keys.length / 5) }, (_, i) => `        ${keys.slice(i * 5, i * 5 + 5).join(", ")},`), "      },");
     lines.push("    // The phone has its own card radius, so the shared one alone would not reach it.", `    profiles: { mobile: { radius: { card: ${card} } } },`);
   }
   if (font === "system") {
@@ -81,26 +83,36 @@ const CARD: Scene[] = [
     style: { direction: "row", align: "center", justify: "space-between", gap: 8 },
     children: [
       { el: "text", text: "Checkout revamp", style: { fontSize: "$font.size.title", fontWeight: "$font.weight.semibold", color: "$color.text.strong" } },
-      { el: "component", use: "tag", props: { label: "On track", tone: "success" } },
+      { el: "component", use: "tag", props: { children: "On track", tone: "success" } },
     ],
   },
   { el: "text", text: "Priya shipped the payment sheet. Two reviews left before Friday.", style: { fontSize: "$font.size.bodySm", color: "$color.text.muted" } },
 ];
 
+/** A Switch is the track alone: its words are beside it. */
+const SWITCH: Scene = {
+  el: "view",
+  style: { direction: "row", align: "center", gap: 12 },
+  children: [
+    { el: "component", use: "switch", props: { defaultChecked: true } },
+    { el: "text", text: "Notify me about mentions", style: { fontSize: "$font.size.bodySm", color: "$color.text.body" } },
+  ],
+};
+
 /** The same small set on both kits: the playground's whole point is that one theme restyles them together. */
 function Sample({ platform }: { platform: Platform }) {
   const buttons = [
-    { label: "Send invite", variant: "primary" },
-    { label: "Cancel", variant: "secondary" },
-    { label: "Skip", variant: "ghost" },
+    { children: "Send invite", variant: "primary" },
+    { children: "Cancel", variant: "secondary" },
+    { children: "Skip", variant: "ghost" },
   ];
   const rest = (
     <>
-      <Thing id="text-field" platform={platform} props={{ label: "Channel name", value: "platform-eng", prefix: "#", helper: "Lowercase, no spaces." }} />
-      <Thing id="switch" platform={platform} props={{ label: "Notify me about mentions", checked: true }} />
+      <SceneNode scene={textFieldAtRest({ label: "Channel name", value: "platform-eng", prefix: "#", helper: "Lowercase, no spaces." })} platform={platform} />
+      <SceneNode scene={SWITCH} platform={platform} />
       <Thing id="card" platform={platform} props={{ children: CARD }} />
-      <Thing id="tag" platform={platform} props={{ label: "Design review", tone: "brand" }} />
-      <Thing id="inline-banner" platform={platform} props={{ tone: "brand", icon: "sparkles", title: "Fabric drafted a reply", message: "Review it before it goes out.", actionLabel: "Review draft" }} />
+      <Thing id="tag" platform={platform} props={{ children: "Design review", tone: "brand" }} />
+      <Thing id="alert" platform={platform} props={alertProps({ tone: "brand", icon: "sparkles", title: "Fabric drafted a reply", message: "Review it before it goes out.", actionLabel: "Review draft" })} />
     </>
   );
   if (platform === "mobile")
@@ -108,7 +120,7 @@ function Sample({ platform }: { platform: Platform }) {
       <View style={{ gap: 14, alignItems: "stretch" }}>
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
           {buttons.map((b) => (
-            <Thing key={b.label} id="button" platform={platform} props={b} />
+            <Thing key={String(b.children)} id="button" platform={platform} props={b} />
           ))}
         </View>
         {rest}
@@ -118,7 +130,7 @@ function Sample({ platform }: { platform: Platform }) {
     <div style={{ display: "flex", flexDirection: "column", gap: 14, alignItems: "stretch" }}>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
         {buttons.map((b) => (
-          <Thing key={b.label} id="button" platform={platform} props={b} />
+          <Thing key={String(b.children)} id="button" platform={platform} props={b} />
         ))}
       </div>
       {rest}
@@ -206,7 +218,6 @@ export default function ThemePlayground({ web, mobile }: ThemePlaygroundProps) {
           value={font}
           options={[
             { id: "geist", text: "Geist" },
-            { id: "figtree", text: "Figtree" },
             { id: "system", text: "System" },
           ]}
           onChange={setFont}

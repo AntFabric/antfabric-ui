@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef } from "react";
 import type { InteractionState, Platform } from "@antfabric/ui-core";
-import type { ComponentDocs, EdgeCase, Example } from "@antfabric/ui-docs";
+import type { EdgeCase, Example } from "@antfabric/ui-docs";
 import type { MatrixRow } from "../lib/library";
-import { usage } from "../lib/usage";
+import { usage, type UsageDoc } from "../lib/usage";
 import { DefaultsProvider } from "../preview/kit";
 import { Demo, Shot } from "../preview/ui";
 
@@ -12,7 +12,7 @@ const PLATFORM_LABEL: Record<Platform, string> = { web: "Web", desktop: "Desktop
 export interface GalleryProps {
   id: string;
   /** For each example's code: what an app writes to get it. */
-  doc: Pick<ComponentDocs, "id" | "name" | "props" | "platforms">;
+  doc: Pick<UsageDoc, "id" | "name" | "props" | "platforms" | "category" | "parts" | "entry">;
   platform: Platform;
   examples: Example[];
   /** The Variants rows (`casesFor`): each case's props over the defaults, captioned with its name. */
@@ -68,7 +68,7 @@ export default function Gallery({ id, doc, platform, examples, matrix, states, e
                     </>
                   }
                   description={e.description}
-                  code={usage(doc as ComponentDocs, e.props ?? {}, platform)}
+                  code={usage(doc as UsageDoc, e.props ?? {}, platform)}
                 >
                   <Shot id={id} platform={platform} props={e.props} state={e.state} os={e.os} width={e.width} className={`stage sm${e.width ? " stretch" : ""}`} />
                 </Demo>

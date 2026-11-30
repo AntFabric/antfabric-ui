@@ -1,85 +1,83 @@
-import { useId, type CSSProperties } from "react";
-import { recipes, useControllable, useDirection } from "@antfabric/ui-core";
-import { t } from "../../tokens";
-import { Icon, type IconName } from "../../lib/icon";
-import { useInteraction } from "../../lib/interaction";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
-import { rootProps, type RootProps } from "../../lib/root-props";
-import { box, css, neg, pressable, text } from "../../lib/style";
-import { joinIds, useFormField } from "./form-field";
+import type { ComponentProps } from "react";
+import { defineVariants, switchSpec, useForcedState, usePending, type InteractionState } from "@antfabric/ui-core";
+import { cn } from "../../lib/utils";
+import { Switch as SwitchPrimitive } from "../../primitives/switch";
+import { joinIds, useFormField } from "./field";
 
-export interface SwitchProps extends RootProps<HTMLButtonElement> {
+const switchClasses = defineVariants(switchSpec, { merge: cn });
+
+/** A forced state by the name the variants match (`hover:`, `focus-visible:`, `disabled:` also match `[data-af-force~=…]`). */
+const FORCE: Record<InteractionState, string> = { hover: "hover", pressed: "active", focus: "focus-visible", disabled: "disabled" };
+
+/** Every prop of Radix's `Switch.Root` (a `<button role="switch">`) passes through; the ones the docs name are spelt out here. */
+export interface SwitchProps extends Omit<ComponentProps<typeof SwitchPrimitive.Root>, "checked" | "defaultChecked" | "onCheckedChange"> {
+  /** On or off. Left out, the switch holds its own (start it with `defaultChecked`). */
   checked?: boolean;
-  label: string;
-  /** What on means, or why it cannot be turned on right now. */
-  description?: string;
-  /** A leading glyph saying what the setting is about. The switch says whether it is on. */
-  icon?: IconName;
-  /** Draw the switch alone, when the row it sits in shows the label. The label stays the accessible name. */
-  hideLabel?: boolean;
-  disabled?: boolean;
+  /** The starting state of an uncontrolled switch. */
+  defaultChecked?: boolean;
+  /** Called with the value the press moves the switch to. Given `checked` too, it reports a request: the switch is busy until the app answers with `checked`, or the handler's promise settles. */
   onCheckedChange?: (checked: boolean) => void;
-  /** Per-part styles over the theme: `{ root: {…}, track: {…} }`. */
-  styles?: PartStyles<"switch">;
-  style?: CSSProperties;
+  /** The app is saving the last change: the switch keeps its place, is dimmed and says it is busy, and presses do nothing until it clears. */
+  loading?: boolean;
+  disabled?: boolean;
+  /** A form refuses to submit while the switch is off. */
+  required?: boolean;
+  /** The name a form posts the switch under (a hidden native checkbox inside a `<form>` carries it). */
+  name?: string;
+  /** The id a `<Label htmlFor>` or a FieldLabel points at. Inside a Field it is the field's. */
+  id?: string;
+  /** Classes over the track, merged over its own. */
+  className?: string;
 }
 
-/** Layout and motion no token decides; what the tokens decide (sizes, colours, type) is the recipe's. */
-const root: CSSProperties = { ...pressable, flexDirection: "row", alignItems: "center", textAlign: "start" };
-
-const track: CSSProperties = {
-  ...box,
-  flexDirection: "row",
-  alignItems: "center",
-  justifyContent: "flex-start",
-  flexShrink: 0,
-  transition: `background ${t.motion.duration.quick} ${t.motion.easing.standard}`,
-};
-
-const thumb: CSSProperties = { flexShrink: 0, transition: `transform ${t.motion.duration.quick} ${t.motion.easing.out}` };
-
-export function Switch({ checked, label: name, description: detail = "", icon = "", hideLabel = false, disabled = false, onCheckedChange, styles, style, ...rest }: SwitchProps) {
-  const ui = useInteraction({ disabled });
+/**
+ * The switch: a track and a thumb for a setting that is on or off at once. Its words are a horizontal Field around it, the label first and the
+ * track at the end:
+ *
+ *   <Field orientation="horizontal" className="items-center">
+ *     <FieldContent>
+ *       <FieldLabel>Notification sound</FieldLabel>
+ *       <FieldDescription>Plays when a message arrives.</FieldDescription>
+ *     </FieldContent>
+ *     <Switch checked={on} onCheckedChange={save} />
+ *   </Field>
+ */
+export function Switch({ checked, defaultChecked, onCheckedChange, loading = false, className, id, onClick, ...props }: SwitchProps) {
   const form = useFormField();
-  const dir = useDirection();
-  const descriptionId = `${useId()}-description`;
-  const [on = false, setOn] = useControllable(checked, onCheckedChange);
-  const r = useRecipe(recipes.switch, { state: { on, hover: ui.hovered, focus: ui.focused, disabled: ui.disabled }, styles });
+  // A catalogue or a check forcing a state (`ForceState`) forces it on the first control below it only.
+  const forced = useForcedState();
+  // Controlled, a press is a request: busy until the app answers. A switch never shows the result of a request before the app confirms it.
+  const { pending, run } = usePending([checked]);
+  const busy = loading || pending;
+  const { switch: trackClass, "switch-thumb": thumbClass } = switchClasses();
   return (
-    <button
-      type="button"
-      data-af-part="root"
+    <SwitchPrimitive.Root
+      data-slot="switch"
       data-af-press
-      id={form?.id}
-      role="switch"
-      aria-checked={on}
-      aria-label={name}
-      aria-describedby={joinIds(!!detail && !hideLabel && descriptionId, form?.describedBy)}
+      data-af-force={forced ? FORCE[forced] : undefined}
+      id={id ?? form?.id}
+      checked={checked}
+      defaultChecked={defaultChecked}
+      onCheckedChange={(next) => {
+        if (checked !== undefined && onCheckedChange) run(() => onCheckedChange(next));
+        else onCheckedChange?.(next);
+      }}
+      onClick={(e) => {
+        onClick?.(e);
+        // While busy a press asks for nothing: the click's default is what flips an uncontrolled switch.
+        if (busy) e.preventDefault();
+      }}
+      aria-busy={busy || undefined}
       aria-invalid={form?.invalid || undefined}
       aria-required={form?.required || undefined}
-      disabled={ui.disabled}
-      onClick={() => setOn(!on)}
-      {...ui.handlers}
-      {...rootProps(rest)}
-      style={css(root, partStyle(r, "root", { alignSelf: hideLabel ? "flex-start" : "stretch" }, ui.disabled && { cursor: "not-allowed" }), style)}
+      className={cn(trackClass, className)}
+      {...props}
+      aria-describedby={joinIds(form?.describedBy, props["aria-describedby"])}
     >
-      {icon && !hideLabel && <Icon part="icon" name={icon} style={r.icon} />}
-      {!hideLabel && (
-        <span style={css(box, { flexGrow: 1, flexShrink: 1, gap: t.space["3xs"] })}>
-          <span data-af-part="label" style={css(text, r.label)}>
-            {name}
-          </span>
-          {detail && (
-            <span id={descriptionId} data-af-part="description" style={css(text, r.description)}>
-              {detail}
-            </span>
-          )}
-        </span>
-      )}
-      <span aria-hidden data-af-part="track" style={css(track, r.track)}>
-        {/* Slides by switch.thumbTravel: track width, minus the padding on both sides, minus the thumb. It starts at the start edge, so it travels the other way in right-to-left. */}
-        <span data-af-part="thumb" style={css(thumb, partStyle(r, "thumb", { transform: on ? `translateX(${dir === "rtl" ? neg(t.switch.thumbTravel) : t.switch.thumbTravel})` : "translateX(0)" }))} />
-      </span>
-    </button>
+      <SwitchPrimitive.Thumb data-slot="switch-thumb" className={thumbClass} />
+    </SwitchPrimitive.Root>
   );
 }
+
+/** What a horizontal Field reads to lay out its row for this control. */
+Switch.fieldChoice = "switch" as const;

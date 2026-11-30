@@ -1,41 +1,32 @@
 import type { CSSProperties } from "react";
 import type { Row, Tip } from "@antfabric/ui-core/chart";
+import { chartSpec, defineVariants } from "@antfabric/ui-core";
 import { t } from "../tokens";
-import { box, css, row, text } from "../lib/style";
+import { cn } from "../lib/utils";
+import { css, row, text } from "../lib/style";
 
-export interface ChartTooltipProps {
+export interface TipCardProps {
   /** What the card lists: `tipRows`' title, its rows (swatch, label, value) and the total of a stack. */
   tip: Tip;
   /** The label of the total's row, for a tip that has one (a stack). The chart passes its own string: the card has no text of its own. */
   totalLabel?: string;
+  /** Classes over the card, merged over its own. */
+  className?: string;
   style?: CSSProperties;
 }
 
-const card: CSSProperties = {
-  ...box,
-  minWidth: 150, /* structural: the card's measure, so a short title does not give a sliver */
-  maxWidth: 240, /* structural: and a long label wraps instead of widening it */
-  gap: t.space["3xs"],
-  padding: `${t.space.sm} ${t.space.smMd}`,
-  borderRadius: t.radius.control,
-  background: t.chart.tooltipColor,
-  borderWidth: t.border.width.hairline,
-  borderStyle: "solid",
-  borderColor: t.chart.tooltipRuleColor,
-  boxShadow: t.elevation.shadow.menu,
-  fontFamily: t.chart.fontFamily,
-  fontSize: t.font.size.caption,
-  pointerEvents: "none",
-};
+// The card's colours are the chart's tooltip colours, which have no utility: the rest is the spec's `chart-tooltip-content`.
+const card: CSSProperties = { background: t.chart.tooltipColor, borderColor: t.chart.tooltipRuleColor };
+const { "chart-tooltip-content": CARD } = defineVariants(chartSpec, { merge: cn })();
 
 const line: CSSProperties = { ...row, gap: t.space.xs };
 const swatch = (color?: string): CSSProperties => ({ width: t.space.smMd, height: t.space.smMd, borderRadius: t.radius.tag, flexShrink: 0, background: color });
 const number: CSSProperties = { fontVariantNumeric: "tabular-nums", fontWeight: t.font.weight.semibold, color: t.chart.tooltipTextColor };
 
 /** The tooltip every chart shows on hover: one card, fed by core's `tipRows`. The phone kit draws the same card in `View`s and `Text`. */
-export function ChartTooltip({ tip, totalLabel, style }: ChartTooltipProps) {
+export function TipCard({ tip, totalLabel, className, style }: TipCardProps) {
   return (
-    <div role="tooltip" style={css(card, style)}>
+    <div data-slot="chart-tooltip-content" role="tooltip" className={cn(CARD, className)} style={css(card, style)}>
       <span style={css(text, { fontWeight: t.font.weight.semibold, color: t.chart.tooltipTextColor, marginBottom: t.space["3xs"] })}>{tip.title}</span>
       {tip.rows.map((r) => (
         <div key={r.key} style={line}>

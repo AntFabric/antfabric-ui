@@ -1,13 +1,14 @@
 import { useMemo, useState } from "react";
 import type { Platform } from "@antfabric/ui-core";
-import type { ComponentDocs, PropDoc } from "@antfabric/ui-docs";
+import type { PropDoc } from "@antfabric/ui-docs";
 import { osOf, usePrefs } from "../lib/prefs";
-import { usage } from "../lib/usage";
+import { usage, type UsageDoc } from "../lib/usage";
 import { DefaultsProvider, Stage, Thing } from "../preview/kit";
 import { Dropdown } from "../preview/Dropdown";
 import { Canvas, Demo } from "../preview/ui";
 
-type Doc = Pick<ComponentDocs, "id" | "name" | "props" | "platforms">;
+/** What the page hands the island: the root part's props as `props`, and what the usage snippet composes from (`parts`, `category`, the kit entry). */
+type Doc = Pick<UsageDoc, "id" | "name" | "props" | "platforms" | "category" | "parts" | "entry">;
 
 export interface PlaygroundProps {
   doc: Doc;
@@ -89,7 +90,7 @@ export default function Playground({ doc, platform, initial, width, iconChoices,
   return (
     <DefaultsProvider value={defaults}>
       <Demo
-        code={usage(doc as ComponentDocs, values, platform)}
+        code={usage(doc as UsageDoc, values, platform)}
         footer={
           <div className="event-log" aria-live="polite" hidden={!log.length}>
             <span className="event-log-label">Events</span>

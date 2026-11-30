@@ -8,7 +8,15 @@ const docs: ComponentDocs = {
   group: "kpi",
   status: "draft",
   description: "A number as a headline: the digits large and strong, the symbol and unit around them ($, K, %, m) smaller and fainter, so $184,200 reads as 184,200 first. It prints through the same formats as an axis and a table cell, and eases to a new value when it changes.",
-  props: {
+  kind: "primitive",
+  props: {},
+  parts: {
+    root: {
+      slot: "metric-value",
+      element: "span",
+      required: true,
+      description: "The headline: a <span> of the digits (the phone's is one Text), with a visually hidden copy of the plain value for a screen reader. The parts are `metric-value-unit`, the symbol or unit around the digits.",
+      props: {
     value: {
       type: "number",
       sample: 184200,
@@ -26,11 +34,15 @@ const docs: ComponentDocs = {
       default: "md",
       description: "The kit's type scale: sm is the lead size, md is h2, lg is h1, xl is display. md, lg and xl are one step smaller on the phone, where a 38px figure does not fit.",
     },
+    className: { type: "string", description: "Classes over the root, merged over its own. On the phone, through Uniwind." },
+    classNames: { type: "object", description: "Classes per part, merged over each part's own: an object keyed by the part's slot (`metric-value-unit`). On the phone, through Uniwind." },
+      },
+    },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "A <span> drawn from its recipe: the digits and, for each symbol or unit, a smaller span in the faint ink; proportional figures. A visually hidden copy carries the plain value for screen readers. No chart library",
+      base: "A <span> drawn with Tailwind classes from the shared spec (packages/core/src/variants/data/kpi.ts): the digits and, for each symbol or unit, a smaller span in the faint ink; proportional figures. A visually hidden copy carries the plain value for screen readers. No chart library",
       import: "import { MetricValue } from \"@antfabric/ui-react/data\"",
       notes: ["Shipped from the data subpath with the rest of the KPI pieces, though it draws no chart."],
     },

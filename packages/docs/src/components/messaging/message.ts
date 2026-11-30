@@ -7,233 +7,300 @@ const docs: ComponentDocs = {
   level: "organism",
   status: "beta",
   description: "One message in a channel, thread or DM: the author's face and name, the time, the words, and whatever it carries — attachments, reactions, a thread. It also says when it is still sending, did not send, is waiting for the network, or was deleted, and it marks an agent's messages as AI.",
-  props: {
-    author: {
-      type: "string",
-      sample: "Priya Raman",
+  kind: "pattern",
+  props: {},
+  parts: {
+    root: {
+      slot: "message",
+      element: "div",
+      description: "The row: the author's face in a gutter beside the author line, the words and whatever the message carries.",
       required: true,
-      description: "Display name. For an agent, the agent's name.",
-    },
-    identity: {
-      type: "enum",
-      options: ["ink", "indigo", "green", "ochre", "red"],
-      default: "indigo",
-      description: "The author's fallback avatar colour, chosen from their id.",
-    },
-    avatarSrc: {
-      type: "string",
-      default: "",
-    },
-    time: {
-      type: "string",
-      default: "",
-      sample: "10:42 AM",
-      description: "The sent time in the reader's locale and clock (10:42 AM, 10:42).",
-    },
-    gutterTime: {
-      type: "string",
-      default: "",
-      sample: "10:42",
-      platforms: ["web", "desktop"],
-      description: "The compact row's hover time, without AM/PM, so it fits the 36px gutter on one line in every locale (desktop gutterTime(), ADR-5041). The full time is the title.",
-    },
-    body: {
-      type: "string",
-      default: "",
-      sample: "Staging is green again. I'll cut the release branch at 4 and post the checklist in #release-train.",
-      description: "The rendered message text (markdown, mentions and channel links are drawn by the kit's RichText; the catalogue shows plain text).",
-    },
-    edited: {
-      type: "boolean",
-      default: false,
-      description: "Draws \"(edited)\" inline after the words.",
-    },
-    status: {
-      type: "enum",
-      options: ["sent", "sending", "failed", "queued", "deleted"],
-      default: "sent",
-      description: "sending: dimmed with a clock until the server acknowledges. failed: \"Couldn't send · Retry · Delete\". queued: desktop only — held in the offline cache and sent on reconnect. deleted: the tombstone.",
-    },
-    agent: {
-      type: "boolean",
-      default: false,
-      description: "Sent by an AI agent: agent avatar with the sparkle, the name in brand ink, and an AI tag, so nobody mistakes it for a colleague.",
-    },
-    compact: {
-      type: "boolean",
-      default: false,
-      description: "A continuation: same author, within 5 minutes, same day, not after a thread summary and not the first unread. No avatar and no name; the time shows in the gutter on hover (web/desktop) and not at all on mobile.",
-    },
-    unread: {
-      type: "boolean",
-      default: false,
-      description: "Past your read mark and not yet scrolled past: the soft coral unread wash, which fades once half the row has been on screen.",
-    },
-    mentionsYou: {
-      type: "boolean",
-      default: false,
-      description: "Mentions you directly (or @here / @channel you are in): a soft coral wash with a soft coral edge on the leading side.",
-    },
-    pinned: {
-      type: "boolean",
-      default: false,
-    },
-    highlighted: {
-      type: "boolean",
-      default: false,
-      description: "The keyboard message cursor, or the row a notification or search result just brought you to: coral bar and wash.",
-    },
-    hovered: {
-      type: "boolean",
-      default: false,
-      platforms: ["web", "desktop"],
-      description: "Draws the hover state: wash, the gutter time on a compact row, and the message actions bar.",
-    },
-    reactions: {
-      type: "array",
-      default: [],
-      sample: [
-        {
-          emoji: "🎉",
-          count: 3,
-          mine: true,
-          reactors: "You, Marcus Chen and Aisha Bello reacted",
+      props: {
+        author: {
+          type: "string",
+          sample: "Priya Raman",
+          required: true,
+          description: "Display name. For an agent, the agent's name.",
         },
-        {
-          emoji: "👀",
-          count: 1,
-          mine: false,
-          reactors: "Kenji Watanabe reacted",
+        identity: {
+          type: "enum",
+          options: ["ink", "indigo", "green", "ochre", "red"],
+          default: "indigo",
+          description: "The author's fallback avatar colour, chosen from their id.",
         },
-      ],
-      description: "Reaction { emoji, count, mine, reactors } in first-reacted order. A reaction at 0 is removed, never drawn.",
-    },
-    thread: {
-      type: "object",
-      default: {
-        count: 0,
+        avatarSrc: {
+          type: "string",
+          default: "",
+        },
+        time: {
+          type: "string",
+          default: "",
+          sample: "10:42 AM",
+          description: "The sent time in the reader's locale and clock (10:42 AM, 10:42).",
+        },
+        gutterTime: {
+          type: "string",
+          default: "",
+          sample: "10:42",
+          platforms: ["web", "desktop"],
+          description: "The compact row's hover time, without AM/PM, so it fits the 36px gutter on one line in every locale. The full time is the title.",
+        },
+        body: {
+          type: "string",
+          default: "",
+          sample: "Staging is green again. I'll cut the release branch at 4 and post the checklist in #release-train.",
+          description: "The rendered message text (markdown, mentions and channel links are drawn by the kit's RichText; the catalogue shows plain text).",
+        },
+        avatarSize: {
+          type: "enum",
+          options: ["xs", "sm", "md", "lg", "xl"],
+          default: "md",
+          description: "The avatar's size, and the gutter it stands in (md is 32 on web, 36 on desktop, 40 on the phone).",
+        },
+        children: {
+          type: "node",
+          description: "The rich body, drawn under the author line and the plain `body` (the answer to an assistant's reply or a chat message with Markdown, a chart, an embed, a thumbnail or an inline editor). `body` stays the plain-string shortcut: with both, the words come first.",
+        },
+        links: {
+          type: "boolean",
+          default: false,
+          description: "Bare addresses in `body` (http://, https://, www.) are drawn as links: real anchors on web and desktop, opening in the system browser on the phone.",
+        },
+        forwardedFrom: {
+          type: "string",
+          default: "",
+          description: "A \"Forwarded from X\" line over the words, with a forward glyph: who the message came from. The forward action itself is `forward` and `onForward`.",
+        },
+        streaming: {
+          type: "boolean",
+          default: false,
+          description: "A reply still arriving, token by token: the row is aria-busy, its accessible name says \"reply in progress\", and a caret ends the words. Turn it off when the last token is in.",
+        },
+        menuItems: {
+          type: "array",
+          default: [],
+          platforms: ["web", "desktop"],
+          description: "The rows of the bar's ⋯ menu, as MenuItem { key, type, label, icon, sublabel, count, shortcut, checked, tone, disabled, submenu }: drawn as a DropdownMenu from the ⋯ button. Left out, ⋯ only reports the press (`onMenuOpenChange`, with its button as `anchor`). Used with `more`.",
+        },
+        authorCard: {
+          type: "node",
+          platforms: ["web", "desktop"],
+          description: "What hangs from the author's name and face on hover or keyboard focus (a person's card, built by the app): the content of a HoverCard. The name and face become buttons.",
+        },
+        className: { type: "string", description: "Classes over the row, merged over its own. On the phone, through Uniwind." },
+        classNames: { type: "object", description: "Classes per part, merged over each part's own: an object keyed by the part's slot (message-author, message-time, message-body, message-edited, message-status-line, …)." },
+        edited: {
+          type: "boolean",
+          default: false,
+          description: "Draws \"(edited)\" inline after the words.",
+        },
+        status: {
+          type: "enum",
+          options: ["sent", "sending", "failed", "queued", "deleted"],
+          default: "sent",
+          description: "sending: dimmed with a clock until the server acknowledges. failed: \"Couldn't send · Retry · Delete\". queued: desktop only — held in the offline cache and sent on reconnect. deleted: the tombstone.",
+        },
+        agent: {
+          type: "boolean",
+          default: false,
+          description: "Sent by an AI agent: agent avatar with the sparkle, the name in brand ink, and an AI tag, so nobody mistakes it for a colleague.",
+        },
+        compact: {
+          type: "boolean",
+          default: false,
+          description: "A continuation: same author, within 5 minutes, same day, not after a thread summary and not the first unread. No avatar and no name; the time shows in the gutter on hover (web/desktop) and not at all on mobile.",
+        },
+        unread: {
+          type: "boolean",
+          default: false,
+          description: "Past your read mark and not yet scrolled past: the soft coral unread wash, which fades once half the row has been on screen.",
+        },
+        mentionsYou: {
+          type: "boolean",
+          default: false,
+          description: "Mentions you directly (or @here / @channel you are in): a soft coral wash with a soft coral edge on the leading side.",
+        },
+        pinned: {
+          type: "boolean",
+          default: false,
+        },
+        highlighted: {
+          type: "boolean",
+          default: false,
+          description: "The keyboard message cursor, or the row a notification or search result just brought you to: coral bar and wash.",
+        },
+        hovered: {
+          type: "boolean",
+          default: false,
+          platforms: ["web", "desktop"],
+          description: "Draws the hover state: wash, the gutter time on a compact row, and the message actions bar.",
+        },
+        reactions: {
+          type: "array",
+          default: [],
+          sample: [
+            {
+              emoji: "🎉",
+              count: 3,
+              mine: true,
+              reactors: "You, Marcus Chen and Aisha Bello reacted",
+            },
+            {
+              emoji: "👀",
+              count: 1,
+              mine: false,
+              reactors: "Kenji Watanabe reacted",
+            },
+          ],
+          description: "Reaction { emoji, count, mine, reactors } in first-reacted order. A reaction at 0 is removed, never drawn.",
+        },
+        thread: {
+          type: "object",
+          default: {
+            count: 0,
+          },
+          description: "{ count, lastReply, participants, unread, following } — drawn as a thread summary when count > 0.",
+        },
+        attachments: {
+          type: "array",
+          default: [],
+          description: "Attachment { key, kind, name, fileType, badge, typeLabel, size, status, progress, src, title, domain, description, url, duration } per item, drawn as an attachment card each.",
+        },
+        addReaction: {
+          type: "boolean",
+          default: false,
+          sample: true,
+          description: "The add pill after the reactions (web and desktop: while the row is hot) and, on web and desktop, the smile-plus on the actions bar.",
+        },
+        quickReactions: {
+          type: "array",
+          default: [],
+          sample: ["👍", "✅", "👀"],
+          platforms: ["web", "desktop"],
+          description: "The actions bar's one-press reactions, as emoji. Empty draws none.",
+        },
+        replyInThread: {
+          type: "boolean",
+          default: false,
+          sample: true,
+          platforms: ["web", "desktop"],
+          description: "The actions bar's Reply in thread. It calls `onOpenThread`.",
+        },
+        forward: {
+          type: "boolean",
+          default: false,
+          sample: true,
+          platforms: ["web", "desktop"],
+          description: "The actions bar's Forward.",
+        },
+        actions: {
+          type: "array",
+          default: [],
+          platforms: ["web", "desktop"],
+          description: "The product's own actions on the bar: IconActionItem { key, label, icon, badge?, disabled? }, icon buttons after Forward. The icon is required: a product's action cannot draw a blank button.",
+        },
+        more: {
+          type: "boolean",
+          default: false,
+          sample: true,
+          platforms: ["web", "desktop"],
+          description: "The actions bar's ⋯. A bar with nothing on it is not drawn.",
+        },
+        menuOpen: {
+          type: "boolean",
+          default: false,
+          platforms: ["web", "desktop"],
+          description: "The ⋯ menu is open: its button on the bar stays pressed.",
+        },
+        onStatusChange: {
+          type: "event",
+          args: "status: MessageStatus",
+          description: "Retry on a failed message reports the request: called with sending. The row never moves `status` itself: Retry goes busy until the app passes the new `status` (or the promise onRetry returns settles), so a retry that fails again leaves Retry and Delete ready.",
+        },
+        onRetry: {
+          type: "event",
+          description: "Retry was pressed on a failed message: the app posts it again, and answers with `status` (sending, then sent or failed). Retry is busy until it does, or until the promise the handler returns settles.",
+        },
+        onDelete: {
+          type: "event",
+          description: "Delete on a failed or queued message: removes only the unsent copy.",
+        },
+        onOpenThread: {
+          type: "event",
+          description: "The thread summary, or Reply in thread on the actions bar (web and desktop).",
+        },
+        onReact: {
+          type: "event",
+          args: "emoji: string",
+          description: "A quick reaction on the bar or a reaction pill was pressed: toggle yours with this emoji. The server owns the counts, so this is a request: the pill is busy, still showing the old count, until the app passes the new `reactions` (or the promise the handler returns settles), and a rejected reaction stays as it was.",
+        },
+        onAddReaction: {
+          type: "event",
+          description: "The add pill or the bar's smile-plus was pressed: open the emoji picker. On web and desktop it is called with `anchor` (anchor: HTMLElement), the button pressed, so the app's popover hangs from it with no invisible trigger of its own.",
+        },
+        onForward: {
+          type: "event",
+          platforms: ["web", "desktop"],
+          args: "anchor: HTMLElement",
+          description: "The bar's Forward was pressed; `anchor` is its button.",
+        },
+        onAction: {
+          type: "event",
+          platforms: ["web", "desktop"],
+          args: "action: IconActionItem, anchor: HTMLElement",
+          description: "A product action on the bar was pressed. Called with the whole item, so the product switches on `action.key`, and with `anchor`, its button.",
+        },
+        onMenuSelect: {
+          type: "event",
+          platforms: ["web", "desktop"],
+          args: "item: MenuItem",
+          description: "A row of the ⋯ menu was chosen (`menuItems`). Called with the whole row, so the product switches on `item.key`.",
+        },
+        onAuthorClick: {
+          type: "event",
+          args: "event: MouseEvent<HTMLButtonElement>",
+          platforms: ["web", "desktop"],
+          description: "The author's name or face was clicked. Called with the click event: `event.currentTarget` is the one clicked, to anchor a card or menu to. Given, or with `authorCard`, the name and face are buttons.",
+        },
+        onAuthorPress: {
+          type: "event",
+          platforms: ["mobile"],
+          description: "The author's name was pressed. Given, the name is a button.",
+        },
+        onAttachmentOpen: {
+          type: "event",
+          args: "attachment: Attachment",
+          description: "An attachment's card was pressed: the app opens its preview (the lightbox or file viewer; on the phone the MediaViewer, or Share / Save to device).",
+        },
+        onAttachmentDownload: {
+          type: "event",
+          platforms: ["web", "desktop"],
+          args: "attachment: Attachment",
+          description: "An attachment's download was pressed.",
+        },
+        onAttachmentCancel: {
+          type: "event",
+          args: "attachment: Attachment",
+          description: "An attachment's cancel was pressed: an upload in progress, or a link preview the sender removes (web and desktop).",
+        },
+        onAttachmentRetry: {
+          type: "event",
+          args: "attachment: Attachment",
+          description: "A failed attachment's Retry was pressed: the app starts its upload again. Given this, the card is controlled by the attachment's own `status`.",
+        },
+        onMenuOpenChange: {
+          type: "event",
+          platforms: ["web", "desktop"],
+          args: "menuOpen: boolean, anchor?: HTMLElement",
+          changes: "menuOpen",
+          description: "Called with `menuOpen` as the press on the bar's ⋯ leaves it, and with `anchor`, the ⋯ button: the caller opens or closes the menu.",
+        },
+        onLongPress: {
+          type: "event",
+          platforms: ["mobile"],
+          description: "Opens the message actions sheet.",
+        },
       },
-      description: "{ count, lastReply, participants, unread, following } — drawn as a thread summary when count > 0.",
-    },
-    attachments: {
-      type: "array",
-      default: [],
-      description: "Attachment { key, kind, name, fileType, badge, typeLabel, size, status, progress, src, title, domain, description, url, duration } per item, drawn as an attachment card each.",
-    },
-    addReaction: {
-      type: "boolean",
-      default: false,
-      sample: true,
-      description: "The add pill after the reactions (web and desktop: while the row is hot) and, on web and desktop, the smile-plus on the actions bar.",
-    },
-    quickReactions: {
-      type: "array",
-      default: [],
-      sample: ["👍", "✅", "👀"],
-      platforms: ["web", "desktop"],
-      description: "The actions bar's one-press reactions, as emoji. Empty draws none.",
-    },
-    replyInThread: {
-      type: "boolean",
-      default: false,
-      sample: true,
-      platforms: ["web", "desktop"],
-      description: "The actions bar's Reply in thread. It calls `onOpenThread`.",
-    },
-    forward: {
-      type: "boolean",
-      default: false,
-      sample: true,
-      platforms: ["web", "desktop"],
-      description: "The actions bar's Forward.",
-    },
-    actions: {
-      type: "array",
-      default: [],
-      platforms: ["web", "desktop"],
-      description: "The product's own actions on the bar: IconActionItem { key, label, icon, badge?, disabled? }, icon buttons after Forward. The icon is required: a product's action cannot draw a blank button.",
-    },
-    more: {
-      type: "boolean",
-      default: false,
-      sample: true,
-      platforms: ["web", "desktop"],
-      description: "The actions bar's ⋯. A bar with nothing on it is not drawn.",
-    },
-    menuOpen: {
-      type: "boolean",
-      default: false,
-      platforms: ["web", "desktop"],
-      description: "The ⋯ menu is open: its button on the bar stays pressed.",
-    },
-    onStatusChange: {
-      type: "event",
-      args: "status: MessageStatus",
-      description: "Retry on a failed message reports the request: called with sending. The row never moves `status` itself: Retry goes busy until the app passes the new `status` (or the promise onRetry returns settles), so a retry that fails again leaves Retry and Delete ready.",
-    },
-    onRetry: {
-      type: "event",
-      description: "Retry was pressed on a failed message: the app posts it again, and answers with `status` (sending, then sent or failed). Retry is busy until it does, or until the promise the handler returns settles.",
-    },
-    onDelete: {
-      type: "event",
-      description: "Delete on a failed or queued message: removes only the unsent copy.",
-    },
-    onOpenThread: {
-      type: "event",
-      description: "The thread summary, or Reply in thread on the actions bar (web and desktop).",
-    },
-    onReact: {
-      type: "event",
-      args: "emoji: string",
-      description: "A quick reaction on the bar or a reaction pill was pressed: toggle yours with this emoji. The server owns the counts, so this is a request: the pill is busy, still showing the old count, until the app passes the new `reactions` (or the promise the handler returns settles), and a rejected reaction stays as it was.",
-    },
-    onAddReaction: {
-      type: "event",
-      description: "The add pill or the bar's smile-plus was pressed: open the emoji picker.",
-    },
-    onForward: {
-      type: "event",
-      platforms: ["web", "desktop"],
-    },
-    onAction: {
-      type: "event",
-      platforms: ["web", "desktop"],
-      args: "action: IconActionItem",
-      description: "A product action on the bar was pressed. Called with the whole item, so the product switches on `action.key`.",
-    },
-    onAttachmentOpen: {
-      type: "event",
-      args: "attachment: Attachment",
-      description: "An attachment's card was pressed: the app opens its preview (the lightbox or file viewer; on the phone the MediaViewer, or Share / Save to device).",
-    },
-    onAttachmentDownload: {
-      type: "event",
-      platforms: ["web", "desktop"],
-      args: "attachment: Attachment",
-      description: "An attachment's download was pressed.",
-    },
-    onAttachmentCancel: {
-      type: "event",
-      args: "attachment: Attachment",
-      description: "An attachment's cancel was pressed: an upload in progress, or a link preview the sender removes (web and desktop).",
-    },
-    onAttachmentRetry: {
-      type: "event",
-      args: "attachment: Attachment",
-      description: "A failed attachment's Retry was pressed: the app starts its upload again. Given this, the card is controlled by the attachment's own `status`.",
-    },
-    onMenuOpenChange: {
-      type: "event",
-      platforms: ["web", "desktop"],
-      args: "menuOpen: boolean",
-      changes: "menuOpen",
-      description: "Called with `menuOpen` as the press on the bar's ⋯ leaves it: the caller opens or closes the menu.",
-    },
-    onLongPress: {
-      type: "event",
-      platforms: ["mobile"],
-      description: "Opens the message actions sheet.",
     },
   },
   platforms: {
@@ -274,8 +341,8 @@ const docs: ComponentDocs = {
       notes: [
         "Row padding 8 18 2 (1 18 2 when compact), 10 between a 36px face and the text column. The face sits with the name, never in the middle of a long message.",
         "The grouped row's gutter time is opacity-hidden, not display-hidden, and never wraps (\"03:02 PM\" in 32px of width once grew every row from 24 to 39px).",
-        "The unread wash today is brand/soft (ADR-9989); this spec paints surface.unread, the lighter coral both apps share — confirm with design.",
-        "queued exists only here: an unacknowledged send is kept in the SQLite cache and resent in order on reconnect, surviving an app restart. Today's desktop refuses offline sends outright (ADR-0704); this spec is the outbox (#317).",
+        "The unread wash is surface.unread, the lighter coral.",
+        "queued exists only here: an unacknowledged send is kept in the app's cache and resent in order on reconnect, surviving an app restart.",
         "Not in the kit yet: events for the bar's reactions, Forward and ⋯, and for a reaction pill's toggle (the spec defines none on Message); right-click opening the ⋯ menu is the app's.",
       ],
       keyboard: [
@@ -302,7 +369,7 @@ const docs: ComponentDocs = {
       base: "Pressable (onLongPress, delayLongPress 300; none while sending) over Views, StyleSheet over useTheme() tokens, Avatar 40. One screen-reader stop whose label carries the words, reactions and replies, with Retry, Delete, Open thread and Message actions as accessibility actions.",
       import: "import { Message } from \"@antfabric/ui-react-native/chat\"",
       notes: [
-        "V2: 12pt gutters, 8 above a header row and 0 above a continuation, 8 below every row; 16 Bold name, 12 Medium faint time.",
+        "12pt gutters, 8 above a header row and 0 above a continuation, 8 below every row; 16 Bold name, 12 Medium faint time.",
         "A compact row shows no time at all — there is no hover to reveal it. Long-press shows the full timestamp at the top of the actions sheet.",
         "A local echo (sending) is drawn at 55% and ignores long-press; reactions on it ignore taps.",
         "The phone refuses sends while offline and keeps the draft, so queued never occurs here; a send that loses the network in flight becomes failed with Retry.",
@@ -610,12 +677,12 @@ const docs: ComponentDocs = {
     {
       title: "Offline",
       platforms: ["web", "desktop", "mobile"],
-      handling: "The desktop reads history from its SQLite cache and holds new sends as queued, in order, until the socket returns — even across a restart. Web and mobile refuse sends while offline and keep the draft in the composer (\"You're offline, so this hasn't been sent. It's still here.\"); a send already in flight when the connection drops becomes failed.",
+      handling: "An app with an outbox holds new sends as queued, in order, until the socket returns — even across a restart. Without one, the app refuses sends while offline and keeps the draft in the composer (\"You're offline, so this hasn't been sent. It's still here.\"); a send already in flight when the connection drops becomes failed.",
     },
     {
       title: "Edited or deleted on another device",
       platforms: ["web", "desktop", "mobile"],
-      handling: "The edit lands live with \"(edited)\"; a message being read is replaced in place without moving the scroll. Deletion is a hard delete today (ADR-0161): the row leaves the timeline for everyone, unless it has thread replies, in which case the tombstone stays so the thread is reachable.",
+      handling: "The edit lands live with \"(edited)\"; a message being read is replaced in place without moving the scroll. Deletion removes the row from the timeline for everyone, unless it has thread replies, in which case the tombstone stays so the thread is reachable.",
     },
     {
       title: "Your own message from your other device",
@@ -658,7 +725,7 @@ const docs: ComponentDocs = {
     {
       id: "sending-then-sent",
       title: "Your message shows at once, then the server confirms it",
-      description: "The phone draws your message the moment you press Send, dimmed until the server answers. The POST's answer and the socket's copy of the same message fold into one row. Today's desktop draws the row when the answer comes back.",
+      description: "The phone draws your message the moment you press Send, dimmed until the server answers. The POST's answer and the socket's copy of the same message fold into one row.",
       platforms: ["web", "desktop", "mobile"],
       width: 600,
       steps: [
@@ -666,14 +733,14 @@ const docs: ComponentDocs = {
           kind: "data",
           title: "Sending adds a local echo to the timeline",
           detail: "Rows come from the message window, which the device cache, the server and the socket fill. The send mutation appends your message to the newest page with an id that starts local:, before the request leaves.",
-          code: "const echo = { ...localEcho({ channelId, authorId, text }), id: input.localId }; patchScope(client, scope, (pages) => appendToPages(pages, echo))",
+          code: "const echo = { ...localEcho({ channelId, authorId, text }), id: input.localId }; setMessages((m) => [...m, echo])",
           platforms: ["mobile"],
         },
         {
           kind: "data",
-          title: "The timeline reads chMsgs from the store",
-          detail: "Today's desktop doesn't echo. deliverCh adds the row when the POST answers, unless the socket's chat.message.created added it first. The spec draws it as sending in between, as the phone does.",
-          code: "return { chMsgs: { ...s.chMsgs, [key]: existing.concat([complete]) } }",
+          title: "The app adds the row when the answer arrives",
+          detail: "An app that does not echo adds the row when the POST answers, unless the socket's chat.message.created added it first. Drawing it as sending in between, as the phone does, is the kit's way.",
+          code: "if (!messages.some((m) => m.id === sent.id)) setMessages((m) => [...m, sent])",
           platforms: ["desktop"],
         },
         {
@@ -699,14 +766,14 @@ const docs: ComponentDocs = {
           kind: "state",
           title: "The echo is swapped for the real row",
           detail: "onSuccess puts the server's row where the echo was. The socket's copy adds nothing, because the window store's append checks the id. The device cache gets the complete copy.",
-          code: "patchScope(client, scope, (pages) => replaceLocal(pages, input.localId, real)); cacheSentMessage({ ownerId: selfId }, channelId, real)",
+          code: "setMessages((m) => replaceLocal(m, input.localId, real))",
           platforms: ["web", "mobile"],
         },
         {
           kind: "state",
           title: "A row the socket drew first is upgraded, not doubled",
           detail: "The socket's event carries no attachments, so when it lands first the POST's complete copy fills in what it lacks instead of adding a second row.",
-          code: "const at = existing.findIndex((m) => m.id === sent.id); if (at !== -1) next[at] = withServedOnlyFields(existing[at], complete)",
+          code: "const at = existing.findIndex((m) => m.id === sent.id); if (at !== -1) next[at] = { ...existing[at], ...complete }",
           platforms: ["desktop"],
         },
         {
@@ -762,7 +829,7 @@ const docs: ComponentDocs = {
     {
       id: "send-fails",
       title: "A send that doesn't go through",
-      description: "The spec keeps a failed message in the timeline with Retry and Delete, and on the desktop holds a message written offline as queued. Today both apps put the words back in the composer instead.",
+      description: "A failed message stays in the timeline with Retry and Delete, and on the desktop a message written offline is held as queued. An app that draws no row for a failure can put the words back in the composer instead.",
       platforms: ["web", "desktop", "mobile"],
       width: 600,
       steps: [
@@ -773,14 +840,14 @@ const docs: ComponentDocs = {
         },
         {
           kind: "state",
-          title: "Today: the words go back into the box",
-          detail: "The desktop drew no row, so it puts the text and the files back in the composer and says what happened. A send nothing answered gets the offline sentence.",
-          code: "set((s) => ({ chInput: s.chInput || text, … })); showToast(error.status === 0 ? OFFLINE_SEND_REFUSED : plainFailure(error, 'Your message did not send. Try again.'), 'error')",
+          title: "An app may put the words back into the box",
+          detail: "An app that drew no row for a failed send can put the text and the files back in the composer and say what happened. A send nothing answered gets the offline sentence.",
+          code: "restoreDraft(text, files); showToast(error.status === 0 ? offlineSentence : plainFailure(error), 'error')",
           platforms: ["desktop"],
         },
         {
           kind: "state",
-          title: "Today: the echo goes and the draft comes back",
+          title: "An app may remove the echo and bring the draft back",
           detail: "onError removes the local echo, the screen shows the server's own sentence above the composer, and the files go back on the tray.",
           code: "replaceLocal(pages, input.localId, null)  ·  surface(error); attachments.restore(sentFiles)",
           platforms: ["mobile"],
@@ -814,8 +881,8 @@ const docs: ComponentDocs = {
         {
           kind: "state",
           title: "Written offline on the desktop: queued",
-          detail: "The spec's outbox (#317): with the socket down, the message is kept in the SQLite cache as queued, \"Not sent — you're offline. It's still here.\", and survives a restart. Today sendCh refuses the send and the draft stays in the box.",
-          code: "if ((get().connectivity ?? 'online') === 'offline') { showToast(OFFLINE_SEND_REFUSED, 'error'); return }",
+          detail: "The outbox: with the socket down, the message is kept in the app's cache as queued, \"Not sent — you're offline. It's still here.\", and survives a restart. An app with no outbox refuses the send and leaves the draft in the box.",
+          code: "if (connectivity === 'offline') { enqueue(message); return }",
           platforms: ["desktop"],
         },
         {

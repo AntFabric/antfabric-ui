@@ -1,109 +1,117 @@
-import { useEffect, type CSSProperties } from "react";
-import { formatShortcut, recipes, useDirection, useStrings, type KitStrings } from "@antfabric/ui-core";
-import { usePlatform } from "../../platform";
-import { t } from "../../tokens";
+import { Children, isValidElement, useEffect, type ComponentProps, type CSSProperties, type MouseEventHandler, type ReactNode } from "react";
+import { buttonSpec, defineVariants, useForcedState, useStrings, type InteractionState, type KitStrings } from "@antfabric/ui-core";
+import { Slot } from "../../primitives/slot";
 import { announce } from "../../lib/announce";
-import { Icon, Spinner, type IconName } from "../../lib/icon";
-import { useInteraction } from "../../lib/interaction";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
-import { rootProps, type RootProps } from "../../lib/root-props";
-import { css, pressable, rtl, text, truncate } from "../../lib/style";
+import { Icon, Spinner } from "../../lib/icon";
+import { PartClasses } from "../../lib/part-classes";
+import { cn } from "../../lib/utils";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "soft" | "ink" | "danger";
-export type ButtonSize = "sm" | "md" | "lg";
-export type ButtonType = "button" | "submit" | "reset";
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "soft" | "ink" | "destructive";
+export type ButtonSize = "sm" | "md" | "lg" | "icon" | "icon-sm" | "icon-lg";
 
-export interface ButtonProps extends RootProps<HTMLButtonElement> {
-  label: string;
-  /** primary is the brand fill — one per view. danger is for an action that cannot be undone. */
+const button = defineVariants(buttonSpec, { merge: cn });
+
+/** A forced state by the name the variants match (`hover:`, `active:`, `focus-visible:`, `disabled:` also match `[data-af-force~=…]`). */
+const FORCE: Record<InteractionState, string> = { hover: "hover", pressed: "active", focus: "focus-visible", disabled: "disabled" };
+
+/** The label: text children on one line, truncated, so a long label never grows the button's height. It names no part. */
+const LABEL = "block box-border m-0 min-w-0 wrap-anywhere truncate leading-[1.2]";
+
+/** Every prop of a `<button>` passes through; the ones the docs name are spelt out here. */
+export interface ButtonProps extends ComponentProps<"button"> {
+  /** The content, in order: an `<Icon>` before the words, the words, an `<Icon>` after them, a `<Kbd>` for the shortcut. An icon size holds one `<Icon>`, or a person's `<Avatar>`, and a `<Badge>` for a count. */
+  children?: ReactNode;
+  /** primary is the brand fill: one per view. destructive is for an action that cannot be undone. */
   variant?: ButtonVariant;
+  /** sm, md and lg are heights for words. icon and icon-sm are a square with one glyph (an icon button's md and sm), icon-lg a larger one: name it with `aria-label`, which is also its tooltip. */
   size?: ButtonSize;
-  iconLeading?: IconName;
-  iconTrailing?: IconName;
+  /** Names an icon-only button, and is its tooltip (the native `title`) when it has none of its own. */
+  "aria-label"?: string;
+  /** Toggled on, for an icon size: the coral wash, and the state a screen reader reads. Press it with `onClick`: the app owns the state. */
+  "aria-pressed"?: boolean;
+  /** Draws the button's look on its one child instead of a `<button>` (a link: `<Button asChild><a href="…">Docs</a></Button>`). */
+  asChild?: boolean;
   /** Shows a spinner in place of the leading icon and blocks presses. The label stays, so the width does not change. */
   loading?: boolean;
+  /** Takes the button out of the tab order and greys it. A loading button is not disabled: it keeps focus. */
   disabled?: boolean;
-  /** What the button does inside a form: `submit` sends it, `reset` clears it, `button` (the default) does neither. */
-  type?: ButtonType;
-  /** Stretches to its container. */
-  full?: boolean;
-  /** A keyboard hint drawn after the label, written once as `Mod+Enter`; each OS gets its own glyphs. */
-  shortcut?: string;
-  onPress?: () => void;
-  /** Per-part styles over the theme: `{ root: {…}, icon: {…} }`. */
-  styles?: PartStyles<"button">;
+  /** What it does inside a form: `submit` sends it, `reset` clears it, `button` (the default) does neither. */
+  type?: "button" | "submit" | "reset";
+  /** Classes over the root, merged over the button's own (`self-stretch w-full` stretches it). */
+  className?: string;
+  style?: CSSProperties;
+  /** The press: a click, Enter or Space. Not called while loading. */
+  onClick?: MouseEventHandler<HTMLButtonElement>;
   /** Overrides the built-in text for this instance. */
   strings?: Partial<KitStrings["button"]>;
-  style?: CSSProperties;
 }
 
-/** The layout and the motion no token decides; what the tokens decide is the recipe's. */
-const root: CSSProperties = {
-  ...pressable,
-  flexDirection: "row",
-  alignItems: "center",
-  justifyContent: "center",
-  alignSelf: "flex-start",
-  transition: `background ${t.motion.duration.fast} ${t.motion.easing.standard}, color ${t.motion.duration.fast}, transform ${t.motion.duration.fast}`,
-};
-
-export function Button({
-  label,
-  variant = "primary",
-  size = "md",
-  iconLeading,
-  iconTrailing,
-  loading = false,
-  disabled = false,
-  type = "button",
-  full = false,
-  shortcut,
-  onPress,
-  styles,
-  strings,
-  style,
-  ...rest
-}: ButtonProps) {
+/**
+ * The one way to start an action. Its children are its content, in order: an `<Icon>` before the words, the words, an `<Icon>` after them, a
+ * `<Kbd>` for the shortcut. The button styles each (`button-icon`, `button-shortcut`) and wraps text in its one-line label.
+ *
+ *   <Button variant="destructive" onClick={remove}><Icon name="trash-2" />Delete channel</Button>
+ */
+export function Button({ variant = "primary", size = "md", asChild = false, loading = false, disabled = false, type = "button", className, children, onClick, strings, ...props }: ButtonProps) {
+  // An icon button has no words, so its name is its tooltip too (1.2's icon Button drew `title={label}`).
+  const named = size.startsWith("icon") && props.title === undefined ? props["aria-label"] : undefined;
   const s = useStrings("button", strings);
-  const { shortcutOs } = usePlatform();
-  const dir = useDirection();
-  const ui = useInteraction({ disabled: disabled || loading });
-  // A loading button is blocked but not greyed: the spinner already says why.
-  const r = useRecipe(recipes.button, { variants: { variant, size }, state: { hover: ui.hovered, pressed: ui.pressed, focus: ui.focused, disabled: ui.disabled && !loading }, styles });
+  // A catalogue or a check forcing a state (`ForceState`) forces it on the first control below it only: this one writes it on itself when it is that one.
+  const forced = useForcedState();
+  const classes = button({ variant, size });
+  const { button: rootClass, "button-icon": iconClass, "button-spinner": spinnerClass, "button-shortcut": shortcutClass } = classes;
   // The wait is said once, when it starts; the spinner is hidden, as the button's own name and `aria-busy` carry the state.
   const loadingSaid = s("loading");
   useEffect(() => {
     if (loading) announce(loadingSaid);
   }, [loading, loadingSaid]);
+  const Comp = asChild ? Slot.Root : "button";
   return (
-    <button
-      type={type}
-      data-af-part="root"
+    <Comp
+      data-slot="button"
       data-af-press
+      data-af-force={forced ? FORCE[forced] : undefined}
+      {...(asChild ? {} : { type })}
       // Loading keeps focus: only a real `disabled` takes the button out of the tab order.
       disabled={disabled}
       aria-disabled={loading || undefined}
       aria-busy={loading || undefined}
+      title={named}
+      className={cn(rootClass, className)}
       onClick={(e) => {
         if (loading) {
           e.preventDefault();
           return;
         }
-        onPress?.();
+        onClick?.(e);
       }}
-      {...ui.handlers}
-      {...rootProps(rest)}
-      style={css(root, partStyle(r, "root", full && { alignSelf: "stretch", width: "100%" }, ui.disabled && { cursor: loading ? "progress" : "not-allowed" }), style)}
+      {...props}
     >
-      {loading && <Spinner part="spinner" decorative style={r.spinner} />}
-      {iconLeading && !loading && <Icon part="icon" name={iconLeading} style={r.icon} />}
-      <span style={css(text, truncate(1), { lineHeight: 1.2 })}>{label}</span>
-      {iconTrailing && <Icon part="icon" name={iconTrailing} style={r.icon} />}
-      {shortcut && (
-        <span data-af-part="shortcut" style={css(text, partStyle(r, "shortcut", rtl({ marginLeft: t.space["3xs"], letterSpacing: "0.02em" }, dir)))}>
-          {formatShortcut(shortcut, shortcutOs)}
-        </span>
+      {asChild ? (
+        children
+      ) : (
+        <PartClasses.Provider
+          value={{
+            icon: { slot: "button-icon", className: iconClass },
+            spinner: { slot: "button-spinner", className: spinnerClass },
+            kbd: { slot: "button-shortcut", className: shortcutClass },
+          }}
+        >
+          {loading && <Spinner decorative />}
+          {content(children, loading)}
+        </PartClasses.Provider>
       )}
-    </button>
+    </Comp>
   );
+}
+
+/** Text in the label span, the rest as given; while loading the spinner stands in for a leading `<Icon>`. */
+function content(children: ReactNode, loading: boolean): ReactNode[] {
+  const list = Children.toArray(children);
+  const leadingIcon = isValidElement(list[0]) && list[0].type === Icon;
+  return list.map((child, i) => {
+    if (loading && i === 0 && leadingIcon) return null;
+    if (typeof child === "string" || typeof child === "number") return <span key={`label-${i}`} className={LABEL}>{child}</span>;
+    return child;
+  });
 }

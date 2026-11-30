@@ -1,13 +1,22 @@
 import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, findNodeHandle, Platform, Pressable, ScrollView, Text, TextInput, View, type ViewStyle } from "react-native";
-import { recipes, useControllable, usePending, useStrings, type KitStrings, type QuestionOption, type ToolArg } from "@antfabric/ui-core";
-import { createStyles } from "../../theme";
+import { defineVariants, questionPanelPhone, useControllable, usePending, useStrings, type KitStrings, type QuestionOption, type ToolArg } from "@antfabric/ui-core";
+import { useTheme } from "../../theme";
 import { announce, useAnnounce } from "../../lib/a11y";
+import { Icon } from "../../lib/icon";
+import { slotProps } from "../../lib/part-classes";
 import { usePress } from "../../lib/press";
-import { rootProps, partId, type RootProps } from "../../lib/root-props";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
+import { partId, rootProps, type RootProps } from "../../lib/root-props";
+import { mergeSlots } from "../../lib/slots";
+import { fontScale } from "../../lib/type";
+import { nativeClasses, shadowStyle, splitType } from "../../lib/utils";
 import { Button } from "../actions/button";
-import { IconButton } from "../actions/icon-button";
+
+/** The phone's own geometry (`questionPanelPhone`), over the web's slots, through Uniwind. */
+const questionPanel = defineVariants(questionPanelPhone, { merge: nativeClasses });
+
+/** The parts a product styles through `classNames`, by the `data-slot` each draws. */
+export type QuestionPanelSlot = Exclude<keyof typeof questionPanelPhone.slots, "question-panel">;
 
 export interface QuestionPanelProps extends RootProps {
   /** "Approve this action?", "Choose one", "Type your answer". */
@@ -18,7 +27,7 @@ export interface QuestionPanelProps extends RootProps {
   waitingLabel?: string;
   /** The region's accessible name. Collapsing hides the question; it keeps this name. Empty reads the strings' `region`. */
   regionLabel?: string;
-  /** The tool's own name, drawn as a chip. Only a gated tool call has one. */
+  /** The tool's own name, drawn as a chip, in the open panel and in the folded bar. Only a gated tool call has one. */
   toolName?: string;
   /** What will happen, or what the question is about. Plain text, never Markdown. */
   details?: string;
@@ -45,54 +54,40 @@ export interface QuestionPanelProps extends RootProps {
   /** Submit waits: an answer given offline has nowhere to go. */
   offline?: boolean;
   /** The answer is on its way. A press on Submit shows the same until the app answers; the app removes the panel once the answer lands. */
-  sending?: boolean;
+  loading?: boolean;
   onValueChange?: (value: string) => void;
   onTypedChange?: (typed: string) => void;
   onExpandedChange?: (expanded: boolean) => void;
-  /** The chosen row's key, or the typed answer, trimmed. Submit shows Sending… until the app answers with `sending` or `offline`, or the returned promise settles. */
+  /** The chosen row's key, or the typed answer, trimmed. Submit shows Sending… until the app answers with `loading` or `offline`, or the returned promise settles. */
   onSubmit?: (answer: string) => void | Promise<unknown>;
+  /** Classes over the card (or the folded bar), merged over its own (through Uniwind). */
+  className?: string;
+  /** Classes per part, by `data-slot`, merged over each part's own (through Uniwind). */
+  classNames?: Partial<Record<QuestionPanelSlot, string>>;
   /** This panel's built-in text (the waiting bar, the paused and offline lines, the confirm field's words, Submit) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["question-panel"]>;
-  /** Per-part styles over the theme: `{ root: {…}, title: {…} }`. */
-  styles?: PartStyles<"question-panel">;
   style?: ViewStyle;
 }
 
-/** Layout no token decides; what the tokens decide is the recipe's. `t.space` lays parts out. */
-const useStyles = createStyles((t) => ({
-  card: { alignSelf: "stretch", width: "100%" },
-  bar: { flexDirection: "row", alignItems: "center" },
-  grow: { flex: 1, minWidth: 0 },
-  header: { flexDirection: "row", alignItems: "center" },
-  context: { alignItems: "flex-start", gap: t.space.xs },
-  tool: { maxWidth: "100%" },
-  scroll: { alignSelf: "stretch", flexGrow: 0 },
-  args: { gap: t.space.xs },
-  arg: { flexDirection: "row", gap: t.space.md },
-  value: { flex: 1, minWidth: 0 },
-  row: { flexDirection: "row", alignItems: "center" },
-  rowText: { flex: 1, minWidth: 0, gap: t.space["3xs"] },
-  field: { alignSelf: "stretch" },
-  confirm: { flexDirection: "row", alignItems: "flex-start", marginTop: -t.space.xs },
-  confirmBody: { flex: 1, minWidth: 0, gap: t.space["2xs"], paddingTop: t.space.xs },
-  footer: { flexDirection: "row", alignItems: "center" },
-}));
+type Slots = ReturnType<typeof slotsOf>;
+const slotsOf = (open: boolean, offline: boolean, classNames: QuestionPanelProps["classNames"]) => mergeSlots(questionPanel({ expanded: open, offline }), classNames, "question-panel");
 
 interface RowProps {
   option: QuestionOption;
   chosen: boolean;
   disabled: boolean;
+  c: Slots;
+  rowClass: string;
+  testID?: string;
   onChoose: () => void;
-  styles: QuestionPanelProps["styles"];
 }
 
-function Row({ option, chosen, disabled, onChoose, styles }: RowProps) {
-  const s = useStyles();
+function Row({ option, chosen, disabled, c, rowClass, testID, onChoose }: RowProps) {
   const press = usePress({ disabled });
-  const r = useRecipe(recipes["question-panel"], { state: { on: chosen, focus: press.focused, disabled }, styles });
   return (
     <Pressable
-      testID="question-panel.row"
+      testID={partId(testID, "question-panel", "row")}
+      {...slotProps("question-panel-row")}
       accessibilityRole="radio"
       accessibilityLabel={option.label}
       // What choosing it does is the radio's value, which is read after its name: a hint can be switched off and TalkBack skips it.
@@ -101,14 +96,15 @@ function Row({ option, chosen, disabled, onChoose, styles }: RowProps) {
       disabled={disabled}
       onPress={() => onChoose()}
       {...press.handlers}
-      style={[s.row, r.row.view]}
+      className={rowClass}
+      data-af-force={press.focused ? "focus-visible" : undefined}
     >
-      <View style={s.rowText}>
-        <Text testID="question-panel.rowLabel" style={[r.rowLabel.view, r.rowLabel.text]}>
+      <View {...slotProps("question-panel-row-text")} className={c.rowText}>
+        <Text testID={partId(testID, "question-panel", "rowLabel")} {...slotProps("question-panel-row-label")} className={c.rowLabel}>
           {option.label}
         </Text>
         {option.detail ? (
-          <Text testID="question-panel.rowDetail" style={[r.rowDetail.view, r.rowDetail.text]}>
+          <Text testID={partId(testID, "question-panel", "rowDetail")} {...slotProps("question-panel-row-detail")} className={c.rowDetail}>
             {option.detail}
           </Text>
         ) : null}
@@ -117,6 +113,10 @@ function Row({ option, chosen, disabled, onChoose, styles }: RowProps) {
   );
 }
 
+/**
+ * The one panel every question an agent asks is answered in, docked above the composer. The phone has no number keys; rows are a 44pt floor. Folded it is
+ * a bar that says the agent is waiting, and names the tool. `questionPanelPhone` draws it through Uniwind.
+ */
 export function QuestionPanel({
   title,
   agentName = "",
@@ -135,31 +135,31 @@ export function QuestionPanel({
   expanded,
   autoFocus = false,
   offline = false,
-  sending = false,
+  loading = false,
   onValueChange,
   onTypedChange,
   onExpandedChange,
   onSubmit,
+  classNames,
+  className,
   strings,
-  styles,
   style,
   testID,
   ...rest
 }: QuestionPanelProps) {
-  const s = useStyles();
+  const { t } = useTheme();
   const str = useStrings("question-panel", strings);
   const [chosen = "", setChosen] = useControllable(value, onValueChange);
   const [entry = "", setEntry] = useControllable(typed, onTypedChange);
   const [open = true, setOpen] = useControllable(expanded, onExpandedChange);
   const shut = !open;
-  // Submit reports the answer and waits: `sending` is the app's, and a press waits through usePending until the app answers (a new
-  // `sending` or `offline`, or the promise onSubmit returns settling), so a failed send comes back to Submit.
-  const { pending, run } = usePending([sending, offline]);
-  const busy = sending || pending;
+  // Submit reports the answer and waits: `loading` is the app's, and a press waits through usePending until the app answers (a new
+  // `loading` or `offline`, or the promise onSubmit returns settling), so a failed send comes back to Submit.
+  const { pending, run } = usePending([loading, offline]);
+  const busy = loading || pending;
+  // Which typed field has the keyboard: it draws the focus ring (a text field is never a Pressable, so `focus-visible:` never matches on a phone).
   const [focus, setFocus] = useState<"field" | "confirm" | null>(null);
-  const r = useRecipe(recipes["question-panel"], { variants: { expanded: open }, state: { on: offline }, styles });
-  const field_ = useRecipe(recipes["question-panel"], { state: { focus: focus === "field", disabled: busy }, styles });
-  const confirm_ = useRecipe(recipes["question-panel"], { state: { focus: focus === "confirm", disabled: busy }, styles });
+  const c = slotsOf(open, offline, classNames);
   const region = regionLabel || str("region");
   const waiting = waitingLabel || (agentName ? str("waitingNamed", { name: agentName }) : str("waiting"));
 
@@ -189,52 +189,66 @@ export function QuestionPanel({
     run(onSubmit && (() => onSubmit(answer)));
   };
 
+  const card = [shadowStyle(t, "raise"), style];
+  const tool = splitType(c.tool);
   if (shut) {
+    const bar = splitType(c.bar);
     return (
-      <View {...rootProps(rest)} testID={partId(testID, "question-panel", "root")} style={[s.card, s.bar, r.root.view, style]}>
+      <View {...rootProps(rest)} testID={partId(testID, "question-panel", "root")} {...slotProps("question-panel")} className={nativeClasses(c.root, className)} style={card}>
         {/* The whole bar expands; the caret is the same action as its own labelled button. */}
-        <Pressable accessibilityRole="button" accessibilityLabel={str("barLabel", { region, waiting })} accessibilityState={{ expanded: false }} onPress={() => setOpen(true)} style={s.grow}>
-          <Text testID="question-panel.barLabel" numberOfLines={1} style={[r.barLabel.view, r.barLabel.text]}>
+        <Pressable {...slotProps("question-panel-bar")} accessibilityRole="button" accessibilityLabel={str("barLabel", { region, waiting })} accessibilityState={{ expanded: false }} onPress={() => setOpen(true)} className={bar.view}>
+          <Text testID={partId(testID, "question-panel", "barLabel")} {...slotProps("question-panel-bar-label")} numberOfLines={1} className={c.barLabel}>
             {waiting}
           </Text>
         </Pressable>
-        <IconButton icon="chevron-up" label={str("expand")} size="sm" onPress={() => setOpen(true)} />
+        {toolName ? (
+          <Text testID={partId(testID, "question-panel", "tool")} {...slotProps("question-panel-tool")} numberOfLines={1} className={nativeClasses(tool.view, tool.text)}>
+            {toolName}
+          </Text>
+        ) : null}
+        <Button size="icon-sm" variant="ghost" accessibilityLabel={str("expand")} onPress={() => setOpen(true)}>
+          <Icon name="chevron-up" />
+        </Button>
       </View>
     );
   }
 
-  const { placeholderTextColor: fieldPlaceholder, ...fieldText } = field_.field.text;
-  const { placeholderTextColor: confirmPlaceholder, ...confirmText_ } = confirm_.confirmField.text;
+  const field_ = splitType(c.field);
+  const confirmField = splitType(c.confirmField);
+  const detailsClasses = splitType(c.details);
+  const argsClasses = splitType(c.args);
 
   return (
-    <View accessibilityLabel={region} {...rootProps(rest)} testID={partId(testID, "question-panel", "root")} style={[s.card, r.root.view, style]}>
-      <View testID="question-panel.header" style={[s.header, r.header.view]}>
-        <Text ref={heading} testID="question-panel.title" accessibilityRole="header" style={[s.grow, r.title.view, r.title.text]}>
+    <View accessibilityLabel={region} {...rootProps(rest)} testID={partId(testID, "question-panel", "root")} {...slotProps("question-panel")} className={nativeClasses(c.root, className)} style={card}>
+      <View testID={partId(testID, "question-panel", "header")} {...slotProps("question-panel-header")} className={c.header}>
+        <Text ref={heading} testID={partId(testID, "question-panel", "title")} {...slotProps("question-panel-title")} accessibilityRole="header" className={c.title}>
           {title}
         </Text>
-        <IconButton icon="chevron-down" label={str("collapse")} size="sm" onPress={() => setOpen(false)} />
+        <Button size="icon-sm" variant="ghost" accessibilityLabel={str("collapse")} onPress={() => setOpen(false)}>
+          <Icon name="chevron-down" />
+        </Button>
       </View>
 
       {toolName || details || args.length > 0 ? (
-        <View style={s.context}>
+        <View {...slotProps("question-panel-body")} className={c.body}>
           {toolName ? (
-            <Text testID="question-panel.tool" numberOfLines={1} style={[s.tool, r.tool.view, r.tool.text]}>
+            <Text testID={partId(testID, "question-panel", "tool")} {...slotProps("question-panel-tool")} numberOfLines={1} className={nativeClasses(tool.view, tool.text)}>
               {toolName}
             </Text>
           ) : null}
           {details ? (
-            <ScrollView testID="question-panel.details" nestedScrollEnabled style={[s.scroll, r.details.view]}>
-              <Text style={r.details.text}>{details}</Text>
+            <ScrollView testID={partId(testID, "question-panel", "details")} {...slotProps("question-panel-details")} nestedScrollEnabled className={detailsClasses.view}>
+              <Text className={detailsClasses.text}>{details}</Text>
             </ScrollView>
           ) : null}
           {args.length > 0 ? (
-            <ScrollView testID="question-panel.args" nestedScrollEnabled style={[s.scroll, r.args.view]} contentContainerStyle={s.args}>
+            <ScrollView testID={partId(testID, "question-panel", "args")} {...slotProps("question-panel-args")} nestedScrollEnabled className={argsClasses.view} contentContainerClassName={c.argsContent}>
               {args.map((a, i) => (
-                <View key={i} style={s.arg}>
-                  <Text testID="question-panel.argName" style={[r.argName.view, r.argName.text]}>
+                <View key={i} {...slotProps("question-panel-arg")} className={c.arg}>
+                  <Text testID={partId(testID, "question-panel", "argName")} {...slotProps("question-panel-arg-name")} className={c.argName}>
                     {a.name}
                   </Text>
-                  <Text testID="question-panel.argValue" style={[s.value, r.argValue.view, r.argValue.text]}>
+                  <Text testID={partId(testID, "question-panel", "argValue")} {...slotProps("question-panel-arg-value")} className={c.argValue}>
                     {a.value || str("noValue")}
                   </Text>
                 </View>
@@ -246,40 +260,53 @@ export function QuestionPanel({
 
       {field ? (
         <TextInput
-          testID="question-panel.field"
+          testID={partId(testID, "question-panel", "field")}
+          {...slotProps("question-panel-field")}
           value={entry}
           editable={!busy}
           placeholder={placeholder || str("placeholder")}
-          placeholderTextColor={fieldPlaceholder}
+          placeholderTextColor={t.color.text.faint}
           accessibilityLabel={title}
           returnKeyType="send"
           onChangeText={setEntry}
+          onSubmitEditing={submit}
           onFocus={() => setFocus("field")}
           onBlur={() => setFocus(null)}
-          onSubmitEditing={submit}
-          style={[s.field, field_.field.view, fieldText]}
+          data-af-force={focus === "field" ? "focus-visible" : undefined}
+          className={nativeClasses(field_.view, field_.text, busy && "bg-muted")}
+          style={focus === "field" ? shadowStyle(t, "focus") : undefined}
         />
       ) : (
-        <View testID="question-panel.rows" accessibilityRole="radiogroup" accessibilityLabel={title} style={r.rows.view}>
+        <View testID={partId(testID, "question-panel", "rows")} {...slotProps("question-panel-rows")} accessibilityRole="radiogroup" accessibilityLabel={title} className={c.rows}>
           {options.map((o, i) => (
-            <Row key={i} option={o} chosen={i === index} disabled={busy} onChoose={() => !busy && setChosen(o.key)} styles={styles} />
+            <Row
+              key={i}
+              option={o}
+              chosen={i === index}
+              disabled={busy}
+              c={c}
+              rowClass={nativeClasses(questionPanel({ chosen: i === index })["question-panel-row"], classNames?.["question-panel-row"])}
+              testID={testID}
+              onChoose={() => !busy && setChosen(o.key)}
+            />
           ))}
         </View>
       )}
 
       {guarded ? (
-        <View testID="question-panel.confirm" style={[s.confirm, r.confirm.view]}>
-          <View testID="question-panel.elbow" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={r.elbow.view} />
-          <View style={s.confirmBody}>
-            <Text testID="question-panel.confirmCaption" style={[r.confirmCaption.view, r.confirmCaption.text]}>
+        <View testID={partId(testID, "question-panel", "confirm")} {...slotProps("question-panel-confirm")} className={c.confirm}>
+          <View testID={partId(testID, "question-panel", "elbow")} {...slotProps("question-panel-elbow")} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden className={c.elbow} />
+          <View {...slotProps("question-panel-confirm-body")} className={c.confirmBody}>
+            <Text testID={partId(testID, "question-panel", "confirmCaption")} {...slotProps("question-panel-confirm-caption")} className={c.confirmCaption}>
               {str("irreversible")}
             </Text>
             <TextInput
-              testID="question-panel.confirmField"
+              testID={partId(testID, "question-panel", "confirmField")}
+              {...slotProps("question-panel-confirm-field")}
               value={entry}
               editable={!busy}
               placeholder={str("confirmLabel", { text: confirmText })}
-              placeholderTextColor={confirmPlaceholder}
+              placeholderTextColor={t.color.text.faint}
               accessibilityLabel={str("confirmLabel", { text: confirmText })}
               autoCapitalize="none"
               autoCorrect={false}
@@ -287,10 +314,12 @@ export function QuestionPanel({
               onChangeText={setEntry}
               onFocus={() => setFocus("confirm")}
               onBlur={() => setFocus(null)}
-              style={[s.field, confirm_.confirmField.view, confirmText_]}
+              data-af-force={focus === "confirm" ? "focus-visible" : undefined}
+              className={nativeClasses(confirmField.view, confirmField.text, busy && "bg-muted")}
+              style={focus === "confirm" ? shadowStyle(t, "focus") : undefined}
             />
             {entry !== "" && !matches ? (
-              <Text testID="question-panel.hint" style={[r.hint.view, r.hint.text]}>
+              <Text testID={partId(testID, "question-panel", "hint")} {...slotProps("question-panel-hint")} className={c.hint}>
                 {str("mismatch")}
               </Text>
             ) : null}
@@ -298,12 +327,12 @@ export function QuestionPanel({
         </View>
       ) : null}
 
-      <View testID="question-panel.footer" style={[s.footer, r.footer.view]}>
+      <View testID={partId(testID, "question-panel", "footer")} {...slotProps("question-panel-footer")} className={c.footer}>
         {/* Offline replaces the paused line rather than sitting beside it. */}
-        <Text testID="question-panel.status" style={[s.grow, r.status.view, r.status.text]}>
+        <Text testID={partId(testID, "question-panel", "status")} {...slotProps("question-panel-status")} maxFontSizeMultiplier={fontScale.content} className={c.status}>
           {offline ? str("offline") : agentName ? str("pausedNamed", { name: agentName }) : str("paused")}
         </Text>
-        <Button label={busy ? str("sending") : str("submit")} variant="primary" size="md" loading={busy} disabled={!canSubmit && !busy} onPress={submit} />
+        <Button variant="primary" size="md" loading={busy} disabled={!canSubmit && !busy} onPress={submit}>{busy ? str("sending") : str("submit")}</Button>
       </View>
     </View>
   );

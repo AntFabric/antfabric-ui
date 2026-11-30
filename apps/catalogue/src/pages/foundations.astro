@@ -5,8 +5,8 @@ import BrandPreview from "../islands/BrandPreview";
 import TokenTable from "../components/TokenTable.astro";
 import { defaultsFor, OS_VERSIONS, PLATFORM_META, PLATFORMS, registry, usedIds, type OS, type Platform } from "../lib/library";
 import { slug } from "../lib/search";
-import { groups, internalCount, refCount, rowCount, valueOf } from "../lib/token-ref";
-import { BRAND_PATHS, kebab, MOTION, tokens } from "@antfabric/ui-core";
+import { groups, internalCount, namedIn, refCount, rowCount, valueOf } from "../lib/token-ref";
+import { BRAND_PATHS, kebab, MOTION, semanticEntries, tokens } from "@antfabric/ui-core";
 import { BRAND_SAMPLE, SAMPLE_TENANT } from "../lib/brand";
 
 // Materials: the same component at the Liquid Glass release and the one before it, side by side.
@@ -22,6 +22,10 @@ const materials = materialRows.map((r) => {
 
 const count = rowCount();
 const refs = refCount();
+// The vocabulary a class writes: every name `theme.css` registers (a type role's line height is its size's name).
+const names = semanticEntries().filter((e) => e.kind !== "lineHeight").length;
+const comp = namedIn("components");
+const colourNamed = namedIn("colour");
 const profileNote = (p: Platform) => String((tokens.profiles[p] as { $description?: string }).$description ?? "");
 const caption = (section: string, g: string) => `${section}: ${g}`;
 const TOPICS = ["Colour", "Tenant branding", "Type", "Space", "Radius", "Size", "Components", "Data", "Elevation", "Motion", "Layers and opacity", "Materials: Liquid Glass and blur"];
@@ -55,18 +59,30 @@ const dataTitles: Record<string, [title: string, note: string]> = {
   "table-profile": ["Table size", "Row height per platform."],
   "table-shared": ["Table padding", "The cell's side padding."],
 };
+const classUse = `// A component writes a role as a class
+<div className="bg-card text-foreground rounded-card shadow-card p-4 desktop:p-3">
+  <h3 className="text-h3 text-foreground-strong">Release train</h3>
+  <p className="text-body-sm text-muted-foreground">Priya shared the deck</p>
+  <button className="h-control-md rounded-action bg-primary text-primary-foreground hover:bg-primary-hover">Send</button>
+</div>
+
+// anywhere else, the variable (the same value)
+.row { color: var(--af-color-text-muted); }
+
+// a theme sets it by name
+defineTheme({ name: "acme", tokens: { shared: { radius: { card: 8 } } } });`;
 const weight = (r: string) => (r.startsWith("h") || r === "display" ? "bold" : r === "title" ? "semibold" : "normal");
 ---
 
-<Base title="Foundations" description={`Every design token in AntFabric UI, one row each: name, CSS variable, value in light and dark or on web, desktop and mobile, and what it is for. ${count} tokens across colour, type, space, radius, size, components, elevation, motion, layers and materials.`}>
+<Base title="Foundations" description={`Every public design token in AntFabric UI, one row each: name, the Tailwind class a component writes, CSS variable, value in light and dark or on web, desktop and mobile, and what it is for. ${count} tokens across colour, type, space, radius, size, components, elevation, motion, layers and materials.`}>
   <div class="page-head">
     <div class="eyebrow">Foundations</div>
     <h1>Foundations</h1>
     <p class="lede">
-      The {count} design tokens every component reads, one row each: its name, its CSS variable, its value in each mode, and what it is for.
-      {internalCount()} more are internal and not listed: one component's private geometry (an offset, a loading placeholder's width) and the pictures of OS chrome. They resolve and can be themed like any other; <code class="mono">pnpm describe tokens --internal</code> lists them.
+      The {count} public tokens the components draw with, one row each: its name, the class a component writes for it, its CSS variable, its value in each mode, and what it is for.
+      {internalCount()} more are internal and not listed: the primitives under the roles, the pictures of OS chrome, and one component's private geometry. They resolve and can be themed like any other; <code class="mono">pnpm describe tokens --internal</code> lists them.
       The same tokens are a W3C Design Tokens file at <a href="/tokens.json"><code class="mono">/tokens.json</code></a>.
-      The values live in <code class="mono">packages/core/src/tokens.ts</code> and each row's description in <code class="mono">packages/core/src/descriptions.ts</code>.
+      The values live in <code class="mono">packages/core/src/tokens.ts</code>, each row's description in <code class="mono">packages/core/src/descriptions.ts</code>, and the class names in <code class="mono">packages/core/src/semantic.ts</code>.
     </p>
     <nav class="toc" aria-label="On this page">
       {TOPICS.map((t) => <a href={`#${slug(t)}`}>{t.split(":")[0]}</a>)}
@@ -76,21 +92,33 @@ const weight = (r: string) => (r.startsWith("h") || r === "display" ? "bold" : r
   <section class="section">
     <h2 id={slug("How tokens are named")}>How tokens are named</h2>
     <p class="sub">
-      A token's <b>name</b> is its path in <code class="mono">tokens.ts</code>, like <code class="mono">fg.muted</code>. The React kit reads it as <code class="mono">t.color.text.muted</code>, a CSS variable.
-      The <b>variable</b> is <code class="mono">--af-</code> and the path with dots as hyphens and every capital split: <code class="mono">fg.onBrand</code> is <code class="mono">--af-color-text-on-brand</code>, <code class="mono">control.hMd</code> is <code class="mono">--af-size-control-md</code>.
-      The copy button on a row copies the variable.
+      The classes have two tiers. <b>Primitives</b> are raw values (a grey ramp, the coral, a step of spacing), written <code class="mono">--af-p-…</code>; they are internal, and no class or component reads one. The <b>public tokens</b> are the roles over them, and each has up to three spellings. (The token set also keeps 1.2's groups named for one component, listed under <a href={`#${slug("Components")}`}>Components</a>: a theme can still set them, but no class is named for a component.)
     </p>
+    <ul class="how">
+      <li><b>Name.</b> The path <code class="mono">defineTheme</code> sets and the tables below list: <code class="mono">color.text.muted</code>, <code class="mono">size.control.md</code>, <code class="mono">font.size.bodySm</code>. It is <code class="mono">category.property.role</code>, and a mode (light, dark, web, mobile) is never in a name.</li>
+      <li><b>Variable.</b> <code class="mono">--af-</code> and the path with dots as hyphens and every capital split: <code class="mono">color.text.onBrand</code> is <code class="mono">--af-color-text-on-brand</code>. <code class="mono">AntFabricRoot</code> writes it for the platform, scheme, OS and theme above a component, so a mode change is an attribute change. The copy button on a row copies it.</li>
+      <li><b>Class.</b> What a component writes: <code class="mono">text-muted-foreground</code>, <code class="mono">h-control-md</code>, <code class="mono">text-body-sm</code>. <code class="mono">@antfabric/ui-core/theme.css</code> registers {names} of these as Tailwind's theme, each an alias of one variable (<code class="mono">--muted-foreground: var(--af-color-text-muted)</code>), so a class has the token's value in every theme, scheme, platform and OS. It is the first line under the name in the tables. A token with no class cannot be named in one.</li>
+    </ul>
+    <h3 id="how-a-class-reads-a-token">Writing a token in a class</h3>
+    <div class="code"><pre>{classUse}</pre></div>
+    <ul class="how" style="margin-top:16px">
+      <li><b>The vocabulary is closed.</b> <code class="mono">theme.css</code> empties Tailwind's default scales, so <code class="mono">bg-red-500</code>, <code class="mono">text-sm</code>, <code class="mono">rounded-lg</code> and <code class="mono">sm:</code> produce nothing. A colour with an opacity modifier (<code class="mono">bg-primary/50</code>), <code class="mono">color-mix()</code> and container queries are outside it too; <code class="mono">pnpm check literals</code> fails them in the kit.</li>
+      <li><b>Space is a 4px scale.</b> <code class="mono">p-3</code> is 12px and <code class="mono">gap-1.5</code> is 6px, on every platform. The <code class="mono">space.*</code> steps below are the 1.2 values and have no class; only the two gutters do.</li>
+      <li><b>One token, every platform.</b> A size or a type role has a Web, Desktop and Mobile value (a control is 34px on desktop and 44pt on a phone), so the class is the same and the profile decides. Where a component needs a different <em>class</em> per platform it uses a variant: <code class="mono">desktop:</code>, <code class="mono">mobile:</code>, <code class="mono">mac:</code>, <code class="mono">windows:</code>, <code class="mono">linux:</code>, <code class="mono">ios:</code>, <code class="mono">android:</code> and <code class="mono">dark:</code>. The states are <code class="mono">hover:</code>, <code class="mono">active:</code>, <code class="mono">focus-visible:</code> and <code class="mono">disabled:</code>.</li>
+      <li><b>The phone reads the same names.</b> Uniwind compiles the same classes against values <code class="mono">ThemeProvider</code> resolves for the scheme, OS and theme. A shadow is the one exception: the phone draws a token's shadow from a style, not from a <code class="mono">shadow-*</code> class.</li>
+    </ul>
+    <h3 id="how-modes-and-aliases">Modes and aliases</h3>
     <ul class="how">
       <li><b>Modes.</b> Colours and shadows switch by theme, so they have a Light and a Dark value on every platform. Sizes and type switch by platform, so they have a Web, Desktop and Mobile value; a token only one platform reads (the phone's font files) has just that one, and where an OS changes a platform's value (Android's switch) a line under it says so. A scale has one value; where the phone has its own, a line under the value says so.</li>
       <li><b>Highlighted rows</b> have a value that differs between platforms. The web profile's values are this library's own, confirmed by design: there is no AntFabric web app to copy values from yet.</li>
-      <li><b>Aliases.</b> A value with an arrow, like <code class="mono">→ {"{primitives.color.neutral.900}"}</code>, is a token that points at another one; the value beside it is what it resolves to.{refs === 0 ? " No token is an alias yet." : ` ${refs} tokens are aliases.`}</li>
+      <li><b>Aliases.</b> A value with an arrow, like <code class="mono">→ {"{primitives.color.neutral.900}"}</code>, is a token that points at another one, usually a primitive; the value beside it is what it resolves to.{refs === 0 ? " No token is an alias yet." : ` ${refs} tokens are aliases.`}</li>
       <li><b>Descriptions</b> say when to use a token, not what it is. Where a platform's use differs, a Mobile or Web note follows.</li>
     </ul>
   </section>
 
   <section class="section">
     <h2 id={slug("Colour")}>Colour</h2>
-    <p class="sub">Semantic roles only. A component never names a hex value. Coral (<code class="mono">brand.default</code>) means it needs you. Colours are the same on every platform and switch by theme.</p>
+    <p class="sub">Roles only. A component never names a hex value, and Tailwind's colour palette is empty. Coral (<code class="mono">color.background.brand.default</code>, <code class="mono">bg-primary</code>) means it needs you. Colours are the same on every platform and switch by theme. {colourNamed.named} of the {colourNamed.total} have a class.</p>
     {
       groups("colour").map((g) => (
         <>
@@ -104,7 +132,7 @@ const weight = (r: string) => (r.startsWith("h") || r === "display" ? "bold" : r
   <section class="section">
     <h2 id={slug("Tenant branding")}>Tenant branding</h2>
     <p class="sub">
-      A white-label tenant retints the brand family through its theme, as the product's phone does at runtime: <code class="mono">{"defineTheme({ name, extends, brand })"}</code>. Give a <code class="mono">primary</code> (and an <code class="mono">accent</code>) and the hover, pressed, soft, link and unread tints follow from it; a hand-picked <code class="mono">soft</code>, <code class="mono">softHover</code>, <code class="mono">onSoft</code> or <code class="mono">tint</code> per theme replaces its derived value. The previews below are a made-up tenant, {SAMPLE_TENANT.name}, beside the <code class="mono">neutral</code> theme it extends, drawn by the same components.
+      A white-label tenant retints the brand family through its theme, as the product's phone does at runtime: <code class="mono">{"defineTheme({ name, extends, brand })"}</code>. Give a <code class="mono">primary</code> (and an <code class="mono">accent</code>) and the hover, pressed, soft, link and unread tints follow from it, so <code class="mono">bg-primary</code>, <code class="mono">bg-primary-hover</code> and <code class="mono">bg-primary-soft</code> all change; a hand-picked <code class="mono">soft</code>, <code class="mono">softHover</code>, <code class="mono">onSoft</code> or <code class="mono">tint</code> per theme replaces its derived value. The previews below are a made-up tenant, {SAMPLE_TENANT.name}, beside the <code class="mono">neutral</code> theme it extends, drawn by the same components.
     </p>
     <h3 id="tenant-branding-phone">Phone</h3>
     <BrandPreview client:only="react" platform="mobile" brand={SAMPLE_TENANT.brand} tenant={SAMPLE_TENANT.name} defaults={defaultsFor(brandIds, "mobile")} />
@@ -114,13 +142,13 @@ const weight = (r: string) => (r.startsWith("h") || r === "display" ? "bold" : r
     <div class="code"><pre>{brandUse}</pre></div>
     <p class="sub" style="margin-top:12px">
       A brand sets only these tokens: {BRAND_PATHS.map((p, i) => <><code class="mono">{p}</code>{i < BRAND_PATHS.length - 1 ? ", " : "."}</>)}
-      Neutrals, status colours and the identity colours (<code class="mono">identity.agent</code> is Fabric, never a tenant) stay as they are; <code class="mono">fg.onBrand</code> follows the primary by contrast: white while white reaches 4.5:1 on it, ink otherwise (AntFabric's own coral takes ink). A theme's sheet is scoped by <code class="mono">data-af-theme-id</code>, so several themes can sit on one page; a host that skips <code class="mono">AntFabricRoot</code> writes that attribute and <code class="mono">themeCss(theme)</code> itself.
+      Neutrals, status colours and the identity colours (<code class="mono">color.background.identity.agent</code> is Fabric, never a tenant) stay as they are; <code class="mono">color.text.onBrand</code> follows the primary by contrast: white while white reaches 4.5:1 on it, ink otherwise (AntFabric's own coral takes ink). A theme's sheet is scoped by <code class="mono">data-af-theme-id</code>, so several themes can sit on one page; a host that skips <code class="mono">AntFabricRoot</code> writes that attribute and <code class="mono">themeCss(theme)</code> itself.
     </p>
   </section>
 
   <section class="section">
     <h2 id={slug("Type")}>Type</h2>
-    <p class="sub">Figtree for text and Satoshi for display, on every platform. The scale is one step larger on mobile: body is 14 on desktop and 16 on a phone.</p>
+    <p class="sub">Geist for text and display, on every platform. A role is a class that sets its size and line height together (<code class="mono">text-body</code>, <code class="mono">text-h2</code>); <code class="mono">text-size-body</code> sets the size alone. The scale is one step larger on mobile: body is 14 on desktop and 16 on a phone.</p>
     <h3 id="type-scale">Scale</h3>
     <div class="tok-scroll" tabindex="0" role="region" aria-label="Type scale specimens">
       <table class="tok">
@@ -166,7 +194,7 @@ const weight = (r: string) => (r.startsWith("h") || r === "display" ? "bold" : r
 
   <section class="section">
     <h2 id={slug("Space")}>Space</h2>
-    <p class="sub">One scale for padding, gaps and margins. The gutters are the profile's own: the space between panes and the margin of a page.</p>
+    <p class="sub">Classes write space on the 4px scale (<code class="mono">p-3</code> is 12px). The steps below are the library's own named values, kept from 1.2, and have no class. The gutters are the profile's own, and are named: <code class="mono">p-gutter-pane</code> and <code class="mono">p-gutter-page</code>.</p>
     {
       groups("space").map((g) => (
         <>
@@ -179,13 +207,13 @@ const weight = (r: string) => (r.startsWith("h") || r === "display" ? "bold" : r
 
   <section class="section">
     <h2 id={slug("Radius")}>Radius</h2>
-    <p class="sub">Named for the thing that wears it, not for its size. The phone rounds cards and tags more than the desktop does.</p>
+    <p class="sub">Named for the thing that wears it, not for its size: <code class="mono">rounded-card</code>, <code class="mono">rounded-control</code>. A theme sets the value; <code class="mono">radius.action</code>, <code class="mono">radius.segment</code> and <code class="mono">radius.banner</code> are the ones a theme most often changes (a pill in AntFabric, a rounded rectangle in neutral). The phone rounds cards and tags more than the desktop does.</p>
     {groups("radius").map((g) => <TokenTable rows={g.rows} caption={caption("Radius", g.name)} />)}
   </section>
 
   <section class="section">
     <h2 id={slug("Size")}>Size</h2>
-    <p class="sub">Controls, rows, bars, avatars and icons. This is how a control is 34px on desktop and 44pt on a phone: the component reads one token and the platform profile decides.</p>
+    <p class="sub">Controls, rows, bars, avatars and icons, written with any size utility (<code class="mono">h-control-md</code>, <code class="mono">size-icon-sm</code>, <code class="mono">w-sidebar</code>). This is how a control is 34px on desktop and 44pt on a phone: the component writes one class and the platform profile decides.</p>
     <div class="grid c3" style="margin-bottom:6px">
       {
         PLATFORMS.map((p) => (
@@ -209,7 +237,7 @@ const weight = (r: string) => (r.startsWith("h") || r === "display" ? "bold" : r
   <section class="section">
     <h2 id={slug("Components")}>Components</h2>
     <p class="sub">
-      Decisions that belong to one component and change by mode: a switch's track and thumb, a button's label and icon size per size. The phone's switch is also drawn per OS:
+      Values named for one component (<code class="mono">switch.thumbSize</code>, <code class="mono">chip.removeSize</code>), kept from 1.2 under that component's id. A 2.0 spec does not read one by its component name: a decision two components share is a role in the sections above, and one component's own is a step of the 4px scale written in its spec. {comp.named} of these {comp.total} still have a class, because a role aliases them (<code class="mono">bg-track-off</code> is <code class="mono">switch.trackOffColor</code>); the rest have none, and only components that still style inline read them (<code class="mono">pnpm report</code> lists which). A theme can set any of them. The phone's switch is also drawn per OS:
       a value with <code class="mono">android</code> under it is what Android changes from the iOS value shown, through the <code class="mono">os.android</code> set.
     </p>
     {
@@ -299,7 +327,7 @@ const weight = (r: string) => (r.startsWith("h") || r === "display" ? "bold" : r
 
   <section class="section">
     <h2 id={slug("Motion")}>Motion</h2>
-    <p class="sub">Durations and curves, the same on every platform. Reduced motion is honoured everywhere, as both apps do today: skeleton sheen, typing dots and spinners slow down or stop, and slides become fades. On mobile the same durations and curves drive entrances, and springs drive the tab bar's lens, sheets and swipe rows.</p>
+    <p class="sub">Durations and curves, the same on every platform. Reduced motion is honoured everywhere, as both apps do today: skeleton sheen, typing dots and spinners slow down or stop, and slides become fades. On mobile the same durations and curves drive entrances, and springs drive the tab bar's lens, sheets and swipe rows. A class names a duration (<code class="mono">duration-fast</code>) and a curve (<code class="mono">ease-standard</code>); <code class="mono">transition-control</code> is a pressable's own motion.</p>
     {
       groups("motion").map((g) => (
         <>
@@ -309,7 +337,7 @@ const weight = (r: string) => (r.startsWith("h") || r === "display" ? "bold" : r
       ))
     }
     <h3 id="motion-entrances">Entrances</h3>
-    <p class="sub">What a component plays when it mounts, by the name <code class="mono">MOTION</code> in <code class="mono">@antfabric/ui-core</code> gives it. These are not tokens: each one is built from a duration and a curve.</p>
+    <p class="sub">What a component plays when it mounts, by the name <code class="mono">MOTION</code> in <code class="mono">@antfabric/ui-core</code> gives it; on the web each is also a class, <code class="mono">animate-af-&lt;name&gt;</code>. These are not tokens: each one is built from a duration and a curve.</p>
     <div class="tok-scroll" tabindex="0" role="region" aria-label="Entrances">
       <table class="tok">
         <caption class="sr-only">Entrances: where each starts, and how long it takes</caption>
@@ -358,7 +386,7 @@ const weight = (r: string) => (r.startsWith("h") || r === "display" ? "bold" : r
     <h2 id={slug("Materials: Liquid Glass and blur")}>Materials: Liquid Glass and blur</h2>
     <p class="sub">
       iOS 26+ and macOS 26+ use Liquid Glass. Earlier iOS and macOS keep the blur look. Android, Windows, Linux and the web never change.
-      A component reads <code class="mono">glass</code> from <code class="mono">usePlatform()</code> or <code class="mono">useTheme()</code> and draws the material on its control layer.
+      A component reads <code class="mono">glass</code> from <code class="mono">usePlatform()</code> (web and desktop) or <code class="mono">useTheme()</code> (phone) and, when it is true, adds the material's classes to its control layer (<code class="mono">bg-glass</code>, <code class="mono">shadow-glass</code>, <code class="mono">backdrop-glass</code>).
       The glass colours are in Colour, and the glass shadows in Elevation; these two set how the blur is drawn.
     </p>
     {groups("materials").map((g) => <TokenTable rows={g.rows} caption={caption("Materials", g.name)} />)}

@@ -7,7 +7,9 @@
  * Composer's tools in the catalogue: the formatting toolbar (the phone's Formatting button), Attach, Emoji, Mention and commands, and on the
  * phone the mic. The docs' `sample`s draw the same; a screen spreads this onto its Composer, as a product passes the tools it wires up.
  */
-export const composerTools = { formatting: true, attach: true, emoji: true, mention: true, commands: true, record: true };
+export const composerTools = { formatting: true, attach: true, emoji: true, mention: true, commands: true };
+/** The phone's tools: the same, and the mic beside Send (`record` is the phone's own prop). */
+export const composerToolsMobile = { ...composerTools, record: true };
 
 /**
  * SwipeRow's buttons in the catalogue's notification list: Mark read (only while the row is unread) and Clear, the destructive one. A screen

@@ -1,5 +1,134 @@
 # @antfabric/ui-react-native
 
+## 2.0.0
+
+**A major release: one break, made once.** Every component is rebuilt on standard parts with the standard names: Radix on the web and the desktop, vendored rn-primitives on the phone, styled by one spec of Tailwind v4 classes per component (Uniwind 1.14 on the phone) over the same tokens, so AntFabric's look and `neutral` draw what 1.2 drew. There is no compatibility layer: **[`MIGRATION-2.0.md`](../../MIGRATION-2.0.md) lists every break and what to write instead**, with a checklist.
+
+In this package: the same parts and names as the web, drawn through Uniwind (`uniwind` 1.14.0 is a required peer, with its Metro plugin and a `global.css` that imports core's `theme.css` and `native.css`); a press stays `onPress()`; `ThemeProvider portalHost` draws overlays full screen; `useRecipe`, `PartStyles` and the old token keys on `t` are removed.
+
+The sections below are the record of each change, in the order it landed.
+
+### Added
+
+- **`Text` takes `caps`**: capitals with the caps role's letter spacing (`uppercase tracking-caps`), for a section label. The words stay as written, so a screen reader reads them as words.
+
+### Changed (vocabulary renames)
+
+- **`ApprovalItem` `deciding` is `loading`.**
+- **`QuestionPanel` `sending` is `loading`.**
+- **`Composer` `uploading` is `attachmentsLoading`.**
+- **`ProgressRing`, `Sparkline` and `SparkBars` `tone="negative"` is `"danger"`.** (`Toast`'s `variant` is already `"danger"`, no `"error"`.)
+### Removed (the 1.1 and 1.2 token names)
+- **`t` has no renamed token names any more** (`t.fg.muted` is `t.color.text.muted`, and the rest of `@antfabric/ui-core/renames.json`). Run `npx af-tokens-codemod <dir>` to rewrite an app.
+### Removed (the 1.2 recipe engine)
+- **`useRecipe`, `PartStyles` and `partStyle` are gone**, with `lib/recipe.ts`, the `RecipeId` type and the `styles` prop they served (and core's `defineTheme({ recipes })`, `ThemeRecipes`, `recipes` and `defineRecipe`). A theme restyles through its semantic roles and tokens, a product per part through `className` / `classNames`. `TEMPLATE.tsx` (a 1.2 recipe component) is removed: start from Button and `AUTHORING.md`.
+
+### Changed (wave 3: AvatarStack, ThinkingIndicator, AgentSteps)
+
+- **AvatarStack takes `onPress()`**: the stack becomes one button (a 44pt target, dimmed while pressed) named by the count. Left out, it is a plain group. Fab's `onPress()` is unchanged (the web's is `onClick`).
+- **ThinkingIndicator takes `state="done"` and `elapsed`**; **AgentSteps takes `summary`** (with `expanded` / `onExpandedChange`), as on the web.
+
+### Changed (P4 notifications: OsNotification)
+
+- **OsNotification** (from `./shell`) is drawn from the phone's sheet (`osNotificationSheet`) through Uniwind and `data-slot`: `styles` is `classNames` (by slot), `className` is the root; it takes `os` (`"ios" | "android"`; left out, the phone's own). Its look is unchanged.
+
+### Changed (P4 notifications: AppBadge, PermissionPrompt, NotificationSchedule)
+
+- **AppBadge** (from `./shell`), **PermissionPrompt** and **NotificationSchedule** are drawn from the web's specs (and the phone's sheets, `permissionPromptSheet`, `notificationScheduleSheet`) through Uniwind and `data-slot`: `styles` is `classNames` (by slot), `className` is the root. Their look is unchanged.
+- **AppBadge takes `os`** (`"ios" | "android"`; left out, the phone's own).
+- **NotificationSchedule `onPause(key, custom?)`**: the Custom picker's Pause passes `{ date, time }`.
+
+- **InAppBanner** and **NotificationItem** are drawn from the phone's sheets (`inAppBannerPhone`, `notificationItemSheet`) through Uniwind and `data-slot`: `styles` is `classNames` (by slot), `className` is the root. Their look is unchanged.
+
+- `Button` and `AlertDialogAction` `variant="danger"` is `"destructive"`; an icon `Button`'s hit slop reaches 44pt across as well as down, as 1.2's IconButton did.
+
+### Changed (P4 KPI composites)
+
+- **KpiCard, StatTile, GaugeChart, GoalRings, MetricTabs and PeriodCompare** are 2.0 patterns on specs (`variants/data`): `styles` is `classNames` (by slot, e.g. `kpi-card-trend`, `gauge-chart-ring`), `className` and native props are on the root, which is the Card (KpiCard and StatTile are the labelled group; a passed `id` and `aria-label` name it). The four charts are `ChartChrome` compositions (`bare`, `error`, `headingLevel`); MetricTabs' tabs are the vendored rn-primitives Tabs.
+- **Sizes are steps of the scale**: GaugeChart `size` ("70" is 280), GoalRings `size` (new, "47" is 188), PeriodCompare and MetricTabs `height` ("50" is 200, "55" is 220). Sparkline and SparkBars take `width="full"` (the box they sit in, measured) and the steps 6.5, 8.5, 9.5, 21 and 23.
+- **`SparklineAt` and `SparkBarsAt` are gone**: KpiCard and StatTile draw their trends with the leaves, and DataTable's trend cell is a `Sparkline` (`width="21" height="6.5"`).
+
+### Changed (P4 ComboChart, RadarChart, Breakdown, Pagination)
+
+- **ComboChart, RadarChart and Breakdown** are Card compositions on the chart vocabulary (`ChartChrome` around a `Chart`), as BarChart and LineChart are: `styles` is `classNames` (by slot, e.g. `combo-chart-plot`), `className` is the Card; `height` is a step of the 4px scale (`"65"`, not `260`; a new `"75"` step), and `bare`, `error` and `config` (not Breakdown) are new. Breakdown's list is a key like DonutChart's (`breakdown-part`, `-swatch`, `-label`, `-value`, `-share`).
+- **Pagination** is a pattern: `styles` is `classNames` (`pagination-summary`, `-pages`, `-gap`, `-item`, `-choice`), `className` is the root. The phone summary may shrink (a long or translated text wraps in its own line); the row still wraps, so it does not collapse beside a wide pager.
+
+### Changed (P4 Composer)
+
+- **Composer** is drawn from the same spec through Uniwind: `styles` is `classNames` (by slot), `className` is the root. New: `streaming` and `onStop` (Send becomes Stop), `size="hero"` with a `footer`, `inline` (one row). Same look as 1.2.
+
+### Added (P4 data: the chart vocabulary)
+
+- **Chart** (new, from `./data`): `Chart` (also `ChartContainer`; `config`, `height` a step of the 4px scale, `label`, `loading`, `empty`, `error`, `interactive`, children as a function of the measured size), `ChartTooltipContent` (for gifted-charts' `renderTooltip` and `pointerLabelComponent`), `ChartLegendContent` and `useChart()` (the config's plain colours for gifted-charts).
+
+### Changed (P4 KPI figures)
+
+- **MetricValue, Delta, Sparkline, SparkBars, Meter and ProgressRing** are drawn from specs (`metric-value`, `metric-value-unit`, `delta`, `-icon`, `-value`, `sparkline`, `spark-bars`, `meter`, `-head`, `-label`, `-value`, `-track`, `-fill`, `-icon`, `progress-ring`, `-center` slots) with the same look and the same markup, names and spoken text. `styles` is `classNames` (by slot); `className` is the root. Sizes are steps of the 4px scale, not px: Sparkline and SparkBars `width` and `height` (`"30"` is 120, `"8"` is 32; SparkBars `"24"` and `"9"`), ProgressRing `size` (`"14"` is 56; left out it is the kit's 56, or 48 on the phone). A card or tile that measures a trend itself (KpiCard, StatTile, DataTable) draws it in pixels through `SparklineAt` and `SparkBarsAt`, which stay internal until those components are converted.
+
+### Changed (P4 data)
+
+- **BarChart, LineChart, DonutChart** are drawn from the vocabulary and a Card composition (DonutChart's `size` a step of the 4px scale, `"50"` is 200pt); `height` is a step of the 4px scale (`"60"` is 240pt), not points. New: `bare`, `error`, `classNames`, `className`. `styles` is gone.
+- **Removed from `./data`:** `ChartFrame`, `Legend` and the card `ChartTooltip` (now `ChartContainer`, `ChartLegendContent` and `ChartTooltipContent`).
+### Changed (P4 IconButton and SearchField)
+- **`IconButton` is removed: it is `Button` with `size="icon"`** (`icon`: 40pt, `icon-sm`: 32pt, both with the 44pt hit slop and the 0.92 press scale; `icon-lg` is new). `<IconButton icon="x" label="Close" onPress={…} />` is `<Button size="icon" variant="ghost" accessibilityLabel="Close" onPress={…}><Icon name="x" /></Button>`. `solid` is `variant="primary"`, `outline` is `secondary`, `soft` is `ghost` with `className="bg-muted text-foreground"` (a Button's className ink now reaches its label and icons), `active` / `toggle` is `aria-pressed` (`accessibilityState.selected`), `badge` / `dot` is a `<Badge>` child and the face an `<Avatar decorative className="size-full">`. A Button takes `data-slot` to name the part it is in a pattern.
+- **SearchField is a pattern drawn from the 2.0 parts** with the same look: `busy` is `loading` and `styles` is `classNames` by `data-slot` (`className` is the box).
+
+### Added (P3 layout and display)
+
+- **Carousel** (new): `Carousel` (`orientation`, `opts` with `startIndex` and `loop`, `onSlideChange`), `CarouselContent` (a paging `FlatList`), `CarouselItem`, `CarouselPrevious` and `CarouselNext`, drawn from the shared spec. Each change of slide is said through VoiceOver and TalkBack; with reduced motion it jumps. Resizable has no phone counterpart (a phone has no pointer to drag with).
+### Added (EmojiPicker)
+- **EmojiPicker** (new; owner decision, 27 November 2026): the same parts and props as the web (`EmojiPicker`, `EmojiPickerSearch`, `EmojiPickerCategories`, `EmojiPickerList`, `EmojiPickerEmpty`) and the panel 1.2's ContextMenu drew under its reactions (a pill search field, sections under their headings, 260pt, a hairline edge), now its own component with a category bar, scrolling, skin tone and the app's own recents and set. With `open` (and `onOpenChange`, `title`) it is a bottom sheet in the overlay host over a scrim (in place without a host): Liquid Glass on iOS 26, Android's back, the grabber and the escape gesture dismiss it, its search rises above the keyboard. The emoji glyph is the h1 role (28pt; 1.2 drew 26) and each emoji is a 44pt button.
+### Changed (P4 shell: Sidebar parts)
+- **Sidebar parts** (`@antfabric/ui-react-native/shell`), replacing 1.2's SidebarItem and SidebarSection internals: `Sidebar`, `SidebarGroup` (`label`, `divided`, `expanded` / `onExpandedChange`), `SidebarGroupHeader`, `SidebarGroupLabel` (`icon`, `unread`, `onLongPress`; the chevron turns, still under reduced motion), `SidebarGroupAction`, `SidebarGroupContent` (`peek`), `SidebarGroupEmpty`, `SidebarMenu`, `SidebarMenuItem`, `SidebarMenuButton` (`glyph`, `icon`, `isActive`, `unread`, `muted`, `size`, `twoLines`, `onLongPress`, `asChild`), `SidebarMenuBody`, `SidebarMenuLine`, `SidebarMenuSpacer`, `SidebarMenuLabel`, `SidebarMenuPreview`, `SidebarMenuBadge`, `SidebarMenuSub`, `SidebarMenuSubItem` and `SidebarMenuSubButton`. One spec, `sidebarSpec`, for both kits.
+- **`SidebarItem` and `SidebarSection` stay as patterns** built from the parts, with every 1.2 prop and behaviour (long press and its accessibility action, the typing line, the chevron's turn). They lose `styles` for `classNames`. New: a section's `footer` row, nested `items` under a row, and a row's `mark` and `children`.
+### Changed (P3 data: Table)
+- **Table is the standard parts, and 1.2's data-driven Table is `DataTable`** (both from `@antfabric/ui-react-native/data`). `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableCaption`, `TableRow` (`selected`), `TableHead` (`align`, and `sort` / `onSortChange` / `firstDirection` for a sort button) and `TableCell` (`align`) are plain views in a column and a row (the phone has no grid). `DataTable` is the card per row with the sort bar, selection, paging, the details button (`expanded`), `renderCell` and `renderActions`, drawn from the same classes through Uniwind, with `classNames` (by the web's slot names) in place of `styles`. The strings key `table` is `data-table`.
+- **DataTable groups its rows** (`groupBy`, `renderGroup`; Core adds `groupRows` and the string `groupCount`.
+
+### Changed (P3 overlays 3)
+
+- **ContextMenu is parts**, on the vendored rn-primitives context-menu: a long-press on `ContextMenuTrigger` opens a bottom sheet (`ContextMenuContent`, `title`) drawn into the portal host over a scrim, or in place when there is none. The rows are DropdownMenu's, plus `ContextMenuReactions`, `ContextMenuReaction` and `ContextMenuReactionMore` (`onPress`). The phone's built-in emoji panel (`picking`, the search field and its eight emoji) is gone: the + calls `onPress` and the app opens its own picker. The sheet is a plain card for now (1.2 drew Liquid Glass). The vendored primitive takes `open` / `defaultOpen` and no longer asks the web for a hardware back button.
+
+### Added (P1)
+
+- `clsx` 2.1.1 and `tailwind-merge` 3.7.0 as dependencies, for `cn()` in `src/lib/utils.ts` (tailwind-merge extended with core's `twMergeConfig`, which Uniwind needs because it orders conflicting classes by the stylesheet, not the string). Internal for now: no component uses it and it is not exported.
+
+### Changed (P3 display 3b: Toast and Toaster)
+
+- **Toast is parts**, the web's names: `Toast` (`variant`: `success | danger | info`, `dismissed`, `duration`, `onDismiss`), `ToastTitle`, `ToastDescription` (new), `ToastAction` (`onPress`). The whole toast is still the dismiss target, Undo its own tap and an accessibility action, and the pill's chip colour parsing is gone (the chips are the inverse wash). **`ToastRegion` is `Toaster`.**
+### Added (P3 forms 3b: Calendar and DatePicker)
+- **Calendar** (new), the web's props and names: the kit's own month grid of Pressables (44pt days, each a button named by its full date, a button each way to change month), no calendar library. `Intl` supplies the names and the week's first day (with a region fallback where Hermes has no week data).
+- **DatePicker** (new, parts), the web's names: `DatePicker`, `DatePickerTrigger`, `DatePickerContent`, `DatePickerPresets`. The hosted bottom sheet of Select holding the Calendar and the presets.
+
+### Added (P3 forms 3a: Combobox and InputOTP)
+
+- **Combobox** (new, parts), the web's names: `Combobox` (`value`, `open`, `inputValue`, `multiple`, `shouldFilter`), `ComboboxTrigger`, `ComboboxValue`, `ComboboxContent`, `ComboboxInput`, `ComboboxList`, `ComboboxEmpty`, `ComboboxGroup`, `ComboboxSeparator`, `ComboboxItem`, `ComboboxItemDescription`. The hosted bottom sheet of Select with a search field at the top; the rows narrow as you type. `multiple` toggles rows and closes with Done.
+- **InputOTP** (new, parts): `InputOTP`, `InputOTPGroup`, `InputOTPSlot`, `InputOTPSeparator`: one hidden `TextInput` over the drawn cells (the number pad, the SMS code offered above the keyboard).
+
+### Changed (pilot: the phone pattern)
+
+- **Uniwind is a required peer** (`uniwind` 1.14.0, exact). Button, Separator and Label draw the same spec as the web kit (`@antfabric/ui-core`'s `variantSpecs`) through Uniwind's `className`, on the vendored rn-primitives. An app adds Uniwind's Metro plugin and a CSS entry importing `@antfabric/ui-core/theme.css` and `native.css` (AUTHORING.md, section 11). What they draw is unchanged.
+- **`ThemeProvider`** gives its subtree Uniwind's values for its theme, scheme and OS (`ScopedVariables`: the 2.0 names and the font files) and the scheme (`ScopedTheme`). No element is added.
+- **`Icon` and `Spinner` inside a 2.0 part** take their size and ink from the part's classes (its slot's width, its text's colour), with the control's state.
+
+### Changed (pilot: Dialog and AlertDialog on the phone)
+
+- **Dialog and AlertDialog are parts, as on the web**: `Dialog`, `DialogTrigger`, `DialogPortal`, `DialogOverlay`, `DialogContent` (`dismissible`, `keyboard`), `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogBody`, `DialogError`, `DialogFooter`, `DialogClose`; `AlertDialog` with `…Trigger/Portal/Overlay/Content/Header/Media/Title/Body/Description/Error/Footer/Cancel/Action`. Events are `onPress`.
+- 1.2's bottom sheet is what they draw: the handle, the title row with its close button, the buttons stacked full width (the footer draws the action first and Cancel under it), a form's sheet lifted above the keyboard, Android's back closing it while `dismissible`. In the vendored `PortalHost` when `ThemeProvider portalHost` is set (full screen, a backdrop that closes it), in place otherwise.
+- `AlertDialogAction`'s `onPress` may return a promise (it spins until it settles, then closes unless it resolved to `false`) or `false` (stays open); a refused promise returns it to idle.
+- Removed: Dialog's `kind`, `title`, `subtitle`, `body`, `icon`, `tone`, `confirmLabel`, `cancelLabel`, `loading`, `error`, `modal`, `onConfirm`, `onCancel`, `styles`, and `DialogKind` / `DialogTone`. The `dialog.confirm` string is gone; `alert-dialog` has its own `keyboard`.
+
+### Changed (overlays: Popover)
+
+- **Popover is parts, on the vendored rn-primitives Popover**: `Popover` (`open` / `defaultOpen` / `onOpenChange`, `modal`), `PopoverTrigger`, `PopoverAnchor`, `PopoverPortal`, `PopoverContent` (`side`, `align`, `sideOffset`, `bare`, `accessibilityLabel`), `PopoverClose`. Events are `onPress`. In the vendored `PortalHost` when `ThemeProvider portalHost` is set (a transparent backdrop button closes it; the panel opens from its trigger's or its `PopoverAnchor`'s measured position), in place under its trigger otherwise. `side` is above or below (left and right fall back to below).
+- Removed: `content`, `label`, `width`, `matchTrigger`, `showTrigger`, `triggerLabel`, `styles`. The vendored popover primitive no longer asks the web for a hardware back button.
+
+### Changed (overlays: DropdownMenu, Drawer)
+
+- **Menu is `DropdownMenu`, parts on the vendored rn-primitives dropdown-menu**, with the web's names and `onPress` for rows: `DropdownMenu`, `DropdownMenuTrigger`, `DropdownMenuPortal`, `DropdownMenuContent`, `DropdownMenuGroup`, `DropdownMenuLabel`, `DropdownMenuItem`, `DropdownMenuItemDescription`, `DropdownMenuShortcut`, `DropdownMenuCheckboxItem`, `DropdownMenuRadioGroup`, `DropdownMenuRadioItem`, `DropdownMenuSeparator`, `DropdownMenuSub`, `DropdownMenuSubTrigger`, `DropdownMenuSubContent`. With a `ThemeProvider portalHost` the panel renders into the host over a backdrop that closes it (placed from the trigger, flipped above where there is no room); without one it is drawn in place under its trigger. Rows are 44pt, 256pt panel, as 1.2.
+- Removed: `Menu` and its props (see the web changelog).
+- **Drawer keeps its Liquid Glass**: on iOS 26 (with expo-glass-effect, else the fallback material) the panel is a `GlassSurface` again, floated off the edges with the sheet's glass radius, as 1.2's BottomSheet drew it. The 2.0 Drawer had drawn a plain card.
+
 ## 1.2.0
 
 ### Changed

@@ -11,7 +11,15 @@ const docs: ComponentDocs = {
   group: "kpi",
   status: "draft",
   description: "A few bars with no axes, small enough to sit beside a number. The latest period is in full colour and the ones before it are quieter, so it reads as the number beside it, with the shape of what came before. Use it where each period is its own amount; a Sparkline is for a trend.",
-  props: {
+  kind: "primitive",
+  props: {},
+  parts: {
+    root: {
+      slot: "spark-bars",
+      element: "span",
+      required: true,
+      description: "The frame: a <span role=img> named by the label (how many periods and the latest value by default), holding the chart library's bars. Empty, it is hidden from screen readers. The phone's is a View that clips its chart.",
+      props: {
     data: {
       type: "array",
       sample: hourly,
@@ -24,8 +32,8 @@ const docs: ComponentDocs = {
       required: true,
       description: "The field of each row that is the value. A value that is not a number is left out.",
     },
-    width: { type: "number", default: 96, description: "Px (points on the phone). The bars share it, so more periods are thinner bars." },
-    height: { type: "number", default: 36, description: "Px (points on the phone)." },
+    width: { type: "enum", options: ["6", "6.5", "8", "8.5", "9", "9.5", "10", "12", "14", "16", "20", "21", "23", "24", "30", "32", "40", "48", "56", "60", "70", "80", "full"], default: "24", description: "The width, a step of the 4px scale as Grid's gap is: \"24\" is `w-24`, 96px (points on the phone). The bars share it, so more periods are thinner bars." },
+    height: { type: "enum", options: ["6", "6.5", "8", "8.5", "9", "9.5", "10", "12", "14", "16", "20", "21", "23", "24", "30", "32", "40", "48", "56", "60", "70", "80"], default: "9", description: "The height, a step of the 4px scale: \"9\" is `h-9`, 36px (points on the phone)." },
     animate: {
       type: "boolean",
       default: false,
@@ -33,9 +41,9 @@ const docs: ComponentDocs = {
     },
     tone: {
       type: "enum",
-      options: ["default", "positive", "negative"],
+      options: ["default", "positive", "danger"],
       default: "default",
-      description: "default is the first series colour. positive and negative are the data palette's gain and loss, for bars that are good or bad whatever their height (cancellations are negative).",
+      description: "default is the first series colour. positive and danger are the data palette's gain and loss, for bars that are good or bad whatever their height (cancellations are negative).",
     },
     format: {
       type: "object",
@@ -46,6 +54,9 @@ const docs: ComponentDocs = {
       type: "string",
       default: "",
       description: "What a screen reader hears. Empty says how many periods there are and the latest value (\"12 periods, latest 790\"); say more where the number beside it does not (\"Fabric runs by two hours, last 24h\").",
+    },
+    className: { type: "string", description: "Classes over the root, merged over its own. On the phone, through Uniwind." },
+      },
     },
   },
   platforms: {
@@ -84,7 +95,7 @@ const docs: ComponentDocs = {
       name: "Tickets resolved by Fabric, by week",
       props: { data: [214, 262, 318, 351, 402, 455].map((v, i) => ({ month: i + 4, fabric: v })), y: "fabric", tone: "positive", label: "Tickets resolved by Fabric, last six months" },
     },
-    { name: "Wide", description: "More room, fatter bars.", props: { width: 160, height: 48 } },
+    { name: "Wide", description: "More room, fatter bars.", props: { width: "40", height: "12" } },
     { name: "Drawn in", props: { animate: true } },
   ],
   matrix: [{ prop: "tone" }],

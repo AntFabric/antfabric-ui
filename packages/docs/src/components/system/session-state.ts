@@ -7,61 +7,76 @@ const docs: ComponentDocs = {
   level: "organism",
   status: "stable",
   description: "What a person sees when their session ends or needs them: expired, signing in through the browser (SSO), the phone's biometric lock, a suspended account, and the plain signed-out welcome — one compact card per state, with each platform's way back in.",
-  props: {
-    state: {
-      type: "enum",
-      options: ["expired", "waiting", "locked", "suspended", "signed-out"],
-      default: "expired",
-      description: "waiting = the SSO hand-off is in the browser. locked = the phone's app lock.",
-    },
-    returnTo: {
-      type: "string",
-      default: "",
-      sample: "#platform-eng",
-      platforms: ["web"],
-      description: "Where the web sends the person after sign-in — the URL they were on.",
-    },
-    biometric: {
-      type: "string",
-      default: "Face ID",
-      platforms: ["mobile"],
-      description: "\"Face ID\", \"Touch ID\", \"Fingerprint\" or \"Face unlock\" — the OS's own name.",
-    },
-    biometricAvailable: {
-      type: "boolean",
-      default: true,
-      platforms: ["mobile"],
-    },
-    unlocked: {
-      type: "boolean",
-      default: false,
-      platforms: ["mobile"],
-      description: "The lock was just passed: the tile turns to an open lock in success green, the buttons go, and the app comes forward. The app's answer to onUnlock: the button spins until the app passes it (or a new `error`), then the lock screen leaves.",
-    },
-    error: {
-      type: "string",
-      default: "",
-      description: "Why the last attempt did not sign anyone in — the platform layer's sentence, verbatim.",
-    },
-    offline: {
-      type: "boolean",
-      default: false,
-      description: "No backend answering: Sign in would do nothing, so the card says so.",
-    },
-    onSignIn: {
-      type: "event",
-      description: "Reports the request; Sign in spins until the app answers with `state` (waiting), `error` or `offline`, or settles the promise the handler returns. The card never turns to waiting on its own.",
-    },
-    onCancel: {
-      type: "event",
-    },
-    onUnlock: {
-      type: "event",
-      platforms: ["mobile"],
-      description: "Reports the request; Unlock spins until the app answers with `unlocked` or `error`, or settles the promise the handler returns. The lock never opens on its own.",
-    },
-    onSignOut: {
-      type: "event",
+  props: {},
+  kind: "pattern",
+  parts: {
+    root: {
+      slot: "session-state",
+      element: "div",
+      description: "The card: a tile with the state's glyph, a title, a line of prose, the status while the browser has the person (a spinner and its words), a note when the last attempt failed or the backend is not answering, and the sign-in actions. Composed from the kit's Button; drawn from its own data-slots (session-state-tile, -tile-icon, -title, -body, -wait, -spinner, -wait-text, -note, -actions).",
+      required: true,
+      props: {
+        state: {
+          type: "enum",
+          options: ["expired", "waiting", "locked", "suspended", "signed-out"],
+          default: "expired",
+          description: "waiting = the SSO hand-off is in the browser. locked = the phone's app lock.",
+        },
+        returnTo: {
+          type: "string",
+          default: "",
+          sample: "#platform-eng",
+          platforms: ["web"],
+          description: "Where the web sends the person after sign-in — the URL they were on.",
+        },
+        biometric: {
+          type: "string",
+          default: "Face ID",
+          platforms: ["mobile"],
+          description: "\"Face ID\", \"Touch ID\", \"Fingerprint\" or \"Face unlock\" — the OS's own name.",
+        },
+        biometricAvailable: {
+          type: "boolean",
+          default: true,
+          platforms: ["mobile"],
+        },
+        unlocked: {
+          type: "boolean",
+          default: false,
+          platforms: ["mobile"],
+          description: "The lock was just passed: the tile turns to an open lock in success green, the buttons go, and the app comes forward. The app's answer to onUnlock: the button spins until the app passes it (or a new `error`), then the lock screen leaves.",
+        },
+        error: {
+          type: "string",
+          default: "",
+          description: "Why the last attempt did not sign anyone in — the platform layer's sentence, verbatim.",
+        },
+        offline: {
+          type: "boolean",
+          default: false,
+          description: "No backend answering: Sign in would do nothing, so the card says so.",
+        },
+        onSignIn: {
+          type: "event",
+          description: "Reports the request; Sign in spins until the app answers with `state` (waiting), `error` or `offline`, or settles the promise the handler returns. The card never turns to waiting on its own.",
+        },
+        onCancel: {
+          type: "event",
+        },
+        onUnlock: {
+          type: "event",
+          platforms: ["mobile"],
+          description: "Reports the request; Unlock spins until the app answers with `unlocked` or `error`, or settles the promise the handler returns. The lock never opens on its own.",
+        },
+        onSignOut: {
+          type: "event",
+        },
+        classNames: {
+          type: "object",
+          description: "Classes per part, by data-slot, merged over each part's own: { session-state-tile, session-state-title, session-state-actions, … }. `className` is the card.",
+        },
+        className: { type: "string", description: "Classes over the card, merged over its own. On the phone, through Uniwind." },
+      },
     },
   },
   platforms: {
@@ -82,13 +97,13 @@ const docs: ComponentDocs = {
     },
     desktop: {
       status: "ready",
-      base: "The same card as web at desktop density, with the kit's Button (lg, full); Login with AntFabric turns it to waiting while the system browser handles SSO and returns through antfabric://auth/callback (tauri-plugin-deep-link); Escape inside the card calls onCancel",
+      base: "The same card as web at desktop density, with the kit's Button (lg, full); Login with AntFabric turns it to waiting while the system browser handles SSO and returns through the app's own deep link (myapp://auth/callback); Escape inside the card calls onCancel",
       import: "import { SessionState } from \"@antfabric/ui-react\"",
       notes: [
-        "Staging builds register antfabric-staging:// (the committed default) and production passes VITE_DEEP_LINK_SCHEME=antfabric, so a staging and a production install on one Mac never steal each other's callbacks.",
+        "A product registers its own custom scheme per build, so two installs of one app on one Mac never steal each other's callbacks.",
         "Only the hand-off id rides the custom-scheme URL — never a token. A callback whose state does not match the sign-in this window started is refused.",
         "The reason line uses the gateway's refusal CODE, never its message: an ordinary expiry, account_suspended, or account_deleted.",
-        "\"Open the browser again\" and Cancel on the waiting card are new; today the Login screen says \"Signing you in…\" and waits.",
+        "The waiting card offers \"Open the browser again\" and Cancel.",
         "In the catalogue the card pops in, and Login with AntFabric (Sign in again on the web) spins until the app answers; the flows pass `state: \"waiting\"`, which is what the person sees while the browser has them.",
       ],
       keyboard: [
@@ -190,7 +205,7 @@ const docs: ComponentDocs = {
     {
       title: "One 401 is not a dead session",
       platforms: ["web", "desktop", "mobile"],
-      handling: "A route can answer 401 for its own reasons. The client asks GET /api/v1/auth/session once and shows this card only when the gateway itself refuses the handle (ADR-0210); otherwise the failing request reports its own error and the person stays signed in.",
+      handling: "A route can answer 401 for its own reasons. The client asks the session endpoint once and shows this card only when the gateway itself refuses the handle; otherwise the failing request reports its own error and the person stays signed in.",
     },
     {
       title: "The browser never comes back",
@@ -263,7 +278,7 @@ const docs: ComponentDocs = {
           kind: "effect",
           title: "The app asks the gateway once",
           detail: "A route can refuse for its own reasons. Only when the gateway refuses the session itself does the person get signed out; one question at a time, however many requests failed together.",
-          code: "fetch(`${base}/api/v1/auth/session`, { headers: { Authorization: `Bearer ${token}` } })",
+          code: "await checkSession()",
         },
         {
           kind: "state",
@@ -289,7 +304,7 @@ const docs: ComponentDocs = {
         {
           kind: "motion",
           title: "The card pops in",
-          detail: "Your session expired, and what Sign in will do. Today's desktop Login screen staggers its parts in with a short rise.",
+          detail: "Your session expired, and what Sign in will do.",
           enter: "pop",
         },
         {
@@ -325,7 +340,7 @@ const docs: ComponentDocs = {
         {
           kind: "state",
           title: "Waiting for the browser",
-          detail: "The card swaps to a spinner. The desktop browser comes back through antfabric://auth/callback carrying only a hand-off id, never a token, and a callback whose state doesn't match is refused.",
+          detail: "The card swaps to a spinner. The system browser comes back through the app's deep link carrying only a hand-off id, never a token, and a callback whose state doesn't match is refused.",
           code: "registerAuthDeepLink((cb) => { setSigningIn(true); void adoptFromHandoff(cb.handoffId, 120) })",
         },
         {

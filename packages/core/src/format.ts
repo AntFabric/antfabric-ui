@@ -92,5 +92,9 @@ export function initials(name: string): string {
     .join("");
 }
 
+/** Segments a component name spells as an acronym, as the standard vocabulary does (`input-otp` → `InputOTP`). */
+const ACRONYMS: Record<string, string> = { otp: "OTP" };
+
 /** `"text-field"` → `"TextField"`: a component id as its exported name, and a lucide icon name as its export. */
-export const pascal = (id: string): string => id.replace(/(^|-)([a-z0-9])/g, (_, __, c: string) => c.toUpperCase());
+export const pascal = (id: string): string =>
+  id.replace(/(^|-)([a-z0-9]+)/g, (_, __, w: string) => ACRONYMS[w] ?? w[0]!.toUpperCase() + w.slice(1));

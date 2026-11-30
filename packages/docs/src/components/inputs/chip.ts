@@ -1,4 +1,5 @@
 import type { ComponentDocs } from "../../types";
+import { itemScene } from "../../item-scenes";
 
 const docs: ComponentDocs = {
   id: "chip",
@@ -7,72 +8,109 @@ const docs: ComponentDocs = {
   level: "atom",
   status: "stable",
   description: "A small labelled pill in three kinds. filter narrows a list — the phone's All · Channels · Project · DMs row — and goes ink when chosen. suggestion is the app offering something that does not exist yet: a plain card fill, a hairline, never the brand colour. object is a real saved thing: the soft brand fill with a brand edge. Any of them can carry a count or a remove ✕.",
-  props: {
-    label: {
-      type: "string",
-      sample: "All",
+  kind: "pattern",
+  props: {},
+  parts: {
+    root: {
+      slot: "chip",
+      element: "div",
+      description: "A row of two sibling <button>s, the chip (aria-pressed on a filter) and its ✕, never nested; the row takes the hover, press and keyboard focus of either. `id`, `aria-*` and `ref` name the chip's button; `className` and `data-*` stay on the row. The phone's is a View over two Pressables.",
       required: true,
-    },
-    icon: {
-      type: "icon",
-      default: "",
-      sample: "layout-grid",
-    },
-    variant: {
-      type: "enum",
-      options: ["filter", "suggestion", "object"],
-      default: "filter",
-      description: "filter narrows what you are looking at. suggestion is a prompt under the composer. object is a saved thing (a project, a saved search) and is the only chip allowed the brand colour.",
-    },
-    selected: {
-      type: "boolean",
-      default: false,
-      sample: true,
-      description: "filter: the chosen filter — ink fill. suggestion: the highlighted prompt — the hover look, never the brand colour.",
-    },
-    count: {
-      type: "number",
-      default: 0,
-      description: "How many are in there — a quiet number after the label, never a brand-coloured badge. 0 draws nothing.",
-    },
-    removable: {
-      type: "boolean",
-      default: false,
-      description: "Adds a ✕ with its own label (\"Remove From: Priya Raman\") as a second target.",
-    },
-    removed: {
-      type: "boolean",
-      default: false,
-      description: "The chip has been removed and draws nothing. The ✕ (and Backspace / Delete) only reports onRemove: the chip stays until the app drops it from its list or sets this.",
-    },
-    disabled: {
-      type: "boolean",
-      default: false,
-    },
-    onSelectedChange: {
-      type: "event",
-      args: "selected: boolean",
-      changes: "selected",
-      description: "A filter chip: called with `selected` as the press leaves it, flipped. A suggestion or object chip never changes `selected` itself; its highlight is the app's.",
-    },
-    onPress: {
-      type: "event",
-      description: "The chip was pressed. A filter's `selected` changes through `onSelectedChange`.",
-    },
-    onRemove: {
-      type: "event",
-      description: "The ✕, or Backspace / Delete on the focused chip, asks to remove it. Once per press: a held key does not repeat it.",
+      props: {
+        children: {
+          type: "node",
+          sample: [{ el: "icon", icon: "layout-grid" }, "All"],
+          required: true,
+          description: "The content, in order: an <Icon> before the words, then the words, on one line and truncated.",
+        },
+        label: {
+          type: "string",
+          description: "The chip's accessible name and tooltip. Left out, it is the words in `children`; a chip of an icon alone needs one.",
+        },
+        variant: {
+          type: "enum",
+          options: ["filter", "suggestion", "object"],
+          default: "filter",
+          description: "filter narrows what you are looking at. suggestion is a prompt under the composer. object is a saved thing (a project, a saved search) and is the only chip allowed the brand colour.",
+        },
+        selected: {
+          type: "boolean",
+          default: false,
+          sample: true,
+          description: "filter: the chosen filter — ink fill. suggestion: the highlighted prompt — the hover look, never the brand colour.",
+        },
+        count: {
+          type: "number",
+          description: "How many are in there — a quiet number after the label, never a brand-coloured badge. 0 draws nothing unless showZero; left out, there is no count.",
+        },
+        showZero: {
+          type: "boolean",
+          default: false,
+          description: "Draws a count of 0 too (\"DMs 0\"), for a row where nothing in it is an answer. Off, a count of 0 draws nothing.",
+        },
+        color: {
+          type: "enum",
+          options: ["ink", "indigo", "green", "ochre", "red", "agent"],
+          description: "A colour marker (a dot) before the words, an identity colour: the palette that already names a person's or thing's colour. The words still say the meaning, the dot never does alone. Left out, no dot.",
+        },
+        removable: {
+          type: "boolean",
+          default: false,
+          description: "Adds a ✕ with its own label (\"Remove From: Priya Raman\") as a second target.",
+        },
+        removed: {
+          type: "boolean",
+          default: false,
+          description: "The chip has been removed and draws nothing. The ✕ (and Backspace / Delete) only reports onRemove: the chip stays until the app drops it from its list or sets this.",
+        },
+        disabled: {
+          type: "boolean",
+          default: false,
+        },
+        className: {
+          type: "string",
+          description: "Classes over the row, merged over the chip's own. On the phone, through Uniwind.",
+        },
+        classNames: {
+          type: "object",
+          description: "Classes per part, by data-slot (chip-main, chip-icon, chip-count, chip-dot, chip-remove, chip-remove-icon), merged over each part's own.",
+        },
+        style: {
+          type: "object",
+          description: "Inline style over the row, last.",
+        },
+        onSelectedChange: {
+          type: "event",
+          args: "selected: boolean",
+          changes: "selected",
+          description: "A filter chip: called with `selected` as the press leaves it, flipped. A suggestion or object chip never changes `selected` itself; its highlight is the app's.",
+        },
+        onClick: {
+          type: "event",
+          platforms: ["web", "desktop"],
+          description: "The chip was clicked. A filter's `selected` changes through `onSelectedChange`.",
+        },
+        onPress: {
+          type: "event",
+          platforms: ["mobile"],
+          description: "The chip was pressed. A filter's `selected` changes through `onSelectedChange`.",
+        },
+        onRemove: {
+          type: "event",
+          description: "The ✕, or Backspace / Delete on the focused chip, asks to remove it. Once per press: a held key does not repeat it.",
+        },
+      },
     },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "A row holding two sibling <button>s — the chip (aria-pressed on a filter) and its ✕ — never nested; inline styles over `t`, the root taking the hover and press of either; `selected` through useControllable; Backspace / Delete on a removable chip reports onRemove",
+      base: "A row holding two sibling <button>s — the chip (aria-pressed on a filter) and its ✕ — never nested; Tailwind classes from the shared spec (packages/core/src/variants/inputs/chip.ts), the root taking the hover, press and keyboard focus of either button through CSS (`has-hover:`, `has-focus-visible:`); `selected` through useControllable; Backspace / Delete on a removable chip reports onRemove",
       import: "import { Chip } from \"@antfabric/ui-react\"",
       notes: [
         "A single-choice filter row is a ToggleGroup (or tablist when it switches a list in place); a multi-choice row is independent Toggles with aria-pressed.",
         "The ✕ is its own button, never inside the chip's button — nested buttons are invalid HTML and the parser splits them.",
-        "Pressing a filter chip toggles `selected` and the ink fill fades in; a suggestion or object chip only reports onPress. Pressing the ✕ reports onRemove, and the chip goes when the app drops it.",
+        "Pressing a filter chip toggles `selected` and the ink fill fades in; a suggestion or object chip only reports onClick (onPress on the phone). Pressing the ✕ reports onRemove, and the chip goes when the app drops it.",
       ],
       keyboard: [
         {
@@ -94,10 +132,10 @@ const docs: ComponentDocs = {
       base: "The same two-button row as web, at desktop density (34px)",
       import: "import { Chip } from \"@antfabric/ui-react\"",
       notes: [
-        "suggestion is the search field's resting box, token for token: --border-subtle hairline, --radius-control, --shadow-hairline in every state. Hover moves the fill and nothing else — no coral, in hover or active (ADR-0322).",
+        "suggestion is the search field's resting box, token for token: --border-subtle hairline, --radius-control, --shadow-hairline in every state. Hover moves the fill and nothing else — no coral, in hover or active.",
         "Home's three suggestion chips share the row EQUALLY (flex 1 1 0, min-width fit-content), so a narrow row wraps instead of clipping. object chips do not take an equal share.",
         "object is coral-soft with a coral-200 edge in Light; in Dark it wears the suggestion's edge and keeps the coral in the fill and label.",
-        "Desktop has no filter chips today — the command palette's kind filter is ChoicePills (radio-group pills). Filter chips arrive with search filters (From:, In:).",
+        "Filter chips suit search filters (From:, In:); a command palette's kind filter is better as ChoicePills (radio-group pills).",
         "Pressing a filter toggles `selected` (150ms fill and ink cross-fade); the ✕ reports onRemove, and the caller drops the chip.",
       ],
       keyboard: [
@@ -113,11 +151,11 @@ const docs: ComponentDocs = {
     },
     mobile: {
       status: "ready",
-      base: "A View with a Pressable chip (togglebutton for a filter) and a Pressable ✕ with hitSlop, StyleSheet over useTheme(); the 0.96 press bounce; `selected` through useControllable. The scrolling filter row is the caller's",
+      base: "A View with a Pressable chip (togglebutton for a filter) and a Pressable ✕ with hitSlop, drawn with Uniwind classes from the same spec (`chipPhone` adds the chosen and pressed looks); the 0.96 press bounce; `selected` through useControllable. The scrolling filter row is the caller's",
       import: "import { Chip } from \"@antfabric/ui-react-native\"",
       notes: [
         "A 33pt pill: a 16pt glyph and a 14pt label 8 apart, 16 either side, and a 1pt Rim drawn over the edge so it takes no room.",
-        "Chosen is ink (surfaceInverse) with inverse ink; the rest are white with text.faint. Coral until the V2 Figma of 2026-10-16 (ADR-9406).",
+        "Chosen is ink (surfaceInverse) with inverse ink; the rest are white with text.faint.",
         "The fill does NOT travel between chips: the chosen chip fills itself at once and the tapped chip gives a small bounce. A sliding pill was tried and turned down (\"No smooth motion\").",
         "The row scrolls sideways (at 393pt the last chip runs off the edge) and choosing a chip scrolls it fully into view.",
         "Tapping a filter toggles `selected`, with the 0.96 press bounce; the ✕ reports onRemove and the chip stays until the app drops it.",
@@ -139,7 +177,7 @@ const docs: ComponentDocs = {
     },
   },
   a11y: {
-    label: "{label}",
+    label: "{words}",
     notes: [
       "A filter chip's main button exposes its state as aria-pressed (the phone: a toggle button with checked). A suggestion and an object chip are plain buttons.",
       "The count joins the label (\"DMs, 3\"); the ✕ is a second button named \"Remove {label}\", never just \"Remove\".",
@@ -155,16 +193,14 @@ const docs: ComponentDocs = {
     {
       name: "Filter",
       props: {
-        label: "Channels",
-        icon: "hash",
+        children: [{ el: "icon", icon: "hash" }, "Channels"],
         selected: false,
       },
     },
     {
       name: "Filter with count",
       props: {
-        label: "DMs",
-        icon: "message-circle",
+        children: [{ el: "icon", icon: "message-circle" }, "DMs"],
         selected: false,
         count: 3,
       },
@@ -172,8 +208,7 @@ const docs: ComponentDocs = {
     {
       name: "Project filter",
       props: {
-        label: "Project",
-        icon: "folder-kanban",
+        children: [{ el: "icon", icon: "folder-kanban" }, "Project"],
         selected: false,
       },
     },
@@ -181,8 +216,7 @@ const docs: ComponentDocs = {
       name: "Suggestion",
       props: {
         variant: "suggestion",
-        label: "Summarise #design-crit since Monday",
-        icon: "sparkles",
+        children: [{ el: "icon", icon: "sparkles" }, "Summarise #design-crit since Monday"],
         selected: false,
       },
       platforms: ["web", "desktop"],
@@ -191,8 +225,7 @@ const docs: ComponentDocs = {
       name: "Object",
       props: {
         variant: "object",
-        label: "Weekly release review",
-        icon: "calendar-check",
+        children: [{ el: "icon", icon: "calendar-check" }, "Weekly release review"],
         selected: false,
       },
       platforms: ["web", "desktop"],
@@ -200,18 +233,33 @@ const docs: ComponentDocs = {
     {
       name: "Removable search filter",
       props: {
-        label: "From: Priya Raman",
-        icon: "at-sign",
+        children: [{ el: "icon", icon: "at-sign" }, "From: Priya Raman"],
         removable: true,
       },
     },
     {
       name: "Disabled",
       props: {
-        label: "Recordings",
-        icon: "inbox",
+        children: [{ el: "icon", icon: "inbox" }, "Recordings"],
         selected: false,
         disabled: true,
+      },
+    },
+    {
+      name: "Label colour",
+      props: {
+        children: ["Bug"],
+        color: "red",
+        selected: false,
+      },
+    },
+    {
+      name: "Zero shown",
+      props: {
+        children: [{ el: "icon", icon: "inbox" }, "Unread"],
+        count: 0,
+        showZero: true,
+        selected: false,
       },
     },
   ],
@@ -238,8 +286,7 @@ const docs: ComponentDocs = {
         name: "Truncated",
         props: {
           variant: "suggestion",
-          label: "Draft the Q4 release notes from everything merged into #release-train this month",
-          icon: "sparkles",
+          children: [{ el: "icon", icon: "sparkles" }, "Draft the Q4 release notes from everything merged into #release-train this month"],
           selected: false,
         },
       },
@@ -251,8 +298,7 @@ const docs: ComponentDocs = {
       example: {
         name: "Capped",
         props: {
-          label: "Channels",
-          icon: "hash",
+          children: [{ el: "icon", icon: "hash" }, "Channels"],
           selected: false,
           count: 1204,
         },
@@ -284,7 +330,7 @@ const docs: ComponentDocs = {
       handling: "pointer: coarse raises the chip to 36px and the ✕ to a 32px target; hover fills still apply to a mouse on the same device.",
     },
   ],
-  related: ["segmented-control", "radio-group", "badge", "tag"],
+  related: ["toggle-group", "radio-group", "badge", "tag"],
   flows: [
     {
       id: "filter-the-list",
@@ -296,8 +342,8 @@ const docs: ComponentDocs = {
         {
           kind: "data",
           title: "The Messages tab owns the filter",
-          detail: "FilterChips holds no choice of its own: the tab passes the value down and takes changes back.",
-          code: "const [filter, setFilter] = useState<MessagesFilter>('all')  // <FilterChips value={filter} onChange={setFilter} />",
+          detail: "The chips hold no choice of their own: the tab passes the value down and takes changes back.",
+          code: "const [filter, setFilter] = useState<MessagesFilter>('all')  // <Chip selected={filter === id} onSelectedChange={() => setFilter(id)} />",
           platforms: ["mobile"],
         },
         {
@@ -316,7 +362,7 @@ const docs: ComponentDocs = {
           kind: "event",
           title: "onPress fires",
           detail: "Each chip reports only that it was pressed; the row turns that into the filter's id.",
-          code: "onPress?.()  // FilterChips: onPress={() => onChange(id)}",
+          code: "onPress?.()  // onPress={() => setFilter(id)}",
         },
         {
           kind: "state",
@@ -368,8 +414,7 @@ const docs: ComponentDocs = {
                     el: "component",
                     use: "chip",
                     props: {
-                      label: "All",
-                      icon: "layout-grid",
+                      children: [{ el: "icon", icon: "layout-grid" }, "All"],
                       selected: true,
                     },
                   },
@@ -377,8 +422,7 @@ const docs: ComponentDocs = {
                     el: "component",
                     use: "chip",
                     props: {
-                      label: "Channels",
-                      icon: "hash",
+                      children: [{ el: "icon", icon: "hash" }, "Channels"],
                       selected: false,
                     },
                   },
@@ -386,8 +430,7 @@ const docs: ComponentDocs = {
                     el: "component",
                     use: "chip",
                     props: {
-                      label: "Project",
-                      icon: "folder-kanban",
+                      children: [{ el: "icon", icon: "folder-kanban" }, "Project"],
                       selected: false,
                     },
                   },
@@ -395,8 +438,7 @@ const docs: ComponentDocs = {
                     el: "component",
                     use: "chip",
                     props: {
-                      label: "DMs",
-                      icon: "message-circle",
+                      children: [{ el: "icon", icon: "message-circle" }, "DMs"],
                       selected: false,
                     },
                   },
@@ -415,35 +457,23 @@ const docs: ComponentDocs = {
               {
                 el: "view",
                 children: [
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                  itemScene({
                       title: "platform-eng",
                       icon: "hash",
                       count: 2,
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "design-crit",
                       icon: "hash",
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "Priya Raman",
                       leading: "avatar",
                       avatar: {
                         name: "Priya Raman",
                         identity: "indigo",
                       },
-                    },
-                  },
+                    }),
                 ],
               },
             ],
@@ -473,8 +503,7 @@ const docs: ComponentDocs = {
                     el: "component",
                     use: "chip",
                     props: {
-                      label: "All",
-                      icon: "layout-grid",
+                      children: [{ el: "icon", icon: "layout-grid" }, "All"],
                       selected: true,
                     },
                   },
@@ -482,8 +511,7 @@ const docs: ComponentDocs = {
                     el: "component",
                     use: "chip",
                     props: {
-                      label: "Channels",
-                      icon: "hash",
+                      children: [{ el: "icon", icon: "hash" }, "Channels"],
                       selected: false,
                     },
                   },
@@ -491,8 +519,7 @@ const docs: ComponentDocs = {
                     el: "component",
                     use: "chip",
                     props: {
-                      label: "Project",
-                      icon: "folder-kanban",
+                      children: [{ el: "icon", icon: "folder-kanban" }, "Project"],
                       selected: false,
                     },
                   },
@@ -500,8 +527,7 @@ const docs: ComponentDocs = {
                     el: "component",
                     use: "chip",
                     props: {
-                      label: "DMs",
-                      icon: "message-circle",
+                      children: [{ el: "icon", icon: "message-circle" }, "DMs"],
                       selected: false,
                     },
                   },
@@ -520,35 +546,23 @@ const docs: ComponentDocs = {
               {
                 el: "view",
                 children: [
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                  itemScene({
                       title: "platform-eng",
                       icon: "hash",
                       count: 2,
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "design-crit",
                       icon: "hash",
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "Priya Raman",
                       leading: "avatar",
                       avatar: {
                         name: "Priya Raman",
                         identity: "indigo",
                       },
-                    },
-                  },
+                    }),
                 ],
               },
             ],
@@ -578,8 +592,7 @@ const docs: ComponentDocs = {
                     el: "component",
                     use: "chip",
                     props: {
-                      label: "All",
-                      icon: "layout-grid",
+                      children: [{ el: "icon", icon: "layout-grid" }, "All"],
                       selected: true,
                     },
                   },
@@ -587,8 +600,7 @@ const docs: ComponentDocs = {
                     el: "component",
                     use: "chip",
                     props: {
-                      label: "Channels",
-                      icon: "hash",
+                      children: [{ el: "icon", icon: "hash" }, "Channels"],
                       selected: false,
                     },
                   },
@@ -596,8 +608,7 @@ const docs: ComponentDocs = {
                     el: "component",
                     use: "chip",
                     props: {
-                      label: "Project",
-                      icon: "folder-kanban",
+                      children: [{ el: "icon", icon: "folder-kanban" }, "Project"],
                       selected: false,
                     },
                   },
@@ -605,8 +616,7 @@ const docs: ComponentDocs = {
                     el: "component",
                     use: "chip",
                     props: {
-                      label: "DMs",
-                      icon: "message-circle",
+                      children: [{ el: "icon", icon: "message-circle" }, "DMs"],
                       selected: false,
                     },
                   },
@@ -625,35 +635,23 @@ const docs: ComponentDocs = {
               {
                 el: "view",
                 children: [
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                  itemScene({
                       title: "platform-eng",
                       icon: "hash",
                       count: 2,
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "design-crit",
                       icon: "hash",
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "Priya Raman",
                       leading: "avatar",
                       avatar: {
                         name: "Priya Raman",
                         identity: "indigo",
                       },
-                    },
-                  },
+                    }),
                 ],
               },
             ],
@@ -683,8 +681,7 @@ const docs: ComponentDocs = {
                     el: "component",
                     use: "chip",
                     props: {
-                      label: "All",
-                      icon: "layout-grid",
+                      children: [{ el: "icon", icon: "layout-grid" }, "All"],
                       selected: false,
                     },
                   },
@@ -692,8 +689,7 @@ const docs: ComponentDocs = {
                     el: "component",
                     use: "chip",
                     props: {
-                      label: "Channels",
-                      icon: "hash",
+                      children: [{ el: "icon", icon: "hash" }, "Channels"],
                       selected: true,
                     },
                   },
@@ -701,8 +697,7 @@ const docs: ComponentDocs = {
                     el: "component",
                     use: "chip",
                     props: {
-                      label: "Project",
-                      icon: "folder-kanban",
+                      children: [{ el: "icon", icon: "folder-kanban" }, "Project"],
                       selected: false,
                     },
                   },
@@ -710,8 +705,7 @@ const docs: ComponentDocs = {
                     el: "component",
                     use: "chip",
                     props: {
-                      label: "DMs",
-                      icon: "message-circle",
+                      children: [{ el: "icon", icon: "message-circle" }, "DMs"],
                       selected: false,
                     },
                   },
@@ -730,23 +724,15 @@ const docs: ComponentDocs = {
               {
                 el: "view",
                 children: [
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                  itemScene({
                       title: "platform-eng",
                       icon: "hash",
                       count: 2,
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "design-crit",
                       icon: "hash",
-                    },
-                  },
+                    }),
                 ],
               },
             ],
@@ -776,8 +762,7 @@ const docs: ComponentDocs = {
                     el: "component",
                     use: "chip",
                     props: {
-                      label: "All",
-                      icon: "layout-grid",
+                      children: [{ el: "icon", icon: "layout-grid" }, "All"],
                       selected: false,
                     },
                   },
@@ -785,8 +770,7 @@ const docs: ComponentDocs = {
                     el: "component",
                     use: "chip",
                     props: {
-                      label: "Channels",
-                      icon: "hash",
+                      children: [{ el: "icon", icon: "hash" }, "Channels"],
                       selected: true,
                     },
                   },
@@ -794,8 +778,7 @@ const docs: ComponentDocs = {
                     el: "component",
                     use: "chip",
                     props: {
-                      label: "Project",
-                      icon: "folder-kanban",
+                      children: [{ el: "icon", icon: "folder-kanban" }, "Project"],
                       selected: false,
                     },
                   },
@@ -803,8 +786,7 @@ const docs: ComponentDocs = {
                     el: "component",
                     use: "chip",
                     props: {
-                      label: "DMs",
-                      icon: "message-circle",
+                      children: [{ el: "icon", icon: "message-circle" }, "DMs"],
                       selected: false,
                     },
                   },
@@ -823,23 +805,15 @@ const docs: ComponentDocs = {
               {
                 el: "view",
                 children: [
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                  itemScene({
                       title: "platform-eng",
                       icon: "hash",
                       count: 2,
-                    },
-                  },
-                  {
-                    el: "component",
-                    use: "list-item",
-                    props: {
+                    }),
+                  itemScene({
                       title: "design-crit",
                       icon: "hash",
-                    },
-                  },
+                    }),
                 ],
               },
             ],
@@ -867,8 +841,8 @@ const docs: ComponentDocs = {
         },
         {
           kind: "event",
-          title: "onPress fires",
-          code: "onPress?.()  // onClick={() => a.submitText(label)}",
+          title: "onClick fires",
+          code: "onClick?.(event)  // onClick={() => a.submitText(label)}",
         },
         {
           kind: "state",
@@ -919,8 +893,7 @@ const docs: ComponentDocs = {
                     use: "chip",
                     props: {
                       variant: "suggestion",
-                      label: "Draft an email",
-                      icon: "",
+                      children: ["Draft an email"],
                       selected: false,
                     },
                   },
@@ -929,8 +902,7 @@ const docs: ComponentDocs = {
                     use: "chip",
                     props: {
                       variant: "suggestion",
-                      label: "What’s due today?",
-                      icon: "",
+                      children: ["What’s due today?"],
                       selected: false,
                     },
                   },
@@ -939,8 +911,7 @@ const docs: ComponentDocs = {
                     use: "chip",
                     props: {
                       variant: "suggestion",
-                      label: "Schedule a meeting",
-                      icon: "",
+                      children: ["Schedule a meeting"],
                       selected: false,
                     },
                   },
@@ -975,8 +946,7 @@ const docs: ComponentDocs = {
                     use: "chip",
                     props: {
                       variant: "suggestion",
-                      label: "Draft an email",
-                      icon: "",
+                      children: ["Draft an email"],
                       selected: false,
                     },
                   },
@@ -985,8 +955,7 @@ const docs: ComponentDocs = {
                     use: "chip",
                     props: {
                       variant: "suggestion",
-                      label: "What’s due today?",
-                      icon: "",
+                      children: ["What’s due today?"],
                       selected: false,
                     },
                   },
@@ -995,8 +964,7 @@ const docs: ComponentDocs = {
                     use: "chip",
                     props: {
                       variant: "suggestion",
-                      label: "Schedule a meeting",
-                      icon: "",
+                      children: ["Schedule a meeting"],
                       selected: false,
                     },
                   },

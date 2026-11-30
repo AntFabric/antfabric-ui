@@ -8,7 +8,15 @@ const docs: ComponentDocs = {
   group: "kpi",
   status: "draft",
   description: "A value against its goal as a ring, with a label in the middle. It is a share, not a state: it has no thresholds and no colour change of its own. Use a Meter where the value running out or running low matters.",
-  props: {
+  kind: "primitive",
+  props: {},
+  parts: {
+    root: {
+      slot: "progress-ring",
+      element: "span",
+      required: true,
+      description: "The ring: a <span role=progressbar> holding the chart library's pie (a whole-ring track under the value's slice) and, over it, the text in the middle. Its box is a step of the scale (`size`); left out, the kit's own (56, 48 on the phone). The part is `progress-ring-center`.",
+      props: {
     value: {
       type: "number",
       sample: 0.583,
@@ -16,7 +24,7 @@ const docs: ComponentDocs = {
       description: "What is done, in the same unit as `max`. A value past `max` is a full ring.",
     },
     max: { type: "number", default: 1, description: "The goal: 1 when the value is already a share (0.583 is 58.3%)." },
-    size: { type: "number", sample: 56, description: "Px (points on the phone). Default 56 on the web and desktop, 48 on the phone (`kpi.ringSize`); the catalogue draws 56 on both." },
+    size: { type: "enum", options: ["8", "10", "12", "14", "16", "18", "20", "24", "30"], sample: "14", description: "The ring's size, a step of the 4px scale as Grid's gap is: \"14\" is `size-14`, 56px (points on the phone). Left out, the kit's own: 56 on the web and desktop, 48 on the phone (`kpi.ringSize`); the catalogue draws \"14\" on both." },
     thickness: {
       type: "number",
       default: 0,
@@ -24,9 +32,9 @@ const docs: ComponentDocs = {
     },
     tone: {
       type: "enum",
-      options: ["default", "positive", "negative", "warning"],
+      options: ["default", "positive", "danger", "warning"],
       default: "default",
-      description: "default is the first series colour; positive, negative and warning are the data palette's gain, loss and caution.",
+      description: "default is the first series colour; positive, danger and warning are the data palette's gain, loss and caution.",
     },
     center: {
       type: "string",
@@ -42,6 +50,10 @@ const docs: ComponentDocs = {
       type: "string",
       default: "",
       description: "The ring's name for a screen reader. Empty says the text in the middle if there is one and the share (\"58.3% of the goal\"); say what the goal is where the label beside it does not (\"Tickets resolved by Fabric, 455 of 600\").",
+    },
+    className: { type: "string", description: "Classes over the root, merged over its own. On the phone, through Uniwind." },
+    classNames: { type: "object", description: "Classes per part, merged over each part's own: an object keyed by the part's slot (`progress-ring-center`). On the phone, through Uniwind." },
+      },
     },
   },
   platforms: {
@@ -80,8 +92,8 @@ const docs: ComponentDocs = {
     { name: "Q4 goal", description: "The middle says what is counted, not the share.", props: { value: 455, max: 600, center: "455", label: "Tickets resolved by Fabric, 455 of 600" } },
     { name: "Approvals cleared in a day", props: { value: 128, max: 150, tone: "positive", label: "Approvals cleared within a day, 128 of 150" } },
     { name: "Behind", props: { value: 0.31, tone: "warning", label: "Docs questions answered, 31% of the target" } },
-    { name: "Small", props: { value: 0.42, size: 40 } },
-    { name: "Large and thick", props: { value: 0.91, size: 72, thickness: 8, tone: "positive" } },
+    { name: "Small", props: { value: 0.42, size: "10" } },
+    { name: "Large and thick", props: { value: 0.91, size: "18", thickness: 8, tone: "positive" } },
     { name: "Drawn in", props: { value: 0.76, animate: true } },
   ],
   matrix: [{ prop: "tone" }],
@@ -108,10 +120,10 @@ const docs: ComponentDocs = {
       title: "A small ring",
       platforms: ["web", "desktop", "mobile"],
       handling: "The middle text is one line at caption size whatever the ring's size, so a short share fits a ring of about 40px or more. Below that, or with a longer text, it overflows the hole: keep `center` to the share or a few digits, and put anything longer beside the ring.",
-      example: { name: "Tight", props: { value: 0.58, size: 40, center: "58%" } },
+      example: { name: "Tight", props: { value: 0.58, size: "10", center: "58%" } },
     },
   ],
-  related: ["meter", "progress-bar", "stat-tile"],
+  related: ["meter", "progress", "stat-tile"],
 };
 
 export default docs;

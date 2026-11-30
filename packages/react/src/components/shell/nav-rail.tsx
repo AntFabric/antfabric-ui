@@ -1,16 +1,21 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
-import { formatShortcut, recipes, useControllable, useDirection, useStrings, type KitStrings, type NavItem } from "@antfabric/ui-core";
+import { defineVariants, formatShortcut, navRailSpec, useControllable, useDirection, useStrings, type IconName, type KitStrings, type NavItem } from "@antfabric/ui-core";
 import { usePlatform } from "../../platform";
-import { t } from "../../tokens";
 import { Icon } from "../../lib/icon";
 import { useInteraction } from "../../lib/interaction";
-import { partStyle, useRecipe, type PartStyles } from "../../lib/recipe";
-import { box, css, enter, pressable, rtl, text, truncate } from "../../lib/style";
+import { PartClasses } from "../../lib/part-classes";
+import { cn } from "../../lib/utils";
 import { Avatar, type AvatarIdentity, type AvatarPresence } from "../display/avatar";
 import { Badge } from "../display/badge";
+import { Button } from "../actions/button";
 import { Kbd } from "../display/kbd";
-import { rootProps, type RootProps } from "../../lib/root-props";
+
+const navRail = defineVariants(navRailSpec, { merge: cn });
+
+/** The parts a product styles through `classNames`, by the `data-slot` each draws. */
+export type NavRailSlot = keyof typeof navRailSpec.slots;
+type Classes = Record<NavRailSlot, string>;
 
 /** flat: the destinations, one level (variant 1). drill-in: a destination lists its sections in the rail, under its icon (variant 2). */
 export type NavRailVariant = "flat" | "drill-in";
@@ -18,11 +23,15 @@ export type NavRailVariant = "flat" | "drill-in";
 /** drill-in: the destinations, or the active destination's sections. */
 export type NavRailLevel = "menu" | "sections";
 
-export interface NavRailProps extends RootProps<HTMLElement> {
+export interface NavRailProps extends Omit<ComponentProps<"nav">, "children" | "title"> {
   /** flat: one list of destinations. drill-in: pressing a destination moves its icon to the top and lists its sections. */
   variant?: NavRailVariant;
   /** 248px with labels, or 64px of icons. The sidebar button in the title bar or the web top bar sets it; remembered per device. */
   expanded?: boolean;
+  /** The rail was opened or closed by its own chevron (shown only while this is passed): the width it leaves with. */
+  onExpandedChange?: (expanded: boolean) => void;
+  /** The logo without its brand tile: the mark alone. */
+  bareLogo?: boolean;
   /** The mark in the lockup tile. A string is drawn as the tile's glyph; an element is drawn bare in the tile. Leave it out for no tile. */
   logo?: ReactNode;
   /** The wordmark beside the tile while expanded. With no `logo` and no `title`, the lockup is not drawn at the menu level. */
@@ -65,91 +74,63 @@ export interface NavRailProps extends RootProps<HTMLElement> {
   workspaceMenuOpen?: boolean;
   /** The menu the profile button opens is open: the button's `aria-expanded`. The app opens it from `onProfile`. */
   profileMenuOpen?: boolean;
-  /** Per-part styles over the theme: `{ root: {…}, row: {…}, profile: {…} }`. */
-  styles?: PartStyles<"nav-rail">;
+  /** Classes over the column, merged over its own. */
+  className?: string;
+  /** Classes per part, by data-slot, merged over each part's own. */
+  classNames?: Partial<Record<NavRailSlot, string>>;
   /** Overrides the built-in text for this instance. */
   strings?: Partial<KitStrings["nav-rail"]>;
-  style?: CSSProperties;
 }
 
-/** The layout and the motion no token decides; what the tokens decide is the recipe's. */
-const rowBase: CSSProperties = {
-  ...pressable,
-  flexDirection: "row",
-  alignItems: "center",
-  justifyContent: "center",
-  gap: t.space.smMd,
-  flexShrink: 0,
-  transition: `background ${t.motion.duration.base} ${t.motion.easing.out}, color ${t.motion.duration.fast}`,
-};
-
-const rowExpanded: CSSProperties = { width: "100%", justifyContent: "flex-start", paddingInline: t.space.md };
-const rowLabel: CSSProperties = { ...text, ...truncate(1), flex: 1, textAlign: "left" };
-
-/** The destination list and the workspace column scroll when they do not fit, so the utilities and the profile stay in view. */
-const scrolling: CSSProperties = { minHeight: 0, flexShrink: 1, overflowY: "auto" };
-const cornerBadge: CSSProperties = { position: "absolute", top: t.navRail.badgeOffsetY, left: t.navRail.badgeOffsetX, whiteSpace: "nowrap" };
-const centred: CSSProperties = { flexShrink: 0, alignItems: "center", justifyContent: "center" };
-const chip: CSSProperties = {
-  ...pressable,
-  flexDirection: "row",
-  alignItems: "center",
-  gap: t.space["2xs"],
-  alignSelf: "flex-start",
-  maxWidth: "100%",
-  marginLeft: t.space.xs,
-  paddingInline: t.space.sm,
-  borderWidth: "1px",
-  borderStyle: "solid",
-  borderColor: t.color.border.default,
-};
+/** An icon that is one of the rail's parts: the slot it draws and the classes the spec gives it. */
+function PartIcon({ name, slot, p }: { name: IconName; slot: NavRailSlot; p: Classes }) {
+  return (
+    <PartClasses.Provider value={{ icon: { slot, className: p[slot] } }}>
+      <Icon name={name} />
+    </PartClasses.Provider>
+  );
+}
 
 interface RowProps {
-  expanded: boolean;
   label: string;
   title: string;
   current?: boolean;
   haspopup?: "dialog";
   /** drill-in, on the menu: the row opens its sections, which a chevron says on hover when expanded. */
   opens?: boolean;
+  open: boolean;
+  p: Classes;
   onPress: () => void;
-  styles?: PartStyles<"nav-rail">;
   children: ReactNode;
 }
 
 /** One 40px row: a circle collapsed, a pill expanded. The current row is the coral-soft pill. */
-function RailRow({ expanded, label, title, current = false, haspopup, opens = false, onPress, styles, children }: RowProps) {
+function RailRow({ open, label, title, current = false, haspopup, opens = false, p, onPress, children }: RowProps) {
   const ui = useInteraction();
-  const r = useRecipe(recipes["nav-rail"], { state: { on: current, hover: ui.hovered, focus: ui.focused }, styles });
   const dir = useDirection();
   return (
     <button
       type="button"
-      data-af-part="row"
-      data-af-press
+      data-slot="nav-rail-row"
       aria-label={label}
       title={title}
       aria-current={current ? "page" : undefined}
       aria-haspopup={haspopup}
       onClick={() => onPress()}
       {...ui.handlers}
-      style={css(rowBase, partStyle(r, "row", expanded && rowExpanded))}
+      className={p["nav-rail-row"]}
     >
       {children}
-      {opens && expanded && (ui.hovered || ui.focused) && <Icon part="chevron" name={dir === "rtl" ? "chevron-left" : "chevron-right"} size={r.chevron.width} style={partStyle(r, "chevron", { opacity: 0.75 })} />}
+      {opens && open && (ui.hovered || ui.focused) && <PartIcon name={dir === "rtl" ? "chevron-left" : "chevron-right"} slot="nav-rail-chevron" p={p} />}
     </button>
   );
 }
 
-function Separator({ expanded, styles }: { expanded: boolean; styles?: PartStyles<"nav-rail"> }) {
-  const r = useRecipe(recipes["nav-rail"], { styles });
-  return <div aria-hidden data-af-part="separator" style={css({ width: expanded ? "calc(100% - 20px)" : 24, flexShrink: 0, marginBlock: t.space["3xs"], alignSelf: "center" }, r.separator)} />;
-}
-
 export function NavRail({
   variant = "flat",
-  expanded = false,
+  expanded,
   logo,
+  bareLogo = false,
   title = "",
   home = "",
   workspace = "",
@@ -166,6 +147,7 @@ export function NavRail({
   identity = "ink",
   presence = "active",
   notice,
+  onExpandedChange,
   onActiveChange,
   onLevelChange,
   onSectionChange,
@@ -175,16 +157,18 @@ export function NavRail({
   onWorkspace,
   workspaceMenuOpen = false,
   profileMenuOpen = false,
-  styles,
+  className,
+  classNames,
   strings,
-  style,
   ref: givenRef,
+  onKeyDown,
   ...rest
 }: NavRailProps) {
   const s = useStrings("nav-rail", strings);
   const { shortcutOs } = usePlatform();
   const dir = useDirection();
-  const open = expanded;
+  // Controlled when the app passes both: its chevron asks, the app answers with `expanded`.
+  const [open = false, setOpen] = useControllable(expanded, onExpandedChange);
   const [current = "", setCurrent] = useControllable(active, onActiveChange);
   const [depth = "sections", setDepth] = useControllable(level, onLevelChange);
   const [picked = "", setPicked] = useControllable(section, onSectionChange);
@@ -196,17 +180,6 @@ export function NavRail({
   const rootRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLElement>(null);
   const lockup = useInteraction();
-  const pill = useInteraction();
-  const search = useInteraction();
-  const profile = useInteraction();
-  const r = useRecipe(recipes["nav-rail"], { variants: { expanded: open }, styles });
-  const rLockup = useRecipe(recipes["nav-rail"], { state: { hover: lockup.hovered, focus: lockup.focused }, styles });
-  const rPill = useRecipe(recipes["nav-rail"], { state: { hover: pill.hovered, focus: pill.focused }, styles });
-  const rSearch = useRecipe(recipes["nav-rail"], { state: { focus: search.focused }, styles });
-  const rProfile = useRecipe(recipes["nav-rail"], { state: { hover: profile.hovered, focus: profile.focused }, styles });
-  const searchTitle = s("searchHint", { keys: formatShortcut(searchKeys, shortcutOs) });
-  const fade = enter("fade");
-
   const drills = variant === "drill-in";
   const here = destinations.find((d) => d.key === current);
   const inside = drills && depth === "sections" && !!here?.sections?.length;
@@ -216,6 +189,12 @@ export function NavRail({
   // Where the lockup goes: `home`, else the first destination. Its name is that destination's label, else the key itself.
   const homeKey = home || destinations[0]?.key || "";
   const homeLabel = destinations.find((d) => d.key === homeKey)?.label ?? homeKey;
+  // No shortcut, no keycap: an empty `searchKeys` would parse as the plus key.
+  const searchTitle = searchKeys ? s("searchHint", { keys: formatShortcut(searchKeys, shortcutOs) }) : s("search");
+
+  /** Each part's classes with the product's over them. */
+  const c = navRail({ expanded: open, bareLogo });
+  const p = Object.fromEntries((Object.keys(c) as NavRailSlot[]).map((slot) => [slot, cn(c[slot], classNames?.[slot])])) as Classes;
 
   // The pressed row is replaced by the next level's, so focus follows to the row that is now current.
   useEffect(() => {
@@ -252,26 +231,23 @@ export function NavRail({
     return (
       <RailRow
         key={item.key}
-        expanded={open}
+        open={open}
         label={badge > 0 ? s("rowUnread", { label: item.label, count: badge }) : item.label}
         title={item.label}
         current={on}
         opens={opens}
         onPress={press}
-        styles={styles}
+        p={p}
       >
-        <span style={css(box, { flexShrink: 0 })}>
-          <Icon part="icon" name={item.icon} size={r.icon.width} style={r.icon} />
-          {!open && badge > 0 && <Badge count={badge} max={item.max || 9} label={unread} style={rtl(cornerBadge, dir)} />}
+        <span data-slot="nav-rail-row-mark" className={p["nav-rail-row-mark"]}>
+          <PartIcon name={item.icon} slot="nav-rail-row-icon" p={p} />
+          {!open && badge > 0 && <Badge count={badge} max={item.max || 9} label={unread} className="absolute -top-1.75 start-2.5 whitespace-nowrap" />}
         </span>
-        {open && <span style={css(rtl(rowLabel, dir), fade)}>{item.label}</span>}
-        {open && badge > 0 && <Badge count={badge} max={item.max || 9} label={unread} style={{ alignSelf: "center" }} />}
+        {open && <span data-slot="nav-rail-row-label" className={cn(p["nav-rail-row-label"], "enter-fade")}>{item.label}</span>}
+        {open && badge > 0 && <Badge count={badge} max={item.max || 9} label={unread} className="self-center" />}
       </RailRow>
     );
   };
-
-  const lockupBox = css(pressable, { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: t.space.sm, flexShrink: 0 });
-  const lockupLook = (rr: typeof rLockup) => partStyle(rr, "lockup", open && { width: "auto", paddingInline: t.space.xs });
 
   return (
     <nav
@@ -281,48 +257,36 @@ export function NavRail({
         else if (givenRef) (givenRef as { current: HTMLElement | null }).current = el;
       }}
       aria-label={s("main")}
-      data-af-part="root"
-      {...rootProps(rest)}
+      data-slot="nav-rail"
+      {...rest}
       onKeyDown={(e) => {
+        onKeyDown?.(e);
         if (e.key !== "Escape" || !inside) return;
         e.stopPropagation();
         back();
       }}
-      style={css(
-        box,
-        {
-          height: "100%",
-          flexShrink: 0,
-          alignItems: "center",
-          gap: t.space.mdLg,
-          paddingBlock: t.space.lg,
-          transition: `width ${t.motion.duration.base} ${t.motion.easing.standard}`,
-        },
-        partStyle(r, "root", open && { alignItems: "stretch", paddingInline: t.space.md }),
-        style,
-      )}
+      className={cn(p["nav-rail"], className)}
     >
-      <div style={css(box, { alignItems: open ? "stretch" : "center", gap: open ? t.space["2xs"] : 14 })}>
+      <div data-slot="nav-rail-header" className={p["nav-rail-header"]}>
         {/* Collapsed, a `title` alone has nothing to draw (the wordmark shows only expanded), so no empty button is drawn for it. */}
-        {inside || logo || (open && title) ? (
-          <div style={css(box, { alignItems: "center", gap: open ? t.space["2xs"] : 14 }, open && { flexDirection: "row" })}>
+        {inside || logo || onExpandedChange || (open && title) ? (
+          <div data-slot="nav-rail-brand" className={p["nav-rail-brand"]}>
             {inside ? (
               // drill-in: the destination's icon takes the logo's place, and pressing it goes back to the destinations.
               <button
                 type="button"
-                data-af-part="lockup"
-                data-af-press
+                data-slot="nav-rail-lockup"
                 aria-label={s("backFrom", { label: here!.label })}
                 title={s("backToMainKey")}
                 onClick={() => back()}
                 {...lockup.handlers}
-                style={css(lockupBox, lockupLook(rLockup))}
+                className={p["nav-rail-lockup"]}
               >
-                <span data-af-part="logo" style={css(box, centred, partStyle(r, "logo", moved === "in" && enter("pop")))}>
-                  <Icon part="tileIcon" name={lockup.hovered || lockup.focused ? "arrow-left" : here!.icon} size={r.tileIcon.width} style={r.tileIcon} />
+                <span data-slot="nav-rail-logo" className={cn(p["nav-rail-logo"], moved === "in" && "animate-pop")}>
+                  <PartIcon name={lockup.hovered || lockup.focused ? "arrow-left" : here!.icon} slot="nav-rail-tile-icon" p={p} />
                 </span>
                 {open && (
-                  <span key={here!.key} data-af-part="wordmark" style={css(text, partStyle(r, "wordmark", fade))}>
+                  <span key={here!.key} data-slot="nav-rail-wordmark" className={p["nav-rail-wordmark"]}>
                     {here!.label}
                   </span>
                 )}
@@ -330,8 +294,7 @@ export function NavRail({
             ) : (
               <button
                 type="button"
-                data-af-part="lockup"
-                data-af-press
+                data-slot="nav-rail-lockup"
                 aria-label={
                   homeLabel
                     ? workspace
@@ -344,12 +307,12 @@ export function NavRail({
                 title={workspace ? s("lockupTitle", { title, workspace }) : title}
                 onClick={() => homeKey && go(homeKey)}
                 {...lockup.handlers}
-                style={css(lockupBox, lockupLook(rLockup))}
+                className={p["nav-rail-lockup"]}
               >
                 {logo ? (
-                  <span data-af-part="logo" style={css(box, centred, partStyle(r, "logo", moved === "out" && enter("pop")))}>
+                  <span data-slot="nav-rail-logo" className={cn(p["nav-rail-logo"], moved === "out" && "animate-pop")}>
                     {typeof logo === "string" ? (
-                      <span aria-hidden data-af-part="logoGlyph" style={css(text, { lineHeight: 1 }, r.logoGlyph)}>
+                      <span aria-hidden data-slot="nav-rail-logo-glyph" className={p["nav-rail-logo-glyph"]}>
                         {logo}
                       </span>
                     ) : (
@@ -357,78 +320,51 @@ export function NavRail({
                     )}
                   </span>
                 ) : null}
-                {open && title ? <span data-af-part="wordmark" style={css(text, partStyle(r, "wordmark", fade))}>{title}</span> : null}
+                {open && title ? <span data-slot="nav-rail-wordmark" className={p["nav-rail-wordmark"]}>{title}</span> : null}
               </button>
             )}
+            {/* The rail's own expand control: a chevron under the logo (collapsed) and beside the wordmark (expanded). */}
+            {onExpandedChange ? (
+              <Button size="icon-sm" variant="ghost" aria-label={open ? s("collapseRail") : s("expandRail")} aria-expanded={open} className={open ? "ms-auto" : undefined} onClick={() => setOpen(!open)}>
+                <Icon name={open !== (dir === "rtl") ? "chevron-left" : "chevron-right"} />
+              </Button>
+            ) : null}
           </div>
         ) : null}
         {open && inside && (
-          <button
-            type="button"
-            data-af-part="pill"
-            data-af-press
-            aria-label={s("backToMain")}
-            onClick={() => back()}
-            {...pill.handlers}
-            style={css(rtl(chip, dir), rtl({ paddingLeft: t.space.xs }, dir), partStyle(rPill, "pill", fade))}
-          >
-            <Icon part="chevron" name={dir === "rtl" ? "chevron-right" : "chevron-left"} size={r.chevron.width} style={partStyle(r, "chevron", { opacity: 0.75 })} />
-            <span style={css(text, truncate(1))}>{s("mainMenu")}</span>
+          <button type="button" data-slot="nav-rail-pill" data-back aria-label={s("backToMain")} onClick={() => back()} className={p["nav-rail-pill"]}>
+            <PartIcon name={dir === "rtl" ? "chevron-right" : "chevron-left"} slot="nav-rail-chevron" p={p} />
+            <span className="block box-border m-0 min-w-0 wrap-anywhere truncate">{s("mainMenu")}</span>
           </button>
         )}
         {open && !inside && workspace ? (
           <button
             type="button"
-            data-af-part="pill"
-            data-af-press
+            data-slot="nav-rail-pill"
             aria-label={s("workspace", { name: workspace })}
             aria-haspopup="menu"
             aria-expanded={workspaceMenuOpen}
             onClick={() => onWorkspace?.()}
-            {...pill.handlers}
-            style={css(rtl(chip, dir), partStyle(rPill, "pill", fade))}
+            className={p["nav-rail-pill"]}
           >
-            <span style={css(text, truncate(1))}>{workspace}</span>
-            <Icon part="chevron" name="chevron-down" size={r.chevron.width} style={partStyle(r, "chevron", { opacity: 0.75 })} />
+            <span className="block box-border m-0 min-w-0 wrap-anywhere truncate">{workspace}</span>
+            <PartIcon name="chevron-down" slot="nav-rail-chevron" p={p} />
           </button>
         ) : null}
       </div>
 
-      <Separator expanded={open} styles={styles} />
+      <div aria-hidden data-slot="nav-rail-separator" className={p["nav-rail-separator"]} />
 
       {showSearch ? (
         open ? (
-          <button
-            type="button"
-            data-af-part="search"
-            data-af-press
-            aria-label={s("searchLabel")}
-            title={searchTitle}
-            aria-haspopup="dialog"
-            onClick={() => onSearch?.()}
-            {...search.handlers}
-            style={css(
-              pressable,
-              {
-                flexDirection: "row",
-                alignItems: "center",
-                gap: t.space.sm,
-                flexShrink: 0,
-                ...rtl({ paddingLeft: t.space.md, paddingRight: t.space["2xs"] }, dir),
-                borderWidth: "1px",
-                borderStyle: "solid",
-                borderColor: search.hovered ? t.color.border.muted : t.color.border.subtle,
-              },
-              partStyle(rSearch, "search", fade),
-            )}
-          >
-            <Icon part="searchIcon" name="search" size={r.searchIcon.width} style={r.searchIcon} />
-            <span style={rtl(css(text, { flex: 1, textAlign: "left" }), dir)}>{s("search")}</span>
-            <Kbd keys={searchKeys} style={{ alignSelf: "center" }} />
+          <button type="button" data-slot="nav-rail-search" aria-label={s("searchLabel")} title={searchTitle} aria-haspopup="dialog" onClick={() => onSearch?.()} className={p["nav-rail-search"]}>
+            <PartIcon name="search" slot="nav-rail-search-icon" p={p} />
+            <span data-slot="nav-rail-search-text" className={cn(p["nav-rail-search-text"], dir === "rtl" && "text-right")}>{s("search")}</span>
+            {searchKeys ? <Kbd keys={searchKeys} className="self-center" /> : null}
           </button>
         ) : (
-          <RailRow expanded={false} label={s("search")} title={searchTitle} haspopup="dialog" onPress={() => onSearch?.()} styles={styles}>
-            <Icon part="icon" name="search" size={r.icon.width} style={r.icon} />
+          <RailRow open={false} label={s("search")} title={searchTitle} haspopup="dialog" onPress={() => onSearch?.()} p={p}>
+            <PartIcon name="search" slot="nav-rail-row-icon" p={p} />
           </RailRow>
         )
       ) : null}
@@ -436,45 +372,45 @@ export function NavRail({
       <nav
         ref={listRef}
         key={inside ? `sections-${current}` : "menu"}
+        data-slot="nav-rail-list"
         aria-label={inside ? s("sections", { label: here!.label }) : s("mode")}
-        style={css(box, { alignItems: open ? "stretch" : "center", gap: t.space["2xs"] }, scrolling, moved === "in" && enter("slide-left"), moved === "out" && enter("slide-right"))}
+        className={cn(p["nav-rail-list"], moved === "in" && "animate-af-slide-left", moved === "out" && "animate-af-slide-right")}
       >
         {inside
           ? sections.map((x) => entry(x, x.key === sectionKey, () => pick(x.key)))
           : destinations.map((d) => entry(d, d.key === current, () => go(d.key), drills && !!d.sections?.length))}
       </nav>
 
-      <div style={{ flex: 1, minHeight: t.space.md }} />
+      <div data-slot="nav-rail-spacer" className={p["nav-rail-spacer"]} />
 
-      {notice ? <div style={css(box, { alignSelf: "stretch" })}>{notice}</div> : null}
+      {notice ? <div data-slot="nav-rail-notice" className={p["nav-rail-notice"]}>{notice}</div> : null}
 
       {utilities.map((u) => {
         const badge = u.badge ?? 0;
         return (
           <RailRow
             key={u.key}
-            expanded={open}
+            open={open}
             label={badge > 0 ? s("rowUnread", { label: u.label, count: badge }) : u.label}
             title={u.label}
             onPress={() => onAction?.(u)}
-            styles={styles}
+            p={p}
           >
-            <span style={css(box, { flexShrink: 0 })}>
-              <Icon part="icon" name={u.icon} size={r.icon.width} style={r.icon} />
-              {!open && badge > 0 && <Badge count={badge} max={u.max || 9} label={u.badgeLabel ?? s("unread")} style={rtl(cornerBadge, dir)} />}
+            <span data-slot="nav-rail-row-mark" className={p["nav-rail-row-mark"]}>
+              <PartIcon name={u.icon} slot="nav-rail-row-icon" p={p} />
+              {!open && badge > 0 && <Badge count={badge} max={u.max || 9} label={u.badgeLabel ?? s("unread")} className="absolute -top-1.75 start-2.5 whitespace-nowrap" />}
             </span>
-            {open && <span style={rtl(rowLabel, dir)}>{badge > 0 ? s("utilityCount", { label: u.label, count: badge }) : u.label}</span>}
+            {open && <span data-slot="nav-rail-row-label" className={p["nav-rail-row-label"]}>{badge > 0 ? s("utilityCount", { label: u.label, count: badge }) : u.label}</span>}
           </RailRow>
         );
       })}
 
-      <Separator expanded={open} styles={styles} />
+      <div aria-hidden data-slot="nav-rail-separator" className={p["nav-rail-separator"]} />
 
       {userName ? (
         <button
           type="button"
-          data-af-part="profile"
-          data-af-press
+          data-slot="nav-rail-profile"
           aria-label={
             presence === "none"
               ? s("profile", { name: userName })
@@ -487,20 +423,13 @@ export function NavRail({
           aria-haspopup="menu"
           aria-expanded={profileMenuOpen}
           onClick={() => onProfile?.()}
-          {...profile.handlers}
-          style={css(
-            pressable,
-            { flexDirection: "row", alignItems: "center", gap: t.space.smMd, flexShrink: 0 },
-            !open && { alignSelf: "center" },
-            open && rtl({ width: "100%", padding: `${t.space["2xs"]} ${t.space.md} ${t.space["2xs"]} ${t.space["2xs"]}` }, dir),
-            rProfile.profile,
-          )}
+          className={p["nav-rail-profile"]}
         >
           <Avatar name={userName} src={avatarSrc} size="lg" identity={identity} presence={presence} />
           {open && (
-            <span style={css(box, { flex: 1 })}>
-              <span data-af-part="profileName" style={css(text, truncate(1), rtl({ textAlign: "left" }, dir), r.profileName)}>{userName}</span>
-              <span data-af-part="profileEmail" style={css(text, truncate(1), rtl({ textAlign: "left" }, dir), r.profileEmail)}>{email}</span>
+            <span data-slot="nav-rail-profile-text" className={p["nav-rail-profile-text"]}>
+              <span data-slot="nav-rail-profile-name" className={cn(p["nav-rail-profile-name"], dir === "rtl" && "text-right")}>{userName}</span>
+              <span data-slot="nav-rail-profile-email" className={cn(p["nav-rail-profile-email"], dir === "rtl" && "text-right")}>{email}</span>
             </span>
           )}
         </button>

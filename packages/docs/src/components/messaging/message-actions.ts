@@ -7,75 +7,103 @@ const docs: ComponentDocs = {
   level: "molecule",
   status: "beta",
   description: "The small toolbar that appears at the top-right of a message on hover or keyboard focus: three quick reactions, add a reaction, reply in thread, forward, and ⋯ for the rest. It floats over the row, so appearing never moves the text.",
-  props: {
-    quickReactions: {
-      type: "array",
-      default: [],
-      sample: ["👍", "✅", "👀"],
-      description: "One-press reactions, as emoji: your three most-used, falling back to 👍 ✅ 👀. Empty draws none, and no rule after them (a narrow pane, or an archived channel).",
-    },
-    addReaction: {
-      type: "boolean",
-      default: false,
-      sample: true,
-      description: "The smile-plus that opens the emoji picker. Off in an archived channel.",
-    },
-    replyInThread: {
-      type: "boolean",
-      default: false,
-      sample: true,
-      description: "Off on a reply (a reply cannot have a thread) and on the thread root inside its own thread panel — opening it again would wipe the half-typed reply below. Absent, not disabled.",
-    },
-    forward: {
-      type: "boolean",
-      default: false,
-      sample: true,
-    },
-    actions: {
-      type: "array",
-      default: [],
-      description: "The product's own actions: IconActionItem { key, label, icon, badge?, disabled? }, drawn as square icon buttons after Forward and before ⋯. The icon is required: a product's action cannot draw a blank button.",
-    },
-    more: {
-      type: "boolean",
-      default: false,
-      sample: true,
-      description: "Whether the ⋯ menu has anything in it (Edit, Copy text, Copy link, Pin to channel, Mark unread, Delete…). A menu with no rows is never drawn.",
-    },
-    menuOpen: {
-      type: "boolean",
-      default: false,
-      description: "The ⋯ menu is open; the bar stays visible while it is, even after the pointer leaves the row.",
-    },
-    onReact: {
-      type: "event",
-      args: "emoji: string",
-    },
-    onAddReaction: {
-      type: "event",
-    },
-    onReplyInThread: {
-      type: "event",
-    },
-    onForward: {
-      type: "event",
-    },
-    onAction: {
-      type: "event",
-      args: "action: IconActionItem",
-      description: "A product action was pressed. Called with the whole item, so the product switches on `action.key`.",
-    },
-    onMenuOpenChange: {
-      type: "event",
-      args: "menuOpen: boolean",
-      changes: "menuOpen",
-      description: "Called with `menuOpen` as the press on ⋯ leaves it: the caller opens or closes the menu.",
+  kind: "pattern",
+  props: {},
+  parts: {
+    root: {
+      slot: "message-actions",
+      element: "div",
+      description: "The toolbar itself: a raised, hairline-edged bar that floats over a message and holds its buttons.",
+      required: true,
+      props: {
+        quickReactions: {
+          type: "array",
+          default: [],
+          sample: ["👍", "✅", "👀"],
+          description: "One-press reactions, as emoji: your three most-used, falling back to 👍 ✅ 👀. Empty draws none, and no rule after them (a narrow pane, or an archived channel).",
+        },
+        addReaction: {
+          type: "boolean",
+          default: false,
+          sample: true,
+          description: "The smile-plus that opens the emoji picker. Off in an archived channel.",
+        },
+        replyInThread: {
+          type: "boolean",
+          default: false,
+          sample: true,
+          description: "Off on a reply (a reply cannot have a thread) and on the thread root inside its own thread panel — opening it again would wipe the half-typed reply below. Absent, not disabled.",
+        },
+        forward: {
+          type: "boolean",
+          default: false,
+          sample: true,
+        },
+        actions: {
+          type: "array",
+          default: [],
+          description: "The product's own actions: IconActionItem { key, label, icon, badge?, disabled? }, drawn as square icon buttons after Forward and before ⋯. The icon is required: a product's action cannot draw a blank button.",
+        },
+        more: {
+          type: "boolean",
+          default: false,
+          sample: true,
+          description: "Whether the ⋯ menu has anything in it (Edit, Copy text, Copy link, Pin to channel, Mark unread, Delete…). A menu with no rows is never drawn.",
+        },
+        menuItems: {
+          type: "array",
+          default: [],
+          description: "The rows of the ⋯ menu, as MenuItem { key, type, label, icon, sublabel, count, shortcut, checked, tone, disabled, submenu }: the bar draws them as a DropdownMenu hung from the ⋯ button, so the product needs no popover and no invisible anchor. Left out, ⋯ only reports the press (`onMenuOpenChange`, with its button as `anchor`) and the app draws its own menu. Used with `more`.",
+        },
+        menuOpen: {
+          type: "boolean",
+          default: false,
+          description: "The ⋯ menu is open; the bar stays visible while it is, even after the pointer leaves the row.",
+        },
+        onReact: {
+          type: "event",
+          args: "emoji: string",
+        },
+        onAddReaction: {
+          type: "event",
+          args: "anchor: HTMLElement",
+          description: "The add-reaction button was pressed: open the emoji picker at `anchor`, the button (the app's popover hangs from it, with no invisible trigger of its own).",
+        },
+        onReplyInThread: {
+          type: "event",
+          args: "anchor: HTMLElement",
+          description: "Reply in thread was pressed; `anchor` is its button.",
+        },
+        onForward: {
+          type: "event",
+          args: "anchor: HTMLElement",
+          description: "Forward was pressed; `anchor` is its button.",
+        },
+        onAction: {
+          type: "event",
+          args: "action: IconActionItem, anchor: HTMLElement",
+          description: "A product action was pressed. Called with the whole item, so the product switches on `action.key`, and with `anchor`, its button.",
+        },
+        onMenuSelect: {
+          type: "event",
+          args: "item: MenuItem",
+          description: "A row of the ⋯ menu was chosen (`menuItems`). Called with the whole row, so the product switches on `item.key`. The menu closes.",
+        },
+        onMenuOpenChange: {
+          type: "event",
+          args: "menuOpen: boolean, anchor?: HTMLElement",
+          changes: "menuOpen",
+          description: "Called with `menuOpen` as the press on ⋯ leaves it, and with `anchor`, the ⋯ button, for an app that draws its own menu: the caller opens or closes it.",
+        },
+        className: { type: "string", description: "Classes over the bar, merged over its own." },
+        classNames: { type: "object", description: "Classes per part, merged over each part's own: an object keyed by the part's slot (message-actions-quick, message-actions-emoji, message-actions-rule)." },
+      },
     },
   },
   platforms: {
     web: {
       status: "ready",
-      base: "A role=\"toolbar\" box with inline styles over `t`: quick reactions are <button>s with hover and press from useInteraction, the rest the kit's IconButton (square); ⋯ is a menu button (aria-haspopup=\"menu\", aria-expanded) that holds `menuOpen` and draws pressed while the menu is open. ← / → move focus along the bar. Tooltips are each button's title.",
+      base: "A role=\"toolbar\" box with inline styles over `t`: quick reactions are <button>s with hover and press from useInteraction, the rest the kit's icon Button (square); ⋯ is a menu button (aria-haspopup=\"menu\", aria-expanded) that holds `menuOpen` and draws pressed while the menu is open. ← / → move focus along the bar. Tooltips are each button's title.",
       import: "import { MessageActions } from \"@antfabric/ui-react/chat\"",
       notes: [
         "Shown on row hover and on :focus-within, positioned absolute at top 2 / right 14 of the row so it costs the message no height and no reflow.",
@@ -115,12 +143,12 @@ const docs: ComponentDocs = {
     },
     desktop: {
       status: "ready",
-      base: "The same toolbar as web (one file): the kit's IconButton ×n in a floating card (surface.raised, shadow raise), fading in on mount; the caller opens its menu from onMenuOpenChange.",
+      base: "The same toolbar as web (one file): the kit's icon Button ×n in a floating card (surface.raised, shadow raise), fading in on mount; the caller opens its menu from onMenuOpenChange.",
       import: "import { MessageActions } from \"@antfabric/ui-react/chat\"",
       notes: [
-        "Today's bar is Add a reaction, Reply in thread, Copy text and ⋯ (Edit, Forward, Pin to channel, Delete). This spec adds three quick reactions and moves Forward onto the bar; Copy text moves into ⋯.",
+        "This bar adds three quick reactions and puts Forward on the bar; Copy text sits in ⋯.",
         "Hidden while another message's picker or menu is open, so two bars never stack; kept visible while its own popover is open.",
-        "Right-click anywhere on the message body opens the ⋯ menu (ADR-6120); inside the message editor the system text menu (Cut, Copy, Paste, Look Up) stays.",
+        "Right-click anywhere on the message body opens the ⋯ menu; inside the message editor the system text menu (Cut, Copy, Paste, Look Up) stays.",
         "The bar fades in (120 ms) when the row is hovered; pressing ⋯ toggles `menuOpen`, which holds the button pressed while the menu is open.",
       ],
       keyboard: [
@@ -165,7 +193,7 @@ const docs: ComponentDocs = {
     notes: [
       "Every control is a real button with a name (\"React with 👍\", \"Reply in thread\").",
       "⋯ is a menu button, not a toggle: a screen reader hears that it opens a menu and whether the menu is open (aria-haspopup=\"menu\", aria-expanded), never \"pressed\".",
-      "Arrow keys, Home and End move between the buttons; left and right follow the tree's direction, so in right-to-left they turn round. Every button is still its own Tab stop: a single roving stop needs IconButton to take a tabIndex, which it does not yet.",
+      "Arrow keys, Home and End move between the buttons; left and right follow the tree's direction, so in right-to-left they turn round. Every button is still its own Tab stop: a single roving stop needs icon Button to take a tabIndex, which it does not yet.",
       "Inside a Message, the bar shows on hover, on focus in the row, and after a long press or Shift+F10 / the Menu key; Escape closes it back to the row.",
     ],
   },
@@ -270,7 +298,7 @@ const docs: ComponentDocs = {
         {
           kind: "motion",
           title: "The bar fades in at the row's top-right",
-          detail: "Absolute at top 2, right 14, so the message costs no height and the text never reflows. Today's desktop fades it with the shared row-actions hover rule.",
+          detail: "Absolute at top 2, right 14, so the message costs no height and the text never reflows.",
           enter: "fade",
         },
         {
@@ -281,7 +309,7 @@ const docs: ComponentDocs = {
         {
           kind: "event",
           title: "onReact('👍') fires",
-          detail: "Today's desktop bar has no quick reactions: Add a reaction opens a quick bar of your frequent emoji, and picking one there does what this press does.",
+          detail: "Without quick reactions, Add a reaction opens a quick bar of your frequent emoji, and picking one there does what this press does.",
           code: "onReact?.(item)  // \"👍\"",
         },
         {

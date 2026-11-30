@@ -1,8 +1,9 @@
 import type { ComponentDocs } from "../../types";
-import { DAILY, DAY, commonProps } from "./chart-samples";
+import { DAILY, DAY, chart2Props, chartHeightProp, commonProps, headingLevelProp } from "./chart-samples";
 
 /** The props every ready-made chart takes alike, less the ones that mean a legend. */
-const { title, subtitle, format, xFormat, height, empty, emptyLine } = commonProps({ title: "Resolved tickets", subtitle: "Oct 12 to 25, a day at a time", labels: {}, height: 220, xFormat: DAY });
+const { bare, error, classNames, className } = chart2Props("metric-tabs");
+const { title, subtitle, format, xFormat, empty, emptyLine } = commonProps({ title: "Resolved tickets", subtitle: "Oct 12 to 25, a day at a time", labels: {}, height: 220, xFormat: DAY });
 
 /** What Fabric and people resolved and what was escalated, a day at a time: one metric per tab. */
 const metrics = [
@@ -22,7 +23,16 @@ const docs: ComponentDocs = {
   status: "draft",
   description:
     "Several metrics over the same period, each one's total as a tab. The chosen tab is marked with its colour and its metric draws as bars underneath; choosing another moves the same bars to the new heights and eases their colour, so the eye follows what changed. A metric keeps its colour whichever is chosen. \"View as table\" shows every metric's rows in Table.",
-  props: {
+  kind: "pattern",
+  props: {},
+  parts: {
+    root: {
+      slot: "metric-tabs",
+      element: "div",
+      required: true,
+      description: "The pattern: the chart's chrome as a Card composition (the Card frame, unless `bare`; a title with CardTitle's look, the line under it, \"View as table\"; no headline: each tab is a total), the tabs (`metric-tabs-tabs`, Radix Tabs on the web) with their strip (`-list`, bleeding to the card's edges) of triggers (`-trigger`, each with its `-label` and `-swatch`, the metric's total in MetricValue and its `-rule`), the panel (`-panel`) and the bar plot in a ChartContainer (`-plot`), which holds its loading, empty and error states. The chrome's parts are `metric-tabs-header`, `-titles`, `-title`, `-description` and `-actions`.",
+      props: {
+    headingLevel: headingLevelProp,
     data: {
       type: "array",
       sample: DAILY,
@@ -52,10 +62,16 @@ const docs: ComponentDocs = {
       changes: "value",
       description: "A tab was pressed, or an arrow key moved to one. Called with its field. Choosing the tab that is already chosen calls nothing.",
     },
-    height,
+    height: { ...chartHeightProp, default: "55" },
     empty,
     emptyLine,
     loading: { type: "boolean", default: false, description: "A grey line where the tabs go and grey bars in place of the plot, from the kit's Skeleton, and no \"View as table\". The header stays, so the card does not jump when the data arrives. Screen readers hear it once." },
+    bare,
+    error,
+    classNames,
+    className,
+      },
+    },
   },
   platforms: {
     web: {
@@ -170,7 +186,7 @@ const docs: ComponentDocs = {
       example: { name: "Loading", props: { ...resolved, loading: true }, width: 640 },
     },
   ],
-  related: ["bar-chart", "period-compare", "line-chart", "tabs", "segmented-control", "metric-value", "table", "card", "button", "skeleton", "empty-state"],
+  related: ["bar-chart", "period-compare", "line-chart", "tabs", "segmented-control", "metric-value", "table", "card", "button", "skeleton", "empty", "toggle-group", "empty-state"],
   flows: [
     {
       id: "switch-a-metric",
