@@ -286,7 +286,7 @@ const docs: ComponentDocs = {
     {
       title: "Desktop app not installed",
       platforms: ["web"],
-      handling: "The antfabric:// link fails silently in Chrome and Edge, so if the tab still has focus 1.5 s after 'Open in desktop app', the bar swaps to 'Get the desktop app'. Safari shows an error sheet for an unknown scheme, so on Safari the bar shows 'Get the desktop app' until one open has succeeded. A successful open is remembered per browser.",
+      handling: "A custom-scheme link fails silently in Chrome and Edge, so if the tab still has focus 1.5 s after 'Open in desktop app', the bar swaps to 'Get the desktop app'. Safari shows an error sheet for an unknown scheme, so on Safari the bar shows 'Get the desktop app' until one open has succeeded. A successful open is remembered per browser.",
     },
     {
       title: "Background tab",

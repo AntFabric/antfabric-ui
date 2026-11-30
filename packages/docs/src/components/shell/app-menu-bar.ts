@@ -116,7 +116,7 @@ const docs: ComponentDocs = {
       notes: [
         "Deliberately NOT here: Reload, Force Reload, Zoom, Full Screen, Close Window, Quit. The browser owns every one of them and its own shortcuts (⌘R, ⌘+, ⌘W, ⌘Q) reach the browser before the page. Offering them twice teaches people a command that sometimes does something different.",
         "No History menu either: the top bar's Back / Forward are the browser's own history, so a second copy here would be a third place for one command.",
-        "'Open in desktop app' fires the antfabric:// deep link for the current location; 'Download the desktop app' opens the download page. Both show whether or not the app is installed — the browser cannot tell — see the edge case.",
+        "'Open in desktop app' fires the desktop app's deep link (its custom URL scheme) for the current location; 'Download the desktop app' opens the download page. Both show whether or not the app is installed — the browser cannot tell — see the edge case.",
         "Help opens the help centre in a new tab (target=_blank, the external-link glyph says so).",
         "The menu pops in from the ⋯; pressing Light, Dark or System sets `colorScheme` and the selected segment moves without closing the menu.",
       ],
@@ -468,7 +468,7 @@ const docs: ComponentDocs = {
     {
       title: "Desktop app may not be installed",
       platforms: ["web"],
-      handling: "Chrome and Edge drop an unknown antfabric:// link silently: if the page still has focus 1.5 s later, the menu's next open puts 'Download the desktop app' first. Safari shows its own 'cannot open the page' sheet, so on Safari 'Open in desktop app' appears only after one open has succeeded on this browser (remembered locally).",
+      handling: "Chrome and Edge drop a link to an unknown custom scheme silently: if the page still has focus 1.5 s later, the menu's next open puts 'Download the desktop app' first. Safari shows its own 'cannot open the page' sheet, so on Safari 'Open in desktop app' appears only after one open has succeeded on this browser (remembered locally).",
     },
     {
       title: "Signed out or SSO expired",

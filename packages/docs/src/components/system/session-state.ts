@@ -97,7 +97,7 @@ const docs: ComponentDocs = {
     },
     desktop: {
       status: "ready",
-      base: "The same card as web at desktop density, with the kit's Button (lg, full); Login with AntFabric turns it to waiting while the system browser handles SSO and returns through antfabric://auth/callback (tauri-plugin-deep-link); Escape inside the card calls onCancel",
+      base: "The same card as web at desktop density, with the kit's Button (lg, full); Login with AntFabric turns it to waiting while the system browser handles SSO and returns through the app's own deep link (myapp://auth/callback); Escape inside the card calls onCancel",
       import: "import { SessionState } from \"@antfabric/ui-react\"",
       notes: [
         "A product registers its own custom scheme per build, so two installs of one app on one Mac never steal each other's callbacks.",
@@ -340,7 +340,7 @@ const docs: ComponentDocs = {
         {
           kind: "state",
           title: "Waiting for the browser",
-          detail: "The card swaps to a spinner. The desktop browser comes back through antfabric://auth/callback carrying only a hand-off id, never a token, and a callback whose state doesn't match is refused.",
+          detail: "The card swaps to a spinner. The system browser comes back through the app's deep link carrying only a hand-off id, never a token, and a callback whose state doesn't match is refused.",
           code: "registerAuthDeepLink((cb) => { setSigningIn(true); void adoptFromHandoff(cb.handoffId, 120) })",
         },
         {

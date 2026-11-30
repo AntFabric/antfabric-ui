@@ -233,7 +233,7 @@ const docs: ComponentDocs = {
     {
       title: "Android: denied twice is denied for good",
       platforms: ["mobile"],
-      handling: "After a second refusal Android stops showing its dialog (canAskAgain = false) and a request answers denied instantly. nextPushStep() then returns settings: the card swaps Turn on for Open Settings, and coming back with notifications allowed turns them on without another tap.",
+      handling: "After a second refusal Android stops showing its dialog (canAskAgain = false) and a request answers denied instantly. the app's permission check then answers settings: the card swaps Turn on for Open Settings, and coming back with notifications allowed turns them on without another tap.",
       example: {
         name: "Android, permanently denied",
         os: "android",
@@ -319,7 +319,7 @@ const docs: ComponentDocs = {
           kind: "data",
           title: "The OS's answer, read without asking",
           detail: "Reading never shows the system prompt, so it runs on every return to the app. canAskAgain says whether the OS will still ask at all.",
-          code: "const snapshot = await readPushPermission(); nextPushStep(snapshot)  // 'granted' | 'ask' | 'settings'",
+          code: "const step = await pushPermissionStep()  // 'granted' | 'ask' | 'settings'",
           platforms: ["mobile"],
         },
         {
@@ -476,7 +476,7 @@ const docs: ComponentDocs = {
         {
           kind: "data",
           title: "The OS won't ask again",
-          detail: "Once notifications are off in Settings, a request answers denied at once and the switch could never move. nextPushStep says to send the person to Settings instead.",
+          detail: "Once notifications are off in Settings, a request answers denied at once and the switch could never move. the app's permission check says to send the person to Settings instead.",
           code: "if (snapshot.status === 'denied' && !snapshot.canAskAgain) return 'settings'",
           platforms: ["mobile"],
         },

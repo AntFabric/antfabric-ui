@@ -172,14 +172,14 @@ const docs: ComponentDocs = {
     },
     desktop: {
       status: "partial",
-      base: "A drawing of the macOS banner, the Windows toast or the GNOME card, picked by usePlatform().os: `<button>`s for the banner, close and actions, an `<input data-af-input>` for the inline reply, drawn from its spec (packages/core/src/variants/notifications/os-notification.ts), the face from Avatar, Liquid Glass through glass() on macOS 26, sliding in with enter(\"slide-left\"). What the app calls is the Tauri `notify_show` command → UNUserNotificationCenter on macOS (src-tauri/src/notify_click.rs), and tauri-plugin-notification (WinRT toast on Windows, notify-rust / libnotify on Linux) elsewhere.",
+      base: "A drawing of the macOS banner, the Windows toast or the GNOME card, picked by usePlatform().os: `<button>`s for the banner, close and actions, an `<input data-af-input>` for the inline reply, drawn from its spec (packages/core/src/variants/notifications/os-notification.ts), the face from Avatar, Liquid Glass through glass() on macOS 26, sliding in with enter(\"slide-left\"). The real banner is the OS's: an app posts it through UNUserNotificationCenter on macOS, and through Tauri's notification plugin (WinRT toast on Windows, notify-rust / libnotify on Linux) elsewhere.",
       import: "import { OsNotification } from \"@antfabric/ui-react/shell\"",
       notes: [
         "Raised only when the window is NOT focused (shouldToast) — so it is also what reaches you when AntFabric is closed to the tray. The rail entry is written either way.",
         "The title is the sender; the channel is the macOS subtitle / Windows attribution — so the name is never the part that truncates.",
         "macOS: the request identifier IS the notification id, so a re-post replaces rather than duplicates, and a click returns that id through `notification:open` to the same openNotification the rail row runs.",
         "Banner actions need the OS to know them: on macOS a UNNotificationCategory `chat_message` with a UNTextInputNotificationAction `reply` and an action `mark_read`, the same identifiers the phone uses.",
-        "Gap: Windows and Linux go through tauri-plugin-notification, which has no click or action callback on desktop at any layer. Clicks, Reply and Mark as read need a WinRT ToastNotification activation handler (with an AUMID and a Start-menu shortcut) and notify-rust's wait_for_action on Linux.",
+        "On Windows and Linux, Tauri's notification plugin has no click or action callback. Clicks, Reply and Mark as read need a WinRT ToastNotification activation handler (with an AUMID and a Start-menu shortcut) and notify-rust's wait_for_action on Linux.",
         "The OS banner carries the OS sound; the in-app sound is throttled to one per 2.5 s on top of it (SOUND_THROTTLE_MS).",
         "macOS 26+ (Tahoe): banners are Liquid Glass, drawn by macOS. macOS 15 and earlier: the vibrancy blur card. Windows and Linux are unchanged.",
         "In the catalogue, pressing a banner toggles `expanded` — the body opens to eight lines and, on macOS and GNOME, the actions fade in (Windows always shows them). Reply opens the inline reply field and Send fires onAction(reply, text). Banners slide in from the right edge of the screen.",

@@ -242,7 +242,7 @@ export const screens: ScreenDocs[] = [
     notes: [
       "The address bar keeps …/c/platform-eng, so the redirect to SSO comes back exactly here.",
       "Any draft in the composer is kept in session storage and restored after sign-in.",
-      "Desktop does the same through the system browser and an antfabric:// deep link; the phone uses Face ID to unlock a locked session instead.",
+      "Desktop does the same through the system browser and the app's deep link; the phone uses Face ID to unlock a locked session instead.",
     ],
   },
 ];
