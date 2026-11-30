@@ -8,7 +8,7 @@ const docs: ComponentDocs = {
   category: "overlays",
   level: "organism",
   status: "beta",
-  description: "A window over a blurred scrim for a short form or a choice that needs words, composed from its parts: DialogContent at a semantic width, DialogHeader with the close button, DialogBody, DialogError and DialogFooter. A question about something already chosen (delete, log out) is an AlertDialog. On a phone (1.2's component until its parts land) it is a bottom sheet with the buttons stacked full width.",
+  description: "A window over a blurred scrim for a short form or a choice that needs words, composed from its parts: DialogContent at a semantic width, DialogHeader with the close button, DialogBody, DialogError and DialogFooter. A question about something already chosen (delete, log out) is an AlertDialog. On a phone it is a bottom sheet with the buttons stacked full width, drawn full screen over a scrim when the app's ThemeProvider sets portalHost, and in place otherwise.",
   kind: "primitive",
   props: {},
   parts: {
@@ -39,7 +39,7 @@ const docs: ComponentDocs = {
           type: "boolean",
           default: true,
           platforms: ["web", "desktop"],
-          description: "The page behind is inert and does not scroll, and focus stays inside. Off, the page stays usable while the dialog is open. Drawn in place under autoFocus={false} (a catalogue's pictures) a dialog is never modal. (The phone's 1.2 modal, off by default, puts the sheet in a full-screen Modal.)",
+          description: "The page behind is inert and does not scroll, and focus stays inside. Off, the page stays usable while the dialog is open. Drawn in place under autoFocus={false} (a catalogue's pictures) a dialog is never modal.",
         },
         children: {
           type: "node",

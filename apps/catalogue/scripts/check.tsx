@@ -1641,9 +1641,11 @@ function checkCode(doc: ComponentDocs, platform: Platform) {
   const at = `${doc.id} (${kit})`;
   const src = readFileSync(file, "utf8");
   const kitPlatforms: Platform[] = platform === "mobile" ? ["mobile"] : ["web", "desktop"];
-  // Docs schema v2: each part the kit draws exports `<Id><Part>Props` holding the part's documented props (names only).
+  // Docs schema v2: each part the kit draws exports `<Id><Part>Props` holding the part's documented props (names only). An `internal` part is
+  // drawn inside its component and exported by neither kit (checkPartExports), so it has no props type either.
   if (doc.parts) {
     for (const [name, part] of Object.entries(doc.parts)) {
+      if (part.internal) continue;
       if (part.platforms && !part.platforms.some((p) => kitPlatforms.includes(p))) continue;
       const type = pascal(doc.id) + (name === "root" ? "" : pascal(name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)));
       const has = propsOf(src, type);

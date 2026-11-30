@@ -45,7 +45,7 @@ function attributes(props: Record<string, PropDoc>, given: Record<string, unknow
   // The preview draws every prop's `sample` (AntFabric's showcase) under the props given, so the call site writes them too: an app gets
   // the component's `default`, which is what a value is left out for.
   const samples = Object.fromEntries(Object.entries(props).filter(([, d]) => d.sample !== undefined).map(([k, d]) => [k, d.sample]));
-  const wanted = root ? { ...samples, ...given } : Object.fromEntries(Object.entries(props).filter(([, d]) => d.required).map(([k, d]) => [k, given[k] ?? d.sample ?? d.default ?? (d.type === "enum" ? d.options?.[0] : d.type === "string" ? "a" : undefined)]));
+  const wanted = root ? { ...samples, ...given } : Object.fromEntries(Object.entries(props).filter(([, d]) => d.required).map(([k, d]) => [k, given[k] ?? d.sample ?? d.default ?? (d.type === "enum" ? d.options?.[0] : d.type === "string" ? "a" : d.type === "number" ? 0 : undefined)]));
   for (const [k, v] of Object.entries(wanted)) {
     const def = props[k];
     if (!def || def.type === "event" || def.type === "node" || !here(def, platform)) continue;

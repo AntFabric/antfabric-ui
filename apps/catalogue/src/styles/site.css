@@ -398,8 +398,13 @@ table.t td.mono { overflow-wrap: anywhere; }
 table.props td:first-child { white-space: nowrap; }
 table.props code.prop { background: var(--doc-accent-soft); color: var(--doc-accent-ink); font-weight: 500; }
 table.props .req { color: var(--doc-red); margin-left: 3px; font-weight: 600; }
-table.props td.type { color: var(--hl-k); max-width: 260px; overflow-wrap: anywhere; }
+table.props td.type { color: var(--hl-k); max-width: 260px; overflow-wrap: break-word; }
 table.props td:last-child { color: var(--doc-fg-muted); min-width: 240px; }
+/* The Parts table: names, slots and primitives are read whole, so they never break; the description takes the rest (the wrapper scrolls on a phone). */
+table.parts td:first-child, table.parts td.mono { white-space: nowrap; overflow-wrap: normal; }
+table.parts code.prop { background: var(--doc-accent-soft); color: var(--doc-accent-ink); font-weight: 500; }
+table.parts .req { color: var(--doc-red); margin-left: 3px; font-weight: 600; }
+table.parts td:last-child { color: var(--doc-fg-muted); min-width: 280px; }
 
 /* ---------- code ---------- */
 .code { position: relative; border-radius: 12px; border: 1px solid var(--doc-border); background: var(--doc-code-bg); color: var(--doc-code-fg); overflow: hidden; }
