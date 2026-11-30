@@ -1,8 +1,8 @@
 # @antfabric/ui-react
 
-## Unreleased
+## 2.1.0
 
-The app-shell design, built from the kit's own parts. The version is decided before it is released.
+The app-shell design, built from the kit's own parts. A minor release: everything is added, nothing an app wrote stops working.
 
 ### Added
 

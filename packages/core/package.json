@@ -1,6 +1,6 @@
 {
   "name": "@antfabric/ui-core",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "type": "module",
   "description": "What both kits share: the design tokens, theme.css (the Tailwind v4 vocabulary), the component specs, the themes (defineTheme, themes), the CSS variables and React Native values they produce, shortcut formatting, the entrance motions and, from /chart, the formatters and scales behind every chart.",
   "license": "MIT",
