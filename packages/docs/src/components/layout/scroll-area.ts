@@ -10,6 +10,14 @@ const MESSAGES = [
   "Fabric: the staging build is green",
 ].map((line) => text(line));
 
+const TRUNCATE = { flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" };
+const ROWS = [
+  ["platform-engineering-and-release-coordination", 12],
+  ["design-crit-weekly-review-notes-and-follow-ups", 3],
+  ["checkout-revamp-experiment-results-and-rollout", 41],
+  ["launch-plan", 1],
+].map(([name, count]) => scene("row", { gap: "2", align: "center", children: [{ el: "text", text: name, style: TRUNCATE }, scene("badge", { count, label: "unread" })] }));
+
 const docs: ComponentDocs = {
   id: "scroll-area",
   name: "ScrollArea",
@@ -46,6 +54,19 @@ const docs: ComponentDocs = {
     { name: "Messages", description: "A height of 120 and six lines: it scrolls, and takes focus.", props: { style: { height: 120 } }, width: 320 },
     { name: "Everything fits", props: { style: { height: 240 } }, width: 320 },
     { name: "Wide", description: "axis x: a row too wide for its box scrolls sideways.", props: { axis: "x", "aria-label": "Filters", children: [scene("row", { gap: "2", children: ["Unread", "Mentions", "Threads", "Saved", "Drafts", "Sent", "Archived"].map((t) => scene("button", { variant: "secondary", size: "sm", children: t })) })], style: { height: 56 } }, width: 280 },
+  ],
+  edgeCases: [
+    {
+      title: "Long rows in a narrow column",
+      platforms: ["web", "desktop"],
+      handling:
+        "Radix wraps the viewport's content in a table-display box that grows to the widest row, so a row that should truncate would run past the column and push its trailing badge or chevron out of view. Scrolling along y only (the default) lays that wrapper out as a block at the viewport's width, so a `truncate` label gives way and the badge stays in view. `axis=\"x\"` and `\"both\"` keep the table box, so content can still grow wider than the viewport and scroll sideways. The phone's ScrollView lays its content out at the view's width already.",
+      example: {
+        name: "Truncating rows with a badge",
+        props: { "aria-label": "Channels", children: [scene("stack", { gap: "2", children: ROWS })], style: { height: 120 } },
+        width: 200,
+      },
+    },
   ],
   matrix: [{ prop: "axis", width: 240 }],
   related: ["pane", "stack"],

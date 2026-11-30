@@ -1,5 +1,16 @@
 # @antfabric/ui-core
 
+## 2.2.0
+
+### Added
+
+- **`parseRichText(source)`**, **`richTextPlain(blocks)`** and **`richTextHref(url)`**, with the `RichTextBlock` and `RichTextInline` types: a small, dependency-free parser for the markdown subset a message needs, shared by both kits. HTML is always text, and links accept only `http:`, `https:` and `mailto:`.
+- **The `rich-text` spec** (`richTextSpec`, `richTextPhone`): one class spec per part, read by both kits.
+
+### Fixed
+
+- **`scroll-area` spec**: a new `axis` variant. A vertical ScrollArea lays its content out as a block at the viewport's width, so rows that truncate do so instead of pushing a trailing badge or chevron out of view; horizontal scrolling keeps content free to grow wider.
+
 ## 2.1.0
 
 ### Added

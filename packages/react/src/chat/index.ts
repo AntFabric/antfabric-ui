@@ -3,7 +3,7 @@
  * the root entry, which stays the generic set a product composes its own screens from. The same name, `@antfabric/ui-react-native/chat`, is
  * the phone's.
  *
- * It holds Message, MessageActions, Composer, ReactionPill, ThreadSummary, TypingIndicator and MessageDivider
+ * It holds Message, MessageActions, Composer, ReactionPill, ThreadSummary, TypingIndicator, MessageDivider and RichText
  * (`../components/messaging/*`, and MessageActions on the web only). AttachmentCard, Fab and the agent components stay in the root: an ERP
  * approves an agent's proposal without a conversation. Their files stay in their category folders; a component moves here by its line being
  * added below and taken out of its category's `index.ts` (`../components/messaging`). `pnpm check code` holds the boundary: nothing
@@ -17,3 +17,4 @@ export * from "../components/messaging/reaction-pill";
 export * from "../components/messaging/thread-summary";
 export * from "../components/messaging/typing-indicator";
 export * from "../components/messaging/message-divider";
+export * from "../components/messaging/rich-text";

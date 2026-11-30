@@ -221,6 +221,10 @@ export const messaging = {
     /** The add pill's accessible name (and the web's tooltip). */
     add: "Add reaction",
   },
+  "rich-text": {
+    /** After a mention of the current reader (`currentUserId`), heard but not drawn: "@Aisha Bello, you". */
+    saidYou: ", you",
+  },
 } as const satisfies StringGroups;
 
 /** The keys only one kit has a use for: the web's day pill is a button, the phone's band is not. */
@@ -251,4 +255,6 @@ export const messagingOnly = {
     record: ["mobile"],
   },
   "attachment-card": { typeLabel: ["web"], image: ["web"], preview: ["web"], download: ["web"], fileOpenPhone: ["mobile"] },
+  /** The phone draws a mention inside a `Text`, where a hidden word cannot be: its emphasis is the fill alone. */
+  "rich-text": { saidYou: ["web"] },
 } as const satisfies OnlyOn<typeof messaging>;

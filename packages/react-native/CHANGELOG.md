@@ -1,5 +1,11 @@
 # @antfabric/ui-react-native
 
+## 2.2.0
+
+### Added
+
+- **`RichText`** (`./chat`): the same component and props as on the web, drawn with React Native text; links open through `Linking`. On the phone, Message keeps its words in one accessible element, so links and mentions inside a message body are not separate stops.
+
 ## 2.1.0
 
 No change to the phone kit: it is released with `@antfabric/ui-core` and `@antfabric/ui-react` 2.1.0 (the app-shell design for web and desktop), so all three stay on one version. Its Sidebar draws as it did.

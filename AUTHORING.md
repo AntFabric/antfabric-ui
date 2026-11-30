@@ -29,7 +29,7 @@ exports in the same change; there are no aliases. Every kit file that drew the o
 
 **Which entry.** A component ships from its kit's root, except a data component (`./data`, section 12), the app frame and the pictures of
 native surfaces (`./shell`: its line goes in `src/shell/index.ts`), and the conversation idiom (`./chat`: Message, Composer, ReactionPill,
-ThreadSummary, TypingIndicator, MessageDivider, and MessageActions on the web; its line goes in `src/chat/index.ts`). The line is then taken
+ThreadSummary, TypingIndicator, MessageDivider, RichText, and MessageActions on the web; its line goes in `src/chat/index.ts`). The line is then taken
 out of the category's `index.ts`, and `pnpm check code` fails when anything outside the subpath's folder imports its entry or a file it
 re-exports.
 

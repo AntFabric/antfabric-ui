@@ -107,7 +107,8 @@ import { messagePhone, messageSpec } from "./messaging/message";
 import { messageActionsSpec } from "./messaging/message-actions";
 import { messageDividerPhone, messageDividerSpec } from "./messaging/message-divider";
 import { reactionPillPhone, reactionPillSpec } from "./messaging/reaction-pill";
-export { messagePhone, messageSpec, messageActionsSpec, messageDividerPhone, messageDividerSpec, reactionPillPhone, reactionPillSpec };
+import { richTextPhone, richTextSpec } from "./messaging/rich-text";
+export { messagePhone, messageSpec, messageActionsSpec, messageDividerPhone, messageDividerSpec, reactionPillPhone, reactionPillSpec, richTextPhone, richTextSpec };
 export { paginationPhone, paginationSpec };
 export { barChartPhone, barChartSpec, CHART_HEIGHT_STEPS, chartChrome, chartChromeSheet, type ChartHeight, chartSpec, breakdownParts, breakdownPhone, breakdownSpec, comboChartPhone, comboChartSpec, donutChartKeys, donutChartPhone, donutChartSpec, gaugeChartPhone, gaugeChartSpec, GAUGE_STEPS, type GaugeStep, goalRingsState, goalRingsPhone, goalRingsSpec, metricTabsPhone, metricTabsSpec, metricTabsState, periodComparePhone, periodCompareSpec, RING_SIZE_STEPS, type GoalRingsStep, lineChartPhone, lineChartSpec, radarChartPhone, radarChartSpec, SCALE_STEP };
 
@@ -223,6 +224,7 @@ export const variantSpecs = {
   "reaction-pill": reactionPillSpec,
   "message-actions": messageActionsSpec,
   message: messageSpec,
+  "rich-text": richTextSpec,
   "app-badge": appBadgeSpec,
   "os-notification": osNotificationSpec,
   "in-app-banner": inAppBannerSpec,
