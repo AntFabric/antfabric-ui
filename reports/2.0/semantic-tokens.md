@@ -11,24 +11,25 @@ The 2.0 public vocabulary now sits **next to** the 1.2 tokens. Each 2.0 name is 
 
 ## Size
 
-There are **231 names**. Type roles that carry a line height add 9 more variables, so **240 CSS variables** in all.
+There are **264 names** (counted at the 2.0.0 release; P1 started with 231). Type roles that carry a line height add 9 more variables, so **273 CSS variables** in all. `semanticEntries()` in `packages/core/src/semantic.ts` is the full list.
 
 | Kind | Names | Variable | Registered as | Utility |
 |---|---:|---|---|---|
-| color | 125 | `--primary` | `--color-primary: var(--primary)` | `bg-` `text-` `border-primary` |
-| size | 30 | `--control-md` | `--spacing-control-md: var(--control-md)` | `h-` `size-` `p-control-md` |
-| width | 11 | `--width-sidebar` | `--container-sidebar: var(--width-sidebar)` | `w-` `max-w-` `min-w-sidebar` |
+| color | 131 | `--primary` | `--color-primary: var(--primary)` | `bg-` `text-` `border-primary` |
+| size | 41 | `--control-md` | `--spacing-control-md: var(--control-md)` | `h-` `size-` `p-control-md` |
+| width | 14 | `--width-sidebar` | `--container-sidebar: var(--width-sidebar)` | `w-` `max-w-` `min-w-sidebar` |
 | text (+ line height) | 11 (+9) | `--text-body`, `--text-body--line-height` | same key, `var(--af-font-size-body)` | `text-body` |
 | font | 4 | `--font-sans` | same key | `font-sans` |
-| fontWeight | 7 | `--font-weight-control` | same key | `font-control` |
-| tracking | 3 | `--tracking-caps` | same key | `tracking-caps` |
-| radius | 11 | `--radius-card` | same key | `rounded-card` |
-| shadow | 11 | `--shadow-menu` | same key | `shadow-menu` |
+| fontWeight | 8 | `--font-weight-control` | same key | `font-control` |
+| tracking | 4 | `--tracking-caps` | same key | `tracking-caps` |
+| leading | 2 | `--leading-readable` | same key | `leading-readable` |
+| radius | 16 | `--radius-card` | same key | `rounded-card` |
+| shadow | 12 | `--shadow-menu` | same key | `shadow-menu` |
 | ease | 3 | `--ease-standard` | same key | `ease-standard` |
-| blur | 1 | `--blur-glass` | same key | `backdrop-blur-glass` |
+| blur | 2 | `--blur-glass` | same key | `backdrop-blur-glass` |
 | duration | 4 | `--duration-fast` | `@utility duration-fast` | `duration-fast` |
 | zIndex | 7 | `--z-modal` | `@utility z-modal` | `z-modal` |
-| opacity | 3 | `--opacity-disabled` | `@utility opacity-disabled` | `opacity-disabled` |
+| opacity | 5 | `--opacity-disabled` | `@utility opacity-disabled` | `opacity-disabled` |
 
 A colour, a size or a width has a variable of its own, and its `@theme` key points at that variable. For the other kinds the variable's name *is* Tailwind's theme key, such as `--radius-card`. Registering `var(--radius-card)` there would make the key point at itself, so the key points at the 1.2 variable directly. The page still declares `--radius-card` with the other aliases, so an app's own CSS can read `var(--radius-card)`.
 

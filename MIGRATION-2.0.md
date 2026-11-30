@@ -506,7 +506,7 @@ npx af-tokens-codemod src
 
 ### The Tailwind vocabulary
 
-`theme.css` adds a second way to say a token: 231 standard names, each an alias of one 1.2 token, so their values are the 1.2 values in every theme, scheme, profile and OS. The mapping is `packages/core/src/semantic.ts`, listed in [`reports/2.0/semantic-tokens.md`](reports/2.0/semantic-tokens.md), and as data in `@antfabric/ui-core/semantic.json`. The ones a product reads most:
+`theme.css` adds a second way to say a token: 264 standard names (273 CSS variables, since nine type roles add a line height), each an alias of one `--af-…` token. A name that takes over a 1.2 token keeps its 1.2 values in every theme, scheme, profile and OS. The mapping is `packages/core/src/semantic.ts`, listed in [`reports/2.0/semantic-tokens.md`](reports/2.0/semantic-tokens.md), and as data in `@antfabric/ui-core/semantic.json`. The ones a product reads most:
 
 | Tailwind role | The 1.2 token |
 |---|---|

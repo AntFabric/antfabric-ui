@@ -384,7 +384,7 @@ const holdFlows = (flows: { steps: unknown[] }[]) => (flows.length > 1 ? 50 : 0)
               {partList.map((r) => (
                 <tr>
                   <td>
-                    <code class="prop">{r.export}</code>
+                    {r.part?.internal ? <span class="faint">Drawn by {pascalName}</span> : <code class="prop">{r.export}</code>}
                     {r.part?.required && <span class="req" title="Required: a composition without it is wrong">*</span>}
                   </td>
                   <td class="mono">{r.part?.slot}</td>
@@ -399,7 +399,10 @@ const holdFlows = (flows: { steps: unknown[] }[]) => (flows.length > 1 ? 50 : 0)
             </tbody>
           </table>
         </div>
-        <p class="hint"><span class="req">*</span> marks a part a composition needs. "none" is a part that draws no element of its own.</p>
+        <p class="hint">
+          <span class="req">*</span> marks a part a composition needs. "none" is a part that draws no element of its own.
+          {partList.some((r) => r.part?.internal) && <> "Drawn by {pascalName}" is a part the component draws inside itself: it is not exported, and only its <code>data-slot</code> is yours to target.</>}
+        </p>
       </div>
     )
   }
@@ -412,7 +415,7 @@ const holdFlows = (flows: { steps: unknown[] }[]) => (flows.length > 1 ? 50 : 0)
       {doc.kind === "pattern" && <> A pattern also takes <code>classNames</code>, keyed by <code>data-slot</code>, for its other parts.</>}
     </p>
     {
-      partList.map((r) => {
+      partList.filter((r) => !r.part?.internal).map((r) => {
         const common = Object.keys(r.props).filter((k) => COMMON.includes(k));
         return (
           <>

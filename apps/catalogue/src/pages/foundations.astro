@@ -92,7 +92,7 @@ const weight = (r: string) => (r.startsWith("h") || r === "display" ? "bold" : r
   <section class="section">
     <h2 id={slug("How tokens are named")}>How tokens are named</h2>
     <p class="sub">
-      There are two tiers. <b>Primitives</b> are raw values (a grey ramp, the coral, a step of spacing), written <code class="mono">--af-p-…</code>; they are internal, and no class or component reads one. The <b>public tokens</b> are the roles over them, and each has up to three spellings:
+      The classes have two tiers. <b>Primitives</b> are raw values (a grey ramp, the coral, a step of spacing), written <code class="mono">--af-p-…</code>; they are internal, and no class or component reads one. The <b>public tokens</b> are the roles over them, and each has up to three spellings. (The token set also keeps 1.2's groups named for one component, listed under <a href={`#${slug("Components")}`}>Components</a>: a theme can still set them, but no class is named for a component.)
     </p>
     <ul class="how">
       <li><b>Name.</b> The path <code class="mono">defineTheme</code> sets and the tables below list: <code class="mono">color.text.muted</code>, <code class="mono">size.control.md</code>, <code class="mono">font.size.bodySm</code>. It is <code class="mono">category.property.role</code>, and a mode (light, dark, web, mobile) is never in a name.</li>

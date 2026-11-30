@@ -74,7 +74,7 @@ const TEXT_ELEMENTS = /^(button|span|p|label|a|h[1-6]|caption|th|td)$/;
 
 /** The parts a minimal composition draws, root first: the required ones, and an overlay's trigger. */
 function composed(doc: ComponentDocs, platform: Platform) {
-  return partsFor(doc, platform).filter((p) => p.name === "root" || p.part.required || (p.name === "trigger" && doc.category === "overlays"));
+  return partsFor(doc, platform).filter((p) => !p.part.internal).filter((p) => p.name === "root" || p.part.required || (p.name === "trigger" && doc.category === "overlays"));
 }
 
 const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);

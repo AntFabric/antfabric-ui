@@ -204,6 +204,11 @@ export interface PartDocs {
   platforms?: Platform[];
   /** A composition that leaves it out is wrong (a Dialog with no content). */
   required?: boolean;
+  /**
+   * The component draws it inside itself and the kit does not export it (ToggleGroup's sliding card). Listed for its `data-slot`, never
+   * written by an app. `pnpm check code` holds every other part to an export of exactly its `partExport` name, and this one to none.
+   */
+  internal?: true;
 }
 
 export interface ComponentDocs {

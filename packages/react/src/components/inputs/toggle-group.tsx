@@ -192,9 +192,6 @@ export function ToggleGroupItem({ value, className, children, onFocus, ...props 
   );
 }
 
-/** The sliding card has no props of its own: its look is the spec's and its place is measured. */
-export interface ToggleGroupCardProps extends ComponentProps<"span"> {}
-
 export interface ToggleGroupCountProps extends ComponentProps<"span"> {
   /** How many are in the segment, never how many need you: a quiet bordered chip, never the brand colour. 0 draws none; over 99 reads 99+. */
   count: number;

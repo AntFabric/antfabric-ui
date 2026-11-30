@@ -103,6 +103,7 @@ const docs: ComponentDocs = {
       slot: "toggle-group-card",
       element: "span",
       platforms: ["web", "desktop"],
+      internal: true,
       description:
         "The raised card under the chosen segment when one is chosen: the card fill, the hairline edge and shadow. One card travels between segments by transform and width over the slow duration, placed from the chosen segment's measured box; before the strip is measured the chosen segment draws its own. It draws nothing when no segment is chosen or several are.",
       props: {},
@@ -111,6 +112,7 @@ const docs: ComponentDocs = {
       slot: "toggle-group-lens",
       element: "View",
       platforms: ["mobile"],
+      internal: true,
       description:
         "iOS 26's selection lens: a clear-glass surface the size of the chosen segment, scaled 1.15, that follows a drag across the strip and settles on the segment under the finger. It exists only while a finger is on the strip, so no still render draws it, and only where glass is on.",
       props: {},

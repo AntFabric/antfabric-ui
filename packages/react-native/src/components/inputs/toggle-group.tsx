@@ -256,9 +256,6 @@ export function ToggleGroupItem({ value, children, disabled: own = false, classN
   );
 }
 
-/** The selection lens has no props of its own: it is drawn while a finger is dragging, from the chosen segment's measured box. */
-export interface ToggleGroupLensProps extends RootProps {}
-
 export interface ToggleGroupCountProps extends RootProps {
   /** How many are in the segment, never how many need you: a quiet bordered chip, never the brand colour. 0 draws none; over 99 reads 99+. */
   count: number;

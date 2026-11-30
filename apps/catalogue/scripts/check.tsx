@@ -149,7 +149,7 @@ import * as ReactShell from "@antfabric/ui-react/shell";
 import * as NativeShell from "@antfabric/ui-react-native/shell";
 import * as ReactChat from "@antfabric/ui-react/chat";
 import * as NativeChat from "@antfabric/ui-react-native/chat";
-import { components, ownProps, registry, screens, shownValue, type ComponentDocs, type PropDoc, type Scene } from "@antfabric/ui-docs";
+import { components, ownProps, partExport, registry, screens, shownValue, type ComponentDocs, type PropDoc, type Scene } from "@antfabric/ui-docs";
 import { DefaultsProvider, STAGE_TODAY, SceneNode, Stage, Thing, kitComponent, resolveProps } from "../src/preview/kit";
 import { pressTarget } from "../src/preview/press";
 import { casesFor, defaultsFor, matrixCases, usedIds, withDefaults } from "../src/lib/library";
@@ -313,6 +313,36 @@ function checkApi() {
   const [x, y] = now.version.split(".");
   if (broke.length) err("api", `${broke.length} breaking change(s) since ${tag} was released (${list(broke)}): the next push would publish them as a patch. Raise the version to ${major(now.version) + 1}.0.0 in packages/*/package.json`);
   else if (since.added.length) err("api", `${since.added.length} public name(s) were added since ${tag} was released (${list(since.added)}): the next push would publish them as a patch. Raise the version to ${x}.${Number(y) + 1}.0 in packages/*/package.json`);
+}
+
+/**
+ * Every documented part is a real import: on each platform its component is drawn on, the part's kit exports exactly its `partExport` name
+ * (core's `pascal`, so `input-otp` is `InputOTP`) from one of its entries, the name the catalogue's Parts table and usage snippet print. A part
+ * marked `internal` (drawn inside its component, ToggleGroup's sliding card) is exported by neither kit.
+ */
+function checkPartExports() {
+  const surface = apiSurface();
+  const names = (pkg: string) => new Set(Object.entries(surface.exports).filter(([k]) => k === pkg || k.startsWith(`${pkg}/`)).flatMap(([, v]) => v));
+  const kit = { react: names("@antfabric/ui-react"), native: names("@antfabric/ui-react-native") };
+  for (const doc of components) {
+    if (!doc.parts) continue;
+    const at = `packages/docs/src/components/${doc.category}/${doc.id}.ts`;
+    for (const platform of PLATFORMS) {
+      if (doc.platforms[platform].status === "not-applicable") continue;
+      const exported = platform === "mobile" ? kit.native : kit.react;
+      const pkg = platform === "mobile" ? "@antfabric/ui-react-native" : "@antfabric/ui-react";
+      for (const [name, part] of Object.entries(doc.parts)) {
+        if (part.platforms && !part.platforms.includes(platform)) continue;
+        const want = partExport(doc, name);
+        if (part.internal) {
+          if (exported.has(want)) err(at, `part "${name}" is internal, but ${pkg} exports ${want}: drop \`internal\` or the export`);
+        } else if (!exported.has(want)) {
+          const near = [...exported].find((n) => n.toLowerCase() === want.toLowerCase());
+          err(at, `part "${name}" on ${platform} is ${want}, which ${pkg} does not export${near ? ` (it exports ${near}: add the acronym to \`ACRONYMS\` in packages/core/src/format.ts)` : ": export it, or mark the part `internal: true` if the component draws it inside itself"}`);
+        }
+      }
+    }
+  }
 }
 
 /**
@@ -3847,6 +3877,7 @@ if (!only.length || only.includes("code")) {
   checkImports();
   checkIconRegistry();
 }
+if (!only.length || only.includes("code")) checkPartExports();
 if (!only.length || only.includes("code") || only.includes("conventions")) checkConventions();
 if (!only.length || only.includes("code") || only.includes("generic")) {
   timed("pass-through", checkPassThrough);

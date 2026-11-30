@@ -45,7 +45,7 @@ function prop(p: PropDoc) {
 /** Docs schema v2: a compound component's parts with their own props. Not in a v1 component's entry at all. */
 function compoundParts(parts: NonNullable<ComponentDocs["parts"]>) {
   return Object.fromEntries(
-    Object.entries(parts).map(([name, p]) => [name, defined({ slot: p.slot, element: p.element, primitive: p.primitive, description: p.description, required: p.required || undefined, platforms: p.platforms, props: Object.fromEntries(Object.entries(p.props).map(([k, d]) => [k, prop(d)])) })]),
+    Object.entries(parts).map(([name, p]) => [name, defined({ slot: p.slot, element: p.element, primitive: p.primitive, description: p.description, required: p.required || undefined, internal: p.internal, platforms: p.platforms, props: Object.fromEntries(Object.entries(p.props).map(([k, d]) => [k, prop(d)])) })]),
   );
 }
 

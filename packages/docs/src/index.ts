@@ -3,6 +3,7 @@
  * tables. Plain TypeScript, so the Astro site, the checks and any script read it the same way.
  */
 
+import { pascal } from "@antfabric/ui-core";
 import type { Category, ComponentDocs, DataGroup, LevelDoc, PartDocs, Platform, PropDoc } from "./types";
 import { docs } from "./components";
 
@@ -61,15 +62,13 @@ export function ownProps(doc: ComponentDocs): Record<string, PropDoc> {
   return doc.parts ? (doc.parts.root?.props ?? {}) : doc.props;
 }
 
-const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
-
 /**
  * The name a part is exported under: the component's PascalCase name and the part's, `dialog` + `content` -> `DialogContent`; the `root` part is
- * the component's own name. The same rule the catalogue's `kitPart` and the kits' index files follow.
+ * the component's own name. Both go through core's `pascal`, so an acronym is spelt as the kits spell it (`input-otp` -> `InputOTP`).
  */
 export function partExport(doc: Pick<ComponentDocs, "id">, part: string): string {
-  const base = doc.id.split("-").map(cap).join("");
-  return part === "root" ? base : base + cap(part);
+  const base = pascal(doc.id);
+  return part === "root" ? base : base + pascal(part);
 }
 
 /** A v2 component's parts the kit draws on a platform, `root` first, then in the order the docs list them, each with its export name. */
