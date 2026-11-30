@@ -17,6 +17,7 @@ The sections below are the record of each change, in the order it landed.
 
 ### Added
 
+- **`Text` takes `caps`**: capitals with the caps role's letter spacing (`uppercase tracking-caps`), for a section label. The words stay as written, so a screen reader reads them as words.
 - **`Input` takes `size="md"`**: the 34px field (`h-control-md`) of Button md and Select md, with Select's padding, radius and type. `lg` stays the default.
 
 ### Changed (vocabulary renames)

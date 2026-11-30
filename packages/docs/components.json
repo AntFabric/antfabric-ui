@@ -29447,6 +29447,11 @@
               "description": "The monospace face, for code, ids and paths.",
               "default": false
             },
+            "caps": {
+              "type": "boolean",
+              "description": "Capitals with the caps role's letter spacing (tracking-caps), for a section label. Write the words as words (\"Pinned channels\"): the capitals are drawn, so a screen reader still reads them as words and not letter by letter.",
+              "default": false
+            },
             "asChild": {
               "type": "boolean",
               "description": "Draws the type on its one child instead of a <span>: <Text asChild variant=\"h2\"><h2>Roadmap</h2></Text>.",
@@ -29475,6 +29480,17 @@
         {
           "name": "Mono",
           "props": { "mono": true, "variant": "body-sm", "children": "antfabric.app/join/platform-eng" }
+        },
+        {
+          "name": "Section label",
+          "description": "A small heading over a group of rows: caption, semibold, muted, in capitals.",
+          "props": {
+            "caps": true,
+            "variant": "caption",
+            "weight": "semibold",
+            "tone": "muted",
+            "children": "Pinned channels"
+          }
         },
         { "name": "Two lines", "props": { "lines": "2" } },
         { "name": "Truncated", "props": { "truncate": true } },

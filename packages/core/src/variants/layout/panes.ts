@@ -5,7 +5,8 @@ import type { VariantSpec } from "../../variants";
  * kit's ring), and every size is a role or a class through `className`, as in `layout.ts`.
  *
  * - `text`: words in one of the type roles (`text-body`: size and line height), a text ink, a weight and an alignment. `truncate` and `lines`
- *   are the web's `truncate` / `line-clamp-N`; the phone says them with `numberOfLines`, so it leaves those classes out.
+ *   are the web's `truncate` / `line-clamp-N`; the phone says them with `numberOfLines`, so it leaves those classes out. `caps` is the caps
+ *   role (`uppercase tracking-caps`), as a section label or a Mac key cap spaces its letters.
  * - `scroll-area`: a clipped box with a viewport that scrolls and the bars that show it. A bar is drawn by Radix on the web; the phone's
  *   ScrollView draws its own, so it uses the root and the viewport only.
  * - `pane-header`: the strip every pane starts with. A row that wraps: the leading mark, the heading (title over description), the actions,
@@ -66,6 +67,10 @@ export const textSpec = {
     },
     mono: {
       true: { text: "font-mono" },
+      false: {},
+    },
+    caps: {
+      true: { text: "uppercase tracking-caps" },
       false: {},
     },
   },

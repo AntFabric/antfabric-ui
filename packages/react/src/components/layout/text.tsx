@@ -28,6 +28,8 @@ export interface TextProps extends ComponentProps<"span"> {
   lines?: TextLines;
   /** The monospace face, for code, ids and paths. */
   mono?: boolean;
+  /** Capitals with the caps role's letter spacing: a section label ("PINNED"). The words stay as written, so a screen reader reads them as words. */
+  caps?: boolean;
   /** Draws the type on its one child instead of a `<span>`: an `<h2>`, a `<p>`, a `<label>`. */
   asChild?: boolean;
   /** Classes over the text, merged over its own. */
@@ -39,10 +41,10 @@ export interface TextProps extends ComponentProps<"span"> {
  * Words in a type role, an ink and a weight. The element is a `<span>`; use `asChild` for the one it should be
  * (`<Text asChild variant="h2"><h2>…</h2></Text>`).
  */
-export function Text({ variant = "body", tone = "default", weight = "normal", align = "start", truncate, lines, mono, asChild = false, className, children, ...props }: TextProps) {
+export function Text({ variant = "body", tone = "default", weight = "normal", align = "start", truncate, lines, mono, caps, asChild = false, className, children, ...props }: TextProps) {
   const Comp = asChild ? Slot.Root : "span";
   return (
-    <Comp data-slot="text" className={cn(text({ variant, tone, weight, align, lines, truncate: truncate ?? false, mono: mono ?? false }).text, className)} {...props}>
+    <Comp data-slot="text" className={cn(text({ variant, tone, weight, align, lines, truncate: truncate ?? false, mono: mono ?? false, caps: caps ?? false }).text, className)} {...props}>
       {children}
     </Comp>
   );

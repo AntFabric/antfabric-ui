@@ -116,9 +116,9 @@ export const FINDINGS: Finding[] = [
     id: "tokens-unused",
     topic: "tokens",
     tag: "verified",
-    text: "507 tokens are read by no kit file through a t. path. Most are component-tier tokens that the 2.0 specs do not read, and the OS pictures' geometry. They are still in the public set, so removing one is a breaking change. The chart palette, the phone's font files and glass under Increase Contrast are read another way and are not counted.",
+    text: "502 tokens are read by no kit file through a t. path. Most are component-tier tokens that the 2.0 specs do not read, and the OS pictures' geometry. They are still in the public set, so removing one is a breaking change. The chart palette, the phone's font files and glass under Increase Contrast are read another way and are not counted.",
     refs: [{ file: "packages/core/src/tokens.ts" }, { file: "reports/baseline.json" }],
-    count: { key: "tokens.unread", claimed: 507 },
+    count: { key: "tokens.unread", claimed: 502 },
   },
   {
     id: "same-light-dark",

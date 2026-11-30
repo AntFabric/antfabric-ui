@@ -8,6 +8,10 @@ In this package: the same parts and names as the web, drawn through Uniwind (`un
 
 The sections below are the record of each change, in the order it landed.
 
+### Added
+
+- **`Text` takes `caps`**: capitals with the caps role's letter spacing (`uppercase tracking-caps`), for a section label. The words stay as written, so a screen reader reads them as words.
+
 ### Changed (vocabulary renames)
 
 - **`ApprovalItem` `deciding` is `loading`.**
