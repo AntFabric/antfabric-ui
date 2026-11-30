@@ -2347,6 +2347,10 @@
       "TypingIndicatorProps",
       "TypingIndicatorSlot"
     ],
+    "@antfabric/ui-react/templates": [
+      "WorkspaceShell",
+      "WorkspaceShellProps"
+    ],
     "@antfabric/ui-react-native": [
       "Accordion",
       "AccordionContent",

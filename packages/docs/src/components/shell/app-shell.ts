@@ -25,7 +25,7 @@ const header: Scene = c("pane-header", {
   children: [
     c("pane-header.leading", {}, [c("app-shell.trigger")]),
     c("pane-header.heading", {}, [c("pane-header.title", { children: "Channels" })]),
-    c("pane-header.actions", {}, [c("button", { variant: "outline", size: "icon", "aria-label": "Notifications", children: [{ el: "icon", icon: "bell" }] })]),
+    c("pane-header.actions", {}, [c("button", { variant: "secondary", size: "icon", "aria-label": "Notifications", children: [{ el: "icon", icon: "bell" }] })]),
   ],
 });
 
