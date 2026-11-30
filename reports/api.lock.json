@@ -2228,6 +2228,7 @@
       "AppMenuBarSlot",
       "AppMenuBarWebItem",
       "NavRail",
+      "NavRailItem",
       "NavRailLevel",
       "NavRailProps",
       "NavRailSlot",

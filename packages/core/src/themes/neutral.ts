@@ -88,7 +88,9 @@ export const neutralInput: ThemeInput = {
             page: "#ffffff",
             card: "#ffffff",
             raised: "#ffffff",
-            chrome: "#ffffff",
+            // The surfaces you navigate from (the nav rail, the app shell's canvas, a title bar) are a grey a step under white (zinc 100), so a white
+            // card on them (the rail's current row, the shell's inset panel) stands off it, and a wash on them is the selected grey, a step deeper.
+            chrome: "#f4f4f5",
             sidebar: "#fafafa",
             recessed: "#fafafa",
             muted: "#f4f4f5",

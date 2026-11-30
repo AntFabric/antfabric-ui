@@ -7,14 +7,14 @@ const docs: ComponentDocs = {
   category: "shell",
   level: "organism",
   status: "beta",
-  description: "The app's one persistent navigation column, at the left edge on desktop and web: 64px of icons collapsed, 248px with labels open, opened and closed by the sidebar button in the title bar or the web top bar. It reads top to bottom as identity, search, the places to be, what is waiting, then you — and the place you are is one soft coral pill that slides between rows. Two variants: flat (variant 1) lists the destinations; drill-in (variant 2), which the web and desktop screens use, opens a destination's sections in the rail itself, its icon taking the logo's place at the top.",
+  description: "The app's one persistent navigation column, at the left edge on desktop and web: a 68px rail of icons collapsed, 260px with labels open, opened and closed by the app shell's trigger, the title bar or the web top bar. It reads top to bottom as identity, search, the places to be (in labelled groups), what is waiting, then you — and the place you are is a raised card. Every row sits at one x in both widths, so collapsing only narrows the column: the words fade, nothing jumps. Its colours are roles, so the app's theme decides them. Two variants: flat (variant 1) lists the destinations; drill-in (variant 2), which the web and desktop screens use, opens a destination's sections in the rail itself, its icon taking the logo's place at the top.",
   props: {},
   kind: "pattern",
   parts: {
     root: {
       slot: "nav-rail",
       element: "nav",
-      description: "The icon rail down the start edge of the window: the lockup and the workspace chip, search, the destinations, the utility rows, and the profile. Drawn from its own data-slots (nav-rail-header, -brand, -lockup, -logo, -logo-glyph, -tile-icon, -wordmark, -pill, -chevron, -search, -search-icon, -search-text, -list, -row, -row-icon, -row-mark, -row-label, -spacer, -notice, -separator, -profile, -profile-text, -profile-name, -profile-email).",
+      description: "The icon rail down the start edge of the window: the lockup and the workspace chip, search, the destinations, the utility rows, and the profile. Drawn from its own data-slots (nav-rail-header, -brand, -lockup, -logo, -logo-glyph, -tile-icon, -wordmark, -pill, -chevron, -search, -search-icon, -search-text, -list, -group, -group-label, -group-text, -group-rule, -row, -row-indicator, -row-icon, -row-mark, -row-label, -spacer, -notice, -separator, -profile, -profile-text, -profile-name, -profile-email, -profile-chevron). Its groups and rows are SidebarGroup, SidebarMenu and SidebarMenuButton, a collapsed row's name a Tooltip, the profile's menu a DropdownMenu.",
       required: true,
       props: {
         variant: {
@@ -26,7 +26,7 @@ const docs: ComponentDocs = {
         expanded: {
           type: "boolean",
           default: false,
-          description: "248px with labels, or 64px of icons. The sidebar button in the title bar (title-bar) or the web top bar (web-top-bar) sets it; pass `onExpandedChange` and the rail draws its own chevron too. Remembered per device.",
+          description: "260px with labels, or a 68px rail of icons. The app shell's trigger, the sidebar button in the title bar (title-bar) or the web top bar (web-top-bar) sets it; pass `onExpandedChange` and the rail draws its own chevron too. Remembered per device.",
         },
         bareLogo: {
           type: "boolean",
@@ -60,7 +60,7 @@ const docs: ComponentDocs = {
           type: "string",
           default: "",
           sample: "channels",
-          description: "The key of the row that carries the pill. A key no destination has (\"none\" while the profile screen covers the workspace) marks none.",
+          description: "The key of the row drawn current (the raised card). A key no destination has (\"none\" while the profile screen covers the workspace) marks none.",
         },
         level: {
           type: "enum",
@@ -77,7 +77,7 @@ const docs: ComponentDocs = {
           type: "array",
           default: [],
           sample: NAV_RAIL_DESTINATIONS,
-          description: "{ key, label, icon, badge, max?, sections? } in rail order. max defaults to 9 (9+); the Inbox opts up to 999 because a mail backlog is measured in hundreds. Meetings and My tasks never badge: a schedule is not a backlog. sections, for the drill-in variant, are { key, label, icon, badge?, max? }, supplied by the app: the Inbox's mail folders, a channel sidebar's sections, Meetings' Day and Week, My tasks' Due today and Done.",
+          description: "{ key, label, icon, badge, max?, href?, group?, sections? } in rail order. href makes the row a real link (with onActiveChange passed, a plain click is the app's to route); consecutive destinations with one group are listed under that heading, which is a short line while collapsed. max defaults to 9 (9+); the Inbox opts up to 999 because a mail backlog is measured in hundreds. Meetings and My tasks never badge: a schedule is not a backlog. sections, for the drill-in variant, are { key, label, icon, badge?, max? }, supplied by the app: the Inbox's mail folders, a channel sidebar's sections, Meetings' Day and Week, My tasks' Due today and Done.",
         },
         search: {
           type: "boolean",
@@ -101,7 +101,17 @@ const docs: ComponentDocs = {
           type: "string",
           default: "",
           sample: "priya.raman@example.com",
-          description: "Under the name while expanded.",
+          description: "Under the name while expanded, when there is no `userDetail`.",
+        },
+        userDetail: {
+          type: "string",
+          default: "",
+          description: "The line under the name while expanded, such as a role (Product designer). Empty shows `email`.",
+        },
+        profileMenu: {
+          type: "array",
+          default: [],
+          description: "MenuItem[]: the profile button's menu (Account, Settings, a separator, Sign out with tone danger). The rail opens it itself, above the button. Empty, the button calls `onProfile` and the app opens its own.",
         },
         avatarSrc: {
           type: "string",
@@ -161,6 +171,12 @@ const docs: ComponentDocs = {
         },
         onProfile: {
           type: "event",
+          description: "The profile button was pressed, when there is no `profileMenu`.",
+        },
+        onProfileMenuSelect: {
+          type: "event",
+          args: "item: MenuItem",
+          description: "A row of `profileMenu` was chosen: its item, whole.",
         },
         onWorkspace: {
           type: "event",
@@ -175,7 +191,7 @@ const docs: ComponentDocs = {
           type: "boolean",
           default: false,
           platforms: ["web", "desktop"],
-          description: "The menu the profile button opens is open: the button's aria-expanded. The app opens it from `onProfile`.",
+          description: "The menu the profile button opens is open: the button's aria-expanded. The app opens it from `onProfile` (with no `profileMenu`).",
         },
         className: {
           type: "string",
@@ -191,11 +207,11 @@ const docs: ComponentDocs = {
   platforms: {
     web: {
       status: "ready",
-      base: "A <nav aria-label=\"Main\"> with a nested <nav aria-label=\"Mode\">: every row a <button> (aria-current=\"page\" on the current one, a title as its tooltip) with Badge, Kbd and Avatar, and the expand chevron a Button; classes from its spec (data-slot per part), hover and focus from CSS. active, level and section are useControllable with onActiveChange, onLevelChange and onSectionChange; expanded is the app's, set by the web top bar's sidebar button (onSidebarExpandedChange). The pill is painted on the current row (no shared sliding indicator yet), and rows are buttons, not router links, since there is no href prop",
+      base: "A <nav aria-label=\"Main\"> with a nested <nav aria-label=\"Mode\">: each group a SidebarGroup holding a SidebarMenu, each row a SidebarMenuButton (an <a> when the destination has an href; aria-current=\"page\" on the current one), a collapsed row's name a Tooltip, with Badge, Kbd and Avatar, the profile's menu a DropdownMenu and the expand chevron a Button; classes from its spec (data-slot per part), hover and focus from CSS. active, level and section are useControllable with onActiveChange, onLevelChange and onSectionChange; expanded is the app's (AppShell, the web top bar's sidebar button). ↑ and ↓ move between the rows.",
       import: "import { NavRail } from \"@antfabric/ui-react/shell\"",
       notes: [
         "The same rail as desktop, under the web top bar rather than beside traffic lights. Every row is a real link — /assistant, /projects, /channels — so ⌘-click and middle-click open a destination in a new tab.",
-        "The active row comes from the route, not from state: Back in the browser moves the pill.",
+        "The active row comes from the route, not from state: Back in the browser moves the current row.",
         "Desktop's jump chords mostly collide in a browser (⌘⇧T reopens a closed tab, ⌘⇧C is the inspector, ⌘⇧P a private window in Firefox, ⌘⇧M Chrome's profile menu). The web uses two-key sequences instead: G then A, P, C, M, T, R, I.",
         "Report a bug on the web opens the same report flow without the native screenshot; it asks to capture the tab with getDisplayMedia and works without it.",
         "The rail's width is opened and closed from the web top bar, by the sidebar button before Back, as shadcn's sidebar puts its trigger outside the sidebar. The rail holds only navigation.",
@@ -222,17 +238,16 @@ const docs: ComponentDocs = {
     },
     desktop: {
       status: "ready",
-      base: "The same @antfabric/ui-react component as the web: <button> rows over t with Badge, Kbd and Avatar, states from useInteraction; the width animates by a CSS transition and the labels fade in with enter(\"fade\"). Drill-in: the sections slide in with enter(\"slide-left\") and the destinations back with enter(\"slide-right\"), the tile pops in with enter(\"pop\"). The coral pill is drawn on the current row; the sliding indicator (useSlidingIndicator) and the destination icon's flight to the top are not in the kit yet",
+      base: "The same @antfabric/ui-react component as the web: SidebarMenuButton rows with Badge, Kbd, Avatar and Tooltip, states from CSS; the width animates by a CSS transition and the labels, always mounted, fade with it. Drill-in: the sections slide in with enter(\"slide-left\") and the destinations back with enter(\"slide-right\"), the tile pops in with enter(\"pop\"). The coral pill is drawn on the current row; the sliding indicator (useSlidingIndicator) and the destination icon's flight to the top are not in the kit yet",
       import: "import { NavRail } from \"@antfabric/ui-react/shell\"",
       notes: [
-        "Every row is 40px — a circle collapsed, a pill expanded (the rail stays round; only the search field is squared).",
-        "The active pill is ONE element that slides between rows with a leading edge faster than its trailing edge, so it stretches toward the destination and settles. Rows paint nothing; the catalogue draws the pill on the active row because it cannot animate.",
-        "Colour: --brand-soft fill with a --brand-active label (the 'brand-strong' repair NavRail names, 5.40:1); --brand on that fill is 3.11:1, which fails AA.",
+        "Every row is 36px and the full width, its icon at one x whether the rail is open or not (centred in the 68px rail), so the width animates and the words fade without anything moving.",
+        "The current row is a raised card (bg-card, shadow-hairline, strong ink, medium weight) with a 3px bar of the brand down its start edge: a theme recolours both by their roles.",
         "Badge caps come from the destination: 9+ for Channels and Recordings; the Inbox prints up to 999 and then '1k+', because the collapsed rail fits three glyphs and a fourth hangs over the seam.",
         "UpdateNotice mounts here and renders nothing unless a release is waiting (it was once mounted nowhere, and an offered update drew nothing).",
-        "Pressing a destination sets `active` and the pill moves to it. The rail keeps it itself until the app passes it back (useControllable), and reports it through onActiveChange, so the catalogue preview is interactive.",
-        "The rail has no collapse control of its own: the sidebar button sits in the title bar, after the traffic lights (or ☰) and before Back, as shadcn's sidebar puts its trigger outside the sidebar. Its onSidebarToggle gives the app the width to pass as `expanded`, and the rail's width animates between 64px and 248px while the labels fade in.",
-        "Drill-in (variant 2), which the desktop screens draw: pressing a destination that has sections moves its icon onto the coral tile where the logo was and lists its sections under it (`level` 'sections'); expanded, the wordmark becomes the destination's name and the workspace pill a Main menu chip. The tile (an arrow on hover or focus), the chip and Esc go back to the destinations (`level` 'menu'). Each destination reopens on the section last open there. A destination without sections opens directly, as in variant 1.",
+        "Pressing a destination sets `active` and it becomes the current row. The rail keeps it itself until the app passes it back (useControllable), and reports it through onActiveChange, so the catalogue preview is interactive.",
+        "The rail has no collapse control of its own: the sidebar button sits in the title bar, after the traffic lights (or ☰) and before Back, as shadcn's sidebar puts its trigger outside the sidebar. Its onSidebarToggle gives the app the width to pass as `expanded`, and the rail's width animates between 68px and 260px while the labels fade.",
+        "Drill-in (variant 2), which the desktop screens draw: pressing a destination that has sections moves its icon onto the brand tile where the logo was and lists its sections under it (`level` 'sections'); expanded, the wordmark becomes the destination's name and the workspace pill a Main menu chip. The tile (an arrow on hover or focus), the chip and Esc go back to the destinations (`level` 'menu'). Each destination reopens on the section last open there. A destination without sections opens directly, as in variant 1.",
         "The drill-in variant puts a destination's sections in the rail itself; a flat rail leaves them in the pane beside it.",
         "The workspace pill opens the workspace switcher. Collapsed, the pill is hidden, so the profile menu carries 'Switch workspace'.",
         "Window chrome: under the macOS traffic lights the rail starts below the 44px title bar (title-bar).",
@@ -280,12 +295,12 @@ const docs: ComponentDocs = {
   a11y: {
     role: "navigation",
     notes: [
-      "The current row has aria-current=\"page\"; the pill itself is aria-hidden and carries no text, so the place is announced once.",
+      "The current row has aria-current=\"page\", so the place is announced once. To the eye it is marked by the bar at its start (the primary, which holds 3:1 on the chrome; WCAG 1.4.11), not by the white-on-grey fill alone, and by its strong ink and weight. A group's heading names its role=\"group\"; the visible heading is aria-hidden so it is not read twice.",
       "Labels are built from the UNCAPPED number — 'Inbox, 390 unread' — even when the eye sees 9+ or 1k+.",
       "Collapsed, every row keeps its accessible name and gets a tooltip; nothing is icon-only to a screen reader.",
       "Drill-in: the list is a <nav> named for where it is ('Mode', or 'Channels sections'). The top tile is a button named 'Channels. Back to the main menu', so the destination is announced where the logo was.",
       "Drill-in: opening a destination or going back replaces the pressed row, so focus moves to the row that is now current instead of falling to the page. Escape in a destination's sections goes back.",
-      "The workspace chip and the profile button are menu buttons (aria-haspopup=\"menu\"); their aria-expanded follows `workspaceMenuOpen` and `profileMenuOpen`, which the app sets while its menu is open.",
+      "The workspace chip and the profile button are menu buttons (aria-haspopup=\"menu\"). With `profileMenu` the rail opens the profile's menu itself (a DropdownMenu, which sets aria-expanded); without it, aria-expanded follows `workspaceMenuOpen` and `profileMenuOpen`, which the app sets while its menu is open.",
       "The profile button says the face's presence in words: 'Priya Raman, active, profile and sign out' (`profileWithPresence`); with `presence: \"none\"` it is 'Priya Raman, profile and sign out'.",
       "The destination list scrolls when it does not fit, so the utilities and the profile stay in view. Every row, the utilities and the profile draw a focus ring.",
     ],
@@ -300,6 +315,44 @@ const docs: ComponentDocs = {
       name: "Variant 1 · flat, expanded",
       props: {
         expanded: true,
+      },
+      platforms: ["web", "desktop"],
+    },
+    {
+      name: "Grouped, with links and a profile menu",
+      description: "Destinations under group headings, each a real link, and the person's role under their name. The profile button opens Account, Settings and Sign out above it. Collapse it and the headings become short lines.",
+      props: {
+        expanded: true,
+        active: "channels",
+        userName: "Priya Raman",
+        userDetail: "Product designer",
+        utilities: [],
+        destinations: [
+          { key: "home", label: "Home", icon: "house", href: "/home", group: "Workspace" },
+          { key: "assistant", label: "Assistant", icon: "sparkles", href: "/assistant", group: "Workspace" },
+          { key: "channels", label: "Channels", icon: "hash", href: "/channels", group: "Connect", badge: 4 },
+          { key: "meetings", label: "Meetings", icon: "calendar", href: "/meetings", group: "Connect" },
+        ],
+        profileMenu: [
+          { key: "account", label: "Account", icon: "circle-user-round" },
+          { key: "settings", label: "Settings", icon: "settings" },
+          { type: "separator" },
+          { key: "sign-out", label: "Sign out", icon: "log-out", tone: "danger" },
+        ],
+      },
+      platforms: ["web", "desktop"],
+    },
+    {
+      name: "Grouped, collapsed",
+      props: {
+        active: "channels",
+        utilities: [],
+        destinations: [
+          { key: "home", label: "Home", icon: "house", href: "/home", group: "Workspace" },
+          { key: "assistant", label: "Assistant", icon: "sparkles", href: "/assistant", group: "Workspace" },
+          { key: "channels", label: "Channels", icon: "hash", href: "/channels", group: "Connect", badge: 4 },
+          { key: "meetings", label: "Meetings", icon: "calendar", href: "/meetings", group: "Connect" },
+        ],
       },
       platforms: ["web", "desktop"],
     },
@@ -450,7 +503,7 @@ const docs: ComponentDocs = {
       },
     },
     {
-      title: "Big counts in a 64px column",
+      title: "Big counts in a 68px column",
       platforms: ["web", "desktop"],
       handling: "Channels and Recordings print 9+. The Inbox prints its real number up to 999 and then 1k+ — never 999+, which is four glyphs and hangs nine pixels past the rail's hairline. The accessible name keeps the exact count.",
       example: {
@@ -512,7 +565,7 @@ const docs: ComponentDocs = {
     {
       title: "No row is current",
       platforms: ["web", "desktop"],
-      handling: "The profile screen draws over the workspace and lights no row; the pill is not parked anywhere arbitrary — it is simply absent until a destination is chosen.",
+      handling: "The profile screen draws over the workspace and lights no row; no row is drawn current until a destination is chosen.",
       example: {
         name: "Profile open",
         props: {
@@ -540,12 +593,12 @@ const docs: ComponentDocs = {
     {
       title: "Reduced motion",
       platforms: ["web", "desktop"],
-      handling: "The pill jumps to the new row instead of sliding, and the rail's width change is instant. Drill-in: the sections and the destinations swap in place, without sliding, and the tile appears without popping. Hover washes keep their 120ms fade, which is not motion.",
+      handling: "The current row changes at once, and the rail's width change is instant. Drill-in: the sections and the destinations swap in place, without sliding, and the tile appears without popping. Hover washes keep their 120ms fade, which is not motion.",
     },
     {
       title: "Drill-in: a destination with no sections",
       platforms: ["web", "desktop"],
-      handling: "It opens directly, as in variant 1: the pill moves to it and the rail stays on the destinations, with no chevron on hover. Only a destination with sections gets a second level.",
+      handling: "It opens directly, as in variant 1: it becomes current and the rail stays on the destinations, with no chevron on hover. Only a destination with sections gets a second level.",
       example: {
         name: "Nothing to drill into",
         props: {
@@ -613,7 +666,7 @@ const docs: ComponentDocs = {
     {
       title: "Dark mode",
       platforms: ["web", "desktop"],
-      handling: "The rail is --surface-chrome on the darker page; the pill becomes --brand-soft dark (#382525) with the light coral label, and the hairline on the right edge stays the only seam.",
+      handling: "Every colour is a role, so dark is the theme's: the rail is the chrome fill, the current row the dark card with its hairline shadow, a row at rest the subtle ink.",
     },
   ],
   related: [
@@ -629,7 +682,7 @@ const docs: ComponentDocs = {
     {
       id: "go-to-a-destination",
       title: "Go to the Inbox from the rail",
-      description: "The rail never decides where you are. The store on the desktop, or the route on the web, says which row is current; pressing a row asks to go there, and the one pill slides after it.",
+      description: "The rail never decides where you are. The store on the desktop, or the route on the web, says which row is current; pressing a row asks to go there, and the current row follows.",
       platforms: ["web", "desktop"],
       steps: [
         {
@@ -642,7 +695,7 @@ const docs: ComponentDocs = {
         {
           kind: "data",
           title: "The route lights the row",
-          detail: "Each row is a TanStack Router <Link>, and activeProps gives the current one aria-current and the pill, so the browser's own Back moves the pill too. The counts are one TanStack Query read, shared with the tab title.",
+          detail: "Each row is a TanStack Router <Link>, and the route gives `active`, so the browser's own Back moves the current row too. The counts are one TanStack Query read, shared with the tab title.",
           code: "<Link to=\"/inbox\" activeProps={{ 'aria-current': 'page' }}>",
           platforms: ["web"],
         },
@@ -673,8 +726,8 @@ const docs: ComponentDocs = {
         },
         {
           kind: "motion",
-          title: "The pill slides down to Inbox",
-          detail: "One coral-soft pill, not a fill on each row. Its leading edge arrives in 180ms (--duration-quick) and its trailing edge in 320ms (--duration-slow), so it stretches toward the Inbox and then settles. With Reduce Motion it jumps.",
+          title: "The current card moves to Inbox",
+          detail: "The raised card leaves Channels and draws on Inbox, its fill and ink easing with the row's transition. With Reduce Motion it changes at once.",
         },
         {
           kind: "result",
@@ -751,7 +804,7 @@ const docs: ComponentDocs = {
         },
         {
           kind: "motion",
-          title: "The rail widens to 248px and the labels fade in",
+          title: "The rail widens to 260px and the labels fade in",
           detail: "The width eases over 200ms (--duration-base). The pill is re-measured without easing, so it widens with the rows instead of chasing them. The workspace pill and the search field fade in under the lockup.",
           enter: "fade",
         },
@@ -769,7 +822,7 @@ const docs: ComponentDocs = {
         {
           kind: "motion",
           title: "The rail narrows and the pill lands on Meetings",
-          detail: "The width eases back to 64px while the pill slides from Channels to Meetings. The labels leave at once rather than squeezing.",
+          detail: "The width eases back to 68px and the current row moves from Channels to Meetings. The labels fade rather than squeezing; the icons stay where they are.",
         },
         {
           kind: "result",
@@ -852,7 +905,7 @@ const docs: ComponentDocs = {
         {
           kind: "motion",
           title: "The Inbox's icon takes the logo's place and its folders slide in",
-          detail: "The coral tile pops in where the logo was and the folders slide in from the right. Expanded, the wordmark becomes Inbox and the workspace pill the Main menu chip. With Reduce Motion they swap in place.",
+          detail: "The brand tile pops in where the logo was and the folders slide in from the right. Expanded, the wordmark becomes Inbox and the workspace pill the Main menu chip. With Reduce Motion they swap in place.",
           enter: "slide-left",
         },
         {
