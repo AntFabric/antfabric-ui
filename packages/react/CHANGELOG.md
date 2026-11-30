@@ -1,5 +1,21 @@
 # @antfabric/ui-react
 
+## Unreleased
+
+The app-shell design, built from the kit's own parts. The version is decided before it is released.
+
+### Added
+
+- **`AppShell`, `AppShellInset`, `AppShellTrigger` and `useAppShell()`** (`./shell`, web and desktop): the app's frame. The navigation sits on the canvas and the module in an inset panel; the shell owns whether the navigation is expanded (`navExpanded`, `defaultNavExpanded`, `onNavExpandedChange`) and never touches storage.
+- **`@antfabric/ui-react/templates`**, with **`WorkspaceShell`**: AppShell, NavRail, an inset panel whose header holds the trigger, the page's name and its buttons, the module's sidebar and its body, in one import.
+- **`NavRail`**: a destination may carry `href` (a real link; with `onActiveChange` a plain click is the app's to route) and `group` (labelled groups, a short line while collapsed), typed `NavRailItem`. New props `userDetail`, `profileMenu` and `onProfileMenuSelect` (the rail opens the profile's DropdownMenu itself). Inside an AppShell it draws the shell's width.
+- **`SidebarHeader` and `SidebarFooter`**, and **`SidebarMenu tree`**: rows that hang off a guide line with a rounded elbow into each, as a `SidebarMenuSub`'s now do.
+
+### Changed
+
+- **`NavRail` looks like the app-shell design**: 68px collapsed and 260px open, 36px rows whose icon keeps one x, the current row a white card with a primary bar at its start (it holds 3:1 on the chrome), a bordered search field and a profile card. Its rows nest `SidebarMenuButton`, collapsed names are `Tooltip`s, and ↑ and ↓ move between rows.
+- **`Sidebar` on web and desktop**: the group heading is a small muted label with its chevron at the end; rows rest in the subtle ink with a muted wash on hover; nested rows are as tall as top-level ones. The phone is unchanged.
+
 ## 2.0.0
 
 **A major release: one break, made once.** Every component is rebuilt on standard parts with the standard names: Radix on the web and the desktop, vendored rn-primitives on the phone, styled by one spec of Tailwind v4 classes per component (Uniwind 1.14 on the phone) over the same tokens, so AntFabric's look and `neutral` draw what 1.2 drew. There is no compatibility layer: **[`MIGRATION-2.0.md`](../../MIGRATION-2.0.md) lists every break and what to write instead**, with a checklist.

@@ -36,8 +36,9 @@ export function App() {
 |---|---|
 | `@antfabric/ui-react` | the root, providers and the generic components |
 | `@antfabric/ui-react/data` | charts, KPIs, panels and tables (brings recharts) |
-| `@antfabric/ui-react/shell` | the app frame and pictures of native surfaces |
+| `@antfabric/ui-react/shell` | the app frame (`AppShell`, `NavRail`, `Sidebar`) and pictures of native surfaces |
 | `@antfabric/ui-react/chat` | messages, threads and the composer |
+| `@antfabric/ui-react/templates` | whole frames to start an app from: `WorkspaceShell` |
 
 The packages are ES modules only, and every file starts with `"use client"`.
 

@@ -13,7 +13,7 @@ For a team starting a product or a surface on AntFabric UI 2.0: the web (any Rea
 
 **Coming from 1.2?** Follow [`MIGRATION-2.0.md`](MIGRATION-2.0.md): it has every break and what to write instead. **On 0.1, 1.0 or 1.1?** Go through [`MIGRATION.md`](MIGRATION.md) to 1.2 first.
 
-Each kit also has three subpaths, in the same package: `./data` (charts, KPIs, panels and tables), `./shell` (the app frame and the native surfaces around it) and `./chat` (messages, threads and the composer). They are not part of the root, so an app that never imports one carries none of it: `./data` is the one that brings recharts (web) or react-native-gifted-charts (phone), which are the kit's own dependencies, not yours.
+Each kit also has three subpaths, in the same package: `./data` (charts, KPIs, panels and tables), `./shell` (the app frame and the native surfaces around it) and `./chat` (messages, threads and the composer). The web kit has a fourth, `./templates`: whole frames, such as `WorkspaceShell`, to start an app from. They are not part of the root, so an app that never imports one carries none of it: `./data` is the one that brings recharts (web) or react-native-gifted-charts (phone), which are the kit's own dependencies, not yours.
 
 ## 1. Before you start
 
@@ -310,10 +310,13 @@ import { Dialog, DialogTrigger, DialogContent, DialogTitle, DropdownMenu, Dropdo
 import { Tabs, TabsList, TabsTrigger, TabsContent, Breadcrumb, NavigationMenu, Menubar } from "@antfabric/ui-react";          // navigation
 
 // The three subpaths, not part of the root:
-import { Sidebar, SidebarItem, NavRail, TitleBar, WebTopBar, AppMenuBar, WorkspaceSwitcher, OsNotification, TrayMenu, AppBadge } from "@antfabric/ui-react/shell"; // the app frame
+import { AppShell, AppShellInset, AppShellTrigger, NavRail, Sidebar, SidebarHeader, SidebarItem, TitleBar, WebTopBar, AppMenuBar, WorkspaceSwitcher, OsNotification, TrayMenu, AppBadge } from "@antfabric/ui-react/shell"; // the app frame
 import { Message, MessageActions, Composer, ReactionPill, ThreadSummary, TypingIndicator, MessageDivider } from "@antfabric/ui-react/chat";  // the conversation
 import { Chart, BarChart, LineChart, KpiCard, DataTable, Table } from "@antfabric/ui-react/data";                                          // charts, KPIs, tables
+import { WorkspaceShell } from "@antfabric/ui-react/templates";                                                                          // a whole frame (web)
 ```
+
+**The app frame.** `AppShell` is the canvas with the app's navigation (a `NavRail`) on it and the module in an `AppShellInset` beside it. It owns whether the navigation is expanded: pass `defaultNavExpanded` from a cookie (so a server render draws the same width) and save it in `onNavExpandedChange`; the kit never touches storage. A module's header holds an `AppShellTrigger`, and anything inside reads the state with `useAppShell()`. `WorkspaceShell` (`./templates`) is that frame in one import, with a header (trigger, title, buttons), the module's sidebar and its body; its colours, canvas and corners are your theme's, so start from `defineTheme({ extends: themes.neutral, brand, tokens })`.
 
 The phone has the same names from `@antfabric/ui-react-native`, minus what a phone has no use for (`Kbd`, `Tooltip`, `HoverCard`, `Breadcrumb`, `NavigationMenu`, `Menubar`, `NavRail`, `TitleBar`, `WebTopBar`, `AppMenuBar`, `TrayMenu`, `MessageActions`) and plus `SwipeRow` (root), `TabBar` and `MobileHeader` (`./shell`). Each component's page in the catalogue, and `platforms.<p>.import` in `/components.json`, give its exact import line.
 
