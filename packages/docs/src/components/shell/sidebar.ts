@@ -64,6 +64,37 @@ const TREE: Scene = group("Projects", [
 
 const sidebarProps = (...groups: Scene[]) => ({ children: groups });
 
+/** A module's own sidebar, as the app-shell design draws it: search and New message above, groups whose rows hang off a guide line, Add channels below. */
+const MODULE: Scene[] = [
+  part("header", {}, [
+    { el: "component", use: "search-field", props: { placeholder: "Search channels and DMs", label: "Search channels and DMs" } },
+    part("menu", {}, [part("menuItem", {}, [part("menuButton", { icon: "users" }, [part("menuLabel", {}, ["New message"])])])]),
+  ], ["web", "desktop"]),
+  part("group", { label: "Channels" }, [
+    part("groupHeader", {}, [part("groupLabel", {}, ["Channels"])]),
+    part("groupContent", {}, [
+      part("menu", { tree: true }, [row({ name: "platform-eng", glyph: "#" }), row({ name: "design-crit", glyph: "#", unread: true, mentions: 3 }), row({ name: "release-train", glyph: "#", isActive: true })]),
+    ]),
+  ]),
+  part("group", { label: "Projects" }, [
+    part("groupHeader", {}, [part("groupLabel", {}, ["Projects"])]),
+    part("groupContent", {}, [
+      part("menu", { tree: true }, [
+        row({
+          name: "Atlas",
+          icon: "folder",
+          sub: part("menuSub", {}, [
+            part("menuSubItem", {}, [part("menuSubButton", { glyph: "#" }, [part("menuLabel", {}, ["atlas-launch"])])]),
+            part("menuSubItem", {}, [part("menuSubButton", { glyph: "#", unread: true }, [part("menuLabel", {}, ["atlas-design"])])]),
+          ]),
+        }),
+        row({ name: "Beacon", icon: "folder" }),
+      ]),
+    ]),
+  ]),
+  part("footer", {}, [part("menu", {}, [part("menuItem", {}, [part("menuButton", { icon: "plus" }, [part("menuLabel", {}, ["Add channels"])])])])], ["web", "desktop"]),
+];
+
 const docs: ComponentDocs = {
   id: "sidebar",
   name: "Sidebar",
@@ -83,6 +114,26 @@ const docs: ComponentDocs = {
       props: {
         children: { type: "node", sample: [CHANNELS], description: "The groups, one under another." },
         className: { type: "string", description: "Classes over the column, merged over its own." },
+      },
+    },
+    header: {
+      slot: "sidebar-header",
+      element: "div",
+      platforms: ["web", "desktop"],
+      description: "The rows above the groups: a SearchField that filters them and a New message row. On the phone the screen's own header holds the search.",
+      props: {
+        children: { type: "node", description: "A SearchField, and rows (a SidebarMenu of SidebarMenuButtons)." },
+        className: { type: "string", description: "Classes over the header, merged over its own." },
+      },
+    },
+    footer: {
+      slot: "sidebar-footer",
+      element: "div",
+      platforms: ["web", "desktop"],
+      description: "The rows below the groups: an Add channels row.",
+      props: {
+        children: { type: "node", description: "Rows (a SidebarMenu of SidebarMenuButtons)." },
+        className: { type: "string", description: "Classes over the footer, merged over its own." },
       },
     },
     group: {
@@ -110,7 +161,7 @@ const docs: ComponentDocs = {
     groupLabel: {
       slot: "sidebar-group-label",
       element: "button",
-      description: "The group's disclosure toggle: a chevron that turns, an optional mark, the words, and the unread count while the group is collapsed. Pressing it opens or closes the group.",
+      description: "The group's disclosure toggle, the full width of the header: an optional mark, the words (a small muted heading), the unread count while the group is collapsed, and a chevron at its end that turns as the group closes. Pressing it opens or closes the group.",
       props: {
         children: { type: "node", sample: "Channels", description: "The group's name, as words." },
         icon: { type: "icon", default: "", description: "A mark before the words, in the group's accent (a star for Starred). Empty draws none." },
@@ -157,6 +208,7 @@ const docs: ComponentDocs = {
       description: "The list of rows (role=list), a hairline apart. On web and desktop ↑ and ↓ (and Home and End) move focus between its buttons, nested ones included; every button also stays in the tab order.",
       props: {
         children: { type: "node", description: "SidebarMenuItems." },
+        tree: { type: "boolean", default: false, platforms: ["web", "desktop"], description: "Hang the rows off a guide line, 24 in, with a rounded elbow into each (as a SidebarMenuSub's): a list of channels under its heading." },
         className: { type: "string", description: "Classes over the list, merged over its own." },
       },
     },
@@ -276,7 +328,7 @@ const docs: ComponentDocs = {
     menuSub: {
       slot: "sidebar-menu-sub",
       element: "div",
-      description: "The list nested under a row (a project's channels), with a connector line down its start edge, drawn from the hairline token. The phone indents it and draws no line.",
+      description: "The list nested under a row (a project's channels), 24 in: its rows hang off a guide line from under the parent's mark, with a rounded elbow into each, drawn from the hairline token. The phone indents it and draws no line.",
       props: {
         children: { type: "node", description: "SidebarMenuSubItems." },
         className: { type: "string", description: "Classes over the nested list, merged over its own." },
@@ -295,7 +347,7 @@ const docs: ComponentDocs = {
       slot: "sidebar-menu-sub-button",
       element: "button",
       primitive: "radix-ui#Slot.Root",
-      description: "A nested row's press: one step denser and quieter than a top-level row, with the same washes.",
+      description: "A nested row's press: the same height, ink and washes as a top-level row.",
       props: {
         children: { type: "node", description: "The words (a SidebarMenuLabel) and a count. With asChild, the one link that holds them." },
         asChild: { type: "boolean", default: false, description: "Draws the row on its one child (a link)." },
@@ -317,7 +369,8 @@ const docs: ComponentDocs = {
       notes: [
         "A row that is one link is <SidebarMenuButton asChild><a href>…</a></SidebarMenuButton>; the row's ⋮ is a sibling of the link, never inside it.",
         "The open row is aria-current=\"page\" and the grey wash: never coral, which marks selection only in the nav rail.",
-        "The nested list's connector line sits under the parent's glyph column and is the hairline token, so it follows the theme.",
+        "The guide line sits 15px in, under the parent's mark, and ends in a rounded elbow into each row; it is the hairline token, so it follows the theme.",
+        "A row at rest is the subtle ink with a muted wash on hover; the open row and an unread one take the strong ink.",
       ],
       keyboard: [
         { keys: "Enter / Space", action: "On a row: opens the conversation. On a group's label: collapses or expands it" },
@@ -328,7 +381,7 @@ const docs: ComponentDocs = {
     },
     desktop: {
       status: "ready",
-      base: "The same @antfabric/ui-react parts as the web: dense rows (30px, a 7px radius fill) and a 22px group label.",
+      base: "The same @antfabric/ui-react parts as the web: 32px rows and a 32px group heading whose chevron sits at its end.",
       import: "import { Sidebar, SidebarGroup, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from \"@antfabric/ui-react/shell\"",
       notes: ["The same keys as the web; Alt+↑ / Alt+↓ (previous and next conversation from anywhere) are the app's."],
       keyboard: [
@@ -362,6 +415,13 @@ const docs: ComponentDocs = {
   },
   examples: [
     { name: "Group", props: sidebarProps(CHANNELS), width: 248 },
+    {
+      name: "A module's sidebar",
+      description: "Search and New message above, groups whose rows hang off a guide line (tree), a project's channels nested under it, and Add channels below.",
+      props: { children: MODULE },
+      platforms: ["web", "desktop"],
+      width: 280,
+    },
     {
       name: "Rows",
       props: sidebarProps(

@@ -7,6 +7,7 @@ A shadcn-like look: zinc greys, a near-black primary, small radii, Geist, plain-
 | | Light | Dark |
 |---|---|---|
 | `color.background.page` / `card` / `raised` | `#fff` / `#fff` / `#fff` | `#09090b` / `#18181b` / `#202023` |
+| `color.background.chrome` | `#f4f4f5` | `#09090b` |
 | `color.background.sidebar` / `recessed` / `muted` / `selected` | `#fafafa` / `#fafafa` / `#f4f4f5` / `#eeeef0` | `#111113` / `#111113` / `#27272a` / `#34343a` |
 | `color.background.hover` | `#f4f4f5` | `#27272a` |
 | `color.text.strong` / `body` | `#09090b` / `#18181b` | `#fafafa` / `#e4e4e7` |

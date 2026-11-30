@@ -1,5 +1,16 @@
 # @antfabric/ui-core
 
+## 2.1.0
+
+### Added
+
+- **`appShellSpec`**, the AppShell's classes, and the `app-shell` strings (`expandNav`, `collapseNav`).
+
+### Changed
+
+- **`themes.neutral`'s `color.background.chrome` is zinc 100 (`#f4f4f5`)**, not white, so the white cards the app frame lays on it (the rail's current row, the shell's inset panel) read. The navigation surfaces (title bars, the web top bar, the rail) draw it under neutral.
+- The `nav-rail` and `sidebar` specs take the app-shell design (see `@antfabric/ui-react`).
+
 ## 2.0.0
 
 **A major release: one break, made once.** Every component is rebuilt on standard parts with the standard names: Radix on the web and the desktop, vendored rn-primitives on the phone, styled by one spec of Tailwind v4 classes per component (Uniwind 1.14 on the phone) over the same tokens, so AntFabric's look and `neutral` draw what 1.2 drew. There is no compatibility layer: **[`MIGRATION-2.0.md`](../../MIGRATION-2.0.md) lists every break and what to write instead**, with a checklist.

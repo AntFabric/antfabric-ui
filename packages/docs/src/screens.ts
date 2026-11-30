@@ -197,6 +197,23 @@ export const screens: ScreenDocs[] = [
     ],
   },
   {
+    id: "web-workspace",
+    name: "Workspace · web",
+    description: "The app-shell design rebuilt from the kit: the WorkspaceShell template (AppShell, NavRail, an inset panel with its header and trigger), the Channels module's own sidebar from Sidebar's parts, and the channel from ./chat. It is drawn under an app's own theme, defined in the catalogue: the kit ships neutral, and an app brings its brand.",
+    platform: "web",
+    frame: "browser",
+    width: 1280,
+    height: 800,
+    tab: "AntFabric · Channels",
+    url: "app.antfabric.com/channels",
+    notes: [
+      "One import draws the frame: WorkspaceShell from @antfabric/ui-react/templates. An app that outgrows it copies the template's source, which uses only the kit's public entries.",
+      "The trigger in the header opens and closes the navigation; the rail follows the shell's width and its rows keep one x.",
+      "The colours, the grey canvas and the rounder corners are the app's theme (defineTheme over neutral), not the kit's: the same screen under no theme is neutral.",
+      "The module's sidebar is Sidebar's parts: SidebarHeader (a SearchField and New message), groups whose rows hang off a guide line, a project's channels nested under it, and SidebarFooter (Add channels).",
+    ],
+  },
+  {
     id: "web-channel",
     name: "Channel · web",
     description: "The same workspace in a browser tab. The browser owns the window, so there is no title bar: the web top bar sits under the address bar with history wired to the browser's, search on Mod+K or /, the ⋯ app menu and “Open in desktop app”. The unread count lives in the tab title, “(3) AntFabric”.",

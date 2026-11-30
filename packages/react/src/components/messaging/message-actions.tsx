@@ -1,5 +1,5 @@
 import { useRef, type ComponentProps, type CSSProperties, type MouseEvent } from "react";
-import { buttonBadgeClass, defineVariants, menuItemKey, messageActionsSpec, useControllable, useStrings, type IconActionItem, type KitStrings, type MenuItem } from "@antfabric/ui-core";
+import { buttonBadgeClass, defineVariants, messageActionsSpec, useControllable, useStrings, type IconActionItem, type KitStrings, type MenuItem } from "@antfabric/ui-core";
 import { useInteraction } from "../../lib/interaction";
 import { useRovingKeys } from "../../lib/roving";
 import { withClassNames } from "../../lib/class-names";
@@ -8,21 +8,8 @@ import { cn } from "../../lib/utils";
 import { Button } from "../actions/button";
 import { Icon } from "../../lib/icon";
 import { Badge } from "../display/badge";
-import { Kbd } from "../display/kbd";
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuItemDescription,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuShortcut,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
-  DropdownMenuTrigger,
-} from "../overlays/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "../overlays/dropdown-menu";
+import { MenuRows } from "../../lib/menu-rows";
 
 /** The part names a `classNames` entry is keyed by. */
 export type MessageActionsSlot = keyof typeof messageActionsSpec.slots;
@@ -89,53 +76,6 @@ function QuickReaction({ emoji, onPress, strings, classes }: Pick<MessageActions
         {emoji}
       </span>
     </button>
-  );
-}
-
-/** The rows of a menu from data: a separator, a heading, a row (its icon, words, second line and shortcut), a toggle (`checked`) or a sub-menu. */
-function MenuRows({ items, onSelect }: { items: MenuItem[]; onSelect: (item: MenuItem) => void }) {
-  return (
-    <>
-      {items.map((item, i) => {
-        const key = menuItemKey(item) || `row-${i}`;
-        if (item.type === "separator") return <DropdownMenuSeparator key={key} />;
-        if (item.type === "label") return <DropdownMenuLabel key={key}>{item.label}</DropdownMenuLabel>;
-        const words = (
-          <>
-            {item.icon ? <Icon name={item.icon} /> : null}
-            {item.label}
-            {item.sublabel ? <DropdownMenuItemDescription>{item.sublabel}</DropdownMenuItemDescription> : null}
-            {item.shortcut ? (
-              <DropdownMenuShortcut>
-                <Kbd keys={item.shortcut} variant="bare" />
-              </DropdownMenuShortcut>
-            ) : item.count !== undefined ? (
-              <DropdownMenuShortcut>{item.count}</DropdownMenuShortcut>
-            ) : null}
-          </>
-        );
-        if (item.submenu)
-          return (
-            <DropdownMenuSub key={key}>
-              <DropdownMenuSubTrigger disabled={item.disabled}>{words}</DropdownMenuSubTrigger>
-              <DropdownMenuSubContent>
-                <MenuRows items={item.submenu} onSelect={onSelect} />
-              </DropdownMenuSubContent>
-            </DropdownMenuSub>
-          );
-        if (item.checked !== undefined)
-          return (
-            <DropdownMenuCheckboxItem key={key} checked={item.checked} disabled={item.disabled} onSelect={() => onSelect(item)}>
-              {words}
-            </DropdownMenuCheckboxItem>
-          );
-        return (
-          <DropdownMenuItem key={key} variant={item.tone === "danger" ? "destructive" : "default"} disabled={item.disabled} onSelect={() => onSelect(item)}>
-            {words}
-          </DropdownMenuItem>
-        );
-      })}
-    </>
   );
 }
 

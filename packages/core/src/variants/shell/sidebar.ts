@@ -27,22 +27,28 @@ import type { VariantSpec } from "../../variants";
  *   spacer that pushes the draft, the bell and the count to the end), and `sidebar-menu-button-preview` the second line.
  * - `sidebar-menu-action`: the row's ⋮, laid over its end (web and desktop); `showOnHover` makes it transparent until the row is hovered or holds
  *   focus. `sidebar-menu-badge`: the count (a Badge drawn into this slot).
- * - `sidebar-menu-sub`: the nested list under a row (a project's channels), with the connector line down its start edge, drawn from the hairline
- *   token. `sidebar-menu-sub-item` and `sidebar-menu-sub-button`: a nested row, one step denser and quieter than a top-level one.
+ * - `sidebar-menu-sub`: the nested list under a row (a project's channels), 24 in. On the web and the desktop its rows hang off a guide line
+ *   (`sidebar-tree-line`, from under the parent's mark to the last row) with a rounded elbow into each (`sidebar-tree-elbow`), drawn from the
+ *   hairline token; a `SidebarMenu` with `tree` draws its rows the same way. The phone indents and draws neither. `sidebar-menu-sub-item` and
+ *   `sidebar-menu-sub-button`: a nested row, the same height and washes as a top-level one.
+ * - `sidebar-header` and `sidebar-footer`: the rows above and below the groups (a SearchField and a New message row; Add channels).
  *
- * Chosen from existing tokens, nothing new: the connector is `border-border` at the glyph column (`ms-4.5`), and the nested row is
- * `text-size-body-sm` over `text-foreground-subtle` with the same washes as its parent, a `min-h-6` (24) tall.
+ * Chosen from existing tokens, nothing new: a row at rest is `text-foreground-subtle` with the `bg-muted` wash on hover and the strong ink
+ * when open or unread; the group's label is the small muted heading with the chevron at its end; the guide line and the elbows are
+ * `border-border`, the line 15 in, under the parent's mark.
  */
 const reset = "appearance-none border-0 border-solid border-transparent m-0 [font-style:inherit] leading-[inherit] text-start no-underline";
 
 export const sidebarSpec = {
   slots: {
     sidebar: "flex flex-col box-border min-w-0 relative w-full font-sans",
+    "sidebar-header": "flex flex-col box-border min-w-0 relative shrink-0 gap-1 px-2 pt-3 pb-2",
+    "sidebar-footer": "flex flex-col box-border min-w-0 relative shrink-0 gap-1 px-2 pt-2 pb-3",
     "sidebar-group": "flex flex-col box-border min-w-0 relative w-full font-sans",
-    "sidebar-group-header": "flex flex-row items-center box-border min-w-0 relative gap-1 pt-3.75 pb-1 ps-2.5 pe-1.5 mobile:pt-4 mobile:min-h-target-min mobile:ps-gutter-pane",
-    "sidebar-group-label": `${reset} bg-transparent p-0 font-sans flex flex-row items-center box-border min-w-0 relative flex-1 gap-1.25 min-h-5.5 rounded-tag text-size-body font-semibold text-foreground-subtle cursor-pointer transition-surface hover:text-foreground-strong focus-visible:shadow-focus mobile:min-w-0 mobile:min-h-target-min`,
-    "sidebar-group-text": "block box-border m-0 min-w-0 wrap-anywhere shrink truncate mobile:min-w-0 mobile:text-size-body-sm mobile:font-semibold mobile:text-foreground-subtle",
-    "sidebar-group-chevron": "block shrink-0 size-icon-md transition-control ease-standard mobile:text-foreground-subtle",
+    "sidebar-group-header": "flex flex-row items-center box-border min-w-0 relative gap-1 pt-4 pb-px ps-2 pe-2 mobile:pt-4 mobile:pb-1 mobile:pe-1.5 mobile:min-h-target-min mobile:ps-gutter-pane",
+    "sidebar-group-label": `${reset} bg-transparent p-0 font-sans flex flex-row items-center box-border min-w-0 relative flex-1 gap-1.5 min-h-8 ps-2 pe-2 rounded-row text-size-body-sm font-medium text-muted-foreground cursor-pointer transition-surface hover:bg-muted hover:text-foreground-strong focus-visible:shadow-focus mobile:ps-0 mobile:pe-0 mobile:gap-1.25 mobile:min-w-0 mobile:min-h-target-min mobile:rounded-tag mobile:text-size-body mobile:font-semibold mobile:text-foreground-subtle mobile:hover:bg-transparent`,
+    "sidebar-group-text": "block box-border m-0 min-w-0 wrap-anywhere flex-1 shrink truncate mobile:flex-initial mobile:min-w-0 mobile:text-size-body-sm mobile:font-semibold mobile:text-foreground-subtle",
+    "sidebar-group-chevron": "block shrink-0 size-icon-default text-foreground-faint transition-control ease-standard mobile:size-icon-md mobile:text-foreground-subtle",
     "sidebar-group-icon": "block shrink-0 size-icon-md text-foreground-faint",
     "sidebar-group-action": "flex flex-row items-center box-border min-w-0 relative gap-0.5 transition-reveal",
     "sidebar-group-content": "flex flex-col box-border min-w-0 relative px-2 mobile:px-0",
@@ -50,8 +56,8 @@ export const sidebarSpec = {
     "sidebar-menu": "flex flex-col box-border min-w-0 relative gap-px mobile:gap-0",
     "sidebar-menu-item": "flex flex-col box-border min-w-0 relative w-full",
     "sidebar-menu-button":
-      `${reset} bg-transparent font-sans flex flex-row items-center box-border min-w-0 relative w-full gap-2 px-2.5 py-1.5 min-h-row-default rounded-row text-size-body text-foreground-strong cursor-pointer transition-wash hover:bg-accent active:bg-accent-active focus-visible:shadow-focus ` +
-      "mobile:gap-3 mobile:px-3 mobile:py-2 mobile:min-h-11 mobile:hover:bg-transparent",
+      `${reset} bg-transparent font-sans flex flex-row items-center box-border min-w-0 relative w-full gap-2 px-2 py-1.5 min-h-row-default rounded-row text-size-body text-foreground-subtle cursor-pointer transition-wash hover:bg-muted hover:text-foreground-strong active:bg-accent-active focus-visible:shadow-focus ` +
+      "mobile:gap-3 mobile:px-3 mobile:py-2 mobile:min-h-11 mobile:text-foreground-strong mobile:hover:bg-transparent",
     "sidebar-menu-button-glyph": "block box-border m-0 min-w-0 wrap-anywhere shrink-0 w-4 text-center font-normal text-size-title leading-snug mobile:text-size-lead mobile:leading-6 mobile:shrink mobile:text-foreground-faint",
     "sidebar-menu-button-icon": "block shrink-0 size-icon-sm mx-0.5 mobile:size-icon-md mobile:text-foreground-faint",
     "sidebar-menu-button-meta": "block shrink-0 size-icon-sm text-foreground-faint mobile:size-icon-md",
@@ -63,11 +69,13 @@ export const sidebarSpec = {
     "sidebar-menu-label": "block box-border m-0 min-w-0 wrap-anywhere flex-1 truncate text-body font-normal mobile:flex-initial mobile:min-w-0 mobile:font-medium mobile:text-foreground-strong",
     "sidebar-menu-action": "absolute end-1 top-1/2 -translate-y-1/2 flex flex-row items-center box-border",
     "sidebar-menu-badge": "self-center",
-    "sidebar-menu-sub": "flex flex-col box-border min-w-0 relative gap-px ms-4.5 ps-2 py-0.5 border-s border-solid border-border mobile:ms-8 mobile:ps-0 mobile:border-s-0",
+    "sidebar-menu-sub": "flex flex-col box-border min-w-0 relative gap-px ps-6 pt-px mobile:ms-8 mobile:ps-0 mobile:py-0.5 mobile:border-s-0 mobile:border-border",
     "sidebar-menu-sub-item": "flex flex-col box-border min-w-0 relative w-full",
+    "sidebar-tree-line": "absolute -top-2 bottom-8 start-3.75 w-0 border-0 border-s border-solid border-border-muted pointer-events-none",
+    "sidebar-tree-elbow": "absolute -top-px -start-2.25 h-4.25 w-1.75 rounded-es-row border-0 border-s border-b border-solid border-border-muted pointer-events-none",
     "sidebar-menu-sub-button":
-      `${reset} bg-transparent font-sans flex flex-row items-center box-border min-w-0 relative w-full gap-2 px-2 py-1 min-h-6 rounded-row text-size-body-sm text-foreground-subtle cursor-pointer transition-wash hover:bg-accent hover:text-foreground-strong active:bg-accent-active focus-visible:shadow-focus ` +
-      "mobile:gap-3 mobile:px-3 mobile:min-h-11 mobile:text-size-body mobile:hover:bg-transparent",
+      `${reset} bg-transparent font-sans flex flex-row items-center box-border min-w-0 relative w-full gap-2 px-2 py-1.5 min-h-row-default rounded-row text-size-body text-foreground-subtle cursor-pointer transition-wash hover:bg-muted hover:text-foreground-strong active:bg-accent-active focus-visible:shadow-focus ` +
+      "mobile:gap-3 mobile:px-3 mobile:py-1 mobile:min-h-11 mobile:text-size-body mobile:hover:bg-transparent",
   },
   variants: {
     divided: {
@@ -75,11 +83,11 @@ export const sidebarSpec = {
       false: {},
     },
     isActive: {
-      true: { "sidebar-menu-button": "bg-accent-active hover:bg-accent-active", "sidebar-menu-label": "font-medium", "sidebar-menu-sub-button": "bg-accent-active hover:bg-accent-active text-foreground-strong font-medium" },
+      true: { "sidebar-menu-button": "bg-accent-active hover:bg-accent-active text-foreground-strong", "sidebar-menu-label": "font-medium", "sidebar-menu-sub-button": "bg-accent-active hover:bg-accent-active text-foreground-strong font-medium" },
       false: {},
     },
     unread: {
-      true: { "sidebar-menu-label": "font-bold mobile:font-bold", "sidebar-menu-button-glyph": "mobile:text-foreground-strong" },
+      true: { "sidebar-menu-label": "font-semibold text-foreground-strong mobile:font-bold", "sidebar-menu-button-glyph": "mobile:text-foreground-strong" },
       false: {},
     },
     // The mark is dimmed on the web and the desktop (more when muted), and not on the phone.
@@ -107,6 +115,11 @@ export const sidebarSpec = {
       true: {},
       false: { "sidebar-group-chevron": "-rotate-90 rtl:rotate-90" },
     },
+    // Web and desktop: the rows hang off a guide line with a rounded elbow into each, as the nested list's do.
+    tree: {
+      true: { "sidebar-menu": "ps-6" },
+      false: {},
+    },
   },
-  defaultVariants: { divided: false, isActive: false, unread: false, muted: false, size: "default", twoLines: false, hasAction: false, showOnHover: false, expanded: true },
+  defaultVariants: { divided: false, isActive: false, unread: false, muted: false, size: "default", twoLines: false, hasAction: false, showOnHover: false, expanded: true, tree: false },
 } as const satisfies VariantSpec;

@@ -1,5 +1,5 @@
 {
-  "version": "2.0.0",
+  "version": "2.1.0",
   "tokens": {
     "agentSteps.iconSize": "dimension component",
     "agentSteps.markerSize": "dimension component internal",
@@ -828,6 +828,7 @@
       "appMenuBarOs",
       "appMenuBarSpec",
       "appMenuBarVibrancy",
+      "appShellSpec",
       "approvalItemPhone",
       "approvalItemSpec",
       "aspectRatioSpec",
@@ -2227,7 +2228,15 @@
       "AppMenuBarProps",
       "AppMenuBarSlot",
       "AppMenuBarWebItem",
+      "AppShell",
+      "AppShellInset",
+      "AppShellInsetProps",
+      "AppShellProps",
+      "AppShellState",
+      "AppShellTrigger",
+      "AppShellTriggerProps",
       "NavRail",
+      "NavRailItem",
       "NavRailLevel",
       "NavRailProps",
       "NavRailSlot",
@@ -2239,6 +2248,8 @@
       "OsNotificationReply",
       "OsNotificationSlot",
       "Sidebar",
+      "SidebarFooter",
+      "SidebarFooterProps",
       "SidebarGroup",
       "SidebarGroupAction",
       "SidebarGroupActionProps",
@@ -2251,6 +2262,8 @@
       "SidebarGroupLabel",
       "SidebarGroupLabelProps",
       "SidebarGroupProps",
+      "SidebarHeader",
+      "SidebarHeaderProps",
       "SidebarItem",
       "SidebarItemClassNames",
       "SidebarItemProps",
@@ -2298,7 +2311,8 @@
       "WorkspaceSwitcher",
       "WorkspaceSwitcherProps",
       "WorkspaceSwitcherSlot",
-      "WorkspaceSwitcherWorkspace"
+      "WorkspaceSwitcherWorkspace",
+      "useAppShell"
     ],
     "@antfabric/ui-react/chat": [
       "Composer",
@@ -2332,6 +2346,10 @@
       "TypingIndicator",
       "TypingIndicatorProps",
       "TypingIndicatorSlot"
+    ],
+    "@antfabric/ui-react/templates": [
+      "WorkspaceShell",
+      "WorkspaceShellProps"
     ],
     "@antfabric/ui-react-native": [
       "Accordion",

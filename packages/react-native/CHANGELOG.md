@@ -1,5 +1,9 @@
 # @antfabric/ui-react-native
 
+## 2.1.0
+
+No change to the phone kit: it is released with `@antfabric/ui-core` and `@antfabric/ui-react` 2.1.0 (the app-shell design for web and desktop), so all three stay on one version. Its Sidebar draws as it did.
+
 ## 2.0.0
 
 **A major release: one break, made once.** Every component is rebuilt on standard parts with the standard names: Radix on the web and the desktop, vendored rn-primitives on the phone, styled by one spec of Tailwind v4 classes per component (Uniwind 1.14 on the phone) over the same tokens, so AntFabric's look and `neutral` draw what 1.2 drew. There is no compatibility layer: **[`MIGRATION-2.0.md`](../../MIGRATION-2.0.md) lists every break and what to write instead**, with a checklist.
