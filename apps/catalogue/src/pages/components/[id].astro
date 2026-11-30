@@ -85,8 +85,8 @@ const prev = order[at - 1];
 const next = order[at + 1];
 const installCmd = (p: Platform) =>
   p === "mobile"
-    ? `pnpm add @antfabric/ui-react-native @antfabric/ui-core lucide-react-native${doc.category === "data" ? " react-native-svg expo-linear-gradient" : ""}`
-    : "pnpm add @antfabric/ui-react @antfabric/ui-core lucide-react";
+    ? `pnpm add @antfabric/ui-react-native @antfabric/ui-core lucide-react-native uniwind@1.14.0 tailwindcss\nnpx expo install react-native-svg${doc.category === "data" ? " expo-linear-gradient" : ""}`
+    : "pnpm add @antfabric/ui-react @antfabric/ui-core lucide-react tailwindcss";
 const keys = (k: string) => (k.includes("Mod") ? `${formatShortcut(k, "mac")}  ·  ${formatShortcut(k, "windows")}` : k);
 const entry = { react: entryFor("@antfabric/ui-react", pascalName), native: entryFor("@antfabric/ui-react-native", pascalName) };
 // `props` is the root part's, what the controls edit; `parts`, `category` and `entry` are what the usage snippet composes its parts and import from.
@@ -221,7 +221,7 @@ const holdFlows = (flows: { steps: unknown[] }[]) => (flows.length > 1 ? 50 : 0)
               <h2>Installation</h2>
               <p class="sub">
                 {panel.p === "mobile" ? "The phone kit, for the Expo app." : "The React kit serves the web app and the desktop app."} The packages are on npm: <a href="/install">Install</a> sets up the
-                root once per app.
+                stylesheet (Tailwind on the web, Uniwind on the phone) and the root once per app.
               </p>
               <Code code={installCmd(panel.p)} title="Terminal" />
             </div>

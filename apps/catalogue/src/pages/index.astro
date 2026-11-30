@@ -165,9 +165,9 @@ const nativeUse = `import { Button, Icon } from "@antfabric/ui-react-native";
       <div class="card">
         <b style="color:var(--af-color-text-strong)">In each kit</b>
         <ul class="notes" style="margin-top:10px">
-          <li><code class="mono">@antfabric/ui-react</code>: one file per component for the web app and the desktop app, styled inline over the token variables; the OS, density and Liquid Glass come from <code class="mono">usePlatform()</code></li>
-          <li><code class="mono">@antfabric/ui-react-native</code>: one file per component for the phone, StyleSheet over <code class="mono">useTheme()</code> tokens, fonts by file, motion with Animated</li>
-          <li>The same props on both, typed, with events that report what changed</li>
+          <li><code class="mono">@antfabric/ui-react</code>: one file per component for the web app and the desktop app, built on Radix and styled with Tailwind v4 classes over the token variables; the OS, density and Liquid Glass come from <code class="mono">usePlatform()</code></li>
+          <li><code class="mono">@antfabric/ui-react-native</code>: one file per component for the phone, built on rn-primitives and styled with the same classes through Uniwind, fonts by file, motion with Animated</li>
+          <li>The same component and part names and the same props on both, typed, with events that report what changed</li>
           <li>Interaction states, entrances, accessibility roles and labels</li>
         </ul>
       </div>

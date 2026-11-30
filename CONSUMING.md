@@ -5,7 +5,7 @@ For a team starting a product or a surface on AntFabric UI 2.0: the web (any Rea
 | You build | Install | Peers |
 |---|---|---|
 | Web, desktop, a React plugin | `@antfabric/ui-react` | `react` and `react-dom` 19.1+, `lucide-react`, and Tailwind v4 in your build |
-| The phone | `@antfabric/ui-react-native` | `react` 19.1+, `react-native` 0.81+, `react-native-svg`, `lucide-react-native`, `uniwind` exactly `1.14.0`, optionally `expo-glass-effect` |
+| The phone | `@antfabric/ui-react-native` | `react` 19.1+, `react-native` 0.81+, `react-native-svg`, `lucide-react-native`, `uniwind` exactly `1.14.0` with `tailwindcss` v4, optionally `expo-glass-effect` |
 
 `@antfabric/ui-core` holds the tokens, the themes (`defineTheme`, `themes`), each component's spec of classes, the Tailwind vocabulary (`theme.css`, `native.css`) and the Geist font files. Both kits depend on it. Keep all three packages on one version.
 
@@ -27,10 +27,10 @@ The packages are on npm in the `@antfabric` scope, named `ui-*`. Install the kit
 
 ```bash
 # web, desktop, plugin
-pnpm add @antfabric/ui-react @antfabric/ui-core lucide-react
+pnpm add @antfabric/ui-react @antfabric/ui-core lucide-react tailwindcss
 
 # phone
-pnpm add @antfabric/ui-react-native @antfabric/ui-core lucide-react-native uniwind@1.14.0
+pnpm add @antfabric/ui-react-native @antfabric/ui-core lucide-react-native uniwind@1.14.0 tailwindcss
 npx expo install react-native-svg expo-font expo-glass-effect
 ```
 
@@ -136,7 +136,10 @@ const platform = "web", os = "browser", scheme = "light";
 
 ```js
 // metro.config.js
+const { getDefaultConfig } = require("expo/metro-config");
 const { withUniwindConfig } = require("uniwind/metro");
+
+const config = getDefaultConfig(__dirname);
 module.exports = withUniwindConfig(config, { cssEntryFile: "./global.css" });
 ```
 
