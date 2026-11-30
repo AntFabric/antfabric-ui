@@ -828,6 +828,7 @@
       "appMenuBarOs",
       "appMenuBarSpec",
       "appMenuBarVibrancy",
+      "appShellSpec",
       "approvalItemPhone",
       "approvalItemSpec",
       "aspectRatioSpec",
@@ -2227,6 +2228,13 @@
       "AppMenuBarProps",
       "AppMenuBarSlot",
       "AppMenuBarWebItem",
+      "AppShell",
+      "AppShellInset",
+      "AppShellInsetProps",
+      "AppShellProps",
+      "AppShellState",
+      "AppShellTrigger",
+      "AppShellTriggerProps",
       "NavRail",
       "NavRailItem",
       "NavRailLevel",
@@ -2303,7 +2311,8 @@
       "WorkspaceSwitcher",
       "WorkspaceSwitcherProps",
       "WorkspaceSwitcherSlot",
-      "WorkspaceSwitcherWorkspace"
+      "WorkspaceSwitcherWorkspace",
+      "useAppShell"
     ],
     "@antfabric/ui-react/chat": [
       "Composer",

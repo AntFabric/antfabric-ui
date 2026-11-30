@@ -26,7 +26,7 @@ const docs: ComponentDocs = {
         expanded: {
           type: "boolean",
           default: false,
-          description: "260px with labels, or a 68px rail of icons. The app shell's trigger, the sidebar button in the title bar (title-bar) or the web top bar (web-top-bar) sets it; pass `onExpandedChange` and the rail draws its own chevron too. Remembered per device.",
+          description: "260px with labels, or a 68px rail of icons. Inside an AppShell the shell's width wins and this is ignored (its trigger, and the rail's own chevron, set it). Outside one, the sidebar button in the title bar (title-bar) or the web top bar (web-top-bar) sets it; pass `onExpandedChange` and the rail draws its own chevron too. Remembered per device.",
         },
         bareLogo: {
           type: "boolean",
@@ -328,10 +328,10 @@ const docs: ComponentDocs = {
         userDetail: "Product designer",
         utilities: [],
         destinations: [
-          { key: "home", label: "Home", icon: "house", href: "/home", group: "Workspace" },
-          { key: "assistant", label: "Assistant", icon: "sparkles", href: "/assistant", group: "Workspace" },
-          { key: "channels", label: "Channels", icon: "hash", href: "/channels", group: "Connect", badge: 4 },
-          { key: "meetings", label: "Meetings", icon: "calendar", href: "/meetings", group: "Connect" },
+          { key: "home", label: "Home", icon: "house", href: "#/home", group: "Workspace" },
+          { key: "assistant", label: "Assistant", icon: "sparkles", href: "#/assistant", group: "Workspace" },
+          { key: "channels", label: "Channels", icon: "hash", href: "#/channels", group: "Connect", badge: 4 },
+          { key: "meetings", label: "Meetings", icon: "calendar", href: "#/meetings", group: "Connect" },
         ],
         profileMenu: [
           { key: "account", label: "Account", icon: "circle-user-round" },
@@ -348,10 +348,10 @@ const docs: ComponentDocs = {
         active: "channels",
         utilities: [],
         destinations: [
-          { key: "home", label: "Home", icon: "house", href: "/home", group: "Workspace" },
-          { key: "assistant", label: "Assistant", icon: "sparkles", href: "/assistant", group: "Workspace" },
-          { key: "channels", label: "Channels", icon: "hash", href: "/channels", group: "Connect", badge: 4 },
-          { key: "meetings", label: "Meetings", icon: "calendar", href: "/meetings", group: "Connect" },
+          { key: "home", label: "Home", icon: "house", href: "#/home", group: "Workspace" },
+          { key: "assistant", label: "Assistant", icon: "sparkles", href: "#/assistant", group: "Workspace" },
+          { key: "channels", label: "Channels", icon: "hash", href: "#/channels", group: "Connect", badge: 4 },
+          { key: "meetings", label: "Meetings", icon: "calendar", href: "#/meetings", group: "Connect" },
         ],
       },
       platforms: ["web", "desktop"],

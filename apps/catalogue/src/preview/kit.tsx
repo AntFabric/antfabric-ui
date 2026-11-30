@@ -207,7 +207,9 @@ export function Thing({ id, platform, props = {} }: { id: string; platform: Plat
   const frame = FRAMES[id]?.(resolved, platform);
   // Under the root's own `styles`, so a product's (the styles probe's) still wins.
   if (frame) resolved.styles = { ...(resolved.styles as object | undefined), root: { ...frame, ...(resolved.styles as { root?: object } | undefined)?.root } };
-  const Host = platform === "mobile" ? undefined : HOSTS[id];
+  // Inside an AppShell the shell drives the rail's width, so it is drawn as an app draws it, not in the catalogue's window.
+  const inShell = RS.useAppShell() !== null;
+  const Host = platform === "mobile" || inShell ? undefined : HOSTS[id];
   return (
     <Boundary id={id} platform={platform}>
       {Host ? <Host platform={platform} rail={resolved} /> : <C {...resolved} />}

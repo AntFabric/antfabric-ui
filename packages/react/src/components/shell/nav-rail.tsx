@@ -15,6 +15,7 @@ import { Kbd } from "../display/kbd";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../overlays/tooltip";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "../overlays/dropdown-menu";
 import { SidebarGroup, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "./sidebar";
+import { useAppShell } from "./app-shell";
 
 const navRail = defineVariants(navRailSpec, { merge: cn });
 
@@ -246,7 +247,15 @@ export function NavRail({
   const { shortcutOs } = usePlatform();
   const dir = useDirection();
   // Controlled when the app passes both: its chevron asks, the app answers with `expanded`.
-  const [open = false, setOpen] = useControllable(expanded, onExpandedChange);
+  const [own = false, setOwn] = useControllable(expanded, onExpandedChange);
+  // Inside an AppShell the shell owns the width: the rail draws it, and the rail's own chevron sets it.
+  const shell = useAppShell();
+  const open = shell ? shell.navExpanded : own;
+  const setOpen = (next: boolean) => {
+    if (!shell) return setOwn(next);
+    shell.setNavExpanded(next);
+    onExpandedChange?.(next);
+  };
   const [current = "", setCurrent] = useControllable(active, onActiveChange);
   const [depth = "sections", setDepth] = useControllable(level, onLevelChange);
   const [picked = "", setPicked] = useControllable(section, onSectionChange);

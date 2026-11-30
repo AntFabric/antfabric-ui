@@ -1582,6 +1582,116 @@
         { "id": "pick-a-theme", "title": "Choose Dark from the ⋯ menu", "platforms": ["web"] }
       ]
     },
+    "app-shell": {
+      "id": "app-shell",
+      "name": "App shell",
+      "category": "shell",
+      "level": "organism",
+      "status": "beta",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "not-applicable" },
+      "description": "The app's frame on web and desktop: its navigation (a NavRail) on the canvas, and the module the person is in beside it, in an inset panel with its own edge and corners. AppShell owns whether the navigation is expanded: the NavRail inside follows it, AppShellTrigger in the module's header flips it, and useAppShell() reads it anywhere inside. Every app built on the kit, and every module inside one, uses the same frame; the app's theme decides its colours.",
+      "files": {
+        "react": "packages/react/src/components/shell/app-shell.tsx",
+        "reactNative": null,
+        "docs": "packages/docs/src/components/shell/app-shell.ts",
+        "spec": "packages/core/src/variants/shell/app-shell.ts"
+      },
+      "exports": { "component": "AppShell", "props": "AppShellProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "app-shell",
+          "element": "div",
+          "description": "The canvas: a row as tall as its parent, over the chrome fill, holding the navigation and the inset panel.",
+          "required": true,
+          "props": {
+            "children": {
+              "type": "node",
+              "description": "The app's navigation (a NavRail), then an AppShellInset holding the module."
+            },
+            "navExpanded": {
+              "type": "boolean",
+              "description": "Whether the navigation is expanded. Left out, the shell keeps its own, starting at defaultNavExpanded."
+            },
+            "defaultNavExpanded": {
+              "type": "boolean",
+              "description": "Where an uncontrolled shell starts. The app passes what it remembered, from a cookie so a server render draws the same width.",
+              "default": true
+            },
+            "onNavExpandedChange": {
+              "type": "event",
+              "description": "The navigation was opened or closed (the trigger, or anything calling setNavExpanded). The app remembers it per device; the kit never touches storage.",
+              "args": "navExpanded: boolean",
+              "changes": "navExpanded"
+            },
+            "className": { "type": "string", "description": "Classes over the canvas, merged over its own." },
+            "style": {
+              "type": "object",
+              "description": "Inline style over the classes. Its height comes from its parent, or a class (h-dvh)."
+            }
+          }
+        },
+        "inset": {
+          "slot": "app-shell-inset",
+          "element": "div",
+          "description": "The module's panel: the page fill, a hairline edge and the sheet's corners, inset 10 from the canvas's top, bottom and end. A column that clips, so a module's own sidebar and its scrolling body sit inside its corners.",
+          "props": {
+            "children": {
+              "type": "node",
+              "description": "The module: its header (a PaneHeader), its own sidebar (a SideColumn holding a Sidebar) and its body."
+            },
+            "className": { "type": "string", "description": "Classes over the panel, merged over its own." }
+          }
+        },
+        "trigger": {
+          "slot": "app-shell-trigger",
+          "element": "button",
+          "description": "The ghost icon Button that opens and closes the app's navigation, for the leading end of a module's header: panel-left-close while open, panel-left-open while closed, aria-expanded. Outside an AppShell it draws nothing.",
+          "props": {
+            "onClick": {
+              "type": "event",
+              "description": "The trigger was pressed, before the shell flips. Call event.preventDefault() to keep it as it is."
+            },
+            "className": { "type": "string", "description": "Classes over the button, merged over its own." }
+          }
+        }
+      },
+      "a11y": {
+        "notes": [
+          "The trigger is a button named for what pressing it does ('Collapse sidebar', 'Expand sidebar') with aria-expanded.",
+          "The navigation is the NavRail's landmark (nav, 'Main'); give the module's main region its own landmark inside the panel."
+        ]
+      },
+      "examples": [
+        { "name": "A module in the shell", "props": { "style": { "height": 460 } } },
+        {
+          "name": "Navigation collapsed",
+          "props": { "defaultNavExpanded": false, "style": { "height": 460 } }
+        }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "A <div> canvas and an inset <div> drawn from one spec, a React context for the navigation's width (useControllable), and a ghost icon Button for the trigger.",
+          "import": "import { AppShell, AppShellInset, AppShellTrigger, useAppShell } from \"@antfabric/ui-react/shell\"",
+          "notes": [
+            "Child apps and modules render inside the AppShellInset and bring their own header and sidebar; they never draw the app's navigation. A module's header holds an AppShellTrigger, which reaches the shell through useAppShell().",
+            "The kit never reads or writes storage: pass defaultNavExpanded from a cookie (so a server render draws the same width) and save it in onNavExpandedChange."
+          ]
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same @antfabric/ui-react component as the web. Under a title bar, put the shell below it.",
+          "import": "import { AppShell, AppShellInset, AppShellTrigger, useAppShell } from \"@antfabric/ui-react/shell\""
+        },
+        "mobile": {
+          "status": "not-applicable",
+          "alternative": "tab-bar. The phone has no side navigation: the destinations are the tab bar's, and a module is a full screen under the mobile header."
+        }
+      },
+      "related": ["nav-rail", "sidebar", "pane-header", "side-column", "tab-bar"]
+    },
     "approval-item": {
       "id": "approval-item",
       "name": "Approval item",
@@ -19062,7 +19172,7 @@
             },
             "expanded": {
               "type": "boolean",
-              "description": "260px with labels, or a 68px rail of icons. The app shell's trigger, the sidebar button in the title bar (title-bar) or the web top bar (web-top-bar) sets it; pass `onExpandedChange` and the rail draws its own chevron too. Remembered per device.",
+              "description": "260px with labels, or a 68px rail of icons. Inside an AppShell the shell's width wins and this is ignored (its trigger, and the rail's own chevron, set it). Outside one, the sidebar button in the title bar (title-bar) or the web top bar (web-top-bar) sets it; pass `onExpandedChange` and the rail draws its own chevron too. Remembered per device.",
               "default": false
             },
             "bareLogo": {
@@ -19355,19 +19465,19 @@
             "userDetail": "Product designer",
             "utilities": [],
             "destinations": [
-              { "key": "home", "label": "Home", "icon": "house", "href": "/home", "group": "Workspace" },
+              { "key": "home", "label": "Home", "icon": "house", "href": "#/home", "group": "Workspace" },
               {
                 "key": "assistant",
                 "label": "Assistant",
                 "icon": "sparkles",
-                "href": "/assistant",
+                "href": "#/assistant",
                 "group": "Workspace"
               },
               {
                 "key": "channels",
                 "label": "Channels",
                 "icon": "hash",
-                "href": "/channels",
+                "href": "#/channels",
                 "group": "Connect",
                 "badge": 4
               },
@@ -19375,7 +19485,7 @@
                 "key": "meetings",
                 "label": "Meetings",
                 "icon": "calendar",
-                "href": "/meetings",
+                "href": "#/meetings",
                 "group": "Connect"
               }
             ],
@@ -19394,19 +19504,19 @@
             "active": "channels",
             "utilities": [],
             "destinations": [
-              { "key": "home", "label": "Home", "icon": "house", "href": "/home", "group": "Workspace" },
+              { "key": "home", "label": "Home", "icon": "house", "href": "#/home", "group": "Workspace" },
               {
                 "key": "assistant",
                 "label": "Assistant",
                 "icon": "sparkles",
-                "href": "/assistant",
+                "href": "#/assistant",
                 "group": "Workspace"
               },
               {
                 "key": "channels",
                 "label": "Channels",
                 "icon": "hash",
-                "href": "/channels",
+                "href": "#/channels",
                 "group": "Connect",
                 "badge": 4
               },
@@ -19414,7 +19524,7 @@
                 "key": "meetings",
                 "label": "Meetings",
                 "icon": "calendar",
-                "href": "/meetings",
+                "href": "#/meetings",
                 "group": "Connect"
               }
             ]

@@ -98,6 +98,12 @@ export const shell = {
     /** The button that follows the system's theme. */
     system: "Match the system",
   },
+  "app-shell": {
+    /** The trigger's accessible name while the navigation is collapsed: what pressing it does. */
+    expandNav: "Expand sidebar",
+    /** The trigger's accessible name while the navigation is expanded. */
+    collapseNav: "Collapse sidebar",
+  },
   "nav-rail": {
     /** The rail's accessible name. */
     main: "Main",
