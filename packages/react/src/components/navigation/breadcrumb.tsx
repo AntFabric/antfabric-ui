@@ -127,7 +127,7 @@ export function BreadcrumbItem({ fold, className, ...props }: BreadcrumbItemProp
 }
 
 export interface BreadcrumbSeparatorProps extends ComponentProps<"li"> {
-  /** What sits between the crumbs. Left out, a backslash (the owner's call, ADR-0197). */
+  /** What sits between the crumbs. Left out, a backslash (the owner's call). */
   children?: ReactNode;
   /** Goes with the crumb it leads to: `hide` leaves it out of a folded trail, `show` draws it only there. */
   fold?: BreadcrumbFold;

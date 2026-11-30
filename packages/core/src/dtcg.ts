@@ -400,7 +400,7 @@ export function tokensDtcg(): object {
     $extensions: {
       [EXTENSION]: {
         modes: { default: { theme: "light", profile: "desktop" }, themes: ["light", "dark"], profiles, os },
-        primitives: { from: "the product's design tokens (mirrored by `pnpm primitives`)", version: primitivesFrom.version, commit: primitivesFrom.commit, referenced: referencedPrimitives().length },
+        primitives: { from: "the product's design tokens (mirrored by `pnpm primitives`)", clean: primitivesFrom.clean, referenced: referencedPrimitives().length },
       },
     },
     ...place(root, null),

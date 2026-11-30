@@ -625,7 +625,7 @@ function checkPrimitives() {
     vars.set(name, path);
   }
   for (const path of Object.keys(primitiveMeta)) if (!flat.has(path)) err(at, `primitiveMeta has "${path}" but primitives has no such value`);
-  if (!/^\d+\.\d+\.\d+/.test(primitivesFrom.version) || !primitivesFrom.commit) err(at, `primitivesFrom does not say where the mirror came from: ${JSON.stringify(primitivesFrom)}`);
+  if (typeof primitivesFrom.clean !== "boolean") err(at, `primitivesFrom does not say whether the mirror was clean: ${JSON.stringify(primitivesFrom)}`);
 
   // A reference that names nothing (a typo, a primitive the product dropped) reaches a component as `undefined` or `never`.
   const refs = (node: object, where: string) => {

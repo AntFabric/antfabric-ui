@@ -211,7 +211,7 @@ export const descriptions: { readonly [P in TokenPath]: string | TokenNote } = {
   },
 
   "motion.duration.base": "General-purpose transition, 150ms, for a property settling on rows, tags, banners and fields.",
-  "motion.easing.nudge": "Soft curve for small nudges: the typing dots' rise and, in the product, the 4px sideways shift of a menu row.",
+  "motion.easing.nudge": "Soft curve for small nudges: the typing dots' rise, or a menu row's 4px sideways shift.",
   "motion.easing.out": "Fast start, slow finish, for things arriving or moving into place: sheets, switch thumbs, tab indicators.",
   "motion.easing.standard": "Even curve for a property changing in place: switch track colour, progress fill, a section opening.",
   "motion.duration.fast": "120ms, for colour changes only: hover and press on buttons, rows, checkboxes and chips.",
@@ -853,7 +853,7 @@ export const descriptions: { readonly [P in TokenPath]: string | TokenNote } = {
   "color.border.entry": "Edge of a typed entry that sits inside a panel (QuestionPanel's answer and confirm fields): color.border.muted in AntFabric's look. A theme whose fields must hold 3:1 against the card sets color.border.default (neutral).",
   "color.border.input": "Edge of a field at rest (a select's trigger): color.border.subtle in AntFabric's look. A theme whose fields must hold 3:1 against the page sets color.border.default (neutral).",
   "font.weight.bold": "Titles and strong labels: dialog titles, message senders, badges.",
-  "font.weight.regular": "Body copy at 450, the product desktop's Regular: a touch heavier than the plain 400 of weightNormal, lighter than medium. Read by no component yet.",
+  "font.weight.regular": "Body copy at 450: a touch heavier than the plain 400 of weightNormal, lighter than medium. Read by no component yet.",
   "font.weight.medium": "List rows, search and select values, and labels that need a little weight.",
   "font.weight.normal": "Plain 400 text: radio labels, breadcrumbs, menu items. weightRegular is the slightly heavier 450 the product uses for body copy.",
   "font.weight.semibold": "Controls: button labels, tabs, chips and field labels.",

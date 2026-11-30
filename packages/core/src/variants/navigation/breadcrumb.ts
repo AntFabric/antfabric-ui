@@ -14,7 +14,7 @@ const CRUMB =
  *
  * - `breadcrumb`: the bar, 1.2's `root`: one 44px line across the content, the chrome fill with a hairline under it.
  * - `breadcrumb-list`: the `<ol>`; `breadcrumb-item`: a `<li>` (only the last one gives way to the room: its page truncates).
- * - `breadcrumb-separator`: the backslash between crumbs, 1.2's `separator` (the owner's call, ADR-0197), hidden from assistive technology.
+ * - `breadcrumb-separator`: the backslash between crumbs, 1.2's `separator` (the owner's call), hidden from assistive technology.
  * - `breadcrumb-link`: a crumb that goes somewhere; `breadcrumb-step`: one that does not; `breadcrumb-page`: where you are (semibold, ink).
  * - `breadcrumb-label`: the crumb's words, one line (a line height of 1.2, the kit's), never wider than 200px (the `crumbMaxWidth` 1.2 read, `max-w-50`); `breadcrumb-icon`: an `<Icon>` before them.
  * - `breadcrumb-ellipsis`: the … button that unfolds a folded trail, drawn as a link.

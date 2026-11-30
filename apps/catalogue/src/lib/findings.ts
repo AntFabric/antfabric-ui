@@ -149,7 +149,7 @@ export const FINDINGS: Finding[] = [
     id: "token-values-copied",
     topic: "tokens",
     tag: "unknown",
-    text: "The token values were copied from the desktop app's desktop.css and the mobile app's tokens.ts. Whether they still match those files cannot be checked here.",
+    text: "The token values were copied from AntFabric's desktop and mobile apps. Whether they still match cannot be checked here.",
     refs: [{ file: "packages/core/src/tokens.ts", at: /Values come from AntFabric's desktop app/ }],
   },
   {

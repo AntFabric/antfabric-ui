@@ -2548,7 +2548,7 @@
     "regular": {
       "$type": "fontWeight",
       "$value": "{font.weight.regular}",
-      "$description": "Body copy at 450, the product desktop's Regular: a touch heavier than the plain 400 of weightNormal, lighter than medium. Read by no component yet.",
+      "$description": "Body copy at 450: a touch heavier than the plain 400 of weightNormal, lighter than medium. Read by no component yet.",
       "$extensions": {
         "com.antfabric": {
           "cssVar": "--font-weight-regular",
@@ -3074,7 +3074,7 @@
     "nudge": {
       "$type": "cubicBezier",
       "$value": "{motion.easing.nudge}",
-      "$description": "Soft curve for small nudges: the typing dots' rise and, in the product, the 4px sideways shift of a menu row.",
+      "$description": "Soft curve for small nudges: the typing dots' rise, or a menu row's 4px sideways shift.",
       "$extensions": {
         "com.antfabric": {
           "cssVar": "--ease-nudge",

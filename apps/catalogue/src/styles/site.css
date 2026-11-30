@@ -243,7 +243,7 @@ html[data-platform="mobile"] .os-pick[data-for="mobile"] { display: inline-flex;
   padding: 20px 12px 48px 20px; scrollbar-width: thin; scrollbar-color: var(--doc-border) transparent;
 }
 /* A group: a header that folds it, and its rows hanging off one trunk with a curved branch into
-   each, the trunk ending in the last row's curve: the desktop app's SidebarSpine, drawn here with
+   each, the trunk ending in the last row's curve: the sidebar's spine, drawn here with
    borders on each row, so a long name that wraps to two lines grows its row and its branch with it
    (the branch meets the row's middle). Getting started is a plain list (`.flat`): its rows
    are the site's pages, not members of a group. */
