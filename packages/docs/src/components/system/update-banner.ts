@@ -115,7 +115,7 @@ const docs: ComponentDocs = {
       import: "import { UpdateBanner } from \"@antfabric/ui-react\"",
       notes: [
         "Renders nothing unless a release is genuinely waiting: a failed launch check, or a shell with no updater configured, stays idle and silent.",
-        "No dismiss, by the owner's design (ADR-0294): a waiting update stays until it is installed or the app restarts.",
+        "No dismiss: a waiting update stays until it is installed or the app restarts.",
         "The card rises in. Pressing Update available (or a failed one) calls onStageChange(\"downloading\") and onApply and spins until the app passes the next `stage`; downloading → installing → ready follow the updater's events through `stage`. The busy card is not pressable. Restart to update calls onRestart, which relaunches.",
         "The title must fit a 127 px column at the 15 px top of the type ladder — every stage title is one line, nowrap.",
         "Collapsed rail: the same glyph with a dot, never a number — there is only ever one release waiting.",
@@ -330,7 +330,7 @@ const docs: ComponentDocs = {
         {
           kind: "motion",
           title: "The card rises in at the foot of the nav rail",
-          detail: "Above the notification bell, with a coral dot when the rail is collapsed. There's no dismiss: a waiting update stays until it's installed or the app restarts (ADR-0294).",
+          detail: "Above the notification bell, with a coral dot when the rail is collapsed. There's no dismiss: a waiting update stays until it's installed or the app restarts.",
           enter: "rise",
           platforms: ["desktop"],
         },

@@ -54,7 +54,6 @@ const docs: ComponentDocs = {
       status: "ready",
       base: "The same list, inside the thinking indicator's fold",
       import: 'import { AgentSteps } from "@antfabric/ui-react"',
-      notes: ["Today it is drawn only inside the thinking indicator, not on its own."],
     },
     mobile: {
       status: "ready",

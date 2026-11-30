@@ -105,7 +105,7 @@ const docs: ComponentDocs = {
       base: "The same panel at desktop density, docked above the composer in the assistant chat and a project space",
       import: 'import { QuestionPanel } from "@antfabric/ui-react"',
       notes: [
-        "Today's desktop mounts it keyed on the question's id, so the panel that sent an answer is replaced, never reused.",
+        "An app should key the panel on the question's id, so the panel that sent an answer is replaced, never reused.",
         "A gated tool call halts the SDK's tool loop and the answer resumes it; ask_user ends the model's turn and the answer is an ordinary user turn. The drawing is the same; the mechanism is not.",
       ],
       keyboard: [
@@ -119,9 +119,8 @@ const docs: ComponentDocs = {
       base: "A View drawn from the phone's sheet of the same spec (questionPanelPhone) through Uniwind; rows are Pressables with the radio role, fields are TextInputs, Submit and the carets are Button and icon Button. No number keys",
       import: 'import { QuestionPanel } from "@antfabric/ui-react-native"',
       notes: [
-        "Today's phone draws two cards instead: ApprovalCard (\"Allow send mail?\", Decline and Allow side by side, the arguments in a 220pt box) and DirectiveCard (pills for a choice, No and Yes for a consent, Send for a typed answer). This kit draws the desktop's one panel on the phone; which is right is still an open question.",
-        "Today's phone sends \"Yes\" and \"No\" for a consent where the desktop sends \"Yes, go ahead.\" and \"No, do not do that.\"; the app maps onSubmit's key to the sentence, so the panel does not decide this.",
-        "Today's phone has no offline state on these cards.",
+        "The phone draws the same single panel as the desktop, not separate approval and directive cards.",
+        "The app maps onSubmit's key to the sentence it sends (for a consent, \"Yes, go ahead.\" or \"No, do not do that.\"), so the panel does not decide the wording.",
       ],
     },
   },

@@ -93,7 +93,7 @@ const docs: ComponentDocs = {
       base: "The same card as web at desktop density, its copy and actions per OS from usePlatform() (macOS asks; Windows and Linux read as on). The app runs UNUserNotificationCenter requestAuthorization (macOS) or tauri-plugin-notification inside onAllow, and opens x-apple.systempreferences:com.apple.Notifications-Settings.extension / ms-settings:notifications from onOpenSettings",
       import: "import { PermissionPrompt } from \"@antfabric/ui-react\"",
       notes: [
-        "Today macOS asks at startup with no explanation, and the answer is cached; this card moves that ask behind the soft-ask on first launch, because macOS also asks only once.",
+        "This card puts macOS's ask behind a soft-ask on first launch, because macOS asks only once and the answer is cached.",
         "Windows: unpackaged apps are allowed by default; there is nothing to ask. The card only appears in Settings, as \"Notifications are on\" with a test button.",
         "Linux: no permission model. If no notification server is running (some tiling setups), notify-rust fails silently; the test button is how a person finds out.",
         "Linux has no settings page to open, so when notifications are off there the card offers Send a test notification instead of a settings button.",
@@ -112,11 +112,11 @@ const docs: ComponentDocs = {
       base: "View (role region) over GlassSurface (Liquid Glass for the sheet on iOS 26+), the spec's phone sheet through Uniwind (`permissionPromptSheet`); full-width Buttons in a column; <Enter> slides the sheet up and pops the card. The app calls expo-notifications requestPermissionsAsync({ ios: { allowProvisional } }) from onAllow / onQuiet and Linking.openSettings() from onOpenSettings",
       import: "import { PermissionPrompt } from \"@antfabric/ui-react-native\"",
       notes: [
-        "Today the phone asks the OS the moment the notification socket first connects, with no soft-ask. This sheet goes in front of that ask, once per install.",
-        "Keep the rule from 2026-09-28: a foreground resume only READS the permission (registerPushDevice({ ask: false })), never asks. Asking on resume pauses and resumes the app, which is the resume event — it looped 59 times in 7.6 s and jammed Expo's permission queue.",
+        "This sheet goes in front of the OS ask, once per install.",
+        "A foreground resume only READS the permission (registerPushDevice({ ask: false })), never asks. Asking on resume pauses and resumes the app, which is the resume event: it loops and jams the permission queue.",
         "Android 13+ needs the POST_NOTIFICATIONS runtime permission; Android 12 and earlier are allowed by default, so the sheet skips straight to granted there.",
         "Coming back from Settings with notifications allowed turns the Profile switch on without a second tap (awaitingSettings).",
-        "iOS 26+: Liquid Glass — the surface is drawn through expo-glass-effect's GlassView (gated on its availability check; the material itself follows the device's Clear / Tinted, Reduce Transparency and Increase Contrast settings). iOS 18 and earlier keep today's blur/opaque look. Only the sheet presentation takes glass; the card stays opaque so the explanation reads cleanly wherever it sits.",
+        "iOS 26+: Liquid Glass — the surface is drawn through expo-glass-effect's GlassView (gated on its availability check; the material itself follows the device's Clear / Tinted, Reduce Transparency and Increase Contrast settings). iOS 18 and earlier keep the blur/opaque look. Only the sheet presentation takes glass; the card stays opaque so the explanation reads cleanly wherever it sits.",
         "Turn on notifications spins until the app passes the OS's answer (the flows pass granted). The card pops in; the sheet presentation pops too, because one template root carries one entrance — the kit slides the sheet up.",
       ],
       gestures: [
@@ -325,7 +325,7 @@ const docs: ComponentDocs = {
         {
           kind: "data",
           title: "Asked once, when the workspace goes live",
-          detail: "Today there's no soft-ask: the app asks at sign-in rather than at launch, because a prompt before the person has seen the app is one they dismiss. The macOS click path also asks UNUserNotificationCenter at startup, which answers from the same per-app switch.",
+          detail: "An app without the soft-ask asks at sign-in rather than at launch, because a prompt before the person has seen the app is one they dismiss.",
           code: "useEffect(() => { if (mode !== 'live') return; notifier.requestPermission() }, [mode])",
           platforms: ["desktop"],
         },
@@ -383,7 +383,7 @@ const docs: ComponentDocs = {
         {
           kind: "state",
           title: "Granted, and this phone registers for pushes",
-          detail: "The device token goes to the gateway with this installation's id, so notification-service can reach it while the app is closed.",
+          detail: "The device token goes to the app's server with this installation's id, so the notification service can reach it while the app is closed.",
           code: "await gatewayRequest('/notification-devices', { method: 'POST', body: JSON.stringify({ installationId, platform, provider, token }) })",
           platforms: ["mobile"],
         },
@@ -483,7 +483,7 @@ const docs: ComponentDocs = {
         {
           kind: "data",
           title: "macOS says the switch is off",
-          detail: "Today a refusal is only logged: banners fall back to the plugin path, which the same switch silences, and nothing in the app says so. This card is the missing sentence.",
+          detail: "A refusal is easy to miss: banners fall back to a path the same switch silences, and nothing in the app says so. This card is the missing sentence.",
           code: "STATE.store(if usable { USABLE } else { UNUSABLE }, Ordering::Release)  // [notify] clickable banners: off",
           platforms: ["desktop"],
         },

@@ -43,7 +43,7 @@ const docs: ComponentDocs = {
           default: "",
           sample: "10:42",
           platforms: ["web", "desktop"],
-          description: "The compact row's hover time, without AM/PM, so it fits the 36px gutter on one line in every locale (desktop gutterTime(), ADR-5041). The full time is the title.",
+          description: "The compact row's hover time, without AM/PM, so it fits the 36px gutter on one line in every locale. The full time is the title.",
         },
         body: {
           type: "string",
@@ -341,8 +341,8 @@ const docs: ComponentDocs = {
       notes: [
         "Row padding 8 18 2 (1 18 2 when compact), 10 between a 36px face and the text column. The face sits with the name, never in the middle of a long message.",
         "The grouped row's gutter time is opacity-hidden, not display-hidden, and never wraps (\"03:02 PM\" in 32px of width once grew every row from 24 to 39px).",
-        "The unread wash today is brand/soft (ADR-9989); this spec paints surface.unread, the lighter coral both apps share — confirm with design.",
-        "queued exists only here: an unacknowledged send is kept in the SQLite cache and resent in order on reconnect, surviving an app restart. Today's desktop refuses offline sends outright (ADR-0704); this spec is the outbox (#317).",
+        "The unread wash is surface.unread, the lighter coral.",
+        "queued exists only here: an unacknowledged send is kept in the app's cache and resent in order on reconnect, surviving an app restart.",
         "Not in the kit yet: events for the bar's reactions, Forward and ⋯, and for a reaction pill's toggle (the spec defines none on Message); right-click opening the ⋯ menu is the app's.",
       ],
       keyboard: [
@@ -369,7 +369,7 @@ const docs: ComponentDocs = {
       base: "Pressable (onLongPress, delayLongPress 300; none while sending) over Views, StyleSheet over useTheme() tokens, Avatar 40. One screen-reader stop whose label carries the words, reactions and replies, with Retry, Delete, Open thread and Message actions as accessibility actions.",
       import: "import { Message } from \"@antfabric/ui-react-native/chat\"",
       notes: [
-        "V2: 12pt gutters, 8 above a header row and 0 above a continuation, 8 below every row; 16 Bold name, 12 Medium faint time.",
+        "12pt gutters, 8 above a header row and 0 above a continuation, 8 below every row; 16 Bold name, 12 Medium faint time.",
         "A compact row shows no time at all — there is no hover to reveal it. Long-press shows the full timestamp at the top of the actions sheet.",
         "A local echo (sending) is drawn at 55% and ignores long-press; reactions on it ignore taps.",
         "The phone refuses sends while offline and keeps the draft, so queued never occurs here; a send that loses the network in flight becomes failed with Retry.",
@@ -677,12 +677,12 @@ const docs: ComponentDocs = {
     {
       title: "Offline",
       platforms: ["web", "desktop", "mobile"],
-      handling: "The desktop reads history from its SQLite cache and holds new sends as queued, in order, until the socket returns — even across a restart. Web and mobile refuse sends while offline and keep the draft in the composer (\"You're offline, so this hasn't been sent. It's still here.\"); a send already in flight when the connection drops becomes failed.",
+      handling: "An app with an outbox holds new sends as queued, in order, until the socket returns — even across a restart. Without one, the app refuses sends while offline and keeps the draft in the composer (\"You're offline, so this hasn't been sent. It's still here.\"); a send already in flight when the connection drops becomes failed.",
     },
     {
       title: "Edited or deleted on another device",
       platforms: ["web", "desktop", "mobile"],
-      handling: "The edit lands live with \"(edited)\"; a message being read is replaced in place without moving the scroll. Deletion is a hard delete today (ADR-0161): the row leaves the timeline for everyone, unless it has thread replies, in which case the tombstone stays so the thread is reachable.",
+      handling: "The edit lands live with \"(edited)\"; a message being read is replaced in place without moving the scroll. Deletion removes the row from the timeline for everyone, unless it has thread replies, in which case the tombstone stays so the thread is reachable.",
     },
     {
       title: "Your own message from your other device",
@@ -725,7 +725,7 @@ const docs: ComponentDocs = {
     {
       id: "sending-then-sent",
       title: "Your message shows at once, then the server confirms it",
-      description: "The phone draws your message the moment you press Send, dimmed until the server answers. The POST's answer and the socket's copy of the same message fold into one row. Today's desktop draws the row when the answer comes back.",
+      description: "The phone draws your message the moment you press Send, dimmed until the server answers. The POST's answer and the socket's copy of the same message fold into one row.",
       platforms: ["web", "desktop", "mobile"],
       width: 600,
       steps: [
@@ -733,14 +733,14 @@ const docs: ComponentDocs = {
           kind: "data",
           title: "Sending adds a local echo to the timeline",
           detail: "Rows come from the message window, which the device cache, the server and the socket fill. The send mutation appends your message to the newest page with an id that starts local:, before the request leaves.",
-          code: "const echo = { ...localEcho({ channelId, authorId, text }), id: input.localId }; patchScope(client, scope, (pages) => appendToPages(pages, echo))",
+          code: "const echo = { ...localEcho({ channelId, authorId, text }), id: input.localId }; setMessages((m) => [...m, echo])",
           platforms: ["mobile"],
         },
         {
           kind: "data",
-          title: "The timeline reads chMsgs from the store",
-          detail: "Today's desktop doesn't echo. deliverCh adds the row when the POST answers, unless the socket's chat.message.created added it first. The spec draws it as sending in between, as the phone does.",
-          code: "return { chMsgs: { ...s.chMsgs, [key]: existing.concat([complete]) } }",
+          title: "The app adds the row when the answer arrives",
+          detail: "An app that does not echo adds the row when the POST answers, unless the socket's chat.message.created added it first. Drawing it as sending in between, as the phone does, is the kit's way.",
+          code: "if (!messages.some((m) => m.id === sent.id)) setMessages((m) => [...m, sent])",
           platforms: ["desktop"],
         },
         {
@@ -766,14 +766,14 @@ const docs: ComponentDocs = {
           kind: "state",
           title: "The echo is swapped for the real row",
           detail: "onSuccess puts the server's row where the echo was. The socket's copy adds nothing, because the window store's append checks the id. The device cache gets the complete copy.",
-          code: "patchScope(client, scope, (pages) => replaceLocal(pages, input.localId, real)); cacheSentMessage({ ownerId: selfId }, channelId, real)",
+          code: "setMessages((m) => replaceLocal(m, input.localId, real))",
           platforms: ["web", "mobile"],
         },
         {
           kind: "state",
           title: "A row the socket drew first is upgraded, not doubled",
           detail: "The socket's event carries no attachments, so when it lands first the POST's complete copy fills in what it lacks instead of adding a second row.",
-          code: "const at = existing.findIndex((m) => m.id === sent.id); if (at !== -1) next[at] = withServedOnlyFields(existing[at], complete)",
+          code: "const at = existing.findIndex((m) => m.id === sent.id); if (at !== -1) next[at] = { ...existing[at], ...complete }",
           platforms: ["desktop"],
         },
         {
@@ -829,7 +829,7 @@ const docs: ComponentDocs = {
     {
       id: "send-fails",
       title: "A send that doesn't go through",
-      description: "The spec keeps a failed message in the timeline with Retry and Delete, and on the desktop holds a message written offline as queued. Today both apps put the words back in the composer instead.",
+      description: "A failed message stays in the timeline with Retry and Delete, and on the desktop a message written offline is held as queued. An app that draws no row for a failure can put the words back in the composer instead.",
       platforms: ["web", "desktop", "mobile"],
       width: 600,
       steps: [
@@ -840,14 +840,14 @@ const docs: ComponentDocs = {
         },
         {
           kind: "state",
-          title: "Today: the words go back into the box",
-          detail: "The desktop drew no row, so it puts the text and the files back in the composer and says what happened. A send nothing answered gets the offline sentence.",
-          code: "set((s) => ({ chInput: s.chInput || text, … })); showToast(error.status === 0 ? OFFLINE_SEND_REFUSED : plainFailure(error, 'Your message did not send. Try again.'), 'error')",
+          title: "An app may put the words back into the box",
+          detail: "An app that drew no row for a failed send can put the text and the files back in the composer and say what happened. A send nothing answered gets the offline sentence.",
+          code: "restoreDraft(text, files); showToast(error.status === 0 ? offlineSentence : plainFailure(error), 'error')",
           platforms: ["desktop"],
         },
         {
           kind: "state",
-          title: "Today: the echo goes and the draft comes back",
+          title: "An app may remove the echo and bring the draft back",
           detail: "onError removes the local echo, the screen shows the server's own sentence above the composer, and the files go back on the tray.",
           code: "replaceLocal(pages, input.localId, null)  ·  surface(error); attachments.restore(sentFiles)",
           platforms: ["mobile"],
@@ -881,8 +881,8 @@ const docs: ComponentDocs = {
         {
           kind: "state",
           title: "Written offline on the desktop: queued",
-          detail: "The spec's outbox (#317): with the socket down, the message is kept in the SQLite cache as queued, \"Not sent — you're offline. It's still here.\", and survives a restart. Today sendCh refuses the send and the draft stays in the box.",
-          code: "if ((get().connectivity ?? 'online') === 'offline') { showToast(OFFLINE_SEND_REFUSED, 'error'); return }",
+          detail: "The outbox: with the socket down, the message is kept in the app's cache as queued, \"Not sent — you're offline. It's still here.\", and survives a restart. An app with no outbox refuses the send and leaves the draft in the box.",
+          code: "if (connectivity === 'offline') { enqueue(message); return }",
           platforms: ["desktop"],
         },
         {

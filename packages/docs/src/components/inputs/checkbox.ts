@@ -66,10 +66,10 @@ const docs: ComponentDocs = {
       base: "The same Radix <button role=\"checkbox\"> as web, at desktop density: the 15px box with a 2px ring and a 9px tick at stroke 3.4",
       import: "import { Checkbox, Field, FieldContent, FieldLabel } from \"@antfabric/ui-react\"",
       notes: [
-        "ONE size: 15px, 2px ring, 4px corner, a 9px tick (0.6 of the box, so it fits inside the rings). There is no size prop and its absence is the feature (owner: \"Checkbox sizes are diff. Need the consistency\"). A bigger target grows the row's padding, never the box. A 13px box is not built: it needs a decision on a second size.",
+        "ONE size: 15px, 2px ring, 4px corner, a 9px tick (0.6 of the box, so it fits inside the rings). There is no size prop and its absence is the feature: every checkbox is the same size. A bigger target grows the row's padding, never the box. A 13px box is not built: it needs a decision on a second size.",
         "Two structural uses, one drawing: when the BOX is the control (the task table's done toggle) it is this button; when the ROW is the control (filter menu rows, the ⚙ menu's Notification sound) the row carries role and state and the box is an aria-hidden picture. Never nest one button in another.",
         "Inside a menu the row is role=menuitemcheckbox with the box TRAILING the label, and clicking does not close the menu — the tick changing is the confirmation.",
-        "The round/square split is retired (ADR-0527): a round box coming back needs the owner, not a revert.",
+        "The round/square split is retired: the kit draws one shape, the square.",
         "Pressing toggles `checked` and clears the dash (mixed → checked, as Radix does); the coral fill fades in over 120ms and the tick pops.",
       ],
       keyboard: [{ keys: "Space", action: "Toggles" }],
@@ -81,7 +81,7 @@ const docs: ComponentDocs = {
       notes: [
         "20pt box, 5pt corner, 12pt tick; its touch area is grown to 44pt with hitSlop, and a horizontal Field around it is at least 44pt tall with the whole row the tap target: pressing the label presses the box.",
         "The phone has no `for`: the Field gives the box its name (the label's words) and one hint (the description, the error and \"Required\"), which it reads as its accessibility label and hint.",
-        "Open decision: V2's Forward and Add participant sheets draw a ticked CIRCLE at the row's end (ADR-9416), while the desktop retired circles for the square (ADR-0527). This spec draws the square everywhere; the owner should confirm which one shape the phone keeps.",
+        "A ticked CIRCLE at the row's end, as some sheets draw it, is not offered: the kit draws the square everywhere, on the phone too.",
         "Light selection haptic on toggle.",
         "Tapping toggles `checked` (mixed → checked); the box eases back from its 0.92 press scale while the tick pops in.",
       ],
@@ -138,7 +138,7 @@ const docs: ComponentDocs = {
     {
       title: "Unticked edge contrast",
       platforms: ["web", "desktop", "mobile"],
-      handling: "The unticked ring is border.default (rgba(51,51,51,.24)), about 1.6:1 on white — under WCAG 2.2's 3:1 for a control's boundary. The label beside it carries identification, so the box is still usable, but the gap is recorded here rather than hidden. Proposed fix for the owner: text.placeholder (3.3:1) for the unticked ring only.",
+      handling: "The unticked ring is border.default (rgba(51,51,51,.24)), about 1.6:1 on white — under WCAG 2.2's 3:1 for a control's boundary. The label beside it carries identification, so the box is still usable, but the gap is recorded here rather than hidden. A fix would be text.placeholder (3.3:1) for the unticked ring only.",
     },
     {
       title: "Text scaled to 130%",
@@ -271,7 +271,7 @@ const docs: ComponentDocs = {
         {
           kind: "motion",
           title: "The tick pops in",
-          detail: "Today the phone draws a ticked circle at the row's end (ADR-9416); this spec draws the square everywhere, which the owner still has to confirm.",
+          detail: "The kit draws the square everywhere, with no ticked circle at the row's end.",
           enter: "pop",
         },
         {

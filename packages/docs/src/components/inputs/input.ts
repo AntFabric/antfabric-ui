@@ -85,7 +85,7 @@ const docs: ComponentDocs = {
       status: "ready",
       base: "The same <input> as web at desktop density",
       import: "import { Input } from \"@antfabric/ui-react\"",
-      notes: ["The 2px grey edge measures 1.57:1, under WCAG 2.2's 3:1 for a focus indicator. ADR-0421 records that as the cost of the owner's explicit call (width, not a darker grey); it is a known gap, not an oversight."],
+      notes: ["The 2px grey edge measures 1.57:1, under WCAG 2.2's 3:1 for a focus indicator. It is the cost of showing focus with width rather than a darker grey, a known gap and not an oversight."],
     },
     mobile: {
       status: "ready",

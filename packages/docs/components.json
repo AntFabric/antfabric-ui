@@ -363,8 +363,7 @@
         "desktop": {
           "status": "ready",
           "base": "The same list, inside the thinking indicator's fold",
-          "import": "import { AgentSteps } from \"@antfabric/ui-react\"",
-          "notes": ["Today it is drawn only inside the thinking indicator, not on its own."]
+          "import": "import { AgentSteps } from \"@antfabric/ui-react\""
         },
         "mobile": {
           "status": "ready",
@@ -606,9 +605,9 @@
           "base": "The same <div> as web, at desktop density",
           "import": "import { Alert, AlertTitle, AlertDescription, AlertAction } from \"@antfabric/ui-react\"",
           "notes": [
-            "Neutral is the WHITE card surface, not recessed (owner, 2026-09-03): on the warm page a cool recessed grey reads as a dirty patch, not a layer.",
+            "Neutral is the WHITE card surface, not recessed: on a warm page a cool recessed grey reads as a dirty patch, not a layer.",
             "Its rim is border.subtle, the same as Card's — a heavier rim on the one box that is a notice reads as emphasis nobody asked for.",
-            "warning and danger are new in this spec; the desktop has neutral and brand today.",
+            "warning and danger sit beside neutral and brand.",
             "Permission alerts open the OS page directly: x-apple.systempreferences:com.apple.Notifications-Settings on macOS, ms-settings:notifications on Windows.",
             "It fades in where it appears, and the × of a dismissible alert sets `dismissed`, which fades it out."
           ]
@@ -618,8 +617,8 @@
           "base": "A View with <Enter motion=\"fade\"> (its words announced with the screen reader's call, no live region); Uniwind classes from the same spec; the action under the words as the kit's Button (sm) and the kit's icon Button for Dismiss; dismissing fades it with Animated.timing",
           "import": "import { Alert, AlertTitle, AlertDescription, AlertAction } from \"@antfabric/ui-react-native\"",
           "notes": [
-            "Today's InfoBanner: a sunken strip (surface.muted), 12 × 8 padding, radius 8, a 16pt faint icon nudged 2pt down against the first line, one sentence and no heading. It has no bottom margin — the next SectionHeader owns the gap.",
-            "A title line is allowed for state alerts (ConnectivityBanner has one); footnote alerts leave it out.",
+            "A sunken strip (surface.muted), 12 × 8 padding, radius 8, a 16pt faint icon nudged 2pt down against the first line, one sentence and no heading. It has no bottom margin — the next SectionHeader owns the gap.",
+            "A title line is allowed for state alerts (a connection alert has one); footnote alerts leave it out.",
             "The action sits under the description, aligned with the text; a phone is too narrow for text and a button side by side.",
             "It fades in where it appears, and the × of a dismissible alert sets `dismissed`, which fades it out."
           ],
@@ -1106,7 +1105,7 @@
           "base": "A drawing of the macOS Dock, the Windows taskbar or a Linux launcher, picked by usePlatform().os: `<div role=\"img\">`, drawn from its spec (packages/core/src/variants/notifications/app-badge.ts), the badge pops in with `animate-pop`. What the app calls is Tauri getCurrentWindow().setBadgeCount() (macOS Dock, Linux launcher), setBadgeLabel() on macOS for \"99+\" and \"•\", setOverlayIcon() on Windows.",
           "import": "import { AppBadge } from \"@antfabric/ui-react/shell\"",
           "notes": [
-            "0 clears the badge with setBadgeCount(undefined) — never setBadgeCount(0), which can leave an empty red dot on macOS (ADR-0354: a badge nobody can clear is never raised).",
+            "0 clears the badge with setBadgeCount(undefined) — never setBadgeCount(0), which can leave an empty red dot on macOS. A badge nobody can clear is never raised.",
             "The count is clamped and NaN-proofed, and written only when it changes, to save an IPC round trip per event.",
             "Needs core:window:allow-set-badge-count in src-tauri/capabilities/default.json; without it the call is refused silently and no badge ever appears.",
             "Gap: Windows is unsupported by setBadgeCount. The overlay is a 16 px icon generated per count (1–9, then 9+) and per theme, passed to setOverlayIcon; until that lands Windows shows no badge.",
@@ -1449,7 +1448,7 @@
         {
           "title": "Zoom at its limits",
           "platforms": ["desktop"],
-          "handling": "At 200% Zoom In is greyed, at 50% Zoom Out is greyed, and Actual Size is greyed at 100%. Today the items stay enabled and the step pins at the end stop, which reads as a broken shortcut; the spec greys them so the menu says why nothing happened."
+          "handling": "At 200% Zoom In is greyed, at 50% Zoom Out is greyed, and Actual Size is greyed at 100%. An enabled item that pins at the end stop reads as a broken shortcut; greying it says why nothing happened."
         },
         {
           "title": "A toggle entry",
@@ -1469,7 +1468,7 @@
         {
           "title": "Window closed to the tray",
           "platforms": ["desktop"],
-          "handling": "macOS keeps the app active with no window: View and History items are greyed (there is nothing to reload or zoom), Window › AntFabric and a Dock click bring the window back (ADR-0811). On Windows and Linux there is no menu while the window is hidden; the tray menu is the way back."
+          "handling": "macOS keeps the app active with no window: View and History items are greyed (there is nothing to reload or zoom), Window › AntFabric and a Dock click bring the window back. On Windows and Linux there is no menu while the window is hidden; the tray menu is the way back."
         },
         {
           "title": "Report a Problem in a build without a report service",
@@ -1539,9 +1538,9 @@
           "base": "macOS: a picture of the system menu bar over the wallpaper, a Radix Menubar (role=\"menubar\", <button role=\"menuitem\"> titles, a dropdown that fades in; Liquid Glass classes on macOS 26) — in the app the real bar is Tauri's native Menu. Windows: the ☰ icon Button over a panel that pops in, each menu a row whose cascade fades in beside it. Linux: the same panel as a GNOME popover, the submenu sliding in place (enter(\"slide-left\")) with a ‹ back row. Rows are <button role=\"menuitem\"> with Kbd hints; classes from the `app-menu-bar` spec on every part (`data-slot`), `openMenu` through useControllable.",
           "import": "import { AppMenuBar } from \"@antfabric/ui-react/shell\"",
           "notes": [
-            "Today: Tauri's Menu::default (AntFabric, File, Edit, View, Window, Help) with five items prepended into View (view_menu.rs) and Report a Problem… appended to Help (help_menu.rs). On Windows and Linux that default renders as a native menu strip under the native title bar.",
-            "New in this spec: a History menu (Back ⌘[, Forward ⌘]) and AntFabric › Settings… ⌘, on macOS; the ☰ menu on Windows and Linux, which needs decorations: false (see title-bar).",
-            "⌘R is Reload = the data refresh (refreshWorkspace, ADR-0759) and keeps drafts and scroll; ⌘⇧R is Force Reload = WebviewWindow::reload(). Force Reload is handled in Rust, never in the page, because a page that needs it may not be listening.",
+            "On a Tauri desktop the default menu (the app's name, File, Edit, View, Window, Help) takes the app's items in View and Report a Problem… in Help. On Windows and Linux that default renders as a native menu strip under the native title bar.",
+            "A History menu (Back ⌘[, Forward ⌘]) and AntFabric › Settings… ⌘, on macOS; the ☰ menu on Windows and Linux, which needs decorations: false (see title-bar).",
+            "⌘R is Reload = the data refresh, which keeps drafts and scroll; ⌘⇧R is Force Reload = reloading the webview. Force Reload is handled natively, never in the page, because a page that needs it may not be listening.",
             "Zoom steps through Chromium's eleven stops (50%–200%), is applied to every webview and remembered in settings.json under viewZoom.",
             "Windows/Linux: the native menu stays attached and hidden (window.hide_menu()) so its accelerators — Ctrl+Shift+R above all — still fire when the page is dead. Verify muda keeps the accelerator table after hide_menu on Windows; if it does not, register Force Reload natively.",
             "Linux draws GNOME's popover-menu convention: a submenu slides in place with a ‹ back row instead of cascading sideways.",
@@ -1839,17 +1838,14 @@
         "desktop": {
           "status": "ready",
           "base": "The same card",
-          "import": "import { ApprovalItem } from \"@antfabric/ui-react\"",
-          "notes": [
-            "The desktop has no approvals list today; its only approval is the question panel's gated tool call."
-          ]
+          "import": "import { ApprovalItem } from \"@antfabric/ui-react\""
         },
         "mobile": {
           "status": "ready",
           "base": "A View drawn from the same recipe; Reject and Approve share the row equally",
           "import": "import { ApprovalItem } from \"@antfabric/ui-react-native\"",
           "notes": [
-            "The phone's Inbox tab is blank until it is designed (owner, 2026-10-15), and the approval route its activity rows link to does not exist yet; this is the card those would draw.",
+            "An app with no approvals screen yet can still draw this card where its activity rows would link to one.",
             "The identity check is the app's: the service takes whether it happened as a flag. The card only says one will be asked for."
           ]
         }
@@ -2472,7 +2468,7 @@
           "base": "The same <span role=\"img\"> as web, at desktop density; initials as the fallback under a lazy <img> that fades in once loaded",
           "import": "import { Avatar } from \"@antfabric/ui-react\"",
           "notes": [
-            "Photos are cached in the Tauri app data folder so the sidebar draws offline.",
+            "An app that caches photos locally can draw the sidebar offline.",
             "Hovering an avatar opens the person's hover card after 380 ms (existing desktop timing)."
           ]
         },
@@ -2678,9 +2674,9 @@
           "base": "The same <div> (or <button>) as web, at desktop density (22px faces)",
           "import": "import { AvatarStack } from \"@antfabric/ui-react\"",
           "notes": [
-            "Today's Facepile: 24px faces at −7px overlap with a 2px surface ring; every ring is the surface colour, including the lead's (ADR-0389 — a coral ring on the first face read as a badge on one person).",
+            "24px faces at −7px overlap with a 2px surface ring; every ring is the surface colour, including the lead's, because a coloured ring on the first face reads as a badge on one person.",
             "+N counts what is HIDDEN, never the total. ChannelPane's header shows the roster TOTAL beside three faces and is deliberately a different statement; it stays a separate count, not this chip.",
-            "Photos come from the Tauri app-data cache, so the stack draws offline."
+            "An app that caches photos locally can draw the stack offline."
           ]
         },
         "mobile": {
@@ -2688,7 +2684,7 @@
           "base": "A View (role group) of the kit's Avatars with ground-coloured rings and a start-margin overlap, and the +N chip, the web's spec through Uniwind; a Pressable (role button, 44pt hit slop, dimmed while pressed) when it takes onPress",
           "import": "import { AvatarStack } from \"@antfabric/ui-react-native\"",
           "notes": [
-            "Today's AvatarStack: 28pt faces overlapping by a third, default max 4. The +N is the face discs' own grey with muted SemiBold (owner, 2026-10-05, ADR-8910) — it was a beige disc with white Bold and read as a person.",
+            "28pt faces overlapping by a third, default max 4. The +N is the face discs' own grey with muted SemiBold, so it does not read as a person.",
             "Faces render with expo-image's memory+disk cache; a stack inside a FlatList row never re-fetches on scroll."
           ],
           "gestures": [{ "gesture": "Tap", "action": "Opens the member sheet when the stack takes onPress" }]
@@ -3396,7 +3392,7 @@
         "separator": {
           "slot": "breadcrumb-separator",
           "element": "li",
-          "description": "The mark between two crumbs: a backslash by the owner's call (ADR-0197), not a chevron. It is hidden from assistive technology, because a spoken \"backslash\" between every crumb is noise.",
+          "description": "The mark between two crumbs: a backslash, not a chevron. It is hidden from assistive technology, because a spoken \"backslash\" between every crumb is noise.",
           "props": {
             "children": { "type": "node", "description": "What sits between the crumbs. Left out, a backslash." },
             "fold": {
@@ -3486,7 +3482,7 @@
         {
           "title": "Nothing open",
           "platforms": ["web", "desktop"],
-          "handling": "An organisation with no channels, or the moment before the first list read answers, shows the root alone (ADR-4538), never Channels \\ # with a bare hash naming a channel that is not there. With no conversation open, the destination is where you are."
+          "handling": "An organisation with no channels, or the moment before the first list read answers, shows the root alone, never Channels \\ # with a bare hash naming a channel that is not there. With no conversation open, the destination is where you are."
         },
         {
           "title": "Paused, then saving",
@@ -3501,7 +3497,7 @@
         {
           "title": "Renamed, moved or deleted elsewhere",
           "platforms": ["web", "desktop"],
-          "handling": "The trail is worked out from live state, so a channel renamed on someone's phone changes here in the same moment as the sidebar. A channel deleted or archived while open drops the trail to its root and the pane shows its own empty state. Offline, the desktop draws the trail from its SQLite cache, and crumbs to screens that need the network still go there and say so."
+          "handling": "The trail is worked out from live state, so a channel renamed on someone's phone changes here in the same moment as the sidebar. A channel deleted or archived while open drops the trail to its root and the pane shows its own empty state. Offline, an app can draw the trail from its cache, and crumbs to screens that need the network still go there and say so."
         },
         {
           "title": "Keyboard only and screen readers",
@@ -3524,7 +3520,7 @@
             "The trail comes from the route (each matched route's crumb, read with useMatches), so Back and Forward redraw it and a shared link lands with the right trail.",
             "Crumbs are real links (<a href>, or the router's Link under asChild), so middle-click and ⌘-click open that level in a new browser tab.",
             "The current page names the browser tab: document.title is \"#release-train · Release Train — AntFabric\", after any unread count.",
-            "No recording pill. A browser tab cannot run the recorder: capture is the desktop's Rust recorder, and outside Tauri the capture backend refuses everything, so the pill never has a state to show."
+            "No recording pill. A browser tab cannot run the recorder, so the pill never has a state to show."
           ],
           "keyboard": [
             {
@@ -3543,12 +3539,12 @@
           "base": "The same <nav> and <ol> as the web, in the desktop app, where the app puts its recording pill (a small Button) after the list",
           "import": "import { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator, BreadcrumbEllipsis } from \"@antfabric/ui-react\"",
           "notes": [
-            "Text and nothing else (ADR-0180): no search, no avatar, no menu. If a control is proposed for this strip, that is the old top bar being rebuilt one button at a time and needs its own decision.",
-            "The one exception is the recording pill (ADR-0437): a live microphone is a statement about the hardware and the person's privacy, not navigation chrome. The app composes it after the BreadcrumbList (a Button with margin-inline-start: auto): it renders nothing when idle, carries no Pause or Stop (ADR-1101), and clicking it opens Recordings, where those controls live. It is the only elapsed clock in the window, on every screen. It is 26px inside the 44px strip and must never grow it, or every pane below moves down.",
-            "Since ADR-5322 the strip spans the whole window, above the nav rail. The window's title bar, its traffic lights and its drag region are the TitleBar's now, drawn above this row, so the first crumb starts at 16px.",
+            "Text and nothing else: no search, no avatar, no menu. A control proposed for this strip would rebuild the old top bar one button at a time and needs its own decision.",
+            "The one exception is a recording pill: a live microphone is a statement about the hardware and the person's privacy, not navigation chrome. The app composes it after the BreadcrumbList (a Button with margin-inline-start: auto): it renders nothing when idle, carries no Pause or Stop, and clicking it opens Recordings, where those controls live. It is the only elapsed clock in the window, on every screen. It is 26px inside the 44px strip and must never grow it, or every pane below moves down.",
+            "The strip spans the whole window, above the nav rail. The window's title bar, its traffic lights and its drag region are the TitleBar's, drawn above this row, so the first crumb starts at 16px.",
             "The trail is worked out from where you are, in the same order as the screen switch (trailOf mirrors ActiveScreen); it is never stored. Channels, Projects, Meetings, My tasks, Recordings, Inbox and Assistant are roots; a DM sits under Channels \\ Direct messages.",
             "A private channel leads with a 12px lock at reduced opacity and a 6px gap, as the sidebar row draws it; a public channel's # is part of the label.",
-            "Folding the middle crumbs into … and the 200px cap on a mid-trail crumb are new in this spec. Today trails are at most three crumbs and never fold.",
+            "Folding the middle crumbs into … and the 200px cap on a mid-trail crumb keep a long trail on one line.",
             "In the catalogue, pressing … unfolds the trail (it sets `expanded`) so the hidden crumbs come back in place and focus moves to the first of them."
           ],
           "keyboard": [
@@ -4219,7 +4215,7 @@
           "base": "The same <button> as the web, at desktop density; a <Kbd> child draws the shortcut with the OS's glyphs",
           "import": "import { Button, Icon, Kbd } from \"@antfabric/ui-react\"",
           "notes": [
-            "Today's desktop Button has no loading state; this spec adds one so a slow save no longer needs a separate spinner.",
+            "A slow save shows the Button's loading state, so it needs no separate spinner.",
             "Shortcut hints render with native glyphs: ⌘↩ on macOS, Ctrl+Enter on Windows and Linux."
           ],
           "keyboard": [
@@ -4232,7 +4228,7 @@
           "base": "Pressable + Text over the Button spec, font(\"semibold\"), ActivityIndicator while loading; scales to 0.97 on press-in",
           "import": "import { Button, Icon } from \"@antfabric/ui-react-native\"",
           "notes": [
-            "md and lg are the 56pt call-to-action used on V2; sm (34pt) is for inline actions only and gets hitSlop to reach 44pt.",
+            "md and lg are the 56pt call-to-action; sm (34pt) is for inline actions only and gets hitSlop to reach 44pt.",
             "Light impact haptic on press-in, never on disabled.",
             "No hover state exists on a phone — the React Native kit has none."
           ],
@@ -4710,7 +4706,7 @@
         {
           "title": "Offline or stale",
           "platforms": ["desktop", "mobile"],
-          "handling": "A card drawn from the desktop's SQLite cache or the phone's snapshot looks exactly like a live one — no greying. Staleness is said once at the pane level (an Alert), not on every card."
+          "handling": "A card drawn from an app's cache looks exactly like a live one — no greying. Staleness is said once at the pane level (an Alert), not on every card."
         },
         {
           "title": "Dark mode",
@@ -4746,10 +4742,10 @@
           "base": "The same <div> as web: radius / shadow / tone at desktop density, from the same spec",
           "import": "import { Card } from \"@antfabric/ui-react\"",
           "notes": [
-            "The house treatment inside a panel is radius=\"card\" shadow=\"none\" interactive: white on white, the hairline as the whole separation, and a hover that fills to the hover surface while NOTHING moves (owner, 2026-08-28; ADR-0322). The border does not change colour on hover.",
+            "The usual treatment inside a panel is radius=\"card\" shadow=\"none\" interactive: white on white, the hairline as the whole separation, and a hover that fills to the hover surface while NOTHING moves. The border does not change colour on hover.",
             "A brand card hovers one step further, to brand.soft-hover — it is already soft-filled, so the plain hover would be a no-op.",
             "`ref` reaches the root <div> (React 19: a prop), because a card is often the scroll container whose position has to be restored.",
-            "A Panel (flat region, no radius) is a different component: a region is a Panel, a thing is a Card (ADR-0307)."
+            "A Panel (flat region, no radius) is a different component: a region is a Panel, a thing is a Card."
           ],
           "keyboard": [{ "keys": "Enter / Space", "action": "Opens the card" }]
         },
@@ -4758,9 +4754,9 @@
           "base": "A View, or a Pressable when interactive (role, label and a \"Select\" accessibility action for long-press on it), scaling to 0.99 while pressed; Uniwind classes from the same spec",
           "import": "import { Card } from \"@antfabric/ui-react-native\"",
           "notes": [
-            "Radius 16, 12pt inner padding (owner, 2026-09-10: 12 is the app-wide inset) — not the 16pt screen gutter, which is a different measurement.",
+            "Radius 16, 12pt inner padding — not the 16pt screen gutter, which is a different measurement.",
             "Children are clipped to the radius (overflow: hidden) — RN does not clip on its own, and a full-bleed footer would square off past the corners.",
-            "accessibilityRole/Label/State go on the Pressable, not the Box inside it, or a screen reader never hears them. A selected recording is told by the card's accessibilityState alone (ADR-8910).",
+            "accessibilityRole/Label/State go on the Pressable, not the Box inside it, or a screen reader never hears them. A selected card is told by the card's accessibilityState alone.",
             "No hover on a phone: the press feedback is a 0.99 scale, and long-press is where a hover-revealed menu lives on desktop."
           ],
           "gestures": [
@@ -5325,7 +5321,7 @@
         {
           "title": "Unticked edge contrast",
           "platforms": ["web", "desktop", "mobile"],
-          "handling": "The unticked ring is border.default (rgba(51,51,51,.24)), about 1.6:1 on white — under WCAG 2.2's 3:1 for a control's boundary. The label beside it carries identification, so the box is still usable, but the gap is recorded here rather than hidden. Proposed fix for the owner: text.placeholder (3.3:1) for the unticked ring only."
+          "handling": "The unticked ring is border.default (rgba(51,51,51,.24)), about 1.6:1 on white — under WCAG 2.2's 3:1 for a control's boundary. The label beside it carries identification, so the box is still usable, but the gap is recorded here rather than hidden. A fix would be text.placeholder (3.3:1) for the unticked ring only."
         },
         {
           "title": "Text scaled to 130%",
@@ -5360,10 +5356,10 @@
           "base": "The same Radix <button role=\"checkbox\"> as web, at desktop density: the 15px box with a 2px ring and a 9px tick at stroke 3.4",
           "import": "import { Checkbox, Field, FieldContent, FieldLabel } from \"@antfabric/ui-react\"",
           "notes": [
-            "ONE size: 15px, 2px ring, 4px corner, a 9px tick (0.6 of the box, so it fits inside the rings). There is no size prop and its absence is the feature (owner: \"Checkbox sizes are diff. Need the consistency\"). A bigger target grows the row's padding, never the box. A 13px box is not built: it needs a decision on a second size.",
+            "ONE size: 15px, 2px ring, 4px corner, a 9px tick (0.6 of the box, so it fits inside the rings). There is no size prop and its absence is the feature: every checkbox is the same size. A bigger target grows the row's padding, never the box. A 13px box is not built: it needs a decision on a second size.",
             "Two structural uses, one drawing: when the BOX is the control (the task table's done toggle) it is this button; when the ROW is the control (filter menu rows, the ⚙ menu's Notification sound) the row carries role and state and the box is an aria-hidden picture. Never nest one button in another.",
             "Inside a menu the row is role=menuitemcheckbox with the box TRAILING the label, and clicking does not close the menu — the tick changing is the confirmation.",
-            "The round/square split is retired (ADR-0527): a round box coming back needs the owner, not a revert.",
+            "The round/square split is retired: the kit draws one shape, the square.",
             "Pressing toggles `checked` and clears the dash (mixed → checked, as Radix does); the coral fill fades in over 120ms and the tick pops."
           ],
           "keyboard": [{ "keys": "Space", "action": "Toggles" }]
@@ -5375,7 +5371,7 @@
           "notes": [
             "20pt box, 5pt corner, 12pt tick; its touch area is grown to 44pt with hitSlop, and a horizontal Field around it is at least 44pt tall with the whole row the tap target: pressing the label presses the box.",
             "The phone has no `for`: the Field gives the box its name (the label's words) and one hint (the description, the error and \"Required\"), which it reads as its accessibility label and hint.",
-            "Open decision: V2's Forward and Add participant sheets draw a ticked CIRCLE at the row's end (ADR-9416), while the desktop retired circles for the square (ADR-0527). This spec draws the square everywhere; the owner should confirm which one shape the phone keeps.",
+            "A ticked CIRCLE at the row's end, as some sheets draw it, is not offered: the kit draws the square everywhere, on the phone too.",
             "Light selection haptic on toggle.",
             "Tapping toggles `checked` (mixed → checked); the box eases back from its 0.92 press scale while the tick pops in."
           ],
@@ -5603,10 +5599,10 @@
           "base": "The same two-button row as web, at desktop density (34px)",
           "import": "import { Chip } from \"@antfabric/ui-react\"",
           "notes": [
-            "suggestion is the search field's resting box, token for token: --border-subtle hairline, --radius-control, --shadow-hairline in every state. Hover moves the fill and nothing else — no coral, in hover or active (ADR-0322).",
+            "suggestion is the search field's resting box, token for token: --border-subtle hairline, --radius-control, --shadow-hairline in every state. Hover moves the fill and nothing else — no coral, in hover or active.",
             "Home's three suggestion chips share the row EQUALLY (flex 1 1 0, min-width fit-content), so a narrow row wraps instead of clipping. object chips do not take an equal share.",
             "object is coral-soft with a coral-200 edge in Light; in Dark it wears the suggestion's edge and keeps the coral in the fill and label.",
-            "Desktop has no filter chips today — the command palette's kind filter is ChoicePills (radio-group pills). Filter chips arrive with search filters (From:, In:).",
+            "Filter chips suit search filters (From:, In:); a command palette's kind filter is better as ChoicePills (radio-group pills).",
             "Pressing a filter toggles `selected` (150ms fill and ink cross-fade); the ✕ reports onRemove, and the caller drops the chip."
           ],
           "keyboard": [
@@ -5620,7 +5616,7 @@
           "import": "import { Chip } from \"@antfabric/ui-react-native\"",
           "notes": [
             "A 33pt pill: a 16pt glyph and a 14pt label 8 apart, 16 either side, and a 1pt Rim drawn over the edge so it takes no room.",
-            "Chosen is ink (surfaceInverse) with inverse ink; the rest are white with text.faint. Coral until the V2 Figma of 2026-10-16 (ADR-9406).",
+            "Chosen is ink (surfaceInverse) with inverse ink; the rest are white with text.faint.",
             "The fill does NOT travel between chips: the chosen chip fills itself at once and the tapped chip gives a small bounce. A sliding pill was tried and turned down (\"No smooth motion\").",
             "The row scrolls sideways (at 393pt the last chip runs off the edge) and choosing a chip scrolls it fully into view.",
             "Tapping a filter toggles `selected`, with the 0.96 press bounce; the ✕ reports onRemove and the chip stays until the app drops it."
@@ -7725,10 +7721,9 @@
           "base": "The same file as web (one component): the textarea grows 22–220px, then scrolls; icon Button footer; ⌘ glyphs in the hints from usePlatform().os. The RichInput, EmojiPanel and MentionPicker are the app's.",
           "import": "import { Composer } from \"@antfabric/ui-react/chat\"",
           "notes": [
-            "Footer today: + Attach files, Insert emoji, Mention someone, Slash command, the silent-until-needed LengthCounter, and a Send that turns into a coral circle once there is something to send (ADR-8930).",
-            "The channel composer spans the pane today (padding 0 18 16); the clamp width is what Home and Fabric use. Confirm whether channels should adopt it.",
-            "Offline (ADR-0704): Enter is refused with \"You're offline. Your message wasn't sent. It's still here for when you're back.\" and the draft stays. The typing slot above says AntFabric is offline for as long as it is.",
-            "Drafts live in the SQLite cache per conversation and survive quitting the app and close-to-tray.",
+            "Footer: + Attach files, Insert emoji, Mention someone, Slash command, the silent-until-needed LengthCounter, and a Send that turns into a coral circle once there is something to send.",
+            "Offline: Enter is refused with \"You're offline. Your message wasn't sent. It's still here for when you're back.\" and the draft stays. The typing slot above says the app is offline for as long as it is.",
+            "Drafts are the app's to keep, per conversation, so they survive quitting the app.",
             "Uploads go up on pick, not on send, so a large file never makes Enter feel broken; Send waits (\"Waiting for the upload to finish\").",
             "In the catalogue, Send clears `value` when the draft is sendable (the coral circle goes back to a faint glyph), and the thread's 'Also send to' row toggles `alsoSend`. The editing and offline lines rise in above the box."
           ],
@@ -7748,7 +7743,7 @@
           "import": "import { Composer } from \"@antfabric/ui-react-native/chat\"",
           "notes": [
             "Keyboard-aware: the composer rides the keyboard (useKeyboardInset), sits on the home-indicator inset when it is down, and tapping the timeline dismisses the keyboard without losing the draft.",
-            "Grows from one line to 112pt, then scrolls inside. Today's channel composer grows to 20% of the screen (4–8 lines, models/composerHeight.ts) and the Fabric composer stops at 112 — this spec uses 112 everywhere; confirm with design.",
+            "Grows from one line to 112pt, then scrolls inside.",
             "Return inserts a new line; only the Send button sends. With a hardware keyboard on iPad, Enter sends and Shift+Enter is a new line, as on desktop.",
             "The bar: + opens \"Add to your message\" (Upload File, Upload Image, Take Photo); Aa swaps the bar to the formatting face (B I U S, lists, link) with a 180 ms slide; ☺ emoji; @ mention; / commands; the mic records a voice note (new — the app has no voice notes yet).",
             "Idle Send is a bare faint glyph; only a sendable draft lights the coral circle. Editing swaps it for a check labelled Save.",
@@ -7876,7 +7871,7 @@
         {
           "title": "A blip is not offline",
           "platforms": ["web", "desktop", "mobile"],
-          "handling": "Nothing is shown for the first 5 s of a socket drop (OFFLINE_GRACE_MS). A dev server restart, a wake reconnect (250 ms) or a gateway redeploy never flashes the strip or raises the offline toast. Sends inside the grace still go over REST; the grace holds the announcement, never the work."
+          "handling": "Nothing is shown for the first 5 s of a socket drop (the grace period). A dev server restart, a wake reconnect (250 ms) or a gateway redeploy never flashes the strip or raises the offline toast. Sends inside the grace still go over REST; the grace holds the announcement, never the work."
         },
         {
           "title": "Coming back",
@@ -7925,10 +7920,10 @@
           "base": "The same role=\"status\" strip as web, in warning.soft over a warning.border edge, for inside the content column (never across the rail); the degraded note is a recessed card for the sidebar above the conversation list",
           "import": "import { ConnectionBanner } from \"@antfabric/ui-react\"",
           "notes": [
-            "Amber and centred on purpose (owner, 2026-09-22): amber is degraded-but-working; not danger, because nothing failed; not coral, because the strip asks for no action.",
+            "Amber and centred on purpose: amber is degraded-but-working; not danger, because nothing failed; not coral, because the strip asks for no action.",
             "Dark themes wash the amber anchor at 10% with a 25% edge instead of the light ramp — the desktop's --banner-warning-* tokens carry both. Here warning.soft and warning.border carry both themes.",
             "Nothing is said on the way back: the strip going away is the signal.",
-            "Reconnecting with an attempt count and Try now is new; today the strip covers both cases with the offline sentence.",
+            "Reconnecting with an attempt count and Try now is a separate case from the offline sentence.",
             "The composer has its own line for this (OFFLINE_NOTICE, where \"X is typing…\" sits); this strip is for every other screen.",
             "The strip slides down into place when it appears. Try now starts a fresh attempt at once, so the count moves on (it sets `attempt` + 1 in the catalogue)."
           ]
@@ -11601,8 +11596,8 @@
             "The sheet fills what it is given (the screen, a Modal): the scrim covers it and the panel sits at its foot. A tall sheet fills it to the top, so the host gives it the room above, to stop under the screen's header row (status bar + 12 + 40 + 8 — y 119 on an 852pt iPhone) so the dimmed title behind is never cut through. The catalogue draws it in a 375pt phone frame with that room. With the keyboard up the cap is the space above the keys instead.",
             "Keyboard: on iOS the sheet is inside a KeyboardAvoidingView and lifts above the keys; on Android the window's own adjustResize is relied on (an edge-to-edge Modal window that is not resized needs the host to measure the IME).",
             "Closing always puts the keyboard away too.",
-            "Today's Sheet is a plain Modal with animationType slide and no drag. The kit's sheet adds drag-to-dismiss: a PanResponder on the handle and title row.",
-            "iOS 26+: Liquid Glass — the surface is drawn through expo-glass-effect's GlassView (gated on its availability check; the material itself follows the device's Clear / Tinted, Reduce Transparency and Increase Contrast settings). iOS 18 and earlier keep today's blur/opaque look. At a partial height the sheet floats 8pt in from the screen edges with fully rounded corners, as iOS 26 sheets do; at full height it meets the edges again.",
+            "The kit's sheet adds drag-to-dismiss: a PanResponder on the handle and title row.",
+            "iOS 26+: Liquid Glass — the surface is drawn through expo-glass-effect's GlassView (gated on its availability check; the material itself follows the device's Clear / Tinted, Reduce Transparency and Increase Contrast settings). iOS 18 and earlier keep the blur/opaque look. At a partial height the sheet floats 8pt in from the screen edges with fully rounded corners, as iOS 26 sheets do; at full height it meets the edges again.",
             "In the catalogue the panel slides up on arrival; `open: false` is the drawer put away. Replay brings it back. The panel is a plain surface: the iOS 26 Liquid Glass material 1.2 drew through expo-glass-effect is not drawn by the hosted sheet yet, as in Dialog."
           ],
           "gestures": [
@@ -12500,7 +12495,7 @@
         "description": {
           "slot": "empty-description",
           "element": "p",
-          "description": "What will be here and how it gets here. One sentence; never narrates a button that is already visible (ADR-0675).",
+          "description": "What will be here and how it gets here. One sentence; never narrates a button that is already visible.",
           "props": {
             "children": {
               "type": "node",
@@ -12516,7 +12511,7 @@
           "props": {
             "children": {
               "type": "node",
-              "description": "A Button, secondary and size lg on the web and desktop, md on the phone. A labelled button carries no glyph (ADR-0381), except where it repeats a header CTA that has one."
+              "description": "A Button, secondary and size lg on the web and desktop, md on the phone. A labelled button carries no glyph, except where it repeats a header CTA that has one."
             },
             "className": { "type": "string", "description": "Classes over the content, merged over its own." }
           }
@@ -12649,7 +12644,7 @@
           "base": "The same column as web, at desktop density",
           "import": "import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription, EmptyContent } from \"@antfabric/ui-react\"",
           "notes": [
-            "One empty state for every data surface (ADR-0298). No container: no fill and no dotted outline (owner, 2026-08-31) — a drawing and words centred on whatever it sits on.",
+            "One empty state for every data surface. No container: no fill and no dotted outline — a drawing and words centred on whatever it sits on.",
             "Eight drawings, one system: near-white objects with a hairline edge and a soft shadow, layered, real UI chrome, exactly one --fg-faint accent. Every colour is an --art-* role so the set retints per theme; this catalogue approximates them with surface/border tokens because tokens.json has no art.* roles yet.",
             "The action is TERTIARY (white with an outline, no lift) and size lg, only where the thing is made. Recordings has none (started from the tray); a channel has none (the composer is right below).",
             "PaneEmpty is the compact adapter the My Tasks and Rituals rails both call, so they cannot drift into two ideas of empty.",
@@ -12661,7 +12656,7 @@
           "base": "A View with <Enter motion=\"fade\">: the drawing as absolutely placed Views (the page fold is a border triangle), or a glyph in a 64pt disc; a header Text; the kit's Button (secondary, md)",
           "import": "import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription, EmptyContent } from \"@antfabric/ui-react-native\"",
           "notes": [
-            "V2 (2026-10-15): a 20pt SemiBold title over a 14pt faint line as wide as the gutter allows; 56pt above and below.",
+            "A 20pt SemiBold title over a 14pt faint line as wide as the gutter allows; 56pt above and below.",
             "The action is centred (alignSelf: center) — Button defaults to flex-start, which left every empty-state action at the left edge.",
             "Error and refusal states use a glyph in a 64pt disc instead of a drawing."
           ]
@@ -12707,7 +12702,7 @@
           "props": {
             "variant": {
               "type": "enum",
-              "description": "ink is the inverse-surface disc, a product's primary action (AntFabric's New message). tint is the brand-tint disc, the one prominent action (AntFabric's Fabric disc). raised is the card-filled disc with a hairline and the float shadow — the one icon button that keeps a container (AntFabric's desktop help disc; ADR-5911's exception).",
+              "description": "ink is the inverse-surface disc, a product's primary action (a New message button). tint is the brand-tint disc, the one prominent action (an assistant's disc). raised is the card-filled disc with a hairline and the float shadow — the one icon button that keeps a container (a help disc).",
               "default": "ink",
               "options": ["ink", "tint", "raised"]
             },
@@ -12837,11 +12832,11 @@
           "base": "Pressable frame over a disc, the web's spec through Uniwind (scale 0.94 while pressed); GlassSurface on iOS 26 for ink and raised; with `wiggle` the glyph wiggles with Animated (0.8 s) and onPress fires when it ends, one pending open at a time, at once under Reduce Motion. The bottom-bar squeeze and the haptic are the caller's",
           "import": "import { Fab } from \"@antfabric/ui-react-native\"",
           "notes": [
-            "ink: 56pt ink disc (surface.inverse, ink-on-inverse 20pt pen), right on the 12pt gutter, 12pt above the bottom bar. Coral until the V2 Figma of 2026-10-16 (ADR-9406).",
+            "ink: 56pt ink disc (surface.inverse, ink-on-inverse 20pt pen), right on the 12pt gutter, 12pt above the bottom bar.",
             "A tap wiggles the pen (0.8 s) and opens New message when the wiggle ENDS, because the sheet covers the button. Reduce Motion plays nothing and opens at once.",
             "tint: 56pt disc in brand.tint (#FDE8E8 / #382525) holding the 32pt AntFabric mark, 8pt right of the bottom bar. A light impact haptic, then the assistant is pushed as a stack screen.",
-            "No shadow on either phone disc — the V2 Figma draws them flat.",
-            "iOS 26+: Liquid Glass — the surface is drawn through expo-glass-effect's GlassView (gated on its availability check; the material itself follows the device's Clear / Tinted, Reduce Transparency and Increase Contrast settings). iOS 18 and earlier keep today's blur/opaque look. Compose and Help become glass discs with ink glyphs; the Fabric disc stays tinted, because it is the one prominent action."
+            "No shadow on either phone disc: they are drawn flat.",
+            "iOS 26+: Liquid Glass — the surface is drawn through expo-glass-effect's GlassView (gated on its availability check; the material itself follows the device's Clear / Tinted, Reduce Transparency and Increase Contrast settings). iOS 18 and earlier keep the blur/opaque look. Compose and Help become glass discs with ink glyphs; the Fabric disc stays tinted, because it is the one prominent action."
           ],
           "gestures": [
             { "gesture": "Tap", "action": "Activates; scales to 0.94 while pressed" },
@@ -14098,7 +14093,7 @@
         {
           "title": "Offline, or presence and timezone not known",
           "platforms": ["web", "desktop"],
-          "handling": "While this device is offline, other people's presence is unknown, so the line shows the local time alone (worked out on this device from the cached timezone) rather than a stale Active. The desktop draws the name, title and status from its SQLite cache; an expired status is dropped when it is read, not shown with a past until. With no timezone on the profile, the time is left out and the presence word stands alone."
+          "handling": "While this device is offline, other people's presence is unknown, so the line shows the local time alone (worked out on this device from the cached timezone) rather than a stale Active. An app that keeps a cache can draw the name, title and status from it; an expired status is dropped when it is read, not shown with a past until. With no timezone on the profile, the time is left out and the presence word stands alone."
         }
       ],
       "platforms": {
@@ -14133,13 +14128,13 @@
           "base": "The same card as web at desktop density",
           "import": "import { HoverCard, HoverCardTrigger, HoverCardContent } from \"@antfabric/ui-react\"",
           "notes": [
-            "Today the mechanism is hand-rolled in parts/HoverCard.tsx and the panel is a sibling of the trigger. The 6px gap is padding on the panel's wrapper, never a margin on the panel, so the pointer never crosses a dead zone on the way in; the panel's own mouseenter cancels the pending close.",
+            "The 6px gap is padding on the panel's wrapper, never a margin on the panel, so the pointer never crosses a dead zone on the way in; the panel's own mouseenter cancels the pending close.",
             "Both timers are cleared on unmount: the message list unmounts rows as it scrolls, and a timer that fires afterwards is a leak nobody sees.",
             "z-index 80: above the menu panel layer (61) so a card opened over an open menu is readable, below the notification rail.",
             "The card pops in (a short scale and fade from its trigger side); the catalogue's Replay plays it.",
             "The status emoji does not go on the avatar here. Presence is a word on the line below, so the card never says the same thing twice.",
-            "Message and View profile are both secondary (ADR-9320). A card that opens because the pointer drifted has no commit action, so nothing in it is coral.",
-            "New in this spec: the job title and the local time. Today's card leaves both out because the platform serves no timezone; each line is drawn only when the profile carries it.",
+            "Message and View profile are both secondary. A card that opens because the pointer drifted has no commit action, so nothing in it is coral.",
+            "The job title and the local time are each drawn only when the profile carries them.",
             "The mention pill's card (overlays/MentionProfileCard.tsx) is mounted once per screen and uses the same HoverCardSurface, so the two cards cannot drift apart."
           ],
           "keyboard": [
@@ -14441,9 +14436,9 @@
           "base": "The same card as web at desktop density; the app places it top-right under the title bar, above the content and never over the composer. Mod+Enter sends too (any Enter does)",
           "import": "import { InAppBanner } from \"@antfabric/ui-react\"",
           "notes": [
-            "New on desktop: today a focused window gets the rail entry and the sound, and no banner at all. The banner uses the same isOnScreen() test the sound and the OS banner already use: window focused, channel pane drawn, and the same channel — or, for a thread reply, the same thread panel open.",
+            "A focused window gets the banner as well as the rail entry and the sound. The banner uses the same on-screen test the sound and the OS banner use: window focused, channel pane drawn, and the same channel — or, for a thread reply, the same thread panel open.",
             "When the window is not focused the OS notification is raised instead (shouldToast), never both.",
-            "The sound still plays on every message, including the channel on screen — the owner's rule of 2026-09-03 (ADR-0574).",
+            "The sound still plays on every message, including the channel on screen.",
             "Slides in from the right edge of the window; × and Mark as read set `dismissed`, Reply toggles `replying`."
           ],
           "keyboard": [
@@ -14457,11 +14452,11 @@
           "base": "A labelled View with a card that drops in with <Enter motion=\"drop\">, drawn on GlassSurface (Liquid Glass on iOS 26+); a PanResponder swipe up follows the finger and dismisses, the grabber stands in for it, and a Dismiss accessibilityAction and the iOS escape gesture do the same; the spec's phone sheet through Uniwind (`inAppBannerPhone`). The app hosts it over the root stack, with expo-notifications' handleNotification returning shouldShowBanner: false while the app is in front",
           "import": "import { InAppBanner } from \"@antfabric/ui-react-native\"",
           "notes": [
-            "Fixes a gap: today every foreground notification raises the OS banner (shouldShowBanner: true), including one for the channel you are reading. The handler now asks the router for the open channel / thread and stays silent for it; everything else draws this banner instead of the OS one.",
+            "The handler asks the router for the open channel / thread and stays silent for it; everything else draws this banner instead of the OS one.",
             "Sits below the status bar (safe-area top inset + 8pt), above the tab bar and the keyboard, and never moves the composer.",
             "No inline reply on the phone: a tap opens the conversation with the composer focused, which is the reply.",
             "Light haptic (selection) when it lands; no sound if the ringer switch is off.",
-            "iOS 26+: Liquid Glass — the surface is drawn through expo-glass-effect's GlassView (gated on its availability check; the material itself follows the device's Clear / Tinted, Reduce Transparency and Increase Contrast settings). iOS 18 and earlier keep today's blur/opaque look.",
+            "iOS 26+: Liquid Glass — the surface is drawn through expo-glass-effect's GlassView (gated on its availability check; the material itself follows the device's Clear / Tinted, Reduce Transparency and Increase Contrast settings). iOS 18 and earlier keep the blur/opaque look.",
             "Drops in from under the status bar. In the catalogue the grabber stands in for the swipe up and sets `dismissed`."
           ],
           "gestures": [
@@ -14618,7 +14613,7 @@
           "base": "The same <input> as web at desktop density",
           "import": "import { Input } from \"@antfabric/ui-react\"",
           "notes": [
-            "The 2px grey edge measures 1.57:1, under WCAG 2.2's 3:1 for a focus indicator. ADR-0421 records that as the cost of the owner's explicit call (width, not a darker grey); it is a known gap, not an oversight."
+            "The 2px grey edge measures 1.57:1, under WCAG 2.2's 3:1 for a focus indicator. It is the cost of showing focus with width rather than a darker grey, a known gap and not an oversight."
           ]
         },
         "mobile": {
@@ -15152,7 +15147,7 @@
             "children": { "type": "node", "description": "An Icon, an Avatar, or any picture." },
             "variant": {
               "type": "enum",
-              "description": "default holds what it is given as it is. tile is a 36 muted square around a glyph (the desktop file row's chip; every glyph on the phone); tile-sm is the 32 one with a smaller glyph (Settings, ADR-9419).",
+              "description": "default holds what it is given as it is. tile is a 36 muted square around a glyph (a file row's chip; every glyph on the phone); tile-sm is the 32 one with a smaller glyph (a settings row).",
               "default": "default",
               "options": ["default", "tile", "tile-sm"]
             },
@@ -15306,7 +15301,7 @@
         {
           "title": "Offline and stale rows",
           "platforms": ["desktop", "mobile"],
-          "handling": "Rows draw from the desktop's SQLite cache and the phone's snapshot. A channel you were removed from on another device disappears on the next resync rather than staying with a stale count; opening a cached row while offline shows its cached messages with the pane's offline banner."
+          "handling": "Rows draw from an app's cache. A channel you were removed from on another device disappears on the next resync rather than staying with a stale count; opening a cached row while offline shows its cached messages with the pane's offline banner."
         },
         {
           "title": "Text scaled to 130%",
@@ -15353,10 +15348,10 @@
           "base": "The same <div> as web, at desktop density (30px rows)",
           "import": "import { Item, ItemMedia, ItemContent, ItemTitle, ItemDescription, ItemActions } from \"@antfabric/ui-react\"",
           "notes": [
-            "Sidebar rows are 30px with a 7px radius fill; the ⋮ is a button in ItemActions, shown on hover and keyboard focus by the product (2026-10-06).",
-            "FileRow is the two-line, tiled case: <Item size=\"lg\" divider> with an ItemMedia variant=\"tile\" (a 36px chip), the name in semibold, middot-joined provenance (\"Figma · Nuthan · yesterday · 4.2 MB\") as the description, and the channel as the detail. Today's chip is coral-soft; this spec draws it grey because coral is reserved for \"needs you\" — owner to confirm. The tile's corners are 9px (radius.control): the old 10px has no role in the vocabulary — owner to confirm.",
+            "Sidebar rows are 30px with a 7px radius fill; the ⋮ is a button in ItemActions, shown on hover and keyboard focus by the app.",
+            "FileRow is the two-line, tiled case: <Item size=\"lg\" divider> with an ItemMedia variant=\"tile\" (a 36px chip), the name in semibold, middot-joined provenance (\"Figma · Nuthan · yesterday · 4.2 MB\") as the description, and the channel as the detail. The chip is grey, because coral is reserved for \"needs you\". The tile's corners are 9px (radius.control).",
             "Right-click opens the same menu as the ⋮ (native-feeling context menu, drawn in-app).",
-            "A selection row is a <label> around a Checkbox, as CreateChannel's invite list (ADR-0527) and ForwardMessage."
+            "A selection row is a <label> around a Checkbox, as in a channel invite list or a forward-message list."
           ],
           "keyboard": [
             { "keys": "↑ / ↓", "action": "Moves between rows" },
@@ -15370,10 +15365,10 @@
           "base": "A View (or, with asChild, the one Pressable that holds the parts: a row that is one press dims to 60% under the finger); Uniwind classes from the same spec; every glyph in a tile; the kit's Avatar, Badge and Checkbox",
           "import": "import { Item, ItemMedia, ItemContent, ItemTitle, ItemDescription, ItemActions } from \"@antfabric/ui-react-native\"",
           "notes": [
-            "12pt on all four sides and a 12pt gap (owner, 2026-09-09); a row inside a sheet passes its own horizontal inset.",
-            "Every glyph sits in an ItemMedia tile: 36 by default, tile-sm (32) on Settings. The tile is the muted surface so it reads on both a white card and the page (ADR-8910).",
+            "12pt on all four sides and a 12pt gap; a row inside a sheet passes its own horizontal inset.",
+            "Every glyph sits in an ItemMedia tile: 36 by default, tile-sm (32) on a settings row. The tile is the muted surface so it reads on both a white card and the page.",
             "Title and description wrap to two lines rather than truncating to one — a phone row has the height.",
-            "A row with controls of its own makes its title the press: <ItemTitle asChild><Pressable onPress>, and the controls in ItemActions are their own Pressables. A row that is one press is <Item asChild><Pressable>, which dims. What desktop reveals on hover is on a swipe (SwipeRow) and on long-press; give the Pressable accessibilityActions so VoiceOver and TalkBack users reach them (ADR-9418).",
+            "A row with controls of its own makes its title the press: <ItemTitle asChild><Pressable onPress>, and the controls in ItemActions are their own Pressables. A row that is one press is <Item asChild><Pressable>, which dims. What desktop reveals on hover is on a swipe (SwipeRow) and on long-press; give the Pressable accessibilityActions so VoiceOver and TalkBack users reach them.",
             "A selection row is a Pressable around a Checkbox: the 20pt brand box fills and its tick pops in, and the whole row is the 44pt target."
           ],
           "gestures": [
@@ -17114,7 +17109,7 @@
             },
             "gutterTime": {
               "type": "string",
-              "description": "The compact row's hover time, without AM/PM, so it fits the 36px gutter on one line in every locale (desktop gutterTime(), ADR-5041). The full time is the title.",
+              "description": "The compact row's hover time, without AM/PM, so it fits the 36px gutter on one line in every locale. The full time is the title.",
               "default": "",
               "sample": "10:42",
               "platforms": ["web", "desktop"]
@@ -17582,12 +17577,12 @@
         {
           "title": "Offline",
           "platforms": ["web", "desktop", "mobile"],
-          "handling": "The desktop reads history from its SQLite cache and holds new sends as queued, in order, until the socket returns — even across a restart. Web and mobile refuse sends while offline and keep the draft in the composer (\"You're offline, so this hasn't been sent. It's still here.\"); a send already in flight when the connection drops becomes failed."
+          "handling": "An app with an outbox holds new sends as queued, in order, until the socket returns — even across a restart. Without one, the app refuses sends while offline and keeps the draft in the composer (\"You're offline, so this hasn't been sent. It's still here.\"); a send already in flight when the connection drops becomes failed."
         },
         {
           "title": "Edited or deleted on another device",
           "platforms": ["web", "desktop", "mobile"],
-          "handling": "The edit lands live with \"(edited)\"; a message being read is replaced in place without moving the scroll. Deletion is a hard delete today (ADR-0161): the row leaves the timeline for everyone, unless it has thread replies, in which case the tombstone stays so the thread is reachable."
+          "handling": "The edit lands live with \"(edited)\"; a message being read is replaced in place without moving the scroll. Deletion removes the row from the timeline for everyone, unless it has thread replies, in which case the tombstone stays so the thread is reachable."
         },
         {
           "title": "Your own message from your other device",
@@ -17644,8 +17639,8 @@
           "notes": [
             "Row padding 8 18 2 (1 18 2 when compact), 10 between a 36px face and the text column. The face sits with the name, never in the middle of a long message.",
             "The grouped row's gutter time is opacity-hidden, not display-hidden, and never wraps (\"03:02 PM\" in 32px of width once grew every row from 24 to 39px).",
-            "The unread wash today is brand/soft (ADR-9989); this spec paints surface.unread, the lighter coral both apps share — confirm with design.",
-            "queued exists only here: an unacknowledged send is kept in the SQLite cache and resent in order on reconnect, surviving an app restart. Today's desktop refuses offline sends outright (ADR-0704); this spec is the outbox (#317).",
+            "The unread wash is surface.unread, the lighter coral.",
+            "queued exists only here: an unacknowledged send is kept in the app's cache and resent in order on reconnect, surviving an app restart.",
             "Not in the kit yet: events for the bar's reactions, Forward and ⋯, and for a reaction pill's toggle (the spec defines none on Message); right-click opening the ⋯ menu is the app's."
           ],
           "keyboard": [
@@ -17660,7 +17655,7 @@
           "base": "Pressable (onLongPress, delayLongPress 300; none while sending) over Views, StyleSheet over useTheme() tokens, Avatar 40. One screen-reader stop whose label carries the words, reactions and replies, with Retry, Delete, Open thread and Message actions as accessibility actions.",
           "import": "import { Message } from \"@antfabric/ui-react-native/chat\"",
           "notes": [
-            "V2: 12pt gutters, 8 above a header row and 0 above a continuation, 8 below every row; 16 Bold name, 12 Medium faint time.",
+            "12pt gutters, 8 above a header row and 0 above a continuation, 8 below every row; 16 Bold name, 12 Medium faint time.",
             "A compact row shows no time at all — there is no hover to reveal it. Long-press shows the full timestamp at the top of the actions sheet.",
             "A local echo (sending) is drawn at 55% and ignores long-press; reactions on it ignore taps.",
             "The phone refuses sends while offline and keeps the draft, so queued never occurs here; a send that loses the network in flight becomes failed with Retry."
@@ -17881,9 +17876,9 @@
           "base": "The same toolbar as web (one file): the kit's icon Button ×n in a floating card (surface.raised, shadow raise), fading in on mount; the caller opens its menu from onMenuOpenChange.",
           "import": "import { MessageActions } from \"@antfabric/ui-react/chat\"",
           "notes": [
-            "Today's bar is Add a reaction, Reply in thread, Copy text and ⋯ (Edit, Forward, Pin to channel, Delete). This spec adds three quick reactions and moves Forward onto the bar; Copy text moves into ⋯.",
+            "This bar adds three quick reactions and puts Forward on the bar; Copy text sits in ⋯.",
             "Hidden while another message's picker or menu is open, so two bars never stack; kept visible while its own popover is open.",
-            "Right-click anywhere on the message body opens the ⋯ menu (ADR-6120); inside the message editor the system text menu (Cut, Copy, Paste, Look Up) stays.",
+            "Right-click anywhere on the message body opens the ⋯ menu; inside the message editor the system text menu (Cut, Copy, Paste, Look Up) stays.",
             "The bar fades in (120 ms) when the row is hovered; pressing ⋯ toggles `menuOpen`, which holds the button pressed while the menu is open."
           ],
           "keyboard": [
@@ -18059,7 +18054,7 @@
           "import": "import { MessageDivider } from \"@antfabric/ui-react/chat\"",
           "notes": [
             "\"New messages\" is a coral rule at 50% with the label at its end, and it sits above the first unread message so that message lands directly under the sticky day pill when the channel opens (data-first-unread).",
-            "Today the desktop writes the year on every date past the 6-day window; this spec drops it within the current year."
+            "A date past the 6-day window carries the year only when it is not the current year."
           ],
           "keyboard": [{ "keys": "Enter / Space", "action": "On the sticky pill: opens Jump to day" }]
         },
@@ -18068,7 +18063,7 @@
           "base": "View (accessibilityRole header for a day, role separator for New messages) with hairline Views either side of the Text, StyleSheet over useTheme(); the sticky pill is a translucent View, not a button",
           "import": "import { MessageDivider } from \"@antfabric/ui-react-native/chat\"",
           "notes": [
-            "Today's TimelineDivider: a hairline either side of a 12pt SemiBold faint label; \"New messages\" is the same shape in coral and is a header for VoiceOver.",
+            "A hairline either side of a 12pt SemiBold faint label; \"New messages\" is the same shape in coral and is a header for VoiceOver.",
             "Gap: the phone has no sticky day pill yet. Spec: while the list is scrolling, a translucent pill shows the topmost day and fades out 1.5 s after scrolling stops (no fade under Reduce Motion — it simply hides). It is not a button on mobile; the jump-to-day menu is desktop and web only."
           ]
         }
@@ -18858,7 +18853,7 @@
             },
             "titleAlign": {
               "type": "enum",
-              "description": "platform centres a pushed title on iOS and starts it on Android. V2 today draws start on both.",
+              "description": "platform centres a pushed title on iOS and starts it on Android.",
               "default": "platform",
               "options": ["platform", "start", "center"]
             },
@@ -18943,16 +18938,16 @@
           "props": { "variant": "pushed", "title": "Thread", "subtitle": "#design-crit", "actions": [] }
         },
         {
-          "name": "V2 today — start-aligned",
+          "name": "Start-aligned",
           "props": { "variant": "pushed", "title": "Pinned messages", "titleAlign": "start", "actions": [] },
           "os": "ios"
         }
       ],
       "edgeCases": [
         {
-          "title": "The bell has no count today",
+          "title": "The bell's unread count",
           "platforms": ["mobile"],
-          "handling": "The spec adds the coral badge on the bell, capped at 9+, from the same server count as the desktop rail's Notifications. Reading a notification on any device lowers it; it is never cleared just by opening the inbox screen."
+          "handling": "The bell carries a coral badge, capped at 9+, from the same server count as the desktop rail's Notifications. Reading a notification on any device lowers it; it is never cleared just by opening the inbox screen."
         },
         {
           "title": "A long title",
@@ -19004,10 +18999,10 @@
           "base": "Views and Text in StyleSheet over useTheme() tokens (fonts by file; the status bar's clock in the system face), icon Button for bell, back and actions, a Pressable around the Avatar, the kit's Spinner for Connecting…; title as accessibilityRole header. The drawn status bar is a stand-in: in the app the header sits in SafeAreaView edges={['top']} with expo-status-bar",
           "import": "import { MobileHeader } from \"@antfabric/ui-react-native/shell\"",
           "notes": [
-            "main is MainHeader today: the 28pt title is Geist, not the Heading face; the bell and photo are 40pt boxes 8pt apart, 12pt under the status bar on the 12pt gutter.",
-            "The bell pushes /notifications onto the root stack (ADR-9417) and rings on the tap; the photo pushes /profile (ADR-9419), named 'Settings' to VoiceOver. The unread badge on the bell is new in this spec — today the bell has no count.",
-            "pushed is Screen's header: 16 SemiBold title, 12 Medium faint subtitle, the row centred on the 40pt controls, and a 12pt gap under it (V2, 2026-10-15). A title somebody else named (a channel, a person) is held to one line.",
-            "iOS/Android: V2 today starts the title and uses Ionicons chevron-back on both. titleAlign 'platform' gives iOS's centred title and Android's left title with an arrow — the owner to choose.",
+            "main: the 28pt title is Geist, not the Heading face; the bell and photo are 40pt boxes 8pt apart, 12pt under the status bar on the 12pt gutter.",
+            "The bell pushes /notifications onto the root stack and rings on the tap; the photo pushes /profile, named 'Settings' to VoiceOver. The bell carries an unread badge.",
+            "pushed is Screen's header: 16 SemiBold title, 12 Medium faint subtitle, the row centred on the 40pt controls, and a 12pt gap under it. A title somebody else named (a channel, a person) is held to one line.",
+            "titleAlign 'platform' (the default) gives iOS's centred title and Android's left title with an arrow; 'start' starts the title on both and uses Ionicons chevron-back on both.",
             "Status-bar ink follows the theme (dark ink on light, light ink in dark mode) via expo-status-bar. Android 15 is edge-to-edge by force, so the header always pads by the top inset rather than trusting a translucent bar."
           ],
           "gestures": [
@@ -19117,7 +19112,7 @@
             },
             "destinations": {
               "type": "array",
-              "description": "{ key, label, icon, badge, max?, sections? } in rail order. max defaults to 9 (9+); the Inbox opts up to 999 because a mail backlog is measured in hundreds. Meetings and My tasks never badge: a schedule is not a backlog. sections, for the drill-in variant, are { key, label, icon, badge?, max? }: the Inbox's are the desktop app's mail folders without Unread (state/mail.ts, MAIL_FOLDERS), Channels' the workspace sidebar's sections (WorkspaceSidebar), and Meetings' Day and Week and My tasks' Due today and Done those panes' views; the rest are placeholders until the product names them.",
+              "description": "{ key, label, icon, badge, max?, sections? } in rail order. max defaults to 9 (9+); the Inbox opts up to 999 because a mail backlog is measured in hundreds. Meetings and My tasks never badge: a schedule is not a backlog. sections, for the drill-in variant, are { key, label, icon, badge?, max? }, supplied by the app: the Inbox's mail folders, a channel sidebar's sections, Meetings' Day and Week, My tasks' Due today and Done.",
               "default": [],
               "sample": [
                 {
@@ -19440,7 +19435,7 @@
         {
           "title": "Offline",
           "platforms": ["web", "desktop"],
-          "handling": "Desktop draws the rail from its SQLite cache with the last known counts; the web keeps what it has in memory. The profile's presence dot is hidden — this device cannot know anyone's presence — and Report a bug queues the report until reconnect."
+          "handling": "An app that draws the rail from a cache shows the last known counts; the web keeps what it has in memory. The profile's presence dot is hidden — this device cannot know anyone's presence — and Report a bug queues the report until reconnect."
         },
         {
           "title": "Short window",
@@ -19489,16 +19484,16 @@
           "base": "The same @antfabric/ui-react component as the web: <button> rows over t with Badge, Kbd and Avatar, states from useInteraction; the width animates by a CSS transition and the labels fade in with enter(\"fade\"). Drill-in: the sections slide in with enter(\"slide-left\") and the destinations back with enter(\"slide-right\"), the tile pops in with enter(\"pop\"). The coral pill is drawn on the current row; the sliding indicator (useSlidingIndicator) and the destination icon's flight to the top are not in the kit yet",
           "import": "import { NavRail } from \"@antfabric/ui-react/shell\"",
           "notes": [
-            "Every row is 40px — a circle collapsed, a pill expanded (ADR-0300: the rail stays round; only the search field is squared).",
-            "The active pill is ONE element that slides between rows with a leading edge faster than its trailing edge, so it stretches toward the destination and settles (ADR-0517/0518). Rows paint nothing; the catalogue draws the pill on the active row because it cannot animate.",
-            "Colour: --brand-soft fill. Today's label is --brand, 3.11:1 on that fill, which fails AA; this spec uses --brand-active (the 'brand-strong' repair NavRail names, 5.40:1). Owner to confirm.",
+            "Every row is 40px — a circle collapsed, a pill expanded (the rail stays round; only the search field is squared).",
+            "The active pill is ONE element that slides between rows with a leading edge faster than its trailing edge, so it stretches toward the destination and settles. Rows paint nothing; the catalogue draws the pill on the active row because it cannot animate.",
+            "Colour: --brand-soft fill with a --brand-active label (the 'brand-strong' repair NavRail names, 5.40:1); --brand on that fill is 3.11:1, which fails AA.",
             "Badge caps come from the destination: 9+ for Channels and Recordings; the Inbox prints up to 999 and then '1k+', because the collapsed rail fits three glyphs and a fourth hangs over the seam.",
             "UpdateNotice mounts here and renders nothing unless a release is waiting (it was once mounted nowhere, and an offered update drew nothing).",
             "Pressing a destination sets `active` and the pill moves to it. The rail keeps it itself until the app passes it back (useControllable), and reports it through onActiveChange, so the catalogue preview is interactive.",
-            "The rail has no collapse control of its own: the sidebar button sits in the title bar, after the traffic lights (or ☰) and before Back, as shadcn's sidebar puts its trigger outside the sidebar. Its onSidebarToggle gives the app the width to pass as `expanded`, and the rail's width animates between 64px and 248px while the labels fade in. Today's desktop draws the button under the lockup (NavRail.tsx, a.toggleNav); this spec moves it.",
+            "The rail has no collapse control of its own: the sidebar button sits in the title bar, after the traffic lights (or ☰) and before Back, as shadcn's sidebar puts its trigger outside the sidebar. Its onSidebarToggle gives the app the width to pass as `expanded`, and the rail's width animates between 64px and 248px while the labels fade in.",
             "Drill-in (variant 2), which the desktop screens draw: pressing a destination that has sections moves its icon onto the coral tile where the logo was and lists its sections under it (`level` 'sections'); expanded, the wordmark becomes the destination's name and the workspace pill a Main menu chip. The tile (an arrow on hover or focus), the chip and Esc go back to the destinations (`level` 'menu'). Each destination reopens on the section last open there. A destination without sections opens directly, as in variant 1.",
-            "Drill-in on desktop is new in this spec: today's desktop rail is flat, and each destination's sections live in the pane beside it (WorkspaceSidebar for Channels, the Inbox's folder column).",
-            "The workspace pill opens the workspace switcher (desktop-onboarding, ADR-5553). Collapsed, the pill is hidden, so the profile menu carries 'Switch workspace'.",
+            "The drill-in variant puts a destination's sections in the rail itself; a flat rail leaves them in the pane beside it.",
+            "The workspace pill opens the workspace switcher. Collapsed, the pill is hidden, so the profile menu carries 'Switch workspace'.",
             "Window chrome: under the macOS traffic lights the rail starts below the 44px title bar (title-bar)."
           ],
           "keyboard": [
@@ -20025,7 +20020,7 @@
         },
         { "name": "Hovered", "props": { "revealed": true }, "platforms": ["web", "desktop"] },
         { "name": "Swiped", "props": { "revealed": true }, "platforms": ["mobile"] },
-        { "name": "Glyph tile (today's rows)", "props": { "leading": "tile" } }
+        { "name": "Glyph tile", "props": { "leading": "tile" } }
       ],
       "edgeCases": [
         {
@@ -20089,10 +20084,10 @@
           "base": "The same row as web at desktop density; the hover actions mount while the pointer is on the row or focus is inside it (React state), drawn from its spec (packages/core/src/variants/notifications/notification-item.ts), absolutely positioned so they never reflow the text",
           "import": "import { NotificationItem } from \"@antfabric/ui-react\"",
           "notes": [
-            "Rows today lead with a 32px glyph tile (leading=\"tile\"). The avatar lead is new; the owner should pick one for both apps.",
+            "The lead is a 32px glyph tile (leading=\"tile\") or an avatar.",
             "Hover actions are mounted only while the pointer is on the row (React state, not CSS :hover), absolutely positioned so appearing never reflows the text. This spec adds focus-within as a second trigger.",
             "A thread reply leads its preview with \"Replied in a thread\" — read from the same parentMessageId the click uses, so what the row says and where it goes cannot disagree.",
-            "Approve / Decline in the row is new: agent approvals have no rail affordance today.",
+            "Approve / Decline in the row is for agent approvals.",
             "In the catalogue, pressing a row sets `read` (the tint and dot fade) and toggles `revealed`, so the hover actions fade in; Mark as read sets `read`, and Approve / Decline spin until the app answers (the flows pass `approval`, which swaps the buttons for the outcome line)."
           ],
           "keyboard": [
@@ -20109,7 +20104,7 @@
             "No hover on a phone: the same two actions are a left swipe (Mark read, Clear — Clear is destructive and calls DELETE, not dismiss) and the accessibility actions menu.",
             "Opening one swipe closes any other row that is open.",
             "The unread tint runs edge to edge and fills the strip behind the swipe actions too, so the band stays one colour while the row is open.",
-            "A critical notification (priority=critical) swaps the coral tile and dot for the danger colour — today's behaviour, kept.",
+            "A critical notification (priority=critical) swaps the coral tile and dot for the danger colour.",
             "Approval rows have no phone screen yet; until they do the Approve / Decline buttons in the row are the only way to answer one on the phone.",
             "In the catalogue a tap sets `read`; Mark read in the swipe strip (slides in from the right when `revealed`) sets it too and closes the strip."
           ],
@@ -20288,7 +20283,7 @@
         {
           "title": "Someone needs you urgently",
           "platforms": ["web", "desktop", "mobile"],
-          "handling": "In this version nothing breaks through a pause — no \"notify anyway\", no exceptions for meetings or approvals. The sender sees the person's paused state on their profile. Whether a meeting you host or an approval may break through is an open decision for the owner."
+          "handling": "In this version nothing breaks through a pause — no \"notify anyway\", no exceptions for meetings or approvals. The sender sees the person's paused state on their profile. Whether a meeting you host or an approval may break through is left open."
         },
         {
           "title": "Custom time in the past or far away",
@@ -20327,9 +20322,9 @@
           "base": "The same menu and pill as web, at desktop density; the app hangs it under RailSettings (Notification sound, Show Notifications) and in the tray menu's Pause notifications ▸",
           "import": "import { NotificationSchedule } from \"@antfabric/ui-react\"",
           "notes": [
-            "New: today there is no Do-not-disturb UI in the desktop client at all, and quiet hours exist only on the server. This adds both the menu and the pill.",
+            "The component adds a Do-not-disturb menu and a pill; quiet hours themselves are applied by the app's server.",
             "Not the same switch as Show Notifications: that is per-machine and stops this window raising anything; Pause is per-person, server-side, and stops every device.",
-            "While paused the RailSettings button wears its 'not all on' tint, as it does today when a switch is off.",
+            "While paused the settings button wears its 'not all on' tint, as it does when a switch is off.",
             "In the catalogue, choosing a duration sets `paused` and an example `until` (counted from 9:41), and the 'Paused until' line fades in; Custom… toggles the picker; Resume clears `paused` in the menu and on the pill."
           ],
           "keyboard": [
@@ -20678,7 +20673,7 @@
         {
           "title": "The destination has no screen on this device",
           "platforms": ["mobile"],
-          "handling": "Agent approvals, agent runs, work items and projects have no phone screen yet. The tap opens nothing and shows a toast with the app's existing sentence, e.g. \"Agent approvals are not available on the phone yet.\" The notification stays unread so it is still waiting on desktop. The phone deliberately does not say \"Open this on desktop\" today (it would be a claim about another app) — that wording is the owner's call."
+          "handling": "Agent approvals, agent runs, work items and projects have no phone screen here. The tap opens nothing and shows a toast with the app's own sentence, e.g. \"Agent approvals are not available on the phone yet.\" The notification stays unread so it is still waiting on desktop. The phone does not say \"Open this on desktop\", as that would be a claim about another app."
         },
         {
           "title": "Read somewhere else",
@@ -20698,7 +20693,7 @@
         {
           "title": "Window hidden in the tray, tab in the background, app killed",
           "platforms": ["web", "desktop", "mobile"],
-          "handling": "Desktop: closing the window hides it, the socket stays up, document.hasFocus() is false, so the banner goes out (ADR-0379); clicking it reveals the window. Web: a background tab can raise one while it is open; with every tab closed only a Push API subscription can, and only while the browser itself runs. Mobile: APNs/FCM deliver with the app killed, and a cold-start tap is read once from getLastNotificationResponseAsync and then cleared, so it never replays."
+          "handling": "Desktop: closing the window hides it, the socket stays up, document.hasFocus() is false, so the banner goes out; clicking it reveals the window. Web: a background tab can raise one while it is open; with every tab closed only a Push API subscription can, and only while the browser itself runs. Mobile: APNs/FCM deliver with the app killed, and a cold-start tap is read once from getLastNotificationResponseAsync and then cleared, so it never replays."
         },
         {
           "title": "Windows: small taskbar buttons and badges",
@@ -20746,9 +20741,9 @@
           "import": "import { OsNotification } from \"@antfabric/ui-react/shell\"",
           "notes": [
             "Raised only when the window is NOT focused (shouldToast) — so it is also what reaches you when AntFabric is closed to the tray. The rail entry is written either way.",
-            "Today the title is one line, \"Priya Raman · #platform-eng\"; this spec splits it — sender is the title, the channel is the macOS subtitle / Windows attribution — so the name is never the part that truncates.",
+            "The title is the sender; the channel is the macOS subtitle / Windows attribution — so the name is never the part that truncates.",
             "macOS: the request identifier IS the notification id, so a re-post replaces rather than duplicates, and a click returns that id through `notification:open` to the same openNotification the rail row runs.",
-            "Gap: no desktop banner has actions today. macOS needs a UNNotificationCategory `chat_message` with a UNTextInputNotificationAction `reply` and an action `mark_read` — the same identifiers the phone uses — handled in did_receive_response.",
+            "Banner actions need the OS to know them: on macOS a UNNotificationCategory `chat_message` with a UNTextInputNotificationAction `reply` and an action `mark_read`, the same identifiers the phone uses.",
             "Gap: Windows and Linux go through tauri-plugin-notification, which has no click or action callback on desktop at any layer. Clicks, Reply and Mark as read need a WinRT ToastNotification activation handler (with an AUMID and a Start-menu shortcut) and notify-rust's wait_for_action on Linux.",
             "The OS banner carries the OS sound; the in-app sound is throttled to one per 2.5 s on top of it (SOUND_THROTTLE_MS).",
             "macOS 26+ (Tahoe): banners are Liquid Glass, drawn by macOS. macOS 15 and earlier: the vibrancy blur card. Windows and Linux are unchanged.",
@@ -20765,7 +20760,6 @@
             "The payload is ids and a destination only; the title and body are the server's words, drawn and discarded. Nothing quotable is written to `content.data`, which the OS keeps.",
             "Gap: the sender's face needs a Notification Service Extension donating an INSendMessageIntent on iOS (communication notification), and a native module for Android's MessagingStyle / large icon — expo-notifications can set neither per notification. Until then iOS shows the app icon and Android shows no large icon.",
             "Android action labels are drawn as written (\"Reply\", \"Mark as read\") from Android 12; Android 7–11 upper-cases them (REPLY, MARK AS READ).",
-            "Today's Profile switch still says \"Notifications don't show content. Open the app to see it\" — no longer true since banners carry the server's words (2026-09-15). That subtitle needs rewriting.",
             "iOS 26+: notifications and the lock screen are Liquid Glass — drawn by iOS, so the app has nothing to build; this preview shows what people will see. iOS 18 and earlier: the blur card.",
             "Pressing the banner toggles `expanded`: on iOS the long-press menu pops in under it, on Android the chevron flips and the body opens. Reply opens the inline reply field. Both drop in from the top."
           ],
@@ -21724,7 +21718,7 @@
           "base": "The same card as web at desktop density, its copy and actions per OS from usePlatform() (macOS asks; Windows and Linux read as on). The app runs UNUserNotificationCenter requestAuthorization (macOS) or tauri-plugin-notification inside onAllow, and opens x-apple.systempreferences:com.apple.Notifications-Settings.extension / ms-settings:notifications from onOpenSettings",
           "import": "import { PermissionPrompt } from \"@antfabric/ui-react\"",
           "notes": [
-            "Today macOS asks at startup with no explanation, and the answer is cached; this card moves that ask behind the soft-ask on first launch, because macOS also asks only once.",
+            "This card puts macOS's ask behind a soft-ask on first launch, because macOS asks only once and the answer is cached.",
             "Windows: unpackaged apps are allowed by default; there is nothing to ask. The card only appears in Settings, as \"Notifications are on\" with a test button.",
             "Linux: no permission model. If no notification server is running (some tiling setups), notify-rust fails silently; the test button is how a person finds out.",
             "Linux has no settings page to open, so when notifications are off there the card offers Send a test notification instead of a settings button.",
@@ -21738,11 +21732,11 @@
           "base": "View (role region) over GlassSurface (Liquid Glass for the sheet on iOS 26+), the spec's phone sheet through Uniwind (`permissionPromptSheet`); full-width Buttons in a column; <Enter> slides the sheet up and pops the card. The app calls expo-notifications requestPermissionsAsync({ ios: { allowProvisional } }) from onAllow / onQuiet and Linking.openSettings() from onOpenSettings",
           "import": "import { PermissionPrompt } from \"@antfabric/ui-react-native\"",
           "notes": [
-            "Today the phone asks the OS the moment the notification socket first connects, with no soft-ask. This sheet goes in front of that ask, once per install.",
-            "Keep the rule from 2026-09-28: a foreground resume only READS the permission (registerPushDevice({ ask: false })), never asks. Asking on resume pauses and resumes the app, which is the resume event — it looped 59 times in 7.6 s and jammed Expo's permission queue.",
+            "This sheet goes in front of the OS ask, once per install.",
+            "A foreground resume only READS the permission (registerPushDevice({ ask: false })), never asks. Asking on resume pauses and resumes the app, which is the resume event: it loops and jams the permission queue.",
             "Android 13+ needs the POST_NOTIFICATIONS runtime permission; Android 12 and earlier are allowed by default, so the sheet skips straight to granted there.",
             "Coming back from Settings with notifications allowed turns the Profile switch on without a second tap (awaitingSettings).",
-            "iOS 26+: Liquid Glass — the surface is drawn through expo-glass-effect's GlassView (gated on its availability check; the material itself follows the device's Clear / Tinted, Reduce Transparency and Increase Contrast settings). iOS 18 and earlier keep today's blur/opaque look. Only the sheet presentation takes glass; the card stays opaque so the explanation reads cleanly wherever it sits.",
+            "iOS 26+: Liquid Glass — the surface is drawn through expo-glass-effect's GlassView (gated on its availability check; the material itself follows the device's Clear / Tinted, Reduce Transparency and Increase Contrast settings). iOS 18 and earlier keep the blur/opaque look. Only the sheet presentation takes glass; the card stays opaque so the explanation reads cleanly wherever it sits.",
             "Turn on notifications spins until the app passes the OS's answer (the flows pass granted). The card pops in; the sheet presentation pops too, because one template root carries one entrance — the kit slides the sheet up."
           ],
           "gestures": [{ "gesture": "Swipe the sheet down", "action": "Same as Not now" }]
@@ -22228,7 +22222,7 @@
           "base": "A View over the vendored Progress primitive (role progressbar, accessibilityValue) with an Animated fill, drawn with Uniwind classes from the same spec: the width eases on Animated.timing, the indeterminate segment loops on Animated.loop and parks mid-track under Reduce Motion; the kit's icon Button for Cancel / Retry",
           "import": "import { Progress } from \"@antfabric/ui-react-native\"",
           "notes": [
-            "6pt track on surface.muted. Today's API is value 0–1; the kit keeps accepting that and maps it.",
+            "6pt track on surface.muted. The kit accepts value as 0–1 and maps it.",
             "Uploads run in a background URLSession (iOS) / WorkManager job (Android) so locking the phone does not stop them."
           ],
           "gestures": [{ "gesture": "Tap Cancel", "action": "Stops the upload at once — no confirm; a light haptic" }]
@@ -22695,7 +22689,7 @@
           "base": "The same panel at desktop density, docked above the composer in the assistant chat and a project space",
           "import": "import { QuestionPanel } from \"@antfabric/ui-react\"",
           "notes": [
-            "Today's desktop mounts it keyed on the question's id, so the panel that sent an answer is replaced, never reused.",
+            "An app should key the panel on the question's id, so the panel that sent an answer is replaced, never reused.",
             "A gated tool call halts the SDK's tool loop and the answer resumes it; ask_user ends the model's turn and the answer is an ordinary user turn. The drawing is the same; the mechanism is not."
           ],
           "keyboard": [
@@ -22712,9 +22706,8 @@
           "base": "A View drawn from the phone's sheet of the same spec (questionPanelPhone) through Uniwind; rows are Pressables with the radio role, fields are TextInputs, Submit and the carets are Button and icon Button. No number keys",
           "import": "import { QuestionPanel } from \"@antfabric/ui-react-native\"",
           "notes": [
-            "Today's phone draws two cards instead: ApprovalCard (\"Allow send mail?\", Decline and Allow side by side, the arguments in a 220pt box) and DirectiveCard (pills for a choice, No and Yes for a consent, Send for a typed answer). This kit draws the desktop's one panel on the phone; which is right is still an open question.",
-            "Today's phone sends \"Yes\" and \"No\" for a consent where the desktop sends \"Yes, go ahead.\" and \"No, do not do that.\"; the app maps onSubmit's key to the sentence, so the panel does not decide this.",
-            "Today's phone has no offline state on these cards."
+            "The phone draws the same single panel as the desktop, not separate approval and directive cards.",
+            "The app maps onSubmit's key to the sentence it sends (for a consent, \"Yes, go ahead.\" or \"No, do not do that.\"), so the panel does not decide the wording."
           ]
         }
       },
@@ -23135,7 +23128,7 @@
             "defaultValue": { "type": "string", "description": "The starting choice of an uncontrolled group." },
             "appearance": {
               "type": "enum",
-              "description": "list is a ring and a label per row. pills is the desktop's ChoicePills — a wrapping row of short answers (Yes · No · Maybe); the phone draws them as the list. cards is a card per option, for a choice that needs a picture or a few more words (a layout, a plan): its RadioGroupCardPreview on top, its label with its tags, its description. The chosen card takes a 2px edge in the strong ink, not the brand, and draws no ring. Web and desktop lay the cards out in as many columns of at least 220px as fit; the phone stacks them one per row.",
+              "description": "list is a ring and a label per row. pills is a wrapping row of short answers (Yes · No · Maybe); the phone draws them as the list. cards is a card per option, for a choice that needs a picture or a few more words (a layout, a plan): its RadioGroupCardPreview on top, its label with its tags, its description. The chosen card takes a 2px edge in the strong ink, not the brand, and draws no ring. Web and desktop lay the cards out in as many columns of at least 220px as fit; the phone stacks them one per row.",
               "default": "list",
               "options": ["list", "pills", "cards"]
             },
@@ -23332,7 +23325,7 @@
         {
           "title": "Ring contrast",
           "platforms": ["web", "desktop", "mobile"],
-          "handling": "The unchosen ring is border.default on desktop and border.muted (#DEDEDE) on the phone — 1.6:1 and 1.3:1 on white, under WCAG 2.2's 3:1 for a control boundary. The label identifies each option, but the gap is recorded rather than hidden; proposed fix for the owner: text.placeholder (3.3:1) for the unchosen ring on both."
+          "handling": "The unchosen ring is border.default on desktop and border.muted (#DEDEDE) on the phone — 1.6:1 and 1.3:1 on white, under WCAG 2.2's 3:1 for a control boundary. The label identifies each option, but the gap is recorded rather than hidden; a fix would be text.placeholder (3.3:1) for the unchosen ring on both."
         },
         {
           "title": "Text scaled to 130%",
@@ -23369,7 +23362,7 @@
         },
         "desktop": {
           "status": "ready",
-          "base": "The same radiogroup as web; appearance=\"pills\" draws the ChoicePills look (36px ink pills)",
+          "base": "The same radiogroup as web; appearance=\"pills\" draws the pills look (36px ink pills)",
           "import": "import { RadioGroup, RadioGroupItem } from \"@antfabric/ui-react\"",
           "notes": [
             "pills: 36px, 14px padding, caption semibold. The chosen pill goes INK (surface.inverse), the design's one deliberate exception to coral selection — a wizard screen already has a coral primary button, and two corals cannot both mean \"commit\".",
@@ -23389,7 +23382,7 @@
           "import": "import { RadioGroup, RadioGroupItem, Field, FieldContent, FieldLabel } from \"@antfabric/ui-react-native\"",
           "notes": [
             "Each option is a 44pt row: a 20pt ring with a 1.5pt stroke, a 10pt dot when chosen, 12pt gap, a 16pt medium label. The chosen ring is primary; the rest are borderStrong (#DEDEDE).",
-            "Radio buttons, not tabs (owner, 2026-10-15: \"Tab isn't a right way to take the input\").",
+            "Radio buttons, not tabs: a choice that takes input is a radio group.",
             "Disabled dims the whole group to 45% and answers nothing; the person still reads the value.",
             "The ring scales to 0.9 while pressed — the phone's press feedback on every target. Selection haptic on change.",
             "Tapping a row sets `value`: the dot scales in from the centre while the previous one shrinks out.",
@@ -23605,8 +23598,8 @@
           "base": "The same <button aria-pressed> as web (one file, usePlatform), 22px from the desktop density tokens; the who-reacted card opens on a 500 ms hover or keyboard focus, or with showReactors.",
           "import": "import { ReactionPill } from \"@antfabric/ui-react/chat\"",
           "notes": [
-            "22px tall, 9 radius, 11/12px SemiBold — today's ReactionChip. Yours is brand/soft with the brand/soft edge.",
-            "The hover card is an inverse card with the emoji above the sentence, exactly as the desktop draws it today; the add pill is new in this spec.",
+            "22px tall, 9 radius, 11/12px SemiBold. Yours is brand/soft with the brand/soft edge.",
+            "The hover card is an inverse card with the emoji above the sentence.",
             "Pressing the pill toggles `mine` and moves `count` by one (optimistic): the coral fill fades in or out, and a pill that reaches 0 leaves the row. The pill pops in when it arrives."
           ],
           "keyboard": [
@@ -23622,7 +23615,7 @@
           "base": "Pressable with onLongPress, StyleSheet over useTheme() tokens (32pt pill, 1pt edge); usePress for the pressed fill; pops in with <Enter motion=\"pop\">.",
           "import": "import { ReactionPill } from \"@antfabric/ui-react-native/chat\"",
           "notes": [
-            "A 32pt pill: \"👍 3\" as one 14pt SemiBold run in the text colour whoever reacted; yours is primarySoft with the borderBrand edge (V2 Figma).",
+            "A 32pt pill: \"👍 3\" as one 14pt SemiBold run in the text colour whoever reacted; yours is primarySoft with the borderBrand edge.",
             "No hover exists, so who reacted is the Reactions sheet on long-press, and the accessible name says so.",
             "Light haptic on toggle, played by the app's onPress (the kit has no haptics dependency). A pending (local echo) message ignores the tap rather than dimming the pill a second time."
           ],
@@ -24147,7 +24140,7 @@
         {
           "title": "Offline",
           "platforms": ["web", "desktop", "mobile"],
-          "handling": "Desktop searches its local SQLite cache and labels the results \"Showing results on this device.\" The phone filters what is already loaded and says so in the same words. The web has no cache and says \"You're offline. Search needs a connection.\" The field itself never disables — what was typed runs when the connection returns."
+          "handling": "An app that keeps a local cache can search it and label the results \"Showing results on this device.\" The phone filters what is already loaded and says so in the same words. With no cache, the web says \"You're offline. Search needs a connection.\" The field itself never disables — what was typed runs when the connection returns."
         },
         {
           "title": "IME composition",
@@ -24181,7 +24174,7 @@
           "base": "<input type=\"text\" role=\"searchbox\" data-af-input> in a drawn box, inline styles over `t`; hover and focus-within from useInteraction; the ✕ is icon Button and the hint is Kbd, faded in on hover and focus while it holds its box; Escape clears then blurs, Enter calls onSubmit; launcher is a <button aria-haspopup=\"dialog\"> laid over the whole field; `value` through useControllable",
           "import": "import { SearchField } from \"@antfabric/ui-react\"",
           "notes": [
-            "type=\"text\" with role=\"searchbox\", NOT type=\"search\": WebKit draws its own cancel ✕ beside ours as a shadow pseudo-element the kit cannot style (the owner: \"I see two close icons\").",
+            "type=\"text\" with role=\"searchbox\", NOT type=\"search\": WebKit draws its own cancel ✕ beside ours as a shadow pseudo-element the kit cannot style, which shows two close icons.",
             "Mod+K is not browser-reserved — a page may claim it, as Slack, GitHub and Linear do — so the web keeps ⌘K/Ctrl+K. It only works while the page has focus; from the address bar the browser keeps it.",
             "Offline, the web has no local index: the results area says \"You're offline. Search needs a connection.\" and the field stays usable for when it returns.",
             "Pressing the field sets `focused` (the edge fades in, and the shortcut hint shows when there is one); pressing the ✕ sets `value` to \"\". Both are `on.press` actions, so the catalogue preview is interactive."
@@ -24205,11 +24198,11 @@
           "base": "The same field as web, one geometry (36px, --radius-control); the rail launcher is the same <button> drawn as this field",
           "import": "import { SearchField } from \"@antfabric/ui-react\"",
           "notes": [
-            "ONE geometry since 2026-09-25 (owner: \"All the search field should have same height and same bg fill\"): 36px, --radius-control, 16px glass inset 12px, 13px medium text. The old sm/lg sizes resolve to it.",
-            "Rest is --hover-surface and hover LIFTS to --surface-raised (the owner swapped them the same day). Focus is a 2px border.active edge and no halo; the hairline shadow is under every state, so the field never appears to lift on focus.",
+            "ONE geometry: 36px, --radius-control, 16px glass inset 12px, 13px medium text. The old sm/lg sizes resolve to it.",
+            "Rest is --hover-surface and hover LIFTS to --surface-raised. Focus is a 2px border.active edge and no halo; the hairline shadow is under every state, so the field never appears to lift on focus.",
             "The ⌘K hint is hidden at rest and fades in (opacity, 120ms) on hover or focus, holding its box so the placeholder never stretches into the space. The catalogue draws it when focused is set.",
             "accent + text gives a 1px border.active edge — one step under focus's 2px. Width is the only thing separating the two now the halo is gone; do not give accent the thick edge.",
-            "Offline, desktop searches its SQLite cache and the results header says \"Showing results on this device.\"",
+            "Offline, an app that keeps a local cache can search it, with a results header such as \"Showing results on this device.\"",
             "The nav rail's Search is launcher: a button titled \"Search people, channels, projects (⌘K)\" opening the palette. Collapsed, the rail shows it as a bare glass icon button.",
             "Pressing the field sets `focused` and the border.active edge fades in over 150ms; the ✕ clears `value`. The launcher has no catalogue action: it opens the palette."
           ],
@@ -24224,8 +24217,8 @@
           "base": "TextInput with returnKeyType=\"search\" (onSubmitEditing → onSubmit) in a View over a StyleSheet from useTheme(); focus is a 1pt inset boxShadow ring over the 1pt edge; the ✕ is icon Button; `value` through useControllable. No shortcut hint or launcher on the phone",
           "import": "import { SearchField } from \"@antfabric/ui-react-native\"",
           "notes": [
-            "V2's search box: 44pt, 12pt corners, a hairline Rim and NO shadow, filled surface.hover; a 20pt glass in text.faint; 16pt medium text. Focus is the same 2pt border.active edge.",
-            "This spec adds the clear ✕ on the phone (32pt box with hitSlop to 44pt) — today's SearchInput has none.",
+            "A 44pt box, 12pt corners, a hairline Rim and NO shadow, filled surface.hover; a 20pt glass in text.faint; 16pt medium text. Focus is the same 2pt border.active edge.",
+            "The phone has the clear ✕ too (32pt box with hitSlop to 44pt).",
             "Used as a screen subheader through SearchBar: outside the scroll view, so it stays put while the list moves under it. A filter button sits BESIDE the field, never inside — inside reads as a clear button.",
             "No shortcut hint on the phone. On iPad with a keyboard, ⌘F focuses it through a UIKeyCommand.",
             "Tapping the field sets `focused` (the 2pt edge fades in); tapping the ✕ clears `value` and keeps the keyboard up."
@@ -24656,7 +24649,7 @@
           "base": "The same parts as the web — the kit's own list, never a native <select>; Escape closes the list only, not the pane behind",
           "import": "import { Select, SelectContent, SelectItem, SelectItemDescription, SelectTrigger, SelectValue, Label } from \"@antfabric/ui-react\"",
           "notes": [
-            "A native <select> cannot be styled: the OS draws its popup outside the page — a dark translucent menu on macOS, a flat white list on Windows. The owner: \"I want the dropdown to be like this.\"",
+            "A native <select> cannot be styled: the OS draws its popup outside the page — a dark translucent menu on macOS, a flat white list on Windows. The kit draws its own menu so it looks the same everywhere.",
             "The list is EXACTLY the trigger's width, left-aligned to it (\"MAKE THE DROPDOWN ALIGNED WITH THE SELECTOR WITH SAME WIDTH AS THE SELECTOR\"). Long options ellipsize. A link trigger's list gets a 200px floor.",
             "The chosen row gets a coral DOT, not a tick (\"instead of the tick icon, let's have a dot\"): a tick is the checkbox alphabet of the multi-select filter menu; one-of-many is a dot.",
             "The row under the keyboard carries the wash, and the pointer moves the same highlight, so two rows can never be highlighted at once.",
@@ -24911,7 +24904,7 @@
         {
           "title": "One 401 is not a dead session",
           "platforms": ["web", "desktop", "mobile"],
-          "handling": "A route can answer 401 for its own reasons. The client asks GET /api/v1/auth/session once and shows this card only when the gateway itself refuses the handle (ADR-0210); otherwise the failing request reports its own error and the person stays signed in."
+          "handling": "A route can answer 401 for its own reasons. The client asks the session endpoint once and shows this card only when the gateway itself refuses the handle; otherwise the failing request reports its own error and the person stays signed in."
         },
         {
           "title": "The browser never comes back",
@@ -24960,10 +24953,10 @@
           "base": "The same card as web at desktop density, with the kit's Button (lg, full); Login with AntFabric turns it to waiting while the system browser handles SSO and returns through antfabric://auth/callback (tauri-plugin-deep-link); Escape inside the card calls onCancel",
           "import": "import { SessionState } from \"@antfabric/ui-react\"",
           "notes": [
-            "Staging builds register antfabric-staging:// (the committed default) and production passes VITE_DEEP_LINK_SCHEME=antfabric, so a staging and a production install on one Mac never steal each other's callbacks.",
+            "A product registers its own custom scheme per build, so two installs of one app on one Mac never steal each other's callbacks.",
             "Only the hand-off id rides the custom-scheme URL — never a token. A callback whose state does not match the sign-in this window started is refused.",
             "The reason line uses the gateway's refusal CODE, never its message: an ordinary expiry, account_suspended, or account_deleted.",
-            "\"Open the browser again\" and Cancel on the waiting card are new; today the Login screen says \"Signing you in…\" and waits.",
+            "The waiting card offers \"Open the browser again\" and Cancel.",
             "In the catalogue the card pops in, and Login with AntFabric (Sign in again on the web) spins until the app answers; the flows pass `state: \"waiting\"`, which is what the person sees while the browser has them."
           ],
           "keyboard": [
@@ -25860,7 +25853,7 @@
       "level": "molecule",
       "status": "beta",
       "support": { "web": "ready", "desktop": "ready", "mobile": "partial" },
-      "description": "One channel or conversation in the sidebar: a # or lock or a face, the name, and what it needs from you. Bold means unread, a coral count means someone asked for you, dimmed with a crossed bell means muted. Dense on desktop and web; on a phone it is a full-width row of one line, as V2 draws it today, with a second only while someone types.",
+      "description": "One channel or conversation in the sidebar: a # or lock or a face, the name, and what it needs from you. Bold means unread, a coral count means someone asked for you, dimmed with a crossed bell means muted. Dense on desktop and web; on a phone it is a full-width row of one line, with a second only while someone types.",
       "files": {
         "react": "packages/react/src/components/shell/sidebar-item.tsx",
         "reactNative": "packages/react-native/src/components/shell/sidebar-item.tsx",
@@ -26186,7 +26179,7 @@
           "notes": [
             "Unread is asked first: a channel you have open can still gather unread (window in the background) and then it is bold AND selected.",
             "The ⋮ is a sibling button laid over the row's right end, never a button inside a button; the row reserves its room only while it is shown, so it never covers the count. The catalogue draws it with actionsVisible.",
-            "Muted and typing are new in this spec — today's sidebar has neither. Draft (pencil, fg.faint at 5.33:1, never an opacity) and the # / lock / face rules are today's.",
+            "Muted and typing are states of the row. Draft (pencil, fg.faint at 5.33:1, never an opacity) and the # / lock / face rules are fixed.",
             "The external-organisation glyph is new; it stays on even when the row is muted, because who can read the channel is not a notification preference.",
             "Pressing the row reports onClick (onPress on the phone); the app navigates and passes `active` (the grey selected fill fades in), so a row never claims to be current before the page is. Inside a sidebar-section the section's `selected` decides instead, through `selectedName`, so only one row is ever open."
           ],
@@ -26201,7 +26194,7 @@
           "base": "A full-bleed Pressable (accessibilityRole button, accessibilityState.selected, onLongPress) with inset content: Avatar, Badge, Icon and Text from the Sidebar parts through Uniwind, fonts by file. Swipe actions are not in the kit; the list wraps rows in swipe-row",
           "import": "import { SidebarItem } from \"@antfabric/ui-react-native/shell\"",
           "notes": [
-            "V2 today (owner, 2026-10-06) draws the name only — 44pt for a channel, 56pt for a DM — with no last message and no time, and so does the kit (2026-11-11): the last message and its time would need a backend change, so the row leaves them out. It grows to 64pt with a second line only while someone types.",
+            "The row draws the name only — 44pt for a channel, 56pt for a DM — with no last message and no time: those would need a backend change, so the row leaves them out. It grows to 64pt with a second line only while someone types.",
             "A draft is the desktop's pencil at the end of the name line, since there is no preview line to begin with 'Draft:'.",
             "There is no hover, so the ⋮ does not exist on a phone: long-press opens the row's action sheet and a swipe reveals the two commonest actions.",
             "Light haptic on press-in; selection haptic when the swipe crosses its threshold."
@@ -26599,10 +26592,10 @@
           "base": "The same @antfabric/ui-react component as the web: a header row holding the toggle <button> and sibling + / ⋯ icon Buttons (never a button inside a button), then SidebarItem rows, all from the Sidebar parts",
           "import": "import { SidebarSection } from \"@antfabric/ui-react/shell\"",
           "notes": [
-            "One component for all six kinds today — Starred, Channels, Projects, Direct messages, each project inside Projects, and custom sections.",
-            "The label is --text-body (14) semibold in fg.subtle, level with the rows under it (ADR-0670). The chevron matches the label's size and turns rather than swapping glyphs.",
-            "A hairline above each section (ADR-0689) with 12px of air above the rule (ADR-0691).",
-            "New in this spec: the open conversation stays visible under a collapsed header (Slack does this). Today a collapsed section hides every row.",
+            "One component for all six kinds — Starred, Channels, Projects, Direct messages, each project inside Projects, and custom sections.",
+            "The label is --text-body (14) semibold in fg.subtle, level with the rows under it. The chevron matches the label's size and turns rather than swapping glyphs.",
+            "A hairline above each section with 12px of air above the rule.",
+            "The open conversation stays visible under a collapsed header (Slack does this).",
             "Pressing the header toggles `expanded` (the chevron turns, rows fade back in); pressing a row sets `selected`, which moves the grey open-row fill to it and is the row kept under a collapsed header."
           ],
           "keyboard": [
@@ -26618,7 +26611,7 @@
           "base": "A View (role group): a Pressable header (accessibilityState.expanded, long press → onMenu) with an Animated chevron and the + icon Button, then SidebarItem rows in a list View, all from the Sidebar parts through Uniwind. A long list virtualises in the app's own FlashList around it",
           "import": "import { SidebarSection } from \"@antfabric/ui-react-native/shell\"",
           "notes": [
-            "Today the Messages tab groups Channels and Direct messages with plain headings and no collapse; collapsing, Starred and custom sections are new on the phone.",
+            "A phone list can group Channels and Direct messages under plain headings, or collapse them, with Starred and custom sections as well.",
             "No hover: + is always visible; ⋯ is replaced by long-pressing the header.",
             "Collapse state on the phone is its own — a short screen wants different sections open than a 1440px window."
           ],
@@ -26798,7 +26791,7 @@
         {
           "title": "Reduced motion",
           "platforms": ["web", "desktop", "mobile"],
-          "handling": "The sweep stops and the shapes are still grey, exactly as Figma draws them. The fade-in (160 ms opacity) stays — it is not motion across the screen."
+          "handling": "The sweep stops and the shapes are still grey. The fade-in (160 ms opacity) stays — it is not motion across the screen."
         },
         {
           "title": "Screen reader",
@@ -26837,8 +26830,8 @@
           "base": "The same <div> as web, at desktop density",
           "import": "import { Skeleton } from \"@antfabric/ui-react\"",
           "notes": [
-            "Today's desktop kit: a 120px band of skeleton.sheen crosses each shape every 1.4 s; under prefers-reduced-motion the keyframes end on their last frame, which parks the band off the shape — a still grey shape.",
-            "Never drawn over data already on screen: the SQLite cache paints first, and a refresh is a quiet indicator, not a skeleton."
+            "A 120px band of skeleton.sheen crosses each shape every 1.4 s; under prefers-reduced-motion the keyframes end on their last frame, which parks the band off the shape — a still grey shape.",
+            "Never drawn over data already on screen: a cache paints first, and a refresh is a quiet indicator, not a skeleton."
           ]
         },
         "mobile": {
@@ -28229,7 +28222,7 @@
         },
         "desktop": {
           "status": "not-applicable",
-          "alternative": "Hover actions, as today's notification rail: Mark as read and Clear appear on hover or keyboard focus at the row's trailing edge (Clear deletes on the server), with Mark all as read and Clear all in the header; chat history uses a ⋯ menu with Rename and Delete. Trackpad two-finger swipes are left to the OS and the app's history navigation."
+          "alternative": "Hover actions: Mark as read and Clear appear on hover or keyboard focus at the row's trailing edge, with Mark all as read and Clear all in the header; chat history uses a ⋯ menu with Rename and Delete. Trackpad two-finger swipes are left to the OS and the app's history navigation."
         },
         "mobile": {
           "status": "ready",
@@ -28239,7 +28232,7 @@
             "Opens past 40pt at half drag speed (friction 2, a flick adding 0.05 s of its velocity, as gesture-handler's Swipeable does) and stops exactly at the buttons' width: 8 after the row, 88 per button, 8 between, 12 to the edge — 204 for two, 108 for one.",
             "The buttons ride the row's trailing edge (translateX = width + translation), so they slide in with it instead of fading in behind it, as iOS Mail's do.",
             "A tap on the row toggles `open` too (and closes an open row, as iOS Mail does), so the catalogue's previews stay pressable. Every action closes the row, except one with tone danger (Clear, Delete), which leaves it open behind the app's confirm. Mark read is the app's to apply: it sets `unread` false.",
-            "A closed row never takes a rightward drag, so a back swipe that starts on a row still goes back (ADR-9414); once open, 10pt to the right drags it shut. On Android a drag that starts in the 24dp system-gesture strip at the right edge is left to the OS.",
+            "A closed row never takes a rightward drag, so a back swipe that starts on a row still goes back; once open, 10pt to the right drags it shut. On Android a drag that starts in the 24dp system-gesture strip at the right edge is left to the OS.",
             "One row open at a time: onOpenChange(true) is where the list closes the previous one. Give the row a solid background — the unread tint is see-through and is laid on top of the solid fill."
           ],
           "gestures": [
@@ -28407,7 +28400,7 @@
           "base": "The same <button role=\"switch\"> as web: a 30×18 track with a 14px thumb that slides 12px",
           "import": "import { Switch, Field, FieldContent, FieldLabel, FieldDescription } from \"@antfabric/ui-react\"",
           "notes": [
-            "Desktop has no switch today. The notification rail's ⚙ menu holds its two settings, Notification sound and Show Notifications, as menuitemcheckbox rows with the square check, and that stays: ARIA has no menu-item switch, and inside a menu the tick IS the control.",
+            "A menu of settings, such as notification sound or showing notifications, keeps menuitemcheckbox rows with the square check rather than a switch: ARIA has no menu-item switch, and inside a menu the tick IS the control.",
             "This switch is for settings screens and rows outside menus (Preferences → Notifications), where the same two settings appear with the same labels.",
             "While either notification setting is off, the rail's ⚙ button stays loud (surface.muted under text.body) so a mute is never invisible.",
             "Notification sound and Show Notifications are device settings (lib/notify-prefs.ts) — they do not sync to the phone.",
@@ -28601,12 +28594,12 @@
           "import": "import { TabBar } from \"@antfabric/ui-react-native/shell\"",
           "notes": [
             "Drawn over the screens (absolute), 12pt above the safe area on the 12pt gutter; a scrolling tab keeps bottomBarReserve free at its foot so the last row is never under the bar.",
-            "Nothing is laid out by React: positions come from two springs on the UI thread, so on a switch the capsule stretches toward the new tab and its back edge catches up ('liquid', owner 2026-10-15). The catalogue draws the resting state.",
-            "The capsule is the bar's tint (#FDE8E8, --brand-tint) with a coral icon and label (ADR-9406). The label is 12, the app's type floor, not the component set's 10.",
-            "Fabric is a pushed screen on the root stack (ADR-9414): it covers the bar, so the bar has no list of routes to hide on.",
-            "Today: only Messages is built (the other three are blank), and no tab has a badge. Per-tab badges are new in this spec, capped at 9+.",
+            "Nothing is laid out by React: positions come from two springs on the UI thread, so on a switch the capsule stretches toward the new tab and its back edge catches up ('liquid'). The catalogue draws the resting state.",
+            "The capsule is the bar's tint (#FDE8E8, --brand-tint) with a coral icon and label. The label is 12, the app's type floor, not the component set's 10.",
+            "An assistant screen is a pushed screen on the root stack: it covers the bar, so the bar has no list of routes to hide on.",
+            "Per-tab badges are capped at 9+.",
             "Light haptic on every tab press and on the Fabric disc.",
-            "iOS 26+: Liquid Glass — the surface is drawn through expo-glass-effect's GlassView (gated on its availability check; the material itself follows the device's Clear / Tinted, Reduce Transparency and Increase Contrast settings). iOS 18 and earlier keep today's blur/opaque look. The selected capsule keeps its tint on top of the glass; the Fabric disc stays brand-tinted, as a prominent control does on iOS 26.",
+            "iOS 26+: Liquid Glass — the surface is drawn through expo-glass-effect's GlassView (gated on its availability check; the material itself follows the device's Clear / Tinted, Reduce Transparency and Increase Contrast settings). iOS 18 and earlier keep the blur/opaque look. The selected capsule keeps its tint on top of the glass; the Fabric disc stays brand-tinted, as a prominent control does on iOS 26.",
             "Pressing a tab sets `active`: the capsule grows toward it (flex-grow spring) while the old one shrinks, and the label fades in. Pressing the squeezed circle expands the bar again. The bar keeps both itself until the app passes them back (useControllable), reporting through onActiveChange and onExpandedChange, so the catalogue preview is interactive.",
             "iOS 26+: the selection lens. Touching the bar lifts the selected capsule into a larger clear-glass lens (about 1.2×). Dragging moves it across the tabs, stretching with speed and magnifying the icon beneath. Releasing settles it into that tab with a spring and selects it. A tap does the same in one motion. In the kit: a PanResponder claims a sideways drag from the tabs and drives an Animated GlassSurface on the JS driver (its width and position are layout); a tap stays the tab's own press, so VoiceOver and Switch Control activate tabs as usual. The haptic on each tab crossed is the app's, since the kit has no expo-haptics. iOS 18 and Android keep the tinted capsule that flows to the pressed tab."
           ],
@@ -29115,17 +29108,17 @@
         {
           "title": "A huge count",
           "platforms": ["web", "desktop", "mobile"],
-          "handling": "The chip caps at 99+ so one tab cannot outgrow its neighbours; the exact number stays in the tab's accessible name. A count from a capped read (one page of 100) is drawn 100+ with `more` on its TabsCount, at least this many, never a bare 100 that reads as a fact (ADR-1026), and is announced as \"Assets, more than 100\"."
+          "handling": "The chip caps at 99+ so one tab cannot outgrow its neighbours; the exact number stays in the tab's accessible name. A count from a capped read (one page of 100) is drawn 100+ with `more` on its TabsCount, at least this many, never a bare 100 that reads as a fact, and is announced as \"Assets, more than 100\"."
         },
         {
           "title": "A count that arrives after the strip draws",
           "platforms": ["web", "desktop"],
-          "handling": "No chip until the count is known, never 0 and never a skeleton. When it arrives the tab widens, and the bar re-measures in the same frame: each tab is observed, not just the strip, because a tab can grow inside a strip that does not (ADR-9991, the Assets 334 bug). That re-measure only places the bar; a resize is never a journey."
+          "handling": "No chip until the count is known, never 0 and never a skeleton. When it arrives the tab widens, and the bar re-measures in the same frame: each tab is observed, not just the strip, because a tab can grow inside a strip that does not. That re-measure only places the bar; a resize is never a journey."
         },
         {
           "title": "No swipe between panels on the phone",
           "platforms": ["mobile"],
-          "handling": "Swiping the content left or right does not change tab. Horizontal swipes already belong to the rows (Notifications: swipe left for Mark read and Clear, ADR-9418) and to iOS's back gesture from the edge; a panel swipe would fight both. Tabs change by tapping the strip."
+          "handling": "Swiping the content left or right does not change tab. Horizontal swipes already belong to the rows (a notification row: swipe left for Mark read and Clear) and to iOS's back gesture from the edge; a panel swipe would fight both. Tabs change by tapping the strip."
         },
         {
           "title": "Text scaled to 130%",
@@ -29171,9 +29164,9 @@
           "import": "import { Tabs, TabsList, TabsTrigger, TabsCount, TabsContent } from \"@antfabric/ui-react\"",
           "notes": [
             "The bar is 2px tall and sits on the strip's hairline: it reads as a break in the rule, not a second line. The catalogue draws a bar under every tab, scaled to nothing except under the chosen one, so pressing a tab (it sets `value`) shrinks the old bar while the new one grows.",
-            "Underlined tabs have no horizontal padding, so the bar is exactly as wide as the word. Labels are semibold whether chosen or not, so nothing changes width while the bar is moving; only the ink changes (text.strong chosen, text.faint not, ADR-1097).",
-            "Two uses are sanctioned: a strip inside a pane a segmented strip already chose (Upcoming / Past, ADR-0664), and the channel shelf (ADR-1093). A segmented strip never goes inside a segmented strip; the inner one is always this.",
-            "Pass rule={false} when the container draws the divider: the channel shelf puts a + beside its tabs, so the band owns the one line (ADR-1096)."
+            "Underlined tabs have no horizontal padding, so the bar is exactly as wide as the word. Labels are semibold whether chosen or not, so nothing changes width while the bar is moving; only the ink changes (text.strong chosen, text.faint not).",
+            "Two uses are sanctioned: a strip inside a pane a segmented strip already chose (Upcoming / Past), and a shelf of tabs with its own control beside them. A segmented strip never goes inside a segmented strip; the inner one is always this.",
+            "Pass rule={false} when the container draws the divider: a shelf that puts a + beside its tabs lets the band own the one line."
           ],
           "keyboard": [
             { "keys": "ArrowLeft / ArrowRight", "action": "Moves to and selects the previous / next tab" },
@@ -29187,9 +29180,9 @@
           "notes": [
             "Top tabs sit directly under a pushed screen's header: edge to edge, with the rule across the full width and the first label on the 16pt pane gutter.",
             "44pt tall, 14pt semibold labels, 16pt apart. The bar is under the word.",
-            "The bar does not slide on the phone. It moves to the chosen tab on the render after the tap, as V2's filter chips do (\"No smooth motion\").",
+            "The bar does not slide on the phone. It moves to the chosen tab on the render after the tap, with no smooth motion.",
             "The chosen label is ink, not the brand colour; the brand colour is the bar's alone, as on desktop.",
-            "Choosing a tab that is partly off screen scrolls it to the middle of the strip, as FilterChips does.",
+            "Choosing a tab that is partly off screen scrolls it to the middle of the strip.",
             "Pressing a tab in the catalogue sets `value`; the bar there shrinks and grows between tabs, which the kit does not do (it just moves on the next render).",
             "A vertical list is a column, not a scroll view; it sits beside its panel."
           ],
@@ -29339,9 +29332,9 @@
           "base": "The same <span> as web, at desktop density",
           "import": "import { Tag } from \"@antfabric/ui-react\"",
           "notes": [
-            "Reads the tag's OWN colour roles (--tag-*, ADR-5325), not the status roles. Borrowing --success-soft drew Light's dark ink on a dark slab in the dark themes, at 1.9–2.8:1.",
-            "Semibold, not bold (owner, 2026-09-26) — the weight My Tasks and Rituals were already overriding every tag to.",
-            "One size today (2 × 8). The full label is the tooltip when the row truncates it.",
+            "Reads the tag's OWN colour roles (--tag-*), not the status roles. Borrowing --success-soft drew Light's dark ink on a dark slab in the dark themes, at 1.9–2.8:1.",
+            "Semibold, not bold.",
+            "One size (2 × 8). The full label is the tooltip when the row truncates it.",
             "No press and no entrance: a tag is read, not used. When a status moves on (In review → Shipped) the fill and ink cross-fade over 150ms instead of snapping."
           ]
         },
@@ -29350,8 +29343,8 @@
           "base": "View + Text (numberOfLines 1, maxFontSizeMultiplier 1.3) on the color.tag.* roles; Uniwind classes from the same spec",
           "import": "import { Tag } from \"@antfabric/ui-react-native\"",
           "notes": [
-            "Today's mobile component is called Badge and is this label. It is renamed Tag so that Badge means an unread count on every platform, as it does on the desktop.",
-            "The mobile Badge's `primary` (coral) and `accent` tones fold into brand (blue) and info (purple), following the desktop Tag (owner, 2026-10-01: \"update the components based on the desktop components\").",
+            "The phone's tag is called Tag, so that Badge means an unread count on every platform.",
+            "A tag's `primary` (coral) and `accent` tones fold into brand (blue) and info (purple).",
             "A status DOT keeps the status inks (StatusDot) — it is a signal, not a tag, and is not this component.",
             "Font scale is capped at 1.3× (maxFontSizeMultiplier), as everywhere in the app."
           ]
@@ -29887,7 +29880,7 @@
           "base": "The same row, where Fabric's next message will start",
           "import": "import { ThinkingIndicator } from \"@antfabric/ui-react\"",
           "notes": [
-            "Today's desktop gives each lit cell a soft coral glow; this kit leaves it out, as no shadow token says it yet.",
+            "Each lit cell has no glow, as no shadow token says one.",
             "It shows while a turn is in flight and nothing is written yet, comes back when Fabric goes to a tool after writing, and goes when Fabric asks a question (assistant-core's showsThinking)."
           ]
         },
@@ -29896,8 +29889,8 @@
           "base": "Views drawn from the phone's sheet of the same spec (thinkingIndicatorPhone) on Animated's native driver: each cell's ripple, the word breathing between 45% and full, the clock re-rendered every 100 ms; the steps unfold without an animation",
           "import": "import { ThinkingIndicator } from \"@antfabric/ui-react-native\"",
           "notes": [
-            "Today's phone sweeps a gradient band across the word through an SVG mask (react-native-svg and Reanimated). This kit breathes the word instead, as it uses neither; the owner may want the sweep.",
-            "Today's phone restarts the clock when the screen remounts; since keeps it running.",
+            "The word breathes rather than sweeping a gradient band across it, so the phone kit needs neither react-native-svg nor Reanimated.",
+            "Since keeps the clock running when the screen remounts.",
             "The phone's word is 14pt against the desktop's 13, its mark column 30pt against 32, and it shows three steps, not five."
           ]
         }
@@ -30052,7 +30045,7 @@
         {
           "title": "Offline",
           "platforms": ["desktop"],
-          "handling": "The desktop draws the summary from its SQLite cache, so counts and faces may be stale; opening the thread shows the cached replies under the offline notice. Nothing pretends the count is live."
+          "handling": "An app that draws the summary from a cache may show stale counts and faces; opening the thread shows the cached replies under the offline notice. Nothing pretends the count is live."
         },
         {
           "title": "Offline on web and mobile",
@@ -30090,7 +30083,7 @@
           "base": "The same <button> as web (one file), at the desktop density; faces from the kit's Avatar (xs).",
           "import": "import { ThreadSummary } from \"@antfabric/ui-react/chat\"",
           "notes": [
-            "Today's desktop draws the thread glyph, \"N unread\" in info blue and \"N replies\" in coral (ADR-4007: two numbers in one colour read as one fact). This spec adds the repliers' faces, \"Last reply …\" and Following.",
+            "The summary draws the thread glyph, \"N unread\" in info blue and \"N replies\" in coral (two numbers in one colour read as one fact), then the repliers' faces, \"Last reply …\" and Following.",
             "The count uses the link ink (coral) and the unread uses info blue, so the two numbers stay apart at a glance."
           ],
           "keyboard": [
@@ -30103,7 +30096,7 @@
           "base": "Pressable over a wrapping row, the web's spec through Uniwind (44pt target and hitSlop), usePress for the pressed fade; faces from the kit's Avatar (xs).",
           "import": "import { ThreadSummary } from \"@antfabric/ui-react-native/chat\"",
           "notes": [
-            "14pt SemiBold, coral count, info-blue unread — the V2 Figma. The whole line is one 44pt-tall target even though the text is 20pt.",
+            "14pt SemiBold, coral count, info-blue unread. The whole line is one 44pt-tall target even though the text is 20pt.",
             "On a 375pt screen \"Last reply …\" is what gives way first: it truncates, then the faces stay, then Following stays — the count and unread never truncate."
           ],
           "gestures": [{ "gesture": "Tap", "action": "Pushes the thread screen" }]
@@ -30239,7 +30232,7 @@
             "onMaximize": { "type": "event", "description": "Windows and Linux: Maximise, or Restore when `maximized`." },
             "onClose": {
               "type": "event",
-              "description": "Windows and Linux: Close, which hides the window to the tray (ADR-0379)."
+              "description": "Windows and Linux: Close, which hides the window to the tray."
             },
             "className": { "type": "string", "description": "Classes over the root, merged over its own." },
             "classNames": {
@@ -30336,12 +30329,12 @@
         {
           "title": "Hidden in the tray, then reopened",
           "platforms": ["desktop"],
-          "handling": "Close hides the window (ADR-0379) and leaves full screen first (ADR-0811). Reopening from the tray or the Dock restores the same history, so Back still works after a hide; only Quit empties it."
+          "handling": "Close hides the window and leaves full screen first. Reopening from the tray or the Dock restores the same history, so Back still works after a hide; only Quit empties it."
         },
         {
           "title": "Liquid Glass and earlier macOS",
           "platforms": ["desktop"],
-          "handling": "On macOS 26+ the title bar loses its fill and divider and the controls become glass capsules; on 15 and earlier it is today's solid chrome bar. macOS 26's own glass follows the Mac's settings by itself. Our title-bar capsules are drawn in the web view, so the Tauri shell reads NSWorkspace's accessibilityDisplayShouldReduceTransparency and accessibilityDisplayShouldIncreaseContrast, listens for the display-options-changed notification, and passes both to the page, which switches the capsules to the tinted, solid or high-contrast material (glass.tinted, glass.solid, shadow.glassContrast), live, as the setting changes (prefers-contrast is the fallback). Reduce Transparency makes the capsules frosted and nearly opaque; Increase Contrast adds an edge. macOS before 26 keeps today's solid bar."
+          "handling": "On macOS 26+ the title bar loses its fill and divider and the controls become glass capsules; on 15 and earlier it is a solid chrome bar. macOS 26's own glass follows the Mac's settings by itself. The title-bar capsules are drawn in the web view, so the Tauri shell reads NSWorkspace's accessibilityDisplayShouldReduceTransparency and accessibilityDisplayShouldIncreaseContrast, listens for the display-options-changed notification, and passes both to the page, which switches the capsules to the tinted, solid or high-contrast material (glass.tinted, glass.solid, shadow.glassContrast), live, as the setting changes (prefers-contrast is the fallback). Reduce Transparency makes the capsules frosted and nearly opaque; Increase Contrast adds an edge. macOS before 26 keeps the solid bar."
         }
       ],
       "platforms": {
@@ -30354,15 +30347,15 @@
           "base": "A <div role=\"banner\"> whose empty strips carry data-tauri-drag-region, for Tauri 2's window chrome (macOS: titleBarStyle \"Overlay\", trafficLightPosition {x:16, y:24}; Windows/Linux: decorations false + shadow true). icon Button for ☰, the sidebar button, Back / Forward / History and Help; the search field is a <button> with a Kbd hint; the macOS lights are drawn in place (aria-hidden), Windows' caption buttons and GNOME's round ones are <button tabIndex=-1>. Inline styles over `t`, hover / press / focus from useInteraction, `menuOpen` and `sidebarExpanded` through useControllable; on macOS 26 the bar goes transparent and the sidebar button, history and search become glass() capsules.",
           "import": "import { TitleBar } from \"@antfabric/ui-react/shell\"",
           "notes": [
-            "Today: macOS overlays the traffic lights on the breadcrumb row with a 96px left inset (TRAFFIC_LIGHT_INSET, ADR-5322) and Windows/Linux keep the native title bar and native menu bar. The ☰ button, the custom Windows/Linux bar and the visible Back / Forward / History buttons are new in this spec — today history is only ⌘[ / ⌘] (ADR-6130) with nothing on screen.",
-            "The 96px inset follows trafficLightPosition.x (16) plus three 12px buttons 20px apart. Change tauri.conf.json, tauri.staging.conf.json and this inset together.",
+            "macOS overlays the traffic lights on the breadcrumb row with a 96px left inset; Windows and Linux can keep the native title bar and native menu bar. The ☰ button, the custom Windows/Linux bar and the visible Back / Forward / History buttons are optional: history is also ⌘[ / ⌘].",
+            "The 96px inset follows trafficLightPosition.x (16) plus three 12px buttons 20px apart. Change the Tauri window config and this inset together.",
             "Every empty pixel of the bar carries data-tauri-drag-region; every control does not, so a click on a button is never a drag. Double-click on empty bar zooms (macOS, per System Settings › Desktop & Dock › 'Double-click a window's title bar to') or maximises (Windows, Linux).",
             "The search field is a button that opens the command palette (a modal search over people, channels and projects), not an input — the same decision NavRail's SearchControl records.",
             "Windows: decorations false loses the Windows 11 Snap Layouts flyout on the maximise button. Ship it with the tauri-plugin-decorum hit-test (HTMAXBUTTON) or accept the gap; Win+Z still opens Snap Layouts. shadow: true keeps the 1px border, drop shadow and resize edges.",
             "Linux: controls follow GNOME's org.gnome.desktop.wm.preferences button-layout — stock GNOME draws only Close, Ubuntu draws all three, and a layout like 'close,minimize,maximize:' puts them on the left. Tiling compositors (Sway, Hyprland, i3) get no controls at all.",
             "Window controls are not tab stops on Windows, matching the native caption buttons; Alt+Space opens the system window menu instead.",
             "Windows and Linux: pressing ☰ toggles `menuOpen`, so the button holds its pressed look while the application menu (app-menu-bar) is open.",
-            "The sidebar button opens and closes the nav rail. It sits after the traffic lights (or ☰) and before Back, outside the rail, where shadcn's sidebar puts its trigger and macOS apps put theirs; the rail holds only navigation. onSidebarExpandedChange hands the app the width for NavRail's `expanded`. Today's desktop draws this button under the rail's lockup (NavRail.tsx); this spec moves it here.",
+            "The sidebar button opens and closes the nav rail. It sits after the traffic lights (or ☰) and before Back, outside the rail, where shadcn's sidebar puts its trigger and macOS apps put theirs; the rail holds only navigation. onSidebarExpandedChange hands the app the width for NavRail's `expanded`.",
             "In a narrow window the two sides keep their controls (the lights or ☰, the sidebar button and history; Help and the window controls) and the search field narrows first, down to its minimum.",
             "macOS 26+ (Tahoe): the toolbar has no bar of its own — the history arrows and the search field float as Liquid Glass capsules over the content, as Tahoe's own apps do. Built with Tauri's macOS window effects; if the platform can't draw glass, it falls back to the macOS 15 look. Windows and Linux are unchanged."
           ],
@@ -30652,9 +30645,9 @@
           "base": "The same pill as web, at desktop density",
           "import": "import { Toast, ToastTitle, ToastDescription, ToastAction, ToastClose } from \"@antfabric/ui-react\"",
           "notes": [
-            "Today: one ink pill, bottom-centred, 5.2 s, Dismiss on the right. A second toast REPLACES the first (one timer).",
-            "The mark follows toastTone (ADR-4734): a failure no longer wears a tick. The announcement follows it too — polite for success, assertive for a refusal.",
-            "A progress toast (\"Refreshing…\", ADR-0783) has no timer and a 700 ms floor; finishing never wipes a different toast raised meanwhile.",
+            "One ink pill, bottom-centred, 5.2 s, Dismiss on the right. A second toast REPLACES the first (one timer).",
+            "The mark follows toastTone: a failure no longer wears a tick. The announcement follows it too — polite for success, assertive for a refusal.",
+            "A progress toast (\"Refreshing…\") has no timer and a 700 ms floor; finishing never wipes a different toast raised meanwhile.",
             "Dismiss's fill is derived from the toast's own ink, so it survives the inverse surface turning light in the dark themes.",
             "Copy rules live in toast-copy.ts: names cut to 32 characters on a word boundary, refusal codes mapped to plain sentences, log-line-shaped upstream messages never shown.",
             "It rises into place from the bottom; Dismiss, the × and Undo set `dismissed`, and it fades back down."
@@ -30674,7 +30667,6 @@
             "At the TOP, at the safe-area inset + 8pt, 12pt from each side: at the bottom it sat over the channel composer and swallowed the tap meant for Send.",
             "A FIFO queue, one at a time, 4 s each; tapping the toast dismisses it. Mounted under the auth overlay, so a toast never covers sign-in.",
             "No Dismiss button and no hover; the action chip (Undo) takes its own tap and does not dismiss-then-act twice.",
-            "Before ToastHost existed, every toast() call went into an array nothing drew — a failed DM open said nothing at all.",
             "It drops in from the top; a tap anywhere on it (or on Undo) sets `dismissed`, and it fades back up."
           ],
           "gestures": [
@@ -31188,7 +31180,7 @@
           "base": "The vendored rn-primitives ToggleGroup: a View (radiogroup) of Pressable segments (accessibilityState.checked), in a horizontal ScrollView when scrollable; Uniwind classes from the same spec, the chosen segment fills itself at once; `value` through useControllable",
           "import": "import { ToggleGroup, ToggleGroupItem, ToggleGroupCount } from \"@antfabric/ui-react-native\"",
           "notes": [
-            "The fill does not travel on the phone: the chosen segment fills itself on the render after the tap, matching V2's FilterChips decision (\"No smooth motion\").",
+            "The fill does not travel on the phone: the chosen segment fills itself on the render after the tap, with no smooth motion.",
             "One size: 36pt tall (8 + 20 line + 8) with a 1pt edge on every segment, transparent when unchosen, so nothing moves when the choice does; each segment's touch area grows to 44pt without drawing more.",
             "A count chip is hidden when it is 0, as on the desktop: a chip reading 0 is a worse answer than no chip.",
             "On iOS 26, dragging across a strip that keeps one chosen and does not scroll lifts the chosen segment into a clear-glass lens that follows the finger and settles on the segment under it (1.2's selection lens, a GlassSurface scaled 1.15); a tap chooses the segment on every OS."
@@ -31840,7 +31832,7 @@
           "base": "A drawing of the macOS menu-bar extra or the Windows / Linux tray and its menu, picked by usePlatform().os: a `role=\"menu\"` of `<button role=\"menuitem\">` rows, drawn from its spec (packages/core/src/variants/notifications/tray-menu.ts), the highlight from useInteraction, Up / Down / Right / Left handled on the menu, Liquid Glass through glass() on macOS 26, and a fade-in with enter(\"fade\"). Presses move the recorder and the pause in local state. The app builds the real one with Tauri TrayIconBuilder + muda Menu (MenuItem, IconMenuItem, Submenu, PredefinedMenuItem::separator), rebuilt on a recorder state change and retexted in place on each 250 ms tick.",
           "import": "import { TrayMenu } from \"@antfabric/ui-react/shell\"",
           "notes": [
-            "Ships today: the status line, Start / Pause / Resume / Stop Recording, Open Recordings Folder, Show / Hide AntFabric, Quit AntFabric. New in this spec: the unread line and Pause notifications ▸.",
+            "The sample menu has the status line, Start / Pause / Resume / Stop Recording, Open Recordings Folder, Show / Hide AntFabric and Quit AntFabric, and this component adds the unread line and Pause notifications ▸.",
             "macOS: the menu-bar title is set only while recording, paused or saving (\"Recording 0:12\") — menu-bar width is shared with every other app. Idle writes an empty string explicitly, because set_title(None) is a no-op on macOS and once left \"Saving…\" there for the life of the process.",
             "The unread count goes in the menu, never in the menu-bar title; the Dock badge already carries it.",
             "Transport glyphs are images, not emoji, painted mid-grey (record in red) because a muda menu-item image is not a template image and would vanish in one of the two menu themes.",
@@ -31993,7 +31985,7 @@
           "base": "The same row as web, in the channel pane's status slot; dots on af-bounce",
           "import": "import { TypingIndicator } from \"@antfabric/ui-react/chat\"",
           "notes": [
-            "Today the desktop draws a static coral \"•••\" and the sentence in italic faint caption text; this spec animates the dots.",
+            "The dots animate; under reduced motion they hold still.",
             "A typer lapses 8 s after their last \"started\" (TYPING_TTL_MS); senders re-arm every 4 s and send \"stopped\" after 5 s idle, on send, or on blur.",
             "When the window is hidden in the tray nothing is drawn or animated; the slot is recomputed from live typers when it shows again, so a stale \"is typing…\" never greets you."
           ]
@@ -32003,7 +31995,7 @@
           "base": "View labelled with the sentence and Text, the web's spec through Uniwind; the dots with Animated.loop on the native driver, staggered 160 ms, held still under Reduce Motion",
           "import": "import { TypingIndicator } from \"@antfabric/ui-react-native/chat\"",
           "notes": [
-            "The phone app does not show typing today. It sits directly above the composer, under the timeline, and does not push the list: it occupies a fixed 28pt slot that is always reserved, so the last message never jumps.",
+            "It sits directly above the composer, under the timeline, and does not push the list: it occupies a fixed 28pt slot that is always reserved, so the last message never jumps.",
             "The app only listens while the conversation screen is focused and in the foreground; backgrounding clears the list."
           ]
         }
@@ -32208,7 +32200,7 @@
           "import": "import { UpdateBanner } from \"@antfabric/ui-react\"",
           "notes": [
             "Renders nothing unless a release is genuinely waiting: a failed launch check, or a shell with no updater configured, stays idle and silent.",
-            "No dismiss, by the owner's design (ADR-0294): a waiting update stays until it is installed or the app restarts.",
+            "No dismiss: a waiting update stays until it is installed or the app restarts.",
             "The card rises in. Pressing Update available (or a failed one) calls onStageChange(\"downloading\") and onApply and spins until the app passes the next `stage`; downloading → installing → ready follow the updater's events through `stage`. The busy card is not pressable. Restart to update calls onRestart, which relaunches.",
             "The title must fit a 127 px column at the 15 px top of the type ladder — every stage title is one line, nowrap.",
             "Collapsed rail: the same glyph with a dot, never a number — there is only ever one release waiting.",
@@ -32605,9 +32597,9 @@
           "handling": "With nothing signed in, only the add tile (desktop), the add row (web) or the add row (phone) is drawn. On the web the add row is then the menu's tab stop, so Tab still enters the menu."
         },
         {
-          "title": "Only one workspace signed in at a time (today)",
+          "title": "Only one workspace signed in at a time",
           "platforms": ["desktop"],
-          "handling": "Until per-origin stores land, only the current tile is live; every other tile is drawn signed out, without a count, and choosing it runs the confirm-sign-out-reload switch. The design is ready for counts; the data is not."
+          "handling": "While a device holds one session at a time, only the current tile is live; every other tile is drawn signed out, without a count, and choosing it runs the confirm-sign-out-reload switch. The design is ready for counts; the data is the app's."
         },
         {
           "title": "Two workspaces with the same initials",
@@ -32622,7 +32614,7 @@
         {
           "title": "Switching mid-task",
           "platforms": ["desktop", "mobile"],
-          "handling": "A switch is refused while a recording is running ('Stop the recording first — it belongs to Ashgrove') and waits for uploads in flight. Drafts survive, as they survive sign-out today; they hold server ids that simply match nothing in another instance."
+          "handling": "A switch is refused while a recording is running ('Stop the recording first — it belongs to Ashgrove') and waits for uploads in flight. Drafts survive, as they survive sign-out; they hold server ids that simply match nothing in another instance."
         },
         {
           "title": "A mention in another workspace while hidden in the tray",
@@ -32651,7 +32643,7 @@
           "base": "A <div role=\"menu\"> that pops in (enter(\"pop\")): each workspace an <a href> (role=\"menuitemradio\") to its own origin with a square Avatar, then a 'Sign in to another workspace' <button role=\"menuitem\">; classes from the workspaceSwitcherSpec (data-slot per part), hover and focus from CSS. In the app it opens from the rail's workspace pill inside the menu primitive, which owns opening, Esc and arrow keys.",
           "import": "import { WorkspaceSwitcher } from \"@antfabric/ui-react/shell\"",
           "notes": [
-            "DECISION: one workspace per tab, switched from a menu — not a tile column. Every workspace is its own instance at its own origin (<org>.antfabric.ai, ADR-5552), with its own session cookie, so a tab can only ever be signed into the workspace in its address bar.",
+            "One workspace per tab, switched from a menu — not a tile column. Every workspace is its own instance at its own origin (<org>.antfabric.ai), with its own session cookie, so a tab can only ever be signed into the workspace in its address bar.",
             "Choosing a workspace navigates this tab there; ⌘-click or middle-click opens it in a new tab, which is how a person keeps two workspaces open in a browser.",
             "No unread counts for other workspaces: the page cannot read another origin's session or counts, and BroadcastChannel is same-origin only. A badge that could only ever say 0 would be a lie, so rows carry names and addresses only.",
             "No ⌘1–⌘9: in every browser those switch tabs. The list comes from this browser's history of sign-ins, kept on the account server once the account is linked, otherwise in localStorage."
@@ -32668,9 +32660,9 @@
           "base": "A role=\"list\" column, the rail's 64px width: each tile a <button> (title tooltip, aria-current, aria-keyshortcuts) around a square Avatar with a Badge for mentions, the left bar for current / activity, and a Kbd under it while ⌘ is held; a dashed + <button> to add one. Inline styles over `t`, hover / press / focus from useInteraction, `current` kept by the component unless the app controls it. The app confirms a switch with its ConfirmDialog.",
           "import": "import { WorkspaceSwitcher } from \"@antfabric/ui-react/shell\"",
           "notes": [
-            "Today (desktop-onboarding, ADR-5553): the rail's workspace pill opens a menu — 'Workspaces', every one this device has used with the current one ticked, then 'Sign in to another workspace'. The profile menu carries 'Switch workspace' for the collapsed rail.",
-            "This spec moves it to Slack's tile column, shown once two or more workspaces are signed in. With one, the rail keeps the pill.",
-            "⚠️ Only ONE workspace is signed in at a time today: session, shell snapshot, chat history, message cache and avatars are one slot each on the device. A switch is confirmed — 'Switch to Northwind Health?' / 'You'll be signed out of Ashgrove on this device, then asked to sign in to Northwind Health.' — signs out, awaited, then reloads. Per-tile unread needs those stores keyed per origin (ADR-5553's follow-up); until then, other tiles show signed out with no count.",
+            "On the desktop the rail's workspace pill opens a menu — 'Workspaces', every one this device has used with the current one ticked, then 'Sign in to another workspace'. The profile menu carries 'Switch workspace' for the collapsed rail.",
+            "Once two or more workspaces are signed in, the rail can show a tile column instead. With one, the rail keeps the pill.",
+            "⚠️ Where a device holds only ONE workspace session at a time (session, shell snapshot, chat history, message cache and avatars are one slot each), a switch is confirmed — 'Switch to Northwind Health?' / 'You'll be signed out of Ashgrove on this device, then asked to sign in to Northwind Health.' — signs out, awaited, then reloads. Per-tile unread needs those stores keyed per origin; until then, other tiles show signed out with no count.",
             "The Dock / taskbar badge sums every signed-in workspace; an OS notification names its workspace in the title.",
             "Pressing a signed-in tile sets `current`: the ring moves to it and its left bar grows from 8 to 20px. A signed-out tile changes nothing here — it starts sign-in."
           ],
@@ -32685,7 +32677,7 @@
           "base": "The sheet's panel as a View that slides up (<Enter motion=\"slide-up\">, accessibilityViewIsModal): a grabber, the title, and a Pressable row per workspace with a square Avatar, Badge (count or neutral dot) and a tick that pops in; StyleSheet over useTheme(), fonts by file, press from usePress. In the app it sits in the sheet host opened by long-pressing the header photo, which owns the scrim and the drag to dismiss.",
           "import": "import { WorkspaceSwitcher } from \"@antfabric/ui-react-native/shell\"",
           "notes": [
-            "The photo in the main header opens Settings on a tap (ADR-9419); a long-press, or 'Switch workspace' at the top of Settings, opens this sheet. With one workspace the sheet is never offered from the long-press.",
+            "The photo in the main header opens Settings on a tap; a long-press, or 'Switch workspace' at the top of Settings, opens this sheet. With one workspace the sheet is never offered from the long-press.",
             "Rows are 64pt with a 40pt tile; current is ticked, others carry their mention count once multi-sign-in exists.",
             "Push notifications are per workspace: tapping one from a workspace you are not in switches to it first, with a 'Switched to Northwind Health' toast.",
             "The sheet slides up; tapping a signed-in row sets `current` and the tick pops onto it."

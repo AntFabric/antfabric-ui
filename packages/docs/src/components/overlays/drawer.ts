@@ -139,8 +139,8 @@ const docs: ComponentDocs = {
         "The sheet fills what it is given (the screen, a Modal): the scrim covers it and the panel sits at its foot. A tall sheet fills it to the top, so the host gives it the room above, to stop under the screen's header row (status bar + 12 + 40 + 8 — y 119 on an 852pt iPhone) so the dimmed title behind is never cut through. The catalogue draws it in a 375pt phone frame with that room. With the keyboard up the cap is the space above the keys instead.",
         "Keyboard: on iOS the sheet is inside a KeyboardAvoidingView and lifts above the keys; on Android the window's own adjustResize is relied on (an edge-to-edge Modal window that is not resized needs the host to measure the IME).",
         "Closing always puts the keyboard away too.",
-        "Today's Sheet is a plain Modal with animationType slide and no drag. The kit's sheet adds drag-to-dismiss: a PanResponder on the handle and title row.",
-        "iOS 26+: Liquid Glass — the surface is drawn through expo-glass-effect's GlassView (gated on its availability check; the material itself follows the device's Clear / Tinted, Reduce Transparency and Increase Contrast settings). iOS 18 and earlier keep today's blur/opaque look. At a partial height the sheet floats 8pt in from the screen edges with fully rounded corners, as iOS 26 sheets do; at full height it meets the edges again.",
+        "The kit's sheet adds drag-to-dismiss: a PanResponder on the handle and title row.",
+        "iOS 26+: Liquid Glass — the surface is drawn through expo-glass-effect's GlassView (gated on its availability check; the material itself follows the device's Clear / Tinted, Reduce Transparency and Increase Contrast settings). iOS 18 and earlier keep the blur/opaque look. At a partial height the sheet floats 8pt in from the screen edges with fully rounded corners, as iOS 26 sheets do; at full height it meets the edges again.",
         "In the catalogue the panel slides up on arrival; `open: false` is the drawer put away. Replay brings it back. The panel is a plain surface: the iOS 26 Liquid Glass material 1.2 drew through expo-glass-effect is not drawn by the hosted sheet yet, as in Dialog.",
       ],
       gestures: [
@@ -422,7 +422,7 @@ const docs: ComponentDocs = {
         {
           kind: "motion",
           title: "The backdrop dims and the sheet slides up",
-          detail: "Tall: it stops under the screen's header row, so Add sits at the foot however short the list is. Today the sheet is a React Native Modal sliding up; the kit's sheet adds drag-to-dismiss with a PanResponder.",
+          detail: "Tall: it stops under the screen's header row, so Add sits at the foot however short the list is.",
           enter: "slide-up",
         },
         {
@@ -591,7 +591,7 @@ const docs: ComponentDocs = {
         {
           kind: "state",
           title: "The panel follows the finger",
-          detail: "1:1, and the scrim lightens as it goes. Past 25% of its height, or flung faster than 1000 pt/s, it carries on down; otherwise it springs back. New in this spec: today's sheet has no drag, so the backdrop, the × and back are the ways out.",
+          detail: "1:1, and the scrim lightens as it goes. Past 25% of its height, or flung faster than 1000 pt/s, it carries on down; otherwise it springs back. The backdrop, the × and back are the other ways out.",
           code: "<Pressable accessibilityLabel=\"Dismiss\" onPress={close} />  ·  <Modal onRequestClose={close}>",
         },
         {

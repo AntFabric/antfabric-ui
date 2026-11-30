@@ -96,7 +96,7 @@ const docs: ComponentDocs = {
       base: "<input type=\"text\" role=\"searchbox\" data-af-input> in a drawn box, inline styles over `t`; hover and focus-within from useInteraction; the ✕ is icon Button and the hint is Kbd, faded in on hover and focus while it holds its box; Escape clears then blurs, Enter calls onSubmit; launcher is a <button aria-haspopup=\"dialog\"> laid over the whole field; `value` through useControllable",
       import: "import { SearchField } from \"@antfabric/ui-react\"",
       notes: [
-        "type=\"text\" with role=\"searchbox\", NOT type=\"search\": WebKit draws its own cancel ✕ beside ours as a shadow pseudo-element the kit cannot style (the owner: \"I see two close icons\").",
+        "type=\"text\" with role=\"searchbox\", NOT type=\"search\": WebKit draws its own cancel ✕ beside ours as a shadow pseudo-element the kit cannot style, which shows two close icons.",
         "Mod+K is not browser-reserved — a page may claim it, as Slack, GitHub and Linear do — so the web keeps ⌘K/Ctrl+K. It only works while the page has focus; from the address bar the browser keeps it.",
         "Offline, the web has no local index: the results area says \"You're offline. Search needs a connection.\" and the field stays usable for when it returns.",
         "Pressing the field sets `focused` (the edge fades in, and the shortcut hint shows when there is one); pressing the ✕ sets `value` to \"\". Both are `on.press` actions, so the catalogue preview is interactive.",
@@ -129,11 +129,11 @@ const docs: ComponentDocs = {
       base: "The same field as web, one geometry (36px, --radius-control); the rail launcher is the same <button> drawn as this field",
       import: "import { SearchField } from \"@antfabric/ui-react\"",
       notes: [
-        "ONE geometry since 2026-09-25 (owner: \"All the search field should have same height and same bg fill\"): 36px, --radius-control, 16px glass inset 12px, 13px medium text. The old sm/lg sizes resolve to it.",
-        "Rest is --hover-surface and hover LIFTS to --surface-raised (the owner swapped them the same day). Focus is a 2px border.active edge and no halo; the hairline shadow is under every state, so the field never appears to lift on focus.",
+        "ONE geometry: 36px, --radius-control, 16px glass inset 12px, 13px medium text. The old sm/lg sizes resolve to it.",
+        "Rest is --hover-surface and hover LIFTS to --surface-raised. Focus is a 2px border.active edge and no halo; the hairline shadow is under every state, so the field never appears to lift on focus.",
         "The ⌘K hint is hidden at rest and fades in (opacity, 120ms) on hover or focus, holding its box so the placeholder never stretches into the space. The catalogue draws it when focused is set.",
         "accent + text gives a 1px border.active edge — one step under focus's 2px. Width is the only thing separating the two now the halo is gone; do not give accent the thick edge.",
-        "Offline, desktop searches its SQLite cache and the results header says \"Showing results on this device.\"",
+        "Offline, an app that keeps a local cache can search it, with a results header such as \"Showing results on this device.\"",
         "The nav rail's Search is launcher: a button titled \"Search people, channels, projects (⌘K)\" opening the palette. Collapsed, the rail shows it as a bare glass icon button.",
         "Pressing the field sets `focused` and the border.active edge fades in over 150ms; the ✕ clears `value`. The launcher has no catalogue action: it opens the palette.",
       ],
@@ -157,8 +157,8 @@ const docs: ComponentDocs = {
       base: "TextInput with returnKeyType=\"search\" (onSubmitEditing → onSubmit) in a View over a StyleSheet from useTheme(); focus is a 1pt inset boxShadow ring over the 1pt edge; the ✕ is icon Button; `value` through useControllable. No shortcut hint or launcher on the phone",
       import: "import { SearchField } from \"@antfabric/ui-react-native\"",
       notes: [
-        "V2's search box: 44pt, 12pt corners, a hairline Rim and NO shadow, filled surface.hover; a 20pt glass in text.faint; 16pt medium text. Focus is the same 2pt border.active edge.",
-        "This spec adds the clear ✕ on the phone (32pt box with hitSlop to 44pt) — today's SearchInput has none.",
+        "A 44pt box, 12pt corners, a hairline Rim and NO shadow, filled surface.hover; a 20pt glass in text.faint; 16pt medium text. Focus is the same 2pt border.active edge.",
+        "The phone has the clear ✕ too (32pt box with hitSlop to 44pt).",
         "Used as a screen subheader through SearchBar: outside the scroll view, so it stays put while the list moves under it. A filter button sits BESIDE the field, never inside — inside reads as a clear button.",
         "No shortcut hint on the phone. On iPad with a keyboard, ⌘F focuses it through a UIKeyCommand.",
         "Tapping the field sets `focused` (the 2pt edge fades in); tapping the ✕ clears `value` and keeps the keyboard up.",
@@ -291,7 +291,7 @@ const docs: ComponentDocs = {
     {
       title: "Offline",
       platforms: ["web", "desktop", "mobile"],
-      handling: "Desktop searches its local SQLite cache and labels the results \"Showing results on this device.\" The phone filters what is already loaded and says so in the same words. The web has no cache and says \"You're offline. Search needs a connection.\" The field itself never disables — what was typed runs when the connection returns.",
+      handling: "An app that keeps a local cache can search it and label the results \"Showing results on this device.\" The phone filters what is already loaded and says so in the same words. With no cache, the web says \"You're offline. Search needs a connection.\" The field itself never disables — what was typed runs when the connection returns.",
     },
     {
       title: "IME composition",
@@ -382,7 +382,7 @@ const docs: ComponentDocs = {
         {
           kind: "trigger",
           title: "✕ is pressed",
-          detail: "The ✕ shows only while there is text. Today's phone SearchInput has none, so clearing means deleting; this spec adds it.",
+          detail: "The ✕ shows only while there is text, so clearing never means deleting character by character.",
         },
         {
           kind: "event",
@@ -809,7 +809,7 @@ const docs: ComponentDocs = {
         {
           kind: "motion",
           title: "The scrim blurs and the palette pops in",
-          detail: "Today the blurred scrim and the panel rise together (af-rise, base duration); the library's palette pops. Focus goes straight to its search box.",
+          detail: "The blurred scrim and the panel rise together (base duration). Focus goes straight to its search box.",
           enter: "pop",
         },
         {

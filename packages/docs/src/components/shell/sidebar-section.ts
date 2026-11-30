@@ -139,10 +139,10 @@ const docs: ComponentDocs = {
       base: "The same @antfabric/ui-react component as the web: a header row holding the toggle <button> and sibling + / ⋯ icon Buttons (never a button inside a button), then SidebarItem rows, all from the Sidebar parts",
       import: "import { SidebarSection } from \"@antfabric/ui-react/shell\"",
       notes: [
-        "One component for all six kinds today — Starred, Channels, Projects, Direct messages, each project inside Projects, and custom sections.",
-        "The label is --text-body (14) semibold in fg.subtle, level with the rows under it (ADR-0670). The chevron matches the label's size and turns rather than swapping glyphs.",
-        "A hairline above each section (ADR-0689) with 12px of air above the rule (ADR-0691).",
-        "New in this spec: the open conversation stays visible under a collapsed header (Slack does this). Today a collapsed section hides every row.",
+        "One component for all six kinds — Starred, Channels, Projects, Direct messages, each project inside Projects, and custom sections.",
+        "The label is --text-body (14) semibold in fg.subtle, level with the rows under it. The chevron matches the label's size and turns rather than swapping glyphs.",
+        "A hairline above each section with 12px of air above the rule.",
+        "The open conversation stays visible under a collapsed header (Slack does this).",
         "Pressing the header toggles `expanded` (the chevron turns, rows fade back in); pressing a row sets `selected`, which moves the grey open-row fill to it and is the row kept under a collapsed header.",
       ],
       keyboard: [
@@ -161,7 +161,7 @@ const docs: ComponentDocs = {
       base: "A View (role group): a Pressable header (accessibilityState.expanded, long press → onMenu) with an Animated chevron and the + icon Button, then SidebarItem rows in a list View, all from the Sidebar parts through Uniwind. A long list virtualises in the app's own FlashList around it",
       import: "import { SidebarSection } from \"@antfabric/ui-react-native/shell\"",
       notes: [
-        "Today the Messages tab groups Channels and Direct messages with plain headings and no collapse; collapsing, Starred and custom sections are new on the phone.",
+        "A phone list can group Channels and Direct messages under plain headings, or collapse them, with Starred and custom sections as well.",
         "No hover: + is always visible; ⋯ is replaced by long-pressing the header.",
         "Collapse state on the phone is its own — a short screen wants different sections open than a 1440px window.",
       ],
@@ -540,8 +540,8 @@ const docs: ComponentDocs = {
         },
         {
           kind: "data",
-          title: "Today the Messages tab draws plain headings",
-          detail: "CHANNELS and DIRECT MESSAGES are SectionList headers with nothing to press. Collapsing on the phone is new in this spec, and the phone keeps its own collapse state: a short screen wants different sections open than a 1440px window.",
+          title: "A phone list may draw plain headings",
+          detail: "CHANNELS and DIRECT MESSAGES can be SectionList headers with nothing to press. Collapsing on the phone keeps its own state: a short screen wants different sections open than a 1440px window.",
           code: "renderSectionHeader={({ section }) => … {section.title} …}",
           platforms: ["mobile"],
         },
@@ -585,7 +585,7 @@ const docs: ComponentDocs = {
         {
           kind: "result",
           title: "The header carries the total, and your place stays",
-          detail: "The header reads 'Channels, 4 unread'. On web and desktop #platform-eng, the open conversation, stays under it (new in this spec; today's desktop hides every row). On the phone nothing is open while you look at the list, so every row folds.",
+          detail: "The header reads 'Channels, 4 unread'. On web and desktop #platform-eng, the open conversation, stays under it. On the phone nothing is open while you look at the list, so every row folds.",
         },
       ],
       replay: [

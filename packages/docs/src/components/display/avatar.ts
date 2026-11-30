@@ -106,7 +106,7 @@ const docs: ComponentDocs = {
       base: "The same <span role=\"img\"> as web, at desktop density; initials as the fallback under a lazy <img> that fades in once loaded",
       import: "import { Avatar } from \"@antfabric/ui-react\"",
       notes: [
-        "Photos are cached in the Tauri app data folder so the sidebar draws offline.",
+        "An app that caches photos locally can draw the sidebar offline.",
         "Hovering an avatar opens the person's hover card after 380 ms (existing desktop timing).",
       ],
     },
@@ -261,7 +261,7 @@ const docs: ComponentDocs = {
         {
           kind: "effect",
           title: "expo-image loads the photo over the fallback",
-          detail: "The fallback is always drawn and the photo is laid on top of it, so a slow, stalled or undecodable photo still leaves a face, never an empty circle. Today's fallback for a person is their generated Notionists face; initials are kept for what isn't a person.",
+          detail: "The fallback is always drawn and the photo is laid on top of it, so a slow, stalled or undecodable photo still leaves a face, never an empty circle. An app can pass a generated face for a person; initials suit what isn't a person.",
           code: "<Image key={photo} source={{ uri: photo, headers }} style={StyleSheet.absoluteFill} contentFit=\"cover\" />",
           platforms: ["mobile"],
         },
@@ -288,7 +288,7 @@ const docs: ComponentDocs = {
         {
           kind: "motion",
           title: "The photo fades in over the initials",
-          detail: "The circle keeps its size and colour, so the row doesn't move. Today's desktop swaps the <img> in without a fade and the phone's expo-image draws it with no transition; this spec fades it.",
+          detail: "The circle keeps its size and colour, so the row doesn't move. The photo fades in over it.",
           enter: "fade",
         },
         {

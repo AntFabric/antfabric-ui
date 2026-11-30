@@ -73,7 +73,7 @@ const docs: ComponentDocs = {
       base: "The same <button role=\"switch\"> as web: a 30×18 track with a 14px thumb that slides 12px",
       import: "import { Switch, Field, FieldContent, FieldLabel, FieldDescription } from \"@antfabric/ui-react\"",
       notes: [
-        "Desktop has no switch today. The notification rail's ⚙ menu holds its two settings, Notification sound and Show Notifications, as menuitemcheckbox rows with the square check, and that stays: ARIA has no menu-item switch, and inside a menu the tick IS the control.",
+        "A menu of settings, such as notification sound or showing notifications, keeps menuitemcheckbox rows with the square check rather than a switch: ARIA has no menu-item switch, and inside a menu the tick IS the control.",
         "This switch is for settings screens and rows outside menus (Preferences → Notifications), where the same two settings appear with the same labels.",
         "While either notification setting is off, the rail's ⚙ button stays loud (surface.muted under text.body) so a mute is never invisible.",
         "Notification sound and Show Notifications are device settings (lib/notify-prefs.ts) — they do not sync to the phone.",
@@ -237,7 +237,7 @@ const docs: ComponentDocs = {
         {
           kind: "data",
           title: "The setting is a device preference",
-          detail: "Loaded from notify-prefs at mount and never synced to the phone. Today the desktop shows it as a ticked row in the notification rail's ⚙ menu; this switch is for Preferences → Notifications, with the same label.",
+          detail: "Loaded when the page mounts. An app can show the same setting as a ticked row in a menu; this switch is for a preferences page, with the same label.",
           code: "checked={s.notifSoundEnabled}",
           platforms: ["desktop"],
         },

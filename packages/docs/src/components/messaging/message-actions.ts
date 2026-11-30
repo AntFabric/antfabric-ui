@@ -146,9 +146,9 @@ const docs: ComponentDocs = {
       base: "The same toolbar as web (one file): the kit's icon Button ×n in a floating card (surface.raised, shadow raise), fading in on mount; the caller opens its menu from onMenuOpenChange.",
       import: "import { MessageActions } from \"@antfabric/ui-react/chat\"",
       notes: [
-        "Today's bar is Add a reaction, Reply in thread, Copy text and ⋯ (Edit, Forward, Pin to channel, Delete). This spec adds three quick reactions and moves Forward onto the bar; Copy text moves into ⋯.",
+        "This bar adds three quick reactions and puts Forward on the bar; Copy text sits in ⋯.",
         "Hidden while another message's picker or menu is open, so two bars never stack; kept visible while its own popover is open.",
-        "Right-click anywhere on the message body opens the ⋯ menu (ADR-6120); inside the message editor the system text menu (Cut, Copy, Paste, Look Up) stays.",
+        "Right-click anywhere on the message body opens the ⋯ menu; inside the message editor the system text menu (Cut, Copy, Paste, Look Up) stays.",
         "The bar fades in (120 ms) when the row is hovered; pressing ⋯ toggles `menuOpen`, which holds the button pressed while the menu is open.",
       ],
       keyboard: [
@@ -298,7 +298,7 @@ const docs: ComponentDocs = {
         {
           kind: "motion",
           title: "The bar fades in at the row's top-right",
-          detail: "Absolute at top 2, right 14, so the message costs no height and the text never reflows. Today's desktop fades it with the shared row-actions hover rule.",
+          detail: "Absolute at top 2, right 14, so the message costs no height and the text never reflows.",
           enter: "fade",
         },
         {
@@ -309,7 +309,7 @@ const docs: ComponentDocs = {
         {
           kind: "event",
           title: "onReact('👍') fires",
-          detail: "Today's desktop bar has no quick reactions: Add a reaction opens a quick bar of your frequent emoji, and picking one there does what this press does.",
+          detail: "Without quick reactions, Add a reaction opens a quick bar of your frequent emoji, and picking one there does what this press does.",
           code: "onReact?.(item)  // \"👍\"",
         },
         {

@@ -171,10 +171,10 @@ const docs: ComponentDocs = {
       base: "The same <div> as web: radius / shadow / tone at desktop density, from the same spec",
       import: "import { Card } from \"@antfabric/ui-react\"",
       notes: [
-        "The house treatment inside a panel is radius=\"card\" shadow=\"none\" interactive: white on white, the hairline as the whole separation, and a hover that fills to the hover surface while NOTHING moves (owner, 2026-08-28; ADR-0322). The border does not change colour on hover.",
+        "The usual treatment inside a panel is radius=\"card\" shadow=\"none\" interactive: white on white, the hairline as the whole separation, and a hover that fills to the hover surface while NOTHING moves. The border does not change colour on hover.",
         "A brand card hovers one step further, to brand.soft-hover — it is already soft-filled, so the plain hover would be a no-op.",
         "`ref` reaches the root <div> (React 19: a prop), because a card is often the scroll container whose position has to be restored.",
-        "A Panel (flat region, no radius) is a different component: a region is a Panel, a thing is a Card (ADR-0307).",
+        "A Panel (flat region, no radius) is a different component: a region is a Panel, a thing is a Card.",
       ],
       keyboard: [
         {
@@ -188,9 +188,9 @@ const docs: ComponentDocs = {
       base: "A View, or a Pressable when interactive (role, label and a \"Select\" accessibility action for long-press on it), scaling to 0.99 while pressed; Uniwind classes from the same spec",
       import: "import { Card } from \"@antfabric/ui-react-native\"",
       notes: [
-        "Radius 16, 12pt inner padding (owner, 2026-09-10: 12 is the app-wide inset) — not the 16pt screen gutter, which is a different measurement.",
+        "Radius 16, 12pt inner padding — not the 16pt screen gutter, which is a different measurement.",
         "Children are clipped to the radius (overflow: hidden) — RN does not clip on its own, and a full-bleed footer would square off past the corners.",
-        "accessibilityRole/Label/State go on the Pressable, not the Box inside it, or a screen reader never hears them. A selected recording is told by the card's accessibilityState alone (ADR-8910).",
+        "accessibilityRole/Label/State go on the Pressable, not the Box inside it, or a screen reader never hears them. A selected card is told by the card's accessibilityState alone.",
         "No hover on a phone: the press feedback is a 0.99 scale, and long-press is where a hover-revealed menu lives on desktop.",
       ],
       gestures: [
@@ -585,7 +585,7 @@ const docs: ComponentDocs = {
     {
       title: "Offline or stale",
       platforms: ["desktop", "mobile"],
-      handling: "A card drawn from the desktop's SQLite cache or the phone's snapshot looks exactly like a live one — no greying. Staleness is said once at the pane level (an Alert), not on every card.",
+      handling: "A card drawn from an app's cache looks exactly like a live one — no greying. Staleness is said once at the pane level (an Alert), not on every card.",
     },
     {
       title: "Dark mode",

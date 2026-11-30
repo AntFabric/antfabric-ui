@@ -172,7 +172,7 @@ const docs: ComponentDocs = {
           kind: "data",
           title: "The sidebar row reads its count from the store",
           detail: "channelUnread starts as the server's own count from the channel-list read. Zero draws nothing.",
-          code: "const n = s.channelUnread[id] ?? 0  // {n > 0 && <UnreadPill n={n} />}",
+          code: "const n = unread[id] ?? 0  // {n > 0 && <Badge count={n} />}",
           platforms: ["desktop"],
         },
         {
@@ -219,7 +219,7 @@ const docs: ComponentDocs = {
         {
           kind: "motion",
           title: "The badge pops in",
-          detail: "A badge that wasn't there pops: a fade and a 0.94 → 1 scale over 220ms. Today's desktop UnreadPill and the phone's ChannelRow badge appear without motion.",
+          detail: "A badge that wasn't there pops: a fade and a 0.94 → 1 scale over 220ms.",
           enter: "pop",
         },
         {

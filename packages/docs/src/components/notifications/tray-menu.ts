@@ -97,7 +97,7 @@ const docs: ComponentDocs = {
       base: "A drawing of the macOS menu-bar extra or the Windows / Linux tray and its menu, picked by usePlatform().os: a `role=\"menu\"` of `<button role=\"menuitem\">` rows, drawn from its spec (packages/core/src/variants/notifications/tray-menu.ts), the highlight from useInteraction, Up / Down / Right / Left handled on the menu, Liquid Glass through glass() on macOS 26, and a fade-in with enter(\"fade\"). Presses move the recorder and the pause in local state. The app builds the real one with Tauri TrayIconBuilder + muda Menu (MenuItem, IconMenuItem, Submenu, PredefinedMenuItem::separator), rebuilt on a recorder state change and retexted in place on each 250 ms tick.",
       import: "import { TrayMenu } from \"@antfabric/ui-react/shell\"",
       notes: [
-        "Ships today: the status line, Start / Pause / Resume / Stop Recording, Open Recordings Folder, Show / Hide AntFabric, Quit AntFabric. New in this spec: the unread line and Pause notifications ▸.",
+        "The sample menu has the status line, Start / Pause / Resume / Stop Recording, Open Recordings Folder, Show / Hide AntFabric and Quit AntFabric, and this component adds the unread line and Pause notifications ▸.",
         "macOS: the menu-bar title is set only while recording, paused or saving (\"Recording 0:12\") — menu-bar width is shared with every other app. Idle writes an empty string explicitly, because set_title(None) is a no-op on macOS and once left \"Saving…\" there for the life of the process.",
         "The unread count goes in the menu, never in the menu-bar title; the Dock badge already carries it.",
         "Transport glyphs are images, not emoji, painted mid-grey (record in red) because a muda menu-item image is not a template image and would vanish in one of the two menu themes.",
@@ -312,7 +312,7 @@ const docs: ComponentDocs = {
         {
           kind: "event",
           title: "The menu event carries the item's id",
-          detail: "The tray menu has no props of its own to call; each item's id is matched in Rust.",
+          detail: "The tray menu has no props of its own to call; the app matches each item's id.",
           code: "MENU_PAUSE => { let _ = app.state::<RecorderService>().pause(); }",
         },
         {
@@ -364,13 +364,13 @@ const docs: ComponentDocs = {
     {
       id: "pause-notifications",
       title: "Pause notifications from the tray",
-      description: "The quickest way to go quiet without opening the window. Planned: the tray menu has no notification controls today.",
+      description: "The quickest way to go quiet without opening the window.",
       platforms: ["desktop"],
       steps: [
         {
           kind: "data",
           title: "Not in the tray yet",
-          detail: "Today's tray menu is the recorder's: status, Start, Pause, Resume and Stop, the recordings folder, Show / Hide and Quit. The unread line and Pause notifications are this spec's additions, and the pause is the same server-side pause as the rail's menu.",
+          detail: "The sample tray menu is the recorder's: status, Start, Pause, Resume and Stop, the recordings folder, Show / Hide and Quit. The unread line and Pause notifications are this component's additions, and the pause is the same server-side pause as the rail's menu.",
         },
         {
           kind: "trigger",

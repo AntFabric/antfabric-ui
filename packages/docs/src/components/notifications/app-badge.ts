@@ -83,7 +83,7 @@ const docs: ComponentDocs = {
       base: "A drawing of the macOS Dock, the Windows taskbar or a Linux launcher, picked by usePlatform().os: `<div role=\"img\">`, drawn from its spec (packages/core/src/variants/notifications/app-badge.ts), the badge pops in with `animate-pop`. What the app calls is Tauri getCurrentWindow().setBadgeCount() (macOS Dock, Linux launcher), setBadgeLabel() on macOS for \"99+\" and \"•\", setOverlayIcon() on Windows.",
       import: "import { AppBadge } from \"@antfabric/ui-react/shell\"",
       notes: [
-        "0 clears the badge with setBadgeCount(undefined) — never setBadgeCount(0), which can leave an empty red dot on macOS (ADR-0354: a badge nobody can clear is never raised).",
+        "0 clears the badge with setBadgeCount(undefined) — never setBadgeCount(0), which can leave an empty red dot on macOS. A badge nobody can clear is never raised.",
         "The count is clamped and NaN-proofed, and written only when it changes, to save an IPC round trip per event.",
         "Needs core:window:allow-set-badge-count in src-tauri/capabilities/default.json; without it the call is refused silently and no badge ever appears.",
         "Gap: Windows is unsupported by setBadgeCount. The overlay is a 16 px icon generated per count (1–9, then 9+) and per theme, passed to setOverlayIcon; until that lands Windows shows no badge.",
@@ -233,7 +233,7 @@ const docs: ComponentDocs = {
         {
           kind: "data",
           title: "The phone sets the count itself",
-          detail: "The push could carry the count as aps.badge, but notification-service's delivery worker sends badge: null today, so a closed app's icon doesn't move on its own. The app sets the badge only after Reply or Mark as read from a notification; a count in every push and a recount when the app comes to the front are gaps the routing design lists.",
+          detail: "A push can carry the count as aps.badge; an app whose server sends badge: null leaves a closed app's icon where it was. The app sets the badge after Reply or Mark as read from a notification; a count in every push and a recount when the app comes to the front are further options.",
           code: "void unreadCount().then(setBadgeCount)  // after a notification action",
           platforms: ["mobile"],
         },

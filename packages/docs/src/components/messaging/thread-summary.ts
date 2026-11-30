@@ -105,7 +105,7 @@ const docs: ComponentDocs = {
       base: "The same <button> as web (one file), at the desktop density; faces from the kit's Avatar (xs).",
       import: "import { ThreadSummary } from \"@antfabric/ui-react/chat\"",
       notes: [
-        "Today's desktop draws the thread glyph, \"N unread\" in info blue and \"N replies\" in coral (ADR-4007: two numbers in one colour read as one fact). This spec adds the repliers' faces, \"Last reply …\" and Following.",
+        "The summary draws the thread glyph, \"N unread\" in info blue and \"N replies\" in coral (two numbers in one colour read as one fact), then the repliers' faces, \"Last reply …\" and Following.",
         "The count uses the link ink (coral) and the unread uses info blue, so the two numbers stay apart at a glance.",
       ],
       keyboard: [
@@ -124,7 +124,7 @@ const docs: ComponentDocs = {
       base: "Pressable over a wrapping row, the web's spec through Uniwind (44pt target and hitSlop), usePress for the pressed fade; faces from the kit's Avatar (xs).",
       import: "import { ThreadSummary } from \"@antfabric/ui-react-native/chat\"",
       notes: [
-        "14pt SemiBold, coral count, info-blue unread — the V2 Figma. The whole line is one 44pt-tall target even though the text is 20pt.",
+        "14pt SemiBold, coral count, info-blue unread. The whole line is one 44pt-tall target even though the text is 20pt.",
         "On a 375pt screen \"Last reply …\" is what gives way first: it truncates, then the faces stay, then Following stays — the count and unread never truncate.",
       ],
       gestures: [
@@ -240,7 +240,7 @@ const docs: ComponentDocs = {
     {
       title: "Offline",
       platforms: ["desktop"],
-      handling: "The desktop draws the summary from its SQLite cache, so counts and faces may be stale; opening the thread shows the cached replies under the offline notice. Nothing pretends the count is live.",
+      handling: "An app that draws the summary from a cache may show stale counts and faces; opening the thread shows the cached replies under the offline notice. Nothing pretends the count is live.",
     },
     {
       title: "Offline on web and mobile",
@@ -859,7 +859,7 @@ const docs: ComponentDocs = {
         {
           kind: "state",
           title: "The parent's count moves wherever it's held",
-          detail: "The window store and the device cache both bump it. The socket is the only writer of the count, so your own reply isn't counted twice. Today the phone doesn't raise unread_reply_count from the socket; the server's number arrives with the next read.",
+          detail: "The window store and the device cache both bump it. The socket is the only writer of the count, so your own reply isn't counted twice.",
           code: "useMessageWindow.getState().patch(channelId, message.thread_root_id, (m) => bumpReplyCount(m, 1)); cacheReplyCount(disk, message.thread_root_id, 1)",
           platforms: ["mobile"],
         },

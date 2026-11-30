@@ -468,14 +468,14 @@ const docs: ComponentDocs = {
         {
           kind: "state",
           title: "Save finds the problem",
-          detail: "The phone checks on Save, not per keystroke. Today the sentence appears once, under the Privacy section; this spec moves it under the field it is about.",
+          detail: "The phone checks on Save, not per keystroke. The sentence sits under the field it is about.",
           code: "const problem = settingsFormError(form)  // 'A channel needs a name.'",
           platforms: ["mobile"],
         },
         {
           kind: "motion",
           title: "The error fades in under the field",
-          detail: "It takes the helper's place and the edge turns red. Invalid wins over focus, so the edge stays red while it's being fixed. Today the desktop shows the clash as the hint line in grey; this spec paints it as the error.",
+          detail: "It takes the helper's place and the edge turns red. Invalid wins over focus, so the edge stays red while it's being fixed. The clash is painted as the error, not as a grey hint line.",
           enter: "fade",
         },
         {

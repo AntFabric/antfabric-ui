@@ -1,7 +1,7 @@
 import type { ComponentDocs, Scene } from "../../types";
 
 /*
- * Both kits draw EmojiPicker from its parts (docs schema v2). A new component (owner decision, 27 November 2026) that replaces the phone-only emoji
+ * Both kits draw EmojiPicker from its parts (docs schema v2). A new component that replaces the phone-only emoji
  * panel 1.2's ContextMenu drew under its reactions and 2.0's ContextMenu dropped: search, a bar of categories, and sections of emoji under headings.
  * The web puts it in a Popover, the phone in the host's bottom sheet (`open`); the panel is the same on both. The kit holds no recents: the app passes them.
  */

@@ -22,7 +22,7 @@ const docs: ComponentDocs = {
           type: "enum",
           options: ["ink", "tint", "raised"],
           default: "ink",
-          description: "ink is the inverse-surface disc, a product's primary action (AntFabric's New message). tint is the brand-tint disc, the one prominent action (AntFabric's Fabric disc). raised is the card-filled disc with a hairline and the float shadow — the one icon button that keeps a container (AntFabric's desktop help disc; ADR-5911's exception).",
+          description: "ink is the inverse-surface disc, a product's primary action (a New message button). tint is the brand-tint disc, the one prominent action (an assistant's disc). raised is the card-filled disc with a hairline and the float shadow — the one icon button that keeps a container (a help disc).",
         },
         icon: {
           type: "icon",
@@ -98,11 +98,11 @@ const docs: ComponentDocs = {
       base: "Pressable frame over a disc, the web's spec through Uniwind (scale 0.94 while pressed); GlassSurface on iOS 26 for ink and raised; with `wiggle` the glyph wiggles with Animated (0.8 s) and onPress fires when it ends, one pending open at a time, at once under Reduce Motion. The bottom-bar squeeze and the haptic are the caller's",
       import: "import { Fab } from \"@antfabric/ui-react-native\"",
       notes: [
-        "ink: 56pt ink disc (surface.inverse, ink-on-inverse 20pt pen), right on the 12pt gutter, 12pt above the bottom bar. Coral until the V2 Figma of 2026-10-16 (ADR-9406).",
+        "ink: 56pt ink disc (surface.inverse, ink-on-inverse 20pt pen), right on the 12pt gutter, 12pt above the bottom bar.",
         "A tap wiggles the pen (0.8 s) and opens New message when the wiggle ENDS, because the sheet covers the button. Reduce Motion plays nothing and opens at once.",
         "tint: 56pt disc in brand.tint (#FDE8E8 / #382525) holding the 32pt AntFabric mark, 8pt right of the bottom bar. A light impact haptic, then the assistant is pushed as a stack screen.",
-        "No shadow on either phone disc — the V2 Figma draws them flat.",
-        "iOS 26+: Liquid Glass — the surface is drawn through expo-glass-effect's GlassView (gated on its availability check; the material itself follows the device's Clear / Tinted, Reduce Transparency and Increase Contrast settings). iOS 18 and earlier keep today's blur/opaque look. Compose and Help become glass discs with ink glyphs; the Fabric disc stays tinted, because it is the one prominent action.",
+        "No shadow on either phone disc: they are drawn flat.",
+        "iOS 26+: Liquid Glass — the surface is drawn through expo-glass-effect's GlassView (gated on its availability check; the material itself follows the device's Clear / Tinted, Reduce Transparency and Increase Contrast settings). iOS 18 and earlier keep the blur/opaque look. Compose and Help become glass discs with ink glyphs; the Fabric disc stays tinted, because it is the one prominent action.",
       ],
       gestures: [
         {
@@ -239,7 +239,7 @@ const docs: ComponentDocs = {
         {
           kind: "motion",
           title: "The scrim fades and the card pops over the disc",
-          detail: "The card sits at z-index 95, above the disc's 50, so it covers the disc instead of leaving it floating over its own dialog. Today the scrim fades (af-fade) and the Dialog rises (af-rise); the library's dialog pops.",
+          detail: "The card sits at z-index 95, above the disc's 50, so it covers the disc instead of leaving it floating over its own dialog. The dialog pops.",
           enter: "pop",
         },
         {

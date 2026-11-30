@@ -76,10 +76,10 @@ const docs: ComponentDocs = {
       base: "The same role=\"status\" strip as web, in warning.soft over a warning.border edge, for inside the content column (never across the rail); the degraded note is a recessed card for the sidebar above the conversation list",
       import: "import { ConnectionBanner } from \"@antfabric/ui-react\"",
       notes: [
-        "Amber and centred on purpose (owner, 2026-09-22): amber is degraded-but-working; not danger, because nothing failed; not coral, because the strip asks for no action.",
+        "Amber and centred on purpose: amber is degraded-but-working; not danger, because nothing failed; not coral, because the strip asks for no action.",
         "Dark themes wash the amber anchor at 10% with a 25% edge instead of the light ramp — the desktop's --banner-warning-* tokens carry both. Here warning.soft and warning.border carry both themes.",
         "Nothing is said on the way back: the strip going away is the signal.",
-        "Reconnecting with an attempt count and Try now is new; today the strip covers both cases with the offline sentence.",
+        "Reconnecting with an attempt count and Try now is a separate case from the offline sentence.",
         "The composer has its own line for this (OFFLINE_NOTICE, where \"X is typing…\" sits); this strip is for every other screen.",
         "The strip slides down into place when it appears. Try now starts a fresh attempt at once, so the count moves on (it sets `attempt` + 1 in the catalogue).",
       ],
@@ -189,7 +189,7 @@ const docs: ComponentDocs = {
     {
       title: "A blip is not offline",
       platforms: ["web", "desktop", "mobile"],
-      handling: "Nothing is shown for the first 5 s of a socket drop (OFFLINE_GRACE_MS). A dev server restart, a wake reconnect (250 ms) or a gateway redeploy never flashes the strip or raises the offline toast. Sends inside the grace still go over REST; the grace holds the announcement, never the work.",
+      handling: "Nothing is shown for the first 5 s of a socket drop (the grace period). A dev server restart, a wake reconnect (250 ms) or a gateway redeploy never flashes the strip or raises the offline toast. Sends inside the grace still go over REST; the grace holds the announcement, never the work.",
     },
     {
       title: "Coming back",
@@ -304,14 +304,14 @@ const docs: ComponentDocs = {
         {
           kind: "motion",
           title: "The strip slides down above the workspace",
-          detail: "Amber, one line, centred, and nothing beside it moves. Today's OfflineBar appears without motion; it takes this slide.",
+          detail: "Amber, one line, centred, and nothing beside it moves. It takes this slide.",
           enter: "slide-down",
           platforms: ["web", "desktop"],
         },
         {
           kind: "motion",
           title: "The card slides down at the top of the screen",
-          detail: "Offline, and what happens to a recording made now. Today's ConnectivityBanner is built but has no caller: the Recording screen hides it (owner, 2026-09-09) and the processing screen shows its own InfoBanner instead.",
+          detail: "Offline, and what happens to a recording made now. A screen that shows its own notice, such as a recording screen, can hide the banner.",
           enter: "slide-down",
           platforms: ["mobile"],
         },
@@ -648,7 +648,7 @@ const docs: ComponentDocs = {
         {
           kind: "state",
           title: "The network is up, AntFabric isn't",
-          detail: "The browser says it's online but the socket keeps failing, so the strip says Can't reach AntFabric instead of You're offline. Today's desktop has the one offline strip for both; this spec splits them.",
+          detail: "The browser says it's online but the socket keeps failing, so the strip says Can't reach AntFabric instead of You're offline.",
           code: "state = navigator.onLine ? 'reconnecting' : 'offline'",
         },
         {
