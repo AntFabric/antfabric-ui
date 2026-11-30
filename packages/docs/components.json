@@ -25451,6 +25451,29 @@
             "className": { "type": "string", "description": "Classes over the column, merged over its own." }
           }
         },
+        "header": {
+          "slot": "sidebar-header",
+          "element": "div",
+          "description": "The rows above the groups: a SearchField that filters them and a New message row. On the phone the screen's own header holds the search.",
+          "platforms": ["web", "desktop"],
+          "props": {
+            "children": {
+              "type": "node",
+              "description": "A SearchField, and rows (a SidebarMenu of SidebarMenuButtons)."
+            },
+            "className": { "type": "string", "description": "Classes over the header, merged over its own." }
+          }
+        },
+        "footer": {
+          "slot": "sidebar-footer",
+          "element": "div",
+          "description": "The rows below the groups: an Add channels row.",
+          "platforms": ["web", "desktop"],
+          "props": {
+            "children": { "type": "node", "description": "Rows (a SidebarMenu of SidebarMenuButtons)." },
+            "className": { "type": "string", "description": "Classes over the footer, merged over its own." }
+          }
+        },
         "group": {
           "slot": "sidebar-group",
           "element": "div",
@@ -25492,7 +25515,7 @@
         "groupLabel": {
           "slot": "sidebar-group-label",
           "element": "button",
-          "description": "The group's disclosure toggle: a chevron that turns, an optional mark, the words, and the unread count while the group is collapsed. Pressing it opens or closes the group.",
+          "description": "The group's disclosure toggle, the full width of the header: an optional mark, the words (a small muted heading), the unread count while the group is collapsed, and a chevron at its end that turns as the group closes. Pressing it opens or closes the group.",
           "props": {
             "children": { "type": "node", "description": "The group's name, as words.", "sample": "Channels" },
             "icon": {
@@ -25572,6 +25595,12 @@
           "description": "The list of rows (role=list), a hairline apart. On web and desktop ↑ and ↓ (and Home and End) move focus between its buttons, nested ones included; every button also stays in the tab order.",
           "props": {
             "children": { "type": "node", "description": "SidebarMenuItems." },
+            "tree": {
+              "type": "boolean",
+              "description": "Hang the rows off a guide line, 24 in, with a rounded elbow into each (as a SidebarMenuSub's): a list of channels under its heading.",
+              "default": false,
+              "platforms": ["web", "desktop"]
+            },
             "className": { "type": "string", "description": "Classes over the list, merged over its own." }
           }
         },
@@ -25769,7 +25798,7 @@
         "menuSub": {
           "slot": "sidebar-menu-sub",
           "element": "div",
-          "description": "The list nested under a row (a project's channels), with a connector line down its start edge, drawn from the hairline token. The phone indents it and draws no line.",
+          "description": "The list nested under a row (a project's channels), 24 in: its rows hang off a guide line from under the parent's mark, with a rounded elbow into each, drawn from the hairline token. The phone indents it and draws no line.",
           "props": {
             "children": { "type": "node", "description": "SidebarMenuSubItems." },
             "className": { "type": "string", "description": "Classes over the nested list, merged over its own." }
@@ -25788,7 +25817,7 @@
           "slot": "sidebar-menu-sub-button",
           "element": "button",
           "primitive": "radix-ui#Slot.Root",
-          "description": "A nested row's press: one step denser and quieter than a top-level row, with the same washes.",
+          "description": "A nested row's press: the same height, ink and washes as a top-level row.",
           "props": {
             "children": {
               "type": "node",
@@ -25828,6 +25857,13 @@
       "states": ["hover", "pressed", "focus"],
       "examples": [
         { "name": "Group", "props": {}, "slots": ["children"] },
+        {
+          "name": "A module's sidebar",
+          "description": "Search and New message above, groups whose rows hang off a guide line (tree), a project's channels nested under it, and Add channels below.",
+          "props": {},
+          "slots": ["children"],
+          "platforms": ["web", "desktop"]
+        },
         { "name": "Rows", "props": {}, "slots": ["children"] },
         { "name": "Collapsed", "props": {}, "slots": ["children"] },
         {
@@ -25888,7 +25924,8 @@
           "notes": [
             "A row that is one link is <SidebarMenuButton asChild><a href>…</a></SidebarMenuButton>; the row's ⋮ is a sibling of the link, never inside it.",
             "The open row is aria-current=\"page\" and the grey wash: never coral, which marks selection only in the nav rail.",
-            "The nested list's connector line sits under the parent's glyph column and is the hairline token, so it follows the theme."
+            "The guide line sits 15px in, under the parent's mark, and ends in a rounded elbow into each row; it is the hairline token, so it follows the theme.",
+            "A row at rest is the subtle ink with a muted wash on hover; the open row and an unread one take the strong ink."
           ],
           "keyboard": [
             {
@@ -25905,7 +25942,7 @@
         },
         "desktop": {
           "status": "ready",
-          "base": "The same @antfabric/ui-react parts as the web: dense rows (30px, a 7px radius fill) and a 22px group label.",
+          "base": "The same @antfabric/ui-react parts as the web: 32px rows and a 32px group heading whose chevron sits at its end.",
           "import": "import { Sidebar, SidebarGroup, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from \"@antfabric/ui-react/shell\"",
           "notes": [
             "The same keys as the web; Alt+↑ / Alt+↓ (previous and next conversation from anywhere) are the app's."

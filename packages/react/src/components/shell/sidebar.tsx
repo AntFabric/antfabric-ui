@@ -36,6 +36,9 @@ const HeaderContext = createContext<{ revealed: boolean }>({ revealed: true });
 /** Whether the row is in a `SidebarMenu`: only then is it a list item to a screen reader. */
 const MenuContext = createContext(false);
 
+/** Whether the row hangs off a guide line (a `SidebarMenu` with `tree`, or a `SidebarMenuSub`): then it draws its elbow. */
+const TreeContext = createContext(false);
+
 /** What a row decided, which its button, action and nested rows read. */
 const RowContext = createContext<{ shown: boolean }>({ shown: true });
 
@@ -74,6 +77,38 @@ export function Sidebar({ className, children, strings, ...props }: SidebarProps
         {children}
       </div>
     </StringsContext.Provider>
+  );
+}
+
+export interface SidebarHeaderProps extends ComponentProps<"div"> {
+  /** What sits above the groups: a `SearchField`, a New message row (a `SidebarMenuButton`). */
+  children?: ReactNode;
+  className?: string;
+}
+
+/** The rows above the groups: a search field, a New message row. Web and desktop. */
+export function SidebarHeader({ className, children, ...props }: SidebarHeaderProps) {
+  const { "sidebar-header": headerClass } = sidebar();
+  return (
+    <div data-slot="sidebar-header" {...props} className={cn(headerClass, className)}>
+      {children}
+    </div>
+  );
+}
+
+export interface SidebarFooterProps extends ComponentProps<"div"> {
+  /** What sits below the groups: an Add channels row (a `SidebarMenuButton`). */
+  children?: ReactNode;
+  className?: string;
+}
+
+/** The rows below the groups: an Add channels row. Web and desktop. */
+export function SidebarFooter({ className, children, ...props }: SidebarFooterProps) {
+  const { "sidebar-footer": footerClass } = sidebar();
+  return (
+    <div data-slot="sidebar-footer" {...props} className={cn(footerClass, className)}>
+      {children}
+    </div>
   );
 }
 
@@ -147,7 +182,7 @@ export interface SidebarGroupLabelProps extends ComponentProps<"button"> {
   strings?: Partial<KitStrings["sidebar"]>;
 }
 
-/** The group's disclosure toggle: a chevron, an optional mark, the words, and the unread count while the group is collapsed. Pressing it opens or closes the group. */
+/** The group's disclosure toggle: an optional mark, the words, the unread count while the group is collapsed, and the chevron at its end. Pressing it opens or closes the group. */
 export function SidebarGroupLabel({ icon, unread = 0, className, children, onClick, onKeyDown, strings: own, ...props }: SidebarGroupLabelProps) {
   const strings = useSidebarStrings(own);
   const s = useStrings("sidebar", strings);
@@ -182,9 +217,6 @@ export function SidebarGroupLabel({ icon, unread = 0, className, children, onCli
       }}
       className={cn(sidebarGroupLabelClass, className)}
     >
-      <PartClasses.Provider value={{ icon: { slot: "sidebar-group-chevron", className: sidebarGroupChevronClass } }}>
-        <Icon name="chevron-down" />
-      </PartClasses.Provider>
       {icon ? (
         <PartClasses.Provider value={{ icon: { slot: "sidebar-group-icon", className: sidebarGroupIconClass } }}>
           <Icon name={icon} />
@@ -194,6 +226,10 @@ export function SidebarGroupLabel({ icon, unread = 0, className, children, onCli
         {children}
       </span>
       {shut && unread > 0 && <Badge data-slot="sidebar-menu-badge" count={unread} label={s("unreadIn", { label })} className={sidebarMenuBadgeClass} />}
+      {/* At the end, lined up with the rows' counts: it points down while open and turns toward the start as the group closes. */}
+      <PartClasses.Provider value={{ icon: { slot: "sidebar-group-chevron", className: sidebarGroupChevronClass } }}>
+        <Icon name="chevron-down" />
+      </PartClasses.Provider>
     </button>
   );
 }
@@ -255,13 +291,15 @@ export function SidebarGroupEmpty({ className, children, ...props }: SidebarGrou
 export interface SidebarMenuProps extends ComponentProps<"div"> {
   /** The rows: `SidebarMenuItem`s. */
   children?: ReactNode;
+  /** Hang the rows off a guide line, a rounded elbow into each, 24 in (as a `SidebarMenuSub`'s): a list of channels under its heading. */
+  tree?: boolean;
   className?: string;
 }
 
 /** The list of rows. ArrowUp and ArrowDown (and Home and End) move focus between its buttons, nested ones included; every button also stays in the tab order. */
-export function SidebarMenu({ className, children, ref, onKeyDown, ...props }: SidebarMenuProps) {
+export function SidebarMenu({ tree = false, className, children, ref, onKeyDown, ...props }: SidebarMenuProps) {
   const keys = useRovingKeys<HTMLDivElement>({ items: '[data-slot="sidebar-menu-button"], [data-slot="sidebar-menu-sub-button"]', orientation: "vertical", loop: false });
-  const { "sidebar-menu": menuClass } = sidebar();
+  const { "sidebar-menu": menuClass, "sidebar-tree-line": lineClass } = sidebar({ tree });
   return (
     <div
       ref={setRefs(keys.ref, ref)}
@@ -274,7 +312,10 @@ export function SidebarMenu({ className, children, ref, onKeyDown, ...props }: S
       }}
       className={cn(menuClass, className)}
     >
-      <MenuContext.Provider value>{children}</MenuContext.Provider>
+      {tree ? <span aria-hidden data-slot="sidebar-tree-line" className={lineClass} /> : null}
+      <MenuContext.Provider value>
+        <TreeContext.Provider value={tree}>{children}</TreeContext.Provider>
+      </MenuContext.Provider>
     </div>
   );
 }
@@ -291,8 +332,9 @@ export interface SidebarMenuItemProps extends ComponentProps<"div"> {
 export function SidebarMenuItem({ onMenu, className, children, onPointerEnter, onPointerLeave, onFocus, onBlur, onContextMenu, onKeyDown, ...props }: SidebarMenuItemProps) {
   const [over, setOver] = useState(false);
   const [within, setWithin] = useState(false);
-  const { "sidebar-menu-item": itemClass } = sidebar();
+  const { "sidebar-menu-item": itemClass, "sidebar-tree-elbow": elbowClass } = sidebar();
   const inMenu = useContext(MenuContext);
+  const inTree = useContext(TreeContext);
   const asked = (e: KeyboardEvent) => {
     if (!onMenu || !(e.key === "ContextMenu" || (e.key === "F10" && e.shiftKey))) return;
     e.preventDefault();
@@ -317,7 +359,8 @@ export function SidebarMenuItem({ onMenu, className, children, onPointerEnter, o
         onKeyDown={(e) => (onKeyDown?.(e), asked(e))}
         className={cn(itemClass, className)}
       >
-        {children}
+        {inTree ? <span aria-hidden data-slot="sidebar-tree-elbow" className={elbowClass} /> : null}
+        <TreeContext.Provider value={false}>{children}</TreeContext.Provider>
       </div>
     </RowContext.Provider>
   );
@@ -469,11 +512,12 @@ export interface SidebarMenuSubProps extends ComponentProps<"div"> {
   className?: string;
 }
 
-/** The list nested under a row (a project's channels), with a connector line down its start edge. */
+/** The list nested under a row (a project's channels): its rows hang off a guide line from under the parent's mark, a rounded elbow into each. */
 export function SidebarMenuSub({ className, children, ...props }: SidebarMenuSubProps) {
-  const { "sidebar-menu-sub": subClass } = sidebar();
+  const { "sidebar-menu-sub": subClass, "sidebar-tree-line": lineClass } = sidebar();
   return (
     <div role="list" data-slot="sidebar-menu-sub" {...props} className={cn(subClass, className)}>
+      <span aria-hidden data-slot="sidebar-tree-line" className={lineClass} />
       {children}
     </div>
   );
@@ -487,9 +531,10 @@ export interface SidebarMenuSubItemProps extends ComponentProps<"div"> {
 
 /** One nested row's box. */
 export function SidebarMenuSubItem({ className, children, ...props }: SidebarMenuSubItemProps) {
-  const { "sidebar-menu-sub-item": itemClass } = sidebar();
+  const { "sidebar-menu-sub-item": itemClass, "sidebar-tree-elbow": elbowClass } = sidebar();
   return (
     <div role="listitem" data-slot="sidebar-menu-sub-item" {...props} className={cn(itemClass, className)}>
+      <span aria-hidden data-slot="sidebar-tree-elbow" className={elbowClass} />
       {children}
     </div>
   );
@@ -512,7 +557,7 @@ export interface SidebarMenuSubButtonProps extends ComponentProps<"button"> {
   className?: string;
 }
 
-/** A nested row: one step denser and quieter than a top-level row. */
+/** A nested row: the same height and washes as a top-level row, 24 in. */
 export function SidebarMenuSubButton({ asChild = false, glyph = "", isActive = false, unread = false, muted = false, className, children, ...props }: SidebarMenuSubButtonProps) {
   const forced = useForcedState();
   const classes = sidebar({ isActive, unread: unread && !muted, muted });
