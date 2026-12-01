@@ -1,5 +1,5 @@
 {
-  "version": "2.7.0",
+  "version": "2.8.0",
   "tokens": {
     "agentSteps.iconSize": "dimension component",
     "agentSteps.markerSize": "dimension component internal",
@@ -2376,6 +2376,7 @@
       "MessageActions",
       "MessageActionsProps",
       "MessageActionsSlot",
+      "MessageAddReaction",
       "MessageDivider",
       "MessageDividerKind",
       "MessageDividerProps",
@@ -3284,6 +3285,7 @@
       "FileViewerProps",
       "FileViewerSlot",
       "Message",
+      "MessageAddReaction",
       "MessageDivider",
       "MessageDividerKind",
       "MessageDividerProps",

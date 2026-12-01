@@ -217,7 +217,8 @@ const docs: ComponentDocs = {
         },
         onAttach: {
           type: "event",
-          description: "Desktop/web: the file picker (multiple). Mobile: the \"Add to your message\" sheet — Upload File, Upload Image, Take Photo.",
+          args: "anchor: HTMLElement",
+          description: "The Attach button was pressed. Web and desktop call it with the button, as onEmoji and onMention do: the app opens its file picker (multiple), or its own menu beside the button (a callback that ignores the argument is unaffected). The phone calls it with nothing: the \"Add to your message\" sheet — Upload File, Upload Image, Take Photo.",
         },
         onRecord: {
           type: "event",
@@ -242,7 +243,12 @@ const docs: ComponentDocs = {
         suggestions: {
           type: "array",
           default: [],
-          description: "The rows for what is typed after @ or / at the start of a word, as ComposerSuggestion { key, label, detail, args, tag, icon, insert }: people for a mention, commands for a slash command, filtered and ordered by the app. While there are rows and the word is being typed, the list is drawn over what is above the card on web and desktop (↑ and ↓ move, Enter or Tab picks, Escape closes it for that word; focus stays in the field) and above the bar on the phone (a tap picks; Android's back closes it). Picking replaces the trigger and the typed words with the row's `insert`, or the trigger, its label and a space.",
+          description: "The rows for what is typed after @ or / at the start of a word, as ComposerSuggestion { key, label, detail, args, tag, icon, person, insert }: people for a mention, commands for a slash command, filtered and ordered by the app. A row with `person` (the kit's Person: name, identity, src, agent, presence) draws that person's face before its label, an extra-small decorative Avatar with their presence (composer-suggestion-avatar), in place of `icon`. While there are rows and the word is being typed, the list is drawn over what is above the card on web and desktop (↑ and ↓ move, Enter or Tab picks, Escape closes it for that word; focus stays in the field) and above the bar on the phone (a tap picks; Android's back closes it). A closed list opens again once that word is gone (a new @ or / typed in its place) or when the Mention or Commands button is pressed. Picking replaces the trigger and the typed words with the row's `insert`, or the trigger, its label and a space.",
+        },
+        suggestionHeading: {
+          type: "boolean",
+          default: false,
+          description: "The suggestions list opens with a heading (composer-suggestions-heading): \"People\" for @, \"Commands\" for / (strings mentionSuggestions and commandSuggestions, which also name the list). It is drawn only (aria-hidden, hidden from VoiceOver and TalkBack), since the list already carries that name.",
         },
         onSuggestionQueryChange: {
           type: "event",
@@ -295,7 +301,7 @@ const docs: ComponentDocs = {
         },
         classNames: {
           type: "object",
-          description: "Classes per part, by data-slot, merged over each part's own: { composer-card, composer-toolbar, composer-toolbar-button, composer-staged, composer-input, composer-actions, composer-action, composer-tool-group, composer-counter, composer-key-hint, composer-send, composer-footer, composer-below, composer-hint, composer-edit-banner, composer-offline, composer-locked … }. `className` is the root. composer-tool-group wraps the tools after Attach (emoji, mention, commands and `tools`; the phone's Formatting button too) and draws nothing of its own, so { \"composer-tool-group\": \"rounded-action bg-muted p-0.5\" } draws them as one pill with Attach outside it.",
+          description: "Classes per part, by data-slot, merged over each part's own: { composer-card, composer-toolbar, composer-toolbar-button, composer-staged, composer-input, composer-actions, composer-action, composer-tool-group, composer-counter, composer-key-hint, composer-send, composer-footer, composer-below, composer-hint, composer-suggestions, composer-suggestions-heading, composer-suggestion, composer-suggestion-avatar, composer-edit-banner, composer-offline, composer-locked … }. `className` is the root. composer-tool-group wraps the tools after Attach (emoji, mention, commands and `tools`; the phone's Formatting button too) and draws nothing of its own, so { \"composer-tool-group\": \"rounded-action bg-muted p-0.5\" } draws them as one pill with Attach outside it.",
         },
       },
     },
@@ -544,6 +550,36 @@ const docs: ComponentDocs = {
       width: 640,
     },
     {
+      name: "Mention suggestions with faces",
+      description: "Rows with a person draw their face (an extra-small Avatar with presence) in place of an icon, and suggestionHeading opens the list with \"People\".",
+      props: {
+        value: "Thanks @ai",
+        suggestionHeading: true,
+        suggestions: [
+          { key: "u-aisha", label: "Aisha Bello", detail: "Product design", person: { name: "Aisha Bello", identity: "ochre", presence: "active" } },
+          { key: "u-aiden", label: "Aiden Park", detail: "Platform engineering", tag: "Not in channel", person: { name: "Aiden Park", identity: "green", presence: "away" } },
+          { key: "a-fabric", label: "Fabric", detail: "AI agent", person: { name: "Fabric", identity: "agent", agent: true } },
+        ],
+        style: { paddingTop: 180 },
+      },
+      width: 640,
+    },
+    {
+      name: "Slash commands under a heading",
+      description: "suggestionHeading opens the command list with \"Commands\"; the list's accessible name says the same, so the heading is drawn only.",
+      props: {
+        value: "/re",
+        suggestionHeading: true,
+        suggestions: [
+          { key: "remind", label: "remind", args: "[who] [what] [when]", detail: "Set a reminder" },
+          { key: "rename", label: "rename", args: "[new name]", detail: "Rename this channel" },
+          { key: "recap", label: "recap", detail: "Summarise what you missed", icon: "sparkles" },
+        ],
+        style: { paddingTop: 180 },
+      },
+      width: 640,
+    },
+    {
       name: "Read-only channel",
       props: {
         mode: "readonly",
@@ -604,6 +640,11 @@ const docs: ComponentDocs = {
       title: "A picker is open",
       platforms: ["web", "desktop", "mobile"],
       handling: "While the @, #, : or / picker has candidates, Enter and Tab choose the highlighted one and Escape closes it; nothing sends. On mobile the pickers are sheets above the keyboard and the bar's buttons open them directly.",
+    },
+    {
+      title: "The suggestions were closed, then asked for again",
+      platforms: ["web", "desktop", "mobile"],
+      handling: "Escape (Android's back on the phone) closes the list for the word being typed, and only for as long as that word is there: once no @ or / word starts at that place (it was deleted), a new trigger typed there opens the list again. The Mention and Commands buttons ask for it outright, so a press opens the list even for the word that was closed.",
     },
     {
       title: "Double press on Send",
@@ -695,7 +736,7 @@ const docs: ComponentDocs = {
     {
       title: "Opening a picker beside its button",
       platforms: ["web", "desktop"],
-      handling: "onEmoji, onMention and onCommands are called with the button that was pressed, and onFormat with the part of the draft ({ start, end, text }) it acts on, so the app can anchor a Popover on it and wrap the selection. A button that opens a picker takes focus from the field: the app gives it back through fieldRef (focus it, then set its selection) once the pick is made. The phone's pickers are sheets, so its callbacks take nothing.",
+      handling: "onAttach, onEmoji, onMention and onCommands are called with the button that was pressed, and onFormat with the part of the draft ({ start, end, text }) it acts on, so the app can anchor a Popover on it and wrap the selection. A button that opens a picker takes focus from the field: the app gives it back through fieldRef (focus it, then set its selection) once the pick is made. The phone's pickers are sheets, so its callbacks take nothing.",
     },
     {
       title: "Right-to-left",

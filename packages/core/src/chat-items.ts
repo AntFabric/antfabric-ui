@@ -68,6 +68,8 @@ export interface ComposerSuggestion {
   tag?: string;
   /** A lucide name, drawn before the label. */
   icon?: string;
+  /** The person a mention row stands for: their face is drawn before the label (a decorative Avatar, with presence when they have one), in place of `icon`. */
+  person?: Person;
   /** What replaces the trigger and the typed words when the row is picked. Left out, the trigger, the label and a space ("@Aisha Bello "). */
   insert?: string;
 }

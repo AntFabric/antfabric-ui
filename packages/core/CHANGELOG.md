@@ -1,5 +1,14 @@
 # @antfabric/ui-core
 
+## 2.8.0
+
+### Added
+
+- **`ComposerSuggestion.person`**: the kit's `Person` a mention row stands for, so the Composer can draw their face before the label.
+- **The `composer-suggestions-heading` and `composer-suggestion-avatar` parts** in the composer spec (and the phone's `composerSheet`).
+
+No new token, semantic role or string: the heading reads the existing `mentionSuggestions` and `commandSuggestions` strings.
+
 ## 2.7.0
 
 ### Added

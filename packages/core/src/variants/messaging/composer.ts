@@ -36,9 +36,10 @@ const TEXT = "block box-border m-0 min-w-0 wrap-anywhere";
  *
  * - `composer-suggestions`: the list typing `@` or `/` at the start of a word opens (people, or commands), a listbox on the popover surface laid
  *   over what is above the card on web and desktop (it never moves the conversation), above the bar in the flow on the phone. Each row is
- *   `composer-suggestion` (the highlighted one, `data-highlighted`, on the hover wash): its mark (`-suggestion-icon`), its name
- *   (`-suggestion-label`), a command's arguments in the mono face (`-suggestion-args`), its line (`-suggestion-detail`) and a note at its end
- *   (`-suggestion-tag`, "Not in channel").
+ *   `composer-suggestion` (the highlighted one, `data-highlighted`, on the hover wash): its mark (`-suggestion-icon`, or the person's face,
+ *   `-suggestion-avatar`, an extra-small Avatar in a box that holds it), its name (`-suggestion-label`), a command's arguments in the mono face
+ *   (`-suggestion-args`), its line (`-suggestion-detail`) and a note at its end (`-suggestion-tag`, "Not in channel"). With `suggestionHeading`
+ *   the list opens with `composer-suggestions-heading` ("People" or "Commands"), in a menu label's small bold type; it is drawn only.
  *
  * `mobile:` is the phone's gap, inset and type (its sheet is `composerSheet` for the parts whose web classes a view cannot lose).
  */
@@ -88,7 +89,9 @@ export const composerSpec = {
     "composer-suggestions":
       "flex flex-col box-border min-w-0 absolute bottom-full start-0 end-0 mb-1.5 z-popover max-h-70 overflow-y-auto p-1.5 gap-px rounded-control border border-solid border-border bg-popover text-popover-foreground shadow-menu animate-af-fade",
     "composer-suggestion": `${ROW} gap-2 px-2 py-1.5 rounded-row text-body text-foreground cursor-pointer data-[highlighted=true]:bg-accent`,
+    "composer-suggestions-heading": `${TEXT} px-2 pt-1.5 pb-1 text-size-micro font-bold text-foreground-faint`,
     "composer-suggestion-icon": "block shrink-0 size-icon-md text-muted-foreground",
+    "composer-suggestion-avatar": "flex shrink-0",
     "composer-suggestion-label": `${TEXT} shrink-0 max-w-1/2 truncate font-medium text-foreground-strong`,
     "composer-suggestion-args": `${TEXT} shrink-0 truncate font-mono text-size-caption text-muted-foreground`,
     "composer-suggestion-detail": `${TEXT} flex-1 truncate text-size-body-sm text-muted-foreground`,
@@ -156,7 +159,9 @@ export const composerSheet = {
     "composer-hint": "text-caption font-sans font-normal text-foreground-faint",
     "composer-suggestions": "mobile:min-w-0 max-h-60 p-1.5 rounded-sheet border border-border bg-popover",
     "composer-suggestion": "flex-row items-center gap-2 px-2 py-2 mobile:min-h-target-min rounded-row active:bg-accent",
+    "composer-suggestions-heading": "px-2 pt-1.5 pb-1 font-sans font-bold text-caption text-foreground-faint",
     "composer-suggestion-icon": "size-icon-md text-muted-foreground",
+    "composer-suggestion-avatar": "shrink-0",
     "composer-suggestion-label": "shrink-0 max-w-1/2 font-sans font-medium text-body text-foreground-strong",
     "composer-suggestion-args": "shrink-0 font-mono text-size-caption text-muted-foreground",
     "composer-suggestion-detail": "flex-1 mobile:min-w-0 font-sans font-normal text-body-sm text-muted-foreground",

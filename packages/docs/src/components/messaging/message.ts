@@ -170,7 +170,7 @@ const docs: ComponentDocs = {
           type: "boolean",
           default: false,
           sample: true,
-          description: "The add pill after the reactions (web and desktop: while the row is hot) and, on web and desktop, the smile-plus on the actions bar.",
+          description: "The add pill after the reactions and, on web and desktop, the smile-plus on the actions bar. true: on web and desktop the pill shows while the row is hot (hover, focus inside, a long press, the open menu). \"always\": the pill shows whenever the message has reactions and is sent, without hover (the bar's smile-plus is unchanged). The phone has no hover, so true and \"always\" both draw the pill whenever there are reactions.",
         },
         quickReactions: {
           type: "array",
@@ -632,6 +632,14 @@ const docs: ComponentDocs = {
       props: {
         highlighted: true,
         reactions: [],
+      },
+      width: 600,
+    },
+    {
+      name: "Add reaction always shown",
+      description: "addReaction \"always\": the add pill follows the reactions without hover, for a product that keeps it in view on every row with reactions. The actions bar still shows on hover.",
+      props: {
+        addReaction: "always",
       },
       width: 600,
     },

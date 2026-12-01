@@ -11,6 +11,7 @@ import { announce, useAnnounce, useBackHandler } from "../../lib/a11y";
 import { rootProps, partId, type RootProps } from "../../lib/root-props";
 import { fontScale } from "../../lib/type";
 import { nativeClasses, shadowStyle, splitType } from "../../lib/utils";
+import { Avatar } from "../display/avatar";
 import { Badge } from "../display/badge";
 import { Button } from "../actions/button";
 import { AttachmentCard } from "./attachment-card";
@@ -61,8 +62,10 @@ export type ComposerSlot =
   | "composer-also-tick"
   | "composer-hint"
   | "composer-suggestions"
+  | "composer-suggestions-heading"
   | "composer-suggestion"
   | "composer-suggestion-icon"
+  | "composer-suggestion-avatar"
   | "composer-suggestion-label"
   | "composer-suggestion-args"
   | "composer-suggestion-detail"
@@ -149,6 +152,8 @@ export interface ComposerProps extends RootProps {
   onFormatting?: () => void;
   /** The rows for what is typed after `@` or `/` at the start of a word: people, or commands, filtered and ordered by the app. Drawn above the bar while the word is typed; a tap picks one. */
   suggestions?: ComposerSuggestion[];
+  /** The suggestions list opens with a heading, "People" for `@` or "Commands" for `/` (strings `mentionSuggestions`, `commandSuggestions`, the list's accessible name), hidden from VoiceOver and TalkBack. */
+  suggestionHeading?: boolean;
   /** The word at the caret changed: its trigger and what follows it, or `null` and `""` when no such word is being typed. */
   onSuggestionQueryChange?: (trigger: ComposerTrigger | null, query: string) => void;
   /** A row was picked: the trigger and the typed words were replaced by its `insert` (or the trigger, the label and a space). */
@@ -206,13 +211,18 @@ const SLOTS = {
   alsoTick: "composer-also-tick",
   hint: "composer-hint",
   suggestions: "composer-suggestions",
+  suggestionsHeading: "composer-suggestions-heading",
   suggestion: "composer-suggestion",
   suggestionGlyph: "composer-suggestion-icon",
+  suggestionAvatar: "composer-suggestion-avatar",
   suggestionLabel: "composer-suggestion-label",
   suggestionArgs: "composer-suggestion-args",
   suggestionDetail: "composer-suggestion-detail",
   suggestionTag: "composer-suggestion-tag",
 } as const satisfies Record<string, ComposerSlot>;
+
+/** Whether a word that starts with `@` or `/` begins at `start` (at the start of the draft or after a space). */
+const triggerAt = (text: string, start: number) => (text[start] === "@" || text[start] === "/") && (start === 0 || /\s/.test(text[start - 1]!));
 
 /** The word being typed at the caret when it starts with `@` or `/` (at the start of the draft or after a space): its trigger, what follows, and where it starts. */
 function wordAt(text: string, caret: number): { trigger: ComposerTrigger; query: string; start: number } | null {
@@ -328,6 +338,7 @@ export function Composer({
   onCommands,
   onFormatting,
   suggestions = [],
+  suggestionHeading = false,
   onSuggestionQueryChange,
   onSuggestionSelect,
   onAction,
@@ -359,6 +370,8 @@ export function Composer({
   const [caret, setCaret] = useState<number | null>(null);
   const [away, setAway] = useState(false);
   const [dismissed, setDismissed] = useState<number | null>(null);
+  // A dismissal lasts as long as the word it closed: once no `@` or `/` word starts there, a new one typed at that place opens the list again.
+  if (dismissed !== null && !triggerAt(draft, dismissed)) setDismissed(null);
   const at = Math.min(caret ?? draft.length, draft.length);
   const found = locked || disabled ? null : wordAt(draft, at);
   const word = found && found.start !== dismissed ? found : null;
@@ -476,12 +489,33 @@ export function Composer({
         </Button>
       ) : null}
       {mention ? (
-        <Button size="icon" variant="ghost" accessibilityLabel={str("mention")} onPress={() => onMention?.()} disabled={disabled} className={actionClass}>
+        <Button
+          size="icon"
+          variant="ghost"
+          accessibilityLabel={str("mention")}
+          onPress={() => {
+            // The button asks for the list again: a word back closed opens it once more.
+            setDismissed(null);
+            onMention?.();
+          }}
+          disabled={disabled}
+          className={actionClass}
+        >
           <Icon name="at-sign" />
         </Button>
       ) : null}
       {commands && !editing ? (
-        <Button size="icon" variant="ghost" accessibilityLabel={str("commandsPhone")} onPress={() => onCommands?.()} disabled={disabled} className={actionClass}>
+        <Button
+          size="icon"
+          variant="ghost"
+          accessibilityLabel={str("commandsPhone")}
+          onPress={() => {
+            setDismissed(null);
+            onCommands?.();
+          }}
+          disabled={disabled}
+          className={actionClass}
+        >
           <Icon name="slash" />
         </Button>
       ) : null}
@@ -586,9 +620,34 @@ export function Composer({
       ) : null}
       {listing && word ? (
         <View testID={part("suggestions")} {...slotProps("composer-suggestions")} accessibilityRole="menu" accessibilityLabel={word.trigger === "@" ? str("mentionSuggestions") : str("commandSuggestions")} className={p.suggestions} style={shadowStyle(t, "menu")}>
+          {suggestionHeading ? (
+            <Text
+              testID={part("suggestionsHeading")}
+              {...slotProps("composer-suggestions-heading")}
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              numberOfLines={1}
+              maxFontSizeMultiplier={fontScale.chrome}
+              className={p.suggestionsHeading}
+            >
+              {word.trigger === "@" ? str("mentionSuggestions") : str("commandSuggestions")}
+            </Text>
+          ) : null}
           {rows.map((item) => (
             <Pressable key={item.key} testID={part(`suggestion.${item.key}`)} {...slotProps("composer-suggestion")} accessibilityRole="menuitem" onPress={() => choose(item)} className={p.suggestion}>
-              {item.icon ? (
+              {item.person ? (
+                <View {...slotProps("composer-suggestion-avatar")} className={p.suggestionAvatar}>
+                  <Avatar
+                    name={item.person.name}
+                    src={item.person.src ?? ""}
+                    identity={item.person.identity ?? "indigo"}
+                    presence={item.person.presence ?? "none"}
+                    agent={item.person.agent ?? false}
+                    size="xs"
+                    decorative
+                  />
+                </View>
+              ) : item.icon ? (
                 <PartClasses.Provider value={{ icon: { slot: "composer-suggestion-icon", className: splitType(p.suggestionGlyph).view, colorClassName: splitType(p.suggestionGlyph).text } }}>
                   <Icon name={item.icon} />
                 </PartClasses.Provider>
