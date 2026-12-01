@@ -34,17 +34,17 @@ const docs: ComponentDocs = {
         sticky: {
           type: "boolean",
           default: false,
-          description: "The floating day pill pinned to the top of the scroller. On web and desktop it is a button that opens the jump-to-day menu (Today, Yesterday, Last week, a calendar).",
+          description: "The floating day pill pinned to the top of the scroller. On web and desktop it is a button that opens the jump-to-day menu (Today, Yesterday, Last week, a calendar). Any other day divider can open that menu too: give it onJump.",
         },
         onJump: {
           type: "event",
           platforms: ["web", "desktop"],
-          description: "The sticky pill was pressed: open the jump-to-day menu.",
+          description: "The day pill was pressed: open the jump-to-day menu. The sticky pill is always that button. A day divider that is not sticky draws its day as the same button (inside its heading, with the chevron) only when it is given onJump; without it the divider is a heading between two rules, as before. Ignored for kind new.",
         },
         expanded: {
           type: "boolean",
           platforms: ["web", "desktop"],
-          description: "The jump-to-day menu the sticky pill opens is open: the pill reports it through aria-expanded. Left out, the pill says nothing about the menu's state.",
+          description: "The jump-to-day menu the pill opens (the sticky pill, or a day divider's with onJump) is open: the pill reports it through aria-expanded. Left out, the pill says nothing about the menu's state.",
         },
         level: {
           type: "number",
@@ -105,6 +105,7 @@ const docs: ComponentDocs = {
     notes: [
       "Date dividers are exposed as headings (level 3 by default, `level` sets it) in the timeline, so screen-reader users can jump day by day with the heading rotor or H.",
       "The sticky pill's name says what it shows and what it does: \"Showing Yesterday. Jump to another day\". It reports `aria-expanded` from the `expanded` prop when the product gives it.",
+      "A day divider given `onJump` keeps its heading: the row stays the heading (named by the day, so the heading list still reads \"Monday, 27 October\") and holds the day's button, which is named like the sticky pill's and reports `aria-expanded` the same way.",
     ],
   },
   examples: [
@@ -141,6 +142,16 @@ const docs: ComponentDocs = {
       props: {
         label: "Yesterday",
         sticky: true,
+      },
+      width: 560,
+    },
+    {
+      name: "Jump from a day divider",
+      description: "A day in the list that is given onJump (the example passes true, which the catalogue answers with a handler that does nothing): the day is the pill's button, with its chevron, between the two rules. Pressing it opens the jump-to-day menu, as the sticky pill does.",
+      platforms: ["web", "desktop"],
+      props: {
+        label: "Monday, 27 October",
+        onJump: true,
       },
       width: 560,
     },

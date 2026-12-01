@@ -159,6 +159,10 @@ const docs: ComponentDocs = {
           default: false,
           description: "Focuses the field when the composer mounts (after Reply or Edit opens it). Not under a host that draws overlays as pictures.",
         },
+        fieldRef: {
+          type: "object",
+          description: "A ref to the text field: an HTMLTextAreaElement on web and desktop, a TextInput on the phone (ref is the root). The app can focus it, restore the caret after a format or picker button, or read the selection. It is merged with the composer's own ref, so its focus and autofocus keep working.",
+        },
         avoidKeyboard: {
           type: "boolean",
           default: false,
@@ -186,6 +190,10 @@ const docs: ComponentDocs = {
           args: "text: string",
           description: "Enter (per sendKey), Mod+Enter, or Send, with a sendable draft: the words as typed. The box clears in the same tick. Save while editing.",
         },
+        onEmptySave: {
+          type: "event",
+          description: "Editing only: Enter (per sendKey), Mod+Enter or Save with the draft emptied of its words. Given, the press is not refused and Save stays enabled: the composer calls this instead of onSend and keeps the box as it is, so the app can offer to delete the message. Left out, an emptied edit is refused and Save is disabled, as in every other mode.",
+        },
         onCancelEdit: {
           type: "event",
         },
@@ -210,7 +218,8 @@ const docs: ComponentDocs = {
         },
         onCommands: {
           type: "event",
-          description: "The slash-command button was pressed: the app opens its command list.",
+          args: "anchor: HTMLElement",
+          description: "The slash-command button was pressed. Web and desktop call it with the button, as onEmoji and onMention do: the app opens its command list beside it (a callback that ignores the argument is unaffected). The phone calls it with nothing.",
         },
         suggestions: {
           type: "array",
@@ -594,7 +603,7 @@ const docs: ComponentDocs = {
     {
       title: "Edit that empties the message",
       platforms: ["web", "desktop", "mobile"],
-      handling: "Saving an edit with no text left asks \"Delete this message?\" instead of posting an empty edit. Esc (or Cancel on mobile) restores the original and leaves the draft that was in the box before editing untouched.",
+      handling: "With `onEmptySave`, Enter or Save on an emptied edit calls it instead of onSend (never an empty edit) and leaves the box as it is: the app asks \"Delete this message?\" and, if the answer is no, the person keeps editing. Without it, the emptied edit is refused and Save is disabled. Esc (or Cancel on mobile) restores the original and leaves the draft that was in the box before editing untouched.",
     },
     {
       title: "Session expired or removed from the channel",
@@ -639,7 +648,7 @@ const docs: ComponentDocs = {
     {
       title: "Opening a picker beside its button",
       platforms: ["web", "desktop"],
-      handling: "onEmoji and onMention are called with the button that was pressed, and onFormat with the part of the draft ({ start, end, text }) it acts on, so the app can anchor a Popover on it and wrap the selection. The phone's pickers are sheets, so its callbacks take nothing.",
+      handling: "onEmoji, onMention and onCommands are called with the button that was pressed, and onFormat with the part of the draft ({ start, end, text }) it acts on, so the app can anchor a Popover on it and wrap the selection. A button that opens a picker takes focus from the field: the app gives it back through fieldRef (focus it, then set its selection) once the pick is made. The phone's pickers are sheets, so its callbacks take nothing.",
     },
     {
       title: "Right-to-left",

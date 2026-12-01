@@ -12,7 +12,7 @@ import type { VariantSpec } from "../../variants";
  * - `calendar-nav`: the row of the two month buttons, over the caption's row; it lets a press through to the caption (there is none to catch).
  * - `calendar-nav-button`, `calendar-nav-icon`: a button that moves a month, and the chevron it draws (the icon mirrors in right-to-left).
  * - `calendar-caption`: the month and year, centred.
- * - `calendar-grid`: the table of days; `calendar-weekday` a column's short name; `calendar-day` a cell.
+ * - `calendar-grid`: the table of days, in auto layout (a `table-fixed` table at `w-full` has no natural width and measures about 500000px in a container that sizes to its content); `calendar-weekday` a column's short name; `calendar-day` a cell.
  * - `calendar-day-button`: the day itself, a 36px square. Its state is its data attributes: `data-selected`, `data-range-start|middle|end`, `data-today`,
  *   `data-outside` (a day of the month either side), `data-marked` (the app's `modifiers.marked`), and `disabled`.
  * - `calendar-day-marker`: the dot under the number of a marked day.
@@ -29,7 +29,7 @@ export const calendarSpec = {
       "aria-disabled:opacity-disabled aria-disabled:cursor-not-allowed aria-disabled:hover:bg-transparent",
     "calendar-nav-icon": "block shrink-0 size-icon-md",
     "calendar-caption": "flex flex-row box-border items-center justify-center h-8 font-sans text-size-body-sm font-semibold text-foreground-strong",
-    "calendar-grid": "border-collapse table-fixed w-full",
+    "calendar-grid": "border-collapse w-full",
     "calendar-weekday": "box-border size-9 p-0 pb-1 text-center font-sans text-size-micro font-semibold text-foreground-faint",
     "calendar-day": "box-border p-0.5 text-center",
     "calendar-day-button":

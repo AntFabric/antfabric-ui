@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { buttonBadgeClass, composerSpec, defineVariants, formatShortcut, useControllable, useStrings, type Attachment, type ComposerSuggestion, type IconActionItem, type KitStrings } from "@antfabric/ui-core";
 import { useAutoFocus, usePlatform } from "../../platform";
 import { Icon } from "../../lib/icon";
@@ -7,6 +7,7 @@ import { announce, useAnnounce } from "../../lib/announce";
 import { focusDropped } from "../../lib/focus";
 import { useRovingKeys } from "../../lib/roving";
 import { PartClasses } from "../../lib/part-classes";
+import { setRef } from "../../lib/root-props";
 import { cn } from "../../lib/utils";
 import { Badge } from "../display/badge";
 import { Button } from "../actions/button";
@@ -117,6 +118,8 @@ export interface ComposerProps extends ComponentProps<"div"> {
   maxLength?: number;
   /** Focuses the field when the composer mounts (after Reply or Edit opens it). Not under a host that draws overlays as pictures. */
   autoFocus?: boolean;
+  /** A ref to the text field (`ref` is the root), so the app can focus it, restore the caret after a format or picker button, or read the selection. The composer's own focus and autofocus keep working. */
+  fieldRef?: Ref<HTMLTextAreaElement>;
   /** Draws the focused edge, as focusing the box does. */
   focused?: boolean;
   /** Whatever the product puts at the bottom of the card, under the tools (a hero box's suggestion chips). */
@@ -126,6 +129,8 @@ export interface ComposerProps extends ComponentProps<"div"> {
   /** Called with `alsoSend` as a press on "Also send to" leaves it. */
   onAlsoSendChange?: (alsoSend: boolean) => void;
   onSend?: (text: string) => void;
+  /** Editing only: Enter or Save with the draft emptied. Given, the press is not refused: the app offers to delete the message instead of saving an empty edit. Left out, an emptied edit is refused and Save stays disabled. */
+  onEmptySave?: () => void;
   /** Stop was pressed while `streaming`. */
   onStop?: () => void;
   onCancelEdit?: () => void;
@@ -135,7 +140,8 @@ export interface ComposerProps extends ComponentProps<"div"> {
   onEmoji?: (anchor: HTMLElement) => void;
   /** The Mention button was pressed, called with the button: the app opens its list beside it. */
   onMention?: (anchor: HTMLElement) => void;
-  onCommands?: () => void;
+  /** The Commands button was pressed, called with the button: the app opens its list beside it. */
+  onCommands?: (anchor: HTMLElement) => void;
   /**
    * The rows for what is typed after `@` or `/` at the start of a word: people, or commands, filtered and ordered by the app. While there are
    * rows and the word is being typed, the list is drawn above the box; ↑ and ↓ move, Enter or Tab picks, Escape closes it for that word.
@@ -297,10 +303,12 @@ export function Composer({
   disabled = false,
   maxLength,
   autoFocus = false,
+  fieldRef,
   footer,
   onValueChange,
   onAlsoSendChange,
   onSend,
+  onEmptySave,
   onStop,
   onCancelEdit,
   onAttach,
@@ -327,6 +335,13 @@ export function Composer({
   const [also = false, setAlso] = useControllable(alsoSend, onAlsoSendChange);
   const [inside, setInside] = useState(false);
   const field = useRef<HTMLTextAreaElement>(null);
+  const fieldCallback = useCallback(
+    (el: HTMLTextAreaElement | null) => {
+      field.current = el;
+      setRef(fieldRef, el);
+    },
+    [fieldRef],
+  );
   const allowFocus = useAutoFocus();
   useEffect(() => {
     if (autoFocus && allowFocus) field.current?.focus({ preventScroll: true });
@@ -387,6 +402,8 @@ export function Composer({
   };
   // Only the upload stands in the way: Send stays pressable (aria-disabled), so a press says why it waits.
   const waiting = typed && attachmentsLoading && !tooLong && !offline && !disabled && !streaming;
+  // An edit emptied of its words: with `onEmptySave` the press goes to the app (which offers to delete the message); without it, refused as before.
+  const emptySave = editing && !typed && onEmptySave !== undefined && !disabled && !streaming;
 
   // Grows with the text: one line to the cap (the browser's `field-sizing` does it where it can; this is the rest), then it scrolls inside.
   useEffect(() => {
@@ -415,6 +432,10 @@ export function Composer({
   const send = () => {
     // Send waits while a file uploads; a press or Enter in that window says why.
     if (waiting) announce(s("uploadWaiting"));
+    if (emptySave) {
+      onEmptySave?.();
+      return;
+    }
     if (!sendable) return;
     const words = draft;
     // Cleared in the same tick as the press, so a double press cannot send twice.
@@ -486,7 +507,7 @@ export function Composer({
 
   const input = (
     <textarea
-      ref={field}
+      ref={fieldCallback}
       data-slot="composer-input"
       data-af-input
       rows={1}
@@ -585,7 +606,7 @@ export function Composer({
         </Button>
       )}
       {commands && !editing && (
-        <Button size="icon" variant="ghost" aria-label={s("commands")} onClick={() => onCommands?.()} disabled={disabled} className={actionClass}>
+        <Button size="icon" variant="ghost" aria-label={s("commands")} onClick={(e) => onCommands?.(e.currentTarget)} disabled={disabled} className={actionClass}>
           <Icon name="slash" />
         </Button>
       )}
@@ -619,10 +640,10 @@ export function Composer({
       ) : (
         <Button
           size="icon"
-          variant={sendable ? "primary" : "ghost"}
+          variant={sendable || emptySave ? "primary" : "ghost"}
           aria-label={editing ? s("save") : s("sendMessage")}
           onClick={() => send()}
-          disabled={!sendable && !waiting}
+          disabled={!sendable && !waiting && !emptySave}
           aria-disabled={waiting || undefined}
           className={sendClass}
         >

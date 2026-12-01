@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode, type Ref } from "react";
 import { defineVariants, scrollAreaBars, scrollAreaSpec } from "@antfabric/ui-core";
 import { ScrollArea as ScrollAreaPrimitive } from "../../primitives/scroll-area";
+import { setRef } from "../../lib/root-props";
 import { cn } from "../../lib/utils";
 
 export type ScrollAreaAxis = "y" | "x" | "both";
@@ -15,6 +16,8 @@ export interface ScrollAreaProps extends ComponentProps<typeof ScrollAreaPrimiti
   axis?: ScrollAreaAxis;
   /** The region's accessible name. A region that scrolls is focusable, so a keyboard can scroll it, and needs one. */
   "aria-label"?: string;
+  /** A ref to the viewport, the element that scrolls (`ref` is the root, which does not). Set `scrollTop` on it, or read it, to move the scroll from code. */
+  viewportRef?: Ref<HTMLDivElement>;
   /** Classes over the area, merged over its own. Give it a size (`h-64`, `grow`): it scrolls what does not fit. */
   className?: string;
   style?: CSSProperties;
@@ -26,9 +29,16 @@ export interface ScrollAreaProps extends ComponentProps<typeof ScrollAreaPrimiti
  *
  *   <ScrollArea aria-label="Messages" className="h-64">…</ScrollArea>
  */
-export function ScrollArea({ axis = "y", className, children, "aria-label": label, ...props }: ScrollAreaProps) {
+export function ScrollArea({ axis = "y", viewportRef, className, children, "aria-label": label, ...props }: ScrollAreaProps) {
   const { "scroll-area": rootClass, "scroll-area-viewport": viewportClass } = scrollArea({ axis });
   const viewport = useRef<HTMLDivElement>(null);
+  const viewportCallback = useCallback(
+    (el: HTMLDivElement | null) => {
+      viewport.current = el;
+      setRef(viewportRef, el);
+    },
+    [viewportRef],
+  );
   const [scrolls, setScrolls] = useState(false);
   useEffect(() => {
     const el = viewport.current;
@@ -42,7 +52,7 @@ export function ScrollArea({ axis = "y", className, children, "aria-label": labe
   }, [axis]);
   return (
     <ScrollAreaPrimitive.Root data-slot="scroll-area" aria-label={label} className={cn(rootClass, className)} {...props}>
-      <ScrollAreaPrimitive.Viewport ref={viewport} data-slot="scroll-area-viewport" className={viewportClass} {...(scrolls ? { tabIndex: 0, role: "region", "aria-label": label } : {})}>
+      <ScrollAreaPrimitive.Viewport ref={viewportCallback} data-slot="scroll-area-viewport" className={viewportClass} {...(scrolls ? { tabIndex: 0, role: "region", "aria-label": label } : {})}>
         {children}
       </ScrollAreaPrimitive.Viewport>
       {axis !== "x" && (

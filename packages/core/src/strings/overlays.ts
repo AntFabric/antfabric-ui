@@ -72,23 +72,6 @@ export const overlays = {
   popover: {},
   // The ✕ (`close`) is `common`'s word.
   sheet: {},
-  // The ✕ (`close`) is `common`'s word.
-  "file-viewer": {
-    /** The words of the download button on the no-preview panel. */
-    download: "Download",
-    /** The accessible name of the header's download button. */
-    downloadFile: "Download {name}",
-    /** The no-preview panel's title, for a file that cannot be shown (or an image that failed to load). */
-    noPreview: "No preview",
-    /** Under it. */
-    noPreviewDetail: "This file can’t be shown here. Download it to open it.",
-    /** Between the parts of the line under the name (the type, the size, who shared it). */
-    separator: " · ",
-    /** Who shared the file, in the line under its name. */
-    sharedBy: "Shared by {name}",
-    /** Who shared the file and when (the app's own words for when: "yesterday at 4:12 PM"). */
-    sharedByAt: "Shared by {name}, {when}",
-  },
 } as const satisfies StringGroups;
 
 /**

@@ -1,6 +1,6 @@
 # AntFabric UI
 
-> One component library for AntFabric's web (TanStack Start), desktop (Tauri) and mobile (Expo) apps, written as real components. Two kits take the same props: `@antfabric/ui-react` draws web and desktop, `@antfabric/ui-react-native` draws the phone. 125 components in 13 categories (119 on web, 120 on desktop, 107 on mobile), 123 variant specs, 693 design tokens, 18 sample screens.
+> One component library for AntFabric's web (TanStack Start), desktop (Tauri) and mobile (Expo) apps, written as real components. Two kits take the same props: `@antfabric/ui-react` draws web and desktop, `@antfabric/ui-react-native` draws the phone. 125 components in 13 categories (119 on web, 120 on desktop, 109 on mobile), 123 variant specs, 693 design tokens, 18 sample screens.
 
 Paths are relative to the repository root. A path that starts with `/` is on the catalogue site, a static Astro site (`apps/catalogue`) that draws every component live on each platform.
 
@@ -66,12 +66,12 @@ Ids by category. `/components/<id>` is the component's page on the site.
 - Actions (Things you press): button, fab
 - Inputs (Things you type into, pick from or switch): calendar, checkbox, chip, combobox, date-picker, field, find-bar, inline-edit, input, input-group, input-otp, label, radio-group, search-field, select, slider, switch, textarea, toggle, toggle-group
 - Display (People, counts, labels and containers): accordion, aspect-ratio, avatar, avatar-stack, badge, card, carousel, collapsible, item, kbd, separator, tag
-- Layout (Boxes that lay things out: stacks, rows, grids and surfaces. They draw nothing of their own): grid, pane, pane-header, resizable, row, scroll-area, side-column, side-panel, spacer, stack, surface, text
+- Layout (Boxes that lay things out: stacks, rows, grids and surfaces. They draw nothing of their own): grid, pane, pane-header, resizable, row, scroll-area, side-column, spacer, stack, surface, text
 - Feedback (Progress, loading and the app talking back): alert, empty, progress, skeleton, toast, toaster
-- Overlays (Anything that floats above the page): alert-dialog, command, context-menu, dialog, drawer, dropdown-menu, emoji-picker, file-viewer, hover-card, menubar, popover, sheet, tooltip
+- Overlays (Anything that floats above the page): alert-dialog, command, context-menu, dialog, drawer, dropdown-menu, emoji-picker, hover-card, menubar, popover, sheet, tooltip
 - Navigation (Moving between places inside a screen): breadcrumb, navigation-menu, tabs
-- App shell (The frame each platform draws around the product: title bars, menus, rails, tab bars): app-menu-bar, app-shell, mobile-header, nav-rail, sidebar, sidebar-item, sidebar-section, tab-bar, title-bar, web-top-bar, workspace-switcher
-- Messaging (The conversation surface: messages, threads, the composer): attachment-card, composer, message, message-actions, message-divider, reaction-pill, rich-text, swipe-row, thread-summary, typing-indicator
+- App shell (The frame each platform draws around the product: title bars, menus, rails, tab bars): app-menu-bar, app-shell, mobile-header, nav-rail, side-panel, sidebar, sidebar-item, sidebar-section, tab-bar, title-bar, web-top-bar, workspace-switcher
+- Messaging (The conversation surface: messages, threads, the composer): attachment-card, composer, file-viewer, message, message-actions, message-divider, reaction-pill, rich-text, swipe-row, thread-summary, typing-indicator
 - Notifications (How the product reaches someone who isn't looking — on every surface each platform offers): app-badge, in-app-banner, notification-item, notification-schedule, os-notification, permission-prompt, tray-menu
 - System states (Offline, updating, signed out, permission denied: the app's own condition): connection-banner, session-state, update-banner
 - Human in the loop (An agent working on someone's behalf and stopping to ask: its questions, the approvals it waits for, and what it is doing): agent-steps, approval-item, question-panel, thinking-indicator

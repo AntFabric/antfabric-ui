@@ -4517,6 +4517,11 @@
           "handling": "After the first tap the range is { from } only: that day has the brand fill and nothing is between. The second tap ends it, and if it is the earlier day the two swap so from is never after to."
         },
         {
+          "title": "In a popover that sizes to its content",
+          "platforms": ["web", "desktop"],
+          "handling": "The calendar keeps its natural width (seven 40px columns, 280px) in a container with no width of its own: a PopoverContent given none, or a w-max box, as the DatePicker's popover. Its grid is an auto-layout table: a fixed-layout table at full width has no natural width and measures about 500000px there. Give the container a width and the columns share it equally."
+        },
+        {
           "title": "Right-to-left",
           "platforms": ["web", "desktop", "mobile"],
           "handling": "Under AntFabricRoot dir=\"rtl\" the week runs right to left, the month buttons swap sides and their chevrons turn, and ArrowLeft moves to the next day. The digits and month names come from the locale (ar-EG draws Arabic-Indic digits)."
@@ -7540,6 +7545,10 @@
               "description": "Focuses the field when the composer mounts (after Reply or Edit opens it). Not under a host that draws overlays as pictures.",
               "default": false
             },
+            "fieldRef": {
+              "type": "object",
+              "description": "A ref to the text field: an HTMLTextAreaElement on web and desktop, a TextInput on the phone (ref is the root). The app can focus it, restore the caret after a format or picker button, or read the selection. It is merged with the composer's own ref, so its focus and autofocus keep working."
+            },
             "avoidKeyboard": {
               "type": "boolean",
               "description": "Lifts the composer above the keyboard (a KeyboardAvoidingView, padding on iOS). Off by default: a screen that already resizes for the keyboard must not do it twice. Home-indicator spacing is the screen's (SafeAreaView or safe-area insets around the composer).",
@@ -7564,6 +7573,10 @@
               "description": "Enter (per sendKey), Mod+Enter, or Send, with a sendable draft: the words as typed. The box clears in the same tick. Save while editing.",
               "args": "text: string"
             },
+            "onEmptySave": {
+              "type": "event",
+              "description": "Editing only: Enter (per sendKey), Mod+Enter or Save with the draft emptied of its words. Given, the press is not refused and Save stays enabled: the composer calls this instead of onSend and keeps the box as it is, so the app can offer to delete the message. Left out, an emptied edit is refused and Save is disabled, as in every other mode."
+            },
             "onCancelEdit": { "type": "event" },
             "onAttach": {
               "type": "event",
@@ -7586,7 +7599,8 @@
             },
             "onCommands": {
               "type": "event",
-              "description": "The slash-command button was pressed: the app opens its command list."
+              "description": "The slash-command button was pressed. Web and desktop call it with the button, as onEmoji and onMention do: the app opens its command list beside it (a callback that ignores the argument is unaffected). The phone calls it with nothing.",
+              "args": "anchor: HTMLElement"
             },
             "suggestions": {
               "type": "array",
@@ -7812,7 +7826,7 @@
         {
           "title": "Edit that empties the message",
           "platforms": ["web", "desktop", "mobile"],
-          "handling": "Saving an edit with no text left asks \"Delete this message?\" instead of posting an empty edit. Esc (or Cancel on mobile) restores the original and leaves the draft that was in the box before editing untouched."
+          "handling": "With `onEmptySave`, Enter or Save on an emptied edit calls it instead of onSend (never an empty edit) and leaves the box as it is: the app asks \"Delete this message?\" and, if the answer is no, the person keeps editing. Without it, the emptied edit is refused and Save is disabled. Esc (or Cancel on mobile) restores the original and leaves the draft that was in the box before editing untouched."
         },
         {
           "title": "Session expired or removed from the channel",
@@ -7847,7 +7861,7 @@
         {
           "title": "Opening a picker beside its button",
           "platforms": ["web", "desktop"],
-          "handling": "onEmoji and onMention are called with the button that was pressed, and onFormat with the part of the draft ({ start, end, text }) it acts on, so the app can anchor a Popover on it and wrap the selection. The phone's pickers are sheets, so its callbacks take nothing."
+          "handling": "onEmoji, onMention and onCommands are called with the button that was pressed, and onFormat with the part of the draft ({ start, end, text }) it acts on, so the app can anchor a Popover on it and wrap the selection. A button that opens a picker takes focus from the field: the app gives it back through fieldRef (focus it, then set its selection) once the pick is made. The phone's pickers are sheets, so its callbacks take nothing."
         },
         {
           "title": "Right-to-left",
@@ -13364,17 +13378,17 @@
     },
     "file-viewer": {
       "id": "file-viewer",
-      "name": "FileViewer",
-      "category": "overlays",
+      "name": "File viewer",
+      "category": "messaging",
       "level": "organism",
       "status": "draft",
-      "support": { "web": "ready", "desktop": "ready", "mobile": "not-applicable" },
-      "description": "A large dialog that previews a file a conversation holds: an image, a PDF in the browser's own viewer, or a no-preview panel with a download for anything else (and for an image that fails to load). Built from the kit's Dialog, Button and Empty. It takes the conversation's Attachment, so a Message's `onAttachmentOpen(attachment)` opens it as it is, and it asks the app to download (`onDownload`).",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "partial" },
+      "description": "One file opened over the page: an image or a PDF previewed, anything else the no-preview state with Download. Its header names the file with its type and size, and holds Download and Close; with several files it steps between them. Built on the kit's Dialog, so it has the Dialog's scrim, focus and Esc. On a phone it is the Dialog's bottom sheet, previewing images only.",
       "files": {
-        "react": "packages/react/src/components/overlays/file-viewer.tsx",
-        "reactNative": null,
-        "docs": "packages/docs/src/components/overlays/file-viewer.ts",
-        "spec": "packages/core/src/variants/overlays/file-viewer.ts"
+        "react": "packages/react/src/components/messaging/file-viewer.tsx",
+        "reactNative": "packages/react-native/src/components/messaging/file-viewer.tsx",
+        "docs": "packages/docs/src/components/messaging/file-viewer.ts",
+        "spec": "packages/core/src/variants/messaging/file-viewer.ts"
       },
       "exports": { "component": "FileViewer", "props": "FileViewerProps" },
       "kind": "pattern",
@@ -13383,207 +13397,208 @@
         "root": {
           "slot": "file-viewer",
           "element": "div",
-          "primitive": "radix-ui#Dialog.Content",
-          "description": "The kit's Dialog: its panel (role dialog, modal) at a viewer's width (800, never past the window) on its scrim, named by the file's name. Escape, the ✕ and a press on the scrim close it, and focus goes back to what opened it.",
+          "description": "The Dialog's panel (dialog-content), on the Dialog's scrim (dialog-overlay), wider than a form dialog; on the phone the viewer inside the Dialog's sheet. Composed from the Dialog's parts (the name is its DialogTitle, the meta its DialogDescription), the kit's ghost icon Button (Previous, Next, Download and Close, which keep their own data-slot=\"button\" and take their classes through `classNames`) and Icon; every other part is its own data-slot (file-viewer-header, -titles, -name, -meta, -stepper, -counter, -body, -image, -frame, -empty, -empty-icon, -empty-text).",
           "required": true,
           "props": {
             "open": {
               "type": "boolean",
-              "description": "Open, when the app holds it (with `onOpenChange`).",
-              "default": false,
+              "description": "Open, when the app holds it (with onOpenChange). Left out, the viewer holds its own, starting closed.",
               "sample": true
-            },
-            "file": {
-              "type": "object",
-              "description": "The file, as the conversation's Attachment { key, kind, name, fileType, typeLabel, size, src, url, description } with `sharedBy` and `sharedAt` (the app's own words for when). An image (kind or fileType image) is drawn from `src`; a PDF (fileType pdf) from `src` or `url`; anything else draws the no-preview panel. Only http, https, blob and the app's own paths are loaded (and data: for an image).",
-              "default": {},
-              "sample": {
-                "key": "f-1",
-                "kind": "image",
-                "fileType": "image",
-                "name": "checkout-flow-v4.png",
-                "typeLabel": "PNG",
-                "size": "2.4 MB",
-                "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 960 600'><rect width='960' height='600' fill='%23f3efe9'/><rect x='40' y='40' width='880' height='56' rx='12' fill='%23ffffff'/><rect x='64' y='60' width='160' height='16' rx='8' fill='%23fe4632'/><rect x='40' y='120' width='400' height='440' rx='16' fill='%23ffffff'/><rect x='464' y='120' width='456' height='200' rx='16' fill='%239fa6ff'/><rect x='464' y='344' width='456' height='216' rx='16' fill='%23ffffff'/><rect x='72' y='160' width='260' height='18' rx='9' fill='%230e1828'/><rect x='72' y='196' width='320' height='12' rx='6' fill='%23c9c4bd'/><rect x='72' y='220' width='290' height='12' rx='6' fill='%23c9c4bd'/></svg>",
-                "sharedBy": "Priya Raman",
-                "sharedAt": "yesterday at 4:12 PM"
-              }
             },
             "onOpenChange": {
               "type": "event",
-              "description": "Every open and close: the ✕, Escape and a press on the scrim.",
+              "description": "Every open and close: the close button, Esc and a press on the scrim (web and desktop); the close button, the handle, Android's back and the screen reader's escape (phone).",
               "args": "open: boolean",
               "changes": "open"
             },
+            "file": {
+              "type": "object",
+              "description": "The file shown, as FileViewerFile { name, url, type, size? }: `type` is its content type, which picks the preview (image/* an image; application/pdf an iframe on web and desktop), and `size` is in bytes, written in the reader's locale (\"2.4 MB\"). With `items`, the file the viewer opens at.",
+              "sample": {
+                "name": "release-dashboard.png",
+                "url": "data:image/png;base64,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",
+                "type": "image/png",
+                "size": 48200
+              },
+              "required": true
+            },
             "onDownload": {
               "type": "event",
-              "description": "Download was pressed (the header's button, or the no-preview panel's). The app starts the download.",
+              "description": "Download was pressed (the header's, or the no-preview state's), with the file shown: the app saves it its own way. Left out, Download is a plain link to `url` with the download attribute on web and desktop, and hands an http or https URL to the OS on the phone; a URL of any other scheme draws no Download.",
               "args": "file: FileViewerFile"
             },
-            "className": { "type": "string", "description": "Classes over the dialog's panel, merged over its own." },
+            "items": {
+              "type": "array",
+              "description": "Several files to step through, as FileViewerFile[]: ← and → (web and desktop), the header's Previous and Next, and \"2 of 5\" between them. Left out, or with one file, the viewer shows `file` alone and no stepper.",
+              "default": []
+            },
+            "index": {
+              "type": "number",
+              "description": "Which of `items` is shown, when the app holds it (with onIndexChange). Left out, the viewer starts at `file`'s place in `items` (the first when it is not there) and keeps its own."
+            },
+            "onIndexChange": {
+              "type": "event",
+              "description": "Called with the index a step leaves: Previous, Next, ← or →. A step past either end does nothing (the button there is drawn faded and stays focusable).",
+              "args": "index: number",
+              "changes": "index"
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the panel, merged over its own (`w-200`, 800 wide). On the phone, over the viewer inside the sheet."
+            },
             "classNames": {
               "type": "object",
-              "description": "Classes per part, keyed by slot (file-viewer-header, file-viewer-title, file-viewer-meta, file-viewer-stage, file-viewer-image, …), merged over each part's own."
-            }
+              "description": "Classes per part, by data-slot, merged over each part's own: { file-viewer-header, file-viewer-name, file-viewer-meta, file-viewer-stepper, file-viewer-counter, file-viewer-body, file-viewer-image, file-viewer-frame, file-viewer-empty, … }, and the header's Buttons by `file-viewer-prev`, `file-viewer-next`, `file-viewer-download` and `file-viewer-close`, merged onto each Button (which keeps `data-slot=\"button\"`), as Composer's buttons take theirs. `file-viewer-body` sizes the stage (`h-140`, 560; the phone's `h-90`)."
+            },
+            "style": { "type": "object", "description": "Inline style on the panel (the phone: the viewer)." }
           }
-        },
-        "header": {
-          "slot": "file-viewer-header",
-          "element": "div",
-          "description": "The strip over the file, under a hairline: the name and the line under it, download and the ✕.",
-          "internal": true,
-          "props": {}
-        },
-        "heading": {
-          "slot": "file-viewer-heading",
-          "element": "div",
-          "description": "The name over the line under it.",
-          "internal": true,
-          "props": {}
-        },
-        "title": {
-          "slot": "file-viewer-title",
-          "element": "h2",
-          "description": "The file's name (the DialogTitle, the dialog's name), on one line.",
-          "internal": true,
-          "props": {}
-        },
-        "meta": {
-          "slot": "file-viewer-meta",
-          "element": "p",
-          "description": "The type, the size and who shared it when (the DialogDescription): \"PNG · 2.4 MB · Shared by Priya Raman, yesterday at 4:12 PM\".",
-          "internal": true,
-          "props": {}
-        },
-        "download": {
-          "slot": "file-viewer-download",
-          "element": "button",
-          "description": "An icon Button named \"Download <name>\".",
-          "internal": true,
-          "props": {}
-        },
-        "close": {
-          "slot": "file-viewer-close",
-          "element": "button",
-          "description": "An icon Button (✕) that closes the dialog.",
-          "internal": true,
-          "props": {}
-        },
-        "stage": {
-          "slot": "file-viewer-stage",
-          "element": "div",
-          "description": "Where the file is drawn, on the recessed fill, 480 tall, the file centred in it.",
-          "internal": true,
-          "props": {}
-        },
-        "image": {
-          "slot": "file-viewer-image",
-          "element": "img",
-          "description": "The image, fitted whole inside the stage, its alternative text the attachment's description or its name.",
-          "internal": true,
-          "props": {}
-        },
-        "frame": {
-          "slot": "file-viewer-frame",
-          "element": "iframe",
-          "description": "A PDF, in the browser's own viewer, across the stage, titled with the file's name.",
-          "internal": true,
-          "props": {}
-        },
-        "empty": {
-          "slot": "file-viewer-empty",
-          "element": "div",
-          "description": "The no-preview panel (an Empty): a file mark, \"No preview\", a line saying to download it, and a Download button.",
-          "internal": true,
-          "props": {}
         }
       },
       "a11y": {
-        "role": "dialog",
         "notes": [
-          "The dialog is named by the file's name (its title) and described by the line under it.",
-          "Download and close are named icon buttons; the image's alternative text is the attachment's description, else its name; a PDF's frame is titled with its name.",
-          "Focus moves into the dialog when it opens, stays inside while it is open, and goes back to what opened it."
+          "The panel is the Dialog's (role dialog, modal): named by the file name (its DialogTitle) and described by the meta line. Focus moves in when it opens, Tab stays inside, Esc closes it and focus goes back to the opener.",
+          "The image's alt text is the file name; the iframe's title is the file name. The no-preview state is plain text with a Download button.",
+          "Previous, Next, Download and Close are icon buttons named by their strings. At either end a step is aria-disabled, not disabled, so focus never drops to the page.",
+          "A step is announced with where it lands (\"Q4-release-checklist.pdf, 2 of 4\"), through the page's announcer; opening is not, as focus moving in reads the name.",
+          "Phone: the sheet's accessible name is the file name, and the screen reader starts at it when the sheet opens."
         ]
       },
       "examples": [
-        { "name": "An image", "props": {} },
         {
-          "name": "No preview",
+          "name": "Image",
+          "description": "A picture, fitted inside the stage; the header says PNG · 48 kB.",
+          "props": {}
+        },
+        {
+          "name": "PDF",
+          "description": "A PDF in an iframe, the browser's own viewer (web and desktop). The phone shows the no-preview state for it.",
           "props": {
             "file": {
-              "key": "f-2",
-              "kind": "file",
-              "fileType": "other",
-              "name": "onboarding-v4.fig",
-              "typeLabel": "Figma file",
-              "size": "18.2 MB",
-              "sharedBy": "Tomás Ortega",
-              "sharedAt": "Monday"
+              "name": "Q4-release-checklist.pdf",
+              "url": "data:application/pdf;base64,JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvQ29udGVudHMgNCAwIFIgL1Jlc291cmNlcyA8PCAvRm9udCA8PCAvRjEgNSAwIFIgPj4gPj4gPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCAxMzUgPj4Kc3RyZWFtCkJUIC9GMSAyOCBUZiA3MiA3MjAgVGQgKFE0IHJlbGVhc2UgY2hlY2tsaXN0KSBUaiBFVApCVCAvRjEgMTQgVGYgNzIgNjkwIFRkIChGcmVlemUgMTIgTm92ZW1iZXIsIDQ4LWhvdXIgc3RhZ2luZyBzb2FrLCB0aGVuIHNoaXAuKSBUaiBFVAplbmRzdHJlYW0KZW5kb2JqCjUgMCBvYmoKPDwgL1R5cGUgL0ZvbnQgL1N1YnR5cGUgL1R5cGUxIC9CYXNlRm9udCAvSGVsdmV0aWNhID4+CmVuZG9iagp4cmVmCjAgNgowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMDkgMDAwMDAgbiAKMDAwMDAwMDA1OCAwMDAwMCBuIAowMDAwMDAwMTE1IDAwMDAwIG4gCjAwMDAwMDAyNDEgMDAwMDAgbiAKMDAwMDAwMDQyNyAwMDAwMCBuIAp0cmFpbGVyCjw8IC9TaXplIDYgL1Jvb3QgMSAwIFIgPj4Kc3RhcnR4cmVmCjQ5NwolJUVPRgo=",
+              "type": "application/pdf",
+              "size": 2400000
+            }
+          },
+          "platforms": ["web", "desktop"]
+        },
+        {
+          "name": "No preview",
+          "description": "A deck the viewer cannot draw: the file glyph, \"No preview for this file\" and Download.",
+          "props": {
+            "file": {
+              "name": "q3-roadmap.key",
+              "url": "https://files.example.com/q3-roadmap.key",
+              "type": "application/x-iwork-keynote-sffkey",
+              "size": 18000000
             }
           }
         },
         {
-          "name": "Nothing about who shared it",
+          "name": "Several files",
+          "description": "Four files from one message, opened at the second: Previous, \"2 of 4\" and Next in the header.",
           "props": {
             "file": {
-              "key": "f-3",
-              "kind": "image",
-              "fileType": "image",
-              "name": "whiteboard.png",
-              "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 960 600'><rect width='960' height='600' fill='%23f3efe9'/><rect x='40' y='40' width='880' height='56' rx='12' fill='%23ffffff'/><rect x='64' y='60' width='160' height='16' rx='8' fill='%23fe4632'/><rect x='40' y='120' width='400' height='440' rx='16' fill='%23ffffff'/><rect x='464' y='120' width='456' height='200' rx='16' fill='%239fa6ff'/><rect x='464' y='344' width='456' height='216' rx='16' fill='%23ffffff'/><rect x='72' y='160' width='260' height='18' rx='9' fill='%230e1828'/><rect x='72' y='196' width='320' height='12' rx='6' fill='%23c9c4bd'/><rect x='72' y='220' width='290' height='12' rx='6' fill='%23c9c4bd'/></svg>"
-            }
+              "name": "Q4-release-checklist.pdf",
+              "url": "data:application/pdf;base64,JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvQ29udGVudHMgNCAwIFIgL1Jlc291cmNlcyA8PCAvRm9udCA8PCAvRjEgNSAwIFIgPj4gPj4gPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCAxMzUgPj4Kc3RyZWFtCkJUIC9GMSAyOCBUZiA3MiA3MjAgVGQgKFE0IHJlbGVhc2UgY2hlY2tsaXN0KSBUaiBFVApCVCAvRjEgMTQgVGYgNzIgNjkwIFRkIChGcmVlemUgMTIgTm92ZW1iZXIsIDQ4LWhvdXIgc3RhZ2luZyBzb2FrLCB0aGVuIHNoaXAuKSBUaiBFVAplbmRzdHJlYW0KZW5kb2JqCjUgMCBvYmoKPDwgL1R5cGUgL0ZvbnQgL1N1YnR5cGUgL1R5cGUxIC9CYXNlRm9udCAvSGVsdmV0aWNhID4+CmVuZG9iagp4cmVmCjAgNgowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMDkgMDAwMDAgbiAKMDAwMDAwMDA1OCAwMDAwMCBuIAowMDAwMDAwMTE1IDAwMDAwIG4gCjAwMDAwMDAyNDEgMDAwMDAgbiAKMDAwMDAwMDQyNyAwMDAwMCBuIAp0cmFpbGVyCjw8IC9TaXplIDYgL1Jvb3QgMSAwIFIgPj4Kc3RhcnR4cmVmCjQ5NwolJUVPRgo=",
+              "type": "application/pdf",
+              "size": 2400000
+            },
+            "items": [
+              {
+                "name": "release-dashboard.png",
+                "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAGQCAIAAACxkUZyAAAKCklEQVR42u3dsVHEAAwFUVVATAnEFEGbZHRBRkIpji4g5+gBGEvWfztbgT1fG52vvm4HSZI82fIISJIUYJIkBZgkSQowSZICTJIkBZgkSQEmSZICTJKkAJMkSQEmSVKASZIUYJIkKcAkSQowSZIUYJIkBZgkSQowSZICTJIkBZgkSQEmSVKASZKkAJMkKcAkSVKASZIUYJIkKcAkSQowSZIUYJIkBZgkSQEmSZICTJKkAP+zdwAAmogLsFcOABDjkl4AAM7PcKkvAADnN7jUFwCA8xsswAAALA2wdwkA0GABBgBAgAEAEGABBgBgSYC9RQCABgswAAACDACAAAswAAACDACAAAswAECA0wL8/fLMP2pIACDAuqvEACDAUwOslBoMAAJ8doA1UoMBQIAFWIABQIAFmAIMAAIswAIMAAIswBRgABBgARZgABBgP0Oi+gKAAGuw+gKAAPsUpe4CAAQYAAABFmAAgAALMAAAAizAAAABFmAAAARYgAEAAtwbYA0GAKivAAMAIMAAAAiwAAMAsCrAGgwAUF8BBgAgJsAaDABQ354AazAAQH17AizDAADpbQuwGAMAMqM7KMAkSWYqwCRJCjBJkgJMkiQFmCRJASZJkgJMkqQAkyRJASZJUoBJkqQAkyQpwCRJCjBJkhRgkiQFmCRJCjBJkgJMkiQFmCRJASZJkgJMkqQA3447sJQrnobXtzu5UgFWXOix4pLRPS7pBcIz7ASTKQF2eYE5DXZ5ya4Gl/oCsQ12c8nGBpf6ApkNdm3J3gaX+gKBDXZnyfYGl/oCaQ12YckJDRZgQIBJLg2w2wrMabDbSg5psAADAkxSgAEBFmBSgAUYEGBSgAUYEGABJgVYfYELNthVJec0WIABASYpwIAACzApwAIMCDApwAIMCLAAkwIswIAAkwIswIAACzApwAIMCDApwAIMCLAAkwIMQIBJARZgQIBJCjAgwAJMCrAAAwJMCrAAAwIswKQAjwnww+MToxRgASYFuDPAOkQBFmBSgM8OsPZwcYMFmBTgoQFWHe5usACTAjwxwHrD9Q0WYFKABZgCLMCkAAuwAFOABZgUYAGmAAswKcACTAEWYAEmBViAKcACTAqwnyFRfQVYgEkB1mCqrwCTAuxTlFRfASYpwEpMf8YgwKQA+ztCQIBJARZgQIAFmBRgAQYEmBRgAQYEWIBJARZgQIBJARZgQIAFmBRgAAJMCrAAAwJMUoABCDApwAIMCDBJAQYEWIBJARZgQIBJAY4O8OfHO3myAkwKcG6ANYC7SyzApABPDLC7z/UNFmBSgAWYFGBSgAVYgCnAAkwKsACTAkwKsACTAizApAALMAVYgEkB9jMk0s+QBJgUYCWm7gowKcA+RQn4FCVJAQYgwKQACzAgwKQACzAgwAJMCrAAAwJMCrAAAwIswKQACzAgwKQACzAgwAJMCjAAASYFWIABASYpwL/AZxE59nOSAkwKsD9jIC9WYgEmBdjfEVKDBZgUYAEWYAqwAJMCLMAUYAEmBViASQEWYFKABZgCLMCkAAswKcACTAqwBlN9BZgUYB/ioO4KMEkBBiDApAALMCDApAALMCDAAkwKsAADAkwKsAADAizApAALMCDApAALMCDAAkwKMAABJgVYgAEBJinAAASYFGABBgSYpAADAizApAALMCDApAALMCDAAkwKsAADAkwKsAADAizApAADEGBSgAUYEGCSAgxAgEkBFmBAgEkKMCDAAkwKsAADAkwKsAADAizApAALMCDApAALMCDAAkwKMAABJgVYgAEBJinAAASYFGABBgSYpAADAizApAALMLAgwBpMDqmvAAMCTFKAAQEWYFKABRgQYFKABRgQYAEmBViAgcsGWIPJCfUVYECASQowIMCnzF6Dyfb6CjAQGmANJnvrK8BAboA1mGysrwAD0QHWYLKrvgIMpAdYg8mW+gowIMAyTOk9BBgQ4GOI7jIVV4ABASa5UAEGBJikAAMCTFKABRgQYJICDAgwSQEWYECASQowIMAkBViAAQEmKcCAAJMUYAACTFKAAQEmKcCAALtKpAALMCDAJAUYEGCSAizAgACTFGBAgEkKsAADGwLsXcDKBBhwGhQXWDg6AQbSb4HHDggw4AqoL5CyPgEGck+ABw40DlCAgdD9e9pA7wYFGEgcv0cNtM9QgIG45XvOwIQlCjAgwAAEGDB7kwQyxijAgAADEGDA5k0SEGBrBwQYMEYBBmzeJAEBtnbggpv3hIE5exRgQIABCDBg8PYICLDBAwIM2KMAAwZvj4AAGzwgwIA9CjBg8PYICLDBAwIM2KMAAwZvj4AAAxBgwB4FGBBgAAIMGLw9AgJs8IAAA/YowIDB2yMgwAYPCDBgjwIMGLw9AgJs8IAAA/YowIDB2yMgwAAEGLBHAQYEGIAAAxBgQIANHhBgwB4FGDB4ewQE2OABAQbsUYABg7dHQIANHhBgwB4FGDB4ewQEGIAAA/YowIAAAxBgAAIMCLDBAwIMQIABg7dHQIANHhBgwB4FGDB4ewQE2OABAQbsUYABg7dHQIABCDBgjwIMCDAAAQYgwIAAGzwgwAAEGDB4ewQE2OABAQbsUYABg7dHQIANHhBgwB4FGDB4ewQEGIAAA/YowIAAAxBgAAIMCLDBAwIMQIABg7dHQIANHhBgwB4FGDB4ewQE2OABAQbsUYABg7dHQIC9QkCAAXsUYECAAQgwAAEGBNjgAQEGIMCAwdsjIMAGDwgwYI8CDBi8PQICbPCAAAP2KMCAwdsjIMAGDwgwYI8CDAgwAAEGIMCAABs8IMAABBgweHsEBNjgAQEG7FGAAYO3R0CADR4QYMAeBRgweHsEBNjgAQEG7FGAAYO3R0CAAQgwIMAGDwgwAAEGDN4eAQE2eECAAXsUYMDg7REQYIMHBBiwRwEGDN4eAQE2eECAAXsUYMDg7REQYAACDAiwwQMCDECAAYO3R0CADR4QYMAeBRgweHsEBNjgAQEG7FGAAYO3R0CADR4QYMAeBRgweHsEBBiAAAP2KMCAAAMQYMDg7REQYIMHBBiwRwEGDN4eAQE2eECAAXsUYMDg7REQYIMHBBiwx/4A2zwwZO32CIzaowADAgxAgAGDt0dAgA0eEGDAHgUYMHh7BATY5oEL1tcegTl7FGBAgAHsDbDNA0Pqa4/AkD2WzQNp9bVHYMIey+aBwPraI9C+x7J5ILO+9gj07rFsHoitrz0CjXssswdi02uPQOPoyv6BzOLaI+yx17riaSBJ8uoKMEmSAkySpACTJEkBJklSgEmSpACTJCnAJElSgEmSFGCSJCnAJEkKMEmSAkySJAWYJEkBJkmSAkySpACTJEkBJklSgEmSpACTJCnAJEkKMEmSFGCSJAWYJEkKMEmSAkySJAWYJEkBJkmSAkySpACTJCnAJElSgEmSXOgPLgwgdjO6q4gAAAAASUVORK5CYII=",
+                "type": "image/png",
+                "size": 48200
+              },
+              {
+                "name": "Q4-release-checklist.pdf",
+                "url": "data:application/pdf;base64,JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvQ29udGVudHMgNCAwIFIgL1Jlc291cmNlcyA8PCAvRm9udCA8PCAvRjEgNSAwIFIgPj4gPj4gPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCAxMzUgPj4Kc3RyZWFtCkJUIC9GMSAyOCBUZiA3MiA3MjAgVGQgKFE0IHJlbGVhc2UgY2hlY2tsaXN0KSBUaiBFVApCVCAvRjEgMTQgVGYgNzIgNjkwIFRkIChGcmVlemUgMTIgTm92ZW1iZXIsIDQ4LWhvdXIgc3RhZ2luZyBzb2FrLCB0aGVuIHNoaXAuKSBUaiBFVAplbmRzdHJlYW0KZW5kb2JqCjUgMCBvYmoKPDwgL1R5cGUgL0ZvbnQgL1N1YnR5cGUgL1R5cGUxIC9CYXNlRm9udCAvSGVsdmV0aWNhID4+CmVuZG9iagp4cmVmCjAgNgowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMDkgMDAwMDAgbiAKMDAwMDAwMDA1OCAwMDAwMCBuIAowMDAwMDAwMTE1IDAwMDAwIG4gCjAwMDAwMDAyNDEgMDAwMDAgbiAKMDAwMDAwMDQyNyAwMDAwMCBuIAp0cmFpbGVyCjw8IC9TaXplIDYgL1Jvb3QgMSAwIFIgPj4Kc3RhcnR4cmVmCjQ5NwolJUVPRgo=",
+                "type": "application/pdf",
+                "size": 2400000
+              },
+              {
+                "name": "q3-roadmap.key",
+                "url": "https://files.example.com/q3-roadmap.key",
+                "type": "application/x-iwork-keynote-sffkey",
+                "size": 18000000
+              },
+              {
+                "name": "Sprint 42 capacity.xlsx",
+                "url": "https://files.example.com/sprint-42-capacity.xlsx",
+                "type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                "size": 86000
+              }
+            ]
           }
         }
       ],
       "edgeCases": [
         {
-          "title": "An image that will not load",
-          "platforms": ["web", "desktop"],
-          "handling": "The image's error draws the no-preview panel in its place, with the download; the viewer never shows a broken-image mark."
+          "title": "A broken URL",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "An image that will not load (a 404, an expired signed URL, offline) turns to the no-preview state, so the file can still be downloaded; the next file starts afresh. A URL with a scheme the viewer refuses (javascript:, file:, an app's own) is never drawn: it shows the no-preview state at once, and Download is drawn only when onDownload is given."
         },
         {
-          "title": "A long name",
-          "platforms": ["web", "desktop"],
-          "handling": "The name and the line under it stay on one line each and are cut with an ellipsis; the full name is the dialog's accessible name."
+          "title": "A very long name",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "The name stays on one line and ends in an ellipsis; the stepper, Download and Close keep their room. The full name is the dialog's accessible name, the image's alt text and the download's file name."
         },
         {
-          "title": "An address that is not the web's",
-          "platforms": ["web", "desktop"],
-          "handling": "A `javascript:` or other scheme in `src` or `url` is never loaded: the viewer draws the no-preview panel instead."
+          "title": "An unknown size",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "With no `size` (a file still being scanned, a link from another service) the meta line shows the type alone (\"PDF\"); with no type either it is empty, and nothing reserves room for it."
         }
       ],
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "The kit's Dialog (Radix Dialog) at a viewer's width, with an <img>, an <iframe> for a PDF, or the kit's Empty; classes from the shared spec (packages/core/src/variants/overlays/file-viewer.ts)",
-          "import": "import { FileViewer } from \"@antfabric/ui-react\"",
+          "base": "The kit's Dialog (Radix Dialog): its root, its portalled scrim and its panel, with DialogTitle as the name and DialogDescription as the meta; the image is an <img>, the PDF an <iframe> (the browser's own PDF viewer), Download and Close the kit's icon Button. Classes from its spec.",
+          "import": "import { FileViewer } from \"@antfabric/ui-react/chat\"",
           "notes": [
-            "Open it from a Message's `onAttachmentOpen(attachment)`: the attachment is the file, with `sharedBy` and `sharedAt` added from the message.",
-            "Pass the full file's address in `src` (an image) or `src` / `url` (a PDF), not the thumbnail the attachment card drew.",
-            "An image that fails to load is drawn with the no-preview panel and its download; the next file is tried afresh.",
-            "Addresses are loaded only from http, https, blob and the app's own paths (and data: for an image), never a script."
+            "Only the given URL is drawn, in an img or an iframe; nothing is fetched or run by the viewer. A URL whose scheme is not http, https, blob or relative (an image's or a PDF's data: URL aside) is not drawn at all: the no-preview state shows instead.",
+            "Without onDownload, Download is a link with the download attribute: a browser honours the file name only for a same-origin, blob or data URL, and opens a cross-origin one instead. An app whose files are on another origin passes onDownload (or a URL that answers with Content-Disposition: attachment).",
+            "An image that fails to load turns to the no-preview state. An iframe reports no error, so a PDF URL that fails shows the browser's own error page inside the stage."
           ],
           "keyboard": [
-            { "keys": "Escape", "action": "Closes the viewer and gives focus back to what opened it" },
             {
-              "keys": "Tab",
-              "action": "Moves between download and the ✕ (and the PDF's own controls), staying in the dialog"
+              "keys": "← / →",
+              "action": "The previous or next file, with several (turned round right to left)"
+            },
+            { "keys": "Tab", "action": "Moves through Previous, Next, Download and Close, inside the viewer" },
+            {
+              "keys": "Escape",
+              "action": "Closes the viewer and gives focus back to the control that opened it"
             }
           ]
         },
         "desktop": {
           "status": "ready",
-          "base": "The same dialog as web, at desktop density",
-          "import": "import { FileViewer } from \"@antfabric/ui-react\"",
-          "keyboard": [{ "keys": "Escape", "action": "Closes the viewer" }]
+          "base": "The same file as web: the kit's Dialog with the image or the webview's PDF viewer in its body.",
+          "import": "import { FileViewer } from \"@antfabric/ui-react/chat\"",
+          "notes": [
+            "A desktop app that saves files to a folder of the person's choosing passes onDownload and opens its own save dialog."
+          ],
+          "keyboard": [
+            { "keys": "← / →", "action": "The previous or next file, with several" },
+            { "keys": "Escape", "action": "Closes the viewer" }
+          ]
         },
         "mobile": {
-          "status": "not-applicable",
-          "alternative": "A phone opens a file in the system's own viewer (Quick Look on iOS, the share sheet's apps on Android), which previews more kinds of file than an app can."
+          "status": "partial",
+          "base": "The kit's Dialog: its bottom sheet with the handle, the scrim and Android's back; React Native <Image> for a picture; Linking for a download without onDownload.",
+          "import": "import { FileViewer } from \"@antfabric/ui-react-native/chat\"",
+          "notes": [
+            "Images only: a PDF, like any other type, shows the no-preview state with Download. Zoom and swipe between files are not drawn yet; the header's Previous and Next step.",
+            "Drawn full screen over the scrim when the app's ThemeProvider sets portalHost, in place otherwise (the Dialog's rule)."
+          ],
+          "gestures": [
+            { "gesture": "Tap Previous / Next", "action": "The previous or next file, with several" },
+            { "gesture": "Drag the handle down, or tap the scrim", "action": "Closes the viewer" }
+          ]
         }
       },
-      "related": ["dialog", "attachment-card", "message", "empty"]
+      "related": ["dialog", "attachment-card", "message"]
     },
     "find-bar": {
       "id": "find-bar",
@@ -18401,7 +18416,7 @@
             "Every message has a permalink (…/c/platform-eng/p/<id>); Copy link in ⋯ copies it, and opening it scrolls to and highlights the row.",
             "A background tab still receives messages; the tab title count and favicon dot change, the row does not animate in until the tab is visible.",
             "Pressing a reaction toggles yours (each pill keeps its own state), and Retry on a failed message goes busy until the app answers (the flows pass `status`). The row itself does not toggle `hovered` on a press: in an app that would leave a bar behind on a row the pointer has left, so hover, focus inside the row, or the prop draw it.",
-            "Not in the kit yet: Message has no events for the bar's quick reactions, Add a reaction, Forward or ⋯, nor for a reaction pill's toggle (the spec defines none), so those are inert or local inside Message.",
+            "The bar and the pills report to the app: a quick reaction and a reaction pill's toggle call `onReact(emoji)`, Add a reaction `onAddReaction(anchor)`, Forward `onForward(anchor)`, a product action `onAction(action, anchor)`, and ⋯ `onMenuOpenChange(menuOpen, anchor)`; with `menuItems` the bar draws the ⋯ menu itself and a chosen row calls `onMenuSelect(item)`. Left out, a handler's press reaches nothing in the app.",
             "The words in `body` are plain. A message written in markdown, with @mentions and #channels, is drawn by RichText given as children (`<Message …><RichText>{text}</RichText></Message>`, `body` left empty)."
           ],
           "keyboard": [
@@ -18423,7 +18438,7 @@
             "The grouped row's gutter time is opacity-hidden, not display-hidden, and never wraps (\"03:02 PM\" in 32px of width once grew every row from 24 to 39px).",
             "The unread wash is surface.unread, the lighter coral.",
             "queued exists only here: an unacknowledged send is kept in the app's cache and resent in order on reconnect, surviving an app restart.",
-            "Not in the kit yet: events for the bar's reactions, Forward and ⋯, and for a reaction pill's toggle (the spec defines none on Message); right-click opening the ⋯ menu is the app's."
+            "The bar's reactions, Add a reaction, Forward, product actions and ⋯ report as on the web (`onReact`, `onAddReaction`, `onForward`, `onAction`, `onMenuOpenChange`, `onMenuSelect`), and a reaction pill's toggle calls `onReact`; right-click opening the ⋯ menu is the app's."
           ],
           "keyboard": [
             { "keys": "↑ / ↓", "action": "Moves the message cursor" },
@@ -18734,17 +18749,17 @@
             },
             "sticky": {
               "type": "boolean",
-              "description": "The floating day pill pinned to the top of the scroller. On web and desktop it is a button that opens the jump-to-day menu (Today, Yesterday, Last week, a calendar).",
+              "description": "The floating day pill pinned to the top of the scroller. On web and desktop it is a button that opens the jump-to-day menu (Today, Yesterday, Last week, a calendar). Any other day divider can open that menu too: give it onJump.",
               "default": false
             },
             "onJump": {
               "type": "event",
-              "description": "The sticky pill was pressed: open the jump-to-day menu.",
+              "description": "The day pill was pressed: open the jump-to-day menu. The sticky pill is always that button. A day divider that is not sticky draws its day as the same button (inside its heading, with the chevron) only when it is given onJump; without it the divider is a heading between two rules, as before. Ignored for kind new.",
               "platforms": ["web", "desktop"]
             },
             "expanded": {
               "type": "boolean",
-              "description": "The jump-to-day menu the sticky pill opens is open: the pill reports it through aria-expanded. Left out, the pill says nothing about the menu's state.",
+              "description": "The jump-to-day menu the pill opens (the sticky pill, or a day divider's with onJump) is open: the pill reports it through aria-expanded. Left out, the pill says nothing about the menu's state.",
               "platforms": ["web", "desktop"]
             },
             "level": {
@@ -18760,7 +18775,8 @@
         "role": "heading",
         "notes": [
           "Date dividers are exposed as headings (level 3 by default, `level` sets it) in the timeline, so screen-reader users can jump day by day with the heading rotor or H.",
-          "The sticky pill's name says what it shows and what it does: \"Showing Yesterday. Jump to another day\". It reports `aria-expanded` from the `expanded` prop when the product gives it."
+          "The sticky pill's name says what it shows and what it does: \"Showing Yesterday. Jump to another day\". It reports `aria-expanded` from the `expanded` prop when the product gives it.",
+          "A day divider given `onJump` keeps its heading: the row stays the heading (named by the day, so the heading list still reads \"Monday, 27 October\") and holds the day's button, which is named like the sticky pill's and reports `aria-expanded` the same way."
         ]
       },
       "states": ["hover", "focus"],
@@ -18769,7 +18785,13 @@
         { "name": "A weekday", "props": { "label": "Monday" } },
         { "name": "Older date", "props": { "label": "Monday, 27 October" } },
         { "name": "New messages", "props": { "kind": "new" } },
-        { "name": "Sticky day pill", "props": { "label": "Yesterday", "sticky": true } }
+        { "name": "Sticky day pill", "props": { "label": "Yesterday", "sticky": true } },
+        {
+          "name": "Jump from a day divider",
+          "description": "A day in the list that is given onJump (the example passes true, which the catalogue answers with a handler that does nothing): the day is the pill's button, with its chevron, between the two rules. Pressing it opens the jump-to-day menu, as the sticky pill does.",
+          "props": { "label": "Monday, 27 October", "onJump": true },
+          "platforms": ["web", "desktop"]
+        }
       ],
       "edgeCases": [
         {
@@ -25045,6 +25067,11 @@
               "sample": "Messages",
               "platforms": ["web", "desktop"]
             },
+            "viewportRef": {
+              "type": "object",
+              "description": "A ref to the viewport, the element that scrolls (a React ref object or callback ref to an HTMLDivElement). ref stays on the root, which is only the clipped box. Set scrollTop on it to scroll from code, or read it. On the phone the ScrollView is not reachable through this kit's props.",
+              "platforms": ["web", "desktop"]
+            },
             "className": {
               "type": "string",
               "description": "Classes over the area, merged over its own. Its size goes here (h-64, grow); without one it is as tall as what it holds."
@@ -25079,6 +25106,11 @@
           "title": "Long rows in a narrow column",
           "platforms": ["web", "desktop"],
           "handling": "Radix wraps the viewport's content in a table-display box that grows to the widest row, so a row that should truncate would run past the column and push its trailing badge or chevron out of view. Scrolling along y only (the default) lays that wrapper out as a block at the viewport's width, so a `truncate` label gives way and the badge stays in view. `axis=\"x\"` and `\"both\"` keep the table box, so content can still grow wider than the viewport and scroll sideways. The phone's ScrollView lays its content out at the view's width already."
+        },
+        {
+          "title": "Scroll to the end from code",
+          "platforms": ["web", "desktop"],
+          "handling": "ref is the root, which does not scroll; viewportRef is the viewport, which does. A message list that follows new messages sets its scrollTop through it: `const list = useRef<HTMLDivElement>(null); useEffect(() => { const el = list.current; if (el) el.scrollTop = el.scrollHeight; }, [messages.length]); <ScrollArea aria-label=\"Messages\" viewportRef={list} className=\"h-64\">…</ScrollArea>`. The ref is set once the area has mounted, never during the server render. The phone has no equivalent prop: its ScrollView is inside the kit."
         }
       ],
       "platforms": {
@@ -26445,252 +26477,213 @@
     },
     "side-panel": {
       "id": "side-panel",
-      "name": "SidePanel",
-      "category": "layout",
+      "name": "Side panel",
+      "category": "shell",
       "level": "organism",
       "status": "draft",
-      "support": { "web": "ready", "desktop": "ready", "mobile": "not-applicable" },
-      "description": "A panel beside the content: a thread, the pinned messages, the files, the members, a record's details. It docks (a PaneAside) while its row has room and lies over the content on a scrim (a Sheet from the end edge) when it has not; the kit measures the row with a ResizeObserver, since a spec cannot query its container. Focus moves in when it opens and back to what opened it when it closes; Escape closes it unless a field has focus; its contents fade in when it switches from one panel to another (`view`).",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
+      "description": "A panel beside a pane's main column, with its own header (an optional ‹ back, the title, ✕) and a body that scrolls: replies to a comment, a record's details, an inspector. On web and desktop it docks in the layout beside the content, as PaneAside does, while its host is at least dockAt wide, and opens as the kit's Sheet from the right when it is not; mode forces either. The phone draws it as a full-height Sheet. Put it in a Pane after the PaneMain.",
       "files": {
-        "react": "packages/react/src/components/layout/side-panel.tsx",
-        "reactNative": null,
-        "docs": "packages/docs/src/components/layout/side-panel.ts",
-        "spec": "packages/core/src/variants/layout/side-panel.ts"
+        "react": "packages/react/src/components/shell/side-panel.tsx",
+        "reactNative": "packages/react-native/src/components/shell/side-panel.tsx",
+        "docs": "packages/docs/src/components/shell/side-panel.ts",
+        "spec": "packages/core/src/variants/shell/side-panel.ts"
       },
       "exports": { "component": "SidePanel", "props": "SidePanelProps" },
-      "kind": "primitive",
+      "kind": "pattern",
       "props": {},
       "parts": {
         "root": {
           "slot": "side-panel",
           "element": "aside",
-          "description": "Docked, an <aside> (PaneAside: a pane-aside wide, a hairline on its inner edge) on the card's fill, the row's full height, named by `label`. Over the content, a Sheet's panel (role dialog, modal) from the end edge, as wide, on its scrim; a press on the scrim closes it.",
+          "description": "Docked, a complementary region (<aside>) in the layout, a pane-aside wide with a hairline on its inner edge; as an overlay, the Sheet's panel (role dialog) on its scrim, at the same width. Drawn from its own data-slots: side-panel-header (the strip), side-panel-title, side-panel-description, side-panel-body (the ScrollArea, or the phone's ScrollView) and side-panel-footer (with footer). The ‹ (with onBack) and the ✕ are the kit's ghost icon Buttons, which keep their own data-slot (button); classNames styles them as side-panel-back and side-panel-close. The phone's root is the Sheet's (sheet-overlay, sheet-content) with the same parts inside.",
           "required": true,
           "props": {
-            "children": {
-              "type": "node",
-              "description": "A SidePanelHeader, a SidePanelBody and, optionally, a SidePanelFooter."
-            },
-            "expanded": {
+            "open": {
               "type": "boolean",
-              "description": "Whether the panel is drawn. Escape, the header's ✕ and (over the content) a press on the scrim ask to close it.",
-              "default": true
+              "description": "Open, when the app holds it (with onOpenChange). Left out, the panel holds its own, starting closed.",
+              "sample": true
+            },
+            "onOpenChange": {
+              "type": "event",
+              "description": "Every open and close the panel asks for: the ✕ and Esc, and as an overlay a press on the scrim (the phone: the handle, a drag down, the backdrop and Android's back).",
+              "args": "open: boolean",
+              "changes": "open"
+            },
+            "title": {
+              "type": "string",
+              "description": "The panel's name, in its header: its accessible name too (the region's, or the dialog's). Left out, name the panel with aria-label.",
+              "sample": "Replies"
+            },
+            "description": {
+              "type": "string",
+              "description": "A line under the title, truncated.",
+              "sample": "On the launch checklist"
+            },
+            "onBack": {
+              "type": "event",
+              "description": "Draws a ‹ back button before the title, for a step back inside the panel (a reply thread back to the comments). Called with no arguments; the app changes what the panel shows."
             },
             "mode": {
               "type": "enum",
-              "description": "auto docks the panel while its row is at least `dockMinWidth` wide and lays it over the content below that (docked until the row is measured, as on a server render). docked and overlay fix it.",
+              "description": "docked: in the layout beside the content. overlay: the kit's Sheet from the right, modal. auto: docked while the host is at least dockAt wide, an overlay when narrower. The phone always draws the full-height Sheet.",
               "default": "auto",
-              "options": ["auto", "docked", "overlay"]
+              "options": ["auto", "docked", "overlay"],
+              "platforms": ["web", "desktop"]
             },
-            "dockMinWidth": {
+            "dockAt": {
               "type": "number",
-              "description": "The width of the panel's row, the content and the panel together, in px, from which an `auto` panel docks.",
-              "default": 960
+              "description": "The width in px of the panel's host (the Pane it sits in) at which auto docks. Measured on the host with a ResizeObserver, not the window. The default, 960, is a pane-aside panel (360) beside a main column of at least 600.",
+              "default": 960,
+              "platforms": ["web", "desktop"]
             },
-            "view": {
+            "aria-label": {
               "type": "string",
-              "description": "What the panel holds (thread, pinned, files, members, details): when it changes, the contents fade in, as one panel switches to another.",
-              "default": "",
-              "sample": "thread"
-            },
-            "label": {
-              "type": "string",
-              "description": "The panel's accessible name: the landmark's while docked, the dialog's while over the content.",
-              "default": "",
-              "sample": "Thread"
-            },
-            "onExpandedChange": {
-              "type": "event",
-              "description": "The panel was closed from inside it (Escape, the ✕, the scrim). Focus has gone back to what opened it.",
-              "args": "expanded: boolean",
-              "changes": "expanded"
-            },
-            "className": { "type": "string", "description": "Classes over the panel, merged over its own." },
-            "style": {
-              "type": "object",
-              "description": "Inline style over the classes. Docked, its height comes from its row."
-            }
-          }
-        },
-        "header": {
-          "slot": "side-panel-header",
-          "element": "div",
-          "description": "The strip the panel starts with, under a hairline: back, the icon, the title and its count, the app's actions and the ✕.",
-          "props": {
-            "title": { "type": "node", "description": "The panel's name, on one line (an <h2>)." },
-            "icon": { "type": "icon", "description": "A mark before the title, in the muted ink." },
-            "count": {
-              "type": "number",
-              "description": "How many the panel holds (replies, members, files), after the title. Zero draws nothing.",
-              "default": 0
-            },
-            "back": {
-              "type": "boolean",
-              "description": "Draws a back button first (inside a SidePanel), for a panel opened from another (a thread from the list of threads).",
-              "default": false
-            },
-            "onBack": { "type": "event", "description": "The back button was pressed." },
-            "actions": { "type": "node", "description": "The app's buttons (icon Buttons), before the ✕." },
-            "closable": {
-              "type": "boolean",
-              "description": "Draws the ✕ that closes the panel (inside a SidePanel).",
-              "default": true
+              "description": "The panel's accessible name when it has no title.",
+              "platforms": ["web", "desktop"]
             },
             "children": {
               "type": "node",
-              "description": "Anything else in the strip, after the title and before the actions."
+              "description": "What the panel holds: drawn in its body, padded, which scrolls under the header."
             },
-            "className": { "type": "string", "description": "Classes over the part, merged over its own." }
-          }
-        },
-        "body": {
-          "slot": "side-panel-body",
-          "element": "div",
-          "description": "The part that scrolls: a ScrollArea that takes the height the header and the footer leave. It takes ScrollArea's props.",
-          "props": {
-            "children": { "type": "node" },
-            "axis": { "type": "enum", "default": "y", "options": ["y", "x", "both"] },
-            "aria-label": {
-              "type": "string",
-              "description": "The body's accessible name, since it is focusable while it scrolls."
+            "footer": {
+              "type": "node",
+              "description": "Pinned under the body (a reply box), under a hairline: it never scrolls away, and the body scrolls between the header and it. The same docked and as an overlay; on the phone it sits above the home inset and rises with the keyboard."
             },
-            "className": { "type": "string", "description": "Classes over the body, merged over its own." },
-            "style": { "type": "object" }
+            "className": { "type": "string", "description": "Classes over the panel, merged over its own." },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, by data-slot (side-panel-header, -title, -description, -body, -footer), merged over each part's own; side-panel-back and side-panel-close merge onto the header's Buttons."
+            },
+            "style": {
+              "type": "object",
+              "description": "Inline style over the classes. Docked, its height comes from the Pane it sits in."
+            }
           }
-        },
-        "footer": {
-          "slot": "side-panel-footer",
-          "element": "div",
-          "description": "Pinned under the body, over a hairline: a thread's reply composer, a row of actions.",
-          "props": {
-            "children": { "type": "node" },
-            "className": { "type": "string", "description": "Classes over the part, merged over its own." },
-            "style": { "type": "object" }
-          }
-        },
-        "anchor": {
-          "slot": "side-panel-anchor",
-          "element": "span",
-          "description": "Where the panel sits in its row while it lies over the content, drawn as nothing: the kit measures its parent.",
-          "internal": true,
-          "props": {}
-        },
-        "view": {
-          "slot": "side-panel-view",
-          "element": "div",
-          "description": "The panel's contents, drawn again (and faded in) when `view` changes.",
-          "internal": true,
-          "props": {}
-        },
-        "back": {
-          "slot": "side-panel-back",
-          "element": "button",
-          "description": "The header's back button (an icon Button, arrow left), named \"Back\".",
-          "internal": true,
-          "props": {}
-        },
-        "icon": {
-          "slot": "side-panel-icon",
-          "element": "svg",
-          "description": "The header's mark before the title.",
-          "internal": true,
-          "props": {}
-        },
-        "title": {
-          "slot": "side-panel-title",
-          "element": "h2",
-          "description": "The header's title, on one line.",
-          "internal": true,
-          "props": {}
-        },
-        "count": {
-          "slot": "side-panel-count",
-          "element": "span",
-          "description": "How many the panel holds, in tabular figures after the title.",
-          "internal": true,
-          "props": {}
-        },
-        "actions": {
-          "slot": "side-panel-actions",
-          "element": "div",
-          "description": "The header's row of the app's buttons.",
-          "internal": true,
-          "props": {}
-        },
-        "close": {
-          "slot": "side-panel-close",
-          "element": "button",
-          "description": "The header's ✕ (an icon Button), named \"Close panel\", which closes the panel.",
-          "internal": true,
-          "props": {}
         }
       },
       "a11y": {
-        "role": "complementary, or dialog over the content",
+        "role": "complementary",
+        "label": "{title}",
         "notes": [
-          "Docked, the panel is a complementary landmark named by `label`; over the content, a modal dialog named by it.",
-          "The header's title is an <h2>; back and ✕ are named icon buttons.",
-          "Focus moves into the panel when it opens and back to what opened it when it closes; while it lies over the content, Tab stays inside."
+          "Docked, a complementary region (<aside>) labelled by its title (aria-labelledby), else by aria-label. It does not trap focus.",
+          "As an overlay, a dialog labelled by its title, else by aria-label, and described by its description; modal: Tab wraps inside and the page behind is inert.",
+          "The ✕ is named Close and the ‹ Back (the kit's strings: close and back)."
         ]
       },
       "examples": [
-        { "name": "A thread, docked", "props": { "mode": "docked", "style": { "height": 360 } } },
-        { "name": "Over the content", "props": { "mode": "overlay" } },
         {
-          "name": "Members, from another panel",
-          "props": { "mode": "docked", "view": "members", "label": "Members", "style": { "height": 360 } },
+          "name": "Docked",
+          "description": "In the layout, a pane-aside wide, beside the content it belongs to.",
+          "props": { "mode": "docked", "style": { "height": 360 } }
+        },
+        {
+          "name": "Overlay",
+          "description": "The kit's Sheet from the right, over a scrim; in an app it covers the whole window.",
+          "props": { "mode": "overlay" },
+          "platforms": ["web", "desktop"]
+        },
+        {
+          "name": "Auto",
+          "description": "Docks while its host is at least dockAt (960) wide and opens over the content when it is narrower, measured on the host, not the window. The server draws it docked until the host is measured; here, in a 480-wide host, the catalogue opens it over the content.",
+          "props": { "mode": "auto", "style": { "height": 360 } }
+        },
+        {
+          "name": "With back",
+          "description": "onBack draws a ‹ before the title, for a step back inside the panel: one reply thread back to the comments.",
+          "props": { "mode": "docked", "onBack": true, "style": { "height": 360 } }
+        },
+        {
+          "name": "Details",
+          "description": "A record's details, the other kind of panel.",
+          "props": { "mode": "docked", "title": "Launch checklist", "description": "Task", "style": { "height": 300 } },
           "slots": ["children"]
+        },
+        {
+          "name": "Long body",
+          "description": "Only the body scrolls; the header stays.",
+          "props": { "mode": "docked", "style": { "height": 320 } },
+          "slots": ["children"]
+        },
+        {
+          "name": "With a footer",
+          "description": "A reply box pinned under a long body: the body scrolls between the header and the footer.",
+          "props": { "mode": "docked", "style": { "height": 420 } },
+          "slots": ["children", "footer"]
         }
       ],
       "edgeCases": [
         {
-          "title": "The window narrows while the panel is docked",
+          "title": "Switching modes while open",
           "platforms": ["web", "desktop"],
-          "handling": "Below `dockMinWidth` the panel moves over the content on a scrim, and back beside it when the row widens again. Its contents are drawn again in the new place, so the app keeps what they hold (a draft, a scroll) in its own state."
+          "handling": "Changing mode, or an auto panel's host crossing dockAt, keeps the panel open: it moves between the layout and the Sheet with its title and body. The body is drawn again in its new place, so keep state that must survive (a draft reply) in the app, not in the body's children."
         },
         {
-          "title": "A field has focus",
+          "title": "A narrow container",
           "platforms": ["web", "desktop"],
-          "handling": "Escape in the thread's composer or a search clears or cancels there; it never closes the panel under the person typing."
+          "handling": "auto opens the panel over the content when its host is narrower than dockAt. A panel forced to docked is never wider than its host: in a host narrower than a pane-aside it fills it."
         },
         {
-          "title": "Nothing to count",
+          "title": "No title",
           "platforms": ["web", "desktop"],
-          "handling": "A count of zero draws nothing after the title, never a 0."
+          "handling": "The header keeps ‹ and ✕ and draws no heading; name the panel with aria-label (the phone: accessibilityLabel), which names the region or the dialog. With neither, it has no name: always give one."
+        },
+        {
+          "title": "A footer with no body",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "The body is still drawn, empty, and takes the height the header leaves, so the footer stays pinned at the foot of the panel rather than rising under the header."
         }
       ],
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "PaneAside while docked, a Radix Dialog (the kit's Sheet, from the end edge) while over the content; ScrollArea for the body; classes from the shared spec (packages/core/src/variants/layout/side-panel.ts)",
-          "import": "import { SidePanel, SidePanelHeader, SidePanelBody, SidePanelFooter } from \"@antfabric/ui-react\"",
+          "base": "Docked, an <aside> drawn from the shared spec (packages/core/src/variants/shell/side-panel.ts) like PaneAside, with the kit's focus contract (useOverlayFocus, no trap); as an overlay, the kit's Sheet (Radix Dialog through SheetContent, its scrim, trap, Esc and focus return) holding the same header and body. The header's buttons are the kit's ghost icon Buttons; the body is ScrollArea. auto measures the host with a ResizeObserver",
+          "import": "import { SidePanel } from \"@antfabric/ui-react/shell\"",
           "notes": [
-            "Put the panel in the row beside the content (a Pane's row, beside its PaneMain): it measures that row. Under `dockMinWidth` it moves over the content on a scrim and back beside it when there is room again.",
-            "Docked, the panel takes focus only when it opens while the page is up (never when the page is drawn with it open) and gives it back to what opened it when it closes. Over the content it is a modal dialog: focus stays inside until it closes.",
-            "Escape closes the panel unless a field has focus (a composer's draft, a search) or a control inside is open; Escape there belongs to it.",
-            "Switching panels (`view`: thread, then members) draws the new contents and fades them in; reduced motion turns the fade off."
+            "Until the host is measured (the server, the first render) an auto panel is docked, so a wide layout never flashes a scrim; the measure runs before the first paint.",
+            "Docked, focus moves into the panel when it opens (not when it is open from the first render) and goes back to the opener when it closes, if focus was in the panel.",
+            "As an overlay it is the Sheet: drawn in place in the catalogue's 640 × 420 window, portalled over the whole window in an app."
           ],
           "keyboard": [
-            { "keys": "Escape", "action": "Closes the panel, unless a field has focus" },
+            {
+              "keys": "Esc",
+              "action": "Closes the panel while focus is inside it (docked) or it is open (overlay); focus goes back to the opener"
+            },
             {
               "keys": "Tab",
-              "action": "Moves through the panel (and stays in it while it lies over the content)"
+              "action": "Docked, moves through the panel and on past it; as an overlay, wraps inside it"
             }
           ]
         },
         "desktop": {
           "status": "ready",
-          "base": "The same as web, at desktop density",
-          "import": "import { SidePanel, SidePanelHeader, SidePanelBody, SidePanelFooter } from \"@antfabric/ui-react\"",
-          "keyboard": [{ "keys": "Escape", "action": "Closes the panel, unless a field has focus" }]
+          "base": "The same @antfabric/ui-react component as the web, at desktop density",
+          "import": "import { SidePanel } from \"@antfabric/ui-react/shell\""
         },
         "mobile": {
-          "status": "not-applicable",
-          "alternative": "A phone has no room beside the content: the thread, the members or the details open as a screen of their own, pushed onto the stack, with the MobileHeader's back."
+          "status": "ready",
+          "base": "The kit's Sheet (its root and the drawer's full-height panel: scrim, handle, drag down, Android's back), with the panel's header (back, title, close) and a ScrollView body through Uniwind",
+          "import": "import { SidePanel } from \"@antfabric/ui-react-native/shell\"",
+          "notes": [
+            "mode and dockAt are the web's: a phone screen has no room for a panel beside its content, so it is always the full-height sheet.",
+            "The back button is a chevron on iOS and an arrow on Android, as the mobile header's."
+          ],
+          "gestures": [
+            {
+              "gesture": "Drag the header or the handle down",
+              "action": "Closes the panel (onOpenChange(false))"
+            }
+          ]
         }
       },
-      "related": ["pane", "sheet", "pane-header", "scroll-area"],
-      "flows": [{ "id": "open-thread", "title": "Open a thread beside the channel", "platforms": ["web", "desktop"] }]
+      "related": ["pane", "sheet", "scroll-area", "app-shell"],
+      "flows": [
+        {
+          "id": "open-back-close",
+          "title": "Open, step back, close",
+          "platforms": ["web", "desktop", "mobile"]
+        }
+      ]
     },
     "sidebar": {
       "id": "sidebar",

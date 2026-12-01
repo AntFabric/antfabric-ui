@@ -72,6 +72,18 @@ export interface ComposerSuggestion {
   insert?: string;
 }
 
+/** A file opened in FileViewer: its name, where it is, its content type and, when known, its size in bytes. */
+export interface FileViewerFile {
+  /** The file name as uploaded: the viewer's title and its download name. */
+  name: string;
+  /** Where the file is (http, https, blob, a relative path, or an image or PDF `data:` URL); the viewer only renders it in an img or iframe. */
+  url: string;
+  /** Its content type (`image/png`, `application/pdf`), which picks the preview. */
+  type: string;
+  /** Its size in bytes; left out, the meta line shows the type alone. */
+  size?: number;
+}
+
 /** One step an agent took: a tool call, a plugin action. AgentSteps and ThinkingIndicator draw it. */
 export interface AgentStep {
   key: string;

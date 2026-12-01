@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import { KeyboardAvoidingView, PixelRatio, Platform, Pressable, StyleSheet, Text, TextInput, View, type ViewStyle } from "react-native";
 import { buttonBadgeClass, composerSheet, composerSpec, defineVariants, useControllable, useStrings, type Attachment, type ComposerSuggestion, type IconActionItem, type KitStrings } from "@antfabric/ui-core";
 import { useResolveClassNames, withUniwind } from "uniwind";
@@ -112,6 +112,8 @@ export interface ComposerProps extends RootProps {
   maxLength?: number;
   /** Focuses the field when the composer mounts (after Reply or Edit opens it). */
   autoFocus?: boolean;
+  /** A ref to the text field (`ref` is the root), so the app can focus it or read what it holds. The composer's own focus and autofocus keep working. */
+  fieldRef?: Ref<TextInput>;
   /**
    * The composer lifts itself above the keyboard (a `KeyboardAvoidingView`, padding on iOS). Off by default: a screen that already
    * resizes for the keyboard (Android's `adjustResize`, a navigator, a sheet) must not do it twice. Home-indicator spacing is the
@@ -127,6 +129,8 @@ export interface ComposerProps extends RootProps {
   /** Called with `alsoSend` as a tap on "Also send to" leaves it. */
   onAlsoSendChange?: (alsoSend: boolean) => void;
   onSend?: (text: string) => void;
+  /** Editing only: Enter or Save with the draft emptied. Given, the press is not refused: the app offers to delete the message instead of saving an empty edit. Left out, an emptied edit is refused and Save stays disabled. */
+  onEmptySave?: () => void;
   /** Stop was pressed while `streaming`. */
   onStop?: () => void;
   onCancelEdit?: () => void;
@@ -305,11 +309,13 @@ export function Composer({
   disabled = false,
   maxLength,
   autoFocus = false,
+  fieldRef,
   avoidKeyboard = false,
   footer,
   onValueChange,
   onAlsoSendChange,
   onSend,
+  onEmptySave,
   onStop,
   onCancelEdit,
   onAttach,
@@ -372,6 +378,8 @@ export function Composer({
   };
   // Only the upload stands in the way: Send stays pressable, so a tap says why it waits.
   const waiting = typed && attachmentsLoading && !tooLong && !offline && !disabled && !streaming;
+  // An edit emptied of its words: with `onEmptySave` the press goes to the app (which offers to delete the message); without it, refused as before.
+  const emptySave = editing && !typed && onEmptySave !== undefined && !disabled && !streaming;
   // The counter is read at a few thresholds (100, 50, 10 left, then over), not on every keystroke.
   const left = /\d/.test(lengthHint) ? Number(lengthHint.replace(/[^\d]/g, "")) : null;
   const bucket = tooLong ? "over" : left === null ? "none" : left <= 10 ? "10" : left <= 50 ? "50" : left <= 100 ? "100" : "none";
@@ -400,6 +408,10 @@ export function Composer({
   const send = () => {
     // Send is disabled while a file uploads; a tap in that window says why (iOS has no live region for the hint).
     if (waiting) announce(str("uploadWaiting"));
+    if (emptySave) {
+      onEmptySave?.();
+      return;
+    }
     if (!sendable) return;
     const words = draft;
     // Cleared in the same tick as the tap, so a double tap cannot send twice.
@@ -415,6 +427,7 @@ export function Composer({
 
   const input = (
     <TextInput
+      ref={fieldRef}
       multiline
       value={draft}
       placeholder={placeholder || str("placeholder")}
@@ -505,10 +518,10 @@ export function Composer({
       ) : (
         <Button
           size="icon"
-          variant={sendable ? "primary" : "ghost"}
+          variant={sendable || emptySave ? "primary" : "ghost"}
           accessibilityLabel={editing ? str("save") : str("sendMessage")}
           onPress={send}
-          disabled={!sendable && !waiting}
+          disabled={!sendable && !waiting && !emptySave}
           className={sendClass}
         >
           <Icon name={editing ? "check" : "send"} />

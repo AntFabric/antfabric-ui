@@ -1,15 +1,12 @@
 # @antfabric/ui-react
 
+## 2.5.0
 
-## 2.3.0
-
-The components the Channels app found missing, built generically. A minor release: everything is added, nothing an app wrote stops working.
+The components the Channels app found missing and 2.4.0 did not already add, built generically. A minor release: everything is added, nothing an app wrote stops working.
 
 ### Added
 
-- **`SidePanel`**, with **`SidePanelHeader`**, **`SidePanelBody`** and **`SidePanelFooter`** (web and desktop): a panel beside the content (a thread, the members, the details) that docks (a PaneAside) while its row is at least `dockMinWidth` wide and lies over the content on a scrim (a Sheet) below that, measured with a ResizeObserver. `expanded` / `onExpandedChange`, `mode` (`auto`, `docked`, `overlay`), `view` (the contents fade in when it changes), `label`. Focus moves in when it opens and back to the opener when it closes; Escape closes it unless a field has focus. The header takes `title`, `icon`, `count`, `back` / `onBack`, `actions` and `closable`.
 - **`FindBar`** (web and desktop): find in a conversation or a document. The kit's SearchField, "3 of 12" (or "No results"), previous, next and close. `value` / `onValueChange`, `total`, `current` / `onCurrentChange` (wraps round), `expanded` / `onExpandedChange`, `placeholder`, `loading`. Enter and Shift+Enter step through the matches; Escape closes it and gives focus back to what opened it.
-- **`FileViewer`** (web and desktop): a large dialog that previews a file: an image, a PDF in the browser's own viewer, or a no-preview panel with a download. `open` / `onOpenChange`, `file` (the conversation's `Attachment` with `sharedBy` and `sharedAt`), `onDownload`. Only http, https, blob and same-origin addresses are loaded (and data: for an image).
 - **`InlineEdit`** (web, desktop and phone): words that become a field when pressed. `value` / `onValueChange` (on save, trimmed), `editing` / `onEditingChange`, `placeholder`, `label`, `maxLength`, `multiline`, `disabled`. Enter or leaving the field saves, Escape puts the words back.
 - **`Composer` suggestions**: typing `@` or `/` at the start of a word opens a list above the box. New props `suggestions` (`ComposerSuggestion { key, label, detail, args, tag, icon, insert }`), `onSuggestionQueryChange(trigger, query)` and `onSuggestionSelect(item, trigger)`. ↑ and ↓ move (focus stays in the field), Enter or Tab picks, Escape closes it for that word. Nothing changes for a Composer given no suggestions.
 - **`RichText` `highlight` and `highlightCurrent`**: the matches of a find, marked on the warning's pale wash, the current one stronger and `aria-current`.
@@ -20,6 +17,42 @@ The components the Channels app found missing, built generically. A minor releas
 
 - **`Sidebar` trees draw the open row's branch darker**: the elbow of every row that holds the open one (`aria-current`) takes the selected edge, and once the page is up the guide line is darker from its top down to that elbow.
 - **`Button`**'s icon sizes take their font size from `text-size-inherit` instead of an arbitrary `[font-size:inherit]`, so a product's `text-*` class on an icon Button wins; nothing it draws moves.
+
+## 2.4.0
+
+A minor release: two components and one Composer event added, nothing an app wrote stops working.
+
+### Added
+
+- **`SidePanel`** (`./shell`): a panel beside the content that docks when there is room and overlays (as the kit's `Sheet`, with scrim and focus trap) when there is not. `mode` `"auto"` (default), `"docked"` or `"overlay"`; `dockAt` sets the width at which `auto` docks (960 by default, measured with a ResizeObserver). `title`, `description`, `onBack` (a ‹ step back), `footer` (pinned under the scrolling body, for a reply box or actions), `open` / `onOpenChange`. Docked it is a labelled `complementary` region (Esc closes, focus returns); overlaid it is a dialog. Switching between the two while open remounts the body.
+- **`FileViewer`** (`./chat`): previews an image or a PDF in a dialog, with Download and Close, and a "No preview for this file" state for other types or a failed load. `items` with `index` / `onIndexChange` steps between files (← →, buttons, "{n} of {m}"). Without `onDownload`, Download is a plain link download.
+- **`Composer` `onEmptySave()`**: in `mode="editing"`, submitting an emptied draft calls it instead of being refused, so an app can offer to delete the message. Without it, behaviour is unchanged.
+
+### Changed
+
+- **Message's docs** no longer say its reactions, Forward and ⋯ have no events: `onReact`, `onAddReaction`, `onForward`, `onAction`, `onMenuSelect` and `onMenuOpenChange` are wired.
+
+## 2.3.1
+
+### Fixed
+
+- **`Dialog`, `AlertDialog` and `CommandDialog`**: a portalled scrim now covers the whole window. Browsers apply `align-self` to a fixed box, and the spec's `self-start` (which places the picture drawn in place) stayed beside `fixed inset-0`, so the scrim shrank to the panel's height and the panel sat at the top of the window. The portalled scrim adds `self-stretch`. The catalogue's in-place pictures are unchanged.
+
+## 2.3.0
+
+A minor release: three props added and one fix, nothing an app wrote stops working.
+
+### Added
+
+- **`Composer` `fieldRef`**: a ref to the text field, merged with the Composer's own, so an app can read or restore the selection (after a format button, say).
+- **`Composer` `onCommands(anchor)`**: the slash-command button now passes itself, as `onMention` does, so a command list can be anchored to it. Callers that ignore the argument are unaffected.
+- **`ScrollArea` `viewportRef`**: a ref to the element that scrolls, for scrolling to the end or to an item from code. `ref` stays on the root.
+- **`MessageDivider` jump from a day divider**: a date divider given `onJump` draws its day as the jump pill (the sticky pill's look, chevron and `aria-expanded` from `expanded`), so any day can open the jump-to-day menu. Without `onJump` it draws as before.
+
+### Fixed
+
+- **`Calendar`** keeps its natural width inside a popover or any container that sizes to its content.
+
 ## 2.2.0
 
 A minor release: one component added and one fix, nothing an app wrote stops working.

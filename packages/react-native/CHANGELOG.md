@@ -1,7 +1,6 @@
 # @antfabric/ui-react-native
 
-
-## 2.3.0
+## 2.5.0
 
 ### Added
 
@@ -9,7 +8,22 @@
 - **`Composer` suggestions**: `suggestions`, `onSuggestionQueryChange` and `onSuggestionSelect`, as on the web. The list is drawn above the bar; a tap picks a row and Android's back closes it for that word.
 - **`RichText` `highlight` and `highlightCurrent`**, and **`Badge variant="danger"`**, as on the web.
 
-SidePanel, FindBar and FileViewer are web and desktop only: the phone pushes a screen, opens its own search, and previews a file in the system's viewer.
+FindBar is web and desktop only: the phone opens its own search.
+
+## 2.4.0
+
+### Added
+
+- **`SidePanel`**: drawn as a full-height sheet on the phone, with the same props; its `footer` sits above the home inset and lifts with the keyboard.
+- **`FileViewer`**: previews images in the Dialog's sheet; other types show "No preview for this file" with Download (http and https only, through `Linking`).
+- **`Composer` `onEmptySave()`**, as on the web (the Save press in editing mode).
+
+## 2.3.0
+
+### Added
+
+- **`Composer` `fieldRef`**: a ref to the `TextInput`, as on the web. `onCommands()` is unchanged on the phone.
+
 ## 2.2.0
 
 ### Added

@@ -1,16 +1,29 @@
 # @antfabric/ui-core
 
-
-## 2.3.0
+## 2.5.0
 
 ### Added
 
-- **Specs** for `side-panel`, `find-bar`, `file-viewer` and `inline-edit` (`sidePanelSpec`, `findBarSpec`, `fileViewerSpec`, `inlineEditSpec`, `inlineEditPhone`), and new slots in `composer` (the suggestions), `rich-text` (`rich-text-highlight`) and `sidebar` (`sidebar-tree-branch`); `badge` gains `variant: danger` and `sidebar` gains `framed`.
+- **Specs** for `find-bar` and `inline-edit` (`findBarSpec`, `inlineEditSpec`, `inlineEditPhone`), and new slots in `composer` (the suggestions), `rich-text` (`rich-text-highlight`) and `sidebar` (`sidebar-tree-branch`); `badge` gains `variant: danger` and `sidebar` gains `framed`.
 - **`richTextMatches(text, query)`** and **`richTextMatchCount(source, query)`**, with the `RichTextPiece` type: a find's matches as RichText marks them, and how many, for FindBar's `total`.
 - **`ComposerSuggestion`**: the shape of a row of the Composer's suggestions.
-- **Strings** for `side-panel` (a new `layout` group), `find-bar`, `inline-edit`, `file-viewer` and the Composer's suggestions.
+- **Strings** for `find-bar`, `inline-edit` and the Composer's suggestions.
 
 No new token or semantic role: the find highlights read the warning colours, the branch the selected edge.
+
+## 2.4.0
+
+### Added
+
+- **The `side-panel` and `file-viewer` specs**, read by both kits.
+- **`formatFileSize`, `fileTypeLabel` and `fileUrlFor`**, with the `FileViewerFile` type: shared file helpers. `fileUrlFor` returns a URL only when it is safe for its use: a relative path, `http:`, `https:` or `blob:`, and a `data:` URL only as an image in an img, a PDF in an iframe, or a download link. A viewer never renders `javascript:` or `file:`.
+
+## 2.3.0
+
+### Fixed
+
+- **`calendar` spec**: the grid no longer uses a fixed table layout, so a Calendar keeps its natural width in a container that sizes to its content (a popover with no width measured it about 500000px wide). At a set width its columns are unchanged.
+
 ## 2.2.0
 
 ### Added

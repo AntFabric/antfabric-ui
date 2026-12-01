@@ -98,6 +98,8 @@ export const shell = {
     /** The button that follows the system's theme. */
     system: "Match the system",
   },
+  // The ✕ (`close`) and the ‹ (`back`) are `common`'s words; the phone's Sheet names its handle with its own (`dismiss`).
+  "side-panel": {},
   "app-shell": {
     /** The trigger's accessible name while the navigation is collapsed: what pressing it does. */
     expandNav: "Expand sidebar",

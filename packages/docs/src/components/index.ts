@@ -17,7 +17,6 @@ import paneHeaderDocs from "./layout/pane-header";
 import paneDocs from "./layout/pane";
 import scrollAreaDocs from "./layout/scroll-area";
 import sideColumnDocs from "./layout/side-column";
-import sidePanelDocs from "./layout/side-panel";
 import textDocs from "./layout/text";
 import gridDocs from "./layout/grid";
 import rowDocs from "./layout/row";
@@ -54,6 +53,7 @@ import toggleGroupDocs from "./inputs/toggle-group";
 import labelDocs from "./inputs/label";
 import attachmentCardDocs from "./messaging/attachment-card";
 import composerDocs from "./messaging/composer";
+import fileViewerDocs from "./messaging/file-viewer";
 import messageActionsDocs from "./messaging/message-actions";
 import messageDividerDocs from "./messaging/message-divider";
 import messageDocs from "./messaging/message";
@@ -83,11 +83,11 @@ import menubarDocs from "./overlays/menubar";
 import popoverDocs from "./overlays/popover";
 import emojiPickerDocs from "./overlays/emoji-picker";
 import sheetDocs from "./overlays/sheet";
-import fileViewerDocs from "./overlays/file-viewer";
 import tooltipDocs from "./overlays/tooltip";
 import appMenuBarDocs from "./shell/app-menu-bar";
 import mobileHeaderDocs from "./shell/mobile-header";
 import appShellDocs from "./shell/app-shell";
+import sidePanelDocs from "./shell/side-panel";
 import navRailDocs from "./shell/nav-rail";
 import sidebarDocs from "./shell/sidebar";
 import sidebarItemDocs from "./shell/sidebar-item";
@@ -150,7 +150,6 @@ export const docs = [
   paneHeaderDocs,
   paneDocs,
   sideColumnDocs,
-  sidePanelDocs,
   itemDocs,
   tagDocs,
   emptyDocs,
@@ -181,6 +180,7 @@ export const docs = [
   labelDocs,
   attachmentCardDocs,
   composerDocs,
+  fileViewerDocs,
   messageActionsDocs,
   messageDividerDocs,
   messageDocs,
@@ -210,11 +210,11 @@ export const docs = [
   popoverDocs,
   emojiPickerDocs,
   sheetDocs,
-  fileViewerDocs,
   tooltipDocs,
   appMenuBarDocs,
   mobileHeaderDocs,
   appShellDocs,
+  sidePanelDocs,
   navRailDocs,
   sidebarDocs,
   sidebarItemDocs,

@@ -9,4 +9,3 @@ export * from "./pane-header";
 export * from "./pane";
 export * from "./side-column";
 export * from "./resizable";
-export * from "./side-panel";

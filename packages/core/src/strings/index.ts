@@ -19,7 +19,6 @@ import * as dataFile from "./data";
 import * as displayFile from "./display";
 import * as feedbackFile from "./feedback";
 import * as inputsFile from "./inputs";
-import * as layoutFile from "./layout";
 import * as messagingFile from "./messaging";
 import * as navigationFile from "./navigation";
 import * as notificationsFile from "./notifications";
@@ -33,7 +32,6 @@ import { data } from "./data";
 import { display } from "./display";
 import { feedback } from "./feedback";
 import { inputs } from "./inputs";
-import { layout } from "./layout";
 import { messaging } from "./messaging";
 import { navigation } from "./navigation";
 import { notifications } from "./notifications";
@@ -83,10 +81,10 @@ function collectOnly(files: readonly object[]): PlatformOnly {
 export { actions, agent, common, data, display, feedback, inputs, messaging, navigation, notifications, overlays, shell, system };
 
 /** Every built-in string: `common`, then each category's components. */
-export const defaultStrings = { common, ...actions, ...inputs, ...layout, ...display, ...feedback, ...overlays, ...navigation, ...shell, ...messaging, ...notifications, ...system, ...agent, ...data };
+export const defaultStrings = { common, ...actions, ...inputs, ...display, ...feedback, ...overlays, ...navigation, ...shell, ...messaging, ...notifications, ...system, ...agent, ...data };
 
 /** The keys a kit does not read, by component id: collected from the category files' `<category>Only` exports (`OnlyOn`). */
-export const platformOnly: PlatformOnly = collectOnly([actionsFile, agentFile, dataFile, displayFile, feedbackFile, inputsFile, layoutFile, messagingFile, navigationFile, notificationsFile, overlaysFile, shellFile, systemFile]);
+export const platformOnly: PlatformOnly = collectOnly([actionsFile, agentFile, dataFile, displayFile, feedbackFile, inputsFile, messagingFile, navigationFile, notificationsFile, overlaysFile, shellFile, systemFile]);
 
 /** `defaultStrings` with its keys kept literal and each value typed as a template (an override may be a plural). */
 export type KitStrings = { [Id in keyof typeof defaultStrings]: { [Key in keyof (typeof defaultStrings)[Id]]: StringTemplate } };
