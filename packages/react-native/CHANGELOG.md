@@ -1,5 +1,17 @@
 # @antfabric/ui-react-native
 
+## 2.8.0
+
+### Added
+
+- **`Message` `addReaction`** takes `MessageAddReaction` (`boolean | "always"`), as on the web. A phone has no hover, so `true` and `"always"` both draw the add pill whenever the message has reactions, as before.
+- **`AttachmentCard` `badgeIcon`** and **`Attachment.badgeIcon`** are accepted, as on the web. The phone's badge already draws the family's icon, so it draws the same either way; its icons now come from core's `attachmentGlyph` (unchanged).
+- **`Composer` suggestion faces** (`ComposerSuggestion.person`, the `composer-suggestion-avatar` part) and **`suggestionHeading`** (the `composer-suggestions-heading` part, hidden from VoiceOver and TalkBack), as on the web. `onAttach` keeps its signature: the phone's attach sheet has no anchor.
+
+### Fixed
+
+- **`Composer` suggestions after Android's back**: the Mention and Commands buttons open the list again, and a new `@` or `/` typed where a closed word was opens it, as on the web.
+
 ## 2.7.0
 
 ### Added

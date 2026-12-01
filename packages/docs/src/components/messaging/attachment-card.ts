@@ -41,6 +41,11 @@ const docs: ComponentDocs = {
           sample: "PDF",
           description: "Up to five letters on the desktop/web badge: PDF, DOCX, XLSX, KEY, ZIP, TS.",
         },
+        badgeIcon: {
+          type: "boolean",
+          default: false,
+          description: "The desktop/web badge draws the family's icon (attachmentGlyph[fileType] from @antfabric/ui-core, in attachment-card-badge-icon) instead of the letters, in the same family colours; on the file card and the staged chip. The phone's badge always draws the icon, so it accepts this and draws the same either way.",
+        },
         typeLabel: {
           type: "string",
           default: "",
@@ -398,6 +403,18 @@ const docs: ComponentDocs = {
         kind: "image",
         name: "crash-screenshot.png",
         size: "640 KB",
+      },
+    },
+    {
+      name: "Icon badge",
+      description: "badgeIcon draws the family's icon on the badge instead of its letters, as the phone always does.",
+      props: {
+        name: "Sprint 42 capacity.xlsx",
+        fileType: "sheet",
+        badge: "XLSX",
+        badgeIcon: true,
+        typeLabel: "Excel spreadsheet",
+        size: "86 KB",
       },
     },
   ],

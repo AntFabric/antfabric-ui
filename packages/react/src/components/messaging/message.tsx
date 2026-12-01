@@ -16,6 +16,8 @@ import { ThreadSummary } from "./thread-summary";
 
 export type MessageIdentity = Exclude<AvatarIdentity, "agent">;
 export type MessageStatus = "sent" | "sending" | "failed" | "queued" | "deleted";
+/** Whether the add-reaction pill follows the reactions: while the row is hot (`true`), whenever the message has reactions (`"always"`), or never (`false`). */
+export type MessageAddReaction = boolean | "always";
 
 /** The part names a `classNames` entry is keyed by. */
 export type MessageSlot = keyof typeof messageSpec.slots;
@@ -74,8 +76,8 @@ export interface MessageProps extends Omit<ComponentProps<"div">, "children"> {
   reactions?: Reaction[];
   thread?: MessageThread;
   attachments?: Attachment[];
-  /** The add pill after the reactions and the bar's smile-plus. */
-  addReaction?: boolean;
+  /** The add pill after the reactions and the bar's smile-plus. `true` draws the pill while the row is hot (hover, focus inside, long press, open menu); `"always"` draws it whenever the message has reactions and is sent. */
+  addReaction?: MessageAddReaction;
   /** The bar's one-press reactions, as emoji. */
   quickReactions?: string[];
   /** The bar's Reply in thread (it calls `onOpenThread`). */
@@ -274,7 +276,7 @@ export function Message({
   const deleted = state === "deleted";
   const sent = state === "sent";
   // A bar with nothing on it is not drawn.
-  const hasBar = quickReactions.length > 0 || addReaction || replyInThread || forward || actions.length > 0 || more;
+  const hasBar = quickReactions.length > 0 || addReaction !== false || replyInThread || forward || actions.length > 0 || more;
 
   const c = withClassNames(message({ compact, avatarSize, hovered: hot, unread, mentionsYou, highlighted, status: state, agent }), classNames);
   // What a screen reader hears of the row's state, after who and when.
@@ -299,6 +301,7 @@ export function Message({
           name={a.name}
           fileType={a.fileType}
           badge={a.badge}
+          badgeIcon={a.badgeIcon}
           typeLabel={a.typeLabel}
           size={a.size}
           status={a.status}
@@ -501,7 +504,7 @@ export function Message({
         {reactions.length > 0 && !deleted && (
           <div className="flex flex-row box-border min-w-0 relative flex-wrap gap-1 mt-1 items-end">
             {reactionPills}
-            {addReaction && sent && hot && <ReactionPill emoji="" variant="add" onClick={(e) => on.current.onAddReaction?.(e.currentTarget)} />}
+            {addReaction !== false && sent && (hot || addReaction === "always") && <ReactionPill emoji="" variant="add" onClick={(e) => on.current.onAddReaction?.(e.currentTarget)} />}
           </div>
         )}
         {thread.count > 0 && (
@@ -551,7 +554,7 @@ export function Message({
       {hot && sent && hasBar && (
         <MessageActions
           quickReactions={quickReactions}
-          addReaction={addReaction}
+          addReaction={addReaction !== false}
           replyInThread={replyInThread}
           forward={forward}
           actions={actions}

@@ -9,6 +9,7 @@ import { useRovingKeys } from "../../lib/roving";
 import { PartClasses } from "../../lib/part-classes";
 import { setRef } from "../../lib/root-props";
 import { cn } from "../../lib/utils";
+import { Avatar } from "../display/avatar";
 import { Badge } from "../display/badge";
 import { Button } from "../actions/button";
 import { AttachmentCard } from "./attachment-card";
@@ -88,8 +89,10 @@ export type ComposerSlot =
   | "composer-hint"
   | "composer-key-hint"
   | "composer-suggestions"
+  | "composer-suggestions-heading"
   | "composer-suggestion"
   | "composer-suggestion-icon"
+  | "composer-suggestion-avatar"
   | "composer-suggestion-label"
   | "composer-suggestion-args"
   | "composer-suggestion-detail"
@@ -168,8 +171,8 @@ export interface ComposerProps extends ComponentProps<"div"> {
   /** Stop was pressed while `streaming`. */
   onStop?: () => void;
   onCancelEdit?: () => void;
-  /** The file picker (multiple). */
-  onAttach?: () => void;
+  /** The Attach button was pressed, called with the button: the app opens its file picker, or its own menu beside it. */
+  onAttach?: (anchor: HTMLElement) => void;
   /** The Emoji button was pressed, called with the button: the app opens its picker beside it. */
   onEmoji?: (anchor: HTMLElement) => void;
   /** The Mention button was pressed, called with the button: the app opens its list beside it. */
@@ -181,6 +184,8 @@ export interface ComposerProps extends ComponentProps<"div"> {
    * rows and the word is being typed, the list is drawn above the box; ↑ and ↓ move, Enter or Tab picks, Escape closes it for that word.
    */
   suggestions?: ComposerSuggestion[];
+  /** The suggestions list opens with a heading, "People" for `@` or "Commands" for `/` (strings `mentionSuggestions`, `commandSuggestions`, the list's accessible name), drawn only. */
+  suggestionHeading?: boolean;
   /** The word at the caret changed: its trigger and what follows it (`"@", "ai"`), or `null` and `""` when no such word is being typed. Pass the rows for it in `suggestions`. */
   onSuggestionQueryChange?: (trigger: ComposerTrigger | null, query: string) => void;
   /** A row was picked: the trigger and the typed words were replaced by its `insert` (or the trigger, the label and a space). */
@@ -240,8 +245,10 @@ const SLOTS = {
   hint: "composer-hint",
   keyHint: "composer-key-hint",
   suggestions: "composer-suggestions",
+  suggestionsHeading: "composer-suggestions-heading",
   suggestion: "composer-suggestion",
   suggestionGlyph: "composer-suggestion-icon",
+  suggestionAvatar: "composer-suggestion-avatar",
   suggestionLabel: "composer-suggestion-label",
   suggestionArgs: "composer-suggestion-args",
   suggestionDetail: "composer-suggestion-detail",
@@ -250,6 +257,9 @@ const SLOTS = {
 
 /** The formatting shortcuts, by key (with Shift where it takes it): they call `onFormat` whether or not the toolbar, or that button, is shown. */
 const FORMAT_KEYS: Partial<Record<string, ComposerFormat>> = { b: "bold", i: "italic", u: "underline", e: "code", "shift+x": "strikethrough", "shift+k": "link" };
+
+/** Whether a word that starts with `@` or `/` begins at `start` (at the start of the draft or after a space). */
+const triggerAt = (text: string, start: number) => (text[start] === "@" || text[start] === "/") && (start === 0 || /\s/.test(text[start - 1]!));
 
 /** The word being typed at the caret when it starts with `@` or `/` (at the start of the draft or after a space): its trigger, what follows, and where it starts. */
 function wordAt(text: string, caret: number): { trigger: ComposerTrigger; query: string; start: number } | null {
@@ -358,6 +368,7 @@ export function Composer({
   onMention,
   onCommands,
   suggestions = [],
+  suggestionHeading = false,
   onSuggestionQueryChange,
   onSuggestionSelect,
   onFormat,
@@ -406,6 +417,8 @@ export function Composer({
   const [caret, setCaret] = useState<number | null>(null);
   const [away, setAway] = useState(false);
   const [dismissed, setDismissed] = useState<number | null>(null);
+  // A dismissal lasts as long as the word it closed: once no `@` or `/` word starts there, a new one typed at that place opens the list again.
+  if (dismissed !== null && !triggerAt(draft, dismissed)) setDismissed(null);
   const at = Math.min(caret ?? draft.length, draft.length);
   const found = locked || disabled ? null : wordAt(draft, at);
   const word = found && found.start !== dismissed ? found : null;
@@ -607,6 +620,11 @@ export function Composer({
       onMouseDown={(e) => e.preventDefault()}
       className={p.suggestions}
     >
+      {suggestionHeading && (
+        <div aria-hidden data-slot="composer-suggestions-heading" className={p.suggestionsHeading}>
+          {word.trigger === "@" ? s("mentionSuggestions") : s("commandSuggestions")}
+        </div>
+      )}
       {rows.map((item, i) => (
         <div
           key={item.key}
@@ -619,7 +637,19 @@ export function Composer({
           onClick={() => choose(item)}
           className={p.suggestion}
         >
-          {item.icon ? (
+          {item.person ? (
+            <span data-slot="composer-suggestion-avatar" className={p.suggestionAvatar}>
+              <Avatar
+                name={item.person.name}
+                src={item.person.src ?? ""}
+                identity={item.person.identity ?? "indigo"}
+                presence={item.person.presence ?? "none"}
+                agent={item.person.agent ?? false}
+                size="xs"
+                decorative
+              />
+            </span>
+          ) : item.icon ? (
             <IconPart slot="composer-suggestion-icon" className={p.suggestionGlyph}>
               <Icon name={item.icon} />
             </IconPart>
@@ -657,12 +687,33 @@ export function Composer({
         </Button>
       )}
       {mention && (
-        <Button size="icon" variant="ghost" aria-label={s("mention")} onClick={(e) => onMention?.(e.currentTarget)} disabled={disabled} className={actionClass}>
+        <Button
+          size="icon"
+          variant="ghost"
+          aria-label={s("mention")}
+          onClick={(e) => {
+            // The button asks for the list again: a word Escape closed opens it once more.
+            setDismissed(null);
+            onMention?.(e.currentTarget);
+          }}
+          disabled={disabled}
+          className={actionClass}
+        >
           <Icon name="at-sign" />
         </Button>
       )}
       {commands && !editing && (
-        <Button size="icon" variant="ghost" aria-label={s("commands")} onClick={(e) => onCommands?.(e.currentTarget)} disabled={disabled} className={actionClass}>
+        <Button
+          size="icon"
+          variant="ghost"
+          aria-label={s("commands")}
+          onClick={(e) => {
+            setDismissed(null);
+            onCommands?.(e.currentTarget);
+          }}
+          disabled={disabled}
+          className={actionClass}
+        >
           <Icon name="slash" />
         </Button>
       )}
@@ -685,7 +736,7 @@ export function Composer({
   const start = (
     <>
       {attach && (
-        <Button size="icon" variant="ghost" aria-label={s("attach")} onClick={() => onAttach?.()} disabled={offline || disabled} className={actionClass}>
+        <Button size="icon" variant="ghost" aria-label={s("attach")} onClick={(e) => onAttach?.(e.currentTarget)} disabled={offline || disabled} className={actionClass}>
           <Icon name="plus" />
         </Button>
       )}
@@ -804,6 +855,7 @@ export function Composer({
                   name={a.name}
                   fileType={a.fileType}
                   badge={a.badge}
+                  badgeIcon={a.badgeIcon}
                   typeLabel={a.typeLabel}
                   size={a.size}
                   status={a.status}

@@ -36,6 +36,7 @@ export { tokenMeta, tokenRegistry, type DtcgType, type TokenGroup, type TokenMet
 export * from "./art";
 export { menuItemKey, type ActionItem, type AppMark, type IconActionItem, type IconComponent, type IconName, type MenuItem, type NavItem } from "./items";
 export type { AgentStep, Approval, Attachment, AvatarIdentity, AvatarPresence, ComposerSuggestion, FileViewerFile, Person, QuestionOption, Reaction, ToolArg } from "./chat-items";
+export { attachmentGlyph } from "./chat-items";
 export { fileTypeLabel, fileUrlFor, formatFileSize, type FileUrlUse } from "./files";
 export {
   defaultStrings,

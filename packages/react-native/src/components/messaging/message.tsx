@@ -17,6 +17,8 @@ import { ThreadSummary } from "./thread-summary";
 
 export type MessageIdentity = Exclude<AvatarIdentity, "agent">;
 export type MessageStatus = "sent" | "sending" | "failed" | "queued" | "deleted";
+/** Whether the add-reaction pill follows the reactions. A phone has no hover, so `true` and `"always"` both draw it whenever the message has reactions and is sent; `false` never. */
+export type MessageAddReaction = boolean | "always";
 
 /** The part names a `classNames` entry is keyed by. */
 export type MessageSlot = keyof typeof messagePhone.slots;
@@ -71,8 +73,8 @@ export interface MessageProps extends RootProps {
   reactions?: Reaction[];
   thread?: MessageThread;
   attachments?: Attachment[];
-  /** The add pill after the reactions. */
-  addReaction?: boolean;
+  /** The add pill after the reactions. With no hover on a phone, `true` and `"always"` both draw it whenever the message has reactions and is sent. */
+  addReaction?: MessageAddReaction;
   /** Reports the request Retry makes (sending). The row waits for the app to pass the new `status`; it never moves it. */
   onStatusChange?: (status: MessageStatus) => void;
   /** Retry was tapped on a failed message: the app posts it again. Retry spins until the app answers with `status`, or the promise settles. */
@@ -360,6 +362,7 @@ export function Message({
                 name={a.name}
                 fileType={a.fileType}
                 badge={a.badge}
+                badgeIcon={a.badgeIcon}
                 typeLabel={a.typeLabel}
                 size={a.size}
                 status={a.status}
@@ -382,7 +385,7 @@ export function Message({
             {reactions.map((x) => (
               <ReactionPill key={x.emoji} emoji={x.emoji} count={x.count} mine={x.mine ?? false} reactors={x.reactors ?? ""} disabled={!sent} onMineChange={onReact ? () => onReact(x.emoji) : undefined} />
             ))}
-            {addReaction && sent ? <ReactionPill emoji="" variant="add" onPress={() => onAddReaction?.()} /> : null}
+            {addReaction !== false && sent ? <ReactionPill emoji="" variant="add" onPress={() => onAddReaction?.()} /> : null}
           </View>
         ) : null}
         {thread.count > 0 ? (
