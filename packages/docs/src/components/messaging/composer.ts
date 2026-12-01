@@ -15,7 +15,7 @@ const docs: ComponentDocs = {
       slot: "composer",
       element: "div",
       required: true,
-      description: "The composer: a <div> with the editing and offline lines over a card (the toolbar, the staged files, the field, the tool row and Send, and the footer a product adds) and the line under it (\"Also send to\", the upload wait, the key hint); a notice in place of the card when the channel is read-only or archived. Drawn from the kit's parts (icon Button for every tool, Badge, AttachmentCard) in a card of its own: an InputGroup is 44px on a card fill with an inset ring and a Textarea draws its own edge, so every class of them would be overridden. Its parts are named by data-slot (composer-card, composer-input, composer-actions, composer-toolbar…) and styled through classNames.",
+      description: "The composer: a <div> with the editing and offline lines over a card (the toolbar, the staged files, the field, the tool row (Attach, then the other tools in one group, composer-tool-group) and Send, and the footer a product adds) and the line under it (\"Also send to\", the upload wait, the key hint); a notice in place of the card when the channel is read-only or archived. Drawn from the kit's parts (icon Button for every tool, Badge, AttachmentCard) in a card of its own: an InputGroup is 44px on a card fill with an inset ring and a Textarea draws its own edge, so every class of them would be overridden. Its parts are named by data-slot (composer-card, composer-input, composer-actions, composer-toolbar…) and styled through classNames.",
       props: {
         placeholder: {
           type: "string",
@@ -94,6 +94,17 @@ const docs: ComponentDocs = {
           sample: true,
           description: "Web and desktop: the formatting toolbar above the text (can be hidden from Preferences; the shortcuts still work). Phone: the Formatting button beside Attach.",
         },
+        formats: {
+          type: "array",
+          default: ["bold", "italic", "underline", "strikethrough", "separator", "link", "separator", "ordered-list", "bulleted-list", "separator", "code", "code-block"],
+          platforms: ["web", "desktop"],
+          description: "The formatting toolbar's buttons, in order: ComposerFormat names (bold, italic, underline, strikethrough, link, ordered-list, bulleted-list, code, code-block), with \"separator\" for a hairline between two groups. A format left out has no button; one listed twice is drawn once; a separator at either end or beside another is not drawn. The shortcuts (Mod+B, Mod+I, Mod+U, Mod+E, Mod+Shift+X, Mod+Shift+K) call onFormat for their format whether or not its button is shown, and whether or not `formatting` draws the toolbar.",
+        },
+        formatIcons: {
+          type: "object",
+          platforms: ["web", "desktop"],
+          description: "An icon per format over the kit's own, as { [format]: IconName } (a lucide name or the icon component): { \"code-block\": \"file-code\" }. A format left out keeps the kit's icon; the button's name stays the kit's (strings).",
+        },
         attach: {
           type: "boolean",
           default: false,
@@ -129,7 +140,14 @@ const docs: ComponentDocs = {
           type: "boolean",
           default: true,
           platforms: ["web", "desktop"],
-          description: "\"⇧↵ for a new line\" (or \"⌘↵ to send · ↵ for a new line\") under the field once something is typed. Off, only the upload wait and \"Also send to\" use that line.",
+          description: "\"⇧↵ for a new line\" (or \"⌘↵ to send · ↵ for a new line\") under the field once something is typed; \"always\" shows it before anything is typed too. Off, only the upload wait and \"Also send to\" use that line. Never while editing, offline or waiting for an upload.",
+        },
+        keyHintPlacement: {
+          type: "enum",
+          options: ["below", "actions"],
+          default: "below",
+          platforms: ["web", "desktop"],
+          description: "Where the key hint is drawn. below: the line under the card, as it always was (strings newLine, or modSend with sendKey=\"mod-enter\"). actions: in the action row, before the counter and Send, in the same muted small type (composer-key-hint), always in full: \"↵ to send · ⇧↵ for a new line\" (strings enterSend), or \"⌘↵ to send · ↵ for a new line\" with sendKey=\"mod-enter\" (modSend). The phone draws no key hint in either place (Return is a new line there and only Send sends), so both keyHint and this are web and desktop only: \"actions\" falls back to what \"below\" draws on the phone, which is nothing.",
         },
         tools: {
           type: "array",
@@ -277,7 +295,7 @@ const docs: ComponentDocs = {
         },
         classNames: {
           type: "object",
-          description: "Classes per part, by data-slot, merged over each part's own: { composer-card, composer-toolbar, composer-toolbar-button, composer-staged, composer-input, composer-actions, composer-action, composer-counter, composer-send, composer-footer, composer-below, composer-hint, composer-edit-banner, composer-offline, composer-locked … }. `className` is the root.",
+          description: "Classes per part, by data-slot, merged over each part's own: { composer-card, composer-toolbar, composer-toolbar-button, composer-staged, composer-input, composer-actions, composer-action, composer-tool-group, composer-counter, composer-key-hint, composer-send, composer-footer, composer-below, composer-hint, composer-edit-banner, composer-offline, composer-locked … }. `className` is the root. composer-tool-group wraps the tools after Attach (emoji, mention, commands and `tools`; the phone's Formatting button too) and draws nothing of its own, so { \"composer-tool-group\": \"rounded-action bg-muted p-0.5\" } draws them as one pill with Attach outside it.",
         },
       },
     },
@@ -293,7 +311,8 @@ const docs: ComponentDocs = {
         "Closing the tab with an unsent draft does not warn (it is saved); closing it mid-upload does (beforeunload).",
         "Shortcuts the browser owns are never used: link is Mod+Shift+K because Mod+K is the quick switcher, and nothing here uses ⌘W / ⌘T / ⌘N / ⌘L.",
         "Paste of an image or file stages it; dropping files anywhere on the conversation shows \"Drop files to attach to #platform-eng\".",
-        "Not in the kit yet: formatting marks and their shortcuts (the toolbar draws but does nothing on a plain textarea), the emoji, @ / # / : and slash pickers, ↑ to edit your last message, paste and drop staging, and the Aa collapse under 420px.",
+        "The formatting shortcuts call onFormat with the selection, as the buttons do, for every format whatever `formats` and `formatting` show; with no onFormat they are left to the browser.",
+        "Not in the kit yet: the formatting marks themselves (onFormat hands the app the selection; a plain textarea draws no marks), the emoji, @ / # / : and slash pickers, ↑ to edit your last message, paste and drop staging, and the Aa collapse under 420px.",
       ],
       keyboard: [
         {
@@ -553,6 +572,20 @@ const docs: ComponentDocs = {
         lengthHint: "240 over",
         tooLong: true,
       },
+      width: 640,
+    },
+    {
+      name: "Grouped tools with the key hint in the action row",
+      description: "The tools after Attach in one pill (classNames on composer-tool-group), the key hint before Send from the start (keyHint \"always\", keyHintPlacement \"actions\"), and a toolbar reordered with two of its icons swapped (formats, formatIcons).",
+      props: {
+        keyHint: "always",
+        keyHintPlacement: "actions",
+        formats: ["bold", "italic", "strikethrough", "separator", "code", "code-block", "separator", "link", "bulleted-list", "ordered-list"],
+        formatIcons: { "code-block": "file-code", link: "link-2" },
+        tools: [{ key: "ask-fabric", label: "Ask Fabric", icon: "sparkles" }],
+        classNames: { "composer-tool-group": "rounded-action bg-muted p-0.5" },
+      },
+      platforms: ["web", "desktop"],
       width: 640,
     },
   ],

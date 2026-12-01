@@ -199,8 +199,12 @@ export const semantic = {
     "identity-ochre": "color.background.identity.ochre",
     "identity-red": "color.background.identity.red",
     "identity-agent": "color.background.identity.agent",
-    // The ink on any identity colour (an avatar's initials): white in every theme and scheme, which is what each identity colour is tested against
-    "identity-foreground": "color.text.onDanger",
+    // The ink on any identity colour (an avatar's initials): white in the shipped themes (color.text.onDanger), which is what each identity colour is
+    // tested against; a theme with light identity fills sets a dark ink
+    "identity-foreground": "color.text.onIdentity",
+    // Find: the wash behind every match (the warning's pale wash in the shipped themes) and the current match's stronger fill (the warning tag's)
+    find: "color.background.find.default",
+    "find-selected": "color.background.find.selected",
   },
   size: {
     "control-xxs": "size.control.xxs",

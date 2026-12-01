@@ -85,7 +85,7 @@ export function Avatar({ name, src = "", children, size = "md", shape = "circle"
         {children ?? (
           <>
             {/* A name with no letters (an emoji, a phone number) gets the person glyph, not an empty disc. */}
-            {/\p{L}/u.test(name) ? <AvatarFallback /> : <Icon name="user" size={Math.round(side * 0.55)} color={t.color.text.onDanger} />}
+            {/\p{L}/u.test(name) ? <AvatarFallback /> : <Icon name="user" size={Math.round(side * 0.55)} color={t.color.text.onIdentity} />}
             {src !== "" ? <AvatarImage src={src} /> : null}
           </>
         )}

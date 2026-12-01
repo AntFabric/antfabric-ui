@@ -26,6 +26,11 @@ const TEXT = "block box-border m-0 min-w-0 wrap-anywhere";
  * - `composer-actions`: the row under the text: the built-in tools and the product's (`composer-action`), a spacer, the length counter
  *   (`composer-counter`, red and semibold when `tooLong`) and Send or Stop (`composer-send`). `inline` draws them around the text in one row
  *   instead (`composer-field`), and `composer-footer` is the product's own slot at the bottom of the card (the suggestion chips of a hero ask box).
+ * - `composer-tool-group`: the tools after Attach (emoji, mention, commands, the product's; the phone's Formatting button too), wrapped so a
+ *   product can draw them as one pill through `classNames`. Attach stays outside it. It draws nothing of its own: a row with the actions row's
+ *   gap, no fill, edge or padding, so the tools sit where they sat before it existed. Drawn only when it holds a tool.
+ * - `composer-key-hint`: the key hint in the action row, before the counter and Send (`keyHintPlacement="actions"`, web and desktop), in the
+ *   below line's muted small type; under the card the hint is `composer-hint`.
  * - `composer-below`: the line under the card: "Also send to" (`composer-also-send`, its box `-also-box`, filled with the brand while `alsoSend`,
  *   and its tick `-also-tick`), the upload wait and the key hint (`composer-hint`).
  *
@@ -65,6 +70,7 @@ export const composerSpec = {
       "w-full min-h-5.5 max-h-55 pt-2 pl-3.5 pr-3.5 pb-1 overflow-auto field-sizing-content text-body text-foreground",
     "composer-actions": `${ROW} gap-px pt-1.25 pl-2 pr-2 pb-1.75`,
     "composer-action": "",
+    "composer-tool-group": "flex flex-row items-center box-border gap-px",
     "composer-spacer": "flex-1 min-w-0",
     "composer-counter": `${TEXT} pe-1.5 tabular-nums whitespace-nowrap text-size-micro text-foreground-faint`,
     "composer-send": "ms-1",
@@ -78,6 +84,7 @@ export const composerSpec = {
     "composer-also-label": `${TEXT} whitespace-nowrap`,
     "composer-also-tick": "block shrink-0 size-icon-sm animate-pop",
     "composer-hint": `${TEXT} whitespace-nowrap text-size-micro leading-4 text-foreground-faint`,
+    "composer-key-hint": `${TEXT} truncate pe-1.5 text-size-micro leading-4 text-foreground-faint`,
     "composer-suggestions":
       "flex flex-col box-border min-w-0 absolute bottom-full start-0 end-0 mb-1.5 z-popover max-h-70 overflow-y-auto p-1.5 gap-px rounded-control border border-solid border-border bg-popover text-popover-foreground shadow-menu animate-af-fade",
     "composer-suggestion": `${ROW} gap-2 px-2 py-1.5 rounded-row text-body text-foreground cursor-pointer data-[highlighted=true]:bg-accent`,
@@ -138,6 +145,7 @@ export const composerSheet = {
     "composer-input": "w-full min-h-8.5 max-h-28 py-1.75 px-3 text-size-body leading-5 text-foreground font-sans font-normal align-top",
     "composer-actions": "flex-row items-center pb-1 px-1",
     "composer-action": "size-9 pointer-coarse:size-9",
+    "composer-tool-group": "flex-row items-center",
     "composer-spacer": "flex-1 mobile:min-w-0",
     "composer-counter": "self-end pr-1.5 pb-2 tabular-nums text-body-sm font-sans font-normal text-foreground-faint",
     "composer-send": "size-9 pointer-coarse:size-9",

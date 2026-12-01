@@ -133,6 +133,8 @@ export const messaging = {
     newLine: "{keys} for a new line",
     /** The hint when Mod+Enter sends. */
     modSend: "{send} to send · {newline} for a new line",
+    /** The hint in the action row (`keyHintPlacement="actions"`) when Enter sends: "↵ to send · ⇧↵ for a new line". */
+    enterSend: "{send} to send · {newline} for a new line",
   },
   "message-actions": {
     /** An action button's accessible name when a count is drawn on its corner: the action's label, then the count. */
@@ -267,6 +269,7 @@ export const messagingOnly = {
     commands: ["web"],
     newLine: ["web"],
     modSend: ["web"],
+    enterSend: ["web"],
     cancelEdit: ["mobile"],
     attachPhone: ["mobile"],
     emojiPhone: ["mobile"],

@@ -211,7 +211,8 @@
       "data": "A data component's palette.",
       "tag": "A tag's tone.",
       "presence": "A presence dot.",
-      "identity": "A person's or an agent's colour."
+      "identity": "A person's or an agent's colour.",
+      "find": "Words a find matched."
     },
     "colorQualifiers": [
       "strong",

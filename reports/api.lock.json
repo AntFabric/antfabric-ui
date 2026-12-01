@@ -1,5 +1,5 @@
 {
-  "version": "2.6.0",
+  "version": "2.7.0",
   "tokens": {
     "agentSteps.iconSize": "dimension component",
     "agentSteps.markerSize": "dimension component internal",
@@ -123,6 +123,8 @@
     "color.background.data.positiveSoft": "color semantic",
     "color.background.data.warning": "color semantic",
     "color.background.data.warningSoft": "color semantic",
+    "color.background.find.default": "color semantic",
+    "color.background.find.selected": "color semantic",
     "color.background.glass.clear": "color semantic",
     "color.background.glass.default": "color semantic",
     "color.background.glass.solid": "color semantic",
@@ -193,6 +195,7 @@
     "color.text.onBrand": "color semantic",
     "color.text.onBrandSoft": "color semantic",
     "color.text.onDanger": "color semantic",
+    "color.text.onIdentity": "color semantic",
     "color.text.onInverse": "color semantic",
     "color.text.placeholder": "color semantic",
     "color.text.strong": "color semantic",
@@ -2355,6 +2358,9 @@
     "@antfabric/ui-react/chat": [
       "Composer",
       "ComposerFormat",
+      "ComposerFormatItem",
+      "ComposerKeyHint",
+      "ComposerKeyHintPlacement",
       "ComposerMode",
       "ComposerProps",
       "ComposerSelection",

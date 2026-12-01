@@ -2467,6 +2467,7 @@
             },
             "identity": {
               "type": "enum",
+              "description": "The fill behind the initials, chosen by the app (from the name, so a person is the same colour everywhere): color.background.identity.<identity>. The initials on it are color.text.onIdentity (text-identity-foreground), white unless the theme sets it.",
               "default": "indigo",
               "options": ["ink", "indigo", "green", "ochre", "red", "agent"]
             },
@@ -2570,7 +2571,8 @@
           "base": "<span role=\"img\"> named by the person (and presence, in words), Radix Avatar with Tailwind classes from the shared spec (packages/core/src/variants/display/avatar.ts); the initials are the fallback, a lazy <img> fades in over them once loaded",
           "import": "import { Avatar } from \"@antfabric/ui-react\"",
           "notes": [
-            "Images are lazy-loaded with an explicit width and height so the row never reflows when the photo arrives."
+            "Images are lazy-loaded with an explicit width and height so the row never reflows when the photo arrives.",
+            "The initials (and the person glyph of a name with no letters) are drawn in color.text.onIdentity (`text-identity-foreground`), one ink for every identity fill: white, as color.text.onDanger, unless the theme sets it. A theme with light pastel fills sets the fills (color.background.identity.*) and a dark ink together, per scheme, in `defineTheme({ tokens: { themes: { light: { color: { background: { identity: { … } }, text: { onIdentity: \"…\" } } } } } })`; check the ink against every fill it sets."
           ]
         },
         "desktop": {
@@ -2588,7 +2590,8 @@
           "import": "import { Avatar } from \"@antfabric/ui-react-native\"",
           "notes": [
             "The kit draws React Native's <Image>; the app's expo-image memory+disk cache stays in the app. The Notionist face from the current app is a src, not a separate component.",
-            "Presence dot grows to 10pt minimum so it survives Dynamic Type and small sizes."
+            "Presence dot grows to 10pt minimum so it survives Dynamic Type and small sizes.",
+            "The initials' Text and the person glyph read color.text.onIdentity, as on web and desktop, so a theme's dark ink on light identity fills reaches the phone too."
           ],
           "gestures": [{ "gesture": "Tap", "action": "Opens the person's profile sheet" }]
         }
@@ -7405,7 +7408,7 @@
         "root": {
           "slot": "composer",
           "element": "div",
-          "description": "The composer: a <div> with the editing and offline lines over a card (the toolbar, the staged files, the field, the tool row and Send, and the footer a product adds) and the line under it (\"Also send to\", the upload wait, the key hint); a notice in place of the card when the channel is read-only or archived. Drawn from the kit's parts (icon Button for every tool, Badge, AttachmentCard) in a card of its own: an InputGroup is 44px on a card fill with an inset ring and a Textarea draws its own edge, so every class of them would be overridden. Its parts are named by data-slot (composer-card, composer-input, composer-actions, composer-toolbar…) and styled through classNames.",
+          "description": "The composer: a <div> with the editing and offline lines over a card (the toolbar, the staged files, the field, the tool row (Attach, then the other tools in one group, composer-tool-group) and Send, and the footer a product adds) and the line under it (\"Also send to\", the upload wait, the key hint); a notice in place of the card when the channel is read-only or archived. Drawn from the kit's parts (icon Button for every tool, Badge, AttachmentCard) in a card of its own: an InputGroup is 44px on a card fill with an inset ring and a Textarea draws its own edge, so every class of them would be overridden. Its parts are named by data-slot (composer-card, composer-input, composer-actions, composer-toolbar…) and styled through classNames.",
           "required": true,
           "props": {
             "placeholder": {
@@ -7485,6 +7488,30 @@
               "default": false,
               "sample": true
             },
+            "formats": {
+              "type": "array",
+              "description": "The formatting toolbar's buttons, in order: ComposerFormat names (bold, italic, underline, strikethrough, link, ordered-list, bulleted-list, code, code-block), with \"separator\" for a hairline between two groups. A format left out has no button; one listed twice is drawn once; a separator at either end or beside another is not drawn. The shortcuts (Mod+B, Mod+I, Mod+U, Mod+E, Mod+Shift+X, Mod+Shift+K) call onFormat for their format whether or not its button is shown, and whether or not `formatting` draws the toolbar.",
+              "default": [
+                "bold",
+                "italic",
+                "underline",
+                "strikethrough",
+                "separator",
+                "link",
+                "separator",
+                "ordered-list",
+                "bulleted-list",
+                "separator",
+                "code",
+                "code-block"
+              ],
+              "platforms": ["web", "desktop"]
+            },
+            "formatIcons": {
+              "type": "object",
+              "description": "An icon per format over the kit's own, as { [format]: IconName } (a lucide name or the icon component): { \"code-block\": \"file-code\" }. A format left out keeps the kit's icon; the button's name stays the kit's (strings).",
+              "platforms": ["web", "desktop"]
+            },
             "attach": {
               "type": "boolean",
               "description": "The Attach button; disabled offline.",
@@ -7513,8 +7540,15 @@
             },
             "keyHint": {
               "type": "boolean",
-              "description": "\"⇧↵ for a new line\" (or \"⌘↵ to send · ↵ for a new line\") under the field once something is typed. Off, only the upload wait and \"Also send to\" use that line.",
+              "description": "\"⇧↵ for a new line\" (or \"⌘↵ to send · ↵ for a new line\") under the field once something is typed; \"always\" shows it before anything is typed too. Off, only the upload wait and \"Also send to\" use that line. Never while editing, offline or waiting for an upload.",
               "default": true,
+              "platforms": ["web", "desktop"]
+            },
+            "keyHintPlacement": {
+              "type": "enum",
+              "description": "Where the key hint is drawn. below: the line under the card, as it always was (strings newLine, or modSend with sendKey=\"mod-enter\"). actions: in the action row, before the counter and Send, in the same muted small type (composer-key-hint), always in full: \"↵ to send · ⇧↵ for a new line\" (strings enterSend), or \"⌘↵ to send · ↵ for a new line\" with sendKey=\"mod-enter\" (modSend). The phone draws no key hint in either place (Return is a new line there and only Send sends), so both keyHint and this are web and desktop only: \"actions\" falls back to what \"below\" draws on the phone, which is nothing.",
+              "default": "below",
+              "options": ["below", "actions"],
               "platforms": ["web", "desktop"]
             },
             "tools": {
@@ -7658,7 +7692,7 @@
             },
             "classNames": {
               "type": "object",
-              "description": "Classes per part, by data-slot, merged over each part's own: { composer-card, composer-toolbar, composer-toolbar-button, composer-staged, composer-input, composer-actions, composer-action, composer-counter, composer-send, composer-footer, composer-below, composer-hint, composer-edit-banner, composer-offline, composer-locked … }. `className` is the root."
+              "description": "Classes per part, by data-slot, merged over each part's own: { composer-card, composer-toolbar, composer-toolbar-button, composer-staged, composer-input, composer-actions, composer-action, composer-tool-group, composer-counter, composer-key-hint, composer-send, composer-footer, composer-below, composer-hint, composer-edit-banner, composer-offline, composer-locked … }. `className` is the root. composer-tool-group wraps the tools after Attach (emoji, mention, commands and `tools`; the phone's Formatting button too) and draws nothing of its own, so { \"composer-tool-group\": \"rounded-action bg-muted p-0.5\" } draws them as one pill with Attach outside it."
             }
           }
         }
@@ -7790,6 +7824,30 @@
             "lengthHint": "240 over",
             "tooLong": true
           }
+        },
+        {
+          "name": "Grouped tools with the key hint in the action row",
+          "description": "The tools after Attach in one pill (classNames on composer-tool-group), the key hint before Send from the start (keyHint \"always\", keyHintPlacement \"actions\"), and a toolbar reordered with two of its icons swapped (formats, formatIcons).",
+          "props": {
+            "keyHint": "always",
+            "keyHintPlacement": "actions",
+            "formats": [
+              "bold",
+              "italic",
+              "strikethrough",
+              "separator",
+              "code",
+              "code-block",
+              "separator",
+              "link",
+              "bulleted-list",
+              "ordered-list"
+            ],
+            "formatIcons": { "code-block": "file-code", "link": "link-2" },
+            "tools": [{ "key": "ask-fabric", "label": "Ask Fabric", "icon": "sparkles" }],
+            "classNames": { "composer-tool-group": "rounded-action bg-muted p-0.5" }
+          },
+          "platforms": ["web", "desktop"]
         }
       ],
       "edgeCases": [
@@ -7885,7 +7943,8 @@
             "Closing the tab with an unsent draft does not warn (it is saved); closing it mid-upload does (beforeunload).",
             "Shortcuts the browser owns are never used: link is Mod+Shift+K because Mod+K is the quick switcher, and nothing here uses ⌘W / ⌘T / ⌘N / ⌘L.",
             "Paste of an image or file stages it; dropping files anywhere on the conversation shows \"Drop files to attach to #platform-eng\".",
-            "Not in the kit yet: formatting marks and their shortcuts (the toolbar draws but does nothing on a plain textarea), the emoji, @ / # / : and slash pickers, ↑ to edit your last message, paste and drop staging, and the Aa collapse under 420px."
+            "The formatting shortcuts call onFormat with the selection, as the buttons do, for every format whatever `formats` and `formatting` show; with no onFormat they are left to the browser.",
+            "Not in the kit yet: the formatting marks themselves (onFormat hands the app the selection; a plain textarea draws no marks), the emoji, @ / # / : and slash pickers, ↑ to edit your last message, paste and drop staging, and the Aa collapse under 420px."
           ],
           "keyboard": [
             {
@@ -24891,12 +24950,12 @@
             },
             "highlight": {
               "type": "string",
-              "description": "Words to mark, as a find in the conversation found them (FindBar): every match, case-insensitive, in the text of paragraphs, links, inline code and code blocks is drawn on the warning's pale wash. A mention's or a channel's name is not searched, and a match is found within one run of words (not across a mark's edge). `richTextMatchCount(children, highlight)` from ui-core counts the matches in the same order, for FindBar's `total`.",
+              "description": "Words to mark, as a find in the conversation found them (FindBar): every match, case-insensitive, in the text of paragraphs, links, inline code and code blocks is drawn on the find colour (`color.background.find.default`, `bg-find`: the warning's pale wash unless the theme sets it). A mention's or a channel's name is not searched, and a match is found within one run of words (not across a mark's edge). `richTextMatchCount(children, highlight)` from ui-core counts the matches in the same order, for FindBar's `total`.",
               "default": ""
             },
             "highlightCurrent": {
               "type": "number",
-              "description": "Which of this text's matches is the current one, counted from 0 in the order they are drawn (-1: none): the warning tag's stronger amber, with an edge on web and desktop, and `aria-current`.",
+              "description": "Which of this text's matches is the current one, counted from 0 in the order they are drawn (-1: none): the current-match colour (`color.background.find.selected`, `bg-find-selected`: the warning tag's amber unless the theme sets it) in the warning tag's ink, with the warning's edge on web and desktop, and `aria-current`.",
               "default": -1
             },
             "onLinkPress": {
@@ -24969,7 +25028,7 @@
         },
         {
           "name": "Find matches",
-          "description": "A find for \"release\" (FindBar): every match on the pale wash, the second the current one.",
+          "description": "A find for \"release\" (FindBar): every match on the find colour (`bg-find`), the second the current one (`bg-find-selected`).",
           "props": { "highlight": "release", "highlightCurrent": 1 }
         }
       ],
@@ -25038,7 +25097,8 @@
           "notes": [
             "Give Message its words as children, `<Message author=… time=…><RichText>{text}</RichText></Message>`, and leave `body` empty: `body` stays the plain-text shortcut.",
             "The mention and channel syntax is the app's to write: a composer that picks a person writes @[Name](id), so the name is the one the person had when it was sent and the id is what `onMentionPress` reports. An app that stores mentions apart from the text writes them into it before drawing.",
-            "Underline is ++words++, not CommonMark's __words__ (which stays bold, so markdown pasted from elsewhere means what it meant there); a CommonMark reader shows ++words++ as written."
+            "Underline is ++words++, not CommonMark's __words__ (which stays bold, so markdown pasted from elsewhere means what it meant there); a CommonMark reader shows ++words++ as written.",
+            "Find matches read two colour roles a theme sets: `color.background.find.default` (`bg-find`, every match) and `color.background.find.selected` (`bg-find-selected`, the current one), per scheme in `defineTheme({ tokens: { themes: { light: { color: { background: { find: { default, selected } } } } } } })`. Left alone they are the warning's pale wash and the warning tag's amber, which is what RichText drew before the roles existed. The current match keeps the warning tag's ink and the warning's edge, so a theme that moves it far from amber checks that ink against it."
           ],
           "keyboard": [
             {
@@ -25071,7 +25131,8 @@
           "notes": [
             "A nested Text draws no padding or corners on a device, so a mention and inline code are their fill alone.",
             "A link opens with Linking.openURL unless the app passes `onLinkPress`.",
-            "Inside Message, the words are one screen-reader stop (its accessible View): links and mentions in it are reached through the rotor's Links on iOS, not as stops of their own."
+            "Inside Message, the words are one screen-reader stop (its accessible View): links and mentions in it are reached through the rotor's Links on iOS, not as stops of their own.",
+            "Find matches read the same two roles as web and desktop, `bg-find` and `bg-find-selected` (through Uniwind, from the theme's tokens); the current match has no edge on a device, as a nested Text draws none."
           ],
           "gestures": [
             { "gesture": "Tap a link", "action": "Opens it (or calls `onLinkPress`)" },

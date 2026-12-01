@@ -149,7 +149,9 @@
   --identity-ochre:var(--af-color-background-identity-ochre);
   --identity-red:var(--af-color-background-identity-red);
   --identity-agent:var(--af-color-background-identity-agent);
-  --identity-foreground:var(--af-color-text-on-danger);
+  --identity-foreground:var(--af-color-text-on-identity);
+  --find:var(--af-color-background-find-default);
+  --find-selected:var(--af-color-background-find-selected);
   --control-xxs:var(--af-size-control-xxs);
   --control-xs:var(--af-size-control-xs);
   --control-sm:var(--af-size-control-sm);
@@ -445,6 +447,8 @@
   --color-identity-red: var(--identity-red);
   --color-identity-agent: var(--identity-agent);
   --color-identity-foreground: var(--identity-foreground);
+  --color-find: var(--find);
+  --color-find-selected: var(--find-selected);
   --spacing-control-xxs: var(--control-xxs);
   --spacing-control-xs: var(--control-xs);
   --spacing-control-sm: var(--control-sm);

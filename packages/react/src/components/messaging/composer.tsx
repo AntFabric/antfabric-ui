@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type ReactNode, type Ref } from "react";
-import { buttonBadgeClass, composerSpec, defineVariants, formatShortcut, useControllable, useStrings, type Attachment, type ComposerSuggestion, type IconActionItem, type KitStrings } from "@antfabric/ui-core";
+import { buttonBadgeClass, composerSpec, defineVariants, formatShortcut, useControllable, useStrings, type Attachment, type ComposerSuggestion, type IconActionItem, type IconName, type KitStrings } from "@antfabric/ui-core";
 import { useAutoFocus, usePlatform } from "../../platform";
 import { Icon } from "../../lib/icon";
 import { isComposing } from "../../lib/keys";
@@ -23,6 +23,28 @@ export type ComposerSendKey = "enter" | "mod-enter";
 export type ComposerSize = "default" | "hero";
 /** One button of the formatting toolbar, in the toolbar's order. */
 export type ComposerFormat = "bold" | "italic" | "underline" | "strikethrough" | "link" | "ordered-list" | "bulleted-list" | "code" | "code-block";
+/** An entry of `formats`: a formatting button, or `"separator"`, a hairline between two groups of buttons. */
+export type ComposerFormatItem = ComposerFormat | "separator";
+/** Whether the key hint shows: once something is typed (`true`), before anything is typed too (`"always"`), or never (`false`). */
+export type ComposerKeyHint = boolean | "always";
+/** Where the key hint is drawn: the line under the card (`"below"`), or the action row, before the counter and Send (`"actions"`). */
+export type ComposerKeyHintPlacement = "below" | "actions";
+
+/** The toolbar's buttons and groups when `formats` is left out: its order since 2.0. */
+const DEFAULT_FORMATS: ComposerFormatItem[] = [
+  "bold",
+  "italic",
+  "underline",
+  "strikethrough",
+  "separator",
+  "link",
+  "separator",
+  "ordered-list",
+  "bulleted-list",
+  "separator",
+  "code",
+  "code-block",
+];
 /** The part of the draft a formatting button acts on, read from the field when the button is pressed: `[start, end)` and the text between. */
 export interface ComposerSelection {
   start: number;
@@ -53,6 +75,7 @@ export type ComposerSlot =
   | "composer-input"
   | "composer-actions"
   | "composer-action"
+  | "composer-tool-group"
   | "composer-spacer"
   | "composer-counter"
   | "composer-send"
@@ -63,6 +86,7 @@ export type ComposerSlot =
   | "composer-also-label"
   | "composer-also-tick"
   | "composer-hint"
+  | "composer-key-hint"
   | "composer-suggestions"
   | "composer-suggestion"
   | "composer-suggestion-icon"
@@ -100,6 +124,13 @@ export interface ComposerProps extends ComponentProps<"div"> {
   alsoSendTo?: string;
   /** The formatting toolbar above the text. The shortcuts work either way. */
   formatting?: boolean;
+  /**
+   * The toolbar's buttons in order, with `"separator"` for a hairline between groups. Left out, every format in four groups: bold,
+   * italic, underline, strikethrough | link | ordered-list, bulleted-list | code, code-block. A separator at either end or beside another is not drawn. The shortcuts call `onFormat` for every format, shown or not.
+   */
+  formats?: ComposerFormatItem[];
+  /** An icon per format over the kit's own (a lucide name or the icon component). */
+  formatIcons?: Partial<Record<ComposerFormat, IconName>>;
   /** Attach: the file picker. Disabled offline. */
   attach?: boolean;
   /** Insert emoji. */
@@ -110,8 +141,10 @@ export interface ComposerProps extends ComponentProps<"div"> {
   commands?: boolean;
   /** The product's own tools, drawn as icon buttons after the built-in ones. */
   tools?: IconActionItem[];
-  /** "⇧↵ for a new line" under the field once something is typed. Off, only the upload wait and "Also send to" use that line. */
-  keyHint?: boolean;
+  /** "⇧↵ for a new line" under the field once something is typed; `"always"` before anything is typed too. Off, only the upload wait and "Also send to" use that line. */
+  keyHint?: ComposerKeyHint;
+  /** Where the key hint is drawn: the line under the card (`"below"`), or the action row before the counter and Send, as "↵ to send · ⇧↵ for a new line" (`"actions"`). */
+  keyHintPlacement?: ComposerKeyHintPlacement;
   /** The composer takes no input: the field, every tool and Send are disabled (a conversation that is closing, a permission still loading). */
   disabled?: boolean;
   /** The most characters the field takes, enforced by the browser. Pair it with `lengthHint` to show how many are left. */
@@ -194,6 +227,7 @@ const SLOTS = {
   input: "composer-input",
   actions: "composer-actions",
   action: "composer-action",
+  toolGroup: "composer-tool-group",
   spacer: "composer-spacer",
   counter: "composer-counter",
   send: "composer-send",
@@ -204,6 +238,7 @@ const SLOTS = {
   alsoLabel: "composer-also-label",
   alsoTick: "composer-also-tick",
   hint: "composer-hint",
+  keyHint: "composer-key-hint",
   suggestions: "composer-suggestions",
   suggestion: "composer-suggestion",
   suggestionGlyph: "composer-suggestion-icon",
@@ -212,6 +247,9 @@ const SLOTS = {
   suggestionDetail: "composer-suggestion-detail",
   suggestionTag: "composer-suggestion-tag",
 } as const satisfies Record<string, ComposerSlot>;
+
+/** The formatting shortcuts, by key (with Shift where it takes it): they call `onFormat` whether or not the toolbar, or that button, is shown. */
+const FORMAT_KEYS: Partial<Record<string, ComposerFormat>> = { b: "bold", i: "italic", u: "underline", e: "code", "shift+x": "strikethrough", "shift+k": "link" };
 
 /** The word being typed at the caret when it starts with `@` or `/` (at the start of the draft or after a space): its trigger, what follows, and where it starts. */
 function wordAt(text: string, caret: number): { trigger: ComposerTrigger; query: string; start: number } | null {
@@ -294,12 +332,15 @@ export function Composer({
   alsoSend,
   alsoSendTo = "",
   formatting = false,
+  formats = DEFAULT_FORMATS,
+  formatIcons,
   attach = false,
   emoji = false,
   mention = false,
   commands = false,
   tools = [],
   keyHint: showKeyHint = true,
+  keyHintPlacement = "below",
   focused = false,
   disabled = false,
   maxLength,
@@ -467,6 +508,13 @@ export function Composer({
         return;
       }
     }
+    // Mod+B, Mod+I, Mod+U, Mod+E, Mod+Shift+X and Mod+Shift+K format the selection, whatever the toolbar shows; left to the browser when the app takes no formats.
+    const format = (e.metaKey || e.ctrlKey) && !e.altKey && onFormat ? FORMAT_KEYS[`${e.shiftKey ? "shift+" : ""}${e.key.toLowerCase()}`] : undefined;
+    if (format) {
+      e.preventDefault();
+      onFormat?.(format, selection());
+      return;
+    }
     if (e.key === "Escape" && editing) {
       e.preventDefault();
       onCancelEdit?.();
@@ -478,27 +526,35 @@ export function Composer({
     e.preventDefault();
     send();
   };
-  const keyHint = showKeyHint && typed && !attachmentsLoading && !offline && !editing;
-  const showBelow = mode === "thread" || (showKeyHint && typed && !offline && !locked) || attachmentsLoading;
+  // The key hint: once something is typed, or from the start with "always"; under the card, or in the action row before Send.
+  const hinting = showKeyHint !== false && (typed || showKeyHint === "always");
+  const hintBelow = keyHintPlacement === "below";
+  const keyHint = hinting && hintBelow && !attachmentsLoading && !offline && !editing;
+  const keyHintInRow = hinting && !hintBelow && !attachmentsLoading && !offline && !editing;
+  const showBelow = mode === "thread" || (hinting && hintBelow && !offline && !locked) || attachmentsLoading;
   // Focus draws the active edge; editing's coral edge outranks the `focused` drawing but not real focus.
   const classes = composer({ mode, size, inline, focused: inside || (focused && !editing), tooLong, alsoSend: also });
   const extra = classNames ?? {};
   const p = parts(classes, extra);
-  // The toolbar's buttons, in its order; "rule" is a divider between groups.
-  const formats: (readonly [format: ComposerFormat, icon: string, label: string] | "rule")[] = [
-    ["bold", "bold", s("bold")],
-    ["italic", "italic", s("italic")],
-    ["underline", "underline", s("underline")],
-    ["strikethrough", "strikethrough", s("strikethrough")],
-    "rule",
-    ["link", "link", s("link")],
-    "rule",
-    ["ordered-list", "list-ordered", s("orderedList")],
-    ["bulleted-list", "list", s("bulletedList")],
-    "rule",
-    ["code", "code", s("code")],
-    ["code-block", "square-code", s("codeBlock")],
-  ];
+  // Each format's icon (the product's from `formatIcons`, else the kit's) and its name.
+  const formatTools: Record<ComposerFormat, readonly [icon: IconName, label: string]> = {
+    bold: [formatIcons?.bold ?? "bold", s("bold")],
+    italic: [formatIcons?.italic ?? "italic", s("italic")],
+    underline: [formatIcons?.underline ?? "underline", s("underline")],
+    strikethrough: [formatIcons?.strikethrough ?? "strikethrough", s("strikethrough")],
+    link: [formatIcons?.link ?? "link", s("link")],
+    "ordered-list": [formatIcons?.["ordered-list"] ?? "list-ordered", s("orderedList")],
+    "bulleted-list": [formatIcons?.["bulleted-list"] ?? "list", s("bulletedList")],
+    code: [formatIcons?.code ?? "code", s("code")],
+    "code-block": [formatIcons?.["code-block"] ?? "square-code", s("codeBlock")],
+  };
+  // The toolbar in `formats`' order: each format once, and a separator only between two buttons.
+  const toolbarItems: ComposerFormatItem[] = [];
+  for (const item of formats) {
+    if (item === "separator" ? toolbarItems.length === 0 || toolbarItems[toolbarItems.length - 1] === "separator" : toolbarItems.includes(item) || !(item in formatTools)) continue;
+    toolbarItems.push(item);
+  }
+  if (toolbarItems[toolbarItems.length - 1] === "separator") toolbarItems.pop();
   const selection = (): ComposerSelection => {
     const el = field.current;
     const start = el?.selectionStart ?? draft.length;
@@ -590,14 +646,11 @@ export function Composer({
       ))}
     </div>
   );
-  // The tools before the field (the row's start), and the counter and Send after it (its end).
-  const start = (
+  // The tools before the field (the row's start): Attach, then the rest in one group a product can style as one; the key hint (in the row), the
+  // counter and Send after it (its end).
+  const grouped = emoji || mention || (commands && !editing) || tools.length > 0;
+  const group = (
     <>
-      {attach && (
-        <Button size="icon" variant="ghost" aria-label={s("attach")} onClick={() => onAttach?.()} disabled={offline || disabled} className={actionClass}>
-          <Icon name="plus" />
-        </Button>
-      )}
       {emoji && (
         <Button size="icon" variant="ghost" aria-label={s("emoji")} onClick={(e) => onEmoji?.(e.currentTarget)} disabled={disabled} className={actionClass}>
           <Icon name="smile" />
@@ -629,8 +682,29 @@ export function Composer({
       ))}
     </>
   );
+  const start = (
+    <>
+      {attach && (
+        <Button size="icon" variant="ghost" aria-label={s("attach")} onClick={() => onAttach?.()} disabled={offline || disabled} className={actionClass}>
+          <Icon name="plus" />
+        </Button>
+      )}
+      {grouped && (
+        <div data-slot="composer-tool-group" className={p.toolGroup}>
+          {group}
+        </div>
+      )}
+    </>
+  );
   const end = (
     <>
+      {keyHintInRow && (
+        <span data-slot="composer-key-hint" className={p.keyHint}>
+          {sendKey === "mod-enter"
+            ? s.parts("modSend", { send: formatShortcut("Mod+Enter", shortcutOs), newline: formatShortcut("Enter", shortcutOs) })
+            : s.parts("enterSend", { send: formatShortcut("Enter", shortcutOs), newline: formatShortcut("Shift+Enter", shortcutOs) })}
+        </span>
+      )}
       {lengthHint && (
         <span aria-hidden data-slot="composer-counter" className={p.counter}>
           {lengthHint}
@@ -701,20 +775,20 @@ export function Composer({
           {list}
           {formatting && (
             <div ref={toolbar.ref} role="toolbar" aria-label={s("formatting")} data-slot="composer-toolbar" onKeyDown={toolbar.onKeyDown} className={p.toolbar}>
-              {formats.map((tool, i) =>
-                tool === "rule" ? (
+              {toolbarItems.map((tool, i) =>
+                tool === "separator" ? (
                   <span key={i} data-slot="composer-toolbar-rule" className={p.toolbarRule} />
                 ) : (
                   <Button
-                    key={tool[0]}
+                    key={tool}
                     size="icon-sm"
                     variant="ghost"
                     className={p.toolbarButton}
-                    aria-label={tool[2]}
-                    onClick={() => onFormat?.(tool[0], selection())}
+                    aria-label={formatTools[tool][1]}
+                    onClick={() => onFormat?.(tool, selection())}
                     disabled={disabled}
                   >
-                    <Icon name={tool[1]} />
+                    <Icon name={formatTools[tool][0]} />
                   </Button>
                 ),
               )}

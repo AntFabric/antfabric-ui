@@ -1,5 +1,15 @@
 # @antfabric/ui-core
 
+## 2.7.0
+
+### Added
+
+- **Find colour roles**: `color.background.find.default` (`bg-find`) and `color.background.find.selected` (`bg-find-selected`), read by RichText's `highlight` / `highlightCurrent`. Their defaults equal what 2.5.0 drew (the warning wash, the current match stronger), so nothing moves until a theme sets them. `find` is a new colour role in the naming grammar.
+- **`color.text.onIdentity`**: the ink of an Avatar's initials on its identity fill, defaulting to white as before, so a theme with light (pastel) identity fills can use dark initials.
+- **The `composer-tool-group` and `composer-key-hint` parts** in the composer spec; the `enterSend` and `modSend` strings.
+
+Each new colour role has a single reader (RichText, Avatar), by owner decision: the kit has no component tokens, and these are what a theme needs to set.
+
 ## 2.6.0
 
 ### Added

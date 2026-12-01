@@ -50,12 +50,12 @@ const docs: ComponentDocs = {
         highlight: {
           type: "string",
           default: "",
-          description: "Words to mark, as a find in the conversation found them (FindBar): every match, case-insensitive, in the text of paragraphs, links, inline code and code blocks is drawn on the warning's pale wash. A mention's or a channel's name is not searched, and a match is found within one run of words (not across a mark's edge). `richTextMatchCount(children, highlight)` from ui-core counts the matches in the same order, for FindBar's `total`.",
+          description: "Words to mark, as a find in the conversation found them (FindBar): every match, case-insensitive, in the text of paragraphs, links, inline code and code blocks is drawn on the find colour (`color.background.find.default`, `bg-find`: the warning's pale wash unless the theme sets it). A mention's or a channel's name is not searched, and a match is found within one run of words (not across a mark's edge). `richTextMatchCount(children, highlight)` from ui-core counts the matches in the same order, for FindBar's `total`.",
         },
         highlightCurrent: {
           type: "number",
           default: -1,
-          description: "Which of this text's matches is the current one, counted from 0 in the order they are drawn (-1: none): the warning tag's stronger amber, with an edge on web and desktop, and `aria-current`.",
+          description: "Which of this text's matches is the current one, counted from 0 in the order they are drawn (-1: none): the current-match colour (`color.background.find.selected`, `bg-find-selected`: the warning tag's amber unless the theme sets it) in the warning tag's ink, with the warning's edge on web and desktop, and `aria-current`.",
         },
         onLinkPress: {
           type: "event",
@@ -91,6 +91,7 @@ const docs: ComponentDocs = {
         "Give Message its words as children, `<Message author=… time=…><RichText>{text}</RichText></Message>`, and leave `body` empty: `body` stays the plain-text shortcut.",
         "The mention and channel syntax is the app's to write: a composer that picks a person writes @[Name](id), so the name is the one the person had when it was sent and the id is what `onMentionPress` reports. An app that stores mentions apart from the text writes them into it before drawing.",
         "Underline is ++words++, not CommonMark's __words__ (which stays bold, so markdown pasted from elsewhere means what it meant there); a CommonMark reader shows ++words++ as written.",
+        "Find matches read two colour roles a theme sets: `color.background.find.default` (`bg-find`, every match) and `color.background.find.selected` (`bg-find-selected`, the current one), per scheme in `defineTheme({ tokens: { themes: { light: { color: { background: { find: { default, selected } } } } } } })`. Left alone they are the warning's pale wash and the warning tag's amber, which is what RichText drew before the roles existed. The current match keeps the warning tag's ink and the warning's edge, so a theme that moves it far from amber checks that ink against it.",
       ],
       keyboard: [
         { keys: "Tab", action: "Moves to each link, each handled mention or channel, and each code block (which scrolls sideways with the arrows)" },
@@ -116,6 +117,7 @@ const docs: ComponentDocs = {
         "A nested Text draws no padding or corners on a device, so a mention and inline code are their fill alone.",
         "A link opens with Linking.openURL unless the app passes `onLinkPress`.",
         "Inside Message, the words are one screen-reader stop (its accessible View): links and mentions in it are reached through the rotor's Links on iOS, not as stops of their own.",
+        "Find matches read the same two roles as web and desktop, `bg-find` and `bg-find-selected` (through Uniwind, from the theme's tokens); the current match has no edge on a device, as a nested Text draws none.",
       ],
       gestures: [
         { gesture: "Tap a link", action: "Opens it (or calls `onLinkPress`)" },
@@ -162,7 +164,7 @@ const docs: ComponentDocs = {
     },
     {
       name: "Find matches",
-      description: "A find for \"release\" (FindBar): every match on the pale wash, the second the current one.",
+      description: "A find for \"release\" (FindBar): every match on the find colour (`bg-find`), the second the current one (`bg-find-selected`).",
       props: { highlight: "release", highlightCurrent: 1 },
       width: 520,
     },

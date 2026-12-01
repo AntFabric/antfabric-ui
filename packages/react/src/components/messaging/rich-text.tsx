@@ -25,7 +25,8 @@ export interface RichTextProps extends Omit<ComponentProps<"div">, "children"> {
   onChannelPress?: (id: string, anchor: HTMLElement) => void;
   /**
    * Words to mark, as a find in the conversation found them: every match (case-insensitive) in the text of paragraphs, links and code is drawn
-   * on the warning's pale wash. `richTextMatchCount(children, highlight)` (core) counts them in the same order.
+   * on the find role (`bg-find`, `color.background.find.default`; the current one on `bg-find-selected`), the warning's pale wash unless a
+   * theme sets it. `richTextMatchCount(children, highlight)` (core) counts them in the same order.
    */
   highlight?: string;
   /** Which of this text's matches is the current one, counted from 0 in the order they are drawn (-1: none). It is marked `aria-current`. */
