@@ -1,5 +1,11 @@
 # @antfabric/ui-react
 
+## 2.9.1
+
+### Added
+
+- **`Avatar`**: the presence dot (`avatar-presence`) carries `data-presence`, its state by name (`active`, `away`, `dnd` or `offline`), so a product can style one state apart from the others, for example `[&_[data-presence=away]]:bg-background`. Nothing the kit draws changes, and no name is added.
+
 ## 2.9.0
 
 ### Added
