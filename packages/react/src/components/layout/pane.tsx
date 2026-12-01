@@ -2,7 +2,7 @@ import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { defineVariants, paneSpec } from "@antfabric/ui-core";
 import { Slot } from "../../primitives/slot";
 import { cn } from "../../lib/utils";
-import { ScrollArea, type ScrollAreaAxis } from "./scroll-area";
+import { ScrollArea, type ScrollAreaAxis, type ScrollAreaScrollbar } from "./scroll-area";
 
 const pane = defineVariants(paneSpec, { merge: cn });
 const { pane: rootClass, "pane-main": mainClass, "pane-body": bodyClass, "pane-footer": footerClass, "pane-aside": asideClass } = pane();
@@ -42,6 +42,8 @@ export interface PaneBodyProps extends ComponentProps<typeof ScrollArea> {
   children?: ReactNode;
   /** Which way it scrolls. */
   axis?: ScrollAreaAxis;
+  /** Whose bars it shows: the kit's own (`drawn`, the default) or the platform's (`native`), as ScrollArea's. */
+  scrollbar?: ScrollAreaScrollbar;
   /** The body's accessible name, since it is focusable while it scrolls. */
   "aria-label"?: string;
   /** Classes over the body, merged over its own. */

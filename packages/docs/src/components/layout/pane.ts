@@ -53,6 +53,7 @@ const docs: ComponentDocs = {
       props: {
         children: { type: "node" },
         axis: { type: "enum", options: ["y", "x", "both"], default: "y" },
+        scrollbar: { type: "enum", options: ["drawn", "native"], default: "drawn", platforms: ["web", "desktop"], description: "Whose scrollbars the body shows: the kit's own (drawn) or the platform's (native), as ScrollArea's. Not applicable on the phone, whose ScrollView draws the system's." },
         "aria-label": { type: "string", platforms: ["web", "desktop"], description: "The body's accessible name, since it is focusable while it scrolls." },
         className: { type: "string", description: "Classes over the body, merged over its own." },
         style: { type: "object" },

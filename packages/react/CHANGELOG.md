@@ -1,5 +1,15 @@
 # @antfabric/ui-react
 
+## 2.8.0
+
+### Added
+
+- **`ScrollArea` `scrollbar="native"`** (default `"drawn"`, the kit's bars as before): draws the same `scroll-area` and `scroll-area-viewport` parts as plain elements that scroll along `axis`, with no Radix bars or thumb and nothing hiding the platform's own scrollbars. `viewportRef`, `onScroll` (on the viewport), the focusable region and its `aria-label`, `className` and `classNames` work as before. **`PaneBody`** takes and forwards it. Not applicable on the phone, whose ScrollView draws the system's bars.
+
+### Fixed
+
+- **`NavRail`** no longer logs React's controlled / uncontrolled warning when the rail expands or collapses: the collapsed-only tooltip is controlled throughout. Nothing a user sees changes.
+
 ## 2.7.0
 
 A minor release: options for products to lay out the Composer, and two colour roles a theme can set. Nothing an app wrote stops working; every default draws as before.

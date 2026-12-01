@@ -26,7 +26,7 @@ const docs: ComponentDocs = {
   status: "draft",
   kind: "primitive",
   description:
-    "A region that scrolls: a message list, a settings column, a wide table. Give it a size and it scrolls what does not fit, along y, x or both. On the web it is Radix's ScrollArea with the kit's bars, and it takes focus (with the kit's ring) while it has something to scroll, so a keyboard can scroll it with the arrow keys; give it an aria-label. On the phone it is a ScrollView.",
+    "A region that scrolls: a message list, a settings column, a wide table. Give it a size and it scrolls what does not fit, along y, x or both. On the web it is Radix's ScrollArea with the kit's bars (or, with scrollbar native, a plain scrolling element with the platform's own), and it takes focus (with the kit's ring) while it has something to scroll, so a keyboard can scroll it with the arrow keys; give it an aria-label. On the phone it is a ScrollView.",
   props: {},
   parts: {
     root: {
@@ -38,6 +38,14 @@ const docs: ComponentDocs = {
       props: {
         children: { type: "node", sample: [scene("stack", { gap: "2", children: MESSAGES })], description: "What scrolls." },
         axis: { type: "enum", options: ["y", "x", "both"], default: "y", description: "Which way it scrolls. both scrolls two ways and draws a corner." },
+        scrollbar: {
+          type: "enum",
+          options: ["drawn", "native"],
+          default: "drawn",
+          platforms: ["web", "desktop"],
+          description:
+            "Whose scrollbars it shows. drawn is the kit's own bars over Radix. native draws none of them and hides nothing: the viewport is a plain element with overflow auto along axis, so the platform's own scrollbars show (an overlay bar on macOS, a classic one on Windows). viewportRef, aria-label, className and the focusable region work as before, and onScroll runs on the viewport. Not applicable on the phone, whose ScrollView already draws the system's bars.",
+        },
         "aria-label": { type: "string", platforms: ["web", "desktop"], sample: "Messages", description: "The region's accessible name. A region that scrolls is focusable, and a focusable region needs a name." },
         viewportRef: {
           type: "object",
@@ -53,11 +61,23 @@ const docs: ComponentDocs = {
   platforms: {
     web: { status: "ready", base: "Radix ScrollArea (Root, Viewport, Scrollbar, Thumb, Corner) drawn from the shared spec; the viewport is focusable only while it overflows", import: 'import { ScrollArea } from "@antfabric/ui-react"' },
     desktop: { status: "ready", base: "The same, at desktop density", import: 'import { ScrollArea } from "@antfabric/ui-react"' },
-    mobile: { status: "ready", base: "A View around a ScrollView; the bars are the system's", import: 'import { ScrollArea } from "@antfabric/ui-react-native"' },
+    mobile: {
+      status: "ready",
+      base: "A View around a ScrollView; the bars are the system's",
+      import: 'import { ScrollArea } from "@antfabric/ui-react-native"',
+      notes: ["scrollbar is not applicable here: the ScrollView already draws the platform's own bars, which is what scrollbar=\"native\" asks of the web."],
+    },
   },
   a11y: { role: "region", label: "{aria-label}", notes: ["While it scrolls it is a focusable region named by aria-label; the arrow keys, Page Up and Page Down scroll it. When everything fits it is neither focusable nor a region."] },
   examples: [
     { name: "Messages", description: "A height of 120 and six lines: it scrolls, and takes focus.", props: { style: { height: 120 } }, width: 320 },
+    {
+      name: "Native scrollbars",
+      description: "scrollbar native: the same box with the platform's own bars instead of the kit's.",
+      props: { scrollbar: "native", style: { height: 120 } },
+      platforms: ["web", "desktop"],
+      width: 320,
+    },
     { name: "Everything fits", props: { style: { height: 240 } }, width: 320 },
     { name: "Wide", description: "axis x: a row too wide for its box scrolls sideways.", props: { axis: "x", "aria-label": "Filters", children: [scene("row", { gap: "2", children: ["Unread", "Mentions", "Threads", "Saved", "Drafts", "Sent", "Archived"].map((t) => scene("button", { variant: "secondary", size: "sm", children: t })) })], style: { height: 56 } }, width: 280 },
   ],
