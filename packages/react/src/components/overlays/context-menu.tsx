@@ -9,6 +9,7 @@ import { Icon } from "../../lib/icon";
 import { PartClasses } from "../../lib/part-classes";
 import { usePicture } from "../../lib/picture";
 import { cn } from "../../lib/utils";
+import { usePopperLayer } from "../../lib/layer";
 
 export type ContextMenuSide = "top" | "bottom" | "left" | "right";
 export type ContextMenuAlign = "start" | "center" | "end";
@@ -151,6 +152,7 @@ export interface ContextMenuContentProps extends Omit<ComponentProps<typeof Cont
  * room there is. Focus moves in when it opens and back to the trigger when it closes; Esc and a press outside close it, the top layer first.
  */
 export function ContextMenuContent({ side: sideProp, align = "start", sideOffset: gap, loop = true, className, style, children, "aria-label": ariaLabel, accessibilityLabel: _phoneName, onOpenAutoFocus, onEscapeKeyDown, onInteractOutside, ref, ...props }: ContextMenuContentProps) {
+  const layer = usePopperLayer();
   const M = useMenu();
   const anchored = useContext(Anchored);
   const side = sideProp ?? (anchored ? "bottom" : "right");
@@ -191,7 +193,7 @@ export function ContextMenuContent({ side: sideProp, align = "start", sideOffset
         align={align}
         sideOffset={sideOffset}
         loop={loop}
-        className={cn(contentClass, className)}
+        className={cn(contentClass, layer, className)}
         // The room Radix measured (a long menu scrolls inside it) and where the pop grows from (the trigger's side); a class cannot read either.
         style={{ maxHeight: `var(--radix-${kind}-content-available-height, 80vh)`, transformOrigin: `var(--radix-${kind}-content-transform-origin, top left)`, ...style }}
         // A picture is closed by neither Escape nor the page around it.
@@ -549,6 +551,7 @@ export interface ContextMenuSubContentProps extends ComponentProps<typeof Contex
 
 /** The sub-menu's panel: the same card, as wide as its rows, beside its trigger. */
 export function ContextMenuSubContent({ className, children, onEscapeKeyDown, onInteractOutside, ...props }: ContextMenuSubContentProps) {
+  const layer = usePopperLayer();
   const M = useMenu();
   const picture = usePicture();
   const { "context-menu-sub-content": contentClass } = contextMenu();
@@ -556,7 +559,7 @@ export function ContextMenuSubContent({ className, children, onEscapeKeyDown, on
     <Portal>
       <M.SubContent
         data-slot="context-menu-sub-content"
-        className={cn(contentClass, className)}
+        className={cn(contentClass, layer, className)}
         onEscapeKeyDown={(e) => {
           onEscapeKeyDown?.(e);
           if (picture) e.preventDefault();

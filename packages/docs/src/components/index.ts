@@ -2,6 +2,7 @@
 
 import buttonDocs from "./actions/button";
 import fabDocs from "./actions/fab";
+import fileTriggerDocs from "./actions/file-trigger";
 import avatarStackDocs from "./display/avatar-stack";
 import avatarDocs from "./display/avatar";
 import badgeDocs from "./display/badge";
@@ -129,6 +130,7 @@ import dataTableDocs from "./data/data-table";
 export const docs = [
   buttonDocs,
   fabDocs,
+  fileTriggerDocs,
   avatarStackDocs,
   avatarDocs,
   badgeDocs,

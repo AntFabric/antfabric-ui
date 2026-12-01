@@ -5,6 +5,7 @@ import { inlinePortal } from "../../primitives/portal-mode";
 import { Icon } from "../../lib/icon";
 import { PartClasses } from "../../lib/part-classes";
 import { cn } from "../../lib/utils";
+import { usePopperLayer } from "../../lib/layer";
 import { joinIds, useFormField } from "./field";
 
 export type SelectSize = "sm" | "md" | "lg";
@@ -162,6 +163,7 @@ export interface SelectContentProps extends ComponentProps<typeof SelectPrimitiv
 
 /** The open list, drawn in a portal (in place under `AntFabricRoot portal={false}`): it pops in from its top edge, up to 320px tall, and scrolls. */
 export function SelectContent({ position = "popper", side = "bottom", align = "start", sideOffset = 6, className, children, title: _title, ...props }: SelectContentProps) {
+  const layer = usePopperLayer();
   const { variant } = useContext(TriggerVariant);
   const popper = position === "popper";
   const { "select-content": contentClass } = select({ variant });
@@ -174,7 +176,7 @@ export function SelectContent({ position = "popper", side = "bottom", align = "s
         side={popper ? side : undefined}
         align={popper ? align : undefined}
         sideOffset={popper ? sideOffset : undefined}
-        className={cn(contentClass, className)}
+        className={cn(contentClass, layer, className)}
         {...props}
       >
         <SelectScrollUpButton />

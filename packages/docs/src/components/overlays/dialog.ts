@@ -299,6 +299,56 @@ const docs: ComponentDocs = {
       handling: "A confirm may open over a form (an AlertDialog, “Discard changes?”, over Edit channel): both are real modals, and only the top one is focusable. Esc peels the confirm first. On the phone the form sheet is replaced, not stacked — and iOS silently drops a modal presented while another is still dismissing, so the confirm waits for the first sheet's onDismiss.",
     },
     {
+      title: "A list inside a dialog",
+      platforms: ["web", "desktop"],
+      handling: "A Combobox, Select, Popover or menu opened from inside a Dialog, AlertDialog, Sheet or Drawer draws over it, not under its scrim: inside a modal its panel takes the modal's layer and, opened after it, sits above it; on the page it keeps the popover layer under every modal. A Toast and a Tooltip stay above both. Esc closes the list first, then the dialog.",
+      example: {
+        name: "Assignee list open in a dialog",
+        platforms: ["web", "desktop"],
+        props: {
+          children: dialogScene({
+            title: "Assign task",
+            subtitle: "“Ship push opt-in for Android 14”",
+            confirmLabel: "Assign",
+            children: [
+              {
+                el: "component",
+                use: "combobox",
+                props: { open: true, value: "tomas" },
+                children: [
+                  { el: "component", use: "label", props: { htmlFor: "dialog-assignee", children: "Assignee" } },
+                  {
+                    el: "component",
+                    use: "combobox.trigger",
+                    props: { id: "dialog-assignee", "aria-label": "Assignee", children: [{ el: "component", use: "combobox.value", props: { placeholder: "Assign to…", children: ["Tomás Herrera", { el: "component", use: "combobox.itemDescription", props: { children: "@tomas" } }] } }] },
+                  },
+                  {
+                    el: "component",
+                    use: "combobox.content",
+                    props: { label: "Assignee" },
+                    children: [
+                      { el: "component", use: "combobox.input", props: { placeholder: "Search people" } },
+                      {
+                        el: "component",
+                        use: "combobox.list",
+                        props: {},
+                        children: [
+                          { el: "component", use: "combobox.empty", props: {} },
+                          { el: "component", use: "combobox.item", props: { value: "priya", children: ["Priya Raman", { el: "component", use: "combobox.itemDescription", props: { children: "@priya" } }] } },
+                          { el: "component", use: "combobox.item", props: { value: "tomas", children: ["Tomás Herrera", { el: "component", use: "combobox.itemDescription", props: { children: "@tomas" } }] } },
+                          { el: "component", use: "combobox.item", props: { value: "aiyana", children: ["Aiyana Whitehorse", { el: "component", use: "combobox.itemDescription", props: { children: "@aiyana" } }] } },
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          }),
+        },
+      },
+    },
+    {
       title: "Body longer than the window",
       platforms: ["web", "desktop", "mobile"],
       handling: "The title and the actions stay put and only the body scrolls, so the buttons never leave the screen. The panel caps at the window height minus 48; drawn here at 280px of body. Below about 590px of viewport the clamp stops deciding and the panel is the window minus its padding.",

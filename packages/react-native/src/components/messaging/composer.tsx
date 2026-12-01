@@ -128,6 +128,7 @@ export interface ComposerProps extends RootProps {
   onValueChange?: (value: string) => void;
   /** Called with `alsoSend` as a tap on "Also send to" leaves it. */
   onAlsoSendChange?: (alsoSend: boolean) => void;
+  /** Send, or Enter, with words or at least one staged file: the words as typed, which may be "" when only files are staged (the app sends `attachments`). */
   onSend?: (text: string) => void;
   /** Editing only: Enter or Save with the draft emptied. Given, the press is not refused: the app offers to delete the message instead of saving an empty edit. Left out, an emptied edit is refused and Save stays disabled. */
   onEmptySave?: () => void;
@@ -348,7 +349,9 @@ export function Composer({
   const editing = mode === "editing";
   const offline = mode === "offline";
   const typed = draft.trim() !== "";
-  const sendable = typed && !attachmentsLoading && !tooLong && !offline && !disabled && !streaming;
+  // Something to send: words, or (outside editing) at least one staged file, which may go with no words at all.
+  const content = typed || (!editing && attachments.length > 0);
+  const sendable = content && !attachmentsLoading && !tooLong && !offline && !disabled && !streaming;
   // The suggestions: the word at the caret (the end of the draft until the field reports a caret), unless back closed them for that word or
   // focus has left the field.
   const [caret, setCaret] = useState<number | null>(null);
@@ -377,7 +380,7 @@ export function Composer({
     onSuggestionSelect?.(item, word.trigger);
   };
   // Only the upload stands in the way: Send stays pressable, so a tap says why it waits.
-  const waiting = typed && attachmentsLoading && !tooLong && !offline && !disabled && !streaming;
+  const waiting = content && attachmentsLoading && !tooLong && !offline && !disabled && !streaming;
   // An edit emptied of its words: with `onEmptySave` the press goes to the app (which offers to delete the message); without it, refused as before.
   const emptySave = editing && !typed && onEmptySave !== undefined && !disabled && !streaming;
   // The counter is read at a few thresholds (100, 50, 10 left, then over), not on every keystroke.

@@ -5,6 +5,7 @@ import { inlinePortal } from "../../primitives/portal-mode";
 import { usePicture } from "../../lib/picture";
 import { setRef } from "../../lib/root-props";
 import { cn } from "../../lib/utils";
+import { usePopperLayer } from "../../lib/layer";
 
 export type HoverCardSide = "top" | "bottom" | "left" | "right";
 export type HoverCardAlign = "start" | "center" | "end";
@@ -133,6 +134,7 @@ export interface HoverCardContentProps extends ComponentProps<typeof HoverCardPr
  * closes it; with focus inside, focus goes back to the trigger.
  */
 export function HoverCardContent({ side = "bottom", align = "start", sideOffset = 4, className, children, onEscapeKeyDown, ref, ...props }: HoverCardContentProps) {
+  const layer = usePopperLayer();
   const shell = useContext(ShellContext);
   const card = useRef<HTMLDivElement | null>(null);
   const picture = usePicture();
@@ -149,7 +151,7 @@ export function HoverCardContent({ side = "bottom", align = "start", sideOffset 
         side={side}
         align={align}
         sideOffset={sideOffset}
-        className={cn(contentClass, className)}
+        className={cn(contentClass, layer, className)}
         onEscapeKeyDown={(e) => {
           onEscapeKeyDown?.(e);
           if (picture) return e.preventDefault();
