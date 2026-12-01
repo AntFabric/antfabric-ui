@@ -121,8 +121,14 @@ const plainClick = (e: MouseEvent) => e.button === 0 && !e.metaKey && !e.ctrlKey
 /** Collapsed, a control's name is a tooltip at its side; expanded, the words are there and the tooltip stays shut. */
 function Named({ open, label, children }: { open: boolean; label: string; children: ReactElement }) {
   const dir = useDirection();
+  // The tooltip keeps its own state, so it is controlled throughout (never flipping between controlled and not as the rail opens and closes).
+  // Expanded it stays shut and forgets any hover, so collapsing never opens one the pointer has left.
+  const [tip, setTip] = useState(false);
+  useEffect(() => {
+    if (open) setTip(false);
+  }, [open]);
   return (
-    <Tooltip open={open ? false : undefined}>
+    <Tooltip open={!open && tip} onOpenChange={(next) => setTip(!open && next)}>
       <TooltipTrigger asChild>{children}</TooltipTrigger>
       <TooltipContent side={dir === "rtl" ? "left" : "right"} sideOffset={10}>
         {label}
