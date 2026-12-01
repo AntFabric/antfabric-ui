@@ -313,7 +313,7 @@ const docs: ComponentDocs = {
         "Every message has a permalink (…/c/platform-eng/p/<id>); Copy link in ⋯ copies it, and opening it scrolls to and highlights the row.",
         "A background tab still receives messages; the tab title count and favicon dot change, the row does not animate in until the tab is visible.",
         "Pressing a reaction toggles yours (each pill keeps its own state), and Retry on a failed message goes busy until the app answers (the flows pass `status`). The row itself does not toggle `hovered` on a press: in an app that would leave a bar behind on a row the pointer has left, so hover, focus inside the row, or the prop draw it.",
-        "Not in the kit yet: Message has no events for the bar's quick reactions, Add a reaction, Forward or ⋯, nor for a reaction pill's toggle (the spec defines none), so those are inert or local inside Message.",
+        "The bar and the pills report to the app: a quick reaction and a reaction pill's toggle call `onReact(emoji)`, Add a reaction `onAddReaction(anchor)`, Forward `onForward(anchor)`, a product action `onAction(action, anchor)`, and ⋯ `onMenuOpenChange(menuOpen, anchor)`; with `menuItems` the bar draws the ⋯ menu itself and a chosen row calls `onMenuSelect(item)`. Left out, a handler's press reaches nothing in the app.",
         "The words in `body` are plain. A message written in markdown, with @mentions and #channels, is drawn by RichText given as children (`<Message …><RichText>{text}</RichText></Message>`, `body` left empty).",
       ],
       keyboard: [
@@ -344,7 +344,7 @@ const docs: ComponentDocs = {
         "The grouped row's gutter time is opacity-hidden, not display-hidden, and never wraps (\"03:02 PM\" in 32px of width once grew every row from 24 to 39px).",
         "The unread wash is surface.unread, the lighter coral.",
         "queued exists only here: an unacknowledged send is kept in the app's cache and resent in order on reconnect, surviving an app restart.",
-        "Not in the kit yet: events for the bar's reactions, Forward and ⋯, and for a reaction pill's toggle (the spec defines none on Message); right-click opening the ⋯ menu is the app's.",
+        "The bar's reactions, Add a reaction, Forward, product actions and ⋯ report as on the web (`onReact`, `onAddReaction`, `onForward`, `onAction`, `onMenuOpenChange`, `onMenuSelect`), and a reaction pill's toggle calls `onReact`; right-click opening the ⋯ menu is the app's.",
       ],
       keyboard: [
         {

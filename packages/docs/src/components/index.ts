@@ -51,6 +51,7 @@ import toggleGroupDocs from "./inputs/toggle-group";
 import labelDocs from "./inputs/label";
 import attachmentCardDocs from "./messaging/attachment-card";
 import composerDocs from "./messaging/composer";
+import fileViewerDocs from "./messaging/file-viewer";
 import messageActionsDocs from "./messaging/message-actions";
 import messageDividerDocs from "./messaging/message-divider";
 import messageDocs from "./messaging/message";
@@ -175,6 +176,7 @@ export const docs = [
   labelDocs,
   attachmentCardDocs,
   composerDocs,
+  fileViewerDocs,
   messageActionsDocs,
   messageDividerDocs,
   messageDocs,

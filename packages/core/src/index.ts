@@ -21,7 +21,7 @@ export { messagePhone, messageSpec, messageActionsSpec, messageDividerPhone, mes
 export { paginationPhone, paginationSpec } from "./variants/index";
 export { barChartPhone, barChartSpec, breakdownParts, breakdownPhone, breakdownSpec, CHART_HEIGHT_STEPS, chartChrome, chartChromeSheet, type ChartHeight, chartSpec, comboChartPhone, comboChartSpec, donutChartKeys, donutChartPhone, donutChartSpec, gaugeChartPhone, gaugeChartSpec, GAUGE_STEPS, type GaugeStep, goalRingsState, goalRingsPhone, goalRingsSpec, metricTabsPhone, metricTabsSpec, metricTabsState, periodComparePhone, periodCompareSpec, RING_SIZE_STEPS, type GoalRingsStep, lineChartPhone, lineChartSpec, radarChartPhone, radarChartSpec, SCALE_STEP } from "./variants/index";
 export { deltaSpec, deltaTone, kpiCardPhone, kpiCardSpec, kpiCardTrend, meterPhone, meterSpec, meterTone, metricValueSpec, progressRingPhone, progressRingSpec, RING_STEPS, SPARK_STEPS, sparkBarsSpec, sparklineSpec, statTilePhone, statTileRow, statTileSpec, type RingStep, type SparkStep, type SparkWidth } from "./variants/index";
-export { attachmentCardPhone, attachmentCardSpec, swipeRowSpec, threadSummaryPhone, threadSummarySpec, typingIndicatorSpec } from "./variants/index";
+export { attachmentCardPhone, attachmentCardSpec, fileViewerButtons, fileViewerPhone, fileViewerSpec, swipeRowSpec, threadSummaryPhone, threadSummarySpec, typingIndicatorSpec } from "./variants/index";
 export { agentStepsPhone, agentStepsSpec } from "./variants/index";
 export { updateBannerPhone, updateBannerSpec } from "./variants/index";
 export { sessionStatePhone, sessionStateSpec } from "./variants/index";
@@ -33,7 +33,8 @@ export type { TokenNote, TokenPath } from "./descriptions";
 export { tokenMeta, tokenRegistry, type DtcgType, type TokenGroup, type TokenMeta, type TokenSection, type TokenTier, type TokenVisibility } from "./token-registry";
 export * from "./art";
 export { menuItemKey, type ActionItem, type AppMark, type IconActionItem, type IconComponent, type IconName, type MenuItem, type NavItem } from "./items";
-export type { AgentStep, Approval, Attachment, AvatarIdentity, AvatarPresence, Person, QuestionOption, Reaction, ToolArg } from "./chat-items";
+export type { AgentStep, Approval, Attachment, AvatarIdentity, AvatarPresence, FileViewerFile, Person, QuestionOption, Reaction, ToolArg } from "./chat-items";
+export { fileTypeLabel, fileUrlFor, formatFileSize, type FileUrlUse } from "./files";
 export {
   defaultStrings,
   formatParts,

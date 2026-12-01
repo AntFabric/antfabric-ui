@@ -119,6 +119,8 @@ export interface ComposerProps extends ComponentProps<"div"> {
   /** Called with `alsoSend` as a press on "Also send to" leaves it. */
   onAlsoSendChange?: (alsoSend: boolean) => void;
   onSend?: (text: string) => void;
+  /** Editing only: Enter or Save with the draft emptied. Given, the press is not refused: the app offers to delete the message instead of saving an empty edit. Left out, an emptied edit is refused and Save stays disabled. */
+  onEmptySave?: () => void;
   /** Stop was pressed while `streaming`. */
   onStop?: () => void;
   onCancelEdit?: () => void;
@@ -274,6 +276,7 @@ export function Composer({
   onValueChange,
   onAlsoSendChange,
   onSend,
+  onEmptySave,
   onStop,
   onCancelEdit,
   onAttach,
@@ -320,6 +323,8 @@ export function Composer({
   const sendable = typed && !attachmentsLoading && !tooLong && !offline && !disabled && !streaming;
   // Only the upload stands in the way: Send stays pressable (aria-disabled), so a press says why it waits.
   const waiting = typed && attachmentsLoading && !tooLong && !offline && !disabled && !streaming;
+  // An edit emptied of its words: with `onEmptySave` the press goes to the app (which offers to delete the message); without it, refused as before.
+  const emptySave = editing && !typed && onEmptySave !== undefined && !disabled && !streaming;
 
   // Grows with the text: one line to the cap (the browser's `field-sizing` does it where it can; this is the rest), then it scrolls inside.
   useEffect(() => {
@@ -348,6 +353,10 @@ export function Composer({
   const send = () => {
     // Send waits while a file uploads; a press or Enter in that window says why.
     if (waiting) announce(s("uploadWaiting"));
+    if (emptySave) {
+      onEmptySave?.();
+      return;
+    }
     if (!sendable) return;
     const words = draft;
     // Cleared in the same tick as the press, so a double press cannot send twice.
@@ -470,10 +479,10 @@ export function Composer({
       ) : (
         <Button
           size="icon"
-          variant={sendable ? "primary" : "ghost"}
+          variant={sendable || emptySave ? "primary" : "ghost"}
           aria-label={editing ? s("save") : s("sendMessage")}
           onClick={() => send()}
-          disabled={!sendable && !waiting}
+          disabled={!sendable && !waiting && !emptySave}
           aria-disabled={waiting || undefined}
           className={sendClass}
         >
