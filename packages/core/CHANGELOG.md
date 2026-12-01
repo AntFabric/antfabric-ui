@@ -1,5 +1,15 @@
 # @antfabric/ui-core
 
+## 2.6.0
+
+### Added
+
+- **The `file-trigger` spec.**
+
+### Changed
+
+- **`popover` spec notes**: portalled popper content takes the modal layer when opened inside a modal (see `@antfabric/ui-react` 2.6.0).
+
 ## 2.5.0
 
 ### Added

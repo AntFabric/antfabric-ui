@@ -8,7 +8,8 @@ import type { VariantSpec } from "../../variants";
  *   `bare: true` takes the card away, for content that is already one (a Menu), leaving the ink and the type. It is as wide as its content
  *   (`w-max`, never wider than its container); a width is the product's: `className="w-72"`, or `w-(--radix-popover-trigger-width)` for a panel
  *   exactly as wide as its trigger (1.2's `matchTrigger`). It fades in. Portalled, the kit adds `z-popover` (Radix copies it onto its positioning
- *   wrapper); drawn in place it has none, as 1.2's did not.
+ *   wrapper), or `z-modal` inside a modal, where it opens over the scrim (`usePopperLayer`, `lib/layer.tsx`); drawn in place it has none, as
+ *   1.2's did not.
  *
  * The trigger, the anchor and the close button draw no classes of their own: they are the app's own controls.
  */

@@ -1,8 +1,25 @@
 # @antfabric/ui-react
 
+## 2.6.0
+
+A minor release: one component added and two fixes, nothing an app wrote stops working.
+
+### Added
+
+- **`FileTrigger`**: wraps a pressable (a `Button`, through Slot) and the kit's own hidden file input, so an app opens the system file picker without writing an input. `accept`, `multiple`, `directory`, `disabled`, `onSelect(files)`. The input is hidden from assistive technology and the tab order and is emptied after each choice, so the same file can be picked again.
+
+### Fixed
+
+- **`Composer` sends staged files with no text**: outside editing, Send and Enter are available when there is text or at least one staged attachment (still not while uploading, offline, disabled, streaming or over the limit); `onSend` receives `""` when only files are staged.
+- **Lists inside a dialog draw above it**: a Popover (so Combobox and DatePicker), DropdownMenu, ContextMenu, Menubar, HoverCard or Select opened inside a Dialog, AlertDialog or Sheet takes the modal's layer and draws above it, instead of under its scrim. On the page they keep the popover layer; toasts and tooltips stay on top. `Select` now has a layer on the page too.
+
+### Changed
+
+- The 2.5.0 notes and the accepted snapshot reasons no longer name the app that reported the gaps.
+
 ## 2.5.0
 
-The components the Channels app found missing and 2.4.0 did not already add, built generically. A minor release: everything is added, nothing an app wrote stops working.
+Components a chat app found missing and 2.4.0 did not already add, built generically. A minor release: everything is added, nothing an app wrote stops working.
 
 ### Added
 

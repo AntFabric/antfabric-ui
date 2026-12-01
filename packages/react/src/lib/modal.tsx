@@ -20,6 +20,7 @@ import { Dialog as DialogPrimitive } from "../primitives/dialog";
 import { usePortalMode } from "../primitives/portal-mode";
 import { useAnnounce } from "./announce";
 import { Icon } from "./icon";
+import { ModalLayerContext } from "./layer";
 import { PartClasses } from "./part-classes";
 import { cn } from "./utils";
 
@@ -151,7 +152,7 @@ export function Scrim({ slot, spec, className, style, children, ...props }: Comp
     if (!shell.open) return null;
     return (
       <div data-slot={slot} data-state="open" className={classes} style={style} {...press} {...props}>
-        {children}
+        <ModalLayerContext.Provider value>{children}</ModalLayerContext.Provider>
       </div>
     );
   }
@@ -159,7 +160,7 @@ export function Scrim({ slot, spec, className, style, children, ...props }: Comp
   // portalled the class above says it.
   return (
     <DialogPrimitive.Overlay data-slot={slot} className={classes} style={{ pointerEvents: undefined, ...style }} {...press} {...props}>
-      {children}
+      <ModalLayerContext.Provider value>{children}</ModalLayerContext.Provider>
     </DialogPrimitive.Overlay>
   );
 }

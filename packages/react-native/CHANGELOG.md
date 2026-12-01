@@ -1,5 +1,11 @@
 # @antfabric/ui-react-native
 
+## 2.6.0
+
+### Fixed
+
+- **`Composer` sends staged files with no text**, as on the web.
+
 ## 2.5.0
 
 ### Added

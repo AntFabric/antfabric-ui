@@ -1,5 +1,5 @@
 {
-  "version": "2.5.0",
+  "version": "2.6.0",
   "tokens": {
     "agentSteps.iconSize": "dimension component",
     "agentSteps.markerSize": "dimension component internal",
@@ -912,6 +912,7 @@
       "fabSpec",
       "fieldChoiceSheet",
       "fieldSpec",
+      "fileTriggerSpec",
       "fileTypeLabel",
       "fileUrlFor",
       "fileViewerButtons",
@@ -1707,6 +1708,8 @@
       "FieldProps",
       "FieldTag",
       "FieldTagProps",
+      "FileTrigger",
+      "FileTriggerProps",
       "FileViewerFile",
       "FindBar",
       "FindBarProps",

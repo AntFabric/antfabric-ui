@@ -7,6 +7,7 @@ import { Icon } from "../../lib/icon";
 import { PartClasses } from "../../lib/part-classes";
 import { usePicture } from "../../lib/picture";
 import { cn } from "../../lib/utils";
+import { usePopperLayer } from "../../lib/layer";
 
 export type DropdownMenuSide = "top" | "bottom" | "left" | "right";
 export type DropdownMenuAlign = "start" | "center" | "end";
@@ -110,6 +111,7 @@ export interface DropdownMenuContentProps extends Omit<ComponentProps<typeof Dro
  * room there is. Focus moves in when it opens and back to the trigger when it closes; Esc and a press outside close it, the top layer first.
  */
 export function DropdownMenuContent({ side = "bottom", align = "start", sideOffset = 6, loop = true, className, style, children, accessibilityLabel: _phoneName, onOpenAutoFocus, onEscapeKeyDown, onInteractOutside, ref, ...props }: DropdownMenuContentProps) {
+  const layer = usePopperLayer();
   const picture = usePicture();
   const { "dropdown-menu-content": contentClass } = dropdownMenu();
   // Radix's menu moves focus into the panel when it opens and offers no way to say no: its focus scope announces it first (a custom event on the
@@ -142,7 +144,7 @@ export function DropdownMenuContent({ side = "bottom", align = "start", sideOffs
         align={align}
         sideOffset={sideOffset}
         loop={loop}
-        className={cn(contentClass, className)}
+        className={cn(contentClass, layer, className)}
         // The room Radix measured (a long menu scrolls inside it) and where the pop grows from (the trigger's side); a class cannot read either.
         style={{ maxHeight: "var(--radix-dropdown-menu-content-available-height, 80vh)", transformOrigin: "var(--radix-dropdown-menu-content-transform-origin, top right)", ...style }}
         // A picture is closed by neither Escape nor the page around it.
@@ -490,13 +492,14 @@ export interface DropdownMenuSubContentProps extends ComponentProps<typeof Dropd
 
 /** The sub-menu's panel: the same card, as wide as its rows, beside its trigger. */
 export function DropdownMenuSubContent({ className, children, onEscapeKeyDown, onInteractOutside, ...props }: DropdownMenuSubContentProps) {
+  const layer = usePopperLayer();
   const picture = usePicture();
   const { "dropdown-menu-sub-content": contentClass } = dropdownMenu();
   return (
     <Portal>
       <DropdownMenuPrimitive.SubContent
         data-slot="dropdown-menu-sub-content"
-        className={cn(contentClass, className)}
+        className={cn(contentClass, layer, className)}
         onEscapeKeyDown={(e) => {
           onEscapeKeyDown?.(e);
           if (picture) e.preventDefault();

@@ -7570,7 +7570,7 @@
             "onStop": { "type": "event", "description": "Stop was pressed while `streaming`: the app ends the answer." },
             "onSend": {
               "type": "event",
-              "description": "Enter (per sendKey), Mod+Enter, or Send, with a sendable draft: the words as typed. The box clears in the same tick. Save while editing.",
+              "description": "Enter (per sendKey), Mod+Enter, or Send, with words or at least one staged file: the words as typed, \"\" when only files are staged (the app sends its `attachments` with them). The box clears in the same tick. Save while editing, where words are needed.",
               "args": "text: string"
             },
             "onEmptySave": {
@@ -7812,6 +7812,11 @@
           "title": "Send pressed while a file is still uploading",
           "platforms": ["web", "desktop", "mobile"],
           "handling": "Send stays reachable (aria-disabled on the web, not disabled), drawn quiet: a press, or Enter, sends nothing and says \"Waiting for the upload to finish\", the same words as the line under the box. Once the upload is done Send lights up."
+        },
+        {
+          "title": "Files with no text",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "A staged file is enough to send: with at least one attachment and nothing typed, Send lights up and Enter sends, and onSend gets \"\" so the app posts the files alone. It still waits while a file uploads, and is refused offline, disabled, streaming or too long. Editing still needs words (an emptied edit goes to onEmptySave)."
         },
         {
           "title": "Editing with Mod+Enter to send",
@@ -11019,6 +11024,11 @@
           "handling": "A confirm may open over a form (an AlertDialog, “Discard changes?”, over Edit channel): both are real modals, and only the top one is focusable. Esc peels the confirm first. On the phone the form sheet is replaced, not stacked — and iOS silently drops a modal presented while another is still dismissing, so the confirm waits for the first sheet's onDismiss."
         },
         {
+          "title": "A list inside a dialog",
+          "platforms": ["web", "desktop"],
+          "handling": "A Combobox, Select, Popover or menu opened from inside a Dialog, AlertDialog, Sheet or Drawer draws over it, not under its scrim: inside a modal its panel takes the modal's layer and, opened after it, sits above it; on the page it keeps the popover layer under every modal. A Toast and a Tooltip stay above both. Esc closes the list first, then the dialog."
+        },
+        {
           "title": "Body longer than the window",
           "platforms": ["web", "desktop", "mobile"],
           "handling": "The title and the actions stay put and only the body scrolls, so the buttons never leave the screen. The panel caps at the window height minus 48; drawn here at 280px of body. Below about 590px of viewport the clamp stops deciding and the panel is the window minus its padding."
@@ -13375,6 +13385,154 @@
           "platforms": ["web", "desktop", "mobile"]
         }
       ]
+    },
+    "file-trigger": {
+      "id": "file-trigger",
+      "name": "FileTrigger",
+      "category": "actions",
+      "level": "atom",
+      "status": "draft",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "not-applicable" },
+      "description": "Opens the system's file picker from the app's own control, a Button: `<FileTrigger accept=\"image/*,.pdf\" multiple onSelect={…}><Button>Attach</Button></FileTrigger>`. It draws the kit's hidden file input beside the control, so an app never writes one; choosing calls onSelect with the files as a list and empties the input, so the same file can be chosen again. Web and desktop.",
+      "files": {
+        "react": "packages/react/src/components/actions/file-trigger.tsx",
+        "reactNative": null,
+        "docs": "packages/docs/src/components/actions/file-trigger.ts",
+        "spec": "packages/core/src/variants/actions/file-trigger.ts"
+      },
+      "exports": { "component": "FileTrigger", "props": "FileTriggerProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "file-trigger",
+          "element": "span",
+          "primitive": "radix-ui#Slot.Root",
+          "description": "A <span> that takes no box (`contents`) around the control and the input: the control lays out as if it stood alone. The control gets the press (Radix's Slot adds it to the one child, after the child's own handler) and `disabled`; it keeps its own name, role and focus.",
+          "required": true,
+          "props": {
+            "children": {
+              "type": "node",
+              "description": "The one control that opens the picker, usually a Button (an icon Button needs its aria-label). Its own onClick runs first; calling preventDefault there keeps the picker shut.",
+              "required": true
+            },
+            "accept": {
+              "type": "string",
+              "description": "The file types the picker offers, as the input's accept: MIME types and extensions (\"image/*,.pdf\"). Left out, any file. The picker only suggests: check the type of what arrives.",
+              "sample": "image/*,.pdf"
+            },
+            "multiple": {
+              "type": "boolean",
+              "description": "More than one file at a time. Off, onSelect still gets a list, of one.",
+              "default": false
+            },
+            "directory": {
+              "type": "boolean",
+              "description": "A whole folder instead of files (webkitdirectory): every file in it, its subfolders included, each with its webkitRelativePath.",
+              "default": false
+            },
+            "disabled": {
+              "type": "boolean",
+              "description": "The control is given disabled and the picker does not open.",
+              "default": false
+            },
+            "onSelect": {
+              "type": "event",
+              "description": "Files were chosen, as a list in the order the picker gave them. Not called when the picker is cancelled. The app reads, uploads or stages them (a Composer's attachments).",
+              "platforms": ["web", "desktop"],
+              "args": "files: File[]"
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the root, merged over its own. It takes no box (`contents`): a class that gives it one (`flex`) makes it a box again."
+            }
+          }
+        },
+        "input": {
+          "slot": "file-trigger-input",
+          "element": "input",
+          "description": "The <input type=\"file\"> the control opens: never drawn (`hidden`), out of the tab order and hidden from assistive tech. Emptied after every choice.",
+          "internal": true,
+          "props": {}
+        }
+      },
+      "a11y": {
+        "notes": [
+          "The control is what a person reaches and hears: it keeps its own role, name and focus ring. Name an icon-only Button (\"Attach files\").",
+          "The file input is display: none, tabindex -1 and aria-hidden, so it is never a second tab stop or a stray \"Choose file\" in the accessibility tree.",
+          "What was chosen is the app's to say: show the files (AttachmentCard) or announce how many were added."
+        ]
+      },
+      "examples": [
+        {
+          "name": "A single image",
+          "description": "A profile photo: one image, any image type.",
+          "props": { "accept": "image/*" },
+          "slots": ["children"]
+        },
+        {
+          "name": "Several files",
+          "description": "A message's attachments: images and PDFs, as many as the person picks.",
+          "props": { "accept": "image/*,.pdf", "multiple": true },
+          "slots": ["children"]
+        },
+        {
+          "name": "Disabled",
+          "description": "Offline: the control is disabled and the picker stays shut.",
+          "props": { "multiple": true, "disabled": true },
+          "slots": ["children"]
+        }
+      ],
+      "edgeCases": [
+        {
+          "title": "The same file twice",
+          "platforms": ["web", "desktop"],
+          "handling": "The input is emptied after each choice, so choosing the file that was just chosen (after removing it from the draft) calls onSelect again instead of nothing."
+        },
+        {
+          "title": "The picker is cancelled",
+          "platforms": ["web", "desktop"],
+          "handling": "Nothing is called and nothing changes; focus goes back to the control, as the browser returns it."
+        },
+        {
+          "title": "A whole folder",
+          "platforms": ["web", "desktop"],
+          "handling": "With directory the picker chooses a folder and onSelect gets every file in it, subfolders included; each File's webkitRelativePath says where it was. A folder with no files calls nothing."
+        },
+        {
+          "title": "The control keeps the picker shut",
+          "platforms": ["web", "desktop"],
+          "handling": "The control's own onClick runs first: calling event.preventDefault() there (a limit already reached, a sign-in needed first) keeps the picker shut."
+        }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "Radix's Slot on the app's control and a hidden <input type=\"file\">; classes from the shared spec (packages/core/src/variants/actions/file-trigger.ts)",
+          "import": "import { FileTrigger } from \"@antfabric/ui-react\"",
+          "notes": [
+            "The picker opens from the control's click, so Enter and Space on a focused Button open it too, and the browser counts it as the person's own gesture.",
+            "accept filters the picker but not a drop or a determined person: check each File's type and size before using it."
+          ],
+          "keyboard": [
+            { "keys": "Enter", "action": "On the control: opens the picker" },
+            { "keys": "Space", "action": "On the control: opens the picker" }
+          ]
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same Slot and hidden input as web; the webview opens the operating system's own file dialog",
+          "import": "import { FileTrigger } from \"@antfabric/ui-react\"",
+          "notes": [
+            "A desktop app that needs paths rather than File objects (to watch a folder, say) calls its shell's dialog API instead."
+          ]
+        },
+        "mobile": {
+          "status": "not-applicable",
+          "alternative": "A phone app opens its platform's own picker (the photo library, the camera, the Files sheet) from its Button's onPress, through the picker module it uses; the kit draws no file input there."
+        }
+      },
+      "related": ["button", "composer", "attachment-card"]
     },
     "file-viewer": {
       "id": "file-viewer",
