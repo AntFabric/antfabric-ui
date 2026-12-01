@@ -17,6 +17,7 @@ import paneHeaderDocs from "./layout/pane-header";
 import paneDocs from "./layout/pane";
 import scrollAreaDocs from "./layout/scroll-area";
 import sideColumnDocs from "./layout/side-column";
+import sidePanelDocs from "./layout/side-panel";
 import textDocs from "./layout/text";
 import gridDocs from "./layout/grid";
 import rowDocs from "./layout/row";
@@ -38,6 +39,7 @@ import inputDocs from "./inputs/input";
 import inputGroupDocs from "./inputs/input-group";
 import radioGroupDocs from "./inputs/radio-group";
 import searchFieldDocs from "./inputs/search-field";
+import findBarDocs from "./inputs/find-bar";
 import selectDocs from "./inputs/select";
 import comboboxDocs from "./inputs/combobox";
 import calendarDocs from "./inputs/calendar";
@@ -45,6 +47,7 @@ import datePickerDocs from "./inputs/date-picker";
 import inputOtpDocs from "./inputs/input-otp";
 import switchDocs from "./inputs/switch";
 import textareaDocs from "./inputs/textarea";
+import inlineEditDocs from "./inputs/inline-edit";
 import sliderDocs from "./inputs/slider";
 import toggleDocs from "./inputs/toggle";
 import toggleGroupDocs from "./inputs/toggle-group";
@@ -80,6 +83,7 @@ import menubarDocs from "./overlays/menubar";
 import popoverDocs from "./overlays/popover";
 import emojiPickerDocs from "./overlays/emoji-picker";
 import sheetDocs from "./overlays/sheet";
+import fileViewerDocs from "./overlays/file-viewer";
 import tooltipDocs from "./overlays/tooltip";
 import appMenuBarDocs from "./shell/app-menu-bar";
 import mobileHeaderDocs from "./shell/mobile-header";
@@ -146,6 +150,7 @@ export const docs = [
   paneHeaderDocs,
   paneDocs,
   sideColumnDocs,
+  sidePanelDocs,
   itemDocs,
   tagDocs,
   emptyDocs,
@@ -161,6 +166,7 @@ export const docs = [
   inputGroupDocs,
   radioGroupDocs,
   searchFieldDocs,
+  findBarDocs,
   selectDocs,
   comboboxDocs,
   calendarDocs,
@@ -168,6 +174,7 @@ export const docs = [
   inputOtpDocs,
   switchDocs,
   textareaDocs,
+  inlineEditDocs,
   sliderDocs,
   toggleDocs,
   toggleGroupDocs,
@@ -203,6 +210,7 @@ export const docs = [
   popoverDocs,
   emojiPickerDocs,
   sheetDocs,
+  fileViewerDocs,
   tooltipDocs,
   appMenuBarDocs,
   mobileHeaderDocs,

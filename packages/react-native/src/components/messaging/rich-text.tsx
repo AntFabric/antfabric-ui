@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from "react";
 import { Linking, ScrollView, Text, View, type ViewStyle } from "react-native";
-import { defineVariants, parseRichText, richTextPhone, type RichTextBlock, type RichTextInline } from "@antfabric/ui-core";
+import { defineVariants, parseRichText, richTextMatches, richTextPhone, type RichTextBlock, type RichTextInline } from "@antfabric/ui-core";
 import { withClassNames } from "../../lib/class-names";
 import { slotProps } from "../../lib/part-classes";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
@@ -26,6 +26,10 @@ export interface RichTextProps extends RootProps {
   onMentionPress?: (id: string) => void;
   /** A channel was pressed, with its id. Given, channels are pressable. */
   onChannelPress?: (id: string) => void;
+  /** Words to mark, as a find found them: every match (case-insensitive) in the text of paragraphs, links and code, on the warning's pale wash. */
+  highlight?: string;
+  /** Which of this text's matches is the current one, counted from 0 in the order they are drawn (-1: none). */
+  highlightCurrent?: number;
   /** Classes per part (`rich-text-paragraph`, `rich-text-code-block`, `rich-text-mention`, …), merged over each part's own (through Uniwind). */
   classNames?: Partial<Record<RichTextSlot, string>>;
   /** Classes over the root, merged over its own (through Uniwind). */
@@ -40,13 +44,27 @@ const BULLETS = ["•", "◦", "▪"] as const;
  * The phone's RichText: the same markdown, parsed by `parseRichText` (core), drawn as `Text` (a paragraph, its marks nested in it) and `View`s
  * (lists, quotes, code). Never markup from the input. A link opens only `http:`, `https:` and `mailto:`, in the system's browser.
  */
-export function RichText({ children, currentUserId = "", onLinkPress, onMentionPress, onChannelPress, classNames, className, style, testID, ...rest }: RichTextProps) {
+export function RichText({ children, currentUserId = "", onLinkPress, onMentionPress, onChannelPress, highlight = "", highlightCurrent = -1, classNames, className, style, testID, ...rest }: RichTextProps) {
   const source = typeof children === "string" ? children : "";
   const blocks = useMemo(() => parseRichText(source), [source]);
   const c = withClassNames(richText(), classNames);
 
-  // Every text leaf is drawn here, so a later find-in-text highlight has one place to split the words.
-  const leaf = (text: string): ReactNode => text;
+  // Every text leaf is drawn here, the one place a find's matches split the words: each match a nested Text, counted in drawing order.
+  let matched = 0;
+  const leaf = (text: string): ReactNode => {
+    if (!highlight) return text;
+    const pieces = richTextMatches(text, highlight);
+    if (pieces.length === 1 && !pieces[0]!.match) return text;
+    return pieces.map((p, k) => {
+      if (!p.match) return p.text;
+      const current = matched++ === highlightCurrent;
+      return (
+        <Text key={k} {...slotProps("rich-text-highlight")} className={current ? nativeClasses(c["rich-text-highlight"], c["rich-text-highlight-current"]) : c["rich-text-highlight"]}>
+          {p.text}
+        </Text>
+      );
+    });
+  };
 
   const inline = (nodes: RichTextInline[]): ReactNode[] =>
     nodes.map((n, i) => {

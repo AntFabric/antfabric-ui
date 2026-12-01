@@ -31,6 +31,10 @@ import type { VariantSpec } from "../../variants";
  *   (`sidebar-tree-line`, from under the parent's mark to the last row) with a rounded elbow into each (`sidebar-tree-elbow`), drawn from the
  *   hairline token; a `SidebarMenu` with `tree` draws its rows the same way. The phone indents and draws neither. `sidebar-menu-sub-item` and
  *   `sidebar-menu-sub-button`: a nested row, the same height and washes as a top-level one.
+ *   The open row's branch is darker: the elbow of every row that holds the open one (`aria-current`, the row itself or a row nested in it) is
+ *   drawn in the selected edge (the elbow comes before the row's button and its nested list, so `:has(~ …)` finds them), and `sidebar-tree-branch` lays the selected edge over the guide line
+ *   from its top down to that elbow (the kit measures how far, after the page is up). `framed` draws a card round a row and what is nested
+ *   under it: the project that holds the open conversation (web and desktop).
  * - `sidebar-header` and `sidebar-footer`: the rows above and below the groups (a SearchField and a New message row; Add channels).
  *
  * Chosen from existing tokens, nothing new: a row at rest is `text-foreground-subtle` with the `bg-muted` wash on hover and the strong ink
@@ -72,7 +76,10 @@ export const sidebarSpec = {
     "sidebar-menu-sub": "flex flex-col box-border min-w-0 relative gap-px ps-6 pt-px mobile:ms-8 mobile:ps-0 mobile:py-0.5 mobile:border-s-0 mobile:border-border",
     "sidebar-menu-sub-item": "flex flex-col box-border min-w-0 relative w-full",
     "sidebar-tree-line": "absolute -top-2 bottom-8 start-3.75 w-0 border-0 border-s border-solid border-border-muted pointer-events-none",
-    "sidebar-tree-elbow": "absolute -top-px -start-2.25 h-4.25 w-1.75 rounded-es-row border-0 border-s border-b border-solid border-border-muted pointer-events-none",
+    "sidebar-tree-branch": "absolute -top-2 start-3.75 w-0 border-0 border-s border-solid border-border-selected pointer-events-none",
+    "sidebar-tree-elbow":
+      "absolute -top-px -start-2.25 h-4.25 w-1.75 rounded-es-row border-0 border-s border-b border-solid border-border-muted pointer-events-none " +
+      "has-[~[aria-current=page]]:border-border-selected has-[~_*_[aria-current=page]]:border-border-selected",
     "sidebar-menu-sub-button":
       `${reset} bg-transparent font-sans flex flex-row items-center box-border min-w-0 relative w-full gap-2 px-2 py-1.5 min-h-row-default rounded-row text-size-body text-foreground-subtle cursor-pointer transition-wash hover:bg-muted hover:text-foreground-strong active:bg-accent-active focus-visible:shadow-focus ` +
       "mobile:gap-3 mobile:px-3 mobile:py-1 mobile:min-h-11 mobile:text-size-body mobile:hover:bg-transparent",
@@ -120,6 +127,11 @@ export const sidebarSpec = {
       true: { "sidebar-menu": "ps-6" },
       false: {},
     },
+    // Web and desktop: a card round the row and its nested rows.
+    framed: {
+      true: { "sidebar-menu-item": "rounded-card bg-card shadow-card" },
+      false: {},
+    },
   },
-  defaultVariants: { divided: false, isActive: false, unread: false, muted: false, size: "default", twoLines: false, hasAction: false, showOnHover: false, expanded: true, tree: false },
+  defaultVariants: { divided: false, isActive: false, unread: false, muted: false, size: "default", twoLines: false, hasAction: false, showOnHover: false, expanded: true, tree: false, framed: false },
 } as const satisfies VariantSpec;

@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { KeyboardAvoidingView, PixelRatio, Platform, Pressable, StyleSheet, Text, TextInput, View, type ViewStyle } from "react-native";
-import { buttonBadgeClass, composerSheet, composerSpec, defineVariants, useControllable, useStrings, type Attachment, type IconActionItem, type KitStrings } from "@antfabric/ui-core";
+import { buttonBadgeClass, composerSheet, composerSpec, defineVariants, useControllable, useStrings, type Attachment, type ComposerSuggestion, type IconActionItem, type KitStrings } from "@antfabric/ui-core";
 import { useResolveClassNames, withUniwind } from "uniwind";
 import { useTheme } from "../../theme";
 import { Icon } from "../../lib/icon";
 import { Enter as Entering } from "../../lib/motion";
 import { PartClasses, slotProps } from "../../lib/part-classes";
 import { usePress } from "../../lib/press";
-import { announce, useAnnounce } from "../../lib/a11y";
+import { announce, useAnnounce, useBackHandler } from "../../lib/a11y";
 import { rootProps, partId, type RootProps } from "../../lib/root-props";
 import { fontScale } from "../../lib/type";
 import { nativeClasses, shadowStyle, splitType } from "../../lib/utils";
@@ -23,6 +23,9 @@ const sheet = defineVariants(composerSheet, { merge: nativeClasses });
 const Enter = withUniwind(Entering);
 
 export type ComposerMode = "default" | "editing" | "thread" | "offline" | "readonly" | "archived";
+export type { ComposerSuggestion };
+/** What opens the suggestions: `@` for the people to mention, `/` for the commands. */
+export type ComposerTrigger = "@" | "/";
 export type ComposerSize = "default" | "hero";
 
 /** The parts a product styles through `classNames`, by the `data-slot` each draws. `className` is the root. */
@@ -55,7 +58,14 @@ export type ComposerSlot =
   | "composer-also-label"
   | "composer-also-box"
   | "composer-also-tick"
-  | "composer-hint";
+  | "composer-hint"
+  | "composer-suggestions"
+  | "composer-suggestion"
+  | "composer-suggestion-icon"
+  | "composer-suggestion-label"
+  | "composer-suggestion-args"
+  | "composer-suggestion-detail"
+  | "composer-suggestion-tag";
 
 export interface ComposerProps extends RootProps {
   /** "Message #<channel>", "Message <person>", "Reply…" in a thread. Empty reads strings `placeholder`. */
@@ -131,6 +141,12 @@ export interface ComposerProps extends RootProps {
   onCommands?: () => void;
   /** The Formatting button was pressed. */
   onFormatting?: () => void;
+  /** The rows for what is typed after `@` or `/` at the start of a word: people, or commands, filtered and ordered by the app. Drawn above the bar while the word is typed; a tap picks one. */
+  suggestions?: ComposerSuggestion[];
+  /** The word at the caret changed: its trigger and what follows it, or `null` and `""` when no such word is being typed. */
+  onSuggestionQueryChange?: (trigger: ComposerTrigger | null, query: string) => void;
+  /** A row was picked: the trigger and the typed words were replaced by its `insert` (or the trigger, the label and a space). */
+  onSuggestionSelect?: (item: ComposerSuggestion, trigger: ComposerTrigger) => void;
   /** A product tool was pressed. */
   onAction?: (action: IconActionItem) => void;
   /** A staged attachment's card was pressed (the preview). */
@@ -182,7 +198,20 @@ const SLOTS = {
   alsoBox: "composer-also-box",
   alsoTick: "composer-also-tick",
   hint: "composer-hint",
+  suggestions: "composer-suggestions",
+  suggestion: "composer-suggestion",
+  suggestionGlyph: "composer-suggestion-icon",
+  suggestionLabel: "composer-suggestion-label",
+  suggestionArgs: "composer-suggestion-args",
+  suggestionDetail: "composer-suggestion-detail",
+  suggestionTag: "composer-suggestion-tag",
 } as const satisfies Record<string, ComposerSlot>;
+
+/** The word being typed at the caret when it starts with `@` or `/` (at the start of the draft or after a space): its trigger, what follows, and where it starts. */
+function wordAt(text: string, caret: number): { trigger: ComposerTrigger; query: string; start: number } | null {
+  const m = /(^|\s)([@/])([^\s@/]*)$/.exec(text.slice(0, caret));
+  return m ? { trigger: m[2] as ComposerTrigger, query: m[3]!, start: m.index + m[1]!.length } : null;
+}
 
 /** A part's classes as the phone applies them: its spec's, then the product's `classNames`. */
 const parts = (classes: Classes, extra: Extra) => Object.fromEntries(Object.entries(SLOTS).map(([part, slot]) => [part, nativeClasses(classes[slot], extra[slot])])) as Record<keyof typeof SLOTS, string>;
@@ -289,6 +318,9 @@ export function Composer({
   onMention,
   onCommands,
   onFormatting,
+  suggestions = [],
+  onSuggestionQueryChange,
+  onSuggestionSelect,
   onAction,
   onAttachmentOpen,
   onAttachmentCancel,
@@ -311,6 +343,33 @@ export function Composer({
   const offline = mode === "offline";
   const typed = draft.trim() !== "";
   const sendable = typed && !attachmentsLoading && !tooLong && !offline && !disabled && !streaming;
+  // The suggestions: the word at the caret (the end of the draft until the field reports a caret), unless back closed them for that word or
+  // focus has left the field.
+  const [caret, setCaret] = useState<number | null>(null);
+  const [away, setAway] = useState(false);
+  const [dismissed, setDismissed] = useState<number | null>(null);
+  const at = Math.min(caret ?? draft.length, draft.length);
+  const found = locked || disabled ? null : wordAt(draft, at);
+  const word = found && found.start !== dismissed ? found : null;
+  const rows = word && !away ? suggestions : [];
+  const listing = rows.length > 0;
+  const asked = useRef("");
+  useEffect(() => {
+    const now = word ? `${word.trigger}${word.query}` : "";
+    if (now === asked.current) return;
+    asked.current = now;
+    onSuggestionQueryChange?.(word?.trigger ?? null, word?.query ?? "");
+  });
+  useAnnounce(listing && str("suggestionCount", { count: rows.length }));
+  // Android's back closes the suggestions for that word before it does anything else.
+  useBackHandler(() => word && setDismissed(word.start), listing);
+  const choose = (item: ComposerSuggestion) => {
+    if (!word) return;
+    const words = item.insert ?? `${word.trigger}${item.label} `;
+    setDraft(draft.slice(0, word.start) + words + draft.slice(at));
+    setCaret(word.start + words.length);
+    onSuggestionSelect?.(item, word.trigger);
+  };
   // Only the upload stands in the way: Send stays pressable, so a tap says why it waits.
   const waiting = typed && attachmentsLoading && !tooLong && !offline && !disabled && !streaming;
   // The counter is read at a few thresholds (100, 50, 10 left, then over), not on every keystroke.
@@ -367,9 +426,19 @@ export function Composer({
       autoFocus={autoFocus}
       accessibilityLabel={editing ? str("inputEdit") : mode === "thread" ? str("inputThread") : str("input")}
       accessibilityHint={placeholder || str("placeholder")}
-      onChangeText={(v) => setDraft(v)}
-      onFocus={() => setInside(true)}
-      onBlur={() => setInside(false)}
+      onChangeText={(v) => {
+        setDraft(v);
+        setAway(false);
+      }}
+      onSelectionChange={(e) => setCaret(e.nativeEvent.selection.start)}
+      onFocus={() => {
+        setInside(true);
+        setAway(false);
+      }}
+      onBlur={() => {
+        setInside(false);
+        setAway(true);
+      }}
       className={p.input}
       style={[grown, inline ? { flex: 1, minWidth: 0 } : { width: "100%" }]}
     />
@@ -484,6 +553,37 @@ export function Composer({
               {mode === "archived" ? str("archivedDetail") : str("readonlyDetail")}
             </Text>
           </View>
+        </View>
+      ) : null}
+      {listing && word ? (
+        <View testID={part("suggestions")} {...slotProps("composer-suggestions")} accessibilityRole="menu" accessibilityLabel={word.trigger === "@" ? str("mentionSuggestions") : str("commandSuggestions")} className={p.suggestions} style={shadowStyle(t, "menu")}>
+          {rows.map((item) => (
+            <Pressable key={item.key} testID={part(`suggestion.${item.key}`)} {...slotProps("composer-suggestion")} accessibilityRole="menuitem" onPress={() => choose(item)} className={p.suggestion}>
+              {item.icon ? (
+                <PartClasses.Provider value={{ icon: { slot: "composer-suggestion-icon", className: splitType(p.suggestionGlyph).view, colorClassName: splitType(p.suggestionGlyph).text } }}>
+                  <Icon name={item.icon} />
+                </PartClasses.Provider>
+              ) : null}
+              <Text {...slotProps("composer-suggestion-label")} numberOfLines={1} maxFontSizeMultiplier={fontScale.content} className={p.suggestionLabel}>
+                {word.trigger === "/" ? `${word.trigger}${item.label}` : item.label}
+              </Text>
+              {item.args ? (
+                <Text {...slotProps("composer-suggestion-args")} numberOfLines={1} maxFontSizeMultiplier={fontScale.content} className={p.suggestionArgs}>
+                  {item.args}
+                </Text>
+              ) : null}
+              {item.detail ? (
+                <Text {...slotProps("composer-suggestion-detail")} numberOfLines={1} maxFontSizeMultiplier={fontScale.content} className={p.suggestionDetail}>
+                  {item.detail}
+                </Text>
+              ) : null}
+              {item.tag ? (
+                <Text {...slotProps("composer-suggestion-tag")} maxFontSizeMultiplier={fontScale.chrome} className={p.suggestionTag}>
+                  {item.tag}
+                </Text>
+              ) : null}
+            </Pressable>
+          ))}
         </View>
       ) : null}
       {!locked ? (

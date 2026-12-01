@@ -4,7 +4,7 @@ import { Slot } from "../../primitives/slot";
 import { useAnnounce } from "../../lib/announce";
 import { cn } from "../../lib/utils";
 
-export type BadgeVariant = "brand" | "neutral" | "inverse";
+export type BadgeVariant = "brand" | "neutral" | "inverse" | "danger";
 
 const badge = defineVariants(badgeSpec, { merge: cn });
 const { "badge-count": COUNT } = badge();
@@ -16,7 +16,7 @@ export interface BadgeProps extends Omit<ComponentProps<"span">, "children"> {
   max?: number;
   /** A dot instead of a number — activity without a mention. */
   dot?: boolean;
-  /** brand (coral) means it needs you; neutral means something is new but nobody asked for you; inverse sits on a dark ground. */
+  /** brand (coral) means it needs you; neutral means something is new but nobody asked for you; inverse sits on a dark ground; danger is the status red. */
   variant?: BadgeVariant;
   /** What the number counts, for the accessible name. */
   label?: string;

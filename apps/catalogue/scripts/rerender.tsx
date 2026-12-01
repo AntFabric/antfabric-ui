@@ -865,6 +865,14 @@ const HANDOFF_CASES: HandoffCase[] = [
   { id: "notification-schedule", platform: "web", props: { surface: "menu", paused: false, custom: true }, press: "Pause" },
   // Reply becomes the field.
   { id: "os-notification", platform: "desktop", props: { expanded: true, reply: "none" }, press: "Reply" },
+  // The words become the field (focus moves into it, the words selected).
+  { id: "inline-edit", platform: "web", props: {}, events: ["onEditingChange"], press: 0 },
+  // The find bar's ✕ closes it: focus goes back to what opened it, else the nearest control that stays.
+  { id: "find-bar", platform: "web", props: {}, press: "Close find" },
+  // A docked side panel's ✕ closes it: focus goes back to what opened it, else the nearest control that stays.
+  { id: "side-panel", platform: "web", props: { mode: "docked" }, press: "Close panel" },
+  // The file viewer's ✕ closes its dialog: focus goes back to what opened it.
+  { id: "file-viewer", platform: "web", props: {}, press: "Close" },
   // Install becomes the progress card (expanded) or a busy rail icon (folded).
   { id: "update-banner", platform: "desktop", props: { stage: "available" }, events: ["onStageChange", "onApply"], press: 0, answer: { stage: "downloading" } },
   { id: "update-banner", platform: "desktop", props: { stage: "available", expanded: false }, events: ["onStageChange", "onApply"], press: 0, answer: { stage: "downloading" } },

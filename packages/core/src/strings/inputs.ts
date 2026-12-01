@@ -60,6 +60,26 @@ export const inputs = {
     /** What a screen reader hears after an InputGroupButton's `copied` was set: the app's Copy worked. */
     copied: "Copied",
   },
+  "find-bar": {
+    /** What the field says while empty, when the bar has no `placeholder` of its own. */
+    placeholder: "Find",
+    /** Where the match on show stands, drawn and said as it changes. */
+    position: "{current} of {total}",
+    /** Drawn and said when the words match nothing. */
+    noResults: "No results",
+    /** The accessible name of the button that shows the match before. */
+    previous: "Previous match",
+    /** The accessible name of the button that shows the match after. */
+    next: "Next match",
+    /** The accessible name of the ✕ that closes the bar. */
+    close: "Close find",
+  },
+  "inline-edit": {
+    /** The accessible name of the words at rest, when the edit has a `label`: what they are, then what they say ("Channel topic: Ship 2.1 this week"). */
+    named: "{label}: {value}",
+    /** What the accessible name says in place of the words while there are none and no placeholder. */
+    empty: "Empty",
+  },
   "search-field": {
     /** The accessible name of the ✕ that appears while the field holds text. */
     clearSearch: "Clear search",

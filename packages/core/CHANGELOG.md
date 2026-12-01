@@ -1,5 +1,16 @@
 # @antfabric/ui-core
 
+
+## 2.3.0
+
+### Added
+
+- **Specs** for `side-panel`, `find-bar`, `file-viewer` and `inline-edit` (`sidePanelSpec`, `findBarSpec`, `fileViewerSpec`, `inlineEditSpec`, `inlineEditPhone`), and new slots in `composer` (the suggestions), `rich-text` (`rich-text-highlight`) and `sidebar` (`sidebar-tree-branch`); `badge` gains `variant: danger` and `sidebar` gains `framed`.
+- **`richTextMatches(text, query)`** and **`richTextMatchCount(source, query)`**, with the `RichTextPiece` type: a find's matches as RichText marks them, and how many, for FindBar's `total`.
+- **`ComposerSuggestion`**: the shape of a row of the Composer's suggestions.
+- **Strings** for `side-panel` (a new `layout` group), `find-bar`, `inline-edit`, `file-viewer` and the Composer's suggestions.
+
+No new token or semantic role: the find highlights read the warning colours, the branch the selected edge.
 ## 2.2.0
 
 ### Added

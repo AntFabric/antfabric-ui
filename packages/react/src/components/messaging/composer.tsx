@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
-import { buttonBadgeClass, composerSpec, defineVariants, formatShortcut, useControllable, useStrings, type Attachment, type IconActionItem, type KitStrings } from "@antfabric/ui-core";
+import { useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { buttonBadgeClass, composerSpec, defineVariants, formatShortcut, useControllable, useStrings, type Attachment, type ComposerSuggestion, type IconActionItem, type KitStrings } from "@antfabric/ui-core";
 import { useAutoFocus, usePlatform } from "../../platform";
 import { Icon } from "../../lib/icon";
 import { isComposing } from "../../lib/keys";
@@ -15,6 +15,9 @@ import { AttachmentCard } from "./attachment-card";
 const composer = defineVariants(composerSpec, { merge: cn });
 
 export type ComposerMode = "default" | "editing" | "thread" | "offline" | "readonly" | "archived";
+export type { ComposerSuggestion };
+/** What opens the suggestions: `@` for the people to mention, `/` for the commands. */
+export type ComposerTrigger = "@" | "/";
 export type ComposerSendKey = "enter" | "mod-enter";
 export type ComposerSize = "default" | "hero";
 /** One button of the formatting toolbar, in the toolbar's order. */
@@ -58,7 +61,14 @@ export type ComposerSlot =
   | "composer-also-box"
   | "composer-also-label"
   | "composer-also-tick"
-  | "composer-hint";
+  | "composer-hint"
+  | "composer-suggestions"
+  | "composer-suggestion"
+  | "composer-suggestion-icon"
+  | "composer-suggestion-label"
+  | "composer-suggestion-args"
+  | "composer-suggestion-detail"
+  | "composer-suggestion-tag";
 
 export interface ComposerProps extends ComponentProps<"div"> {
   /** "Message #<channel>", "Message <person>", "Reply…" in a thread. Empty reads strings `placeholder`. */
@@ -126,6 +136,15 @@ export interface ComposerProps extends ComponentProps<"div"> {
   /** The Mention button was pressed, called with the button: the app opens its list beside it. */
   onMention?: (anchor: HTMLElement) => void;
   onCommands?: () => void;
+  /**
+   * The rows for what is typed after `@` or `/` at the start of a word: people, or commands, filtered and ordered by the app. While there are
+   * rows and the word is being typed, the list is drawn above the box; ↑ and ↓ move, Enter or Tab picks, Escape closes it for that word.
+   */
+  suggestions?: ComposerSuggestion[];
+  /** The word at the caret changed: its trigger and what follows it (`"@", "ai"`), or `null` and `""` when no such word is being typed. Pass the rows for it in `suggestions`. */
+  onSuggestionQueryChange?: (trigger: ComposerTrigger | null, query: string) => void;
+  /** A row was picked: the trigger and the typed words were replaced by its `insert` (or the trigger, the label and a space). */
+  onSuggestionSelect?: (item: ComposerSuggestion, trigger: ComposerTrigger) => void;
   /** A formatting button was pressed, with the part of the draft it acts on. */
   onFormat?: (format: ComposerFormat, selection: ComposerSelection) => void;
   /** A product tool was pressed. */
@@ -178,7 +197,20 @@ const SLOTS = {
   alsoLabel: "composer-also-label",
   alsoTick: "composer-also-tick",
   hint: "composer-hint",
+  suggestions: "composer-suggestions",
+  suggestion: "composer-suggestion",
+  suggestionGlyph: "composer-suggestion-icon",
+  suggestionLabel: "composer-suggestion-label",
+  suggestionArgs: "composer-suggestion-args",
+  suggestionDetail: "composer-suggestion-detail",
+  suggestionTag: "composer-suggestion-tag",
 } as const satisfies Record<string, ComposerSlot>;
+
+/** The word being typed at the caret when it starts with `@` or `/` (at the start of the draft or after a space): its trigger, what follows, and where it starts. */
+function wordAt(text: string, caret: number): { trigger: ComposerTrigger; query: string; start: number } | null {
+  const m = /(^|\s)([@/])([^\s@/]*)$/.exec(text.slice(0, caret));
+  return m ? { trigger: m[2] as ComposerTrigger, query: m[3]!, start: m.index + m[1]!.length } : null;
+}
 
 /** A part's classes: its spec's, then the product's `classNames`. */
 const parts = (classes: ReturnType<typeof composer>, extra: Partial<Record<ComposerSlot, string>>) =>
@@ -275,6 +307,9 @@ export function Composer({
   onEmoji,
   onMention,
   onCommands,
+  suggestions = [],
+  onSuggestionQueryChange,
+  onSuggestionSelect,
   onFormat,
   onAction,
   onAttachmentOpen,
@@ -306,6 +341,50 @@ export function Composer({
   const offline = mode === "offline";
   const typed = draft.trim() !== "";
   const sendable = typed && !attachmentsLoading && !tooLong && !offline && !disabled && !streaming;
+
+  // The suggestions: the word at the caret (the end of the draft until the field reports a caret), unless Escape closed them for that word or
+  // focus has left the field.
+  const [caret, setCaret] = useState<number | null>(null);
+  const [away, setAway] = useState(false);
+  const [dismissed, setDismissed] = useState<number | null>(null);
+  const at = Math.min(caret ?? draft.length, draft.length);
+  const found = locked || disabled ? null : wordAt(draft, at);
+  const word = found && found.start !== dismissed ? found : null;
+  const rows = word && !away ? suggestions : [];
+  const listing = rows.length > 0;
+  const [pick, setPick] = useState(0);
+  // A new word or new rows start from the first row.
+  const rowsKey = word ? `${word.trigger}${word.query}|${rows.map((r) => r.key).join(",")}` : "";
+  const [seenRows, setSeenRows] = useState(rowsKey);
+  if (rowsKey !== seenRows) {
+    setSeenRows(rowsKey);
+    setPick(0);
+  }
+  const asked = useRef("");
+  useEffect(() => {
+    const now = word ? `${word.trigger}${word.query}` : "";
+    if (now === asked.current) return;
+    asked.current = now;
+    onSuggestionQueryChange?.(word?.trigger ?? null, word?.query ?? "");
+  });
+  useAnnounce(listing && s("suggestionCount", { count: rows.length }));
+  const listId = useId();
+  // Where the caret goes after a pick, set on the field once the new draft is drawn.
+  const place = useRef<number | null>(null);
+  useEffect(() => {
+    if (place.current === null || !field.current) return;
+    field.current.setSelectionRange(place.current, place.current);
+    place.current = null;
+  });
+  const choose = (item: ComposerSuggestion) => {
+    if (!word) return;
+    const words = item.insert ?? `${word.trigger}${item.label} `;
+    const to = word.start + words.length;
+    setDraft(draft.slice(0, word.start) + words + draft.slice(at));
+    setCaret(to);
+    place.current = to;
+    onSuggestionSelect?.(item, word.trigger);
+  };
   // Only the upload stands in the way: Send stays pressable (aria-disabled), so a press says why it waits.
   const waiting = typed && attachmentsLoading && !tooLong && !offline && !disabled && !streaming;
 
@@ -345,6 +424,25 @@ export function Composer({
   const keys = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     // Enter that commits an IME composition never sends.
     if (isComposing(e)) return;
+    // The suggestions take the arrows, Enter, Tab and Escape while they are drawn.
+    if (listing && word) {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        setPick((pick + (e.key === "ArrowDown" ? 1 : rows.length - 1)) % rows.length);
+        return;
+      }
+      if ((e.key === "Enter" && !e.shiftKey) || e.key === "Tab") {
+        e.preventDefault();
+        choose(rows[Math.min(pick, rows.length - 1)]!);
+        return;
+      }
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        setDismissed(word.start);
+        return;
+      }
+    }
     if (e.key === "Escape" && editing) {
       e.preventDefault();
       onCancelEdit?.();
@@ -398,12 +496,75 @@ export function Composer({
       disabled={disabled}
       maxLength={maxLength}
       dir="auto"
-      onChange={(e) => setDraft(e.target.value)}
+      aria-autocomplete={listing ? "list" : undefined}
+      aria-controls={listing ? listId : undefined}
+      aria-activedescendant={listing ? `${listId}-${pick}` : undefined}
+      onChange={(e) => {
+        setDraft(e.target.value);
+        setCaret(e.target.selectionStart);
+        setAway(false);
+      }}
+      onSelect={(e) => setCaret(e.currentTarget.selectionStart)}
       onKeyDown={keys}
-      onFocus={() => setInside(true)}
-      onBlur={() => setInside(false)}
+      onFocus={() => {
+        setInside(true);
+        setAway(false);
+      }}
+      onBlur={() => {
+        setInside(false);
+        setAway(true);
+      }}
       className={p.input}
     />
+  );
+  // Drawn over what is above the card; a press on a row picks it and leaves focus in the field.
+  const list = listing && word && (
+    <div
+      id={listId}
+      role="listbox"
+      aria-label={word.trigger === "@" ? s("mentionSuggestions") : s("commandSuggestions")}
+      data-slot="composer-suggestions"
+      onMouseDown={(e) => e.preventDefault()}
+      className={p.suggestions}
+    >
+      {rows.map((item, i) => (
+        <div
+          key={item.key}
+          id={`${listId}-${i}`}
+          role="option"
+          aria-selected={i === pick}
+          data-slot="composer-suggestion"
+          data-highlighted={i === pick || undefined}
+          onPointerMove={() => i !== pick && setPick(i)}
+          onClick={() => choose(item)}
+          className={p.suggestion}
+        >
+          {item.icon ? (
+            <IconPart slot="composer-suggestion-icon" className={p.suggestionGlyph}>
+              <Icon name={item.icon} />
+            </IconPart>
+          ) : null}
+          <span data-slot="composer-suggestion-label" className={p.suggestionLabel}>
+            {word.trigger === "/" ? `${word.trigger}${item.label}` : item.label}
+          </span>
+          {item.args ? (
+            <span data-slot="composer-suggestion-args" className={p.suggestionArgs}>
+              {item.args}
+            </span>
+          ) : null}
+          {item.detail ? (
+            <span data-slot="composer-suggestion-detail" className={p.suggestionDetail}>
+              {item.detail}
+            </span>
+          ) : null}
+          {item.tag ? (
+            <span data-slot="composer-suggestion-tag" className={p.suggestionTag}>
+              {item.tag}
+            </span>
+          ) : null}
+        </div>
+      ))}
+    </div>
   );
   // The tools before the field (the row's start), and the counter and Send after it (its end).
   const start = (
@@ -513,6 +674,7 @@ export function Composer({
       )}
       {!locked && (
         <div data-slot="composer-card" className={p.card}>
+          {list}
           {formatting && (
             <div ref={toolbar.ref} role="toolbar" aria-label={s("formatting")} data-slot="composer-toolbar" onKeyDown={toolbar.onKeyDown} className={p.toolbar}>
               {formats.map((tool, i) =>

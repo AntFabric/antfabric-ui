@@ -73,6 +73,12 @@ export const messaging = {
     openThread: "Open thread",
   },
   composer: {
+    /** The accessible name of the list typing `@` opens: the people to mention. */
+    mentionSuggestions: "People",
+    /** The accessible name of the list typing `/` opens: the commands. */
+    commandSuggestions: "Commands",
+    /** Said when the suggestions open or their number changes. */
+    suggestionCount: { one: "{count} suggestion", other: "{count} suggestions" },
     /** An action button's accessible name when a count is drawn on its corner: the action's label, then the count. */
     labelWithUnread: "{label}, {count} unread",
     /** The field's placeholder when `placeholder` is empty. */

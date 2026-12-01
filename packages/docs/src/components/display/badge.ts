@@ -34,8 +34,9 @@ const docs: ComponentDocs = {
           },
           variant: {
             type: "enum",
-            options: ["brand", "neutral", "inverse"],
+            options: ["brand", "neutral", "inverse", "danger"],
             default: "brand",
+            description: "brand (coral) means it needs you; neutral that something is new but nobody asked for you; inverse sits on a dark ground; danger is the status red, for a product whose unread counts are red.",
           },
           label: {
             type: "string",

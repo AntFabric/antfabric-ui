@@ -1,5 +1,25 @@
 # @antfabric/ui-react
 
+
+## 2.3.0
+
+The components the Channels app found missing, built generically. A minor release: everything is added, nothing an app wrote stops working.
+
+### Added
+
+- **`SidePanel`**, with **`SidePanelHeader`**, **`SidePanelBody`** and **`SidePanelFooter`** (web and desktop): a panel beside the content (a thread, the members, the details) that docks (a PaneAside) while its row is at least `dockMinWidth` wide and lies over the content on a scrim (a Sheet) below that, measured with a ResizeObserver. `expanded` / `onExpandedChange`, `mode` (`auto`, `docked`, `overlay`), `view` (the contents fade in when it changes), `label`. Focus moves in when it opens and back to the opener when it closes; Escape closes it unless a field has focus. The header takes `title`, `icon`, `count`, `back` / `onBack`, `actions` and `closable`.
+- **`FindBar`** (web and desktop): find in a conversation or a document. The kit's SearchField, "3 of 12" (or "No results"), previous, next and close. `value` / `onValueChange`, `total`, `current` / `onCurrentChange` (wraps round), `expanded` / `onExpandedChange`, `placeholder`, `loading`. Enter and Shift+Enter step through the matches; Escape closes it and gives focus back to what opened it.
+- **`FileViewer`** (web and desktop): a large dialog that previews a file: an image, a PDF in the browser's own viewer, or a no-preview panel with a download. `open` / `onOpenChange`, `file` (the conversation's `Attachment` with `sharedBy` and `sharedAt`), `onDownload`. Only http, https, blob and same-origin addresses are loaded (and data: for an image).
+- **`InlineEdit`** (web, desktop and phone): words that become a field when pressed. `value` / `onValueChange` (on save, trimmed), `editing` / `onEditingChange`, `placeholder`, `label`, `maxLength`, `multiline`, `disabled`. Enter or leaving the field saves, Escape puts the words back.
+- **`Composer` suggestions**: typing `@` or `/` at the start of a word opens a list above the box. New props `suggestions` (`ComposerSuggestion { key, label, detail, args, tag, icon, insert }`), `onSuggestionQueryChange(trigger, query)` and `onSuggestionSelect(item, trigger)`. ↑ and ↓ move (focus stays in the field), Enter or Tab picks, Escape closes it for that word. Nothing changes for a Composer given no suggestions.
+- **`RichText` `highlight` and `highlightCurrent`**: the matches of a find, marked on the warning's pale wash, the current one stronger and `aria-current`.
+- **`Badge variant="danger"`**: the status red, for red unread counts (`SidebarMenuBadge` passes it through).
+- **`SidebarMenuItem framed`**: a card round a row and its nested rows (the project that holds the open conversation).
+
+### Changed
+
+- **`Sidebar` trees draw the open row's branch darker**: the elbow of every row that holds the open one (`aria-current`) takes the selected edge, and once the page is up the guide line is darker from its top down to that elbow.
+- **`Button`**'s icon sizes take their font size from `text-size-inherit` instead of an arbitrary `[font-size:inherit]`, so a product's `text-*` class on an icon Button wins; nothing it draws moves.
 ## 2.2.0
 
 A minor release: one component added and one fix, nothing an app wrote stops working.

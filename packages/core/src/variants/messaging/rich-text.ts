@@ -15,6 +15,8 @@ import type { VariantSpec } from "../../variants";
  * - `rich-text-link`: a link, as Message's `message-link`.
  * - `rich-text-mention`: `@Name` on the brand's soft fill; the current reader's own (`data-self`) on the brand's fill. A button when the app
  *   handles `onMentionPress`. `rich-text-channel`: `#name` in the link's ink, a button when the app handles `onChannelPress`.
+ * - `rich-text-highlight`: words a find matched (`highlight`), a `<mark>` on the warning's pale wash in the words' own ink (a browser's yellow
+ *   and black are reset); the current match (`data-current`) on the warning tag's stronger amber with its tuned ink and the warning's edge.
  *
  * Every other default an app's preflight resets is set here too: margins (`m-0`), the mono face and size of code, a link's ink and underline,
  * the weight of bold, and a button's fill, ink, corners and padding.
@@ -43,6 +45,8 @@ export const richTextSpec = {
     "rich-text-link": "text-link underline underline-offset-2 hover:text-primary-text focus-visible:shadow-focus rounded-tag",
     "rich-text-mention": `${inline} px-0.5 rounded-tag bg-primary-soft text-primary-soft-foreground font-medium box-decoration-clone data-[pressable=true]:cursor-pointer data-[pressable=true]:hover:underline focus-visible:shadow-focus data-[self=true]:bg-primary data-[self=true]:text-primary-foreground`,
     "rich-text-channel": `${inline} px-0 rounded-tag bg-transparent text-link font-medium data-[pressable=true]:cursor-pointer data-[pressable=true]:hover:underline focus-visible:shadow-focus`,
+    "rich-text-highlight":
+      "rounded-tag bg-warning-soft text-inherit box-decoration-clone data-[current=true]:bg-tag-warning data-[current=true]:text-tag-warning-foreground data-[current=true]:outline data-[current=true]:outline-1 data-[current=true]:outline-warning-border",
   },
 } as const satisfies VariantSpec;
 
@@ -51,8 +55,8 @@ export const richTextSpec = {
  * a `Text` inside it, so a mark carries only what it changes (a nested `Text` draws no padding or corners on a device: a mention and inline code
  * are their fill alone). The phone's own: `rich-text-list-marker` (a bullet or a number, drawn by the list, as a phone has no markers),
  * `rich-text-list-body`, `rich-text-code-block-text` (the block's words inside its horizontal scroller), `rich-text-quote-text` (the muted ink
- * a quote's paragraphs take, since a `View` passes no colour down) and `rich-text-mention-self` (the current reader's mention, over
- * `rich-text-mention`).
+ * a quote's paragraphs take, since a `View` passes no colour down), `rich-text-mention-self` (the current reader's mention, over
+ * `rich-text-mention`) and `rich-text-highlight-current` (the current match, over `rich-text-highlight`: a nested `Text` draws no edge).
  */
 export const richTextPhone = {
   slots: {
@@ -75,5 +79,7 @@ export const richTextPhone = {
     "rich-text-mention": "font-sans font-medium bg-primary-soft text-primary-soft-foreground",
     "rich-text-mention-self": "bg-primary text-primary-foreground",
     "rich-text-channel": "font-sans font-medium text-link",
+    "rich-text-highlight": "bg-warning-soft",
+    "rich-text-highlight-current": "bg-tag-warning text-tag-warning-foreground",
   },
 } as const satisfies VariantSpec;

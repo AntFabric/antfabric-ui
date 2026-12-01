@@ -11,3 +11,4 @@ export * from "./menubar";
 export * from "./popover";
 export * from "./sheet";
 export * from "./emoji-picker";
+export * from "./file-viewer";

@@ -2414,7 +2414,7 @@
           ]
         }
       },
-      "related": ["message", "composer", "media-viewer"],
+      "related": ["message", "composer", "file-viewer"],
       "flows": [
         {
           "id": "upload-before-send",
@@ -2849,7 +2849,12 @@
               "description": "A dot instead of a number — activity without a mention.",
               "default": false
             },
-            "variant": { "type": "enum", "default": "brand", "options": ["brand", "neutral", "inverse"] },
+            "variant": {
+              "type": "enum",
+              "description": "brand (coral) means it needs you; neutral that something is new but nobody asked for you; inverse sits on a dark ground; danger is the status red, for a product whose unread counts are red.",
+              "default": "brand",
+              "options": ["brand", "neutral", "inverse", "danger"]
+            },
             "label": {
               "type": "string",
               "description": "What the number counts, for the accessible name.",
@@ -7583,6 +7588,21 @@
               "type": "event",
               "description": "The slash-command button was pressed: the app opens its command list."
             },
+            "suggestions": {
+              "type": "array",
+              "description": "The rows for what is typed after @ or / at the start of a word, as ComposerSuggestion { key, label, detail, args, tag, icon, insert }: people for a mention, commands for a slash command, filtered and ordered by the app. While there are rows and the word is being typed, the list is drawn over what is above the card on web and desktop (↑ and ↓ move, Enter or Tab picks, Escape closes it for that word; focus stays in the field) and above the bar on the phone (a tap picks; Android's back closes it). Picking replaces the trigger and the typed words with the row's `insert`, or the trigger, its label and a space.",
+              "default": []
+            },
+            "onSuggestionQueryChange": {
+              "type": "event",
+              "description": "The word at the caret changed: its trigger and what follows it (\"@\", \"ai\"), or null and \"\" when no such word is being typed. Find the rows and pass them in `suggestions`.",
+              "args": "trigger: \"@\" | \"/\" | null, query: string"
+            },
+            "onSuggestionSelect": {
+              "type": "event",
+              "description": "A row was picked, after the draft took its words: note the mention or run the command.",
+              "args": "item: ComposerSuggestion, trigger: \"@\" | \"/\""
+            },
             "onFormat": {
               "type": "event",
               "description": "A formatting button was pressed (bold, italic, underline, strikethrough, link, ordered-list, bulleted-list, code, code-block), with the part of the draft it acts on ({ start, end, text }, read from the field as the button is pressed): the app wraps the selection.",
@@ -7617,6 +7637,10 @@
             "className": {
               "type": "string",
               "description": "Classes over the root, merged over the composer's own: `max-w-none` lifts the width cap (a fluid reading column, 680px growing to 880px). On the phone, through Uniwind."
+            },
+            "style": {
+              "type": "object",
+              "description": "Inline style over the root's classes (room above the card for the suggestions, in a picture with nothing above it)."
             },
             "classNames": {
               "type": "object",
@@ -7698,6 +7722,42 @@
                 "status": "ready"
               }
             ]
+          }
+        },
+        {
+          "name": "Mention suggestions",
+          "description": "Typing @ at the start of a word lists the people the app found for what follows it; the highlighted row is picked by Enter or Tab.",
+          "props": {
+            "value": "Thanks @ai",
+            "suggestions": [
+              { "key": "u-aisha", "label": "Aisha Bello", "detail": "Product design" },
+              {
+                "key": "u-aiden",
+                "label": "Aiden Park",
+                "detail": "Platform engineering",
+                "tag": "Not in channel"
+              },
+              { "key": "a-fabric", "label": "Fabric", "detail": "AI agent", "icon": "sparkles" }
+            ],
+            "style": { "paddingTop": 156 }
+          }
+        },
+        {
+          "name": "Slash commands",
+          "description": "Typing / lists the commands, each with its arguments and what it does.",
+          "props": {
+            "value": "/re",
+            "suggestions": [
+              {
+                "key": "remind",
+                "label": "remind",
+                "args": "[who] [what] [when]",
+                "detail": "Set a reminder"
+              },
+              { "key": "rename", "label": "rename", "args": "[new name]", "detail": "Rename this channel" },
+              { "key": "recap", "label": "recap", "detail": "Summarise what you missed", "icon": "sparkles" }
+            ],
+            "style": { "paddingTop": 156 }
           }
         },
         { "name": "Read-only channel", "props": { "mode": "readonly" } },
@@ -13302,6 +13362,414 @@
         }
       ]
     },
+    "file-viewer": {
+      "id": "file-viewer",
+      "name": "FileViewer",
+      "category": "overlays",
+      "level": "organism",
+      "status": "draft",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "not-applicable" },
+      "description": "A large dialog that previews a file a conversation holds: an image, a PDF in the browser's own viewer, or a no-preview panel with a download for anything else (and for an image that fails to load). Built from the kit's Dialog, Button and Empty. It takes the conversation's Attachment, so a Message's `onAttachmentOpen(attachment)` opens it as it is, and it asks the app to download (`onDownload`).",
+      "files": {
+        "react": "packages/react/src/components/overlays/file-viewer.tsx",
+        "reactNative": null,
+        "docs": "packages/docs/src/components/overlays/file-viewer.ts",
+        "spec": "packages/core/src/variants/overlays/file-viewer.ts"
+      },
+      "exports": { "component": "FileViewer", "props": "FileViewerProps" },
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "file-viewer",
+          "element": "div",
+          "primitive": "radix-ui#Dialog.Content",
+          "description": "The kit's Dialog: its panel (role dialog, modal) at a viewer's width (800, never past the window) on its scrim, named by the file's name. Escape, the ✕ and a press on the scrim close it, and focus goes back to what opened it.",
+          "required": true,
+          "props": {
+            "open": {
+              "type": "boolean",
+              "description": "Open, when the app holds it (with `onOpenChange`).",
+              "default": false,
+              "sample": true
+            },
+            "file": {
+              "type": "object",
+              "description": "The file, as the conversation's Attachment { key, kind, name, fileType, typeLabel, size, src, url, description } with `sharedBy` and `sharedAt` (the app's own words for when). An image (kind or fileType image) is drawn from `src`; a PDF (fileType pdf) from `src` or `url`; anything else draws the no-preview panel. Only http, https, blob and the app's own paths are loaded (and data: for an image).",
+              "default": {},
+              "sample": {
+                "key": "f-1",
+                "kind": "image",
+                "fileType": "image",
+                "name": "checkout-flow-v4.png",
+                "typeLabel": "PNG",
+                "size": "2.4 MB",
+                "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 960 600'><rect width='960' height='600' fill='%23f3efe9'/><rect x='40' y='40' width='880' height='56' rx='12' fill='%23ffffff'/><rect x='64' y='60' width='160' height='16' rx='8' fill='%23fe4632'/><rect x='40' y='120' width='400' height='440' rx='16' fill='%23ffffff'/><rect x='464' y='120' width='456' height='200' rx='16' fill='%239fa6ff'/><rect x='464' y='344' width='456' height='216' rx='16' fill='%23ffffff'/><rect x='72' y='160' width='260' height='18' rx='9' fill='%230e1828'/><rect x='72' y='196' width='320' height='12' rx='6' fill='%23c9c4bd'/><rect x='72' y='220' width='290' height='12' rx='6' fill='%23c9c4bd'/></svg>",
+                "sharedBy": "Priya Raman",
+                "sharedAt": "yesterday at 4:12 PM"
+              }
+            },
+            "onOpenChange": {
+              "type": "event",
+              "description": "Every open and close: the ✕, Escape and a press on the scrim.",
+              "args": "open: boolean",
+              "changes": "open"
+            },
+            "onDownload": {
+              "type": "event",
+              "description": "Download was pressed (the header's button, or the no-preview panel's). The app starts the download.",
+              "args": "file: FileViewerFile"
+            },
+            "className": { "type": "string", "description": "Classes over the dialog's panel, merged over its own." },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, keyed by slot (file-viewer-header, file-viewer-title, file-viewer-meta, file-viewer-stage, file-viewer-image, …), merged over each part's own."
+            }
+          }
+        },
+        "header": {
+          "slot": "file-viewer-header",
+          "element": "div",
+          "description": "The strip over the file, under a hairline: the name and the line under it, download and the ✕.",
+          "internal": true,
+          "props": {}
+        },
+        "heading": {
+          "slot": "file-viewer-heading",
+          "element": "div",
+          "description": "The name over the line under it.",
+          "internal": true,
+          "props": {}
+        },
+        "title": {
+          "slot": "file-viewer-title",
+          "element": "h2",
+          "description": "The file's name (the DialogTitle, the dialog's name), on one line.",
+          "internal": true,
+          "props": {}
+        },
+        "meta": {
+          "slot": "file-viewer-meta",
+          "element": "p",
+          "description": "The type, the size and who shared it when (the DialogDescription): \"PNG · 2.4 MB · Shared by Priya Raman, yesterday at 4:12 PM\".",
+          "internal": true,
+          "props": {}
+        },
+        "download": {
+          "slot": "file-viewer-download",
+          "element": "button",
+          "description": "An icon Button named \"Download <name>\".",
+          "internal": true,
+          "props": {}
+        },
+        "close": {
+          "slot": "file-viewer-close",
+          "element": "button",
+          "description": "An icon Button (✕) that closes the dialog.",
+          "internal": true,
+          "props": {}
+        },
+        "stage": {
+          "slot": "file-viewer-stage",
+          "element": "div",
+          "description": "Where the file is drawn, on the recessed fill, 480 tall, the file centred in it.",
+          "internal": true,
+          "props": {}
+        },
+        "image": {
+          "slot": "file-viewer-image",
+          "element": "img",
+          "description": "The image, fitted whole inside the stage, its alternative text the attachment's description or its name.",
+          "internal": true,
+          "props": {}
+        },
+        "frame": {
+          "slot": "file-viewer-frame",
+          "element": "iframe",
+          "description": "A PDF, in the browser's own viewer, across the stage, titled with the file's name.",
+          "internal": true,
+          "props": {}
+        },
+        "empty": {
+          "slot": "file-viewer-empty",
+          "element": "div",
+          "description": "The no-preview panel (an Empty): a file mark, \"No preview\", a line saying to download it, and a Download button.",
+          "internal": true,
+          "props": {}
+        }
+      },
+      "a11y": {
+        "role": "dialog",
+        "notes": [
+          "The dialog is named by the file's name (its title) and described by the line under it.",
+          "Download and close are named icon buttons; the image's alternative text is the attachment's description, else its name; a PDF's frame is titled with its name.",
+          "Focus moves into the dialog when it opens, stays inside while it is open, and goes back to what opened it."
+        ]
+      },
+      "examples": [
+        { "name": "An image", "props": {} },
+        {
+          "name": "No preview",
+          "props": {
+            "file": {
+              "key": "f-2",
+              "kind": "file",
+              "fileType": "other",
+              "name": "onboarding-v4.fig",
+              "typeLabel": "Figma file",
+              "size": "18.2 MB",
+              "sharedBy": "Tomás Ortega",
+              "sharedAt": "Monday"
+            }
+          }
+        },
+        {
+          "name": "Nothing about who shared it",
+          "props": {
+            "file": {
+              "key": "f-3",
+              "kind": "image",
+              "fileType": "image",
+              "name": "whiteboard.png",
+              "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 960 600'><rect width='960' height='600' fill='%23f3efe9'/><rect x='40' y='40' width='880' height='56' rx='12' fill='%23ffffff'/><rect x='64' y='60' width='160' height='16' rx='8' fill='%23fe4632'/><rect x='40' y='120' width='400' height='440' rx='16' fill='%23ffffff'/><rect x='464' y='120' width='456' height='200' rx='16' fill='%239fa6ff'/><rect x='464' y='344' width='456' height='216' rx='16' fill='%23ffffff'/><rect x='72' y='160' width='260' height='18' rx='9' fill='%230e1828'/><rect x='72' y='196' width='320' height='12' rx='6' fill='%23c9c4bd'/><rect x='72' y='220' width='290' height='12' rx='6' fill='%23c9c4bd'/></svg>"
+            }
+          }
+        }
+      ],
+      "edgeCases": [
+        {
+          "title": "An image that will not load",
+          "platforms": ["web", "desktop"],
+          "handling": "The image's error draws the no-preview panel in its place, with the download; the viewer never shows a broken-image mark."
+        },
+        {
+          "title": "A long name",
+          "platforms": ["web", "desktop"],
+          "handling": "The name and the line under it stay on one line each and are cut with an ellipsis; the full name is the dialog's accessible name."
+        },
+        {
+          "title": "An address that is not the web's",
+          "platforms": ["web", "desktop"],
+          "handling": "A `javascript:` or other scheme in `src` or `url` is never loaded: the viewer draws the no-preview panel instead."
+        }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "The kit's Dialog (Radix Dialog) at a viewer's width, with an <img>, an <iframe> for a PDF, or the kit's Empty; classes from the shared spec (packages/core/src/variants/overlays/file-viewer.ts)",
+          "import": "import { FileViewer } from \"@antfabric/ui-react\"",
+          "notes": [
+            "Open it from a Message's `onAttachmentOpen(attachment)`: the attachment is the file, with `sharedBy` and `sharedAt` added from the message.",
+            "Pass the full file's address in `src` (an image) or `src` / `url` (a PDF), not the thumbnail the attachment card drew.",
+            "An image that fails to load is drawn with the no-preview panel and its download; the next file is tried afresh.",
+            "Addresses are loaded only from http, https, blob and the app's own paths (and data: for an image), never a script."
+          ],
+          "keyboard": [
+            { "keys": "Escape", "action": "Closes the viewer and gives focus back to what opened it" },
+            {
+              "keys": "Tab",
+              "action": "Moves between download and the ✕ (and the PDF's own controls), staying in the dialog"
+            }
+          ]
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same dialog as web, at desktop density",
+          "import": "import { FileViewer } from \"@antfabric/ui-react\"",
+          "keyboard": [{ "keys": "Escape", "action": "Closes the viewer" }]
+        },
+        "mobile": {
+          "status": "not-applicable",
+          "alternative": "A phone opens a file in the system's own viewer (Quick Look on iOS, the share sheet's apps on Android), which previews more kinds of file than an app can."
+        }
+      },
+      "related": ["dialog", "attachment-card", "message", "empty"]
+    },
+    "find-bar": {
+      "id": "find-bar",
+      "name": "FindBar",
+      "category": "inputs",
+      "level": "molecule",
+      "status": "draft",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "not-applicable" },
+      "description": "Find in a conversation or a document: the kit's SearchField, where the match on show stands (\"3 of 12\", or \"No results\"), and previous, next and close. The app finds the words and passes `total`; the bar asks for the match to show through `onCurrentChange`, and the content draws the matches (RichText's `highlight`). Enter shows the next match, Shift+Enter the one before, Escape closes the bar and gives focus back to what opened it.",
+      "files": {
+        "react": "packages/react/src/components/inputs/find-bar.tsx",
+        "reactNative": null,
+        "docs": "packages/docs/src/components/inputs/find-bar.ts",
+        "spec": "packages/core/src/variants/inputs/find-bar.ts"
+      },
+      "exports": { "component": "FindBar", "props": "FindBarProps" },
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "find-bar",
+          "element": "div",
+          "description": "A <div role=\"search\"> on the popover's surface, with its edge and the menu's shadow: it floats over what it searches. It takes focus when it appears.",
+          "required": true,
+          "props": {
+            "value": {
+              "type": "string",
+              "description": "What is being found. Pass it with `onValueChange` to keep it in the app's state.",
+              "default": "",
+              "sample": "release notes"
+            },
+            "total": {
+              "type": "number",
+              "description": "How many matches the app found for `value`. Zero, with words in the field, says \"No results\" and disables previous and next.",
+              "default": 0,
+              "sample": 12
+            },
+            "current": {
+              "type": "number",
+              "description": "The match on show, counted from 1 (0 while there are none). Drawn as \"3 of 12\".",
+              "default": 0,
+              "sample": 3
+            },
+            "expanded": {
+              "type": "boolean",
+              "description": "Whether the bar is drawn. Escape and the ✕ ask to close it (`onExpandedChange(false)`), after giving focus back to what had it when the bar opened.",
+              "default": true
+            },
+            "placeholder": {
+              "type": "string",
+              "description": "What the field says while empty, over the built-in \"Find\". Say what is searched.",
+              "default": "",
+              "sample": "Find in #platform-eng"
+            },
+            "loading": {
+              "type": "boolean",
+              "description": "The app is still finding (a long history): the field's glass becomes a spinner.",
+              "default": false
+            },
+            "onValueChange": {
+              "type": "event",
+              "description": "The words changed: find them, pass `total`, and move `current` to the first match.",
+              "args": "value: string",
+              "changes": "value"
+            },
+            "onCurrentChange": {
+              "type": "event",
+              "description": "Next or previous was asked for (Enter, Shift+Enter, the arrows), with the match to show. It wraps round at either end. Scroll that match into view and mark it current.",
+              "args": "current: number",
+              "changes": "current"
+            },
+            "onExpandedChange": {
+              "type": "event",
+              "description": "Escape or the ✕ closed the bar.",
+              "args": "expanded: boolean",
+              "changes": "expanded"
+            },
+            "className": { "type": "string", "description": "Classes over the bar, merged over its own." },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, keyed by slot (find-bar-field, find-bar-count, find-bar-previous, find-bar-next, find-bar-close), merged over each part's own."
+            }
+          }
+        },
+        "field": {
+          "slot": "find-bar-field",
+          "element": "div",
+          "description": "The kit's SearchField, taking the room the rest leaves. Its ✕ clears the words; Escape in it closes the bar.",
+          "internal": true,
+          "props": {}
+        },
+        "count": {
+          "slot": "find-bar-count",
+          "element": "span",
+          "description": "Where the match on show stands, \"3 of 12\" in tabular figures, or \"No results\" in the danger ink. Drawn only while the field holds words; said as it changes.",
+          "internal": true,
+          "props": {}
+        },
+        "previous": {
+          "slot": "find-bar-previous",
+          "element": "button",
+          "description": "An icon Button (chevron up) that shows the match before, named \"Previous match\". Disabled with no matches.",
+          "internal": true,
+          "props": {}
+        },
+        "next": {
+          "slot": "find-bar-next",
+          "element": "button",
+          "description": "An icon Button (chevron down) that shows the match after, named \"Next match\". Disabled with no matches.",
+          "internal": true,
+          "props": {}
+        },
+        "close": {
+          "slot": "find-bar-close",
+          "element": "button",
+          "description": "An icon Button (✕) that closes the bar, named \"Close find\".",
+          "internal": true,
+          "props": {}
+        }
+      },
+      "a11y": {
+        "role": "search",
+        "notes": [
+          "The field is a searchbox named by the placeholder; previous, next and close are named buttons, and previous and next are disabled while there are no matches.",
+          "Where the match on show stands is announced politely as it changes, through the page's announcer: the count is never a live region.",
+          "Focus moves into the field when the bar appears and back to what had it when it closes, by Escape or the ✕."
+        ]
+      },
+      "examples": [
+        { "name": "Matches", "props": {} },
+        { "name": "No results", "props": { "value": "quarterly okr", "total": 0, "current": 0 } },
+        { "name": "Empty field", "props": { "value": "", "total": 0, "current": 0 } },
+        { "name": "Still finding", "props": { "loading": true, "total": 0, "current": 0 } }
+      ],
+      "edgeCases": [
+        {
+          "title": "The last match, then next",
+          "platforms": ["web", "desktop"],
+          "handling": "Next from the last match shows the first, and previous from the first shows the last: `onCurrentChange` wraps round."
+        },
+        {
+          "title": "Many matches",
+          "platforms": ["web", "desktop"],
+          "handling": "The count keeps tabular figures on one line, so \"128 of 1,204\" never wraps or jitters as it changes; the field gives up the room."
+        },
+        {
+          "title": "The opener is gone",
+          "platforms": ["web", "desktop"],
+          "handling": "When what had focus when the bar opened is no longer on the page, closing hands focus to the nearest control that stays."
+        }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "A <div role=\"search\"> holding the kit's SearchField and three icon Buttons; classes from the shared spec (packages/core/src/variants/inputs/find-bar.ts)",
+          "import": "import { FindBar } from \"@antfabric/ui-react\"",
+          "notes": [
+            "Open it from the app's own shortcut (Mod+F in a conversation): the bar takes focus when it appears, with the field's words selected, and remembers what had focus.",
+            "The bar does not find anything itself. The app finds the words (in what it has loaded, or on the server), passes `total`, and draws the matches in the content: RichText marks them with `highlight`, the current one with `highlightCurrent`.",
+            "Where the match stands is said as it changes (\"3 of 12\", \"No results\"), never on the first draw."
+          ],
+          "keyboard": [
+            { "keys": "Enter", "action": "Shows the next match (from the last, the first)" },
+            { "keys": "Shift+Enter", "action": "Shows the match before (from the first, the last)" },
+            { "keys": "Escape", "action": "Closes the bar and gives focus back to what opened it" },
+            { "keys": "Tab", "action": "Moves through the field, previous, next and close" }
+          ]
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same bar as web, at desktop density",
+          "import": "import { FindBar } from \"@antfabric/ui-react\"",
+          "keyboard": [
+            { "keys": "Enter", "action": "Shows the next match" },
+            { "keys": "Shift+Enter", "action": "Shows the match before" },
+            { "keys": "Escape", "action": "Closes the bar and gives focus back to what opened it" }
+          ]
+        },
+        "mobile": {
+          "status": "not-applicable",
+          "alternative": "A phone has no find bar over a conversation: search opens its own screen (a SearchField over a list of results), and a result opens the conversation at that message."
+        }
+      },
+      "related": ["search-field", "rich-text", "command"],
+      "flows": [{ "id": "find-in-conversation", "title": "Find in a conversation", "platforms": ["web", "desktop"] }]
+    },
     "gauge-chart": {
       "id": "gauge-chart",
       "name": "GaugeChart",
@@ -14589,6 +15057,204 @@
           "platforms": ["web", "desktop"]
         }
       ]
+    },
+    "inline-edit": {
+      "id": "inline-edit",
+      "name": "InlineEdit",
+      "category": "inputs",
+      "level": "molecule",
+      "status": "draft",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
+      "description": "Words that become a field when pressed: a channel's topic in its header or in its details. Enter or leaving the field saves (trimmed, and only when it changed); Escape puts the words back. With nothing saved, the placeholder is drawn in the words' place (\"Add a topic\"). The field is the kit's Input, or its Textarea for `multiline`.",
+      "files": {
+        "react": "packages/react/src/components/inputs/inline-edit.tsx",
+        "reactNative": "packages/react-native/src/components/inputs/inline-edit.tsx",
+        "docs": "packages/docs/src/components/inputs/inline-edit.ts",
+        "spec": "packages/core/src/variants/inputs/inline-edit.ts"
+      },
+      "exports": { "component": "InlineEdit", "props": "InlineEditProps" },
+      "kind": "pattern",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "inline-edit",
+          "element": "div",
+          "description": "A <div> around either the words at rest (a <button> that reads as text, with the hover wash) or the field. The phone's is a View around a Pressable, then the kit's Input or Textarea.",
+          "required": true,
+          "props": {
+            "value": {
+              "type": "string",
+              "description": "The saved words. Pass it with `onValueChange` to keep them in the app's state.",
+              "default": "",
+              "sample": "Ship 2.1 this week: release notes in #release-train"
+            },
+            "editing": {
+              "type": "boolean",
+              "description": "Whether the field is open. Pass it with `onEditingChange` to open or close it from the app.",
+              "default": false
+            },
+            "placeholder": {
+              "type": "string",
+              "description": "Drawn in place of the words while there are none (in the placeholder's ink), and in the empty field.",
+              "default": "",
+              "sample": "Add a topic"
+            },
+            "label": {
+              "type": "string",
+              "description": "What the words are, for the accessible name: the words at rest are heard as \"Channel topic: Ship 2.1 this week\", and the field is named by it.",
+              "default": "",
+              "sample": "Channel topic"
+            },
+            "maxLength": { "type": "number", "description": "Caps the field at this many characters." },
+            "multiline": {
+              "type": "boolean",
+              "description": "A field of several lines (the kit's Textarea). On web and desktop Enter saves and Shift+Enter starts a new line; on the phone Return starts a new line and leaving the field saves.",
+              "default": false
+            },
+            "disabled": {
+              "type": "boolean",
+              "description": "The words can be read but not opened (a member who may not change the topic). They are drawn in the faint ink.",
+              "default": false
+            },
+            "onValueChange": {
+              "type": "event",
+              "description": "The words were saved, with what they now are (trimmed). Not called when nothing changed or the edit was put back.",
+              "args": "value: string",
+              "changes": "value"
+            },
+            "onEditingChange": {
+              "type": "event",
+              "description": "The field opened (a press on the words) or closed (saved or put back).",
+              "args": "editing: boolean",
+              "changes": "editing"
+            },
+            "className": {
+              "type": "string",
+              "description": "Classes over the root, merged over its own. On the phone, through Uniwind."
+            },
+            "classNames": {
+              "type": "object",
+              "description": "Classes per part, keyed by slot (inline-edit-display, inline-edit-text, inline-edit-field), merged over each part's own."
+            }
+          }
+        },
+        "display": {
+          "slot": "inline-edit-display",
+          "element": "button",
+          "description": "The words at rest: a <button> that reads as text, no fill until the pointer is over it, the kit's focus ring. Pressing it opens the field. The phone's is a Pressable.",
+          "internal": true,
+          "props": {}
+        },
+        "text": {
+          "slot": "inline-edit-text",
+          "element": "span",
+          "description": "The words, in the body type, kept as written and wrapped anywhere; the placeholder's ink while empty, the faint ink while disabled.",
+          "internal": true,
+          "props": {}
+        },
+        "field": {
+          "slot": "inline-edit-field",
+          "element": "input",
+          "description": "The field while editing: the kit's Input (md) or, with `multiline`, its Textarea, across the box, holding the words as they were and all of them selected.",
+          "internal": true,
+          "props": {}
+        }
+      },
+      "a11y": {
+        "role": "button, then textbox",
+        "notes": [
+          "At rest the words are a button, named by `label` and the words (\"Channel topic: Ship 2.1 this week\"), or by the words alone with no label; while empty, by the placeholder.",
+          "The field is named by `label` (or the placeholder) and holds the words selected, so a screen reader hears what is there before it is replaced.",
+          "A disabled edit is a disabled button: it can be read but not opened."
+        ]
+      },
+      "states": ["hover", "pressed", "focus", "disabled"],
+      "examples": [
+        { "name": "A topic", "props": {} },
+        { "name": "Empty", "props": { "value": "" } },
+        { "name": "Editing", "props": { "editing": true } },
+        {
+          "name": "Several lines",
+          "props": {
+            "multiline": true,
+            "value": "Weekly crit for the design team.\nBring one thing you are stuck on.",
+            "label": "Channel description",
+            "placeholder": "Add a description"
+          }
+        },
+        {
+          "name": "Several lines, editing",
+          "props": {
+            "multiline": true,
+            "editing": true,
+            "value": "Weekly crit for the design team.",
+            "label": "Channel description",
+            "placeholder": "Add a description"
+          }
+        },
+        { "name": "Not allowed to change", "props": { "disabled": true } }
+      ],
+      "edgeCases": [
+        {
+          "title": "Saved empty",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "Clearing the field and saving saves the empty words (`onValueChange(\"\")`); the placeholder is drawn in their place, in the placeholder's ink."
+        },
+        {
+          "title": "Only spaces",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "The words are trimmed when saved, so a field of spaces saves as empty, and words with a space after them save without it. Nothing is called when the trimmed words are the saved ones."
+        },
+        {
+          "title": "A long topic",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "The words wrap, anywhere if they must (a long address), so the box never grows past its parent. Cap the length with `maxLength`."
+        },
+        {
+          "title": "Saved somewhere else meanwhile",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "A new `value` from the app while the field is closed is drawn at once. While the field is open the draft is kept; the field starts from the saved words each time it opens."
+        }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "A <button> drawn as text that swaps to the kit's Input (md) or Textarea; classes from the shared spec (packages/core/src/variants/inputs/inline-edit.ts)",
+          "import": "import { InlineEdit } from \"@antfabric/ui-react\"",
+          "notes": [
+            "The field opens with the saved words in it, all selected, so typing replaces them and an arrow key keeps them.",
+            "Saving trims the words and calls `onValueChange` only when they changed; an edit put back with Escape calls nothing but `onEditingChange(false)`.",
+            "A keyboard that saved or put back finds focus on the words again; a click elsewhere saves and leaves focus where it went."
+          ],
+          "keyboard": [
+            { "keys": "Enter", "action": "On the words: opens the field. In the field: saves" },
+            { "keys": "Shift+Enter", "action": "With `multiline`: starts a new line" },
+            { "keys": "Escape", "action": "Puts the words back and closes the field" },
+            { "keys": "Tab", "action": "Saves and moves on" }
+          ]
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same <button> and field as web, at desktop density",
+          "import": "import { InlineEdit } from \"@antfabric/ui-react\"",
+          "keyboard": [
+            { "keys": "Enter", "action": "On the words: opens the field. In the field: saves" },
+            { "keys": "Escape", "action": "Puts the words back and closes the field" }
+          ]
+        },
+        "mobile": {
+          "status": "ready",
+          "base": "A Pressable around a Text that swaps to the kit's Input (Done saves) or Textarea, drawn with Uniwind classes from the same parts",
+          "import": "import { InlineEdit } from \"@antfabric/ui-react-native\"",
+          "notes": [
+            "A press opens the field and brings the keyboard up; leaving the field saves, and Android's back puts the words back.",
+            "With `multiline`, Return starts a new line, so leaving the field (tapping elsewhere, or the keyboard's dismiss) is how it saves."
+          ],
+          "gestures": [{ "gesture": "Tap", "action": "Opens the field" }]
+        }
+      },
+      "related": ["input", "textarea", "pane-header"],
+      "flows": [{ "id": "edit-topic", "title": "Change a channel's topic", "platforms": ["web", "desktop", "mobile"] }]
     },
     "input": {
       "id": "input",
@@ -24043,6 +24709,16 @@
               "description": "The current reader's id: a mention of it is drawn on the brand's fill instead of its soft wash, and on web and desktop heard as \"@Name, you\".",
               "default": ""
             },
+            "highlight": {
+              "type": "string",
+              "description": "Words to mark, as a find in the conversation found them (FindBar): every match, case-insensitive, in the text of paragraphs, links, inline code and code blocks is drawn on the warning's pale wash. A mention's or a channel's name is not searched, and a match is found within one run of words (not across a mark's edge). `richTextMatchCount(children, highlight)` from ui-core counts the matches in the same order, for FindBar's `total`.",
+              "default": ""
+            },
+            "highlightCurrent": {
+              "type": "number",
+              "description": "Which of this text's matches is the current one, counted from 0 in the order they are drawn (-1: none): the warning tag's stronger amber, with an edge on web and desktop, and `aria-current`.",
+              "default": -1
+            },
             "onLinkPress": {
               "type": "event",
               "description": "A link was pressed, with its address (a bare www. address as https://). Given, the kit calls it instead of opening the link, so the app can route its own addresses or ask first; on web and desktop a modified click (a new tab, a new window) still opens it. Left out, a link opens in a new tab (target=\"_blank\", rel=\"noopener noreferrer\") on web and desktop, and in the system's browser on the phone.",
@@ -24110,6 +24786,11 @@
           "props": {
             "children": "> Can we keep the old flag for one more release?\n\nYes, behind a check:\n\n```ts\nif (flags.legacyExport) exportV1(rows);\n```"
           }
+        },
+        {
+          "name": "Find matches",
+          "description": "A find for \"release\" (FindBar): every match on the pale wash, the second the current one.",
+          "props": { "highlight": "release", "highlightCurrent": 1 }
         }
       ],
       "edgeCases": [
@@ -25762,6 +26443,255 @@
       },
       "related": ["pane", "surface", "nav-rail"]
     },
+    "side-panel": {
+      "id": "side-panel",
+      "name": "SidePanel",
+      "category": "layout",
+      "level": "organism",
+      "status": "draft",
+      "support": { "web": "ready", "desktop": "ready", "mobile": "not-applicable" },
+      "description": "A panel beside the content: a thread, the pinned messages, the files, the members, a record's details. It docks (a PaneAside) while its row has room and lies over the content on a scrim (a Sheet from the end edge) when it has not; the kit measures the row with a ResizeObserver, since a spec cannot query its container. Focus moves in when it opens and back to what opened it when it closes; Escape closes it unless a field has focus; its contents fade in when it switches from one panel to another (`view`).",
+      "files": {
+        "react": "packages/react/src/components/layout/side-panel.tsx",
+        "reactNative": null,
+        "docs": "packages/docs/src/components/layout/side-panel.ts",
+        "spec": "packages/core/src/variants/layout/side-panel.ts"
+      },
+      "exports": { "component": "SidePanel", "props": "SidePanelProps" },
+      "kind": "primitive",
+      "props": {},
+      "parts": {
+        "root": {
+          "slot": "side-panel",
+          "element": "aside",
+          "description": "Docked, an <aside> (PaneAside: a pane-aside wide, a hairline on its inner edge) on the card's fill, the row's full height, named by `label`. Over the content, a Sheet's panel (role dialog, modal) from the end edge, as wide, on its scrim; a press on the scrim closes it.",
+          "required": true,
+          "props": {
+            "children": {
+              "type": "node",
+              "description": "A SidePanelHeader, a SidePanelBody and, optionally, a SidePanelFooter."
+            },
+            "expanded": {
+              "type": "boolean",
+              "description": "Whether the panel is drawn. Escape, the header's ✕ and (over the content) a press on the scrim ask to close it.",
+              "default": true
+            },
+            "mode": {
+              "type": "enum",
+              "description": "auto docks the panel while its row is at least `dockMinWidth` wide and lays it over the content below that (docked until the row is measured, as on a server render). docked and overlay fix it.",
+              "default": "auto",
+              "options": ["auto", "docked", "overlay"]
+            },
+            "dockMinWidth": {
+              "type": "number",
+              "description": "The width of the panel's row, the content and the panel together, in px, from which an `auto` panel docks.",
+              "default": 960
+            },
+            "view": {
+              "type": "string",
+              "description": "What the panel holds (thread, pinned, files, members, details): when it changes, the contents fade in, as one panel switches to another.",
+              "default": "",
+              "sample": "thread"
+            },
+            "label": {
+              "type": "string",
+              "description": "The panel's accessible name: the landmark's while docked, the dialog's while over the content.",
+              "default": "",
+              "sample": "Thread"
+            },
+            "onExpandedChange": {
+              "type": "event",
+              "description": "The panel was closed from inside it (Escape, the ✕, the scrim). Focus has gone back to what opened it.",
+              "args": "expanded: boolean",
+              "changes": "expanded"
+            },
+            "className": { "type": "string", "description": "Classes over the panel, merged over its own." },
+            "style": {
+              "type": "object",
+              "description": "Inline style over the classes. Docked, its height comes from its row."
+            }
+          }
+        },
+        "header": {
+          "slot": "side-panel-header",
+          "element": "div",
+          "description": "The strip the panel starts with, under a hairline: back, the icon, the title and its count, the app's actions and the ✕.",
+          "props": {
+            "title": { "type": "node", "description": "The panel's name, on one line (an <h2>)." },
+            "icon": { "type": "icon", "description": "A mark before the title, in the muted ink." },
+            "count": {
+              "type": "number",
+              "description": "How many the panel holds (replies, members, files), after the title. Zero draws nothing.",
+              "default": 0
+            },
+            "back": {
+              "type": "boolean",
+              "description": "Draws a back button first (inside a SidePanel), for a panel opened from another (a thread from the list of threads).",
+              "default": false
+            },
+            "onBack": { "type": "event", "description": "The back button was pressed." },
+            "actions": { "type": "node", "description": "The app's buttons (icon Buttons), before the ✕." },
+            "closable": {
+              "type": "boolean",
+              "description": "Draws the ✕ that closes the panel (inside a SidePanel).",
+              "default": true
+            },
+            "children": {
+              "type": "node",
+              "description": "Anything else in the strip, after the title and before the actions."
+            },
+            "className": { "type": "string", "description": "Classes over the part, merged over its own." }
+          }
+        },
+        "body": {
+          "slot": "side-panel-body",
+          "element": "div",
+          "description": "The part that scrolls: a ScrollArea that takes the height the header and the footer leave. It takes ScrollArea's props.",
+          "props": {
+            "children": { "type": "node" },
+            "axis": { "type": "enum", "default": "y", "options": ["y", "x", "both"] },
+            "aria-label": {
+              "type": "string",
+              "description": "The body's accessible name, since it is focusable while it scrolls."
+            },
+            "className": { "type": "string", "description": "Classes over the body, merged over its own." },
+            "style": { "type": "object" }
+          }
+        },
+        "footer": {
+          "slot": "side-panel-footer",
+          "element": "div",
+          "description": "Pinned under the body, over a hairline: a thread's reply composer, a row of actions.",
+          "props": {
+            "children": { "type": "node" },
+            "className": { "type": "string", "description": "Classes over the part, merged over its own." },
+            "style": { "type": "object" }
+          }
+        },
+        "anchor": {
+          "slot": "side-panel-anchor",
+          "element": "span",
+          "description": "Where the panel sits in its row while it lies over the content, drawn as nothing: the kit measures its parent.",
+          "internal": true,
+          "props": {}
+        },
+        "view": {
+          "slot": "side-panel-view",
+          "element": "div",
+          "description": "The panel's contents, drawn again (and faded in) when `view` changes.",
+          "internal": true,
+          "props": {}
+        },
+        "back": {
+          "slot": "side-panel-back",
+          "element": "button",
+          "description": "The header's back button (an icon Button, arrow left), named \"Back\".",
+          "internal": true,
+          "props": {}
+        },
+        "icon": {
+          "slot": "side-panel-icon",
+          "element": "svg",
+          "description": "The header's mark before the title.",
+          "internal": true,
+          "props": {}
+        },
+        "title": {
+          "slot": "side-panel-title",
+          "element": "h2",
+          "description": "The header's title, on one line.",
+          "internal": true,
+          "props": {}
+        },
+        "count": {
+          "slot": "side-panel-count",
+          "element": "span",
+          "description": "How many the panel holds, in tabular figures after the title.",
+          "internal": true,
+          "props": {}
+        },
+        "actions": {
+          "slot": "side-panel-actions",
+          "element": "div",
+          "description": "The header's row of the app's buttons.",
+          "internal": true,
+          "props": {}
+        },
+        "close": {
+          "slot": "side-panel-close",
+          "element": "button",
+          "description": "The header's ✕ (an icon Button), named \"Close panel\", which closes the panel.",
+          "internal": true,
+          "props": {}
+        }
+      },
+      "a11y": {
+        "role": "complementary, or dialog over the content",
+        "notes": [
+          "Docked, the panel is a complementary landmark named by `label`; over the content, a modal dialog named by it.",
+          "The header's title is an <h2>; back and ✕ are named icon buttons.",
+          "Focus moves into the panel when it opens and back to what opened it when it closes; while it lies over the content, Tab stays inside."
+        ]
+      },
+      "examples": [
+        { "name": "A thread, docked", "props": { "mode": "docked", "style": { "height": 360 } } },
+        { "name": "Over the content", "props": { "mode": "overlay" } },
+        {
+          "name": "Members, from another panel",
+          "props": { "mode": "docked", "view": "members", "label": "Members", "style": { "height": 360 } },
+          "slots": ["children"]
+        }
+      ],
+      "edgeCases": [
+        {
+          "title": "The window narrows while the panel is docked",
+          "platforms": ["web", "desktop"],
+          "handling": "Below `dockMinWidth` the panel moves over the content on a scrim, and back beside it when the row widens again. Its contents are drawn again in the new place, so the app keeps what they hold (a draft, a scroll) in its own state."
+        },
+        {
+          "title": "A field has focus",
+          "platforms": ["web", "desktop"],
+          "handling": "Escape in the thread's composer or a search clears or cancels there; it never closes the panel under the person typing."
+        },
+        {
+          "title": "Nothing to count",
+          "platforms": ["web", "desktop"],
+          "handling": "A count of zero draws nothing after the title, never a 0."
+        }
+      ],
+      "platforms": {
+        "web": {
+          "status": "ready",
+          "base": "PaneAside while docked, a Radix Dialog (the kit's Sheet, from the end edge) while over the content; ScrollArea for the body; classes from the shared spec (packages/core/src/variants/layout/side-panel.ts)",
+          "import": "import { SidePanel, SidePanelHeader, SidePanelBody, SidePanelFooter } from \"@antfabric/ui-react\"",
+          "notes": [
+            "Put the panel in the row beside the content (a Pane's row, beside its PaneMain): it measures that row. Under `dockMinWidth` it moves over the content on a scrim and back beside it when there is room again.",
+            "Docked, the panel takes focus only when it opens while the page is up (never when the page is drawn with it open) and gives it back to what opened it when it closes. Over the content it is a modal dialog: focus stays inside until it closes.",
+            "Escape closes the panel unless a field has focus (a composer's draft, a search) or a control inside is open; Escape there belongs to it.",
+            "Switching panels (`view`: thread, then members) draws the new contents and fades them in; reduced motion turns the fade off."
+          ],
+          "keyboard": [
+            { "keys": "Escape", "action": "Closes the panel, unless a field has focus" },
+            {
+              "keys": "Tab",
+              "action": "Moves through the panel (and stays in it while it lies over the content)"
+            }
+          ]
+        },
+        "desktop": {
+          "status": "ready",
+          "base": "The same as web, at desktop density",
+          "import": "import { SidePanel, SidePanelHeader, SidePanelBody, SidePanelFooter } from \"@antfabric/ui-react\"",
+          "keyboard": [{ "keys": "Escape", "action": "Closes the panel, unless a field has focus" }]
+        },
+        "mobile": {
+          "status": "not-applicable",
+          "alternative": "A phone has no room beside the content: the thread, the members or the details open as a screen of their own, pushed onto the stack, with the MobileHeader's back."
+        }
+      },
+      "related": ["pane", "sheet", "pane-header", "scroll-area"],
+      "flows": [{ "id": "open-thread", "title": "Open a thread beside the channel", "platforms": ["web", "desktop"] }]
+    },
     "sidebar": {
       "id": "sidebar",
       "name": "Sidebar",
@@ -25955,6 +26885,12 @@
             "onMenu": {
               "type": "event",
               "description": "The row's options were asked for: the context menu was opened on it, or Shift+F10 or the Menu key was pressed on it. The app opens its menu (Move to…, Mute, Leave) from it.",
+              "platforms": ["web", "desktop"]
+            },
+            "framed": {
+              "type": "boolean",
+              "description": "A card round the row and what is nested under it: pass it on the project that holds the open conversation, so the open row's branch reads at a glance.",
+              "default": false,
               "platforms": ["web", "desktop"]
             },
             "className": { "type": "string", "description": "Classes over the row's box, merged over its own." }
@@ -26217,6 +27153,13 @@
           "description": "Projects with their channels nested under a connector line.",
           "props": {},
           "slots": ["children"]
+        },
+        {
+          "name": "The open row's branch",
+          "description": "The project that holds the open channel is framed (`framed` on its SidebarMenuItem), and the guide lines are darker from their top down to the open row: the elbow of every row on the way, and the line itself once the page is up.",
+          "props": {},
+          "slots": ["children"],
+          "platforms": ["web", "desktop"]
         },
         {
           "name": "Empty group",

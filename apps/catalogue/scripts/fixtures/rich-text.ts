@@ -6,7 +6,7 @@
  */
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
-import { parseRichText, richTextHref, richTextPlain, richTextSpec, type RichTextBlock, type RichTextInline } from "@antfabric/ui-core";
+import { parseRichText, richTextHref, richTextMatchCount, richTextMatches, richTextPlain, richTextSpec, type RichTextBlock, type RichTextInline } from "@antfabric/ui-core";
 import { RichText } from "@antfabric/ui-react/chat";
 
 const t = (text: string): RichTextInline => ({ type: "text", text });
@@ -103,6 +103,12 @@ export function richTextProofs(): { cases: number; failures: string[] } {
   for (const [what, input, want] of PARSE) same(`parseRichText, ${what} (${JSON.stringify(input)})`, parseRichText(input), want);
   for (const [input, want] of HREF) same(`richTextHref(${JSON.stringify(input)})`, richTextHref(input), want);
   same("richTextPlain", richTextPlain(parseRichText("**Hi** @[A](u) in #[b](c)\n\n- x\n- `y`")), "Hi @A in #b\nx\ny");
+  // A find's matches (`highlight`): case-insensitive, without overlap, left to right, within one run of words; the count in drawing order.
+  same("richTextMatches, none", richTextMatches("Release notes", ""), [{ text: "Release notes", match: false }]);
+  same("richTextMatches, case and edges", richTextMatches("Release the release", "release"), [{ text: "Release", match: true }, { text: " the ", match: false }, { text: "release", match: true }]);
+  same("richTextMatches, no overlap", richTextMatches("aaa", "aa"), [{ text: "aa", match: true }, { text: "a", match: false }]);
+  same("richTextMatchCount, paragraphs, links and code, never a mention", richTextMatchCount("Ship @[Ship](u) [ship it](https://x.y) `ship`\n\n```\nship\n```", "ship"), 4);
+  same("richTextMatchCount, not across a mark's edge", richTextMatchCount("bo**ld**", "bold"), 0);
   // A hostile input is read in bounded time and depth: a long run of unclosed markers, a deep quote, a deep list, an open bracket per character.
   const started = performance.now();
   for (const hostile of ["*a _b ~~c ++d ".repeat(4000), ">".repeat(4000) + " x", Array.from({ length: 300 }, (_, i) => `${" ".repeat(i * 2)}- x`).join("\n"), "[".repeat(20000), "`".repeat(20000), "**".repeat(10000)]) {
