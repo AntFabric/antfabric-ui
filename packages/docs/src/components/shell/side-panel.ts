@@ -32,6 +32,12 @@ const DETAILS: Scene[] = [
   stack("1", [text("Status", 600), text("In review")]),
 ];
 
+/** A reply box, the usual footer: the field and the action that sends it. */
+const REPLY_BOX: Scene[] = [
+  { el: "component", use: "textarea", props: { placeholder: "Reply to the thread", rows: 2, resize: "none" } },
+  { el: "component", use: "button", props: { size: "sm", children: "Reply" } },
+];
+
 const docs: ComponentDocs = {
   id: "side-panel",
   name: "Side panel",
@@ -47,7 +53,7 @@ const docs: ComponentDocs = {
       slot: "side-panel",
       element: "aside",
       description:
-        "Docked, a complementary region (<aside>) in the layout, a pane-aside wide with a hairline on its inner edge; as an overlay, the Sheet's panel (role dialog) on its scrim, at the same width. Drawn from its own data-slots: side-panel-header (the strip), side-panel-title, side-panel-description and side-panel-body (the ScrollArea, or the phone's ScrollView). The ‹ (with onBack) and the ✕ are the kit's ghost icon Buttons, which keep their own data-slot (button); classNames styles them as side-panel-back and side-panel-close. The phone's root is the Sheet's (sheet-overlay, sheet-content) with the same parts inside.",
+        "Docked, a complementary region (<aside>) in the layout, a pane-aside wide with a hairline on its inner edge; as an overlay, the Sheet's panel (role dialog) on its scrim, at the same width. Drawn from its own data-slots: side-panel-header (the strip), side-panel-title, side-panel-description, side-panel-body (the ScrollArea, or the phone's ScrollView) and side-panel-footer (with footer). The ‹ (with onBack) and the ✕ are the kit's ghost icon Buttons, which keep their own data-slot (button); classNames styles them as side-panel-back and side-panel-close. The phone's root is the Sheet's (sheet-overlay, sheet-content) with the same parts inside.",
       required: true,
       props: {
         open: { type: "boolean", sample: true, description: "Open, when the app holds it (with onOpenChange). Left out, the panel holds its own, starting closed." },
@@ -76,8 +82,9 @@ const docs: ComponentDocs = {
         },
         "aria-label": { type: "string", platforms: ["web", "desktop"], description: "The panel's accessible name when it has no title." },
         children: { type: "node", sample: REPLIES, description: "What the panel holds: drawn in its body, padded, which scrolls under the header." },
+        footer: { type: "node", description: "Pinned under the body (a reply box), under a hairline: it never scrolls away, and the body scrolls between the header and it. The same docked and as an overlay; on the phone it sits above the home inset and rises with the keyboard." },
         className: { type: "string", description: "Classes over the panel, merged over its own." },
-        classNames: { type: "object", description: "Classes per part, by data-slot (side-panel-header, -title, -description, -body), merged over each part's own; side-panel-back and side-panel-close merge onto the header's Buttons." },
+        classNames: { type: "object", description: "Classes per part, by data-slot (side-panel-header, -title, -description, -body, -footer), merged over each part's own; side-panel-back and side-panel-close merge onto the header's Buttons." },
         style: { type: "object", description: "Inline style over the classes. Docked, its height comes from the Pane it sits in." },
       },
     },
@@ -132,6 +139,7 @@ const docs: ComponentDocs = {
     { name: "With back", description: "onBack draws a ‹ before the title, for a step back inside the panel: one reply thread back to the comments.", props: { mode: "docked", onBack: true, style: { height: 360 } }, width: 400 },
     { name: "Details", description: "A record's details, the other kind of panel.", props: { mode: "docked", title: "Launch checklist", description: "Task", children: DETAILS, style: { height: 300 } }, width: 400 },
     { name: "Long body", description: "Only the body scrolls; the header stays.", props: { mode: "docked", children: LONG, style: { height: 320 } }, width: 400 },
+    { name: "With a footer", description: "A reply box pinned under a long body: the body scrolls between the header and the footer.", props: { mode: "docked", children: LONG, footer: REPLY_BOX, style: { height: 420 } }, width: 400 },
   ],
   edgeCases: [
     {
@@ -152,6 +160,12 @@ const docs: ComponentDocs = {
       platforms: ["web", "desktop"],
       handling: "The header keeps ‹ and ✕ and draws no heading; name the panel with aria-label (the phone: accessibilityLabel), which names the region or the dialog. With neither, it has no name: always give one.",
       example: { name: "Named by aria-label", props: { mode: "docked", title: "", description: "", "aria-label": "Task details", children: DETAILS, style: { height: 300 } }, width: 400 },
+    },
+    {
+      title: "A footer with no body",
+      platforms: ["web", "desktop", "mobile"],
+      handling: "The body is still drawn, empty, and takes the height the header leaves, so the footer stays pinned at the foot of the panel rather than rising under the header.",
+      example: { name: "Footer only", props: { mode: "docked", children: [], footer: REPLY_BOX, style: { height: 300 } }, width: 400 },
     },
   ],
   flows: [

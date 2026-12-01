@@ -48,6 +48,8 @@ export interface SidePanelProps extends Omit<ComponentProps<"aside">, "title" | 
   "aria-label"?: string;
   /** What the panel holds, in its body, which scrolls. */
   children?: ReactNode;
+  /** Pinned under the body (a reply box): it never scrolls away, and the body scrolls between the header and it. */
+  footer?: ReactNode;
   /** Classes over the panel, merged over its own. */
   className?: string;
   /** Classes per part, by `data-slot`, merged over each part's own. */
@@ -95,10 +97,11 @@ interface PanelParts {
   Description: ElementType;
   strings?: Partial<KitStrings["side-panel"]>;
   children?: ReactNode;
+  footer?: ReactNode;
 }
 
-/** The header (‹, the title over its description, ✕) and the body that scrolls: the same in both drawings. */
-function PanelInside({ title, description, onBack, onClose, classes, titleId, descriptionId, Title, Description, strings, children }: PanelParts) {
+/** The header (‹, the title over its description, ✕), the body that scrolls and the pinned footer: the same in both drawings. */
+function PanelInside({ title, description, onBack, onClose, classes, titleId, descriptionId, Title, Description, strings, children, footer }: PanelParts) {
   const s = useStrings("side-panel", strings);
   const dir = useDirection();
   const hasTitle = title !== undefined && title !== null && title !== "";
@@ -129,6 +132,11 @@ function PanelInside({ title, description, onBack, onClose, classes, titleId, de
       <ScrollArea data-slot="side-panel-body" aria-label={typeof title === "string" && title ? title : undefined} className={classes["side-panel-body"]}>
         <div className={contentClass}>{children}</div>
       </ScrollArea>
+      {footer ? (
+        <div data-slot="side-panel-footer" className={classes["side-panel-footer"]}>
+          {footer}
+        </div>
+      ) : null}
     </>
   );
 }
@@ -185,7 +193,7 @@ function DockedPanel({ parts, grab, outer, className, onKeyDown, "aria-described
  *     <SidePanel open={open} onOpenChange={setOpen} title="Replies" onBack={…}>…</SidePanel>
  *   </Pane>
  */
-export function SidePanel({ open, onOpenChange, title, description, onBack, mode = "auto", dockAt = DOCK_AT, className, classNames, style, children, strings, ref, ...props }: SidePanelProps) {
+export function SidePanel({ open, onOpenChange, title, description, onBack, mode = "auto", dockAt = DOCK_AT, className, classNames, style, children, footer, strings, ref, ...props }: SidePanelProps) {
   const [shown = false, setOpen] = useControllable(open, onOpenChange);
   const anchor = useRef<HTMLSpanElement | null>(null);
   const docked = useDocked(mode, dockAt, anchor);
@@ -217,7 +225,7 @@ export function SidePanel({ open, onOpenChange, title, description, onBack, mode
     if (to?.isConnected && (focusDropped() || (panel?.isConnected && panel.contains(document.activeElement)))) to.focus({ preventScroll: true });
   }, [shown]);
   const classes: Record<SidePanelSlot | "side-panel", string | undefined> = withClassNames({ ...sidePanel({ mode: docked ? "docked" : "overlay" }), "side-panel-back": "", "side-panel-close": "" }, classNames);
-  const parts = { title, description, onBack, onClose: () => setOpen(false), classes, strings, children };
+  const parts = { title, description, onBack, onClose: () => setOpen(false), classes, strings, children, footer };
   return (
     <>
       {/* What an `auto` panel measures: its host, through this mark, which stays in the host's flow whichever way the panel is drawn. */}

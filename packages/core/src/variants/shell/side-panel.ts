@@ -15,7 +15,10 @@ import type { VariantSpec } from "../../variants";
  *   strip drops its own inline padding there.
  * - `side-panel-title`, `side-panel-description`: one line each, truncated, in PaneHeader's type so a docked panel's strip reads as the main
  *   column's.
- * - `side-panel-body`: the part that scrolls (a ScrollArea on web and desktop, a ScrollView on the phone), taking the height the strip leaves.
+ * - `side-panel-body`: the part that scrolls (a ScrollArea on web and desktop, a ScrollView on the phone), taking the height the strip and the
+ *   footer leave.
+ * - `side-panel-footer`: what the app pins under the body (a reply box), parted from it by a hairline as the strip is from the body above; it
+ *   never scrolls away. On the phone it sits above the home inset and rises with the keyboard (the Sheet's lift), and drops its inline padding.
  */
 export const sidePanelSpec = {
   slots: {
@@ -24,6 +27,7 @@ export const sidePanelSpec = {
     "side-panel-title": "block m-0 min-w-0 truncate font-sans text-title font-semibold text-foreground-strong",
     "side-panel-description": "block m-0 min-w-0 truncate font-sans text-caption text-muted-foreground",
     "side-panel-body": "flex-1 min-h-0",
+    "side-panel-footer": "flex flex-col box-border min-w-0 shrink-0 gap-2 px-gutter-pane py-3 border-t border-border mobile:px-0 mobile:pb-0",
   },
   variants: {
     mode: {

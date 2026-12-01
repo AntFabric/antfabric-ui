@@ -26038,7 +26038,7 @@
         "root": {
           "slot": "side-panel",
           "element": "aside",
-          "description": "Docked, a complementary region (<aside>) in the layout, a pane-aside wide with a hairline on its inner edge; as an overlay, the Sheet's panel (role dialog) on its scrim, at the same width. Drawn from its own data-slots: side-panel-header (the strip), side-panel-title, side-panel-description and side-panel-body (the ScrollArea, or the phone's ScrollView). The ‹ (with onBack) and the ✕ are the kit's ghost icon Buttons, which keep their own data-slot (button); classNames styles them as side-panel-back and side-panel-close. The phone's root is the Sheet's (sheet-overlay, sheet-content) with the same parts inside.",
+          "description": "Docked, a complementary region (<aside>) in the layout, a pane-aside wide with a hairline on its inner edge; as an overlay, the Sheet's panel (role dialog) on its scrim, at the same width. Drawn from its own data-slots: side-panel-header (the strip), side-panel-title, side-panel-description, side-panel-body (the ScrollArea, or the phone's ScrollView) and side-panel-footer (with footer). The ‹ (with onBack) and the ✕ are the kit's ghost icon Buttons, which keep their own data-slot (button); classNames styles them as side-panel-back and side-panel-close. The phone's root is the Sheet's (sheet-overlay, sheet-content) with the same parts inside.",
           "required": true,
           "props": {
             "open": {
@@ -26088,10 +26088,14 @@
               "type": "node",
               "description": "What the panel holds: drawn in its body, padded, which scrolls under the header."
             },
+            "footer": {
+              "type": "node",
+              "description": "Pinned under the body (a reply box), under a hairline: it never scrolls away, and the body scrolls between the header and it. The same docked and as an overlay; on the phone it sits above the home inset and rises with the keyboard."
+            },
             "className": { "type": "string", "description": "Classes over the panel, merged over its own." },
             "classNames": {
               "type": "object",
-              "description": "Classes per part, by data-slot (side-panel-header, -title, -description, -body), merged over each part's own; side-panel-back and side-panel-close merge onto the header's Buttons."
+              "description": "Classes per part, by data-slot (side-panel-header, -title, -description, -body, -footer), merged over each part's own; side-panel-back and side-panel-close merge onto the header's Buttons."
             },
             "style": {
               "type": "object",
@@ -26142,6 +26146,12 @@
           "description": "Only the body scrolls; the header stays.",
           "props": { "mode": "docked", "style": { "height": 320 } },
           "slots": ["children"]
+        },
+        {
+          "name": "With a footer",
+          "description": "A reply box pinned under a long body: the body scrolls between the header and the footer.",
+          "props": { "mode": "docked", "style": { "height": 420 } },
+          "slots": ["children", "footer"]
         }
       ],
       "edgeCases": [
@@ -26159,6 +26169,11 @@
           "title": "No title",
           "platforms": ["web", "desktop"],
           "handling": "The header keeps ‹ and ✕ and draws no heading; name the panel with aria-label (the phone: accessibilityLabel), which names the region or the dialog. With neither, it has no name: always give one."
+        },
+        {
+          "title": "A footer with no body",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "The body is still drawn, empty, and takes the height the header leaves, so the footer stays pinned at the foot of the panel rather than rising under the header."
         }
       ],
       "platforms": {

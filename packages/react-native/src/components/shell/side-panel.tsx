@@ -41,6 +41,8 @@ export interface SidePanelProps extends RootProps {
   dockAt?: number;
   /** What the panel holds, in its body, which scrolls. */
   children?: ReactNode;
+  /** Pinned under the body (a reply box), above the home inset; it rises with the keyboard, with the sheet. */
+  footer?: ReactNode;
   /** Classes over the sheet, merged over its own (through Uniwind). */
   className?: string;
   /** Classes per part, by `data-slot`, merged over each part's own (through Uniwind). */
@@ -62,12 +64,13 @@ interface InsideProps {
   strings?: SidePanelProps["strings"];
   testID?: string;
   children?: ReactNode;
+  footer?: ReactNode;
 }
 
 const slotsOf = (classNames: SidePanelProps["classNames"]) => mergeSlots(sidePanel(), classNames, "side-panel");
 
-/** The header (back, the title over its description, close) and the body that scrolls, inside the Sheet. Dragging the header drags the sheet. */
-function PanelInside({ title, description, onBack, slots, classNames, strings, testID, children }: InsideProps) {
+/** The header (back, the title over its description, close), the body that scrolls and the pinned footer, inside the Sheet. Dragging the header drags the sheet. */
+function PanelInside({ title, description, onBack, slots, classNames, strings, testID, children, footer }: InsideProps) {
   const s = useStrings("side-panel", strings);
   const { os } = useTheme();
   const close = useSheetClose();
@@ -109,6 +112,11 @@ function PanelInside({ title, description, onBack, slots, classNames, strings, t
       <ScrollView testID={partId(testID, "side-panel", "body")} {...slotProps("side-panel-body")} className={slots.body} contentContainerClassName={contentClass} keyboardShouldPersistTaps="handled">
         {children}
       </ScrollView>
+      {footer ? (
+        <View testID={partId(testID, "side-panel", "footer")} {...slotProps("side-panel-footer")} className={slots.footer}>
+          {footer}
+        </View>
+      ) : null}
     </>
   );
 }
@@ -118,13 +126,13 @@ function PanelInside({ title, description, onBack, slots, classNames, strings, t
  * a body that scrolls. It is dragged down, or closed with the handle, the backdrop or Android's back, as any Sheet. `mode` and `dockAt` are
  * the web's: a phone screen has no room to dock a panel beside its content.
  */
-export function SidePanel({ open, onOpenChange, title, description, onBack, mode: _mode, dockAt: _dockAt, className, classNames, style, children, strings, testID, nativeID, accessibilityLabel }: SidePanelProps) {
+export function SidePanel({ open, onOpenChange, title, description, onBack, mode: _mode, dockAt: _dockAt, className, classNames, style, children, footer, strings, testID, nativeID, accessibilityLabel }: SidePanelProps) {
   const [shown = false, setOpen] = useControllable(open, onOpenChange);
   const slots = slotsOf(classNames);
   return (
     <Sheet open={shown} onOpenChange={setOpen} nativeID={nativeID} accessibilityLabel={accessibilityLabel ?? wordsOf(title)}>
       <ContentPart role="dialog" lift tall dismissible keyboard={false} testID={testID} className={nativeClasses(slots.root, className)} style={style}>
-        <PanelInside title={title} description={description} onBack={onBack} slots={slots} classNames={classNames} strings={strings} testID={testID}>
+        <PanelInside title={title} description={description} onBack={onBack} slots={slots} classNames={classNames} strings={strings} testID={testID} footer={footer}>
           {children}
         </PanelInside>
       </ContentPart>
