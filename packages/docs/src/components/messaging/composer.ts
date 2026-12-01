@@ -159,6 +159,10 @@ const docs: ComponentDocs = {
           default: false,
           description: "Focuses the field when the composer mounts (after Reply or Edit opens it). Not under a host that draws overlays as pictures.",
         },
+        fieldRef: {
+          type: "object",
+          description: "A ref to the text field: an HTMLTextAreaElement on web and desktop, a TextInput on the phone (ref is the root). The app can focus it, restore the caret after a format or picker button, or read the selection. It is merged with the composer's own ref, so its focus and autofocus keep working.",
+        },
         avoidKeyboard: {
           type: "boolean",
           default: false,
@@ -210,7 +214,8 @@ const docs: ComponentDocs = {
         },
         onCommands: {
           type: "event",
-          description: "The slash-command button was pressed: the app opens its command list.",
+          args: "anchor: HTMLElement",
+          description: "The slash-command button was pressed. Web and desktop call it with the button, as onEmoji and onMention do: the app opens its command list beside it (a callback that ignores the argument is unaffected). The phone calls it with nothing.",
         },
         onFormat: {
           type: "event",
@@ -592,7 +597,7 @@ const docs: ComponentDocs = {
     {
       title: "Opening a picker beside its button",
       platforms: ["web", "desktop"],
-      handling: "onEmoji and onMention are called with the button that was pressed, and onFormat with the part of the draft ({ start, end, text }) it acts on, so the app can anchor a Popover on it and wrap the selection. The phone's pickers are sheets, so its callbacks take nothing.",
+      handling: "onEmoji, onMention and onCommands are called with the button that was pressed, and onFormat with the part of the draft ({ start, end, text }) it acts on, so the app can anchor a Popover on it and wrap the selection. A button that opens a picker takes focus from the field: the app gives it back through fieldRef (focus it, then set its selection) once the pick is made. The phone's pickers are sheets, so its callbacks take nothing.",
     },
     {
       title: "Right-to-left",

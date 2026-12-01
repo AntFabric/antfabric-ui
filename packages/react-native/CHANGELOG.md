@@ -1,5 +1,11 @@
 # @antfabric/ui-react-native
 
+## 2.3.0
+
+### Added
+
+- **`Composer` `fieldRef`**: a ref to the `TextInput`, as on the web. `onCommands()` is unchanged on the phone.
+
 ## 2.2.0
 
 ### Added

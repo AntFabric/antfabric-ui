@@ -1,5 +1,11 @@
 # @antfabric/ui-core
 
+## 2.3.0
+
+### Fixed
+
+- **`calendar` spec**: the grid no longer uses a fixed table layout, so a Calendar keeps its natural width in a container that sizes to its content (a popover with no width measured it about 500000px wide). At a set width its columns are unchanged.
+
 ## 2.2.0
 
 ### Added

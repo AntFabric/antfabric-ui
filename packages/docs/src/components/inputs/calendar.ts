@@ -168,6 +168,12 @@ const docs: ComponentDocs = {
       example: { name: "First tap", props: { mode: "range", selected: { from: "2026-12-07" }, month: "2026-12" }, width: 300 },
     },
     {
+      title: "In a popover that sizes to its content",
+      platforms: ["web", "desktop"],
+      handling: "The calendar keeps its natural width (seven 40px columns, 280px) in a container with no width of its own: a PopoverContent given none, or a w-max box, as the DatePicker's popover. Its grid is an auto-layout table: a fixed-layout table at full width has no natural width and measures about 500000px there. Give the container a width and the columns share it equally.",
+      example: { name: "Sized to its content", props: { selected: "2026-12-04", month: "2026-12" } },
+    },
+    {
       title: "Right-to-left",
       platforms: ["web", "desktop", "mobile"],
       handling: "Under AntFabricRoot dir=\"rtl\" the week runs right to left, the month buttons swap sides and their chevrons turn, and ArrowLeft moves to the next day. The digits and month names come from the locale (ar-EG draws Arabic-Indic digits).",

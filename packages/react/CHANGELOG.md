@@ -1,5 +1,20 @@
 # @antfabric/ui-react
 
+## 2.3.0
+
+A minor release: three props added and one fix, nothing an app wrote stops working.
+
+### Added
+
+- **`Composer` `fieldRef`**: a ref to the text field, merged with the Composer's own, so an app can read or restore the selection (after a format button, say).
+- **`Composer` `onCommands(anchor)`**: the slash-command button now passes itself, as `onMention` does, so a command list can be anchored to it. Callers that ignore the argument are unaffected.
+- **`ScrollArea` `viewportRef`**: a ref to the element that scrolls, for scrolling to the end or to an item from code. `ref` stays on the root.
+- **`MessageDivider` jump from a day divider**: a date divider given `onJump` draws its day as the jump pill (the sticky pill's look, chevron and `aria-expanded` from `expanded`), so any day can open the jump-to-day menu. Without `onJump` it draws as before.
+
+### Fixed
+
+- **`Calendar`** keeps its natural width inside a popover or any container that sizes to its content.
+
 ## 2.2.0
 
 A minor release: one component added and one fix, nothing an app wrote stops working.

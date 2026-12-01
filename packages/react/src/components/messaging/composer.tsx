@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { buttonBadgeClass, composerSpec, defineVariants, formatShortcut, useControllable, useStrings, type Attachment, type IconActionItem, type KitStrings } from "@antfabric/ui-core";
 import { useAutoFocus, usePlatform } from "../../platform";
 import { Icon } from "../../lib/icon";
@@ -7,6 +7,7 @@ import { announce, useAnnounce } from "../../lib/announce";
 import { focusDropped } from "../../lib/focus";
 import { useRovingKeys } from "../../lib/roving";
 import { PartClasses } from "../../lib/part-classes";
+import { setRef } from "../../lib/root-props";
 import { cn } from "../../lib/utils";
 import { Badge } from "../display/badge";
 import { Button } from "../actions/button";
@@ -107,6 +108,8 @@ export interface ComposerProps extends ComponentProps<"div"> {
   maxLength?: number;
   /** Focuses the field when the composer mounts (after Reply or Edit opens it). Not under a host that draws overlays as pictures. */
   autoFocus?: boolean;
+  /** A ref to the text field (`ref` is the root), so the app can focus it, restore the caret after a format or picker button, or read the selection. The composer's own focus and autofocus keep working. */
+  fieldRef?: Ref<HTMLTextAreaElement>;
   /** Draws the focused edge, as focusing the box does. */
   focused?: boolean;
   /** Whatever the product puts at the bottom of the card, under the tools (a hero box's suggestion chips). */
@@ -125,7 +128,8 @@ export interface ComposerProps extends ComponentProps<"div"> {
   onEmoji?: (anchor: HTMLElement) => void;
   /** The Mention button was pressed, called with the button: the app opens its list beside it. */
   onMention?: (anchor: HTMLElement) => void;
-  onCommands?: () => void;
+  /** The Commands button was pressed, called with the button: the app opens its list beside it. */
+  onCommands?: (anchor: HTMLElement) => void;
   /** A formatting button was pressed, with the part of the draft it acts on. */
   onFormat?: (format: ComposerFormat, selection: ComposerSelection) => void;
   /** A product tool was pressed. */
@@ -265,6 +269,7 @@ export function Composer({
   disabled = false,
   maxLength,
   autoFocus = false,
+  fieldRef,
   footer,
   onValueChange,
   onAlsoSendChange,
@@ -292,6 +297,13 @@ export function Composer({
   const [also = false, setAlso] = useControllable(alsoSend, onAlsoSendChange);
   const [inside, setInside] = useState(false);
   const field = useRef<HTMLTextAreaElement>(null);
+  const fieldCallback = useCallback(
+    (el: HTMLTextAreaElement | null) => {
+      field.current = el;
+      setRef(fieldRef, el);
+    },
+    [fieldRef],
+  );
   const allowFocus = useAutoFocus();
   useEffect(() => {
     if (autoFocus && allowFocus) field.current?.focus({ preventScroll: true });
@@ -388,7 +400,7 @@ export function Composer({
 
   const input = (
     <textarea
-      ref={field}
+      ref={fieldCallback}
       data-slot="composer-input"
       data-af-input
       rows={1}
@@ -424,7 +436,7 @@ export function Composer({
         </Button>
       )}
       {commands && !editing && (
-        <Button size="icon" variant="ghost" aria-label={s("commands")} onClick={() => onCommands?.()} disabled={disabled} className={actionClass}>
+        <Button size="icon" variant="ghost" aria-label={s("commands")} onClick={(e) => onCommands?.(e.currentTarget)} disabled={disabled} className={actionClass}>
           <Icon name="slash" />
         </Button>
       )}

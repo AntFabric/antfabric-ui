@@ -4512,6 +4512,11 @@
           "handling": "After the first tap the range is { from } only: that day has the brand fill and nothing is between. The second tap ends it, and if it is the earlier day the two swap so from is never after to."
         },
         {
+          "title": "In a popover that sizes to its content",
+          "platforms": ["web", "desktop"],
+          "handling": "The calendar keeps its natural width (seven 40px columns, 280px) in a container with no width of its own: a PopoverContent given none, or a w-max box, as the DatePicker's popover. Its grid is an auto-layout table: a fixed-layout table at full width has no natural width and measures about 500000px there. Give the container a width and the columns share it equally."
+        },
+        {
           "title": "Right-to-left",
           "platforms": ["web", "desktop", "mobile"],
           "handling": "Under AntFabricRoot dir=\"rtl\" the week runs right to left, the month buttons swap sides and their chevrons turn, and ArrowLeft moves to the next day. The digits and month names come from the locale (ar-EG draws Arabic-Indic digits)."
@@ -7535,6 +7540,10 @@
               "description": "Focuses the field when the composer mounts (after Reply or Edit opens it). Not under a host that draws overlays as pictures.",
               "default": false
             },
+            "fieldRef": {
+              "type": "object",
+              "description": "A ref to the text field: an HTMLTextAreaElement on web and desktop, a TextInput on the phone (ref is the root). The app can focus it, restore the caret after a format or picker button, or read the selection. It is merged with the composer's own ref, so its focus and autofocus keep working."
+            },
             "avoidKeyboard": {
               "type": "boolean",
               "description": "Lifts the composer above the keyboard (a KeyboardAvoidingView, padding on iOS). Off by default: a screen that already resizes for the keyboard must not do it twice. Home-indicator spacing is the screen's (SafeAreaView or safe-area insets around the composer).",
@@ -7581,7 +7590,8 @@
             },
             "onCommands": {
               "type": "event",
-              "description": "The slash-command button was pressed: the app opens its command list."
+              "description": "The slash-command button was pressed. Web and desktop call it with the button, as onEmoji and onMention do: the app opens its command list beside it (a callback that ignores the argument is unaffected). The phone calls it with nothing.",
+              "args": "anchor: HTMLElement"
             },
             "onFormat": {
               "type": "event",
@@ -7787,7 +7797,7 @@
         {
           "title": "Opening a picker beside its button",
           "platforms": ["web", "desktop"],
-          "handling": "onEmoji and onMention are called with the button that was pressed, and onFormat with the part of the draft ({ start, end, text }) it acts on, so the app can anchor a Popover on it and wrap the selection. The phone's pickers are sheets, so its callbacks take nothing."
+          "handling": "onEmoji, onMention and onCommands are called with the button that was pressed, and onFormat with the part of the draft ({ start, end, text }) it acts on, so the app can anchor a Popover on it and wrap the selection. A button that opens a picker takes focus from the field: the app gives it back through fieldRef (focus it, then set its selection) once the pick is made. The phone's pickers are sheets, so its callbacks take nothing."
         },
         {
           "title": "Right-to-left",
@@ -18068,17 +18078,17 @@
             },
             "sticky": {
               "type": "boolean",
-              "description": "The floating day pill pinned to the top of the scroller. On web and desktop it is a button that opens the jump-to-day menu (Today, Yesterday, Last week, a calendar).",
+              "description": "The floating day pill pinned to the top of the scroller. On web and desktop it is a button that opens the jump-to-day menu (Today, Yesterday, Last week, a calendar). Any other day divider can open that menu too: give it onJump.",
               "default": false
             },
             "onJump": {
               "type": "event",
-              "description": "The sticky pill was pressed: open the jump-to-day menu.",
+              "description": "The day pill was pressed: open the jump-to-day menu. The sticky pill is always that button. A day divider that is not sticky draws its day as the same button (inside its heading, with the chevron) only when it is given onJump; without it the divider is a heading between two rules, as before. Ignored for kind new.",
               "platforms": ["web", "desktop"]
             },
             "expanded": {
               "type": "boolean",
-              "description": "The jump-to-day menu the sticky pill opens is open: the pill reports it through aria-expanded. Left out, the pill says nothing about the menu's state.",
+              "description": "The jump-to-day menu the pill opens (the sticky pill, or a day divider's with onJump) is open: the pill reports it through aria-expanded. Left out, the pill says nothing about the menu's state.",
               "platforms": ["web", "desktop"]
             },
             "level": {
@@ -18094,7 +18104,8 @@
         "role": "heading",
         "notes": [
           "Date dividers are exposed as headings (level 3 by default, `level` sets it) in the timeline, so screen-reader users can jump day by day with the heading rotor or H.",
-          "The sticky pill's name says what it shows and what it does: \"Showing Yesterday. Jump to another day\". It reports `aria-expanded` from the `expanded` prop when the product gives it."
+          "The sticky pill's name says what it shows and what it does: \"Showing Yesterday. Jump to another day\". It reports `aria-expanded` from the `expanded` prop when the product gives it.",
+          "A day divider given `onJump` keeps its heading: the row stays the heading (named by the day, so the heading list still reads \"Monday, 27 October\") and holds the day's button, which is named like the sticky pill's and reports `aria-expanded` the same way."
         ]
       },
       "states": ["hover", "focus"],
@@ -18103,7 +18114,13 @@
         { "name": "A weekday", "props": { "label": "Monday" } },
         { "name": "Older date", "props": { "label": "Monday, 27 October" } },
         { "name": "New messages", "props": { "kind": "new" } },
-        { "name": "Sticky day pill", "props": { "label": "Yesterday", "sticky": true } }
+        { "name": "Sticky day pill", "props": { "label": "Yesterday", "sticky": true } },
+        {
+          "name": "Jump from a day divider",
+          "description": "A day in the list that is given onJump (the example passes true, which the catalogue answers with a handler that does nothing): the day is the pill's button, with its chevron, between the two rules. Pressing it opens the jump-to-day menu, as the sticky pill does.",
+          "props": { "label": "Monday, 27 October", "onJump": true },
+          "platforms": ["web", "desktop"]
+        }
       ],
       "edgeCases": [
         {
@@ -24364,6 +24381,11 @@
               "sample": "Messages",
               "platforms": ["web", "desktop"]
             },
+            "viewportRef": {
+              "type": "object",
+              "description": "A ref to the viewport, the element that scrolls (a React ref object or callback ref to an HTMLDivElement). ref stays on the root, which is only the clipped box. Set scrollTop on it to scroll from code, or read it. On the phone the ScrollView is not reachable through this kit's props.",
+              "platforms": ["web", "desktop"]
+            },
             "className": {
               "type": "string",
               "description": "Classes over the area, merged over its own. Its size goes here (h-64, grow); without one it is as tall as what it holds."
@@ -24398,6 +24420,11 @@
           "title": "Long rows in a narrow column",
           "platforms": ["web", "desktop"],
           "handling": "Radix wraps the viewport's content in a table-display box that grows to the widest row, so a row that should truncate would run past the column and push its trailing badge or chevron out of view. Scrolling along y only (the default) lays that wrapper out as a block at the viewport's width, so a `truncate` label gives way and the badge stays in view. `axis=\"x\"` and `\"both\"` keep the table box, so content can still grow wider than the viewport and scroll sideways. The phone's ScrollView lays its content out at the view's width already."
+        },
+        {
+          "title": "Scroll to the end from code",
+          "platforms": ["web", "desktop"],
+          "handling": "ref is the root, which does not scroll; viewportRef is the viewport, which does. A message list that follows new messages sets its scrollTop through it: `const list = useRef<HTMLDivElement>(null); useEffect(() => { const el = list.current; if (el) el.scrollTop = el.scrollHeight; }, [messages.length]); <ScrollArea aria-label=\"Messages\" viewportRef={list} className=\"h-64\">…</ScrollArea>`. The ref is set once the area has mounted, never during the server render. The phone has no equivalent prop: its ScrollView is inside the kit."
         }
       ],
       "platforms": {

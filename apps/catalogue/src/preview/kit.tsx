@@ -204,6 +204,10 @@ export function Thing({ id, platform, props = {} }: { id: string; platform: Plat
   const C = kitComponent(id, platform);
   if (!C) return <Missing id={id} platform={platform} />;
   const resolved = resolveProps(partProps(id, { ...defaults, ...props }, platform), platform);
+  // The docs pass data, never a handler. An example that needs the app to handle an event (a look that appears only with `onJump`) names it as
+  // `true`, and is drawn as an app that handles it and does nothing.
+  const events = (registry[id]?.parts as Record<string, { props?: Record<string, { type?: string }> }> | undefined)?.root?.props;
+  for (const [name, value] of Object.entries(resolved)) if (value === true && events?.[name]?.type === "event") resolved[name] = () => {};
   const frame = FRAMES[id]?.(resolved, platform);
   // Under the root's own `styles`, so a product's (the styles probe's) still wins.
   if (frame) resolved.styles = { ...(resolved.styles as object | undefined), root: { ...frame, ...(resolved.styles as { root?: object } | undefined)?.root } };

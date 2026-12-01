@@ -22,11 +22,11 @@ export interface MessageDividerProps extends ComponentProps<"div"> {
   label?: string;
   /** The floating day pill pinned to the top of the scroller: a button that opens the jump-to-day menu. */
   sticky?: boolean;
-  /** The jump-to-day menu the sticky pill opens is open: the pill reports it through `aria-expanded`. Without it, the pill says nothing about the menu's state. */
+  /** The jump-to-day menu the pill opens is open: the pill reports it through `aria-expanded`. Without it, the pill says nothing about the menu's state. */
   expanded?: boolean;
   /** The heading level of a day divider (an `h3` by default), so a timeline fits the page's outline. */
   level?: number;
-  /** The sticky pill was pressed: open the jump-to-day menu. */
+  /** The day pill was pressed: open the jump-to-day menu. On a day divider that is not `sticky`, passing it turns the day pill into that button; without it the divider is a heading between two rules. */
   onJump?: () => void;
   /** This divider's built-in text ("Today", "New messages", the pill's name) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["message-divider"]>;
@@ -40,6 +40,7 @@ export interface MessageDividerProps extends ComponentProps<"div"> {
 /**
  * A rule across the timeline: a day in a pill between two rules, or the coral "New messages" line. Its sticky form is the day riding at the top of the
  * scroller, a button that opens the jump-to-day menu. A day is a heading (`level`), the New line a separator.
+ * A day divider that is not sticky and is given `onJump` draws its day as the same button, inside the heading, so any day in the timeline can open the menu.
  */
 export function MessageDivider({ kind = "date", label = "", sticky = false, expanded, level = 3, onJump, strings, classNames, className, style, ...props }: MessageDividerProps) {
   const s = useStrings("message-divider", strings);
@@ -49,6 +50,8 @@ export function MessageDivider({ kind = "date", label = "", sticky = false, expa
   const classes = withClassNames(divider({ kind, sticky }), classNames);
   const shown = label || s("today");
   const rule = <div data-slot="message-divider-rule" className={classes["message-divider-rule"]} />;
+  // The sticky pill is always a button; a day in the list is one only when the app handles `onJump`. Without it the day is the plain pill, as it always was.
+  const button = date && (sticky || onJump !== undefined);
   return (
     <div
       data-slot="message-divider"
@@ -60,14 +63,14 @@ export function MessageDivider({ kind = "date", label = "", sticky = false, expa
       style={style}
     >
       {!sticky && rule}
-      {date && !sticky && (
+      {date && !sticky && !button && (
         <div data-slot="message-divider-pill" className={classes["message-divider-pill"]}>
           <span data-slot="message-divider-label" className={classes["message-divider-label"]}>
             {shown}
           </span>
         </div>
       )}
-      {date && sticky && (
+      {button && (
         <button
           type="button"
           data-slot="message-divider-sticky-pill"
