@@ -1,5 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
+import { usePortalMode } from "../primitives/portal-mode";
 import { isComposing } from "./keys";
 
 /**
@@ -234,4 +235,23 @@ export function OverlayLayer({ host, zIndex, modal, near, children }: { host: HT
       {children}
     </Layer>
   );
+}
+
+/**
+ * True inside a modal's scrim (Dialog, AlertDialog, Sheet, Drawer, CommandDialog: the `Scrim` in `lib/modal.tsx` provides it), so a popper
+ * opened there can take the modal's layer.
+ */
+export const ModalLayerContext = createContext(false);
+
+/**
+ * The layer a portalled popper's panel takes (Popover and so Combobox, DropdownMenu, ContextMenu, Menubar, HoverCard, Select's list):
+ * `z-popover` on the page, `z-modal` inside a modal. There it shares the modal's layer and draws above the scrim by document order: Radix
+ * mounts a portal's children only after the portal above it has mounted, so the panel always comes after the modal it was opened in. A
+ * Toast (`z-toast`) and a Tooltip (`z-tooltip`) stay above both. Drawn in place (a picture) the panel takes no layer of its own.
+ */
+export function usePopperLayer(): "z-popover" | "z-modal" | undefined {
+  const portalled = usePortalMode();
+  const inModal = useContext(ModalLayerContext);
+  if (!portalled) return undefined;
+  return inModal ? "z-modal" : "z-popover";
 }

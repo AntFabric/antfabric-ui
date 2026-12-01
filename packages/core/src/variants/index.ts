@@ -6,6 +6,7 @@
 import type { VariantSpec } from "../variants";
 import { buttonBadgeClass, buttonPhone, buttonSpec } from "./actions/button";
 import { fabGlass, fabPhone, fabSpec } from "./actions/fab";
+import { fileTriggerSpec } from "./actions/file-trigger";
 import { barChartPhone, barChartSpec, breakdownParts, breakdownPhone, breakdownSpec, CHART_HEIGHT_STEPS, chartChrome, chartChromeSheet, type ChartHeight, chartSpec, comboChartPhone, comboChartSpec, donutChartKeys, donutChartPhone, donutChartSpec, gaugeChartPhone, gaugeChartSpec, GAUGE_STEPS, type GaugeStep, goalRingsState, goalRingsPhone, goalRingsSpec, metricTabsPhone, metricTabsSpec, metricTabsState, periodComparePhone, periodCompareSpec, RING_SIZE_STEPS, type GoalRingsStep, lineChartPhone, lineChartSpec, radarChartPhone, radarChartSpec, SCALE_STEP } from "./data/chart";
 import { dataTableSheet, dataTableSpec, tableSheet, tableSpec } from "./data/table";
 import { accordionSpec } from "./display/accordion";
@@ -115,6 +116,7 @@ import { richTextPhone, richTextSpec } from "./messaging/rich-text";
 export { messagePhone, messageSpec, messageActionsSpec, messageDividerPhone, messageDividerSpec, reactionPillPhone, reactionPillSpec, richTextPhone, richTextSpec };
 export { paginationPhone, paginationSpec };
 export { findBarSpec, inlineEditPhone, inlineEditSpec };
+export { fileTriggerSpec };
 export { barChartPhone, barChartSpec, CHART_HEIGHT_STEPS, chartChrome, chartChromeSheet, type ChartHeight, chartSpec, breakdownParts, breakdownPhone, breakdownSpec, comboChartPhone, comboChartSpec, donutChartKeys, donutChartPhone, donutChartSpec, gaugeChartPhone, gaugeChartSpec, GAUGE_STEPS, type GaugeStep, goalRingsState, goalRingsPhone, goalRingsSpec, metricTabsPhone, metricTabsSpec, metricTabsState, periodComparePhone, periodCompareSpec, RING_SIZE_STEPS, type GoalRingsStep, lineChartPhone, lineChartSpec, radarChartPhone, radarChartSpec, SCALE_STEP };
 
 export const variantSpecs = {
@@ -161,6 +163,7 @@ export const variantSpecs = {
   avatar: avatarSpec,
   "avatar-stack": avatarStackSpec,
   fab: fabSpec,
+  "file-trigger": fileTriggerSpec,
   badge: badgeSpec,
   kbd: kbdSpec,
   tag: tagSpec,

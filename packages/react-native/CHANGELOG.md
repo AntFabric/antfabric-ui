@@ -7,6 +7,12 @@
 - **`Composer` tool group**, as on the web (the formatting toggle joins the group on the phone). `keyHint` and `keyHintPlacement` are web and desktop only: the phone draws no key hint.
 - **`Avatar`** initials read `color.text.onIdentity` (white by default).
 
+## 2.6.0
+
+### Fixed
+
+- **`Composer` sends staged files with no text**, as on the web.
+
 ## 2.5.0
 
 ### Added

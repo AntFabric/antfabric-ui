@@ -10,6 +10,16 @@
 
 Each new colour role has a single reader (RichText, Avatar), by owner decision: the kit has no component tokens, and these are what a theme needs to set.
 
+## 2.6.0
+
+### Added
+
+- **The `file-trigger` spec.**
+
+### Changed
+
+- **`popover` spec notes**: portalled popper content takes the modal layer when opened inside a modal (see `@antfabric/ui-react` 2.6.0).
+
 ## 2.5.0
 
 ### Added

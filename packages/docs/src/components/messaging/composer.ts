@@ -206,7 +206,7 @@ const docs: ComponentDocs = {
         onSend: {
           type: "event",
           args: "text: string",
-          description: "Enter (per sendKey), Mod+Enter, or Send, with a sendable draft: the words as typed. The box clears in the same tick. Save while editing.",
+          description: "Enter (per sendKey), Mod+Enter, or Send, with words or at least one staged file: the words as typed, \"\" when only files are staged (the app sends its `attachments` with them). The box clears in the same tick. Save while editing, where words are needed.",
         },
         onEmptySave: {
           type: "event",
@@ -617,6 +617,20 @@ const docs: ComponentDocs = {
       example: {
         name: "Waiting for the upload",
         props: { value: "Here's the deck for Thursday", attachmentsLoading: true, attachments: [{ key: "deck", name: "q3-roadmap.key", fileType: "deck", badge: "KEY", size: "18 MB", status: "uploading", progress: 64 }] },
+      },
+    },
+    {
+      title: "Files with no text",
+      platforms: ["web", "desktop", "mobile"],
+      handling: "A staged file is enough to send: with at least one attachment and nothing typed, Send lights up and Enter sends, and onSend gets \"\" so the app posts the files alone. It still waits while a file uploads, and is refused offline, disabled, streaming or too long. Editing still needs words (an emptied edit goes to onEmptySave).",
+      example: {
+        name: "Files ready, nothing typed",
+        props: {
+          attachments: [
+            { key: "deck", name: "q3-roadmap.key", fileType: "deck", badge: "KEY", size: "18 MB", status: "ready" },
+            { key: "notes", name: "crit-notes.pdf", fileType: "pdf", badge: "PDF", size: "240 KB", status: "ready" },
+          ],
+        },
       },
     },
     {

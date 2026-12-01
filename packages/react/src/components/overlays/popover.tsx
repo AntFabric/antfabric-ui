@@ -1,7 +1,8 @@
 import { type ComponentProps, type ReactNode } from "react";
 import { defineVariants, popoverSpec } from "@antfabric/ui-core";
 import { Popover as PopoverPrimitive } from "../../primitives/popover";
-import { inlinePortal, usePortalMode } from "../../primitives/portal-mode";
+import { inlinePortal } from "../../primitives/portal-mode";
+import { usePopperLayer } from "../../lib/layer";
 import { usePicture } from "../../lib/picture";
 import { cn } from "../../lib/utils";
 
@@ -109,7 +110,7 @@ export interface PopoverContentProps extends ComponentProps<typeof PopoverPrimit
  * root); Esc and a press outside close it, the top layer first.
  */
 export function PopoverContent({ side = "bottom", align = "start", sideOffset = 6, bare = false, className, children, onOpenAutoFocus, onEscapeKeyDown, onInteractOutside, ...props }: PopoverContentProps) {
-  const portalled = usePortalMode();
+  const layer = usePopperLayer();
   const picture = usePicture();
   const { "popover-content": contentClass } = popover({ bare });
   return (
@@ -120,7 +121,7 @@ export function PopoverContent({ side = "bottom", align = "start", sideOffset = 
         align={align}
         sideOffset={sideOffset}
         role={bare ? undefined : "dialog"}
-        className={cn(contentClass, portalled && "z-popover", className)}
+        className={cn(contentClass, layer, className)}
         // A picture moves no focus and is closed by neither the page around it nor Escape.
         onOpenAutoFocus={(e) => {
           onOpenAutoFocus?.(e);
