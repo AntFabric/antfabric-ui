@@ -69,8 +69,12 @@ export interface ModalContent {
 }
 export const ModalContentContext = createContext<ModalContent>({ dismissible: true });
 
-/** The classes a portalled scrim adds over its spec: fixed over the window, above the page, scrolling a tall panel, taking presses. */
-export const PORTALLED_SCRIM = "fixed inset-0 z-modal overflow-y-auto pointer-events-auto";
+/**
+ * The classes a portalled scrim adds over its spec: fixed over the window, above the page, scrolling a tall panel, taking presses.
+ * `self-stretch` replaces the spec's `self-start` (which places the picture drawn in place): browsers apply `align-self` to a fixed
+ * box too, so without it the scrim shrank to the panel's height at the top of the window.
+ */
+export const PORTALLED_SCRIM = "fixed inset-0 self-stretch z-modal overflow-y-auto pointer-events-auto";
 
 /** The press landed on the target's own scrollbar: past its client box, inside its border box. */
 function onScrollbar(e: PointerEvent<HTMLElement>): boolean {

@@ -14,6 +14,12 @@ A minor release: two components and one Composer event added, nothing an app wro
 
 - **Message's docs** no longer say its reactions, Forward and ⋯ have no events: `onReact`, `onAddReaction`, `onForward`, `onAction`, `onMenuSelect` and `onMenuOpenChange` are wired.
 
+## 2.3.1
+
+### Fixed
+
+- **`Dialog`, `AlertDialog` and `CommandDialog`**: a portalled scrim now covers the whole window. Browsers apply `align-self` to a fixed box, and the spec's `self-start` (which places the picture drawn in place) stayed beside `fixed inset-0`, so the scrim shrank to the panel's height and the panel sat at the top of the window. The portalled scrim adds `self-stretch`. The catalogue's in-place pictures are unchanged.
+
 ## 2.3.0
 
 A minor release: three props added and one fix, nothing an app wrote stops working.
