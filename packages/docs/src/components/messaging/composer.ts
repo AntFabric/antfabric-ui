@@ -221,6 +221,21 @@ const docs: ComponentDocs = {
           args: "anchor: HTMLElement",
           description: "The slash-command button was pressed. Web and desktop call it with the button, as onEmoji and onMention do: the app opens its command list beside it (a callback that ignores the argument is unaffected). The phone calls it with nothing.",
         },
+        suggestions: {
+          type: "array",
+          default: [],
+          description: "The rows for what is typed after @ or / at the start of a word, as ComposerSuggestion { key, label, detail, args, tag, icon, insert }: people for a mention, commands for a slash command, filtered and ordered by the app. While there are rows and the word is being typed, the list is drawn over what is above the card on web and desktop (↑ and ↓ move, Enter or Tab picks, Escape closes it for that word; focus stays in the field) and above the bar on the phone (a tap picks; Android's back closes it). Picking replaces the trigger and the typed words with the row's `insert`, or the trigger, its label and a space.",
+        },
+        onSuggestionQueryChange: {
+          type: "event",
+          args: "trigger: \"@\" | \"/\" | null, query: string",
+          description: "The word at the caret changed: its trigger and what follows it (\"@\", \"ai\"), or null and \"\" when no such word is being typed. Find the rows and pass them in `suggestions`.",
+        },
+        onSuggestionSelect: {
+          type: "event",
+          args: "item: ComposerSuggestion, trigger: \"@\" | \"/\"",
+          description: "A row was picked, after the draft took its words: note the mention or run the command.",
+        },
         onFormat: {
           type: "event",
           platforms: ["web", "desktop"],
@@ -255,6 +270,10 @@ const docs: ComponentDocs = {
         className: {
           type: "string",
           description: "Classes over the root, merged over the composer's own: `max-w-none` lifts the width cap (a fluid reading column, 680px growing to 880px). On the phone, through Uniwind.",
+        },
+        style: {
+          type: "object",
+          description: "Inline style over the root's classes (room above the card for the suggestions, in a picture with nothing above it).",
         },
         classNames: {
           type: "object",
@@ -474,6 +493,34 @@ const docs: ComponentDocs = {
             status: "ready",
           },
         ],
+      },
+      width: 640,
+    },
+    {
+      name: "Mention suggestions",
+      description: "Typing @ at the start of a word lists the people the app found for what follows it; the highlighted row is picked by Enter or Tab.",
+      props: {
+        value: "Thanks @ai",
+        suggestions: [
+          { key: "u-aisha", label: "Aisha Bello", detail: "Product design" },
+          { key: "u-aiden", label: "Aiden Park", detail: "Platform engineering", tag: "Not in channel" },
+          { key: "a-fabric", label: "Fabric", detail: "AI agent", icon: "sparkles" },
+        ],
+        style: { paddingTop: 156 },
+      },
+      width: 640,
+    },
+    {
+      name: "Slash commands",
+      description: "Typing / lists the commands, each with its arguments and what it does.",
+      props: {
+        value: "/re",
+        suggestions: [
+          { key: "remind", label: "remind", args: "[who] [what] [when]", detail: "Set a reminder" },
+          { key: "rename", label: "rename", args: "[new name]", detail: "Rename this channel" },
+          { key: "recap", label: "recap", detail: "Summarise what you missed", icon: "sparkles" },
+        ],
+        style: { paddingTop: 156 },
       },
       width: 640,
     },

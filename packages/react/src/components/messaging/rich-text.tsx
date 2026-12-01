@@ -1,5 +1,5 @@
 import { useMemo, type ComponentProps, type CSSProperties, type MouseEvent, type ReactNode } from "react";
-import { defineVariants, parseRichText, richTextSpec, useStrings, type KitStrings, type RichTextBlock, type RichTextInline } from "@antfabric/ui-core";
+import { defineVariants, parseRichText, richTextMatches, richTextSpec, useStrings, type KitStrings, type RichTextBlock, type RichTextInline } from "@antfabric/ui-core";
 import { withClassNames } from "../../lib/class-names";
 import { visuallyHidden } from "../../lib/style";
 import { cn } from "../../lib/utils";
@@ -23,6 +23,13 @@ export interface RichTextProps extends Omit<ComponentProps<"div">, "children"> {
   onMentionPress?: (id: string, anchor: HTMLElement) => void;
   /** A channel was clicked, with its id and its button as `anchor`. Given, channels are buttons. */
   onChannelPress?: (id: string, anchor: HTMLElement) => void;
+  /**
+   * Words to mark, as a find in the conversation found them: every match (case-insensitive) in the text of paragraphs, links and code is drawn
+   * on the warning's pale wash. `richTextMatchCount(children, highlight)` (core) counts them in the same order.
+   */
+  highlight?: string;
+  /** Which of this text's matches is the current one, counted from 0 in the order they are drawn (-1: none). It is marked `aria-current`. */
+  highlightCurrent?: number;
   /** This instance's built-in text (what a screen reader hears after a mention of you). */
   strings?: Partial<KitStrings["rich-text"]>;
   /** Classes per part (`rich-text-paragraph`, `rich-text-code-block`, `rich-text-mention`, …), merged over each part's own. */
@@ -40,14 +47,28 @@ const modified = (e: MouseEvent) => e.button !== 0 || e.metaKey || e.ctrlKey || 
  * quotes. Never markup from the input: the words are parsed by `parseRichText` (core) and drawn as elements, and HTML stays text. A link opens
  * only `http:`, `https:` and `mailto:`.
  */
-export function RichText({ children, currentUserId = "", onLinkPress, onMentionPress, onChannelPress, strings, classNames, className, style, ...props }: RichTextProps) {
+export function RichText({ children, currentUserId = "", onLinkPress, onMentionPress, onChannelPress, highlight = "", highlightCurrent = -1, strings, classNames, className, style, ...props }: RichTextProps) {
   const str = useStrings("rich-text", strings);
   const source = typeof children === "string" ? children : "";
   const blocks = useMemo(() => parseRichText(source), [source]);
   const c = withClassNames(richText(), classNames);
 
-  // Every text leaf is drawn here, so a later find-in-text highlight has one place to split the words.
-  const leaf = (text: string): ReactNode => text;
+  // Every text leaf is drawn here, the one place a find's matches split the words: each match a <mark>, counted in drawing order.
+  let matched = 0;
+  const leaf = (text: string): ReactNode => {
+    if (!highlight) return text;
+    const pieces = richTextMatches(text, highlight);
+    if (pieces.length === 1 && !pieces[0]!.match) return text;
+    return pieces.map((p, k) => {
+      if (!p.match) return p.text;
+      const current = matched++ === highlightCurrent;
+      return (
+        <mark key={k} data-slot="rich-text-highlight" data-current={current || undefined} aria-current={current || undefined} className={c["rich-text-highlight"]}>
+          {p.text}
+        </mark>
+      );
+    });
+  };
 
   const inline = (nodes: RichTextInline[]): ReactNode[] =>
     nodes.map((n, i) => {

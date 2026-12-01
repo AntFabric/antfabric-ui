@@ -485,3 +485,47 @@ export function richTextPlain(blocks: RichTextBlock[]): string {
     : b.items.map((item) => item.map(block).join("\n")).join("\n");
   return blocks.map(block).join("\n");
 }
+
+/** One piece of a leaf of text, as `richTextMatches` splits it: words a find matched, or words between them. */
+export interface RichTextPiece {
+  text: string;
+  match: boolean;
+}
+
+/**
+ * Splits one run of text into the pieces a find matched and the pieces between them: `query` matched case-insensitively, without overlap,
+ * left to right. An empty query gives the text whole. RichText draws every leaf through this, so a match is found within one run of words
+ * (a match across a mark's edge, as in `bo**ld**`, is not one).
+ */
+export function richTextMatches(text: string, query: string): RichTextPiece[] {
+  const q = query.toLowerCase();
+  if (!q || !text) return [{ text, match: false }];
+  const low = text.toLowerCase();
+  const out: RichTextPiece[] = [];
+  let from = 0;
+  for (let at = low.indexOf(q); at !== -1; at = low.indexOf(q, from)) {
+    if (at > from) out.push({ text: text.slice(from, at), match: false });
+    out.push({ text: text.slice(at, at + q.length), match: true });
+    from = at + q.length;
+  }
+  if (from < text.length) out.push({ text: text.slice(from), match: false });
+  return out;
+}
+
+/**
+ * How many matches of `query` RichText marks in these words, in the order it draws them (the index `highlightCurrent` counts in): the text of
+ * paragraphs, links, inline code and code blocks, never a mention's or a channel's name. For a find across a conversation, add this up over
+ * its messages to give FindBar its `total`.
+ */
+export function richTextMatchCount(source: string, query: string): number {
+  if (!query) return 0;
+  const leaf = (text: string) => richTextMatches(text, query).filter((p) => p.match).length;
+  const inline = (nodes: RichTextInline[]): number =>
+    nodes.reduce((n, node) => n + (node.type === "text" || node.type === "code" ? leaf(node.text) : node.type === "break" || node.type === "mention" || node.type === "channel" ? 0 : inline(node.children)), 0);
+  const block = (b: RichTextBlock): number =>
+    b.type === "paragraph" ? inline(b.children)
+    : b.type === "codeBlock" ? leaf(b.text)
+    : b.type === "quote" ? b.children.reduce((n, c) => n + block(c), 0)
+    : b.items.reduce((n, item) => n + item.reduce((m, c) => m + block(c), 0), 0);
+  return parseRichText(source).reduce((n, b) => n + block(b), 0);
+}

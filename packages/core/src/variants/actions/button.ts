@@ -5,7 +5,7 @@ import type { VariantSpec } from "../../variants";
  * type is the inherited one (what 1.2's reset wrote), and a words size, not the base, carries the font. `mobile:scale-100` is the phone's resting
  * scale, which the press eases to 92%.
  */
-const iconBox = "flex-col shrink-0 rounded-circle transition-press [font-family:inherit] [font-size:inherit] [font-weight:inherit] mobile:scale-100 mobile:active:scale-92";
+const iconBox = "flex-col shrink-0 rounded-circle transition-press [font-family:inherit] text-size-inherit [font-weight:inherit] mobile:scale-100 mobile:active:scale-92";
 const WORDS = "self-start font-sans font-action";
 
 /**

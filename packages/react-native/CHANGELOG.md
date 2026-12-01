@@ -1,5 +1,15 @@
 # @antfabric/ui-react-native
 
+## 2.5.0
+
+### Added
+
+- **`InlineEdit`**: words that become a field when pressed, the same props as on the web. Done (or leaving the field) saves; Android's back puts the words back.
+- **`Composer` suggestions**: `suggestions`, `onSuggestionQueryChange` and `onSuggestionSelect`, as on the web. The list is drawn above the bar; a tap picks a row and Android's back closes it for that word.
+- **`RichText` `highlight` and `highlightCurrent`**, and **`Badge variant="danger"`**, as on the web.
+
+FindBar is web and desktop only: the phone opens its own search.
+
 ## 2.4.0
 
 ### Added

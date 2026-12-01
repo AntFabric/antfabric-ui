@@ -6,6 +6,7 @@ export * from "./chip";
 export * from "./input";
 export * from "./input-group";
 export * from "./textarea";
+export * from "./inline-edit";
 export * from "./slider";
 export * from "./toggle";
 export * from "./toggle-group";

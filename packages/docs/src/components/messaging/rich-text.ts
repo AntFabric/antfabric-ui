@@ -47,6 +47,16 @@ const docs: ComponentDocs = {
           default: "",
           description: "The current reader's id: a mention of it is drawn on the brand's fill instead of its soft wash, and on web and desktop heard as \"@Name, you\".",
         },
+        highlight: {
+          type: "string",
+          default: "",
+          description: "Words to mark, as a find in the conversation found them (FindBar): every match, case-insensitive, in the text of paragraphs, links, inline code and code blocks is drawn on the warning's pale wash. A mention's or a channel's name is not searched, and a match is found within one run of words (not across a mark's edge). `richTextMatchCount(children, highlight)` from ui-core counts the matches in the same order, for FindBar's `total`.",
+        },
+        highlightCurrent: {
+          type: "number",
+          default: -1,
+          description: "Which of this text's matches is the current one, counted from 0 in the order they are drawn (-1: none): the warning tag's stronger amber, with an edge on web and desktop, and `aria-current`.",
+        },
         onLinkPress: {
           type: "event",
           args: "url: string",
@@ -148,6 +158,12 @@ const docs: ComponentDocs = {
     {
       name: "Quote and code",
       props: { children: "> Can we keep the old flag for one more release?\n\nYes, behind a check:\n\n```ts\nif (flags.legacyExport) exportV1(rows);\n```" },
+      width: 520,
+    },
+    {
+      name: "Find matches",
+      description: "A find for \"release\" (FindBar): every match on the pale wash, the second the current one.",
+      props: { highlight: "release", highlightCurrent: 1 },
       width: 520,
     },
   ],

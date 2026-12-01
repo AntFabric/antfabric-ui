@@ -9,7 +9,7 @@ import { partId, rootProps, type RootProps } from "../../lib/root-props";
 import { nativeClasses, splitType } from "../../lib/utils";
 import { Slot } from "../../primitives/slot";
 
-export type BadgeVariant = "brand" | "neutral" | "inverse";
+export type BadgeVariant = "brand" | "neutral" | "inverse" | "danger";
 
 /** The entrance, with Uniwind reading its `className` (the pill is an Animated view). */
 const Enter = withUniwind(Entering);
@@ -25,7 +25,7 @@ export interface BadgeProps extends RootProps {
   max?: number;
   /** A dot instead of a number — activity without a mention. */
   dot?: boolean;
-  /** brand (coral) means it needs you; neutral means something is new but nobody asked for you; inverse sits on a dark ground. */
+  /** brand (coral) means it needs you; neutral means something is new but nobody asked for you; inverse sits on a dark ground; danger is the status red. */
   variant?: BadgeVariant;
   /** What the number counts, for the accessible name. */
   label?: string;

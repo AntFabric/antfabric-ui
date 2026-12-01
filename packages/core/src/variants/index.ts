@@ -36,6 +36,8 @@ import { datePickerSheet, datePickerSpec } from "./inputs/date-picker";
 import { fieldChoiceSheet, fieldSpec } from "./inputs/field";
 import { inputSpec } from "./inputs/input";
 import { inputGroupSpec } from "./inputs/input-group";
+import { inlineEditPhone, inlineEditSpec } from "./inputs/inline-edit";
+import { findBarSpec } from "./inputs/find-bar";
 import { inputOtpSheet, inputOtpSpec } from "./inputs/input-otp";
 import { labelSpec } from "./inputs/label";
 import { radioGroupPhone, radioGroupSpec } from "./inputs/radio-group";
@@ -112,6 +114,7 @@ import { reactionPillPhone, reactionPillSpec } from "./messaging/reaction-pill";
 import { richTextPhone, richTextSpec } from "./messaging/rich-text";
 export { messagePhone, messageSpec, messageActionsSpec, messageDividerPhone, messageDividerSpec, reactionPillPhone, reactionPillSpec, richTextPhone, richTextSpec };
 export { paginationPhone, paginationSpec };
+export { findBarSpec, inlineEditPhone, inlineEditSpec };
 export { barChartPhone, barChartSpec, CHART_HEIGHT_STEPS, chartChrome, chartChromeSheet, type ChartHeight, chartSpec, breakdownParts, breakdownPhone, breakdownSpec, comboChartPhone, comboChartSpec, donutChartKeys, donutChartPhone, donutChartSpec, gaugeChartPhone, gaugeChartSpec, GAUGE_STEPS, type GaugeStep, goalRingsState, goalRingsPhone, goalRingsSpec, metricTabsPhone, metricTabsSpec, metricTabsState, periodComparePhone, periodCompareSpec, RING_SIZE_STEPS, type GoalRingsStep, lineChartPhone, lineChartSpec, radarChartPhone, radarChartSpec, SCALE_STEP };
 
 export const variantSpecs = {
@@ -172,6 +175,8 @@ export const variantSpecs = {
   label: labelSpec,
   input: inputSpec,
   "input-group": inputGroupSpec,
+  "inline-edit": inlineEditSpec,
+  "find-bar": findBarSpec,
   field: fieldSpec,
   select: selectSpec,
   calendar: calendarSpec,

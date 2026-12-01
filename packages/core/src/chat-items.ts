@@ -52,6 +52,26 @@ export interface Attachment {
   duration?: string;
 }
 
+/**
+ * One row of the Composer's suggestions: a person for an @mention, a command for a /command. The app passes the rows for what is typed after
+ * the trigger (`onSuggestionQueryChange`), already filtered and ordered.
+ */
+export interface ComposerSuggestion {
+  key: string;
+  /** The person's name or the command's name, without its trigger: "Aisha Bello", "remind". */
+  label: string;
+  /** A line after the label: a person's role or handle, what a command does. */
+  detail?: string;
+  /** A command's arguments, drawn in the mono face after its name: "[who] [what] [when]". */
+  args?: string;
+  /** A short note at the row's end: "Not in channel". */
+  tag?: string;
+  /** A lucide name, drawn before the label. */
+  icon?: string;
+  /** What replaces the trigger and the typed words when the row is picked. Left out, the trigger, the label and a space ("@Aisha Bello "). */
+  insert?: string;
+}
+
 /** A file opened in FileViewer: its name, where it is, its content type and, when known, its size in bytes. */
 export interface FileViewerFile {
   /** The file name as uploaded: the viewer's title and its download name. */

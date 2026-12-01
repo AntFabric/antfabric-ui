@@ -491,7 +491,7 @@ const docs: ComponentDocs = {
       handling: "Badge colours switch to their dark soft pairs; a pale screenshot on a dark card keeps its hairline edge so it does not read as a hole in the surface.",
     },
   ],
-  related: ["message", "composer", "media-viewer"],
+  related: ["message", "composer", "file-viewer"],
   flows: [
     {
       id: "upload-before-send",

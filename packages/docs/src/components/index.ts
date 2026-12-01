@@ -38,6 +38,7 @@ import inputDocs from "./inputs/input";
 import inputGroupDocs from "./inputs/input-group";
 import radioGroupDocs from "./inputs/radio-group";
 import searchFieldDocs from "./inputs/search-field";
+import findBarDocs from "./inputs/find-bar";
 import selectDocs from "./inputs/select";
 import comboboxDocs from "./inputs/combobox";
 import calendarDocs from "./inputs/calendar";
@@ -45,6 +46,7 @@ import datePickerDocs from "./inputs/date-picker";
 import inputOtpDocs from "./inputs/input-otp";
 import switchDocs from "./inputs/switch";
 import textareaDocs from "./inputs/textarea";
+import inlineEditDocs from "./inputs/inline-edit";
 import sliderDocs from "./inputs/slider";
 import toggleDocs from "./inputs/toggle";
 import toggleGroupDocs from "./inputs/toggle-group";
@@ -163,6 +165,7 @@ export const docs = [
   inputGroupDocs,
   radioGroupDocs,
   searchFieldDocs,
+  findBarDocs,
   selectDocs,
   comboboxDocs,
   calendarDocs,
@@ -170,6 +173,7 @@ export const docs = [
   inputOtpDocs,
   switchDocs,
   textareaDocs,
+  inlineEditDocs,
   sliderDocs,
   toggleDocs,
   toggleGroupDocs,

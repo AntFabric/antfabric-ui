@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode, type Ref } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode, type Ref } from "react";
 import { defineVariants, sidebarSpec, useControllable, useDirection, useForcedState, useStrings, type InteractionState, type KitStrings } from "@antfabric/ui-core";
 import { Icon, type IconName } from "../../lib/icon";
 import { PartClasses } from "../../lib/part-classes";
@@ -58,6 +58,24 @@ function setRefs<T>(...refs: (Ref<T> | undefined)[]) {
       else if (ref) ref.current = node;
     }
   };
+}
+
+/**
+ * The darker branch of a guide line, from its top down to the elbow of the row that holds the open one (`aria-current`), which the spec cannot
+ * know: measured after each draw from where that row sits in its list. Nothing before the page is up, and nothing when no row is open.
+ */
+function useBranch<T extends HTMLElement>(on: boolean) {
+  const list = useRef<T | null>(null);
+  const [reach, setReach] = useState<number | null>(null);
+  useEffect(() => {
+    const el = list.current;
+    let at = on ? (el?.querySelector<HTMLElement>('[aria-current="page"]') ?? null) : null;
+    while (at && at.parentElement !== el) at = at.parentElement;
+    // The line starts 8 above the list and the row's elbow 1 above the row: the branch runs to just inside the elbow's top.
+    const next = at ? at.offsetTop + 8 : null;
+    setReach((was) => (was === next ? was : next));
+  });
+  return { list, reach };
 }
 
 export interface SidebarProps extends ComponentProps<"div"> {
@@ -299,10 +317,11 @@ export interface SidebarMenuProps extends ComponentProps<"div"> {
 /** The list of rows. ArrowUp and ArrowDown (and Home and End) move focus between its buttons, nested ones included; every button also stays in the tab order. */
 export function SidebarMenu({ tree = false, className, children, ref, onKeyDown, ...props }: SidebarMenuProps) {
   const keys = useRovingKeys<HTMLDivElement>({ items: '[data-slot="sidebar-menu-button"], [data-slot="sidebar-menu-sub-button"]', orientation: "vertical", loop: false });
-  const { "sidebar-menu": menuClass, "sidebar-tree-line": lineClass } = sidebar({ tree });
+  const branch = useBranch<HTMLDivElement>(tree);
+  const { "sidebar-menu": menuClass, "sidebar-tree-line": lineClass, "sidebar-tree-branch": branchClass } = sidebar({ tree });
   return (
     <div
-      ref={setRefs(keys.ref, ref)}
+      ref={setRefs(keys.ref, branch.list, ref)}
       role="list"
       data-slot="sidebar-menu"
       {...props}
@@ -313,6 +332,7 @@ export function SidebarMenu({ tree = false, className, children, ref, onKeyDown,
       className={cn(menuClass, className)}
     >
       {tree ? <span aria-hidden data-slot="sidebar-tree-line" className={lineClass} /> : null}
+      {tree && branch.reach !== null ? <span aria-hidden data-slot="sidebar-tree-branch" className={branchClass} style={{ height: branch.reach }} /> : null}
       <MenuContext.Provider value>
         <TreeContext.Provider value={tree}>{children}</TreeContext.Provider>
       </MenuContext.Provider>
@@ -325,14 +345,16 @@ export interface SidebarMenuItemProps extends ComponentProps<"div"> {
   children?: ReactNode;
   /** The row's options were asked for: the context menu was opened on it, or Shift+F10 or the Menu key was pressed on it. The app opens its menu (Move to…, Mute, Leave) from it. */
   onMenu?: () => void;
+  /** A card around the row and what is nested under it: the project that holds the open conversation. */
+  framed?: boolean;
   className?: string;
 }
 
 /** One row's box. It knows when the pointer is over the row or focus is in it, so its `SidebarMenuAction` can show; and it asks for the row's menu on a right click or Shift+F10. */
-export function SidebarMenuItem({ onMenu, className, children, onPointerEnter, onPointerLeave, onFocus, onBlur, onContextMenu, onKeyDown, ...props }: SidebarMenuItemProps) {
+export function SidebarMenuItem({ onMenu, framed = false, className, children, onPointerEnter, onPointerLeave, onFocus, onBlur, onContextMenu, onKeyDown, ...props }: SidebarMenuItemProps) {
   const [over, setOver] = useState(false);
   const [within, setWithin] = useState(false);
-  const { "sidebar-menu-item": itemClass, "sidebar-tree-elbow": elbowClass } = sidebar();
+  const { "sidebar-menu-item": itemClass, "sidebar-tree-elbow": elbowClass } = sidebar({ framed });
   const inMenu = useContext(MenuContext);
   const inTree = useContext(TreeContext);
   const asked = (e: KeyboardEvent) => {
@@ -513,11 +535,13 @@ export interface SidebarMenuSubProps extends ComponentProps<"div"> {
 }
 
 /** The list nested under a row (a project's channels): its rows hang off a guide line from under the parent's mark, a rounded elbow into each. */
-export function SidebarMenuSub({ className, children, ...props }: SidebarMenuSubProps) {
-  const { "sidebar-menu-sub": subClass, "sidebar-tree-line": lineClass } = sidebar();
+export function SidebarMenuSub({ className, children, ref, ...props }: SidebarMenuSubProps) {
+  const branch = useBranch<HTMLDivElement>(true);
+  const { "sidebar-menu-sub": subClass, "sidebar-tree-line": lineClass, "sidebar-tree-branch": branchClass } = sidebar();
   return (
-    <div role="list" data-slot="sidebar-menu-sub" {...props} className={cn(subClass, className)}>
+    <div ref={setRefs(branch.list, ref)} role="list" data-slot="sidebar-menu-sub" {...props} className={cn(subClass, className)}>
       <span aria-hidden data-slot="sidebar-tree-line" className={lineClass} />
+      {branch.reach !== null ? <span aria-hidden data-slot="sidebar-tree-branch" className={branchClass} style={{ height: branch.reach }} /> : null}
       {children}
     </div>
   );

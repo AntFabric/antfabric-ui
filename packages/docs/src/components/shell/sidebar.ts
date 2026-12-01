@@ -64,6 +64,25 @@ const TREE: Scene = group("Projects", [
 
 const sidebarProps = (...groups: Scene[]) => ({ children: groups });
 
+/** The open row's branch: a tree of projects, the one holding the open channel framed, its guide line darker down to that row. */
+const BRANCH: Scene = part("group", { label: "Projects" }, [
+  part("groupHeader", {}, [part("groupLabel", {}, ["Projects"])]),
+  part("groupContent", {}, [
+    part("menu", { tree: true }, [
+      row({ name: "Beacon", icon: "folder" }),
+      part("menuItem", { framed: true }, [
+        part("menuButton", { icon: "folder" }, [part("menuLabel", {}, ["Atlas"])]),
+        part("menuSub", {}, [
+          part("menuSubItem", {}, [part("menuSubButton", { glyph: "#" }, [part("menuLabel", {}, ["atlas-design"])])]),
+          part("menuSubItem", {}, [part("menuSubButton", { glyph: "#", isActive: true }, [part("menuLabel", {}, ["atlas-launch"])])]),
+          part("menuSubItem", {}, [part("menuSubButton", { glyph: "#" }, [part("menuLabel", {}, ["atlas-qa"])])]),
+        ]),
+      ]),
+      row({ name: "Cobalt", icon: "folder" }),
+    ]),
+  ]),
+]);
+
 /** A module's own sidebar, as the app-shell design draws it: search and New message above, groups whose rows hang off a guide line, Add channels below. */
 const MODULE: Scene[] = [
   part("header", {}, [
@@ -219,6 +238,7 @@ const docs: ComponentDocs = {
       props: {
         children: { type: "node", description: "A SidebarMenuButton, a SidebarMenuAction and a SidebarMenuSub." },
         onMenu: { type: "event", platforms: ["web", "desktop"], description: "The row's options were asked for: the context menu was opened on it, or Shift+F10 or the Menu key was pressed on it. The app opens its menu (Move to…, Mute, Leave) from it." },
+        framed: { type: "boolean", default: false, platforms: ["web", "desktop"], description: "A card round the row and what is nested under it: pass it on the project that holds the open conversation, so the open row's branch reads at a glance." },
         className: { type: "string", description: "Classes over the row's box, merged over its own." },
       },
     },
@@ -441,6 +461,13 @@ const docs: ComponentDocs = {
     { name: "Collapsed", props: sidebarProps(group("Channels", [row({ name: "platform-eng", glyph: "#" }), row({ name: "release-train", glyph: "#", isActive: true })], { divided: false, expanded: false }, 12)), width: 248 },
     { name: "Row with a ⋮", description: "The row's ⋮ (web and desktop), laid over its end, with the room reserved so it never covers the count.", props: sidebarProps(group("Channels", [row({ name: "design-crit", glyph: "#", unread: true, mentions: 3, action: true })], { divided: false })), platforms: ["web", "desktop"], width: 248 },
     { name: "Tree", description: "Projects with their channels nested under a connector line.", props: sidebarProps(TREE), width: 248 },
+    {
+      name: "The open row's branch",
+      description: "The project that holds the open channel is framed (`framed` on its SidebarMenuItem), and the guide lines are darker from their top down to the open row: the elbow of every row on the way, and the line itself once the page is up.",
+      props: sidebarProps(BRANCH),
+      platforms: ["web", "desktop"],
+      width: 248,
+    },
     {
       name: "Empty group",
       description: "A group with a mark and no rows says what it is for.",
