@@ -1,5 +1,11 @@
 # @antfabric/ui-core
 
+## 2.9.0
+
+### Added
+
+- **`scrollbar` on the `scroll-area` spec** (`"drawn"`, the default, or `"native"`): `native` gives the viewport the platform's scrolling along `axis` (`overflow-auto` and its one-axis forms). Every default draws as before.
+
 ## 2.8.0
 
 ### Added

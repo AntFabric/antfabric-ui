@@ -8,7 +8,8 @@ import type { VariantSpec } from "../../variants";
  *   are the web's `truncate` / `line-clamp-N`; the phone says them with `numberOfLines`, so it leaves those classes out. `caps` is the caps
  *   role (`uppercase tracking-caps`), as a section label or a Mac key cap spaces its letters.
  * - `scroll-area`: a clipped box with a viewport that scrolls and the bars that show it. A bar is drawn by Radix on the web; the phone's
- *   ScrollView draws its own, so it uses the root and the viewport only.
+ *   ScrollView draws its own, so it uses the root and the viewport only. `scrollbar="native"` (web) draws no Radix bars: the viewport scrolls
+ *   itself and the platform's bars show.
  * - `pane-header`: the strip every pane starts with. A row that wraps: the leading mark, the heading (title over description), the actions,
  *   and `below` (tabs or filters) on a row of its own, under a hairline.
  * - `pane`: a full-height row of the main column (header, body, footer) and an optional aside.
@@ -87,11 +88,24 @@ export const scrollAreaSpec = {
     // instead of the viewport's width, so a row's `truncate` never fires. Scrolling along y only lays that wrapper out as a block at the
     // viewport's width; x and both leave it a table, which is what lets content grow wider than the viewport.
     axis: {
-      y: { "scroll-area-viewport": "[&>div]:block!" },
+      y: {},
       x: {},
       both: {},
     },
+    // `native` is the platform's own bars: the viewport is a plain element that scrolls itself (no Radix wrapper, no hidden bars), along the axis.
+    scrollbar: {
+      drawn: {},
+      native: {},
+    },
   },
+  compoundVariants: [
+    { when: { axis: "y", scrollbar: "drawn" }, class: { "scroll-area-viewport": "[&>div]:block!" } },
+    { when: { axis: "y", scrollbar: "native" }, class: { "scroll-area-viewport": "overflow-x-hidden overflow-y-auto" } },
+    { when: { axis: "x", scrollbar: "native" }, class: { "scroll-area-viewport": "overflow-x-auto overflow-y-hidden" } },
+    { when: { axis: "both", scrollbar: "native" }, class: { "scroll-area-viewport": "overflow-auto" } },
+  ],
+  // The phone passes `axis` only, and its viewport reads the same drawn rule as before.
+  defaultVariants: { scrollbar: "drawn" },
 } as const satisfies VariantSpec;
 
 /**

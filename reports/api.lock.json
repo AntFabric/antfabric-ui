@@ -1,5 +1,5 @@
 {
-  "version": "2.8.0",
+  "version": "2.9.0",
   "tokens": {
     "agentSteps.iconSize": "dimension component",
     "agentSteps.markerSize": "dimension component internal",
@@ -1948,6 +1948,7 @@
       "ScrollArea",
       "ScrollAreaAxis",
       "ScrollAreaProps",
+      "ScrollAreaScrollbar",
       "SearchField",
       "SearchFieldProps",
       "SearchFieldSlot",

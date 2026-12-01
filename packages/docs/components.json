@@ -22213,6 +22213,13 @@
           "props": {
             "children": { "type": "node" },
             "axis": { "type": "enum", "default": "y", "options": ["y", "x", "both"] },
+            "scrollbar": {
+              "type": "enum",
+              "description": "Whose scrollbars the body shows: the kit's own (drawn) or the platform's (native), as ScrollArea's. Not applicable on the phone, whose ScrollView draws the system's.",
+              "default": "drawn",
+              "options": ["drawn", "native"],
+              "platforms": ["web", "desktop"]
+            },
             "aria-label": {
               "type": "string",
               "description": "The body's accessible name, since it is focusable while it scrolls.",
@@ -25337,7 +25344,7 @@
       "level": "atom",
       "status": "draft",
       "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
-      "description": "A region that scrolls: a message list, a settings column, a wide table. Give it a size and it scrolls what does not fit, along y, x or both. On the web it is Radix's ScrollArea with the kit's bars, and it takes focus (with the kit's ring) while it has something to scroll, so a keyboard can scroll it with the arrow keys; give it an aria-label. On the phone it is a ScrollView.",
+      "description": "A region that scrolls: a message list, a settings column, a wide table. Give it a size and it scrolls what does not fit, along y, x or both. On the web it is Radix's ScrollArea with the kit's bars (or, with scrollbar native, a plain scrolling element with the platform's own), and it takes focus (with the kit's ring) while it has something to scroll, so a keyboard can scroll it with the arrow keys; give it an aria-label. On the phone it is a ScrollView.",
       "files": {
         "react": "packages/react/src/components/layout/scroll-area.tsx",
         "reactNative": "packages/react-native/src/components/layout/scroll-area.tsx",
@@ -25361,6 +25368,13 @@
               "description": "Which way it scrolls. both scrolls two ways and draws a corner.",
               "default": "y",
               "options": ["y", "x", "both"]
+            },
+            "scrollbar": {
+              "type": "enum",
+              "description": "Whose scrollbars it shows. drawn is the kit's own bars over Radix. native draws none of them and hides nothing: the viewport is a plain element with overflow auto along axis, so the platform's own scrollbars show (an overlay bar on macOS, a classic one on Windows). viewportRef, aria-label, className and the focusable region work as before, and onScroll runs on the viewport. Not applicable on the phone, whose ScrollView already draws the system's bars.",
+              "default": "drawn",
+              "options": ["drawn", "native"],
+              "platforms": ["web", "desktop"]
             },
             "aria-label": {
               "type": "string",
@@ -25393,6 +25407,12 @@
           "name": "Messages",
           "description": "A height of 120 and six lines: it scrolls, and takes focus.",
           "props": { "style": { "height": 120 } }
+        },
+        {
+          "name": "Native scrollbars",
+          "description": "scrollbar native: the same box with the platform's own bars instead of the kit's.",
+          "props": { "scrollbar": "native", "style": { "height": 120 } },
+          "platforms": ["web", "desktop"]
         },
         { "name": "Everything fits", "props": { "style": { "height": 240 } } },
         {
@@ -25428,7 +25448,10 @@
         "mobile": {
           "status": "ready",
           "base": "A View around a ScrollView; the bars are the system's",
-          "import": "import { ScrollArea } from \"@antfabric/ui-react-native\""
+          "import": "import { ScrollArea } from \"@antfabric/ui-react-native\"",
+          "notes": [
+            "scrollbar is not applicable here: the ScrollView already draws the platform's own bars, which is what scrollbar=\"native\" asks of the web."
+          ]
         }
       },
       "related": ["pane", "stack"]
