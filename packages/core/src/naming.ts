@@ -79,7 +79,7 @@ export const naming = {
       muted: "A quiet fill.", accent: "The hover wash (the standard's accent).", highlight: "AntFabric's lavender (1.2's accent).", destructive: "A destructive action.", success: "Success.", warning: "A warning.", info: "Information.",
       border: "An edge.", input: "A field's edge.", ring: "The focus ring.", overlay: "A translucent bar over content.", scrim: "The dim layer behind a modal.", inverse: "The inverted surface (a dark toast on a light page).",
       track: "A track under a fill.", skeleton: "A loading placeholder.", glass: "Liquid Glass.", sidebar: "The sidebar set, as the standard names it.", chart: "A chart series.", data: "A data component's palette.",
-      tag: "A tag's tone.", presence: "A presence dot.", identity: "A person's or an agent's colour.",
+      tag: "A tag's tone.", presence: "A presence dot.", identity: "A person's or an agent's colour.", find: "Words a find matched.",
     },
     colorQualifiers: ["strong", "subtle", "faint", "muted", "emphasis", "selected", "primary", "accent", "ring", "clear", "tinted", "solid", "sheen", "neutral", "brand", "success", "warning", "danger", "info", "positive", "negative", "away", "offline", "dnd", "ink", "indigo", "green", "ochre", "red", "agent", "off", "thumb", "entry", "1", "2", "3", "4", "5", "6", "7", "8"],
     forms: { soft: "A pale wash of the role.", text: "The role as text on the page, where it differs from the fill.", tint: "A tint of the role for a large area.", border: "The role's edge.", strong: "The role at its strongest." },

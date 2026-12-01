@@ -216,6 +216,7 @@ The standard names, unprefixed, in kebab case (`packages/core/src/semantic.ts`, 
 | `tag` | A tag's tone. |
 | `presence` | A presence dot. |
 | `identity` | A person's or an agent's colour. |
+| `find` | Words a find matched. |
 
 | Form or state | Meaning |
 |---|---|

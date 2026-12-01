@@ -49,6 +49,7 @@ export type ComposerSlot =
   | "composer-input"
   | "composer-actions"
   | "composer-action"
+  | "composer-tool-group"
   | "composer-spacer"
   | "composer-counter"
   | "composer-send"
@@ -192,6 +193,7 @@ const SLOTS = {
   input: "composer-input",
   actions: "composer-actions",
   action: "composer-action",
+  toolGroup: "composer-tool-group",
   spacer: "composer-spacer",
   counter: "composer-counter",
   send: "composer-send",
@@ -456,13 +458,10 @@ export function Composer({
       style={[grown, inline ? { flex: 1, minWidth: 0 } : { width: "100%" }]}
     />
   );
-  const start = (
+  // Attach, then the rest of the tools in one group a product can style as one (`composer-tool-group`).
+  const grouped = formatting || emoji || mention || (commands && !editing) || tools.length > 0;
+  const group = (
     <>
-      {attach ? (
-        <Button size="icon" variant="ghost" accessibilityLabel={str("attachPhone")} onPress={() => onAttach?.()} disabled={offline || disabled} className={actionClass}>
-          <Icon name="plus" />
-        </Button>
-      ) : null}
       {formatting ? (
         <Button size="icon" variant="ghost" accessibilityLabel={str("formatting")} onPress={() => onFormatting?.()} disabled={disabled} className={actionClass}>
           <Icon name="type" />
@@ -497,6 +496,20 @@ export function Composer({
           <Badge count={a.badge} max={9} className={buttonBadgeClass} />
         </Button>
       ))}
+    </>
+  );
+  const start = (
+    <>
+      {attach ? (
+        <Button size="icon" variant="ghost" accessibilityLabel={str("attachPhone")} onPress={() => onAttach?.()} disabled={offline || disabled} className={actionClass}>
+          <Icon name="plus" />
+        </Button>
+      ) : null}
+      {grouped ? (
+        <View testID={part("toolGroup")} {...slotProps("composer-tool-group")} className={p.toolGroup}>
+          {group}
+        </View>
+      ) : null}
     </>
   );
   const end = (

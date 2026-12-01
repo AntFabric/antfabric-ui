@@ -895,6 +895,12 @@ function checkContrast() {
     ...["color.background.brand.default", "color.background.brand.hover", "color.background.brand.pressed"].map((bg) => ["color.text.onBrand", bg, 4.5] as [string, string, number]),
     ...["color.text.body", "color.text.muted"].flatMap((fg) => SURFACES.map((bg) => [fg, bg, 4.5] as [string, string, number])),
     ...MARKS.map((fg) => [fg, "color.background.card", 3] as [string, string, number]),
+    // Find matches (RichText): the words' own ink on every match's wash, and the warning tag's ink on the current match's fill.
+    ["color.text.body", "color.background.find.default", 4.5],
+    ["color.text.tag.warning", "color.background.find.selected", 4.5],
+    // An avatar's initials on each identity fill, at 3:1: the initials are hidden from assistive tech (the disc is named), and AntFabric's
+    // agent coral under white is 3.42:1 (neutral deepens it to 4.98:1). Raising these to 4.5:1 is the owner's call.
+    ...["ink", "indigo", "green", "ochre", "red", "agent"].map((id) => ["color.text.onIdentity", `color.background.identity.${id}`, 3] as [string, string, number]),
   ];
   const probes: [string, Theme][] = [
     ["antfabric", antfabric],

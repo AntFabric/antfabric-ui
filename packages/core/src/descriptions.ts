@@ -194,6 +194,8 @@ export const descriptions: { readonly [P in TokenPath]: string | TokenNote } = {
   "color.border.warning": "Bottom edge of the offline banner and similar warning strips: a lighter amber than color.text.warning.",
   "color.text.warning": "Warning text and icons: offline, pending, needs a look. Dark amber in light, light amber in dark. Errors use danger.",
   "color.background.warning.soft": "Pale amber wash behind a warning: the offline banner, a permission prompt, a paused session. Text on it is color.text.warning.",
+  "color.background.find.default": "Wash behind every word a find matched (RichText's highlight), drawn in the words' own ink: color.background.warning.soft in the shipped themes. A theme sets it to give find matches a colour of their own.",
+  "color.background.find.selected": "Fill of the current find match, one step stronger than color.background.find.default (RichText's current highlight): color.background.tag.warning in the shipped themes, its ink color.text.tag.warning.",
 
   "font.family.accent": "Geist, the accent face. The kit has one typeface, so this is the same as sans. Read by no component yet.",
   "font.family.display": "Geist, for headlines and wordmarks: dialog titles, the nav rail's name. The same face as sans.",
@@ -870,6 +872,10 @@ export const descriptions: { readonly [P in TokenPath]: string | TokenNote } = {
   "border.width.thick": "Width of a stronger line: the outline of a focused search field or a dashed suggestion chip. Read by no component yet; the kits still write 2.",
   "color.text.onDanger": {
     text: "Text and icons on color.background.danger.default, the destructive button's label. White in both themes, as the fill does not lighten in dark.",
+    sameInDark: true,
+  },
+  "color.text.onIdentity": {
+    text: "Text and icons on the identity colours (color.background.identity.*): an avatar's initials and its person glyph. White in the shipped themes, as color.text.onDanger; a theme that sets light identity fills sets a dark ink here.",
     sameInDark: true,
   },
   "switch.thumbColor": {

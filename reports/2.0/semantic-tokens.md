@@ -402,6 +402,9 @@ The 1.2 values come from `tokenValues`, on the web profile unless a profile is n
 | color | `--identity-ochre` | `bg-identity-ochre` | `color.background.identity.ochre` | #8a5e0f |
 | color | `--identity-red` | `bg-identity-red` | `color.background.identity.red` | #c02616 |
 | color | `--identity-agent` | `bg-identity-agent` | `color.background.identity.agent` | #fe4632 |
+| color | `--identity-foreground` | `text-identity-foreground` | `color.text.onIdentity` (new; was `color.text.onDanger`) | #ffffff (`color.text.onDanger`): an avatar's initials on any identity colour; a theme with light identity fills sets a dark ink |
+| color | `--find` | `bg-find` | `color.background.find.default` (new) | `color.background.warning.soft` (light #fbf1dc · dark #372e1c): every find match (RichText) |
+| color | `--find-selected` | `bg-find-selected` | `color.background.find.selected` (new) | `color.background.tag.warning` (light #fdf6dc · dark #372e1c): the current find match (RichText), its ink `text-tag-warning-foreground` |
 | size | `--control-xxs` | `h-control-xxs` | `size.control.xxs` | web 24px · desktop 22px · mobile 28px |
 | size | `--control-xs` | `h-control-xs` | `size.control.xs` | web 28px · desktop 26px · mobile 34px |
 | size | `--control-sm` | `h-control-sm` | `size.control.sm` | web 32px · desktop 32px · mobile 40px |

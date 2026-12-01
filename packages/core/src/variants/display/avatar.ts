@@ -5,8 +5,9 @@ import type { VariantSpec } from "../../variants";
  *
  * - `avatar`: the disc (`shape`: a circle, or a rounded square for channels, projects and bots), `size` from the avatar roles
  *   (`size-avatar-*`: each profile's own: 24 on the desktop, 28 on the phone for `sm`), and the identity colour behind the initials. The
- *   type (caption up to h3) goes with the size; the two smallest sizes' 9 and 10 point type are `text-size-step-2.25` and `text-size-step-2.5` (no type role is that small). The initials' ink is `identity-foreground`, white in every theme and scheme (the one ink every identity colour is tested against).
- *   It is the ink of any identity colour, not the avatar's alone.
+ *   type (caption up to h3) goes with the size; the two smallest sizes' 9 and 10 point type are `text-size-step-2.25` and `text-size-step-2.5` (no type role is that small). The initials' ink is `identity-foreground` (`color.text.onIdentity`), white in the shipped themes and
+ *   schemes (the one ink every identity colour is tested against); a theme with light identity fills sets a dark ink there. It is the ink of
+ *   any identity colour, not the avatar's alone; the phone's person glyph reads it too.
  * - `avatar-image`: the photo (`AvatarImage`), over the initials, fading in once it has loaded. Its corners are the disc's (`rounded-[inherit]`
  *   on the web; the phone has no inheritance, so it names the radius).
  * - `avatar-fallback`: the initials, or what the app puts there (`AvatarFallback`): one line, 1.2's lead 1 and 0.01em tracking.

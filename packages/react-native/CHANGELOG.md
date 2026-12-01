@@ -1,5 +1,12 @@
 # @antfabric/ui-react-native
 
+## 2.7.0
+
+### Added
+
+- **`Composer` tool group**, as on the web (the formatting toggle joins the group on the phone). `keyHint` and `keyHintPlacement` are web and desktop only: the phone draws no key hint.
+- **`Avatar`** initials read `color.text.onIdentity` (white by default).
+
 ## 2.5.0
 
 ### Added

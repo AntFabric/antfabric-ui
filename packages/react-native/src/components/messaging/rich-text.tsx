@@ -26,7 +26,7 @@ export interface RichTextProps extends RootProps {
   onMentionPress?: (id: string) => void;
   /** A channel was pressed, with its id. Given, channels are pressable. */
   onChannelPress?: (id: string) => void;
-  /** Words to mark, as a find found them: every match (case-insensitive) in the text of paragraphs, links and code, on the warning's pale wash. */
+  /** Words to mark, as a find found them: every match (case-insensitive) in the text of paragraphs, links and code, on the find role (`bg-find`; the current one on `bg-find-selected`), the warning's pale wash unless a theme sets it. */
   highlight?: string;
   /** Which of this text's matches is the current one, counted from 0 in the order they are drawn (-1: none). */
   highlightCurrent?: number;

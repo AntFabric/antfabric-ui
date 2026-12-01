@@ -1,5 +1,17 @@
 # @antfabric/ui-react
 
+## 2.7.0
+
+A minor release: options for products to lay out the Composer, and two colour roles a theme can set. Nothing an app wrote stops working; every default draws as before.
+
+### Added
+
+- **`Composer` tool group**: the inline tools after Attach (emoji, mention, commands and a product's `tools`) are wrapped in a `composer-tool-group` part, so a product can style them as one group through `classNames`. The wrapper draws nothing of its own (measured: no button moves).
+- **`Composer` `keyHint="always"` and `keyHintPlacement`** (`"below"`, the default, or `"actions"`): the hint can show before anything is typed, and in the action row before Send, in its full form ("Enter to send · Shift + Enter for a new line", or the Mod+Enter wording with `sendKey="mod-enter"`).
+- **`Composer` `formats`** (`(ComposerFormat | "separator")[]`: which formatting buttons show, in what order, with separators) and **`formatIcons`** (an icon per format). The default is the previous set and order.
+- **Formatting shortcuts**: Mod+B, Mod+I, Mod+U, Mod+E, Mod+Shift+X and Mod+Shift+K call `onFormat`, whatever the toolbar shows; with no `onFormat` they are left to the browser. The docs listed the first three before; they now work.
+- **Find and avatar colours** follow the new core roles (see `@antfabric/ui-core` 2.7.0).
+
 ## 2.5.0
 
 The components the Channels app found missing and 2.4.0 did not already add, built generically. A minor release: everything is added, nothing an app wrote stops working.

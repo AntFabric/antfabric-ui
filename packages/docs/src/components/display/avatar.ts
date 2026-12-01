@@ -41,6 +41,7 @@ const docs: ComponentDocs = {
           type: "enum",
           options: ["ink", "indigo", "green", "ochre", "red", "agent"],
           default: "indigo",
+          description: "The fill behind the initials, chosen by the app (from the name, so a person is the same colour everywhere): color.background.identity.<identity>. The initials on it are color.text.onIdentity (text-identity-foreground), white unless the theme sets it.",
         },
         presence: {
           type: "enum",
@@ -99,6 +100,7 @@ const docs: ComponentDocs = {
       import: "import { Avatar } from \"@antfabric/ui-react\"",
       notes: [
         "Images are lazy-loaded with an explicit width and height so the row never reflows when the photo arrives.",
+        "The initials (and the person glyph of a name with no letters) are drawn in color.text.onIdentity (`text-identity-foreground`), one ink for every identity fill: white, as color.text.onDanger, unless the theme sets it. A theme with light pastel fills sets the fills (color.background.identity.*) and a dark ink together, per scheme, in `defineTheme({ tokens: { themes: { light: { color: { background: { identity: { … } }, text: { onIdentity: \"…\" } } } } } })`; check the ink against every fill it sets.",
       ],
     },
     desktop: {
@@ -117,6 +119,7 @@ const docs: ComponentDocs = {
       notes: [
         "The kit draws React Native's <Image>; the app's expo-image memory+disk cache stays in the app. The Notionist face from the current app is a src, not a separate component.",
         "Presence dot grows to 10pt minimum so it survives Dynamic Type and small sizes.",
+        "The initials' Text and the person glyph read color.text.onIdentity, as on web and desktop, so a theme's dark ink on light identity fills reaches the phone too.",
       ],
       gestures: [
         {

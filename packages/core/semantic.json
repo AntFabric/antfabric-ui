@@ -1563,13 +1563,37 @@
     },
     "identity-foreground": {
       "$type": "color",
-      "$value": "{color.text.onDanger}",
-      "$description": "Text and icons on color.background.danger.default, the destructive button's label. White in both themes, as the fill does not lighten in dark.",
+      "$value": "{color.text.onIdentity}",
+      "$description": "Text and icons on the identity colours (color.background.identity.*): an avatar's initials and its person glyph. White in the shipped themes, as color.text.onDanger; a theme that sets light identity fills sets a dark ink here.",
       "$extensions": {
         "com.antfabric": {
           "cssVar": "--identity-foreground",
           "utility": "bg-identity-foreground",
-          "source": "color.text.onDanger"
+          "source": "color.text.onIdentity"
+        }
+      }
+    },
+    "find": {
+      "$type": "color",
+      "$value": "{color.background.find.default}",
+      "$description": "Wash behind every word a find matched (RichText's highlight), drawn in the words' own ink: color.background.warning.soft in the shipped themes. A theme sets it to give find matches a colour of their own.",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--find",
+          "utility": "bg-find",
+          "source": "color.background.find.default"
+        }
+      }
+    },
+    "find-selected": {
+      "$type": "color",
+      "$value": "{color.background.find.selected}",
+      "$description": "Fill of the current find match, one step stronger than color.background.find.default (RichText's current highlight): color.background.tag.warning in the shipped themes, its ink color.text.tag.warning.",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--find-selected",
+          "utility": "bg-find-selected",
+          "source": "color.background.find.selected"
         }
       }
     }

@@ -2725,5 +2725,17 @@
   "color.border.input": {
     "source": "proposal",
     "note": "2.0 proposal: a semantic role two themes set differently, replacing a neutral recipe override (reports/2.0/semantic-tokens.md, 'Roles the themes set')"
+  },
+  "color.background.find.default": {
+    "source": "proposal",
+    "note": "2.0 proposal: the wash RichText draws behind every find match (color.background.warning.soft by default), as a role a theme can set"
+  },
+  "color.background.find.selected": {
+    "source": "proposal",
+    "note": "2.0 proposal: the current find match's fill in RichText (color.background.tag.warning by default), as a role a theme can set"
+  },
+  "color.text.onIdentity": {
+    "source": "proposal",
+    "note": "2.0 proposal: the avatar initials' ink on the identity colours (color.text.onDanger, white, by default), as a role a theme with light identity fills can set"
   }
 }

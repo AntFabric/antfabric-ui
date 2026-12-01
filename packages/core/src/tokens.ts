@@ -653,6 +653,10 @@ export const tokenSource = {
             red: "{primitives.color.identity.red}",
             agent: "{primitives.color.identity.coral}",
           },
+          find: {
+            default: ref.text("color.background.warning.soft"),
+            selected: ref.text("color.background.tag.warning"),
+          },
           hover: "{primitives.other.ash-25}",
           scrim: {
             light: "{primitives.color.scrim.light}",
@@ -695,6 +699,7 @@ export const tokenSource = {
           danger: "{primitives.color.error.500}",
           dangerHover: "{primitives.color.error.600}",
           onDanger: "{primitives.color.neutral.0}",
+          onIdentity: ref.text("color.text.onDanger"),
           info: "{primitives.color.info.500}",
           tag: {
             neutral: "{primitives.other.tag-grey-fg}",
@@ -864,6 +869,10 @@ export const tokenSource = {
             red: "{primitives.color.identity.red}",
             agent: "{primitives.color.identity.coral}",
           },
+          find: {
+            default: ref.text("color.background.warning.soft"),
+            selected: ref.text("color.background.tag.warning"),
+          },
           hover: "{primitives.color.charcoal.775}",
           scrim: {
             light: "{primitives.color.shade-scrim.light}",
@@ -906,6 +915,7 @@ export const tokenSource = {
           danger: "#ef8387",
           dangerHover: "#f59a9d",
           onDanger: "{primitives.color.neutral.0}",
+          onIdentity: ref.text("color.text.onDanger"),
           info: "#a399f3",
           tag: {
             neutral: "{primitives.other.tag-dark-grey-fg}",
