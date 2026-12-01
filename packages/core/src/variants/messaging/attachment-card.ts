@@ -15,7 +15,7 @@ const TEXT = "block box-border m-0 min-w-0 wrap-anywhere";
  * - `attachment-card`: the root, which only holds the card at its own width.
  * - File: `attachment-card-file-card` (`w-80`, the phone's 300), its press `-file-open` (`disabled:cursor-default` until it is ready), the
  *   `-badge` (`fileType` is its family: a fill and an ink; the phone's tile is recessed with the glyph, `-badge-icon`, tinted in the family's ink;
- *   `compact` is the chip's smaller one) with its letters `-badge-text` on the web, the `-file-name` (its head, `-file-name-head`, truncates and its
+ *   `compact` is the chip's smaller one) with its letters `-badge-text` on the web, or the family's icon in `-badge-icon` with `badgeIcon` (`attachmentGlyph`), the `-file-name` (its head, `-file-name-head`, truncates and its
  *   tail, `-file-name-tail`, survives: the phone's Text ellipsizes in the middle), `-text` (the column the name and the line below it sit in),
  *   `-meta` (type and size), `-paused`, `-failed`, and the upload's `-track-wrap` / `-track` with its `-fill` (`status` paused turns it warning).
  * - Image: `-image-card` (the card's width and the picture's height are the `-image` slot's: a product sizes the picture with a class on it, 1.2 fixed it

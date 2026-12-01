@@ -1,10 +1,20 @@
 # @antfabric/ui-core
 
-## 2.8.0
+## 2.8.1
 
 ### Added
 
 - **`scrollbar` on the `scroll-area` spec** (`"drawn"`, the default, or `"native"`): `native` gives the viewport the platform's scrolling along `axis` (`overflow-auto` and its one-axis forms). Every default draws as before.
+
+## 2.8.0
+
+### Added
+
+- **`ComposerSuggestion.person`**: the kit's `Person` a mention row stands for, so the Composer can draw their face before the label.
+- **The `composer-suggestions-heading` and `composer-suggestion-avatar` parts** in the composer spec (and the phone's `composerSheet`).
+- **`attachmentGlyph`**: the lucide icon of each file family (`pdf` → `file-text`, `sheet` → `file-spreadsheet`, …), moved from the phone kit with unchanged values so both kits draw the same icons. **`Attachment.badgeIcon`**: the badge draws that icon instead of its letters.
+
+No new token, semantic role or string: the heading reads the existing `mentionSuggestions` and `commandSuggestions` strings.
 
 ## 2.7.0
 
