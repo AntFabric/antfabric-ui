@@ -65,7 +65,7 @@ const docs: ComponentDocs = {
         attachments: {
           type: "array",
           default: [],
-          description: "Staged files, links and voice notes, as Attachment { key, kind, name, fileType, badge, typeLabel, size, status, progress, src, title, domain, description, url, duration }, drawn as attachment cards above the text: every field reaches the card, as Message passes it.",
+          description: "Staged files, links and voice notes, as Attachment { key, kind, name, fileType, badge, badgeIcon, typeLabel, size, status, progress, src, title, domain, description, url, duration }, drawn as attachment cards above the text: every field reaches the card, as Message passes it.",
         },
         lengthHint: {
           type: "string",

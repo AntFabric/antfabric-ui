@@ -40,6 +40,8 @@ export interface Attachment {
   /** The badge's colour family: the component's palette, not product content, so it stays closed. */
   fileType?: "pdf" | "doc" | "sheet" | "deck" | "image" | "video" | "audio" | "archive" | "code" | "other";
   badge?: string;
+  /** The badge draws the family's icon (`attachmentGlyph`) instead of the letters. */
+  badgeIcon?: boolean;
   typeLabel?: string;
   size?: string;
   status?: "ready" | "uploading" | "paused" | "failed";
@@ -51,6 +53,23 @@ export interface Attachment {
   url?: string;
   duration?: string;
 }
+
+/**
+ * The icon of each file family, by its lucide name: the badge draws it on a file's card when `badgeIcon` is on (the phone always does). The
+ * family is the component's palette, not product content, so the map is closed. MOVED from the phone kit's attachment-card.tsx; unchanged values.
+ */
+export const attachmentGlyph: Readonly<Record<NonNullable<Attachment["fileType"]>, string>> = {
+  pdf: "file-text",
+  doc: "file-text",
+  sheet: "file-spreadsheet",
+  deck: "presentation",
+  image: "file-image",
+  video: "file-video",
+  audio: "file-audio",
+  archive: "file-archive",
+  code: "file-code",
+  other: "file",
+};
 
 /**
  * One row of the Composer's suggestions: a person for an @mention, a command for a /command. The app passes the rows for what is typed after

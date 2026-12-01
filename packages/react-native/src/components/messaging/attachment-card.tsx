@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Image, Linking, Pressable, Text, View, type ImageStyle, type ViewStyle } from "react-native";
-import { attachmentCardPhone, attachmentCardSpec, defineVariants, useControllable, usePending, useStrings, type Attachment, type KitStrings } from "@antfabric/ui-core";
+import { attachmentCardPhone, attachmentCardSpec, attachmentGlyph, defineVariants, useControllable, usePending, useStrings, type Attachment, type KitStrings } from "@antfabric/ui-core";
 import { useTheme } from "../../theme";
-import { Icon, type IconName } from "../../lib/icon";
+import { Icon } from "../../lib/icon";
 import { PartClasses, slotProps } from "../../lib/part-classes";
 import { usePress } from "../../lib/press";
 import { announce } from "../../lib/a11y";
@@ -31,6 +31,8 @@ export interface AttachmentCardProps extends RootProps {
   fileType?: AttachmentCardFileType;
   /** The short type (PDF, DOCX) in the meta line. Empty reads strings `badge`. */
   badge?: string;
+  /** Accepted for the web's sake: the phone's badge always draws the family's icon (`attachmentGlyph[fileType]`), whatever this says. */
+  badgeIcon?: boolean;
   /** Human type name ("PDF document"). The phone does not draw it. */
   typeLabel?: string;
   /** Formatted size. Empty while the metadata is still loading. */
@@ -87,19 +89,6 @@ type Shared = Pick<AttachmentCardProps, "strings"> & { extra?: AttachmentCardPro
 /** The schemes a link card opens itself: the web and mail. Anything else is the app's to open from `onOpen`, or not at all. */
 const OPENABLE = /^(?:https?|mailto):/i;
 
-const GLYPH: Record<AttachmentCardFileType, IconName> = {
-  pdf: "file-text",
-  doc: "file-text",
-  sheet: "file-spreadsheet",
-  deck: "presentation",
-  image: "file-image",
-  video: "file-video",
-  audio: "file-audio",
-  archive: "file-archive",
-  code: "file-code",
-  other: "file",
-};
-
 const CHIP_FACE_RADIUS: ImageStyle = { borderRadius: 8 };
 
 /** What a `Text` takes of a web part's classes: not the one-line clamps (its `numberOfLines`) or the row a name's two halves are laid in. */
@@ -124,7 +113,7 @@ function FileBadge({ fileType, compact = false, extra }: Shared & { fileType: At
       style={compact ? CHIP_FACE_RADIUS : undefined}
     >
       <PartClasses.Provider value={{ icon: { slot: "attachment-card-badge-icon", className: c.badgeIcon, colorClassName: view.text, testID: "attachment-card.badgeIcon" } }}>
-        <Icon name={GLYPH[fileType]} />
+        <Icon name={attachmentGlyph[fileType]} />
       </PartClasses.Provider>
     </View>
   );
@@ -433,6 +422,7 @@ export function AttachmentCard({
   name = "",
   fileType = "other",
   badge = "",
+  badgeIcon = false,
   typeLabel = "",
   size = "",
   status: state = "ready",
@@ -483,6 +473,7 @@ export function AttachmentCard({
     name,
     fileType: asFile ? "image" : fileType,
     badge: asFile ? (/\.([a-z0-9]{1,5})$/i.exec(name)?.[1] ?? str("imageBadge")).toUpperCase() : badge || str("badge"),
+    badgeIcon,
     typeLabel,
     size,
     status: state,

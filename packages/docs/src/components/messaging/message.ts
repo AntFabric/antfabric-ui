@@ -164,7 +164,7 @@ const docs: ComponentDocs = {
         attachments: {
           type: "array",
           default: [],
-          description: "Attachment { key, kind, name, fileType, badge, typeLabel, size, status, progress, src, title, domain, description, url, duration } per item, drawn as an attachment card each.",
+          description: "Attachment { key, kind, name, fileType, badge, badgeIcon, typeLabel, size, status, progress, src, title, domain, description, url, duration } per item, drawn as an attachment card each.",
         },
         addReaction: {
           type: "boolean",

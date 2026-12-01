@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { attachmentCardSpec, defineVariants, useControllable, usePending, useStrings, useForcedState, type Attachment, type InteractionState, type KitStrings } from "@antfabric/ui-core";
+import { attachmentCardSpec, attachmentGlyph, defineVariants, useControllable, usePending, useStrings, useForcedState, type Attachment, type InteractionState, type KitStrings } from "@antfabric/ui-core";
 import { Icon } from "../../lib/icon";
 import { PartClasses } from "../../lib/part-classes";
 import { announce } from "../../lib/announce";
@@ -29,6 +29,8 @@ export interface AttachmentCardProps extends RootProps<HTMLDivElement> {
   fileType?: AttachmentCardFileType;
   /** Up to five letters on the badge: PDF, DOCX, XLSX, KEY, ZIP, TS. Empty reads strings `badge`. */
   badge?: string;
+  /** The badge draws the family's icon (`attachmentGlyph[fileType]`, in `attachment-card-badge-icon`) instead of the letters. */
+  badgeIcon?: boolean;
   /** Human type name for the meta line ("PDF document"). Empty reads strings `typeLabel`. */
   typeLabel?: string;
   /** Formatted size. Empty while the metadata is still loading. */
@@ -90,13 +92,19 @@ const BADGE: CSSProperties = { userSelect: "none" };
 /** The failed image's frosted overlay. */
 const FROST: CSSProperties = { backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)" };
 
-function FileBadge({ fileType, badge, compact = false, extra }: Shared & { fileType: AttachmentCardFileType; badge: string; compact?: boolean }) {
+function FileBadge({ fileType, badge, icon = false, compact = false, extra }: Shared & { fileType: AttachmentCardFileType; badge: string; icon?: boolean; compact?: boolean }) {
   const c = mergeSlots(attachmentCard({ fileType, compact }), extra, "attachment-card");
   return (
     <span aria-hidden data-slot="attachment-card-badge" className={`${c.badge} tracking-wide`} style={compact ? { ...BADGE, ...CHIP_FACE_RADIUS } : BADGE}>
-      <span data-slot="attachment-card-badge-text" className={c.badgeText}>
-        {badge}
-      </span>
+      {icon ? (
+        <PartClasses.Provider value={{ icon: { slot: "attachment-card-badge-icon", className: c.badgeIcon } }}>
+          <Icon name={attachmentGlyph[fileType]} />
+        </PartClasses.Provider>
+      ) : (
+        <span data-slot="attachment-card-badge-text" className={c.badgeText}>
+          {badge}
+        </span>
+      )}
     </span>
   );
 }
@@ -171,7 +179,7 @@ function FileCard(p: Card) {
         onClick={p.open}
         className={c.fileOpen}
       >
-        <FileBadge fileType={p.fileType} badge={p.badge} {...shared} />
+        <FileBadge fileType={p.fileType} badge={p.badge} icon={p.badgeIcon} {...shared} />
         <span data-slot="attachment-card-text" className={c.text}>
           <FileName name={p.name} {...shared} />
           {p.status === "ready" && (
@@ -353,7 +361,7 @@ function Chip(p: Card) {
   const body = (
     <>
       {p.kind === "image" && p.src && <img data-slot="attachment-card-chip-thumb" src={p.src} alt="" width={36} height={36} className={c.chipThumb} style={CHIP_FACE_RADIUS} />}
-      {p.kind !== "image" && <FileBadge fileType={p.fileType} badge={p.badge} compact {...shared} />}
+      {p.kind !== "image" && <FileBadge fileType={p.fileType} badge={p.badge} icon={p.badgeIcon} compact {...shared} />}
       <span data-slot="attachment-card-text" className={c.text}>
         <FileName name={p.name} {...shared} />
         {p.status === "ready" && (
@@ -418,6 +426,7 @@ export function AttachmentCard({
   name = "",
   fileType = "other",
   badge = "",
+  badgeIcon = false,
   typeLabel = "",
   size = "",
   status: state = "ready",
@@ -469,6 +478,7 @@ export function AttachmentCard({
     name,
     fileType: asFile ? "image" : fileType,
     badge: asFile ? extension(name) : badge || s("badge"),
+    badgeIcon,
     typeLabel: asFile ? s("image") : typeLabel || s("typeLabel"),
     size,
     status: state,

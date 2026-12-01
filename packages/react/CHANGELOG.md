@@ -2,13 +2,14 @@
 
 ## 2.8.0
 
-A minor release: options for the Message's add-reaction pill and the Composer's suggestions, and a fix to closing the suggestions. Nothing an app wrote stops working; every default draws as before.
+A minor release: options for the Message's add-reaction pill, the AttachmentCard's badge and the Composer's suggestions, and a fix to closing the suggestions. Nothing an app wrote stops working; every default draws as before.
 
 ### Added
 
 - **`Message` `addReaction="always"`** (the type is `MessageAddReaction`: `boolean | "always"`): the add pill follows the reactions whenever the message has reactions and is sent, without hover. `true` still draws it only while the row is hot; the actions bar's add-reaction button is unchanged.
 - **`Composer` suggestion faces**: a row of `suggestions` with `person` draws that person's face (an extra-small decorative `Avatar`, with their presence) in a new `composer-suggestion-avatar` part, in place of `icon`.
 - **`Composer` `suggestionHeading`**: the suggestions list opens with a heading, "People" or "Commands" (the list's accessible name, drawn only), in a new `composer-suggestions-heading` part. Both new parts take `classNames`.
+- **`AttachmentCard` `badgeIcon`**: the badge draws the file family's icon (`attachmentGlyph` from core) in the `attachment-card-badge-icon` part instead of the letters, in the same family colours, on the file card and the staged chip. `Attachment.badgeIcon` passes it through wherever `Message` and `Composer` draw attachments from data. The letters stay the default.
 - **`Composer` `onAttach(anchor)`**: called with the Attach button, as `onEmoji`, `onMention` and `onCommands` are, so the app can open a menu beside it. A handler that takes no argument keeps working.
 
 ### Fixed

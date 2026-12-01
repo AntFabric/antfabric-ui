@@ -2133,6 +2133,9 @@ function Row({ tone, glyph = "pin" }) {
 }`;
 const ICON_PROBE_NAMES = ["circle-alert", "info", "bold-icon", "pin", "pencil", "triangle-alert", "dynamic:`chevron-${tone}`"];
 
+/** Icon maps core exports for both kits to draw by key (`attachmentGlyph[fileType]`), which a kit file's syntax tree cannot follow: their names count as drawn by each kit. */
+const CORE_ICON_MAPS: Record<string, readonly string[]> = { attachmentGlyph: Object.values(Core.attachmentGlyph) };
+
 /**
  * A kit ships only the lucide icons it draws (`src/lib/icons.ts`), so every name its source spells for an icon (`readIconNames`: `<Icon name>`,
  * an icon prop, a default, a ternary, a map, a list read in a `.map`, a local helper's argument) must be registered there, and everything
@@ -2156,6 +2159,12 @@ function checkIconRegistry() {
         else drawn.add(pascal(u.name));
       }
     }
+    // Core's icon maps (each family's glyph) are drawn by both kits from core: each kit registers every name in them.
+    for (const [map, names] of Object.entries(CORE_ICON_MAPS))
+      for (const name of names) {
+        if (!registry.has(pascal(name))) err(at, `does not register ${pascal(name)}, which core's ${map} hands the kit to draw: import it there and add it to the registry`);
+        else drawn.add(pascal(name));
+      }
     for (const n of registry) if (!drawn.has(n)) err(at, `registers ${n}, which no file of the kit draws: take it out (the registry holds the kit's own icons; an app registers the rest)`);
   }
 }

@@ -689,6 +689,7 @@ export function Composer({
                   name={a.name}
                   fileType={a.fileType}
                   badge={a.badge}
+                  badgeIcon={a.badgeIcon}
                   typeLabel={a.typeLabel}
                   size={a.size}
                   status={a.status}
