@@ -190,6 +190,10 @@ const docs: ComponentDocs = {
           args: "text: string",
           description: "Enter (per sendKey), Mod+Enter, or Send, with a sendable draft: the words as typed. The box clears in the same tick. Save while editing.",
         },
+        onEmptySave: {
+          type: "event",
+          description: "Editing only: Enter (per sendKey), Mod+Enter or Save with the draft emptied of its words. Given, the press is not refused and Save stays enabled: the composer calls this instead of onSend and keeps the box as it is, so the app can offer to delete the message. Left out, an emptied edit is refused and Save is disabled, as in every other mode.",
+        },
         onCancelEdit: {
           type: "event",
         },
@@ -552,7 +556,7 @@ const docs: ComponentDocs = {
     {
       title: "Edit that empties the message",
       platforms: ["web", "desktop", "mobile"],
-      handling: "Saving an edit with no text left asks \"Delete this message?\" instead of posting an empty edit. Esc (or Cancel on mobile) restores the original and leaves the draft that was in the box before editing untouched.",
+      handling: "With `onEmptySave`, Enter or Save on an emptied edit calls it instead of onSend (never an empty edit) and leaves the box as it is: the app asks \"Delete this message?\" and, if the answer is no, the person keeps editing. Without it, the emptied edit is refused and Save is disabled. Esc (or Cancel on mobile) restores the original and leaves the draft that was in the box before editing untouched.",
     },
     {
       title: "Session expired or removed from the channel",

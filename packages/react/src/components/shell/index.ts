@@ -8,3 +8,4 @@ export * from "./web-top-bar";
 export * from "./workspace-switcher";
 export * from "./app-shell";
 export * from "./nav-rail";
+export * from "./side-panel";

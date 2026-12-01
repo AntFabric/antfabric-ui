@@ -51,6 +51,7 @@ import toggleGroupDocs from "./inputs/toggle-group";
 import labelDocs from "./inputs/label";
 import attachmentCardDocs from "./messaging/attachment-card";
 import composerDocs from "./messaging/composer";
+import fileViewerDocs from "./messaging/file-viewer";
 import messageActionsDocs from "./messaging/message-actions";
 import messageDividerDocs from "./messaging/message-divider";
 import messageDocs from "./messaging/message";
@@ -84,6 +85,7 @@ import tooltipDocs from "./overlays/tooltip";
 import appMenuBarDocs from "./shell/app-menu-bar";
 import mobileHeaderDocs from "./shell/mobile-header";
 import appShellDocs from "./shell/app-shell";
+import sidePanelDocs from "./shell/side-panel";
 import navRailDocs from "./shell/nav-rail";
 import sidebarDocs from "./shell/sidebar";
 import sidebarItemDocs from "./shell/sidebar-item";
@@ -174,6 +176,7 @@ export const docs = [
   labelDocs,
   attachmentCardDocs,
   composerDocs,
+  fileViewerDocs,
   messageActionsDocs,
   messageDividerDocs,
   messageDocs,
@@ -207,6 +210,7 @@ export const docs = [
   appMenuBarDocs,
   mobileHeaderDocs,
   appShellDocs,
+  sidePanelDocs,
   navRailDocs,
   sidebarDocs,
   sidebarItemDocs,

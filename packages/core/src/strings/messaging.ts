@@ -188,6 +188,19 @@ export const messaging = {
     /** Removes a staged file. */
     remove: "Remove {name}",
   },
+  "file-viewer": {
+    /** The header's download button (its accessible name and tooltip) and the no-preview state's button. */
+    download: "Download",
+    /** The no-preview state: a type the viewer does not draw, or a file that would not load. */
+    noPreview: "No preview for this file",
+    /** The meta line under the name: the file's type, then its size. */
+    meta: "{type} · {size}",
+    /** Where the open file is among several. */
+    position: "{n} of {m}",
+    /** The steps between files (accessible names and tooltips). */
+    previous: "Previous file",
+    next: "Next file",
+  },
   "thread-summary": {
     /** "4 replies". `count` is already grouped ("1,204"). */
     replies: { one: "{count} reply", other: "{count} replies" },

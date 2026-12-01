@@ -1,5 +1,13 @@
 # @antfabric/ui-react-native
 
+## 2.4.0
+
+### Added
+
+- **`SidePanel`**: drawn as a full-height sheet on the phone, with the same props; its `footer` sits above the home inset and lifts with the keyboard.
+- **`FileViewer`**: previews images in the Dialog's sheet; other types show "No preview for this file" with Download (http and https only, through `Linking`).
+- **`Composer` `onEmptySave()`**, as on the web (the Save press in editing mode).
+
 ## 2.3.0
 
 ### Added
