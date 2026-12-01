@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import { KeyboardAvoidingView, PixelRatio, Platform, Pressable, StyleSheet, Text, TextInput, View, type ViewStyle } from "react-native";
 import { buttonBadgeClass, composerSheet, composerSpec, defineVariants, useControllable, useStrings, type Attachment, type IconActionItem, type KitStrings } from "@antfabric/ui-core";
 import { useResolveClassNames, withUniwind } from "uniwind";
@@ -102,6 +102,8 @@ export interface ComposerProps extends RootProps {
   maxLength?: number;
   /** Focuses the field when the composer mounts (after Reply or Edit opens it). */
   autoFocus?: boolean;
+  /** A ref to the text field (`ref` is the root), so the app can focus it or read what it holds. The composer's own focus and autofocus keep working. */
+  fieldRef?: Ref<TextInput>;
   /**
    * The composer lifts itself above the keyboard (a `KeyboardAvoidingView`, padding on iOS). Off by default: a screen that already
    * resizes for the keyboard (Android's `adjustResize`, a navigator, a sheet) must not do it twice. Home-indicator spacing is the
@@ -276,6 +278,7 @@ export function Composer({
   disabled = false,
   maxLength,
   autoFocus = false,
+  fieldRef,
   avoidKeyboard = false,
   footer,
   onValueChange,
@@ -356,6 +359,7 @@ export function Composer({
 
   const input = (
     <TextInput
+      ref={fieldRef}
       multiline
       value={draft}
       placeholder={placeholder || str("placeholder")}

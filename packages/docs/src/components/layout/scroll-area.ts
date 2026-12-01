@@ -39,6 +39,12 @@ const docs: ComponentDocs = {
         children: { type: "node", sample: [scene("stack", { gap: "2", children: MESSAGES })], description: "What scrolls." },
         axis: { type: "enum", options: ["y", "x", "both"], default: "y", description: "Which way it scrolls. both scrolls two ways and draws a corner." },
         "aria-label": { type: "string", platforms: ["web", "desktop"], sample: "Messages", description: "The region's accessible name. A region that scrolls is focusable, and a focusable region needs a name." },
+        viewportRef: {
+          type: "object",
+          platforms: ["web", "desktop"],
+          description:
+            "A ref to the viewport, the element that scrolls (a React ref object or callback ref to an HTMLDivElement). ref stays on the root, which is only the clipped box. Set scrollTop on it to scroll from code, or read it. On the phone the ScrollView is not reachable through this kit's props.",
+        },
         className: { type: "string", description: "Classes over the area, merged over its own. Its size goes here (h-64, grow); without one it is as tall as what it holds." },
         style: { type: "object", description: "Inline style over the classes. Prefer className." },
       },
@@ -66,6 +72,12 @@ const docs: ComponentDocs = {
         props: { "aria-label": "Channels", children: [scene("stack", { gap: "2", children: ROWS })], style: { height: 120 } },
         width: 200,
       },
+    },
+    {
+      title: "Scroll to the end from code",
+      platforms: ["web", "desktop"],
+      handling:
+        "ref is the root, which does not scroll; viewportRef is the viewport, which does. A message list that follows new messages sets its scrollTop through it: `const list = useRef<HTMLDivElement>(null); useEffect(() => { const el = list.current; if (el) el.scrollTop = el.scrollHeight; }, [messages.length]); <ScrollArea aria-label=\"Messages\" viewportRef={list} className=\"h-64\">…</ScrollArea>`. The ref is set once the area has mounted, never during the server render. The phone has no equivalent prop: its ScrollView is inside the kit.",
     },
   ],
   matrix: [{ prop: "axis", width: 240 }],
