@@ -1,5 +1,19 @@
 # @antfabric/ui-react
 
+## 2.4.0
+
+A minor release: two components and one Composer event added, nothing an app wrote stops working.
+
+### Added
+
+- **`SidePanel`** (`./shell`): a panel beside the content that docks when there is room and overlays (as the kit's `Sheet`, with scrim and focus trap) when there is not. `mode` `"auto"` (default), `"docked"` or `"overlay"`; `dockAt` sets the width at which `auto` docks (960 by default, measured with a ResizeObserver). `title`, `description`, `onBack` (a ‹ step back), `open` / `onOpenChange`. Docked it is a labelled `complementary` region (Esc closes, focus returns); overlaid it is a dialog. Switching between the two while open remounts the body.
+- **`FileViewer`** (`./chat`): previews an image or a PDF in a dialog, with Download and Close, and a "No preview for this file" state for other types or a failed load. `items` with `index` / `onIndexChange` steps between files (← →, buttons, "{n} of {m}"). Without `onDownload`, Download is a plain link download.
+- **`Composer` `onEmptySave()`**: in `mode="editing"`, submitting an emptied draft calls it instead of being refused, so an app can offer to delete the message. Without it, behaviour is unchanged.
+
+### Changed
+
+- **Message's docs** no longer say its reactions, Forward and ⋯ have no events: `onReact`, `onAddReaction`, `onForward`, `onAction`, `onMenuSelect` and `onMenuOpenChange` are wired.
+
 ## 2.3.0
 
 A minor release: three props added and one fix, nothing an app wrote stops working.

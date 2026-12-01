@@ -1,6 +1,6 @@
 {
   "name": "@antfabric/ui-react-native",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "type": "module",
   "description": "A generic, themeable component kit for React Native and Expo, styled with Uniwind (Tailwind v4 for React Native) over the AntFabric tokens.",
   "license": "MIT",

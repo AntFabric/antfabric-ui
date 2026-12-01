@@ -1,5 +1,12 @@
 # @antfabric/ui-core
 
+## 2.4.0
+
+### Added
+
+- **The `side-panel` and `file-viewer` specs**, read by both kits.
+- **`formatFileSize`, `fileTypeLabel` and `fileUrlFor`**, with the `FileViewerFile` type: shared file helpers. `fileUrlFor` returns a URL only when it is safe for its use: a relative path, `http:`, `https:` or `blob:`, and a `data:` URL only as an image in an img, a PDF in an iframe, or a download link. A viewer never renders `javascript:` or `file:`.
+
 ## 2.3.0
 
 ### Fixed
