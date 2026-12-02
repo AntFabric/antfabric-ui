@@ -201,6 +201,8 @@ export const messaging = {
     download: "Download",
     /** The no-preview state: a type the viewer does not draw, or a file that would not load. */
     noPreview: "No preview for this file",
+    /** With `detailed`, under the no-preview text when a Download is drawn. */
+    noPreviewHint: "Download it to open it on your computer.",
     /** The meta line under the name: the file's type, then its size. */
     meta: "{type} · {size}",
     /** Where the open file is among several. */

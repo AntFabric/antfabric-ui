@@ -1,5 +1,11 @@
 # @antfabric/ui-react
 
+## 2.10.0
+
+### Added
+
+- **`FileViewer` `detailed`** (default `false`, which draws exactly what it drew): an icon tile before the file's name (`file-viewer-icon`, holding the family's icon in `file-viewer-icon-glyph`), Download as a labelled secondary Button (still the `file-viewer-download` key) followed by a divider (`file-viewer-divider`) before Close, and a hint (`file-viewer-empty-hint`, the `noPreviewHint` string) under the no-preview text when a Download is drawn. **`FileViewerFile.fileType`** names the family; left out, it is read from `type`.
+
 ## 2.9.0
 
 ### Added

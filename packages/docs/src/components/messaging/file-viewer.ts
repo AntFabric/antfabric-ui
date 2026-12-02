@@ -17,7 +17,7 @@ const docs: ComponentDocs = {
       element: "div",
       required: true,
       description:
-        "The Dialog's panel (dialog-content), on the Dialog's scrim (dialog-overlay), wider than a form dialog; on the phone the viewer inside the Dialog's sheet. Composed from the Dialog's parts (the name is its DialogTitle, the meta its DialogDescription), the kit's ghost icon Button (Previous, Next, Download and Close, which keep their own data-slot=\"button\" and take their classes through `classNames`) and Icon; every other part is its own data-slot (file-viewer-header, -titles, -name, -meta, -stepper, -counter, -body, -image, -frame, -empty, -empty-icon, -empty-text).",
+        "The Dialog's panel (dialog-content), on the Dialog's scrim (dialog-overlay), wider than a form dialog; on the phone the viewer inside the Dialog's sheet. Composed from the Dialog's parts (the name is its DialogTitle, the meta its DialogDescription), the kit's ghost icon Button (Previous, Next, Download and Close, which keep their own data-slot=\"button\" and take their classes through `classNames`) and Icon; every other part is its own data-slot (file-viewer-header, -titles, -name, -meta, -stepper, -counter, -body, -image, -frame, -empty, -empty-icon, -empty-text), and with `detailed` -icon, -icon-glyph, -divider (a decorative vertical Separator, which takes the key) and -empty-hint.",
       props: {
         open: {
           type: "boolean",
@@ -58,6 +58,12 @@ const docs: ComponentDocs = {
           changes: "index",
           description: "Called with the index a step leaves: Previous, Next, ← or →. A step past either end does nothing (the button there is drawn faded and stays focusable).",
         },
+        detailed: {
+          type: "boolean",
+          default: false,
+          description:
+            "The fuller header. An icon tile (file-viewer-icon, 36, muted, the control radius) holds the file family's icon (file-viewer-icon-glyph, 18) before the name: the family is `file.fileType` (pdf, doc, sheet, deck, image, video, audio, archive, code, other, as Attachment's), or read from `file.type` when left out, the generic file icon when unknown. Download becomes a secondary Button with its icon and the `download` word as its label (web and desktop), followed by a divider (file-viewer-divider) before Close. The no-preview state adds a hint line (file-viewer-empty-hint, `noPreviewHint`) under its text when a Download is drawn. The phone draws the tile and the hint only. Default: the plain header, the icon-only Download, no hint.",
+        },
         className: {
           type: "string",
           description: "Classes over the panel, merged over its own (`w-200`, 800 wide). On the phone, over the viewer inside the sheet.",
@@ -65,7 +71,7 @@ const docs: ComponentDocs = {
         classNames: {
           type: "object",
           description:
-            "Classes per part, by data-slot, merged over each part's own: { file-viewer-header, file-viewer-name, file-viewer-meta, file-viewer-stepper, file-viewer-counter, file-viewer-body, file-viewer-image, file-viewer-frame, file-viewer-empty, … }, and the header's Buttons by `file-viewer-prev`, `file-viewer-next`, `file-viewer-download` and `file-viewer-close`, merged onto each Button (which keeps `data-slot=\"button\"`), as Composer's buttons take theirs. `file-viewer-body` sizes the stage (`h-140`, 560; the phone's `h-90`).",
+            "Classes per part, by data-slot, merged over each part's own: { file-viewer-header, file-viewer-icon, file-viewer-icon-glyph, file-viewer-divider, file-viewer-empty-hint, file-viewer-name, file-viewer-meta, file-viewer-stepper, file-viewer-counter, file-viewer-body, file-viewer-image, file-viewer-frame, file-viewer-empty, … }, and the header's Buttons by `file-viewer-prev`, `file-viewer-next`, `file-viewer-download` and `file-viewer-close`, merged onto each Button (which keeps `data-slot=\"button\"`), as Composer's buttons take theirs. `file-viewer-body` sizes the stage (`h-140`, 560; the phone's `h-90`).",
         },
         style: {
           type: "object",
@@ -105,6 +111,7 @@ const docs: ComponentDocs = {
       base: "The kit's Dialog: its bottom sheet with the handle, the scrim and Android's back; React Native <Image> for a picture; Linking for a download without onDownload.",
       import: "import { FileViewer } from \"@antfabric/ui-react-native/chat\"",
       notes: [
+        "`detailed` draws the icon tile and the empty-state hint; the labelled Download and the divider are not applicable here (the sheet's header is narrow, and the no-preview state already has a labelled Download).",
         "Images only: a PDF, like any other type, shows the no-preview state with Download. Zoom and swipe between files are not drawn yet; the header's Previous and Next step.",
         "Drawn full screen over the scrim when the app's ThemeProvider sets portalHost, in place otherwise (the Dialog's rule).",
       ],
@@ -120,6 +127,7 @@ const docs: ComponentDocs = {
       "The image's alt text is the file name; the iframe's title is the file name. The no-preview state is plain text with a Download button.",
       "Previous, Next, Download and Close are icon buttons named by their strings. At either end a step is aria-disabled, not disabled, so focus never drops to the page.",
       "A step is announced with where it lands (\"Q4-release-checklist.pdf, 2 of 4\"), through the page's announcer; opening is not, as focus moving in reads the name.",
+      "`detailed`: the icon tile is decorative (aria-hidden), the labelled Download is named by its visible word, and the divider is decorative, so a screen reader hears no more than before apart from the hint line.",
       "Phone: the sheet's accessible name is the file name, and the screen reader starts at it when the sheet opens.",
     ],
   },
@@ -144,6 +152,11 @@ const docs: ComponentDocs = {
       name: "Several files",
       description: "Four files from one message, opened at the second: Previous, \"2 of 4\" and Next in the header.",
       props: { file: fileViewerPdf, items: fileViewerFiles },
+    },
+    {
+      name: "Detailed header",
+      description: "With `detailed`: the file's icon tile before the name, Download as a labelled button with a divider before Close (web and desktop), and a hint under the no-preview text. The phone draws the tile and the hint; its Download stays in the empty state.",
+      props: { file: fileViewerDeck, detailed: true },
     },
   ],
   edgeCases: [
