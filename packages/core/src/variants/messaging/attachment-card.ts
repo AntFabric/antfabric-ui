@@ -20,7 +20,9 @@ const TEXT = "block box-border m-0 min-w-0 wrap-anywhere";
  *   `-meta` (type and size), `-paused`, `-failed`, and the upload's `-track-wrap` / `-track` with its `-fill` (`status` paused turns it warning).
  * - Image: `-image-card` (the card's width and the picture's height are the `-image` slot's: a product sizes the picture with a class on it, 1.2 fixed it
  *   at 360 by 225), `-image-open` the press over it, `-scrim` and `-image-track` while it uploads, `-failed-overlay` with its `-failed-icon` and
- *   `-failed-title` when it did not.
+ *   `-failed-title` when it did not. The card names the group (`group/image`) its Download Button reads the pointer from: with `downloadable` and a ready picture the
+ *   Button (`secondary`, `icon-sm`, on the corner, `absolute top-2 end-2`) keeps its own `data-slot="button"` and takes `classNames["attachment-card-image-download"]`;
+ *   on a mouse it fades in with the card's hover or its own focus, on a touch screen it is always there.
  * - Link: `-link-card` (a quote edge on the leading side: logical sides, so it flips in right-to-left), `-link-open` (the `<a>`), `-link-body`, `-link-site`,
  *   `-link-icon`, `-link-domain`, `-link-title`, `-link-desc`, and `-link-thumb`; its remove Button is laid on the card's corner (`absolute top-0 -end-1.5`).
  * - Voice: `-voice-card`, a play Button (`bg-muted text-foreground`), `-wave` holding the `-bar`s (`played` bars are the brand's) and the `-duration`.
@@ -49,7 +51,7 @@ export const attachmentCardSpec = {
     "attachment-card-track-wrap": "block mt-1",
     "attachment-card-track": "flex flex-col box-border min-w-0 relative h-0.75 shrink-0 overflow-hidden rounded-pill bg-muted mobile:mt-1",
     "attachment-card-fill": "block h-full rounded-pill bg-primary transition-meter",
-    "attachment-card-image-card": "flex flex-col box-border min-w-0 relative w-90 mobile:w-55 max-w-full overflow-hidden rounded-card border border-solid border-border bg-recessed",
+    "attachment-card-image-card": "group/image flex flex-col box-border min-w-0 relative w-90 mobile:w-55 max-w-full overflow-hidden rounded-card border border-solid border-border bg-recessed",
     "attachment-card-image-open": `${RESET} flex-col w-full hover:opacity-94 focus-visible:inset-ring-3 focus-visible:inset-ring-ring disabled:cursor-default mobile:active:opacity-85`,
     "attachment-card-image": "block w-full h-56.25 mobile:h-41.25 shrink-0 object-cover",
     "attachment-card-scrim": "flex flex-col box-border min-w-0 relative absolute inset-0 justify-end pointer-events-none p-2 bg-scrim-soft",

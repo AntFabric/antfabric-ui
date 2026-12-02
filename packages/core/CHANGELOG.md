@@ -7,6 +7,7 @@
 - **`file-viewer` spec**: the parts `file-viewer-icon`, `file-viewer-icon-glyph`, `file-viewer-divider` and `file-viewer-empty-hint`, drawn only with FileViewer's new `detailed`. Every existing part draws as before.
 - **`FileViewerFile.fileType`** (optional, the family names `Attachment.fileType` has): picks the detailed header's icon from `attachmentGlyph`.
 - **`file-viewer` string `noPreviewHint`** ("Download it to open it on your computer."): the hint under the no-preview text.
+- **`Attachment.downloadable`** (default `false`): an image card draws a Download button once it is ready. Nothing else about the type changes.
 
 ## 2.9.0
 

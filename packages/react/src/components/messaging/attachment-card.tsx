@@ -19,7 +19,7 @@ const attachmentCard = defineVariants(attachmentCardSpec, { merge: cn });
 const FORCE: Record<InteractionState, string> = { hover: "hover", pressed: "active", focus: "focus-visible", disabled: "disabled" };
 
 /** The parts a product styles through `classNames`, by the `data-slot` each draws. */
-export type AttachmentCardSlot = Exclude<keyof typeof attachmentCardSpec.slots, "attachment-card">;
+export type AttachmentCardSlot = Exclude<keyof typeof attachmentCardSpec.slots, "attachment-card"> | "attachment-card-image-download";
 
 export interface AttachmentCardProps extends RootProps<HTMLDivElement> {
   kind?: AttachmentCardKind;
@@ -62,8 +62,11 @@ export interface AttachmentCardProps extends RootProps<HTMLDivElement> {
   compact?: boolean;
   /** Link preview only: the sender can remove the preview and keep the link. */
   removable?: boolean;
+  /** Image card only, once it is ready: draws a Download button on the picture's corner, shown when the card is hovered or the button has focus (always on a touch screen). It calls `onDownload`. */
+  downloadable?: boolean;
   /** Opens the preview (lightbox or file viewer). */
   onOpen?: () => void;
+  /** Download was pressed: on a file card's button, or on an image card's when it is `downloadable`. */
   onDownload?: () => void;
   /** Reports the request Retry makes (uploading). The card waits for the app to pass the new `status`; it never moves it. */
   onStatusChange?: (status: AttachmentCardStatus) => void;
@@ -237,6 +240,7 @@ function ImageCard(p: Card & { onBroken: () => void }) {
   const shared = { strings: p.strings, extra: p.extra };
   const pct = Math.round(p.progress);
   const disabled = p.status !== "ready";
+  const downloadClass = p.extra?.["attachment-card-image-download"];
   return (
     <div data-slot="attachment-card-image-card" className={c.imageCard}>
       <button
@@ -251,6 +255,18 @@ function ImageCard(p: Card & { onBroken: () => void }) {
       >
         <img data-slot="attachment-card-image" src={p.src} alt="" width={360} height={225} loading="lazy" decoding="async" onError={p.onBroken} className={c.image} />
       </button>
+      {p.downloadable && p.status === "ready" && (
+        // A sibling of the open press, not inside it, so pressing it never opens the picture. On a mouse it appears with the card's hover or its own focus.
+        <Button
+          size="icon-sm"
+          variant="secondary"
+          aria-label={s("download", { name: p.name })}
+          onClick={() => p.download()}
+          className={cn("absolute top-2 end-2 transition-fade pointer-fine:opacity-0 group-hover/image:opacity-100 focus-visible:opacity-100", downloadClass)}
+        >
+          <Icon name="download" />
+        </Button>
+      )}
       {(p.status === "uploading" || p.status === "paused") && (
         <div data-slot="attachment-card-scrim" className={c.scrim}>
           <Track name={p.name} progress={pct} status={p.status} part="image-track" {...shared} />
@@ -443,6 +459,7 @@ export function AttachmentCard({
   playing,
   compact = false,
   removable = false,
+  downloadable = false,
   onOpen,
   onDownload,
   onStatusChange,
@@ -494,6 +511,7 @@ export function AttachmentCard({
     played,
     compact,
     removable,
+    downloadable,
     open: () => onOpen?.(),
     download: () => onDownload?.(),
     retry: () =>
