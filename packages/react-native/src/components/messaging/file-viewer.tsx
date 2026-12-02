@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Image, Linking, Platform, Text, View, findNodeHandle, type ViewStyle } from "react-native";
-import { defineVariants, fileTypeLabel, fileUrlFor, fileViewerPhone, fileViewerSpec, formatFileSize, useControllable, useDirection, useLocale, useStrings, type FileViewerFile, type KitStrings } from "@antfabric/ui-core";
+import { attachmentGlyph, defineVariants, fileTypeLabel, fileUrlFor, fileViewerPhone, fileViewerSpec, formatFileSize, useControllable, useDirection, useLocale, useStrings, type FileViewerFile, type KitStrings } from "@antfabric/ui-core";
 import { Dialog, DialogContent } from "../overlays/dialog";
 import { Button } from "../actions/button";
 import { Icon } from "../../lib/icon";
@@ -18,6 +18,8 @@ const base = fileViewer();
 const SLOTS = {
   root: "file-viewer",
   header: "file-viewer-header",
+  tile: "file-viewer-icon",
+  iconGlyph: "file-viewer-icon-glyph",
   titles: "file-viewer-titles",
   name: "file-viewer-name",
   meta: "file-viewer-meta",
@@ -32,6 +34,7 @@ const SLOTS = {
   empty: "file-viewer-empty",
   emptyGlyph: "file-viewer-empty-icon",
   emptyText: "file-viewer-empty-text",
+  emptyHint: "file-viewer-empty-hint",
 } as const;
 /**
  * What the phone draws in place of the spec's classes: the image's own, and nothing for the header's buttons (the kit's icon Buttons, which
@@ -42,6 +45,24 @@ const own = (part: keyof typeof SLOTS, slot: string): string => PHONE[part] ?? (
 /** Each part's classes: the spec's (or the phone's own), with the product's `classNames` for its slot over them. */
 const parts = (extra: Partial<Record<FileViewerSlot, string>>) =>
   Object.fromEntries(Object.entries(SLOTS).map(([part, slot]) => [part, nativeClasses(own(part as keyof typeof SLOTS, slot), extra[slot])])) as Record<keyof typeof SLOTS, string>;
+type FileFamily = NonNullable<FileViewerFile["fileType"]>;
+
+/** The family of a file the app did not name one for, read from its content type; the generic file icon when it is not one the kit knows. */
+function familyOf(file: FileViewerFile): FileFamily {
+  if (file.fileType) return file.fileType;
+  const mime = (file.type.split(";")[0] ?? "").trim().toLowerCase();
+  if (mime.startsWith("image/")) return "image";
+  if (mime.startsWith("video/")) return "video";
+  if (mime.startsWith("audio/")) return "audio";
+  if (mime === "application/pdf") return "pdf";
+  if (/zip|tar|gzip|rar|7z|compressed/.test(mime)) return "archive";
+  if (/spreadsheet|excel|csv/.test(mime)) return "sheet";
+  if (/presentation|powerpoint|keynote/.test(mime)) return "deck";
+  if (/msword|wordprocessing|opendocument\.text|rtf|^text\/(plain|markdown)$/.test(mime)) return "doc";
+  if (/json|javascript|typescript|xml|html|css|^text\/x-/.test(mime)) return "code";
+  return "other";
+}
+
 /** Without `onDownload`, the phone hands only a web link to the OS (its browser downloads it), never another scheme a file's URL carried. */
 const OPENABLE = /^https?:/i;
 
@@ -63,6 +84,11 @@ export interface FileViewerProps extends RootProps {
   index?: number;
   /** Called with the index a step leaves. */
   onIndexChange?: (index: number) => void;
+  /**
+   * The fuller header: an icon tile for the file's family before the name, and a hint under the no-preview text. The labelled Download and the
+   * divider are not drawn on the phone (the sheet's header is narrow, and the no-preview state already has a labelled Download).
+   */
+  detailed?: boolean;
   /** Classes over the viewer inside the sheet, merged over its own. */
   className?: string;
   /** Classes per part, by `data-slot`. */
@@ -95,7 +121,7 @@ export function FileViewer({ open, onOpenChange, file, items, index, onIndexChan
 type ViewerProps = Omit<FileViewerProps, "open" | "onOpenChange" | "items" | "index" | "onIndexChange" | "nativeID" | "accessibilityLabel"> & { list: FileViewerFile[]; current: number; onStep: (next: number) => void };
 
 /** The sheet's insides, below its root so the close button reaches the sheet's own close. */
-function Viewer({ file, list, current, onStep, onDownload, testID, className, classNames, style, strings }: ViewerProps) {
+function Viewer({ file, list, current, onStep, onDownload, detailed = false, testID, className, classNames, style, strings }: ViewerProps) {
   const s = useStrings("file-viewer", strings);
   const locale = useLocale();
   const rtl = useDirection() === "rtl";
@@ -137,10 +163,18 @@ function Viewer({ file, list, current, onStep, onDownload, testID, className, cl
   const p = parts(classNames ?? {});
   const empty = splitType(p.empty);
   const emptyGlyph = splitType(p.emptyGlyph);
+  const iconGlyph = splitType(p.iconGlyph);
 
   return (
     <View testID={part("root")} {...slotProps("file-viewer")} className={nativeClasses(p.root, className)} style={style}>
       <View testID={part("header")} {...slotProps("file-viewer-header")} className={p.header}>
+        {detailed ? (
+          <View testID={part("icon")} {...slotProps("file-viewer-icon")} className={p.tile}>
+            <PartClasses.Provider value={{ icon: { slot: "file-viewer-icon-glyph", className: iconGlyph.view, colorClassName: iconGlyph.text, testID: part("iconGlyph") } }}>
+              <Icon name={attachmentGlyph[familyOf(file)]} />
+            </PartClasses.Provider>
+          </View>
+        ) : null}
         <View {...slotProps("file-viewer-titles")} className={p.titles}>
           <Text ref={heading} testID={part("name")} {...slotProps("file-viewer-name")} accessibilityRole="header" numberOfLines={1} maxFontSizeMultiplier={fontScale.chrome} className={p.name}>
             {file.name}
@@ -184,6 +218,11 @@ function Viewer({ file, list, current, onStep, onDownload, testID, className, cl
             <Text testID={part("emptyText")} {...slotProps("file-viewer-empty-text")} maxFontSizeMultiplier={fontScale.content} className={nativeClasses(p.emptyText, empty.text)}>
               {s("noPreview")}
             </Text>
+            {detailed && canDownload ? (
+              <Text testID={part("emptyHint")} {...slotProps("file-viewer-empty-hint")} maxFontSizeMultiplier={fontScale.content} className={p.emptyHint}>
+                {s("noPreviewHint")}
+              </Text>
+            ) : null}
             {canDownload ? (
               <Button variant="secondary" onPress={download}>
                 <Icon name="download" />

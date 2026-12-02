@@ -1,9 +1,10 @@
 # @antfabric/ui-react
 
-## 2.9.1
+## 2.10.0
 
 ### Added
 
+- **`FileViewer` `detailed`** (default `false`, which draws exactly what it drew): an icon tile before the file's name (`file-viewer-icon`, holding the family's icon in `file-viewer-icon-glyph`), Download as a labelled secondary Button (still the `file-viewer-download` key) followed by a divider (`file-viewer-divider`) before Close, and a hint (`file-viewer-empty-hint`, the `noPreviewHint` string) under the no-preview text when a Download is drawn. **`FileViewerFile.fileType`** names the family; left out, it is read from `type`.
 - **`Avatar`**: the presence dot (`avatar-presence`) carries `data-presence`, its state by name (`active`, `away`, `dnd` or `offline`), so a product can style one state apart from the others, for example `[&_[data-presence=away]]:bg-background`. Nothing the kit draws changes, and no name is added.
 
 ## 2.9.0

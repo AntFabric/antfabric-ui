@@ -1,5 +1,11 @@
 # @antfabric/ui-react-native
 
+## 2.10.0
+
+### Added
+
+- **`FileViewer` `detailed`** (default `false`, which draws exactly what it drew): draws the file's icon tile before its name and the `noPreviewHint` hint under the no-preview text, as on the web. The labelled Download and the divider are not drawn on the phone: the sheet's header is narrow, and the no-preview state already has a labelled Download. **`FileViewerFile.fileType`** names the family; left out, it is read from `type`.
+
 ## 2.9.0
 
 No change to the phone's API. `ScrollArea`'s new `scrollbar` option is web and desktop only: the ScrollView already draws the system's scrollbars.

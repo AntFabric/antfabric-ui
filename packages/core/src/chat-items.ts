@@ -103,6 +103,8 @@ export interface FileViewerFile {
   type: string;
   /** Its size in bytes; left out, the meta line shows the type alone. */
   size?: number;
+  /** The file's family, for the detailed header's icon (`attachmentGlyph`). Left out, the family is read from `type`; unknown, the generic file icon. */
+  fileType?: NonNullable<Attachment["fileType"]>;
 }
 
 /** One step an agent took: a tool call, a plugin action. AgentSteps and ThinkingIndicator draw it. */
