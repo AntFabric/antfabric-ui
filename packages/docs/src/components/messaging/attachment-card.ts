@@ -165,6 +165,12 @@ const docs: ComponentDocs = {
           default: false,
           description: "Link preview only: the sender can remove the preview and keep the link.",
         },
+        downloadable: {
+          type: "boolean",
+          default: false,
+          platforms: ["web", "desktop"],
+          description: "Image card only, once it is ready: a Download Button (secondary, icon-sm) on the picture's top corner. On a mouse it shows when the card is hovered or the button has focus; on a touch screen it is always shown. Pressing it calls `onDownload` and does not open the picture. Not drawn on an uploading, paused or failed image, on the staged chip, or on a file, link or voice card (a file card always has its Download). Its name is \"Download <name>\".",
+        },
         onOpen: {
           type: "event",
           description: "Desktop/web: preview (lightbox or file viewer). Mobile: MediaViewer for images, video and previewable files; Share (iOS) or Save to device (Android) for the rest. A ready staged chip's body and a link card's press call it too (the web still follows the link; the phone opens only an http, https or mailto link itself).",
@@ -172,6 +178,7 @@ const docs: ComponentDocs = {
         onDownload: {
           type: "event",
           platforms: ["web", "desktop"],
+          description: "Download was pressed: on a ready file card's button, or on a ready image card's when it is `downloadable`.",
         },
         onStatusChange: {
           type: "event",
@@ -198,7 +205,7 @@ const docs: ComponentDocs = {
         },
         classNames: {
           type: "object",
-          description: "Classes per part, by data-slot, merged over each part's own: { attachment-card-file-card, attachment-card-file-open, attachment-card-badge, attachment-card-meta, attachment-card-track, attachment-card-fill, attachment-card-image-card, attachment-card-image-open, attachment-card-image, … }. `attachment-card-image` sizes the picture: the image card's height is a class on it (`h-25` for a 100pt preview), 1.2 fixed it at 225.",
+          description: "Classes per part, by data-slot, merged over each part's own: { attachment-card-file-card, attachment-card-file-open, attachment-card-badge, attachment-card-meta, attachment-card-track, attachment-card-fill, attachment-card-image-card, attachment-card-image-open, attachment-card-image, … }. `attachment-card-image-download` is merged onto the image card's Download Button (when `downloadable`), which keeps its own `data-slot=\"button\"`. `attachment-card-image` sizes the picture: the image card's height is a class on it (`h-25` for a 100pt preview), 1.2 fixed it at 225.",
         },
     },
     },
@@ -260,6 +267,7 @@ const docs: ComponentDocs = {
       notes: [
         "Files: a 40pt recessed squircle with the family glyph tinted (PDF red, sheet green), \"2.4 MB · PDF\" faint.",
         "Images: a 220 × 165 tile. Tap opens MediaViewer with swipe between this message's images and videos, pinch to zoom, swipe down to close.",
+        "`downloadable` is not applicable on the phone: the image tile draws no button, and pressing the picture opens the viewer, which has Download (Save image).",
         "A file the phone can preview opens in MediaViewer; anything else is Share on iOS and Save to device on Android, and the label says which.",
         "The composer tray chip shows the picture during the upload, not after, so you can still change your mind about the right file.",
       ],
@@ -415,6 +423,17 @@ const docs: ComponentDocs = {
         badgeIcon: true,
         typeLabel: "Excel spreadsheet",
         size: "86 KB",
+      },
+    },
+    {
+      name: "Image with download",
+      description: "downloadable draws a Download button on a ready image's corner, shown on hover or focus with a mouse and always on a touch screen. It calls onDownload and does not open the picture.",
+      platforms: ["web", "desktop"],
+      props: {
+        kind: "image",
+        name: "crash-screenshot.png",
+        size: "640 KB",
+        downloadable: true,
       },
     },
   ],

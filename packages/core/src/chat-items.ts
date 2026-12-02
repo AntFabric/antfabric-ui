@@ -52,6 +52,8 @@ export interface Attachment {
   description?: string;
   url?: string;
   duration?: string;
+  /** An image card draws a Download button once it is ready (AttachmentCard `downloadable`); the phone opens the picture in its viewer instead. */
+  downloadable?: boolean;
 }
 
 /**

@@ -1,5 +1,11 @@
 # @antfabric/ui-core
 
+## 2.10.0
+
+### Added
+
+- **`Attachment.downloadable`** (default `false`): an image card draws a Download button once it is ready. Nothing else about the type changes.
+
 ## 2.9.0
 
 ### Added
