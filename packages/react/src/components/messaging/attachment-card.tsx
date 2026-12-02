@@ -262,7 +262,7 @@ function ImageCard(p: Card & { onBroken: () => void }) {
           variant="secondary"
           aria-label={s("download", { name: p.name })}
           onClick={() => p.download()}
-          className={cn("absolute top-2 end-2 transition-fade pointer-fine:opacity-0 group-hover/image:opacity-100 focus-visible:opacity-100", downloadClass)}
+          className={cn("absolute top-2 end-2 transition-fade pointer-fine:opacity-0 pointer-fine:group-hover/image:opacity-100 pointer-fine:focus-visible:opacity-100", downloadClass)}
         >
           <Icon name="download" />
         </Button>
