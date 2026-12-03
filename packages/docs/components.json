@@ -14744,10 +14744,30 @@
             },
             "gap": {
               "type": "enum",
-              "description": "The space between cells, a step of the 4px scale: \"3\" is 12.",
+              "description": "The space between cells: a step of the 4px scale (\"3\" is 12) or of the named space scale (\"sm\" is 8, \"md\" 12, \"lg\" 16), which follows the theme.",
               "default": "0",
               "sample": "3",
-              "options": ["0", "1", "2", "3", "4", "5", "6", "8"]
+              "options": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "8",
+                "3xs",
+                "2xs",
+                "xs",
+                "sm",
+                "md",
+                "lg",
+                "xl",
+                "2xl",
+                "3xl",
+                "4xl",
+                "5xl"
+              ]
             },
             "asChild": {
               "type": "boolean",
@@ -25263,10 +25283,30 @@
             "children": { "type": "node", "description": "What sits in the row." },
             "gap": {
               "type": "enum",
-              "description": "The space between children, a step of the 4px scale: \"2\" is 8.",
+              "description": "The space between children: a step of the 4px scale (\"2\" is 8) or of the named space scale (\"sm\" is 8, \"md\" 12, \"lg\" 16), which follows the theme.",
               "default": "0",
               "sample": "2",
-              "options": ["0", "1", "2", "3", "4", "5", "6", "8"]
+              "options": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "8",
+                "3xs",
+                "2xs",
+                "xs",
+                "sm",
+                "md",
+                "lg",
+                "xl",
+                "2xl",
+                "3xl",
+                "4xl",
+                "5xl"
+              ]
             },
             "align": {
               "type": "enum",
@@ -29324,10 +29364,30 @@
             },
             "gap": {
               "type": "enum",
-              "description": "The space between children, a step of the 4px scale: \"3\" is 12.",
+              "description": "The space between children: a step of the 4px scale (\"3\" is 12) or of the named space scale (\"sm\" is 8, \"md\" 12, \"lg\" 16), which follows the theme.",
               "default": "0",
               "sample": "3",
-              "options": ["0", "1", "2", "3", "4", "5", "6", "8"]
+              "options": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "8",
+                "3xs",
+                "2xs",
+                "xs",
+                "sm",
+                "md",
+                "lg",
+                "xl",
+                "2xl",
+                "3xl",
+                "4xl",
+                "5xl"
+              ]
             },
             "align": {
               "type": "enum",
