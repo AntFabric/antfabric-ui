@@ -197,8 +197,11 @@
   --space-2xs:var(--af-space-2xs);
   --space-xs:var(--af-space-xs);
   --space-sm:var(--af-space-sm);
+  --space-sm-md:var(--af-space-sm-md);
   --space-md:var(--af-space-md);
+  --space-md-lg:var(--af-space-md-lg);
   --space-lg:var(--af-space-lg);
+  --space-lg-xl:var(--af-space-lg-xl);
   --space-xl:var(--af-space-xl);
   --space-2xl:var(--af-space-2xl);
   --space-3xl:var(--af-space-3xl);
@@ -505,8 +508,11 @@
   --spacing-2xs: var(--space-2xs);
   --spacing-xs: var(--space-xs);
   --spacing-sm: var(--space-sm);
+  --spacing-sm-md: var(--space-sm-md);
   --spacing-md: var(--space-md);
+  --spacing-md-lg: var(--space-md-lg);
   --spacing-lg: var(--space-lg);
+  --spacing-lg-xl: var(--space-lg-xl);
   --spacing-xl: var(--space-xl);
   --spacing-2xl: var(--space-2xl);
   --spacing-3xl: var(--space-3xl);

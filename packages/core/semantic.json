@@ -2141,6 +2141,18 @@
         }
       }
     },
+    "sm-md": {
+      "$type": "dimension",
+      "$value": "{space.smMd}",
+      "$description": "10px: the step between sm and md, for the side padding of list rows, menu items and sidebar rows and the gap between an avatar or icon and its text. Use sm or md where either fits.",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--space-sm-md",
+          "utility": "p-sm-md",
+          "source": "space.smMd"
+        }
+      }
+    },
     "md": {
       "$type": "dimension",
       "$value": "{space.md}",
@@ -2153,6 +2165,18 @@
         }
       }
     },
+    "md-lg": {
+      "$type": "dimension",
+      "$value": "{space.mdLg}",
+      "$description": "14px: the step between md and lg, for padding in roomy cards and rows (a notification's indent, an attachment card, a rail item). Use md or lg where either fits.",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--space-md-lg",
+          "utility": "p-md-lg",
+          "source": "space.mdLg"
+        }
+      }
+    },
     "lg": {
       "$type": "dimension",
       "$value": "{space.lg}",
@@ -2162,6 +2186,18 @@
           "cssVar": "--space-lg",
           "utility": "p-lg",
           "source": "space.lg"
+        }
+      }
+    },
+    "lg-xl": {
+      "$type": "dimension",
+      "$value": "{space.lgXl}",
+      "$description": "18px: the step between lg and xl, for the side gutter of the message pane (day dividers, the typing line) and of the palette's field. Use lg or xl where either fits.",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--space-lg-xl",
+          "utility": "p-lg-xl",
+          "source": "space.lgXl"
         }
       }
     },
