@@ -2,7 +2,11 @@
 
 ## 2.10.0
 
-A minor release: the full emoji set in the EmojiPicker and the Composer's `:` suggestions, named spacing classes and gaps, and options on FileViewer, AttachmentCard and Avatar. Nothing an app wrote stops working.
+A minor release: the full emoji set in the EmojiPicker and the Composer's `:` suggestions, named spacing classes and gaps, and options on FileViewer, AttachmentCard and Avatar. One type change may need a line in an app: `ComposerTrigger` gains `":"` (below).
+
+### Changed (types)
+
+- **`ComposerTrigger` is now `"@" | "/" | ":"`**, so `onSuggestionQueryChange` and `onSuggestionSelect` can be called with `":"`. A handler typed for the old union no longer type-checks: `(trigger: "@" | "/" | null, query: string) => …` and `(item, trigger: "@" | "/") => …` are TypeScript errors against the new props. Type the parameter as `ComposerTrigger` (exported from this package) and handle or ignore `":"`. At run time `onSuggestionQueryChange` is now also called with `":"` while someone types a word such as `:smi`, so a handler that treats every trigger other than `"@"` as `"/"` should check for `":"`; an app that passes no rows for it opens no list, and `replaceShortcodes` replaces nothing without rows. This is the only change in 2.10.0 an app may have to make.
 
 ### Added
 
