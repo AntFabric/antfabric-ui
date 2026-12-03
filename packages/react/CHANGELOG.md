@@ -5,7 +5,7 @@
 ### Added
 
 - **Named spacing classes** (`gap-sm`, `px-md`, `p-2xs`), from core's `theme.css`. The kit merges them with its own classes, so a product's `className="px-md"` on a part replaces the part's own padding instead of sitting beside it.
-- **`Stack`, `Row` and `Grid` take named gaps**: `gap="sm"` (any step `"3xs"` … `"5xl"`, from `space.*`, so a theme moves it), beside the 4px steps `"0"` … `"8"`. `StackGap` widens; every gap an app passes today draws as before.
+- **`Stack`, `Row` and `Grid` take named gaps**: `gap="sm"` (any step `"3xs"` … `"5xl"`, with `"sm-md"`, `"md-lg"` and `"lg-xl"`, from `space.*`, so a theme moves it), beside the 4px steps `"0"` … `"8"`. `StackGap` widens; every gap an app passes today draws as before.
 
 ## 2.9.0
 

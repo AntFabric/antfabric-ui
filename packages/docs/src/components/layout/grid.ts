@@ -26,7 +26,7 @@ const docs: ComponentDocs = {
           options: ["sidebar", "rail", "pane-list", "pane-aside", "content-reading", "content-prose", "dialog-sm", "dialog-md", "dialog-auth"],
           description: "As many columns as fit, each at least this wide: a role of the layout widths (sidebar, pane-aside, content-reading…). Wins over columns. On the phone the count is worked out from the grid's own width, so it is one column until the grid has been measured.",
         },
-        gap: { type: "enum", options: ["0", "1", "2", "3", "4", "5", "6", "8", "3xs", "2xs", "xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl"], default: "0", sample: "3", description: "The space between cells: a step of the 4px scale (\"3\" is 12) or of the named space scale (\"sm\" is 8, \"md\" 12, \"lg\" 16), which follows the theme." },
+        gap: { type: "enum", options: ["0", "1", "2", "3", "4", "5", "6", "8", "3xs", "2xs", "xs", "sm", "sm-md", "md", "md-lg", "lg", "lg-xl", "xl", "2xl", "3xl", "4xl", "5xl"], default: "0", sample: "3", description: "The space between cells: a step of the 4px scale (\"3\" is 12) or of the named space scale (\"sm\" is 8, \"md\" 12, \"lg\" 16), which follows the theme." },
         asChild: { type: "boolean", default: false, description: "Lays out its one child instead of a <div> of its own." },
         className: { type: "string", description: "Classes over the grid, merged over its own. Padding and size belong here: p-4, max-w-content-reading." },
         style: { type: "object", description: "Inline style over the classes. Prefer className." },

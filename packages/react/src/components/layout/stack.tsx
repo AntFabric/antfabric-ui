@@ -4,7 +4,7 @@ import { Slot } from "../../primitives/slot";
 import { cn } from "../../lib/utils";
 
 /** A step of the 4px scale (`"3"` is 12px), or of the named space scale (`"sm"` is `space.sm`, 8px; a theme may move it). */
-export type StackGap = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "8" | "3xs" | "2xs" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "5xl";
+export type StackGap = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "8" | "3xs" | "2xs" | "xs" | "sm" | "sm-md" | "md" | "md-lg" | "lg" | "lg-xl" | "xl" | "2xl" | "3xl" | "4xl" | "5xl";
 export type StackDirection = "row" | "column";
 export type StackAlign = "start" | "center" | "end" | "stretch" | "baseline";
 export type StackJustify = "start" | "center" | "end" | "between" | "around" | "evenly";
