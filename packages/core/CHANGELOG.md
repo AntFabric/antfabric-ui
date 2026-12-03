@@ -1,5 +1,11 @@
 # @antfabric/ui-core
 
+## 2.10.0
+
+### Added
+
+- **`defineTheme({ vars })`**, with the type **`ThemeVars`**: a product's own CSS variables, carried by its theme in the same sets as `tokens` (shared, the scheme, the profile, the OS; the narrower wins), written verbatim by `themeCss` in the theme's scope and inherited through `extends`. A name is `--` and a lower-case letter in kebab case, never `--af-` or `--tw-`; a value is a string a stylesheet can hold. A theme without `vars` keeps its id. Web and desktop only for now.
+
 ## 2.9.0
 
 ### Added

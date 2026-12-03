@@ -72,6 +72,19 @@ export interface ThemeFonts {
   mono?: string;
 }
 
+/**
+ * A product's own CSS variables, carried by its theme (web and desktop): each name is written as given (`"--ds-size-findbar"`), scoped like
+ * the theme's tokens, so a class over it (`w-(--ds-size-findbar)`) follows the scheme, the platform and the OS the root says. The sets
+ * are the tokens' (`shared`, then the scheme, the profile, the OS; the later wins). A name starts with `--` and a lower-case letter, in
+ * kebab case, and never with `--af-` (the kit's own) or `--tw-` (Tailwind's); a value is a string a stylesheet can hold, written as is.
+ */
+export interface ThemeVars {
+  shared?: Readonly<Record<string, string>>;
+  schemes?: Partial<Record<Scheme, Readonly<Record<string, string>>>>;
+  profiles?: Partial<Record<Platform, Readonly<Record<string, string>>>>;
+  os?: Partial<Record<OS, Readonly<Record<string, string>>>>;
+}
+
 export interface ThemeInput {
   /** Shown in the catalogue and in errors; part of the id. */
   name: string;
@@ -87,6 +100,8 @@ export interface ThemeInput {
   brand?: Partial<BrandTokens>;
   fonts?: ThemeFonts;
   tokens?: ThemeTokens;
+  /** The product's own CSS variables (`ThemeVars`), over the parent's. Web and desktop; the phone does not read them yet. */
+  vars?: ThemeVars;
 }
 
 /** A flattened override set: dotted token path → value, references already resolved to literals. */
@@ -102,6 +117,8 @@ export interface Theme {
     readonly profiles: Readonly<Partial<Record<Platform, TokenSet>>>;
     readonly os: Readonly<Partial<Record<OS, TokenSet>>>;
   };
+  /** The product's own variables (`ThemeInput.vars`, the parent's included), by set; absent when there are none. */
+  readonly vars?: ThemeVars;
 }
 
 /* ---------- defineTheme ---------- */
@@ -335,6 +352,42 @@ export function defineTheme(input: ThemeInput): Theme {
     named("os", t.os, OSES, (k) => `os.${k}`);
   }
 
+  // vars: the product's own variables, over the parent's, each set by name.
+  const vars = new Map<SetName, Record<string, string>>();
+  const putVar = (layer: string, set: SetName, name: string, v: unknown) => {
+    if (!/^--[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(name)) fail(layer, `"${name}" is not a variable name: it starts with -- and a lower-case letter, in kebab case`);
+    if (/^--(af|tw)-/.test(name)) fail(layer, `"${name}" is the kit's or Tailwind's: a theme's own variables never start with --af- or --tw-`);
+    if (typeof v !== "string" || !v.trim()) fail(layer, `${name} must be a non-empty string, got ${v === null ? "null" : typeof v === "string" ? '""' : typeof v}`);
+    const bad = flaw(v as string);
+    if (bad) fail(layer, `${name} is "${v as string}": a value cannot hold ${bad[1]} (character ${bad[0]})`);
+    if (!vars.has(set)) vars.set(set, {});
+    vars.get(set)![name] = v as string;
+  };
+  const readVars = (layer: string, given: ThemeVars | undefined) => {
+    if (given === undefined) return;
+    if (!isPlain(given)) fail(layer, "must be an object of sets (shared, schemes, profiles, os)");
+    for (const key of Object.keys(given)) if (!["shared", "schemes", "profiles", "os"].includes(key)) fail(layer, `"${key}" is not a set (shared, schemes, profiles, os)`);
+    const flat = (where: string, set: SetName, values: unknown) => {
+      if (values === undefined) return;
+      if (!isPlain(values)) fail(where, "must be an object of variable names and values");
+      for (const [name, v] of Object.entries(values as object)) putVar(where, set, name, v);
+    };
+    const named = <K extends string>(group: string, value: unknown, allowed: readonly K[], set: (k: K) => SetName) => {
+      if (value === undefined) return;
+      if (!isPlain(value)) fail(`${layer}.${group}`, "must be an object");
+      for (const [k, values] of Object.entries(value as object)) {
+        if (!allowed.includes(k as K)) fail(`${layer}.${group}`, `"${k}" is not one of ${allowed.join(", ")}`);
+        flat(`${layer}.${group}.${k}`, set(k as K), values);
+      }
+    };
+    flat(`${layer}.shared`, "shared", given.shared);
+    named("schemes", given.schemes, SCHEMES, (k) => `schemes.${k}`);
+    named("profiles", given.profiles, PLATFORMS, (k) => `profiles.${k}`);
+    named("os", given.os, OSES, (k) => `os.${k}`);
+  };
+  if (parent?.vars) readVars(`extends "${parent.name}" vars`, parent.vars);
+  readVars("vars", input.vars);
+
   // color.text.onBrand: by contrast on a `color.background.brand.default` this theme set (its brand or its tokens), unless its own tokens set `color.text.onBrand` for the scheme.
   for (const scheme of SCHEMES) {
     const set: SetName = `schemes.${scheme}`;
@@ -355,11 +408,25 @@ export function defineTheme(input: ThemeInput): Theme {
       shape[kind][key] = resolved;
     }
   }
-  // The hashed text keeps the `recipes: {}` it had when themes could carry recipe overrides, so a theme with none keeps its id.
-  const id = !sets.size ? "" : `${slug(name)}-${fnv1a(canonical(legacyNames({ sets: shape, recipes: {} })))}`;
+  // The product's variables, in the shape `ThemeInput.vars` has; only when there are any, so a theme without them is what it was.
+  let varShape: ThemeVars | undefined;
+  if (vars.size) {
+    const v: { shared?: Record<string, string>; schemes?: Record<string, Record<string, string>>; profiles?: Record<string, Record<string, string>>; os?: Record<string, Record<string, string>> } = {};
+    for (const [set, values] of vars) {
+      if (set === "shared") v.shared = values;
+      else {
+        const [kind, key] = set.split(".") as ["schemes" | "profiles" | "os", string];
+        (v[kind] ??= {})[key] = values;
+      }
+    }
+    varShape = v as ThemeVars;
+  }
+  // The hashed text keeps the `recipes: {}` it had when themes could carry recipe overrides, so a theme with none keeps its id; the
+  // variables join it only when there are any, so every theme without them keeps its id too.
+  const id = !sets.size && !varShape ? "" : `${slug(name)}-${fnv1a(canonical({ ...legacyNames({ sets: shape, recipes: {} }), ...(varShape ? { vars: varShape } : {}) }))}`;
 
   // Marked before it is frozen: the mark is a property, and a frozen object takes none.
-  const theme = deepFreeze(markBuilt({ id, name, sets: shape })) as Theme;
+  const theme = deepFreeze(markBuilt({ id, name, sets: shape, ...(varShape ? { vars: varShape } : {}) })) as Theme;
   written.set(theme, new Map([...sets].map(([set, values]) => [set, Object.freeze(values)] as const)));
   return theme;
 }
@@ -417,6 +484,24 @@ function base() {
 
 const sheets = new Map<string, string>();
 const SHEETS_MAX = 32;
+
+/**
+ * A theme's own variables as blocks, after its tokens': shared, then each scheme, each profile, each OS, all scoped like the tokens and equally
+ * specific, so the later block wins where two match (an OS over its profile over the scheme over shared), as the token layers do.
+ */
+function varRules(vars: ThemeVars | undefined, scope: string): [string, [string, string][]][] {
+  if (!vars) return [];
+  const out: [string, [string, string][]][] = [];
+  const push = (selector: string, values: Readonly<Record<string, string>> | undefined) => {
+    const decls = Object.entries(values ?? {});
+    if (decls.length) out.push([selector, decls]);
+  };
+  push(`[data-af-platform]${scope}`, vars.shared);
+  for (const s of SCHEMES) push(`[data-af-theme="${s}"]${scope}`, vars.schemes?.[s]);
+  for (const p of PLATFORMS) push(`[data-af-platform="${p}"]${scope}`, vars.profiles?.[p]);
+  for (const o of OSES) push(`[data-af-os="${o}"]${scope}`, vars.os?.[o]);
+  return out;
+}
 
 /**
  * The theme as CSS: the same blocks as `tokensCss()`, each selector scoped by `[data-af-theme-id="<id>"]` on the element that
@@ -542,6 +627,7 @@ export function themeCss(theme: Theme): string {
         ]
       : []),
     ...emitted.map((x) => rule(x.selector, [...x.decls].map(([k, d]) => [k, d.css]))),
+    ...varRules(theme.vars, scope).map(([selector, decls]) => rule(selector, decls)),
   ].join("\n");
   if (sheets.size >= SHEETS_MAX) sheets.delete(sheets.keys().next().value!);
   sheets.set(theme.id, out);

@@ -1,5 +1,11 @@
 # @antfabric/ui-react-native
 
+## 2.10.0
+
+### Added
+
+- **`ThemeProvider`** warns once in development when its theme carries `vars` (core's `defineTheme({ vars })`), which the phone does not read yet.
+
 ## 2.9.0
 
 No change to the phone's API. `ScrollArea`'s new `scrollbar` option is web and desktop only: the ScrollView already draws the system's scrollbars.
