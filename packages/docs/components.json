@@ -12485,7 +12485,7 @@
       "level": "molecule",
       "status": "beta",
       "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
-      "description": "Pick an emoji: a reaction on a message, the emoji of a status. A search field narrows the list to the emoji whose name or keywords hold what is typed, a bar of categories jumps to a section, and the list is the sections under their headings in a grid. The kit ships a small set (about seventy faces, hands and marks, in two categories: Smileys & people and Symbols) and an app can pass its own (emojis, categories). Recents come from the app (recent, listed first as Frequently used); the kit stores nothing, never closes itself and reports the glyph, in the skin tone the app set, through onEmojiSelect. Composed from EmojiPickerSearch, EmojiPickerCategories, EmojiPickerList and EmojiPickerEmpty. On the web it is the panel an app puts in a Popover (bare); on the phone it is a panel too, or with open a bottom sheet in the host over a scrim. A ContextMenu's + (ContextMenuReactionMore) opens one.",
+      "description": "Pick an emoji: a reaction on a message, the emoji of a status. A search field narrows the list to the emoji whose name, keywords or shortcodes hold what is typed (:+1 finds thumbs up), a bar of categories jumps to a section, and the list is the sections under their headings in a grid. The kit ships a small set (about seventy faces, hands and marks, in two categories: Smileys & people and Symbols); the full Unicode set (about 1,900 emoji in nine groups, with skin tones and shortcodes) is the opt-in entry @antfabric/ui-core/emoji-data, passed whole or as a loader (emojis, categories), and an app can pass its own. Recents come from the app (recent, listed first as Frequently used); the kit stores nothing, never closes itself and reports the glyph, in the person's skin tone, through onEmojiSelect. Composed from EmojiPickerSearch, EmojiPickerCategories, EmojiPickerSkinTone, EmojiPickerList, EmojiPickerPreview, EmojiPickerLoading and EmojiPickerEmpty. On the web it is the panel an app puts in a Popover (bare); on the phone it is a panel too, or with open a bottom sheet in the host over a scrim. A ContextMenu's + (ContextMenuReactionMore) opens one.",
       "files": {
         "react": "packages/react/src/components/overlays/emoji-picker.tsx",
         "reactNative": "packages/react-native/src/components/overlays/emoji-picker.tsx",
@@ -12504,7 +12504,7 @@
           "props": {
             "children": {
               "type": "node",
-              "description": "The parts, in the order the app wants them: EmojiPickerSearch, EmojiPickerCategories, EmojiPickerList, EmojiPickerEmpty. Leave a part out and it is not drawn (1.2's panel had no category bar)."
+              "description": "The parts, in the order the app wants them: EmojiPickerSearch, EmojiPickerCategories, EmojiPickerSkinTone, EmojiPickerList, EmojiPickerPreview, EmojiPickerLoading, EmojiPickerEmpty. Leave a part out and it is not drawn (1.2's panel had no category bar). Left out, the search, the loading line, the list and the empty line."
             },
             "onEmojiSelect": {
               "type": "event",
@@ -12518,9 +12518,15 @@
             },
             "skinTone": {
               "type": "enum",
-              "description": "The tone the emoji that take one (hands: thumbs up, clapping hands) are drawn in and reported with. The kit has no tone picker: the app holds the person's choice.",
+              "description": "The tone the emoji that take one (hands: thumbs up, clapping hands) are drawn in and reported with. Left out, the picker keeps its own, chosen in EmojiPickerSkinTone (the default yellow to start); an app that remembers the person's choice passes it with onSkinToneChange.",
               "default": "default",
               "options": ["default", "light", "medium-light", "medium", "medium-dark", "dark"]
+            },
+            "onSkinToneChange": {
+              "type": "event",
+              "description": "The person chose a tone in EmojiPickerSkinTone. With skinTone the app holds the choice; with neither, the picker does.",
+              "args": "skinTone: EmojiSkinTone",
+              "changes": "skinTone"
             },
             "searchable": {
               "type": "boolean",
@@ -12529,11 +12535,15 @@
             },
             "emojis": {
               "type": "array",
-              "description": "The emoji to pick from, as { emoji, name, category, keywords?, tones? }: the name is what a screen reader reads and the search matches. Left out, the built-in set."
+              "description": "The emoji to pick from, as { emoji, name, category, keywords?, tones?, shortcodes?, version?, skins? }: the name is what a screen reader reads and the search matches, with the keywords and shortcodes. Or a loader, () => import(\"@antfabric/ui-core/emoji-data\").then((m) => m.EMOJI_FULL), called once after the first render, with EmojiPickerLoading drawn until it settles (a server render draws the loading line). Left out, the built-in set."
             },
             "categories": {
               "type": "array",
-              "description": "The sections in order, as { key, label?, icon? }: key is what each emoji's category names, label the heading and the bar button's name (the built-in two take theirs from strings), icon a lucide name. Left out, the built-in Smileys & people and Symbols."
+              "description": "The sections in order, as { key, label?, icon? }: key is what each emoji's category names, label the heading and the bar button's name (the built-in two and the full set's nine, EMOJI_GROUPS, take theirs from strings), icon a lucide name. Left out, the built-in Smileys & people and Symbols."
+            },
+            "emojiVersion": {
+              "type": "number",
+              "description": "The newest Unicode emoji version to list (15.1): an emoji whose version is higher is left out, recents too, since an OS whose emoji font is older draws it as a box. The web leaves out nothing unless it is given. The phone, when it is not given, takes a conservative guess from the ThemeProvider's os and osVersion (osEmojiVersion in core: iOS 18 lists up to 15.1, iOS 26 up to 16.0, an unknown version up to 13.0), which an app that knows better overrides."
             },
             "aria-label": {
               "type": "string",
@@ -12559,14 +12569,14 @@
             "className": { "type": "string", "description": "Classes over the panel, merged over its own." },
             "strings": {
               "type": "object",
-              "description": "This picker's built-in text (the search's name, the headings, the empty line, how many matched) over the tree's and the English defaults."
+              "description": "This picker's built-in text (the search's name, the headings, the empty and loading lines, the tone names, how many matched) over the tree's and the English defaults."
             }
           }
         },
         "search": {
           "slot": "emoji-picker-search",
           "element": "div",
-          "description": "The search field: a magnifier and a pill-shaped input. It narrows the list to the emoji whose name or keywords hold what is typed (case ignored), and says politely how many matched. On the web ArrowDown moves into the grid. Draws nothing when the picker is not searchable.",
+          "description": "The search field: a magnifier and a pill-shaped input. It narrows the list to the emoji whose name, keywords or shortcodes hold what is typed (case ignored, a leading or trailing : left off, so :+1: finds thumbs up), and says politely how many matched. On the web ArrowDown moves into the grid. Draws nothing when the picker is not searchable.",
           "props": {
             "placeholder": {
               "type": "string",
@@ -12578,19 +12588,42 @@
         "categories": {
           "slot": "emoji-picker-categories",
           "element": "div",
-          "description": "The bar of one icon button per section (Frequently used, Smileys & people, Symbols). A press scrolls the list to the section and lights the button; the button of the section on show is lit as the list scrolls. Each is named by its section's heading.",
+          "description": "The bar of one icon button per section (Frequently used, Smileys & people, Symbols; the full set's nine groups). A press scrolls the list to the section and lights the button; the button of the section on show is lit as the list scrolls. Each is named by its section's heading.",
           "props": { "className": { "type": "string", "description": "Classes over the bar, merged over its own." } }
         },
         "list": {
           "slot": "emoji-picker-list",
           "element": "div",
-          "description": "The scrolling area: each section is a group named by its heading, over a grid of eight emoji to a row. Each emoji is a button named by its name (\"thumbs up\"). On the web the grid is one tab stop with the arrow keys over it. Draws nothing while nothing matches the search.",
+          "description": "The scrolling area: each section is a group named by its heading, over a grid of eight emoji to a row. Each emoji is a button named by its name (\"thumbs up\"). On the web the grid is one tab stop with the arrow keys over it, and the first twelve rows are drawn at once: a section past them keeps its rows' height and draws its emoji when the list scrolls near it, a category jumps to it or the keys reach it. On the phone it is a virtualised list of headings and rows. Draws nothing while nothing matches the search.",
           "props": { "className": { "type": "string", "description": "Classes over the list, merged over its own." } }
+        },
+        "skinTone": {
+          "slot": "emoji-picker-skin-tone",
+          "element": "div",
+          "description": "The tone chooser: a radio group of six buttons, a raised hand in each tone (the default yellow, then light to dark), named by its tone. The chosen one is lit. On the web it is one tab stop and the arrow keys move and choose. Choosing sets the picker's skinTone and calls onSkinToneChange.",
+          "props": { "className": { "type": "string", "description": "Classes over the row, merged over its own." } }
+        },
+        "preview": {
+          "slot": "emoji-picker-preview",
+          "element": "div",
+          "description": "The footer that names the active emoji: the one under the pointer (on the phone, the one last pressed down on), else the grid's tab stop, the first to start. It draws the glyph in the picker's tone, the name and the first shortcode (:thumbsup:), over a hairline. Hidden from screen readers, which hear the name on each emoji. Draws nothing while nothing is listed.",
+          "props": {
+            "className": { "type": "string", "description": "Classes over the footer, merged over its own." }
+          }
+        },
+        "loading": {
+          "slot": "emoji-picker-loading",
+          "element": "div",
+          "description": "What the panel says while a lazy set (emojis as a loader) loads; the list, the bar and the empty line draw nothing meanwhile, and the panel is aria-busy. Draws nothing once the set is in, or when it was given whole.",
+          "props": {
+            "children": { "type": "node", "description": "What it says. Default: the built-in \"Loading emoji…\"." },
+            "className": { "type": "string", "description": "Classes over the line, merged over its own." }
+          }
         },
         "empty": {
           "slot": "emoji-picker-empty",
           "element": "div",
-          "description": "What the panel says while nothing matches the search. Draws nothing while something does.",
+          "description": "What the panel says while nothing matches the search. Draws nothing while something does, or while a lazy set loads.",
           "props": {
             "children": { "type": "node", "description": "What it says. Default: the built-in \"No emoji found\"." },
             "className": { "type": "string", "description": "Classes over the line, merged over its own." }
@@ -12604,6 +12637,7 @@
           "The panel is a labelled group; each section is a group named by its heading, and each emoji is a button named by its name (\"thumbs up\"), never by the glyph alone.",
           "The search field is a searchbox named \"Search emoji\"; how many emoji matched (or that none did) is said once, politely, through the page's announcer when the typing pauses.",
           "On the web the grid is one tab stop (roving tabindex): Tab goes search, bar, grid, and the arrow keys move inside the grid. The bar's buttons are named by their section's heading and the lit one is aria-current.",
+          "The tone chooser is a radio group named \"Skin tone\", each option named by its tone (\"Medium skin tone\"); the footer (EmojiPickerPreview) is hidden from screen readers, which hear the same name on each emoji. While a lazy set loads the panel is aria-busy and says \"Loading emoji…\".",
           "The phone's sheet is modal to a screen reader (accessibilityViewIsModal), starts the reader at its title, and can be dismissed by the escape gesture, Back and the grabber, so it is never a trap."
         ]
       },
@@ -12647,6 +12681,51 @@
           "props": { "skinTone": "medium-dark", "recent": ["👍️", "🙏", "👏"] }
         },
         {
+          "name": "Full set",
+          "description": "The full Unicode set (EMOJI_FULL, about 1,900 emoji) in its nine groups (EMOJI_GROUPS), with the person's recents first and a footer naming the emoji under the pointer. The list draws its first rows at once and each further group as it scrolls near.",
+          "props": {
+            "emojis": "[1914 items]",
+            "categories": [
+              { "key": "smileysEmotion", "icon": "smile" },
+              { "key": "peopleBody", "icon": "hand" },
+              { "key": "animalsNature", "icon": "paw-print" },
+              { "key": "foodDrink", "icon": "apple" },
+              { "key": "travelPlaces", "icon": "plane" },
+              { "key": "activities", "icon": "volleyball" },
+              { "key": "objects", "icon": "lightbulb" },
+              { "key": "symbols", "icon": "heart" },
+              { "key": "flags", "icon": "flag" }
+            ]
+          },
+          "slots": ["children"]
+        },
+        {
+          "name": "Shortcode search",
+          "description": "The search reads shortcodes as well as names: :+1, +1 and thumbs all find 👍️, and :tada: finds 🎉 (a leading or trailing : is left off). The footer shows each emoji's first shortcode, here thumbs up's :+1:.",
+          "props": {
+            "emojis": "[1914 items]",
+            "categories": [
+              { "key": "smileysEmotion", "icon": "smile" },
+              { "key": "peopleBody", "icon": "hand" },
+              { "key": "animalsNature", "icon": "paw-print" },
+              { "key": "foodDrink", "icon": "apple" },
+              { "key": "travelPlaces", "icon": "plane" },
+              { "key": "activities", "icon": "volleyball" },
+              { "key": "objects", "icon": "lightbulb" },
+              { "key": "symbols", "icon": "heart" },
+              { "key": "flags", "icon": "flag" }
+            ],
+            "recent": ["👍️", "🎉"]
+          },
+          "slots": ["children"]
+        },
+        {
+          "name": "Skin tone chooser",
+          "description": "EmojiPickerSkinTone under the search: the person chose medium, and the hands (👋 👍️ 👏 🙏) are drawn and reported in it. The picker keeps the choice; an app that remembers it passes skinTone and onSkinToneChange.",
+          "props": { "skinTone": "medium", "recent": ["👍️", "🙏", "👏"] },
+          "slots": ["children"]
+        },
+        {
           "name": "Bottom sheet",
           "description": "The phone's sheet: open, with a title and its close button. In the app it rises over the screen on a scrim; here it is drawn in place.",
           "props": { "open": true, "title": "React to message" },
@@ -12675,6 +12754,16 @@
           "handling": "The grid and the bar run right to left under AntFabricRoot dir=\"rtl\", and ArrowLeft moves to the next emoji. The search field's magnifier sits at the reading start."
         },
         {
+          "title": "Emoji newer than the OS",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "An emoji whose version is above emojiVersion is left out of the list, the search and the recents, so no box is drawn for a glyph the OS's font lacks. The phone guesses the version from the OS when it is not given (conservatively: only the major version is known, so iOS 18 reads 15.1 although 18.4 draws 16.0); the web lists everything unless the app passes it. Here five faces from Emoji 13.0 to 16.0 with emojiVersion 14: two are listed."
+        },
+        {
+          "title": "Lazy data",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "emojis as a loader (() => import(\"@antfabric/ui-core/emoji-data\").then((m) => m.EMOJI_FULL)) is called once, after the first render: until it settles EmojiPickerLoading says \"Loading emoji…\", the panel is aria-busy, and the list, the bar and the empty line draw nothing. A server render draws that loading state. A loader that fails leaves the set empty, so the empty line shows. A new function on a later render (an inline arrow) is not called again."
+        },
+        {
           "title": "Inside a Popover",
           "platforms": ["web", "desktop"],
           "handling": "Radix moves focus to the first tabbable inside the panel, the search field, when the Popover opens, and Esc closes the Popover whatever is typed. The panel is its own card: use a bare PopoverContent."
@@ -12688,14 +12777,16 @@
       "platforms": {
         "web": {
           "status": "ready",
-          "base": "The kit's own parts (no library): a labelled group holding a search input, a bar of buttons and a scrolling list of sections whose emoji are buttons in a roving tab stop, drawn with Tailwind classes from the shared spec (packages/core/src/variants/overlays/emoji-picker.ts). The emoji set, the search, the sections and the grid's key steps are core's (packages/core/src/emoji.ts)",
-          "import": "import { EmojiPicker, EmojiPickerSearch, EmojiPickerCategories, EmojiPickerList, EmojiPickerEmpty } from \"@antfabric/ui-react\"",
+          "base": "The kit's own parts (no library): a labelled group holding a search input, a bar of buttons, a tone chooser, a scrolling list of sections whose emoji are buttons in a roving tab stop (the first twelve rows drawn at once, the rest as they come near) and a footer, drawn with Tailwind classes from the shared spec (packages/core/src/variants/overlays/emoji-picker.ts). The emoji set, the search, the sections and the grid's key steps are core's (packages/core/src/emoji.ts); the full set is core's opt-in entry (packages/core/src/emoji-data.ts, from emojibase-data)",
+          "import": "import { EmojiPicker, EmojiPickerSearch, EmojiPickerCategories, EmojiPickerSkinTone, EmojiPickerList, EmojiPickerPreview, EmojiPickerLoading, EmojiPickerEmpty } from \"@antfabric/ui-react\"",
           "notes": [
             "Put the panel in a Popover with a bare PopoverContent (the panel is its own card): <PopoverContent bare><EmojiPicker onEmojiSelect={…} /></PopoverContent>. Radix moves focus to the search field when the panel opens; close the popover from onEmojiSelect.",
             "The kit stores nothing: pass recent (the glyphs the person used last) and add the picked emoji to it from onEmojiSelect.",
             "ContextMenuReactionMore (the + after a ContextMenu's quick reactions) opens the picker: the app handles its onSelect by opening a Popover that holds an EmojiPicker, and reacts through onEmojiSelect.",
-            "The search matches an emoji's name and keywords, case ignored; the built-in names are Unicode's short names (\"thumbs up\"). The count of matches is said once, politely, when the typing pauses.",
-            "Skin tone is the app's: pass skinTone and the emoji that take one are drawn and reported in it."
+            "The search matches an emoji's name, keywords and shortcodes, case ignored, with a leading or trailing : left off (:+1 and thumbs both find 👍️); the names are Unicode's short names (\"thumbs up\"), the full set's shortcodes iamcal's (Slack's). The count of matches is said once, politely, when the typing pauses.",
+            "The full set: emojis={() => import(\"@antfabric/ui-core/emoji-data\").then((m) => m.EMOJI_FULL)} with categories={EMOJI_GROUPS}, imported from the root of @antfabric/ui-core (a static import of the data entry would bundle the data). The loader keeps the data (about 190 KB of source) out of the app's first bundle; EmojiPickerLoading shows until it is in. The data is bundled, never fetched: the kit makes no network request.",
+            "Skin tone: EmojiPickerSkinTone lets the person choose; the picker keeps the choice unless the app passes skinTone and onSkinToneChange to remember it. The emoji that take a tone are drawn and reported in it, each glyph the data's own (emojibase's skins).",
+            "emojiVersion leaves out emoji newer than a Unicode version. The web filters nothing unless it is given: a browser's emoji font is the system's, and only the app can judge it."
           ],
           "keyboard": [
             { "keys": "ArrowDown (in the search field)", "action": "Moves into the grid, onto its tab stop" },
@@ -12709,27 +12800,33 @@
             },
             { "keys": "Home / End", "action": "The first / last emoji of the row" },
             { "keys": "Ctrl+Home / Ctrl+End", "action": "The first / last emoji of the grid" },
-            { "keys": "Enter / Space", "action": "Picks the focused emoji" }
+            { "keys": "Enter / Space", "action": "Picks the focused emoji" },
+            {
+              "keys": "ArrowLeft / ArrowRight (in the tone chooser)",
+              "action": "Moves to and chooses the previous / next tone"
+            }
           ]
         },
         "desktop": {
           "status": "ready",
           "base": "The same parts as web at desktop density",
-          "import": "import { EmojiPicker, EmojiPickerSearch, EmojiPickerCategories, EmojiPickerList, EmojiPickerEmpty } from \"@antfabric/ui-react\""
+          "import": "import { EmojiPicker, EmojiPickerSearch, EmojiPickerCategories, EmojiPickerSkinTone, EmojiPickerList, EmojiPickerPreview, EmojiPickerLoading, EmojiPickerEmpty } from \"@antfabric/ui-react\""
         },
         "mobile": {
           "status": "ready",
-          "base": "The kit's own parts, drawn with Uniwind from the same spec (packages/core/src/variants/overlays/emoji-picker.ts) and the sheet's classes (emojiPickerSheet): a 260pt panel (1.2's), a pill search field, and a scrolling list of Pressable emoji; with open, the host's bottom sheet over a scrim (ThemeProvider portalHost), in place when there is no host",
-          "import": "import { EmojiPicker, EmojiPickerSearch, EmojiPickerCategories, EmojiPickerList, EmojiPickerEmpty } from \"@antfabric/ui-react-native\"",
+          "base": "The kit's own parts, drawn with Uniwind from the same spec (packages/core/src/variants/overlays/emoji-picker.ts) and the sheet's classes (emojiPickerSheet): a 260pt panel (1.2's), a pill search field, and a virtualised list (FlatList) of headings and rows of eight Pressable emoji; with open, the host's bottom sheet over a scrim (ThemeProvider portalHost), in place when there is no host",
+          "import": "import { EmojiPicker, EmojiPickerSearch, EmojiPickerCategories, EmojiPickerSkinTone, EmojiPickerList, EmojiPickerPreview, EmojiPickerLoading, EmojiPickerEmpty } from \"@antfabric/ui-react-native\"",
           "notes": [
             "With open the picker is a bottom sheet: Liquid Glass on iOS 26 as the context menu's was, a grabber, an optional title with a close button, and a search field that rises above the keyboard. A screen reader starts at the title (else the grabber).",
             "The scrim, the grabber, the close button, the screen reader's escape gesture and Android's back button dismiss the sheet (onOpenChange(false)); the app sets open. Without open the panel is drawn where the app puts it, as 1.2 drew it under the reactions.",
-            "Each emoji is a button named by its name; the grid is eight to a row, each cell a 44pt tall touch target (1.2's were bare text), and the list scrolls inside the panel.",
+            "Each emoji is a button named by its name; the grid is eight to a row, each cell a 44pt tall touch target (1.2's were bare text), and the list scrolls inside the panel. The list is a FlatList of headings and rows, so the full set mounts only the rows near the view; a category scrolls to its heading's row.",
+            "emojiVersion defaults to a conservative guess from the ThemeProvider's os and osVersion (osEmojiVersion: iOS 18 lists up to Emoji 15.1, iOS 26 up to 16.0, Android and an unknown version up to 13.0), so the full set shows no box for an emoji the OS cannot draw. Pass it to override.",
             "The glyph is the h1 type role (26 on the web and desktop, 28 here): 1.2 drew 26 on the phone and no role is 26 there."
           ],
           "gestures": [
             { "gesture": "Tap an emoji", "action": "Picks it (onEmojiSelect)" },
             { "gesture": "Tap a category", "action": "Scrolls the list to its section" },
+            { "gesture": "Tap a tone", "action": "Chooses it (onSkinToneChange)" },
             { "gesture": "Tap the scrim, or the grabber", "action": "Dismisses the sheet" }
           ]
         }

@@ -1,5 +1,19 @@
 # @antfabric/ui-react-native
 
+## 2.10.0
+
+The EmojiPicker takes the full Unicode set, as on the web. Nothing an app wrote stops working.
+
+### Added
+
+- **`EmojiPicker` `emojis` as a loader**, **`EmojiPickerLoading`**, **`EmojiPickerSkinTone`** (an accessible radio group; `skinTone` is controllable with **`onSkinToneChange`**), **`EmojiPickerPreview`** (the emoji last pressed down on, else the first listed; hidden from VoiceOver and TalkBack) and shortcode search, as on the web.
+- **`emojiVersion`**: not given, the phone takes a conservative guess from the `ThemeProvider`'s `os` and `osVersion` (`osEmojiVersion` in core), so the full set shows no box for an emoji the OS's font lacks. Pass it to override.
+
+### Changed
+
+- **The list is a virtualised `FlatList`** of headings and rows of eight (it was a `ScrollView` of every emoji), so only the rows near the view are mounted; a category scrolls to its heading's row, and the bar lights the section on show. The sheet, the scrim, Back, the escape gesture, keyboard avoidance, Liquid Glass, right-to-left and the result-count announcement are unchanged. Each section's heading is now a header row rather than the name of a group around its grid.
+- **The category bar scrolls sideways** when its buttons are wider than the panel (the full set's ten); a short bar spreads across it as before.
+
 ## 2.9.0
 
 No change to the phone's API. `ScrollArea`'s new `scrollbar` option is web and desktop only: the ScrollView already draws the system's scrollbars.

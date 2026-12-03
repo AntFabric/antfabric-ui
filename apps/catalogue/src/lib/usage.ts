@@ -53,6 +53,8 @@ function attributes(props: Record<string, PropDoc>, given: Record<string, unknow
     if (v === "" || v === undefined || v === null) continue;
     if (v === true) attrs.push(k);
     else if (v === false) attrs.push(`${k}={false}`);
+    // A list as long as the full emoji set is the app's data, not something to copy from the call site.
+    else if (Array.isArray(v) && v.length > 100) attrs.push(`${k}={[/* ${v.length} items */]}`);
     else attrs.push(`${k}=${jsx(v)}`);
   }
   if (root) {

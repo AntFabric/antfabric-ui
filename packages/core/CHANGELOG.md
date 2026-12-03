@@ -1,5 +1,22 @@
 # @antfabric/ui-core
 
+## 2.10.0
+
+### Added
+
+- **The full emoji set, opt-in**: the entry `@antfabric/ui-core/emoji-data` exports `EMOJI_FULL` (1,914 emoji from emojibase-data 17.0.0, every group but Component, with CLDR names, keywords, iamcal (Slack) shortcodes, Unicode versions and skin-tone glyphs) and `EMOJI_GROUPS`. No root imports it. Every glyph is emojibase's own string, U+FE0F included, and `pnpm check emoji` holds it there. NOTICE names emojibase-data (MIT).
+- **`EmojiItem`** gains `shortcodes`, `version` and `skins`. New helpers: `emojiInTone` (the data's toned glyph), `searchEmoji`, `emojiSuggestions`, `emojiByShortcode` and `replaceShortcodes`; `matchEmoji` leaves off a leading or trailing `:` and matches shortcodes. `ComposerSuggestion` gains `emoji`.
+- **`EMOJI_GROUPS` in the root** too (the nine `{ key, icon }`), so an app that loads the full set lazily can pass `categories` without importing the data.
+- **`EmojiSource`** (a set, or a loader `() => Promise<readonly EmojiItem[]>`) and **`useEmojiSource`**, the loading both kits share; **`emojiSections`** takes `emojiVersion` (an emoji whose `version` is higher is left out, recents too).
+- **`osEmojiVersion(os, osVersion)`**: a conservative guess at the newest emoji version an OS's font draws (only the major version is known: iOS 18 reads 15.1, iOS 26 16.0, an unknown version 13.0), for the phone's default.
+- **`EMOJI_SKIN_TONES`** (the six tones in order) and **`EMOJI_TONE_SAMPLE`** (raised hand, the glyph a tone chooser draws).
+- **Strings** for `emoji-picker`: the nine group headings (`smileysEmotion` … `flags`; `symbols` already existed), `loading`, `skinTone` and one name per tone (`skinToneDefault` … `skinToneDark`).
+- **Spec slots** on `emoji-picker`: `-loading`, `-skin-tone`, `-skin-tone-option`, `-preview` and its `-preview-emoji`, `-preview-text`, `-preview-name`, `-preview-shortcode`; the phone's `emojiPickerSheet` gains `categoriesScroll`, `categoriesFill`, `headingCell` and `sectionEnd`.
+
+### Changed
+
+- Eleven glyphs of the built-in set (and the docs' samples) carry emojibase's U+FE0F (👍️ ✅️ 🏠️ …), so a reaction the kit sends is the same string as one any other emojibase app sends. Only invisible bytes change.
+
 ## 2.9.0
 
 ### Added

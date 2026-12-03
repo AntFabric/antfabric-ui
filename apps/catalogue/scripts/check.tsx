@@ -2134,7 +2134,9 @@ function Row({ tone, glyph = "pin" }) {
 const ICON_PROBE_NAMES = ["circle-alert", "info", "bold-icon", "pin", "pencil", "triangle-alert", "dynamic:`chevron-${tone}`"];
 
 /** Icon maps core exports for both kits to draw by key (`attachmentGlyph[fileType]`), which a kit file's syntax tree cannot follow: their names count as drawn by each kit. */
-const CORE_ICON_MAPS: Record<string, readonly string[]> = { attachmentGlyph: Object.values(Core.attachmentGlyph) };
+// The full emoji set's groups (`@antfabric/ui-core/emoji-data`): an app passes them as an EmojiPicker's `categories`, and each kit draws their icons
+// on the category bar, so each kit registers them as it registers its own.
+const CORE_ICON_MAPS: Record<string, readonly string[]> = { attachmentGlyph: Object.values(Core.attachmentGlyph), EMOJI_GROUPS: Core.EMOJI_GROUPS.map((group) => String(group.icon)) };
 
 /**
  * A kit ships only the lucide icons it draws (`src/lib/icons.ts`), so every name its source spells for an icon (`readIconNames`: `<Icon name>`,
@@ -3614,6 +3616,11 @@ async function checkEmoji() {
     if (!glyphs.has(item.emoji)) err(at, `EMOJI_FULL's ${item.name} is ${hex(item.emoji)}, which emojibase does not spell`);
     for (const tone of tones) if (item.skins && !glyphs.has(item.skins[tone]!)) err(at, `EMOJI_FULL's ${item.name} in ${tone} is ${hex(item.skins[tone]!)}, which emojibase does not spell`);
   }
+  // The root's EMOJI_GROUPS (what a lazy loader's app passes as categories) is the data's groups, in the data's order, and the entry's is the same list.
+  const groupKeys = Core.EMOJI_GROUPS.map((group) => group.key);
+  const dataKeys = [...new Set(Full.EMOJI_FULL.map((item) => item.category))];
+  if (groupKeys.join() !== dataKeys.join()) err(at, `EMOJI_GROUPS is [${groupKeys.join(", ")}]; the full set's groups are [${dataKeys.join(", ")}]`);
+  if (Full.EMOJI_GROUPS !== Core.EMOJI_GROUPS) err(at, "@antfabric/ui-core/emoji-data's EMOJI_GROUPS is not the root's");
   const coded = (e: { hexcode: string }) => e.hexcode in shortcodes;
   const fe0f = (g: string) => g.includes("\uFE0F");
   const want = data.filter((e) => coded(e) && fe0f(e.emoji)).length;

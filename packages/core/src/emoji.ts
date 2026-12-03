@@ -1,7 +1,8 @@
 /**
  * What an EmojiPicker draws and how it moves: a small built-in set of emoji with names and categories, the search over it, the sections the
- * picker lists, the skin tone and the arrow keys' step over a grid. Plain data and pure functions, no dependency: an app passes its own set
- * (`emojis`, `categories`) and its own recents (`recent`); the kit stores nothing. The full Unicode set, with shortcodes and skin-tone glyphs,
+ * picker lists, the skin tone and the arrow keys' step over a grid. Plain data and pure functions, no dependency (the loading of a lazy set is
+ * `useEmojiSource`, in `emoji-source.ts`, so the data entry never reaches React): an app passes its own set (`emojis`, `categories`) and its own
+ * recents (`recent`); the kit stores nothing. The full Unicode set, with shortcodes and skin-tone glyphs,
  * is the opt-in entry `@antfabric/ui-core/emoji-data` (`EMOJI_FULL`, `EMOJI_GROUPS`), from emojibase-data. Every glyph the kit ships is
  * emojibase's own string, U+FE0F included, so a reaction from the kit and one from any other emojibase app are the same string.
  */
@@ -10,6 +11,9 @@ import type { IconName } from "./items";
 
 /** A skin tone applied to the emoji that take one (hands). `default` is the yellow, unmodified glyph. */
 export type EmojiSkinTone = "default" | "light" | "medium-light" | "medium" | "medium-dark" | "dark";
+
+/** The six tones, in the order a tone chooser lists them (lightest after the default). */
+export const EMOJI_SKIN_TONES: readonly EmojiSkinTone[] = ["default", "light", "medium-light", "medium", "medium-dark", "dark"];
 
 /** One emoji of a set. */
 export interface EmojiItem {
@@ -41,10 +45,60 @@ export interface EmojiCategory {
   icon?: IconName;
 }
 
+/** What a picker's `emojis` takes: a set, or a function that loads one (`() => import('@antfabric/ui-core/emoji-data').then((m) => m.EMOJI_FULL)`). */
+export type EmojiSource = readonly EmojiItem[] | (() => Promise<readonly EmojiItem[]>);
+
+/**
+ * The newest Unicode emoji version an OS's own emoji font is known to draw, for a picker that leaves newer emoji out (they would draw as a
+ * box). Deliberately conservative: only the major version is known here, so a point release that added emoji does not count (iOS 17.4 added
+ * Emoji 15.1 and iOS 18.4 Emoji 16.0, so iOS 17 reads 15.0 and iOS 18 15.1). Below the table, or with no version (Android, where the font
+ * also depends on the device maker and on Google Play's font updates), it reads 13.0. An app that knows better passes `emojiVersion`.
+ */
+export function osEmojiVersion(os: "ios" | "android", osVersion?: number): number {
+  if (osVersion === undefined) return 13;
+  const table: readonly (readonly [number, number])[] =
+    os === "ios"
+      ? [
+          [26, 16],
+          [18, 15.1],
+          [17, 15],
+          [16, 14],
+          [15, 13.1],
+          [14, 12.1],
+        ]
+      : [
+          [16, 16],
+          [15, 15.1],
+          [14, 15],
+          [13, 14],
+          [12, 13.1],
+        ];
+  for (const [version, emoji] of table) if (osVersion >= version) return emoji;
+  return os === "ios" ? 12 : 13;
+}
+
 /** The categories the built-in set uses, in order. The heading and the button's name are the picker's strings (`smileys`, `symbols`). */
 export const EMOJI_CATEGORIES: readonly EmojiCategory[] = [
   { key: "smileys", icon: "smile" },
   { key: "symbols", icon: "sparkles" },
+];
+
+/**
+ * The nine groups of the full set (`@antfabric/ui-core/emoji-data`'s `EMOJI_FULL`), in emojibase's order (its Component group left out), each with
+ * its bar icon; each heading is the picker's string of the same key. In the root, beside the built-in set's, so an app that loads the full set
+ * lazily (`emojis={() => import('@antfabric/ui-core/emoji-data').then((m) => m.EMOJI_FULL)}`) passes `categories={EMOJI_GROUPS}` without
+ * importing the data; `./emoji-data` exports the same list.
+ */
+export const EMOJI_GROUPS: readonly EmojiCategory[] = [
+  { key: "smileysEmotion", icon: "smile" },
+  { key: "peopleBody", icon: "hand" },
+  { key: "animalsNature", icon: "paw-print" },
+  { key: "foodDrink", icon: "apple" },
+  { key: "travelPlaces", icon: "plane" },
+  { key: "activities", icon: "volleyball" },
+  { key: "objects", icon: "lightbulb" },
+  { key: "symbols", icon: "heart" },
+  { key: "flags", icon: "flag" },
 ];
 
 /** The key and icon of the section the app's `recent` emoji fill, ahead of the others. */
@@ -157,6 +211,15 @@ export function emojiInTone(item: EmojiItem, tone: EmojiSkinTone = "default"): s
   return item.skins?.[tone] ?? (item.skins ? item.emoji : toneEmoji(item.emoji, tone, !!item.tones));
 }
 
+/** The emoji a skin-tone chooser draws each tone with: raised hand, in emojibase's own glyphs. */
+export const EMOJI_TONE_SAMPLE: EmojiItem = {
+  emoji: "✋️",
+  name: "raised hand",
+  category: "peopleBody",
+  tones: true,
+  skins: { light: "✋🏻", "medium-light": "✋🏼", medium: "✋🏽", "medium-dark": "✋🏾", dark: "✋🏿" },
+};
+
 /** What a person typed, as the search reads it: lower case, the spaces at the ends and a `:` before or after it (`:thumbs`, `:+1:`) left off. */
 const searchWords = (query: string) =>
   query
@@ -243,14 +306,17 @@ export interface EmojiSectionsOptions {
   recent?: readonly string[];
   /** What the search field holds: the sections keep the emoji that match, and the recents are left out (a search is over the set). */
   query?: string;
+  /** The newest Unicode emoji version to list: an emoji whose `version` is higher is left out (a recent too). Left out, nothing is. */
+  emojiVersion?: number;
 }
 
 /**
  * The sections the picker lists, in order: the recents (when the app has any and nothing is searched), then each category with its emoji in the
  * set's order. A section with nothing in it is left out, so no heading stands over an empty grid.
  */
-export function emojiSections({ emojis, categories, recent = [], query = "" }: EmojiSectionsOptions): EmojiSection[] {
+export function emojiSections({ emojis, categories, recent = [], query = "", emojiVersion }: EmojiSectionsOptions): EmojiSection[] {
   const searching = query.trim() !== "";
+  const fits = (item: EmojiItem) => emojiVersion === undefined || item.version === undefined || item.version <= emojiVersion;
   const out: EmojiSection[] = [];
   if (!searching && recent.length) {
     const byGlyph = new Map(emojis.map((item) => [item.emoji, item]));
@@ -259,12 +325,13 @@ export function emojiSections({ emojis, categories, recent = [], query = "" }: E
     for (const glyph of recent) {
       if (seen.has(glyph)) continue;
       seen.add(glyph);
-      list.push(byGlyph.get(glyph) ?? { emoji: glyph, name: glyph, category: EMOJI_FREQUENT.key });
+      const item = byGlyph.get(glyph) ?? { emoji: glyph, name: glyph, category: EMOJI_FREQUENT.key };
+      if (fits(item)) list.push(item);
     }
-    out.push({ key: EMOJI_FREQUENT.key, icon: EMOJI_FREQUENT.icon, emojis: list });
+    if (list.length) out.push({ key: EMOJI_FREQUENT.key, icon: EMOJI_FREQUENT.icon, emojis: list });
   }
   for (const category of categories) {
-    const list = emojis.filter((item) => item.category === category.key && matchEmoji(item, query));
+    const list = emojis.filter((item) => item.category === category.key && fits(item) && matchEmoji(item, query));
     if (list.length) out.push({ key: category.key, label: category.label, icon: category.icon, emojis: list });
   }
   return out;

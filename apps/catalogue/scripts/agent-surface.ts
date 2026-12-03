@@ -49,12 +49,15 @@ function compoundParts(parts: NonNullable<ComponentDocs["parts"]>) {
   );
 }
 
+/** A list longer than this in an example (the full emoji set) is written as its length: the data is the entry it came from, not the example's. */
+const LONG_LIST = 100;
+
 function example(e: Example) {
   const props: Record<string, unknown> = {};
   const slots: string[] = [];
   for (const [k, v] of Object.entries(e.props ?? {})) {
     if (isScene(v)) slots.push(k);
-    else props[k] = v;
+    else props[k] = Array.isArray(v) && v.length > LONG_LIST ? `[${v.length} items]` : v;
   }
   return defined({ name: e.name, description: e.description, props, slots: slots.length ? slots : undefined, platforms: e.platforms, os: e.os, state: e.state });
 }

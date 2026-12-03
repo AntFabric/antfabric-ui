@@ -1,5 +1,18 @@
 # @antfabric/ui-react
 
+## 2.10.0
+
+A minor release: the EmojiPicker takes the full Unicode set. Nothing an app wrote stops working; the default set and every default draw as before.
+
+### Added
+
+- **`EmojiPicker` `emojis` takes a loader**: `emojis={() => import("@antfabric/ui-core/emoji-data").then((m) => m.EMOJI_FULL)}` with `categories={EMOJI_GROUPS}` lists the full set (about 1,900 emoji in nine groups), called once after the first render. **`EmojiPickerLoading`** (new part, `emoji-picker-loading`) says "Loading emoji…" until it settles, and the panel is `aria-busy`.
+- **`EmojiPickerSkinTone`** (new part): a radio group of six tones, one tab stop with the arrow keys. `skinTone` is now controllable: left out, the picker keeps the person's choice; with **`onSkinToneChange`** the app can hold it.
+- **`EmojiPickerPreview`** (new part): a footer naming the emoji under the pointer (else the grid's tab stop): its glyph, name and first `:shortcode:`. Hidden from screen readers.
+- **`emojiVersion`**: emoji newer than this Unicode version are left out. Not given, nothing is.
+- **Search** matches shortcodes and ignores a leading or trailing `:` (`:+1`, `:tada:`).
+- The list draws its first twelve rows at once; a section past them keeps its height and draws its emoji when the list scrolls near it, a category jumps to it or the arrow keys reach it, so the full set does not mount 1,900 buttons. Home, End and Ctrl+Home / Ctrl+End still reach every emoji.
+
 ## 2.9.0
 
 ### Added

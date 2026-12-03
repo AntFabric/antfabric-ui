@@ -44,8 +44,28 @@ export const overlays = {
     frequent: "Frequently used",
     /** The built-in set's first section's heading and its bar button's name. */
     smileys: "Smileys & people",
-    /** The built-in set's second section's heading and its bar button's name. */
+    /** The built-in set's second section's heading and its bar button's name, and the full set's eighth group's (`EMOJI_GROUPS`, `symbols`). */
     symbols: "Symbols",
+    /** The full set's groups (`@antfabric/ui-core/emoji-data`'s `EMOJI_GROUPS`): each heading and its bar button's name, by the group's key. */
+    smileysEmotion: "Smileys & emotion",
+    peopleBody: "People & body",
+    animalsNature: "Animals & nature",
+    foodDrink: "Food & drink",
+    travelPlaces: "Travel & places",
+    activities: "Activities",
+    objects: "Objects",
+    flags: "Flags",
+    /** What EmojiPickerLoading says (without children) while a lazy set loads. */
+    loading: "Loading emoji…",
+    /** The skin-tone chooser's accessible name (EmojiPickerSkinTone). */
+    skinTone: "Skin tone",
+    /** Each option of the skin-tone chooser, by name. */
+    skinToneDefault: "Default skin tone",
+    skinToneLight: "Light skin tone",
+    skinToneMediumLight: "Medium-light skin tone",
+    skinToneMedium: "Medium skin tone",
+    skinToneMediumDark: "Medium-dark skin tone",
+    skinToneDark: "Dark skin tone",
     /** What the list says when no emoji matches the search (EmojiPickerEmpty without children), and the announcement. */
     empty: "No emoji found",
     /** Said politely when the typing pauses and there are matches: how many (the empty state says its own words). */
