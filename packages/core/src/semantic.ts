@@ -16,6 +16,7 @@
  *
  *   color       --primary                      @theme --color-primary: var(--primary)                bg-primary, text-primary, border-primary
  *   size        --control-md                   @theme --spacing-control-md: var(--control-md)        h-control-md, size-icon-sm, p-gutter-pane
+ *   space       --space-sm                     @theme --spacing-sm: var(--space-sm)                  gap-sm, px-md, p-2xs (any spacing utility)
  *   width       --width-sidebar                @theme --container-sidebar: var(--width-sidebar)      w-sidebar, max-w-content-prose, min-w-pane-list
  *   text        --text-body (+ --line-height)  @theme --text-body: var(--af-font-size-body)          text-body
  *   font        --font-sans                    @theme --font-sans                                    font-sans
@@ -42,7 +43,7 @@ import type { Tokens } from "./tokens";
 import type { OS } from "./types";
 import { cssVarName } from "./vars";
 
-export type SemanticKind = "color" | "size" | "width" | "text" | "font" | "fontWeight" | "tracking" | "leading" | "radius" | "shadow" | "ease" | "blur" | "duration" | "zIndex" | "opacity";
+export type SemanticKind = "color" | "size" | "space" | "width" | "text" | "font" | "fontWeight" | "tracking" | "leading" | "radius" | "shadow" | "ease" | "blur" | "duration" | "zIndex" | "opacity";
 
 /** A type role: its size, and the line height that goes with it where 1.2 has one. */
 export type TextRole = { readonly size: TokenPath; readonly lineHeight?: TokenPath };
@@ -256,6 +257,23 @@ export const semantic = {
     "status-bar": "size.layout.statusBar",
     "home-indicator": "size.layout.homeIndicator",
   },
+  // The named space scale (`space.3xs` … `space.5xl`, 2–56px): every spacing utility takes it (`gap-sm`, `px-md`, `p-2xs`, `m-lg`, `inset-xs`).
+  // Tailwind v4 reads `--spacing-*` before `--container-*` for `w-`, `max-w-` and `basis-`, so under the kit `max-w-sm` is 8px, not a
+  // container size: a layout width is a `width` name (`max-w-content-reading`) or `max-w-(--container-…)`. The kit's own specs keep the
+  // 4px scale (`gap-2`); the names are for products, and follow a theme that sets `space.*`.
+  space: {
+    "3xs": "space.3xs",
+    "2xs": "space.2xs",
+    xs: "space.xs",
+    sm: "space.sm",
+    md: "space.md",
+    lg: "space.lg",
+    xl: "space.xl",
+    "2xl": "space.2xl",
+    "3xl": "space.3xl",
+    "4xl": "space.4xl",
+    "5xl": "space.5xl",
+  },
   width: {
     sidebar: "size.layout.sidebar",
     rail: "size.layout.rail",
@@ -419,6 +437,7 @@ export function semanticEntries(): readonly SemanticEntry[] {
     out.push({ kind, name, source, cssVar, utility, ...(themeKey ? { theme: [themeKey, themeKey === cssVar ? `var(${afVar(source)})` : `var(${cssVar})`] as [string, string] } : {}) });
   for (const [name, source] of Object.entries(semantic.color)) own("color", name, source, `--${name}`, `bg-${name}`, `--color-${name}`);
   for (const [name, source] of Object.entries(semantic.size)) own("size", name, source, `--${name}`, `h-${name}`, `--spacing-${name}`);
+  for (const [name, source] of Object.entries(semantic.space)) own("space", name, source, `--space-${name}`, `p-${name}`, `--spacing-${name}`);
   for (const [name, source] of Object.entries(semantic.width)) own("width", name, source, `--width-${name}`, `w-${name}`, `--container-${name}`);
   for (const [name, role] of Object.entries(semantic.text) as [string, TextRole][]) {
     own("text", name, role.size, `--text-${name}`, `text-${name}`, `--text-${name}`);

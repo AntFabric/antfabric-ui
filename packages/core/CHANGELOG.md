@@ -8,6 +8,7 @@
 - **`FileViewerFile.fileType`** (optional, the family names `Attachment.fileType` has): picks the detailed header's icon from `attachmentGlyph`.
 - **`file-viewer` string `noPreviewHint`** ("Download it to open it on your computer."): the hint under the no-preview text.
 - **`Attachment.downloadable`** (default `false`): an image card draws a Download button once it is ready. Nothing else about the type changes.
+- **The named space scale as classes.** `theme.css` maps `space.3xs` … `space.5xl` to Tailwind's spacing keys (`--spacing-3xs` … `--spacing-5xl`, through new `--space-*` variables), so every spacing utility takes the names: `gap-sm`, `px-md`, `p-2xs`, `mt-lg`. They follow a theme that sets `space.*`. `semantic` gains a `space` kind, `semanticVars` gives the phone the same values, and `twMergeConfig` lists the names, so `cn("p-2", "p-sm")` keeps the last. Tailwind v4 reads spacing before container sizes, so `max-w-sm` and `w-lg` now compile to 8px and 16px (before, to nothing): a layout width is a width name (`max-w-content-reading`) or `max-w-(--container-…)`. No kit class changes.
 
 ## 2.9.0
 

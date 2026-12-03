@@ -67,6 +67,7 @@ function classOf(e: SemanticEntry): string {
     const role = e.source.split(".")[1];
     return `${role === "text" ? "text" : role === "border" ? "border" : "bg"}-${e.name}`;
   }
+  if (e.kind === "space") return `gap-${e.name}`;
   if (e.kind === "size") return `${/^(icon|avatar|dot|control-icon|target)/.test(e.name) ? "size" : /^gutter/.test(e.name) ? "p" : "h"}-${e.name}`;
   return e.utility;
 }

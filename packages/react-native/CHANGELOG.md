@@ -7,6 +7,7 @@
 - **`FileViewer` `detailed`** (default `false`, which draws exactly what it drew): draws the file's icon tile before its name and the `noPreviewHint` hint under the no-preview text, as on the web. The labelled Download and the divider are not drawn on the phone: the sheet's header is narrow, and the no-preview state already has a labelled Download. **`FileViewerFile.fileType`** names the family; left out, it is read from `type`.
 
 `AttachmentCard`'s new `downloadable` option (and `Attachment.downloadable`) is web and desktop only and changes nothing on the phone: pressing an image opens the viewer, which has Download.
+- **Named spacing classes** (`gap-sm`, `px-md`, `p-2xs`) through Uniwind, with their values from `ThemeProvider` (`semanticVars`), and merged with the kit's own classes as on the web.
 
 ## 2.9.0
 
