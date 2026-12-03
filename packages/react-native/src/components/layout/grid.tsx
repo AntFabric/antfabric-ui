@@ -46,8 +46,8 @@ export function Grid({ columns, minColumn, gap = "0", asChild = false, className
   const { t } = useTheme();
   const [width, setWidth] = useState<number | undefined>(undefined);
   const { grid: gridClass, "grid-row": rowClass, "grid-cell": cellClass } = grid({ gap });
-  // A grid step is points on the 4px scale; a named step is the theme's `space.<step>` (what `gap-sm` draws).
-  const named = (t.space as unknown as Record<string, unknown>)[gap];
+  // A grid step is points on the 4px scale; a named step is the theme's `space.<step>` (what `gap-sm` draws; `sm-md` is `space.smMd`).
+  const named = (t.space as unknown as Record<string, unknown>)[gap.replace(/-(\w)/g, (_, c: string) => c.toUpperCase())];
   const space = /^\d+$/.test(gap) ? Number(gap) * STEP : typeof named === "number" ? named : 0;
   const count = minColumn
     ? Math.max(1, width === undefined ? 1 : Math.floor((width + space) / (roleWidth(t, minColumn) + space)))
