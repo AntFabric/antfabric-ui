@@ -257,7 +257,7 @@ export const semantic = {
     "status-bar": "size.layout.statusBar",
     "home-indicator": "size.layout.homeIndicator",
   },
-  // The named space scale (`space.3xs` … `space.5xl`, 2–56px): every spacing utility takes it (`gap-sm`, `px-md`, `p-2xs`, `m-lg`, `inset-xs`).
+  // The named space scale (`space.3xs` … `space.5xl`, 2–56px, with the in-between steps `sm-md`, `md-lg` and `lg-xl`, 10, 14 and 18px): every spacing utility takes it (`gap-sm`, `px-md`, `p-2xs`, `m-lg`, `inset-xs`).
   // Tailwind v4 reads `--spacing-*` before `--container-*` for `w-`, `max-w-` and `basis-`, so under the kit `max-w-sm` is 8px, not a
   // container size: a layout width is a `width` name (`max-w-content-reading`) or `max-w-(--container-…)`. The kit's own specs keep the
   // 4px scale (`gap-2`); the names are for products, and follow a theme that sets `space.*`.
@@ -266,8 +266,11 @@ export const semantic = {
     "2xs": "space.2xs",
     xs: "space.xs",
     sm: "space.sm",
+    "sm-md": "space.smMd",
     md: "space.md",
+    "md-lg": "space.mdLg",
     lg: "space.lg",
+    "lg-xl": "space.lgXl",
     xl: "space.xl",
     "2xl": "space.2xl",
     "3xl": "space.3xl",

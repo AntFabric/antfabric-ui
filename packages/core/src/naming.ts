@@ -72,7 +72,7 @@ export const naming = {
    * `-foreground` for the text that reads on it. A size, a width and a type role are a role and its step.
    */
   vocabulary: {
-    grammar: { color: "role[-qualifier…][-soft|-text|-tint|-border][-hover|-active][-foreground]", size: "role[-step…]", space: "one step of the space scale (3xs, 2xs, xs, sm, md, lg, xl, 2xl, 3xl, 4xl, 5xl)", width: "role[-qualifier]", other: "one kebab-case role" },
+    grammar: { color: "role[-qualifier…][-soft|-text|-tint|-border][-hover|-active][-foreground]", size: "role[-step…]", space: "one step of the space scale (3xs, 2xs, xs, sm, sm-md, md, md-lg, lg, lg-xl, xl, 2xl, 3xl, 4xl, 5xl)", width: "role[-qualifier]", other: "one kebab-case role" },
     colorRoles: {
       background: "The page.", foreground: "Body text and icons.", placeholder: "A field's placeholder.", link: "A link.", card: "A card.", popover: "A menu, a popover.", raised: "A surface lifted over the page.",
       chrome: "The window's own bars.", recessed: "A surface set into the page.", app: "Behind everything in the window.", primary: "The brand.", unread: "An unread row's wash.", secondary: "A secondary control.",
@@ -92,7 +92,7 @@ export const naming = {
   },
 } as const;
 
-const SPACE_STEPS = ["3xs", "2xs", "xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl"];
+const SPACE_STEPS = ["3xs", "2xs", "xs", "sm", "sm-md", "md", "md-lg", "lg", "lg-xl", "xl", "2xl", "3xl", "4xl", "5xl"];
 
 const MODE_WORDS = new Set(["light", "dark", "web", "desktop", "mobile", "mac", "windows", "linux", "browser", "ios", "android"]);
 
