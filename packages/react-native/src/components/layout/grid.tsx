@@ -25,7 +25,7 @@ export interface GridProps extends RootProps {
   columns?: GridColumns;
   /** As many columns as fit, each at least this wide. Wins over `columns`. Measured from the grid's own width; one column until it is. */
   minColumn?: GridMinColumn;
-  /** The space between cells, a step of the 4px scale. */
+  /** The space between cells: a step of the 4px scale, or of the named space scale (`"sm"`). */
   gap?: StackGap;
   /** Lays out its one child (a `View`) instead of a view of its own. Its children are the cells. */
   asChild?: boolean;
@@ -46,7 +46,9 @@ export function Grid({ columns, minColumn, gap = "0", asChild = false, className
   const { t } = useTheme();
   const [width, setWidth] = useState<number | undefined>(undefined);
   const { grid: gridClass, "grid-row": rowClass, "grid-cell": cellClass } = grid({ gap });
-  const space = Number(gap) * STEP;
+  // A grid step is points on the 4px scale; a named step is the theme's `space.<step>` (what `gap-sm` draws).
+  const named = (t.space as unknown as Record<string, unknown>)[gap];
+  const space = /^\d+$/.test(gap) ? Number(gap) * STEP : typeof named === "number" ? named : 0;
   const count = minColumn
     ? Math.max(1, width === undefined ? 1 : Math.floor((width + space) / (roleWidth(t, minColumn) + space)))
     : Math.max(1, Number(columns ?? 1));

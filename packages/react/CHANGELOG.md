@@ -8,6 +8,7 @@
 - **`Avatar`**: the presence dot (`avatar-presence`) carries `data-presence`, its state by name (`active`, `away`, `dnd` or `offline`), so a product can style one state apart from the others, for example `[&_[data-presence=away]]:bg-background`. Nothing the kit draws changes, and no name is added.
 - **`AttachmentCard` `downloadable`** (default `false`): a ready image card draws a Download button (`secondary`, `icon-sm`) on its top corner. On a mouse it fades in when the card is hovered or the button has focus; on a touch screen it is always shown. Pressing it calls `onDownload` and does not open the picture. The button keeps its own `data-slot="button"` and takes the new `classNames` key `attachment-card-image-download`. Its name is the existing `download` string. **`Message`** forwards `Attachment.downloadable`, so `onAttachmentDownload` fires for images too. The staged chip never draws it. Every card without it draws as before.
 - **Named spacing classes** (`gap-sm`, `px-md`, `p-2xs`), from core's `theme.css`. The kit merges them with its own classes, so a product's `className="px-md"` on a part replaces the part's own padding instead of sitting beside it.
+- **`Stack`, `Row` and `Grid` take named gaps**: `gap="sm"` (any step `"3xs"` … `"5xl"`, from `space.*`, so a theme moves it), beside the 4px steps `"0"` … `"8"`. `StackGap` widens; every gap an app passes today draws as before.
 
 ## 2.9.1
 

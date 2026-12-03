@@ -20,7 +20,7 @@ const docs: ComponentDocs = {
       required: true,
       props: {
         children: { type: "node", sample: channelHeader, description: "What sits in the row." },
-        gap: { type: "enum", options: ["0", "1", "2", "3", "4", "5", "6", "8"], default: "0", sample: "2", description: "The space between children, a step of the 4px scale: \"2\" is 8." },
+        gap: { type: "enum", options: ["0", "1", "2", "3", "4", "5", "6", "8", "3xs", "2xs", "xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl"], default: "0", sample: "2", description: "The space between children: a step of the 4px scale (\"2\" is 8) or of the named space scale (\"sm\" is 8, \"md\" 12, \"lg\" 16), which follows the theme." },
         align: { type: "enum", options: ["start", "center", "end", "stretch", "baseline"], default: "center", description: "How children sit across the row. Centred by default; baseline lines up the first line of text." },
         justify: { type: "enum", options: ["start", "center", "end", "between", "around", "evenly"], default: "start", description: "How children share the room along the row." },
         wrap: { type: "boolean", default: false, description: "Children that do not fit go on a new line instead of squeezing." },

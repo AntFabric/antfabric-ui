@@ -17,7 +17,7 @@ export interface GridProps extends ComponentProps<"div"> {
   columns?: GridColumns;
   /** As many columns as fit, each at least this wide. Wins over `columns`. */
   minColumn?: GridMinColumn;
-  /** The space between cells, a step of the 4px scale. */
+  /** The space between cells: a step of the 4px scale, or of the named space scale (`"sm"`). */
   gap?: StackGap;
   /** Lays out its one child instead of a `<div>` of its own. */
   asChild?: boolean;

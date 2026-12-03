@@ -8,6 +8,7 @@
 
 `AttachmentCard`'s new `downloadable` option (and `Attachment.downloadable`) is web and desktop only and changes nothing on the phone: pressing an image opens the viewer, which has Download.
 - **Named spacing classes** (`gap-sm`, `px-md`, `p-2xs`) through Uniwind, with their values from `ThemeProvider` (`semanticVars`), and merged with the kit's own classes as on the web.
+- **`Stack`, `Row` and `Grid` take named gaps**, as on the web (`gap="sm"`). The phone `Grid` reads a named step from the theme (`space.<step>`) to work out how many `minColumn` columns fit.
 
 ## 2.9.0
 
