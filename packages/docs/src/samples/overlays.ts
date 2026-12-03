@@ -4,7 +4,7 @@ import { itemScene } from "../item-scenes";
 import { iconButtonScene } from "./actions";
 
 /** The app's quick reactions, in order: the ContextMenuReactions a message's menu draws. */
-export const QUICK_REACTIONS: string[] = ["👍", "❤️", "😂", "🎉", "👀", "✅"];
+export const QUICK_REACTIONS: string[] = ["👍️", "❤️", "😂", "🎉", "👀", "✅️"];
 
 
 
@@ -606,7 +606,7 @@ export const messageActionsMenu = (over: Partial<ContextMenuWords> = {}): Scene[
   contextMenuScene({
     label: "Message actions",
     target: { author: "Kenji Watanabe", identity: "indigo", time: "2:14 PM", body: "Release train is cut: 4.12.0 is on staging. Smoke tests start at 3." },
-    reactions: { emojis: QUICK_REACTIONS, picked: ["👍"] },
+    reactions: { emojis: QUICK_REACTIONS, picked: ["👍️"] },
     rows: MESSAGE_ACTION_ROWS,
     ...over,
   });

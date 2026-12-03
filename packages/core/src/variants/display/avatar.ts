@@ -11,7 +11,8 @@ import type { VariantSpec } from "../../variants";
  * - `avatar-image`: the photo (`AvatarImage`), over the initials, fading in once it has loaded. Its corners are the disc's (`rounded-[inherit]`
  *   on the web; the phone has no inheritance, so it names the radius).
  * - `avatar-fallback`: the initials, or what the app puts there (`AvatarFallback`): one line, 1.2's lead 1 and 0.01em tracking.
- * - `avatar-presence`: the presence dot at the disc's bottom corner, with the card's colour as its ring; offline is an outline.
+ * - `avatar-presence`: the presence dot at the disc's bottom corner, with the card's colour as its ring; offline is an outline. On the web it
+ *   carries `data-presence` (`active`, `away`, `dnd` or `offline`), so a product can style a state by its name.
  * - `avatar-agent`: the agent sparkle that takes the dot's place, on the card colour in the brand's ink. The two badges' sizes are
  *   percentages of the disc (34% and 44%), which the kit writes inline.
  */

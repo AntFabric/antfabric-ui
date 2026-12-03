@@ -1,5 +1,30 @@
 # @antfabric/ui-react-native
 
+## 2.10.0
+
+A minor release: the full emoji set in the EmojiPicker and the Composer's `:` suggestions, as on the web, named spacing classes and gaps, and FileViewer's detailed header. One type change may need a line in an app: `ComposerTrigger` gains `":"` (below).
+
+### Changed (types)
+
+- **`ComposerTrigger` is now `"@" | "/" | ":"`**, so `onSuggestionQueryChange` and `onSuggestionSelect` can be called with `":"`. A handler typed for the old union no longer type-checks: `(trigger: "@" | "/" | null, query: string) => …` and `(item, trigger: "@" | "/") => …` are TypeScript errors against the new props. Type the parameter as `ComposerTrigger` (exported from this package) and handle or ignore `":"`. At run time `onSuggestionQueryChange` is now also called with `":"` while someone types a word such as `:smi`, so a handler that treats every trigger other than `"@"` as `"/"` should check for `":"`; an app that passes no rows for it opens no list, and `replaceShortcodes` replaces nothing without rows. This is the only change in 2.10.0 an app may have to make.
+
+### Added
+
+- **`FileViewer` `detailed`** (default `false`, which draws exactly what it drew): draws the file's icon tile before its name and the `noPreviewHint` hint under the no-preview text, as on the web. The labelled Download and the divider are not drawn on the phone: the sheet's header is narrow, and the no-preview state already has a labelled Download. **`FileViewerFile.fileType`** names the family; left out, it is read from `type`.
+- **Named spacing classes** (`gap-sm`, `px-md`, `p-2xs`) through Uniwind, with their values from `ThemeProvider` (`semanticVars`), and merged with the kit's own classes as on the web.
+- **`Stack`, `Row` and `Grid` take named gaps**, as on the web (`gap="sm"`). The phone `Grid` reads a named step from the theme (`space.<step>`) to work out how many `minColumn` columns fit.
+- **`ThemeProvider`** warns once in development when its theme carries `vars` (core's `defineTheme({ vars })`), which the phone does not read yet.
+- **`EmojiPicker` `emojis` as a loader**, **`EmojiPickerLoading`**, **`EmojiPickerSkinTone`** (an accessible radio group; `skinTone` is controllable with **`onSkinToneChange`**), **`EmojiPickerPreview`** (the emoji last pressed down on, else the first listed; hidden from VoiceOver and TalkBack) and shortcode search, as on the web.
+- **`Composer` takes `:` as a suggestion trigger** and **`replaceShortcodes`** (default `true`), as on the web: `:` and two characters report `onSuggestionQueryChange(":", query)`, an emoji row draws its glyph (`composer-suggestion-emoji`, hidden from VoiceOver and TalkBack) and a pick puts the glyph in with no space after it; the closing `:` of a `:code:` the rows hold puts its glyph in. The phone has no Backspace undo for it, and React Native reports no IME composition.
+- **`emojiVersion`**: not given, the phone takes a conservative guess from the `ThemeProvider`'s `os` and `osVersion` (`osEmojiVersion` in core), so the full set shows no box for an emoji the OS's font lacks. Pass it to override.
+
+`AttachmentCard`'s new `downloadable` option (and `Attachment.downloadable`) is web and desktop only and changes nothing on the phone: pressing an image opens the viewer, which has Download.
+
+### Changed
+
+- **The list is a virtualised `FlatList`** of headings and rows of eight (it was a `ScrollView` of every emoji), so only the rows near the view are mounted; a category scrolls to its heading's row, and the bar lights the section on show. The sheet, the scrim, Back, the escape gesture, keyboard avoidance, Liquid Glass, right-to-left and the result-count announcement are unchanged. Each section's heading is now a header row rather than the name of a group around its grid.
+- **The category bar scrolls sideways** when its buttons are wider than the panel (the full set's ten); a short bar spreads across it as before.
+
 ## 2.9.0
 
 No change to the phone's API. `ScrollArea`'s new `scrollbar` option is web and desktop only: the ScrollView already draws the system's scrollbars.

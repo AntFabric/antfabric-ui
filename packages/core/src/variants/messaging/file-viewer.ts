@@ -6,6 +6,9 @@ import type { VariantSpec } from "../../variants";
  *
  * - `file-viewer`: the panel (merged over `dialog-content`), wider than a form dialog: `w-200` (800), capped by `max-w-full` at the portalled scrim's content box (the window less the scrim's `p-6`), so a narrow window never scrolls sideways.
  * - `file-viewer-header`: the strip over the file: its name and meta, the stepper, Download and Close, parted from the body by a hairline.
+ * - `detailed` adds, in the header, `file-viewer-icon` (a `size-9` muted tile before the name, the control radius) holding the file family's glyph
+ *   `file-viewer-icon-glyph` (`size-4.5`, 18), and, on web and desktop, a labelled Download Button (the same `file-viewer-download` key) followed by
+ *   `file-viewer-divider` (a decorative vertical Separator) before Close. Under the empty state's text it adds `file-viewer-empty-hint`.
  * - `file-viewer-titles`: the name over the meta, taking the room the buttons leave.
  * - `file-viewer-name`, `file-viewer-meta`: the file name (merged over `dialog-title`, so it is the dialog's name) and its type and size (over
  *   `dialog-description`), one line each, truncated.
@@ -23,6 +26,9 @@ export const fileViewerSpec = {
     "file-viewer": "w-200 max-w-full mobile:w-full",
     "file-viewer-header":
       "flex flex-row items-center box-border min-w-0 relative gap-2 ps-4 pe-2 py-2 border-b border-b-border mobile:ps-0 mobile:pe-0 mobile:pt-0 mobile:pb-3",
+    "file-viewer-icon": "flex flex-col items-center justify-center box-border relative shrink-0 size-9 rounded-control bg-muted",
+    "file-viewer-icon-glyph": "block shrink-0 size-4.5 text-muted-foreground",
+    "file-viewer-divider": "self-center shrink-0 h-5",
     "file-viewer-titles": "flex flex-col box-border min-w-0 relative flex-1",
     "file-viewer-name": "font-sans text-body-sm font-semibold text-foreground-strong",
     "file-viewer-meta": "mt-0.5 text-size-caption text-foreground-subtle",
@@ -35,6 +41,7 @@ export const fileViewerSpec = {
     "file-viewer-empty": "flex flex-col items-center justify-center box-border min-w-0 gap-3 p-6 text-center",
     "file-viewer-empty-icon": "block shrink-0 size-10 text-foreground-faint",
     "file-viewer-empty-text": "block m-0 text-body-sm font-medium text-muted-foreground",
+    "file-viewer-empty-hint": "block m-0 -mt-2 text-size-caption text-muted-foreground",
   },
   variants: {},
   defaultVariants: {},

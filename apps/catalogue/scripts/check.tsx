@@ -2134,7 +2134,9 @@ function Row({ tone, glyph = "pin" }) {
 const ICON_PROBE_NAMES = ["circle-alert", "info", "bold-icon", "pin", "pencil", "triangle-alert", "dynamic:`chevron-${tone}`"];
 
 /** Icon maps core exports for both kits to draw by key (`attachmentGlyph[fileType]`), which a kit file's syntax tree cannot follow: their names count as drawn by each kit. */
-const CORE_ICON_MAPS: Record<string, readonly string[]> = { attachmentGlyph: Object.values(Core.attachmentGlyph) };
+// The full emoji set's groups (`@antfabric/ui-core/emoji-data`): an app passes them as an EmojiPicker's `categories`, and each kit draws their icons
+// on the category bar, so each kit registers them as it registers its own.
+const CORE_ICON_MAPS: Record<string, readonly string[]> = { attachmentGlyph: Object.values(Core.attachmentGlyph), EMOJI_GROUPS: Core.EMOJI_GROUPS.map((group) => String(group.icon)) };
 
 /**
  * A kit ships only the lucide icons it draws (`src/lib/icons.ts`), so every name its source spells for an icon (`readIconNames`: `<Icon name>`,
@@ -3584,6 +3586,105 @@ function checkThemes() {
     const geist = NativeKit.font("semibold", "sans", plain.t);
     if (geist.fontFamily !== "Geist-SemiBold" || "fontWeight" in geist) err(at, `font("semibold") with no theme is ${JSON.stringify(geist)}, not Geist-SemiBold (neutral's)`);
   });
+
+  // A theme's own variables (`vars`): written verbatim in the theme's scope, the later set winning (shared < scheme < profile < OS), inherited
+  // through `extends`, part of the id only when there are any, and refused when a name is not a variable, is the kit's or Tailwind's, or a
+  // value a stylesheet cannot hold.
+  {
+    const withVars = defineTheme({
+      name: "Product vars",
+      vars: {
+        shared: { "--ds-size-findbar": "320px", "--ds-gap-tray": "12px" },
+        schemes: { dark: { "--ds-tray-edge": "#3f3f46" }, light: { "--ds-tray-edge": "#e4e4e7" } },
+        profiles: { mobile: { "--ds-size-findbar": "100%" } },
+        os: { windows: { "--ds-gap-tray": "8px" } },
+      },
+    });
+    const child = defineTheme({ name: "Product vars child", extends: withVars, vars: { shared: { "--ds-gap-tray": "16px" } } });
+    const sheet = themeCss(withVars);
+    if (!withVars.id || !sheet) err(at, "a theme with only vars has no id or no sheet");
+    for (const c of contexts) {
+      const got = cascade(base + "\n" + sheet, attrsOf(c, withVars.id));
+      const want = {
+        "--ds-size-findbar": c.platform === "mobile" ? "100%" : "320px",
+        "--ds-gap-tray": c.os === "windows" ? "8px" : "12px",
+        "--ds-tray-edge": c.scheme === "dark" ? "#3f3f46" : "#e4e4e7",
+      };
+      for (const [k, v] of Object.entries(want)) if (got[k] !== v) err(at, `theme vars: ${k} on ${where(c)} is ${got[k]}, not ${v}`);
+      const kid = cascade(base + "\n" + themeCss(child), attrsOf(c, child.id));
+      // The child's shared value wins over its parent's shared one; the parent's Windows value is a narrower set, and still wins there.
+      const gap = c.os === "windows" ? "8px" : "16px";
+      if (kid["--ds-gap-tray"] !== gap || kid["--ds-size-findbar"] !== want["--ds-size-findbar"]) err(at, `theme vars: a child theme on ${where(c)} gives --ds-gap-tray ${kid["--ds-gap-tray"]} and --ds-size-findbar ${kid["--ds-size-findbar"]}, not ${gap} and its parent's ${want["--ds-size-findbar"]}`);
+    }
+    if (defineTheme({ name: "No vars", vars: {} }).id !== defineTheme({ name: "No vars" }).id) err(at, "theme vars: an empty vars changes the theme's id");
+    if (defineTheme({ name: "No vars" }).vars !== undefined) err(at, "theme vars: a theme without vars carries a vars key");
+    throws('defineTheme with vars "ds-size"', () => defineTheme({ name: "Bad var", vars: { shared: { "ds-size": "1px" } } }), ["Bad var", "ds-size", "variable name"]);
+    throws('defineTheme with vars "--af-radius-card"', () => defineTheme({ name: "Kit var", vars: { shared: { "--af-radius-card": "4px" } } }), ["Kit var", "--af-radius-card", "--af-"]);
+    throws('defineTheme with a var value holding "}"', () => defineTheme({ name: "Brace var", vars: { shared: { "--ds-x": "1px}body{" } } }), ["Brace var", "--ds-x"]);
+    throws('defineTheme with a number var value', () => defineTheme({ name: "Number var", vars: { shared: { "--ds-x": 4 as never } } }), ["Number var", "--ds-x", "string"]);
+    throws('defineTheme with vars.schemes.sepia', () => defineTheme({ name: "Sepia var", vars: { schemes: { sepia: { "--ds-x": "1px" } } as never } }), ["Sepia var", "sepia"]);
+  }
+}
+
+/* ---------- emoji ---------- */
+
+/**
+ * The emoji the kit ships and sends (`pnpm check emoji`): every glyph is emojibase's own string, U+FE0F included, or a reaction from the
+ * kit and one from another emojibase app would be two chips for one emoji.
+ *   - `packages/core/src/emoji/data.gen.ts` is what `pnpm emoji:build` writes from the pinned emojibase-data;
+ *   - the full set (`./emoji-data`) holds every emoji the data has outside the Component group, each glyph and toned glyph spelt as the data
+ *     spells it, and as many U+FE0F-bearing glyphs among the iamcal-coded ones as the data has (measured, so a moved pin re-measures);
+ *   - the built-in set (`EMOJI`), in every skin tone through `emojiInTone`, is emojibase's spelling;
+ *   - every emoji written in core's and the docs' source (the samples, the quick reactions) is emojibase's spelling.
+ */
+async function checkEmoji() {
+  const at = "emoji";
+  const Data = await import("./emoji-data");
+  const Full = await import("@antfabric/ui-core/emoji-data");
+  const Core = await import("@antfabric/ui-core");
+  const file = "packages/core/src/emoji/data.gen.ts";
+  if (readFileSync(join(repoRoot(), file), "utf8") !== Data.emojiDataText()) err(file, "is stale: run `pnpm emoji:build` and commit it");
+  const glyphs = Data.emojibaseGlyphs();
+  const hex = (g: string) => [...g].map((c) => c.codePointAt(0)!.toString(16).toUpperCase()).join("-");
+  const { data, shortcodes } = Data.emojibase();
+  const listed = data.filter((e) => e.group !== undefined && e.group in Data.EMOJI_GROUP_OF);
+  if (Full.EMOJI_FULL.length !== listed.length) err(at, `EMOJI_FULL holds ${Full.EMOJI_FULL.length} emoji; emojibase has ${listed.length} outside the Component group`);
+  const tones = ["light", "medium-light", "medium", "medium-dark", "dark"] as const;
+  for (const item of Full.EMOJI_FULL) {
+    if (!glyphs.has(item.emoji)) err(at, `EMOJI_FULL's ${item.name} is ${hex(item.emoji)}, which emojibase does not spell`);
+    for (const tone of tones) if (item.skins && !glyphs.has(item.skins[tone]!)) err(at, `EMOJI_FULL's ${item.name} in ${tone} is ${hex(item.skins[tone]!)}, which emojibase does not spell`);
+  }
+  // The root's EMOJI_GROUPS (what a lazy loader's app passes as categories) is the data's groups, in the data's order, and the entry's is the same list.
+  const groupKeys = Core.EMOJI_GROUPS.map((group) => group.key);
+  const dataKeys = [...new Set(Full.EMOJI_FULL.map((item) => item.category))];
+  if (groupKeys.join() !== dataKeys.join()) err(at, `EMOJI_GROUPS is [${groupKeys.join(", ")}]; the full set's groups are [${dataKeys.join(", ")}]`);
+  if (Full.EMOJI_GROUPS !== Core.EMOJI_GROUPS) err(at, "@antfabric/ui-core/emoji-data's EMOJI_GROUPS is not the root's");
+  const coded = (e: { hexcode: string }) => e.hexcode in shortcodes;
+  const fe0f = (g: string) => g.includes("\uFE0F");
+  const want = data.filter((e) => coded(e) && fe0f(e.emoji)).length;
+  const got = Full.EMOJI_FULL.filter((item) => item.shortcodes?.length && fe0f(item.emoji)).length;
+  if (got !== want) err(at, `EMOJI_FULL has ${got} iamcal-coded glyphs with U+FE0F; emojibase has ${want}`);
+  for (const item of Core.EMOJI)
+    for (const tone of ["default", ...tones] as const) {
+      const g = Core.emojiInTone(item, tone);
+      if (!glyphs.has(g)) err(at, `the built-in ${item.name}${tone === "default" ? "" : ` in ${tone}`} is ${hex(g)}, which emojibase does not spell (it spells ${hex([...glyphs].find((x) => x.replace(/\uFE0F/g, "") === g.replace(/\uFE0F/g, "")) ?? "nothing like it")})`);
+    }
+  // Emoji written in source: the samples and the quick reactions a product copies. A grapheme with an emoji in it is held to the data;
+  // the text symbols that are also emoji (©, ®, ™, ↩, ✓…) only when written with U+FE0F (asking for the emoji form).
+  const segmenter = new Intl.Segmenter("en", { granularity: "grapheme" });
+  const roots = ["packages/core/src", "packages/docs/src"].map((d) => join(repoRoot(), d));
+  const files = roots.flatMap((d) => (readdirSync(d, { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f) && !f.endsWith(".gen.ts")).map((f) => join(d, f)));
+  for (const f of files) {
+    const text = readFileSync(f, "utf8");
+    if (!/\p{Extended_Pictographic}/u.test(text)) continue;
+    const seen = new Set<string>();
+    for (const { segment } of segmenter.segment(text)) {
+      if (seen.has(segment) || !/\p{Extended_Pictographic}/u.test(segment)) continue;
+      seen.add(segment);
+      const emojiForm = /\p{Emoji_Presentation}/u.test(segment) || fe0f(segment) || /[\u{1F3FB}-\u{1F3FF}\u200D]/u.test(segment);
+      if (emojiForm && !glyphs.has(segment)) err(f.slice(repoRoot().length + 1), `writes the emoji ${segment} as ${hex(segment)}; emojibase spells it ${hex([...glyphs].find((x) => x.replace(/\uFE0F/g, "") === segment.replace(/\uFE0F/g, "")) ?? "nothing like it")}`);
+    }
+  }
 }
 
 /* ---------- the 2.0 vocabulary ---------- */
@@ -3739,8 +3840,9 @@ async function checkSemantic() {
     if (e.kind === "width") want.set(`max-w-${e.name}`, `|var(${e.cssVar})`);
     if (e.kind === "color") (want.set(`text-${e.name}`, `|var(${e.cssVar})`), want.set(`border-${e.name}`, `|var(${e.cssVar})`));
     if (e.kind === "size") want.set(`size-${e.name}`, `|var(${e.cssVar})`);
+    if (e.kind === "space") (want.set(`gap-${e.name}`, `|var(${e.cssVar})`), want.set(`mx-${e.name}`, `|var(${e.cssVar})`));
   }
-  const absent = ["bg-red-500", "text-zinc-900", "text-sm", "font-serif", "shadow-lg", "rounded-lg", "ease-in", "max-w-md", "sm:p-2", "blur-sm", "leading-tight", "animate-spin", "max-w-prose-x"];
+  const absent = ["bg-red-500", "text-zinc-900", "text-sm", "font-serif", "shadow-lg", "rounded-lg", "ease-in", "max-w-7xl", "sm:p-2", "blur-sm", "leading-tight", "animate-spin", "max-w-prose-x"];
   const variantProbe = Object.keys(Dtcg.VARIANTS).map((v) => `${v}:bg-primary`);
   const out = compiler.build([...want.keys(), ...absent, ...variantProbe]);
   // Every rule whose selector names the class, with its selector, joined: Tailwind 4.1 nested a variant's selectors inside the class's rule,
@@ -3886,6 +3988,7 @@ if (!only.length || only.includes("tokens") || only.includes("deprecated")) chec
 if (!only.length || only.includes("architecture")) checkArchitecture();
 if (!only.length || only.includes("literals")) await checkLiterals();
 if (!only.length || only.includes("helpers")) checkHelpers();
+if (!only.length || only.includes("emoji")) await checkEmoji();
 // `brand` is the section's old name, kept so `pnpm check brand` still runs it.
 if (!only.length || only.includes("themes") || only.includes("brand")) {
   checkBrand();

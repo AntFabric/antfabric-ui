@@ -52,6 +52,8 @@ export interface Attachment {
   description?: string;
   url?: string;
   duration?: string;
+  /** An image card draws a Download button once it is ready (AttachmentCard `downloadable`); the phone opens the picture in its viewer instead. */
+  downloadable?: boolean;
 }
 
 /**
@@ -87,6 +89,8 @@ export interface ComposerSuggestion {
   tag?: string;
   /** A lucide name, drawn before the label. */
   icon?: string;
+  /** An emoji row's glyph, drawn before the label (decorative: the label names it), in place of `icon`. */
+  emoji?: string;
   /** The person a mention row stands for: their face is drawn before the label (a decorative Avatar, with presence when they have one), in place of `icon`. */
   person?: Person;
   /** What replaces the trigger and the typed words when the row is picked. Left out, the trigger, the label and a space ("@Aisha Bello "). */
@@ -103,6 +107,8 @@ export interface FileViewerFile {
   type: string;
   /** Its size in bytes; left out, the meta line shows the type alone. */
   size?: number;
+  /** The file's family, for the detailed header's icon (`attachmentGlyph`). Left out, the family is read from `type`; unknown, the generic file icon. */
+  fileType?: NonNullable<Attachment["fileType"]>;
 }
 
 /** One step an agent took: a tool call, a plugin action. AgentSteps and ThinkingIndicator draw it. */

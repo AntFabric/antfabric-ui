@@ -13,7 +13,7 @@ const row = defineVariants(rowSpec, { merge: nativeClasses });
 export interface RowProps extends RootProps {
   /** What sits in the row. */
   children?: ReactNode;
-  /** The space between children, a step of the 4px scale. */
+  /** The space between children: a step of the 4px scale, or of the named space scale (`"sm"`). */
   gap?: StackGap;
   /** How children sit across the row. Centred by default. */
   align?: StackAlign;

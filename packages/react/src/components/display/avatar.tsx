@@ -67,7 +67,7 @@ export function Avatar({ name, src = "", children, size = "md", shape = "circle"
             {src !== "" && <AvatarImage src={src} />}
           </>
         )}
-        {presence !== "none" && !agent && <span data-slot="avatar-presence" className={avatarPresenceClass} style={{ width: "34%", height: "34%" }} />}
+        {presence !== "none" && !agent && <span data-slot="avatar-presence" data-presence={presence} className={avatarPresenceClass} style={{ width: "34%", height: "34%" }} />}
         {agent && (
           <span data-slot="avatar-agent" className={avatarAgentClass} style={{ width: "44%", height: "44%" }}>
             <Icon name="sparkles" size="70%" />

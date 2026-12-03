@@ -77,6 +77,8 @@ export const messaging = {
     mentionSuggestions: "People",
     /** The accessible name of the list typing `/` opens: the commands. */
     commandSuggestions: "Commands",
+    /** The accessible name of the list typing `:` and two characters opens: the emoji whose shortcodes match. */
+    emojiSuggestions: "Emoji",
     /** Said when the suggestions open or their number changes. */
     suggestionCount: { one: "{count} suggestion", other: "{count} suggestions" },
     /** An action button's accessible name when a count is drawn on its corner: the action's label, then the count. */
@@ -201,6 +203,8 @@ export const messaging = {
     download: "Download",
     /** The no-preview state: a type the viewer does not draw, or a file that would not load. */
     noPreview: "No preview for this file",
+    /** With `detailed`, under the no-preview text when a Download is drawn. */
+    noPreviewHint: "Download it to open it on your computer.",
     /** The meta line under the name: the file's type, then its size. */
     meta: "{type} · {size}",
     /** Where the open file is among several. */

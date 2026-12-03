@@ -312,6 +312,7 @@ export function Message({
           description={a.description}
           url={a.url}
           duration={a.duration}
+          downloadable={a.downloadable}
           onOpen={() => on.current.onAttachmentOpen?.(a)}
           onDownload={() => on.current.onAttachmentDownload?.(a)}
           onCancel={() => on.current.onAttachmentCancel?.(a)}

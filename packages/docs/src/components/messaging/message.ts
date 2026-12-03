@@ -164,7 +164,7 @@ const docs: ComponentDocs = {
         attachments: {
           type: "array",
           default: [],
-          description: "Attachment { key, kind, name, fileType, badge, badgeIcon, typeLabel, size, status, progress, src, title, domain, description, url, duration } per item, drawn as an attachment card each.",
+          description: "Attachment { key, kind, name, fileType, badge, badgeIcon, typeLabel, size, status, progress, src, title, domain, description, url, duration, downloadable } per item, drawn as an attachment card each. `downloadable` puts a Download button on a ready image (web and desktop): `onAttachmentDownload(attachment)` fires for images then too; the phone opens the picture in its viewer, which has Download.",
         },
         addReaction: {
           type: "boolean",
@@ -175,7 +175,7 @@ const docs: ComponentDocs = {
         quickReactions: {
           type: "array",
           default: [],
-          sample: ["👍", "✅", "👀"],
+          sample: ["👍️", "✅️", "👀"],
           platforms: ["web", "desktop"],
           description: "The actions bar's one-press reactions, as emoji. Empty draws none.",
         },

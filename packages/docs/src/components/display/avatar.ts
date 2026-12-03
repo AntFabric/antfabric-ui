@@ -13,7 +13,7 @@ const docs: ComponentDocs = {
     root: {
       slot: "avatar",
       element: "span",
-      description: "The disc: a <span role=\"img\"> (Radix Avatar.Root; a View on the phone) named by the person, and by the presence word or \"AI agent\" when it shows them. With no children it draws the src over the initials of the name; presence and the agent sparkle are drawn inside it (slots avatar-presence, avatar-agent).",
+      description: "The disc: a <span role=\"img\"> (Radix Avatar.Root; a View on the phone) named by the person, and by the presence word or \"AI agent\" when it shows them. With no children it draws the src over the initials of the name; presence and the agent sparkle are drawn inside it (slots avatar-presence, avatar-agent). On the web the presence dot carries data-presence (active, away, dnd or offline), so a product can style each state, for example [&_[data-presence=away]]:bg-background.",
       required: true,
       props: {
         name: {

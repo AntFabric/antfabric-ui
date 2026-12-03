@@ -64,7 +64,7 @@ Copy `release/*.tgz` into the app (say `vendor/`), depend on them as `"@antfabri
 @source "../node_modules/@antfabric/ui-react/dist";
 ```
 
-The `@source` paths are relative to the stylesheet: the lines above are for a stylesheet in `src/`, with `node_modules` beside `src`. `theme.css` registers the kit's names as Tailwind's theme (`bg-primary`, `text-muted-foreground`, `h-control-md`, `rounded-card`, `shadow-menu`) and the variants `desktop:`, `mobile:`, `mac:`, `windows:`, `linux:`, `ios:`, `android:` and `dark:`. It empties Tailwind's default scales, so `bg-red-500`, `text-sm`, `rounded-lg` and `sm:` produce nothing: the kit has one vocabulary, and its spacing scale is 4px. Without this stylesheet the markup is there and the classes do nothing.
+The `@source` paths are relative to the stylesheet: the lines above are for a stylesheet in `src/`, with `node_modules` beside `src`. `theme.css` registers the kit's names as Tailwind's theme (`bg-primary`, `text-muted-foreground`, `h-control-md`, `rounded-card`, `shadow-menu`) and the variants `desktop:`, `mobile:`, `mac:`, `windows:`, `linux:`, `ios:`, `android:` and `dark:`. It empties Tailwind's default scales, so `bg-red-500`, `text-sm`, `rounded-lg` and `sm:` produce nothing: the kit has one vocabulary, and its spacing scale is 4px. The space scale is also named, `3xs`, `2xs`, `xs`, `sm`, `sm-md`, `md`, `md-lg`, `lg`, `lg-xl`, `xl`, `2xl`, `3xl`, `4xl`, `5xl` (2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 32, 40 and 56px, from `space.*`, so a theme that sets them moves them), under every spacing utility: `gap-sm`, `px-md`, `p-2xs`, `mt-lg`, `inset-xs`. Tailwind v4 reads the spacing scale before container sizes for `w-`, `max-w-` and `basis-`, so `max-w-sm` is 8px here, not a container: write a layout width with the kit's width names (`max-w-content-reading`, `w-sidebar`) or `max-w-(--container-…)`. Without this stylesheet the markup is there and the classes do nothing.
 
 **The root.** Wrap the app once, and import the fonts once. `AntFabricRoot` sets the attributes the token variables hang from, carries the token stylesheet and the theme's sheet, and tells the components where they are.
 
@@ -86,7 +86,7 @@ import { AntFabricRoot } from "@antfabric/ui-react";
 - `theme`: your product's look, a theme from `defineTheme` (section 6). Left out, the kit draws `neutral`; `themes.antfabric` is AntFabric's own coral look. A string here (`theme="dark"`) throws: light or dark is `scheme`.
 - `css={false}`: leaves the token stylesheet out, for an app that already ships it, and `css="theme"` ships only the theme's sheet, for an app that ships the kit's once (below). Pass `theme` with either, and add `themeCss(theme)` to the app's stylesheet.
 - `strings`, `locale`, `dir`: the kit's built-in text for the whole tree, per component id (`{ field: { required: "Obligatoire" } }`, section 9), the locale it formats in, and the reading direction.
-- `portal`: `false` draws overlays where they stand instead of through a portal (a catalogue or a server render of an open overlay). Left out, overlays portal to `document.body`.
+- `portal`: `false` draws overlays where they stand instead of through a portal (a catalogue or a server render of an open overlay). Left out, overlays (menus, dialogs, popovers, tooltips, selects) portal into a host element the root keeps at the end of `<body>`, which carries the root's attributes and font, so they draw with the root's tokens and theme out of any overflow or stacking on your layout. A `container` you pass to a `*Portal` part still wins.
 
 The token stylesheet is injected with the root as a hoisted `<style href="antfabric-ui@<version>">` (React 19), so it is server-rendered in the `<head>` and added once however many roots there are (once per kit version on the page). A theme's sheet is server-rendered the same way; once mounted, the root holds it itself, and the last root drawing a theme takes its sheet out of the `<head>`. The Tailwind classes are in your own compiled stylesheet.
 
@@ -104,7 +104,7 @@ import { antfabricStrings } from "@antfabric/ui-core/antfabric";
 
 `themes.antfabric` is the look; `antfabricStrings` is AntFabric's own wording, which ships from the opt-in entry `@antfabric/ui-core/antfabric`. Without it the kit speaks its generic copy. The phone is the same: `<ThemeProvider scheme={scheme} theme={themes.antfabric} strings={antfabricStrings}>`.
 
-**Check:** render `<Button>Send invite</Button>` from `@antfabric/ui-react` inside the root. It draws a filled button in your theme's primary (ink under `neutral`, coral under `themes.antfabric`), the root element carries `data-af-platform="web"`, and `getComputedStyle(document.body).getPropertyValue("--primary")` is not empty inside the root. The font is Geist under every theme.
+**Check:** render `<Button>Send invite</Button>` from `@antfabric/ui-react` inside the root. It draws a filled button in your theme's primary (ink under `neutral`, coral under `themes.antfabric`), the root element carries `data-af-platform="web"`, and `getComputedStyle(document.body).getPropertyValue("--primary")` is not empty inside the root. The font is Geist under every theme. Open a `DropdownMenu`: its panel has rounded corners and a shadow, and `closest("[data-af-platform]")` from it is the root's overlay host in `<body>` (`data-af-portal-host`).
 
 **A plugin** inside a host that already mounts the root only imports components; the host's attributes, theme and stylesheets reach it, as long as the host's Tailwind build has an `@source` line for the kit. A plugin that renders into its own tree wraps it in `AntFabricRoot` with the host's platform, OS and theme.
 
@@ -127,6 +127,8 @@ const platform = "web", os = "browser", scheme = "light";
 `rootAttrs` returns `data-af-platform`, `data-af-theme` (the scheme), `data-af-os` and, for any theme but `themes.antfabric`, `data-af-theme-id`. Change `scheme` in both places when the user switches.
 
 `AntFabricRoot` also sets `font-family` and `color` on its element. With the attributes on `<html>`, set them yourself: `font-family: var(--af-font-family-sans); color: var(--af-color-text-body)`.
+
+Put the attributes on `<html>`, not on an inner container: without a root, overlays portal to `document.body`, and only attributes on `<html>` (or `<body>`) reach them there. On a container, a menu or dialog loses its radius, type, sizes and layer.
 
 **Check:** the root element carries `data-af-theme-id` (unless the theme is `themes.antfabric`), the stylesheet declares `--af-color-background-brand-default` under `[data-af-theme-id="<id>"]`, and a `Button` draws that theme's primary and radius.
 
@@ -246,6 +248,23 @@ export const theme = defineTheme({
 
 **Roles.** `tokens` overrides any public token by its path, per set (`shared`, the scheme, the profile, the OS). The places where `neutral` and `themes.antfabric` differ are semantic roles a theme sets: `radius.action` (`rounded-action`, Button's radius), `font.weight.action` (`font-action`), `size.control.actionSm` / `actionMd` / `actionLg` (`h-action-*`), `size.control.fieldMd` (`h-field-md`), `color.border.input` (`border-input`), `radius.segment`, `opacity.hint`, `radius.tile` and the rest listed in [`MIGRATION-2.0.md`](MIGRATION-2.0.md), "Themes". A theme that sets none of them draws what `neutral` draws. A token name renamed in 1.1 or 1.2 throws, naming its new path. There is no `recipes` key: one given throws.
 
+**Your own variables.** A product's values that are not kit tokens (a find bar's width, a tray's padding) go in the theme too, as `vars`: CSS variables written as you name them, in the same sets as `tokens` (shared, then the scheme, the profile, the OS; the narrower wins), scoped with the theme and inherited through `extends`:
+
+```ts
+export const productTheme = defineTheme({
+  name: "Product",
+  extends: themes.neutral,
+  vars: {
+    shared: { "--ds-size-findbar": "320px", "--ds-space-tray": "12px" },
+    schemes: { dark: { "--ds-color-tray-edge": "#3f3f46" } },
+    profiles: { desktop: { "--ds-space-tray": "8px" } },
+  },
+});
+// <div className="w-(--ds-size-findbar) p-(--ds-space-tray)">
+```
+
+A name starts with `--` and a lower-case letter, in kebab case, and never with `--af-` (the kit's) or `--tw-` (Tailwind's); a value is a string, written as it is (`"320px"`, not `320`). A class over a variable in Tailwind's variable form (`w-(--ds-size-findbar)`) merges with the kit's own classes, so it replaces a part's width. Web and desktop only: the phone's `ThemeProvider` warns once in development and does not read them yet.
+
 **Classes, per part.** Every part draws `data-slot` and takes `className`; a pattern (a component built from parts, such as `Composer` or `KpiCard`) takes `className` for its root and `classNames` for its other parts, keyed by slot:
 
 ```tsx
@@ -328,6 +347,8 @@ Things to know:
 - **A request is not a result.** A press that asks your app for something (send, retry, approve) shows a pending state until your props change or the handler's promise settles; the component never shows the outcome before you confirm it.
 - **Props are the documented ones, plus the element's own.** On the web every part takes its element's props (`id`, `aria-*`, `data-*`, `ref`, `className`), spread on its root after the kit's own attributes, so your `aria-label` names the instance (`data-af-*` is the kit's). On the phone the pass-through is `testID` (the prefix of its parts' ids: `<testID>.<part>`), `nativeID`, `accessibilityLabel`, `accessibilityHint` and `ref`. An icon-only `Button size="icon"` is named by its `aria-label` (phone: `accessibilityLabel`).
 - **Status is announced.** A component says its status through the page's announcer, not a live region: a test asserts the announcement, not `getByRole("status")`.
+- **The full emoji set is opt-in.** `EmojiPicker` lists a small built-in set (about seventy emoji) unless you pass `emojis`. The full Unicode set (about 1,900 emoji in nine groups, with skin tones and Slack's shortcodes, from emojibase-data) is the entry `@antfabric/ui-core/emoji-data`, which no root imports, so an app that never names it carries none of it. Load it when the picker opens, so it stays out of your first bundle: `<EmojiPicker emojis={() => import("@antfabric/ui-core/emoji-data").then((m) => m.EMOJI_FULL)} categories={EMOJI_GROUPS}>`, with `EMOJI_GROUPS` (the nine groups) imported from the root of `@antfabric/ui-core`: a static import of the data entry would put the data back in your first bundle. An app that does not mind can import `EMOJI_FULL` and `EMOJI_GROUPS` from the entry and pass `emojis={EMOJI_FULL}`. `EmojiPickerLoading` shows until the loader settles. The data is bundled, never fetched, so it works offline and under a strict CSP. `emojiVersion` leaves out emoji newer than an OS's font; the phone guesses it from `ThemeProvider`'s `os` and `osVersion` unless you pass it. `searchEmoji`, `emojiSuggestions` and `replaceShortcodes` (root of `@antfabric/ui-core`) give the same search and `:shortcode:` handling to your own fields.
+- **The Composer's `:` emoji list is yours to answer.** Typing `:` and two characters (at the start of the draft or after a space) calls `onSuggestionQueryChange(":", query)`, as `@` and `/` do; the Composer holds no emoji data. Answer it with core's helpers and pass the rows in `suggestions`: `setRows(trigger === ":" ? emojiSuggestions(searchEmoji(query, EMOJI_FULL)) : …)`, with `EMOJI_FULL` from `@antfabric/ui-core/emoji-data` (load it once, the first time `:` is typed, to keep it out of your first bundle) or your own set. Each row carries the glyph, the name and the `:shortcode:`; picking one puts the glyph in the draft. With `replaceShortcodes` (on by default), typing the closing `:` of a `:code:` your current rows hold puts its glyph in too; on the web one Backspace takes it back.
 - **Icons are lucide names in kebab case**: `<Icon name="plus" />`. The kit registers only the icons it draws itself, so a name it does not use draws an empty box (and warns once in development) until you register it, once, at start-up: `registerIcons({ GitBranch, Rocket })` with the components from `lucide-react` (or `lucide-react-native`), or pass the component itself: `<Icon name={GitBranch} />`. Either way your bundle holds the icons you name, not all of lucide.
 
 ## 9. Strings

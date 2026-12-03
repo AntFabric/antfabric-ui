@@ -19,7 +19,11 @@ import type { VariantSpec } from "../../variants";
  *   whose section is on show is `data-active` (the phone: the sheet's `categoryOn`).
  * - `emoji-picker-list`: the scrolling area; `-group` is one section, `-heading` its heading and `-grid` its rows of emoji.
  * - `emoji-picker-emoji`: one emoji, a button 1/8 of the row wide, washed by the pointer and ringed by focus.
- * - `emoji-picker-empty`: what the list says when nothing matches the search.
+ * - `emoji-picker-empty`: what the list says when nothing matches the search; `-loading` what it says while a lazy set (`emojis` as a loader) loads.
+ * - `emoji-picker-skin-tone`, `-skin-tone-option`: the tone chooser, a row of six buttons each drawing a raised hand in its tone; the chosen one is
+ *   `data-active` (the phone: the sheet's `categoryOn`), as the category bar's lit button is.
+ * - `emoji-picker-preview`: the footer naming the active emoji (hovered or focused): `-preview-emoji` its glyph, `-preview-text` the column of its
+ *   `-preview-name` and first `-preview-shortcode`, over a hairline in the panel's edge colour.
  */
 export const emojiPickerSpec = {
   slots: {
@@ -45,6 +49,17 @@ export const emojiPickerSpec = {
       "cursor-pointer transition-control hover:bg-accent active:bg-accent-active focus-visible:shadow-focus " +
       "text-size-h1 leading-none font-normal text-foreground-strong mobile:h-11",
     "emoji-picker-empty": "block m-0 px-3 py-6 text-center text-body-sm text-muted-foreground mobile:font-sans",
+    "emoji-picker-loading": "block m-0 px-3 py-6 text-center text-body-sm text-muted-foreground mobile:font-sans",
+    "emoji-picker-skin-tone": "flex flex-row box-border shrink-0 items-center gap-0.5",
+    "emoji-picker-skin-tone-option":
+      "flex items-center justify-center shrink-0 box-border appearance-none m-0 p-0 size-control-icon-sm rounded-control border border-solid border-transparent bg-transparent " +
+      "cursor-pointer transition-control hover:bg-accent active:bg-accent-active focus-visible:shadow-focus data-[active]:bg-primary-soft " +
+      "text-size-lead leading-none font-normal text-foreground-strong mobile:size-control-md",
+    "emoji-picker-preview": "flex flex-row box-border shrink-0 items-center gap-2 min-w-0 pt-2 px-1 border-0 border-t border-solid border-border",
+    "emoji-picker-preview-emoji": "block shrink-0 text-size-h1 leading-none font-normal text-foreground-strong",
+    "emoji-picker-preview-text": "flex flex-col box-border min-w-0 shrink grow",
+    "emoji-picker-preview-name": "block truncate font-sans text-body-sm font-medium text-foreground",
+    "emoji-picker-preview-shortcode": "block truncate font-sans text-caption text-muted-foreground",
   },
 } as const satisfies VariantSpec;
 
@@ -53,7 +68,12 @@ export const emojiPickerSpec = {
  * close button, the panel, the home inset.
  *
  * - `sheet`: the card, with the sheet's top corners; `handle` the grabber; `header` and `title` the title row; `home` the inset under the panel.
- * - `categoryOn`: a category button whose section is on show.
+ * - `categoryOn`: a category button whose section is on show (and the chosen skin tone's button).
+ * - `categoriesScroll`, `categoriesFill`: the bar scrolls sideways on the phone (the full set's ten buttons are wider than a phone's panel): the
+ *   scroller takes no height from the list, and the row inside it (the `emoji-picker-categories` part) fills it, so a short bar still spreads.
+ * - `headingCell`, `sectionEnd`: the phone's list is a virtualised list of rows, a heading then rows of eight, not groups: it keeps the web's
+ *   spacing as padding, the small step under each heading and the medium step under a section's last row (the groups' gap), so every heading is
+ *   one height and the list can place each row without measuring it.
  */
 export const emojiPickerSheet = {
   sheet: "bg-card px-gutter-pane pt-3 gap-1 rounded-t-sheet",
@@ -63,4 +83,8 @@ export const emojiPickerSheet = {
   home: "h-home-indicator",
   categoryOn: "bg-primary-soft",
   categoryOnInk: "text-primary-text",
+  categoriesScroll: "grow-0 shrink-0",
+  categoriesFill: "grow",
+  headingCell: "pb-1",
+  sectionEnd: "pb-2",
 } as const;

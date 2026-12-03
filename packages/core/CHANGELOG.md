@@ -1,5 +1,32 @@
 # @antfabric/ui-core
 
+## 2.10.0
+
+A minor release: the full emoji set (the opt-in entry `./emoji-data` and its helpers), the named space scale, theme variables, and the FileViewer and attachment additions. Nothing an app wrote stops working.
+
+### Added
+
+- **`file-viewer` spec**: the parts `file-viewer-icon`, `file-viewer-icon-glyph`, `file-viewer-divider` and `file-viewer-empty-hint`, drawn only with FileViewer's new `detailed`. Every existing part draws as before.
+- **`FileViewerFile.fileType`** (optional, the family names `Attachment.fileType` has): picks the detailed header's icon from `attachmentGlyph`.
+- **`file-viewer` string `noPreviewHint`** ("Download it to open it on your computer."): the hint under the no-preview text.
+- **`Attachment.downloadable`** (default `false`): an image card draws a Download button once it is ready. Nothing else about the type changes.
+- **The named space scale as classes.** `theme.css` maps `space.3xs` … `space.5xl` (with `sm-md`, `md-lg` and `lg-xl`) to Tailwind's spacing keys (`--spacing-3xs` … `--spacing-5xl`, through new `--space-*` variables), so every spacing utility takes the names: `gap-sm`, `px-md`, `p-2xs`, `mt-lg`. They follow a theme that sets `space.*`. `semantic` gains a `space` kind, `semanticVars` gives the phone the same values, and `twMergeConfig` lists the names, so `cn("p-2", "p-sm")` keeps the last. Tailwind v4 reads spacing before container sizes, so `max-w-sm` and `w-lg` now compile to 8px and 16px (before, to nothing): a layout width is a width name (`max-w-content-reading`) or `max-w-(--container-…)`. No kit class changes.
+- **`stackSpec`, `rowSpec`, `gridSpec` and `gridSheet`** take the named space steps as `gap` options (`"3xs"` … `"5xl"` → `gap-sm` …), beside the 4px steps.
+- **`defineTheme({ vars })`**, with the type **`ThemeVars`**: a product's own CSS variables, carried by its theme in the same sets as `tokens` (shared, the scheme, the profile, the OS; the narrower wins), written verbatim by `themeCss` in the theme's scope and inherited through `extends`. A name is `--` and a lower-case letter in kebab case, never `--af-` or `--tw-`; a value is a string a stylesheet can hold. A theme without `vars` keeps its id. Web and desktop only for now.
+- **The full emoji set, opt-in**: the entry `@antfabric/ui-core/emoji-data` exports `EMOJI_FULL` (1,914 emoji from emojibase-data 17.0.0, every group but Component, with CLDR names, keywords, iamcal (Slack) shortcodes, Unicode versions and skin-tone glyphs) and `EMOJI_GROUPS`. No root imports it. Every glyph is emojibase's own string, U+FE0F included, and `pnpm check emoji` holds it there. NOTICE names emojibase-data (MIT).
+- **`EmojiItem`** gains `shortcodes`, `version` and `skins`. New helpers: `emojiInTone` (the data's toned glyph), `searchEmoji`, `emojiSuggestions`, `emojiByShortcode` and `replaceShortcodes`; `matchEmoji` leaves off a leading or trailing `:` and matches shortcodes. `ComposerSuggestion` gains `emoji`.
+- **`EMOJI_GROUPS` in the root** too (the nine `{ key, icon }`), so an app that loads the full set lazily can pass `categories` without importing the data.
+- **`EmojiSource`** (a set, or a loader `() => Promise<readonly EmojiItem[]>`) and **`useEmojiSource`**, the loading both kits share; **`emojiSections`** takes `emojiVersion` (an emoji whose `version` is higher is left out, recents too).
+- **`osEmojiVersion(os, osVersion)`**: a conservative guess at the newest emoji version an OS's font draws (only the major version is known: iOS 18 reads 15.1, iOS 26 16.0, an unknown version 13.0), for the phone's default.
+- **`EMOJI_SKIN_TONES`** (the six tones in order) and **`EMOJI_TONE_SAMPLE`** (raised hand, the glyph a tone chooser draws).
+- **Strings** for `emoji-picker`: the nine group headings (`smileysEmotion` … `flags`; `symbols` already existed), `loading`, `skinTone` and one name per tone (`skinToneDefault` … `skinToneDark`).
+- **Composer's `:` list**: the `composer-suggestion-emoji` slot (an emoji row's glyph, in `composerSpec` and `composerSheet`) and the `composer` string `emojiSuggestions` ("Emoji", the list's name and heading for `:`).
+- **Spec slots** on `emoji-picker`: `-loading`, `-skin-tone`, `-skin-tone-option`, `-preview` and its `-preview-emoji`, `-preview-text`, `-preview-name`, `-preview-shortcode`; the phone's `emojiPickerSheet` gains `categoriesScroll`, `categoriesFill`, `headingCell` and `sectionEnd`.
+
+### Changed
+
+- Eleven glyphs of the built-in set (and the docs' samples) carry emojibase's U+FE0F (👍️ ✅️ 🏠️ …), so a reaction the kit sends is the same string as one any other emojibase app sends. Only invisible bytes change.
+
 ## 2.9.0
 
 ### Added

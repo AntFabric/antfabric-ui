@@ -1130,6 +1130,70 @@ if (!only.length || only.includes("toaster")) {
       fail(`useInteraction focused after a click, ⌘ a key, a key, blur and a key is ${afterClick} ${afterShortcut} ${afterKey} ${afterBlur}, not false false true false`);
     await m.done();
   }
+
+  // Overlays portal out of the root (an app's default), into the host the root keeps in <body>: an element carrying the root's attributes,
+  // so a menu or dialog finds the token variables (all scoped to [data-af-platform]) and the theme's. Without it they drew with no radius,
+  // shadow, type size or layer. A closed overlay leaves nothing in <body> but the host; a `container` the app passes still wins; the host
+  // goes when the root does.
+  {
+    const theme = defineTheme({ name: "Portal host", brand: { primary: "#0f766e" } });
+    const h = createElement;
+    const overlays: [string, ReturnType<typeof createElement>][] = [
+      ["dropdown-menu", h(ReactKit.DropdownMenu, { open: true, children: [h(ReactKit.DropdownMenuTrigger, { key: "t", children: "Actions" }), h(ReactKit.DropdownMenuContent, { key: "c", children: h(ReactKit.DropdownMenuItem, { children: "Rename" }) })] })],
+      ["popover", h(ReactKit.Popover, { open: true, children: [h(ReactKit.PopoverTrigger, { key: "t", children: "Details" }), h(ReactKit.PopoverContent, { key: "c", children: "Owned by #platform-eng" })] })],
+      ["tooltip", h(ReactKit.Tooltip, { open: true, children: [h(ReactKit.TooltipTrigger, { key: "t", children: "Mute" }), h(ReactKit.TooltipContent, { key: "c", children: "Mute notifications" })] })],
+      ["select", h(ReactKit.Select, { open: true, defaultValue: "priya", children: [h(ReactKit.SelectTrigger, { key: "t", "aria-label": "Owner", children: h(ReactKit.SelectValue) }), h(ReactKit.SelectContent, { key: "c", children: h(ReactKit.SelectItem, { value: "priya", children: "Priya Raman" }) })] })],
+      [
+        "dialog",
+        h(ReactKit.Dialog, {
+          open: true,
+          children: h(ReactKit.DialogContent, {
+            children: [
+              h(ReactKit.DialogHeader, { key: "h", children: [h(ReactKit.DialogTitle, { key: "t", children: "Invite someone" }), h(ReactKit.DialogDescription, { key: "d", children: "They join #platform-eng." })] }),
+              h(ReactKit.Popover, { key: "p", open: true, children: [h(ReactKit.PopoverTrigger, { key: "t", children: "Role" }), h(ReactKit.PopoverContent, { key: "c", children: "Member" })] }),
+            ],
+          }),
+        }),
+      ],
+    ];
+    const hosts = () => [...document.body.querySelectorAll(":scope > [data-af-portal-host]")];
+    const before = document.body.children.length;
+    for (const [id, overlay] of overlays) {
+      const m = await mount();
+      await m.render(h(ReactKit.AntFabricRoot, { platform: "desktop", os: "mac", scheme: "dark", theme, css: "theme", children: overlay }));
+      const contents = [...document.querySelectorAll(`[data-slot="${id}-content"], [data-slot="popover-content"]`)];
+      if (!contents.length) fail(`portal host: an open ${id} drew no content (the probe proves nothing)`);
+      for (const c of contents) {
+        const slot = c.getAttribute("data-slot");
+        const at = c.closest("[data-af-platform]");
+        if (m.host.contains(c)) fail(`portal host: an open ${id}'s ${slot} is drawn inside the root, not portalled`);
+        else if (!at) fail(`portal host: an open ${id}'s ${slot} has no [data-af-platform] ancestor, so no token reaches it`);
+        else {
+          const got = ["data-af-platform", "data-af-theme", "data-af-os", "data-af-theme-id"].map((a) => at.getAttribute(a)).join(" ");
+          const want = `desktop dark mac ${theme.id}`;
+          if (got !== want) fail(`portal host: an open ${id}'s ${slot} sits under platform/scheme/os/theme "${got}", not the root's "${want}"`);
+          if (at.hasAttribute("data-af-portal")) fail(`portal host: the host carries data-af-portal (that is the inline mode's mark)`);
+          if (at.parentElement !== document.body) fail(`portal host: an open ${id}'s host is not a child of <body>`);
+          if (!(at as HTMLElement).style.fontFamily) fail(`portal host: the host does not carry the root's font`);
+        }
+      }
+      if (hosts().length !== 1) fail(`portal host: one root with an open ${id} keeps ${hosts().length} hosts in <body>, not 1`);
+      await m.done();
+    }
+    if (hosts().length !== 0) fail(`portal host: ${hosts().length} hosts stay in <body> after every root unmounted`);
+    if (document.body.children.length !== before) fail(`portal host: <body> holds ${document.body.children.length - before} more elements after every root unmounted`);
+
+    // A closed Select keeps its content in a fragment: <body> gains the root's element and its host, nothing else, and the host is empty.
+    {
+      const m = await mount();
+      const closed = h(ReactKit.Select, { defaultValue: "priya", children: [h(ReactKit.SelectTrigger, { key: "t", "aria-label": "Owner", children: h(ReactKit.SelectValue) }), h(ReactKit.SelectContent, { key: "c", children: h(ReactKit.SelectItem, { value: "priya", children: "Priya Raman" }) })] });
+      await m.render(h(ReactKit.AntFabricRoot, { theme, children: closed }));
+      const added = document.body.children.length - before;
+      if (added !== 2) fail(`portal host: a root holding a closed Select adds ${added} elements to <body>, not 2 (its own and the host)`);
+      if (hosts()[0]?.childElementCount) fail(`portal host: a closed Select leaves ${hosts()[0]!.childElementCount} elements in the host`);
+      await m.done();
+    }
+  }
   for (const l of logged) fail(`web root probes warned: ${l.split("\n")[0]!.slice(0, 200)}`);
   logged.length = 0;
 }

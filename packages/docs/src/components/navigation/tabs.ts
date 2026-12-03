@@ -499,7 +499,7 @@ const docs: ComponentDocs = {
             children: tabsScene("Reactions", [
               { key: "🎉", label: "🎉", badge: 4 },
               { key: "👀", label: "👀", badge: 2 },
-              { key: "✅", label: "✅", badge: 1 },
+              { key: "✅️", label: "✅️", badge: 1 },
             ]),
           },
         },
@@ -511,7 +511,7 @@ const docs: ComponentDocs = {
             children: tabsScene("Reactions", [
               { key: "🎉", label: "🎉", badge: 4 },
               { key: "👀", label: "👀", badge: 2 },
-              { key: "✅", label: "✅", badge: 1 },
+              { key: "✅️", label: "✅️", badge: 1 },
             ]),
           },
         },

@@ -46,7 +46,7 @@ const reactions: Scene = {
   style: { gap: 4, width: 200 },
   children: [
     { el: "text", text: "React with", style: { fontWeight: 600 } },
-    { el: "text", text: "👍  ❤️  😂  🎉  👀  ✅", style: { fontSize: 18 } },
+    { el: "text", text: "👍️  ❤️  😂  🎉  👀  ✅️", style: { fontSize: 18 } },
   ],
 };
 

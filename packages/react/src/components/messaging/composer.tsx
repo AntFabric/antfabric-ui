@@ -18,8 +18,8 @@ const composer = defineVariants(composerSpec, { merge: cn });
 
 export type ComposerMode = "default" | "editing" | "thread" | "offline" | "readonly" | "archived";
 export type { ComposerSuggestion };
-/** What opens the suggestions: `@` for the people to mention, `/` for the commands. */
-export type ComposerTrigger = "@" | "/";
+/** What opens the suggestions: `@` for the people to mention, `/` for the commands, `:` and two characters for emoji. */
+export type ComposerTrigger = "@" | "/" | ":";
 export type ComposerSendKey = "enter" | "mod-enter";
 export type ComposerSize = "default" | "hero";
 /** One button of the formatting toolbar, in the toolbar's order. */
@@ -93,6 +93,7 @@ export type ComposerSlot =
   | "composer-suggestion"
   | "composer-suggestion-icon"
   | "composer-suggestion-avatar"
+  | "composer-suggestion-emoji"
   | "composer-suggestion-label"
   | "composer-suggestion-args"
   | "composer-suggestion-detail"
@@ -180,15 +181,21 @@ export interface ComposerProps extends ComponentProps<"div"> {
   /** The Commands button was pressed, called with the button: the app opens its list beside it. */
   onCommands?: (anchor: HTMLElement) => void;
   /**
-   * The rows for what is typed after `@` or `/` at the start of a word: people, or commands, filtered and ordered by the app. While there are
-   * rows and the word is being typed, the list is drawn above the box; ↑ and ↓ move, Enter or Tab picks, Escape closes it for that word.
+   * The rows for what is typed after `@` or `/` at the start of a word, or after `:` once two characters follow it: people, commands, or emoji
+   * (`emojiSuggestions(searchEmoji(query, emojis))` from `@antfabric/ui-core`), filtered and ordered by the app. While there are rows and the
+   * word is being typed, the list is drawn above the box; ↑ and ↓ move, Enter or Tab picks, Escape closes it for that word.
    */
   suggestions?: ComposerSuggestion[];
-  /** The suggestions list opens with a heading, "People" for `@` or "Commands" for `/` (strings `mentionSuggestions`, `commandSuggestions`, the list's accessible name), drawn only. */
+  /** The suggestions list opens with a heading, "People" for `@`, "Commands" for `/` or "Emoji" for `:` (strings `mentionSuggestions`, `commandSuggestions`, `emojiSuggestions`, the list's accessible name), drawn only. */
   suggestionHeading?: boolean;
+  /**
+   * Typing the `:` that closes a complete `:code:` puts the glyph in its place when the app's `:` rows hold a row whose `detail` is that
+   * `:code:` (as `emojiSuggestions` writes it); a code no row holds stays as typed. One Backspace, or Mod+Z, right after puts the `:code:` back.
+   */
+  replaceShortcodes?: boolean;
   /** The word at the caret changed: its trigger and what follows it (`"@", "ai"`), or `null` and `""` when no such word is being typed. Pass the rows for it in `suggestions`. */
   onSuggestionQueryChange?: (trigger: ComposerTrigger | null, query: string) => void;
-  /** A row was picked: the trigger and the typed words were replaced by its `insert` (or the trigger, the label and a space). */
+  /** A row was picked: the trigger and the typed words were replaced by its `insert` (or the trigger, the label and a space). Also called when a closing `:` put an emoji row's glyph in (`replaceShortcodes`). */
   onSuggestionSelect?: (item: ComposerSuggestion, trigger: ComposerTrigger) => void;
   /** A formatting button was pressed, with the part of the draft it acts on. */
   onFormat?: (format: ComposerFormat, selection: ComposerSelection) => void;
@@ -249,6 +256,7 @@ const SLOTS = {
   suggestion: "composer-suggestion",
   suggestionGlyph: "composer-suggestion-icon",
   suggestionAvatar: "composer-suggestion-avatar",
+  suggestionEmoji: "composer-suggestion-emoji",
   suggestionLabel: "composer-suggestion-label",
   suggestionArgs: "composer-suggestion-args",
   suggestionDetail: "composer-suggestion-detail",
@@ -258,14 +266,36 @@ const SLOTS = {
 /** The formatting shortcuts, by key (with Shift where it takes it): they call `onFormat` whether or not the toolbar, or that button, is shown. */
 const FORMAT_KEYS: Partial<Record<string, ComposerFormat>> = { b: "bold", i: "italic", u: "underline", e: "code", "shift+x": "strikethrough", "shift+k": "link" };
 
-/** Whether a word that starts with `@` or `/` begins at `start` (at the start of the draft or after a space). */
-const triggerAt = (text: string, start: number) => (text[start] === "@" || text[start] === "/") && (start === 0 || /\s/.test(text[start - 1]!));
+/** Whether a word that starts with `@`, `/` or `:` begins at `start` (at the start of the draft or after a space, so `10:30` and `https://` never do). */
+const triggerAt = (text: string, start: number) => (text[start] === "@" || text[start] === "/" || text[start] === ":") && (start === 0 || /\s/.test(text[start - 1]!));
 
-/** The word being typed at the caret when it starts with `@` or `/` (at the start of the draft or after a space): its trigger, what follows, and where it starts. */
+/**
+ * The word being typed at the caret when it starts with `@` or `/`, or with `:` and two characters with no space or `:` among them (so `:)`, `:D`
+ * and a lone `:` stay text), at the start of the draft or after a space: its trigger, what follows, and where it starts.
+ */
 function wordAt(text: string, caret: number): { trigger: ComposerTrigger; query: string; start: number } | null {
-  const m = /(^|\s)([@/])([^\s@/]*)$/.exec(text.slice(0, caret));
-  return m ? { trigger: m[2] as ComposerTrigger, query: m[3]!, start: m.index + m[1]!.length } : null;
+  const before = text.slice(0, caret);
+  const m = /(^|\s)([@/])([^\s@/]*)$/.exec(before);
+  if (m) return { trigger: m[2] as ComposerTrigger, query: m[3]!, start: m.index + m[1]!.length };
+  const e = /(^|\s):([^\s:]{2,})$/.exec(before);
+  return e ? { trigger: ":", query: e[2]!, start: e.index + e[1]!.length } : null;
 }
+
+/**
+ * The `:code` word that one typed `:` closes, when `next` is `prev` with a `:` put in at the end of such a word: where the word starts, where the
+ * closing `:` ends, and the code.
+ */
+function closedShortcode(prev: string, next: string): { start: number; end: number; code: string } | null {
+  if (next.length !== prev.length + 1) return null;
+  let i = 0;
+  while (i < prev.length && prev[i] === next[i]) i++;
+  if (next[i] !== ":" || next.slice(i + 1) !== prev.slice(i) || (i < prev.length && !/\s/.test(prev[i]!))) return null;
+  const word = wordAt(prev, i);
+  return word?.trigger === ":" ? { start: word.start, end: i + 1, code: word.query } : null;
+}
+
+/** The glyph an emoji row puts in the draft. */
+const glyphOf = (item: ComposerSuggestion) => item.insert ?? item.emoji;
 
 /** A part's classes: its spec's, then the product's `classNames`. */
 const parts = (classes: ReturnType<typeof composer>, extra: Partial<Record<ComposerSlot, string>>) =>
@@ -369,6 +399,7 @@ export function Composer({
   onCommands,
   suggestions = [],
   suggestionHeading = false,
+  replaceShortcodes = true,
   onSuggestionQueryChange,
   onSuggestionSelect,
   onFormat,
@@ -443,6 +474,8 @@ export function Composer({
   const listId = useId();
   // Where the caret goes after a pick, set on the field once the new draft is drawn.
   const place = useRef<number | null>(null);
+  // A `:code:` just turned into its glyph: the draft and caret it left, and the `:code:` one Backspace or Mod+Z puts back.
+  const unswap = useRef<{ text: string; caret: number; back: string; backCaret: number } | null>(null);
   useEffect(() => {
     if (place.current === null || !field.current) return;
     field.current.setSelectionRange(place.current, place.current);
@@ -450,7 +483,8 @@ export function Composer({
   });
   const choose = (item: ComposerSuggestion) => {
     if (!word) return;
-    const words = item.insert ?? `${word.trigger}${item.label} `;
+    // A person or a command goes in with a space after it; an emoji is its glyph alone.
+    const words = (word.trigger === ":" ? glyphOf(item) : item.insert) ?? `${word.trigger}${item.label}${word.trigger === ":" ? "" : " "}`;
     const to = word.start + words.length;
     setDraft(draft.slice(0, word.start) + words + draft.slice(at));
     setCaret(to);
@@ -502,6 +536,20 @@ export function Composer({
   const keys = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     // Enter that commits an IME composition never sends.
     if (isComposing(e)) return;
+    // Right after a `:code:` became its glyph, one Backspace (or Mod+Z) puts the `:code:` back.
+    const undo = unswap.current;
+    const mod = e.metaKey || e.ctrlKey;
+    if (undo && ((e.key === "Backspace" && !mod && !e.altKey && !e.shiftKey) || (mod && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "z"))) {
+      unswap.current = null;
+      const el = e.currentTarget;
+      if (draft === undo.text && el.selectionStart === undo.caret && el.selectionEnd === undo.caret) {
+        e.preventDefault();
+        setDraft(undo.back);
+        setCaret(undo.backCaret);
+        place.current = undo.backCaret;
+        return;
+      }
+    }
     // The suggestions take the arrows, Enter, Tab and Escape while they are drawn.
     if (listing && word) {
       if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -593,9 +641,25 @@ export function Composer({
       aria-controls={listing ? listId : undefined}
       aria-activedescendant={listing ? `${listId}-${pick}` : undefined}
       onChange={(e) => {
-        setDraft(e.target.value);
-        setCaret(e.target.selectionStart);
+        const next = e.target.value;
+        unswap.current = null;
         setAway(false);
+        // The `:` that closes a complete `:code:` the app's `:` rows know puts the glyph in its place (never mid-composition).
+        const closed = replaceShortcodes && !(e.nativeEvent as InputEvent).isComposing && asked.current.startsWith(":") ? closedShortcode(draft, next) : null;
+        const row = closed && closed.start !== dismissed ? suggestions.find((r) => r.detail === `:${closed.code}:` && glyphOf(r)) : undefined;
+        if (closed && row) {
+          const glyph = glyphOf(row)!;
+          const swapped = next.slice(0, closed.start) + glyph + next.slice(closed.end);
+          const to = closed.start + glyph.length;
+          setDraft(swapped);
+          setCaret(to);
+          place.current = to;
+          unswap.current = { text: swapped, caret: to, back: next, backCaret: closed.end };
+          onSuggestionSelect?.(row, ":");
+          return;
+        }
+        setDraft(next);
+        setCaret(e.target.selectionStart);
       }}
       onSelect={(e) => setCaret(e.currentTarget.selectionStart)}
       onKeyDown={keys}
@@ -611,18 +675,19 @@ export function Composer({
     />
   );
   // Drawn over what is above the card; a press on a row picks it and leaves focus in the field.
+  const listName = word?.trigger === "@" ? s("mentionSuggestions") : word?.trigger === "/" ? s("commandSuggestions") : s("emojiSuggestions");
   const list = listing && word && (
     <div
       id={listId}
       role="listbox"
-      aria-label={word.trigger === "@" ? s("mentionSuggestions") : s("commandSuggestions")}
+      aria-label={listName}
       data-slot="composer-suggestions"
       onMouseDown={(e) => e.preventDefault()}
       className={p.suggestions}
     >
       {suggestionHeading && (
         <div aria-hidden data-slot="composer-suggestions-heading" className={p.suggestionsHeading}>
-          {word.trigger === "@" ? s("mentionSuggestions") : s("commandSuggestions")}
+          {listName}
         </div>
       )}
       {rows.map((item, i) => (
@@ -648,6 +713,10 @@ export function Composer({
                 size="xs"
                 decorative
               />
+            </span>
+          ) : item.emoji ? (
+            <span aria-hidden data-slot="composer-suggestion-emoji" className={p.suggestionEmoji}>
+              {item.emoji}
             </span>
           ) : item.icon ? (
             <IconPart slot="composer-suggestion-icon" className={p.suggestionGlyph}>

@@ -23,7 +23,7 @@ const docs: ComponentDocs = {
       props: {
         children: { type: "node", sample: TILES, description: "What it lays out." },
         direction: { type: "enum", options: ["row", "column"], default: "column", description: "row lays children out across, column down." },
-        gap: { type: "enum", options: ["0", "1", "2", "3", "4", "5", "6", "8"], default: "0", sample: "3", description: "The space between children, a step of the 4px scale: \"3\" is 12." },
+        gap: { type: "enum", options: ["0", "1", "2", "3", "4", "5", "6", "8", "3xs", "2xs", "xs", "sm", "sm-md", "md", "md-lg", "lg", "lg-xl", "xl", "2xl", "3xl", "4xl", "5xl"], default: "0", sample: "3", description: "The space between children: a step of the 4px scale (\"3\" is 12) or of the named space scale (\"sm\" is 8, \"md\" 12, \"lg\" 16), which follows the theme." },
         align: { type: "enum", options: ["start", "center", "end", "stretch", "baseline"], default: "stretch", description: "How children sit across the direction. stretch fills it." },
         justify: { type: "enum", options: ["start", "center", "end", "between", "around", "evenly"], default: "start", description: "How children share the room along the direction." },
         wrap: { type: "boolean", default: false, description: "Children that do not fit go on a new line instead of squeezing." },
@@ -45,7 +45,7 @@ const docs: ComponentDocs = {
     { name: "Spread", props: { direction: "row", justify: "between", children: [text("Platform Engineering", 600), text("12 members")] }, width: 320 },
     { name: "Wrapping", description: "Four filters in a row too narrow for them: the last wraps onto a new line.", props: { direction: "row", wrap: true, gap: "2", children: [tile("Unread"), tile("Mentions"), tile("Threads"), tile("Saved")] }, width: 200 },
   ],
-  matrix: [{ prop: "gap", width: 240 }],
+  matrix: [{ prop: "gap", width: 240, values: ["0", "1", "2", "3", "4", "5", "6", "8"] }],
   edgeCases: [
     {
       title: "Padding and size",

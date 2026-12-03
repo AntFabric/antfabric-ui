@@ -206,11 +206,13 @@ Motion utilities with one reader each (as `transition-wash`, `transition-surface
 
 ## Left out (and why)
 
+**The named space scale (2.10.0).** `space.3xs` … `space.5xl` were first left out (the 4px grid holds every value, and neither theme changes spacing). 2.10.0 adds them, with the in-between steps `sm-md`, `md-lg` and `lg-xl`, as the `space` kind (`--space-sm`, `@theme --spacing-sm`), because products write spacing by name (`gap-sm`, `px-md`): without the names their classes compiled to nothing, and their own `--spacing-*` mapping beside the kit's classes did not merge with them (`cn("p-2", "p-sm")` kept both). The kit's own specs keep the 4px scale. Tailwind v4 reads `--spacing-*` before `--container-*` for `w-`, `max-w-` and `basis-`, so `max-w-sm` is 8px under the kit; the kit empties `--container-*`, so no kit class changes meaning.
+
 Of the semantic leaves the kits read (through recipes or `t`), these have no 2.0 name:
 
 | 1.2 leaves | Why |
 |---|---|
-| `space.*` (`3xs` … `5xl`, `smMd`, `mdLg`, `lgXl`, `none`) | Tailwind's spacing scale at `--spacing: 4px` already holds them: `space.sm` is `2` (8px), `smMd` `2.5`, `lgXl` `4.5`, `5xl` `14`. Neither theme changes spacing. |
+| `space.none` | Tailwind's `0`. |
 | `space.rowText` (1px) | Tailwind's `px`. |
 | `border.width.hairline` / `thick` | Tailwind's `border` / `border-2` (1px / 2px). |
 | `radius.none`, `elevation.shadow.none` | Tailwind's `rounded-none` / `shadow-none`. |

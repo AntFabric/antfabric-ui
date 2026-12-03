@@ -1,7 +1,8 @@
 import { useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
-import { buttonSpec, defineVariants, fileTypeLabel, fileUrlFor, fileViewerButtons, fileViewerSpec, formatFileSize, useControllable, useDirection, useLocale, useStrings, type FileViewerFile, type KitStrings } from "@antfabric/ui-core";
+import { attachmentGlyph, buttonSpec, defineVariants, fileTypeLabel, fileUrlFor, fileViewerButtons, fileViewerSpec, formatFileSize, useControllable, useDirection, useLocale, useStrings, type FileViewerFile, type KitStrings } from "@antfabric/ui-core";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "../overlays/dialog";
 import { Button } from "../actions/button";
+import { Separator } from "../display/separator";
 import { Icon } from "../../lib/icon";
 import { PartClasses } from "../../lib/part-classes";
 import { useAnnounce } from "../../lib/announce";
@@ -15,6 +16,24 @@ const { step: stepClass } = defineVariants(fileViewerButtons, { merge: cn })();
 const button = defineVariants(buttonSpec, { merge: cn });
 /** A Button drawn on a link (`asChild`) passes its children through untouched, so the link's icon reads the Button's icon classes here. */
 const linkIcon = { icon: button({ variant: "ghost", size: "icon" })["button-icon"], words: button({ variant: "secondary", size: "md" })["button-icon"] };
+
+type FileFamily = NonNullable<FileViewerFile["fileType"]>;
+
+/** The family of a file the app did not name one for, read from its content type; the generic file icon when it is not one the kit knows. */
+function familyOf(file: FileViewerFile): FileFamily {
+  if (file.fileType) return file.fileType;
+  const mime = (file.type.split(";")[0] ?? "").trim().toLowerCase();
+  if (mime.startsWith("image/")) return "image";
+  if (mime.startsWith("video/")) return "video";
+  if (mime.startsWith("audio/")) return "audio";
+  if (mime === "application/pdf") return "pdf";
+  if (/zip|tar|gzip|rar|7z|compressed/.test(mime)) return "archive";
+  if (/spreadsheet|excel|csv/.test(mime)) return "sheet";
+  if (/presentation|powerpoint|keynote/.test(mime)) return "deck";
+  if (/msword|wordprocessing|opendocument\.text|rtf|^text\/(plain|markdown)$/.test(mime)) return "doc";
+  if (/json|javascript|typescript|xml|html|css|^text\/x-/.test(mime)) return "code";
+  return "other";
+}
 
 /**
  * A FileViewer part, by its `data-slot`, and the header's buttons: Previous, Next, Download and Close are the kit's ghost icon Buttons, which
@@ -37,6 +56,11 @@ export interface FileViewerProps extends DialogNaming {
   index?: number;
   /** Called with the index a step leaves. */
   onIndexChange?: (index: number) => void;
+  /**
+   * The fuller header: an icon tile for the file's family before the name, Download as a labelled Button followed by a divider before Close, and
+   * a hint under the no-preview text. Default: the plain header, the icon-only Download.
+   */
+  detailed?: boolean;
   /** Classes over the panel, merged over its own. */
   className?: string;
   /** Classes per part, by `data-slot`. */
@@ -73,7 +97,7 @@ function EmptyDownload({ file, onDownload, children }: { file: FileViewerFile; o
  *
  * Nothing is fetched: the URL is only drawn in an img or an iframe, and only when its scheme is a web, blob or relative one (`fileUrlFor`).
  */
-export function FileViewer({ open, onOpenChange, file, onDownload, items, index, onIndexChange, className, classNames, style, strings, ...naming }: FileViewerProps) {
+export function FileViewer({ open, onOpenChange, file, onDownload, items, index, onIndexChange, detailed = false, className, classNames, style, strings, ...naming }: FileViewerProps) {
   const s = useStrings("file-viewer", strings);
   const locale = useLocale();
   const rtl = useDirection() === "rtl";
@@ -131,6 +155,11 @@ export function FileViewer({ open, onOpenChange, file, onDownload, items, index,
         <p data-slot="file-viewer-empty-text" className={c["file-viewer-empty-text"]}>
           {s("noPreview")}
         </p>
+        {detailed && (onDownload || href) ? (
+          <p data-slot="file-viewer-empty-hint" className={c["file-viewer-empty-hint"]}>
+            {s("noPreviewHint")}
+          </p>
+        ) : null}
         <EmptyDownload file={shown} onDownload={onDownload}>
           <Icon name="download" />
           {s("download")}
@@ -143,6 +172,13 @@ export function FileViewer({ open, onOpenChange, file, onDownload, items, index,
     <Dialog open={isOpen} onOpenChange={setOpen} {...naming}>
       <DialogContent data-slot="file-viewer" showCloseButton={false} className={cn(c["file-viewer"], className)} style={style} onKeyDown={keys}>
         <div data-slot="file-viewer-header" className={c["file-viewer-header"]}>
+          {detailed ? (
+            <span aria-hidden data-slot="file-viewer-icon" className={c["file-viewer-icon"]}>
+              <PartClasses.Provider value={{ icon: { slot: "file-viewer-icon-glyph", className: c["file-viewer-icon-glyph"] } }}>
+                <Icon name={attachmentGlyph[familyOf(shown)]} />
+              </PartClasses.Provider>
+            </span>
+          ) : null}
           <div data-slot="file-viewer-titles" className={c["file-viewer-titles"]}>
             <DialogTitle data-slot="file-viewer-name" className={c["file-viewer-name"]}>
               {shown.name}
@@ -165,18 +201,27 @@ export function FileViewer({ open, onOpenChange, file, onDownload, items, index,
             </div>
           ) : null}
           {onDownload ? (
-            <Button size="icon" variant="ghost" aria-label={s("download")} className={c["file-viewer-download"]} onClick={() => onDownload(shown)}>
-              <Icon name="download" />
-            </Button>
+            detailed ? (
+              <Button variant="secondary" size="md" className={c["file-viewer-download"]} onClick={() => onDownload(shown)}>
+                <Icon name="download" />
+                {s("download")}
+              </Button>
+            ) : (
+              <Button size="icon" variant="ghost" aria-label={s("download")} className={c["file-viewer-download"]} onClick={() => onDownload(shown)}>
+                <Icon name="download" />
+              </Button>
+            )
           ) : href ? (
-            <Button asChild size="icon" variant="ghost" aria-label={s("download")} className={c["file-viewer-download"]}>
+            <Button asChild size={detailed ? "md" : "icon"} variant={detailed ? "secondary" : "ghost"} aria-label={detailed ? undefined : s("download")} className={c["file-viewer-download"]}>
               <a href={href} download={shown.name}>
-                <PartClasses.Provider value={{ icon: { slot: "button-icon", className: linkIcon.icon } }}>
+                <PartClasses.Provider value={{ icon: { slot: "button-icon", className: detailed ? linkIcon.words : linkIcon.icon } }}>
                   <Icon name="download" />
+                  {detailed ? s("download") : null}
                 </PartClasses.Provider>
               </a>
             </Button>
           ) : null}
+          {detailed && (onDownload || href) ? <Separator orientation="vertical" decorative data-slot="file-viewer-divider" className={c["file-viewer-divider"]} /> : null}
           <Button size="icon" variant="ghost" aria-label={s("close")} className={c["file-viewer-close"]} onClick={() => setOpen(false)}>
             <Icon name="x" />
           </Button>

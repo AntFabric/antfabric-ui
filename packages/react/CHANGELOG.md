@@ -1,5 +1,33 @@
 # @antfabric/ui-react
 
+## 2.10.0
+
+A minor release: the full emoji set in the EmojiPicker and the Composer's `:` suggestions, named spacing classes and gaps, and options on FileViewer, AttachmentCard and Avatar, and overlays that keep the kit's look when they portal out of the root. One type change may need a line in an app: `ComposerTrigger` gains `":"` (below).
+
+### Changed (types)
+
+- **`ComposerTrigger` is now `"@" | "/" | ":"`**, so `onSuggestionQueryChange` and `onSuggestionSelect` can be called with `":"`. A handler typed for the old union no longer type-checks: `(trigger: "@" | "/" | null, query: string) => …` and `(item, trigger: "@" | "/") => …` are TypeScript errors against the new props. Type the parameter as `ComposerTrigger` (exported from this package) and handle or ignore `":"`. At run time `onSuggestionQueryChange` is now also called with `":"` while someone types a word such as `:smi`, so a handler that treats every trigger other than `"@"` as `"/"` should check for `":"`; an app that passes no rows for it opens no list, and `replaceShortcodes` replaces nothing without rows. This is the only change in 2.10.0 an app may have to make.
+
+### Added
+
+- **`FileViewer` `detailed`** (default `false`, which draws exactly what it drew): an icon tile before the file's name (`file-viewer-icon`, holding the family's icon in `file-viewer-icon-glyph`), Download as a labelled secondary Button (still the `file-viewer-download` key) followed by a divider (`file-viewer-divider`) before Close, and a hint (`file-viewer-empty-hint`, the `noPreviewHint` string) under the no-preview text when a Download is drawn. **`FileViewerFile.fileType`** names the family; left out, it is read from `type`.
+- **`Avatar`**: the presence dot (`avatar-presence`) carries `data-presence`, its state by name (`active`, `away`, `dnd` or `offline`), so a product can style one state apart from the others, for example `[&_[data-presence=away]]:bg-background`. Nothing the kit draws changes, and no name is added.
+- **`AttachmentCard` `downloadable`** (default `false`): a ready image card draws a Download button (`secondary`, `icon-sm`) on its top corner. On a mouse it fades in when the card is hovered or the button has focus; on a touch screen it is always shown. Pressing it calls `onDownload` and does not open the picture. The button keeps its own `data-slot="button"` and takes the new `classNames` key `attachment-card-image-download`. Its name is the existing `download` string. **`Message`** forwards `Attachment.downloadable`, so `onAttachmentDownload` fires for images too. The staged chip never draws it. Every card without it draws as before.
+- **Named spacing classes** (`gap-sm`, `px-md`, `p-2xs`), from core's `theme.css`. The kit merges them with its own classes, so a product's `className="px-md"` on a part replaces the part's own padding instead of sitting beside it.
+- **`Stack`, `Row` and `Grid` take named gaps**: `gap="sm"` (any step `"3xs"` … `"5xl"`, with `"sm-md"`, `"md-lg"` and `"lg-xl"`, from `space.*`, so a theme moves it), beside the 4px steps `"0"` … `"8"`. `StackGap` widens; every gap an app passes today draws as before.
+- **`EmojiPicker` `emojis` takes a loader**: `emojis={() => import("@antfabric/ui-core/emoji-data").then((m) => m.EMOJI_FULL)}` with `categories={EMOJI_GROUPS}` lists the full set (about 1,900 emoji in nine groups), called once after the first render. **`EmojiPickerLoading`** (new part, `emoji-picker-loading`) says "Loading emoji…" until it settles, and the panel is `aria-busy`.
+- **`EmojiPickerSkinTone`** (new part): a radio group of six tones, one tab stop with the arrow keys. `skinTone` is now controllable: left out, the picker keeps the person's choice; with **`onSkinToneChange`** the app can hold it.
+- **`EmojiPickerPreview`** (new part): a footer naming the emoji under the pointer (else the grid's tab stop): its glyph, name and first `:shortcode:`. Hidden from screen readers.
+- **`emojiVersion`**: emoji newer than this Unicode version are left out. Not given, nothing is.
+- **Search** matches shortcodes and ignores a leading or trailing `:` (`:+1`, `:tada:`).
+- **`Composer` takes `:` as a suggestion trigger** (`ComposerTrigger` is `"@" | "/" | ":"`): `:` at the start of the draft or after a space, then two characters with no space, reports `onSuggestionQueryChange(":", query)`; `10:30`, `https://x`, `:)` and `:D` never do. The Composer holds no emoji data: answer with `emojiSuggestions(searchEmoji(query, EMOJI_FULL))` from core. A row with `emoji` draws its glyph (new part `composer-suggestion-emoji`, decorative) and its `:shortcode:` as the detail; picking it puts the glyph in with no space after it. The list is named "Emoji" (string `emojiSuggestions`).
+- **`Composer` `replaceShortcodes`** (default `true`): the closing `:` of a `:code:` the current `:` rows hold (a row whose `detail` is that `:code:`) puts the row's glyph in its place and calls `onSuggestionSelect`; never mid-IME composition. One Backspace or Mod+Z right after puts the `:code:` back. Every default draws as before.
+- The list draws its first twelve rows at once; a section past them keeps its height and draws its emoji when the list scrolls near it, a category jumps to it or the arrow keys reach it, so the full set does not mount 1,900 buttons. Home, End and Ctrl+Home / Ctrl+End still reach every emoji.
+
+### Fixed
+
+- **Overlays keep the kit's look when they portal out of the root.** Since 2.0 a menu, dialog, popover, tooltip, select, hover card, context menu, menubar, sheet, drawer or command palette portalled to `<body>`, outside `AntFabricRoot`'s element, where the token variables are not set: it drew with square corners, no shadow, the browser's text size and font, and no layer (`z-index: auto`), so a sticky table header could draw over an open dialog. Each `AntFabricRoot` now keeps a host element at the end of `<body>` carrying its attributes (`data-af-platform`, the scheme, the OS, the theme id) and its font, and overlays portal into it. Nothing to change in an app; a `container` passed to a `*Portal` part still wins, and `portal={false}` still draws overlays in place. Apps using `rootAttrs` without a root should put the attributes on `<html>`, not an inner container.
+
 ## 2.9.0
 
 ### Added

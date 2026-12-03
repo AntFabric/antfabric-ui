@@ -420,6 +420,7 @@ export function textSizeRoles(): string[] {
 const MERGE_THEME: Partial<Record<SemanticEntry["kind"], string>> = {
   color: "color",
   size: "spacing",
+  space: "spacing",
   width: "container",
   text: "text",
   font: "font",
@@ -508,6 +509,7 @@ const noteText = (n: string | TokenNote | undefined) => (typeof n === "string" ?
 const GROUP: Record<SemanticEntry["kind"], string> = {
   color: "color",
   size: "size",
+  space: "space",
   width: "width",
   text: "text",
   lineHeight: "lineHeight",
