@@ -2,7 +2,7 @@
 
 ## 2.10.0
 
-A minor release: the full emoji set in the EmojiPicker and the Composer's `:` suggestions, named spacing classes and gaps, and options on FileViewer, AttachmentCard and Avatar. One type change may need a line in an app: `ComposerTrigger` gains `":"` (below).
+A minor release: the full emoji set in the EmojiPicker and the Composer's `:` suggestions, named spacing classes and gaps, and options on FileViewer, AttachmentCard and Avatar, and overlays that keep the kit's look when they portal out of the root. One type change may need a line in an app: `ComposerTrigger` gains `":"` (below).
 
 ### Changed (types)
 
@@ -23,8 +23,6 @@ A minor release: the full emoji set in the EmojiPicker and the Composer's `:` su
 - **`Composer` takes `:` as a suggestion trigger** (`ComposerTrigger` is `"@" | "/" | ":"`): `:` at the start of the draft or after a space, then two characters with no space, reports `onSuggestionQueryChange(":", query)`; `10:30`, `https://x`, `:)` and `:D` never do. The Composer holds no emoji data: answer with `emojiSuggestions(searchEmoji(query, EMOJI_FULL))` from core. A row with `emoji` draws its glyph (new part `composer-suggestion-emoji`, decorative) and its `:shortcode:` as the detail; picking it puts the glyph in with no space after it. The list is named "Emoji" (string `emojiSuggestions`).
 - **`Composer` `replaceShortcodes`** (default `true`): the closing `:` of a `:code:` the current `:` rows hold (a row whose `detail` is that `:code:`) puts the row's glyph in its place and calls `onSuggestionSelect`; never mid-IME composition. One Backspace or Mod+Z right after puts the `:code:` back. Every default draws as before.
 - The list draws its first twelve rows at once; a section past them keeps its height and draws its emoji when the list scrolls near it, a category jumps to it or the arrow keys reach it, so the full set does not mount 1,900 buttons. Home, End and Ctrl+Home / Ctrl+End still reach every emoji.
-
-## 2.9.1
 
 ### Fixed
 
