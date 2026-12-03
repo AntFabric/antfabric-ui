@@ -2,6 +2,8 @@
 
 ## 2.10.0
 
+A minor release: the full emoji set (the opt-in entry `./emoji-data` and its helpers), the named space scale, theme variables, and the FileViewer and attachment additions. Nothing an app wrote stops working.
+
 ### Added
 
 - **`file-viewer` spec**: the parts `file-viewer-icon`, `file-viewer-icon-glyph`, `file-viewer-divider` and `file-viewer-empty-hint`, drawn only with FileViewer's new `detailed`. Every existing part draws as before.

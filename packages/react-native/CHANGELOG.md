@@ -2,21 +2,19 @@
 
 ## 2.10.0
 
+A minor release: the full emoji set in the EmojiPicker and the Composer's `:` suggestions, as on the web, named spacing classes and gaps, and FileViewer's detailed header. Nothing an app wrote stops working.
+
 ### Added
 
 - **`FileViewer` `detailed`** (default `false`, which draws exactly what it drew): draws the file's icon tile before its name and the `noPreviewHint` hint under the no-preview text, as on the web. The labelled Download and the divider are not drawn on the phone: the sheet's header is narrow, and the no-preview state already has a labelled Download. **`FileViewerFile.fileType`** names the family; left out, it is read from `type`.
 - **Named spacing classes** (`gap-sm`, `px-md`, `p-2xs`) through Uniwind, with their values from `ThemeProvider` (`semanticVars`), and merged with the kit's own classes as on the web.
 - **`Stack`, `Row` and `Grid` take named gaps**, as on the web (`gap="sm"`). The phone `Grid` reads a named step from the theme (`space.<step>`) to work out how many `minColumn` columns fit.
 - **`ThemeProvider`** warns once in development when its theme carries `vars` (core's `defineTheme({ vars })`), which the phone does not read yet.
-
-`AttachmentCard`'s new `downloadable` option (and `Attachment.downloadable`) is web and desktop only and changes nothing on the phone: pressing an image opens the viewer, which has Download.
-The EmojiPicker takes the full Unicode set, as on the web. Nothing an app wrote stops working.
-
-### Added
-
 - **`EmojiPicker` `emojis` as a loader**, **`EmojiPickerLoading`**, **`EmojiPickerSkinTone`** (an accessible radio group; `skinTone` is controllable with **`onSkinToneChange`**), **`EmojiPickerPreview`** (the emoji last pressed down on, else the first listed; hidden from VoiceOver and TalkBack) and shortcode search, as on the web.
 - **`Composer` takes `:` as a suggestion trigger** and **`replaceShortcodes`** (default `true`), as on the web: `:` and two characters report `onSuggestionQueryChange(":", query)`, an emoji row draws its glyph (`composer-suggestion-emoji`, hidden from VoiceOver and TalkBack) and a pick puts the glyph in with no space after it; the closing `:` of a `:code:` the rows hold puts its glyph in. The phone has no Backspace undo for it, and React Native reports no IME composition.
 - **`emojiVersion`**: not given, the phone takes a conservative guess from the `ThemeProvider`'s `os` and `osVersion` (`osEmojiVersion` in core), so the full set shows no box for an emoji the OS's font lacks. Pass it to override.
+
+`AttachmentCard`'s new `downloadable` option (and `Attachment.downloadable`) is web and desktop only and changes nothing on the phone: pressing an image opens the viewer, which has Download.
 
 ### Changed
 

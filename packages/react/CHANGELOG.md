@@ -2,6 +2,8 @@
 
 ## 2.10.0
 
+A minor release: the full emoji set in the EmojiPicker and the Composer's `:` suggestions, named spacing classes and gaps, and options on FileViewer, AttachmentCard and Avatar. Nothing an app wrote stops working.
+
 ### Added
 
 - **`FileViewer` `detailed`** (default `false`, which draws exactly what it drew): an icon tile before the file's name (`file-viewer-icon`, holding the family's icon in `file-viewer-icon-glyph`), Download as a labelled secondary Button (still the `file-viewer-download` key) followed by a divider (`file-viewer-divider`) before Close, and a hint (`file-viewer-empty-hint`, the `noPreviewHint` string) under the no-preview text when a Download is drawn. **`FileViewerFile.fileType`** names the family; left out, it is read from `type`.
@@ -9,10 +11,6 @@
 - **`AttachmentCard` `downloadable`** (default `false`): a ready image card draws a Download button (`secondary`, `icon-sm`) on its top corner. On a mouse it fades in when the card is hovered or the button has focus; on a touch screen it is always shown. Pressing it calls `onDownload` and does not open the picture. The button keeps its own `data-slot="button"` and takes the new `classNames` key `attachment-card-image-download`. Its name is the existing `download` string. **`Message`** forwards `Attachment.downloadable`, so `onAttachmentDownload` fires for images too. The staged chip never draws it. Every card without it draws as before.
 - **Named spacing classes** (`gap-sm`, `px-md`, `p-2xs`), from core's `theme.css`. The kit merges them with its own classes, so a product's `className="px-md"` on a part replaces the part's own padding instead of sitting beside it.
 - **`Stack`, `Row` and `Grid` take named gaps**: `gap="sm"` (any step `"3xs"` … `"5xl"`, from `space.*`, so a theme moves it), beside the 4px steps `"0"` … `"8"`. `StackGap` widens; every gap an app passes today draws as before.
-A minor release: the EmojiPicker takes the full Unicode set. Nothing an app wrote stops working; the default set and every default draw as before.
-
-### Added
-
 - **`EmojiPicker` `emojis` takes a loader**: `emojis={() => import("@antfabric/ui-core/emoji-data").then((m) => m.EMOJI_FULL)}` with `categories={EMOJI_GROUPS}` lists the full set (about 1,900 emoji in nine groups), called once after the first render. **`EmojiPickerLoading`** (new part, `emoji-picker-loading`) says "Loading emoji…" until it settles, and the panel is `aria-busy`.
 - **`EmojiPickerSkinTone`** (new part): a radio group of six tones, one tab stop with the arrow keys. `skinTone` is now controllable: left out, the picker keeps the person's choice; with **`onSkinToneChange`** the app can hold it.
 - **`EmojiPickerPreview`** (new part): a footer naming the emoji under the pointer (else the grid's tab stop): its glyph, name and first `:shortcode:`. Hidden from screen readers.
