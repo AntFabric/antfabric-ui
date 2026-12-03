@@ -11,6 +11,7 @@
 - **`osEmojiVersion(os, osVersion)`**: a conservative guess at the newest emoji version an OS's font draws (only the major version is known: iOS 18 reads 15.1, iOS 26 16.0, an unknown version 13.0), for the phone's default.
 - **`EMOJI_SKIN_TONES`** (the six tones in order) and **`EMOJI_TONE_SAMPLE`** (raised hand, the glyph a tone chooser draws).
 - **Strings** for `emoji-picker`: the nine group headings (`smileysEmotion` … `flags`; `symbols` already existed), `loading`, `skinTone` and one name per tone (`skinToneDefault` … `skinToneDark`).
+- **Composer's `:` list**: the `composer-suggestion-emoji` slot (an emoji row's glyph, in `composerSpec` and `composerSheet`) and the `composer` string `emojiSuggestions` ("Emoji", the list's name and heading for `:`).
 - **Spec slots** on `emoji-picker`: `-loading`, `-skin-tone`, `-skin-tone-option`, `-preview` and its `-preview-emoji`, `-preview-text`, `-preview-name`, `-preview-shortcode`; the phone's `emojiPickerSheet` gains `categoriesScroll`, `categoriesFill`, `headingCell` and `sectionEnd`.
 
 ### Changed

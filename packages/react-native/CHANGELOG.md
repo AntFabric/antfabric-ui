@@ -7,6 +7,7 @@ The EmojiPicker takes the full Unicode set, as on the web. Nothing an app wrote 
 ### Added
 
 - **`EmojiPicker` `emojis` as a loader**, **`EmojiPickerLoading`**, **`EmojiPickerSkinTone`** (an accessible radio group; `skinTone` is controllable with **`onSkinToneChange`**), **`EmojiPickerPreview`** (the emoji last pressed down on, else the first listed; hidden from VoiceOver and TalkBack) and shortcode search, as on the web.
+- **`Composer` takes `:` as a suggestion trigger** and **`replaceShortcodes`** (default `true`), as on the web: `:` and two characters report `onSuggestionQueryChange(":", query)`, an emoji row draws its glyph (`composer-suggestion-emoji`, hidden from VoiceOver and TalkBack) and a pick puts the glyph in with no space after it; the closing `:` of a `:code:` the rows hold puts its glyph in. The phone has no Backspace undo for it, and React Native reports no IME composition.
 - **`emojiVersion`**: not given, the phone takes a conservative guess from the `ThemeProvider`'s `os` and `osVersion` (`osEmojiVersion` in core), so the full set shows no box for an emoji the OS's font lacks. Pass it to override.
 
 ### Changed

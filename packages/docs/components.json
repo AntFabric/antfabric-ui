@@ -7656,23 +7656,28 @@
             },
             "suggestions": {
               "type": "array",
-              "description": "The rows for what is typed after @ or / at the start of a word, as ComposerSuggestion { key, label, detail, args, tag, icon, person, insert }: people for a mention, commands for a slash command, filtered and ordered by the app. A row with `person` (the kit's Person: name, identity, src, agent, presence) draws that person's face before its label, an extra-small decorative Avatar with their presence (composer-suggestion-avatar), in place of `icon`. While there are rows and the word is being typed, the list is drawn over what is above the card on web and desktop (↑ and ↓ move, Enter or Tab picks, Escape closes it for that word; focus stays in the field) and above the bar on the phone (a tap picks; Android's back closes it). A closed list opens again once that word is gone (a new @ or / typed in its place) or when the Mention or Commands button is pressed. Picking replaces the trigger and the typed words with the row's `insert`, or the trigger, its label and a space.",
+              "description": "The rows for what is typed after @ or / at the start of a word, or after : once two characters follow it with no space (so :) and :D stay text, and 10:30 or https://x never open it), as ComposerSuggestion { key, label, detail, args, tag, icon, emoji, person, insert }: people for a mention, commands for a slash command, emoji for :, filtered and ordered by the app. The composer holds no emoji data: an app answers onSuggestionQueryChange(\":\", query) with emojiSuggestions(searchEmoji(query, EMOJI_FULL)) from @antfabric/ui-core (EMOJI_FULL from @antfabric/ui-core/emoji-data, or its own set), which gives each row the glyph (`emoji` and `insert`), the name (`label`) and the :shortcode: (`detail`). A row with `person` (the kit's Person: name, identity, src, agent, presence) draws that person's face before its label, an extra-small decorative Avatar with their presence (composer-suggestion-avatar), in place of `icon`; a row with `emoji` draws its glyph there (composer-suggestion-emoji, decorative: the label names it). While there are rows and the word is being typed, the list is drawn over what is above the card on web and desktop (↑ and ↓ move, Enter or Tab picks, Escape closes it for that word; focus stays in the field) and above the bar on the phone (a tap picks; Android's back closes it). A closed list opens again once that word is gone (a new @, / or : typed in its place) or when the Mention or Commands button is pressed. Picking replaces the trigger and the typed words with the row's `insert`, or the trigger, its label and a space; an emoji row's glyph goes in with no space after it.",
               "default": []
             },
             "suggestionHeading": {
               "type": "boolean",
-              "description": "The suggestions list opens with a heading (composer-suggestions-heading): \"People\" for @, \"Commands\" for / (strings mentionSuggestions and commandSuggestions, which also name the list). It is drawn only (aria-hidden, hidden from VoiceOver and TalkBack), since the list already carries that name.",
+              "description": "The suggestions list opens with a heading (composer-suggestions-heading): \"People\" for @, \"Commands\" for /, \"Emoji\" for : (strings mentionSuggestions, commandSuggestions and emojiSuggestions, which also name the list). It is drawn only (aria-hidden, hidden from VoiceOver and TalkBack), since the list already carries that name.",
               "default": false
+            },
+            "replaceShortcodes": {
+              "type": "boolean",
+              "description": "Typing the : that closes a complete :code: (:tada:) puts the emoji in its place, when the app's current : rows hold a row whose `detail` is exactly that :code: (as emojiSuggestions writes it) and the list was not closed with Escape; the row's `insert` goes in and onSuggestionSelect is called with it. A code no row holds stays as typed, since the composer holds no emoji data. On web and desktop one Backspace, or Mod+Z, right after puts the :code: back; an IME composition never triggers it. false leaves every :code: as typed.",
+              "default": true
             },
             "onSuggestionQueryChange": {
               "type": "event",
-              "description": "The word at the caret changed: its trigger and what follows it (\"@\", \"ai\"), or null and \"\" when no such word is being typed. Find the rows and pass them in `suggestions`.",
-              "args": "trigger: \"@\" | \"/\" | null, query: string"
+              "description": "The word at the caret changed: its trigger and what follows it (\"@\", \"ai\"; \":\", \"smi\"), or null and \"\" when no such word is being typed. A : word is reported only once two characters follow the : with no space in them. Find the rows and pass them in `suggestions`.",
+              "args": "trigger: \"@\" | \"/\" | \":\" | null, query: string"
             },
             "onSuggestionSelect": {
               "type": "event",
-              "description": "A row was picked, after the draft took its words: note the mention or run the command.",
-              "args": "item: ComposerSuggestion, trigger: \"@\" | \"/\""
+              "description": "A row was picked, after the draft took its words: note the mention, run the command, or count the emoji as recently used. Also called when the closing : of a :code: put that row's emoji in (replaceShortcodes).",
+              "args": "item: ComposerSuggestion, trigger: \"@\" | \"/\" | \":\""
             },
             "onFormat": {
               "type": "event",
@@ -7715,7 +7720,7 @@
             },
             "classNames": {
               "type": "object",
-              "description": "Classes per part, by data-slot, merged over each part's own: { composer-card, composer-toolbar, composer-toolbar-button, composer-staged, composer-input, composer-actions, composer-action, composer-tool-group, composer-counter, composer-key-hint, composer-send, composer-footer, composer-below, composer-hint, composer-suggestions, composer-suggestions-heading, composer-suggestion, composer-suggestion-avatar, composer-edit-banner, composer-offline, composer-locked … }. `className` is the root. composer-tool-group wraps the tools after Attach (emoji, mention, commands and `tools`; the phone's Formatting button too) and draws nothing of its own, so { \"composer-tool-group\": \"rounded-action bg-muted p-0.5\" } draws them as one pill with Attach outside it."
+              "description": "Classes per part, by data-slot, merged over each part's own: { composer-card, composer-toolbar, composer-toolbar-button, composer-staged, composer-input, composer-actions, composer-action, composer-tool-group, composer-counter, composer-key-hint, composer-send, composer-footer, composer-below, composer-hint, composer-suggestions, composer-suggestions-heading, composer-suggestion, composer-suggestion-avatar, composer-suggestion-emoji, composer-edit-banner, composer-offline, composer-locked … }. `className` is the root. composer-tool-group wraps the tools after Attach (emoji, mention, commands and `tools`; the phone's Formatting button too) and draws nothing of its own, so { \"composer-tool-group\": \"rounded-action bg-muted p-0.5\" } draws them as one pill with Attach outside it."
             }
           }
         }
@@ -7880,6 +7885,52 @@
             "style": { "paddingTop": 180 }
           }
         },
+        {
+          "name": "Emoji suggestions",
+          "description": "Typing : and two characters lists the emoji the app found (emojiSuggestions(searchEmoji(\"smi\", EMOJI_FULL)) from @antfabric/ui-core): each row is the glyph, its name and its :shortcode:, under the \"Emoji\" heading. Picking one puts the glyph in place of :smi, with no space after it.",
+          "props": {
+            "value": "Shipped it :smi",
+            "suggestionHeading": true,
+            "suggestions": [
+              {
+                "key": "smiley",
+                "label": "grinning face with big eyes",
+                "emoji": "😃",
+                "insert": "😃",
+                "detail": ":smiley:"
+              },
+              {
+                "key": "smile",
+                "label": "grinning face with smiling eyes",
+                "emoji": "😄",
+                "insert": "😄",
+                "detail": ":smile:"
+              },
+              {
+                "key": "smiling_face_with_3_hearts",
+                "label": "smiling face with hearts",
+                "emoji": "🥰",
+                "insert": "🥰",
+                "detail": ":smiling_face_with_3_hearts:"
+              },
+              {
+                "key": "smiling_face_with_tear",
+                "label": "smiling face with tear",
+                "emoji": "🥲",
+                "insert": "🥲",
+                "detail": ":smiling_face_with_tear:"
+              },
+              {
+                "key": "face_with_hand_over_mouth",
+                "label": "face with hand over mouth",
+                "emoji": "🤭",
+                "insert": "🤭",
+                "detail": ":face_with_hand_over_mouth:"
+              }
+            ],
+            "style": { "paddingTop": 220 }
+          }
+        },
         { "name": "Read-only channel", "props": { "mode": "readonly" } },
         { "name": "Archived channel", "props": { "mode": "archived" } },
         {
@@ -7932,6 +7983,11 @@
           "title": "A picker is open",
           "platforms": ["web", "desktop", "mobile"],
           "handling": "While the @, #, : or / picker has candidates, Enter and Tab choose the highlighted one and Escape closes it; nothing sends. On mobile the pickers are sheets above the keyboard and the bar's buttons open them directly."
+        },
+        {
+          "title": "A : in a time, a link or an emoticon",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "A : opens the emoji suggestions only at the start of the draft or after a space, and only once two characters follow it with no space in them: 10:30, https://x, a:b, a lone : and the emoticons :) and :D never ask the app for rows. A :code: whose closing : is typed is replaced only when the app's current rows hold that :code: (replaceShortcodes), so text with colons in it is left as typed."
         },
         {
           "title": "The suggestions were closed, then asked for again",
@@ -8012,7 +8068,7 @@
       "platforms": {
         "web": {
           "status": "partial",
-          "base": "A plain <textarea data-af-input> (field-sizing: content, and a measured height as a fallback) in a card drawn with Tailwind classes from the shared spec (packages/core/src/variants/messaging/composer.ts); the toolbar and footer are the kit's icon Button, a count on a tool is the kit's Badge, staged files the kit's AttachmentCard (compact). Enter / Shift+Enter / Mod+Enter / Escape on the textarea, IME-safe. Rich text, the emoji panel and the @ / # / : / slash pickers are the app's: onEmoji, onMention and onFormat hand it the button or the selection to anchor them.",
+          "base": "A plain <textarea data-af-input> (field-sizing: content, and a measured height as a fallback) in a card drawn with Tailwind classes from the shared spec (packages/core/src/variants/messaging/composer.ts); the toolbar and footer are the kit's icon Button, a count on a tool is the kit's Badge, staged files the kit's AttachmentCard (compact). Enter / Shift+Enter / Mod+Enter / Escape on the textarea, IME-safe. The @, / and : suggestions are the kit's list over the rows the app passes (suggestions), and a closing : turns a :code: the rows know into its emoji (replaceShortcodes). Rich text, the emoji panel and the # picker are the app's: onEmoji, onMention and onFormat hand it the button or the selection to anchor them.",
           "import": "import { Composer } from \"@antfabric/ui-react/chat\"",
           "notes": [
             "Centred at clamp(680px, 34vw, 880px) — the desktop's --content-w-composer — so a 2560px window does not stretch a line of text across the screen.",
@@ -8021,7 +8077,7 @@
             "Shortcuts the browser owns are never used: link is Mod+Shift+K because Mod+K is the quick switcher, and nothing here uses ⌘W / ⌘T / ⌘N / ⌘L.",
             "Paste of an image or file stages it; dropping files anywhere on the conversation shows \"Drop files to attach to #platform-eng\".",
             "The formatting shortcuts call onFormat with the selection, as the buttons do, for every format whatever `formats` and `formatting` show; with no onFormat they are left to the browser.",
-            "Not in the kit yet: the formatting marks themselves (onFormat hands the app the selection; a plain textarea draws no marks), the emoji, @ / # / : and slash pickers, ↑ to edit your last message, paste and drop staging, and the Aa collapse under 420px."
+            "Not in the kit yet: the formatting marks themselves (onFormat hands the app the selection; a plain textarea draws no marks), the emoji panel and the # picker, ↑ to edit your last message, paste and drop staging, and the Aa collapse under 420px."
           ],
           "keyboard": [
             {
@@ -8038,6 +8094,10 @@
             { "keys": "Mod+E", "action": "Inline code" },
             { "keys": "Mod+Shift+K", "action": "Add a link" },
             { "keys": "↑", "action": "In an empty box: edit your last message" },
+            {
+              "keys": "Backspace / Mod+Z",
+              "action": "Right after a :code: became its emoji: puts the :code: back"
+            },
             { "keys": "Escape", "action": "Closes a picker; while editing, cancels the edit" }
           ]
         },
@@ -8073,6 +8133,7 @@
             "The bar: + opens \"Add to your message\" (Upload File, Upload Image, Take Photo); Aa swaps the bar to the formatting face (B I U S, lists, link) with a 180 ms slide; ☺ emoji; @ mention; / commands; the mic records a voice note (new — the app has no voice notes yet).",
             "Idle Send is a bare faint glyph; only a sendable draft lights the coral circle. Editing swaps it for a check labelled Save.",
             "Offline the phone refuses the send (\"You're offline, so this hasn't been sent. It's still here.\") and keeps the text; the line above the composer says AntFabric is offline, after a 5 s grace so a blip never flashes.",
+            "Typing : and two characters lists the emoji the app passes (suggestions) above the bar, and the closing : of a :code: the rows know puts its emoji in (replaceShortcodes). React Native reports no IME composition and no Backspace undo for it, so a :code: that should stay text is typed with replaceShortcodes off.",
             "Not in the kit yet: the Aa formatting face, Enter-sends on an iPad hardware keyboard, and the mic's hold-to-record gesture (a tap calls onRecord; the recorder is the app's)."
           ],
           "gestures": [
@@ -8094,6 +8155,11 @@
         {
           "id": "offline-keeps-the-draft",
           "title": "Offline: the send is refused and the draft stays",
+          "platforms": ["web", "desktop", "mobile"]
+        },
+        {
+          "id": "typing-colon-to-insert-an-emoji",
+          "title": "Typing `:` to insert an emoji",
           "platforms": ["web", "desktop", "mobile"]
         }
       ]
