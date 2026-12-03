@@ -175,7 +175,7 @@ const docs: ComponentDocs = {
         quickReactions: {
           type: "array",
           default: [],
-          sample: ["👍", "✅", "👀"],
+          sample: ["👍️", "✅️", "👀"],
           platforms: ["web", "desktop"],
           description: "The actions bar's one-press reactions, as emoji. Empty draws none.",
         },

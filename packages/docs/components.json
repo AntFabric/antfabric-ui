@@ -8658,12 +8658,12 @@
           "slot": "context-menu-reaction",
           "element": "div",
           "primitive": "radix-ui#ContextMenu.CheckboxItem",
-          "description": "One quick reaction: a 32px button (44pt on the phone) that reads as a menu item (role menuitemcheckbox). It is filled while it is the person's own, and says so (\"Remove your 👍\"); choosing it adds or takes back the reaction and closes the menu. It grows a little under the pointer.",
+          "description": "One quick reaction: a 32px button (44pt on the phone) that reads as a menu item (role menuitemcheckbox). It is filled while it is the person's own, and says so (\"Remove your 👍️\"); choosing it adds or takes back the reaction and closes the menu. It grows a little under the pointer.",
           "props": {
             "emoji": {
               "type": "string",
               "description": "The emoji the button draws and names.",
-              "sample": "👍",
+              "sample": "👍️",
               "required": true
             },
             "picked": { "type": "boolean", "description": "The reaction is the person's own.", "default": false },
@@ -8708,7 +8708,7 @@
         "role": "menu",
         "label": "{aria-label || \"Actions\"}",
         "notes": [
-          "The panel is role=menu named by aria-label (default \"Actions\"). Rows are menuitem; a toggle is menuitemcheckbox and a choice menuitemradio, each with aria-checked. The quick reactions are menuitemcheckbox rows in a group named \"Quick reactions\", each named \"React with 👍\" (\"Remove your 👍\" when it is the person's own).",
+          "The panel is role=menu named by aria-label (default \"Actions\"). Rows are menuitem; a toggle is menuitemcheckbox and a choice menuitemradio, each with aria-checked. The quick reactions are menuitemcheckbox rows in a group named \"Quick reactions\", each named \"React with 👍️\" (\"Remove your 👍️\" when it is the person's own).",
           "A right-click is not the only way in: Shift+F10 and the context-menu key open it from the keyboard, and the phone's trigger has a \"long press\" accessibility action.",
           "Web: ↑ ↓ Home End and type-ahead move between rows, → and ← open and close a sub-menu, Esc closes (and stops there), and focus returns to the trigger.",
           "Phone: the sheet is modal to the screen reader; a press on the scrim, the screen reader's escape gesture and Android's back close it."
@@ -8718,7 +8718,7 @@
       "examples": [
         {
           "name": "Message actions",
-          "description": "A right-click on a message: the quick reactions over the rows, a destructive row last. 👍 is the person's own.",
+          "description": "A right-click on a message: the quick reactions over the rows, a destructive row last. 👍️ is the person's own.",
           "props": {},
           "slots": ["children"]
         },
@@ -12514,7 +12514,7 @@
             "recent": {
               "type": "array",
               "description": "The emoji to list first, under Frequently used: the app's recents, as glyphs, most recent first. An emoji the set does not hold is listed with its glyph as its name. Left out or empty, there is no such section, and no bar button for it. Hidden while a search is typed.",
-              "sample": ["👍", "🎉", "👀"]
+              "sample": ["👍️", "🎉", "👀"]
             },
             "skinTone": {
               "type": "enum",
@@ -12610,7 +12610,7 @@
       "examples": [
         {
           "name": "Reacting to a message",
-          "description": "Kenji's release-train message in #platform-eng: the picker an app opens from the + after its quick reactions. The person's three latest reactions (👍 🎉 👀) are the recents, listed first.",
+          "description": "Kenji's release-train message in #platform-eng: the picker an app opens from the + after its quick reactions. The person's three latest reactions (👍️ 🎉 👀) are the recents, listed first.",
           "props": {}
         },
         {
@@ -12622,7 +12622,7 @@
               { "emoji": "🚌", "name": "commuting", "category": "status", "keywords": ["bus", "travel"] },
               { "emoji": "🤒", "name": "out sick", "category": "status", "keywords": ["ill"] },
               { "emoji": "🌴", "name": "on vacation", "category": "status", "keywords": ["holiday", "away"] },
-              { "emoji": "🏠", "name": "working remotely", "category": "status", "keywords": ["home"] }
+              { "emoji": "🏠️", "name": "working remotely", "category": "status", "keywords": ["home"] }
             ],
             "categories": [{ "key": "status", "label": "Set a status", "icon": "clock" }],
             "recent": [],
@@ -12638,13 +12638,13 @@
         {
           "name": "1.2's panel",
           "description": "What the phone's panel drew under a context menu's reactions: a search pill, then Frequently used and Smileys & people. The app's recents are 1.2's eight.",
-          "props": { "recent": ["👍", "❤️", "😂", "🎉", "👀", "✅", "🙏", "🔥"] },
+          "props": { "recent": ["👍️", "❤️", "😂", "🎉", "👀", "✅️", "🙏", "🔥"] },
           "slots": ["children"]
         },
         {
           "name": "Skin tone",
-          "description": "The person set a medium-dark tone: the hands (👋 👍 👎 👏 🙌 🙏 💪) are drawn and reported in it.",
-          "props": { "skinTone": "medium-dark", "recent": ["👍", "🙏", "👏"] }
+          "description": "The person set a medium-dark tone: the hands (👋 👍️ 👎️ 👏 🙌 🙏 💪) are drawn and reported in it.",
+          "props": { "skinTone": "medium-dark", "recent": ["👍️", "🙏", "👏"] }
         },
         {
           "name": "Bottom sheet",
@@ -18326,7 +18326,7 @@
               "type": "array",
               "description": "The actions bar's one-press reactions, as emoji. Empty draws none.",
               "default": [],
-              "sample": ["👍", "✅", "👀"],
+              "sample": ["👍️", "✅️", "👀"],
               "platforms": ["web", "desktop"]
             },
             "replyInThread": {
@@ -18809,9 +18809,9 @@
           "props": {
             "quickReactions": {
               "type": "array",
-              "description": "One-press reactions, as emoji: your three most-used, falling back to 👍 ✅ 👀. Empty draws none, and no rule after them (a narrow pane, or an archived channel).",
+              "description": "One-press reactions, as emoji: your three most-used, falling back to 👍️ ✅️ 👀. Empty draws none, and no rule after them (a narrow pane, or an archived channel).",
               "default": [],
-              "sample": ["👍", "✅", "👀"]
+              "sample": ["👍️", "✅️", "👀"]
             },
             "addReaction": {
               "type": "boolean",
@@ -18891,7 +18891,7 @@
         "role": "toolbar",
         "label": "Message actions",
         "notes": [
-          "Every control is a real button with a name (\"React with 👍\", \"Reply in thread\").",
+          "Every control is a real button with a name (\"React with 👍️\", \"Reply in thread\").",
           "⋯ is a menu button, not a toggle: a screen reader hears that it opens a menu and whether the menu is open (aria-haspopup=\"menu\", aria-expanded), never \"pressed\".",
           "Arrow keys, Home and End move between the buttons; left and right follow the tree's direction, so in right-to-left they turn round. Every button is still its own Tab stop: a single roving stop needs icon Button to take a tabIndex, which it does not yet.",
           "Inside a Message, the bar shows on hover, on focus in the row, and after a long press or Shift+F10 / the Menu key; Escape closes it back to the row."
@@ -24624,7 +24624,7 @@
           "description": "The box that holds the reaction pill and, above it, the who-reacted card.",
           "required": true,
           "props": {
-            "emoji": { "type": "string", "sample": "👍", "required": true },
+            "emoji": { "type": "string", "sample": "👍️", "required": true },
             "count": {
               "type": "number",
               "description": "How many people reacted with this emoji. Server-owned; a pill at 0 is removed, never drawn.",
@@ -24697,7 +24697,7 @@
         "label": "{emoji} {count}. {reactors}",
         "notes": [
           "The pill is a toggle: aria-pressed / accessibilityState.selected says whether you reacted.",
-          "The name always carries the count: \"👍 3. Priya Raman, Marcus Chen and You reacted\"; the sentence is added when `reactors` is given.",
+          "The name always carries the count: \"👍️ 3. Priya Raman, Marcus Chen and You reacted\"; the sentence is added when `reactors` is given.",
           "Web and desktop: the who-reacted card opens on a resting pointer or on focus, is linked to the pill with aria-describedby, stays open while the pointer is over it, and Escape dismisses it.",
           "On mobile the name ends with the hidden gesture: \"Double tap and hold to see who reacted\"."
         ]
@@ -24720,7 +24720,7 @@
         {
           "name": "Who reacted (hover card)",
           "props": {
-            "emoji": "✅",
+            "emoji": "✅️",
             "count": 3,
             "mine": true,
             "reactors": "You, Priya Raman and Marcus Chen reacted",
@@ -24731,7 +24731,7 @@
         { "name": "Add reaction", "props": { "variant": "add" } },
         {
           "name": "On a sending message",
-          "props": { "emoji": "👍", "count": 1, "mine": true, "reactors": "You reacted", "disabled": true }
+          "props": { "emoji": "👍️", "count": 1, "mine": true, "reactors": "You reacted", "disabled": true }
         }
       ],
       "edgeCases": [
@@ -24818,7 +24818,7 @@
           "base": "Pressable with onLongPress, StyleSheet over useTheme() tokens (32pt pill, 1pt edge); usePress for the pressed fill; pops in with <Enter motion=\"pop\">.",
           "import": "import { ReactionPill } from \"@antfabric/ui-react-native/chat\"",
           "notes": [
-            "A 32pt pill: \"👍 3\" as one 14pt SemiBold run in the text colour whoever reacted; yours is primarySoft with the borderBrand edge.",
+            "A 32pt pill: \"👍️ 3\" as one 14pt SemiBold run in the text colour whoever reacted; yours is primarySoft with the borderBrand edge.",
             "No hover exists, so who reacted is the Reactions sheet on long-press, and the accessible name says so.",
             "Light haptic on toggle, played by the app's onPress (the kit has no haptics dependency). A pending (local echo) message ignores the tap rather than dimming the pill a second time."
           ],

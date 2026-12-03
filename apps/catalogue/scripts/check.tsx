@@ -3586,6 +3586,62 @@ function checkThemes() {
   });
 }
 
+/* ---------- emoji ---------- */
+
+/**
+ * The emoji the kit ships and sends (`pnpm check emoji`): every glyph is emojibase's own string, U+FE0F included, or a reaction from the
+ * kit and one from another emojibase app would be two chips for one emoji.
+ *   - `packages/core/src/emoji/data.gen.ts` is what `pnpm emoji:build` writes from the pinned emojibase-data;
+ *   - the full set (`./emoji-data`) holds every emoji the data has outside the Component group, each glyph and toned glyph spelt as the data
+ *     spells it, and as many U+FE0F-bearing glyphs among the iamcal-coded ones as the data has (measured, so a moved pin re-measures);
+ *   - the built-in set (`EMOJI`), in every skin tone through `emojiInTone`, is emojibase's spelling;
+ *   - every emoji written in core's and the docs' source (the samples, the quick reactions) is emojibase's spelling.
+ */
+async function checkEmoji() {
+  const at = "emoji";
+  const Data = await import("./emoji-data");
+  const Full = await import("@antfabric/ui-core/emoji-data");
+  const Core = await import("@antfabric/ui-core");
+  const file = "packages/core/src/emoji/data.gen.ts";
+  if (readFileSync(join(repoRoot(), file), "utf8") !== Data.emojiDataText()) err(file, "is stale: run `pnpm emoji:build` and commit it");
+  const glyphs = Data.emojibaseGlyphs();
+  const hex = (g: string) => [...g].map((c) => c.codePointAt(0)!.toString(16).toUpperCase()).join("-");
+  const { data, shortcodes } = Data.emojibase();
+  const listed = data.filter((e) => e.group !== undefined && e.group in Data.EMOJI_GROUP_OF);
+  if (Full.EMOJI_FULL.length !== listed.length) err(at, `EMOJI_FULL holds ${Full.EMOJI_FULL.length} emoji; emojibase has ${listed.length} outside the Component group`);
+  const tones = ["light", "medium-light", "medium", "medium-dark", "dark"] as const;
+  for (const item of Full.EMOJI_FULL) {
+    if (!glyphs.has(item.emoji)) err(at, `EMOJI_FULL's ${item.name} is ${hex(item.emoji)}, which emojibase does not spell`);
+    for (const tone of tones) if (item.skins && !glyphs.has(item.skins[tone]!)) err(at, `EMOJI_FULL's ${item.name} in ${tone} is ${hex(item.skins[tone]!)}, which emojibase does not spell`);
+  }
+  const coded = (e: { hexcode: string }) => e.hexcode in shortcodes;
+  const fe0f = (g: string) => g.includes("\uFE0F");
+  const want = data.filter((e) => coded(e) && fe0f(e.emoji)).length;
+  const got = Full.EMOJI_FULL.filter((item) => item.shortcodes?.length && fe0f(item.emoji)).length;
+  if (got !== want) err(at, `EMOJI_FULL has ${got} iamcal-coded glyphs with U+FE0F; emojibase has ${want}`);
+  for (const item of Core.EMOJI)
+    for (const tone of ["default", ...tones] as const) {
+      const g = Core.emojiInTone(item, tone);
+      if (!glyphs.has(g)) err(at, `the built-in ${item.name}${tone === "default" ? "" : ` in ${tone}`} is ${hex(g)}, which emojibase does not spell (it spells ${hex([...glyphs].find((x) => x.replace(/\uFE0F/g, "") === g.replace(/\uFE0F/g, "")) ?? "nothing like it")})`);
+    }
+  // Emoji written in source: the samples and the quick reactions a product copies. A grapheme with an emoji in it is held to the data;
+  // the text symbols that are also emoji (©, ®, ™, ↩, ✓…) only when written with U+FE0F (asking for the emoji form).
+  const segmenter = new Intl.Segmenter("en", { granularity: "grapheme" });
+  const roots = ["packages/core/src", "packages/docs/src"].map((d) => join(repoRoot(), d));
+  const files = roots.flatMap((d) => (readdirSync(d, { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f) && !f.endsWith(".gen.ts")).map((f) => join(d, f)));
+  for (const f of files) {
+    const text = readFileSync(f, "utf8");
+    if (!/\p{Extended_Pictographic}/u.test(text)) continue;
+    const seen = new Set<string>();
+    for (const { segment } of segmenter.segment(text)) {
+      if (seen.has(segment) || !/\p{Extended_Pictographic}/u.test(segment)) continue;
+      seen.add(segment);
+      const emojiForm = /\p{Emoji_Presentation}/u.test(segment) || fe0f(segment) || /[\u{1F3FB}-\u{1F3FF}\u200D]/u.test(segment);
+      if (emojiForm && !glyphs.has(segment)) err(f.slice(repoRoot().length + 1), `writes the emoji ${segment} as ${hex(segment)}; emojibase spells it ${hex([...glyphs].find((x) => x.replace(/\uFE0F/g, "") === segment.replace(/\uFE0F/g, "")) ?? "nothing like it")}`);
+    }
+  }
+}
+
 /* ---------- the 2.0 vocabulary ---------- */
 
 /**
@@ -3886,6 +3942,7 @@ if (!only.length || only.includes("tokens") || only.includes("deprecated")) chec
 if (!only.length || only.includes("architecture")) checkArchitecture();
 if (!only.length || only.includes("literals")) await checkLiterals();
 if (!only.length || only.includes("helpers")) checkHelpers();
+if (!only.length || only.includes("emoji")) await checkEmoji();
 // `brand` is the section's old name, kept so `pnpm check brand` still runs it.
 if (!only.length || only.includes("themes") || only.includes("brand")) {
   checkBrand();

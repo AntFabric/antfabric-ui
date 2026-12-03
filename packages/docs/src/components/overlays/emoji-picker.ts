@@ -14,16 +14,16 @@ const full: Scene[] = [part("search"), part("categories"), part("list"), part("e
 const sections: Scene[] = [part("search"), part("list"), part("empty")];
 
 /** The reactions people reach for in #platform-eng, most recent first: the app passes them as `recent`. */
-const PLATFORM_ENG_RECENT = ["👍", "🎉", "👀"];
+const PLATFORM_ENG_RECENT = ["👍️", "🎉", "👀"];
 /** What 1.2's panel listed under its first heading. */
-const FREQUENT_1_2 = ["👍", "❤️", "😂", "🎉", "👀", "✅", "🙏", "🔥"];
+const FREQUENT_1_2 = ["👍️", "❤️", "😂", "🎉", "👀", "✅️", "🙏", "🔥"];
 /** The statuses a person sets: an app's own set, in one category. */
 const STATUS = [
   { emoji: "🗓️", name: "in a meeting", category: "status", keywords: ["calendar"] },
   { emoji: "🚌", name: "commuting", category: "status", keywords: ["bus", "travel"] },
   { emoji: "🤒", name: "out sick", category: "status", keywords: ["ill"] },
   { emoji: "🌴", name: "on vacation", category: "status", keywords: ["holiday", "away"] },
-  { emoji: "🏠", name: "working remotely", category: "status", keywords: ["home"] },
+  { emoji: "🏠️", name: "working remotely", category: "status", keywords: ["home"] },
 ];
 const STATUS_CATEGORIES = [{ key: "status", label: "Set a status", icon: "clock" }];
 
@@ -184,7 +184,7 @@ const docs: ComponentDocs = {
   examples: [
     {
       name: "Reacting to a message",
-      description: "Kenji's release-train message in #platform-eng: the picker an app opens from the + after its quick reactions. The person's three latest reactions (👍 🎉 👀) are the recents, listed first.",
+      description: "Kenji's release-train message in #platform-eng: the picker an app opens from the + after its quick reactions. The person's three latest reactions (👍️ 🎉 👀) are the recents, listed first.",
       props: {},
       width: 300,
     },
@@ -214,8 +214,8 @@ const docs: ComponentDocs = {
     },
     {
       name: "Skin tone",
-      description: "The person set a medium-dark tone: the hands (👋 👍 👎 👏 🙌 🙏 💪) are drawn and reported in it.",
-      props: { skinTone: "medium-dark", recent: ["👍", "🙏", "👏"] },
+      description: "The person set a medium-dark tone: the hands (👋 👍️ 👎️ 👏 🙌 🙏 💪) are drawn and reported in it.",
+      props: { skinTone: "medium-dark", recent: ["👍️", "🙏", "👏"] },
       width: 300,
     },
     {
@@ -229,9 +229,9 @@ const docs: ComponentDocs = {
     {
       prop: "skinTone",
       cases: [
-        { name: "default", props: { skinTone: "default", recent: ["👍", "🙏", "👏"] } },
-        { name: "light", props: { skinTone: "light", recent: ["👍", "🙏", "👏"] } },
-        { name: "dark", props: { skinTone: "dark", recent: ["👍", "🙏", "👏"] } },
+        { name: "default", props: { skinTone: "default", recent: ["👍️", "🙏", "👏"] } },
+        { name: "light", props: { skinTone: "light", recent: ["👍️", "🙏", "👏"] } },
+        { name: "dark", props: { skinTone: "dark", recent: ["👍️", "🙏", "👏"] } },
       ],
       width: 300,
     },

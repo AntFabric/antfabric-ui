@@ -2,7 +2,7 @@ export * from "./types";
 export * from "./tokens";
 export { BRAND_FONT_PATHS, BRAND_PATHS, brandValues, type BrandFont, type BrandTarget, type BrandTokens, type BrandValues, type FontFileWeight } from "./brand";
 export * from "./format";
-export { EMOJI, EMOJI_CATEGORIES, EMOJI_FREQUENT, emojiGridMove, emojiSections, matchEmoji, toneEmoji, type EmojiCategory, type EmojiGridKey, type EmojiItem, type EmojiSection, type EmojiSectionsOptions, type EmojiSkinTone } from "./emoji";
+export { EMOJI, EMOJI_CATEGORIES, EMOJI_FREQUENT, emojiByShortcode, emojiGridMove, emojiInTone, emojiSections, emojiSuggestions, matchEmoji, replaceShortcodes, searchEmoji, toneEmoji, type EmojiCategory, type EmojiGridKey, type EmojiItem, type EmojiSection, type EmojiSectionsOptions, type EmojiSkinTone } from "./emoji";
 export { TodayProvider, addDays, addMonths, dateOfDay, dayLabel, dayNumber, dayOfDate, dayText, inRange, isDayDisabled, makeDay, matchesDay, monthLabel, monthStart, monthWeeks, parseDay, sameMonth, selectDay, useToday, weekdayNames, weekdayOf, weekStartOf, type DateRange, type DayLimits, type DayMatcher, type Weekday } from "./date";
 export * from "./state";
 export * from "./motion";

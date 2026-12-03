@@ -91,9 +91,9 @@ const docs: ComponentDocs = {
       slot: "context-menu-reaction",
       element: "div",
       primitive: "radix-ui#ContextMenu.CheckboxItem",
-      description: "One quick reaction: a 32px button (44pt on the phone) that reads as a menu item (role menuitemcheckbox). It is filled while it is the person's own, and says so (\"Remove your 👍\"); choosing it adds or takes back the reaction and closes the menu. It grows a little under the pointer.",
+      description: "One quick reaction: a 32px button (44pt on the phone) that reads as a menu item (role menuitemcheckbox). It is filled while it is the person's own, and says so (\"Remove your 👍️\"); choosing it adds or takes back the reaction and closes the menu. It grows a little under the pointer.",
       props: {
-        emoji: { type: "string", required: true, sample: "👍", description: "The emoji the button draws and names." },
+        emoji: { type: "string", required: true, sample: "👍️", description: "The emoji the button draws and names." },
         picked: { type: "boolean", default: false, description: "The reaction is the person's own." },
         onSelect: { type: "event", args: "event: Event", platforms: web, description: "The button was chosen: add or take back the reaction (1.2's onReact). event.preventDefault() keeps the menu open." },
         onPress: { type: "event", platforms: phone, description: "The button was pressed; the sheet closes." },
@@ -164,7 +164,7 @@ const docs: ComponentDocs = {
     role: "menu",
     label: "{aria-label || \"Actions\"}",
     notes: [
-      "The panel is role=menu named by aria-label (default \"Actions\"). Rows are menuitem; a toggle is menuitemcheckbox and a choice menuitemradio, each with aria-checked. The quick reactions are menuitemcheckbox rows in a group named \"Quick reactions\", each named \"React with 👍\" (\"Remove your 👍\" when it is the person's own).",
+      "The panel is role=menu named by aria-label (default \"Actions\"). Rows are menuitem; a toggle is menuitemcheckbox and a choice menuitemradio, each with aria-checked. The quick reactions are menuitemcheckbox rows in a group named \"Quick reactions\", each named \"React with 👍️\" (\"Remove your 👍️\" when it is the person's own).",
       "A right-click is not the only way in: Shift+F10 and the context-menu key open it from the keyboard, and the phone's trigger has a \"long press\" accessibility action.",
       "Web: ↑ ↓ Home End and type-ahead move between rows, → and ← open and close a sub-menu, Esc closes (and stops there), and focus returns to the trigger.",
       "Phone: the sheet is modal to the screen reader; a press on the scrim, the screen reader's escape gesture and Android's back close it.",
@@ -173,7 +173,7 @@ const docs: ComponentDocs = {
   examples: [
     {
       name: "Message actions",
-      description: "A right-click on a message: the quick reactions over the rows, a destructive row last. 👍 is the person's own.",
+      description: "A right-click on a message: the quick reactions over the rows, a destructive row last. 👍️ is the person's own.",
       props: { children: messageActionsMenu() },
     },
     {
@@ -217,7 +217,7 @@ const docs: ComponentDocs = {
         children: contextMenuScene({
           label: "Message actions",
           title: "Message",
-          reactions: { emojis: QUICK_REACTIONS, picked: ["👍"] },
+          reactions: { emojis: QUICK_REACTIONS, picked: ["👍️"] },
           rows: [
             { label: "Reply in thread", icon: "message-square-reply" },
             { label: "Copy text", icon: "copy" },
@@ -233,13 +233,13 @@ const docs: ComponentDocs = {
         children: contextMenuScene({
           label: "Message actions",
           title: "Message",
-          reactions: { emojis: QUICK_REACTIONS, picked: ["👍"] },
+          reactions: { emojis: QUICK_REACTIONS, picked: ["👍️"] },
           rows: [],
           picker: [
             {
               el: "view",
               style: { paddingHorizontal: "$space.gutter.pane" },
-              children: [{ el: "component", use: "emoji-picker", props: { recent: ["👍", "🎉", "👀"], children: [{ el: "component", use: "emoji-picker.search", props: {} }, { el: "component", use: "emoji-picker.list", props: {} }, { el: "component", use: "emoji-picker.empty", props: {} }] } }],
+              children: [{ el: "component", use: "emoji-picker", props: { recent: ["👍️", "🎉", "👀"], children: [{ el: "component", use: "emoji-picker.search", props: {} }, { el: "component", use: "emoji-picker.list", props: {} }, { el: "component", use: "emoji-picker.empty", props: {} }] } }],
             },
           ],
         }),

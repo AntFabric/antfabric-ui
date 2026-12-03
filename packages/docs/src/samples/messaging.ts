@@ -31,7 +31,7 @@ export const swipeRowHistory = [
  * the ⋯. The docs' `sample`s draw the same; a screen spreads this onto each Message, as a product passes the actions it wires up. The phone
  * reads `addReaction` only (its add pill); the rest is the bar on web and desktop.
  */
-export const messageBar = { quickReactions: ["👍", "✅", "👀"], addReaction: true, replyInThread: true, forward: true, more: true };
+export const messageBar = { quickReactions: ["👍️", "✅️", "👀"], addReaction: true, replyInThread: true, forward: true, more: true };
 
 /**
  * FileViewer's sample files, generic as AttachmentCard's are: a picture (a small PNG inline, so the catalogue needs no network and a phone's Image draws it), a one-page

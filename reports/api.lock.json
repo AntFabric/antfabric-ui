@@ -1,5 +1,5 @@
 {
-  "version": "2.9.0",
+  "version": "2.10.0",
   "tokens": {
     "agentSteps.iconSize": "dimension component",
     "agentSteps.markerSize": "dimension component internal",
@@ -906,10 +906,13 @@
       "drawerSpec",
       "dropdownMenuSheet",
       "dropdownMenuSpec",
+      "emojiByShortcode",
       "emojiGridMove",
+      "emojiInTone",
       "emojiPickerSheet",
       "emojiPickerSpec",
       "emojiSections",
+      "emojiSuggestions",
       "emptySpec",
       "fabGlass",
       "fabPhone",
@@ -1029,6 +1032,7 @@
       "ref",
       "referencePath",
       "referencedPrimitives",
+      "replaceShortcodes",
       "resizableSpec",
       "resolveAliases",
       "resolveTokens",
@@ -1044,6 +1048,7 @@
       "sameMonth",
       "scrollAreaBars",
       "scrollAreaSpec",
+      "searchEmoji",
       "searchFieldSpec",
       "selectDay",
       "selectSheet",
@@ -1310,6 +1315,11 @@
     "@antfabric/ui-core/antfabric": [
       "antfabric",
       "antfabricStrings"
+    ],
+    "@antfabric/ui-core/emoji-data": [
+      "EMOJIBASE_VERSION",
+      "EMOJI_FULL",
+      "EMOJI_GROUPS"
     ],
     "@antfabric/ui-core/descriptions": [
       "TokenNote",

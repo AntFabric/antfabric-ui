@@ -607,7 +607,7 @@ export function ContextMenuReactions({ className, onKeyDown, ...props }: Context
 export interface ContextMenuReactionProps extends Omit<ComponentProps<typeof ContextMenuPrimitive.CheckboxItem>, "checked" | "onCheckedChange" | "onSelect" | "children"> {
   /** The emoji the button draws and names. */
   emoji: string;
-  /** The reaction is the person's own: it is filled, and pressing it takes it back (the button says so: "Remove your 👍"). */
+  /** The reaction is the person's own: it is filled, and pressing it takes it back (the button says so: "Remove your 👍️"). */
   picked?: boolean;
   /** Called when the button is chosen: add or take back the reaction. The menu closes unless `event.preventDefault()` is called. */
   onSelect?: (event: Event) => void;
