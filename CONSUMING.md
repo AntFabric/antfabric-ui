@@ -248,6 +248,23 @@ export const theme = defineTheme({
 
 **Roles.** `tokens` overrides any public token by its path, per set (`shared`, the scheme, the profile, the OS). The places where `neutral` and `themes.antfabric` differ are semantic roles a theme sets: `radius.action` (`rounded-action`, Button's radius), `font.weight.action` (`font-action`), `size.control.actionSm` / `actionMd` / `actionLg` (`h-action-*`), `size.control.fieldMd` (`h-field-md`), `color.border.input` (`border-input`), `radius.segment`, `opacity.hint`, `radius.tile` and the rest listed in [`MIGRATION-2.0.md`](MIGRATION-2.0.md), "Themes". A theme that sets none of them draws what `neutral` draws. A token name renamed in 1.1 or 1.2 throws, naming its new path. There is no `recipes` key: one given throws.
 
+**Your own variables.** A product's values that are not kit tokens (a find bar's width, a tray's padding) go in the theme too, as `vars`: CSS variables written as you name them, in the same sets as `tokens` (shared, then the scheme, the profile, the OS; the narrower wins), scoped with the theme and inherited through `extends`:
+
+```ts
+export const productTheme = defineTheme({
+  name: "Product",
+  extends: themes.neutral,
+  vars: {
+    shared: { "--ds-size-findbar": "320px", "--ds-space-tray": "12px" },
+    schemes: { dark: { "--ds-color-tray-edge": "#3f3f46" } },
+    profiles: { desktop: { "--ds-space-tray": "8px" } },
+  },
+});
+// <div className="w-(--ds-size-findbar) p-(--ds-space-tray)">
+```
+
+A name starts with `--` and a lower-case letter, in kebab case, and never with `--af-` (the kit's) or `--tw-` (Tailwind's); a value is a string, written as it is (`"320px"`, not `320`). A class over a variable in Tailwind's variable form (`w-(--ds-size-findbar)`) merges with the kit's own classes, so it replaces a part's width. Web and desktop only: the phone's `ThemeProvider` warns once in development and does not read them yet.
+
 **Classes, per part.** Every part draws `data-slot` and takes `className`; a pattern (a component built from parts, such as `Composer` or `KpiCard`) takes `className` for its root and `classNames` for its other parts, keyed by slot:
 
 ```tsx

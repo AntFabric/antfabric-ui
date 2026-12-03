@@ -3584,6 +3584,44 @@ function checkThemes() {
     const geist = NativeKit.font("semibold", "sans", plain.t);
     if (geist.fontFamily !== "Geist-SemiBold" || "fontWeight" in geist) err(at, `font("semibold") with no theme is ${JSON.stringify(geist)}, not Geist-SemiBold (neutral's)`);
   });
+
+  // A theme's own variables (`vars`): written verbatim in the theme's scope, the later set winning (shared < scheme < profile < OS), inherited
+  // through `extends`, part of the id only when there are any, and refused when a name is not a variable, is the kit's or Tailwind's, or a
+  // value a stylesheet cannot hold.
+  {
+    const withVars = defineTheme({
+      name: "Product vars",
+      vars: {
+        shared: { "--ds-size-findbar": "320px", "--ds-gap-tray": "12px" },
+        schemes: { dark: { "--ds-tray-edge": "#3f3f46" }, light: { "--ds-tray-edge": "#e4e4e7" } },
+        profiles: { mobile: { "--ds-size-findbar": "100%" } },
+        os: { windows: { "--ds-gap-tray": "8px" } },
+      },
+    });
+    const child = defineTheme({ name: "Product vars child", extends: withVars, vars: { shared: { "--ds-gap-tray": "16px" } } });
+    const sheet = themeCss(withVars);
+    if (!withVars.id || !sheet) err(at, "a theme with only vars has no id or no sheet");
+    for (const c of contexts) {
+      const got = cascade(base + "\n" + sheet, attrsOf(c, withVars.id));
+      const want = {
+        "--ds-size-findbar": c.platform === "mobile" ? "100%" : "320px",
+        "--ds-gap-tray": c.os === "windows" ? "8px" : "12px",
+        "--ds-tray-edge": c.scheme === "dark" ? "#3f3f46" : "#e4e4e7",
+      };
+      for (const [k, v] of Object.entries(want)) if (got[k] !== v) err(at, `theme vars: ${k} on ${where(c)} is ${got[k]}, not ${v}`);
+      const kid = cascade(base + "\n" + themeCss(child), attrsOf(c, child.id));
+      // The child's shared value wins over its parent's shared one; the parent's Windows value is a narrower set, and still wins there.
+      const gap = c.os === "windows" ? "8px" : "16px";
+      if (kid["--ds-gap-tray"] !== gap || kid["--ds-size-findbar"] !== want["--ds-size-findbar"]) err(at, `theme vars: a child theme on ${where(c)} gives --ds-gap-tray ${kid["--ds-gap-tray"]} and --ds-size-findbar ${kid["--ds-size-findbar"]}, not ${gap} and its parent's ${want["--ds-size-findbar"]}`);
+    }
+    if (defineTheme({ name: "No vars", vars: {} }).id !== defineTheme({ name: "No vars" }).id) err(at, "theme vars: an empty vars changes the theme's id");
+    if (defineTheme({ name: "No vars" }).vars !== undefined) err(at, "theme vars: a theme without vars carries a vars key");
+    throws('defineTheme with vars "ds-size"', () => defineTheme({ name: "Bad var", vars: { shared: { "ds-size": "1px" } } }), ["Bad var", "ds-size", "variable name"]);
+    throws('defineTheme with vars "--af-radius-card"', () => defineTheme({ name: "Kit var", vars: { shared: { "--af-radius-card": "4px" } } }), ["Kit var", "--af-radius-card", "--af-"]);
+    throws('defineTheme with a var value holding "}"', () => defineTheme({ name: "Brace var", vars: { shared: { "--ds-x": "1px}body{" } } }), ["Brace var", "--ds-x"]);
+    throws('defineTheme with a number var value', () => defineTheme({ name: "Number var", vars: { shared: { "--ds-x": 4 as never } } }), ["Number var", "--ds-x", "string"]);
+    throws('defineTheme with vars.schemes.sepia', () => defineTheme({ name: "Sepia var", vars: { schemes: { sepia: { "--ds-x": "1px" } } as never } }), ["Sepia var", "sepia"]);
+  }
 }
 
 /* ---------- the 2.0 vocabulary ---------- */

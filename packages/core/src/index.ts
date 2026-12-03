@@ -8,7 +8,7 @@ export * from "./state";
 export * from "./motion";
 export { cssVarName, kebab } from "./vars";
 export { tokensCss, tokenValues, flatTokens, referencedPrimitives, kitCss } from "./css";
-export { defineTheme, themeCss, type Theme, type ThemeFonts, type ThemeInput, type ThemeTokens, type TokenOverrides, type TokenSet } from "./theme";
+export { defineTheme, themeCss, type Theme, type ThemeFonts, type ThemeInput, type ThemeTokens, type ThemeVars, type TokenOverrides, type TokenSet } from "./theme";
 export { antfabric, neutral, themes } from "./themes";
 export { primitives, primitiveMeta, primitivesFrom, type Primitives } from "./primitives";
 export { isReference, isTokenReference, ref, referencePath, tokenReferencePath, primitiveAt, primitiveValue, primitiveVar, resolveAliases, resolveValue, resolveTree, spell, type Reference, type Resolved, type TokenReference } from "./refs";

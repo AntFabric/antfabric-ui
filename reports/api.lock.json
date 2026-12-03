@@ -802,6 +802,7 @@
       "ThemeFonts",
       "ThemeInput",
       "ThemeTokens",
+      "ThemeVars",
       "TodayProvider",
       "TokenGroup",
       "TokenMeta",

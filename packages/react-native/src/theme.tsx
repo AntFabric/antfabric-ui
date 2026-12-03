@@ -98,8 +98,24 @@ function assertTheme(theme: unknown): void {
     throw new Error(`ThemeProvider: theme takes a theme from defineTheme; light or dark is \`scheme\` (got ${typeof theme === "string" ? JSON.stringify(theme) : typeof theme})`);
 }
 
+declare const process: { env: { NODE_ENV?: string } };
+
+/** Theme ids already warned about carrying `vars`, which the phone does not read yet (development builds only, as the icon registry's warning). */
+const varsWarned = new Set<string>();
+const development = (() => {
+  try {
+    return process.env.NODE_ENV !== "production";
+  } catch {
+    return false;
+  }
+})();
+
 export function ThemeProvider({ scheme: givenScheme, os: givenOs, osVersion, theme: given, strings, locale, dir, portalHost, children }: ThemeProviderProps) {
   assertTheme(given);
+  if (given?.vars && !varsWarned.has(given.id)) {
+    varsWarned.add(given.id);
+    if (development) console.warn(`ThemeProvider: theme "${given.name}" carries vars, which the phone does not read yet (web and desktop only); a class over one draws nothing here.`);
+  }
   // What is not given is the parent's: a provider nested to scope `strings` keeps the scheme, OS and theme. The outermost one's parent is
   // the context default: light, the device's OS and version, `neutral`.
   const parent = useContext(ThemeContext);
