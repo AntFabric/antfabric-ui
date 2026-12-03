@@ -34,10 +34,11 @@ const TEXT = "block box-border m-0 min-w-0 wrap-anywhere";
  * - `composer-below`: the line under the card: "Also send to" (`composer-also-send`, its box `-also-box`, filled with the brand while `alsoSend`,
  *   and its tick `-also-tick`), the upload wait and the key hint (`composer-hint`).
  *
- * - `composer-suggestions`: the list typing `@` or `/` at the start of a word opens (people, or commands), a listbox on the popover surface laid
- *   over what is above the card on web and desktop (it never moves the conversation), above the bar in the flow on the phone. Each row is
- *   `composer-suggestion` (the highlighted one, `data-highlighted`, on the hover wash): its mark (`-suggestion-icon`, or the person's face,
- *   `-suggestion-avatar`, an extra-small Avatar in a box that holds it), its name (`-suggestion-label`), a command's arguments in the mono face
+ * - `composer-suggestions`: the list typing `@` or `/` at the start of a word opens (people, or commands), or `:` and two characters (emoji), a
+ *   listbox on the popover surface laid over what is above the card on web and desktop (it never moves the conversation), above the bar in the
+ *   flow on the phone. Each row is `composer-suggestion` (the highlighted one, `data-highlighted`, on the hover wash): its mark
+ *   (`-suggestion-icon`, the person's face, `-suggestion-avatar`, an extra-small Avatar in a box that holds it, or an emoji row's glyph,
+ *   `-suggestion-emoji`, decorative, in the strong ink at the lead size in a 20px column), its name (`-suggestion-label`), a command's arguments in the mono face
  *   (`-suggestion-args`), its line (`-suggestion-detail`) and a note at its end (`-suggestion-tag`, "Not in channel"). With `suggestionHeading`
  *   the list opens with `composer-suggestions-heading` ("People" or "Commands"), in a menu label's small bold type; it is drawn only.
  *
@@ -92,6 +93,7 @@ export const composerSpec = {
     "composer-suggestions-heading": `${TEXT} px-2 pt-1.5 pb-1 text-size-micro font-bold text-foreground-faint`,
     "composer-suggestion-icon": "block shrink-0 size-icon-md text-muted-foreground",
     "composer-suggestion-avatar": "flex shrink-0",
+    "composer-suggestion-emoji": `${TEXT} shrink-0 w-5 text-center text-size-lead leading-none font-normal text-foreground-strong`,
     "composer-suggestion-label": `${TEXT} shrink-0 max-w-1/2 truncate font-medium text-foreground-strong`,
     "composer-suggestion-args": `${TEXT} shrink-0 truncate font-mono text-size-caption text-muted-foreground`,
     "composer-suggestion-detail": `${TEXT} flex-1 truncate text-size-body-sm text-muted-foreground`,
@@ -162,6 +164,7 @@ export const composerSheet = {
     "composer-suggestions-heading": "px-2 pt-1.5 pb-1 font-sans font-bold text-caption text-foreground-faint",
     "composer-suggestion-icon": "size-icon-md text-muted-foreground",
     "composer-suggestion-avatar": "shrink-0",
+    "composer-suggestion-emoji": "shrink-0 w-5 text-center font-normal text-size-lead leading-6 text-foreground-strong",
     "composer-suggestion-label": "shrink-0 max-w-1/2 font-sans font-medium text-body text-foreground-strong",
     "composer-suggestion-args": "shrink-0 font-mono text-size-caption text-muted-foreground",
     "composer-suggestion-detail": "flex-1 mobile:min-w-0 font-sans font-normal text-body-sm text-muted-foreground",

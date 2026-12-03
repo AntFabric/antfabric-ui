@@ -25,8 +25,8 @@ const Enter = withUniwind(Entering);
 
 export type ComposerMode = "default" | "editing" | "thread" | "offline" | "readonly" | "archived";
 export type { ComposerSuggestion };
-/** What opens the suggestions: `@` for the people to mention, `/` for the commands. */
-export type ComposerTrigger = "@" | "/";
+/** What opens the suggestions: `@` for the people to mention, `/` for the commands, `:` and two characters for emoji. */
+export type ComposerTrigger = "@" | "/" | ":";
 export type ComposerSize = "default" | "hero";
 
 /** The parts a product styles through `classNames`, by the `data-slot` each draws. `className` is the root. */
@@ -66,6 +66,7 @@ export type ComposerSlot =
   | "composer-suggestion"
   | "composer-suggestion-icon"
   | "composer-suggestion-avatar"
+  | "composer-suggestion-emoji"
   | "composer-suggestion-label"
   | "composer-suggestion-args"
   | "composer-suggestion-detail"
@@ -150,13 +151,19 @@ export interface ComposerProps extends RootProps {
   onCommands?: () => void;
   /** The Formatting button was pressed. */
   onFormatting?: () => void;
-  /** The rows for what is typed after `@` or `/` at the start of a word: people, or commands, filtered and ordered by the app. Drawn above the bar while the word is typed; a tap picks one. */
+  /**
+   * The rows for what is typed after `@` or `/` at the start of a word, or after `:` once two characters follow it: people, commands, or emoji
+   * (`emojiSuggestions(searchEmoji(query, emojis))` from `@antfabric/ui-core`), filtered and ordered by the app. Drawn above the bar while the
+   * word is typed; a tap picks one.
+   */
   suggestions?: ComposerSuggestion[];
-  /** The suggestions list opens with a heading, "People" for `@` or "Commands" for `/` (strings `mentionSuggestions`, `commandSuggestions`, the list's accessible name), hidden from VoiceOver and TalkBack. */
+  /** The suggestions list opens with a heading, "People" for `@`, "Commands" for `/` or "Emoji" for `:` (strings `mentionSuggestions`, `commandSuggestions`, `emojiSuggestions`, the list's accessible name), hidden from VoiceOver and TalkBack. */
   suggestionHeading?: boolean;
+  /** Typing the `:` that closes a complete `:code:` puts the glyph in its place when the app's `:` rows hold a row whose `detail` is that `:code:` (as `emojiSuggestions` writes it); a code no row holds stays as typed. */
+  replaceShortcodes?: boolean;
   /** The word at the caret changed: its trigger and what follows it, or `null` and `""` when no such word is being typed. */
   onSuggestionQueryChange?: (trigger: ComposerTrigger | null, query: string) => void;
-  /** A row was picked: the trigger and the typed words were replaced by its `insert` (or the trigger, the label and a space). */
+  /** A row was picked: the trigger and the typed words were replaced by its `insert` (or the trigger, the label and a space). Also called when a closing `:` put an emoji row's glyph in (`replaceShortcodes`). */
   onSuggestionSelect?: (item: ComposerSuggestion, trigger: ComposerTrigger) => void;
   /** A product tool was pressed. */
   onAction?: (action: IconActionItem) => void;
@@ -215,6 +222,7 @@ const SLOTS = {
   suggestion: "composer-suggestion",
   suggestionGlyph: "composer-suggestion-icon",
   suggestionAvatar: "composer-suggestion-avatar",
+  suggestionEmoji: "composer-suggestion-emoji",
   suggestionLabel: "composer-suggestion-label",
   suggestionArgs: "composer-suggestion-args",
   suggestionDetail: "composer-suggestion-detail",
@@ -222,13 +230,35 @@ const SLOTS = {
 } as const satisfies Record<string, ComposerSlot>;
 
 /** Whether a word that starts with `@` or `/` begins at `start` (at the start of the draft or after a space). */
-const triggerAt = (text: string, start: number) => (text[start] === "@" || text[start] === "/") && (start === 0 || /\s/.test(text[start - 1]!));
+const triggerAt = (text: string, start: number) => (text[start] === "@" || text[start] === "/" || text[start] === ":") && (start === 0 || /\s/.test(text[start - 1]!));
 
-/** The word being typed at the caret when it starts with `@` or `/` (at the start of the draft or after a space): its trigger, what follows, and where it starts. */
+/**
+ * The word being typed at the caret when it starts with `@` or `/`, or with `:` and two characters with no space or `:` among them (so `:)`, `:D`
+ * and a lone `:` stay text), at the start of the draft or after a space: its trigger, what follows, and where it starts.
+ */
 function wordAt(text: string, caret: number): { trigger: ComposerTrigger; query: string; start: number } | null {
-  const m = /(^|\s)([@/])([^\s@/]*)$/.exec(text.slice(0, caret));
-  return m ? { trigger: m[2] as ComposerTrigger, query: m[3]!, start: m.index + m[1]!.length } : null;
+  const before = text.slice(0, caret);
+  const m = /(^|\s)([@/])([^\s@/]*)$/.exec(before);
+  if (m) return { trigger: m[2] as ComposerTrigger, query: m[3]!, start: m.index + m[1]!.length };
+  const e = /(^|\s):([^\s:]{2,})$/.exec(before);
+  return e ? { trigger: ":", query: e[2]!, start: e.index + e[1]!.length } : null;
 }
+
+/**
+ * The `:code` word that one typed `:` closes, when `next` is `prev` with a `:` put in at the end of such a word: where the word starts, where the
+ * closing `:` ends, and the code. Read from the text alone, since a phone reports the caret on its own schedule.
+ */
+function closedShortcode(prev: string, next: string): { start: number; end: number; code: string } | null {
+  if (next.length !== prev.length + 1) return null;
+  let i = 0;
+  while (i < prev.length && prev[i] === next[i]) i++;
+  if (next[i] !== ":" || next.slice(i + 1) !== prev.slice(i) || (i < prev.length && !/\s/.test(prev[i]!))) return null;
+  const word = wordAt(prev, i);
+  return word?.trigger === ":" ? { start: word.start, end: i + 1, code: word.query } : null;
+}
+
+/** The glyph an emoji row puts in the draft. */
+const glyphOf = (item: ComposerSuggestion) => item.insert ?? item.emoji;
 
 /** A part's classes as the phone applies them: its spec's, then the product's `classNames`. */
 const parts = (classes: Classes, extra: Extra) => Object.fromEntries(Object.entries(SLOTS).map(([part, slot]) => [part, nativeClasses(classes[slot], extra[slot])])) as Record<keyof typeof SLOTS, string>;
@@ -339,6 +369,7 @@ export function Composer({
   onFormatting,
   suggestions = [],
   suggestionHeading = false,
+  replaceShortcodes = true,
   onSuggestionQueryChange,
   onSuggestionSelect,
   onAction,
@@ -385,11 +416,13 @@ export function Composer({
     onSuggestionQueryChange?.(word?.trigger ?? null, word?.query ?? "");
   });
   useAnnounce(listing && str("suggestionCount", { count: rows.length }));
+  const listName = word?.trigger === "@" ? str("mentionSuggestions") : word?.trigger === "/" ? str("commandSuggestions") : str("emojiSuggestions");
   // Android's back closes the suggestions for that word before it does anything else.
   useBackHandler(() => word && setDismissed(word.start), listing);
   const choose = (item: ComposerSuggestion) => {
     if (!word) return;
-    const words = item.insert ?? `${word.trigger}${item.label} `;
+    // A person or a command goes in with a space after it; an emoji is its glyph alone.
+    const words = (word.trigger === ":" ? glyphOf(item) : item.insert) ?? `${word.trigger}${item.label}${word.trigger === ":" ? "" : " "}`;
     setDraft(draft.slice(0, word.start) + words + draft.slice(at));
     setCaret(word.start + words.length);
     onSuggestionSelect?.(item, word.trigger);
@@ -458,8 +491,18 @@ export function Composer({
       accessibilityLabel={editing ? str("inputEdit") : mode === "thread" ? str("inputThread") : str("input")}
       accessibilityHint={placeholder || str("placeholder")}
       onChangeText={(v) => {
-        setDraft(v);
         setAway(false);
+        // The `:` that closes a complete `:code:` the app's `:` rows know puts the glyph in its place.
+        const closed = replaceShortcodes && asked.current.startsWith(":") ? closedShortcode(draft, v) : null;
+        const row = closed && closed.start !== dismissed ? suggestions.find((r) => r.detail === `:${closed.code}:` && glyphOf(r)) : undefined;
+        if (closed && row) {
+          const glyph = glyphOf(row)!;
+          setDraft(v.slice(0, closed.start) + glyph + v.slice(closed.end));
+          setCaret(closed.start + glyph.length);
+          onSuggestionSelect?.(row, ":");
+          return;
+        }
+        setDraft(v);
       }}
       onSelectionChange={(e) => setCaret(e.nativeEvent.selection.start)}
       onFocus={() => {
@@ -619,7 +662,7 @@ export function Composer({
         </View>
       ) : null}
       {listing && word ? (
-        <View testID={part("suggestions")} {...slotProps("composer-suggestions")} accessibilityRole="menu" accessibilityLabel={word.trigger === "@" ? str("mentionSuggestions") : str("commandSuggestions")} className={p.suggestions} style={shadowStyle(t, "menu")}>
+        <View testID={part("suggestions")} {...slotProps("composer-suggestions")} accessibilityRole="menu" accessibilityLabel={listName} className={p.suggestions} style={shadowStyle(t, "menu")}>
           {suggestionHeading ? (
             <Text
               testID={part("suggestionsHeading")}
@@ -630,7 +673,7 @@ export function Composer({
               maxFontSizeMultiplier={fontScale.chrome}
               className={p.suggestionsHeading}
             >
-              {word.trigger === "@" ? str("mentionSuggestions") : str("commandSuggestions")}
+              {listName}
             </Text>
           ) : null}
           {rows.map((item) => (
@@ -647,6 +690,16 @@ export function Composer({
                     decorative
                   />
                 </View>
+              ) : item.emoji ? (
+                <Text
+                  {...slotProps("composer-suggestion-emoji")}
+                  accessibilityElementsHidden
+                  importantForAccessibility="no"
+                  maxFontSizeMultiplier={fontScale.content}
+                  className={p.suggestionEmoji}
+                >
+                  {item.emoji}
+                </Text>
               ) : item.icon ? (
                 <PartClasses.Provider value={{ icon: { slot: "composer-suggestion-icon", className: splitType(p.suggestionGlyph).view, colorClassName: splitType(p.suggestionGlyph).text } }}>
                   <Icon name={item.icon} />

@@ -19,8 +19,8 @@ const docs: ComponentDocs = {
         quickReactions: {
           type: "array",
           default: [],
-          sample: ["👍", "✅", "👀"],
-          description: "One-press reactions, as emoji: your three most-used, falling back to 👍 ✅ 👀. Empty draws none, and no rule after them (a narrow pane, or an archived channel).",
+          sample: ["👍️", "✅️", "👀"],
+          description: "One-press reactions, as emoji: your three most-used, falling back to 👍️ ✅️ 👀. Empty draws none, and no rule after them (a narrow pane, or an archived channel).",
         },
         addReaction: {
           type: "boolean",
@@ -191,7 +191,7 @@ const docs: ComponentDocs = {
     role: "toolbar",
     label: "Message actions",
     notes: [
-      "Every control is a real button with a name (\"React with 👍\", \"Reply in thread\").",
+      "Every control is a real button with a name (\"React with 👍️\", \"Reply in thread\").",
       "⋯ is a menu button, not a toggle: a screen reader hears that it opens a menu and whether the menu is open (aria-haspopup=\"menu\", aria-expanded), never \"pressed\".",
       "Arrow keys, Home and End move between the buttons; left and right follow the tree's direction, so in right-to-left they turn round. Every button is still its own Tab stop: a single roving stop needs icon Button to take a tabIndex, which it does not yet.",
       "Inside a Message, the bar shows on hover, on focus in the row, and after a long press or Shift+F10 / the Menu key; Escape closes it back to the row.",
@@ -287,7 +287,7 @@ const docs: ComponentDocs = {
           kind: "data",
           title: "The row's data and your most-used emoji",
           detail: "The same abilities, computed from the message in the channel's TanStack Query cache. The three quick reactions are your three most-used, read once with your preferences.",
-          code: "const quick = prefs.frequentEmoji.slice(0, 3)  // falls back to 👍 ✅ 👀",
+          code: "const quick = prefs.frequentEmoji.slice(0, 3)  // falls back to 👍️ ✅️ 👀",
           platforms: ["web"],
         },
         {
@@ -303,14 +303,14 @@ const docs: ComponentDocs = {
         },
         {
           kind: "trigger",
-          title: "👍 is pressed",
+          title: "👍️ is pressed",
           detail: "One press, no picker. R opens the full picker instead.",
         },
         {
           kind: "event",
-          title: "onReact('👍') fires",
+          title: "onReact('👍️') fires",
           detail: "Without quick reactions, Add a reaction opens a quick bar of your frequent emoji, and picking one there does what this press does.",
-          code: "onReact?.(item)  // \"👍\"",
+          code: "onReact?.(item)  // \"👍️\"",
         },
         {
           kind: "state",
@@ -331,7 +331,7 @@ const docs: ComponentDocs = {
         },
         {
           kind: "result",
-          title: "👍 1, in your coral",
+          title: "👍️ 1, in your coral",
           detail: "Everyone else's copy changes when chat.reaction.added reaches them. Yours comes back too and changes nothing, because applying the same reaction twice is the same as once.",
         },
       ],
@@ -385,7 +385,7 @@ const docs: ComponentDocs = {
         },
         {
           step: 4,
-          press: "React with 👍",
+          press: "React with 👍️",
           hold: 900,
           scene: {
             el: "view",
@@ -427,7 +427,7 @@ const docs: ComponentDocs = {
                   body: "Android 4.12.0 is green on staging. Can someone smoke-test the composer before Priya cuts the branch?",
                   reactions: [
                     {
-                      emoji: "👍",
+                      emoji: "👍️",
                       count: 1,
                       mine: true,
                       reactors: "You reacted",
@@ -458,7 +458,7 @@ const docs: ComponentDocs = {
                   body: "Android 4.12.0 is green on staging. Can someone smoke-test the composer before Priya cuts the branch?",
                   reactions: [
                     {
-                      emoji: "👍",
+                      emoji: "👍️",
                       count: 1,
                       mine: true,
                       reactors: "You reacted",

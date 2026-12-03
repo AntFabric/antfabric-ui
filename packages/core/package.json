@@ -29,6 +29,7 @@
     "./dtcg": "./src/dtcg.ts",
     "./chart": "./src/chart/index.ts",
     "./antfabric": "./src/antfabric.ts",
+    "./emoji-data": "./src/emoji-data.ts",
     "./descriptions": "./src/descriptions.ts",
     "./naming": "./src/naming.ts",
     "./tokens.json": "./tokens.json",
@@ -55,6 +56,7 @@
     "README.md",
     "CHANGELOG.md",
     "LICENSE",
+    "NOTICE",
     "codemod",
     "renames.json",
     "naming.json",
@@ -85,6 +87,11 @@
         "import": "./dist/antfabric.js",
         "default": "./dist/antfabric.js"
       },
+      "./emoji-data": {
+        "types": "./dist/emoji-data.d.ts",
+        "import": "./dist/emoji-data.js",
+        "default": "./dist/emoji-data.js"
+      },
       "./descriptions": {
         "types": "./dist/descriptions.d.ts",
         "import": "./dist/descriptions.js",
@@ -111,6 +118,8 @@
   },
   "devDependencies": {
     "@types/react": "19.1.17",
+    "emojibase": "17.0.0",
+    "emojibase-data": "17.0.0",
     "react": "19.1.10",
     "typescript": "5.9.3"
   }

@@ -9,6 +9,18 @@
 - **`AttachmentCard` `downloadable`** (default `false`): a ready image card draws a Download button (`secondary`, `icon-sm`) on its top corner. On a mouse it fades in when the card is hovered or the button has focus; on a touch screen it is always shown. Pressing it calls `onDownload` and does not open the picture. The button keeps its own `data-slot="button"` and takes the new `classNames` key `attachment-card-image-download`. Its name is the existing `download` string. **`Message`** forwards `Attachment.downloadable`, so `onAttachmentDownload` fires for images too. The staged chip never draws it. Every card without it draws as before.
 - **Named spacing classes** (`gap-sm`, `px-md`, `p-2xs`), from core's `theme.css`. The kit merges them with its own classes, so a product's `className="px-md"` on a part replaces the part's own padding instead of sitting beside it.
 - **`Stack`, `Row` and `Grid` take named gaps**: `gap="sm"` (any step `"3xs"` … `"5xl"`, from `space.*`, so a theme moves it), beside the 4px steps `"0"` … `"8"`. `StackGap` widens; every gap an app passes today draws as before.
+A minor release: the EmojiPicker takes the full Unicode set. Nothing an app wrote stops working; the default set and every default draw as before.
+
+### Added
+
+- **`EmojiPicker` `emojis` takes a loader**: `emojis={() => import("@antfabric/ui-core/emoji-data").then((m) => m.EMOJI_FULL)}` with `categories={EMOJI_GROUPS}` lists the full set (about 1,900 emoji in nine groups), called once after the first render. **`EmojiPickerLoading`** (new part, `emoji-picker-loading`) says "Loading emoji…" until it settles, and the panel is `aria-busy`.
+- **`EmojiPickerSkinTone`** (new part): a radio group of six tones, one tab stop with the arrow keys. `skinTone` is now controllable: left out, the picker keeps the person's choice; with **`onSkinToneChange`** the app can hold it.
+- **`EmojiPickerPreview`** (new part): a footer naming the emoji under the pointer (else the grid's tab stop): its glyph, name and first `:shortcode:`. Hidden from screen readers.
+- **`emojiVersion`**: emoji newer than this Unicode version are left out. Not given, nothing is.
+- **Search** matches shortcodes and ignores a leading or trailing `:` (`:+1`, `:tada:`).
+- **`Composer` takes `:` as a suggestion trigger** (`ComposerTrigger` is `"@" | "/" | ":"`): `:` at the start of the draft or after a space, then two characters with no space, reports `onSuggestionQueryChange(":", query)`; `10:30`, `https://x`, `:)` and `:D` never do. The Composer holds no emoji data: answer with `emojiSuggestions(searchEmoji(query, EMOJI_FULL))` from core. A row with `emoji` draws its glyph (new part `composer-suggestion-emoji`, decorative) and its `:shortcode:` as the detail; picking it puts the glyph in with no space after it. The list is named "Emoji" (string `emojiSuggestions`).
+- **`Composer` `replaceShortcodes`** (default `true`): the closing `:` of a `:code:` the current `:` rows hold (a row whose `detail` is that `:code:`) puts the row's glyph in its place and calls `onSuggestionSelect`; never mid-IME composition. One Backspace or Mod+Z right after puts the `:code:` back. Every default draws as before.
+- The list draws its first twelve rows at once; a section past them keeps its height and draws its emoji when the list scrolls near it, a category jumps to it or the arrow keys reach it, so the full set does not mount 1,900 buttons. Home, End and Ctrl+Home / Ctrl+End still reach every emoji.
 
 ## 2.9.1
 

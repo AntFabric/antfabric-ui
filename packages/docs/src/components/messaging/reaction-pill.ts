@@ -18,7 +18,7 @@ const docs: ComponentDocs = {
       props: {
         emoji: {
           type: "string",
-          sample: "👍",
+          sample: "👍️",
           required: true,
         },
         count: {
@@ -128,7 +128,7 @@ const docs: ComponentDocs = {
       base: "Pressable with onLongPress, StyleSheet over useTheme() tokens (32pt pill, 1pt edge); usePress for the pressed fill; pops in with <Enter motion=\"pop\">.",
       import: "import { ReactionPill } from \"@antfabric/ui-react-native/chat\"",
       notes: [
-        "A 32pt pill: \"👍 3\" as one 14pt SemiBold run in the text colour whoever reacted; yours is primarySoft with the borderBrand edge.",
+        "A 32pt pill: \"👍️ 3\" as one 14pt SemiBold run in the text colour whoever reacted; yours is primarySoft with the borderBrand edge.",
         "No hover exists, so who reacted is the Reactions sheet on long-press, and the accessible name says so.",
         "Light haptic on toggle, played by the app's onPress (the kit has no haptics dependency). A pending (local echo) message ignores the tap rather than dimming the pill a second time.",
       ],
@@ -149,7 +149,7 @@ const docs: ComponentDocs = {
     label: "{emoji} {count}. {reactors}",
     notes: [
       "The pill is a toggle: aria-pressed / accessibilityState.selected says whether you reacted.",
-      "The name always carries the count: \"👍 3. Priya Raman, Marcus Chen and You reacted\"; the sentence is added when `reactors` is given.",
+      "The name always carries the count: \"👍️ 3. Priya Raman, Marcus Chen and You reacted\"; the sentence is added when `reactors` is given.",
       "Web and desktop: the who-reacted card opens on a resting pointer or on focus, is linked to the pill with aria-describedby, stays open while the pointer is over it, and Escape dismisses it.",
       "On mobile the name ends with the hidden gesture: \"Double tap and hold to see who reacted\".",
     ],
@@ -175,7 +175,7 @@ const docs: ComponentDocs = {
     {
       name: "Who reacted (hover card)",
       props: {
-        emoji: "✅",
+        emoji: "✅️",
         count: 3,
         mine: true,
         reactors: "You, Priya Raman and Marcus Chen reacted",
@@ -192,7 +192,7 @@ const docs: ComponentDocs = {
     {
       name: "On a sending message",
       props: {
-        emoji: "👍",
+        emoji: "👍️",
         count: 1,
         mine: true,
         reactors: "You reacted",
@@ -473,7 +473,7 @@ const docs: ComponentDocs = {
           step: 0,
           hold: 1300,
           props: {
-            emoji: "✅",
+            emoji: "✅️",
             count: 3,
             mine: true,
             reactors: "You, Priya Raman and Marcus Chen reacted",
@@ -483,7 +483,7 @@ const docs: ComponentDocs = {
           step: 3,
           hold: 2000,
           props: {
-            emoji: "✅",
+            emoji: "✅️",
             count: 3,
             mine: true,
             reactors: "You, Priya Raman and Marcus Chen reacted",
