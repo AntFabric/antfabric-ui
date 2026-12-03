@@ -1,8 +1,8 @@
-import { createContext, useContext, useInsertionEffect, useMemo, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { createContext, useContext, useInsertionEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { hasGlass, kitCss, StringsProvider, themeCss, themes, tokensCss, type Direction, type OS, type Scheme, type StringsOverrides, type Theme } from "@antfabric/ui-core";
 import { t } from "./tokens";
 import { Direction as RadixDirection } from "./primitives/direction";
-import { NonceContext, PortalModeContext } from "./primitives/portal-mode";
+import { NonceContext, PortalContainerContext, PortalModeContext } from "./primitives/portal-mode";
 
 /**
  * Where a component is drawn. The same component serves the web app and the desktop app; what
@@ -205,6 +205,7 @@ export function AntFabricRoot({ platform: givenPlatform, os: givenOs, osVersion,
   const mounted = useSyncExternalStore(never, onClient, onServer);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `drawn.id` is `drawn`'s content
   useInsertionEffect(() => (mounted && themeSheetHere ? holdThemeSheet(drawn) : undefined), [mounted, themeSheetHere, drawn.id]);
+  const overlayHost = useOverlayHost(portalOn, { ...rootAttrs({ platform, os, scheme, theme: drawn }), ...(forced ? { "data-af-force": forced } : {}), ...(dir === undefined ? {} : { dir }) });
   return (
     <div {...rootAttrs({ platform, os, scheme, theme: drawn })} {...(portalOn ? {} : { "data-af-portal": "inline" })} {...(forced ? { "data-af-force": forced } : {})} dir={dir} style={{ fontFamily: t.font.family.sans, color: t.color.text.body, ...ROOT_TEXT, ...style }}>
       {/* One slot for both sheets: a sibling more would shift the ids `useId` gives everything inside (the tree's shape is part of them). */}
@@ -224,7 +225,9 @@ export function AntFabricRoot({ platform: givenPlatform, os: givenOs, osVersion,
       )}
       <AntFabricProvider platform={platform} os={os} osVersion={osVersion} scheme={scheme} theme={drawn} strings={strings} locale={locale} dir={dir} autoFocus={autoFocus}>
         <PortalModeContext.Provider value={portalOn}>
-          <NonceContext.Provider value={nonceHere}>{dir === undefined ? children : <RadixDirection.Provider dir={dir}>{children}</RadixDirection.Provider>}</NonceContext.Provider>
+          <PortalContainerContext.Provider value={overlayHost}>
+            <NonceContext.Provider value={nonceHere}>{dir === undefined ? children : <RadixDirection.Provider dir={dir}>{children}</RadixDirection.Provider>}</NonceContext.Provider>
+          </PortalContainerContext.Provider>
         </PortalModeContext.Provider>
       </AntFabricProvider>
     </div>
@@ -281,6 +284,35 @@ function holdThemeSheet(theme: Theme): (() => void) | undefined {
  * beside the root's font and colour, inherited by everything in the tree; `style` on the root still wins.
  */
 const ROOT_TEXT: CSSProperties = { WebkitFontSmoothing: "antialiased", MozOsxFontSmoothing: "grayscale", textRendering: "optimizeLegibility" };
+
+/**
+ * The host a portalling root keeps in `<body>` for its overlays (menus, dialogs, popovers, tooltips, selects…): a `<div>` carrying the root's
+ * attributes and its font, colour and text rendering, so an overlay portalled out of the root still finds every token variable (scoped to
+ * `[data-af-platform]`) and the theme's sheet (`[data-af-theme-id]`). It stays in `<body>`, out of any overflow, transform or stacking the
+ * app gives its root, and boxes nothing (`display: contents`), so app CSS aimed at `[data-af-platform]` (a height, a scroll) cannot size or
+ * clip it. Made once on the client (a server render has no portals), put in `<body>` while the root is mounted, null when overlays are
+ * drawn in place.
+ */
+function useOverlayHost(portalOn: boolean, attrs: Record<string, string>): HTMLElement | null {
+  const [host] = useState(() => (typeof document === "undefined" ? null : document.createElement("div")));
+  const key = JSON.stringify(attrs);
+  useLayoutEffect(() => {
+    if (!host || !portalOn) return;
+    for (const { name } of [...host.attributes]) host.removeAttribute(name);
+    for (const [name, value] of Object.entries(JSON.parse(key) as Record<string, string>)) host.setAttribute(name, value);
+    host.setAttribute("data-af-portal-host", "");
+    host.style.cssText = HOST_STYLE;
+  }, [host, portalOn, key]);
+  useLayoutEffect(() => {
+    if (!host || !portalOn) return;
+    document.body.appendChild(host);
+    return () => host.remove();
+  }, [host, portalOn]);
+  return portalOn ? host : null;
+}
+
+/** The root's own text styles (font, colour, `ROOT_TEXT`), written for the overlay host. */
+const HOST_STYLE = `display:contents;font-family:${t.font.family.sans};color:${t.color.text.body};-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility`;
 
 export interface RootAttrsInput {
   platform?: "web" | "desktop";

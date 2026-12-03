@@ -1,5 +1,11 @@
 # @antfabric/ui-react
 
+## 2.9.1
+
+### Fixed
+
+- **Overlays keep the kit's look when they portal out of the root.** Since 2.0 a menu, dialog, popover, tooltip, select, hover card, context menu, menubar, sheet, drawer or command palette portalled to `<body>`, outside `AntFabricRoot`'s element, where the token variables are not set: it drew with square corners, no shadow, the browser's text size and font, and no layer (`z-index: auto`), so a sticky table header could draw over an open dialog. Each `AntFabricRoot` now keeps a host element at the end of `<body>` carrying its attributes (`data-af-platform`, the scheme, the OS, the theme id) and its font, and overlays portal into it. Nothing to change in an app; a `container` passed to a `*Portal` part still wins, and `portal={false}` still draws overlays in place. Apps using `rootAttrs` without a root should put the attributes on `<html>`, not an inner container.
+
 ## 2.9.0
 
 ### Added
