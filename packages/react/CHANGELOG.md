@@ -8,6 +8,12 @@
 - **`Avatar`**: the presence dot (`avatar-presence`) carries `data-presence`, its state by name (`active`, `away`, `dnd` or `offline`), so a product can style one state apart from the others, for example `[&_[data-presence=away]]:bg-background`. Nothing the kit draws changes, and no name is added.
 - **`AttachmentCard` `downloadable`** (default `false`): a ready image card draws a Download button (`secondary`, `icon-sm`) on its top corner. On a mouse it fades in when the card is hovered or the button has focus; on a touch screen it is always shown. Pressing it calls `onDownload` and does not open the picture. The button keeps its own `data-slot="button"` and takes the new `classNames` key `attachment-card-image-download`. Its name is the existing `download` string. **`Message`** forwards `Attachment.downloadable`, so `onAttachmentDownload` fires for images too. The staged chip never draws it. Every card without it draws as before.
 
+## 2.9.1
+
+### Fixed
+
+- **Overlays keep the kit's look when they portal out of the root.** Since 2.0 a menu, dialog, popover, tooltip, select, hover card, context menu, menubar, sheet, drawer or command palette portalled to `<body>`, outside `AntFabricRoot`'s element, where the token variables are not set: it drew with square corners, no shadow, the browser's text size and font, and no layer (`z-index: auto`), so a sticky table header could draw over an open dialog. Each `AntFabricRoot` now keeps a host element at the end of `<body>` carrying its attributes (`data-af-platform`, the scheme, the OS, the theme id) and its font, and overlays portal into it. Nothing to change in an app; a `container` passed to a `*Portal` part still wins, and `portal={false}` still draws overlays in place. Apps using `rootAttrs` without a root should put the attributes on `<html>`, not an inner container.
+
 ## 2.9.0
 
 ### Added

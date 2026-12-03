@@ -484,6 +484,11 @@ the `@mounted` keys too, which hash the libraries' geometry after mount. When on
     (`useFocusHandoff`, `focusNear`); a busy control stays focusable (`aria-disabled`), never `disabled`.
   - A handler that consumes Escape or Enter calls `e.preventDefault()`, and returns first when `isComposing(e)` (`lib/keys.ts`).
   - `focusTodo` and `keysTodo` in `reports/generic.json` are the ratchets (empty).
+- **Overlays portal into the root's host.** On the web and the desktop every overlay part's portal is `inlinePortal(X.Portal)` (or
+  `Portal`) from `primitives/portal-mode.tsx`, never Radix's `Portal` straight. Portalled, it renders into the host element the nearest
+  `AntFabricRoot` keeps at the end of `<body>` (`useOverlayHost` in `platform.tsx`), which carries the root's attributes and font, so the
+  token variables (scoped to `[data-af-platform]`) and the theme's sheet reach the overlay; `portal={false}` draws it in place. The phone's
+  counterpart is `PortalHost` (§11). The re-render pass holds it ("portal host" in the web root probes).
 - **Status is announced, not a live region.** `announce()` (`lib/announce.ts` on the web, `lib/a11y.ts` on the phone) for a status that
   appears; `useAnnounce(text)` for one that changes in place. No component draws `aria-live`, `role="status"`, `role="alert"` or
   `accessibilityLiveRegion` with text in it (`pnpm check generic`, `liveTodo`).

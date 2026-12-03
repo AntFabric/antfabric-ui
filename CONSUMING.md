@@ -86,7 +86,7 @@ import { AntFabricRoot } from "@antfabric/ui-react";
 - `theme`: your product's look, a theme from `defineTheme` (section 6). Left out, the kit draws `neutral`; `themes.antfabric` is AntFabric's own coral look. A string here (`theme="dark"`) throws: light or dark is `scheme`.
 - `css={false}`: leaves the token stylesheet out, for an app that already ships it, and `css="theme"` ships only the theme's sheet, for an app that ships the kit's once (below). Pass `theme` with either, and add `themeCss(theme)` to the app's stylesheet.
 - `strings`, `locale`, `dir`: the kit's built-in text for the whole tree, per component id (`{ field: { required: "Obligatoire" } }`, section 9), the locale it formats in, and the reading direction.
-- `portal`: `false` draws overlays where they stand instead of through a portal (a catalogue or a server render of an open overlay). Left out, overlays portal to `document.body`.
+- `portal`: `false` draws overlays where they stand instead of through a portal (a catalogue or a server render of an open overlay). Left out, overlays (menus, dialogs, popovers, tooltips, selects) portal into a host element the root keeps at the end of `<body>`, which carries the root's attributes and font, so they draw with the root's tokens and theme out of any overflow or stacking on your layout. A `container` you pass to a `*Portal` part still wins.
 
 The token stylesheet is injected with the root as a hoisted `<style href="antfabric-ui@<version>">` (React 19), so it is server-rendered in the `<head>` and added once however many roots there are (once per kit version on the page). A theme's sheet is server-rendered the same way; once mounted, the root holds it itself, and the last root drawing a theme takes its sheet out of the `<head>`. The Tailwind classes are in your own compiled stylesheet.
 
@@ -104,7 +104,7 @@ import { antfabricStrings } from "@antfabric/ui-core/antfabric";
 
 `themes.antfabric` is the look; `antfabricStrings` is AntFabric's own wording, which ships from the opt-in entry `@antfabric/ui-core/antfabric`. Without it the kit speaks its generic copy. The phone is the same: `<ThemeProvider scheme={scheme} theme={themes.antfabric} strings={antfabricStrings}>`.
 
-**Check:** render `<Button>Send invite</Button>` from `@antfabric/ui-react` inside the root. It draws a filled button in your theme's primary (ink under `neutral`, coral under `themes.antfabric`), the root element carries `data-af-platform="web"`, and `getComputedStyle(document.body).getPropertyValue("--primary")` is not empty inside the root. The font is Geist under every theme.
+**Check:** render `<Button>Send invite</Button>` from `@antfabric/ui-react` inside the root. It draws a filled button in your theme's primary (ink under `neutral`, coral under `themes.antfabric`), the root element carries `data-af-platform="web"`, and `getComputedStyle(document.body).getPropertyValue("--primary")` is not empty inside the root. The font is Geist under every theme. Open a `DropdownMenu`: its panel has rounded corners and a shadow, and `closest("[data-af-platform]")` from it is the root's overlay host in `<body>` (`data-af-portal-host`).
 
 **A plugin** inside a host that already mounts the root only imports components; the host's attributes, theme and stylesheets reach it, as long as the host's Tailwind build has an `@source` line for the kit. A plugin that renders into its own tree wraps it in `AntFabricRoot` with the host's platform, OS and theme.
 
@@ -127,6 +127,8 @@ const platform = "web", os = "browser", scheme = "light";
 `rootAttrs` returns `data-af-platform`, `data-af-theme` (the scheme), `data-af-os` and, for any theme but `themes.antfabric`, `data-af-theme-id`. Change `scheme` in both places when the user switches.
 
 `AntFabricRoot` also sets `font-family` and `color` on its element. With the attributes on `<html>`, set them yourself: `font-family: var(--af-font-family-sans); color: var(--af-color-text-body)`.
+
+Put the attributes on `<html>`, not on an inner container: without a root, overlays portal to `document.body`, and only attributes on `<html>` (or `<body>`) reach them there. On a container, a menu or dialog loses its radius, type, sizes and layer.
 
 **Check:** the root element carries `data-af-theme-id` (unless the theme is `themes.antfabric`), the stylesheet declares `--af-color-background-brand-default` under `[data-af-theme-id="<id>"]`, and a `Button` draws that theme's primary and radius.
 

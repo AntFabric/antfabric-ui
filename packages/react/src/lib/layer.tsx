@@ -4,9 +4,10 @@ import { usePortalMode } from "../primitives/portal-mode";
 import { isComposing } from "./keys";
 
 /**
- * The overlay layer (Popover, Dialog `modal`, Sheet, Toaster): one fixed, full-window box rendered into the nearest AntFabric root,
- * so the theme's variables (scoped to that root) still apply, and above the page whatever its overflow or stacking. An app's root fills
- * the window; the catalogue gives each preview's root `contain: layout`, so a layer there fills only its preview.
+ * The overlay layer (Toaster): one fixed, full-window box rendered into the nearest AntFabric root, so the theme's variables (scoped to
+ * that root) still apply, and above the page whatever its overflow or stacking. An app's root fills the window; the catalogue gives each
+ * preview's root `contain: layout`, so a layer there fills only its preview. The Radix overlays (menus, dialogs, popovers, tooltips,
+ * selects…) do not come through here: they portal into the host the root keeps in `<body>` (`useOverlayHost` in `platform.tsx`).
  *
  * - On the server (and the first client render of a hydrated page) there is no root to find yet: the overlay is drawn in place, as the
  *   catalogue's pictures and the render snapshots draw it. After that it moves into the layer before the browser paints.
