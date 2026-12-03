@@ -1,5 +1,11 @@
 # @antfabric/ui-react
 
+## 2.10.0
+
+### Added
+
+- **Named spacing classes** (`gap-sm`, `px-md`, `p-2xs`), from core's `theme.css`. The kit merges them with its own classes, so a product's `className="px-md"` on a part replaces the part's own padding instead of sitting beside it.
+
 ## 2.9.0
 
 ### Added

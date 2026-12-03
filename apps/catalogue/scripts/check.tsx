@@ -3739,8 +3739,9 @@ async function checkSemantic() {
     if (e.kind === "width") want.set(`max-w-${e.name}`, `|var(${e.cssVar})`);
     if (e.kind === "color") (want.set(`text-${e.name}`, `|var(${e.cssVar})`), want.set(`border-${e.name}`, `|var(${e.cssVar})`));
     if (e.kind === "size") want.set(`size-${e.name}`, `|var(${e.cssVar})`);
+    if (e.kind === "space") (want.set(`gap-${e.name}`, `|var(${e.cssVar})`), want.set(`mx-${e.name}`, `|var(${e.cssVar})`));
   }
-  const absent = ["bg-red-500", "text-zinc-900", "text-sm", "font-serif", "shadow-lg", "rounded-lg", "ease-in", "max-w-md", "sm:p-2", "blur-sm", "leading-tight", "animate-spin", "max-w-prose-x"];
+  const absent = ["bg-red-500", "text-zinc-900", "text-sm", "font-serif", "shadow-lg", "rounded-lg", "ease-in", "max-w-7xl", "sm:p-2", "blur-sm", "leading-tight", "animate-spin", "max-w-prose-x"];
   const variantProbe = Object.keys(Dtcg.VARIANTS).map((v) => `${v}:bg-primary`);
   const out = compiler.build([...want.keys(), ...absent, ...variantProbe]);
   // Every rule whose selector names the class, with its selector, joined: Tailwind 4.1 nested a variant's selectors inside the class's rule,

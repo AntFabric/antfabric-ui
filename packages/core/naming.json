@@ -173,6 +173,7 @@
     "grammar": {
       "color": "role[-qualifier…][-soft|-text|-tint|-border][-hover|-active][-foreground]",
       "size": "role[-step…]",
+      "space": "one step of the space scale (3xs, 2xs, xs, sm, md, lg, xl, 2xl, 3xl, 4xl, 5xl)",
       "width": "role[-qualifier]",
       "other": "one kebab-case role"
     },

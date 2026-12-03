@@ -1,5 +1,11 @@
 # @antfabric/ui-react-native
 
+## 2.10.0
+
+### Added
+
+- **Named spacing classes** (`gap-sm`, `px-md`, `p-2xs`) through Uniwind, with their values from `ThemeProvider` (`semanticVars`), and merged with the kit's own classes as on the web.
+
 ## 2.9.0
 
 No change to the phone's API. `ScrollArea`'s new `scrollbar` option is web and desktop only: the ScrollView already draws the system's scrollbars.

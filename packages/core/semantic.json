@@ -2092,6 +2092,140 @@
       }
     }
   },
+  "space": {
+    "3xs": {
+      "$type": "dimension",
+      "$value": "{space.3xs}",
+      "$description": "2px: the tightest gap, inside compound controls such as a tag or a checkbox row.",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--space-3xs",
+          "utility": "p-3xs",
+          "source": "space.3xs"
+        }
+      }
+    },
+    "2xs": {
+      "$type": "dimension",
+      "$value": "{space.2xs}",
+      "$description": "4px: the gap between an icon and its label in small controls, and inside compact rows.",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--space-2xs",
+          "utility": "p-2xs",
+          "source": "space.2xs"
+        }
+      }
+    },
+    "xs": {
+      "$type": "dimension",
+      "$value": "{space.xs}",
+      "$description": "6px: padding inside chips and fields, and the gap in dense rows.",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--space-xs",
+          "utility": "p-xs",
+          "source": "space.xs"
+        }
+      }
+    },
+    "sm": {
+      "$type": "dimension",
+      "$value": "{space.sm}",
+      "$description": "8px: the default gap between siblings in a row, and padding in compact cards and chips.",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--space-sm",
+          "utility": "p-sm",
+          "source": "space.sm"
+        }
+      }
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": "{space.md}",
+      "$description": "12px: padding inside banners, list items and toasts, and the gap between groups of controls.",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--space-md",
+          "utility": "p-md",
+          "source": "space.md"
+        }
+      }
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": "{space.lg}",
+      "$description": "16px: the standard padding inside cards, dialogs and sheets, and between sections.",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--space-lg",
+          "utility": "p-lg",
+          "source": "space.lg"
+        }
+      }
+    },
+    "xl": {
+      "$type": "dimension",
+      "$value": "{space.xl}",
+      "$description": "20px: wide horizontal padding on buttons, and padding inside sheets and dialogs.",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--space-xl",
+          "utility": "p-xl",
+          "source": "space.xl"
+        }
+      }
+    },
+    "2xl": {
+      "$type": "dimension",
+      "$value": "{space.2xl}",
+      "$description": "24px: large padding for empty states, dialogs and session screens.",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--space-2xl",
+          "utility": "p-2xl",
+          "source": "space.2xl"
+        }
+      }
+    },
+    "3xl": {
+      "$type": "dimension",
+      "$value": "{space.3xl}",
+      "$description": "32px: the gap between major blocks. Read by no component yet.",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--space-3xl",
+          "utility": "p-3xl",
+          "source": "space.3xl"
+        }
+      }
+    },
+    "4xl": {
+      "$type": "dimension",
+      "$value": "{space.4xl}",
+      "$description": "40px: the largest padding in use, in the command palette.",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--space-4xl",
+          "utility": "p-4xl",
+          "source": "space.4xl"
+        }
+      }
+    },
+    "5xl": {
+      "$type": "dimension",
+      "$value": "{space.5xl}",
+      "$description": "56px: vertical room around the phone's empty state.",
+      "$extensions": {
+        "com.antfabric": {
+          "cssVar": "--space-5xl",
+          "utility": "p-5xl",
+          "source": "space.5xl"
+        }
+      }
+    }
+  },
   "width": {
     "sidebar": {
       "$type": "dimension",
