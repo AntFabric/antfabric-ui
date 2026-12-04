@@ -58,6 +58,7 @@ export interface NotificationItemProps extends RootProps {
   decidedOn?: string;
   onOpen?: () => void;
   onMarkRead?: () => void;
+  /** Clear shows in the swipe actions (and the accessibility actions) only when this is passed. */
   onClear?: () => void;
   /** Reports the request; Approve spins until the app answers with `approval` (or the returned promise settles). */
   onApprove?: () => void | Promise<unknown>;
@@ -134,8 +135,9 @@ export function NotificationItem({
     if (outcome) announce(outcome === "approved" ? str("approved", { where }) : outcome === "declined" ? str("declined", { where }) : str("expired"));
   }, [outcome]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // The row slides left by the width of the actions behind it: two while unread, one once read.
-  const reach = isRead ? ACTION : ACTION * 2;
+  // The row slides left by the width of the actions behind it: Mark read while unread, Clear when the app handles it. None, no swipe.
+  const count = (isRead ? 0 : 1) + (onClear ? 1 : 0);
+  const reach = ACTION * count;
   const target = open ? -reach : 0;
   const x = useRef(new Animated.Value(target)).current;
   useEffect(() => {
@@ -156,8 +158,9 @@ export function NotificationItem({
         onPanResponderRelease: (_, g) => {
           const at = target + g.dx;
           // A full swipe clears it; past half the actions opens, short of that closes.
-          if (at < -reach - 80) onClear?.();
-          const next = at < -reach / 2 && at >= -reach - 80;
+          const full = !!onClear && at < -reach - 80;
+          if (full) onClear?.();
+          const next = at < -reach / 2 && !full;
           if (next === open) Animated.timing(x, { toValue: target, duration: t.motion.duration.slow, useNativeDriver: NATIVE }).start();
           else setOpen(next);
         },
@@ -168,12 +171,12 @@ export function NotificationItem({
 
   return (
     <View {...rootProps(rest)} testID={partId(testID, "notification-item", "root")} {...slotProps("notification-item")} role="listitem" className={nativeClasses(row.view, className)} style={style}>
-      <Animated.View {...pan.panHandlers} style={{ transform: [{ translateX: x }] }}>
+      <Animated.View {...(count > 0 ? pan.panHandlers : {})} style={{ transform: [{ translateX: x }] }}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={[isRead ? "" : str("unread"), str("sentence", { text: title }), body ? str("sentence", { text: body }) : "", time].filter(Boolean).reduce((first, second) => str("followedBy", { first, second }))}
           // What a sighted person swipes for, in VoiceOver's rotor and TalkBack's actions menu.
-          accessibilityActions={[...(isRead ? [] : [{ name: "markRead", label: str("markReadShort") }]), { name: "clear", label: str("clear") }]}
+          accessibilityActions={[...(isRead ? [] : [{ name: "markRead", label: str("markReadShort") }]), ...(onClear ? [{ name: "clear", label: str("clear") }] : [])]}
           onAccessibilityAction={(e) => (e.nativeEvent.actionName === "markRead" ? markRead() : e.nativeEvent.actionName === "clear" ? onClear?.() : undefined)}
           onPress={() => {
             setRead(true);
@@ -264,10 +267,10 @@ export function NotificationItem({
           </Text>
         </Enter>
       ) : null}
-      {open ? (
+      {open && count > 0 ? (
         <Enter motion="slide-left" testID={partId(testID, "notification-item", "swipe")} {...slotProps("notification-item-swipe")} className={c.swipe}>
           {!isRead ? <SwipeAction testID={testID} label={str("markReadShortLabel", { title })} icon="check" text={str("markReadShort")} classes={c} onPress={markRead} /> : null}
-          <SwipeAction testID={testID} label={str("clearShortLabel", { title })} icon="trash-2" text={str("clear")} destructive classes={c} onPress={() => onClear?.()} />
+          {onClear ? <SwipeAction testID={testID} label={str("clearShortLabel", { title })} icon="trash-2" text={str("clear")} destructive classes={c} onPress={() => onClear()} /> : null}
         </Enter>
       ) : null}
     </View>

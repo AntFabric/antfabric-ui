@@ -195,6 +195,7 @@ export default function DesktopNotificationRail() {
           </div>
           <div style={{ ...col, flex: 1, minHeight: 0, gap: t.space["3xs"], paddingBlock: t.space.md, overflow: "hidden" }}>
             <NotificationItem
+              onClear={() => {}}
               agent
               icon="shield-question"
               approval="pending"
@@ -205,6 +206,7 @@ export default function DesktopNotificationRail() {
               read={false}
             />
             <NotificationItem
+              onClear={() => {}}
               icon="at-sign"
               sender="Priya Raman"
               title="Priya Raman · #platform-eng"
@@ -214,6 +216,7 @@ export default function DesktopNotificationRail() {
               revealed
             />
             <NotificationItem
+              onClear={() => {}}
               icon="message-circle"
               sender="Marcus Chen"
               title="Marcus Chen"
@@ -222,6 +225,7 @@ export default function DesktopNotificationRail() {
               read={false}
             />
             <NotificationItem
+              onClear={() => {}}
               icon="message-square-reply"
               lead="Replied in a thread"
               sender="Aisha Bello"
@@ -231,6 +235,7 @@ export default function DesktopNotificationRail() {
               read
             />
             <NotificationItem
+              onClear={() => {}}
               leading="tile"
               icon="file-audio"
               sender="Kenji Watanabe"

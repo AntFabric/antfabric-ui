@@ -26,6 +26,7 @@ export default function MobileNotifications() {
 
       <ScrollView style={{ flex: 1, minHeight: 0 }} showsVerticalScrollIndicator={false}>
         <NotificationItem
+          onClear={() => {}}
           agent
           icon="shield-question"
           approval="pending"
@@ -36,6 +37,7 @@ export default function MobileNotifications() {
           read={false}
         />
         <NotificationItem
+          onClear={() => {}}
           icon="at-sign"
           sender="Priya Raman"
           title="Priya Raman · #platform-eng"
@@ -53,6 +55,7 @@ export default function MobileNotifications() {
           actions={swipeRowActions}
         />
         <NotificationItem
+          onClear={() => {}}
           icon="message-square-reply"
           lead="Replied in a thread"
           sender="Aisha Bello"
@@ -62,6 +65,7 @@ export default function MobileNotifications() {
           read
         />
         <NotificationItem
+          onClear={() => {}}
           leading="tile"
           icon="video"
           sender="Kenji Watanabe"
@@ -71,6 +75,7 @@ export default function MobileNotifications() {
           read
         />
         <NotificationItem
+          onClear={() => {}}
           agent
           icon="sparkles"
           sender="Fabric"
