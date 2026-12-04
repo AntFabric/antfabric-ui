@@ -216,6 +216,14 @@ export function emojiInTone(item: EmojiItem, tone: EmojiSkinTone = "default"): s
   return item.skins?.[tone] ?? (item.skins ? item.emoji : toneEmoji(item.emoji, tone, !!item.tones));
 }
 
+/**
+ * Whether an emoji comes in skin tones (`tones`, or toned glyphs in `skins`): the picker marks it and opens its tones on a long press. A custom
+ * emoji (`image`) never does.
+ */
+export function emojiTakesTone(item: EmojiItem): boolean {
+  return !item.image && (item.tones === true || item.skins !== undefined);
+}
+
 /** The emoji a skin-tone chooser draws each tone with: raised hand, in emojibase's own glyphs. */
 export const EMOJI_TONE_SAMPLE: EmojiItem = {
   emoji: "✋️",

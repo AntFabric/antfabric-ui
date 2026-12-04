@@ -2,6 +2,9 @@
 
 ## 2.11.0
 
+
+A minor release: the Markdown ↔ editor document conversion the rich-text Composer uses, suggestion groups and custom emoji pictures in the shared types, and what the EmojiPicker needs to offer skin tones on the emoji.
+
 A minor release: the Markdown ↔ editor document conversion the rich-text Composer uses, suggestion groups, custom emoji pictures and a file's own picture in the shared types.
 
 ### Added
@@ -16,6 +19,9 @@ A minor release: the Markdown ↔ editor document conversion the rich-text Compo
 - **`Attachment.thumbnail`** (optional): a ready file's own picture, such as a PDF's first page or a video's poster, which an attachment card draws. Nothing else about the type changes.
 - **`attachment-card` spec**: the parts `attachment-card-thumbnail`, `attachment-card-thumbnail-badge`, `attachment-card-thumbnail-caption`, `attachment-card-poster-scrim`, `attachment-card-poster-play`, `attachment-card-poster-play-icon` and `attachment-card-poster-duration`, drawn only for a ready file with a `thumbnail`. Every existing part draws as before.
 - **`attachment-card` string `playName`** ("Play {name}"): a video poster's accessible name. With a `duration`, the card adds it through the shared `withDetail` ("Play design-crit-recording.mp4, 12:40").
+- **`emojiTakesTone(item)`**: whether an emoji comes in skin tones (`tones` or `skins`, never a custom emoji's `image`).
+- **`emoji-picker` spec**: the slots `emoji-picker-tone-mark` (the corner triangle, drawn with borders in the faint ink), `emoji-picker-tones` and `emoji-picker-tones-option` (an emoji's tones); `emoji-picker-emoji` gains `relative` and `select-none`. The phone's `emojiPickerSheet` gains `tonesLayer`, `tonesBackdrop`, `tonesFloat` and `tonesMeasuring`.
+- **`emoji-picker` strings** `hasSkinTones` ("{name}, has skin tones") and `skinTonesFor` ("Skin tones for {name}").
 
 ### Fixed
 
