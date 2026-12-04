@@ -115,11 +115,19 @@ const docs: ComponentDocs = {
       slot: "table-head",
       element: "th",
       description:
-        "A header cell (<th scope=\"col\">), a step recessed, sticky to the top of the region. Given a `sort` it is sortable: its label becomes a button with an arrow after it (before it for a column aligned to the end), and aria-sort is set.",
+        "A header cell (<th scope=\"col\">), a step recessed, sticky to the top of the region. Given a `sort` it is sortable: its label becomes a button with an arrow after it (before it for a column aligned to the end), and aria-sort is set. With scope=\"row\" it is a row header: a <th scope=\"row\"> drawn as a body cell, with no sort.",
       props: {
         children: { type: "node", sample: "Account", description: "The column's name. With `sort` it is the label of the sort button." },
         align: { type: "enum", options: ["start", "end"], description: "Which side the text sits on: end for a column of figures. Left out, the browser's own." },
         check: { type: "boolean", default: false, platforms: ["web", "desktop"], description: "The selection column's header: a fixed 40 wide, to hold a tick box." },
+        scope: {
+          type: "enum",
+          options: ["col", "row", "colgroup", "rowgroup"],
+          default: "col",
+          sample: "row",
+          description:
+            "What the header names, and the attribute it sets. col, colgroup and rowgroup draw the column header: recessed, sticky, in the muted caption. row is a row header, the label that starts a row of a comparison or spec table: drawn as a body cell (not sticky, no fill, body type, the row's hover and selected fills; 36 tall in a dense table) and read as that row's header. A row header draws no sort control and sets no aria-sort: sort is ignored for it.",
+        },
         sort: {
           type: "enum",
           options: ["asc", "desc", "none"],
@@ -155,6 +163,7 @@ const docs: ComponentDocs = {
       import: "import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from \"@antfabric/ui-react/data\"",
       notes: [
         "Shipped from the data subpath, with DataTable.",
+        "A row header is <TableHead scope=\"row\"> as the first cell of a body row: it follows the table's dense, the row's selected and last, and align and check, as a TableCell does.",
         "The header sticks to the top of the scroll region. A table that is as tall as its rows never scrolls the region, so it has nothing to stick to: pass maxHeight (or give the table a parent with a height) and the rows scroll under the header.",
         "A column is as wide as its widest cell. Wider than the region, the table scrolls sideways; the region is a keyboard stop, so the arrow keys scroll it.",
         "A ticked row is <TableRow selected> with a Checkbox in a check TableCell; the header's box is a check TableHead.",
@@ -180,6 +189,7 @@ const docs: ComponentDocs = {
       import: "import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from \"@antfabric/ui-react-native/data\"",
       notes: [
         "React Native has no table: a row is a flex row, a cell takes its share of it and a header cell is the muted caption. The web's sticky header, scroll region and `dense` have no meaning here and are not props.",
+        "A row header (scope=\"row\") draws as a body cell and takes the role rowheader. The other scopes keep the column header's look and set no role: React Native has no scope attribute, so the phone cannot tell colgroup or rowgroup from col.",
       ],
       gestures: [{ gesture: "Tap a sortable header", action: "Sorts by that column, then reverses it, then clears it" }],
     },
@@ -191,9 +201,33 @@ const docs: ComponentDocs = {
       "A sortable TableHead carries aria-sort (ascending, descending or none) and holds a button with a visible focus ring. Announce the change yourself (DataTable says \"Sorted by ARR, descending\").",
       "A ticked row is told by its Checkbox, which is named for the row; the row itself carries no aria-selected, which a plain table does not support.",
       "Colour is never the only signal: a sorted column has an arrow, a ticked row a ticked box.",
+      "A comparison or spec table starts each row with a TableHead scope=\"row\": it is the <th scope=\"row\"> a screen reader reads as the row's header when it reads each cell, so a figure is heard with its label. Keep the column headers (scope=\"col\") in the header row, with an empty or visually hidden label over the row-header column.",
+      "scope can be col, row, colgroup or rowgroup. Only row changes the look; the others set the attribute for a header that spans columns or rows.",
     ],
   },
   examples: [
+    {
+      name: "Row headers",
+      description: "A comparison table: each row starts with a row header (scope row), drawn as a body cell, and the columns are headed in the header row.",
+      props: {
+        label: "Plans",
+        children: [
+          part("table.header", {}, [part("table.row", {}, [head("Feature"), head("Starter", { align: "end" }), head("Team", { align: "end" })])]),
+          part(
+            "table.body",
+            {},
+            [
+              ["Seats", "5", "25"],
+              ["Storage", "10 GB", "200 GB"],
+              ["Support", "Email", "Priority"],
+            ].map(([name, a, b], i, all) =>
+              part("table.row", i === all.length - 1 ? { last: true } : {}, [head(name!, { scope: "row" }), cell(a!, { align: "end" }), cell(b!, { align: "end" })]),
+            ),
+          ),
+        ],
+      },
+      width: 520,
+    },
     {
       name: "Accounts",
       description: "A header with a sortable name and a figure column sorted biggest first, and four rows.",
@@ -239,6 +273,13 @@ const docs: ComponentDocs = {
       props: { label: "Accounts", dense: true, children: [header(), rows()] },
       width: 520,
       platforms: ["web", "desktop"],
+    },
+  ],
+  edgeCases: [
+    {
+      title: "A row header given `sort`",
+      platforms: ["web", "desktop", "mobile"],
+      handling: "sort belongs to column headers: a row header draws no sort button and sets no aria-sort, whatever sort says. Sort a column from its own header.",
     },
   ],
   related: ["data-table", "pagination", "checkbox", "tag", "avatar", "delta", "sparkline", "meter", "empty", "skeleton"],

@@ -17,6 +17,9 @@ import type { VariantSpec } from "../../variants";
  * - `table-sort`: the button a sortable header holds, pulled out by its own padding so the label lines up with the cells; the icon goes after the label
  *   (before it for a column aligned to the end). `table-sort-icon`: its arrow. A sorted column's button takes the strong ink.
  *
+ * `scope="row"` turns a `table-head` into a row header: the cell's look (not sticky, no recessed fill, the body's type, 44 tall or 36 when `dense`, the
+ * hairline, `last` and the row's hover and selected fills), as a `<th>`. `col`, `colgroup` and `rowgroup` keep the column header's look.
+ *
  * Chosen from existing tokens: the cell's side padding is `space.md` (`px-3`), the heights are 36 / 44 / 36 (`h-9`, `h-11`), the selection column 40 (`w-10`);
  * the fills are the roles the 1.2 `table.*` tokens aliased (`bg-recessed`, `bg-accent`, `bg-data-accent-soft`, `border-border`). `table.dividerColor` was one
  * value in neutral's own sheet (`#e7e7e7`, the shadcn border `#e4e4e7` one step off): the hairline is `border-border`, so neutral's rows draw `#e4e4e7`.
@@ -41,6 +44,15 @@ export const tableSpec = {
     "table-sort-icon": "block shrink-0 size-icon-sm",
   },
   variants: {
+    scope: {
+      col: {},
+      colgroup: {},
+      rowgroup: {},
+      row: {
+        "table-head":
+          "static top-auto z-auto h-11 bg-transparent text-inherit text-[length:inherit] font-[inherit] [font-weight:inherit] text-start",
+      },
+    },
     align: {
       start: { "table-head": "text-start", "table-cell": "text-start" },
       end: { "table-head": "text-end", "table-cell": "text-end", "table-sort": "flex-row-reverse" },
@@ -71,7 +83,13 @@ export const tableSpec = {
       none: {},
     },
   },
-  defaultVariants: { dense: false, check: false, selected: false, last: false, wrap: false },
+  compoundVariants: [
+    { when: { scope: "row", dense: true }, class: { "table-head": "h-9" } },
+    { when: { scope: "row", selected: true }, class: { "table-head": "bg-data-accent-soft" } },
+    { when: { scope: "row", selected: false }, class: { "table-head": "group-hover/row:bg-accent" } },
+    { when: { scope: "row", last: true }, class: { "table-head": "border-b-0" } },
+  ],
+  defaultVariants: { scope: "col", dense: false, check: false, selected: false, last: false, wrap: false },
 } as const satisfies VariantSpec;
 
 /**
