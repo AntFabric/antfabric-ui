@@ -59,7 +59,10 @@ export function richTextHref(url: string): string | null {
 const WORD = /[\p{L}\p{N}]/u;
 const SPACE = /\s/;
 const PUNCT = /[!-/:-@[-`{-~]/;
-const isWord = (c: string | undefined) => c !== undefined && WORD.test(c);
+/** A letter or a digit: emphasis opens only after a character that is not one, and closes only before one. */
+export const isWord = (c: string | undefined) => c !== undefined && WORD.test(c);
+/** An ASCII punctuation mark: what a `\` before it makes plain text. */
+export const isPunct = (c: string | undefined) => c !== undefined && PUNCT.test(c);
 const isSpace = (c: string | undefined) => c === undefined || SPACE.test(c);
 
 /** The markers emphasis is written with, and what each draws. */
@@ -72,6 +75,19 @@ const MARKS: Record<string, { lengths: number[]; type: (n: number) => "strong" |
 
 /** A bare address: the scheme or `www.`, then anything up to a space or `<`, with trailing punctuation handed back to the sentence. */
 const BARE_URL = /^(?:https?:\/\/|www\.)[^\s<>]+/i;
+
+/**
+ * The bare address that starts at `at` in `text`, as the parser reads one (the words it takes, after the trailing punctuation is handed back),
+ * or `""`. Whether a word starts there is the caller's to say. Shared with the editor's serializer (`rich-text-doc.ts`), so both read an address
+ * the same way.
+ */
+export function bareUrlAt(text: string, at: number): string {
+  const c = text[at];
+  if (c !== "h" && c !== "H" && c !== "w" && c !== "W") return "";
+  const m = BARE_URL.exec(text.slice(at));
+  const url = m ? trimUrl(m[0]) : "";
+  return url.length > 4 && richTextHref(url) ? url : "";
+}
 
 function trimUrl(url: string): string {
   let u = url;
@@ -265,7 +281,9 @@ function parseInline(s: string, start: number, end: number, ctx: InlineContext):
         for (const n of mark.lengths) {
           // A run opens as long a marker, or, three or more, the longer then the shorter (`***both***`).
           if (!(run === n || run >= 3) || isSpace(s[i + n])) continue;
-          const close = emphasisClose(s, i + n + 1, end, c, n, ctx);
+          // The closer is looked for after the opening run, never inside it: a code span the words open with is stepped over whole
+          // (`**\`a\`** and \`b\``), where starting a character in would meet its closing backtick as an opening one.
+          const close = emphasisClose(s, k, end, c, n, ctx);
           if (close === -1) continue;
           flush();
           out.push({ type: mark.type(n), children: parseInline(s, i + n, close, { ...ctx, depth: ctx.depth + 1 }) });
@@ -454,6 +472,16 @@ function parseBlocks(lines: Line[], depth: number): RichTextBlock[] {
   }
   flush();
   return out;
+}
+
+/**
+ * The inline tree of one run of words, as a paragraph's are read (marks, code, links, addresses, mentions, channels and escapes; a line break is a
+ * `break`), with no block read and no space trimmed: what a picked suggestion's `insert` or an editor's inserted words become.
+ */
+export function parseRichTextInline(source: string): RichTextInline[] {
+  if (!source) return [];
+  const src = source.replace(/\r\n?/g, "\n").replace(/\u0000/g, "\uFFFD");
+  return parseInline(src, 0, src.length, { plain: false, depth: 0, dead: new Map() });
 }
 
 /**
