@@ -286,7 +286,8 @@ const docs: ComponentDocs = {
         onFormatting: {
           type: "event",
           platforms: ["mobile"],
-          description: "The Formatting button was pressed: the app opens its formatting face.",
+          args: "selection: ComposerSelection",
+          description: "The Formatting button was pressed, with the field's selection ({ start, end, text }: offsets into `value`, which on the phone holds the markdown itself, and the words between; start equals end for a caret). The app wraps those words in the markdown it wants, sets `value`, and may put the selection back through fieldRef (setSelection). A handler that takes no argument still works.",
         },
         onAction: {
           type: "event",
@@ -441,7 +442,7 @@ const docs: ComponentDocs = {
         "Idle Send is a bare faint glyph; only a sendable draft lights the coral circle. Editing swaps it for a check labelled Save.",
         "Offline the phone refuses the send (\"You're offline, so this hasn't been sent. It's still here.\") and keeps the text; the line above the composer says AntFabric is offline, after a 5 s grace so a blip never flashes.",
         "Typing : and two characters lists the emoji the app passes (suggestions) above the bar, and the closing : of a :code: the rows know puts its emoji in (replaceShortcodes). React Native reports no IME composition and no Backspace undo for it, so a :code: that should stay text is typed with replaceShortcodes off.",
-        "Rich formatting is web and desktop only: the phone keeps its plain text field, which holds the same markdown `value` as it is written (**bold**, a picked mention as @[Name](id)), and messages draw it formatted through RichText. The alternative to live marks is the Formatting button (onFormatting), where the app opens its formatting face and wraps the selection in the markers itself; editorRef is web and desktop only.",
+        "Rich formatting is web and desktop only: the phone keeps its plain text field, which holds the same markdown `value` as it is written (**bold**, a picked mention as @[Name](id)), and messages draw it formatted through RichText. The alternative to live marks is the Formatting button (onFormatting), where the app opens its formatting face and wraps the selection it is given in the markers itself; editorRef is web and desktop only.",
         "Not in the kit yet: the Aa formatting face, Enter-sends on an iPad hardware keyboard, and the mic's hold-to-record gesture (a tap calls onRecord; the recorder is the app's).",
       ],
       gestures: [

@@ -28,6 +28,15 @@ export type { ComposerSuggestion };
 /** What opens the suggestions: `@` for the people to mention, `/` for the commands, `:` and two characters for emoji. */
 export type ComposerTrigger = "@" | "/" | ":";
 export type ComposerSize = "default" | "hero";
+/**
+ * The selection in the field when Formatting is pressed: `[start, end)` as offsets into `value` (the phone's field holds the markdown
+ * itself), and `value.slice(start, end)`. A caret with nothing selected has `start === end` and an empty `text`.
+ */
+export interface ComposerSelection {
+  start: number;
+  end: number;
+  text: string;
+}
 
 /** The parts a product styles through `classNames`, by the `data-slot` each draws. `className` is the root. */
 export type ComposerSlot =
@@ -149,8 +158,12 @@ export interface ComposerProps extends RootProps {
   /** The Mention button was pressed: the app opens its list. */
   onMention?: () => void;
   onCommands?: () => void;
-  /** The Formatting button was pressed. */
-  onFormatting?: () => void;
+  /**
+   * The Formatting button was pressed, with the field's selection (`start` and `end` are offsets into `value`, `text` the words between). The
+   * app wraps those words in the markdown it wants, sets `value`, and may put the selection back through `fieldRef` (`setSelection`). A handler
+   * that takes no argument still works.
+   */
+  onFormatting?: (selection: ComposerSelection) => void;
   /**
    * The rows for what is typed after `@` or `/` at the start of a word, or after `:` once two characters follow it: people, commands, or emoji
    * (`emojiSuggestions(searchEmoji(query, emojis))` from `@antfabric/ui-core`), filtered and ordered by the app. Drawn above the bar while the
@@ -399,6 +412,8 @@ export function Composer({
   // The suggestions: the word at the caret (the end of the draft until the field reports a caret), unless back closed them for that word or
   // focus has left the field.
   const [caret, setCaret] = useState<number | null>(null);
+  // The far end of the selection (equal to the caret when nothing is selected), for Formatting.
+  const [selectionEnd, setSelectionEnd] = useState<number | null>(null);
   const [away, setAway] = useState(false);
   const [dismissed, setDismissed] = useState<number | null>(null);
   // A dismissal lasts as long as the word it closed: once no `@` or `/` word starts there, a new one typed at that place opens the list again.
@@ -504,7 +519,10 @@ export function Composer({
         }
         setDraft(v);
       }}
-      onSelectionChange={(e) => setCaret(e.nativeEvent.selection.start)}
+      onSelectionChange={(e) => {
+        setCaret(e.nativeEvent.selection.start);
+        setSelectionEnd(e.nativeEvent.selection.end);
+      }}
       onFocus={() => {
         setInside(true);
         setAway(false);
@@ -522,7 +540,12 @@ export function Composer({
   const group = (
     <>
       {formatting ? (
-        <Button size="icon" variant="ghost" accessibilityLabel={str("formatting")} onPress={() => onFormatting?.()} disabled={disabled} className={actionClass}>
+        <Button size="icon" variant="ghost" accessibilityLabel={str("formatting")} onPress={() => {
+            // The field's selection as offsets into the draft, clamped to it (the field reports on its own schedule); the end of the draft until it reports one.
+            const start = Math.min(caret ?? draft.length, draft.length);
+            const end = Math.max(start, Math.min(selectionEnd ?? start, draft.length));
+            onFormatting?.({ start, end, text: draft.slice(start, end) });
+          }} disabled={disabled} className={actionClass}>
           <Icon name="type" />
         </Button>
       ) : null}
