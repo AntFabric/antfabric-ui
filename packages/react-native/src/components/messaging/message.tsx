@@ -93,7 +93,7 @@ export interface MessageProps extends RootProps {
   onAttachmentOpen?: (attachment: Attachment) => void;
   /** An attachment's cancel was pressed: an upload in progress. */
   onAttachmentCancel?: (attachment: Attachment) => void;
-  /** A failed attachment's Retry was pressed: start its upload again. */
+  /** A failed attachment's Retry was pressed: start its upload again. Left out, or for an attachment that is `retryable: false`, its card draws no Retry. */
   onAttachmentRetry?: (attachment: Attachment) => void;
   /** This message's built-in text (its accessible name, the status lines, the tombstone) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["message"]>;
@@ -367,6 +367,7 @@ export function Message({
                 size={a.size}
                 status={a.status}
                 progress={a.progress}
+                error={a.error}
                 src={a.src}
                 title={a.title}
                 domain={a.domain}
@@ -376,7 +377,8 @@ export function Message({
                 thumbnail={a.thumbnail}
                 onOpen={() => onAttachmentOpen?.(a)}
                 onCancel={() => onAttachmentCancel?.(a)}
-                onRetry={onAttachmentRetry ? () => onAttachmentRetry(a) : undefined}
+                // Retry is drawn only with a handler: none for a file that cannot be retried (`retryable: false`).
+                onRetry={onAttachmentRetry && a.retryable !== false ? () => onAttachmentRetry(a) : undefined}
               />
             ))}
           </View>

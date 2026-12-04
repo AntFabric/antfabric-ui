@@ -14,7 +14,7 @@ const docs: ComponentDocs = {
   category: "messaging",
   level: "organism",
   status: "beta",
-  description: "Where a message is written. On web and desktop it is a rich-text field that shows bold, italic, lists, code, links and mention pills as they are typed, over the same markdown a message is stored in, with a formatting toolbar, attach, emoji, @mention and send; on the phone it is the ComposerBar that rides the keyboard, with a plain text field. It knows when it cannot send — empty, uploading, too long, offline, read-only, archived — and says why.",
+  description: "Where a message is written. On web and desktop it is a rich-text field that shows bold, italic, lists, code, links and mention pills as they are typed, over the same markdown a message is stored in, with a formatting toolbar, attach, emoji, @mention and send; on the phone it is the ComposerBar that rides the keyboard, with a plain text field. It knows when it cannot send — empty, uploading, a staged file that failed, too long, offline, read-only, archived — and says why.",
   kind: "pattern",
   props: {},
   parts: {
@@ -72,7 +72,7 @@ const docs: ComponentDocs = {
         attachments: {
           type: "array",
           default: [],
-          description: "Staged files, links and voice notes, as Attachment { key, kind, name, fileType, badge, badgeIcon, typeLabel, size, status, progress, src, title, domain, description, url, duration }, drawn as attachment cards above the text: every field reaches the card, as Message passes it.",
+          description: "Staged files, links and voice notes, as Attachment { key, kind, name, fileType, badge, badgeIcon, typeLabel, size, status, progress, error, retryable, src, title, domain, description, url, duration }, drawn as attachment cards above the text: every field reaches the card, as Message passes it. While one has status failed, Send holds as it does for an upload (the line under the box says to remove or retry it) until the app retries it or takes it out. `error` is a failed upload's own reason, shown on its chip in place of \"Didn't upload\"; `retryable: false` (retrying cannot help, such as a file type the server refuses) draws no Retry on its chip, even with onAttachmentRetry.",
         },
         lengthHint: {
           type: "string",
@@ -147,7 +147,7 @@ const docs: ComponentDocs = {
           type: "boolean",
           default: true,
           platforms: ["web", "desktop"],
-          description: "\"⇧↵ for a new line\" (or \"⌘↵ to send · ↵ for a new line\") under the field once something is typed; \"always\" shows it before anything is typed too. Off, only the upload wait and \"Also send to\" use that line. Never while editing, offline or waiting for an upload.",
+          description: "\"⇧↵ for a new line\" (or \"⌘↵ to send · ↵ for a new line\") under the field once something is typed; \"always\" shows it before anything is typed too. Off, only the upload wait (or a failed file's) and \"Also send to\" use that line. Never while editing, offline, waiting for an upload or held by a failed file.",
         },
         keyHintPlacement: {
           type: "enum",
@@ -307,7 +307,7 @@ const docs: ComponentDocs = {
         onAttachmentRetry: {
           type: "event",
           args: "attachment: Attachment",
-          description: "A failed attachment's Retry was pressed: the app starts its upload again. Given this, the card is controlled by the attachment's own `status`.",
+          description: "A failed attachment's Retry was pressed: the app starts its upload again. Given this, a failed staged file offers Retry (not one that is `retryable: false`) and the card is controlled by the attachment's own `status`. Left out, no chip draws Retry: a failed file can only be removed.",
         },
         className: {
           type: "string",
@@ -464,7 +464,7 @@ const docs: ComponentDocs = {
   a11y: {
     notes: [
       "The text box is labelled by its purpose (\"Message\", \"Thread reply\", \"Edit message\"); on the phone the placeholder is its hint, so the channel name is heard too.",
-      "Send exposes its disabled state. Pressing Send or Enter while a file uploads announces \"Waiting for the upload to finish\"; the hint under the box says the same.",
+      "Send exposes its disabled state. Pressing Send or Enter while a file uploads announces \"Waiting for the upload to finish\"; the hint under the box says the same. While a staged file has failed it announces \"Remove or retry the file that couldn't upload\" (\"Remove the file that couldn't upload\" when no failed file offers Retry), and the hint says the same.",
       "The length counter is drawn, not read on every keystroke: it is announced when the draft crosses 100, 50 and 10 characters left, and when it goes over.",
       "The formatting toolbar is one group: arrow keys, Home and End move between its buttons (web and desktop).",
       "Going offline (and the channel locking) is announced when it happens, so a screen-reader user hears why the send will not go; the line itself is plain text.",
@@ -749,9 +749,31 @@ const docs: ComponentDocs = {
       },
     },
     {
+      title: "Send pressed while a staged file has failed",
+      platforms: ["web", "desktop", "mobile"],
+      handling: "A staged attachment with status failed holds Send as an upload does, so a message never goes without a file the person staged. Send stays reachable (aria-disabled on the web, not disabled), drawn quiet: a press, or Enter, sends nothing, keeps the draft and says \"Remove or retry the file that couldn't upload\", the same words as the line under the box, or \"Remove the file that couldn't upload\" when no failed file offers Retry (no onAttachmentRetry, or every failed file is `retryable: false`). A failed file outranks one still uploading beside it: its words are the ones shown. The chip keeps its × (onAttachmentCancel); once the app takes the file out of `attachments`, or retries it until it is ready, Send lights up.",
+      example: {
+        name: "A staged file that failed",
+        props: { value: "Here's the deck for Thursday", onAttachmentRetry: true, attachments: [{ key: "deck", name: "q3-roadmap.key", fileType: "deck", badge: "KEY", size: "18 MB", status: "failed", progress: 41 }] },
+      },
+    },
+    {
+      title: "A staged file the server refuses",
+      platforms: ["web", "desktop", "mobile"],
+      handling: "When trying again cannot help (a file type or size the server refuses), the app marks the attachment `retryable: false` and gives its reason in `error`. Its chip shows that reason in place of \"Didn't upload\" (clamped to two lines, the whole of it in the line's tooltip or, on the phone, its label) and draws no Retry, even with onAttachmentRetry, only its ×; Send holds and the line under the box says \"Remove the file that couldn't upload\". Another failed file that can be retried brings back \"Remove or retry the file that couldn't upload\".",
+      example: {
+        name: "A file that can't be retried",
+        props: {
+          value: "Build for the beta testers",
+          onAttachmentRetry: true,
+          attachments: [{ key: "apk", name: "android-release-4.12.apk", fileType: "archive", badge: "APK", size: "86 MB", status: "failed", error: "This file type can't be shared here. Send a link to it instead.", retryable: false }],
+        },
+      },
+    },
+    {
       title: "Files with no text",
       platforms: ["web", "desktop", "mobile"],
-      handling: "A staged file is enough to send: with at least one attachment and nothing typed, Send lights up and Enter sends, and onSend gets \"\" so the app posts the files alone. It still waits while a file uploads, and is refused offline, disabled, streaming or too long. Editing still needs words (an emptied edit goes to onEmptySave).",
+      handling: "A staged file is enough to send: with at least one attachment and nothing typed, Send lights up and Enter sends, and onSend gets \"\" so the app posts the files alone. It still waits while a file uploads or a staged file has failed, and is refused offline, disabled, streaming or too long. Editing still needs words (an emptied edit goes to onEmptySave).",
       example: {
         name: "Files ready, nothing typed",
         props: {

@@ -96,7 +96,7 @@ export interface ComposerProps extends RootProps {
   streaming?: boolean;
   /** A staged file is still uploading. Send waits for it. */
   attachmentsLoading?: boolean;
-  /** Staged files, drawn as compact attachment cards above the text. */
+  /** Staged files, drawn as compact attachment cards above the text. While one has `status: "failed"`, Send holds, as it waits for an upload, until it is retried or removed. */
   attachments?: Attachment[];
   /** Silent until the draft is near the limit: "1,000 left", then "240 over". */
   lengthHint?: string;
@@ -184,7 +184,7 @@ export interface ComposerProps extends RootProps {
   onAttachmentOpen?: (attachment: Attachment) => void;
   /** A staged attachment's remove or cancel was pressed: take it out of `attachments`. */
   onAttachmentCancel?: (attachment: Attachment) => void;
-  /** A failed attachment's Retry was pressed: start its upload again. */
+  /** A failed attachment's Retry was pressed: start its upload again. Left out, or for an attachment that is `retryable: false`, its card draws no Retry. */
   onAttachmentRetry?: (attachment: Attachment) => void;
   /** Classes over the root, merged over the composer's own (through Uniwind). */
   className?: string;
@@ -408,7 +408,13 @@ export function Composer({
   const typed = draft.trim() !== "";
   // Something to send: words, or (outside editing) at least one staged file, which may go with no words at all.
   const content = typed || (!editing && attachments.length > 0);
-  const sendable = content && !attachmentsLoading && !tooLong && !offline && !disabled && !streaming;
+  // A staged file that failed holds Send, as an upload does, so a message never goes without a file the person staged: they retry it or remove it.
+  const failed = attachments.some((a) => a.status === "failed");
+  // A staged file offers Retry when the app retries and trying again can help (not a file the server refuses: `retryable: false`).
+  const retries = (a: Attachment) => onAttachmentRetry !== undefined && a.retryable !== false;
+  // What holds Send, in words: a failed file outranks an upload still going, and names Retry only when a failed file offers it.
+  const held = failed ? (attachments.some((a) => a.status === "failed" && retries(a)) ? str("uploadFailed") : str("uploadFailedRemove")) : str("uploadWaiting");
+  const sendable = content && !attachmentsLoading && !failed && !tooLong && !offline && !disabled && !streaming;
   // The suggestions: the word at the caret (the end of the draft until the field reports a caret), unless back closed them for that word or
   // focus has left the field.
   const [caret, setCaret] = useState<number | null>(null);
@@ -442,8 +448,8 @@ export function Composer({
     setCaret(word.start + words.length);
     onSuggestionSelect?.(item, word.trigger);
   };
-  // Only the upload stands in the way: Send stays pressable, so a tap says why it waits.
-  const waiting = content && attachmentsLoading && !tooLong && !offline && !disabled && !streaming;
+  // Only the upload, or a failed file, stands in the way: Send stays pressable, so a tap says why it waits.
+  const waiting = content && (attachmentsLoading || failed) && !tooLong && !offline && !disabled && !streaming;
   // An edit emptied of its words: with `onEmptySave` the press goes to the app (which offers to delete the message); without it, refused as before.
   const emptySave = editing && !typed && onEmptySave !== undefined && !disabled && !streaming;
   // The counter is read at a few thresholds (100, 50, 10 left, then over), not on every keystroke.
@@ -472,8 +478,8 @@ export function Composer({
   useAnnounce(offline && str("offline"));
   useAnnounce(locked && (mode === "archived" ? str("archivedTitle") : str("readonlyTitle")));
   const send = () => {
-    // Send is disabled while a file uploads; a tap in that window says why (iOS has no live region for the hint).
-    if (waiting) announce(str("uploadWaiting"));
+    // Send waits while a file uploads or a staged file has failed; a tap in that window says why (iOS has no live region for the hint), and the draft stays.
+    if (waiting) announce(held);
     if (emptySave) {
       onEmptySave?.();
       return;
@@ -806,6 +812,7 @@ export function Composer({
                   size={a.size}
                   status={a.status}
                   progress={a.progress}
+                  error={a.error}
                   src={a.src}
                   title={a.title}
                   domain={a.domain}
@@ -814,9 +821,10 @@ export function Composer({
                   duration={a.duration}
                   onOpen={() => onAttachmentOpen?.(a)}
                   onCancel={() => onAttachmentCancel?.(a)}
-                  onRetry={onAttachmentRetry ? () => onAttachmentRetry(a) : undefined}
+                  // Retry is drawn only with a handler: none for a file that cannot be retried.
+                  onRetry={onAttachmentRetry && retries(a) ? () => onAttachmentRetry(a) : undefined}
                   // The attachment's own `status` is the truth: the card does not move to uploading before the app says so.
-                  onStatusChange={onAttachmentRetry ? () => {} : undefined}
+                  onStatusChange={retries(a) ? () => {} : undefined}
                 />
               ))}
             </View>
@@ -844,12 +852,12 @@ export function Composer({
           ) : null}
         </View>
       ) : null}
-      {mode === "thread" || attachmentsLoading ? (
+      {mode === "thread" || attachmentsLoading || failed ? (
         <View {...slotProps("composer-below")} className={p.below}>
           {mode === "thread" ? <AlsoSend on={also} to={alsoSendTo || str("conversation")} onToggle={() => setAlso(!also)} p={p} strings={strings} testID={testID} /> : null}
-          {attachmentsLoading ? (
+          {attachmentsLoading || failed ? (
             <Text testID={part("hint")} {...slotProps("composer-hint")} className={p.hint}>
-              {str("uploadWaiting")}
+              {held}
             </Text>
           ) : null}
           <View {...slotProps("composer-spacer")} className={p.spacer} />

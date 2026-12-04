@@ -165,7 +165,7 @@ const docs: ComponentDocs = {
         attachments: {
           type: "array",
           default: [],
-          description: "Attachment { key, kind, name, fileType, badge, badgeIcon, typeLabel, size, status, progress, src, title, domain, description, url, duration, thumbnail, downloadable } per item, drawn as an attachment card each. `thumbnail` is a ready file's own picture (a PDF's first page, a video's poster), drawn in the image card's frame. `downloadable` puts a Download button on a ready image (web and desktop): `onAttachmentDownload(attachment)` fires for images then too; the phone opens the picture in its viewer, which has Download.",
+          description: "Attachment { key, kind, name, fileType, badge, badgeIcon, typeLabel, size, status, progress, error, retryable, src, title, domain, description, url, duration, thumbnail, downloadable } per item, drawn as an attachment card each. `error` is a failed upload's own reason, shown in place of the card's generic one; `retryable: false` (retrying cannot help, such as a file type the server refuses) draws no Retry on it, even with onAttachmentRetry. `thumbnail` is a ready file's own picture (a PDF's first page, a video's poster), drawn in the image card's frame. `downloadable` puts a Download button on a ready image (web and desktop): `onAttachmentDownload(attachment)` fires for images then too; the phone opens the picture in its viewer, which has Download.",
         },
         addReaction: {
           type: "boolean",
@@ -287,7 +287,7 @@ const docs: ComponentDocs = {
         onAttachmentRetry: {
           type: "event",
           args: "attachment: Attachment",
-          description: "A failed attachment's Retry was pressed: the app starts its upload again. Given this, the card is controlled by the attachment's own `status`.",
+          description: "A failed attachment's Retry was pressed: the app starts its upload again. Given this, a failed card draws Retry (not one that is `retryable: false`) and is controlled by the attachment's own `status`. Left out, no card draws Retry.",
         },
         onMenuOpenChange: {
           type: "event",
