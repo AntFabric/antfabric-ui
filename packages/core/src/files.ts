@@ -39,13 +39,14 @@ export function fileTypeLabel(name: string, type: string): string {
   return type.trim();
 }
 
-/** What a URL is about to be used for: drawn in an `img`, in an `iframe`, or followed by a download link. */
-export type FileUrlUse = "image" | "frame" | "link";
+/** What a URL is about to be used for: drawn in an `img`, in an `iframe`, played in a `video` or `audio` element, or followed by a download link. */
+export type FileUrlUse = "image" | "frame" | "media" | "link";
 
 /**
  * The URL when it may be used for `use`, else `undefined`: a relative path, `http:`, `https:` or `blob:`; a `data:` URL only as an image
- * (`data:image/…`) in an img, a PDF (`data:application/pdf`) in an iframe, and anything in a download link. Every other scheme
- * (`javascript:`, `file:`, an app's own) is refused, so the viewer never runs or opens what a file's URL might carry.
+ * (`data:image/…`) in an img, a PDF (`data:application/pdf`) in an iframe, a video or a sound (`data:video/…`, `data:audio/…`) in a media
+ * element, and anything in a download link. Every other scheme (`javascript:`, `file:`, an app's own) is refused, so the viewer never runs
+ * or opens what a file's URL might carry.
  */
 export function fileUrlFor(url: string, use: FileUrlUse): string | undefined {
   const href = url.trim();
@@ -55,5 +56,6 @@ export function fileUrlFor(url: string, use: FileUrlUse): string | undefined {
   if (scheme !== "data") return undefined;
   if (use === "image") return /^data:image\//i.test(href) ? href : undefined;
   if (use === "frame") return /^data:application\/pdf[;,]/i.test(href) ? href : undefined;
+  if (use === "media") return /^data:(?:video|audio)\//i.test(href) ? href : undefined;
   return href;
 }
