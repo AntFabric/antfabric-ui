@@ -373,6 +373,7 @@ export function Message({
                 description={a.description}
                 url={a.url}
                 duration={a.duration}
+                thumbnail={a.thumbnail}
                 onOpen={() => onAttachmentOpen?.(a)}
                 onCancel={() => onAttachmentCancel?.(a)}
                 onRetry={onAttachmentRetry ? () => onAttachmentRetry(a) : undefined}

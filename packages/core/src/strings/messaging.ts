@@ -189,6 +189,8 @@ export const messaging = {
     removePreview: "Remove preview",
     play: "Play voice note, {duration}",
     pause: "Pause voice note, {duration}",
+    /** A video's poster, the card's one button: "Play design-crit-recording.mp4". A `duration` is added after it as a detail (`withDetail`): "…, 2:14". */
+    playName: "Play {name}",
     /** A staged chip's progress while uploading. */
     ofSize: "{percent}% of {size}",
     /** A staged chip's stalled upload. */

@@ -78,3 +78,37 @@ export const customEmojiCategory = { key: "custom", label: "Custom", icon: "smil
 
 /** The same emoji as EmojiPicker items: the picture as `image`, the `:shortcode:` as `emoji` (what a pick reports), the name as a shortcode too. */
 export const customEmojiItems = Object.entries(customEmoji).map(([name, image]) => ({ emoji: `:${name}:`, name, category: customEmojiCategory.key, image, shortcodes: [name] }));
+
+/** A 640 by 400 picture as a `data:` URL (base64, as `emojiPicture`), so the catalogue needs no network. */
+const widePicture = (body: string) => `data:image/svg+xml;base64,${btoa(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 400'>${body}</svg>`)}`;
+
+/**
+ * AttachmentCard's `thumbnail` samples, as a server renders them: the first page of `Q4-release-checklist.pdf`, and the poster frame of
+ * `design-crit-recording.mp4` (a screen recording of a design review). An app passes PNG, JPEG or WebP: a phone's Image does not draw SVG.
+ */
+export const attachmentPdfPage = widePicture(
+  "<rect width='640' height='400' fill='#e9e6e1'/>" +
+    "<rect x='150' y='28' width='340' height='400' rx='6' fill='#ffffff'/>" +
+    "<rect x='182' y='60' width='56' height='10' rx='5' fill='#fe4632'/>" +
+    "<rect x='182' y='84' width='220' height='18' rx='6' fill='#0e1828'/>" +
+    "<rect x='182' y='114' width='180' height='8' rx='4' fill='#c9c4bd'/>" +
+    "<rect x='182' y='150' width='276' height='1' fill='#e7e7e7'/>" +
+    [174, 214, 254, 294, 334]
+      .map(
+        (y, i) =>
+          `<rect x='182' y='${y}' width='14' height='14' rx='3' fill='${i < 3 ? "#22a06b" : "#ffffff"}' stroke='${i < 3 ? "#22a06b" : "#c9c4bd"}' stroke-width='1.5'/>` +
+          `<rect x='208' y='${y + 3}' width='${[200, 168, 236, 150, 190][i]}' height='8' rx='4' fill='${i < 3 ? "#c9c4bd" : "#6b7280"}'/>`,
+      )
+      .join(""),
+);
+export const attachmentVideoPoster = widePicture(
+  "<rect width='640' height='400' fill='#0e1828'/>" +
+    "<rect x='40' y='32' width='560' height='336' rx='10' fill='#1d2738'/>" +
+    "<rect x='40' y='32' width='560' height='28' rx='10' fill='#273246'/>" +
+    "<circle cx='60' cy='46' r='5' fill='#fe4632'/><circle cx='76' cy='46' r='5' fill='#ffb020'/><circle cx='92' cy='46' r='5' fill='#22a06b'/>" +
+    "<rect x='56' y='76' width='120' height='276' rx='8' fill='#273246'/>" +
+    "<rect x='192' y='76' width='392' height='160' rx='8' fill='#9fa6ff'/>" +
+    "<rect x='192' y='252' width='188' height='100' rx='8' fill='#f3efe9'/>" +
+    "<rect x='396' y='252' width='188' height='100' rx='8' fill='#fe4632'/>" +
+    "<rect x='72' y='96' width='88' height='10' rx='5' fill='#5b6577'/><rect x='72' y='118' width='64' height='10' rx='5' fill='#5b6577'/><rect x='72' y='140' width='76' height='10' rx='5' fill='#5b6577'/>",
+);

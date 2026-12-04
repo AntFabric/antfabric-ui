@@ -2,13 +2,16 @@
 
 ## 2.11.0
 
-A minor release: the Markdown ↔ editor document conversion the rich-text Composer uses, suggestion groups and custom emoji pictures in the shared types.
+A minor release: the Markdown ↔ editor document conversion the rich-text Composer uses, suggestion groups, custom emoji pictures and a file's own picture in the shared types.
 
 ### Added
 
 - **`richTextToDoc`, `richTextFromDoc`, `richTextInlineToDoc`** and **`parseRichTextInline`**, with the types **`RichTextDocNode`** and **`RichTextDocMark`**: RichText's Markdown read into an editor document and written back, lossless for the subset (checked by `pnpm check rich-text`).
 - **`ComposerSuggestion.group`**, **`EmojiItem.image`** and **`Reaction.image`**.
 - **`richTextEmoji`** and **`RichTextEmojiPiece`**: a run of text split into words and the `:name:`s a map holds; **`richTextMatchCount`** takes the map, so a find never counts inside a picture.
+- **`Attachment.thumbnail`** (optional): a ready file's own picture, such as a PDF's first page or a video's poster, which an attachment card draws. Nothing else about the type changes.
+- **`attachment-card` spec**: the parts `attachment-card-thumbnail`, `attachment-card-thumbnail-badge`, `attachment-card-thumbnail-caption`, `attachment-card-poster-scrim`, `attachment-card-poster-play`, `attachment-card-poster-play-icon` and `attachment-card-poster-duration`, drawn only for a ready file with a `thumbnail`. Every existing part draws as before.
+- **`attachment-card` string `playName`** ("Play {name}"): a video poster's accessible name. With a `duration`, the card adds it through the shared `withDetail` ("Play design-crit-recording.mp4, 12:40").
 
 ### Fixed
 

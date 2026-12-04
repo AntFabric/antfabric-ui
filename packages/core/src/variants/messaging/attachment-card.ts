@@ -23,6 +23,10 @@ const TEXT = "block box-border m-0 min-w-0 wrap-anywhere";
  *   `-failed-title` when it did not. The card names the group (`group/image`) its Download Button reads the pointer from: with `downloadable` and a ready picture the
  *   Button (`secondary`, `icon-sm`, on the corner, `absolute top-2 end-2`) keeps its own `data-slot="button"` and takes `classNames["attachment-card-image-download"]`;
  *   on a mouse it fades in with the card's hover or its own focus, on a touch screen it is always there.
+ * - Thumbnail (a ready file with `thumbnail`): the image card's frame, press and picture (`-image-card`, `-image-open`, `-image`, so the same classes
+ *   size it), the picture in `-thumbnail` with the file's `-badge` on its top corner (`-thumbnail-badge`), and the name and meta under it in
+ *   `-thumbnail-caption`. A video's poster (`fileType` video) adds `-poster-scrim` over the picture with the round `-poster-play` and its
+ *   `-poster-play-icon` in the middle, and `-poster-duration` on the bottom corner.
  * - Link: `-link-card` (a quote edge on the leading side: logical sides, so it flips in right-to-left), `-link-open` (the `<a>`), `-link-body`, `-link-site`,
  *   `-link-icon`, `-link-domain`, `-link-title`, `-link-desc`, and `-link-thumb`; its remove Button is laid on the card's corner (`absolute top-0 -end-1.5`).
  * - Voice: `-voice-card`, a play Button (`bg-muted text-foreground`), `-wave` holding the `-bar`s (`played` bars are the brand's) and the `-duration`.
@@ -59,6 +63,13 @@ export const attachmentCardSpec = {
     "attachment-card-failed-overlay": "flex flex-col box-border min-w-0 relative absolute inset-0 items-center justify-center gap-1.5 p-3 text-center bg-overlay",
     "attachment-card-failed-icon": "block shrink-0 size-icon-lg text-destructive-text",
     "attachment-card-failed-title": `${TEXT} line-clamp-2 text-caption mobile:text-body-sm font-semibold text-foreground-strong`,
+    "attachment-card-thumbnail": "flex flex-col box-border min-w-0 relative w-full shrink-0",
+    "attachment-card-thumbnail-badge": "flex flex-col box-border min-w-0 absolute top-2 start-2",
+    "attachment-card-thumbnail-caption": "flex flex-col box-border min-w-0 relative gap-0.5 px-3 py-2 text-start bg-card border-t border-solid border-border",
+    "attachment-card-poster-scrim": "flex flex-col box-border min-w-0 absolute inset-0 items-center justify-center pointer-events-none bg-scrim-soft",
+    "attachment-card-poster-play": "flex flex-col box-border min-w-0 relative items-center justify-center size-12 rounded-pill bg-overlay text-foreground-strong",
+    "attachment-card-poster-play-icon": "block shrink-0 size-icon-lg",
+    "attachment-card-poster-duration": `${TEXT} absolute bottom-2 end-2 px-1.5 py-0.5 overflow-hidden rounded-tag tabular-nums text-caption font-semibold bg-inverse text-inverse-foreground`,
     "attachment-card-link-card":
       "flex flex-row box-border min-w-0 relative w-120 mobile:w-75 max-w-full py-1 ps-3 pe-5 border-s-3 border-solid border-s-border-muted",
     "attachment-card-link-open": `${RESET} flex-row items-start flex-1 mobile:min-w-0 gap-3 rounded-tag focus-visible:shadow-focus mobile:active:opacity-70`,
