@@ -213,6 +213,12 @@ export const messaging = {
     /** The steps between files (accessible names and tooltips). */
     previous: "Previous file",
     next: "Next file",
+    /** With `zoomable`, an image's zoom buttons (accessible names and tooltips). */
+    zoomIn: "Zoom in",
+    zoomOut: "Zoom out",
+    fit: "Fit to window",
+    /** The zoom level between the buttons, and what is said when it changes. `n` is a percent of the fitted size, already formatted ("125"). */
+    zoomLevel: "{n}%",
   },
   "thread-summary": {
     /** "4 replies". `count` is already grouped ("1,204"). */
@@ -285,4 +291,6 @@ export const messagingOnly = {
   "attachment-card": { typeLabel: ["web"], image: ["web"], preview: ["web"], download: ["web"], fileOpenPhone: ["mobile"] },
   /** The phone draws a mention inside a `Text`, where a hidden word cannot be: its emphasis is the fill alone. */
   "rich-text": { saidYou: ["web"] },
+  /** The phone zooms with the system's pinch (iOS), so it draws no zoom buttons. */
+  "file-viewer": { zoomIn: ["web"], zoomOut: ["web"], fit: ["web"], zoomLevel: ["web"] },
 } as const satisfies OnlyOn<typeof messaging>;

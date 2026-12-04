@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, Image, Linking, Platform, Text, View, findNodeHandle, type ViewStyle } from "react-native";
+import { AccessibilityInfo, Image, Linking, Platform, ScrollView, Text, View, findNodeHandle, type ViewStyle } from "react-native";
 import { attachmentGlyph, defineVariants, fileTypeLabel, fileUrlFor, fileViewerPhone, fileViewerSpec, formatFileSize, useControllable, useDirection, useLocale, useStrings, type FileViewerFile, type KitStrings } from "@antfabric/ui-core";
 import { Dialog, DialogContent } from "../overlays/dialog";
 import { Button } from "../actions/button";
@@ -10,6 +10,7 @@ import { useSheetClose } from "../../lib/modal";
 import { partId, type RootProps } from "../../lib/root-props";
 import { fontScale } from "../../lib/type";
 import { nativeClasses, splitType } from "../../lib/utils";
+import { useTheme } from "../../theme";
 
 const fileViewer = defineVariants(fileViewerSpec, { merge: nativeClasses });
 const phone = defineVariants(fileViewerPhone, { merge: nativeClasses })();
@@ -65,6 +66,8 @@ function familyOf(file: FileViewerFile): FileFamily {
 
 /** Without `onDownload`, the phone hands only a web link to the OS (its browser downloads it), never another scheme a file's URL carried. */
 const OPENABLE = /^https?:/i;
+/** With `zoomable` on iOS, how far the system's pinch may zoom past the fitted image (the web's highest level, 400%); it springs back to fitted below it. */
+const ZOOM_MAX = 4;
 
 /** A FileViewer part, by its `data-slot`, and the header's buttons, whose `classNames` keys merge onto the kit's Button. */
 export type FileViewerSlot = keyof typeof fileViewerSpec.slots | "file-viewer-prev" | "file-viewer-next" | "file-viewer-download" | "file-viewer-close";
@@ -89,6 +92,11 @@ export interface FileViewerProps extends RootProps {
    * divider are not drawn on the phone (the sheet's header is narrow, and the no-preview state already has a labelled Download).
    */
   detailed?: boolean;
+  /**
+   * An image can be zoomed: on iOS with the system's pinch (React Native's ScrollView zoom), from fitted to 400%, and dragged while zoomed;
+   * another file, or closing, starts fitted. Android's ScrollView has no zoom, so there the image stays fitted. No zoom buttons are drawn.
+   */
+  zoomable?: boolean;
   /** Classes over the viewer inside the sheet, merged over its own. */
   className?: string;
   /** Classes per part, by `data-slot`. */
@@ -100,8 +108,8 @@ export interface FileViewerProps extends RootProps {
 
 /**
  * The phone's FileViewer: the Dialog's bottom sheet holding the file's name and meta, an image previewed, and for anything else (or an
- * image that will not load) the no-preview state with Download. A PDF is not previewed on the phone. With `items`, the header's buttons step
- * between files.
+ * image that will not load) the no-preview state with Download. A PDF or a video is not previewed on the phone (React Native draws neither).
+ * With `items`, the header's buttons step between files; with `zoomable`, an image pinches to zoom on iOS.
  */
 export function FileViewer({ open, onOpenChange, file, items, index, onIndexChange, testID, nativeID, accessibilityLabel, ...rest }: FileViewerProps) {
   const [isOpen = false, setOpen] = useControllable(open, onOpenChange);
@@ -121,8 +129,9 @@ export function FileViewer({ open, onOpenChange, file, items, index, onIndexChan
 type ViewerProps = Omit<FileViewerProps, "open" | "onOpenChange" | "items" | "index" | "onIndexChange" | "nativeID" | "accessibilityLabel"> & { list: FileViewerFile[]; current: number; onStep: (next: number) => void };
 
 /** The sheet's insides, below its root so the close button reaches the sheet's own close. */
-function Viewer({ file, list, current, onStep, onDownload, detailed = false, testID, className, classNames, style, strings }: ViewerProps) {
+function Viewer({ file, list, current, onStep, onDownload, detailed = false, zoomable = false, testID, className, classNames, style, strings }: ViewerProps) {
   const s = useStrings("file-viewer", strings);
+  const { os } = useTheme();
   const locale = useLocale();
   const rtl = useDirection() === "rtl";
   const close = useSheetClose();
@@ -209,7 +218,14 @@ function Viewer({ file, list, current, onStep, onDownload, detailed = false, tes
       </View>
       <View testID={part("body")} {...slotProps("file-viewer-body")} className={p.body}>
         {image && !broken ? (
-          <Image key={file.url} testID={part("image")} {...slotProps("file-viewer-image")} source={{ uri: image }} resizeMode="contain" accessibilityRole="image" accessibilityLabel={file.name} className={p.image} onError={() => setFailed(file.url)} />
+          zoomable && os === "ios" ? (
+            // The system's zoom: pinch, drag while zoomed, and the spring back. A new file is a new ScrollView, so it starts fitted.
+            <ScrollView key={file.url} className={phone.zoom} minimumZoomScale={1} maximumZoomScale={ZOOM_MAX} bouncesZoom centerContent showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false}>
+              <Image testID={part("image")} {...slotProps("file-viewer-image")} source={{ uri: image }} resizeMode="contain" accessibilityRole="image" accessibilityLabel={file.name} className={p.image} onError={() => setFailed(file.url)} />
+            </ScrollView>
+          ) : (
+            <Image key={file.url} testID={part("image")} {...slotProps("file-viewer-image")} source={{ uri: image }} resizeMode="contain" accessibilityRole="image" accessibilityLabel={file.name} className={p.image} onError={() => setFailed(file.url)} />
+          )
         ) : (
           <View testID={part("empty")} {...slotProps("file-viewer-empty")} className={empty.view}>
             <PartClasses.Provider value={{ icon: { slot: "file-viewer-empty-icon", className: emptyGlyph.view, colorClassName: emptyGlyph.text, testID: part("emptyIcon") } }}>

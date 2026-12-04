@@ -106,14 +106,16 @@ export interface ComposerSuggestion {
 export interface FileViewerFile {
   /** The file name as uploaded: the viewer's title and its download name. */
   name: string;
-  /** Where the file is (http, https, blob, a relative path, or an image or PDF `data:` URL); the viewer only renders it in an img or iframe. */
+  /** Where the file is (http, https, blob, a relative path, or an image, PDF or video `data:` URL); the viewer only renders it in an img, an iframe or a video. */
   url: string;
-  /** Its content type (`image/png`, `application/pdf`), which picks the preview. */
+  /** Its content type (`image/png`, `application/pdf`, `video/mp4`), which picks the preview. */
   type: string;
   /** Its size in bytes; left out, the meta line shows the type alone. */
   size?: number;
   /** The file's family, for the detailed header's icon (`attachmentGlyph`). Left out, the family is read from `type`; unknown, the generic file icon. */
   fileType?: NonNullable<Attachment["fileType"]>;
+  /** A video's still, shown before it plays (an image URL: http, https, blob, relative or `data:image/…`). Left out, the browser draws the first frame once it has loaded it (some draw nothing until it plays). */
+  poster?: string;
 }
 
 /** One step an agent took: a tool call, a plugin action. AgentSteps and ThinkingIndicator draw it. */

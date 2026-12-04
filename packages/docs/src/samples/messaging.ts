@@ -35,7 +35,8 @@ export const messageBar = { quickReactions: ["👍️", "✅️", "👀"], addRe
 
 /**
  * FileViewer's sample files, generic as AttachmentCard's are: a picture (a small PNG inline, so the catalogue needs no network and a phone's Image draws it), a one-page
- * PDF (inline too, so the iframe has something to show), a deck the viewer cannot preview, and a spreadsheet. `size` is in bytes.
+ * PDF (inline too, so the iframe has something to show), a deck the viewer cannot preview, a spreadsheet, and a short screen recording (a two-second MP4 inline, with
+ * the picture as its poster). `size` is in bytes.
  */
 export const fileViewerImage = {
   name: "release-dashboard.png",
@@ -51,6 +52,13 @@ export const fileViewerPdf = {
 };
 export const fileViewerDeck = { name: "q3-roadmap.key", url: "https://files.example.com/q3-roadmap.key", type: "application/x-iwork-keynote-sffkey", size: 18000000 };
 export const fileViewerSheet = { name: "Sprint 42 capacity.xlsx", url: "https://files.example.com/sprint-42-capacity.xlsx", type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", size: 86000 };
+export const fileViewerVideo = {
+  name: "release-dashboard-walkthrough.mp4",
+  url: "data:video/mp4;base64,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",
+  type: "video/mp4",
+  size: 14600000,
+  poster: fileViewerImage.url,
+};
 /** Several files from one message, to step through. */
 export const fileViewerFiles = [fileViewerImage, fileViewerPdf, fileViewerDeck, fileViewerSheet];
 
