@@ -2,10 +2,7 @@
 
 ## 2.11.0
 
-
-A minor release: the Composer's field is a rich-text editor on web and desktop (formatting shows as it is typed, mentions are pills, and an editor handle gives the app every format as a command), suggestion lists in groups with a heading each, a workspace's own emoji as pictures in the EmojiPicker, reaction pills and RichText, and skin tones chosen on the emoji itself in the EmojiPicker. The value is still the same Markdown string, so nothing an app stores changes. Two type changes may need a line in an app (below).
-
-A minor release: the Composer's field is a rich-text editor on web and desktop (formatting shows as it is typed, mentions are pills, and an editor handle gives the app every format as a command), suggestion lists in groups with a heading each, a workspace's own emoji as pictures in the EmojiPicker, reaction pills and RichText, and a file's own picture on AttachmentCard. The value is still the same Markdown string, so nothing an app stores changes. Two type changes may need a line in an app (below).
+A minor release: the Composer's field is a rich-text editor on web and desktop (formatting shows as it is typed, mentions are pills, and an editor handle gives the app every format as a command), suggestion lists in groups with a heading each, a workspace's own emoji as pictures in the EmojiPicker, reaction pills and RichText, FileViewer plays video and zooms images, a file's own picture on AttachmentCard, and skin tones chosen on the emoji itself in the EmojiPicker. The value is still the same Markdown string, so nothing an app stores changes. Three Composer changes may need a line in an app (below).
 
 ### Changed (types and meaning)
 

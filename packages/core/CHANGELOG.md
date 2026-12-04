@@ -2,16 +2,16 @@
 
 ## 2.11.0
 
-
-A minor release: the Markdown ↔ editor document conversion the rich-text Composer uses, suggestion groups and custom emoji pictures in the shared types, and what the EmojiPicker needs to offer skin tones on the emoji.
-
-A minor release: the Markdown ↔ editor document conversion the rich-text Composer uses, suggestion groups, custom emoji pictures and a file's own picture in the shared types.
+A minor release: the Markdown ↔ editor document conversion the rich-text Composer uses; suggestion groups, custom emoji pictures and a file's own picture in the shared types; what FileViewer needs to play video and zoom images; and what the EmojiPicker needs to offer skin tones on the emoji.
 
 ### Added
 
 - **`richTextToDoc`, `richTextFromDoc`, `richTextInlineToDoc`** and **`parseRichTextInline`**, with the types **`RichTextDocNode`** and **`RichTextDocMark`**: RichText's Markdown read into an editor document and written back, lossless for the subset (checked by `pnpm check rich-text`).
+- **`composer` spec**: the rich-text field's parts on web and desktop: `composer-editable` (the editable element), `composer-placeholder`, `composer-paragraph`, one part per mark or block in RichText's look (`composer-strong`, `-emphasis`, `-underline`, `-strike`, `-code`, `-link`, `-code-block`, `-quote`, `-list`, `-list-item`) and the pills `composer-mention` and `composer-channel`. `composer-input` is now the field's box, without a textarea's resets.
+- **`composer` string `quote`** ("Quote", web and desktop): the quote format's name.
 - **`ComposerSuggestion.group`**, **`EmojiItem.image`** and **`Reaction.image`**.
 - **`richTextEmoji`** and **`RichTextEmojiPiece`**: a run of text split into words and the `:name:`s a map holds; **`richTextMatchCount`** takes the map, so a find never counts inside a picture.
+- **Custom emoji pictures in the specs**: the slots `emoji-picker-emoji-image`, `reaction-pill-image`, `reaction-pill-card-image` and `rich-text-emoji`.
 - **`fileUrlFor` takes the use `"media"`** (and **`FileUrlUse`** gains it): a URL a video or audio element may play, as an image's is checked: relative, `http`, `https` or `blob`, and a `data:` URL only as `data:video/…` or `data:audio/…`.
 - **`FileViewerFile.poster`** (optional): a video's still, shown before it plays; checked as an image URL.
 - **`file-viewer` spec**: the parts `file-viewer-video` (a video, fitted in the stage as an image is), `file-viewer-zoom` and `file-viewer-zoom-level` (FileViewer's new `zoomable`), drawn only for a video or with `zoomable`; **`fileViewerZoom`**, the classes a zoomable image's stage and image take while it is dragged or glides to a level; `fileViewerPhone` gains `zoom` (the phone's zoomable stage on iOS). Every existing part draws as before.
