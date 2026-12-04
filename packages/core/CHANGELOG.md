@@ -25,6 +25,7 @@ A minor release: the Markdown ↔ editor document conversion the rich-text Compo
 
 ### Fixed
 
+- **`fileViewerButtons`, `fileViewerPhone`**: a `center` slot (`self-center`) for the FileViewer's Buttons.
 - **`parseRichText`**: inline code inside a bold run (`` **`a`** and `b` ``) was read as plain text.
 
 ## 2.10.0

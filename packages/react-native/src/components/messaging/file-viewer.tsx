@@ -38,10 +38,10 @@ const SLOTS = {
   emptyHint: "file-viewer-empty-hint",
 } as const;
 /**
- * What the phone draws in place of the spec's classes: the image's own, and nothing for the header's buttons (the kit's icon Buttons, which
- * draw their own look and keep `data-slot="button"`; their `classNames` keys merge onto the Button).
+ * What the phone draws in place of the spec's classes: the image's own, and, for the header's buttons (the kit's icon Buttons, which
+ * draw their own look), only `center`; they keep `data-slot="button"`, and their `classNames` keys merge onto the Button).
  */
-const PHONE: Partial<Record<keyof typeof SLOTS, string>> = { prev: "", next: "", download: "", close: "", image: phone.image };
+const PHONE: Partial<Record<keyof typeof SLOTS, string>> = { prev: phone.center, next: phone.center, download: phone.center, close: phone.center, image: phone.image };
 const own = (part: keyof typeof SLOTS, slot: string): string => PHONE[part] ?? (base as Record<string, string>)[slot] ?? "";
 /** Each part's classes: the spec's (or the phone's own), with the product's `classNames` for its slot over them. */
 const parts = (extra: Partial<Record<FileViewerSlot, string>>) =>
@@ -240,7 +240,7 @@ function Viewer({ file, list, current, onStep, onDownload, detailed = false, zoo
               </Text>
             ) : null}
             {canDownload ? (
-              <Button variant="secondary" onPress={download}>
+              <Button variant="secondary" className={phone.center} onPress={download}>
                 <Icon name="download" />
                 {s("download")}
               </Button>

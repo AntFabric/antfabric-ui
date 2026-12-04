@@ -24,6 +24,7 @@ A video still shows FileViewer's no-preview state with Download on the phone: Re
 
 ### Fixed
 
+- **`FileViewer`**: its Buttons now centre on the cross axis: the header's buttons sit on the row's centre line, and the no-preview Download sits under the centred words.
 - **`NotificationItem`**: Clear (the swipe action and the accessibility action) is offered only when `onClear` is passed, a full swipe clears only with it, and a row with nothing to offer (read, no `onClear`) no longer swipes open. Mark read is unchanged.
 
 ## 2.10.0
