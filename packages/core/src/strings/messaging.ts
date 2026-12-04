@@ -113,6 +113,7 @@ export const messaging = {
     bulletedList: "Bulleted list",
     code: "Code",
     codeBlock: "Code block",
+    quote: "Quote",
     /** The staged files' group name. */
     attachedFiles: "Attached files",
     attach: "Attach files",
@@ -268,6 +269,7 @@ export const messagingOnly = {
     bulletedList: ["web"],
     code: ["web"],
     codeBlock: ["web"],
+    quote: ["web"],
     attach: ["web"],
     emoji: ["web"],
     commands: ["web"],

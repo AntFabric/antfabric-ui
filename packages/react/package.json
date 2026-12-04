@@ -70,6 +70,11 @@
   },
   "dependencies": {
     "@antfabric/ui-core": "workspace:^",
+    "@tiptap/core": "3.34.0",
+    "@tiptap/extension-code": "3.34.0",
+    "@tiptap/pm": "3.34.0",
+    "@tiptap/react": "3.34.0",
+    "@tiptap/starter-kit": "3.34.0",
     "clsx": "2.1.1",
     "cmdk": "1.1.1",
     "embla-carousel-react": "8.6.0",

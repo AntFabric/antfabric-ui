@@ -1,5 +1,22 @@
 # @antfabric/ui-react
 
+## 2.11.0
+
+A minor release: the Composer's field is a rich-text editor on web and desktop (formatting shows as it is typed, mentions are pills, and an editor handle gives the app every format as a command), suggestion lists in groups with a heading each, and a workspace's own emoji as pictures in the EmojiPicker, reaction pills and RichText. The value is still the same Markdown string, so nothing an app stores changes. Two type changes may need a line in an app (below).
+
+### Changed (types and meaning)
+
+- **`Composer` `fieldRef` is now `Ref<HTMLElement>`**, the editable element, not `Ref<HTMLTextAreaElement>`. Code that read `selectionStart` or called `setSelectionRange` on it moves to the new `editorRef` (`getSelection`, `setSelection`, `insertText`).
+- **`ComposerSelection`** keeps its shape, but `start` and `end` are the editor's positions, not offsets into `value`: don't slice `value` with them.
+- **`onFormat`** is now an event fired after the field applies the format. An app that wrapped the selection in Markdown itself on `onFormat` must stop, or the words are formatted twice. For `link`, the field unlinks a link the caret is in and links selected words that are an address; otherwise it applies nothing, and the app asks for the address and calls `editorRef.setLink(href)`.
+
+### Added
+
+- **The Composer's rich-text field** (web and desktop, on Tiptap behind `primitives/`): bold, italic, underline, strikethrough, inline code, code blocks, bulleted and numbered lists, quotes and links show as they are typed, and the Markdown shortcuts (`**`, `_`, `++`, `~~`, backticks, `- `, `1. `, `> `, three backticks, `[words](url)`) turn into their format. Mentions (`@[Name](id)`) and channel references (`#[name](id)`) are pills. `value`, `onValueChange` and `onSend` keep the Markdown RichText reads; the round trip is checked by `pnpm check rich-text`. `maxLength` counts that Markdown. New parts: `composer-editable`, `composer-placeholder`, `composer-paragraph`, and one per mark or block (`composer-strong` … `composer-channel`).
+- **`Composer` `editorRef`** (`ComposerEditor`): `focus`, `toggle(format)` and one command per format (`toggleBold`, `toggleItalic`, `toggleUnderline`, `toggleStrikethrough`, `toggleCode`, `toggleCodeBlock`, `toggleBulletedList`, `toggleOrderedList`, `toggleQuote`), `setLink`, `unsetLink`, `isActive`, `insertText`, `insertMarkdown`, `getSelection`, `setSelection`. **`ComposerFormat`** gains `quote` (not in the default toolbar); toolbar buttons carry `aria-pressed`.
+- **`ComposerSuggestion.group`**: consecutive rows with the same `group` share one heading (the `composer-suggestions-heading` part), each run a labelled group; with any `group`, the single `suggestionHeading` heading is not drawn. Without it, lists draw as before.
+- **Custom emoji pictures**: `EmojiItem.image` draws in the EmojiPicker's grid and preview (`emoji-picker-emoji-image`); a reaction's `image` in `ReactionPill` and its who-reacted card (`reaction-pill-image`, `reaction-pill-card-image`), passed through by `Message`; `RichText` `emoji` (a name → picture map) draws a known `:name:` as its picture (`rich-text-emoji`), never in code. A picture that fails to load falls back to its `:name:`.
+
 ## 2.10.0
 
 A minor release: the full emoji set in the EmojiPicker and the Composer's `:` suggestions, named spacing classes and gaps, and options on FileViewer, AttachmentCard and Avatar, and overlays that keep the kit's look when they portal out of the root. One type change may need a line in an app: `ComposerTrigger` gains `":"` (below).

@@ -1,4 +1,5 @@
 import type { VariantSpec } from "../../variants";
+import { richTextSpec } from "./rich-text";
 
 /** A row (`row` in 1.2's `lib/style`): a flex row, centred across, that may shrink. */
 const ROW = "flex flex-row items-center box-border min-w-0 relative";
@@ -7,9 +8,9 @@ const TEXT = "block box-border m-0 min-w-0 wrap-anywhere";
 
 /**
  * Composer (a pattern): where a message is written. A card of its own drawn from the 2.0 parts (Button for every tool and Send, Badge on a tool,
- * Icon, AttachmentCard) around a borderless textarea. It keeps its own box, as SearchField does: an InputGroup is 44px on a card fill with an
- * inset ring and a Textarea draws its own edge, so every class of them would be overridden by this card's hairline, its 9px corner and its
- * growing field.
+ * Icon, AttachmentCard) around a borderless rich-text field (web and desktop; a TextInput on the phone). It keeps its own box, as SearchField
+ * does: an InputGroup is 44px on a card fill with an inset ring and a Textarea draws its own edge, so every class of them would be overridden by
+ * this card's hairline, its 9px corner and its growing field.
  *
  * - `composer`: the root. A column with the room around the card and the notices (gap 6) in the sans face, capped at a fluid reading column
  *   (`max-w-fluid-reading`, 1.2's clamp; a product's `max-w-none` lifts it). The phone's is full width with a tighter inset.
@@ -21,8 +22,15 @@ const TEXT = "block box-border m-0 min-w-0 wrap-anywhere";
  *   fill, and `focused` (real focus, or the prop) the selected edge, which outranks editing's. `hero` is the card radius and more room.
  * - `composer-toolbar`, `-toolbar-button`, `-toolbar-rule`: the web's formatting row over the text (a toolbar of icon Buttons at the tag corner,
  *   with a hairline between groups). `composer-staged`: the staged files, a wrapping row of compact attachment cards over the text.
- * - `composer-input`: the textarea (a TextInput on the phone), no chrome of its own. It grows with the text (`field-sizing-content` on the web, the
- *   phone's growth is the kit's, scaled by Dynamic Type) from one line to its cap, then scrolls inside.
+ * - `composer-input`: the field (a TextInput on the phone), no chrome of its own: its room, its type and its cap. It grows with the text from one
+ *   line to its cap, then scrolls inside (the phone's growth is the kit's, scaled by Dynamic Type).
+ * - Web and desktop, inside the field: `composer-editable`, the editable element (a `contenteditable` textbox), whose words wrap anywhere and
+ *   keep their spaces; `composer-placeholder`, the placeholder while it is empty, laid over the first line in the placeholder ink; and the
+ *   formatting as it is typed, one part per node and mark, in RichText's look so a message reads as it was written: `composer-paragraph` (a
+ *   line), `composer-strong`, `-emphasis`, `-underline`, `-strike`, `-code` and `-link` (RichText's classes), `composer-code-block` and
+ *   `composer-quote` (RichText's, without the space between the lines a field types), `composer-list` and `composer-list-item` (RichText's
+ *   markers, the items close as typed lines), and the pills: `composer-mention` (`@Name` on the brand's soft fill, as RichText's mention) and
+ *   `composer-channel` (`#name` in the link's ink).
  * - `composer-actions`: the row under the text: the built-in tools and the product's (`composer-action`), a spacer, the length counter
  *   (`composer-counter`, red and semibold when `tooLong`) and Send or Stop (`composer-send`). `inline` draws them around the text in one row
  *   instead (`composer-field`), and `composer-footer` is the product's own slot at the bottom of the card (the suggestion chips of a hero ask box).
@@ -67,9 +75,23 @@ export const composerSpec = {
     "composer-toolbar-rule": "shrink-0 h-3.5 w-px mx-1 bg-border",
     "composer-staged": `${ROW} flex-wrap gap-1.5 pt-2 pl-2 pr-2 pb-0`,
     "composer-field": `${ROW} items-end`,
-    "composer-input":
-      "block appearance-none border-0 border-solid border-transparent bg-transparent [font-family:inherit] [font-weight:inherit] [font-style:inherit] m-0 min-w-0 box-border resize-none " +
-      "w-full min-h-5.5 max-h-55 pt-2 pl-3.5 pr-3.5 pb-1 overflow-auto field-sizing-content text-body text-foreground",
+    "composer-input": "block box-border m-0 min-w-0 w-full min-h-5.5 max-h-55 pt-2 pl-3.5 pr-3.5 pb-1 overflow-auto cursor-text text-body text-foreground",
+    "composer-editable": "block box-border min-w-0 whitespace-pre-wrap wrap-anywhere",
+    "composer-placeholder": "absolute start-0 end-0 top-0 truncate pointer-events-none select-none text-placeholder",
+    "composer-paragraph": "relative block box-border m-0 min-w-0",
+    "composer-strong": richTextSpec.slots["rich-text-strong"],
+    "composer-emphasis": richTextSpec.slots["rich-text-emphasis"],
+    "composer-underline": richTextSpec.slots["rich-text-underline"],
+    "composer-strike": richTextSpec.slots["rich-text-strike"],
+    "composer-code": richTextSpec.slots["rich-text-code"],
+    "composer-code-block":
+      "block box-border m-0 min-w-0 max-w-full px-3 py-2 rounded-control border border-solid border-border bg-muted font-mono text-size-body-sm leading-5 text-foreground-strong whitespace-pre-wrap",
+    "composer-quote": "block box-border min-w-0 m-0 ps-3 border-0 border-s-2 border-solid border-border-strong text-muted-foreground",
+    "composer-list": "block box-border min-w-0 m-0 ps-6 list-disc data-[ordered=true]:list-decimal marker:text-muted-foreground",
+    "composer-list-item": "box-border min-w-0 ps-0.5",
+    "composer-link": richTextSpec.slots["rich-text-link"],
+    "composer-mention": "px-0.5 rounded-tag bg-primary-soft text-primary-soft-foreground font-medium box-decoration-clone",
+    "composer-channel": "font-medium text-link",
     "composer-actions": `${ROW} gap-px pt-1.25 pl-2 pr-2 pb-1.75`,
     "composer-action": "",
     "composer-tool-group": "flex flex-row items-center box-border gap-px",

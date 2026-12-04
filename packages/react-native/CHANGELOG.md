@@ -1,5 +1,14 @@
 # @antfabric/ui-react-native
 
+## 2.11.0
+
+A minor release: suggestion lists in groups with a heading each, and a workspace's own emoji as pictures in the EmojiPicker, reaction pills and RichText, as on the web. The Composer keeps its text field on the phone (rich formatting is web and desktop only; the Formatting button is the phone's way).
+
+### Added
+
+- **`ComposerSuggestion.group`**: consecutive rows with the same `group` share one heading, each run announced as a group; with any `group`, the single heading is not drawn.
+- **Custom emoji pictures**: `EmojiItem.image` in the EmojiPicker (`emoji-picker-emoji-image`), a reaction's `image` in `ReactionPill`, and `RichText` `emoji` drawing a known `:name:` as its picture inside the paragraph (the body's size, so it sits on the line). Pass PNG, GIF or WebP: React Native's `Image` does not draw SVG.
+
 ## 2.10.0
 
 A minor release: the full emoji set in the EmojiPicker and the Composer's `:` suggestions, as on the web, named spacing classes and gaps, and FileViewer's detailed header. One type change may need a line in an app: `ComposerTrigger` gains `":"` (below).

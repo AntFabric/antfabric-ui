@@ -3,10 +3,14 @@
  * tree it must give, so a change to what the subset reads shows as a line here. `pnpm check docs` and `pnpm check rich-text` run it. The kits'
  * drawing of the same inputs is held by the docs examples and edge cases (`packages/docs/src/components/messaging/rich-text.ts`), which the
  * renders check draws on every OS.
+ *
+ * The same run proves the editor's two directions (`richTextToDoc`, `richTextFromDoc`, `richTextInlineToDoc`): markdown read into a document
+ * and written back comes back as written (or as its one canonical spelling), documents typed by hand are written as the markdown they must be
+ * (escapes, lossy cases), and a few hundred random documents keep every word and come back the same a second time.
  */
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
-import { parseRichText, richTextEmoji, richTextHref, richTextMatchCount, richTextMatches, richTextPlain, richTextSpec, type RichTextBlock, type RichTextInline } from "@antfabric/ui-core";
+import { parseRichText, richTextEmoji, richTextFromDoc, richTextHref, richTextInlineToDoc, richTextMatchCount, richTextMatches, richTextPlain, richTextSpec, richTextToDoc, type RichTextBlock, type RichTextDocNode, type RichTextInline } from "@antfabric/ui-core";
 import { RichText } from "@antfabric/ui-react/chat";
 
 const t = (text: string): RichTextInline => ({ type: "text", text });
@@ -71,6 +75,8 @@ const PARSE: [what: string, input: string, want: RichTextBlock[]][] = [
   ["a tilde fence", "~~~\n- x\n~~~\nafter", [{ type: "codeBlock", language: "", text: "- x" }, p(t("after"))]],
   ["an unclosed fence runs to the end", "```\na\n\nb", [{ type: "codeBlock", language: "", text: "a\n\nb" }]],
   ["backticks on one line are code", "```a```", [p(code("a"))]],
+  ["bold code, then code", "**`a`** and `b`", [p(mark("strong", code("a")), t(" and "), code("b"))]],
+  ["four markers are text", "****", [p(t("****"))]],
   ["headings are text", "# Title", [p(t("# Title"))]],
 ];
 
@@ -91,6 +97,112 @@ const HREF: [string, string | null][] = [
   ["https:", null],
   ["https://exa mple.com", null],
 ];
+
+/** Markdown that comes back from the editor as it was written: read into a document, then written out. */
+const ROUND_TRIP: string[] = [
+  "",
+  "Hello",
+  "one\ntwo",
+  "one\n\ntwo",
+  "**a** _b_ ++c++ ~~d~~ `e`",
+  "**a _b_ c**",
+  "_a **b** c_",
+  "**`npm i`** and `x`",
+  "snake_case_name 2*3*4 C++",
+  "\\*a\\* is not italic",
+  "``a ` b``",
+  "[docs](https://example.com/a_b)",
+  "see https://example.com/a_b_c.",
+  "www.example.com/x",
+  "_https://example.com/a_b_",
+  "@[Priya Raman](u1) in #[platform-eng](c9)",
+  "Notes from today's crit:\n1. Tighten the empty states\n2. Ship it",
+  "- a\n- b\n- c",
+  "3. a\n4. b",
+  "- a\n  - b\n    - c\n- d",
+  "1. a\n   - b\n2. c",
+  "- a\n\n* b",
+  "- a\n\nafter",
+  "a\n\n2. b",
+  "> a\n> b",
+  "> a\n> > b",
+  "```ts\nconst a = **b**;\n<div>\n```",
+  "```\n- x\n```\nafter",
+  "````md\n```\nx\n```\n````",
+  "1\\. not a list\n\\- nor this\n\\> nor a quote",
+  "C:\\Users\\x",
+];
+
+/** Markdown with more than one spelling, and the one the editor writes. */
+const CANONICAL: [input: string, written: string][] = [
+  ["__a__ *b*", "**a** _b_"],
+  ["***a***", "**_a_**"],
+  ["[**a**](https://e.com)", "**[a](https://e.com)**"],
+  ["> a\n>> b", "> a\n> > b"],
+  ["~~~\n- x\n~~~\nafter", "```\n- x\n```\nafter"],
+  ["* a\n+ b", "- a\n\n* b"],
+  ["Trailing spaces   \nand a line", "Trailing spaces\nand a line"],
+  ["one\n\n\n\ntwo", "one\n\ntwo"],
+];
+
+const tx = (text: string, ...marks: string[]): RichTextDocNode => ({
+  type: "text",
+  text,
+  ...(marks.length ? { marks: marks.map((m) => (m.startsWith("link:") ? { type: "link", attrs: { href: m.slice(5) } } : { type: m })) } : {}),
+});
+const para = (...content: RichTextDocNode[]): RichTextDocNode => (content.length ? { type: "paragraph", content } : { type: "paragraph" });
+const docOf = (...content: RichTextDocNode[]): RichTextDocNode => ({ type: "doc", content });
+const item = (...content: RichTextDocNode[]): RichTextDocNode => ({ type: "listItem", content });
+
+/** Documents as an editor holds them, and the markdown they must be written as: escapes, line starts, pills, and what markdown cannot hold. */
+const WRITE: [what: string, doc: RichTextDocNode, markdown: string][] = [
+  ["lines and an empty line", docOf(para(tx("a")), para(tx("b")), para(), para(tx("c"))), "a\nb\n\nc"],
+  ["markers typed as words are escaped", docOf(para(tx("*a* and **b** typed"))), "\\*a\\* and \\*\\*b\\*\\* typed"],
+  ["a line that would start a block is escaped", docOf(para(tx("- not a list")), para(tx("1. nor this")), para(tx("> nor a quote"))), "\\- not a list\n1\\. nor this\n\\> nor a quote"],
+  ["a year at a line's start is not a list", docOf(para(tx("2024. A good year"))), "2024\\. A good year"],
+  ["spaces move out of a mark", docOf(para(tx("a"), tx(" b ", "bold"), tx("c"))), "a **b** c"],
+  ["a mark inside a word is dropped, its words kept", docOf(para(tx("bo"), tx("ld", "bold"), tx(" x"))), "bold x"],
+  ["marks side by side take different markers", docOf(para(tx("a", "italic"), tx("b", "bold"))), "_a_**b**"],
+  ["a link with words", docOf(para(tx("see "), tx("the docs", "link:https://e.com/x"), tx("."))), "see [the docs](https://e.com/x)."],
+  ["a link that is its address stays bare", docOf(para(tx("go "), tx("https://e.com/x", "link:https://e.com/x"), tx(" now"))), "go https://e.com/x now"],
+  ["an address glued to a mark is written in full", docOf(para(tx("https://e.com/x", "link:https://e.com/x"), tx("z", "bold"))), "[https://e.com/x](https://e.com/x)**z**"],
+  ["a link to javascript: is dropped", docOf(para(tx("x", "link:javascript:alert(1)"))), "x"],
+  ["mention syntax typed as words is escaped", docOf(para(tx("@[x](y)"))), "@\\[x\\](y)"],
+  ["a pill", docOf(para(tx("hi "), { type: "mention", attrs: { id: "u1", label: "Priya Raman" } }, tx(" in "), { type: "channel", attrs: { id: "c9", label: "platform-eng" } })), "hi @[Priya Raman](u1) in #[platform-eng](c9)"],
+  ["a pill whose id holds a space is its words", docOf(para({ type: "mention", attrs: { id: "u 1", label: "Priya" } })), "@Priya"],
+  ["code that holds backticks", docOf(para(tx("a`b", "code"), tx(" "), tx("`x", "code"))), "``a`b`` `` `x ``"],
+  ["bold code", docOf(para(tx("x", "bold", "code"))), "**`x`**"],
+  ["two code spans side by side are one", docOf(para(tx("a", "code"), tx("b", "code", "underline")), para(tx("c"))), "`a`++`b`++\nc"],
+  ["two bullet lists", docOf({ type: "bulletList", content: [item(para(tx("a")))] }, { type: "bulletList", content: [item(para(tx("b")))] }), "- a\n\n* b"],
+  ["a code block that holds a fence", docOf({ type: "codeBlock", attrs: { language: "md" }, content: [tx("```\nx\n```")] }), "````md\n```\nx\n```\n````"],
+  ["a code block in a list", docOf({ type: "orderedList", attrs: { start: 1 }, content: [item(para(tx("a")), { type: "codeBlock", content: [tx("  x\n\ny")] }), item(para(tx("b")))] }), "1. a\n   ```\n     x\n\n   y\n   ```\n2. b"],
+  ["an empty last item goes", docOf({ type: "bulletList", content: [item(para(tx("a"))), item(para())] }), "- a"],
+  ["an empty quote goes", docOf({ type: "blockquote", content: [para()] }), ""],
+  ["a backslash before markup", docOf(para(tx("ends with \\"), tx("b", "bold"))), "ends with \\\\**b**"],
+  ["hard breaks are lines", docOf(para(tx("a"), { type: "hardBreak" }, tx("b"), { type: "hardBreak" }, { type: "hardBreak" }, tx("c"))), "a\nb\n\nc"],
+];
+
+/** A document of random words, marks, pills and blocks, from a seed: for the property checks below. */
+function randomDoc(seed: number): RichTextDocNode {
+  let n = seed;
+  const rnd = () => (n = (n * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+  const pick = <T,>(a: T[]) => a[Math.floor(rnd() * a.length)]!;
+  const BITS = ["a", "b", " ", "*", "_", "~", "+", "`", "[", "]", "(", ")", "@", "#", "\\", "-", "1", ".", ">", "https://e.com/a_b", "www.x.io", ":"];
+  const MARKS = ["bold", "italic", "underline", "strike", "code"];
+  const LINKS = ["link:https://e.com/x", "link:https://e.com/(a)", "link:mailto:a@b.c"];
+  const words = () => Array.from({ length: 1 + Math.floor(rnd() * 5) }, () => pick(BITS)).join("");
+  const line = () =>
+    para(...Array.from({ length: 1 + Math.floor(rnd() * 4) }, () => (rnd() < 0.1 ? { type: "mention", attrs: { id: `u${Math.floor(rnd() * 9)}`, label: "Ana B" } } : tx(words(), ...MARKS.filter(() => rnd() < 0.2), ...(rnd() < 0.2 ? [pick(LINKS)] : [])))));
+  const block = (depth: number): RichTextDocNode => {
+    const r = rnd();
+    if (depth < 2 && r < 0.15) return { type: pick(["bulletList", "orderedList"]), attrs: { start: pick([1, 1, 3]) }, content: Array.from({ length: 1 + Math.floor(rnd() * 3) }, () => item(line(), ...(rnd() < 0.3 ? [block(depth + 1)] : []))) };
+    if (depth < 2 && r < 0.22) return { type: "blockquote", content: [line(), ...(rnd() < 0.3 ? [block(depth + 1)] : [])] };
+    if (r < 0.28) return { type: "codeBlock", attrs: { language: pick([null, "ts"]) }, content: [tx(`${words()}\n${words()}`)] };
+    if (r < 0.35) return para();
+    return line();
+  };
+  return docOf(...Array.from({ length: 1 + Math.floor(rnd() * 4) }, () => block(0)));
+}
 
 /** Each failure as a line: the case, what it gave and what it should have. */
 export function richTextProofs(): { cases: number; failures: string[] } {
@@ -119,6 +231,31 @@ export function richTextProofs(): { cases: number; failures: string[] } {
   same("richTextMatchCount, not inside a picture but in code", richTextMatchCount("shipit :shipit: `:shipit:`", "shipit", pics), 2);
   const emojiHtml = renderToString(createElement(RichText, { children: "ok :shipit: `:shipit:` :nope:", emoji: pics }));
   same("RichText draws a known :name: as its picture, named by it, and leaves code and unknown names as words", [(emojiHtml.match(/data-slot="rich-text-emoji"/g) ?? []).length, /<img[^>]*alt=":shipit:"/.test(emojiHtml), emojiHtml.includes(">:shipit:</code>"), emojiHtml.includes(":nope:")], [1, true, true, true]);
+  // The editor's two directions.
+  const back = (md: string) => richTextFromDoc(richTextToDoc(md));
+  for (const md of ROUND_TRIP) same(`richTextFromDoc(richTextToDoc(${JSON.stringify(md)}))`, back(md), md);
+  for (const [input, written] of CANONICAL) same(`richTextFromDoc(richTextToDoc(${JSON.stringify(input)}))`, back(input), written);
+  for (const [what, doc, markdown] of WRITE) same(`richTextFromDoc, ${what}`, richTextFromDoc(doc), markdown);
+  same("richTextToDoc, an empty message is one empty line", richTextToDoc(""), { type: "doc", content: [{ type: "paragraph" }] });
+  same("richTextToDoc, a blank line is an empty line", richTextToDoc("a\n\nb"), docOf(para(tx("a")), para(), para(tx("b"))));
+  same("richTextToDoc, a mention is a pill", richTextToDoc("@[A](u)").content?.[0]?.content, [{ type: "mention", attrs: { id: "u", label: "A" } }]);
+  same("richTextInlineToDoc keeps the space after a mention", richTextInlineToDoc("@[Priya Raman](u1) "), [{ type: "mention", attrs: { id: "u1", label: "Priya Raman" } }, { type: "text", text: " " }]);
+  // Random documents: every word kept (spaces aside), and written the same once read back.
+  const docWords = (node: RichTextDocNode): string => (node.type === "text" ? (node.text ?? "") : node.type === "mention" ? `@${String(node.attrs?.label)}` : (node.content ?? []).map(docWords).join(""));
+  const squash = (text: string) => text.replace(/\s+/g, "");
+  let kept = 0;
+  let stable = 0;
+  const RANDOM = 400;
+  for (let seed = 1; seed <= RANDOM; seed++) {
+    const doc = randomDoc(seed);
+    const md = richTextFromDoc(doc);
+    if (squash(richTextPlain(parseRichText(md))) === squash(docWords(doc))) kept++;
+    else failures.push(`richTextFromDoc, random document ${seed}: lost words (${JSON.stringify(md)})`);
+    // Once read back, a document is written the same again.
+    if (back(md) === back(back(md))) stable++;
+    else failures.push(`richTextFromDoc, random document ${seed}: written differently a second time (${JSON.stringify(back(md))})`);
+  }
+  cases += kept + stable;
   // A hostile input is read in bounded time and depth: a long run of unclosed markers, a deep quote, a deep list, an open bracket per character.
   const started = performance.now();
   for (const hostile of ["*a _b ~~c ++d ".repeat(4000), ">".repeat(4000) + " x", Array.from({ length: 300 }, (_, i) => `${" ".repeat(i * 2)}- x`).join("\n"), "[".repeat(20000), "`".repeat(20000), "**".repeat(10000)]) {

@@ -1,5 +1,19 @@
 # @antfabric/ui-core
 
+## 2.11.0
+
+A minor release: the Markdown ↔ editor document conversion the rich-text Composer uses, suggestion groups and custom emoji pictures in the shared types.
+
+### Added
+
+- **`richTextToDoc`, `richTextFromDoc`, `richTextInlineToDoc`** and **`parseRichTextInline`**, with the types **`RichTextDocNode`** and **`RichTextDocMark`**: RichText's Markdown read into an editor document and written back, lossless for the subset (checked by `pnpm check rich-text`).
+- **`ComposerSuggestion.group`**, **`EmojiItem.image`** and **`Reaction.image`**.
+- **`richTextEmoji`** and **`RichTextEmojiPiece`**: a run of text split into words and the `:name:`s a map holds; **`richTextMatchCount`** takes the map, so a find never counts inside a picture.
+
+### Fixed
+
+- **`parseRichText`**: inline code inside a bold run (`` **`a`** and `b` ``) was read as plain text.
+
 ## 2.10.0
 
 A minor release: the full emoji set (the opt-in entry `./emoji-data` and its helpers), the named space scale, theme variables, and the FileViewer and attachment additions. Nothing an app wrote stops working.
