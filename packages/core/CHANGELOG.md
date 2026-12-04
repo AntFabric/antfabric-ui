@@ -2,7 +2,7 @@
 
 ## 2.11.0
 
-A minor release: the Markdown ↔ editor document conversion the rich-text Composer uses; suggestion groups, custom emoji pictures and a file's own picture in the shared types; what FileViewer needs to play video and zoom images; and what the EmojiPicker needs to offer skin tones on the emoji.
+A minor release: the Markdown ↔ editor document conversion the rich-text Composer uses; suggestion groups, custom emoji pictures and a file's own picture in the shared types; what FileViewer needs to play video and zoom images; what the EmojiPicker needs to offer skin tones on the emoji; a failed upload's own reason; and the Table's row header.
 
 ### Added
 
@@ -22,6 +22,9 @@ A minor release: the Markdown ↔ editor document conversion the rich-text Compo
 - **`emojiTakesTone(item)`**: whether an emoji comes in skin tones (`tones` or `skins`, never a custom emoji's `image`).
 - **`emoji-picker` spec**: the slots `emoji-picker-tone-mark` (the corner triangle, drawn with borders in the faint ink), `emoji-picker-tones` and `emoji-picker-tones-option` (an emoji's tones); `emoji-picker-emoji` gains `relative` and `select-none`. The phone's `emojiPickerSheet` gains `tonesLayer`, `tonesBackdrop`, `tonesFloat` and `tonesMeasuring`.
 - **`emoji-picker` strings** `hasSkinTones` ("{name}, has skin tones") and `skinTonesFor` ("Skin tones for {name}").
+- **`Attachment.error`** and **`Attachment.retryable`** (both optional): a failed upload's own reason, and whether trying again can help (left out, it can; `false` for a file the server refuses).
+- **`composer` strings `uploadFailed`** ("Remove or retry the file that couldn't upload") and **`uploadFailedRemove`** ("Remove the file that couldn't upload"): why Send holds while a staged file has failed.
+- **`table` spec**: `table-head` takes the variant `scope` (`col`, `row`, `colgroup`, `rowgroup`); `row` draws the body cell's look, and the other three draw as before.
 
 ### Fixed
 
