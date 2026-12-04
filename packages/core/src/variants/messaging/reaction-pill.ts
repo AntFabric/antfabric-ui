@@ -9,9 +9,10 @@ import type { VariantSpec } from "../../variants";
  *   and deeper while pressed. `variant="add"` is the smile-plus pill: a quiet ink that turns strong under the pointer. A pill that cannot be pressed
  *   (`disabled`: the message has no server id yet) dims.
  * - `reaction-pill-emoji` and `reaction-pill-count`: the glyph and the number, one line (the count's digits tabular). `reaction-pill-icon` is the add
- *   pill's smile-plus.
+ *   pill's smile-plus. `reaction-pill-image` is a custom emoji's picture (`image`), 16 square in the glyph's place.
  * - `reaction-pill-card` and `reaction-pill-card-emoji`: the who-reacted card, an ink bubble with the emoji big over the sentence. `showReactors` draws
  *   it open in flow, above the pill; otherwise it is the hover card, floating over the row above the pill, on the tooltip layer.
+ *   `reaction-pill-card-image` is a custom emoji's picture there, the big glyph's 26.
  *
  * The card's line is `leading-readable` (1.45 of its size, a structural utility only this card reads). The phone has no card (its long
  * press opens a Reactions sheet) and draws its own pill (`reactionPillPhone`): a 32pt floor, a full pill, one step larger type.
@@ -28,6 +29,8 @@ export const reactionPillSpec = {
     "reaction-pill-emoji": "block box-border m-0 min-w-0 wrap-anywhere text-size-body-sm leading-none",
     "reaction-pill-count": "block box-border m-0 min-w-0 wrap-anywhere tabular-nums leading-none",
     "reaction-pill-icon": "block shrink-0 size-icon-md",
+    "reaction-pill-image": "block shrink-0 size-4 object-contain",
+    "reaction-pill-card-image": "block shrink-0 size-6.5 object-contain",
   },
   variants: {
     variant: {
@@ -61,6 +64,7 @@ export const reactionPillPhone = {
     "reaction-pill-emoji": "",
     "reaction-pill-count": "",
     "reaction-pill-icon": "size-icon-md",
+    "reaction-pill-image": "size-4",
   },
   variants: {
     variant: {

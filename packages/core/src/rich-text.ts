@@ -512,16 +512,52 @@ export function richTextMatches(text: string, query: string): RichTextPiece[] {
   return out;
 }
 
+/** One piece of a run of text, as `richTextEmoji` splits it: words, or a custom emoji (`text` its `:name:`, `src` its picture). */
+export interface RichTextEmojiPiece {
+  text: string;
+  src?: string;
+}
+
+/** A custom emoji's name between colons: letters, digits, `_`, `+` and `-`, as a shortcode is written. */
+const EMOJI_NAME = /:([\w+-]+):/;
+
+/**
+ * Splits one run of text into words and the custom emoji `emoji` names (a name without its colons, to its picture's URL): `:shipit:` is a piece
+ * with `src` when `shipit` is in the map, and stays words when it is not. A colon that ends an unknown name may open the next (`10:30:shipit:`).
+ * RichText draws the text of paragraphs, marks and links through this; code is never split.
+ */
+export function richTextEmoji(text: string, emoji: Readonly<Record<string, string>> | undefined): RichTextEmojiPiece[] {
+  if (!emoji || !text.includes(":")) return [{ text }];
+  const out: RichTextEmojiPiece[] = [];
+  const re = new RegExp(EMOJI_NAME.source, "g");
+  let from = 0;
+  for (let m = re.exec(text); m; m = re.exec(text)) {
+    const src = Object.prototype.hasOwnProperty.call(emoji, m[1]!) ? emoji[m[1]!] : undefined;
+    if (typeof src !== "string" || !src) {
+      // Not a known name: its closing colon may open the next one.
+      re.lastIndex = m.index + m[0].length - 1;
+      continue;
+    }
+    if (m.index > from) out.push({ text: text.slice(from, m.index) });
+    out.push({ text: m[0], src });
+    from = m.index + m[0].length;
+  }
+  if (!out.length) return [{ text }];
+  if (from < text.length) out.push({ text: text.slice(from) });
+  return out;
+}
+
 /**
  * How many matches of `query` RichText marks in these words, in the order it draws them (the index `highlightCurrent` counts in): the text of
- * paragraphs, links, inline code and code blocks, never a mention's or a channel's name. For a find across a conversation, add this up over
- * its messages to give FindBar its `total`.
+ * paragraphs, links, inline code and code blocks, never a mention's or a channel's name, nor a custom emoji drawn as its picture (pass the same
+ * `emoji` map RichText draws with). For a find across a conversation, add this up over its messages to give FindBar its `total`.
  */
-export function richTextMatchCount(source: string, query: string): number {
+export function richTextMatchCount(source: string, query: string, emoji?: Readonly<Record<string, string>>): number {
   if (!query) return 0;
   const leaf = (text: string) => richTextMatches(text, query).filter((p) => p.match).length;
+  const words = (text: string) => richTextEmoji(text, emoji).reduce((n, p) => n + (p.src ? 0 : leaf(p.text)), 0);
   const inline = (nodes: RichTextInline[]): number =>
-    nodes.reduce((n, node) => n + (node.type === "text" || node.type === "code" ? leaf(node.text) : node.type === "break" || node.type === "mention" || node.type === "channel" ? 0 : inline(node.children)), 0);
+    nodes.reduce((n, node) => n + (node.type === "text" ? words(node.text) : node.type === "code" ? leaf(node.text) : node.type === "break" || node.type === "mention" || node.type === "channel" ? 0 : inline(node.children)), 0);
   const block = (b: RichTextBlock): number =>
     b.type === "paragraph" ? inline(b.children)
     : b.type === "codeBlock" ? leaf(b.text)

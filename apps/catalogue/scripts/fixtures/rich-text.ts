@@ -6,7 +6,7 @@
  */
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
-import { parseRichText, richTextHref, richTextMatchCount, richTextMatches, richTextPlain, richTextSpec, type RichTextBlock, type RichTextInline } from "@antfabric/ui-core";
+import { parseRichText, richTextEmoji, richTextHref, richTextMatchCount, richTextMatches, richTextPlain, richTextSpec, type RichTextBlock, type RichTextInline } from "@antfabric/ui-core";
 import { RichText } from "@antfabric/ui-react/chat";
 
 const t = (text: string): RichTextInline => ({ type: "text", text });
@@ -109,6 +109,16 @@ export function richTextProofs(): { cases: number; failures: string[] } {
   same("richTextMatches, no overlap", richTextMatches("aaa", "aa"), [{ text: "aa", match: true }, { text: "a", match: false }]);
   same("richTextMatchCount, paragraphs, links and code, never a mention", richTextMatchCount("Ship @[Ship](u) [ship it](https://x.y) `ship`\n\n```\nship\n```", "ship"), 4);
   same("richTextMatchCount, not across a mark's edge", richTextMatchCount("bo**ld**", "bold"), 0);
+  // A workspace's own emoji: a `:name:` the map holds is a picture, any other stays words; a colon closing an unknown name may open the next.
+  const pics = { shipit: "https://x.y/shipit.png", "party-parrot": "https://x.y/pp.gif" };
+  same("richTextEmoji, no map", richTextEmoji("ship :shipit:", undefined), [{ text: "ship :shipit:" }]);
+  same("richTextEmoji, known and unknown", richTextEmoji("go :shipit: :nope: :party-parrot:!", pics), [{ text: "go " }, { text: ":shipit:", src: pics.shipit }, { text: " :nope: " }, { text: ":party-parrot:", src: pics["party-parrot"] }, { text: "!" }]);
+  same("richTextEmoji, an unknown name's colon opens the next", richTextEmoji("at 10:30:shipit:", pics), [{ text: "at 10:30" }, { text: ":shipit:", src: pics.shipit }]);
+  same("richTextEmoji, adjacent", richTextEmoji(":shipit::shipit:", pics), [{ text: ":shipit:", src: pics.shipit }, { text: ":shipit:", src: pics.shipit }]);
+  same("richTextEmoji, never the object's own keys", richTextEmoji(":constructor: :toString: :__proto__:", pics), [{ text: ":constructor: :toString: :__proto__:" }]);
+  same("richTextMatchCount, not inside a picture but in code", richTextMatchCount("shipit :shipit: `:shipit:`", "shipit", pics), 2);
+  const emojiHtml = renderToString(createElement(RichText, { children: "ok :shipit: `:shipit:` :nope:", emoji: pics }));
+  same("RichText draws a known :name: as its picture, named by it, and leaves code and unknown names as words", [(emojiHtml.match(/data-slot="rich-text-emoji"/g) ?? []).length, /<img[^>]*alt=":shipit:"/.test(emojiHtml), emojiHtml.includes(">:shipit:</code>"), emojiHtml.includes(":nope:")], [1, true, true, true]);
   // A hostile input is read in bounded time and depth: a long run of unclosed markers, a deep quote, a deep list, an open bracket per character.
   const started = performance.now();
   for (const hostile of ["*a _b ~~c ++d ".repeat(4000), ">".repeat(4000) + " x", Array.from({ length: 300 }, (_, i) => `${" ".repeat(i * 2)}- x`).join("\n"), "[".repeat(20000), "`".repeat(20000), "**".repeat(10000)]) {

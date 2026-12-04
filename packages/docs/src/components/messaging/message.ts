@@ -1,3 +1,4 @@
+import { customEmoji } from "../../samples";
 import type { ComponentDocs } from "../../types";
 
 const docs: ComponentDocs = {
@@ -152,7 +153,7 @@ const docs: ComponentDocs = {
               reactors: "Kenji Watanabe reacted",
             },
           ],
-          description: "Reaction { emoji, count, mine, reactors } in first-reacted order. A reaction at 0 is removed, never drawn.",
+          description: "Reaction { emoji, count, mine, reactors, image } in first-reacted order. A reaction at 0 is removed, never drawn. A custom emoji's reaction carries its picture as image and its :shortcode: as emoji (what onReact reports).",
         },
         thread: {
           type: "object",
@@ -623,6 +624,21 @@ const docs: ComponentDocs = {
               children: "**Crit notes** for @[Mei Tanaka](u-mei), from #[design-crit](c-design-crit):\n\n- Keep the empty state, drop the ~~second~~ illustration\n- Tighten the `onboarding` copy\n\n> Ship the flow once the copy is in.",
             },
           },
+        ],
+      },
+      width: 600,
+    },
+    {
+      name: "Custom emoji reaction",
+      description: "A workspace's own emoji among the reactions: its picture (image) in the pill, its :shortcode: as emoji.",
+      props: {
+        author: "Ravi Iyer",
+        identity: "indigo",
+        time: "4:05 PM",
+        body: "Release 2.4 is out on every platform.",
+        reactions: [
+          { emoji: ":shipit:", image: customEmoji.shipit, count: 5, mine: true, reactors: "You, Daniel Okafor, Mei Tanaka, Lucía Romero and Kenji Watanabe reacted" },
+          { emoji: "🎉", count: 2, mine: false, reactors: "Priya Raman and Marcus Chen reacted" },
         ],
       },
       width: 600,

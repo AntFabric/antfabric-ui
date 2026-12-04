@@ -23,7 +23,10 @@ export interface Person {
 
 /** One reaction on a message, in first-reacted order. Keyed by emoji: one entry per emoji. */
 export interface Reaction {
+  /** The glyph, or a custom emoji's `:shortcode:` (with `image`). */
   emoji: string;
+  /** A custom emoji's picture (a URL), drawn in the glyph's place; `emoji` is then its `:shortcode:`. */
+  image?: string;
   /** Server-owned. A reaction at 0 is removed, never drawn. */
   count: number;
   mine?: boolean;

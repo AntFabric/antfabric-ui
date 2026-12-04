@@ -69,7 +69,7 @@ export interface MessageProps extends RootProps {
   pinned?: boolean;
   /** The row you were brought to: coral bar and wash. */
   highlighted?: boolean;
-  /** In first-reacted order. */
+  /** In first-reacted order. A custom emoji's reaction carries its picture (`image`) and its `:shortcode:` as `emoji`. */
   reactions?: Reaction[];
   thread?: MessageThread;
   attachments?: Attachment[];
@@ -383,7 +383,7 @@ export function Message({
         {reactions.length > 0 && !deleted ? (
           <View className="flex-row flex-wrap gap-1 mt-1 items-end">
             {reactions.map((x) => (
-              <ReactionPill key={x.emoji} emoji={x.emoji} count={x.count} mine={x.mine ?? false} reactors={x.reactors ?? ""} disabled={!sent} onMineChange={onReact ? () => onReact(x.emoji) : undefined} />
+              <ReactionPill key={x.emoji} emoji={x.emoji} image={x.image} count={x.count} mine={x.mine ?? false} reactors={x.reactors ?? ""} disabled={!sent} onMineChange={onReact ? () => onReact(x.emoji) : undefined} />
             ))}
             {addReaction !== false && sent ? <ReactionPill emoji="" variant="add" onPress={() => onAddReaction?.()} /> : null}
           </View>

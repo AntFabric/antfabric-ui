@@ -33,6 +33,11 @@ export interface EmojiItem {
   version?: number;
   /** Its glyph in each skin tone, as the data spells it (`light: "👍🏻"`). An emoji with `tones` and no `skins` is toned by `toneEmoji`. */
   skins?: Readonly<Partial<Record<Exclude<EmojiSkinTone, "default">, string>>>;
+  /**
+   * A custom emoji's picture (a URL): a workspace's own emoji, drawn as an image in the glyph's place, named by `name`. Its `emoji` is then its
+   * `:shortcode:` (`":shipit:"`), which is what the picker reports and what a reaction stores; it takes no skin tone.
+   */
+  image?: string;
 }
 
 /** A group of emoji in the list, with the button in the category bar that jumps to it. */

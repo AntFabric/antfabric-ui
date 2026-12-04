@@ -72,7 +72,7 @@ export interface MessageProps extends Omit<ComponentProps<"div">, "children"> {
   highlighted?: boolean;
   /** Draws the hover state: wash, the gutter time on a compact row, and the actions bar. */
   hovered?: boolean;
-  /** In first-reacted order. */
+  /** In first-reacted order. A custom emoji's reaction carries its picture (`image`) and its `:shortcode:` as `emoji`. */
   reactions?: Reaction[];
   thread?: MessageThread;
   attachments?: Attachment[];
@@ -322,7 +322,7 @@ export function Message({
     [attachments, canRetryAttachment],
   );
   const reactionPills = useMemo(
-    () => reactions.map((x) => <ReactionPill key={x.emoji} emoji={x.emoji} count={x.count} mine={x.mine ?? false} reactors={x.reactors ?? ""} disabled={!sent} onMineChange={canReact ? () => react(x.emoji) : undefined} />),
+    () => reactions.map((x) => <ReactionPill key={x.emoji} emoji={x.emoji} image={x.image} count={x.count} mine={x.mine ?? false} reactors={x.reactors ?? ""} disabled={!sent} onMineChange={canReact ? () => react(x.emoji) : undefined} />),
     [reactions, sent, canReact, react],
   );
 
