@@ -18,6 +18,7 @@
 import { execFileSync } from "node:child_process";
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { sameKind } from "./api-kind.mjs";
 
 const PACKAGES = ["core", "react", "react-native"];
 const NAMES = PACKAGES.map((p) => `@antfabric/ui-${p}`);
@@ -83,8 +84,9 @@ else {
 function surface(text) {
   const lock = JSON.parse(text);
   const out = new Map();
-  // A token that became internal, or was renamed and kept as a deprecated name, still works: neither is a change here.
-  for (const [path, what] of Object.entries(lock.tokens)) out.set(`token ${path}`, what.startsWith("deprecated") ? "" : what.replace(/ internal$/, ""));
+  // A token keeps its whole entry; whether two entries are one kind is `sameKind` (scripts/api-kind.mjs, which `pnpm api:lock` reads too): becoming
+  // internal or deprecated, or a 1.2 renamed name kept as a deprecated alias, still works, so none of them is a change here.
+  for (const [path, what] of Object.entries(lock.tokens)) out.set(`token ${path}`, what);
   for (const [entry, names] of Object.entries(lock.exports)) for (const name of names) out.set(`export ${entry} ${name}`, "");
   return out;
 }
@@ -97,7 +99,7 @@ function guard() {
     return; // the newest release predates the lock
   }
   const after = surface(readFileSync(join(ROOT, "reports/api.lock.json"), "utf8"));
-  const gone = [...before].filter(([k, v]) => !after.has(k) || after.get(k) !== v).map(([k]) => k);
+  const gone = [...before].filter(([k, v]) => !after.has(k) || !sameKind(v, after.get(k))).map(([k]) => k);
   const added = [...after.keys()].filter((k) => !before.has(k));
   const [a, b] = [parse(newest), parse(next)];
   const show = (list) => `${list.slice(0, 8).join(", ")}${list.length > 8 ? `, and ${list.length - 8} more` : ""}`;

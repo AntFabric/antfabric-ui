@@ -192,6 +192,7 @@ import { neutralInput } from "../../../packages/core/src/themes/neutral";
 import { renamedTo } from "../../../packages/core/src/deprecated";
 import { rewrite as rewriteRenames } from "../../../packages/core/codemod/rename-tokens.mjs";
 import { API_LOCK, apiDiff, apiSurface, breaking, major, readLock, type ApiSurface } from "./api-surface";
+import { tokenKind } from "../../../scripts/api-kind.mjs";
 import { barLayout, barScale, bySign, chartTable, clampScore, easeFn, cellText as coreCellText, fitLabel, fmt as coreFmt, gaugeState, labelWidth, lineScale, goalsOf, lttb, meterReading as coreMeterReading, meterShown, meterTone, moved as coreMoved, nearestAxis, niceScale, onHalfRing, pickState, prepare as corePrepare, rowIds, segmentAt, segmentsOf, shareOf, sortRows, sparseLabels, summarize as coreSummarize, summarizeCompare as coreSummarizeCompare, summarizeGauge as coreSummarizeGauge, summarizeGoals as coreSummarizeGoals, summarizeSegments as coreSummarizeSegments, tipRows as coreTipRows, toggleRow, totalOf, valueDomain, valueParts as coreValueParts, whenOf, withAlpha, withoutSign, type CompareWords, type FormatSpec, type FormatWords, type GaugeWords, type GoalWords, type SegmentWords, type SummaryWords } from "@antfabric/ui-core/chart";
 import { exceptZero, radarPoint, seriesMark, shortNumber, texturePath } from "@antfabric/ui-core/chart";
 import { contrast, lightnessChroma, separation } from "../src/lib/palette";
@@ -305,6 +306,24 @@ function checkRegistry() {
  * tagged: a push after a release publishes the next patch, so nothing may have left (a major) or arrived (a minor) since that tag.
  */
 function checkApi() {
+  // What counts as breaking (`breaking`, over `scripts/api-kind.mjs`, which the release guard reads too): becoming internal or deprecated, or no
+  // longer deprecated, is not; another type is.
+  {
+    const token = (what: string) => ({ tokens: { "dialog.bodyMaxHeight": what }, exports: {} });
+    for (const [was, now, breaks] of [
+      ["dimension component", "dimension component deprecated", false],
+      ["dimension component internal", "dimension component internal deprecated", false],
+      ["dimension component deprecated", "dimension component", false],
+      ["dimension component", "dimension component internal", false],
+      ["deprecated → dialog.bodyMaxHeight", "dimension component", false],
+      ["dimension component", "color component", true],
+      ["dimension component internal deprecated", "color component internal deprecated", true],
+    ] as const) {
+      const said = breaking(apiDiff(token(was), token(now))).length > 0;
+      if (said !== breaks) err("apps/catalogue/scripts/api-surface.ts", `breaking() calls a token going from "${was}" to "${now}" ${said ? "breaking" : "not breaking"}`);
+    }
+    if (tokenKind("dimension component internal deprecated") !== "dimension component" || tokenKind("deprecated → a.b") !== null) err("scripts/api-kind.mjs", "tokenKind does not strip ` deprecated` then ` internal`, or does not match a 1.2 renamed name to anything");
+  }
   const lock = readLock();
   if (!lock) return err(API_LOCK, "is missing or not JSON: run `pnpm api:lock`");
   const now = apiSurface();
