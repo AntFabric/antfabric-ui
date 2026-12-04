@@ -4,12 +4,13 @@
  * from `tokenValues()` (so a leaf that becomes a `{reference}` still shows what it resolves to), the
  * descriptions from `packages/core/src/descriptions.ts`, and the Tailwind names a class writes for a
  * token from `semanticEntries()` (`packages/core/src/semantic.ts`, the table `theme.css` is generated
- * from). Nothing here is typed by hand but the grouping into sections, and `rowCount()` fails the
- * build if a token lands in none of them.
+ * from). A key no component reads since 2.0 carries the `$deprecated` note `@antfabric/ui-core/tokens.json` gives it (`deprecated-keys.ts`).
+ * Nothing here is typed by hand but the grouping into sections, and `rowCount()` fails the build if a token lands in none of them.
  */
 
 import { cssVarName, semanticEntries, tokenMeta, tokenRegistry, tokenValues, type SemanticEntry, type TokenPath, type TokenSection } from "@antfabric/ui-core";
 import { descriptions, type TokenNote } from "@antfabric/ui-core/descriptions";
+import tokensDoc from "@antfabric/ui-core/tokens.json";
 import { tokenLeaves, type Context, type Leaf } from "../../scripts/token-leaves";
 
 export type Platform = "web" | "desktop" | "mobile";
@@ -47,7 +48,16 @@ export interface Row {
   text: string;
   mobile?: string;
   web?: string;
+  /** No component reads it since 2.0: what `tokens.json` says to write instead (`$deprecated`). */
+  deprecated?: string;
 }
+
+/** A token's `$deprecated` in `tokens.json`: set on a key no component reads since 2.0. */
+const deprecatedOf = (path: string): string | undefined => {
+  const node = path.split(".").reduce<unknown>((n, k) => (n && typeof n === "object" ? (n as Record<string, unknown>)[k] : undefined), tokensDoc);
+  const text = node && typeof node === "object" ? (node as { $deprecated?: unknown }).$deprecated : undefined;
+  return typeof text === "string" ? text : undefined;
+};
 
 const PLATFORMS: Platform[] = ["web", "desktop", "mobile"];
 const THEMES: Scheme[] = ["light", "dark"];
@@ -136,6 +146,7 @@ const build = (path: string, leaf: Leaf): Row => {
     text: n.text,
     mobile: n.mobile,
     web: n.web,
+    deprecated: deprecatedOf(path),
   };
 };
 

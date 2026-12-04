@@ -226,6 +226,12 @@ in duration or curve; when that merge would move a held hash, keep both, and the
 the tiers. The token groups `tokens.ts` still holds for components (`chart`, `kpi`, the OS pictures) are declared in
 `packages/core/src/token-registry.ts`; new work does not add to them. A description says what the token is for.
 
+**A token a component stops reading** goes into `packages/core/src/deprecated-keys.ts` in the same change: its path under its group in
+`deprecatedKeys`, and in `instead` what a product writes instead (the class the spec now draws, or the role to set) when the group's default
+says too little. `pnpm tokens:build` then writes its `@deprecated` line in `tokens.ts`, its `$deprecated` in `tokens.json` and its row in
+MIGRATION-2.0.md, and `defineTheme` warns about it in development. `pnpm check readers` fails until it is listed (it prints the line to paste),
+and fails while a listed key is read. The token stays, still written and themeable, until the next major removes it.
+
 **Tokens in code** only where no class can say it: a touch area (`hitSlopTo(t.size.target.min, drawn)`), a chart library's plain colours
 (section 12), a value the phone must hand React Native as a style. The web reads `t` (every token as `var(--af-…)`), the phone `useTheme().t`.
 
@@ -257,6 +263,7 @@ pnpm check <id> <parent ids…> --no-rerender   # while iterating: docs, code, v
 pnpm check <id>                                # the same with the re-render pass: focus, keys, handler-only, pending, @mounted keys
 pnpm check                                     # once, everything
 pnpm rerender [id…]                            # only the re-render pass: zero new todos in reports/generic.json
+pnpm check readers                             # a component stopped reading a token: it must be in deprecated-keys.ts (section 7)
 pnpm api:lock                                  # the public surface moved: commit reports/api.lock.json
 pnpm build:packages && pnpm verify:packages    # before a pull request
 ```

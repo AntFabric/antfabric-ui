@@ -55,9 +55,9 @@ const dataTitles: Record<string, [title: string, note: string]> = {
   "chart-profile": ["Chart geometry", "Line, point and bar sizes per platform. The phone's are its own: bars are narrower and lines a little heavier."],
   "chart-shared": ["Chart text and dashes", "Geist for chart text, and the dash patterns of the grid, target lines and dashed series."],
   "chart-files": ["Chart font files on the phone", "The file the phone loads for Geist at each weight."],
-  "table-theme": ["Table colours", "Header, hover, selected and divider: kit neutrals, and the data accent's wash for the selected row."],
-  "table-profile": ["Table size", "Row height per platform."],
-  "table-shared": ["Table padding", "The cell's side padding."],
+  "table-theme": ["Table colours", "Header, hover, selected and divider, kept from 1.2: no component reads them since 2.0 (deprecated in 2.11.0, gone in 3.0). A table draws bg-recessed, bg-accent under the pointer, bg-data-accent-soft and border-border: set those roles instead."],
+  "table-profile": ["Table size", "Row height per platform, kept from 1.2: no component reads it since 2.0 (deprecated in 2.11.0). A cell is h-11, h-9 when dense."],
+  "table-shared": ["Table padding", "The cell's side padding and the head's and a dense row's heights, kept from 1.2: no component reads them since 2.0 (deprecated in 2.11.0). A cell pads ps-3 pe-3."],
 };
 const classUse = `// A component writes a role as a class
 <div className="bg-card text-foreground rounded-card shadow-card p-4 desktop:p-3">
@@ -82,6 +82,7 @@ const weight = (r: string) => (r.startsWith("h") || r === "display" ? "bold" : r
       The {count} public tokens the components draw with, one row each: its name, the class a component writes for it, its CSS variable, its value in each mode, and what it is for.
       {internalCount()} more are internal and not listed: the primitives under the roles, the pictures of OS chrome, and one component's private geometry. They resolve and can be themed like any other; <code class="mono">pnpm describe tokens --internal</code> lists them.
       The same tokens are a W3C Design Tokens file at <a href="/tokens.json"><code class="mono">/tokens.json</code></a>.
+      A row tagged <b>Deprecated</b> is a key no component reads since 2.0: it still resolves and a theme can still set it, but that changes nothing anyone sees, and 3.0 removes it. Each says what to write instead (<code class="mono">pnpm describe tokens --deprecated</code> lists them).
       The values live in <code class="mono">packages/core/src/tokens.ts</code>, each row's description in <code class="mono">packages/core/src/descriptions.ts</code>, and the class names in <code class="mono">packages/core/src/semantic.ts</code>.
     </p>
     <nav class="toc" aria-label="On this page">
@@ -92,7 +93,7 @@ const weight = (r: string) => (r.startsWith("h") || r === "display" ? "bold" : r
   <section class="section">
     <h2 id={slug("How tokens are named")}>How tokens are named</h2>
     <p class="sub">
-      The classes have two tiers. <b>Primitives</b> are raw values (a grey ramp, the coral, a step of spacing), written <code class="mono">--af-p-…</code>; they are internal, and no class or component reads one. The <b>public tokens</b> are the roles over them, and each has up to three spellings. (The token set also keeps 1.2's groups named for one component, listed under <a href={`#${slug("Components")}`}>Components</a>: a theme can still set them, but no class is named for a component.)
+      The classes have two tiers. <b>Primitives</b> are raw values (a grey ramp, the coral, a step of spacing), written <code class="mono">--af-p-…</code>; they are internal, and no class or component reads one. The <b>public tokens</b> are the roles over them, and each has up to three spellings. (The token set also keeps 1.2's groups named for one component, listed under <a href={`#${slug("Components")}`}>Components</a>: a theme can still set them, but no class is named for a component, and most of them no component reads since 2.0: those are tagged Deprecated and go in 3.0.)
     </p>
     <ul class="how">
       <li><b>Name.</b> The path <code class="mono">defineTheme</code> sets and the tables below list: <code class="mono">color.text.muted</code>, <code class="mono">size.control.md</code>, <code class="mono">font.size.bodySm</code>. It is <code class="mono">category.property.role</code>, and a mode (light, dark, web, mobile) is never in a name.</li>
