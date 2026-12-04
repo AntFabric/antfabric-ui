@@ -56,12 +56,14 @@ export const fileViewerSpec = {
 } as const satisfies VariantSpec;
 
 /**
- * What the kit's Buttons in the header take over their own classes: a step at either end, still focusable (`aria-disabled`, which a Button
+ * What the kit's Buttons in the viewer take over their own classes: `center`, because a Button keeps to its start on the cross axis (so it does not
+ * stretch in a column) and the header's row and the no-preview column centre theirs; a step at either end, still focusable (`aria-disabled`, which a Button
  * does not draw itself), faded and inert. Web and desktop; the phone's step is `disabled`, which its Button draws.
  */
 export const fileViewerButtons = {
   slots: {
     step: "aria-disabled:opacity-disabled aria-disabled:cursor-not-allowed",
+    center: "self-center",
   },
 } as const satisfies VariantSpec;
 
@@ -82,11 +84,13 @@ export const fileViewerZoom = {
 
 /**
  * The phone's image, sized to the stage: an Image takes its size, and its fit is the `resizeMode` prop. With `zoomable` on iOS the image sits
- * in a ScrollView of the stage's size (`zoom`), whose pinch the system draws.
+ * in a ScrollView of the stage's size (`zoom`), whose pinch the system draws. `center` is for the header's and the no-preview state's Buttons, which
+ * would otherwise keep to the start of the cross axis.
  */
 export const fileViewerPhone = {
   slots: {
     image: "w-full h-90",
     zoom: "w-full h-90",
+    center: "self-center",
   },
 } as const satisfies VariantSpec;

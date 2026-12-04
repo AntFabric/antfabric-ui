@@ -12,7 +12,7 @@ import { cn } from "../../lib/utils";
 import type { DialogNaming } from "../../lib/modal";
 
 const fileViewer = defineVariants(fileViewerSpec, { merge: cn });
-const { step: stepClass } = defineVariants(fileViewerButtons, { merge: cn })();
+const { step: stepClass, center: centerClass } = defineVariants(fileViewerButtons, { merge: cn })();
 const zoomClass = defineVariants(fileViewerZoom, { merge: cn })();
 const button = defineVariants(buttonSpec, { merge: cn });
 /** A Button drawn on a link (`asChild`) passes its children through untouched, so the link's icon reads the Button's icon classes here. */
@@ -124,14 +124,14 @@ export interface FileViewerProps extends DialogNaming {
 function EmptyDownload({ file, onDownload, children }: { file: FileViewerFile; onDownload?: (file: FileViewerFile) => void; children: ReactNode }) {
   if (onDownload)
     return (
-      <Button variant="secondary" onClick={() => onDownload(file)}>
+      <Button variant="secondary" className={centerClass} onClick={() => onDownload(file)}>
         {children}
       </Button>
     );
   const href = fileUrlFor(file.url, "link");
   if (!href) return null;
   return (
-    <Button asChild variant="secondary">
+    <Button asChild variant="secondary" className={centerClass}>
       <a href={href} download={file.name}>
         <PartClasses.Provider value={{ icon: { slot: "button-icon", className: linkIcon.words } }}>{children}</PartClasses.Provider>
       </a>
@@ -448,46 +448,46 @@ export function FileViewer({ open, onOpenChange, file, onDownload, items, index,
           </div>
           {several ? (
             <div data-slot="file-viewer-stepper" className={c["file-viewer-stepper"]}>
-              <Button size="icon-sm" variant="ghost" aria-label={s("previous")} aria-disabled={first || undefined} className={cn(stepClass, c["file-viewer-prev"])} onClick={() => step(-1)}>
+              <Button size="icon-sm" variant="ghost" aria-label={s("previous")} aria-disabled={first || undefined} className={cn(centerClass, stepClass, c["file-viewer-prev"])} onClick={() => step(-1)}>
                 <Icon name={rtl ? "chevron-right" : "chevron-left"} />
               </Button>
               <span data-slot="file-viewer-counter" className={c["file-viewer-counter"]}>
                 {position}
               </span>
-              <Button size="icon-sm" variant="ghost" aria-label={s("next")} aria-disabled={last || undefined} className={cn(stepClass, c["file-viewer-next"])} onClick={() => step(1)}>
+              <Button size="icon-sm" variant="ghost" aria-label={s("next")} aria-disabled={last || undefined} className={cn(centerClass, stepClass, c["file-viewer-next"])} onClick={() => step(1)}>
                 <Icon name={rtl ? "chevron-left" : "chevron-right"} />
               </Button>
             </div>
           ) : null}
           {zoomOn ? (
             <div data-slot="file-viewer-zoom" className={c["file-viewer-zoom"]}>
-              <Button size="icon-sm" variant="ghost" aria-label={s("zoomOut")} aria-disabled={view.z <= ZOOM_MIN || undefined} className={cn(stepClass, c["file-viewer-zoom-out"])} onClick={zoomOut}>
+              <Button size="icon-sm" variant="ghost" aria-label={s("zoomOut")} aria-disabled={view.z <= ZOOM_MIN || undefined} className={cn(centerClass, stepClass, c["file-viewer-zoom-out"])} onClick={zoomOut}>
                 <Icon name="minus" />
               </Button>
               <span data-slot="file-viewer-zoom-level" className={c["file-viewer-zoom-level"]}>
                 {levelText}
               </span>
-              <Button size="icon-sm" variant="ghost" aria-label={s("zoomIn")} aria-disabled={view.z >= ZOOM_MAX || undefined} className={cn(stepClass, c["file-viewer-zoom-in"])} onClick={zoomIn}>
+              <Button size="icon-sm" variant="ghost" aria-label={s("zoomIn")} aria-disabled={view.z >= ZOOM_MAX || undefined} className={cn(centerClass, stepClass, c["file-viewer-zoom-in"])} onClick={zoomIn}>
                 <Icon name="plus" />
               </Button>
-              <Button size="icon-sm" variant="ghost" aria-label={s("fit")} aria-pressed={fitted} className={c["file-viewer-fit"]} onClick={fit}>
+              <Button size="icon-sm" variant="ghost" aria-label={s("fit")} aria-pressed={fitted} className={cn(centerClass, c["file-viewer-fit"])} onClick={fit}>
                 <Icon name="maximize" />
               </Button>
             </div>
           ) : null}
           {onDownload ? (
             detailed ? (
-              <Button variant="secondary" size="md" className={c["file-viewer-download"]} onClick={() => onDownload(shown)}>
+              <Button variant="secondary" size="md" className={cn(centerClass, c["file-viewer-download"])} onClick={() => onDownload(shown)}>
                 <Icon name="download" />
                 {s("download")}
               </Button>
             ) : (
-              <Button size="icon" variant="ghost" aria-label={s("download")} className={c["file-viewer-download"]} onClick={() => onDownload(shown)}>
+              <Button size="icon" variant="ghost" aria-label={s("download")} className={cn(centerClass, c["file-viewer-download"])} onClick={() => onDownload(shown)}>
                 <Icon name="download" />
               </Button>
             )
           ) : href ? (
-            <Button asChild size={detailed ? "md" : "icon"} variant={detailed ? "secondary" : "ghost"} aria-label={detailed ? undefined : s("download")} className={c["file-viewer-download"]}>
+            <Button asChild size={detailed ? "md" : "icon"} variant={detailed ? "secondary" : "ghost"} aria-label={detailed ? undefined : s("download")} className={cn(centerClass, c["file-viewer-download"])}>
               <a href={href} download={shown.name}>
                 <PartClasses.Provider value={{ icon: { slot: "button-icon", className: detailed ? linkIcon.words : linkIcon.icon } }}>
                   <Icon name="download" />
@@ -497,7 +497,7 @@ export function FileViewer({ open, onOpenChange, file, onDownload, items, index,
             </Button>
           ) : null}
           {detailed && (onDownload || href) ? <Separator orientation="vertical" decorative data-slot="file-viewer-divider" className={c["file-viewer-divider"]} /> : null}
-          <Button size="icon" variant="ghost" aria-label={s("close")} className={c["file-viewer-close"]} onClick={() => setOpen(false)}>
+          <Button size="icon" variant="ghost" aria-label={s("close")} className={cn(centerClass, c["file-viewer-close"])} onClick={() => setOpen(false)}>
             <Icon name="x" />
           </Button>
         </div>

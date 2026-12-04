@@ -31,6 +31,7 @@ A minor release: the Composer's field is a rich-text editor on web and desktop (
 
 ### Fixed
 
+- **`FileViewer`**: its Buttons now centre on the cross axis. The labelled Download in the `detailed` header sat at the top of the row (and the icon Download, Close, stepper and zoom buttons took the same fault), and the no-preview Download sat at the start instead of under the centred words.
 - **`NotificationItem`**: Clear is drawn in the row's actions only when `onClear` is passed (it was always drawn, and did nothing without a handler), and the actions bar is drawn only when it holds an action, so a read row with no `onClear` draws none. Mark as read is unchanged.
 
 ## 2.10.0
