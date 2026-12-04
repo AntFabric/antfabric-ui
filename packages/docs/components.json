@@ -2036,7 +2036,7 @@
       "level": "molecule",
       "status": "beta",
       "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
-      "description": "What a message carries besides words: a file with its type and size, an image thumbnail, a link preview, or a voice note. Uploading, paused and failed states live on the card itself, and compact is the staged chip inside the composer.",
+      "description": "What a message carries besides words: a file with its type and size (or a picture of it, such as a PDF's first page or a video's poster), an image thumbnail, a link preview, or a voice note. Uploading, paused and failed states live on the card itself, and compact is the staged chip inside the composer.",
       "files": {
         "react": "packages/react/src/components/messaging/attachment-card.tsx",
         "reactNative": "packages/react-native/src/components/messaging/attachment-card.tsx",
@@ -2050,7 +2050,7 @@
         "root": {
           "slot": "attachment-card",
           "element": "div",
-          "description": "The card's root: it holds one of the five cards (a file, an image, a link preview, a voice note, or the compact chip) at its own width. Composed from Button (download, cancel, retry, remove, play) and Icon; every other part is its own data-slot (attachment-card-file-card, -file-open, -badge, -file-name, -meta, -track, -fill, -image-card, -image, -scrim, -failed-overlay, -link-card, -link-open, -link-thumb, -voice-card, -wave, -bar, -chip, …).",
+          "description": "The card's root: it holds one of the five cards (a file, an image, a link preview, a voice note, or the compact chip) at its own width. Composed from Button (download, cancel, retry, remove, play) and Icon; every other part is its own data-slot (attachment-card-file-card, -file-open, -badge, -file-name, -meta, -track, -fill, -image-card, -image, -scrim, -failed-overlay, -thumbnail, -thumbnail-badge, -thumbnail-caption, -poster-scrim, -poster-play, -poster-duration, -link-card, -link-open, -link-thumb, -voice-card, -wave, -bar, -chip, …).",
           "required": true,
           "props": {
             "kind": { "type": "enum", "default": "file", "options": ["file", "image", "link", "voice"] },
@@ -2100,9 +2100,14 @@
             "error": { "type": "string", "description": "Shown when status is failed.", "default": "" },
             "src": {
               "type": "string",
-              "description": "Image thumbnail, or the link preview's image. A server-rendered thumbnail, never the full file.",
+              "description": "Image thumbnail, or the link preview's image. A server-rendered thumbnail, never the full file. A file's own picture (a PDF's first page, a video's poster) is `thumbnail`.",
               "default": "",
               "sample": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 400'><rect width='640' height='400' fill='%23f3efe9'/><rect x='32' y='32' width='576' height='44' rx='10' fill='%23ffffff'/><rect x='48' y='48' width='120' height='12' rx='6' fill='%23fe4632'/><rect x='32' y='96' width='272' height='272' rx='14' fill='%23ffffff'/><rect x='336' y='96' width='272' height='128' rx='14' fill='%239fa6ff'/><rect x='336' y='240' width='272' height='128' rx='14' fill='%23ffffff'/><rect x='56' y='124' width='180' height='14' rx='7' fill='%230e1828'/><rect x='56' y='150' width='220' height='10' rx='5' fill='%23c9c4bd'/><rect x='56' y='170' width='200' height='10' rx='5' fill='%23c9c4bd'/></svg>"
+            },
+            "thumbnail": {
+              "type": "string",
+              "description": "A picture of a file that is not an image, as a server renders it: a PDF's or a document's first page, a video's poster frame. With it, a ready file card is drawn in the image card's frame (its attachment-card-image-card, -image-open and -image parts, so the classes that size an image card size it too): the picture, the file's badge on its top corner (attachment-card-thumbnail-badge), and the name with the type and size under it (attachment-card-thumbnail-caption). The whole card is one press that calls onOpen, named \"Preview <name>\" (desktop/web) or \"<name>, <size> · <badge>. Open\" (mobile). With fileType video it is a poster: a round play disc on a scrim in the middle (attachment-card-poster-scrim, -poster-play) and `duration` on the bottom corner (attachment-card-poster-duration), and the press is named \"Play <name>, <duration>\". A file still uploading, paused or failed, a picture that will not load, and the staged chip (compact) draw as they do without it. Pass PNG, JPEG or WebP: the phone's Image does not draw SVG.",
+              "default": ""
             },
             "title": {
               "type": "string",
@@ -2123,7 +2128,12 @@
               "sample": "Freeze on 12 November, staging soak for 48 hours, then the mobile and desktop builds ship together."
             },
             "url": { "type": "string", "default": "", "sample": "https://github.com/antfabric/platform/pull/4127" },
-            "duration": { "type": "string", "description": "Voice note length.", "default": "", "sample": "0:42" },
+            "duration": {
+              "type": "string",
+              "description": "Voice note length, or a video's: drawn on the corner of its `thumbnail` poster and added to the press's name.",
+              "default": "",
+              "sample": "0:42"
+            },
             "waveform": {
               "type": "array",
               "description": "Bar heights in px (4–28), sampled to fit the width. Drawn, never announced.",
@@ -2181,7 +2191,7 @@
             },
             "downloadable": {
               "type": "boolean",
-              "description": "Image card only, once it is ready: a Download Button (secondary, icon-sm) on the picture's top corner. On a mouse it shows when the card is hovered or the button has focus; on a touch screen it is always shown. Pressing it calls `onDownload` and does not open the picture. Not drawn on an uploading, paused or failed image, on the staged chip, or on a file, link or voice card (a file card always has its Download). Its name is \"Download <name>\".",
+              "description": "Image card only, once it is ready, and a file card drawn with its `thumbnail`: a Download Button (secondary, icon-sm) on the picture's top corner. On a mouse it shows when the card is hovered or the button has focus; on a touch screen it is always shown. Pressing it calls `onDownload` and does not open the picture. Not drawn on an uploading, paused or failed image, on the staged chip, or on a plain file, link or voice card (a plain file card always has its Download). Its name is \"Download <name>\".",
               "default": false,
               "platforms": ["web", "desktop"]
             },
@@ -2191,7 +2201,7 @@
             },
             "onDownload": {
               "type": "event",
-              "description": "Download was pressed: on a ready file card's button, or on a ready image card's when it is `downloadable`.",
+              "description": "Download was pressed: on a ready file card's button, or on a ready image card's or a file's `thumbnail` card's when it is `downloadable`.",
               "platforms": ["web", "desktop"]
             },
             "onStatusChange": {
@@ -2219,7 +2229,7 @@
             },
             "classNames": {
               "type": "object",
-              "description": "Classes per part, by data-slot, merged over each part's own: { attachment-card-file-card, attachment-card-file-open, attachment-card-badge, attachment-card-meta, attachment-card-track, attachment-card-fill, attachment-card-image-card, attachment-card-image-open, attachment-card-image, … }. `attachment-card-image-download` is merged onto the image card's Download Button (when `downloadable`), which keeps its own `data-slot=\"button\"`. `attachment-card-image` sizes the picture: the image card's height is a class on it (`h-25` for a 100pt preview), 1.2 fixed it at 225."
+              "description": "Classes per part, by data-slot, merged over each part's own: { attachment-card-file-card, attachment-card-file-open, attachment-card-badge, attachment-card-meta, attachment-card-track, attachment-card-fill, attachment-card-image-card, attachment-card-image-open, attachment-card-image, attachment-card-thumbnail, attachment-card-thumbnail-badge, attachment-card-thumbnail-caption, attachment-card-poster-scrim, attachment-card-poster-play, attachment-card-poster-play-icon, attachment-card-poster-duration, … }. `attachment-card-image-download` is merged onto the image card's Download Button (when `downloadable`), which keeps its own `data-slot=\"button\"`. `attachment-card-image` sizes the picture: the image card's height is a class on it (`h-25` for a 100pt preview), 1.2 fixed it at 225. A file drawn with its `thumbnail` uses the image card's parts, so the same classes size it."
             }
           }
         }
@@ -2229,7 +2239,8 @@
           "File: \"Preview Q4-release-checklist.pdf\" (desktop/web) or \"Q4-release-checklist.pdf, 2.4 MB · PDF. Open\" (mobile): the action is part of the name.",
           "While it is not ready the file card's name carries the state, since a button's children are not read: \"Q4-release-checklist.pdf, uploading, 64%\", \"…upload paused at 64%\", \"…. Upload failed. Check your connection and try again.\" A progressbar sibling (web) or the stop's value (phone) exposes the percent.",
           "A stall or a failure is announced when it happens (assertive for a failure); the percent is not read on every change.",
-          "Image: \"Photo, <name>, <size>. Open\". Thumbnails are decorative because the label already names them. A waveform is hidden and the play button carries the duration."
+          "Image: \"Photo, <name>, <size>. Open\". Thumbnails are decorative because the label already names them. A waveform is hidden and the play button carries the duration.",
+          "A file drawn with its `thumbnail` keeps its file card's name (\"Preview Q4-release-checklist.pdf\" on desktop/web, \"Q4-release-checklist.pdf, 2.4 MB · PDF. Open\" on the phone); the picture, its badge, the play disc and the length are decorative. A video's poster is one button named for playing it, with its length when `duration` is given: \"Play design-crit-recording.mp4, 12:40\" (the `playName` string, then `duration` as a detail)."
         ]
       },
       "examples": [
@@ -2331,6 +2342,26 @@
           "description": "downloadable draws a Download button on a ready image's corner, shown on hover or focus with a mouse and always on a touch screen. It calls onDownload and does not open the picture.",
           "props": { "kind": "image", "name": "crash-screenshot.png", "size": "640 KB", "downloadable": true },
           "platforms": ["web", "desktop"]
+        },
+        {
+          "name": "File with a thumbnail",
+          "description": "thumbnail draws a ready file's own picture in the image card's frame, here a PDF's first page: the badge sits on its corner, the name, type and size under it, and the whole card opens the preview.",
+          "props": {
+            "thumbnail": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCA2NDAgNDAwJz48cmVjdCB3aWR0aD0nNjQwJyBoZWlnaHQ9JzQwMCcgZmlsbD0nI2U5ZTZlMScvPjxyZWN0IHg9JzE1MCcgeT0nMjgnIHdpZHRoPSczNDAnIGhlaWdodD0nNDAwJyByeD0nNicgZmlsbD0nI2ZmZmZmZicvPjxyZWN0IHg9JzE4MicgeT0nNjAnIHdpZHRoPSc1NicgaGVpZ2h0PScxMCcgcng9JzUnIGZpbGw9JyNmZTQ2MzInLz48cmVjdCB4PScxODInIHk9Jzg0JyB3aWR0aD0nMjIwJyBoZWlnaHQ9JzE4JyByeD0nNicgZmlsbD0nIzBlMTgyOCcvPjxyZWN0IHg9JzE4MicgeT0nMTE0JyB3aWR0aD0nMTgwJyBoZWlnaHQ9JzgnIHJ4PSc0JyBmaWxsPScjYzljNGJkJy8+PHJlY3QgeD0nMTgyJyB5PScxNTAnIHdpZHRoPScyNzYnIGhlaWdodD0nMScgZmlsbD0nI2U3ZTdlNycvPjxyZWN0IHg9JzE4MicgeT0nMTc0JyB3aWR0aD0nMTQnIGhlaWdodD0nMTQnIHJ4PSczJyBmaWxsPScjMjJhMDZiJyBzdHJva2U9JyMyMmEwNmInIHN0cm9rZS13aWR0aD0nMS41Jy8+PHJlY3QgeD0nMjA4JyB5PScxNzcnIHdpZHRoPScyMDAnIGhlaWdodD0nOCcgcng9JzQnIGZpbGw9JyNjOWM0YmQnLz48cmVjdCB4PScxODInIHk9JzIxNCcgd2lkdGg9JzE0JyBoZWlnaHQ9JzE0JyByeD0nMycgZmlsbD0nIzIyYTA2Yicgc3Ryb2tlPScjMjJhMDZiJyBzdHJva2Utd2lkdGg9JzEuNScvPjxyZWN0IHg9JzIwOCcgeT0nMjE3JyB3aWR0aD0nMTY4JyBoZWlnaHQ9JzgnIHJ4PSc0JyBmaWxsPScjYzljNGJkJy8+PHJlY3QgeD0nMTgyJyB5PScyNTQnIHdpZHRoPScxNCcgaGVpZ2h0PScxNCcgcng9JzMnIGZpbGw9JyMyMmEwNmInIHN0cm9rZT0nIzIyYTA2Yicgc3Ryb2tlLXdpZHRoPScxLjUnLz48cmVjdCB4PScyMDgnIHk9JzI1Nycgd2lkdGg9JzIzNicgaGVpZ2h0PSc4JyByeD0nNCcgZmlsbD0nI2M5YzRiZCcvPjxyZWN0IHg9JzE4MicgeT0nMjk0JyB3aWR0aD0nMTQnIGhlaWdodD0nMTQnIHJ4PSczJyBmaWxsPScjZmZmZmZmJyBzdHJva2U9JyNjOWM0YmQnIHN0cm9rZS13aWR0aD0nMS41Jy8+PHJlY3QgeD0nMjA4JyB5PScyOTcnIHdpZHRoPScxNTAnIGhlaWdodD0nOCcgcng9JzQnIGZpbGw9JyM2YjcyODAnLz48cmVjdCB4PScxODInIHk9JzMzNCcgd2lkdGg9JzE0JyBoZWlnaHQ9JzE0JyByeD0nMycgZmlsbD0nI2ZmZmZmZicgc3Ryb2tlPScjYzljNGJkJyBzdHJva2Utd2lkdGg9JzEuNScvPjxyZWN0IHg9JzIwOCcgeT0nMzM3JyB3aWR0aD0nMTkwJyBoZWlnaHQ9JzgnIHJ4PSc0JyBmaWxsPScjNmI3MjgwJy8+PC9zdmc+"
+          }
+        },
+        {
+          "name": "Video poster",
+          "description": "With fileType video the thumbnail is a poster: a play disc on a scrim in the middle and duration on its corner. The card is one press, named \"Play design-crit-recording.mp4, 12:40\".",
+          "props": {
+            "name": "design-crit-recording.mp4",
+            "fileType": "video",
+            "badge": "MP4",
+            "typeLabel": "Video",
+            "size": "184 MB",
+            "duration": "12:40",
+            "thumbnail": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCA2NDAgNDAwJz48cmVjdCB3aWR0aD0nNjQwJyBoZWlnaHQ9JzQwMCcgZmlsbD0nIzBlMTgyOCcvPjxyZWN0IHg9JzQwJyB5PSczMicgd2lkdGg9JzU2MCcgaGVpZ2h0PSczMzYnIHJ4PScxMCcgZmlsbD0nIzFkMjczOCcvPjxyZWN0IHg9JzQwJyB5PSczMicgd2lkdGg9JzU2MCcgaGVpZ2h0PScyOCcgcng9JzEwJyBmaWxsPScjMjczMjQ2Jy8+PGNpcmNsZSBjeD0nNjAnIGN5PSc0Nicgcj0nNScgZmlsbD0nI2ZlNDYzMicvPjxjaXJjbGUgY3g9Jzc2JyBjeT0nNDYnIHI9JzUnIGZpbGw9JyNmZmIwMjAnLz48Y2lyY2xlIGN4PSc5MicgY3k9JzQ2JyByPSc1JyBmaWxsPScjMjJhMDZiJy8+PHJlY3QgeD0nNTYnIHk9Jzc2JyB3aWR0aD0nMTIwJyBoZWlnaHQ9JzI3Nicgcng9JzgnIGZpbGw9JyMyNzMyNDYnLz48cmVjdCB4PScxOTInIHk9Jzc2JyB3aWR0aD0nMzkyJyBoZWlnaHQ9JzE2MCcgcng9JzgnIGZpbGw9JyM5ZmE2ZmYnLz48cmVjdCB4PScxOTInIHk9JzI1Micgd2lkdGg9JzE4OCcgaGVpZ2h0PScxMDAnIHJ4PSc4JyBmaWxsPScjZjNlZmU5Jy8+PHJlY3QgeD0nMzk2JyB5PScyNTInIHdpZHRoPScxODgnIGhlaWdodD0nMTAwJyByeD0nOCcgZmlsbD0nI2ZlNDYzMicvPjxyZWN0IHg9JzcyJyB5PSc5Nicgd2lkdGg9Jzg4JyBoZWlnaHQ9JzEwJyByeD0nNScgZmlsbD0nIzViNjU3NycvPjxyZWN0IHg9JzcyJyB5PScxMTgnIHdpZHRoPSc2NCcgaGVpZ2h0PScxMCcgcng9JzUnIGZpbGw9JyM1YjY1NzcnLz48cmVjdCB4PSc3MicgeT0nMTQwJyB3aWR0aD0nNzYnIGhlaWdodD0nMTAnIHJ4PSc1JyBmaWxsPScjNWI2NTc3Jy8+PC9zdmc+"
+          }
         }
       ],
       "edgeCases": [
@@ -2367,7 +2398,12 @@
         {
           "title": "Image will not load",
           "platforms": ["web", "desktop", "mobile"],
-          "handling": "A thumbnail that 404s or fails to decode falls back to the file card with the image badge, so the file can still be downloaded. A deleted or no-longer-shared file shows \"This file is no longer available\" with no actions."
+          "handling": "A thumbnail that 404s or fails to decode falls back to the file card with the image badge, so the file can still be downloaded. A file's own `thumbnail` that will not load draws its file card, as it would without one. A deleted or no-longer-shared file shows \"This file is no longer available\" with no actions."
+        },
+        {
+          "title": "A file with a thumbnail that is still uploading",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "The picture is drawn only once the file is ready. While it uploads, is paused or failed, the card is the file card with its bar, Cancel and Retry, as without a thumbnail; the staged chip in the composer never draws it."
         },
         {
           "title": "A staged file is pressed",
@@ -2434,6 +2470,7 @@
           "notes": [
             "Files: a 40pt recessed squircle with the family glyph tinted (PDF red, sheet green), \"2.4 MB · PDF\" faint.",
             "Images: a 220 × 165 tile. Tap opens MediaViewer with swipe between this message's images and videos, pinch to zoom, swipe down to close.",
+            "A ready file's `thumbnail` draws in the same 220-wide frame: the picture with the family glyph on its corner and the name and \"2.4 MB · PDF\" under it; a video's poster adds the play disc and its length. Pass PNG, JPEG or WebP: Image does not draw SVG.",
             "`downloadable` is not applicable on the phone: the image tile draws no button, and pressing the picture opens the viewer, which has Download (Save image).",
             "A file the phone can preview opens in MediaViewer; anything else is Share on iOS and Save to device on Android, and the label says which.",
             "The composer tray chip shows the picture during the upload, not after, so you can still change your mind about the right file."
@@ -18936,7 +18973,7 @@
             },
             "attachments": {
               "type": "array",
-              "description": "Attachment { key, kind, name, fileType, badge, badgeIcon, typeLabel, size, status, progress, src, title, domain, description, url, duration, downloadable } per item, drawn as an attachment card each. `downloadable` puts a Download button on a ready image (web and desktop): `onAttachmentDownload(attachment)` fires for images then too; the phone opens the picture in its viewer, which has Download.",
+              "description": "Attachment { key, kind, name, fileType, badge, badgeIcon, typeLabel, size, status, progress, src, title, domain, description, url, duration, thumbnail, downloadable } per item, drawn as an attachment card each. `thumbnail` is a ready file's own picture (a PDF's first page, a video's poster), drawn in the image card's frame. `downloadable` puts a Download button on a ready image (web and desktop): `onAttachmentDownload(attachment)` fires for images then too; the phone opens the picture in its viewer, which has Download.",
               "default": []
             },
             "addReaction": {

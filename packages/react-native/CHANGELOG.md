@@ -2,13 +2,14 @@
 
 ## 2.11.0
 
-A minor release: suggestion lists in groups with a heading each, and a workspace's own emoji as pictures in the EmojiPicker, reaction pills and RichText, as on the web. The Composer keeps its text field on the phone (rich formatting is web and desktop only; the Formatting button is the phone's way).
+A minor release: suggestion lists in groups with a heading each, a workspace's own emoji as pictures in the EmojiPicker, reaction pills and RichText, and a file's own picture on AttachmentCard, as on the web. The Composer keeps its text field on the phone (rich formatting is web and desktop only; the Formatting button is the phone's way).
 
 ### Added
 
 - **`ComposerSuggestion.group`**: consecutive rows with the same `group` share one heading, each run announced as a group; with any `group`, the single heading is not drawn.
 - **Custom emoji pictures**: `EmojiItem.image` in the EmojiPicker (`emoji-picker-emoji-image`), a reaction's `image` in `ReactionPill`, and `RichText` `emoji` drawing a known `:name:` as its picture inside the paragraph (the body's size, so it sits on the line). Pass PNG, GIF or WebP: React Native's `Image` does not draw SVG.
 - **`FileViewer` `zoomable`** (default `false`, which draws exactly what it drew): on iOS the image pinches to zoom, from fitted to 400%, and is dragged while zoomed (React Native's ScrollView zoom; no new dependency); another file, or closing, starts fitted. Android's ScrollView has no zoom, so there the image stays fitted. The phone draws no zoom buttons, and **`FileViewerSlot`** is unchanged.
+- **`AttachmentCard` `thumbnail`** (default `""`, which draws exactly what it drew), as on the web: a ready file's own picture in the image card's frame, with the family's glyph on its corner and the size and type under the name ("184 MB · MP4"). The press keeps the file card's name (`fileOpenPhone`). A video's poster adds the play disc on a scrim and `duration` on its corner, and its press is named "Play {name}, {duration}" (`playName`). A file still uploading, paused or failed, a picture that will not load, and the staged chip draw as before; `downloadable` stays web and desktop only. **`Message`** forwards `Attachment.thumbnail`. Pass PNG, JPEG or WebP: `Image` does not draw SVG.
 
 A video still shows FileViewer's no-preview state with Download on the phone: React Native has no video view and the kit adds no native player. `FileViewerFile.poster` is not drawn there.
 

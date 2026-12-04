@@ -2,7 +2,7 @@
 
 ## 2.11.0
 
-A minor release: the Markdown ↔ editor document conversion the rich-text Composer uses, suggestion groups and custom emoji pictures in the shared types.
+A minor release: the Markdown ↔ editor document conversion the rich-text Composer uses, suggestion groups, custom emoji pictures and a file's own picture in the shared types.
 
 ### Added
 
@@ -13,6 +13,9 @@ A minor release: the Markdown ↔ editor document conversion the rich-text Compo
 - **`FileViewerFile.poster`** (optional): a video's still, shown before it plays; checked as an image URL.
 - **`file-viewer` spec**: the parts `file-viewer-video` (a video, fitted in the stage as an image is), `file-viewer-zoom` and `file-viewer-zoom-level` (FileViewer's new `zoomable`), drawn only for a video or with `zoomable`; **`fileViewerZoom`**, the classes a zoomable image's stage and image take while it is dragged or glides to a level; `fileViewerPhone` gains `zoom` (the phone's zoomable stage on iOS). Every existing part draws as before.
 - **`file-viewer` strings `zoomIn`, `zoomOut`, `fit` and `zoomLevel`** ("Zoom in", "Zoom out", "Fit to window", "{n}%"): the zoom buttons' names and the level, read on web and desktop.
+- **`Attachment.thumbnail`** (optional): a ready file's own picture, such as a PDF's first page or a video's poster, which an attachment card draws. Nothing else about the type changes.
+- **`attachment-card` spec**: the parts `attachment-card-thumbnail`, `attachment-card-thumbnail-badge`, `attachment-card-thumbnail-caption`, `attachment-card-poster-scrim`, `attachment-card-poster-play`, `attachment-card-poster-play-icon` and `attachment-card-poster-duration`, drawn only for a ready file with a `thumbnail`. Every existing part draws as before.
+- **`attachment-card` string `playName`** ("Play {name}"): a video poster's accessible name. With a `duration`, the card adds it through the shared `withDetail` ("Play design-crit-recording.mp4, 12:40").
 
 ### Fixed
 

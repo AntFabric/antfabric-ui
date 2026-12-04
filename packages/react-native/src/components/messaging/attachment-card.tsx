@@ -45,6 +45,8 @@ export interface AttachmentCardProps extends RootProps {
   error?: string;
   /** Image thumbnail, or the link preview's image. */
   src?: string;
+  /** A ready file's picture (a PDF's first page, a video's poster): the card draws it in the image card's frame, with the glyph on its corner and the name and meta under it. A video's adds a play disc and `duration`. Empty, or a picture that will not load, draws the file card. React Native's `Image` does not draw SVG. */
+  thumbnail?: string;
   /** Link preview title (og:title). */
   title?: string;
   /** Link preview site, shown above the title. */
@@ -52,7 +54,7 @@ export interface AttachmentCardProps extends RootProps {
   /** Link preview description, two lines at most. */
   description?: string;
   url?: string;
-  /** Voice note length. */
+  /** Voice note length, or a video's on its poster. */
   duration?: string;
   /** Bar heights in points (4–28). Drawn, never announced. */
   waveform?: number[];
@@ -288,6 +290,69 @@ function ImageCard(p: Card & { onBroken: () => void }) {
   );
 }
 
+/**
+ * A ready file with a picture of itself (a PDF's first page, a video's poster): the image card's frame, its press and its picture, the file's glyph on
+ * the picture's corner, and the name and meta under it. A video's poster also has a play disc in the middle and its length on the corner, and its
+ * press is named for playing it.
+ */
+function ThumbnailCard(p: Card & { onBroken: () => void }) {
+  const { t } = useTheme();
+  const { strings } = p;
+  const str = useStrings("attachment-card", strings);
+  const press = usePress();
+  const c = mergeSlots(attachmentCard(), p.extra, "attachment-card");
+  const shared = { strings: p.strings, extra: p.extra };
+  const force = press.pressed ? "active" : press.focused ? "focus-visible" : undefined;
+  const video = p.fileType === "video";
+  const play = str("playName", { name: p.name });
+  const label = !video ? str("fileOpenPhone", { name: p.name, size: p.size, badge: p.badge }) : p.duration ? str("withDetail", { label: play, detail: p.duration }) : play;
+  // The scrim lets touches through with the `pointerEvents` prop, not a class.
+  const scrim = c.posterScrim.split(" ").filter((x) => x !== "pointer-events-none").join(" ");
+  const disc = splitType(c.posterPlay);
+  return (
+    <View testID="attachment-card.imageCard" {...slotProps("attachment-card-image-card")} className={c.imageCard}>
+      <Pressable
+        testID="attachment-card.thumbnailOpen"
+        {...slotProps("attachment-card-image-open")}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        onPress={p.open}
+        {...press.handlers}
+        className={phonePress(splitType(c.imageOpen).view)}
+        data-af-force={force}
+        style={press.focused ? { boxShadow: `inset 0 0 0 3px ${t.color.border.focus}` } : undefined}
+      >
+        <View testID="attachment-card.thumbnail" {...slotProps("attachment-card-thumbnail")} className={phoneBox(c.thumbnail)}>
+          <Image {...slotProps("attachment-card-image")} source={{ uri: p.thumbnail }} accessibilityIgnoresInvertColors resizeMode="cover" onError={p.onBroken} className={phoneBox(c.image)} />
+          {video ? (
+            <View testID="attachment-card.posterScrim" {...slotProps("attachment-card-poster-scrim")} pointerEvents="none" className={scrim}>
+              <View testID="attachment-card.posterPlay" {...slotProps("attachment-card-poster-play")} className={disc.view}>
+                <PartClasses.Provider value={{ icon: { slot: "attachment-card-poster-play-icon", className: c.posterPlayIcon, colorClassName: disc.text, testID: "attachment-card.posterPlayIcon" } }}>
+                  <Icon name="play" />
+                </PartClasses.Provider>
+              </View>
+            </View>
+          ) : null}
+          {video && p.duration ? (
+            <Text testID="attachment-card.posterDuration" {...slotProps("attachment-card-poster-duration")} maxFontSizeMultiplier={fontScale.content} numberOfLines={1} className={phoneText(c.posterDuration)}>
+              {p.duration}
+            </Text>
+          ) : null}
+          <View testID="attachment-card.thumbnailBadge" {...slotProps("attachment-card-thumbnail-badge")} className={c.thumbnailBadge}>
+            <FileBadge fileType={p.fileType} {...shared} />
+          </View>
+        </View>
+        <View testID="attachment-card.thumbnailCaption" {...slotProps("attachment-card-thumbnail-caption")} className={splitType(c.thumbnailCaption).view}>
+          <FileName name={p.name} {...shared} />
+          <Text testID="attachment-card.meta" {...slotProps("attachment-card-meta")} maxFontSizeMultiplier={fontScale.content} numberOfLines={1} className={phoneText(c.meta)}>
+            {[p.size, p.badge].filter(Boolean).join(" · ")}
+          </Text>
+        </View>
+      </Pressable>
+    </View>
+  );
+}
+
 function LinkCard(p: Card) {
   const { strings } = p;
   const str = useStrings("attachment-card", strings);
@@ -415,7 +480,8 @@ function Chip(p: Card) {
 
 /**
  * The phone's AttachmentCard: the same props and parts as the web's, from the same spec through Uniwind. The type of each `Text` is its part's
- * own (React Native has no inherited type); a press dims; the picture of an image card is sized by a class on `attachment-card-image`.
+ * own (React Native has no inherited type); a press dims; the picture of an image card, or of a ready file's `thumbnail`, is sized by a class on
+ * `attachment-card-image`.
  */
 export function AttachmentCard({
   kind = "file",
@@ -429,6 +495,7 @@ export function AttachmentCard({
   progress = 0,
   error = "",
   src = "",
+  thumbnail = "",
   title = "",
   domain = "",
   description = "",
@@ -460,6 +527,8 @@ export function AttachmentCard({
   // A thumbnail that will not load falls back to the file card with the image glyph, so the file can still be opened.
   const [broken, setBroken] = useState<string | null>(null);
   const asFile = kind === "image" && !compact && src !== "" && broken === src;
+  // A file's own picture (a PDF's first page, a video's poster) once the file is ready; while it uploads, or if the picture will not load, the file card.
+  const pictured = kind === "file" && !compact && state === "ready" && thumbnail !== "" && broken !== thumbnail;
   // iOS has no live regions: a stall or a failure that arrives while the person is elsewhere is said.
   const last = useRef(state);
   useEffect(() => {
@@ -480,6 +549,7 @@ export function AttachmentCard({
     progress: Math.min(100, Math.max(0, progress)),
     error: error || str("error"),
     src,
+    thumbnail,
     title,
     domain,
     description,
@@ -508,6 +578,8 @@ export function AttachmentCard({
     <View {...rootProps(rest)} testID={partId(testID, "attachment-card", "root")} {...slotProps("attachment-card")} className={nativeClasses(splitType(rootClass).view, className)} style={style}>
       {compact && kind !== "link" && kind !== "voice" ? (
         <Chip {...p} />
+      ) : pictured ? (
+        <ThumbnailCard {...p} onBroken={() => setBroken(thumbnail)} />
       ) : kind === "file" || asFile ? (
         <FileCard {...p} />
       ) : kind === "image" ? (
