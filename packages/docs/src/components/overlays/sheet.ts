@@ -22,6 +22,23 @@ const nav: Scene[] = [
   itemScene({ title: "Chat", leading: "icon", icon: "hash" }),
 ];
 
+const notifications: Scene[] = ([
+  ["Comment on the launch plan", "Priya Raman replied 2 minutes ago", "message-square"],
+  ["Build finished", "Release 2.4 passed every check", "check"],
+  ["New teammate", "Arjun Mehta joined the platform team", "users"],
+  ["Review requested", "Sana Qureshi asked for a look at the billing page", "eye"],
+  ["Deadline moved", "The audit is now due on Friday", "calendar"],
+  ["Mention in a thread", "Ravi Nair mentioned you in the design review", "at-sign"],
+  ["File shared", "Quarterly numbers were shared with you", "file"],
+  ["Invitation accepted", "Meera Das accepted your invitation", "mail"],
+  ["Storage nearly full", "The workspace has used 90% of its space", "briefcase"],
+  ["Backup complete", "Last night's backup finished without errors", "check"],
+  ["Password changed", "Your password was changed from a new device", "eye"],
+  ["Meeting starts soon", "Weekly planning begins in 15 minutes", "calendar"],
+  ["Comment resolved", "Tom Becker resolved a comment on the roadmap", "message-square"],
+  ["Weekly summary", "Your activity for the week is ready to read", "file"],
+] as [string, string, string][]).map(([title, subtitle, icon]) => itemScene({ title, subtitle, leading: "icon", icon }));
+
 const docs: ComponentDocs = {
   id: "sheet",
   name: "Sheet",
@@ -182,9 +199,18 @@ const docs: ComponentDocs = {
       platforms: ["web", "desktop"],
       props: { children: sheetScene({ side: "left", className: "w-71", label: "Menu", showClose: false, body: nav }) },
     },
+    {
+      name: "Taller than the window",
+      description: "A long list in SheetBody: the header and the footer stay, the body scrolls.",
+      props: { children: sheetScene({ title: "Notifications", subtitle: "Everything since Monday", body: notifications, footer: actions }) },
+    },
   ],
   edgeCases: [
-    { title: "Taller than the window", platforms: ["web", "desktop"], handling: "Only the body scrolls; the header and the footer stay in view." },
+    {
+      title: "Taller than the window",
+      platforms: ["web", "desktop"],
+      handling: "Only the body scrolls; the header and the footer stay in view. Long content goes inside SheetBody: put it straight into SheetContent and nothing scrolls. An element between SheetContent and SheetBody (a form, a wrapper) must be `flex flex-1 flex-col min-h-0` so it can shrink and the body can scroll.",
+    },
     { title: "A window narrower than the sheet", platforms: ["web", "desktop"], handling: "The panel is never wider than the window: on a phone-width browser it fills it." },
     {
       title: "A right-click, or a press on the scrim's scrollbar",
