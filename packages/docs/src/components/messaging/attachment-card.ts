@@ -617,7 +617,7 @@ const docs: ComponentDocs = {
         {
           kind: "state",
           title: "A refusal fails it",
-          detail: "The chip turns crimson, Didn't upload, and the reason is said once in a sentence. The other files on the message stay sendable.",
+          detail: "The chip turns crimson, Didn't upload, and the reason is said once in a sentence. Send holds until it is retried or removed, and the line under the box says \"Remove or retry the file that couldn't upload\": the message never goes without it. The other files stay staged.",
           code: "this.emit('failed', refusalSentence(thrown, this.file.name), this.confirmedBytes)  ·  patch(item.key, { status: 'failed' })",
         },
         {
@@ -744,6 +744,7 @@ const docs: ComponentDocs = {
                 props: {
                   value: "Release notes for 4.12 — comments by Thursday, please.",
                   focused: true,
+                  onAttachmentRetry: true,
                   attachments: [
                     {
                       kind: "file",
@@ -777,6 +778,7 @@ const docs: ComponentDocs = {
                 props: {
                   value: "Release notes for 4.12 — comments by Thursday, please.",
                   focused: true,
+                  onAttachmentRetry: true,
                   attachments: [
                     {
                       kind: "file",
@@ -810,6 +812,7 @@ const docs: ComponentDocs = {
                 props: {
                   value: "Release notes for 4.12 — comments by Thursday, please.",
                   focused: true,
+                  onAttachmentRetry: true,
                   attachments: [
                     {
                       kind: "file",

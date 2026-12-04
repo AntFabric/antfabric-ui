@@ -132,6 +132,10 @@ export const messaging = {
     /** Where the reply would also go, when `alsoSendTo` is empty. */
     conversation: "the conversation",
     uploadWaiting: "Waiting for the upload to finish",
+    /** In the upload wait's place while a staged file has failed and at least one failed file offers Retry: Send holds until it is retried or removed. */
+    uploadFailed: "Remove or retry the file that couldn't upload",
+    /** The same when no failed file offers Retry: only removing it lets the message go. */
+    uploadFailedRemove: "Remove the file that couldn't upload",
     /** The hint under the field when Enter sends: "⇧↵ for a new line". */
     newLine: "{keys} for a new line",
     /** The hint when Mod+Enter sends. */

@@ -87,7 +87,7 @@ export interface ComposerProps extends RootProps {
   streaming?: boolean;
   /** A staged file is still uploading. Send waits for it. */
   attachmentsLoading?: boolean;
-  /** Staged files, drawn as compact attachment cards above the text. */
+  /** Staged files, drawn as compact attachment cards above the text. While one has `status: "failed"`, Send holds, as it waits for an upload, until it is retried or removed. */
   attachments?: Attachment[];
   /** Silent until the draft is near the limit: "1,000 left", then "240 over". */
   lengthHint?: string;
@@ -395,7 +395,11 @@ export function Composer({
   const typed = draft.trim() !== "";
   // Something to send: words, or (outside editing) at least one staged file, which may go with no words at all.
   const content = typed || (!editing && attachments.length > 0);
-  const sendable = content && !attachmentsLoading && !tooLong && !offline && !disabled && !streaming;
+  // A staged file that failed holds Send, as an upload does, so a message never goes without a file the person staged: they retry it or remove it.
+  const failed = attachments.some((a) => a.status === "failed");
+  // What holds Send, in words: a failed file outranks an upload still going, and names Retry only when a failed file offers it.
+  const held = failed ? (onAttachmentRetry ? str("uploadFailed") : str("uploadFailedRemove")) : str("uploadWaiting");
+  const sendable = content && !attachmentsLoading && !failed && !tooLong && !offline && !disabled && !streaming;
   // The suggestions: the word at the caret (the end of the draft until the field reports a caret), unless back closed them for that word or
   // focus has left the field.
   const [caret, setCaret] = useState<number | null>(null);
@@ -427,8 +431,8 @@ export function Composer({
     setCaret(word.start + words.length);
     onSuggestionSelect?.(item, word.trigger);
   };
-  // Only the upload stands in the way: Send stays pressable, so a tap says why it waits.
-  const waiting = content && attachmentsLoading && !tooLong && !offline && !disabled && !streaming;
+  // Only the upload, or a failed file, stands in the way: Send stays pressable, so a tap says why it waits.
+  const waiting = content && (attachmentsLoading || failed) && !tooLong && !offline && !disabled && !streaming;
   // An edit emptied of its words: with `onEmptySave` the press goes to the app (which offers to delete the message); without it, refused as before.
   const emptySave = editing && !typed && onEmptySave !== undefined && !disabled && !streaming;
   // The counter is read at a few thresholds (100, 50, 10 left, then over), not on every keystroke.
@@ -457,8 +461,8 @@ export function Composer({
   useAnnounce(offline && str("offline"));
   useAnnounce(locked && (mode === "archived" ? str("archivedTitle") : str("readonlyTitle")));
   const send = () => {
-    // Send is disabled while a file uploads; a tap in that window says why (iOS has no live region for the hint).
-    if (waiting) announce(str("uploadWaiting"));
+    // Send waits while a file uploads or a staged file has failed; a tap in that window says why (iOS has no live region for the hint), and the draft stays.
+    if (waiting) announce(held);
     if (emptySave) {
       onEmptySave?.();
       return;
@@ -821,12 +825,12 @@ export function Composer({
           ) : null}
         </View>
       ) : null}
-      {mode === "thread" || attachmentsLoading ? (
+      {mode === "thread" || attachmentsLoading || failed ? (
         <View {...slotProps("composer-below")} className={p.below}>
           {mode === "thread" ? <AlsoSend on={also} to={alsoSendTo || str("conversation")} onToggle={() => setAlso(!also)} p={p} strings={strings} testID={testID} /> : null}
-          {attachmentsLoading ? (
+          {attachmentsLoading || failed ? (
             <Text testID={part("hint")} {...slotProps("composer-hint")} className={p.hint}>
-              {str("uploadWaiting")}
+              {held}
             </Text>
           ) : null}
           <View {...slotProps("composer-spacer")} className={p.spacer} />

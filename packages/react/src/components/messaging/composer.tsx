@@ -171,7 +171,7 @@ export interface ComposerProps extends ComponentProps<"div"> {
   streaming?: boolean;
   /** A staged file is still uploading. Send waits for it. */
   attachmentsLoading?: boolean;
-  /** Staged files, drawn as compact attachment cards above the text. */
+  /** Staged files, drawn as compact attachment cards above the text. While one has `status: "failed"`, Send holds, as it waits for an upload, until it is retried or removed. */
   attachments?: Attachment[];
   /** Silent until the draft is near the limit: "1,000 left", then "240 over". */
   lengthHint?: string;
@@ -200,7 +200,7 @@ export interface ComposerProps extends ComponentProps<"div"> {
   commands?: boolean;
   /** The product's own tools, drawn as icon buttons after the built-in ones. */
   tools?: IconActionItem[];
-  /** "⇧↵ for a new line" under the field once something is typed; `"always"` before anything is typed too. Off, only the upload wait and "Also send to" use that line. */
+  /** "⇧↵ for a new line" under the field once something is typed; `"always"` before anything is typed too. Off, only the upload wait (or a failed file's) and "Also send to" use that line. */
   keyHint?: ComposerKeyHint;
   /** Where the key hint is drawn: the line under the card (`"below"`), or the action row before the counter and Send, as "↵ to send · ⇧↵ for a new line" (`"actions"`). */
   keyHintPlacement?: ComposerKeyHintPlacement;
@@ -536,7 +536,11 @@ export function Composer({
   const typed = draft.trim() !== "";
   // Something to send: words, or (outside editing) at least one staged file, which may go with no words at all.
   const content = typed || (!editing && attachments.length > 0);
-  const sendable = content && !attachmentsLoading && !tooLong && !offline && !disabled && !streaming;
+  // A staged file that failed holds Send, as an upload does, so a message never goes without a file the person staged: they retry it or remove it.
+  const failed = attachments.some((a) => a.status === "failed");
+  // What holds Send, in words: a failed file outranks an upload still going, and names Retry only when a failed file offers it.
+  const held = failed ? (onAttachmentRetry ? s("uploadFailed") : s("uploadFailedRemove")) : s("uploadWaiting");
+  const sendable = content && !attachmentsLoading && !failed && !tooLong && !offline && !disabled && !streaming;
   // Focus draws the active edge; editing's coral edge outranks the `focused` drawing but not real focus.
   const classes = composer({ mode, size, inline, focused: inside || (focused && !editing), tooLong, alsoSend: also });
   const extra = classNames ?? {};
@@ -651,8 +655,8 @@ export function Composer({
     else setDraft(draft.slice(0, word.start) + words + draft.slice(field.caret));
     onSuggestionSelect?.(item, word.trigger);
   };
-  // Only the upload stands in the way: Send stays pressable (aria-disabled), so a press says why it waits.
-  const waiting = content && attachmentsLoading && !tooLong && !offline && !disabled && !streaming;
+  // Only the upload, or a failed file, stands in the way: Send stays pressable (aria-disabled), so a press says why it waits.
+  const waiting = content && (attachmentsLoading || failed) && !tooLong && !offline && !disabled && !streaming;
   // An edit emptied of its words: with `onEmptySave` the press goes to the app (which offers to delete the message); without it, refused as before.
   const emptySave = editing && !typed && onEmptySave !== undefined && !disabled && !streaming;
 
@@ -680,13 +684,13 @@ export function Composer({
     const words = rte ? rte.markdown() : draft;
     const hasWords = words.trim() !== "";
     const hasContent = hasWords || (!editing && attachments.length > 0);
-    // Send waits while a file uploads; a press or Enter in that window says why.
-    if (hasContent && attachmentsLoading && !tooLong && !offline && !disabled && !streaming) announce(s("uploadWaiting"));
+    // Send waits while a file uploads or a staged file has failed; a press or Enter in that window says why, and the draft stays.
+    if (hasContent && (attachmentsLoading || failed) && !tooLong && !offline && !disabled && !streaming) announce(held);
     if (editing && !hasWords && onEmptySave !== undefined && !disabled && !streaming) {
       onEmptySave?.();
       return;
     }
-    if (!(hasContent && !attachmentsLoading && !tooLong && !offline && !disabled && !streaming)) return;
+    if (!(hasContent && !attachmentsLoading && !failed && !tooLong && !offline && !disabled && !streaming)) return;
     // Cleared in the same tick as the press, so a double press cannot send twice.
     setDraft("");
     onSend?.(words);
@@ -776,9 +780,9 @@ export function Composer({
   // The key hint: once something is typed, or from the start with "always"; under the card, or in the action row before Send.
   const hinting = showKeyHint !== false && (typed || showKeyHint === "always");
   const hintBelow = keyHintPlacement === "below";
-  const keyHint = hinting && hintBelow && !attachmentsLoading && !offline && !editing;
-  const keyHintInRow = hinting && !hintBelow && !attachmentsLoading && !offline && !editing;
-  const showBelow = mode === "thread" || (hinting && hintBelow && !offline && !locked) || attachmentsLoading;
+  const keyHint = hinting && hintBelow && !attachmentsLoading && !failed && !offline && !editing;
+  const keyHintInRow = hinting && !hintBelow && !attachmentsLoading && !failed && !offline && !editing;
+  const showBelow = mode === "thread" || (hinting && hintBelow && !offline && !locked) || attachmentsLoading || failed;
   // Each format's icon (the product's from `formatIcons`, else the kit's) and its name.
   const formatTools: Record<ComposerFormat, readonly [icon: IconName, label: string]> = {
     bold: [formatIcons?.bold ?? "bold", s("bold")],
@@ -1159,9 +1163,9 @@ export function Composer({
       {showBelow && (
         <div data-slot="composer-below" className={p.below}>
           {mode === "thread" && <AlsoSend on={also} to={alsoSendTo || s("conversation")} onToggle={() => setAlso(!also)} classes={classes} extra={extra} strings={strings} />}
-          {attachmentsLoading && (
+          {(attachmentsLoading || failed) && (
             <span data-slot="composer-hint" className={p.hint}>
-              {s("uploadWaiting")}
+              {held}
             </span>
           )}
           <span data-slot="composer-spacer" className={p.spacer} />
