@@ -95,6 +95,8 @@ export interface ComposerSuggestion {
   person?: Person;
   /** What replaces the trigger and the typed words when the row is picked. Left out, the trigger, the label and a space ("@Aisha Bello "). */
   insert?: string;
+  /** The heading of the run this row belongs to: consecutive rows with the same `group` share one heading, drawn before the first ("Groups", "People", an app's name). Left out on every row, the list draws as today (one heading by trigger with `suggestionHeading`). */
+  group?: string;
 }
 
 /** A file opened in FileViewer: its name, where it is, its content type and, when known, its size in bytes. */

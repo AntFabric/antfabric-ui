@@ -7673,12 +7673,12 @@
             },
             "suggestions": {
               "type": "array",
-              "description": "The rows for what is typed after @ or / at the start of a word, or after : once two characters follow it with no space (so :) and :D stay text, and 10:30 or https://x never open it), as ComposerSuggestion { key, label, detail, args, tag, icon, emoji, person, insert }: people for a mention, commands for a slash command, emoji for :, filtered and ordered by the app. The composer holds no emoji data: an app answers onSuggestionQueryChange(\":\", query) with emojiSuggestions(searchEmoji(query, EMOJI_FULL)) from @antfabric/ui-core (EMOJI_FULL from @antfabric/ui-core/emoji-data, or its own set), which gives each row the glyph (`emoji` and `insert`), the name (`label`) and the :shortcode: (`detail`). A row with `person` (the kit's Person: name, identity, src, agent, presence) draws that person's face before its label, an extra-small decorative Avatar with their presence (composer-suggestion-avatar), in place of `icon`; a row with `emoji` draws its glyph there (composer-suggestion-emoji, decorative: the label names it). While there are rows and the word is being typed, the list is drawn over what is above the card on web and desktop (↑ and ↓ move, Enter or Tab picks, Escape closes it for that word; focus stays in the field) and above the bar on the phone (a tap picks; Android's back closes it). A closed list opens again once that word is gone (a new @, / or : typed in its place) or when the Mention or Commands button is pressed. Picking replaces the trigger and the typed words with the row's `insert`, or the trigger, its label and a space; an emoji row's glyph goes in with no space after it.",
+              "description": "The rows for what is typed after @ or / at the start of a word, or after : once two characters follow it with no space (so :) and :D stay text, and 10:30 or https://x never open it), as ComposerSuggestion { key, label, detail, args, tag, icon, emoji, person, insert, group }: people for a mention, commands for a slash command, emoji for :, filtered and ordered by the app. The composer holds no emoji data: an app answers onSuggestionQueryChange(\":\", query) with emojiSuggestions(searchEmoji(query, EMOJI_FULL)) from @antfabric/ui-core (EMOJI_FULL from @antfabric/ui-core/emoji-data, or its own set), which gives each row the glyph (`emoji` and `insert`), the name (`label`) and the :shortcode: (`detail`). A row with `person` (the kit's Person: name, identity, src, agent, presence) draws that person's face before its label, an extra-small decorative Avatar with their presence (composer-suggestion-avatar), in place of `icon`; a row with `emoji` draws its glyph there (composer-suggestion-emoji, decorative: the label names it). While there are rows and the word is being typed, the list is drawn over what is above the card on web and desktop (↑ and ↓ move, Enter or Tab picks, Escape closes it for that word; focus stays in the field) and above the bar on the phone (a tap picks; Android's back closes it). A closed list opens again once that word is gone (a new @, / or : typed in its place) or when the Mention or Commands button is pressed. Picking replaces the trigger and the typed words with the row's `insert`, or the trigger, its label and a space; an emoji row's glyph goes in with no space after it.",
               "default": []
             },
             "suggestionHeading": {
               "type": "boolean",
-              "description": "The suggestions list opens with a heading (composer-suggestions-heading): \"People\" for @, \"Commands\" for /, \"Emoji\" for : (strings mentionSuggestions, commandSuggestions and emojiSuggestions, which also name the list). It is drawn only (aria-hidden, hidden from VoiceOver and TalkBack), since the list already carries that name.",
+              "description": "The suggestions list opens with a heading (composer-suggestions-heading): \"People\" for @, \"Commands\" for /, \"Emoji\" for : (strings mentionSuggestions, commandSuggestions and emojiSuggestions, which also name the list). It is drawn only (aria-hidden, hidden from VoiceOver and TalkBack), since the list already carries that name. When any row carries `group`, this heading is not drawn: each run of consecutive rows with the same group has its own heading instead, in the same part, and the run is a listbox group (web and desktop) or menu (phone) named by it.",
               "default": false
             },
             "replaceShortcodes": {
@@ -7881,6 +7881,51 @@
               }
             ],
             "style": { "paddingTop": 180 }
+          }
+        },
+        {
+          "name": "Mention suggestions in groups",
+          "description": "Rows that carry `group` are drawn in runs: consecutive rows with the same group share one heading, drawn before the first (here \"Groups\" above \"People\"), and each run is a listbox group for assistive tech. The list's own heading is not drawn then. ↑ and ↓ still move across every row, and Enter or Tab picks.",
+          "props": {
+            "value": "Thanks @",
+            "suggestions": [
+              {
+                "key": "g-everyone",
+                "label": "everyone",
+                "detail": "Notify everyone in the channel",
+                "icon": "users",
+                "group": "Groups"
+              },
+              {
+                "key": "g-here",
+                "label": "here",
+                "detail": "Notify people who are active",
+                "icon": "users",
+                "group": "Groups"
+              },
+              {
+                "key": "g-design",
+                "label": "design-team",
+                "detail": "6 people",
+                "icon": "users",
+                "group": "Groups"
+              },
+              {
+                "key": "u-aisha",
+                "label": "Aisha Bello",
+                "detail": "Product design",
+                "person": { "name": "Aisha Bello", "identity": "ochre", "presence": "active" },
+                "group": "People"
+              },
+              {
+                "key": "u-aiden",
+                "label": "Aiden Park",
+                "detail": "Platform engineering",
+                "person": { "name": "Aiden Park", "identity": "green", "presence": "away" },
+                "group": "People"
+              }
+            ],
+            "style": { "paddingTop": 260 }
           }
         },
         {

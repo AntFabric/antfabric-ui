@@ -157,7 +157,7 @@ export interface ComposerProps extends RootProps {
    * word is typed; a tap picks one.
    */
   suggestions?: ComposerSuggestion[];
-  /** The suggestions list opens with a heading, "People" for `@`, "Commands" for `/` or "Emoji" for `:` (strings `mentionSuggestions`, `commandSuggestions`, `emojiSuggestions`, the list's accessible name), hidden from VoiceOver and TalkBack. */
+  /** The suggestions list opens with a heading, "People" for `@`, "Commands" for `/` or "Emoji" for `:` (strings `mentionSuggestions`, `commandSuggestions`, `emojiSuggestions`, the list's accessible name), hidden from VoiceOver and TalkBack. Not drawn when the rows carry `group`: each run of rows has its own heading then. */
   suggestionHeading?: boolean;
   /** Typing the `:` that closes a complete `:code:` puts the glyph in its place when the app's `:` rows hold a row whose `detail` is that `:code:` (as `emojiSuggestions` writes it); a code no row holds stays as typed. */
   replaceShortcodes?: boolean;
@@ -623,6 +623,64 @@ export function Composer({
     </>
   );
 
+  // With any `group` on the rows, a run of rows with the same group is one menu under its heading (the list's own heading is not drawn).
+  const runs = rows.some((r) => r.group)
+    ? rows.reduce<{ heading?: string; rows: ComposerSuggestion[] }[]>((all, item) => {
+        const last = all[all.length - 1];
+        if (last && last.heading === item.group) last.rows.push(item);
+        else all.push({ heading: item.group, rows: [item] });
+        return all;
+      }, [])
+    : null;
+  const suggestionRow = (item: ComposerSuggestion) => (
+    <Pressable key={item.key} testID={part(`suggestion.${item.key}`)} {...slotProps("composer-suggestion")} accessibilityRole="menuitem" onPress={() => choose(item)} className={p.suggestion}>
+      {item.person ? (
+        <View {...slotProps("composer-suggestion-avatar")} className={p.suggestionAvatar}>
+          <Avatar
+            name={item.person.name}
+            src={item.person.src ?? ""}
+            identity={item.person.identity ?? "indigo"}
+            presence={item.person.presence ?? "none"}
+            agent={item.person.agent ?? false}
+            size="xs"
+            decorative
+          />
+        </View>
+      ) : item.emoji ? (
+        <Text
+          {...slotProps("composer-suggestion-emoji")}
+          accessibilityElementsHidden
+          importantForAccessibility="no"
+          maxFontSizeMultiplier={fontScale.content}
+          className={p.suggestionEmoji}
+        >
+          {item.emoji}
+        </Text>
+      ) : item.icon ? (
+        <PartClasses.Provider value={{ icon: { slot: "composer-suggestion-icon", className: splitType(p.suggestionGlyph).view, colorClassName: splitType(p.suggestionGlyph).text } }}>
+          <Icon name={item.icon} />
+        </PartClasses.Provider>
+      ) : null}
+      <Text {...slotProps("composer-suggestion-label")} numberOfLines={1} maxFontSizeMultiplier={fontScale.content} className={p.suggestionLabel}>
+        {word?.trigger === "/" ? `${word?.trigger}${item.label}` : item.label}
+      </Text>
+      {item.args ? (
+        <Text {...slotProps("composer-suggestion-args")} numberOfLines={1} maxFontSizeMultiplier={fontScale.content} className={p.suggestionArgs}>
+          {item.args}
+        </Text>
+      ) : null}
+      {item.detail ? (
+        <Text {...slotProps("composer-suggestion-detail")} numberOfLines={1} maxFontSizeMultiplier={fontScale.content} className={p.suggestionDetail}>
+          {item.detail}
+        </Text>
+      ) : null}
+      {item.tag ? (
+        <Text {...slotProps("composer-suggestion-tag")} maxFontSizeMultiplier={fontScale.chrome} className={p.suggestionTag}>
+          {item.tag}
+        </Text>
+      ) : null}
+    </Pressable>
+  );
   const body = (
     <View {...rootProps(rest)} testID={part("root")} {...slotProps("composer")} className={nativeClasses(splitType(classes.composer ?? "").view, className)} style={style}>
       {editing ? (
@@ -663,68 +721,46 @@ export function Composer({
       ) : null}
       {listing && word ? (
         <View testID={part("suggestions")} {...slotProps("composer-suggestions")} accessibilityRole="menu" accessibilityLabel={listName} className={p.suggestions} style={shadowStyle(t, "menu")}>
-          {suggestionHeading ? (
-            <Text
-              testID={part("suggestionsHeading")}
-              {...slotProps("composer-suggestions-heading")}
-              accessibilityElementsHidden
-              importantForAccessibility="no-hide-descendants"
-              numberOfLines={1}
-              maxFontSizeMultiplier={fontScale.chrome}
-              className={p.suggestionsHeading}
-            >
-              {listName}
-            </Text>
-          ) : null}
-          {rows.map((item) => (
-            <Pressable key={item.key} testID={part(`suggestion.${item.key}`)} {...slotProps("composer-suggestion")} accessibilityRole="menuitem" onPress={() => choose(item)} className={p.suggestion}>
-              {item.person ? (
-                <View {...slotProps("composer-suggestion-avatar")} className={p.suggestionAvatar}>
-                  <Avatar
-                    name={item.person.name}
-                    src={item.person.src ?? ""}
-                    identity={item.person.identity ?? "indigo"}
-                    presence={item.person.presence ?? "none"}
-                    agent={item.person.agent ?? false}
-                    size="xs"
-                    decorative
-                  />
+          {runs ? (
+            runs.map((run, r) => {
+              const items = run.rows.map((item) => suggestionRow(item));
+              return run.heading ? (
+                <View key={r} accessibilityRole="menu" accessibilityLabel={run.heading}>
+                  <Text
+                    testID={part(`suggestionsHeading.${r}`)}
+                    {...slotProps("composer-suggestions-heading")}
+                    accessibilityElementsHidden
+                    importantForAccessibility="no-hide-descendants"
+                    numberOfLines={1}
+                    maxFontSizeMultiplier={fontScale.chrome}
+                    className={p.suggestionsHeading}
+                  >
+                    {run.heading}
+                  </Text>
+                  {items}
                 </View>
-              ) : item.emoji ? (
-                <Text
-                  {...slotProps("composer-suggestion-emoji")}
-                  accessibilityElementsHidden
-                  importantForAccessibility="no"
-                  maxFontSizeMultiplier={fontScale.content}
-                  className={p.suggestionEmoji}
-                >
-                  {item.emoji}
-                </Text>
-              ) : item.icon ? (
-                <PartClasses.Provider value={{ icon: { slot: "composer-suggestion-icon", className: splitType(p.suggestionGlyph).view, colorClassName: splitType(p.suggestionGlyph).text } }}>
-                  <Icon name={item.icon} />
-                </PartClasses.Provider>
-              ) : null}
-              <Text {...slotProps("composer-suggestion-label")} numberOfLines={1} maxFontSizeMultiplier={fontScale.content} className={p.suggestionLabel}>
-                {word.trigger === "/" ? `${word.trigger}${item.label}` : item.label}
+              ) : (
+                items
+              );
+            })
+          ) : (
+            <>
+            {suggestionHeading ? (
+              <Text
+                testID={part("suggestionsHeading")}
+                {...slotProps("composer-suggestions-heading")}
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+                numberOfLines={1}
+                maxFontSizeMultiplier={fontScale.chrome}
+                className={p.suggestionsHeading}
+              >
+                {listName}
               </Text>
-              {item.args ? (
-                <Text {...slotProps("composer-suggestion-args")} numberOfLines={1} maxFontSizeMultiplier={fontScale.content} className={p.suggestionArgs}>
-                  {item.args}
-                </Text>
-              ) : null}
-              {item.detail ? (
-                <Text {...slotProps("composer-suggestion-detail")} numberOfLines={1} maxFontSizeMultiplier={fontScale.content} className={p.suggestionDetail}>
-                  {item.detail}
-                </Text>
-              ) : null}
-              {item.tag ? (
-                <Text {...slotProps("composer-suggestion-tag")} maxFontSizeMultiplier={fontScale.chrome} className={p.suggestionTag}>
-                  {item.tag}
-                </Text>
-              ) : null}
-            </Pressable>
-          ))}
+            ) : null}
+              {rows.map((item) => suggestionRow(item))}
+            </>
+          )}
         </View>
       ) : null}
       {!locked ? (
