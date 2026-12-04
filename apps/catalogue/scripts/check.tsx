@@ -2028,6 +2028,7 @@ const ONLY_UNDER: { pkg: RegExp; under: string | string[]; why: string }[] = [
   { pkg: /^react-resizable-panels$/, under: "packages/react/src/primitives/", why: "the web kit's resizable panels are the one seam over react-resizable-panels" },
   { pkg: /^embla-carousel(-react)?$/, under: "packages/react/src/primitives/", why: "the web kit's carousel is the one seam over embla-carousel-react" },
   { pkg: /^input-otp$/, under: "packages/react/src/primitives/", why: "the web kit's one-time-code input is the one seam over input-otp" },
+  { pkg: /^@tiptap\//, under: "packages/react/src/primitives/", why: "the web kit's rich-text field is the one seam over Tiptap" },
 ];
 
 /** Every module a file names: `from "x"`, `import "x"`, `import("x")`, `require("x")`, with comments blanked first. */

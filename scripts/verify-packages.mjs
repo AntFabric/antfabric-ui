@@ -372,7 +372,7 @@ const allowed = {
   core: ["react"],
   react: ["react", "react-dom", "@antfabric/ui-core", "lucide-react", "recharts", "radix-ui", "clsx", "tailwind-merge", "cmdk", "input-otp"],
   react: ["react", "react-dom", "@antfabric/ui-core", "lucide-react", "recharts", "radix-ui", "clsx", "cmdk", "tailwind-merge"],
-  react: ["react", "react-dom", "@antfabric/ui-core", "lucide-react", "recharts", "radix-ui", "clsx", "tailwind-merge", "cmdk", "input-otp", "react-day-picker", "react-resizable-panels", "embla-carousel-react", "embla-carousel"],
+  react: ["react", "react-dom", "@antfabric/ui-core", "lucide-react", "recharts", "radix-ui", "clsx", "tailwind-merge", "cmdk", "input-otp", "react-day-picker", "react-resizable-panels", "embla-carousel-react", "embla-carousel", "@tiptap/core", "@tiptap/extension-code", "@tiptap/pm", "@tiptap/react", "@tiptap/starter-kit"],
   "react-native": ["react", "react-native", "react-native-svg", "expo-glass-effect", "@antfabric/ui-core", "lucide-react-native", "react-native-gifted-charts", "gifted-charts-core", "clsx", "tailwind-merge", "uniwind"],
 };
 for (const name of NAMES) {

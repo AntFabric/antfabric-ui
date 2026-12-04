@@ -14,7 +14,7 @@ const docs: ComponentDocs = {
   category: "messaging",
   level: "organism",
   status: "beta",
-  description: "Where a message is written. On web and desktop it is the rich input with a formatting toolbar, attach, emoji, @mention and send; on the phone it is the ComposerBar that rides the keyboard. It knows when it cannot send — empty, uploading, too long, offline, read-only, archived — and says why.",
+  description: "Where a message is written. On web and desktop it is a rich-text field that shows bold, italic, lists, code, links and mention pills as they are typed, over the same markdown a message is stored in, with a formatting toolbar, attach, emoji, @mention and send; on the phone it is the ComposerBar that rides the keyboard, with a plain text field. It knows when it cannot send — empty, uploading, too long, offline, read-only, archived — and says why.",
   kind: "pattern",
   props: {},
   parts: {
@@ -22,7 +22,7 @@ const docs: ComponentDocs = {
       slot: "composer",
       element: "div",
       required: true,
-      description: "The composer: a <div> with the editing and offline lines over a card (the toolbar, the staged files, the field, the tool row (Attach, then the other tools in one group, composer-tool-group) and Send, and the footer a product adds) and the line under it (\"Also send to\", the upload wait, the key hint); a notice in place of the card when the channel is read-only or archived. Drawn from the kit's parts (icon Button for every tool, Badge, AttachmentCard) in a card of its own: an InputGroup is 44px on a card fill with an inset ring and a Textarea draws its own edge, so every class of them would be overridden. Its parts are named by data-slot (composer-card, composer-input, composer-actions, composer-toolbar…) and styled through classNames.",
+      description: "The composer: a <div> with the editing and offline lines over a card (the toolbar, the staged files, the field, the tool row (Attach, then the other tools in one group, composer-tool-group) and Send, and the footer a product adds) and the line under it (\"Also send to\", the upload wait, the key hint); a notice in place of the card when the channel is read-only or archived. Drawn from the kit's parts (icon Button for every tool, Badge, AttachmentCard) in a card of its own: an InputGroup is 44px on a card fill with an inset ring and a Textarea draws its own edge, so every class of them would be overridden. On web and desktop the field (composer-input) holds a rich-text editor (composer-editable, a contenteditable textbox, on Tiptap) whose lines, marks, lists, quotes, code and mention pills draw parts of their own (composer-paragraph, composer-strong, composer-code-block, composer-mention…) in RichText's look. Its parts are named by data-slot (composer-card, composer-input, composer-actions, composer-toolbar…) and styled through classNames.",
       props: {
         placeholder: {
           type: "string",
@@ -33,7 +33,7 @@ const docs: ComponentDocs = {
         value: {
           type: "string",
           default: "",
-          description: "The draft. Kept per conversation, across channel switches and restarts.",
+          description: "The draft, as markdown in RichText's subset (parseRichText): **bold**, _italic_, ++underline++, ~~strike~~, `code`, fenced code, > quotes, - and 1. lists, [words](https://…) and bare addresses, @[Name](id) mentions and #[name](id) channels. Web and desktop draw it formatted in the field and write each change back as markdown (richTextFromDoc), so a store or a server sees the same string as before; the phone shows it as typed. Kept per conversation, across channel switches and restarts.",
         },
         mode: {
           type: "enum",
@@ -105,7 +105,7 @@ const docs: ComponentDocs = {
           type: "array",
           default: ["bold", "italic", "underline", "strikethrough", "separator", "link", "separator", "ordered-list", "bulleted-list", "separator", "code", "code-block"],
           platforms: ["web", "desktop"],
-          description: "The formatting toolbar's buttons, in order: ComposerFormat names (bold, italic, underline, strikethrough, link, ordered-list, bulleted-list, code, code-block), with \"separator\" for a hairline between two groups. A format left out has no button; one listed twice is drawn once; a separator at either end or beside another is not drawn. The shortcuts (Mod+B, Mod+I, Mod+U, Mod+E, Mod+Shift+X, Mod+Shift+K) call onFormat for their format whether or not its button is shown, and whether or not `formatting` draws the toolbar.",
+          description: "The formatting toolbar's buttons, in order: ComposerFormat names (bold, italic, underline, strikethrough, link, ordered-list, bulleted-list, code, code-block, and quote, which the default leaves out), with \"separator\" for a hairline between two groups. A format left out has no button; one listed twice is drawn once; a separator at either end or beside another is not drawn. Each button shows whether its format is on at the caret (aria-pressed). The shortcuts (Mod+B, Mod+I, Mod+U, Mod+E, Mod+Shift+X, Mod+Shift+K) format the selection and call onFormat whether or not its button is shown, and whether or not `formatting` draws the toolbar.",
         },
         formatIcons: {
           type: "object",
@@ -177,7 +177,7 @@ const docs: ComponentDocs = {
         },
         maxLength: {
           type: "number",
-          description: "The most characters the field takes, enforced by the platform. Pair it with lengthHint to show how many are left.",
+          description: "The most characters the draft may hold. Web and desktop count the markdown `value` (what is stored and sent, its markers included, so bold words count four more) and refuse a change that would take it past, whole (a paste is not cut to fit); the phone's text field counts its characters. Pair it with lengthHint to show how many are left.",
         },
         autoFocus: {
           type: "boolean",
@@ -186,7 +186,12 @@ const docs: ComponentDocs = {
         },
         fieldRef: {
           type: "object",
-          description: "A ref to the text field: an HTMLTextAreaElement on web and desktop, a TextInput on the phone (ref is the root). The app can focus it, restore the caret after a format or picker button, or read the selection. It is merged with the composer's own ref, so its focus and autofocus keep working.",
+          description: "A ref to the text field (ref is the root). Web and desktop: the field's editable element, an HTMLElement (a contenteditable with role=\"textbox\"), set once the editor is made on the client, for focusing and measuring; it was the HTMLTextAreaElement before the field took formatting, so code that read selectionStart or called setSelectionRange moves to editorRef (getSelection, setSelection, insertText). The phone: its TextInput, as before. The composer's own focus and autofocus keep working.",
+        },
+        editorRef: {
+          type: "object",
+          platforms: ["web", "desktop"],
+          description: "The field's commands, as ComposerEditor, for an app's own shortcuts, buttons and pickers: focus(position?), toggleBold(), toggleItalic(), toggleUnderline(), toggleStrikethrough(), toggleCode(), toggleCodeBlock(), toggleBulletedList(), toggleOrderedList(), toggleQuote(), toggle(format), setLink(href) (http, https and mailto only; false when refused), unsetLink(), isActive(format), insertText(text) (an emoji picker's glyph), insertMarkdown(markdown) (@[Name](id) goes in as a pill), getSelection() and setSelection(start, end?). Each acts on the selection and focuses the field. Set once the editor is made on the client.",
         },
         avoidKeyboard: {
           type: "boolean",
@@ -276,7 +281,7 @@ const docs: ComponentDocs = {
           type: "event",
           platforms: ["web", "desktop"],
           args: "format: ComposerFormat, selection: ComposerSelection",
-          description: "A formatting button was pressed (bold, italic, underline, strikethrough, link, ordered-list, bulleted-list, code, code-block), with the part of the draft it acts on ({ start, end, text }, read from the field as the button is pressed): the app wraps the selection.",
+          description: "A formatting button or shortcut was pressed (bold, italic, underline, strikethrough, link, ordered-list, bulleted-list, code, code-block, quote), after the field applied it, with the selection it acted on ({ start, end, text }: the editor's positions, which setSelection takes back, and the words). The app no longer wraps the selection or changes `value` itself: the field does, and onValueChange reports the markdown. A link needs an address: the field takes a link off, or links selected words that are an address; otherwise the app asks for one and calls editorRef's setLink(href).",
         },
         onFormatting: {
           type: "event",
@@ -313,7 +318,7 @@ const docs: ComponentDocs = {
         },
         classNames: {
           type: "object",
-          description: "Classes per part, by data-slot, merged over each part's own: { composer-card, composer-toolbar, composer-toolbar-button, composer-staged, composer-input, composer-actions, composer-action, composer-tool-group, composer-counter, composer-key-hint, composer-send, composer-footer, composer-below, composer-hint, composer-suggestions, composer-suggestions-heading, composer-suggestion, composer-suggestion-avatar, composer-suggestion-emoji, composer-edit-banner, composer-offline, composer-locked … }. `className` is the root. composer-tool-group wraps the tools after Attach (emoji, mention, commands and `tools`; the phone's Formatting button too) and draws nothing of its own, so { \"composer-tool-group\": \"rounded-action bg-muted p-0.5\" } draws them as one pill with Attach outside it.",
+          description: "Classes per part, by data-slot, merged over each part's own: { composer-card, composer-toolbar, composer-toolbar-button, composer-staged, composer-input, composer-editable, composer-placeholder, composer-paragraph, composer-strong, composer-code, composer-code-block, composer-quote, composer-list, composer-link, composer-mention, composer-channel, composer-actions, composer-action, composer-tool-group, composer-counter, composer-key-hint, composer-send, composer-footer, composer-below, composer-hint, composer-suggestions, composer-suggestions-heading, composer-suggestion, composer-suggestion-avatar, composer-suggestion-emoji, composer-edit-banner, composer-offline, composer-locked … }. `className` is the root. composer-tool-group wraps the tools after Attach (emoji, mention, commands and `tools`; the phone's Formatting button too) and draws nothing of its own, so { \"composer-tool-group\": \"rounded-action bg-muted p-0.5\" } draws them as one pill with Attach outside it.",
         },
       },
     },
@@ -321,7 +326,7 @@ const docs: ComponentDocs = {
   platforms: {
     web: {
       status: "partial",
-      base: "A plain <textarea data-af-input> (field-sizing: content, and a measured height as a fallback) in a card drawn with Tailwind classes from the shared spec (packages/core/src/variants/messaging/composer.ts); the toolbar and footer are the kit's icon Button, a count on a tool is the kit's Badge, staged files the kit's AttachmentCard (compact). Enter / Shift+Enter / Mod+Enter / Escape on the textarea, IME-safe. The @, / and : suggestions are the kit's list over the rows the app passes (suggestions), and a closing : turns a :code: the rows know into its emoji (replaceShortcodes). Rich text, the emoji panel and the # picker are the app's: onEmoji, onMention and onFormat hand it the button or the selection to anchor them.",
+      base: "A rich-text field on Tiptap 3 (ProseMirror), reached through the kit's primitives/rich-text-editor: the draft's markdown is read into the editor's document (richTextToDoc, @antfabric/ui-core) and every change written back (richTextFromDoc), so formatting shows as it is typed and `value` stays the stored markdown. Each node and mark draws a part of the shared spec (packages/core/src/variants/messaging/composer.ts), in a card drawn with Tailwind classes; a server render draws the same parts from the value, and the editor takes over on the client. The toolbar and footer are the kit's icon Button, a count on a tool is the kit's Badge, staged files the kit's AttachmentCard (compact). Enter / Shift+Enter / Mod+Enter / Escape in the field, IME-safe. The @, / and : suggestions are the kit's list over the rows the app passes (suggestions); a picked mention token goes in as a pill, and a closing : turns a :code: the rows know into its emoji (replaceShortcodes). The emoji panel and the # picker are the app's: onEmoji and onMention hand it the button, editorRef the commands to put the pick in.",
       import: "import { Composer } from \"@antfabric/ui-react/chat\"",
       notes: [
         "Centred at clamp(680px, 34vw, 880px) — the desktop's --content-w-composer — so a 2560px window does not stretch a line of text across the screen.",
@@ -329,8 +334,11 @@ const docs: ComponentDocs = {
         "Closing the tab with an unsent draft does not warn (it is saved); closing it mid-upload does (beforeunload).",
         "Shortcuts the browser owns are never used: link is Mod+Shift+K because Mod+K is the quick switcher, and nothing here uses ⌘W / ⌘T / ⌘N / ⌘L.",
         "Paste of an image or file stages it; dropping files anywhere on the conversation shows \"Drop files to attach to #platform-eng\".",
-        "The formatting shortcuts call onFormat with the selection, as the buttons do, for every format whatever `formats` and `formatting` show; with no onFormat they are left to the browser.",
-        "Not in the kit yet: the formatting marks themselves (onFormat hands the app the selection; a plain textarea draws no marks), the emoji panel and the # picker, ↑ to edit your last message, paste and drop staging, and the Aa collapse under 420px.",
+        "Formatting shows as it is typed: Mod+B, Mod+I, Mod+U, Mod+E, Mod+Shift+X and the toolbar format the selection, and markdown typed in the field becomes its format (**bold**, _italic_, ++underline++, ~~strike~~, `code`, - or 1. and a space for a list, > and a space for a quote, ``` for a code block, [words](https://…) for a link). Tiptap's own shortcuts work too (Mod+Shift+7 and 8 for lists, Mod+Shift+B for a quote, Mod+Alt+C for a code block), without onFormat.",
+        "The value is markdown both ways, losslessly for RichText's subset: one line of the field is one line of the message, an empty line the blank line between paragraphs. What markdown cannot hold is dropped, not drawn wrong: spaces at a line's ends, more than one empty line in a row, a mark that starts or ends inside a word (bo**ld**), a link around a mention. Words that would read as markup (*a* typed as words) are escaped with \\.",
+        "Paste is sanitized to the field's formats: HTML keeps its bold, italic, underline, strikethrough, code, links, lists, quotes and code blocks; anything else (headings, tables, images, styles) comes in as words. A pasted address is linked; a link to anything but http, https or mailto is dropped. Files are the app's (onPaste on the root).",
+        "Mentions and channels are pills: atoms that move and delete as one character, written back as @[Name](id) and #[name](id), in RichText's mention look.",
+        "Not in the kit yet: the emoji panel and the # picker, ↑ to edit your last message, a field for a link's address (onFormat(\"link\") hands it to the app), paste and drop staging, and the Aa collapse under 420px.",
       ],
       keyboard: [
         {
@@ -339,7 +347,7 @@ const docs: ComponentDocs = {
         },
         {
           keys: "Shift+Enter",
-          action: "New line; inside a list, the next item — an empty item leaves the list",
+          action: "New line; inside a list, the next item — an empty item leaves the list; inside a code block, a line of code",
         },
         {
           keys: "Mod+Enter",
@@ -348,6 +356,10 @@ const docs: ComponentDocs = {
         {
           keys: "Mod+B / Mod+I / Mod+U",
           action: "Bold / italic / underline",
+        },
+        {
+          keys: "Tab / Shift+Tab",
+          action: "Inside a list: nests the item under the one above, or takes it out a level",
         },
         {
           keys: "Mod+Shift+X",
@@ -377,7 +389,7 @@ const docs: ComponentDocs = {
     },
     desktop: {
       status: "partial",
-      base: "The same file as web (one component): the textarea grows 22–220px, then scrolls; icon Button footer; ⌘ glyphs in the hints from usePlatform().os. The RichInput, EmojiPanel and MentionPicker are the app's.",
+      base: "The same file as web (one component): the rich-text field grows 22–220px, then scrolls; icon Button footer; ⌘ glyphs in the hints from usePlatform().os. The EmojiPanel and MentionPicker are the app's (editorRef puts their pick in).",
       import: "import { Composer } from \"@antfabric/ui-react/chat\"",
       notes: [
         "Footer: + Attach files, Insert emoji, Mention someone, Slash command, the silent-until-needed LengthCounter, and a Send that turns into a coral circle once there is something to send.",
@@ -429,6 +441,7 @@ const docs: ComponentDocs = {
         "Idle Send is a bare faint glyph; only a sendable draft lights the coral circle. Editing swaps it for a check labelled Save.",
         "Offline the phone refuses the send (\"You're offline, so this hasn't been sent. It's still here.\") and keeps the text; the line above the composer says AntFabric is offline, after a 5 s grace so a blip never flashes.",
         "Typing : and two characters lists the emoji the app passes (suggestions) above the bar, and the closing : of a :code: the rows know puts its emoji in (replaceShortcodes). React Native reports no IME composition and no Backspace undo for it, so a :code: that should stay text is typed with replaceShortcodes off.",
+        "Rich formatting is web and desktop only: the phone keeps its plain text field, which holds the same markdown `value` as it is written (**bold**, a picked mention as @[Name](id)), and messages draw it formatted through RichText. The alternative to live marks is the Formatting button (onFormatting), where the app opens its formatting face and wraps the selection in the markers itself; editorRef is web and desktop only.",
         "Not in the kit yet: the Aa formatting face, Enter-sends on an iPad hardware keyboard, and the mic's hold-to-record gesture (a tap calls onRecord; the recorder is the app's).",
       ],
       gestures: [
@@ -477,6 +490,27 @@ const docs: ComponentDocs = {
       props: {
         value: "Notes from today's crit:\n1. Tighten the empty states",
         sendKey: "mod-enter",
+        focused: true,
+      },
+      platforms: ["web", "desktop"],
+      width: 640,
+    },
+    {
+      name: "Formatting as it is typed",
+      description: "The draft is markdown; the field draws it formatted (bold, italic, underline, strikethrough, a link, inline code, a list, a quote and a code block), and the toolbar shows which formats are on at the caret. Every change goes back to `value` as markdown (onValueChange), the same string RichText draws in the message.",
+      props: {
+        value: "**Release notes** for _4.12_: ++staging++ is ~~red~~ green, see [the changelog](https://example.com/changelog).\n- Merged `fix-sync`\n- Bumped the Android SDK\n> Ship it once CI is green.\n```\npnpm release --tag 4.12\n```",
+        formats: ["bold", "italic", "underline", "strikethrough", "separator", "link", "separator", "ordered-list", "bulleted-list", "quote", "separator", "code", "code-block"],
+        focused: true,
+      },
+      platforms: ["web", "desktop"],
+      width: 640,
+    },
+    {
+      name: "Mentions as pills",
+      description: "A picked person (a row whose `insert` is \"@[Aisha Bello](u-aisha) \") and a channel are pills in the field, in RichText's mention look, moved and deleted as one character and written back as @[Name](id) and #[name](id).",
+      props: {
+        value: "Thanks @[Aisha Bello](u-aisha), the fix is in #[platform-eng](c-platform-eng) now.",
         focused: true,
       },
       platforms: ["web", "desktop"],
@@ -773,7 +807,17 @@ const docs: ComponentDocs = {
     {
       title: "Opening a picker beside its button",
       platforms: ["web", "desktop"],
-      handling: "onAttach, onEmoji, onMention and onCommands are called with the button that was pressed, and onFormat with the part of the draft ({ start, end, text }) it acts on, so the app can anchor a Popover on it and wrap the selection. A button that opens a picker takes focus from the field: the app gives it back through fieldRef (focus it, then set its selection) once the pick is made. The phone's pickers are sheets, so its callbacks take nothing.",
+      handling: "onAttach, onEmoji, onMention and onCommands are called with the button that was pressed, and onFormat with the selection ({ start, end, text }) the format acted on, so the app can anchor a Popover on it. A button that opens a picker takes focus from the field, which keeps its selection: once the pick is made the app puts it in through editorRef (insertText for an emoji, insertMarkdown(\"@[Name](id) \") for a person, setLink(href) for a link's address), which focuses the field again. The phone's pickers are sheets, so its callbacks take nothing.",
+    },
+    {
+      title: "Words that look like markup",
+      platforms: ["web", "desktop"],
+      handling: "Typed in the field, *a*, [a](b) and @[a](b) stay words: the markdown escapes them (\\*a\\*), and a line that starts with - or 1. is a list only when the field made one. A mark that starts or ends inside a word (bo**ld**) cannot be written in markdown, so it is dropped when the draft is written back, and its words kept; spaces at either end of a line, and empty lines after the first, go too.",
+      example: {
+        name: "Escaped markers",
+        props: { value: "Pass \\*args and \\*\\*kwargs through, then run 1\\. again" },
+        platforms: ["web", "desktop"],
+      },
     },
     {
       title: "Right-to-left",
@@ -1390,6 +1434,46 @@ const docs: ComponentDocs = {
             ],
           },
         },
+      ],
+    },
+    {
+      id: "format-from-the-app",
+      title: "Format from the app's own controls",
+      description: "The field formats as it is typed and from its toolbar. An app with its own shortcuts, buttons or pickers drives the same field through editorRef: each command acts on the selection and focuses the field, and the change comes back as markdown.",
+      platforms: ["web", "desktop"],
+      steps: [
+        {
+          kind: "data",
+          title: "The app holds the field's commands",
+          detail: "editorRef is set once the editor is made on the client (a server render has none). value stays the draft's markdown.",
+          code: "const editor = useRef<ComposerEditor>(null)  ·  <Composer editorRef={editor} value={draft} onValueChange={setDraft} />",
+        },
+        {
+          kind: "trigger",
+          title: "The app's own Bold is pressed, with \"Ship it\" selected",
+          detail: "Or its own shortcut, or a pick in its emoji or people picker.",
+        },
+        {
+          kind: "event",
+          title: "The app calls a command",
+          detail: "toggleBold, toggleItalic, toggleCodeBlock, toggleQuote and the rest; setLink and unsetLink; insertText for an emoji; insertMarkdown for a mention pill.",
+          code: "editor.current?.toggleBold()  ·  editor.current?.insertText(\"🎉\")  ·  editor.current?.insertMarkdown(\"@[Aisha Bello](u-aisha) \")",
+        },
+        {
+          kind: "state",
+          title: "The field formats the selection and reports the markdown",
+          detail: "The app keeps the draft as before; it never wraps the selection in markers itself.",
+          code: "onValueChange(\"**Ship it** after CI\")",
+        },
+        {
+          kind: "result",
+          title: "The words are bold in the field",
+          detail: "isActive(\"bold\") is true for the app's own button, and the toolbar's Bold shows pressed.",
+        },
+      ],
+      replay: [
+        { step: 1, hold: 1300, props: { value: "Ship it after CI", focused: true } },
+        { step: 3, hold: 1700, props: { value: "**Ship it** after CI", focused: true } },
       ],
     },
     {
