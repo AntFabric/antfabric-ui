@@ -2,7 +2,7 @@
 
 ## 2.11.0
 
-A minor release: the Composer's field is a rich-text editor on web and desktop (formatting shows as it is typed, mentions are pills, and an editor handle gives the app every format as a command), suggestion lists in groups with a heading each, and a workspace's own emoji as pictures in the EmojiPicker, reaction pills and RichText. The value is still the same Markdown string, so nothing an app stores changes. Two type changes may need a line in an app (below).
+A minor release: the Composer's field is a rich-text editor on web and desktop (formatting shows as it is typed, mentions are pills, and an editor handle gives the app every format as a command), suggestion lists in groups with a heading each, a workspace's own emoji as pictures in the EmojiPicker, reaction pills and RichText, and skin tones chosen on the emoji itself in the EmojiPicker. The value is still the same Markdown string, so nothing an app stores changes. Two type changes may need a line in an app (below).
 
 ### Changed (types and meaning)
 
@@ -16,6 +16,12 @@ A minor release: the Composer's field is a rich-text editor on web and desktop (
 - **`Composer` `editorRef`** (`ComposerEditor`): `focus`, `toggle(format)` and one command per format (`toggleBold`, `toggleItalic`, `toggleUnderline`, `toggleStrikethrough`, `toggleCode`, `toggleCodeBlock`, `toggleBulletedList`, `toggleOrderedList`, `toggleQuote`), `setLink`, `unsetLink`, `isActive`, `insertText`, `insertMarkdown`, `getSelection`, `setSelection`. **`ComposerFormat`** gains `quote` (not in the default toolbar); toolbar buttons carry `aria-pressed`.
 - **`ComposerSuggestion.group`**: consecutive rows with the same `group` share one heading (the `composer-suggestions-heading` part), each run a labelled group; with any `group`, the single `suggestionHeading` heading is not drawn. Without it, lists draw as before.
 - **Custom emoji pictures**: `EmojiItem.image` draws in the EmojiPicker's grid and preview (`emoji-picker-emoji-image`); a reaction's `image` in `ReactionPill` and its who-reacted card (`reaction-pill-image`, `reaction-pill-card-image`), passed through by `Message`; `RichText` `emoji` (a name → picture map) draws a known `:name:` as its picture (`rich-text-emoji`), never in code. A picture that fails to load falls back to its `:name:`.
+- **Skin tones on the emoji, as phone keyboards do them** (`EmojiPicker`): an emoji that comes in tones carries a small corner mark (`emoji-picker-tone-mark`, hidden from screen readers) and is named for it (the `hasSkinTones` string, "thumbs up, has skin tones"). A long press (a finger, or the mouse held down: letting go over a tone picks it), a right-click, or Shift+F10 or the context-menu key on the focused emoji opens its tones: a bare `Popover` above the emoji (below it where the panel has no room) holding a menu of six radio items, the emoji in each tone, the current one checked (`emoji-picker-tones`, `emoji-picker-tones-option`, named by `skinTonesFor` and the tone names). Focus moves to the current tone; the arrows move, Enter, Space or a click picks, Escape, Tab, a press outside or a scroll of the list closes it, focus back on the emoji. A pick calls `onSkinToneChange` with the tone, then `onEmojiSelect` with the emoji in it, and the whole grid redraws in that tone. A plain click or Enter still picks the emoji in the current tone; `EmojiPickerSkinTone` is unchanged, now the optional way.
+- **`EmojiPicker` `classNames`** (with the type **`EmojiPickerSlot`**): classes for the parts the picker draws inside its parts (`emoji-picker-group`, `-heading`, `-grid`, `-emoji`, `-emoji-image`, `-tone-mark`, `-tones`, `-tones-option`).
+
+### Changed (look)
+
+- **`EmojiPicker`**: each emoji that comes in skin tones now draws its corner mark, so a picker listing hands draws differently; every emoji cell is `position: relative` with no text selection. Nothing else moves.
 
 ## 2.10.0
 

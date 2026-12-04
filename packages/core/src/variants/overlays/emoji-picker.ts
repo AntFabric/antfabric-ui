@@ -18,7 +18,13 @@ import type { VariantSpec } from "../../variants";
  * - `emoji-picker-categories`, `-category`, `-category-icon`: the bar of buttons that jump to a section, and one button and its glyph. The button
  *   whose section is on show is `data-active` (the phone: the sheet's `categoryOn`).
  * - `emoji-picker-list`: the scrolling area; `-group` is one section, `-heading` its heading and `-grid` its rows of emoji.
- * - `emoji-picker-emoji`: one emoji, a button 1/8 of the row wide, washed by the pointer and ringed by focus.
+ * - `emoji-picker-emoji`: one emoji, a button 1/8 of the row wide, washed by the pointer and ringed by focus. It is the box its tone mark is placed
+ *   in, and takes no text selection (a long press on it opens its tones, not a selection).
+ * - `emoji-picker-tone-mark`: the small triangle in the bottom end corner of an emoji that comes in skin tones (as phone keyboards mark one), drawn
+ *   with borders in the faint ink: decorative, hidden from screen readers, which hear it in the emoji's name.
+ * - `emoji-picker-tones`: the strip a long press, a right-click or Shift+F10 opens on such an emoji: a small card (the menu's fill, edge, corner and
+ *   shadow) holding the emoji in each of the six tones; `-tones-option` one of them, the grid's emoji at the strip's size, the current tone lit
+ *   (`data-active`) as the tone chooser's is.
  * - `emoji-picker-emoji-image`: a custom emoji's picture (`EmojiItem.image`), drawn in the glyph's place in the grid and the preview, the glyph's
  *   size (the h1 type role: 26 on the web, 28 on the phone), its picture contained.
  * - `emoji-picker-empty`: what the list says when nothing matches the search; `-loading` what it says while a lazy set (`emojis` as a loader) loads.
@@ -47,10 +53,18 @@ export const emojiPickerSpec = {
     "emoji-picker-heading": "block m-0 px-1 text-caption font-semibold text-foreground-faint mobile:font-sans",
     "emoji-picker-grid": "flex flex-row box-border flex-wrap",
     "emoji-picker-emoji":
-      "flex items-center justify-center box-border appearance-none m-0 p-0 w-1/8 h-8 rounded-control border border-solid border-transparent bg-transparent " +
-      "cursor-pointer transition-control hover:bg-accent active:bg-accent-active focus-visible:shadow-focus " +
+      "flex items-center justify-center relative box-border appearance-none m-0 p-0 w-1/8 h-8 rounded-control border border-solid border-transparent bg-transparent " +
+      "cursor-pointer select-none transition-control hover:bg-accent active:bg-accent-active focus-visible:shadow-focus " +
       "text-size-h1 leading-none font-normal text-foreground-strong mobile:h-11",
     "emoji-picker-emoji-image": "block shrink-0 size-6.5 object-contain mobile:size-7",
+    "emoji-picker-tone-mark":
+      "absolute bottom-0.5 end-0.5 block size-0 box-border border-0 border-solid border-b-5 border-s-5 border-s-transparent border-b-foreground-faint pointer-events-none " +
+      "mobile:bottom-1 mobile:end-1 mobile:border-b-6 mobile:border-s-6",
+    "emoji-picker-tones": "flex flex-row box-border items-center gap-0.5 p-1 bg-card border border-solid border-border rounded-rail shadow-menu",
+    "emoji-picker-tones-option":
+      "flex items-center justify-center shrink-0 box-border appearance-none m-0 p-0 size-9 rounded-control border border-solid border-transparent bg-transparent " +
+      "cursor-pointer select-none transition-control hover:bg-accent active:bg-accent-active focus-visible:shadow-focus data-[active]:bg-primary-soft " +
+      "text-size-h1 leading-none font-normal text-foreground-strong mobile:size-11",
     "emoji-picker-empty": "block m-0 px-3 py-6 text-center text-body-sm text-muted-foreground mobile:font-sans",
     "emoji-picker-loading": "block m-0 px-3 py-6 text-center text-body-sm text-muted-foreground mobile:font-sans",
     "emoji-picker-skin-tone": "flex flex-row box-border shrink-0 items-center gap-0.5",
@@ -77,6 +91,8 @@ export const emojiPickerSpec = {
  * - `headingCell`, `sectionEnd`: the phone's list is a virtualised list of rows, a heading then rows of eight, not groups: it keeps the web's
  *   spacing as padding, the small step under each heading and the medium step under a section's last row (the groups' gap), so every heading is
  *   one height and the list can place each row without measuring it.
+ * - `tonesLayer`, `tonesBackdrop`, `tonesFloat`, `tonesMeasuring`: an emoji's tones on the phone open in a layer over the panel: a backdrop a tap
+ *   on closes them, and the strip (`emoji-picker-tones`) placed over the emoji from its measured box, hidden for the one frame it is measured in.
  */
 export const emojiPickerSheet = {
   sheet: "bg-card px-gutter-pane pt-3 gap-1 rounded-t-sheet",
@@ -90,4 +106,8 @@ export const emojiPickerSheet = {
   categoriesFill: "grow",
   headingCell: "pb-1",
   sectionEnd: "pb-2",
+  tonesLayer: "absolute inset-0",
+  tonesBackdrop: "absolute inset-0",
+  tonesFloat: "absolute",
+  tonesMeasuring: "opacity-0",
 } as const;

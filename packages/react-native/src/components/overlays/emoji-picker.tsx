@@ -11,6 +11,7 @@ import {
   emojiPickerSpec,
   emojiSections,
   emojiInTone,
+  emojiTakesTone,
   osEmojiVersion,
   useControllable,
   useEmojiSource,
@@ -23,6 +24,7 @@ import {
 } from "@antfabric/ui-core";
 import { PortalHostContext, useTheme } from "../../theme";
 import { hitSlopTo, useAnnounce, useBackHandler } from "../../lib/a11y";
+import { withClassNames } from "../../lib/class-names";
 import { GlassSurface } from "../../lib/glass";
 import { Icon } from "../../lib/icon";
 import { HostedScrim } from "../../lib/modal";
@@ -30,13 +32,14 @@ import { Enter as Entering } from "../../lib/motion";
 import { PartClasses, slotProps } from "../../lib/part-classes";
 import { partId, rootProps, type RootProps } from "../../lib/root-props";
 import { fontScale } from "../../lib/type";
-import { cn, nativeClasses, splitType } from "../../lib/utils";
+import { cn, nativeClasses, shadowStyle, splitType } from "../../lib/utils";
 import { Portal } from "../../primitives/portal";
 import { Button } from "../actions/button";
 
 export type { EmojiCategory, EmojiItem, EmojiSkinTone, EmojiSource } from "@antfabric/ui-core";
 
 /** The web's spec, as the phone applies it (`nativeClasses`: what a view already is left out). */
+const classes = defineVariants(emojiPickerSpec, { merge: nativeClasses })();
 const {
   "emoji-picker": rootClass,
   "emoji-picker-search": searchClass,
@@ -46,10 +49,6 @@ const {
   "emoji-picker-category": categoryClass,
   "emoji-picker-category-icon": categoryIconClass,
   "emoji-picker-list": listClass,
-  "emoji-picker-heading": headingClass,
-  "emoji-picker-grid": gridClass,
-  "emoji-picker-emoji": emojiClass,
-  "emoji-picker-emoji-image": emojiImageClass,
   "emoji-picker-empty": emptyClass,
   "emoji-picker-loading": loadingClass,
   "emoji-picker-skin-tone": skinToneClass,
@@ -59,13 +58,52 @@ const {
   "emoji-picker-preview-text": previewTextClass,
   "emoji-picker-preview-name": previewNameClass,
   "emoji-picker-preview-shortcode": previewShortcodeClass,
-} = defineVariants(emojiPickerSpec, { merge: nativeClasses })();
+} = classes;
+
+/** The slots `classNames` takes: what the picker draws inside its parts (the grid, its emoji and their tone mark, an emoji's tones). */
+export type EmojiPickerSlot =
+  | "emoji-picker-group"
+  | "emoji-picker-heading"
+  | "emoji-picker-grid"
+  | "emoji-picker-emoji"
+  | "emoji-picker-emoji-image"
+  | "emoji-picker-tone-mark"
+  | "emoji-picker-tones"
+  | "emoji-picker-tones-option";
+type InnerClasses = Record<EmojiPickerSlot, string>;
+const INNER: InnerClasses = {
+  "emoji-picker-group": classes["emoji-picker-group"],
+  "emoji-picker-heading": classes["emoji-picker-heading"],
+  "emoji-picker-grid": classes["emoji-picker-grid"],
+  "emoji-picker-emoji": classes["emoji-picker-emoji"],
+  "emoji-picker-emoji-image": classes["emoji-picker-emoji-image"],
+  "emoji-picker-tone-mark": classes["emoji-picker-tone-mark"],
+  "emoji-picker-tones": classes["emoji-picker-tones"],
+  "emoji-picker-tones-option": classes["emoji-picker-tones-option"],
+};
 
 /** The entrance, with Uniwind reading its `className` (the panel and the sheet are Animated views). */
 const Enter = withUniwind(Entering);
 
 /** Emoji to a row of the grid: the spec's `w-1/8`. */
 const COLUMNS = 8;
+/** Stands for the emoji's name in the `hasSkinTones` template the rows are handed. */
+const NAME = "\u0000";
+
+/** A box in window coordinates (`measureInWindow`). */
+interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** The emoji whose tones are open, the box it was drawn in when the long press opened them, and its view (focus goes back to it). */
+interface OpenTones {
+  item: EmojiItem;
+  box: Box;
+  view: View | null;
+}
 /** Rows (headings count as rows) the list draws before it is scrolled: more than the 260pt panel or the sheet shows, and the built-in set whole. */
 const FIRST_ROWS = 16;
 
@@ -86,6 +124,15 @@ interface PickerState {
   pick: (item: EmojiItem) => void;
   tone: EmojiSkinTone;
   setTone: (tone: EmojiSkinTone) => void;
+  /** The emoji whose tones are open (a long press on it, or the screen reader's action for it), or null. */
+  tones: OpenTones | null;
+  /** Opens an emoji's tones over its view: measured first, so the strip can be placed over it. */
+  openTones: (item: EmojiItem, view: View | null) => void;
+  closeTones: () => void;
+  /** A tone picked in an emoji's tones: the emoji in it is reported and the tone becomes the picker's. */
+  pickTone: (item: EmojiItem, tone: EmojiSkinTone) => void;
+  /** The classes of the parts drawn inside the parts, with the app's `classNames` over them. */
+  inner: InnerClasses;
   /** The emoji the preview names: the one last pressed down on, else the first listed. */
   preview: EmojiItem | undefined;
   setPressed: (item: EmojiItem) => void;
@@ -111,7 +158,7 @@ export interface EmojiPickerProps extends RootProps {
   recent?: string[];
   /** The tone the emoji that take one (hands) are drawn in and reported with. Left out, the picker keeps its own (the default yellow to start). */
   skinTone?: EmojiSkinTone;
-  /** The person chose a tone in `EmojiPickerSkinTone`. */
+  /** The person chose a tone: in an emoji's tones (a long press on an emoji that comes in them), or in `EmojiPickerSkinTone`. */
   onSkinToneChange?: (skinTone: EmojiSkinTone) => void;
   /** Draws the search field. Off, `EmojiPickerSearch` draws nothing and the list is the whole panel. */
   searchable?: boolean;
@@ -136,6 +183,8 @@ export interface EmojiPickerProps extends RootProps {
   title?: string;
   /** Classes over the panel, merged over its own. */
   className?: string;
+  /** Classes per part the picker draws inside its parts, keyed by slot (`emoji-picker-emoji`, `emoji-picker-tone-mark`, `emoji-picker-tones`…), merged over each one's own. */
+  classNames?: Partial<Record<EmojiPickerSlot, string>>;
   style?: ViewStyle;
   /** This picker's built-in text (the search's name, the headings, the empty line) over the tree's and the English defaults. */
   strings?: Partial<KitStrings["emoji-picker"]>;
@@ -147,6 +196,10 @@ export interface EmojiPickerProps extends RootProps {
  * place when there is no host. Android's back, the grabber, the scrim and the screen reader's escape gesture dismiss the sheet; its search field
  * rises above the keyboard; a screen reader starts at its title (else the grabber). The list is virtualised (a FlatList of headings and rows of
  * eight), so the full set (`@antfabric/ui-core/emoji-data`) scrolls without mounting every emoji.
+ *
+ * Skin tones as phone keyboards do them: an emoji that comes in tones carries a small mark in its corner, and a long press on it (or the screen
+ * reader's action for it) opens a strip of it in each tone over the panel. Picking one reports that emoji and makes its tone the picker's
+ * (`onSkinToneChange`); a tap outside the strip, Android's back and the escape gesture close it. A tap still picks the emoji in the current tone.
  */
 export function EmojiPicker({
   children,
@@ -162,6 +215,7 @@ export function EmojiPicker({
   onOpenChange,
   title = "",
   className,
+  classNames,
   style,
   strings,
   testID,
@@ -175,6 +229,10 @@ export function EmojiPicker({
   const [query, setQuery] = useState("");
   const [active, setActive] = useState("");
   const [pressed, setPressed] = useState<EmojiItem | null>(null);
+  const [tones, setTones] = useState<OpenTones | null>(null);
+  const ownClasses = classNames ? Object.entries(classNames).join("\u0000") : "";
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const inner = useMemo(() => withClassNames(INNER, classNames), [ownClasses]);
   const id = useId();
   const scroller = useRef<FlatList<ListRow> | null>(null);
   const recents = recent?.join("\u0000") ?? "";
@@ -224,6 +282,19 @@ export function EmojiPicker({
     pick: (item) => onEmojiSelect?.(emojiInTone(item, tone)),
     tone,
     setTone,
+    tones,
+    openTones: (item, view) => {
+      // Placed from where the emoji is drawn: measured in the window, as is the layer the strip opens in.
+      if (!view) return;
+      view.measureInWindow((x, y, width, height) => setTones({ item, box: { x, y, width, height }, view }));
+    },
+    closeTones: () => setTones(null),
+    pickTone: (item, next) => {
+      setTones(null);
+      setTone(next);
+      onEmojiSelect?.(emojiInTone(item, next));
+    },
+    inner,
     preview: pressed ?? sections[0]?.emojis[0],
     setPressed,
     heading,
@@ -262,6 +333,7 @@ export function EmojiPicker({
           <EmojiPickerEmpty />
         </>
       )}
+      {tones ? <EmojiTones key={tones.item.emoji} open={tones} /> : null}
     </Enter>
   );
   if (open === undefined) return <PickerContext.Provider value={state}>{panel}</PickerContext.Provider>;
@@ -477,13 +549,165 @@ export interface EmojiPickerListProps {
 }
 
 /**
+ * One emoji of the grid: a button named by its name. One that comes in skin tones carries the tone mark in its corner, says so in its name, and
+ * opens its tones on a long press (and the screen reader's long-press action, named "Skin tone").
+ */
+function EmojiCell({ picker, item, emoji, hint, longPressLabel }: { picker: PickerState; item: EmojiItem; emoji: { view: string; text: string }; hint: string; longPressLabel: string }) {
+  const view = useRef<View>(null);
+  const toned = emojiTakesTone(item);
+  const open = () => picker.openTones(item, view.current);
+  return (
+    <Pressable
+      ref={view}
+      testID={partId(picker.testID, "emoji-picker", "emoji")}
+      {...slotProps("emoji-picker-emoji")}
+      accessibilityRole="button"
+      accessibilityLabel={toned ? hint.split(NAME).join(item.name) : item.name}
+      {...(toned
+        ? {
+            onLongPress: open,
+            accessibilityActions: [{ name: "longpress", label: longPressLabel }],
+            onAccessibilityAction: (e: { nativeEvent: { actionName: string } }) => e.nativeEvent.actionName === "longpress" && open(),
+          }
+        : null)}
+      onPressIn={() => picker.setPressed(item)}
+      onPress={() => picker.pick(item)}
+      className={emoji.view}
+    >
+      {item.image ? (
+        <Image {...slotProps("emoji-picker-emoji-image")} source={{ uri: item.image }} resizeMode="contain" accessibilityIgnoresInvertColors className={picker.inner["emoji-picker-emoji-image"]} />
+      ) : (
+        <Text maxFontSizeMultiplier={fontScale.chrome} className={emoji.text}>
+          {emojiInTone(item, picker.tone)}
+        </Text>
+      )}
+      {toned ? (
+        <View
+          testID={partId(picker.testID, "emoji-picker", "toneMark")}
+          {...slotProps("emoji-picker-tone-mark")}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          pointerEvents="none"
+          className={picker.inner["emoji-picker-tone-mark"]}
+        />
+      ) : null}
+    </Pressable>
+  );
+}
+
+/**
+ * An emoji's tones on the phone: a layer over the panel, a backdrop a tap on closes, and the strip of the emoji in each tone placed over the emoji
+ * (under it where there is no room above), the picker's tone chosen. The strip is measured in a first, hidden frame, then pops in. A screen reader
+ * moves into it and stays there (the escape gesture and Android's back close it), and goes back to the emoji when it closes.
+ */
+function EmojiTones({ open }: { open: OpenTones }) {
+  const { t } = useTheme();
+  const picker = usePicker("EmojiPicker");
+  const { strings } = picker;
+  const s = useStrings("emoji-picker", strings);
+  const names: Record<EmojiSkinTone, string> = {
+    default: s("skinToneDefault"),
+    light: s("skinToneLight"),
+    "medium-light": s("skinToneMediumLight"),
+    medium: s("skinToneMedium"),
+    "medium-dark": s("skinToneMediumDark"),
+    dark: s("skinToneDark"),
+  };
+  const layerRef = useRef<View>(null);
+  const chosen = useRef<View>(null);
+  const [layer, setLayer] = useState<Box | null>(null);
+  const [size, setSize] = useState<{ width: number; height: number } | null>(null);
+  const close = picker.closeTones;
+  useBackHandler(close);
+  // Where the strip goes: centred over the emoji and kept inside the layer, above it, or under it where there is no room above.
+  const gap = t.space["3xs"];
+  const place =
+    layer && size
+      ? {
+          left: Math.max(0, Math.min(open.box.x - layer.x + (open.box.width - size.width) / 2, layer.width - size.width)),
+          top: open.box.y - layer.y - size.height - gap >= 0 ? open.box.y - layer.y - size.height - gap : Math.min(open.box.y - layer.y + open.box.height + gap, layer.height - size.height),
+        }
+      : null;
+  // A screen reader moves into the strip once it shows, and back to the emoji when it closes.
+  const shown = place !== null;
+  useEffect(() => {
+    if (!shown || Platform.OS === "web") return;
+    const node = chosen.current ? findNodeHandle(chosen.current) : null;
+    if (node) AccessibilityInfo.setAccessibilityFocus(node);
+  }, [shown]);
+  useEffect(
+    () => () => {
+      if (Platform.OS === "web") return;
+      const node = open.view ? findNodeHandle(open.view) : null;
+      if (node) AccessibilityInfo.setAccessibilityFocus(node);
+    },
+    [open.view],
+  );
+  const option = splitType(picker.inner["emoji-picker-tones-option"]);
+  return (
+    <View
+      ref={layerRef}
+      testID={partId(picker.testID, "emoji-picker", "tonesLayer")}
+      pointerEvents="box-none"
+      onLayout={() => layerRef.current?.measureInWindow((x, y, width, height) => setLayer({ x, y, width, height }))}
+      className={emojiPickerSheet.tonesLayer}
+    >
+      <Pressable accessible={false} importantForAccessibility="no" testID={partId(picker.testID, "emoji-picker", "tonesBackdrop")} onPress={close} className={emojiPickerSheet.tonesBackdrop} />
+      <Enter
+        key={shown ? "shown" : "measuring"}
+        motion={shown ? "pop" : false}
+        testID={partId(picker.testID, "emoji-picker", "tones")}
+        {...slotProps("emoji-picker-tones")}
+        accessibilityRole="radiogroup"
+        accessibilityLabel={s("skinTonesFor", { name: open.item.name })}
+        accessibilityViewIsModal
+        onAccessibilityEscape={close}
+        onLayout={(e: LayoutChangeEvent) => {
+          const { width, height } = e.nativeEvent.layout;
+          if (!size || Math.abs(size.width - width) > 0.5 || Math.abs(size.height - height) > 0.5) setSize({ width, height });
+        }}
+        className={nativeClasses(picker.inner["emoji-picker-tones"], emojiPickerSheet.tonesFloat, !shown && emojiPickerSheet.tonesMeasuring)}
+        style={[shadowStyle(t, "menu"), place]}
+      >
+        {EMOJI_SKIN_TONES.map((tone) => {
+          const on = tone === picker.tone;
+          return (
+            <Pressable
+              key={tone}
+              ref={on ? chosen : undefined}
+              testID={partId(picker.testID, "emoji-picker", "tonesOption")}
+              {...slotProps("emoji-picker-tones-option")}
+              accessibilityRole="radio"
+              accessibilityLabel={names[tone]}
+              accessibilityState={{ checked: on }}
+              onPress={() => picker.pickTone(open.item, tone)}
+              className={nativeClasses(option.view, on && emojiPickerSheet.categoryOn)}
+            >
+              <Text maxFontSizeMultiplier={fontScale.chrome} className={option.text}>
+                {emojiInTone(open.item, tone)}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </Enter>
+    </View>
+  );
+}
+
+/**
  * The grid, in sections under their headings, scrolling in the panel: a virtualised list (FlatList) of headings and rows of eight, so only the rows
  * near the view are mounted. Draws nothing while nothing matches the search.
  */
 export function EmojiPickerList({ className }: EmojiPickerListProps) {
   const { t } = useTheme();
   const picker = usePicker("EmojiPickerList");
-  const emoji = splitType(emojiClass);
+  const { strings } = picker;
+  const s = useStrings("emoji-picker", strings);
+  const hint = s("hasSkinTones", { name: NAME });
+  const longPressLabel = s("skinTone");
+  const emoji = splitType(picker.inner["emoji-picker-emoji"]);
+  // What the rows draw besides their data: FlatList draws them again only when this changes.
+  const extra = useMemo(() => ({ tone: picker.tone, inner: picker.inner, hint, longPressLabel }), [picker.tone, picker.inner, hint, longPressLabel]);
   // Every row is placed without measuring it (so a category's jump lands on a row not drawn yet): a row of emoji is the emoji's height, and the
   // medium step more at a section's end; a heading is one height, read from the first heading drawn (it grows with the text size).
   const rowHeight = Number(useResolveClassNames(emoji.view).height) || t.size.target.min;
@@ -520,31 +744,14 @@ export function EmojiPickerList({ className }: EmojiPickerListProps) {
           const height = e.nativeEvent.layout.height;
           if (Math.abs(height - headingHeight) > 0.5) setHeadingHeight(height);
         }}
-        className={nativeClasses(headingClass, emojiPickerSheet.headingCell)}
+        className={nativeClasses(picker.inner["emoji-picker-heading"], emojiPickerSheet.headingCell)}
       >
         {picker.heading(item.section)}
       </Text>
     ) : (
-      <View testID={partId(picker.testID, "emoji-picker", "grid")} {...slotProps("emoji-picker-grid")} className={nativeClasses(gridClass, item.sectionEnd && emojiPickerSheet.sectionEnd)}>
+      <View testID={partId(picker.testID, "emoji-picker", "grid")} {...slotProps("emoji-picker-grid")} className={nativeClasses(picker.inner["emoji-picker-grid"], item.sectionEnd && emojiPickerSheet.sectionEnd)}>
         {item.items.map((one) => (
-          <Pressable
-            key={one.emoji}
-            testID={partId(picker.testID, "emoji-picker", "emoji")}
-            {...slotProps("emoji-picker-emoji")}
-            accessibilityRole="button"
-            accessibilityLabel={one.name}
-            onPressIn={() => picker.setPressed(one)}
-            onPress={() => picker.pick(one)}
-            className={emoji.view}
-          >
-            {one.image ? (
-              <Image {...slotProps("emoji-picker-emoji-image")} source={{ uri: one.image }} resizeMode="contain" accessibilityIgnoresInvertColors className={emojiImageClass} />
-            ) : (
-              <Text maxFontSizeMultiplier={fontScale.chrome} className={emoji.text}>
-                {emojiInTone(one, picker.tone)}
-              </Text>
-            )}
-          </Pressable>
+          <EmojiCell key={one.emoji} picker={picker} item={one} emoji={emoji} hint={hint} longPressLabel={longPressLabel} />
         ))}
       </View>
     );
@@ -554,7 +761,7 @@ export function EmojiPickerList({ className }: EmojiPickerListProps) {
       testID={partId(picker.testID, "emoji-picker", "list")}
       {...slotProps("emoji-picker-list")}
       data={picker.rows}
-      extraData={picker.tone}
+      extraData={extra}
       keyExtractor={(item) => item.key}
       renderItem={row}
       getItemLayout={(_, index) => ({ length: layout.lengths[index] ?? 0, offset: layout.offsets[index] ?? 0, index })}
@@ -591,7 +798,7 @@ export function EmojiPickerPreview({ className }: EmojiPickerPreviewProps) {
       className={nativeClasses(previewClass, className)}
     >
       {item.image ? (
-        <Image {...slotProps("emoji-picker-emoji-image")} source={{ uri: item.image }} resizeMode="contain" accessibilityIgnoresInvertColors className={emojiImageClass} />
+        <Image {...slotProps("emoji-picker-emoji-image")} source={{ uri: item.image }} resizeMode="contain" accessibilityIgnoresInvertColors className={picker.inner["emoji-picker-emoji-image"]} />
       ) : (
         <Text {...slotProps("emoji-picker-preview-emoji")} maxFontSizeMultiplier={fontScale.chrome} className={previewEmojiClass}>
           {emojiInTone(item, picker.tone)}

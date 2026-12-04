@@ -2,12 +2,18 @@
 
 ## 2.11.0
 
-A minor release: suggestion lists in groups with a heading each, and a workspace's own emoji as pictures in the EmojiPicker, reaction pills and RichText, as on the web. The Composer keeps its text field on the phone (rich formatting is web and desktop only; the Formatting button is the phone's way).
+A minor release: suggestion lists in groups with a heading each, a workspace's own emoji as pictures in the EmojiPicker, reaction pills and RichText, and skin tones chosen on the emoji itself in the EmojiPicker, as on the web. The Composer keeps its text field on the phone (rich formatting is web and desktop only; the Formatting button is the phone's way).
 
 ### Added
 
 - **`ComposerSuggestion.group`**: consecutive rows with the same `group` share one heading, each run announced as a group; with any `group`, the single heading is not drawn.
 - **Custom emoji pictures**: `EmojiItem.image` in the EmojiPicker (`emoji-picker-emoji-image`), a reaction's `image` in `ReactionPill`, and `RichText` `emoji` drawing a known `:name:` as its picture inside the paragraph (the body's size, so it sits on the line). Pass PNG, GIF or WebP: React Native's `Image` does not draw SVG.
+- **Skin tones on the emoji** (`EmojiPicker`), as on the web: an emoji that comes in tones carries the corner mark (`emoji-picker-tone-mark`, hidden from VoiceOver and TalkBack) and is named for it ("thumbs up, has skin tones"). A long press on it, or its "Skin tone" accessibility action, opens its tones over the panel: a strip of the emoji in each tone, above it or below it where there is no room, the current one chosen (`emoji-picker-tones`, `emoji-picker-tones-option`; a radio group named by `skinTonesFor`, modal to VoiceOver). A tap on a tone calls `onSkinToneChange`, then `onEmojiSelect` with the emoji in it; a tap outside, Android's back or the escape gesture closes it. It pops in, and appears without motion under Reduce Motion. Holding and sliding onto a tone is not offered on the phone (the list scrolls under a moving finger): a tone is a second tap.
+- **`EmojiPicker` `classNames`** (with the type **`EmojiPickerSlot`**), as on the web.
+
+### Changed (look)
+
+- **`EmojiPicker`**: each emoji that comes in skin tones now draws its corner mark. Nothing else moves.
 
 ## 2.10.0
 

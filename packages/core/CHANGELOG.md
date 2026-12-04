@@ -2,13 +2,16 @@
 
 ## 2.11.0
 
-A minor release: the Markdown ↔ editor document conversion the rich-text Composer uses, suggestion groups and custom emoji pictures in the shared types.
+A minor release: the Markdown ↔ editor document conversion the rich-text Composer uses, suggestion groups and custom emoji pictures in the shared types, and what the EmojiPicker needs to offer skin tones on the emoji.
 
 ### Added
 
 - **`richTextToDoc`, `richTextFromDoc`, `richTextInlineToDoc`** and **`parseRichTextInline`**, with the types **`RichTextDocNode`** and **`RichTextDocMark`**: RichText's Markdown read into an editor document and written back, lossless for the subset (checked by `pnpm check rich-text`).
 - **`ComposerSuggestion.group`**, **`EmojiItem.image`** and **`Reaction.image`**.
 - **`richTextEmoji`** and **`RichTextEmojiPiece`**: a run of text split into words and the `:name:`s a map holds; **`richTextMatchCount`** takes the map, so a find never counts inside a picture.
+- **`emojiTakesTone(item)`**: whether an emoji comes in skin tones (`tones` or `skins`, never a custom emoji's `image`).
+- **`emoji-picker` spec**: the slots `emoji-picker-tone-mark` (the corner triangle, drawn with borders in the faint ink), `emoji-picker-tones` and `emoji-picker-tones-option` (an emoji's tones); `emoji-picker-emoji` gains `relative` and `select-none`. The phone's `emojiPickerSheet` gains `tonesLayer`, `tonesBackdrop`, `tonesFloat` and `tonesMeasuring`.
+- **`emoji-picker` strings** `hasSkinTones` ("{name}, has skin tones") and `skinTonesFor` ("Skin tones for {name}").
 
 ### Fixed
 
