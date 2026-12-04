@@ -186,7 +186,7 @@ export interface ComposerProps extends ComponentProps<"div"> {
    * word is being typed, the list is drawn above the box; ↑ and ↓ move, Enter or Tab picks, Escape closes it for that word.
    */
   suggestions?: ComposerSuggestion[];
-  /** The suggestions list opens with a heading, "People" for `@`, "Commands" for `/` or "Emoji" for `:` (strings `mentionSuggestions`, `commandSuggestions`, `emojiSuggestions`, the list's accessible name), drawn only. */
+  /** The suggestions list opens with a heading, "People" for `@`, "Commands" for `/` or "Emoji" for `:` (strings `mentionSuggestions`, `commandSuggestions`, `emojiSuggestions`, the list's accessible name), drawn only. Not drawn when the rows carry `group`: each run of rows has its own heading then. */
   suggestionHeading?: boolean;
   /**
    * Typing the `:` that closes a complete `:code:` puts the glyph in its place when the app's `:` rows hold a row whose `detail` is that
@@ -676,6 +676,68 @@ export function Composer({
   );
   // Drawn over what is above the card; a press on a row picks it and leaves focus in the field.
   const listName = word?.trigger === "@" ? s("mentionSuggestions") : word?.trigger === "/" ? s("commandSuggestions") : s("emojiSuggestions");
+  // With any `group` on the rows, a run of rows with the same group is one listbox group under its heading (the list's own heading is not drawn).
+  const runs = rows.some((r) => r.group)
+    ? rows.reduce<{ heading?: string; rows: { item: ComposerSuggestion; i: number }[] }[]>((all, item, i) => {
+        const last = all[all.length - 1];
+        if (last && last.heading === item.group) last.rows.push({ item, i });
+        else all.push({ heading: item.group, rows: [{ item, i }] });
+        return all;
+      }, [])
+    : null;
+  const suggestionRow = (item: ComposerSuggestion, i: number) => (
+    <div
+      key={item.key}
+      id={`${listId}-${i}`}
+      role="option"
+      aria-selected={i === pick}
+      data-slot="composer-suggestion"
+      data-highlighted={i === pick || undefined}
+      onPointerMove={() => i !== pick && setPick(i)}
+      onClick={() => choose(item)}
+      className={p.suggestion}
+    >
+      {item.person ? (
+        <span data-slot="composer-suggestion-avatar" className={p.suggestionAvatar}>
+          <Avatar
+            name={item.person.name}
+            src={item.person.src ?? ""}
+            identity={item.person.identity ?? "indigo"}
+            presence={item.person.presence ?? "none"}
+            agent={item.person.agent ?? false}
+            size="xs"
+            decorative
+          />
+        </span>
+      ) : item.emoji ? (
+        <span aria-hidden data-slot="composer-suggestion-emoji" className={p.suggestionEmoji}>
+          {item.emoji}
+        </span>
+      ) : item.icon ? (
+        <IconPart slot="composer-suggestion-icon" className={p.suggestionGlyph}>
+          <Icon name={item.icon} />
+        </IconPart>
+      ) : null}
+      <span data-slot="composer-suggestion-label" className={p.suggestionLabel}>
+        {word?.trigger === "/" ? `${word?.trigger}${item.label}` : item.label}
+      </span>
+      {item.args ? (
+        <span data-slot="composer-suggestion-args" className={p.suggestionArgs}>
+          {item.args}
+        </span>
+      ) : null}
+      {item.detail ? (
+        <span data-slot="composer-suggestion-detail" className={p.suggestionDetail}>
+          {item.detail}
+        </span>
+      ) : null}
+      {item.tag ? (
+        <span data-slot="composer-suggestion-tag" className={p.suggestionTag}>
+          {item.tag}
+        </span>
+      ) : null}
+    </div>
+  );
   const list = listing && word && (
     <div
       id={listId}
@@ -685,64 +747,30 @@ export function Composer({
       onMouseDown={(e) => e.preventDefault()}
       className={p.suggestions}
     >
-      {suggestionHeading && (
-        <div aria-hidden data-slot="composer-suggestions-heading" className={p.suggestionsHeading}>
-          {listName}
-        </div>
+      {runs ? (
+        runs.map((run, r) => {
+          const items = run.rows.map(({ item, i }) => suggestionRow(item, i));
+          return run.heading ? (
+            <div key={r} role="group" aria-labelledby={`${listId}-group-${r}`}>
+              <div aria-hidden id={`${listId}-group-${r}`} data-slot="composer-suggestions-heading" className={p.suggestionsHeading}>
+                {run.heading}
+              </div>
+              {items}
+            </div>
+          ) : (
+            items
+          );
+        })
+      ) : (
+        <>
+          {suggestionHeading && (
+            <div aria-hidden data-slot="composer-suggestions-heading" className={p.suggestionsHeading}>
+              {listName}
+            </div>
+          )}
+          {rows.map((item, i) => suggestionRow(item, i))}
+        </>
       )}
-      {rows.map((item, i) => (
-        <div
-          key={item.key}
-          id={`${listId}-${i}`}
-          role="option"
-          aria-selected={i === pick}
-          data-slot="composer-suggestion"
-          data-highlighted={i === pick || undefined}
-          onPointerMove={() => i !== pick && setPick(i)}
-          onClick={() => choose(item)}
-          className={p.suggestion}
-        >
-          {item.person ? (
-            <span data-slot="composer-suggestion-avatar" className={p.suggestionAvatar}>
-              <Avatar
-                name={item.person.name}
-                src={item.person.src ?? ""}
-                identity={item.person.identity ?? "indigo"}
-                presence={item.person.presence ?? "none"}
-                agent={item.person.agent ?? false}
-                size="xs"
-                decorative
-              />
-            </span>
-          ) : item.emoji ? (
-            <span aria-hidden data-slot="composer-suggestion-emoji" className={p.suggestionEmoji}>
-              {item.emoji}
-            </span>
-          ) : item.icon ? (
-            <IconPart slot="composer-suggestion-icon" className={p.suggestionGlyph}>
-              <Icon name={item.icon} />
-            </IconPart>
-          ) : null}
-          <span data-slot="composer-suggestion-label" className={p.suggestionLabel}>
-            {word.trigger === "/" ? `${word.trigger}${item.label}` : item.label}
-          </span>
-          {item.args ? (
-            <span data-slot="composer-suggestion-args" className={p.suggestionArgs}>
-              {item.args}
-            </span>
-          ) : null}
-          {item.detail ? (
-            <span data-slot="composer-suggestion-detail" className={p.suggestionDetail}>
-              {item.detail}
-            </span>
-          ) : null}
-          {item.tag ? (
-            <span data-slot="composer-suggestion-tag" className={p.suggestionTag}>
-              {item.tag}
-            </span>
-          ) : null}
-        </div>
-      ))}
     </div>
   );
   // The tools before the field (the row's start): Attach, then the rest in one group a product can style as one; the key hint (in the row), the
