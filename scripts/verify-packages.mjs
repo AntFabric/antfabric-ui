@@ -33,6 +33,9 @@
  *       language service over the consumer offers it struck through (`deprecated` in its completion's modifiers) and shows its `@deprecated`
  *       note on hover where a theme sets it through `defineTheme` and where `@antfabric/ui-react`'s `t` reads it, and reports the read of `t`
  *       as deprecated (diagnostic 6385, which an editor strikes through). TypeScript reports 6385 on a read, never on an object literal's key.
+ *   (l) proves the list of keys nothing reads, its notes and `defineTheme`'s warning are development only: what an app imports to define and
+ *       pass a theme, bundled for production (`NODE_ENV` "production", minified), holds none of their words, and the same bundled for
+ *       development holds them, so the proof is not an empty one.
  *
  *   pnpm verify:packages
  *
@@ -537,6 +540,19 @@ for (const name of NAMES) {
 const plainApp = await bundledText("plain-app", 'import { AntFabricRoot, Button } from "@antfabric/ui-react";\nimport { ThemeProvider } from "@antfabric/ui-react-native";\nimport { themes } from "@antfabric/ui-core";\nexport { AntFabricRoot, Button, ThemeProvider, themes };\n');
 for (const w of COPY_WORDS) if (plainApp.text.includes(w)) fail(`a consumer of the roots holds "${w}"`);
 console.log("  bundle: AntFabric's copy ships from core/antfabric only: its bundle holds " + COPY_WORDS.map((w) => `"${w}"`).join(" and ") + "; the roots of core, react and react-native, bundled, hold neither");
+
+// (l) The keys nothing reads (core's deprecated-keys.js) are for `defineTheme`'s development warning only: a production build of what an app
+// imports to define a theme drops the warning, the list and its notes. Two phrases only that file writes (the warning's, a note's default).
+const DEPRECATED_WORDS = ["which no component reads since 2.0", "draws this from its spec"];
+const themedApp = 'import { defineTheme, themes } from "@antfabric/ui-core";\nimport { AntFabricRoot } from "@antfabric/ui-react";\nimport { ThemeProvider } from "@antfabric/ui-react-native";\nexport const acme = defineTheme({ name: "acme", extends: themes.neutral, brand: { primary: "#4f46e5" } });\nexport { AntFabricRoot, ThemeProvider };\n';
+const modeBundle = async (production) =>
+  (await build({ absWorkingDir: app, stdin: { contents: themedApp, resolveDir: app, loader: "js" }, bundle: true, write: false, minify: true, format: "esm", platform: "neutral", mainFields: ["module", "main"], conditions: ["import"], external: THIRD_PARTY_EXTERNAL, ...(production ? { define: { "process.env.NODE_ENV": '"production"' } } : {}), logLevel: "silent" })).outputFiles.map((f) => f.text).join("\n");
+const [prodText, devText] = [await modeBundle(true), await modeBundle(false)];
+for (const w of DEPRECATED_WORDS) {
+  if (!devText.includes(w)) fail(`a development build of an app that defines a theme does not hold "${w}": the production proof would be an empty one`);
+  if (prodText.includes(w)) fail(`a production build of an app that defines a theme holds "${w}": defineTheme's deprecated-key warning (and the list behind it) no longer drops out of production`);
+}
+console.log(`  bundle: the keys nothing reads, their notes and defineTheme's warning are development only: a production build of an app that defines a theme holds none of them (${(prodText.length / 1024).toFixed(1)} KB minified, ${((devText.length - prodText.length) / 1024).toFixed(1)} KB less than its development build)`);
 
 // (h) A consumer pays for the icons the kit draws, not for lucide. `import { Button }`, bundled for production with lucide-react inside
 // (only react is external), holds the kit's registry of lucide icons and no more, and stays under a ceiling. Before the registry, the

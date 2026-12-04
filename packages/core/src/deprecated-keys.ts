@@ -125,10 +125,11 @@ const ownersText = (group: string): string => {
   return `${list} ${names.length === 1 ? "draws this from its spec's" : "draw this from their specs'"} classes: restyle the part with \`className\` (\`classNames\` on a pattern).`;
 };
 
-const listed = new Set(Object.entries(deprecatedKeys).flatMap(([group, keys]) => keys.map((k) => `${group}.${k}`)));
+// Built on first use: the module does nothing when it loads, so a production build that never calls it drops it whole.
+let listed: Set<string> | undefined;
 
 /** Whether a token path (`dialog.bodyMaxHeight`) is a deprecated key. */
-export const isDeprecatedKey = (path: string): boolean => listed.has(path);
+export const isDeprecatedKey = (path: string): boolean => (listed ??= new Set(Object.entries(deprecatedKeys).flatMap(([group, keys]) => keys.map((k) => `${group}.${k}`)))).has(path);
 
 /** What to write instead of a deprecated key. */
 export const insteadOf = (path: string): string => instead.byPath[path] ?? instead.byGroup[path.split(".")[0]!] ?? ownersText(path.split(".")[0]!);
@@ -139,21 +140,22 @@ export const deprecatedKeyNote = (path: string): string => `Nothing reads it sin
 
 // Safe where there is no `process` (a browser build that does not replace it): no warning there.
 declare const process: { env?: { NODE_ENV?: string } } | undefined;
-const dev = (() => {
+const isDev = (): boolean => {
   try {
     return process?.env?.NODE_ENV !== "production";
   } catch {
     return false;
   }
-})();
-const warned = new Set<string>();
+};
+let warned: Set<string> | undefined;
 
 /**
  * Says, once per key per page and only in development, that a theme sets a key nothing reads: the theme, the layer, the path, its variable
- * (still written) and what to write instead.
+ * (still written) and what to write instead. `defineTheme` calls it behind a test a production build folds away; this guard is the second.
  */
 export function warnDeprecatedKey(theme: string, layer: string, path: string): void {
-  if (!dev || warned.has(path)) return;
+  warned ??= new Set();
+  if (warned.has(path) || !isDev()) return;
   warned.add(path);
   console.warn(
     `[antfabric-ui] defineTheme(${JSON.stringify(theme)}): ${layer} sets ${path}, which no component reads since 2.0, so it draws nothing ` +
