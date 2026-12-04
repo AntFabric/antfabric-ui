@@ -2659,7 +2659,7 @@
           "import": "import { Avatar } from \"@antfabric/ui-react\"",
           "notes": [
             "Images are lazy-loaded with an explicit width and height so the row never reflows when the photo arrives.",
-            "The initials (and the person glyph of a name with no letters) are drawn in color.text.onIdentity (`text-identity-foreground`), one ink for every identity fill: white, as color.text.onDanger, unless the theme sets it. A theme with light pastel fills sets the fills (color.background.identity.*) and a dark ink together, per scheme, in `defineTheme({ tokens: { themes: { light: { color: { background: { identity: { … } }, text: { onIdentity: \"…\" } } } } } })`; check the ink against every fill it sets."
+            "The initials (and the person glyph of a name with no letters) are drawn in color.text.onIdentity (`text-identity-foreground`), one ink for every identity fill: white, as color.text.onDanger, unless the theme sets it. A theme with light pastel fills sets the fills (color.background.identity.*) and a dark ink together, per scheme, in `defineTheme({ tokens: { schemes: { light: { color: { background: { identity: { … } }, text: { onIdentity: \"…\" } } } } } })`; check the ink against every fill it sets."
           ]
         },
         "desktop": {
@@ -8245,11 +8245,11 @@
             "Closing the tab with an unsent draft does not warn (it is saved); closing it mid-upload does (beforeunload).",
             "Shortcuts the browser owns are never used: link is Mod+Shift+K because Mod+K is the quick switcher, and nothing here uses ⌘W / ⌘T / ⌘N / ⌘L.",
             "Paste of an image or file stages it; dropping files anywhere on the conversation shows \"Drop files to attach to #platform-eng\".",
-            "Formatting shows as it is typed: Mod+B, Mod+I, Mod+U, Mod+E, Mod+Shift+X and the toolbar format the selection, and markdown typed in the field becomes its format (**bold**, _italic_, ++underline++, ~~strike~~, `code`, - or 1. and a space for a list, > and a space for a quote, ``` for a code block, [words](https://…) for a link). Tiptap's own shortcuts work too (Mod+Shift+7 and 8 for lists, Mod+Shift+B for a quote, Mod+Alt+C for a code block), without onFormat.",
+            "Formatting shows as it is typed: Mod+B, Mod+I, Mod+U, Mod+E, Mod+Shift+X and the toolbar format the selection, and markdown typed in the field becomes its format (**bold**, _italic_, ++underline++, ~~strike~~, `code`, - or 1. and a space for a list, > and a space for a quote, ``` for a code block, [words](https://…) for a link). The field handles these keys itself, with or without the toolbar and with or without onFormat, and calls onFormat after; an app that also binds them to editorRef formats twice and the change cancels out. Tiptap's own shortcuts work too (Mod+Shift+7 and 8 for lists, Mod+Shift+B for a quote, Mod+Alt+C for a code block), without onFormat.",
             "The value is markdown both ways, losslessly for RichText's subset: one line of the field is one line of the message, an empty line the blank line between paragraphs. What markdown cannot hold is dropped, not drawn wrong: spaces at a line's ends, more than one empty line in a row, a mark that starts or ends inside a word (bo**ld**), a link around a mention. Words that would read as markup (*a* typed as words) are escaped with \\.",
             "Paste is sanitized to the field's formats: HTML keeps its bold, italic, underline, strikethrough, code, links, lists, quotes and code blocks; anything else (headings, tables, images, styles) comes in as words. A pasted address is linked; a link to anything but http, https or mailto is dropped. Files are the app's (onPaste on the root).",
             "Mentions and channels are pills: atoms that move and delete as one character, written back as @[Name](id) and #[name](id), in RichText's mention look.",
-            "Not in the kit yet: the emoji panel and the # picker, ↑ to edit your last message, a field for a link's address (onFormat(\"link\") hands it to the app), paste and drop staging, and the Aa collapse under 420px."
+            "Not in the kit yet: the emoji panel and the # picker, ↑ to edit your last message (↑ only moves through the suggestions), a field for a link's address (onFormat(\"link\") hands it to the app), paste and drop staging, and the Aa collapse under 420px."
           ],
           "keyboard": [
             {
@@ -8269,7 +8269,6 @@
             { "keys": "Mod+Shift+X", "action": "Strikethrough" },
             { "keys": "Mod+E", "action": "Inline code" },
             { "keys": "Mod+Shift+K", "action": "Add a link" },
-            { "keys": "↑", "action": "In an empty box: edit your last message" },
             {
               "keys": "Backspace / Mod+Z",
               "action": "Right after a :code: became its emoji: puts the :code: back"
@@ -8293,8 +8292,8 @@
             { "keys": "Shift+Enter", "action": "New line, list-aware" },
             { "keys": "Mod+Enter", "action": "Always sends" },
             { "keys": "Mod+B / Mod+I / Mod+U / Mod+E", "action": "Bold / italic / underline / code" },
+            { "keys": "Mod+Shift+X", "action": "Strikethrough" },
             { "keys": "Mod+Shift+K", "action": "Add a link" },
-            { "keys": "↑", "action": "In an empty box: edit your last message" },
             { "keys": "Escape", "action": "Closes a picker, then cancels an edit" }
           ]
         },
@@ -26001,7 +26000,7 @@
             "Give Message its words as children, `<Message author=… time=…><RichText>{text}</RichText></Message>`, and leave `body` empty: `body` stays the plain-text shortcut.",
             "The mention and channel syntax is the app's to write: a composer that picks a person writes @[Name](id), so the name is the one the person had when it was sent and the id is what `onMentionPress` reports. An app that stores mentions apart from the text writes them into it before drawing.",
             "Underline is ++words++, not CommonMark's __words__ (which stays bold, so markdown pasted from elsewhere means what it meant there); a CommonMark reader shows ++words++ as written.",
-            "Find matches read two colour roles a theme sets: `color.background.find.default` (`bg-find`, every match) and `color.background.find.selected` (`bg-find-selected`, the current one), per scheme in `defineTheme({ tokens: { themes: { light: { color: { background: { find: { default, selected } } } } } } })`. Left alone they are the warning's pale wash and the warning tag's amber, which is what RichText drew before the roles existed. The current match keeps the warning tag's ink and the warning's edge, so a theme that moves it far from amber checks that ink against it."
+            "Find matches read two colour roles a theme sets: `color.background.find.default` (`bg-find`, every match) and `color.background.find.selected` (`bg-find-selected`, the current one), per scheme in `defineTheme({ tokens: { schemes: { light: { color: { background: { find: { default, selected } } } } } } })`. Left alone they are the warning's pale wash and the warning tag's amber, which is what RichText drew before the roles existed. The current match keeps the warning tag's ink and the warning's edge, so a theme that moves it far from amber checks that ink against it."
           ],
           "keyboard": [
             {

@@ -335,11 +335,11 @@ const docs: ComponentDocs = {
         "Closing the tab with an unsent draft does not warn (it is saved); closing it mid-upload does (beforeunload).",
         "Shortcuts the browser owns are never used: link is Mod+Shift+K because Mod+K is the quick switcher, and nothing here uses ⌘W / ⌘T / ⌘N / ⌘L.",
         "Paste of an image or file stages it; dropping files anywhere on the conversation shows \"Drop files to attach to #platform-eng\".",
-        "Formatting shows as it is typed: Mod+B, Mod+I, Mod+U, Mod+E, Mod+Shift+X and the toolbar format the selection, and markdown typed in the field becomes its format (**bold**, _italic_, ++underline++, ~~strike~~, `code`, - or 1. and a space for a list, > and a space for a quote, ``` for a code block, [words](https://…) for a link). Tiptap's own shortcuts work too (Mod+Shift+7 and 8 for lists, Mod+Shift+B for a quote, Mod+Alt+C for a code block), without onFormat.",
+        "Formatting shows as it is typed: Mod+B, Mod+I, Mod+U, Mod+E, Mod+Shift+X and the toolbar format the selection, and markdown typed in the field becomes its format (**bold**, _italic_, ++underline++, ~~strike~~, `code`, - or 1. and a space for a list, > and a space for a quote, ``` for a code block, [words](https://…) for a link). The field handles these keys itself, with or without the toolbar and with or without onFormat, and calls onFormat after; an app that also binds them to editorRef formats twice and the change cancels out. Tiptap's own shortcuts work too (Mod+Shift+7 and 8 for lists, Mod+Shift+B for a quote, Mod+Alt+C for a code block), without onFormat.",
         "The value is markdown both ways, losslessly for RichText's subset: one line of the field is one line of the message, an empty line the blank line between paragraphs. What markdown cannot hold is dropped, not drawn wrong: spaces at a line's ends, more than one empty line in a row, a mark that starts or ends inside a word (bo**ld**), a link around a mention. Words that would read as markup (*a* typed as words) are escaped with \\.",
         "Paste is sanitized to the field's formats: HTML keeps its bold, italic, underline, strikethrough, code, links, lists, quotes and code blocks; anything else (headings, tables, images, styles) comes in as words. A pasted address is linked; a link to anything but http, https or mailto is dropped. Files are the app's (onPaste on the root).",
         "Mentions and channels are pills: atoms that move and delete as one character, written back as @[Name](id) and #[name](id), in RichText's mention look.",
-        "Not in the kit yet: the emoji panel and the # picker, ↑ to edit your last message, a field for a link's address (onFormat(\"link\") hands it to the app), paste and drop staging, and the Aa collapse under 420px.",
+        "Not in the kit yet: the emoji panel and the # picker, ↑ to edit your last message (↑ only moves through the suggestions), a field for a link's address (onFormat(\"link\") hands it to the app), paste and drop staging, and the Aa collapse under 420px.",
       ],
       keyboard: [
         {
@@ -373,10 +373,6 @@ const docs: ComponentDocs = {
         {
           keys: "Mod+Shift+K",
           action: "Add a link",
-        },
-        {
-          keys: "↑",
-          action: "In an empty box: edit your last message",
         },
         {
           keys: "Backspace / Mod+Z",
@@ -417,12 +413,12 @@ const docs: ComponentDocs = {
           action: "Bold / italic / underline / code",
         },
         {
-          keys: "Mod+Shift+K",
-          action: "Add a link",
+          keys: "Mod+Shift+X",
+          action: "Strikethrough",
         },
         {
-          keys: "↑",
-          action: "In an empty box: edit your last message",
+          keys: "Mod+Shift+K",
+          action: "Add a link",
         },
         {
           keys: "Escape",
@@ -1478,7 +1474,7 @@ const docs: ComponentDocs = {
     {
       id: "format-from-the-app",
       title: "Format from the app's own controls",
-      description: "The field formats as it is typed and from its toolbar. An app with its own shortcuts, buttons or pickers drives the same field through editorRef: each command acts on the selection and focuses the field, and the change comes back as markdown.",
+      description: "The field formats as it is typed, from its toolbar and from its own shortcuts (Mod+B, Mod+I, Mod+U, Mod+E, Mod+Shift+X, Mod+Shift+K). An app with its own buttons or pickers drives the same field through editorRef: each command acts on the selection and focuses the field, and the change comes back as markdown.",
       platforms: ["web", "desktop"],
       steps: [
         {
@@ -1490,7 +1486,7 @@ const docs: ComponentDocs = {
         {
           kind: "trigger",
           title: "The app's own Bold is pressed, with \"Ship it\" selected",
-          detail: "Or its own shortcut, or a pick in its emoji or people picker.",
+          detail: "Or a pick in its emoji or people picker, or a key of its own. The field already handles Mod+B, Mod+I, Mod+U, Mod+E, Mod+Shift+X and Mod+Shift+K and calls onFormat after, so the app binds only other keys, or skips events where event.defaultPrevented is true; binding Mod+B to toggleBold too would format twice and nothing would change.",
         },
         {
           kind: "event",
