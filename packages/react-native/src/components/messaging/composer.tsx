@@ -171,7 +171,7 @@ export interface ComposerProps extends RootProps {
   onAttachmentOpen?: (attachment: Attachment) => void;
   /** A staged attachment's remove or cancel was pressed: take it out of `attachments`. */
   onAttachmentCancel?: (attachment: Attachment) => void;
-  /** A failed attachment's Retry was pressed: start its upload again. */
+  /** A failed attachment's Retry was pressed: start its upload again. Left out, or for an attachment that is `retryable: false`, its card draws no Retry. */
   onAttachmentRetry?: (attachment: Attachment) => void;
   /** Classes over the root, merged over the composer's own (through Uniwind). */
   className?: string;
@@ -397,8 +397,10 @@ export function Composer({
   const content = typed || (!editing && attachments.length > 0);
   // A staged file that failed holds Send, as an upload does, so a message never goes without a file the person staged: they retry it or remove it.
   const failed = attachments.some((a) => a.status === "failed");
+  // A staged file offers Retry when the app retries and trying again can help (not a file the server refuses: `retryable: false`).
+  const retries = (a: Attachment) => onAttachmentRetry !== undefined && a.retryable !== false;
   // What holds Send, in words: a failed file outranks an upload still going, and names Retry only when a failed file offers it.
-  const held = failed ? (onAttachmentRetry ? str("uploadFailed") : str("uploadFailedRemove")) : str("uploadWaiting");
+  const held = failed ? (attachments.some((a) => a.status === "failed" && retries(a)) ? str("uploadFailed") : str("uploadFailedRemove")) : str("uploadWaiting");
   const sendable = content && !attachmentsLoading && !failed && !tooLong && !offline && !disabled && !streaming;
   // The suggestions: the word at the caret (the end of the draft until the field reports a caret), unless back closed them for that word or
   // focus has left the field.
@@ -787,6 +789,7 @@ export function Composer({
                   size={a.size}
                   status={a.status}
                   progress={a.progress}
+                  error={a.error}
                   src={a.src}
                   title={a.title}
                   domain={a.domain}
@@ -795,9 +798,10 @@ export function Composer({
                   duration={a.duration}
                   onOpen={() => onAttachmentOpen?.(a)}
                   onCancel={() => onAttachmentCancel?.(a)}
-                  onRetry={onAttachmentRetry ? () => onAttachmentRetry(a) : undefined}
+                  // Retry is drawn only with a handler: none for a file that cannot be retried.
+                  onRetry={onAttachmentRetry && retries(a) ? () => onAttachmentRetry(a) : undefined}
                   // The attachment's own `status` is the truth: the card does not move to uploading before the app says so.
-                  onStatusChange={onAttachmentRetry ? () => {} : undefined}
+                  onStatusChange={retries(a) ? () => {} : undefined}
                 />
               ))}
             </View>

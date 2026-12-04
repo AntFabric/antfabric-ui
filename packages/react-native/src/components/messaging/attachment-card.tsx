@@ -37,7 +37,7 @@ export interface AttachmentCardProps extends RootProps {
   typeLabel?: string;
   /** Formatted size. Empty while the metadata is still loading. */
   size?: string;
-  /** uploading shows progress; paused is a stalled upload that resumes on its own; failed offers Retry. */
+  /** uploading shows progress; paused is a stalled upload that resumes on its own; failed shows the error, and Retry when the card has a handler (`onRetry` or `onStatusChange`). */
   status?: AttachmentCardStatus;
   /** Upload percent, 0–100. */
   progress?: number;
@@ -68,9 +68,9 @@ export interface AttachmentCardProps extends RootProps {
   removable?: boolean;
   /** MediaViewer for images, video and previewable files; Share or Save to device for the rest. A link's card reports its press here too. */
   onOpen?: () => void;
-  /** Reports the request Retry makes (uploading). The card waits for the app to pass the new `status`; it never moves it. */
+  /** Reports the request Retry makes (uploading). The card waits for the app to pass the new `status`; it never moves it. Given (or `onRetry`), a failed card draws Retry. */
   onStatusChange?: (status: AttachmentCardStatus) => void;
-  /** Retry was tapped on a failed upload: the app starts it again. Retry spins until the app answers with `status`, `error` or `progress`, or the promise settles. */
+  /** Retry was tapped on a failed upload: the app starts it again. Retry spins until the app answers with `status`, `error` or `progress`, or the promise settles. Retry is drawn only when this or `onStatusChange` is given: with neither, a failed card shows its error and no Retry. */
   onRetry?: () => void | Promise<unknown>;
   /** Called with `playing` as Play or Pause leaves it: the app starts or stops the voice note. */
   onPlayingChange?: (playing: boolean) => void;
@@ -152,6 +152,8 @@ type Card = Required<Omit<AttachmentCardProps, "ref" | "testID" | "nativeID" | "
   Shared & {
     open: () => void;
     retry: () => void;
+    /** The card has a handler for Retry (`onRetry` or `onStatusChange`): a failed card draws it. */
+    canRetry: boolean;
     /** Retry was tapped and the app has not answered yet. */
     retrying: boolean;
     cancel: () => void;
@@ -228,7 +230,7 @@ function FileCard(p: Card) {
           <Icon name="x" />
         </Button>
       ) : null}
-      {p.status === "failed" ? (
+      {p.status === "failed" && p.canRetry ? (
         <Button variant="secondary" size="sm" loading={p.retrying} onPress={p.retry}>
           <Icon name="rotate-ccw" />
           {str("retry")}
@@ -280,10 +282,12 @@ function ImageCard(p: Card & { onBroken: () => void }) {
           <Text testID="attachment-card.failedTitle" {...slotProps("attachment-card-failed-title")} maxFontSizeMultiplier={fontScale.content} numberOfLines={2} className={nativeClasses(phoneText(c.failedTitle), overlay.text)}>
             {str.parts("failedUpload", { name: p.name })}
           </Text>
-          <Button variant="secondary" size="sm" loading={p.retrying} onPress={p.retry}>
-            <Icon name="rotate-ccw" />
-            {str("retry")}
-          </Button>
+          {p.canRetry ? (
+            <Button variant="secondary" size="sm" loading={p.retrying} onPress={p.retry}>
+              <Icon name="rotate-ccw" />
+              {str("retry")}
+            </Button>
+          ) : null}
         </View>
       ) : null}
     </View>
@@ -466,7 +470,7 @@ function Chip(p: Card) {
       ) : (
         body
       )}
-      {p.status === "failed" ? (
+      {p.status === "failed" && p.canRetry ? (
         <Button size="icon-sm" variant="ghost" accessibilityLabel={str("retryName", { name: p.name })} onPress={p.retry} disabled={p.retrying}>
           <Icon name="rotate-ccw" />
         </Button>
@@ -569,6 +573,7 @@ export function AttachmentCard({
             }
           : undefined,
       ),
+    canRetry: onRetry !== undefined || onStatusChange !== undefined,
     retrying,
     cancel: () => onCancel?.(),
     strings,

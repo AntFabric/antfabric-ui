@@ -72,7 +72,7 @@ const docs: ComponentDocs = {
         attachments: {
           type: "array",
           default: [],
-          description: "Staged files, links and voice notes, as Attachment { key, kind, name, fileType, badge, badgeIcon, typeLabel, size, status, progress, src, title, domain, description, url, duration }, drawn as attachment cards above the text: every field reaches the card, as Message passes it. While one has status failed, Send holds as it does for an upload (the line under the box says to remove or retry it) until the app retries it or takes it out.",
+          description: "Staged files, links and voice notes, as Attachment { key, kind, name, fileType, badge, badgeIcon, typeLabel, size, status, progress, error, retryable, src, title, domain, description, url, duration }, drawn as attachment cards above the text: every field reaches the card, as Message passes it. While one has status failed, Send holds as it does for an upload (the line under the box says to remove or retry it) until the app retries it or takes it out. `error` is a failed upload's own reason, in place of the card's generic one; `retryable: false` (retrying cannot help, such as a file type the server refuses) draws no Retry on its chip, even with onAttachmentRetry.",
         },
         lengthHint: {
           type: "string",
@@ -306,7 +306,7 @@ const docs: ComponentDocs = {
         onAttachmentRetry: {
           type: "event",
           args: "attachment: Attachment",
-          description: "A failed attachment's Retry was pressed: the app starts its upload again. Given this, the card is controlled by the attachment's own `status`.",
+          description: "A failed attachment's Retry was pressed: the app starts its upload again. Given this, a failed staged file offers Retry (not one that is `retryable: false`) and the card is controlled by the attachment's own `status`. Left out, no chip draws Retry: a failed file can only be removed.",
         },
         className: {
           type: "string",
@@ -750,10 +750,23 @@ const docs: ComponentDocs = {
     {
       title: "Send pressed while a staged file has failed",
       platforms: ["web", "desktop", "mobile"],
-      handling: "A staged attachment with status failed holds Send as an upload does, so a message never goes without a file the person staged. Send stays reachable (aria-disabled on the web, not disabled), drawn quiet: a press, or Enter, sends nothing, keeps the draft and says \"Remove or retry the file that couldn't upload\", the same words as the line under the box, or \"Remove the file that couldn't upload\" when no failed file offers Retry (no onAttachmentRetry). A failed file outranks one still uploading beside it: its words are the ones shown. The chip keeps its × (onAttachmentCancel); once the app takes the file out of `attachments`, or retries it until it is ready, Send lights up.",
+      handling: "A staged attachment with status failed holds Send as an upload does, so a message never goes without a file the person staged. Send stays reachable (aria-disabled on the web, not disabled), drawn quiet: a press, or Enter, sends nothing, keeps the draft and says \"Remove or retry the file that couldn't upload\", the same words as the line under the box, or \"Remove the file that couldn't upload\" when no failed file offers Retry (no onAttachmentRetry, or every failed file is `retryable: false`). A failed file outranks one still uploading beside it: its words are the ones shown. The chip keeps its × (onAttachmentCancel); once the app takes the file out of `attachments`, or retries it until it is ready, Send lights up.",
       example: {
         name: "A staged file that failed",
         props: { value: "Here's the deck for Thursday", onAttachmentRetry: true, attachments: [{ key: "deck", name: "q3-roadmap.key", fileType: "deck", badge: "KEY", size: "18 MB", status: "failed", progress: 41 }] },
+      },
+    },
+    {
+      title: "A staged file the server refuses",
+      platforms: ["web", "desktop", "mobile"],
+      handling: "When trying again cannot help (a file type or size the server refuses), the app marks the attachment `retryable: false` and gives its reason in `error`. Its chip draws no Retry, even with onAttachmentRetry, only its ×; Send holds and the line under the box says \"Remove the file that couldn't upload\". Another failed file that can be retried brings back \"Remove or retry the file that couldn't upload\".",
+      example: {
+        name: "A file that can't be retried",
+        props: {
+          value: "Build for the beta testers",
+          onAttachmentRetry: true,
+          attachments: [{ key: "apk", name: "android-release-4.12.apk", fileType: "archive", badge: "APK", size: "86 MB", status: "failed", error: "This file type can't be shared here. Send a link to it instead.", retryable: false }],
+        },
       },
     },
     {

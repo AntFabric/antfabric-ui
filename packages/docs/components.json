@@ -2092,12 +2092,16 @@
             },
             "status": {
               "type": "enum",
-              "description": "uploading shows progress; paused is a stalled upload (offline or backgrounded) that resumes on its own; failed offers Retry.",
+              "description": "uploading shows progress; paused is a stalled upload (offline or backgrounded) that resumes on its own; failed shows the error and, when the card has a handler (onRetry or onStatusChange), Retry.",
               "default": "ready",
               "options": ["ready", "uploading", "paused", "failed"]
             },
             "progress": { "type": "number", "description": "Upload percent, 0–100.", "default": 0, "sample": 64 },
-            "error": { "type": "string", "description": "Shown when status is failed.", "default": "" },
+            "error": {
+              "type": "string",
+              "description": "Shown when status is failed: the upload's own reason, as the app words it (the file card's line, its name and the announcement). Empty reads strings `error`. Message and Composer pass an attachment's `error`.",
+              "default": ""
+            },
             "src": {
               "type": "string",
               "description": "Image thumbnail, or the link preview's image. A server-rendered thumbnail, never the full file. A file's own picture (a PDF's first page, a video's poster) is `thumbnail`.",
@@ -2206,12 +2210,12 @@
             },
             "onStatusChange": {
               "type": "event",
-              "description": "Retry reports the request: called with uploading. The card never moves `status` itself: Retry spins until the app passes the new `status`, `error` or `progress` (or the promise onRetry returns settles), so a retry that fails again offers Retry again.",
+              "description": "Retry reports the request: called with uploading. The card never moves `status` itself: Retry spins until the app passes the new `status`, `error` or `progress` (or the promise onRetry returns settles), so a retry that fails again offers Retry again. Given this or onRetry, a failed card draws Retry.",
               "args": "status: AttachmentCardStatus"
             },
             "onRetry": {
               "type": "event",
-              "description": "Retry was pressed on a failed upload: the app starts it again and answers with `status`. Retry spins until it does, or until the promise the handler returns settles."
+              "description": "Retry was pressed on a failed upload: the app starts it again and answers with `status`. Retry spins until it does, or until the promise the handler returns settles. Retry is drawn only when this or onStatusChange is given: with neither, a failed card shows its error and no Retry, since a press would do nothing. Message and Composer pass one only with onAttachmentRetry, and not for an attachment that is `retryable: false`."
             },
             "onPlayingChange": {
               "type": "event",
@@ -2275,7 +2279,8 @@
             "badge": "KEY",
             "typeLabel": "Keynote",
             "size": "48 MB",
-            "status": "failed"
+            "status": "failed",
+            "onRetry": true
           }
         },
         { "name": "Image", "props": { "kind": "image", "name": "onboarding-flow.png", "size": "1.1 MB" } },
@@ -2291,7 +2296,13 @@
         },
         {
           "name": "Image upload failed",
-          "props": { "kind": "image", "name": "crash-report-screen.png", "size": "3.8 MB", "status": "failed" }
+          "props": {
+            "kind": "image",
+            "name": "crash-report-screen.png",
+            "size": "3.8 MB",
+            "status": "failed",
+            "onRetry": true
+          }
         },
         { "name": "Link preview", "props": { "kind": "link", "removable": true } },
         {
@@ -2391,6 +2402,11 @@
           "handling": "Retry resumes from the last confirmed chunk and turns the card back to uploading in the same place; it cannot create a second copy because the upload id is reused. Pressing Retry twice is ignored while the first attempt is starting."
         },
         {
+          "title": "A failure that retrying cannot fix",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "Retry is drawn only when the card has a handler (onRetry or onStatusChange): a button that did nothing is never shown. Message and Composer pass one only when the app gives onAttachmentRetry and the attachment is not `retryable: false`, which the app sets when trying again cannot help (a file type the server refuses). The failed state is otherwise the same: the file card shows the app's `error` and carries it in its name, the image's overlay its title, and the staged chip \"Didn't upload\" with its ×, so the file can still be removed."
+        },
+        {
           "title": "File refused before it starts",
           "platforms": ["web", "desktop", "mobile"],
           "handling": "Over the workspace's size limit, or a blocked type: the file is refused at pick time with a toast that names the limit, and no card is created. Nothing is half-uploaded."
@@ -2408,7 +2424,7 @@
         {
           "title": "A staged file is pressed",
           "platforms": ["web", "desktop", "mobile"],
-          "handling": "Once a staged chip is ready, its thumbnail or badge and name are one button that calls onOpen, so the sender can check the file before sending. While it uploads, is paused or failed, the body is not a button: Cancel and Retry are the chip's controls."
+          "handling": "Once a staged chip is ready, its thumbnail or badge and name are one button that calls onOpen, so the sender can check the file before sending. While it uploads, is paused or failed, the body is not a button: Cancel (Remove once it has failed) and, with a retry handler, Retry are the chip's controls."
         },
         {
           "title": "A link that is not a web or mail link",
@@ -7529,7 +7545,7 @@
             },
             "attachments": {
               "type": "array",
-              "description": "Staged files, links and voice notes, as Attachment { key, kind, name, fileType, badge, badgeIcon, typeLabel, size, status, progress, src, title, domain, description, url, duration }, drawn as attachment cards above the text: every field reaches the card, as Message passes it. While one has status failed, Send holds as it does for an upload (the line under the box says to remove or retry it) until the app retries it or takes it out.",
+              "description": "Staged files, links and voice notes, as Attachment { key, kind, name, fileType, badge, badgeIcon, typeLabel, size, status, progress, error, retryable, src, title, domain, description, url, duration }, drawn as attachment cards above the text: every field reaches the card, as Message passes it. While one has status failed, Send holds as it does for an upload (the line under the box says to remove or retry it) until the app retries it or takes it out. `error` is a failed upload's own reason, in place of the card's generic one; `retryable: false` (retrying cannot help, such as a file type the server refuses) draws no Retry on its chip, even with onAttachmentRetry.",
               "default": []
             },
             "lengthHint": {
@@ -7766,7 +7782,7 @@
             },
             "onAttachmentRetry": {
               "type": "event",
-              "description": "A failed attachment's Retry was pressed: the app starts its upload again. Given this, the card is controlled by the attachment's own `status`.",
+              "description": "A failed attachment's Retry was pressed: the app starts its upload again. Given this, a failed staged file offers Retry (not one that is `retryable: false`) and the card is controlled by the attachment's own `status`. Left out, no chip draws Retry: a failed file can only be removed.",
               "args": "attachment: Attachment"
             },
             "className": {
@@ -8144,7 +8160,12 @@
         {
           "title": "Send pressed while a staged file has failed",
           "platforms": ["web", "desktop", "mobile"],
-          "handling": "A staged attachment with status failed holds Send as an upload does, so a message never goes without a file the person staged. Send stays reachable (aria-disabled on the web, not disabled), drawn quiet: a press, or Enter, sends nothing, keeps the draft and says \"Remove or retry the file that couldn't upload\", the same words as the line under the box, or \"Remove the file that couldn't upload\" when no failed file offers Retry (no onAttachmentRetry). A failed file outranks one still uploading beside it: its words are the ones shown. The chip keeps its × (onAttachmentCancel); once the app takes the file out of `attachments`, or retries it until it is ready, Send lights up."
+          "handling": "A staged attachment with status failed holds Send as an upload does, so a message never goes without a file the person staged. Send stays reachable (aria-disabled on the web, not disabled), drawn quiet: a press, or Enter, sends nothing, keeps the draft and says \"Remove or retry the file that couldn't upload\", the same words as the line under the box, or \"Remove the file that couldn't upload\" when no failed file offers Retry (no onAttachmentRetry, or every failed file is `retryable: false`). A failed file outranks one still uploading beside it: its words are the ones shown. The chip keeps its × (onAttachmentCancel); once the app takes the file out of `attachments`, or retries it until it is ready, Send lights up."
+        },
+        {
+          "title": "A staged file the server refuses",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "When trying again cannot help (a file type or size the server refuses), the app marks the attachment `retryable: false` and gives its reason in `error`. Its chip draws no Retry, even with onAttachmentRetry, only its ×; Send holds and the line under the box says \"Remove the file that couldn't upload\". Another failed file that can be retried brings back \"Remove or retry the file that couldn't upload\"."
         },
         {
           "title": "Files with no text",
@@ -19028,7 +19049,7 @@
             },
             "attachments": {
               "type": "array",
-              "description": "Attachment { key, kind, name, fileType, badge, badgeIcon, typeLabel, size, status, progress, src, title, domain, description, url, duration, thumbnail, downloadable } per item, drawn as an attachment card each. `thumbnail` is a ready file's own picture (a PDF's first page, a video's poster), drawn in the image card's frame. `downloadable` puts a Download button on a ready image (web and desktop): `onAttachmentDownload(attachment)` fires for images then too; the phone opens the picture in its viewer, which has Download.",
+              "description": "Attachment { key, kind, name, fileType, badge, badgeIcon, typeLabel, size, status, progress, error, retryable, src, title, domain, description, url, duration, thumbnail, downloadable } per item, drawn as an attachment card each. `error` is a failed upload's own reason, shown in place of the card's generic one; `retryable: false` (retrying cannot help, such as a file type the server refuses) draws no Retry on it, even with onAttachmentRetry. `thumbnail` is a ready file's own picture (a PDF's first page, a video's poster), drawn in the image card's frame. `downloadable` puts a Download button on a ready image (web and desktop): `onAttachmentDownload(attachment)` fires for images then too; the phone opens the picture in its viewer, which has Download.",
               "default": []
             },
             "addReaction": {
@@ -19150,7 +19171,7 @@
             },
             "onAttachmentRetry": {
               "type": "event",
-              "description": "A failed attachment's Retry was pressed: the app starts its upload again. Given this, the card is controlled by the attachment's own `status`.",
+              "description": "A failed attachment's Retry was pressed: the app starts its upload again. Given this, a failed card draws Retry (not one that is `retryable: false`) and is controlled by the attachment's own `status`. Left out, no card draws Retry.",
               "args": "attachment: Attachment"
             },
             "onMenuOpenChange": {

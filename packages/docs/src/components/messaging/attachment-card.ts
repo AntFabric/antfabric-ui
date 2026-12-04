@@ -62,7 +62,7 @@ const docs: ComponentDocs = {
           type: "enum",
           options: ["ready", "uploading", "paused", "failed"],
           default: "ready",
-          description: "uploading shows progress; paused is a stalled upload (offline or backgrounded) that resumes on its own; failed offers Retry.",
+          description: "uploading shows progress; paused is a stalled upload (offline or backgrounded) that resumes on its own; failed shows the error and, when the card has a handler (onRetry or onStatusChange), Retry.",
         },
         progress: {
           type: "number",
@@ -73,7 +73,7 @@ const docs: ComponentDocs = {
         error: {
           type: "string",
           default: "",
-          description: "Shown when status is failed.",
+          description: "Shown when status is failed: the upload's own reason, as the app words it (the file card's line, its name and the announcement). Empty reads strings `error`. Message and Composer pass an attachment's `error`.",
         },
         src: {
           type: "string",
@@ -188,11 +188,11 @@ const docs: ComponentDocs = {
         onStatusChange: {
           type: "event",
           args: "status: AttachmentCardStatus",
-          description: "Retry reports the request: called with uploading. The card never moves `status` itself: Retry spins until the app passes the new `status`, `error` or `progress` (or the promise onRetry returns settles), so a retry that fails again offers Retry again.",
+          description: "Retry reports the request: called with uploading. The card never moves `status` itself: Retry spins until the app passes the new `status`, `error` or `progress` (or the promise onRetry returns settles), so a retry that fails again offers Retry again. Given this or onRetry, a failed card draws Retry.",
         },
         onRetry: {
           type: "event",
-          description: "Retry was pressed on a failed upload: the app starts it again and answers with `status`. Retry spins until it does, or until the promise the handler returns settles.",
+          description: "Retry was pressed on a failed upload: the app starts it again and answers with `status`. Retry spins until it does, or until the promise the handler returns settles. Retry is drawn only when this or onStatusChange is given: with neither, a failed card shows its error and no Retry, since a press would do nothing. Message and Composer pass one only with onAttachmentRetry, and not for an attachment that is `retryable: false`.",
         },
         onPlayingChange: {
           type: "event",
@@ -338,6 +338,7 @@ const docs: ComponentDocs = {
         typeLabel: "Keynote",
         size: "48 MB",
         status: "failed",
+        onRetry: true,
       },
     },
     {
@@ -365,6 +366,7 @@ const docs: ComponentDocs = {
         name: "crash-report-screen.png",
         size: "3.8 MB",
         status: "failed",
+        onRetry: true,
       },
     },
     {
@@ -470,6 +472,12 @@ const docs: ComponentDocs = {
     },
     {
       prop: "status",
+      cases: [
+        { name: "ready", props: { status: "ready" } },
+        { name: "uploading", props: { status: "uploading" } },
+        { name: "paused", props: { status: "paused" } },
+        { name: "failed", props: { status: "failed", onRetry: true } },
+      ],
     },
   ],
   edgeCases: [
@@ -515,6 +523,23 @@ const docs: ComponentDocs = {
       handling: "Retry resumes from the last confirmed chunk and turns the card back to uploading in the same place; it cannot create a second copy because the upload id is reused. Pressing Retry twice is ignored while the first attempt is starting.",
     },
     {
+      title: "A failure that retrying cannot fix",
+      platforms: ["web", "desktop", "mobile"],
+      handling: "Retry is drawn only when the card has a handler (onRetry or onStatusChange): a button that did nothing is never shown. Message and Composer pass one only when the app gives onAttachmentRetry and the attachment is not `retryable: false`, which the app sets when trying again cannot help (a file type the server refuses). The failed state is otherwise the same: the file card shows the app's `error` and carries it in its name, the image's overlay its title, and the staged chip \"Didn't upload\" with its ×, so the file can still be removed.",
+      example: {
+        name: "Failed, nothing to retry",
+        props: {
+          name: "android-release-4.12.apk",
+          fileType: "archive",
+          badge: "APK",
+          typeLabel: "Android package",
+          size: "86 MB",
+          status: "failed",
+          error: "This file type can't be shared here. Send a link to it instead.",
+        },
+      },
+    },
+    {
       title: "File refused before it starts",
       platforms: ["web", "desktop", "mobile"],
       handling: "Over the workspace's size limit, or a blocked type: the file is refused at pick time with a toast that names the limit, and no card is created. Nothing is half-uploaded.",
@@ -540,7 +565,7 @@ const docs: ComponentDocs = {
     {
       title: "A staged file is pressed",
       platforms: ["web", "desktop", "mobile"],
-      handling: "Once a staged chip is ready, its thumbnail or badge and name are one button that calls onOpen, so the sender can check the file before sending. While it uploads, is paused or failed, the body is not a button: Cancel and Retry are the chip's controls.",
+      handling: "Once a staged chip is ready, its thumbnail or badge and name are one button that calls onOpen, so the sender can check the file before sending. While it uploads, is paused or failed, the body is not a button: Cancel (Remove once it has failed) and, with a retry handler, Retry are the chip's controls.",
       example: {
         name: "Staged and ready",
         props: { compact: true, name: "q3-roadmap.pdf", fileType: "pdf", badge: "PDF", size: "2.4 MB", status: "ready" },

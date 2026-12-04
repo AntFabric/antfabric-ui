@@ -616,10 +616,11 @@ const PENDING_CASES: PendingCase[] = [
   // notification-item: approved only when the server says so.
   { id: "notification-item", platforms: ["web", "mobile"], props: { approval: "pending" }, events: ["onApprove", "onDecline"], steps: [{ press: "Approve", expect: "pending", result: { approval: "approved" } }, { answer: { approval: "approved" } }] },
   { id: "notification-item", platforms: ["web", "mobile"], props: { approval: "pending" }, events: ["onApprove", "onDecline"], promise: true, steps: [{ press: "Decline", expect: "pending", result: { approval: "declined" } }, { settle: true }] },
-  // message and attachment-card: a retry that fails again keeps Retry and Delete.
+  // message and attachment-card: a retry that fails again keeps Retry and Delete. A card draws Retry only with a handler, so its reference mount is
+  // one too (`onRetry: true`, drawn as a handler that does nothing; the probe's own spy replaces it).
   { id: "message", platforms: ["web", "mobile"], props: { status: "failed" }, events: ["onStatusChange", "onRetry"], steps: [{ press: "Retry", expect: "pending", result: { status: "sending" } }, { answer: { status: "sending" } }] },
   { id: "message", platforms: ["web", "mobile"], props: { status: "failed" }, events: ["onRetry"], promise: true, steps: [{ press: "Retry", expect: "pending", result: { status: "sending" } }, { settle: true }] },
-  { id: "attachment-card", platforms: ["web", "mobile"], props: { status: "failed" }, events: ["onRetry"], promise: true, steps: [{ press: "Retry", expect: "pending", result: { status: "uploading" } }, { settle: true }] },
+  { id: "attachment-card", platforms: ["web", "mobile"], props: { status: "failed", onRetry: true }, events: ["onRetry"], promise: true, steps: [{ press: "Retry", expect: "pending", result: { status: "uploading" } }, { settle: true }] },
   // attachment-card's voice note: Play reports itself, so the app can start the audio.
   { id: "attachment-card", platforms: ["web", "mobile"], props: { kind: "voice" }, events: ["onPlayingChange"], steps: [{ press: 0, calls: "onPlayingChange" }] },
   // reaction-pill, controlled: busy until the app answers; a rejected reaction stays as it was.
