@@ -73,7 +73,7 @@ const docs: ComponentDocs = {
         error: {
           type: "string",
           default: "",
-          description: "Shown when status is failed: the upload's own reason, as the app words it (the file card's line, its name and the announcement). Empty reads strings `error`. Message and Composer pass an attachment's `error`.",
+          description: "Shown when status is failed: the upload's own reason, as the app words it (the file card's line, its name and the announcement). Empty reads strings `error`. The staged chip (compact) shows it in place of \"Didn't upload\", clamped to its two lines, with the whole reason as the line's tooltip (web) or label (mobile); without it the chip says \"Didn't upload\". Message and Composer pass an attachment's `error`.",
         },
         src: {
           type: "string",
@@ -525,10 +525,11 @@ const docs: ComponentDocs = {
     {
       title: "A failure that retrying cannot fix",
       platforms: ["web", "desktop", "mobile"],
-      handling: "Retry is drawn only when the card has a handler (onRetry or onStatusChange): a button that did nothing is never shown. Message and Composer pass one only when the app gives onAttachmentRetry and the attachment is not `retryable: false`, which the app sets when trying again cannot help (a file type the server refuses). The failed state is otherwise the same: the file card shows the app's `error` and carries it in its name, the image's overlay its title, and the staged chip \"Didn't upload\" with its ×, so the file can still be removed.",
+      handling: "Retry is drawn only when the card has a handler (onRetry or onStatusChange): a button that did nothing is never shown. Message and Composer pass one only when the app gives onAttachmentRetry and the attachment is not `retryable: false`, which the app sets when trying again cannot help (a file type the server refuses). The failed state is otherwise the same: the file card shows the app's `error` and carries it in its name, the image's overlay its title, and the staged chip the app's `error` in place of \"Didn't upload\" (here, as the composer's tray draws it), with its ×, so the file can still be removed and the sender sees why.",
       example: {
-        name: "Failed, nothing to retry",
+        name: "Staged, failed, nothing to retry",
         props: {
+          compact: true,
           name: "android-release-4.12.apk",
           fileType: "archive",
           badge: "APK",

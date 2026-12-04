@@ -39,7 +39,7 @@ export interface AttachmentCardProps extends RootProps<HTMLDivElement> {
   status?: AttachmentCardStatus;
   /** Upload percent, 0–100. */
   progress?: number;
-  /** Shown when status is failed. Empty reads strings `error`. */
+  /** Shown when status is failed. Empty reads strings `error`. The staged chip (`compact`) shows it in place of "Didn't upload", and says that when it is empty. */
   error?: string;
   /** Image thumbnail, or the link preview's image. */
   src?: string;
@@ -154,6 +154,8 @@ type Card = Required<Omit<AttachmentCardProps, "id" | "ref" | "className" | "sty
     retry: () => void;
     /** The card has a handler for Retry (`onRetry` or `onStatusChange`): a failed card draws it. */
     canRetry: boolean;
+    /** The `error` the app passed, as it passed it (`error` above falls back to the strings'): the staged chip draws it in place of "Didn't upload". */
+    reason: string;
     /** Retry was pressed and the app has not answered yet. */
     retrying: boolean;
     cancel: () => void;
@@ -458,8 +460,9 @@ function Chip(p: Card) {
           </span>
         )}
         {p.status === "failed" && (
-          <span data-slot="attachment-card-failed" className={c.failed}>
-            {s("didntUpload")}
+          // The app's own reason when it gave one, else "Didn't upload"; clamped like the line it replaces, the whole reason is its tooltip (and is read as is).
+          <span data-slot="attachment-card-failed" className={c.failed} title={p.reason || undefined}>
+            {p.reason || s("didntUpload")}
           </span>
         )}
         {moving && (
@@ -590,6 +593,7 @@ export function AttachmentCard({
           : undefined,
       ),
     canRetry: onRetry !== undefined || onStatusChange !== undefined,
+    reason: error,
     retrying,
     cancel: () => onCancel?.(),
     strings,

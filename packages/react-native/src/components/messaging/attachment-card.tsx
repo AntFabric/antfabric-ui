@@ -41,7 +41,7 @@ export interface AttachmentCardProps extends RootProps {
   status?: AttachmentCardStatus;
   /** Upload percent, 0–100. */
   progress?: number;
-  /** Shown when status is failed. Empty reads strings `error`. */
+  /** Shown when status is failed. Empty reads strings `error`. The staged chip (`compact`) shows it in place of "Didn't upload", and says that when it is empty. */
   error?: string;
   /** Image thumbnail, or the link preview's image. */
   src?: string;
@@ -154,6 +154,8 @@ type Card = Required<Omit<AttachmentCardProps, "ref" | "testID" | "nativeID" | "
     retry: () => void;
     /** The card has a handler for Retry (`onRetry` or `onStatusChange`): a failed card draws it. */
     canRetry: boolean;
+    /** The `error` the app passed, as it passed it (`error` above falls back to the strings'): the staged chip draws it in place of "Didn't upload". */
+    reason: string;
     /** Retry was tapped and the app has not answered yet. */
     retrying: boolean;
     cancel: () => void;
@@ -186,8 +188,16 @@ function Meta({ p, compact }: { p: Card; compact: boolean }) {
         </Text>
       ) : null}
       {p.status === "failed" ? (
-        <Text testID="attachment-card.failed" {...slotProps("attachment-card-failed")} maxFontSizeMultiplier={fontScale.content} numberOfLines={compact ? 2 : undefined} className={phoneText(c.failed)}>
-          {compact ? str("didntUpload") : p.error}
+        <Text
+          testID="attachment-card.failed"
+          {...slotProps("attachment-card-failed")}
+          maxFontSizeMultiplier={fontScale.content}
+          numberOfLines={compact ? 2 : undefined}
+          // The chip's line is clamped: the app's own reason, when it gave one, is its label whole, so a screen reader hears all of it.
+          accessibilityLabel={compact && p.reason ? p.reason : undefined}
+          className={phoneText(c.failed)}
+        >
+          {compact ? p.reason || str("didntUpload") : p.error}
         </Text>
       ) : null}
       {moving ? <Track name={p.name} progress={pct} status={p.status} part="track" {...shared} /> : null}
@@ -574,6 +584,7 @@ export function AttachmentCard({
           : undefined,
       ),
     canRetry: onRetry !== undefined || onStatusChange !== undefined,
+    reason: error,
     retrying,
     cancel: () => onCancel?.(),
     strings,

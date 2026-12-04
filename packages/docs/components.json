@@ -2099,7 +2099,7 @@
             "progress": { "type": "number", "description": "Upload percent, 0–100.", "default": 0, "sample": 64 },
             "error": {
               "type": "string",
-              "description": "Shown when status is failed: the upload's own reason, as the app words it (the file card's line, its name and the announcement). Empty reads strings `error`. Message and Composer pass an attachment's `error`.",
+              "description": "Shown when status is failed: the upload's own reason, as the app words it (the file card's line, its name and the announcement). Empty reads strings `error`. The staged chip (compact) shows it in place of \"Didn't upload\", clamped to its two lines, with the whole reason as the line's tooltip (web) or label (mobile); without it the chip says \"Didn't upload\". Message and Composer pass an attachment's `error`.",
               "default": ""
             },
             "src": {
@@ -2404,7 +2404,7 @@
         {
           "title": "A failure that retrying cannot fix",
           "platforms": ["web", "desktop", "mobile"],
-          "handling": "Retry is drawn only when the card has a handler (onRetry or onStatusChange): a button that did nothing is never shown. Message and Composer pass one only when the app gives onAttachmentRetry and the attachment is not `retryable: false`, which the app sets when trying again cannot help (a file type the server refuses). The failed state is otherwise the same: the file card shows the app's `error` and carries it in its name, the image's overlay its title, and the staged chip \"Didn't upload\" with its ×, so the file can still be removed."
+          "handling": "Retry is drawn only when the card has a handler (onRetry or onStatusChange): a button that did nothing is never shown. Message and Composer pass one only when the app gives onAttachmentRetry and the attachment is not `retryable: false`, which the app sets when trying again cannot help (a file type the server refuses). The failed state is otherwise the same: the file card shows the app's `error` and carries it in its name, the image's overlay its title, and the staged chip the app's `error` in place of \"Didn't upload\" (here, as the composer's tray draws it), with its ×, so the file can still be removed and the sender sees why."
         },
         {
           "title": "File refused before it starts",
@@ -7545,7 +7545,7 @@
             },
             "attachments": {
               "type": "array",
-              "description": "Staged files, links and voice notes, as Attachment { key, kind, name, fileType, badge, badgeIcon, typeLabel, size, status, progress, error, retryable, src, title, domain, description, url, duration }, drawn as attachment cards above the text: every field reaches the card, as Message passes it. While one has status failed, Send holds as it does for an upload (the line under the box says to remove or retry it) until the app retries it or takes it out. `error` is a failed upload's own reason, in place of the card's generic one; `retryable: false` (retrying cannot help, such as a file type the server refuses) draws no Retry on its chip, even with onAttachmentRetry.",
+              "description": "Staged files, links and voice notes, as Attachment { key, kind, name, fileType, badge, badgeIcon, typeLabel, size, status, progress, error, retryable, src, title, domain, description, url, duration }, drawn as attachment cards above the text: every field reaches the card, as Message passes it. While one has status failed, Send holds as it does for an upload (the line under the box says to remove or retry it) until the app retries it or takes it out. `error` is a failed upload's own reason, shown on its chip in place of \"Didn't upload\"; `retryable: false` (retrying cannot help, such as a file type the server refuses) draws no Retry on its chip, even with onAttachmentRetry.",
               "default": []
             },
             "lengthHint": {
@@ -8165,7 +8165,7 @@
         {
           "title": "A staged file the server refuses",
           "platforms": ["web", "desktop", "mobile"],
-          "handling": "When trying again cannot help (a file type or size the server refuses), the app marks the attachment `retryable: false` and gives its reason in `error`. Its chip draws no Retry, even with onAttachmentRetry, only its ×; Send holds and the line under the box says \"Remove the file that couldn't upload\". Another failed file that can be retried brings back \"Remove or retry the file that couldn't upload\"."
+          "handling": "When trying again cannot help (a file type or size the server refuses), the app marks the attachment `retryable: false` and gives its reason in `error`. Its chip shows that reason in place of \"Didn't upload\" (clamped to two lines, the whole of it in the line's tooltip or, on the phone, its label) and draws no Retry, even with onAttachmentRetry, only its ×; Send holds and the line under the box says \"Remove the file that couldn't upload\". Another failed file that can be retried brings back \"Remove or retry the file that couldn't upload\"."
         },
         {
           "title": "Files with no text",

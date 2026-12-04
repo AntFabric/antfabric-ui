@@ -49,7 +49,7 @@ export interface Attachment {
   size?: string;
   status?: "ready" | "uploading" | "paused" | "failed";
   progress?: number;
-  /** A failed upload's own reason, as the app words it: shown in place of the card's generic `error` string (AttachmentCard `error`). */
+  /** A failed upload's own reason, as the app words it: shown in place of the card's generic `error` string, and of a staged chip's "Didn't upload" (AttachmentCard `error`). */
   error?: string;
   /**
    * Whether trying a failed upload again can help. Left out, it can: given a retry handler, the card offers Retry. False when it cannot (a file
