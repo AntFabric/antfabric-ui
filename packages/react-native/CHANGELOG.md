@@ -22,6 +22,10 @@ A minor release: suggestion lists in groups with a heading each, a workspace's o
 
 A video still shows FileViewer's no-preview state with Download on the phone: React Native has no video view and the kit adds no native player. `FileViewerFile.poster` is not drawn there.
 
+### Fixed
+
+- **`NotificationItem`**: Clear (the swipe action and the accessibility action) is offered only when `onClear` is passed, a full swipe clears only with it, and a row with nothing to offer (read, no `onClear`) no longer swipes open. Mark read is unchanged.
+
 ## 2.10.0
 
 A minor release: the full emoji set in the EmojiPicker and the Composer's `:` suggestions, as on the web, named spacing classes and gaps, and FileViewer's detailed header. One type change may need a line in an app: `ComposerTrigger` gains `":"` (below).

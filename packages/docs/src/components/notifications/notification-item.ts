@@ -102,6 +102,7 @@ const docs: ComponentDocs = {
         },
         onClear: {
           type: "event",
+          description: "Clears the row. Clear appears in the row's actions (the hover bar, the phone's swipe and accessibility actions) only when this is passed; without it a read row has no actions at all.",
         },
         onApprove: {
           type: "event",
@@ -128,6 +129,7 @@ const docs: ComponentDocs = {
       base: "<div role=\"listitem\"> holding one full-width <button> that opens it (one accessible name for the row), Avatar with a kind badge or the glyph tile, and Mark as read / Clear buttons positioned over the row's end that fade in while `revealed`, hovered or focused within; Approve / Decline are Button. Inline styles over `t`, states from useInteraction; `read` and `revealed` kept in local state that follows the props; `approval` is the app's, and Approve / Decline spin (usePending) until it answers",
       import: "import { NotificationItem } from \"@antfabric/ui-react\"",
       notes: [
+        "Clear shows only when the app passes `onClear`; a read row with no `onClear` draws no actions bar.",
         "The row's actions mount on :hover AND :focus-within — mounting on hover alone puts nothing in the tab order for a keyboard user, and leaving them always mounted puts two buttons per row in it.",
         "Opening a row marks it read on the server and navigates with the router (a real <a href> for ⌘-click into a new tab).",
       ],
@@ -177,7 +179,7 @@ const docs: ComponentDocs = {
       base: "View (role listitem) with a Pressable row on an Animated.View: a PanResponder swipe left slides it open (Animated.timing on translateX, native driver; a full swipe clears) and Mark read / Clear slide in behind it with <Enter motion=\"slide-left\">; both are also accessibilityActions. Avatar or the glyph tile, Button for Approve / Decline, StyleSheet over useTheme()",
       import: "import { NotificationItem } from \"@antfabric/ui-react-native\"",
       notes: [
-        "No hover on a phone: the same two actions are a left swipe (Mark read, Clear — Clear is destructive and calls DELETE, not dismiss) and the accessibility actions menu.",
+        "No hover on a phone: the same two actions are a left swipe (Mark read, Clear, which shows only with `onClear` — Clear is destructive and calls DELETE, not dismiss) and the accessibility actions menu.",
         "Opening one swipe closes any other row that is open.",
         "The unread tint runs edge to edge and fills the strip behind the swipe actions too, so the band stays one colour while the row is open.",
         "A critical notification (priority=critical) swaps the coral tile and dot for the danger colour.",
@@ -306,6 +308,7 @@ const docs: ComponentDocs = {
       platforms: ["web", "desktop"],
       props: {
         revealed: true,
+        onClear: true,
       },
     },
     {
@@ -314,6 +317,7 @@ const docs: ComponentDocs = {
       platforms: ["mobile"],
       props: {
         revealed: true,
+        onClear: true,
       },
     },
     {
@@ -438,6 +442,7 @@ const docs: ComponentDocs = {
         state: "focus",
         props: {
           revealed: true,
+          onClear: true,
         },
       },
     },
@@ -615,7 +620,7 @@ const docs: ComponentDocs = {
         {
           kind: "trigger",
           title: "The row is swiped left",
-          detail: "An unread row offers Mark read and Clear, a read one Clear alone. Opening one row's actions closes any other.",
+          detail: "An unread row offers Mark read and, when the app passes `onClear`, Clear; a read one Clear alone, or no actions without `onClear`. Opening one row's actions closes any other.",
           platforms: ["mobile"],
         },
         {
@@ -726,6 +731,7 @@ const docs: ComponentDocs = {
                   time: "4m ago",
                   read: false,
                   revealed: true,
+                  onClear: true,
                 },
               },
               {
@@ -765,6 +771,7 @@ const docs: ComponentDocs = {
                   time: "4m ago",
                   read: false,
                   revealed: true,
+                  onClear: true,
                 },
               },
               {
@@ -803,6 +810,7 @@ const docs: ComponentDocs = {
                   time: "4m ago",
                   read: true,
                   revealed: true,
+                  onClear: true,
                 },
               },
               {
@@ -842,6 +850,7 @@ const docs: ComponentDocs = {
                   time: "4m ago",
                   read: true,
                   revealed: true,
+                  onClear: true,
                 },
               },
               {
@@ -917,6 +926,7 @@ const docs: ComponentDocs = {
                   time: "4m ago",
                   read: false,
                   revealed: true,
+                  onClear: true,
                 },
               },
               {
@@ -956,6 +966,7 @@ const docs: ComponentDocs = {
                   time: "4m ago",
                   read: false,
                   revealed: true,
+                  onClear: true,
                 },
               },
               {
@@ -1032,6 +1043,7 @@ const docs: ComponentDocs = {
                   time: "4m ago",
                   read: true,
                   revealed: true,
+                  onClear: true,
                 },
               },
               {

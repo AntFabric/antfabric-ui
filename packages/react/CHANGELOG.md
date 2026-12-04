@@ -29,6 +29,10 @@ A minor release: the Composer's field is a rich-text editor on web and desktop (
 
 - **`EmojiPicker`**: each emoji that comes in skin tones now draws its corner mark, so a picker listing hands draws differently; every emoji cell is `position: relative` with no text selection. Nothing else moves.
 
+### Fixed
+
+- **`NotificationItem`**: Clear is drawn in the row's actions only when `onClear` is passed (it was always drawn, and did nothing without a handler), and the actions bar is drawn only when it holds an action, so a read row with no `onClear` draws none. Mark as read is unchanged.
+
 ## 2.10.0
 
 A minor release: the full emoji set in the EmojiPicker and the Composer's `:` suggestions, named spacing classes and gaps, and options on FileViewer, AttachmentCard and Avatar, and overlays that keep the kit's look when they portal out of the root. One type change may need a line in an app: `ComposerTrigger` gains `":"` (below).

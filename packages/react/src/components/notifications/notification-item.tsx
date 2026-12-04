@@ -49,6 +49,7 @@ export interface NotificationItemProps extends ComponentProps<"div"> {
   decidedOn?: string;
   onOpen?: () => void;
   onMarkRead?: () => void;
+  /** Clear shows in the row's actions only when this is passed. */
   onClear?: () => void;
   /** Reports the request; Approve spins until the app answers with `approval` (or the returned promise settles). */
   onApprove?: () => void | Promise<unknown>;
@@ -106,7 +107,9 @@ export function NotificationItem({
   const [within, setWithin] = useState(false);
   const face = leading === "avatar";
   // Mounted only while wanted, so they are in the tab order only for the row being used.
-  const actions = open || pointer || within || ui.hovered || ui.focused;
+  // Clear is drawn only for an app that handles it; a read row with no `onClear` has nothing to offer, so draws no bar.
+  const hasActions = !isRead || !!onClear;
+  const actions = hasActions && (open || pointer || within || ui.hovered || ui.focused);
   const outcome = decision === "approved" || decision === "declined" || decision === "expired" ? decision : null;
   const where = decidedOn ? s("on", { device: decidedOn }) : "";
   const c = mergeSlots(notificationItem({ read: isRead, approval: outcome ?? "" }), classNames, "notification-item");
@@ -252,7 +255,7 @@ export function NotificationItem({
               }}
             />
           )}
-          <RowAction label={s("clearLabel", { title })} text={s("clear")} className={c.rowAction} onPress={() => onClear?.()} />
+          {onClear && <RowAction label={s("clearLabel", { title })} text={s("clear")} className={c.rowAction} onPress={() => onClear()} />}
         </div>
       )}
     </div>
