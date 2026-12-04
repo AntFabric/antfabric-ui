@@ -27482,13 +27482,19 @@
           "props": {},
           "slots": ["children"],
           "platforms": ["web", "desktop"]
+        },
+        {
+          "name": "Taller than the window",
+          "description": "A long list in SheetBody: the header and the footer stay, the body scrolls.",
+          "props": {},
+          "slots": ["children"]
         }
       ],
       "edgeCases": [
         {
           "title": "Taller than the window",
           "platforms": ["web", "desktop"],
-          "handling": "Only the body scrolls; the header and the footer stay in view."
+          "handling": "Only the body scrolls; the header and the footer stay in view. Long content goes inside SheetBody: put it straight into SheetContent and nothing scrolls. An element between SheetContent and SheetBody (a form, a wrapper) must be `flex flex-1 flex-col min-h-0` so it can shrink and the body can scroll."
         },
         {
           "title": "A window narrower than the sheet",

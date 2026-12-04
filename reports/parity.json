@@ -344,6 +344,7 @@
     "notification-item/web~look": "Fixed: Clear is drawn only when the app passes `onClear`, and the hover bar only when it holds an action, so a row with no handler no longer shows a control that does nothing",
     "notification-item/desktop": "Fixed: Clear is drawn only when the app passes `onClear`, and the hover bar only when it holds an action, so a row with no handler no longer shows a control that does nothing",
     "notification-item/desktop#neutral": "Fixed: Clear is drawn only when the app passes `onClear`, and the hover bar only when it holds an action, so a row with no handler no longer shows a control that does nothing",
-    "notification-item/desktop~look": "Fixed: Clear is drawn only when the app passes `onClear`, and the hover bar only when it holds an action, so a row with no handler no longer shows a control that does nothing"
+    "notification-item/desktop~look": "Fixed: Clear is drawn only when the app passes `onClear`, and the hover bar only when it holds an action, so a row with no handler no longer shows a control that does nothing",
+    "sheet": "Catalogue sample only: a new example, Taller than the window, draws a long list in SheetBody on every platform; no component code or class of an existing render changes."
   }
 }
