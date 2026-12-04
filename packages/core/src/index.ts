@@ -62,5 +62,5 @@ export {
 } from "./strings";
 export { StringsProvider, useDirection, useLocale, useStrings, type Direction, type StringsProviderProps } from "./strings/react";
 export { textOf } from "./text-of";
-export { parseRichText, richTextHref, richTextMatchCount, richTextMatches, richTextPlain, type RichTextBlock, type RichTextInline, type RichTextPiece } from "./rich-text";
+export { parseRichText, richTextEmoji, richTextHref, richTextMatchCount, richTextMatches, richTextPlain, type RichTextBlock, type RichTextEmojiPiece, type RichTextInline, type RichTextPiece } from "./rich-text";
 export { appBadgeSpec, inAppBannerPhone, inAppBannerSpec, notificationItemSheet, notificationItemSpec, notificationScheduleSheet, notificationScheduleSpec, osNotificationGlass, osNotificationMaterial, osNotificationSheet, osNotificationSpec, permissionPromptSheet, permissionPromptSpec, trayMenuGlass, trayMenuGlyphFilled, trayMenuGlyphRecord, trayMenuMaterial, trayMenuSpec } from "./variants/notifications";

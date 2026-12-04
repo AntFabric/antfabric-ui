@@ -12613,7 +12613,7 @@
       "level": "molecule",
       "status": "beta",
       "support": { "web": "ready", "desktop": "ready", "mobile": "ready" },
-      "description": "Pick an emoji: a reaction on a message, the emoji of a status. A search field narrows the list to the emoji whose name, keywords or shortcodes hold what is typed (:+1 finds thumbs up), a bar of categories jumps to a section, and the list is the sections under their headings in a grid. The kit ships a small set (about seventy faces, hands and marks, in two categories: Smileys & people and Symbols); the full Unicode set (about 1,900 emoji in nine groups, with skin tones and shortcodes) is the opt-in entry @antfabric/ui-core/emoji-data, passed whole or as a loader (emojis, categories), and an app can pass its own. Recents come from the app (recent, listed first as Frequently used); the kit stores nothing, never closes itself and reports the glyph, in the person's skin tone, through onEmojiSelect. Composed from EmojiPickerSearch, EmojiPickerCategories, EmojiPickerSkinTone, EmojiPickerList, EmojiPickerPreview, EmojiPickerLoading and EmojiPickerEmpty. On the web it is the panel an app puts in a Popover (bare); on the phone it is a panel too, or with open a bottom sheet in the host over a scrim. A ContextMenu's + (ContextMenuReactionMore) opens one.",
+      "description": "Pick an emoji: a reaction on a message, the emoji of a status. A search field narrows the list to the emoji whose name, keywords or shortcodes hold what is typed (:+1 finds thumbs up), a bar of categories jumps to a section, and the list is the sections under their headings in a grid. The kit ships a small set (about seventy faces, hands and marks, in two categories: Smileys & people and Symbols); the full Unicode set (about 1,900 emoji in nine groups, with skin tones and shortcodes) is the opt-in entry @antfabric/ui-core/emoji-data, passed whole or as a loader (emojis, categories), and an app can pass its own. A workspace's own emoji are items with a picture (image), drawn in the glyph's place. Recents come from the app (recent, listed first as Frequently used); the kit stores nothing, never closes itself and reports the glyph, in the person's skin tone (a custom emoji's :shortcode:), through onEmojiSelect. Composed from EmojiPickerSearch, EmojiPickerCategories, EmojiPickerSkinTone, EmojiPickerList, EmojiPickerPreview, EmojiPickerLoading and EmojiPickerEmpty. On the web it is the panel an app puts in a Popover (bare); on the phone it is a panel too, or with open a bottom sheet in the host over a scrim. A ContextMenu's + (ContextMenuReactionMore) opens one.",
       "files": {
         "react": "packages/react/src/components/overlays/emoji-picker.tsx",
         "reactNative": "packages/react-native/src/components/overlays/emoji-picker.tsx",
@@ -12636,12 +12636,12 @@
             },
             "onEmojiSelect": {
               "type": "event",
-              "description": "An emoji was picked (a press, Enter or Space on it): the glyph, in the picker's skin tone where the emoji takes one. The picker does not close itself, add it to a recents list or toggle a reaction: the app does.",
+              "description": "An emoji was picked (a press, Enter or Space on it): the glyph, in the picker's skin tone where the emoji takes one, or a custom emoji's :shortcode: (its emoji). The picker does not close itself, add it to a recents list or toggle a reaction: the app does.",
               "args": "emoji: string"
             },
             "recent": {
               "type": "array",
-              "description": "The emoji to list first, under Frequently used: the app's recents, as glyphs, most recent first. An emoji the set does not hold is listed with its glyph as its name. Left out or empty, there is no such section, and no bar button for it. Hidden while a search is typed.",
+              "description": "The emoji to list first, under Frequently used: the app's recents, as glyphs (a custom emoji as its :shortcode:), most recent first. An emoji the set does not hold is listed with its glyph as its name. Left out or empty, there is no such section, and no bar button for it. Hidden while a search is typed.",
               "sample": ["👍️", "🎉", "👀"]
             },
             "skinTone": {
@@ -12663,7 +12663,7 @@
             },
             "emojis": {
               "type": "array",
-              "description": "The emoji to pick from, as { emoji, name, category, keywords?, tones?, shortcodes?, version?, skins? }: the name is what a screen reader reads and the search matches, with the keywords and shortcodes. Or a loader, () => import(\"@antfabric/ui-core/emoji-data\").then((m) => m.EMOJI_FULL), called once after the first render, with EmojiPickerLoading drawn until it settles (a server render draws the loading line). Left out, the built-in set."
+              "description": "The emoji to pick from, as { emoji, name, category, keywords?, tones?, shortcodes?, version?, skins?, image? }: the name is what a screen reader reads and the search matches, with the keywords and shortcodes. A workspace's own emoji has image, its picture's URL, drawn in the glyph's place (the glyph's size, its alt the name), and its :shortcode: as emoji, which is what onEmojiSelect reports and a reaction stores; give it its name as a shortcode too, so the search and the footer show :shortcode:. Or a loader, () => import(\"@antfabric/ui-core/emoji-data\").then((m) => m.EMOJI_FULL), called once after the first render, with EmojiPickerLoading drawn until it settles (a server render draws the loading line). Left out, the built-in set."
             },
             "categories": {
               "type": "array",
@@ -12854,6 +12854,243 @@
           "slots": ["children"]
         },
         {
+          "name": "Custom emoji",
+          "description": "A workspace's own emoji, each a picture with a name, in a Custom section ahead of the built-in two: the app adds them to emojis with image and their :shortcode: as emoji, which is what a pick reports. :shipit: is the latest recent, and the footer names it.",
+          "props": {
+            "emojis": [
+              {
+                "emoji": ":shipit:",
+                "name": "shipit",
+                "category": "custom",
+                "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAzMiAzMic+PHJlY3Qgd2lkdGg9JzMyJyBoZWlnaHQ9JzMyJyByeD0nOCcgZmlsbD0nI2ZlNDYzMicvPjxwYXRoIGQ9J00xNiA1bDkgMTBoLTZ2MTJoLTZWMTVIN3onIGZpbGw9JyNmZmZmZmYnLz48L3N2Zz4=",
+                "shortcodes": ["shipit"]
+              },
+              {
+                "emoji": ":lgtm:",
+                "name": "lgtm",
+                "category": "custom",
+                "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAzMiAzMic+PGNpcmNsZSBjeD0nMTYnIGN5PScxNicgcj0nMTUnIGZpbGw9JyMyMmEwNmInLz48cGF0aCBkPSdNOSAxNi41bDQuNSA0LjVMMjMgMTEuNScgZmlsbD0nbm9uZScgc3Ryb2tlPScjZmZmZmZmJyBzdHJva2Utd2lkdGg9JzMuNScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJyBzdHJva2UtbGluZWpvaW49J3JvdW5kJy8+PC9zdmc+",
+                "shortcodes": ["lgtm"]
+              },
+              {
+                "emoji": ":party-parrot:",
+                "name": "party-parrot",
+                "category": "custom",
+                "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAzMiAzMic+PGNpcmNsZSBjeD0nMTUnIGN5PScxOCcgcj0nMTEnIGZpbGw9JyMzM2I2NzknLz48Y2lyY2xlIGN4PScxOScgY3k9JzE0JyByPSczJyBmaWxsPScjZmZmZmZmJy8+PGNpcmNsZSBjeD0nMTkuNScgY3k9JzE0JyByPScxLjQnIGZpbGw9JyMxMTExMTEnLz48cGF0aCBkPSdNMjUgMTVsNiAzLTYgM3onIGZpbGw9JyNmZmIwMjAnLz48cGF0aCBkPSdNNiAyOWw0LTkgNSA4eicgZmlsbD0nI2U4NDgzZicvPjxwYXRoIGQ9J005IDZsMyA1IDMtNiAyIDYgNC00JyBmaWxsPSdub25lJyBzdHJva2U9JyM5ZmE2ZmYnIHN0cm9rZS13aWR0aD0nMicgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJy8+PC9zdmc+",
+                "shortcodes": ["party-parrot"]
+              },
+              { "emoji": "😀", "name": "grinning face", "category": "smileys" },
+              { "emoji": "😃", "name": "grinning face with big eyes", "category": "smileys" },
+              { "emoji": "😄", "name": "grinning face with smiling eyes", "category": "smileys" },
+              { "emoji": "😁", "name": "beaming face with smiling eyes", "category": "smileys" },
+              { "emoji": "😆", "name": "grinning squinting face", "category": "smileys" },
+              {
+                "emoji": "🥹",
+                "name": "face holding back tears",
+                "category": "smileys",
+                "keywords": ["touched", "grateful"]
+              },
+              {
+                "emoji": "😅",
+                "name": "grinning face with sweat",
+                "category": "smileys",
+                "keywords": ["relief", "phew"]
+              },
+              {
+                "emoji": "🤣",
+                "name": "rolling on the floor laughing",
+                "category": "smileys",
+                "keywords": ["lol", "haha"]
+              },
+              {
+                "emoji": "😂",
+                "name": "face with tears of joy",
+                "category": "smileys",
+                "keywords": ["lol", "haha"]
+              },
+              { "emoji": "🙂", "name": "slightly smiling face", "category": "smileys" },
+              { "emoji": "🙃", "name": "upside-down face", "category": "smileys" },
+              { "emoji": "😉", "name": "winking face", "category": "smileys" },
+              { "emoji": "😊", "name": "smiling face with smiling eyes", "category": "smileys" },
+              { "emoji": "😇", "name": "smiling face with halo", "category": "smileys" },
+              { "emoji": "🥰", "name": "smiling face with hearts", "category": "smileys" },
+              { "emoji": "😍", "name": "smiling face with heart-eyes", "category": "smileys" },
+              { "emoji": "🤩", "name": "star-struck", "category": "smileys", "keywords": ["wow"] },
+              { "emoji": "😘", "name": "face blowing a kiss", "category": "smileys" },
+              { "emoji": "😋", "name": "face savoring food", "category": "smileys", "keywords": ["yum"] },
+              { "emoji": "😜", "name": "winking face with tongue", "category": "smileys" },
+              {
+                "emoji": "🤗",
+                "name": "smiling face with open hands",
+                "category": "smileys",
+                "keywords": ["hug"]
+              },
+              { "emoji": "🤔", "name": "thinking face", "category": "smileys", "keywords": ["hmm", "unsure"] },
+              { "emoji": "😐️", "name": "neutral face", "category": "smileys" },
+              {
+                "emoji": "🙄",
+                "name": "face with rolling eyes",
+                "category": "smileys",
+                "keywords": ["eyeroll"]
+              },
+              { "emoji": "😏", "name": "smirking face", "category": "smileys" },
+              { "emoji": "😌", "name": "relieved face", "category": "smileys" },
+              { "emoji": "😴", "name": "sleeping face", "category": "smileys", "keywords": ["tired", "zzz"] },
+              {
+                "emoji": "😎",
+                "name": "smiling face with sunglasses",
+                "category": "smileys",
+                "keywords": ["cool"]
+              },
+              { "emoji": "🤓", "name": "nerd face", "category": "smileys" },
+              {
+                "emoji": "🥳",
+                "name": "partying face",
+                "category": "smileys",
+                "keywords": ["celebrate", "birthday"]
+              },
+              { "emoji": "😕", "name": "confused face", "category": "smileys" },
+              {
+                "emoji": "😮",
+                "name": "face with open mouth",
+                "category": "smileys",
+                "keywords": ["surprised"]
+              },
+              { "emoji": "🥺", "name": "pleading face", "category": "smileys", "keywords": ["please"] },
+              { "emoji": "😢", "name": "crying face", "category": "smileys", "keywords": ["sad"] },
+              { "emoji": "😭", "name": "loudly crying face", "category": "smileys", "keywords": ["sob"] },
+              { "emoji": "😤", "name": "face with steam from nose", "category": "smileys" },
+              { "emoji": "😡", "name": "enraged face", "category": "smileys", "keywords": ["angry"] },
+              { "emoji": "🤯", "name": "exploding head", "category": "smileys", "keywords": ["mind blown"] },
+              { "emoji": "😳", "name": "flushed face", "category": "smileys" },
+              {
+                "emoji": "😱",
+                "name": "face screaming in fear",
+                "category": "smileys",
+                "keywords": ["shock"]
+              },
+              {
+                "emoji": "🤒",
+                "name": "face with thermometer",
+                "category": "smileys",
+                "keywords": ["sick", "ill"]
+              },
+              {
+                "emoji": "👋",
+                "name": "waving hand",
+                "category": "smileys",
+                "tones": true,
+                "keywords": ["hello", "bye"]
+              },
+              {
+                "emoji": "👍️",
+                "name": "thumbs up",
+                "category": "smileys",
+                "tones": true,
+                "keywords": ["lgtm", "yes", "approve"]
+              },
+              {
+                "emoji": "👎️",
+                "name": "thumbs down",
+                "category": "smileys",
+                "tones": true,
+                "keywords": ["no", "disapprove"]
+              },
+              {
+                "emoji": "👏",
+                "name": "clapping hands",
+                "category": "smileys",
+                "tones": true,
+                "keywords": ["applause", "bravo"]
+              },
+              {
+                "emoji": "🙌",
+                "name": "raising hands",
+                "category": "smileys",
+                "tones": true,
+                "keywords": ["hooray", "praise"]
+              },
+              {
+                "emoji": "🙏",
+                "name": "folded hands",
+                "category": "smileys",
+                "tones": true,
+                "keywords": ["thanks", "please", "pray"]
+              },
+              {
+                "emoji": "💪",
+                "name": "flexed biceps",
+                "category": "smileys",
+                "tones": true,
+                "keywords": ["strong"]
+              },
+              { "emoji": "❤️", "name": "red heart", "category": "symbols", "keywords": ["love"] },
+              { "emoji": "🧡", "name": "orange heart", "category": "symbols" },
+              { "emoji": "💛", "name": "yellow heart", "category": "symbols" },
+              { "emoji": "💚", "name": "green heart", "category": "symbols" },
+              { "emoji": "💙", "name": "blue heart", "category": "symbols" },
+              { "emoji": "💜", "name": "purple heart", "category": "symbols" },
+              { "emoji": "🔥", "name": "fire", "category": "symbols", "keywords": ["hot", "lit"] },
+              { "emoji": "✨️", "name": "sparkles", "category": "symbols", "keywords": ["new", "shiny"] },
+              {
+                "emoji": "🎉",
+                "name": "party popper",
+                "category": "symbols",
+                "keywords": ["celebrate", "congrats", "tada"]
+              },
+              {
+                "emoji": "✅️",
+                "name": "check mark button",
+                "category": "symbols",
+                "keywords": ["done", "complete", "yes"]
+              },
+              { "emoji": "❌️", "name": "cross mark", "category": "symbols", "keywords": ["no", "wrong"] },
+              { "emoji": "⚠️", "name": "warning", "category": "symbols", "keywords": ["careful", "caution"] },
+              { "emoji": "💯", "name": "hundred points", "category": "symbols", "keywords": ["perfect"] },
+              { "emoji": "🚀", "name": "rocket", "category": "symbols", "keywords": ["ship", "launch"] },
+              {
+                "emoji": "👀",
+                "name": "eyes",
+                "category": "symbols",
+                "keywords": ["looking", "seen", "watching"]
+              },
+              { "emoji": "💡", "name": "light bulb", "category": "symbols", "keywords": ["idea"] },
+              { "emoji": "🐛", "name": "bug", "category": "symbols", "keywords": ["defect"] },
+              { "emoji": "⭐️", "name": "star", "category": "symbols" },
+              { "emoji": "📌", "name": "pushpin", "category": "symbols", "keywords": ["pin"] },
+              { "emoji": "🔒️", "name": "locked", "category": "symbols", "keywords": ["secure", "private"] },
+              {
+                "emoji": "☕️",
+                "name": "hot beverage",
+                "category": "symbols",
+                "keywords": ["coffee", "tea", "break"]
+              },
+              {
+                "emoji": "🗓️",
+                "name": "calendar",
+                "category": "symbols",
+                "keywords": ["meeting", "schedule"]
+              },
+              { "emoji": "🎧️", "name": "headphone", "category": "symbols", "keywords": ["focus", "music"] },
+              { "emoji": "🏠️", "name": "house", "category": "symbols", "keywords": ["home", "remote"] },
+              {
+                "emoji": "🌴",
+                "name": "palm tree",
+                "category": "symbols",
+                "keywords": ["vacation", "holiday", "away"]
+              },
+              { "emoji": "🚌", "name": "bus", "category": "symbols", "keywords": ["commute", "travel"] }
+            ],
+            "categories": [
+              { "key": "custom", "label": "Custom", "icon": "smile-plus" },
+              { "key": "smileys", "icon": "smile" },
+              { "key": "symbols", "icon": "sparkles" }
+            ],
+            "recent": [":shipit:", "👍️"]
+          },
+          "slots": ["children"]
+        },
+        {
           "name": "Bottom sheet",
           "description": "The phone's sheet: open, with a title and its close button. In the app it rises over the screen on a scrim; here it is drawn in place.",
           "props": { "open": true, "title": "React to message" },
@@ -12949,7 +13186,8 @@
             "The scrim, the grabber, the close button, the screen reader's escape gesture and Android's back button dismiss the sheet (onOpenChange(false)); the app sets open. Without open the panel is drawn where the app puts it, as 1.2 drew it under the reactions.",
             "Each emoji is a button named by its name; the grid is eight to a row, each cell a 44pt tall touch target (1.2's were bare text), and the list scrolls inside the panel. The list is a FlatList of headings and rows, so the full set mounts only the rows near the view; a category scrolls to its heading's row.",
             "emojiVersion defaults to a conservative guess from the ThemeProvider's os and osVersion (osEmojiVersion: iOS 18 lists up to Emoji 15.1, iOS 26 up to 16.0, Android and an unknown version up to 13.0), so the full set shows no box for an emoji the OS cannot draw. Pass it to override.",
-            "The glyph is the h1 type role (26 on the web and desktop, 28 here): 1.2 drew 26 on the phone and no role is 26 there."
+            "The glyph is the h1 type role (26 on the web and desktop, 28 here): 1.2 drew 26 on the phone and no role is 26 there.",
+            "A custom emoji's picture is an Image the glyph's size (28pt), contained; React Native draws PNG, JPEG, GIF and WebP pictures, not SVG."
           ],
           "gestures": [
             { "gesture": "Tap an emoji", "action": "Picks it (onEmojiSelect)" },
@@ -18562,7 +18800,7 @@
             },
             "reactions": {
               "type": "array",
-              "description": "Reaction { emoji, count, mine, reactors } in first-reacted order. A reaction at 0 is removed, never drawn.",
+              "description": "Reaction { emoji, count, mine, reactors, image } in first-reacted order. A reaction at 0 is removed, never drawn. A custom emoji's reaction carries its picture as image and its :shortcode: as emoji (what onReact reports).",
               "default": [],
               "sample": [
                 {
@@ -18903,6 +19141,26 @@
           "name": "Markdown body (RichText)",
           "props": { "author": "Kenji Watanabe", "identity": "ink", "time": "11:20 AM", "body": "", "reactions": [] },
           "slots": ["children"]
+        },
+        {
+          "name": "Custom emoji reaction",
+          "description": "A workspace's own emoji among the reactions: its picture (image) in the pill, its :shortcode: as emoji.",
+          "props": {
+            "author": "Ravi Iyer",
+            "identity": "indigo",
+            "time": "4:05 PM",
+            "body": "Release 2.4 is out on every platform.",
+            "reactions": [
+              {
+                "emoji": ":shipit:",
+                "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAzMiAzMic+PHJlY3Qgd2lkdGg9JzMyJyBoZWlnaHQ9JzMyJyByeD0nOCcgZmlsbD0nI2ZlNDYzMicvPjxwYXRoIGQ9J00xNiA1bDkgMTBoLTZ2MTJoLTZWMTVIN3onIGZpbGw9JyNmZmZmZmYnLz48L3N2Zz4=",
+                "count": 5,
+                "mine": true,
+                "reactors": "You, Daniel Okafor, Mei Tanaka, Lucía Romero and Kenji Watanabe reacted"
+              },
+              { "emoji": "🎉", "count": 2, "mine": false, "reactors": "Priya Raman and Marcus Chen reacted" }
+            ]
+          }
         },
         { "name": "Highlighted (jumped to)", "props": { "highlighted": true, "reactions": [] } },
         {
@@ -24892,7 +25150,16 @@
           "description": "The box that holds the reaction pill and, above it, the who-reacted card.",
           "required": true,
           "props": {
-            "emoji": { "type": "string", "sample": "👍️", "required": true },
+            "emoji": {
+              "type": "string",
+              "description": "The glyph, or a custom emoji's :shortcode: (with image): what the pill draws and its accessible name says.",
+              "sample": "👍️",
+              "required": true
+            },
+            "image": {
+              "type": "string",
+              "description": "A custom emoji's picture (a URL): drawn in the glyph's place, 16 square in the pill and 26 in the who-reacted card, contained, with emoji as its :shortcode:. A picture that fails to load falls back to emoji."
+            },
             "count": {
               "type": "number",
               "description": "How many people reacted with this emoji. Server-owned; a pill at 0 is removed, never drawn.",
@@ -24950,7 +25217,7 @@
             },
             "classNames": {
               "type": "object",
-              "description": "Classes per part, merged over each part's own: an object keyed by the part's slot (reaction-pill-pill, reaction-pill-emoji, reaction-pill-count, reaction-pill-icon, reaction-pill-card, reaction-pill-card-emoji)."
+              "description": "Classes per part, merged over each part's own: an object keyed by the part's slot (reaction-pill-pill, reaction-pill-emoji, reaction-pill-image, reaction-pill-count, reaction-pill-icon, reaction-pill-card, reaction-pill-card-emoji, reaction-pill-card-image)."
             },
             "onLongPress": {
               "type": "event",
@@ -24998,6 +25265,28 @@
         },
         { "name": "Add reaction", "props": { "variant": "add" } },
         {
+          "name": "Custom emoji",
+          "description": "A workspace's own emoji: its picture (image) in the glyph's place, and its :shortcode: as emoji, which the accessible name reads.",
+          "props": {
+            "emoji": ":shipit:",
+            "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAzMiAzMic+PHJlY3Qgd2lkdGg9JzMyJyBoZWlnaHQ9JzMyJyByeD0nOCcgZmlsbD0nI2ZlNDYzMicvPjxwYXRoIGQ9J00xNiA1bDkgMTBoLTZ2MTJoLTZWMTVIN3onIGZpbGw9JyNmZmZmZmYnLz48L3N2Zz4=",
+            "count": 4,
+            "mine": true,
+            "reactors": "You, Daniel Okafor, Mei Tanaka and Ravi Iyer reacted"
+          }
+        },
+        {
+          "name": "Custom emoji, who reacted",
+          "props": {
+            "emoji": ":party-parrot:",
+            "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAzMiAzMic+PGNpcmNsZSBjeD0nMTUnIGN5PScxOCcgcj0nMTEnIGZpbGw9JyMzM2I2NzknLz48Y2lyY2xlIGN4PScxOScgY3k9JzE0JyByPSczJyBmaWxsPScjZmZmZmZmJy8+PGNpcmNsZSBjeD0nMTkuNScgY3k9JzE0JyByPScxLjQnIGZpbGw9JyMxMTExMTEnLz48cGF0aCBkPSdNMjUgMTVsNiAzLTYgM3onIGZpbGw9JyNmZmIwMjAnLz48cGF0aCBkPSdNNiAyOWw0LTkgNSA4eicgZmlsbD0nI2U4NDgzZicvPjxwYXRoIGQ9J005IDZsMyA1IDMtNiAyIDYgNC00JyBmaWxsPSdub25lJyBzdHJva2U9JyM5ZmE2ZmYnIHN0cm9rZS13aWR0aD0nMicgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJy8+PC9zdmc+",
+            "count": 2,
+            "reactors": "Lucía Romero and Kenji Watanabe reacted",
+            "showReactors": true
+          },
+          "platforms": ["web", "desktop"]
+        },
+        {
           "name": "On a sending message",
           "props": { "emoji": "👍️", "count": 1, "mine": true, "reactors": "You reacted", "disabled": true }
         }
@@ -25036,7 +25325,7 @@
         {
           "title": "An emoji this device cannot draw",
           "platforms": ["web", "desktop", "mobile"],
-          "handling": "A newer Unicode emoji on an older OS, or a custom workspace emoji whose image failed, shows its :shortcode: in the pill instead of a tofu box. The accessible name uses the emoji's name either way."
+          "handling": "A newer Unicode emoji on an older OS, or a custom workspace emoji whose image failed, shows its :shortcode: in the pill instead of a tofu box: pass the :shortcode: as emoji, and a picture (image) that fails to load falls back to it. The accessible name uses the emoji's name either way."
         },
         {
           "title": "Text scaled to 130%",
@@ -25307,13 +25596,17 @@
             },
             "highlight": {
               "type": "string",
-              "description": "Words to mark, as a find in the conversation found them (FindBar): every match, case-insensitive, in the text of paragraphs, links, inline code and code blocks is drawn on the find colour (`color.background.find.default`, `bg-find`: the warning's pale wash unless the theme sets it). A mention's or a channel's name is not searched, and a match is found within one run of words (not across a mark's edge). `richTextMatchCount(children, highlight)` from ui-core counts the matches in the same order, for FindBar's `total`.",
+              "description": "Words to mark, as a find in the conversation found them (FindBar): every match, case-insensitive, in the text of paragraphs, links, inline code and code blocks is drawn on the find colour (`color.background.find.default`, `bg-find`: the warning's pale wash unless the theme sets it). A mention's or a channel's name is not searched, nor a custom emoji drawn as its picture, and a match is found within one run of words (not across a mark's edge). `richTextMatchCount(children, highlight, emoji)` from ui-core counts the matches in the same order, for FindBar's `total`.",
               "default": ""
             },
             "highlightCurrent": {
               "type": "number",
               "description": "Which of this text's matches is the current one, counted from 0 in the order they are drawn (-1: none): the current-match colour (`color.background.find.selected`, `bg-find-selected`: the warning tag's amber unless the theme sets it) in the warning tag's ink, with the warning's edge on web and desktop, and `aria-current`.",
               "default": -1
+            },
+            "emoji": {
+              "type": "object",
+              "description": "A workspace's own emoji: each name, without its colons, to its picture's URL ({ shipit: \"https://…/shipit.png\" }). A :shipit: in the words (in paragraphs, marks, links and quotes) is drawn as its picture: on web and desktop one line tall and square, on the line's bottom so the line keeps its height, with :shipit: as its accessible name; on the phone an Image the body's size inside the paragraph. A name the map does not hold stays words, code is never touched, and a picture that fails to load is drawn as its :name:."
             },
             "onLinkPress": {
               "type": "event",
@@ -25336,7 +25629,7 @@
             },
             "classNames": {
               "type": "object",
-              "description": "Classes per part, merged over each part's own: an object keyed by the part's slot (rich-text-paragraph, rich-text-strong, rich-text-code, rich-text-code-block, rich-text-quote, rich-text-list, rich-text-list-item, rich-text-link, rich-text-mention, rich-text-channel, …)."
+              "description": "Classes per part, merged over each part's own: an object keyed by the part's slot (rich-text-paragraph, rich-text-strong, rich-text-code, rich-text-code-block, rich-text-quote, rich-text-list, rich-text-list-item, rich-text-link, rich-text-mention, rich-text-channel, rich-text-emoji, …)."
             }
           }
         }
@@ -25347,7 +25640,8 @@
           "A link is an <a href> (a link on the phone); a mention or a channel the app handles is a button, reached by Tab and pressed with Enter or Space. One it does not handle is words.",
           "A code block takes focus on web and desktop, so a long line can be scrolled from the keyboard, and draws the focus ring when it has it.",
           "A mention of the current reader is never only its colour: on web and desktop it is heard as \"@Name, you\".",
-          "Each paragraph is dir=\"auto\", so a right-to-left sentence among left-to-right ones reads in its own direction; a code block is always left to right."
+          "Each paragraph is dir=\"auto\", so a right-to-left sentence among left-to-right ones reads in its own direction; a code block is always left to right.",
+          "A custom emoji's picture is named by its :name: (alt on web and desktop), so it is read as it was written."
         ]
       },
       "examples": [
@@ -25384,6 +25678,18 @@
           }
         },
         {
+          "name": "Custom emoji",
+          "description": "A workspace's own emoji (emoji, a name to its picture): each :name: the map holds is drawn as its picture, one line tall.",
+          "props": {
+            "children": "Release 2.4 is out :shipit: thanks for the reviews :lgtm: :party-parrot:\n\n- **Web** :shipit:\n- Phone, next week",
+            "emoji": {
+              "shipit": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAzMiAzMic+PHJlY3Qgd2lkdGg9JzMyJyBoZWlnaHQ9JzMyJyByeD0nOCcgZmlsbD0nI2ZlNDYzMicvPjxwYXRoIGQ9J00xNiA1bDkgMTBoLTZ2MTJoLTZWMTVIN3onIGZpbGw9JyNmZmZmZmYnLz48L3N2Zz4=",
+              "lgtm": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAzMiAzMic+PGNpcmNsZSBjeD0nMTYnIGN5PScxNicgcj0nMTUnIGZpbGw9JyMyMmEwNmInLz48cGF0aCBkPSdNOSAxNi41bDQuNSA0LjVMMjMgMTEuNScgZmlsbD0nbm9uZScgc3Ryb2tlPScjZmZmZmZmJyBzdHJva2Utd2lkdGg9JzMuNScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJyBzdHJva2UtbGluZWpvaW49J3JvdW5kJy8+PC9zdmc+",
+              "party-parrot": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAzMiAzMic+PGNpcmNsZSBjeD0nMTUnIGN5PScxOCcgcj0nMTEnIGZpbGw9JyMzM2I2NzknLz48Y2lyY2xlIGN4PScxOScgY3k9JzE0JyByPSczJyBmaWxsPScjZmZmZmZmJy8+PGNpcmNsZSBjeD0nMTkuNScgY3k9JzE0JyByPScxLjQnIGZpbGw9JyMxMTExMTEnLz48cGF0aCBkPSdNMjUgMTVsNiAzLTYgM3onIGZpbGw9JyNmZmIwMjAnLz48cGF0aCBkPSdNNiAyOWw0LTkgNSA4eicgZmlsbD0nI2U4NDgzZicvPjxwYXRoIGQ9J005IDZsMyA1IDMtNiAyIDYgNC00JyBmaWxsPSdub25lJyBzdHJva2U9JyM5ZmE2ZmYnIHN0cm9rZS13aWR0aD0nMicgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJy8+PC9zdmc+"
+            }
+          }
+        },
+        {
           "name": "Find matches",
           "description": "A find for \"release\" (FindBar): every match on the find colour (`bg-find`), the second the current one (`bg-find-selected`).",
           "props": { "highlight": "release", "highlightCurrent": 1 }
@@ -25414,6 +25720,11 @@
           "title": "Code that looks like markdown",
           "platforms": ["web", "desktop", "mobile"],
           "handling": "Code, in a line or a block, is drawn exactly as written: no marks, links or mentions inside it, and an unclosed fence runs to the end."
+        },
+        {
+          "title": "Custom emoji in code, and names the map does not hold",
+          "platforms": ["web", "desktop", "mobile"],
+          "handling": "Only a :name: the emoji map holds is drawn as a picture: one it does not hold, and every :name: in code, stays as written. A colon that closes an unknown name may open the next, so 10:30:shipit: draws the picture after 10:30."
         },
         {
           "title": "HTML and unsafe links",
@@ -25489,6 +25800,7 @@
             "A nested Text draws no padding or corners on a device, so a mention and inline code are their fill alone.",
             "A link opens with Linking.openURL unless the app passes `onLinkPress`.",
             "Inside Message, the words are one screen-reader stop (its accessible View): links and mentions in it are reached through the rotor's Links on iOS, not as stops of their own.",
+            "A custom emoji is an Image inside the paragraph's Text: a device sets it on the text's baseline, so it is the body's size (16), not its 22 line, and a paragraph that draws one is labelled with its words (:shipit: included), as a screen reader skips a picture inside a Text. React Native draws PNG, JPEG, GIF and WebP pictures, not SVG.",
             "Find matches read the same two roles as web and desktop, `bg-find` and `bg-find-selected` (through Uniwind, from the theme's tokens); the current match has no edge on a device, as a nested Text draws none."
           ],
           "gestures": [

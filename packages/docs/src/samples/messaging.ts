@@ -53,3 +53,28 @@ export const fileViewerDeck = { name: "q3-roadmap.key", url: "https://files.exam
 export const fileViewerSheet = { name: "Sprint 42 capacity.xlsx", url: "https://files.example.com/sprint-42-capacity.xlsx", type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", size: 86000 };
 /** Several files from one message, to step through. */
 export const fileViewerFiles = [fileViewerImage, fileViewerPdf, fileViewerDeck, fileViewerSheet];
+
+/**
+ * A small square picture as a `data:` URL, so the catalogue needs no network: a custom emoji's sample image. Base64, as React Native Web
+ * encodes a `utf8` SVG's address again (its `%23` colours would turn black on the phone tab).
+ */
+const emojiPicture = (body: string) => `data:image/svg+xml;base64,${btoa(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'>${body}</svg>`)}`;
+
+/**
+ * A workspace's own emoji, as an app passes them: each name, without its colons, to its picture. RichText's `emoji` map is this object; a
+ * reaction with one carries its picture as `image` and its `:shortcode:` as `emoji`; EmojiPicker lists them as `customEmojiItems` under their own
+ * category, `customEmojiCategory`.
+ */
+export const customEmoji: Readonly<Record<string, string>> = {
+  shipit: emojiPicture("<rect width='32' height='32' rx='8' fill='#fe4632'/><path d='M16 5l9 10h-6v12h-6V15H7z' fill='#ffffff'/>"),
+  lgtm: emojiPicture("<circle cx='16' cy='16' r='15' fill='#22a06b'/><path d='M9 16.5l4.5 4.5L23 11.5' fill='none' stroke='#ffffff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/>"),
+  "party-parrot": emojiPicture(
+    "<circle cx='15' cy='18' r='11' fill='#33b679'/><circle cx='19' cy='14' r='3' fill='#ffffff'/><circle cx='19.5' cy='14' r='1.4' fill='#111111'/><path d='M25 15l6 3-6 3z' fill='#ffb020'/><path d='M6 29l4-9 5 8z' fill='#e8483f'/><path d='M9 6l3 5 3-6 2 6 4-4' fill='none' stroke='#9fa6ff' stroke-width='2' stroke-linecap='round'/>",
+  ),
+};
+
+/** The section a workspace's own emoji are listed under in EmojiPicker, ahead of the built-in ones. */
+export const customEmojiCategory = { key: "custom", label: "Custom", icon: "smile-plus" };
+
+/** The same emoji as EmojiPicker items: the picture as `image`, the `:shortcode:` as `emoji` (what a pick reports), the name as a shortcode too. */
+export const customEmojiItems = Object.entries(customEmoji).map(([name, image]) => ({ emoji: `:${name}:`, name, category: customEmojiCategory.key, image, shortcodes: [name] }));

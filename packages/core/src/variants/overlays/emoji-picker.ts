@@ -19,6 +19,8 @@ import type { VariantSpec } from "../../variants";
  *   whose section is on show is `data-active` (the phone: the sheet's `categoryOn`).
  * - `emoji-picker-list`: the scrolling area; `-group` is one section, `-heading` its heading and `-grid` its rows of emoji.
  * - `emoji-picker-emoji`: one emoji, a button 1/8 of the row wide, washed by the pointer and ringed by focus.
+ * - `emoji-picker-emoji-image`: a custom emoji's picture (`EmojiItem.image`), drawn in the glyph's place in the grid and the preview, the glyph's
+ *   size (the h1 type role: 26 on the web, 28 on the phone), its picture contained.
  * - `emoji-picker-empty`: what the list says when nothing matches the search; `-loading` what it says while a lazy set (`emojis` as a loader) loads.
  * - `emoji-picker-skin-tone`, `-skin-tone-option`: the tone chooser, a row of six buttons each drawing a raised hand in its tone; the chosen one is
  *   `data-active` (the phone: the sheet's `categoryOn`), as the category bar's lit button is.
@@ -48,6 +50,7 @@ export const emojiPickerSpec = {
       "flex items-center justify-center box-border appearance-none m-0 p-0 w-1/8 h-8 rounded-control border border-solid border-transparent bg-transparent " +
       "cursor-pointer transition-control hover:bg-accent active:bg-accent-active focus-visible:shadow-focus " +
       "text-size-h1 leading-none font-normal text-foreground-strong mobile:h-11",
+    "emoji-picker-emoji-image": "block shrink-0 size-6.5 object-contain mobile:size-7",
     "emoji-picker-empty": "block m-0 px-3 py-6 text-center text-body-sm text-muted-foreground mobile:font-sans",
     "emoji-picker-loading": "block m-0 px-3 py-6 text-center text-body-sm text-muted-foreground mobile:font-sans",
     "emoji-picker-skin-tone": "flex flex-row box-border shrink-0 items-center gap-0.5",

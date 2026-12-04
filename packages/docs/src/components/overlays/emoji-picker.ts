@@ -1,4 +1,6 @@
+import { EMOJI, EMOJI_CATEGORIES } from "@antfabric/ui-core";
 import { EMOJI_FULL, EMOJI_GROUPS } from "@antfabric/ui-core/emoji-data";
+import { customEmojiCategory, customEmojiItems } from "../../samples";
 import type { ComponentDocs, Scene } from "../../types";
 
 /*
@@ -35,6 +37,9 @@ const fullPanel: Scene[] = [part("search"), part("categories"), part("list"), pa
 /** Five faces from five Unicode emoji versions (13.0 to 16.0), each in the full set. */
 const BY_VERSION = ["smiling face with tear", "melting face", "shaking face", "head shaking vertically", "face with bags under eyes"].map((name) => EMOJI_FULL.find((item) => item.name === name)!);
 
+/** A workspace's own emoji (each a picture with a name) in their own section ahead of the built-in set's two. */
+const CUSTOM_SET = { emojis: [...customEmojiItems, ...EMOJI], categories: [customEmojiCategory, ...EMOJI_CATEGORIES] };
+
 const web = ["web", "desktop"] as ("web" | "desktop")[];
 
 const docs: ComponentDocs = {
@@ -45,7 +50,7 @@ const docs: ComponentDocs = {
   status: "beta",
   kind: "primitive",
   description:
-    "Pick an emoji: a reaction on a message, the emoji of a status. A search field narrows the list to the emoji whose name, keywords or shortcodes hold what is typed (:+1 finds thumbs up), a bar of categories jumps to a section, and the list is the sections under their headings in a grid. The kit ships a small set (about seventy faces, hands and marks, in two categories: Smileys & people and Symbols); the full Unicode set (about 1,900 emoji in nine groups, with skin tones and shortcodes) is the opt-in entry @antfabric/ui-core/emoji-data, passed whole or as a loader (emojis, categories), and an app can pass its own. Recents come from the app (recent, listed first as Frequently used); the kit stores nothing, never closes itself and reports the glyph, in the person's skin tone, through onEmojiSelect. Composed from EmojiPickerSearch, EmojiPickerCategories, EmojiPickerSkinTone, EmojiPickerList, EmojiPickerPreview, EmojiPickerLoading and EmojiPickerEmpty. On the web it is the panel an app puts in a Popover (bare); on the phone it is a panel too, or with open a bottom sheet in the host over a scrim. A ContextMenu's + (ContextMenuReactionMore) opens one.",
+    "Pick an emoji: a reaction on a message, the emoji of a status. A search field narrows the list to the emoji whose name, keywords or shortcodes hold what is typed (:+1 finds thumbs up), a bar of categories jumps to a section, and the list is the sections under their headings in a grid. The kit ships a small set (about seventy faces, hands and marks, in two categories: Smileys & people and Symbols); the full Unicode set (about 1,900 emoji in nine groups, with skin tones and shortcodes) is the opt-in entry @antfabric/ui-core/emoji-data, passed whole or as a loader (emojis, categories), and an app can pass its own. A workspace's own emoji are items with a picture (image), drawn in the glyph's place. Recents come from the app (recent, listed first as Frequently used); the kit stores nothing, never closes itself and reports the glyph, in the person's skin tone (a custom emoji's :shortcode:), through onEmojiSelect. Composed from EmojiPickerSearch, EmojiPickerCategories, EmojiPickerSkinTone, EmojiPickerList, EmojiPickerPreview, EmojiPickerLoading and EmojiPickerEmpty. On the web it is the panel an app puts in a Popover (bare); on the phone it is a panel too, or with open a bottom sheet in the host over a scrim. A ContextMenu's + (ContextMenuReactionMore) opens one.",
   props: {},
   parts: {
     root: {
@@ -62,12 +67,12 @@ const docs: ComponentDocs = {
         onEmojiSelect: {
           type: "event",
           args: "emoji: string",
-          description: "An emoji was picked (a press, Enter or Space on it): the glyph, in the picker's skin tone where the emoji takes one. The picker does not close itself, add it to a recents list or toggle a reaction: the app does.",
+          description: "An emoji was picked (a press, Enter or Space on it): the glyph, in the picker's skin tone where the emoji takes one, or a custom emoji's :shortcode: (its emoji). The picker does not close itself, add it to a recents list or toggle a reaction: the app does.",
         },
         recent: {
           type: "array",
           sample: PLATFORM_ENG_RECENT,
-          description: "The emoji to list first, under Frequently used: the app's recents, as glyphs, most recent first. An emoji the set does not hold is listed with its glyph as its name. Left out or empty, there is no such section, and no bar button for it. Hidden while a search is typed.",
+          description: "The emoji to list first, under Frequently used: the app's recents, as glyphs (a custom emoji as its :shortcode:), most recent first. An emoji the set does not hold is listed with its glyph as its name. Left out or empty, there is no such section, and no bar button for it. Hidden while a search is typed.",
         },
         skinTone: {
           type: "enum",
@@ -84,7 +89,7 @@ const docs: ComponentDocs = {
         searchable: { type: "boolean", default: true, description: "Draws the search field. Off, EmojiPickerSearch draws nothing and the list is the panel." },
         emojis: {
           type: "array",
-          description: "The emoji to pick from, as { emoji, name, category, keywords?, tones?, shortcodes?, version?, skins? }: the name is what a screen reader reads and the search matches, with the keywords and shortcodes. Or a loader, () => import(\"@antfabric/ui-core/emoji-data\").then((m) => m.EMOJI_FULL), called once after the first render, with EmojiPickerLoading drawn until it settles (a server render draws the loading line). Left out, the built-in set.",
+          description: "The emoji to pick from, as { emoji, name, category, keywords?, tones?, shortcodes?, version?, skins?, image? }: the name is what a screen reader reads and the search matches, with the keywords and shortcodes. A workspace's own emoji has image, its picture's URL, drawn in the glyph's place (the glyph's size, its alt the name), and its :shortcode: as emoji, which is what onEmojiSelect reports and a reaction stores; give it its name as a shortcode too, so the search and the footer show :shortcode:. Or a loader, () => import(\"@antfabric/ui-core/emoji-data\").then((m) => m.EMOJI_FULL), called once after the first render, with EmojiPickerLoading drawn until it settles (a server render draws the loading line). Left out, the built-in set.",
         },
         categories: {
           type: "array",
@@ -210,6 +215,7 @@ const docs: ComponentDocs = {
         "Each emoji is a button named by its name; the grid is eight to a row, each cell a 44pt tall touch target (1.2's were bare text), and the list scrolls inside the panel. The list is a FlatList of headings and rows, so the full set mounts only the rows near the view; a category scrolls to its heading's row.",
         "emojiVersion defaults to a conservative guess from the ThemeProvider's os and osVersion (osEmojiVersion: iOS 18 lists up to Emoji 15.1, iOS 26 up to 16.0, Android and an unknown version up to 13.0), so the full set shows no box for an emoji the OS cannot draw. Pass it to override.",
         "The glyph is the h1 type role (26 on the web and desktop, 28 here): 1.2 drew 26 on the phone and no role is 26 there.",
+        "A custom emoji's picture is an Image the glyph's size (28pt), contained; React Native draws PNG, JPEG, GIF and WebP pictures, not SVG.",
       ],
       gestures: [
         { gesture: "Tap an emoji", action: "Picks it (onEmojiSelect)" },
@@ -283,6 +289,12 @@ const docs: ComponentDocs = {
       name: "Skin tone chooser",
       description: "EmojiPickerSkinTone under the search: the person chose medium, and the hands (👋 👍️ 👏 🙏) are drawn and reported in it. The picker keeps the choice; an app that remembers it passes skinTone and onSkinToneChange.",
       props: { skinTone: "medium", recent: ["👍️", "🙏", "👏"], children: [part("search"), part("skinTone"), part("list"), part("empty")] },
+      width: 300,
+    },
+    {
+      name: "Custom emoji",
+      description: "A workspace's own emoji, each a picture with a name, in a Custom section ahead of the built-in two: the app adds them to emojis with image and their :shortcode: as emoji, which is what a pick reports. :shipit: is the latest recent, and the footer names it.",
+      props: { ...CUSTOM_SET, recent: [":shipit:", "👍️"], children: fullPanel },
       width: 300,
     },
     {

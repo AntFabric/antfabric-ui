@@ -15,7 +15,10 @@ export type ReactionPillSlot = keyof typeof reactionPillSpec.slots;
 const pillClasses = defineVariants(reactionPillSpec, { merge: cn });
 
 export interface ReactionPillProps extends Omit<ComponentProps<"div">, "children" | "onClick"> {
+  /** The glyph, or a custom emoji's `:shortcode:` (with `image`): what the pill draws and its accessible name says. */
   emoji: string;
+  /** A custom emoji's picture (a URL): drawn in the glyph's place, in the pill and the who-reacted card. If it cannot be drawn, `emoji` is. */
+  image?: string;
   /** How many people reacted. Server-owned; a pill at 0 is removed, never drawn. */
   count?: number;
   /** You are one of the reactors: the soft coral fill and edge. Sets aria-pressed. */
@@ -56,6 +59,7 @@ const CLOSE_DELAY = 150;
  */
 export function ReactionPill({
   emoji,
+  image,
   count = 1,
   mine: mineProp,
   reactors = "",
@@ -103,6 +107,9 @@ export function ReactionPill({
   const [overCard, setOverCard] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const cardId = useId();
+  // A picture that failed to load: the pill falls back to `emoji` (the `:shortcode:`) until it is given another.
+  const [broken, setBroken] = useState<string>();
+  const picture = image && image !== broken ? image : undefined;
   const near = ui.hovered || overCard;
   useEffect(() => {
     if (!near) {
@@ -131,9 +138,13 @@ export function ReactionPill({
   // sits in place above the pill (also drawn open by `showReactors`) and opens at 500ms. Moving onto it would change the look, the role and the timers.
   const reactorCard = (
     <div role="tooltip" id={cardId} data-slot="reaction-pill-card" onPointerEnter={() => setOverCard(true)} onPointerLeave={() => setOverCard(false)} className={c["reaction-pill-card"]}>
-      <span aria-hidden data-slot="reaction-pill-card-emoji" className={c["reaction-pill-card-emoji"]} style={{ fontSize: 26, lineHeight: 1 }}>
-        {emoji}
-      </span>
+      {picture ? (
+        <img aria-hidden data-slot="reaction-pill-card-image" src={picture} alt="" draggable={false} onError={() => setBroken(picture)} className={c["reaction-pill-card-image"]} />
+      ) : (
+        <span aria-hidden data-slot="reaction-pill-card-emoji" className={c["reaction-pill-card-emoji"]} style={{ fontSize: 26, lineHeight: 1 }}>
+          {emoji}
+        </span>
+      )}
       <span className="block box-border m-0 min-w-0 wrap-anywhere">{reactors}</span>
     </div>
   );
@@ -173,9 +184,13 @@ export function ReactionPill({
           {...ui.handlers}
           className={cn(c["reaction-pill-pill"], "animate-pop")}
         >
-          <span aria-hidden data-slot="reaction-pill-emoji" className={c["reaction-pill-emoji"]}>
-            {emoji}
-          </span>
+          {picture ? (
+            <img aria-hidden data-slot="reaction-pill-image" src={picture} alt="" draggable={false} onError={() => setBroken(picture)} className={c["reaction-pill-image"]} />
+          ) : (
+            <span aria-hidden data-slot="reaction-pill-emoji" className={c["reaction-pill-emoji"]}>
+              {emoji}
+            </span>
+          )}
           <span aria-hidden data-slot="reaction-pill-count" className={c["reaction-pill-count"]}>
             {cap(n, 999)}
           </span>

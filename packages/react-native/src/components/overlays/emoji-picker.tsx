@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
-import { AccessibilityInfo, FlatList, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View, findNodeHandle, type LayoutChangeEvent, type ViewStyle, type ViewToken } from "react-native";
+import { AccessibilityInfo, FlatList, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View, findNodeHandle, type LayoutChangeEvent, type ViewStyle, type ViewToken } from "react-native";
 import { useResolveClassNames, withUniwind } from "uniwind";
 import {
   EMOJI,
@@ -49,6 +49,7 @@ const {
   "emoji-picker-heading": headingClass,
   "emoji-picker-grid": gridClass,
   "emoji-picker-emoji": emojiClass,
+  "emoji-picker-emoji-image": emojiImageClass,
   "emoji-picker-empty": emptyClass,
   "emoji-picker-loading": loadingClass,
   "emoji-picker-skin-tone": skinToneClass,
@@ -104,9 +105,9 @@ function usePicker(part: string): PickerState {
 export interface EmojiPickerProps extends RootProps {
   /** The search, categories, list and empty line, in the order the app wants them. Left out, the panel draws the search, the list and the empty line. */
   children?: ReactNode;
-  /** An emoji was picked: the glyph, with the skin tone applied where the emoji takes one. The picker never closes itself or stores anything: the app does both. */
+  /** An emoji was picked: the glyph, with the skin tone applied where the emoji takes one (a custom emoji's `:shortcode:`). The picker never closes itself or stores anything: the app does both. */
   onEmojiSelect?: (emoji: string) => void;
-  /** The emoji to list first, under "Frequently used": the app's own recents, as glyphs, most recent first. Left out or empty, there is no such section. */
+  /** The emoji to list first, under "Frequently used": the app's own recents, as glyphs (a custom emoji as its `:shortcode:`), most recent first. Left out or empty, there is no such section. */
   recent?: string[];
   /** The tone the emoji that take one (hands) are drawn in and reported with. Left out, the picker keeps its own (the default yellow to start). */
   skinTone?: EmojiSkinTone;
@@ -117,6 +118,7 @@ export interface EmojiPickerProps extends RootProps {
   /**
    * The emoji to pick from, or a function that loads them (`() => import("@antfabric/ui-core/emoji-data").then((m) => m.EMOJI_FULL)`), called
    * once after the first render; `EmojiPickerLoading` shows until it settles. Left out, the built-in set (about seventy faces, hands and marks).
+   * A workspace's own emoji are items with an `image` (a URL), drawn in the glyph's place, and their `:shortcode:` as `emoji`.
    */
   emojis?: EmojiItem[] | (() => Promise<readonly EmojiItem[]>);
   /** The sections, in order, and the bar's buttons. Left out, the built-in two (Smileys & people, Symbols). Each `EmojiItem.category` names one. */
@@ -535,9 +537,13 @@ export function EmojiPickerList({ className }: EmojiPickerListProps) {
             onPress={() => picker.pick(one)}
             className={emoji.view}
           >
-            <Text maxFontSizeMultiplier={fontScale.chrome} className={emoji.text}>
-              {emojiInTone(one, picker.tone)}
-            </Text>
+            {one.image ? (
+              <Image {...slotProps("emoji-picker-emoji-image")} source={{ uri: one.image }} resizeMode="contain" accessibilityIgnoresInvertColors className={emojiImageClass} />
+            ) : (
+              <Text maxFontSizeMultiplier={fontScale.chrome} className={emoji.text}>
+                {emojiInTone(one, picker.tone)}
+              </Text>
+            )}
           </Pressable>
         ))}
       </View>
@@ -584,9 +590,13 @@ export function EmojiPickerPreview({ className }: EmojiPickerPreviewProps) {
       importantForAccessibility="no-hide-descendants"
       className={nativeClasses(previewClass, className)}
     >
-      <Text {...slotProps("emoji-picker-preview-emoji")} maxFontSizeMultiplier={fontScale.chrome} className={previewEmojiClass}>
-        {emojiInTone(item, picker.tone)}
-      </Text>
+      {item.image ? (
+        <Image {...slotProps("emoji-picker-emoji-image")} source={{ uri: item.image }} resizeMode="contain" accessibilityIgnoresInvertColors className={emojiImageClass} />
+      ) : (
+        <Text {...slotProps("emoji-picker-preview-emoji")} maxFontSizeMultiplier={fontScale.chrome} className={previewEmojiClass}>
+          {emojiInTone(item, picker.tone)}
+        </Text>
+      )}
       <View {...slotProps("emoji-picker-preview-text")} className={previewTextClass}>
         <Text {...slotProps("emoji-picker-preview-name")} numberOfLines={1} maxFontSizeMultiplier={fontScale.content} className={previewNameClass}>
           {item.name}

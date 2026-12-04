@@ -1,5 +1,5 @@
-import { useMemo, type ComponentProps, type CSSProperties, type MouseEvent, type ReactNode } from "react";
-import { defineVariants, parseRichText, richTextMatches, richTextSpec, useStrings, type KitStrings, type RichTextBlock, type RichTextInline } from "@antfabric/ui-core";
+import { Fragment, useMemo, useState, type ComponentProps, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { defineVariants, parseRichText, richTextEmoji, richTextMatches, richTextSpec, useStrings, type KitStrings, type RichTextBlock, type RichTextInline } from "@antfabric/ui-core";
 import { withClassNames } from "../../lib/class-names";
 import { visuallyHidden } from "../../lib/style";
 import { cn } from "../../lib/utils";
@@ -31,6 +31,12 @@ export interface RichTextProps extends Omit<ComponentProps<"div">, "children"> {
   highlight?: string;
   /** Which of this text's matches is the current one, counted from 0 in the order they are drawn (-1: none). It is marked `aria-current`. */
   highlightCurrent?: number;
+  /**
+   * A workspace's own emoji: each name, without its colons, to its picture's URL (`{ shipit: "https://…/shipit.png" }`). A `:shipit:` in the words
+   * (never in code) is drawn as that picture, one line tall, named `:shipit:`; a name the map does not hold stays words. A find does not match
+   * inside one: pass the same map to `richTextMatchCount`.
+   */
+  emoji?: Readonly<Record<string, string>>;
   /** This instance's built-in text (what a screen reader hears after a mention of you). */
   strings?: Partial<KitStrings["rich-text"]>;
   /** Classes per part (`rich-text-paragraph`, `rich-text-code-block`, `rich-text-mention`, …), merged over each part's own. */
@@ -48,11 +54,13 @@ const modified = (e: MouseEvent) => e.button !== 0 || e.metaKey || e.ctrlKey || 
  * quotes. Never markup from the input: the words are parsed by `parseRichText` (core) and drawn as elements, and HTML stays text. A link opens
  * only `http:`, `https:` and `mailto:`.
  */
-export function RichText({ children, currentUserId = "", onLinkPress, onMentionPress, onChannelPress, highlight = "", highlightCurrent = -1, strings, classNames, className, style, ...props }: RichTextProps) {
+export function RichText({ children, currentUserId = "", onLinkPress, onMentionPress, onChannelPress, highlight = "", highlightCurrent = -1, emoji, strings, classNames, className, style, ...props }: RichTextProps) {
   const str = useStrings("rich-text", strings);
   const source = typeof children === "string" ? children : "";
   const blocks = useMemo(() => parseRichText(source), [source]);
   const c = withClassNames(richText(), classNames);
+  // Pictures that failed to load: their `:name:` is drawn as words instead.
+  const [broken, setBroken] = useState<ReadonlySet<string>>(() => new Set());
 
   // Every text leaf is drawn here, the one place a find's matches split the words: each match a <mark>, counted in drawing order.
   let matched = 0;
@@ -71,11 +79,32 @@ export function RichText({ children, currentUserId = "", onLinkPress, onMentionP
     });
   };
 
+  // The words of paragraphs, marks and links (never code): a custom emoji the map names is its picture, the rest goes on to `leaf`.
+  const words = (text: string): ReactNode => {
+    const pieces = richTextEmoji(text, emoji);
+    if (pieces.length === 1 && !pieces[0]!.src) return leaf(text);
+    return pieces.map((p, k) =>
+      p.src && !broken.has(p.src) ? (
+        <img
+          key={k}
+          data-slot="rich-text-emoji"
+          src={p.src}
+          alt={p.text}
+          draggable={false}
+          onError={() => setBroken((was) => new Set(was).add(p.src!))}
+          className={c["rich-text-emoji"]}
+        />
+      ) : (
+        <Fragment key={k}>{leaf(p.text)}</Fragment>
+      ),
+    );
+  };
+
   const inline = (nodes: RichTextInline[]): ReactNode[] =>
     nodes.map((n, i) => {
       switch (n.type) {
         case "text":
-          return leaf(n.text);
+          return words(n.text);
         case "break":
           return <br key={i} />;
         case "strong":

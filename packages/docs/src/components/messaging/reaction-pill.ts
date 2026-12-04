@@ -1,3 +1,4 @@
+import { customEmoji } from "../../samples";
 import type { ComponentDocs } from "../../types";
 
 const docs: ComponentDocs = {
@@ -20,6 +21,11 @@ const docs: ComponentDocs = {
           type: "string",
           sample: "👍️",
           required: true,
+          description: "The glyph, or a custom emoji's :shortcode: (with image): what the pill draws and its accessible name says.",
+        },
+        image: {
+          type: "string",
+          description: "A custom emoji's picture (a URL): drawn in the glyph's place, 16 square in the pill and 26 in the who-reacted card, contained, with emoji as its :shortcode:. A picture that fails to load falls back to emoji.",
         },
         count: {
           type: "number",
@@ -73,7 +79,7 @@ const docs: ComponentDocs = {
           description: "The pill was tapped: a reaction toggles your reaction (through `onMineChange`), add opens the emoji picker.",
         },
         className: { type: "string", description: "Classes over the root, merged over its own. On the phone, through Uniwind." },
-        classNames: { type: "object", description: "Classes per part, merged over each part's own: an object keyed by the part's slot (reaction-pill-pill, reaction-pill-emoji, reaction-pill-count, reaction-pill-icon, reaction-pill-card, reaction-pill-card-emoji)." },
+        classNames: { type: "object", description: "Classes per part, merged over each part's own: an object keyed by the part's slot (reaction-pill-pill, reaction-pill-emoji, reaction-pill-image, reaction-pill-count, reaction-pill-icon, reaction-pill-card, reaction-pill-card-emoji, reaction-pill-card-image)." },
         onLongPress: {
           type: "event",
           platforms: ["mobile"],
@@ -190,6 +196,28 @@ const docs: ComponentDocs = {
       },
     },
     {
+      name: "Custom emoji",
+      description: "A workspace's own emoji: its picture (image) in the glyph's place, and its :shortcode: as emoji, which the accessible name reads.",
+      props: {
+        emoji: ":shipit:",
+        image: customEmoji.shipit,
+        count: 4,
+        mine: true,
+        reactors: "You, Daniel Okafor, Mei Tanaka and Ravi Iyer reacted",
+      },
+    },
+    {
+      name: "Custom emoji, who reacted",
+      props: {
+        emoji: ":party-parrot:",
+        image: customEmoji["party-parrot"],
+        count: 2,
+        reactors: "Lucía Romero and Kenji Watanabe reacted",
+        showReactors: true,
+      },
+      platforms: ["web", "desktop"],
+    },
+    {
       name: "On a sending message",
       props: {
         emoji: "👍️",
@@ -264,7 +292,7 @@ const docs: ComponentDocs = {
     {
       title: "An emoji this device cannot draw",
       platforms: ["web", "desktop", "mobile"],
-      handling: "A newer Unicode emoji on an older OS, or a custom workspace emoji whose image failed, shows its :shortcode: in the pill instead of a tofu box. The accessible name uses the emoji's name either way.",
+      handling: "A newer Unicode emoji on an older OS, or a custom workspace emoji whose image failed, shows its :shortcode: in the pill instead of a tofu box: pass the :shortcode: as emoji, and a picture (image) that fails to load falls back to it. The accessible name uses the emoji's name either way.",
       example: {
         name: "Shortcode fallback",
         props: {

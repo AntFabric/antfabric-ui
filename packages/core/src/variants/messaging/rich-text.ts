@@ -15,6 +15,8 @@ import type { VariantSpec } from "../../variants";
  * - `rich-text-link`: a link, as Message's `message-link`.
  * - `rich-text-mention`: `@Name` on the brand's soft fill; the current reader's own (`data-self`) on the brand's fill. A button when the app
  *   handles `onMentionPress`. `rich-text-channel`: `#name` in the link's ink, a button when the app handles `onChannelPress`.
+ * - `rich-text-emoji`: a custom emoji (`emoji`), its picture inline, one line tall (`h-lh`, square, its picture contained) and on the line's
+ *   bottom, so the line keeps its height.
  * - `rich-text-highlight`: words a find matched (`highlight`), a `<mark>` on the find role (`bg-find`, `color.background.find.default`: the
  *   warning's pale wash unless a theme sets it) in the words' own ink (a browser's yellow and black are reset); the current match
  *   (`data-current`) on the current-match role (`bg-find-selected`, `color.background.find.selected`: the warning tag's amber unless a theme
@@ -49,6 +51,7 @@ export const richTextSpec = {
     "rich-text-channel": `${inline} px-0 rounded-tag bg-transparent text-link font-medium data-[pressable=true]:cursor-pointer data-[pressable=true]:hover:underline focus-visible:shadow-focus`,
     "rich-text-highlight":
       "rounded-tag bg-find text-inherit box-decoration-clone data-[current=true]:bg-find-selected data-[current=true]:text-tag-warning-foreground data-[current=true]:outline data-[current=true]:outline-1 data-[current=true]:outline-warning-border",
+    "rich-text-emoji": "inline-block h-lh aspect-square align-bottom object-contain",
   },
 } as const satisfies VariantSpec;
 
@@ -58,7 +61,9 @@ export const richTextSpec = {
  * are their fill alone). The phone's own: `rich-text-list-marker` (a bullet or a number, drawn by the list, as a phone has no markers),
  * `rich-text-list-body`, `rich-text-code-block-text` (the block's words inside its horizontal scroller), `rich-text-quote-text` (the muted ink
  * a quote's paragraphs take, since a `View` passes no colour down), `rich-text-mention-self` (the current reader's mention, over
- * `rich-text-mention`) and `rich-text-highlight-current` (the current match, over `rich-text-highlight`: a nested `Text` draws no edge).
+ * `rich-text-mention`) and `rich-text-highlight-current` (the current match, over `rich-text-highlight`: a nested `Text` draws no edge). A custom
+ * emoji (`rich-text-emoji`) is an `Image` inside the paragraph's `Text`, which a device sets on the text's baseline: it is the body's size, 16,
+ * not its 22 line, so it does not rise into the line above.
  */
 export const richTextPhone = {
   slots: {
@@ -83,5 +88,6 @@ export const richTextPhone = {
     "rich-text-channel": "font-sans font-medium text-link",
     "rich-text-highlight": "bg-find",
     "rich-text-highlight-current": "bg-find-selected text-tag-warning-foreground",
+    "rich-text-emoji": "size-4",
   },
 } as const satisfies VariantSpec;
