@@ -2,13 +2,15 @@
 
 ## 2.11.0
 
-A minor release: the Composer's field is a rich-text editor on web and desktop (formatting shows as it is typed, mentions are pills, and an editor handle gives the app every format as a command), suggestion lists in groups with a heading each, a workspace's own emoji as pictures in the EmojiPicker, reaction pills and RichText, FileViewer plays video and zooms images, a file's own picture on AttachmentCard, skin tones chosen on the emoji itself in the EmojiPicker, and a row header for Table. A staged file that failed to upload now holds Send. The value is still the same Markdown string, so nothing an app stores changes. Three Composer changes may need a line in an app (below).
+A minor release: the Composer's field is a rich-text editor on web and desktop (formatting shows as it is typed, mentions are pills, and an editor handle gives the app every format as a command), suggestion lists in groups with a heading each, a workspace's own emoji as pictures in the EmojiPicker, reaction pills and RichText, FileViewer plays video and zooms images, a file's own picture on AttachmentCard, skin tones chosen on the emoji itself in the EmojiPicker, and a row header for Table. A staged file that failed to upload now holds Send. The value is still the same Markdown string, so nothing an app stores changes. A few Composer changes may need a line in an app (below).
 
 ### Changed (types and meaning)
 
 - **`Composer` `fieldRef` is now `Ref<HTMLElement>`**, the editable element, not `Ref<HTMLTextAreaElement>`. Code that read `selectionStart` or called `setSelectionRange` on it moves to the new `editorRef` (`getSelection`, `setSelection`, `insertText`).
 - **`ComposerSelection`** keeps its shape, but `start` and `end` are the editor's positions, not offsets into `value`: don't slice `value` with them.
 - **`onFormat`** is now an event fired after the field applies the format. An app that wrapped the selection in Markdown itself on `onFormat` must stop, or the words are formatted twice. For `link`, the field unlinks a link the caret is in and links selected words that are an address; otherwise it applies nothing, and the app asks for the address and calls `editorRef.setLink(href)`.
+- **The formatting shortcuts always act**: Mod+B, Mod+I, Mod+U, Mod+E (code), Mod+Shift+X (strikethrough) and Mod+Shift+K (link) format in the field whether or not the toolbar is shown, then call `onFormat`; in 2.10 they acted only when `onFormat` was passed. An app that binds the same keys to `editorRef` must skip events where `event.defaultPrevented` is true, or the format is applied twice and nothing changes.
+- **The field is no longer a `<textarea>`**: styles or tests that select the textarea or read its value move to the `composer-editable` part, or to `value` and `onValueChange`. `fieldRef` and `editorRef` are set once the field has mounted in the browser. A change that would pass `maxLength`, a paste included, is refused whole instead of being cut to fit.
 
 ### Added
 
@@ -27,6 +29,10 @@ A minor release: the Composer's field is a rich-text editor on web and desktop (
 ### Changed (look)
 
 - **`EmojiPicker`**: each emoji that comes in skin tones now draws its corner mark, so a picker listing hands draws differently; every emoji cell is `position: relative` with no text selection. Nothing else moves.
+
+### Deprecated
+
+- **`t.<key>`** for each theme key nothing reads since 2.0 (core's 2.11.0 notes) is `@deprecated`, naming what replaces it.
 
 ### Fixed
 

@@ -2,7 +2,7 @@
 
 ## 2.11.0
 
-A minor release: suggestion lists in groups with a heading each, a workspace's own emoji as pictures in the EmojiPicker, reaction pills and RichText, a file's own picture on AttachmentCard, pinch to zoom in FileViewer on iOS, skin tones chosen on the emoji itself in the EmojiPicker, and a row header for Table, as on the web; the Formatting button passes the selection. A staged file that failed to upload now holds Send. The Composer keeps its text field on the phone (rich formatting is web and desktop only; the Formatting button is the phone's way).
+A minor release: suggestion lists in groups with a heading each, a workspace's own emoji as pictures in the EmojiPicker, reaction pills and RichText, a file's own picture on AttachmentCard, pinch to zoom in FileViewer on iOS, skin tones chosen on the emoji itself in the EmojiPicker, and a row header for Table, as on the web; the Formatting button passes the selection. A staged file that failed to upload now holds Send, and a Sheet or Drawer taller than the screen keeps its header on screen. The Composer keeps its text field on the phone (rich formatting is web and desktop only; the Formatting button is the phone's way).
 
 ### Added
 
@@ -20,12 +20,17 @@ A minor release: suggestion lists in groups with a heading each, a workspace's o
 
 - **`EmojiPicker`**: each emoji that comes in skin tones now draws its corner mark. Nothing else moves.
 
+### Deprecated
+
+- **`useTheme().t.<key>`** for each theme key nothing reads since 2.0 (core's 2.11.0 notes) is `@deprecated`, naming what replaces it.
+
 ### Fixed
 
 - **`FileViewer`**: its Buttons now centre on the cross axis: the header's buttons sit on the row's centre line, and the no-preview Download sits under the centred words.
 - **`NotificationItem`**: Clear (the swipe action and the accessibility action) is offered only when `onClear` is passed, a full swipe clears only with it, and a row with nothing to offer (read, no `onClear`) no longer swipes open. Mark read is unchanged.
 - **`Composer`**: a staged file with `status: "failed"` holds Send, as an upload does: a tap sends nothing, keeps the draft and says why, and the line under the box reads "Remove or retry the file that couldn't upload" ("Remove the file that couldn't upload" when none can be retried). Before, the message went without the file.
 - **`AttachmentCard`**: Retry is drawn only with a handler (`onRetry` or `onStatusChange`); it was drawn on every failed card and did nothing without one.
+- **`Sheet` and `Drawer` with content taller than the screen**: the panel now shrinks to the room under the screen's top padding and its body scrolls, so the header and footer stay on screen; before, the header was pushed above the top. A `tall` drawer and a short sheet draw as before.
 
 ## 2.10.0
 

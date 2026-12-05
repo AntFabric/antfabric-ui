@@ -2,7 +2,7 @@
 
 ## 2.11.0
 
-A minor release: the Markdown ↔ editor document conversion the rich-text Composer uses; suggestion groups, custom emoji pictures and a file's own picture in the shared types; what FileViewer needs to play video and zoom images; what the EmojiPicker needs to offer skin tones on the emoji; a failed upload's own reason; and the Table's row header.
+A minor release: the Markdown ↔ editor document conversion the rich-text Composer uses; suggestion groups, custom emoji pictures and a file's own picture in the shared types; what FileViewer needs to play video and zoom images; what the EmojiPicker needs to offer skin tones on the emoji; a failed upload's own reason; the Table's row header; and the theme keys nothing reads since 2.0, deprecated with what replaces each.
 
 ### Added
 
@@ -25,6 +25,10 @@ A minor release: the Markdown ↔ editor document conversion the rich-text Compo
 - **`Attachment.error`** and **`Attachment.retryable`** (both optional): a failed upload's own reason, and whether trying again can help (left out, it can; `false` for a file the server refuses).
 - **`composer` strings `uploadFailed`** ("Remove or retry the file that couldn't upload") and **`uploadFailedRemove`** ("Remove the file that couldn't upload"): why Send holds while a staged file has failed.
 - **`table` spec**: `table-head` takes the variant `scope` (`col`, `row`, `colgroup`, `rowgroup`); `row` draws the body cell's look, and the other three draw as before.
+
+### Deprecated
+
+- **266 theme keys nothing reads since 2.0** (73 public, 193 internal), among them `dialog.bodyMaxHeight`, `table.headerColor`, `table.rowHoverColor`, `table.rowSelectedColor`, `table.dividerColor` and the `button.labelFontSize*` sizes. 2.0 draws each part from its spec's classes, so a theme that set one drew nothing, with no error. Now each is `@deprecated` in the theme type (`TokenSource`, `ThemeTokens`, `Tokens`: the editor strikes it through in completions and shows what replaces it), carries `$deprecated` in `tokens.json`, and `defineTheme` warns once per key in development when a theme sets one (production builds drop the warning and its list). MIGRATION-2.0's "Theme keys nothing reads" lists them all with their replacements. Nothing else changes: the key is still accepted, its CSS variable still written, and every theme id stays. They are removed in 3.0.0. A test that fails on any `console.warn`, or a lint rule such as `@typescript-eslint/no-deprecated` at error level, will now flag a theme or code that uses one: take the key out (it draws nothing) and use its replacement.
 
 ### Fixed
 
