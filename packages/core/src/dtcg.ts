@@ -7,8 +7,8 @@
  * the kits (one of them bundled by Metro) have no reason to carry.
  *
  * One token per leaf path, groups nested by path (`color.text.muted` is `fg` → `muted`).
- * A token is `{ $type, $value, $description, $extensions }`; `$type` moves up to the group when every
- * token in it shares one. `$value` is the light theme's colour or shadow and the desktop profile's size
+ * A token is `{ $type, $value, $description, $extensions }`, with `$deprecated` (what to write instead) on a key no component reads since 2.0
+ * (`deprecated-keys.ts`); `$type` moves up to the group when every token in it shares one. `$value` is the light theme's colour or shadow and the desktop profile's size
  * and type (a shared token has one value). A token that varies by mode lists every mode under
  * `$extensions["com.antfabric"].modes`: `{ light, dark }` or `{ web, desktop, mobile }`, plus `android` where the OS set
  * changes it: the mobile mode with Android's overrides (the root's `modes.os` says which profile an OS extends). A token that only
@@ -33,6 +33,7 @@ import { isReference, isTokenReference, primitiveValue } from "./refs";
 import { platformOf, tokenSource, tokens as resolvedTokens } from "./tokens";
 import { descriptions, type TokenNote, type TokenPath } from "./descriptions";
 import { tokenMeta, type DtcgType } from "./token-registry";
+import { deprecatedKeyNote, isDeprecatedKey } from "./deprecated-keys";
 import tokenMap from "../tokens.map.json";
 
 type Raw = string | number;
@@ -313,7 +314,7 @@ function tokenOf(leaf: Leaf): Node {
     if (varies) ext.cssModes = Object.fromEntries(entries.map(([m]) => [m, leaf.resolved[m]!]));
   }
 
-  return { $type: type, $value: value.value, $description: text, $extensions: { [EXTENSION]: ext } };
+  return { $type: type, $value: value.value, $description: text, ...(isDeprecatedKey(path) ? { $deprecated: deprecatedKeyNote(path) } : {}), $extensions: { [EXTENSION]: ext } };
 }
 
 const isToken = (n: unknown): n is Node => typeof n === "object" && n !== null && "$value" in n;
@@ -354,7 +355,8 @@ const DESCRIPTION =
   "A $value in braces, \"{primitives.color.neutral.900}\", points at a primitive of the product's Tier 1 in the `primitives` group at the end of this file, " +
   "which holds the primitives some token points at (the whole mirror is packages/core/src/primitives.ts); a token that has drifted from the product, has no product token or has no primitive of its own holds its value. " +
   "A $value that names another token, \"{border.subtle}\", is an alias: the token is that one, in every mode, and follows it when a theme changes it. " +
-  "Each token's $extensions[\"com.antfabric\"] says its tier (semantic: a role any component reads; component: owned by the components listed in `component`) and `visibility: internal` where it is left out of the documented set.";
+  "Each token's $extensions[\"com.antfabric\"] says its tier (semantic: a role any component reads; component: owned by the components listed in `component`) and `visibility: internal` where it is left out of the documented set. " +
+  "A token with $deprecated is one no component reads since 2.0: it still resolves and is still written as a variable, a theme that sets it changes nothing anyone sees, and it is removed in 3.0; the text says what to write instead. Never set one in a theme.";
 
 /** The primitives some token points at, nested the way the mirror nests them: a token each, typed and described. */
 function primitivesGroup(): Node {

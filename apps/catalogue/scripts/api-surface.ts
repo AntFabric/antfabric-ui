@@ -10,12 +10,14 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { tokenMeta } from "@antfabric/ui-core";
+import { isDeprecatedKey } from "../../../packages/core/src/deprecated-keys";
+import { sameKind } from "../../../scripts/api-kind.mjs";
 import { tokenPaths } from "./token-leaves";
 
 export interface ApiSurface {
   /** The version of the packages this was locked at. */
   version: string;
-  /** Every token path, with `<type> <tier>` and `internal` where it is left out of the documented set. */
+  /** Every token path, with `<type> <tier>`, `internal` where it is left out of the documented set and `deprecated` where no component reads it. */
   tokens: Record<string, string>;
   /** Every name each entry exports, values and types, by import specifier. */
   exports: Record<string, string[]>;
@@ -52,7 +54,7 @@ export function apiSurface(): ApiSurface {
   const tokens: Record<string, string> = {};
   for (const path of [...tokenPaths()].sort()) {
     const m = tokenMeta(path);
-    tokens[path] = `${m.type} ${m.tier}${m.visibility === "public" ? "" : ` ${m.visibility}`}`;
+    tokens[path] = `${m.type} ${m.tier}${m.visibility === "public" ? "" : ` ${m.visibility}`}${isDeprecatedKey(path) ? " deprecated" : ""}`;
   }
   return { version: packageJson("core").version, tokens: Object.fromEntries(Object.entries(tokens).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))), exports: Object.assign({}, ...PACKAGES.map(exportsOf)) };
 }
@@ -68,21 +70,29 @@ export function apiEntries(surface: Pick<ApiSurface, "tokens" | "exports">): Map
 export interface ApiDiff {
   added: string[];
   removed: string[];
-  /** A token whose type or tier moved, or that became internal: `token fg.muted: color semantic → dimension semantic`. */
+  /** A token whose type or tier moved, or that became internal or deprecated: `token fg.muted: color semantic → dimension semantic`. */
   changed: string[];
+  /** The same changes as their parts, so a reader need not parse an arrow out of a text that may hold one (a 1.2 `deprecated → <path>`). */
+  changes: { entry: string; was: string; now: string }[];
 }
 
 export function apiDiff(was: Pick<ApiSurface, "tokens" | "exports">, now: Pick<ApiSurface, "tokens" | "exports">): ApiDiff {
   const [a, b] = [apiEntries(was), apiEntries(now)];
+  const changes = [...b].filter(([k, v]) => a.has(k) && a.get(k) !== v).map(([entry, v]) => ({ entry, was: a.get(entry)!, now: v }));
   return {
     added: [...b.keys()].filter((k) => !a.has(k)),
     removed: [...a.keys()].filter((k) => !b.has(k)),
-    changed: [...b].filter(([k, v]) => a.has(k) && a.get(k) !== v).map(([k, v]) => `${k}: ${a.get(k)} → ${v}`),
+    changed: changes.map((c) => `${c.entry}: ${c.was} → ${c.now}`),
+    changes,
   };
 }
 
-/** Whether a change breaks the people on the locked version: something left, or a token is no longer what it was. A token that only became internal, or that was renamed and kept as a deprecated name, still works, so it does not. */
-export const breaking = (d: ApiDiff): string[] => [...d.removed, ...d.changed.filter((c) => !/^token \S+: (\S+ \S+) → \1 internal$/.test(c) && !/^token \S+: .* → deprecated → \S+$/.test(c))];
+/**
+ * Whether a change breaks the people on the locked version: something left, or a token is no longer the kind it was (`scripts/api-kind.mjs`,
+ * which the release guard reads too). A token that only became internal or deprecated (or stopped being either), or a 1.2 renamed name kept as a
+ * deprecated alias, still works, so it does not.
+ */
+export const breaking = (d: ApiDiff): string[] => [...d.removed, ...d.changes.filter((c) => !sameKind(c.was, c.now)).map((c) => `${c.entry}: ${c.was} → ${c.now}`)];
 
 export const major = (version: string) => Number(version.split(".")[0]);
 export const readLock = (): ApiSurface | null => {

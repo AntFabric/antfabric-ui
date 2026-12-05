@@ -29,6 +29,13 @@
  *   (j) enforces the pilot gate's size budget, per component (owner decision, 28 November 2026): what an app imports (`Button` alone and a
  *       typical screen's set), bundled minified, gzip -9, must stay within +15% of the same import from 1.2.0 (`BUDGET`). Whole-entry sizes
  *       are printed, not failed.
+ *   (k) proves a theme key nothing reads (one with `$deprecated` in the packed `tokens.json`, public) is deprecated in the published types: a
+ *       language service over the consumer offers it struck through (`deprecated` in its completion's modifiers) and shows its `@deprecated`
+ *       note on hover where a theme sets it through `defineTheme` and where `@antfabric/ui-react`'s `t` reads it, and reports the read of `t`
+ *       as deprecated (diagnostic 6385, which an editor strikes through). TypeScript reports 6385 on a read, never on an object literal's key.
+ *   (l) proves the list of keys nothing reads, its notes and `defineTheme`'s warning are development only: what an app imports to define and
+ *       pass a theme, bundled for production (`NODE_ENV` "production", minified), holds none of their words, and the same bundled for
+ *       development holds them, so the proof is not an empty one.
  *
  *   pnpm verify:packages
  *
@@ -344,6 +351,78 @@ writeFileSync(join(app, "tsconfig.native-nodenext.json"), JSON.stringify({ compi
 for (const cfg of ["web", "native", "web-nodenext", "native-nodenext"]) run(join(app, "node_modules/.bin/tsc"), ["-p", `tsconfig.${cfg}.json`], app, `tsc against the ${cfg} consumer file`);
 console.log("  tsc: web.tsx (react with its item types, react/data, react/shell, react/chat, core, core/dtcg, tokens.json) and native.tsx (react-native, react-native/data, react-native/shell, react-native/chat, core) type-check against the published .d.ts, under moduleResolution bundler and nodenext");
 
+// (k) A key nothing reads is deprecated in the published types: through `defineTheme`'s tokens and through `t`.
+writeFileSync(
+  join(app, "deprecated.mjs"),
+  `
+import ts from "typescript";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+const doc = JSON.parse(readFileSync(createRequire(import.meta.url).resolve("@antfabric/ui-core/tokens.json"), "utf8"));
+// The first public token with $deprecated, in the file's order.
+const find = (node, path) => {
+  for (const [k, v] of Object.entries(node)) {
+    if (k.startsWith("$") || !v || typeof v !== "object") continue;
+    const p = path ? path + "." + k : k;
+    if ("$value" in v) { if (typeof v.$deprecated === "string" && v.$extensions?.["com.antfabric"]?.visibility !== "internal") return p; }
+    else { const got = find(v, p); if (got) return got; }
+  }
+};
+const path = find(doc, "");
+if (!path) { console.log(JSON.stringify({ error: "no public token in tokens.json has $deprecated" })); process.exit(0); }
+const keys = path.split(".");
+const nest = (inner) => keys.reduceRight((x, k) => "{ " + k + ": " + x + " }", inner);
+const options = { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, jsx: ts.JsxEmit.ReactJSX, strict: true, noEmit: true, skipLibCheck: true, resolveJsonModule: true, lib: ["lib.es2022.d.ts", "lib.dom.d.ts"] };
+// A key sits in one set: try each until the theme type-checks (a shared key is not a scheme's).
+for (const [set, name] of [["shared", "shared"], ["schemes: { light", "schemes.light"], ["profiles: { web", "profiles.web"], ["profiles: { mobile", "profiles.mobile"]]) {
+  const close = set.includes("{") ? " }" : "";
+  const text = [
+    'import { defineTheme } from "@antfabric/ui-core";',
+    'import { t } from "@antfabric/ui-react";',
+    'export const theme = defineTheme({ name: "probe", tokens: { ' + set + ": " + nest("1") + close + " } });",
+    "export const read = t." + path + ";",
+    "",
+  ].join(String.fromCharCode(10));
+  const file = process.cwd() + "/deprecated-probe.ts";
+  const host = {
+    getScriptFileNames: () => [file],
+    getScriptVersion: () => "1",
+    getScriptSnapshot: (f) => (f === file ? ts.ScriptSnapshot.fromString(text) : ts.sys.fileExists(f) ? ts.ScriptSnapshot.fromString(ts.sys.readFile(f)) : undefined),
+    getCurrentDirectory: () => process.cwd(),
+    getCompilationSettings: () => options,
+    getDefaultLibFileName: (o) => ts.getDefaultLibFilePath(o),
+    fileExists: ts.sys.fileExists,
+    readFile: ts.sys.readFile,
+    readDirectory: ts.sys.readDirectory,
+    directoryExists: ts.sys.directoryExists,
+    getDirectories: ts.sys.getDirectories,
+  };
+  const ls = ts.createLanguageService(host, ts.createDocumentRegistry());
+  const errors = ls.getSemanticDiagnostics(file).filter((d) => d.category === ts.DiagnosticCategory.Error);
+  if (errors.length) continue;
+  const last = keys[keys.length - 1];
+  const inTheme = text.indexOf(last + ": 1");
+  const inT = text.lastIndexOf(last);
+  const at = (pos) => ls.getSuggestionDiagnostics(file).filter((d) => d.code === 6385 && d.start <= pos && pos < d.start + d.length).length;
+  const listed = (pos) => ls.getCompletionsAtPosition(file, pos, {})?.entries.find((e) => e.name === last)?.kindModifiers ?? "";
+  const hover = (pos) => (ls.getQuickInfoAtPosition(file, pos)?.tags ?? []).some((tag) => tag.name === "deprecated");
+  console.log(JSON.stringify({ path, set: name, theme: { diagnostic: at(inTheme), hover: hover(inTheme), modifiers: listed(inTheme) }, t: { diagnostic: at(inT), hover: hover(inT), modifiers: listed(inT) } }));
+  process.exit(0);
+}
+console.log(JSON.stringify({ path, error: "a theme setting it does not type-check in any set" }));
+`,
+);
+{
+  const probe = JSON.parse(run("node", ["deprecated.mjs"], app, "the deprecated-key types probe"));
+  if (probe.error) fail(`(k) ${probe.error}${probe.path ? ` (${probe.path})` : ""}`);
+  for (const [where, got] of [["defineTheme's tokens", probe.theme], ["@antfabric/ui-react's t", probe.t]]) {
+    if (!got.hover) fail(`(k) ${probe.path} shows no @deprecated note on hover where ${where} names it: the published tokens.d.ts lost its @deprecated line, or tokens is no longer a mapping over tokenSource`);
+    if (!/\bdeprecated\b/.test(got.modifiers)) fail(`(k) ${probe.path} is not offered as deprecated in ${where}'s completions (modifiers "${got.modifiers}")`);
+  }
+  if (!probe.t.diagnostic) fail(`(k) reading t.${probe.path} is not reported deprecated (6385)`);
+  console.log(`  types: ${probe.path} (${probe.set}) is deprecated in the published .d.ts: struck through in completions and noted on hover in defineTheme's tokens and on t, and a read of t reported (6385; TypeScript reports none on an object literal's key)`);
+}
+
 // Server components: every file of the kits starts with "use client" (a server file that imports one gets a client boundary, not
 // a crash), core's do not, and each core entry either loads in Node under the `react-server` condition (React's server build, which
 // has no createContext or useState) or is listed below as one that does not yet. A listed one that loads must come off the list.
@@ -461,6 +540,19 @@ for (const name of NAMES) {
 const plainApp = await bundledText("plain-app", 'import { AntFabricRoot, Button } from "@antfabric/ui-react";\nimport { ThemeProvider } from "@antfabric/ui-react-native";\nimport { themes } from "@antfabric/ui-core";\nexport { AntFabricRoot, Button, ThemeProvider, themes };\n');
 for (const w of COPY_WORDS) if (plainApp.text.includes(w)) fail(`a consumer of the roots holds "${w}"`);
 console.log("  bundle: AntFabric's copy ships from core/antfabric only: its bundle holds " + COPY_WORDS.map((w) => `"${w}"`).join(" and ") + "; the roots of core, react and react-native, bundled, hold neither");
+
+// (l) The keys nothing reads (core's deprecated-keys.js) are for `defineTheme`'s development warning only: a production build of what an app
+// imports to define a theme drops the warning, the list and its notes. Two phrases only that file writes (the warning's, a note's default).
+const DEPRECATED_WORDS = ["which no component reads since 2.0", "draws this from its spec"];
+const themedApp = 'import { defineTheme, themes } from "@antfabric/ui-core";\nimport { AntFabricRoot } from "@antfabric/ui-react";\nimport { ThemeProvider } from "@antfabric/ui-react-native";\nexport const acme = defineTheme({ name: "acme", extends: themes.neutral, brand: { primary: "#4f46e5" } });\nexport { AntFabricRoot, ThemeProvider };\n';
+const modeBundle = async (production) =>
+  (await build({ absWorkingDir: app, stdin: { contents: themedApp, resolveDir: app, loader: "js" }, bundle: true, write: false, minify: true, format: "esm", platform: "neutral", mainFields: ["module", "main"], conditions: ["import"], external: THIRD_PARTY_EXTERNAL, ...(production ? { define: { "process.env.NODE_ENV": '"production"' } } : {}), logLevel: "silent" })).outputFiles.map((f) => f.text).join("\n");
+const [prodText, devText] = [await modeBundle(true), await modeBundle(false)];
+for (const w of DEPRECATED_WORDS) {
+  if (!devText.includes(w)) fail(`a development build of an app that defines a theme does not hold "${w}": the production proof would be an empty one`);
+  if (prodText.includes(w)) fail(`a production build of an app that defines a theme holds "${w}": defineTheme's deprecated-key warning (and the list behind it) no longer drops out of production`);
+}
+console.log(`  bundle: the keys nothing reads, their notes and defineTheme's warning are development only: a production build of an app that defines a theme holds none of them (${(prodText.length / 1024).toFixed(1)} KB minified, ${((devText.length - prodText.length) / 1024).toFixed(1)} KB less than its development build)`);
 
 // (h) A consumer pays for the icons the kit draws, not for lucide. `import { Button }`, bundled for production with lucide-react inside
 // (only react is external), holds the kit's registry of lucide icons and no more, and stays under a ceiling. Before the registry, the

@@ -9,6 +9,9 @@
  *   component   a value that belongs to the components named in `owners`: `chip.removeSize`, `select.panelMaxHeight`
  *
  * A reference points down the tiers only: component to semantic to primitive.
+ *
+ * Most component keys no component reads since 2.0 (the components draw from their specs' classes): `deprecated-keys.ts` lists those, deprecated
+ * in 2.11.0 and removed in 3.0.0, and takes the default of what to write instead from a group's `owners` here.
  */
 
 export type DtcgType = "color" | "dimension" | "duration" | "cubicBezier" | "fontFamily" | "fontWeight" | "number" | "shadow" | "gradient";
