@@ -61,7 +61,8 @@ export const neutralInput: ThemeInput = {
       // A message still sending is drawn at full ink: at 0.6 its time fell under 4.5:1 (X-06; it was the message recipe's opacity: none).
       opacity: { hint: 1, pending: 1 },
       osMenu: {
-        // The desktop's macOS menu bar rows and titles were 22px: 24, WCAG 2.2's minimum target (X-05).
+        // 1.2 sized its picture of the macOS menu bar's rows and titles at 24 (X-05). Since 2.0 AppMenuBar draws macOS's own menu at macOS's size
+        // (22) and reads neither key, which are deprecated (2.11.0, removed in 3.0); the values stay so this theme's id does not move.
         macItemH: 24,
         macTitleH: 24,
       },
@@ -175,6 +176,8 @@ export const neutralInput: ThemeInput = {
         os: {
           statusFg: "#09090b",
         },
+        // Nothing reads these since 2.0 (deprecated in 2.11.0, removed in 3.0): the table draws `bg-recessed`, `group-hover/row:bg-accent` and
+        // `border-b-border`. The values stay so this theme's id does not move.
         table: {
           headerColor: "#fafafa",
           rowHoverColor: "#f4f4f5",
@@ -291,6 +294,8 @@ export const neutralInput: ThemeInput = {
         switch: {
           trackOffColor: "#71717a",
         },
+        // Nothing reads these since 2.0 (deprecated in 2.11.0, removed in 3.0): the table draws `bg-recessed`, `group-hover/row:bg-accent` and
+        // `border-b-border`. The values stay so this theme's id does not move.
         table: {
           headerColor: "#111113",
           rowHoverColor: "#27272a",
