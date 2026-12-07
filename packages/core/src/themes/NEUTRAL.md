@@ -24,7 +24,7 @@ A shadcn-like look: zinc greys, a near-black primary, small radii, Geist, plain-
 | `color.background.inverse` / `color.text.onInverse` | `#18181b` / `#fafafa` | `#fafafa` / `#18181b` |
 | `color.text.danger` / `soft` / `solid` | `#c81e1e` / `#fef2f2` / `#dc2626` | `#f87171` / `#2a1415` / `#dc2626` |
 
-Also: `switch.trackOffColor` (`#8f8f98` / `#71717a`), `skeleton.*`, `color.background.track`, `tag.neutral*` and `tag.brand*` (the "brand" tag is the shadcn default badge: ink fill, paper text), `scrim.*` (navy `rgba(14,24,40)` to `rgba(9,9,11)`), `color.border.glass`, `os.statusFg`, `table.headerColor` / `rowHover`, and every light shadow (`hairline` `card` `raise` `float` `pill` `menu` `modal` `tooltip` `glass` `glassContrast`: black at 5 to 12 per cent instead of navy; the dark ones were already black). The web and desktop switch's `thumbShadow` was navy; now black.
+Also: `switch.trackOffColor` (`#8f8f98` / `#71717a`), `skeleton.*`, `color.background.track`, `tag.neutral*` and `tag.brand*` (the "brand" tag is the shadcn default badge: ink fill, paper text), `scrim.*` (navy `rgba(14,24,40)` to `rgba(9,9,11)`), `color.border.glass`, `os.statusFg`, `table.headerColor` / `rowHover` (nothing reads the `table.*` colours since 2.0, so these draw nothing: the table fills `bg-recessed` and, under the pointer, `bg-accent`; deprecated in 2.11.0), and every light shadow (`hairline` `card` `raise` `float` `pill` `menu` `modal` `tooltip` `glass` `glassContrast`: black at 5 to 12 per cent instead of navy; the dark ones were already black). The web and desktop switch's `thumbShadow` was navy; now black.
 
 - **Radius** (shared): tag 4, row 6, control 6, input 6, card 10, rail 10, panel 12, sheet 16, tray 12; `pill` and `circle` stay. The phone's own `radius.card` is set too (`profiles.mobile`: 16 to 12, still one step rounder than the desktop's 10). The layer rule means a shared `card` alone would not have reached it.
 - **Type**: Geist for `font.family.sans` and `font.family.display`. The web stack is `"Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif` (it ends in the system's); `fonts.css` already declares Geist at 400 / 500 / 600 / 700. The phone's files per weight are `Geist-Regular`, `-Medium`, `-SemiBold`, `-Bold`, and `extrabold` maps to `Geist-Bold` (Geist ships no ExtraBold). The app registers them with expo-font under those names. Mono is unchanged.
@@ -33,7 +33,7 @@ Also: `switch.trackOffColor` (`#8f8f98` / `#71717a`), `skeleton.*`, `color.backg
 ## Left as they are, on purpose
 
 - **Identity colours**: `identity.*` (avatar palette, `color.background.identity.agent` coral for Fabric, `color.background.identity.ink`, `color.background.identity.red`) and `presence.*`. A person keeps their colour and Fabric stays recognisable under any theme.
-- **Chart and data colours**: `chart.*`, `data.*` and `table.rowSelectedColor` (the blue wash). `chart.axisColor`, `chart.crosshairColor`, `chart.tooltipColor*` and the `data.*` hues still carry the navy and blue of the data palette; retinting them is a separate decision.
+- **Chart and data colours**: `chart.*`, `data.*` and `table.rowSelectedColor` (the blue wash; nothing reads `table.rowSelectedColor` since 2.0, the selected row fills `bg-data-accent-soft`). `chart.axisColor`, `chart.crosshairColor`, `chart.tooltipColor*` and the `data.*` hues still carry the navy and blue of the data palette; retinting them is a separate decision.
 - **Status**: `success`, `warning`, `info` and the `tag.*` status pairs stay (all pass, below). `danger` moved from crimson `#c9184a`, which reads pink beside zinc, to a plain red.
 - **OS imitation**: `os.*` except `statusFg`, and `color.background.glass.default` / `clear` / `tinted` / `solid` (already neutral).
 
@@ -78,7 +78,7 @@ Neutral was a look only: every size was the kit's. Two size rules from the audit
 - **24px desktop targets** (X-05, WCAG 2.2 2.5.8): the desktop profile's `size.control.xxs` is 24 (was 22), as the web's already is.
   (`size.control.iconSm` is 24 on the desktop in the schema itself since B10, so both themes have it.)
 - **24px targets in the components** (X-05, S1-04, S1-05, S3-13, S3-19): on the web and the desktop a radio row (`radio-group.option`) and
-  ConnectionBanner's retry take `size.target.min`; the macOS menu bar's rows and titles (`osMenu.macItemH`, `macTitleH`) are 24. A label-less
+  ConnectionBanner's retry take `size.target.min`. The theme still sets the macOS menu bar's rows and titles (`osMenu.macItemH`, `macTitleH`) to 24, as 1.2 did for its picture of that bar, but since 2.0 AppMenuBar draws macOS's own menu at macOS's 22 and reads neither key (both deprecated in 2.11.0). A label-less
   checkbox, a chip's ✕ and a notification row's actions moved into the schema in B10, so `antfabric` has them too. The phone reaches 44pt by
   `hitSlop` in both themes, which draws nothing.
 - **The segmented strip** (S1-18): `segmentedControl.height` is 26 on the web, 24 on the desktop and 34 on the phone, so the strip (tab, track
